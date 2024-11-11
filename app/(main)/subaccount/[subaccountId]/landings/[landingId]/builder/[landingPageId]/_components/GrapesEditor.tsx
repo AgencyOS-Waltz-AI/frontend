@@ -11,6 +11,7 @@ import plugin from 'grapesjs-tailwind'
 import presetNewsletter from 'grapesjs-preset-newsletter'
 import debounce from 'lodash/debounce'
 import { saveLandingPage } from '../_actions/actions'
+import customHeaderPlugin from './customHeaderPlugin.tsx'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -60,7 +61,13 @@ export default function GrapesEditor({
         style: landingPageDetails.content
           ? JSON.parse(landingPageDetails.content).styles
           : '',
-        plugins: [gjsPresetWebpage, presetNewsletter, gjsForms, plugin],
+        plugins: [
+          gjsPresetWebpage,
+          presetNewsletter,
+          gjsForms,
+          plugin,
+          customHeaderPlugin,
+        ],
         pluginsOpts: {
           'grapesjs-preset-webpage': {
             blocks: ['link-block', 'quote', 'text-basic']
@@ -104,7 +111,6 @@ export default function GrapesEditor({
 
         const contentString = JSON.stringify(content)
 
-        // Save to local storage
         try {
           localStorage.setItem(
             `grapesjs_content_${landingPageId}`,
@@ -114,7 +120,6 @@ export default function GrapesEditor({
           console.error('Error saving to localStorage:', error)
         }
 
-        // Save to database
         try {
           await saveLandingPage(landingPageId, contentString)
         } catch (error) {
