@@ -4,7 +4,7 @@ import type { Editor } from 'grapesjs'
 import { AI_BUTTON_ID} from './AIConstants'
 import { registerAICommand } from './AICommands'
 
-export const setupAIButton = (editor: Editor) => {
+export const setupAIButton = (editor: Editor,createEnhancedContent: () => Promise<void>,switchToAiContent: () => Promise<void>) => {
   const iconWrapper = document.createElement('div')
   const root = createRoot(iconWrapper)
   
@@ -17,7 +17,7 @@ export const setupAIButton = (editor: Editor) => {
     id: AI_BUTTON_ID,
     className: 'gjs-pn-btn',
     label: iconWrapper,
-    command: registerAICommand,
+    command: registerAICommand(createEnhancedContent,switchToAiContent),
     active: false
   })
 

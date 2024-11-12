@@ -1,11 +1,11 @@
 
 
-export const createAIPanel = () => {
+export const createAIPanel = (createEnhancedContent: () => Promise<void>,switchToAiContent: () => Promise<void>) => {
   const aiPanel = document.createElement('div')
   aiPanel.className = 'ai-panel'
 
   const header = createPanelHeader()
-  const content = createPanelContent()
+  const content = createPanelContent(createEnhancedContent,switchToAiContent)
   
   aiPanel.append(header, content)
   return aiPanel
@@ -22,7 +22,7 @@ const createPanelHeader = () => {
   return header
 }
 
-const createPanelContent = () => {
+const createPanelContent = (createEnhancedContent: () => Promise<void>,switchToAiContent: () => Promise<void>) => {
   const content = document.createElement('div')
   content.className = 'ai-panel-content'
 
@@ -33,7 +33,7 @@ const createPanelContent = () => {
   const enhancedBtn = createButton('Enhanced Content', '×', 'enhanced-button', 'backspace-icon')
   const generateBtn = createButton('Generate AI Content', '✨', 'generate-button', 'ai-icon')
 
-  addButtonListeners(enhancedBtn, generateBtn)
+  addButtonListeners(enhancedBtn, generateBtn,createEnhancedContent,switchToAiContent)
   content.append(description, enhancedBtn, generateBtn)
   return content
 }
@@ -53,13 +53,14 @@ const createButton = (text: string, icon: string, btnClass: string, iconClass: s
   return button
 }
 
-const addButtonListeners = (enhancedBtn: HTMLButtonElement, generateBtn: HTMLButtonElement) => {
+
+const addButtonListeners = (enhancedBtn: HTMLButtonElement, generateBtn: HTMLButtonElement,createEnhancedContent: () => Promise<void>,switchToAiContent: () => Promise<void>) => {
   enhancedBtn.addEventListener('click', () => {
-    console.log('Enhanced Content clicked')
+    createEnhancedContent()
     
   })
 
   generateBtn.addEventListener('click', () => {
-    console.log('Generate AI Content clicked')
+    switchToAiContent()
   })
 }
