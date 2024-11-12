@@ -1,6 +1,6 @@
-import type { Editor } from 'grapesjs'
 
-export const createSavePanel = () => {
+
+export const createAIPanel = () => {
   const aiPanel = document.createElement('div')
   aiPanel.className = 'ai-panel'
 

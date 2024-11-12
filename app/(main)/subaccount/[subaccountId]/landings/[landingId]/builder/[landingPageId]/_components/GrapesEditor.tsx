@@ -11,7 +11,7 @@ import plugin from 'grapesjs-tailwind'
 import presetNewsletter from 'grapesjs-preset-newsletter'
 import debounce from 'lodash/debounce'
 import { saveLandingPage } from '../_actions/actions'
-import customHeaderPlugin from './customHeaderPlugin.tsx'
+import AIPlugin from './AIPlugin/AIPlugin'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -66,7 +66,7 @@ export default function GrapesEditor({
           presetNewsletter,
           gjsForms,
           plugin,
-          customHeaderPlugin,
+          AIPlugin
         ],
         pluginsOpts: {
           'grapesjs-preset-webpage': {
@@ -100,6 +100,121 @@ export default function GrapesEditor({
       })
 
       editorRef.current = editor
+
+      // Create and add the publish panel content
+      const publishPanelContainer = document.createElement('div')
+      publishPanelContainer.id = 'publish-panel'
+      publishPanelContainer.innerHTML = `
+        <div class="gjs-blocks-c">
+          <h2 style="margin-bottom: 20px">Publish Settings</h2>
+          <p style="margin-bottom: 10px">Configure your publishing options</p>
+          <div style="margin-bottom: 15px">
+            <label class="flex items-center gap-2">
+              <input type="checkbox" />
+              Enable publishing
+            </label>
+          </div>
+        </div>
+      `
+      document
+        .querySelector('.gjs-pn-views-container')
+        ?.appendChild(publishPanelContainer)
+
+      // Hide publish panel content initially
+      const publishContent =
+        publishPanelContainer.querySelector('.gjs-blocks-c')
+      if (publishContent) {
+        ;(publishContent as HTMLElement).style.display = 'none'
+      }
+
+      // Add the panel button
+      editor.Panels.addButton('views', {
+        id: 'publish-btn',
+        className: 'gjs-pn-btn',
+        label: `<svg style="display: block; max-width: 22px" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M5 4v2h14V4H5zm0 10h4v6h6v-6h4l-7-7-7 7z"/>
+        </svg>`,
+        command: {
+          run: function (editor: Editor) {
+            const btn = editor.Panels.getButton('views', 'publish-btn')
+            btn?.set('active', true)
+
+            const viewsContainer = editor
+              .getContainer()
+              ?.querySelector('.gjs-pn-views-container')
+            if (!viewsContainer) return
+
+            const existingPanel =
+              viewsContainer?.querySelector('#publish-panel')
+            if (existingPanel) {
+              ;(existingPanel as HTMLElement).style.display = 'block'
+              return
+            }
+
+            if (viewsContainer) {
+              const publishPanel = document.createElement('div')
+              publishPanel.id = 'publish-panel'
+              publishPanel.className = 'gjs-block-category gjs-open'
+              publishPanel.innerHTML = `
+                <div class="gjs-blocks-c p-4">
+                  <h2 class="text-lg font-bold mb-2">Staging</h2>
+                  <p class="text-sm mb-4 text-pretty text-left">Configure an environment to review changes privately or with public URLs.</p>
+                  
+                  <div class="mb-4">
+                    <label class="block text-sm font-medium mb-1 text-left">Your domain</label>
+                    <div class="relative">
+                      <input 
+                        type="text" 
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        placeholder="your-site"
+                      />
+                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">.waltz-io</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1 text-left text-pretty">Must be alphanumeric (A-Z, 0-9) with dashes between words.</p>
+                  </div>
+
+                  <h2 class="text-lg font-bold mb-2 mt-6">Production</h2>
+                  <p class="text-sm mb-4 text-pretty text-left">Add your domain(s) below or buy a domain.</p>
+                  
+                  <div class="mb-4">
+                    <label class="block text-sm font-medium mb-1 text-left">Your domain</label>
+                    <div class="relative">
+                      <input 
+                        type="text" 
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        placeholder="your-site"
+                      />
+                      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">.waltz-io</span>
+                    </div>
+                  </div>
+                </div>
+              `
+              viewsContainer.appendChild(publishPanel)
+
+              // Add input validation
+              const inputs = publishPanel.querySelectorAll('input')
+              inputs.forEach(input => {
+                input.addEventListener('input', e => {
+                  const target = e.target as HTMLInputElement
+                  target.value = target.value.replace(/[^a-zA-Z0-9-]/g, '-')
+                })
+              })
+            }
+          },
+          stop: function (editor: Editor) {
+            const btn = editor.Panels.getButton('views', 'publish-btn')
+            btn?.set('active', false)
+
+            const publishPanel = editor
+              .getContainer()
+              ?.querySelector('#publish-panel')
+            if (publishPanel) {
+              ;(publishPanel as HTMLElement).style.display = 'none'
+            }
+          }
+        },
+        active: false
+      })
 
       const autoSave = debounce(async () => {
         if (!editorRef.current) return
