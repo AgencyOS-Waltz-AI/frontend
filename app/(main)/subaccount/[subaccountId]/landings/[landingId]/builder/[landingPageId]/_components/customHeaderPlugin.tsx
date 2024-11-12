@@ -1,19 +1,18 @@
 // customHeaderPlugin.tsx
-import { Save } from 'lucide-react';
-import React from 'react';
-import { createRoot } from 'react-dom/client';
+import { Save } from 'lucide-react'
+import React from 'react'
+import { createRoot } from 'react-dom/client'
 import type { Editor, Plugin } from 'grapesjs'
 
-
-const customHeaderPlugin:Plugin = (editor) => {
+const customHeaderPlugin: Plugin = editor => {
   // Create a wrapper for the icon
-  const iconWrapper = document.createElement('div');
+  const iconWrapper = document.createElement('div')
 
   // Create root for React
-  const root = createRoot(iconWrapper);
+  const root = createRoot(iconWrapper)
 
   // Render the Lucide icon into the wrapper using createRoot
-  root.render(<Save size={20} color="#ffffff" />);
+  root.render(<Save size={20} color='#ffffff' />)
 
   // Add the button to the header
   editor.Panels.addButton('options', {
@@ -21,66 +20,65 @@ const customHeaderPlugin:Plugin = (editor) => {
     className: 'custom-button',
     label: iconWrapper,
     command: 'save-command',
-    attributes: {
-    }
-  });
+    attributes: {}
+  })
 
   // Add the command
   editor.Commands.add('save-command', {
     run: (editor: Editor): void => {
       // Toggle the right sidebar panel
       const savePanel = editor.Panels.getPanel('save-dialog-panel')
-       
+
       if (savePanel) {
-        editor.Panels.removePanel('save-dialog-panel');
-        editor.Panels.getPanel('views-container').set('visible', true);
-  
-      }else{
-        editor.Panels.getPanel("views-container").set('visible', false);
-         
+        editor.Panels.removePanel('save-dialog-panel')
+        editor.Panels.getPanel('views-container').set('visible', true)
+      } else {
+        editor.Panels.getPanel('views-container').set('visible', false)
+
         // Create main container
-        const aiPanel = document.createElement('div');
-        aiPanel.className = 'ai-panel';
+        const aiPanel = document.createElement('div')
+        aiPanel.className = 'ai-panel'
 
         // Create header
-        const header = document.createElement('div');
-        header.className = 'ai-panel-header';
-        const title = document.createElement('h2');
-        title.textContent = 'AI Generation Content';
-        header.appendChild(title);
+        const header = document.createElement('div')
+        header.className = 'ai-panel-header'
+        const title = document.createElement('h2')
+        title.textContent = 'AI Generation Content'
+        header.appendChild(title)
 
         // Create content container
-        const content = document.createElement('div');
-        content.className = 'ai-panel-content';
+        const content = document.createElement('div')
+        content.className = 'ai-panel-content'
 
         // Create description
-        const description = document.createElement('p');
-        description.className = 'ai-description';
-        description.textContent = 'Once you will apply AI content it will change across all page, you can enhance it with button below';
+        const description = document.createElement('p')
+        description.className = 'ai-description'
+        description.textContent =
+          'Once you will apply AI content it will change across all page, you can enhance it with button below'
 
         // Create Enhanced Content button
-        const enhancedBtn = document.createElement('button');
-        enhancedBtn.className = 'enhanced-button';
-        const enhancedText = document.createElement('span');
-        enhancedText.textContent = 'Enhanced Content';
-        const backspaceIcon = document.createElement('span');
-        backspaceIcon.className = 'backspace-icon';
-        backspaceIcon.textContent = '×';
-        enhancedBtn.append(enhancedText, backspaceIcon);
+        const enhancedBtn = document.createElement('button')
+        enhancedBtn.className = 'enhanced-button'
+        const enhancedText = document.createElement('span')
+        enhancedText.textContent = 'Enhanced Content'
+        const backspaceIcon = document.createElement('span')
+        backspaceIcon.className = 'backspace-icon'
+        backspaceIcon.textContent = '×'
+        enhancedBtn.append(enhancedText, backspaceIcon)
 
         // Create Generate AI Content button
-        const generateBtn = document.createElement('button');
-        generateBtn.className = 'generate-button';
-        const generateText = document.createElement('span');
-        generateText.textContent = 'Generate AI Content';
-        const aiIcon = document.createElement('span');
-        aiIcon.className = 'ai-icon';
-        aiIcon.textContent = '✨';
-        generateBtn.append(generateText, aiIcon);
+        const generateBtn = document.createElement('button')
+        generateBtn.className = 'generate-button'
+        const generateText = document.createElement('span')
+        generateText.textContent = 'Generate AI Content'
+        const aiIcon = document.createElement('span')
+        aiIcon.className = 'ai-icon'
+        aiIcon.textContent = '✨'
+        generateBtn.append(generateText, aiIcon)
 
         // Assemble the content
-        content.append(description, enhancedBtn, generateBtn);
-        aiPanel.append(header, content);
+        content.append(description, enhancedBtn, generateBtn)
+        aiPanel.append(header, content)
 
         editor.Panels.addPanel({
           id: 'save-dialog-panel',
@@ -91,23 +89,22 @@ const customHeaderPlugin:Plugin = (editor) => {
           attributes: {
             class: 'gjs-pn-views-container'
           }
-        });
+        })
 
         // Add click handlers if needed
         enhancedBtn.addEventListener('click', () => {
-          console.log('Enhanced Content clicked');
-        });
+          console.log('Enhanced Content clicked')
+        })
 
         generateBtn.addEventListener('click', () => {
-          console.log('Generate AI Content clicked');
-        });
-
-      } 
+          console.log('Generate AI Content clicked')
+        })
+      }
     }
-  });
+  })
 
   // Add styles to the document head
-  const style = document.createElement('style');
+  const style = document.createElement('style')
   style.innerHTML = `
     .custom-button {
       background-color: #4CAF50;
@@ -119,7 +116,7 @@ const customHeaderPlugin:Plugin = (editor) => {
       justify-content: center;
       transition: opacity 0.3s ease;
     }
-    
+
     .custom-button:hover {
       opacity: 0.8;
     }
@@ -134,9 +131,9 @@ const customHeaderPlugin:Plugin = (editor) => {
       position: absolute;
       background-color: rgba(0, 0, 0, 0.8);
       color: white;
-    
+
       border-radius: 4px;
-    
+
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.3s ease;
@@ -145,7 +142,7 @@ const customHeaderPlugin:Plugin = (editor) => {
     .custom-button:hover::after {
       opacity: 1;
     }
-    
+
     .ai-panel {
   box-sizing: border-box;
   position: absolute;
@@ -234,15 +231,15 @@ const customHeaderPlugin:Plugin = (editor) => {
   height: 24px;
 }
 
-  `;
+  `
 
-  document.head.appendChild(style);
+  document.head.appendChild(style)
 
   // Clean up function
   editor.on('destroy', () => {
-    root.unmount();
-    style.remove();
-  });
-};
+    root.unmount()
+    style.remove()
+  })
+}
 
-export default customHeaderPlugin;
+export default customHeaderPlugin
