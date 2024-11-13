@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
-import grapesjs from 'grapesjs'
+import grapesjs, { Asset } from 'grapesjs'
 import type { Editor } from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
@@ -14,6 +14,7 @@ import { saveLandingPage } from '../_actions/actions'
 import AIPlugin from './AIPlugin/AIPlugin'
 import api from '@/lib/axios'
 import { useBuilder } from '@/providers/builder/builder-provider'
+import { toast } from '@/components/ui/use-toast'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -60,6 +61,204 @@ export default function GrapesEditor({
     })
   }
 
+  const handlePublish = async (
+    subdomain: string,
+    environment: 'staging' | 'production'
+  ) => {
+    if (!editorRef.current) return null
+
+    try {
+      const html = editorRef.current.getHtml() || ''
+      const css = editorRef.current.getCss() || ''
+      const js = editorRef.current.getJs() || ''
+      const assets = editorRef.current.Assets.getAll().map((asset: Asset) => ({
+        url: asset.get('src'),
+        type: asset.get('type')
+      }))
+
+      const formData = new FormData()
+      formData.append(
+        'html',
+        new Blob([html], { type: 'text/html' }),
+        'index.html'
+      )
+      formData.append('css', new Blob([css], { type: 'text/css' }), 'style.css')
+      formData.append(
+        'javascript',
+        new Blob([js], { type: 'application/javascript' }),
+        'script.js'
+      )
+      formData.append(
+        'assets',
+        new Blob([JSON.stringify(assets)], { type: 'application/json' }),
+        'assets.json'
+      )
+      formData.append('subdomain', subdomain.trim())
+      formData.append('environment', environment)
+
+      // Handle asset files
+      const assetPromises = assets.map(
+        async (asset: { url: string; type: string }) => {
+          if (asset.url) {
+            try {
+              const response = await fetch(asset.url)
+              const blob = await response.blob()
+              const filename = asset.url.split('/').pop()
+              formData.append('asset_files', blob, filename)
+            } catch (error) {
+              console.error('Error downloading asset:', error)
+            }
+          }
+        }
+      )
+
+      await Promise.all(assetPromises)
+
+      const response = await api.post('/api/publish', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      })
+
+      return response.data.url
+    } catch (error) {
+      console.error(`Error publishing to ${environment}:`, error)
+      throw error
+    }
+  }
+
+  const setupPublishPanelListeners = (editor: Editor) => {
+    // Get all button and input elements
+    const stagingBtn = editor
+      .getContainer()
+      ?.querySelector('#publish-staging-btn')
+    const stagingPreviewBtn = editor
+      .getContainer()
+      ?.querySelector('#preview-staging-btn')
+    const productionBtn = editor
+      .getContainer()
+      ?.querySelector('#publish-production-btn')
+    const productionPreviewBtn = editor
+      .getContainer()
+      ?.querySelector('#preview-production-btn')
+    const stagingDomainInput = editor
+      .getContainer()
+      ?.querySelector('#staging-domain') as HTMLInputElement
+    const productionDomainInput = editor
+      .getContainer()
+      ?.querySelector('#production-domain') as HTMLInputElement
+
+    // Track published URLs for both environments
+    const publishedUrls = {
+      staging: null as string | null,
+      production: null as string | null
+    }
+
+    // Handle staging publish
+    if (stagingBtn) {
+      stagingBtn.addEventListener('click', async () => {
+        const subdomain = stagingDomainInput?.value
+        if (!subdomain?.trim()) {
+          toast({
+            variant: 'destructive',
+            description: 'Please enter a staging domain'
+          })
+          return
+        }
+
+        try {
+          publishedUrls.staging = await handlePublish(subdomain, 'staging')
+          if (publishedUrls.staging) {
+            toast({
+              variant: 'default',
+              description: 'Published to staging successfully!'
+            })
+          }
+        } catch (error) {
+          console.error('Staging publish error:', error)
+          toast({
+            variant: 'destructive',
+            description: 'Failed to publish to staging'
+          })
+        }
+      })
+    }
+
+    // Handle production publish
+    if (productionBtn) {
+      productionBtn.addEventListener('click', async () => {
+        const subdomain = productionDomainInput?.value
+        if (!subdomain?.trim()) {
+          toast({
+            variant: 'destructive',
+            description: 'Please enter a production domain'
+          })
+          return
+        }
+
+        try {
+          publishedUrls.production = await handlePublish(
+            subdomain,
+            'production'
+          )
+          if (publishedUrls.production) {
+            toast({
+              variant: 'default',
+              description: 'Published to production successfully!'
+            })
+          }
+        } catch (error) {
+          console.error('Production publish error:', error)
+          toast({
+            variant: 'destructive',
+            description: 'Failed to publish to production'
+          })
+        }
+      })
+    }
+
+    // Handle staging preview
+    if (stagingPreviewBtn) {
+      stagingPreviewBtn.addEventListener('click', () => {
+        if (publishedUrls.staging) {
+          window.open(publishedUrls.staging, '_blank')
+        } else {
+          toast({
+            variant: 'destructive',
+            description: 'Please publish to staging first'
+          })
+        }
+      })
+    }
+
+    // Handle production preview
+    if (productionPreviewBtn) {
+      productionPreviewBtn.addEventListener('click', () => {
+        if (publishedUrls.production) {
+          window.open(publishedUrls.production, '_blank')
+        } else {
+          toast({
+            variant: 'destructive',
+            description: 'Please publish to production first'
+          })
+        }
+      })
+    }
+
+    // Add input validation for both domains
+    const setupDomainInput = (input: HTMLInputElement) => {
+      if (!input) return
+
+      input.addEventListener('input', e => {
+        const target = e.target as HTMLInputElement
+        target.value = target.value.replace(/[^a-zA-Z0-9-]/g, '-')
+      })
+    }
+
+    setupDomainInput(stagingDomainInput)
+    setupDomainInput(productionDomainInput)
+  }
+
   useEffect(() => {
     if (!window || editorRef.current) return
 
@@ -71,6 +270,8 @@ export default function GrapesEditor({
     }
 
     function initEditor() {
+      if (!window || editorRef.current) return
+
       const container = document.getElementById('gjs')
       if (!container) return
 
@@ -201,8 +402,9 @@ export default function GrapesEditor({
                     <div class="relative">
                       <input 
                         type="text" 
-                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-gray-900"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-slate-900"
                         placeholder="your-site"
+                        id="staging-domain"
                       />
                       <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">.waltz-io</span>
                     </div>
@@ -211,16 +413,16 @@ export default function GrapesEditor({
 
                   <div className="flex flex-col gap-2 w-full">
                     <button
-                      id="publish-site-btn"
+                      id="publish-staging-btn"
                       class="mb-2 w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
                     >
-                      Publish Site
+                      Publish to Staging
                     </button>
                     <button
-                      id="view-site-btn"
+                      id="preview-staging-btn"
                       class="w-full bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
                     >
-                      View Published Site
+                      View Staging Site
                     </button>
                   </div>
                 </div>
@@ -234,8 +436,9 @@ export default function GrapesEditor({
                     <div class="relative">
                       <input 
                         type="text" 
-                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-gray-900"
+                        class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-slate-900"
                         placeholder="your-site"
+                        id="production-domain"
                       />
                       <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">.waltz-io</span>
                     </div>
@@ -244,29 +447,152 @@ export default function GrapesEditor({
 
                   <div className="flex flex-col gap-2 w-full">
                     <button
-                      id="publish-site-btn"
+                      id="publish-production-btn"
                       class="mb-2 w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
                     >
-                      Publish Site
+                      Publish to Production
                     </button>
                     <button
-                      id="view-site-btn"
+                      id="preview-production-btn"
                       class="w-full bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
                     >
-                      View Published Site
+                      View Production Site
                     </button>
                   </div>
                 </div>
               `
               viewsContainer.appendChild(publishPanel)
 
-              // Add input validation
+              // Add input validation and event listeners
               const inputs = publishPanel.querySelectorAll('input')
               inputs.forEach(input => {
                 input.addEventListener('input', e => {
                   const target = e.target as HTMLInputElement
                   target.value = target.value.replace(/[^a-zA-Z0-9-]/g, '-')
                 })
+              })
+
+              // Add publish and preview functionality
+              const publishStagingBtn = publishPanel.querySelector(
+                '#publish-staging-btn'
+              )
+              const viewStagingBtn =
+                publishPanel.querySelector('#view-staging-btn')
+              const publishProductionBtn = publishPanel.querySelector(
+                '#publish-production-btn'
+              )
+              const viewProductionBtn = publishPanel.querySelector(
+                '#view-production-btn'
+              )
+
+              publishStagingBtn?.addEventListener('click', async () => {
+                const domain = (
+                  document.querySelector('#staging-domain') as HTMLInputElement
+                ).value
+                if (!domain) {
+                  toast({
+                    variant: 'destructive',
+                    description: 'Please enter a domain name'
+                  })
+                  return
+                }
+
+                try {
+                  const html = editor.getHtml()
+                  const css = editor.getCss()
+                  const js = editor.getJs()
+
+                  await api.post('/api/publish', {
+                    html,
+                    css,
+                    js,
+                    domain,
+                    environment: 'staging',
+                    landingPageId
+                  })
+
+                  toast({
+                    variant: 'default',
+                    description: 'Published to staging successfully!'
+                  })
+                } catch (error) {
+                  console.error('Publishing error:', error)
+                  toast({
+                    variant: 'destructive',
+                    description: 'Failed to publish to staging'
+                  })
+                }
+              })
+
+              publishProductionBtn?.addEventListener('click', async () => {
+                const domain = (
+                  document.querySelector(
+                    '#production-domain'
+                  ) as HTMLInputElement
+                ).value
+                if (!domain) {
+                  toast({
+                    variant: 'destructive',
+                    description: 'Please enter a domain name'
+                  })
+                  return
+                }
+
+                try {
+                  const html = editor.getHtml()
+                  const css = editor.getCss()
+                  const js = editor.getJs()
+
+                  await api.post('/api/publish', {
+                    html,
+                    css,
+                    js,
+                    domain,
+                    environment: 'production',
+                    landingPageId
+                  })
+
+                  toast({
+                    variant: 'default',
+                    description: 'Published to production successfully!'
+                  })
+                } catch (error) {
+                  console.error('Publishing error:', error)
+                  toast({
+                    variant: 'destructive',
+                    description: 'Failed to publish to production'
+                  })
+                }
+              })
+
+              viewStagingBtn?.addEventListener('click', () => {
+                const domain = (
+                  document.querySelector('#staging-domain') as HTMLInputElement
+                ).value
+                if (domain) {
+                  window.open(`https://${domain}.waltz-io`, '_blank')
+                } else {
+                  toast({
+                    variant: 'destructive',
+                    description: 'Please enter a domain name first'
+                  })
+                }
+              })
+
+              viewProductionBtn?.addEventListener('click', () => {
+                const domain = (
+                  document.querySelector(
+                    '#production-domain'
+                  ) as HTMLInputElement
+                ).value
+                if (domain) {
+                  window.open(`https://${domain}.waltz-io`, '_blank')
+                } else {
+                  toast({
+                    variant: 'destructive',
+                    description: 'Please enter a domain name first'
+                  })
+                }
               })
             }
           },
@@ -317,6 +643,8 @@ export default function GrapesEditor({
           autoSave()
         }
       )
+
+      setupPublishPanelListeners(editor)
     }
 
     return () => {
