@@ -1,0 +1,53 @@
+/* App.css */
+
+/* General styling */
+.App {
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
+
+/* Sticky note block styling */
+.sticky-note {
+  padding: 10px;
+  background-color: #ffeb3b;
+  color: #333;
+  border: 1px solid #ccc;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+  border-radius: 8px;
+  cursor: move;
+}
+
+/* Sidebar blocks */
+#blocks {
+  padding: 10px;
+  background-color: #f5f5f5;
+  border-right: 1px solid #ddd;
+}
+
+/* Editor canvas with a border */
+#editor {
+  border: 2px dashed #ddd;
+  margin-top: 10px;
+  height: 600px;
+  width: 100%;
+  background-color: #fafafa;
+  position: relative;
+}
+
+/* Publish button styling */
+button {
+  background-color: #4CAF50;
+  color: white;
+  padding: 10px 20px;
+  margin-top: 20px;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 5px;
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background-color: #45a049;
+}
