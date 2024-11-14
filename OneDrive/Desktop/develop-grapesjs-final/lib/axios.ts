@@ -1,171 +1,120 @@
-/* eslint-disable no-useless-catch */
-import { createClient } from "@/utils/supabase/client";
-import axios from "axios";
+import axios, { AxiosError } from 'axios'
 
-// Create axios instance with default config
 const api = axios.create({
-    baseURL: "https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/api",
-    timeout: 10000,
-    headers: {
-        "Content-Type": "application/json",
-    },
-});
+  baseURL: 'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod',
+  timeout: 30000,
+  headers: {
+    'Content-Type': 'application/json'
+  }
+})
 
-// Request interceptor
+// Add request interceptor with better error handling
 api.interceptors.request.use(
-    async (config) => {
-        // Get token from localStorage
-        const token = localStorage.getItem("token");
-
-        // If token exists, add it to headers
-        if (!token) {
-            const supabase = createClient();
-            const supabaseToken = (await supabase.auth.getSession()).data.session?.access_token;
-            localStorage.setItem("token", supabaseToken || "");
-        }
-        config.headers.Authorization = `Bearer ${localStorage.getItem("token")}`;
-
-        return config;
-    },
-    (error) => {
-        return Promise.reject(error);
+  config => {
+    const token = localStorage.getItem('access_token')
+    if (!token) {
+      throw new Error('No authentication token found')
     }
-);
+    config.headers.Authorization = `Bearer ${token}`
+    return config
+  },
+  error => {
+    console.error('Request interceptor error:', error)
+    return Promise.reject(error)
+  }
+)
 
-// Response interceptor
+// Add response interceptor with better timeout handling
 api.interceptors.response.use(
-    (response) => {
-        return response;
-    },
-    async (error) => {
-        const originalRequest = error.config;
-
-        // Handle 403 Invalid tokens
-        if (error.status === 403 && !originalRequest._retry) {
-            originalRequest._retry = true;
-            const supabase = createClient();
-            try {
-                // Attempt to refresh token
-                const refreshToken = (await supabase.auth.getSession()).data.session?.refresh_token;
-                if (!refreshToken) {
-
-                }
-                const { data: { session } } = await supabase.auth.refreshSession({
-                    refresh_token: refreshToken || ""
-                });
-
-                if (session?.access_token) {
-                    localStorage.setItem("token", session.access_token);
-                    api.defaults.headers.Authorization = `Bearer ${session?.access_token}`;
-                    return api(originalRequest);
-                }
-            } catch (refreshError) {
-                // Handle refresh token failure
-                localStorage.removeItem("token");
-                localStorage.removeItem("refreshToken");
-                window.location.href = "/agency/signup";
-                return Promise.reject(refreshError);
-            }
-        }
-
-        // Handle other errors
-        const errorMessage = error.response?.data?.message || "An error occurred";
-        console.error("API Error:", errorMessage);
-        return Promise.reject(error);
+  response => response,
+  (error: AxiosError) => {
+    if (error.code === 'ECONNABORTED') {
+      console.error('Request timed out:', {
+        url: error.config?.url,
+        method: error.config?.method,
+        timeout: error.config?.timeout
+      })
+      throw new Error('Request timed out. Please try again.')
     }
-);
 
-// API methods
-// export const apiService = {
-//   // GET request
-//   get: async (url, params = {}) => {
-//     try {
-//       return await api.get(url, { params });
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
+    // Handle specific publish/preview errors
+    if (
+      error.response?.status === 400 &&
+      error.config?.url?.includes('publish-template')
+    ) {
+      throw new Error(
+        'Invalid publishing request. Please check your domain name.'
+      )
+    }
 
-//   // POST request
-//   post: async (url, data = {}, config = {}) => {
-//     try {
-//       return await api.post(url, data, config);
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
+    if (
+      error.response?.status === 404 &&
+      error.config?.url?.includes('preview')
+    ) {
+      throw new Error('Preview not available. Please publish the site first.')
+    }
 
-//   // PUT request
-//   put: async (url, data = {}) => {
-//     try {
-//       return await api.put(url, data);
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
+    console.error('API Error:', {
+      status: error.response?.status,
+      data: error.response?.data,
+      config: error.config
+    })
+    return Promise.reject(error)
+  }
+)
 
-//   // PATCH request
-//   patch: async (url, data = {}) => {
-//     try {
-//       return await api.patch(url, data);
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
+export const publishSite = async (
+  projectData: Record<string, unknown>,
+  subdomain: string
+): Promise<{ url: string }> => {
+  try {
+    const response = await api.post('/publish-template', {
+      projectData,
+      subdomain: subdomain.trim()
+    })
 
-//   // DELETE request
-//   delete: async (url) => {
-//     try {
-//       return await api.delete(url);
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
+    if (!response.data) {
+      throw new Error('No response from publish endpoint')
+    }
 
-//   // Upload file
-//   upload: async (url, file, onUploadProgress = () => {}) => {
-//     const formData = new FormData();
-//     formData.append("file", file);
+    return response.data
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.error('Publishing error:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status
+      })
+      throw new Error(error.response?.data?.message || 'Failed to publish site')
+    }
 
-//     try {
-//       return await api.post(url, formData, {
-//         headers: {
-//           "Content-Type": "multipart/form-data",
-//         },
-//         onUploadProgress: (progressEvent) => {
-//           const percentCompleted = Math.round(
-//             (progressEvent.loaded * 100) / progressEvent.total
-//           );
-//           onUploadProgress(percentCompleted);
-//         },
-//       });
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
+    console.error('Unexpected error:', error)
+    throw new Error('An unexpected error occurred while publishing')
+  }
+}
 
-//   // Download file
-//   download: async (url, filename) => {
-//     try {
-//       const response = await api.get(url, {
-//         responseType: "blob",
-//       });
+export const previewSite = async (domain: string): Promise<{ url: string }> => {
+  try {
+    const response = await api.get(`/preview/${domain.trim()}`)
 
-//       const blob = new Blob([response], { type: response.type });
-//       const downloadUrl = window.URL.createObjectURL(blob);
-//       const link = document.createElement("a");
-//       link.href = downloadUrl;
-//       link.download = filename;
-//       document.body.appendChild(link);
-//       link.click();
-//       link.remove();
-//       window.URL.revokeObjectURL(downloadUrl);
+    if (!response.data) {
+      throw new Error('No response from preview endpoint')
+    }
 
-//       return response;
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
-// };
+    return response.data
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.error('Preview error:', {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status
+      })
+      throw new Error(error.response?.data?.message || 'Failed to preview site')
+    }
 
-export default api;
+    console.error('Unexpected error:', error)
+    throw new Error('An unexpected error occurred while previewing')
+  }
+}
+
+export default api

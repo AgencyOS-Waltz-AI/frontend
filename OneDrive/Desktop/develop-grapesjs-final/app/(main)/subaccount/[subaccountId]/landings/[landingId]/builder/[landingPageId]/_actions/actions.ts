@@ -15,7 +15,7 @@ export async function saveLandingPage(landingPageId: string, content: string) {
     })
     return { success: true, data: updatedPage }
   } catch (error) {
-    console.error('Error saving landing page:', error)
-    return { success: false, error }
+    console.error(`Error saving landing page ${landingPageId}:`, error)
+    return { success: false, error: 'Could not save the landing page data.' }
   }
 }
