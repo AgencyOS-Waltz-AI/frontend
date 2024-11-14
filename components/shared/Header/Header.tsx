@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import logo from '@/public/images/logo.jpg'
+import logo from '@/public/images/WaltzAiLogo.png'
 import { ChevronDown } from 'lucide-react'
 import { createClient } from '@/utils/supabase/server'
 import HeaderAuthControls from './HeaderAuthControls'
@@ -13,16 +13,18 @@ export default async function BuilderHeader() {
     data: { user }
   } = await supabase.auth.getUser()
 
+  // console.log("user",user)
   return (
+  
     <div className='flex justify-between border-b p-6'>
       <div className='flex flex-shrink-0 items-center'>
         <Link href='/'>
           <Image
             src={logo.src}
-            alt='Logo'
-            width={200}
-            height={48}
-            className='rounded-lg'
+            alt='Waltz AI'
+            width={108}
+            height={40}
+       className='w-[108px] h-[40px] md:w-[150px] md:h-[56px]'
           />
         </Link>
       </div>
@@ -36,5 +38,6 @@ export default async function BuilderHeader() {
       </div>
       {user ? <HeaderAuthControls /> : <HeaderGuestControls />}
     </div>
+  
   )
 }

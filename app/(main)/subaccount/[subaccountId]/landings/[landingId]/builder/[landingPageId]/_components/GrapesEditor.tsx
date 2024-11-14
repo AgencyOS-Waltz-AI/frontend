@@ -37,15 +37,29 @@ export default function GrapesEditor({
           fetchAlreadyGenerated: false
         })
       ])
-      const aiData = res.data
+      const aiData = res?.data
+      
+   
       landingPageDetails.aiContentJson = aiData?.aiContentJson
-      /* eslint-disable @typescript-eslint/no-explicit-any */
+    
+
+      if (editorRef.current) {
+        editorRef.current.setComponents(aiData?.aiContentJson.components || []);
+        editorRef.current.setStyle(aiData?.aiContentJson.styles || []);
+    }
+      dispatch({
+        type: 'LOAD_DATA',
+        payload: {
+          elements: aiData?.aiContentJson,
+          withLive: false
+        }
+      })
     } catch (error: any) {
       console.log(error?.message)
     }
   }
 
-  const switchToAiContent = async () => {
+  const switchToAiContent =  () => {
     const toggler = !aiContentToggler
     setaiContentToggler(() => !aiContentToggler)
     dispatch({
