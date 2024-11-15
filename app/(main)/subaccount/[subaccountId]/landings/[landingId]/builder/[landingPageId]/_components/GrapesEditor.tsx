@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef,useState } from 'react'
+import React, { useEffect, useRef } from 'react'
 import grapesjs from 'grapesjs'
 import type { Editor } from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
@@ -13,7 +13,6 @@ import debounce from 'lodash/debounce'
 import { saveLandingPage } from '../_actions/actions'
 import AIPlugin from './AIPlugin/AIPlugin'
 import api from '@/lib/axios'
-import { useBuilder } from '@/providers/builder/builder-provider'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -26,52 +25,28 @@ export default function GrapesEditor({
   landingPageDetails
 }: GrapesEditorProps) {
   const editorRef = useRef<Editor | null>(null)
-  const [aiContentToggler, setaiContentToggler] = useState(false)
-  const {  dispatch } = useBuilder()
 
-  const createEnhancedContent = async () => {
+  const createEnhancedContent = async (prompt: string) => {
     try {
       const [res] = await Promise.all([
         api.post('/landing-page/generate', {
           landingPageId: landingPageDetails.landingPageId,
-          fetchAlreadyGenerated: false
+          fetchAlreadyGenerated: false,
+          prompt
         })
       ])
+
       const aiData = res?.data
-      
-   
+
       landingPageDetails.aiContentJson = aiData?.aiContentJson
-    
 
       if (editorRef.current) {
-        editorRef.current.setComponents(aiData?.aiContentJson.components || []);
-        editorRef.current.setStyle(aiData?.aiContentJson.styles || []);
-    }
-      dispatch({
-        type: 'LOAD_DATA',
-        payload: {
-          elements: aiData?.aiContentJson,
-          withLive: false
-        }
-      })
+        editorRef.current.setComponents(aiData?.aiContentJson.components || [])
+        editorRef.current.setStyle(aiData?.aiContentJson.styles || [])
+      }
     } catch (error: any) {
       console.log(error?.message)
     }
-  }
-
-  const switchToAiContent =  () => {
-    const toggler = !aiContentToggler
-    setaiContentToggler(() => !aiContentToggler)
-    dispatch({
-      type: 'LOAD_DATA',
-      payload: {
-        /* eslint-disable @typescript-eslint/no-explicit-any */
-        elements: toggler
-          ? (landingPageDetails.aiContentJson as any)
-          : JSON.parse(landingPageDetails.content || '[]'),
-        withLive: false
-      }
-    })
   }
 
   useEffect(() => {
@@ -115,7 +90,7 @@ export default function GrapesEditor({
           presetNewsletter,
           gjsForms,
           plugin,
-          (editor) => AIPlugin(editor, { createEnhancedContent ,switchToAiContent}) 
+          editor => AIPlugin(editor, { createEnhancedContent })
         ],
         pluginsOpts: {
           'grapesjs-preset-webpage': {

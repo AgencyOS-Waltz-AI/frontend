@@ -2,7 +2,7 @@ import type { Editor } from 'grapesjs'
 import { PANEL_ID, AI_BUTTON_ID, VIEWS_CONTAINER } from './AIConstants'
 import { createAIPanel } from './AIPanel'
 
-export const registerAICommand =(createEnhancedContent: () => Promise<void>,switchToAiContent: () => Promise<void>) =>  {
+export const registerAICommand =(createEnhancedContent: () => Promise<void>) =>  {
   
   return {
     run: function (editor: Editor)  {
@@ -12,7 +12,7 @@ export const registerAICommand =(createEnhancedContent: () => Promise<void>,swit
       if (!savePanel) {
         button.set('active', true)
         
-        const aiPanel = createAIPanel(createEnhancedContent,switchToAiContent)
+        const aiPanel = createAIPanel(createEnhancedContent)
 
         editor.Panels.addPanel({
           id: PANEL_ID,
