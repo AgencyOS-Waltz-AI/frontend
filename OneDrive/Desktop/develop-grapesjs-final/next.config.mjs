@@ -30,6 +30,11 @@ const nextConfig = {
         hostname: 'ogynjtpkjmuesfhvzluk.supabase.co'
       }
     ]
+  },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '4mb'
+    }
   }
 }
 

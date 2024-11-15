@@ -4,14 +4,14 @@ import TextComponent from './text'
 import Container from './container'
 import VideoComponent from './video'
 import LinkComponent from './link-component'
-import ContactFormComponent from './contact-form-component'
+// import ContactFormComponent from './contact-form-component'
 // import Checkout from './checkout'
 import ListComponent from './list'
 import HeadingComponent from './heading'
-import ButtonComponent from './button-component'
+// import ButtonComponent from './button-component'
 import ImageComponent from './image'
 import AudioComponent from './audio'
-import ScriptComponent from './script-component'
+// import ScriptComponent from './script-component'
 
 type Props = {
   element: BuilderElement
@@ -19,13 +19,13 @@ type Props = {
 
 const Recursive = ({ element }: Props) => {
   switch (element.type) {
-    case 'button':
-      return (
-        <ButtonComponent
-          element={element}
-          data-testid={`button-component-${element.id}`}
-        />
-      )
+    // case 'button':
+    //   return (
+    //     <ButtonComponent
+    //       element={element}
+    //       data-testid={`button-component-${element.id}`}
+    //     />
+    //   )
     case 'text':
       return (
         <TextComponent
@@ -75,20 +75,20 @@ const Recursive = ({ element }: Props) => {
           data-testid={`image-component-${element.id}`}
         />
       )
-    case 'contactForm':
-      return (
-        <ContactFormComponent
-          element={element}
-          data-testid={`contactform-component-${element.id}`}
-        />
-      )
-    case 'script':
-      return (
-        <ScriptComponent
-          element={element}
-          data-testid={`script-component-${element.id}`}
-        />
-      )
+    // case 'contactForm':
+    //   return (
+    //     <ContactFormComponent
+    //       element={element}
+    //       data-testid={`contactform-component-${element.id}`}
+    //     />
+    //   )
+    // case 'script':
+    //   return (
+    //     <ScriptComponent
+    //       element={element}
+    //       data-testid={`script-component-${element.id}`}
+    //     />
+    //   )
     // case 'paymentForm':
     //   return <Checkout element={element} data-testid={`checkout-component-${element.id}`} />
     case '2Col':

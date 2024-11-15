@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
@@ -12,7 +13,7 @@ import presetNewsletter from 'grapesjs-preset-newsletter'
 import debounce from 'lodash/debounce'
 import { saveLandingPage } from '../_actions/actions'
 import AIPlugin from './AIPlugin/AIPlugin'
-import api, { publishSite, previewSite as fetchPreviewSite } from '@/lib/axios'
+import api from '@/lib/axios'
 import { useBuilder } from '@/providers/builder/builder-provider'
 import { toast } from '@/components/ui/use-toast'
 
@@ -31,64 +32,39 @@ export default function GrapesEditor({
   const [aiContentToggler, setaiContentToggler] = useState(false)
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null)
   const { dispatch } = useBuilder()
-
-  const createEnhancedContent = async () => {
-    try {
-      const [res] = await Promise.all([
-        api.post('/landing-page/generate', {
-          landingPageId: landingPageDetails.landingPageId,
-          fetchAlreadyGenerated: false
-        })
-      ])
-      const aiData = res.data
-      landingPageDetails.aiContentJson = aiData?.aiContentJson
-      /* eslint-disable @typescript-eslint/no-explicit-any */
-    } catch (error: any) {
-      console.log(error?.message)
-    }
-  }
-
-  const switchToAiContent = async () => {
-    const toggler = !aiContentToggler
-    setaiContentToggler(() => !aiContentToggler)
-    dispatch({
-      type: 'LOAD_DATA',
-      payload: {
-        /* eslint-disable @typescript-eslint/no-explicit-any */
-        elements: toggler
-          ? (landingPageDetails.aiContentJson as any)
-          : JSON.parse(landingPageDetails.content || '[]'),
-        withLive: false
-      }
-    })
-  }
-
-  const setupPublishPanelListeners = (editor: Editor) => {
-    // const stagingBtn = editor
-    //   .getContainer()
-    //   ?.querySelector('#publish-staging-btn')
-    // const stagingPreviewBtn = editor
-    //   .getContainer()
-    //   ?.querySelector('#preview-staging-btn')
-    const stagingDomainInput = editor
-      .getContainer()
-      ?.querySelector('#staging-domain') as HTMLInputElement
-
-    // Add input validation for domains
-    const setupDomainInput = (input: HTMLInputElement) => {
-      if (!input) return
-
-      input.addEventListener('input', e => {
-        const target = e.target as HTMLInputElement
-        target.value = target.value.replace(/[^a-zA-Z0-9-]/g, '-')
-      })
-    }
-
-    setupDomainInput(stagingDomainInput)
-  }
+  // const [subdomain, setSubdomain] = useState('')
 
   useEffect(() => {
     if (!window || editorRef.current) return
+
+    const createEnhancedContent = async () => {
+      try {
+        const [res] = await Promise.all([
+          api.post('/landing-page/generate', {
+            landingPageId: landingPageDetails.landingPageId,
+            fetchAlreadyGenerated: false
+          })
+        ])
+        const aiData = res.data
+        landingPageDetails.aiContentJson = aiData?.aiContentJson
+      } catch (error: any) {
+        console.log(error?.message)
+      }
+    }
+
+    const switchToAiContent = async () => {
+      const toggler = !aiContentToggler
+      setaiContentToggler(() => !aiContentToggler)
+      dispatch({
+        type: 'LOAD_DATA',
+        payload: {
+          elements: toggler
+            ? (landingPageDetails.aiContentJson as any)
+            : JSON.parse(landingPageDetails.content || '[]'),
+          withLive: false
+        }
+      })
+    }
 
     function initEditor() {
       // Prevent multiple initializations
@@ -155,8 +131,25 @@ export default function GrapesEditor({
               clearProperties: true
             }
           },
-          'grapesjs-plugin-forms': (editor: Editor) => gjsForms(editor, {}),
-          'grapesjs-tailwind': {}
+          'grapesjs-plugin-forms': () => ({}),
+          'grapesjs-tailwind': {
+            // Tailwind plugin options
+            utility: true, // Enable utility classes
+            prefixClasses: false, // Don't prefix Tailwind classes
+            // Add Tailwind config
+            config: {
+              prefix: '',
+              important: true,
+              separator: ':'
+            },
+            // Include basic Tailwind components
+            blocks: {
+              // Enable basic Tailwind blocks
+              utility: true,
+              text: true,
+              layout: true
+            }
+          }
         }
       })
 
@@ -289,12 +282,34 @@ export default function GrapesEditor({
 
                 try {
                   const projectData = editor.getProjectData()
-                  console.log('Publishing with data:', { projectData, domain })
+                  console.log('Publishing - Project Data:', projectData)
 
-                  const result = await publishSite(projectData, domain)
-                  console.log('Publish result:', result)
+                  toast({
+                    variant: 'default',
+                    description: 'Publishing to staging...'
+                  })
 
+                  const response = await fetch(
+                    'https://a002-39-37-174-20.ngrok-free.app/api/template/publish-template',
+                    {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json'
+                      },
+                      body: JSON.stringify({
+                        projectData,
+                        subdomain: domain.trim()
+                      })
+                    }
+                  )
+
+                  if (!response.ok) {
+                    throw new Error('Failed to publish template')
+                  }
+
+                  const result = await response.json()
                   if (result?.url) {
+                    console.log('Published URL:', result.url)
                     setPublishedUrl(result.url)
                     toast({
                       variant: 'default',
@@ -303,20 +318,19 @@ export default function GrapesEditor({
                   }
                 } catch (error) {
                   console.error('Publishing failed:', error)
-                  const errorMessage =
-                    error instanceof Error
-                      ? error.message
-                      : 'Failed to publish to staging'
                   toast({
                     variant: 'destructive',
-                    description: errorMessage
+                    description:
+                      error instanceof Error
+                        ? error.message
+                        : 'Failed to publish to staging'
                   })
                 }
               })
             }
 
             if (viewStagingBtn) {
-              viewStagingBtn.addEventListener('click', async () => {
+              const handleViewClick = () => {
                 const domain = (
                   document.querySelector('#staging-domain') as HTMLInputElement
                 ).value
@@ -329,22 +343,48 @@ export default function GrapesEditor({
                 }
 
                 if (publishedUrl) {
-                  window.open(publishedUrl, '_blank')
-                } else {
+                  console.log('Opening preview URL:', publishedUrl)
                   try {
-                    const previewData = await fetchPreviewSite(domain)
-                    if (previewData?.url) {
-                      window.open(previewData.url, '_blank')
+                    const newWindow = window.open(
+                      publishedUrl,
+                      '_blank',
+                      'noopener,noreferrer'
+                    )
+                    if (!newWindow) {
+                      toast({
+                        variant: 'destructive',
+                        description:
+                          'Pop-up was blocked. Please allow pop-ups for this site.'
+                      })
                     }
-                  } catch (error: any) {
-                    console.error('Previewing failed:', error)
+                  } catch (error) {
+                    console.error('Error opening preview:', error)
                     toast({
                       variant: 'destructive',
-                      description: error.message || 'Failed to preview site'
+                      description: 'Failed to open preview. Please try again.'
                     })
                   }
+                } else {
+                  toast({
+                    variant: 'destructive',
+                    description: 'Please publish the site first'
+                  })
                 }
-              })
+              }
+
+              // Cast to HTMLElement to access dataset
+              const viewStagingBtnElement = viewStagingBtn as HTMLElement
+              viewStagingBtnElement.addEventListener('click', handleViewClick)
+
+              // Store the handler reference directly
+              const cleanup = () => {
+                viewStagingBtnElement.removeEventListener(
+                  'click',
+                  handleViewClick
+                )
+              }
+
+              return cleanup
             }
           },
           stop: function (editor: Editor) {
@@ -393,8 +433,6 @@ export default function GrapesEditor({
           autoSave()
         }
       )
-
-      setupPublishPanelListeners(editor)
     }
 
     if (document.readyState === 'complete') {
@@ -409,23 +447,40 @@ export default function GrapesEditor({
 
     return () => {
       if (editorRef.current) {
-        // Clean up event listeners
-        const publishBtn = editorRef.current
-          .getContainer()
-          ?.querySelector('#publish-staging-btn')
-        const previewBtn = editorRef.current
-          .getContainer()
-          ?.querySelector('#preview-staging-btn')
+        const container = editorRef.current.getContainer()
+        const viewStagingBtn = container?.querySelector(
+          '#preview-staging-btn'
+        ) as HTMLElement | null
+        const publishStagingBtn = container?.querySelector(
+          '#publish-staging-btn'
+        ) as HTMLElement | null
 
-        publishBtn?.removeEventListener('click', () => {})
-        previewBtn?.removeEventListener('click', () => {})
+        if (viewStagingBtn) {
+          const handleViewClick = viewStagingBtn.onclick
+          if (handleViewClick) {
+            viewStagingBtn.removeEventListener('click', handleViewClick)
+          }
+        }
+
+        if (publishStagingBtn) {
+          const handlePublishClick = publishStagingBtn.onclick
+          if (handlePublishClick) {
+            publishStagingBtn.removeEventListener('click', handlePublishClick)
+          }
+        }
 
         editorRef.current.destroy()
         editorRef.current = null
         isInitialized.current = false
       }
     }
-  }, [landingPageId, landingPageDetails])
+  }, [
+    landingPageId,
+    landingPageDetails,
+    aiContentToggler,
+    dispatch,
+    publishedUrl
+  ])
 
   return (
     <div className='h-full w-full'>

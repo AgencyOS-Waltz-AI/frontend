@@ -30,8 +30,8 @@ import {
   LucideImageDown,
   Pin,
   SquareDashed,
-  History,
-  Loader
+  History
+  // Loader
 } from 'lucide-react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
@@ -97,9 +97,10 @@ const SettingsTab = (props: Props) => {
     left: false,
     right: false
   })
-  const [isLoading, setisLoading] = useState(false);
-  const imageUploaderRef = useRef<HTMLInputElement>(null);
-  const urlRegex = /^(https?:\/\/)/i;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [isLoading, setisLoading] = useState(false)
+  const imageUploaderRef = useRef<HTMLInputElement>(null)
+  const urlRegex = /^(https?:\/\/)/i
 
   // const [showWidthInput, setShowWidthInput] = useState(false)
   // const [showHeightInput, setShowHeightInput] = useState(false)
@@ -151,43 +152,43 @@ const SettingsTab = (props: Props) => {
   const uploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.length) {
       try {
-        setisLoading(true);
+        setisLoading(true)
         const uid = uuid()
-      const file = e.target.files[0]
-      const supabase = createClient()
-      const { data } = await supabase.auth.getUser()
-      const filename = `public/${data?.user?.id}/${file?.type?.split('/')?.[0]}/${file?.name}_${uid}`
-      const { error: uploadError } = await supabase.storage
-        .from('Media')
-        .upload(`${filename}`, file, {
-          cacheControl: '3600'
-        })
+        const file = e.target.files[0]
+        const supabase = createClient()
+        const { data } = await supabase.auth.getUser()
+        const filename = `public/${data?.user?.id}/${file?.type?.split('/')?.[0]}/${file?.name}_${uid}`
+        const { error: uploadError } = await supabase.storage
+          .from('Media')
+          .upload(`${filename}`, file, {
+            cacheControl: '3600'
+          })
 
-      if (!uploadError) {
-        const { data: signedUrlData, error: signedUrlError } =
-          await supabase.storage
-            .from('Media')
-            .createSignedUrl(`${filename}`, 300)
+        if (!uploadError) {
+          const { data: signedUrlData, error: signedUrlError } =
+            await supabase.storage
+              .from('Media')
+              .createSignedUrl(`${filename}`, 300)
 
-        if (!signedUrlError) {
-          dispatch({
-            type: 'UPDATE_ELEMENT',
-            payload: {
-              elementDetails: {
-                ...state.builder.selectedElement,
-                content: {
-                  src: signedUrlData.signedUrl
+          if (!signedUrlError) {
+            dispatch({
+              type: 'UPDATE_ELEMENT',
+              payload: {
+                elementDetails: {
+                  ...state.builder.selectedElement,
+                  content: {
+                    src: signedUrlData.signedUrl
+                  }
                 }
               }
-            }
-          })
-          imageUploaderRef.current!.value = ''
+            })
+            imageUploaderRef.current!.value = ''
+          }
         }
-      }
       } catch (error: any) {
-        console.log(error?.message);
+        console.log(error?.message)
       } finally {
-        setisLoading(false);
+        setisLoading(false)
       }
     }
   }
@@ -214,11 +215,11 @@ const SettingsTab = (props: Props) => {
     // eslint-disable-next-line prefer-const
     let value = e.target.value
 
-    if(styleSettings === "backgroundImage"){
-      if(!urlRegex.test(value) && value) {
-        value = "";
-        e.target.value = "";
-        return;
+    if (styleSettings === 'backgroundImage') {
+      if (!urlRegex.test(value) && value) {
+        value = ''
+        e.target.value = ''
+        return
       }
     }
     const styleObject = {

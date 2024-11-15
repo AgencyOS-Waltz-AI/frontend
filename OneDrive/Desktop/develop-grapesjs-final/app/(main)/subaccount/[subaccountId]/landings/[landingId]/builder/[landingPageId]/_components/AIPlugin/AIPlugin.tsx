@@ -2,12 +2,25 @@ import type { Plugin } from 'grapesjs'
 import { setupAIButton } from './AIButton'
 import './AIPlugin.css'
 
-const AIPlugin: Plugin = (editor, opts: { createEnhancedContent: () => Promise<void>,switchToAiContent: () => Promise<void> }) => {
-  
-  const { createEnhancedContent,switchToAiContent } = opts;
+interface AIPluginConfig {
+  createEnhancedContent: () => Promise<void>
+  switchToAiContent: () => Promise<void>
+}
 
-  const cleanup = setupAIButton(editor,createEnhancedContent,switchToAiContent)
-  
+const defaultConfig: AIPluginConfig = {
+  createEnhancedContent: async () => {},
+  switchToAiContent: async () => {}
+}
+
+const AIPlugin: Plugin<AIPluginConfig> = (editor, opts = defaultConfig) => {
+  const { createEnhancedContent, switchToAiContent } = opts
+
+  const cleanup = setupAIButton(
+    editor,
+    createEnhancedContent,
+    switchToAiContent
+  )
+
   editor.on('destroy', cleanup)
 }
 

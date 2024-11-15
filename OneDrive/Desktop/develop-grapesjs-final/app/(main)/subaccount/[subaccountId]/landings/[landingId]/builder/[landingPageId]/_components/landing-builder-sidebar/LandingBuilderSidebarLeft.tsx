@@ -9,7 +9,7 @@ import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { useBuilder } from '@/providers/builder/builder-provider'
 import clsx from 'clsx'
 import React, { useState } from 'react'
-import ComponentsTab from './tabs/components-tab'
+// import ComponentsTab from './tabs/components-tab'
 import SearchInput from '@/components/shared/SearchInput'
 
 type Props = {
@@ -20,6 +20,7 @@ type Props = {
 const LandingBuilderSidebarLeft = ({ subaccountId }: Props) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { state, dispatch } = useBuilder()
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [searchTerm, setSearchTerm] = useState('')
 
   return (
@@ -44,7 +45,7 @@ const LandingBuilderSidebarLeft = ({ subaccountId }: Props) => {
                 />
               </SheetHeader>
 
-              <ComponentsTab searchTerm={searchTerm} />
+              {/* <ComponentsTab searchTerm={searchTerm} /> */}
             </TabsContent>
           </div>
         </SheetContent>
