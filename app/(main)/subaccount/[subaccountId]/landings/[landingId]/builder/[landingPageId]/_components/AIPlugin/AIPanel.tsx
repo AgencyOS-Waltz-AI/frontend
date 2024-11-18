@@ -1,55 +1,59 @@
-export const createAIPanel = (createEnhancedContent: () => Promise<void>) => {
-  const aiPanel = document.createElement('div')
+export const createAIPanel = (
+  createEnhancedContent: (prompt: string) => Promise<void>
+): HTMLDivElement => {
+  const aiPanel: HTMLDivElement = document.createElement('div')
   aiPanel.className = 'ai-panel'
 
-  const header = createPanelHeader()
-  const content = createPanelContent(createEnhancedContent)
+  const header: HTMLDivElement = createPanelHeader()
+  const content: HTMLDivElement = createPanelContent(createEnhancedContent)
 
   aiPanel.append(header, content)
   return aiPanel
 }
 
-const createPanelHeader = () => {
-  const header = document.createElement('div')
+const createPanelHeader: () => HTMLDivElement = (): HTMLDivElement => {
+  const header: HTMLDivElement = document.createElement('div')
   header.className = 'ai-panel-header'
 
-  const title = document.createElement('h2')
+  const title: HTMLHeadingElement = document.createElement('h2')
   title.textContent = 'AI Generation Content'
 
   header.appendChild(title)
   return header
 }
 
-const createPanelContent = (createEnhancedContent: () => Promise<void>) => {
-  const content = document.createElement('div')
+const createPanelContent = (
+  createEnhancedContent: (prompt: string) => Promise<void>
+): HTMLDivElement => {
+  const content: HTMLDivElement = document.createElement('div')
   content.className = 'ai-panel-content'
 
-  const description = document.createElement('p')
+  const description: HTMLParagraphElement = document.createElement('p')
   description.className = 'ai-description'
   description.textContent =
     'Describe how AI can elevate your landing page content, such as by improving text clarity, generating creative ideas, or tailoring content to your audience.'
 
-  const inputContainer = document.createElement('div')
+  const inputContainer: HTMLDivElement = document.createElement('div')
   inputContainer.className = 'w-full max-w-[268px] mx-auto font-inter'
 
-  const label = document.createElement('label')
+  const label: HTMLLabelElement = document.createElement('label')
   label.className =
     'block font-medium text-sm text-[#DAE5E6] mb-2 text-left xl:text-sm lg:text-xs md:text-[9px] sm:text-[8px] font-semibold'
   label.textContent = 'Enhance Your Content With AI '
 
-  const textarea = createTextarea()
+  const textarea: HTMLTextAreaElement = createTextarea()
 
   inputContainer.append(label, textarea)
 
-  const generateBtn = createButton()
+  const generateBtn: HTMLButtonElement = createButton()
   addButtonListeners(generateBtn, createEnhancedContent, textarea)
 
   content.append(description, inputContainer, generateBtn)
   return content
 }
 
-const createTextarea = () => {
-  const textarea = document.createElement('textarea')
+const createTextarea: () => HTMLTextAreaElement = (): HTMLTextAreaElement => {
+  const textarea: HTMLTextAreaElement = document.createElement('textarea')
 
   textarea.className = `
     w-full
@@ -80,11 +84,11 @@ const createTextarea = () => {
   return textarea
 }
 
-const createButton = () => {
-  const button = document.createElement('button')
+const createButton: () => HTMLButtonElement = (): HTMLButtonElement => {
+  const button: HTMLButtonElement = document.createElement('button')
   button.className = 'generate-button'
 
-  const textSpan = document.createElement('span')
+  const textSpan: HTMLSpanElement = document.createElement('span')
   textSpan.textContent = 'Generate AI Content'
 
   const svgString = `
@@ -93,7 +97,7 @@ const createButton = () => {
       <path d="M16.8352 8.27773C16.2048 6.57409 13.7952 6.57409 13.1648 8.27773L12.2921 10.636C12.0939 11.1716 11.6716 11.5939 11.136 11.7921L8.77773 12.6648C7.07409 13.2952 7.07409 15.7048 8.77773 16.3352L11.136 17.2079C11.6716 17.4061 12.0939 17.8284 12.2921 18.364L13.1648 20.7223C13.7952 22.4259 16.2048 22.4259 16.8352 20.7223L17.7079 18.364C17.9061 17.8284 18.3284 17.4061 18.864 17.2079L21.2223 16.3352C22.9259 15.7048 22.9259 13.2952 21.2223 12.6648L18.864 11.7921C18.3284 11.5939 17.9061 11.1716 17.7079 10.636L16.8352 8.27773Z" fill="white"/>
     </svg>
   `
-  const container = document.createElement('div')
+  const container: HTMLDivElement = document.createElement('div')
   container.innerHTML = svgString
   button.append(textSpan, container.firstElementChild!)
 
@@ -104,8 +108,8 @@ const addButtonListeners = (
   generateBtn: HTMLButtonElement,
   createEnhancedContent: (inputValue: string) => Promise<void>,
   textarea: HTMLTextAreaElement
-) => {
-  generateBtn.addEventListener('click', () => {
+): void => {
+  generateBtn.addEventListener('click', (): void => {
     const textareaValue: string = textarea?.value
 
     createEnhancedContent(textareaValue)

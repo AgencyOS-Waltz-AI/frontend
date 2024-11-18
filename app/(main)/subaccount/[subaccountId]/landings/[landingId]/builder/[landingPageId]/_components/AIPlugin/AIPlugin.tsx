@@ -1,14 +1,18 @@
-import type { Plugin } from 'grapesjs'
+import type { Editor, Plugin, PluginOptions } from 'grapesjs'
 import { setupAIButton } from './AIButton'
 import './AIPlugin.css'
 
-const AIPlugin: Plugin = (
-  editor,
-  opts: { createEnhancedContent: () => Promise<void> }
-): void => {
-  const { createEnhancedContent } = opts
+interface AIPluginOptions extends PluginOptions {
+  createEnhancedContent: (prompt: string) => Promise<void>
+}
 
-  const cleanup = setupAIButton(editor, createEnhancedContent)
+const AIPlugin: Plugin<AIPluginOptions> = (
+  editor: Editor,
+  opts: AIPluginOptions
+): void => {
+  const { createEnhancedContent }: AIPluginOptions = opts
+
+  const cleanup: () => void = setupAIButton(editor, createEnhancedContent)
 
   editor.on('destroy', cleanup)
 }

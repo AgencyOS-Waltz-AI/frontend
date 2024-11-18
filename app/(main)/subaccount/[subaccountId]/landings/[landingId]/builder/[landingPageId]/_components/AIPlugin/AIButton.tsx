@@ -1,15 +1,15 @@
 import React from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, Root } from 'react-dom/client'
 import type { Editor } from 'grapesjs'
 import { AI_BUTTON_ID } from './AIConstants'
 import { registerAICommand } from './AICommands'
 
 export const setupAIButton = (
   editor: Editor,
-  createEnhancedContent: () => Promise<void>
-) => {
-  const iconWrapper = document.createElement('div')
-  const root = createRoot(iconWrapper)
+  createEnhancedContent: (prompt: string) => Promise<void>
+): (() => void) => {
+  const iconWrapper: HTMLDivElement = document.createElement('div')
+  const root: Root = createRoot(iconWrapper)
 
   root.render(
     <svg
@@ -40,5 +40,5 @@ export const setupAIButton = (
     active: false
   })
 
-  return () => root.unmount()
+  return (): void => root.unmount()
 }

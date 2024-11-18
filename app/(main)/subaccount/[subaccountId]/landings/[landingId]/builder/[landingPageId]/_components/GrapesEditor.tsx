@@ -1,8 +1,8 @@
 'use client'
 
 import React, { useEffect, useRef } from 'react'
-import grapesjs from 'grapesjs'
 import type { Editor } from 'grapesjs'
+import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
 import gjsPresetWebpage from 'grapesjs-preset-webpage'
@@ -28,13 +28,11 @@ export default function GrapesEditor({
 
   const createEnhancedContent = async (prompt: string) => {
     try {
-      const [res] = await Promise.all([
-        api.post('/landing-page/generate', {
-          landingPageId: landingPageDetails.landingPageId,
-          fetchAlreadyGenerated: false,
-          prompt
-        })
-      ])
+      const res = await api.post('/landing-page/generate', {
+        landingPageId: landingPageDetails.landingPageId,
+        fetchAlreadyGenerated: false,
+        prompt
+      })
 
       const aiData = res?.data
 
@@ -44,8 +42,12 @@ export default function GrapesEditor({
         editorRef.current.setComponents(aiData?.aiContentJson.components || [])
         editorRef.current.setStyle(aiData?.aiContentJson.styles || [])
       }
-    } catch (error: any) {
-      console.log(error?.message)
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        console.log(error.message)
+      } else {
+        console.log('An unknown error occurred.')
+      }
     }
   }
 
