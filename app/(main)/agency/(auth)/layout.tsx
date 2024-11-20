@@ -2,7 +2,7 @@ import React from 'react'
 import Image from 'next/image'
 import placeholderImage from '@/public/images/landingCardPlaceholder.png'
 import Title from '@/components/ui/Title'
-import Header from '@/components/shared/Header/Header'
+// import Header from '@/components/shared/Header/Header'
 
 export default function AuthLayout({
   children
@@ -11,7 +11,7 @@ export default function AuthLayout({
 }>) {
   return (
     <div className='flex h-full flex-col'>
-      <Header />
+      {/* <Header /> */}
       <div className='flex h-full w-full'>
         <div className='w-[48%] bg-[#F5F5F5] p-[60px] py-[120px]'>
           <div className='float-right h-full max-w-[550px]'>

@@ -1,8 +1,8 @@
 import React from 'react'
 import type { Metadata } from 'next'
 import Header from '@/components/shared/Header/Header'
-import { SidebarProvider } from '@/components/ui/sidebar'
-import { AppSidebar } from '@/components/ui/app-sidebar'
+// import { SidebarProvider } from '@/components/ui/sidebar'
+// import { AppSidebar } from '@/components/ui/app-sidebar'
 
 export const metadata: Metadata = {
   title: 'Agency Dashboard - Waltz AI',
@@ -17,10 +17,10 @@ export default function AgencyLayout({
   return (
     <div className='flex h-full flex-col'>
       <Header />
-      <SidebarProvider>
-        <AppSidebar />
-        {children}
-      </SidebarProvider>
+      {/* <SidebarProvider>
+        <AppSidebar /> */}
+      {children}
+      {/* </SidebarProvider> */}
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { UpsertLandingPage } from '@/types/projectTypes'
 import { type LandingPage, Prisma } from '@prisma/client'
 import { v4 } from 'uuid'
+import { createHeatMap, getMatomoSite, motomoCreateSite } from './services'
 
 export const saveActivityLogsNotification = async ({
   agencyId,
@@ -271,17 +272,26 @@ export const DuplicateLanding = async (id: string) => {
       url,
       visits
     } = duplicateLanding
+    const { idSite } = await motomoCreateSite(name)
+    const matomoSite = await getMatomoSite(idSite)
+    const heatMap = await createHeatMap(
+      idSite,
+      matomoSite?.name as string,
+      matomoSite?.main_url as string
+    )
     const newLandingPage = await prisma.landingPage.create({
       data: {
         aiContentJson: aiContentJson ? aiContentJson : '',
         aiEnhanced,
-        content,
+        content: content ? content : undefined,
         landingId,
         order,
         name: name + ' duplicate',
         previewImage,
         url,
         visits,
+        siteId: idSite,
+        siteHsrId: heatMap ? heatMap.idSiteHsr : -1,
         landingPageId: v4()
       },
       include: {
@@ -305,6 +315,14 @@ export const createlandingPage = async (
   landingId: string,
   subAccountId: string
 ) => {
+  await getMatomoSite()
+  const { idSite } = await motomoCreateSite(name)
+  const matomoSite = await getMatomoSite(idSite)
+  const heatMap = await createHeatMap(
+    idSite,
+    matomoSite?.name as string,
+    matomoSite?.main_url as string
+  )
   const newLandingPage = await prisma.landingPage.create({
     data: {
       landingPageId: v4(),
@@ -315,9 +333,10 @@ export const createlandingPage = async (
         }
       },
       aiEnhanced: false,
-      content: null,
       order: 0,
-      name
+      name,
+      siteId: idSite,
+      siteHsrId: heatMap ? heatMap.idSiteHsr : -1
     },
     include: {
       Landing: {

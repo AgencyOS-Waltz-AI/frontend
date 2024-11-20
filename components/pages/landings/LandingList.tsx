@@ -18,6 +18,7 @@ import {
 import { createClient } from '@/utils/supabase/client'
 import { LandingPage } from '@prisma/client'
 import ModalCreateLanding from './modals/ModalCreateLanding'
+// import axios from 'axios'
 
 const landingDialogs: {
   [key: string]: (
@@ -39,11 +40,13 @@ interface ILandingList {
   searchQuery: string
   isCreateModalOpen: boolean
   handleCreateModalClose: () => void
+  handleOpenModal: () => void
 }
 
 export default function LandingList({
   searchQuery,
   handleCreateModalClose,
+  handleOpenModal,
   isCreateModalOpen
 }: ILandingList) {
   const supabase = createClient()
@@ -75,7 +78,6 @@ export default function LandingList({
     console.log(landings)
     setlandings(landings)
     setIsFetching(false)
-    // }, [])
   }, [supabase.auth])
 
   useEffect(() => {
@@ -85,7 +87,6 @@ export default function LandingList({
   const handleCreateLandingPage = async (name: string) => {
     const defaultLandingId = 'e64ca8b5-9a28-4573-a5fa-77c661bc483f'
     const defaultSubAccountId = '79baa551-5d1c-4637-a3ba-9ab274381a31'
-
     const newLanding = await createlandingPage(
       name,
       landings[0]?.landingId || defaultLandingId,
@@ -131,10 +132,8 @@ export default function LandingList({
 
   const getFilteredlandings = () => {
     if (searchQuery) {
-      return landings.filter(
-        landing =>
-          landing.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          landing.content?.toLowerCase()?.includes(searchQuery.toLowerCase())
+      return landings.filter(landing =>
+        landing.name.toLowerCase().includes(searchQuery.toLowerCase())
       )
     } else {
       return landings
@@ -158,10 +157,10 @@ export default function LandingList({
             className='my-5 text-2xl font-semibold text-[#010101]'
           />
           <p className='max-w-[450px] text-[16px] text-[#646363]'>
-            Lorem ipsum dolor sit amet consectetur diam auctor sed pellentesque
-            orci nisl leo.
+            No Landing pages
           </p>
           <Button
+            onClick={handleOpenModal}
             variant={'cta'}
             size={'cta'}
             className='mx-auto my-6 flex items-center gap-2 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
@@ -170,6 +169,12 @@ export default function LandingList({
             Add First landing
           </Button>
         </div>
+        {isCreateModalOpen && (
+          <ModalCreateLanding
+            handleSubmit={(name: string) => handleCreateLandingPage(name)}
+            onClose={handleCreateModalClose}
+          />
+        )}
       </div>
     )
   return (

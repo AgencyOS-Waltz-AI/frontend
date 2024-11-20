@@ -7,6 +7,7 @@ const publicUrls = [
   '/agency/password-recovery',
   '/auth/callback'
 ]
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
 
@@ -30,22 +31,20 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  // Fetch the user from Supabase
   const {
     data: { user }
   } = await supabase.auth.getUser()
 
-  // Check if the user is not authenticated and not in a public route
   if (!user && !publicUrls.includes(request.nextUrl.pathname)) {
     const url = request.nextUrl.clone()
-    url.pathname = '/agency/signup' // Redirect to signup page if not authenticated
+    url.pathname = '/agency/signup'
     return NextResponse.redirect(url)
   } else if (user && publicUrls.includes(request.nextUrl.pathname)) {
+    const agencyId = user.user_metadata.agencyId || 'defaultAgencyId'
     const url = request.nextUrl.clone()
-    url.pathname = '/agency' // Redirect to signup page if not authenticated
+    url.pathname = `/agency/${agencyId}/dashboard`
     return NextResponse.redirect(url)
   }
 
-  // Return the supabaseResponse, ensuring cookies are synced
   return supabaseResponse
 }

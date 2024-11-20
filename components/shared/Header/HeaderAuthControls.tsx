@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Button from '@/components/ui/Button'
 import { Bell, Search, ChevronDown } from 'lucide-react'
 import Link from 'next/link'
