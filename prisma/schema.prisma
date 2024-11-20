@@ -300,6 +300,7 @@ model LandingPage {
   updatedAt          DateTime             @updatedAt
   content            Json?
   siteId             Int
+  siteHsrId          Int                  @default(-1)
   utmParams          String?
   landingId          String
   order              Int
