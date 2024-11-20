@@ -123,9 +123,13 @@ export default function GrapesEditor({
       // Load initial content if available
       if (landingPageDetails.content) {
         try {
-          const content = JSON.parse(landingPageDetails.content)
-          editorRef.current.setComponents(content.components || [])
-          editorRef.current.setStyle(content.styles || [])
+          if (typeof landingPageDetails.content === 'string') {
+            const content = JSON.parse(landingPageDetails.content)
+            if (content && typeof content === 'object') {
+              editorRef.current.setComponents(content.components || [])
+              editorRef.current.setStyle(content.styles || [])
+            }
+          }
         } catch (error) {
           console.error('Error loading initial content:', error)
         }
