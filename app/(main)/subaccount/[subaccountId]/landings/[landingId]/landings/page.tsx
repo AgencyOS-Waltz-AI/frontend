@@ -79,6 +79,7 @@ export default function LandingsOverview() {
           </div> */}
         </div>
         <LandingList
+          handleOpenModal={handleOpenModal}
           handleCreateModalClose={handleCloseModal}
           isCreateModalOpen={isModalVisible}
           searchQuery={searchQuery}
