@@ -131,10 +131,8 @@ export default function LandingList({
 
   const getFilteredlandings = () => {
     if (searchQuery) {
-      return landings.filter(
-        landing =>
-          landing.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          landing.content?.toLowerCase()?.includes(searchQuery.toLowerCase())
+      return landings.filter(landing =>
+        landing.name.toLowerCase().includes(searchQuery.toLowerCase())
       )
     } else {
       return landings
@@ -170,6 +168,12 @@ export default function LandingList({
             Add First landing
           </Button>
         </div>
+        {isCreateModalOpen && (
+          <ModalCreateLanding
+            handleSubmit={(name: string) => handleCreateLandingPage(name)}
+            onClose={handleCreateModalClose}
+          />
+        )}
       </div>
     )
   return (
