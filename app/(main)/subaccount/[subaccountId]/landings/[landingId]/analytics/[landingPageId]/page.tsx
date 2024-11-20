@@ -1,6 +1,6 @@
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
-import RegionalMap from '@/components/analytics/RegionalMap'
-import HeatMap from '@/components/analytics/HeatMap'
+import AnalyticsMap from '@/components/analytics/AnalyticsMap'
+import { analyticsMapsTypes } from '@/utils/constants'
 
 const Analytics = async () => {
   return (
@@ -8,8 +8,11 @@ const Analytics = async () => {
       <AnalyticsHeader />
 
       <div className='grid grid-cols-2 gap-4 p-4'>
-        <HeatMap />
-        <RegionalMap />
+        {
+          analyticsMapsTypes?.map(e => {
+            return <AnalyticsMap type={e.type} key={e.id} name={e.name} />
+          })
+        }
       </div>
     </div>
   )

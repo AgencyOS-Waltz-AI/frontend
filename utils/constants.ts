@@ -224,3 +224,16 @@ export type dialogInfo = {
   type: string
   landingPageId: string
 }
+
+export const analyticsMapsTypes = [
+  {
+    type: "heatmaps",
+    id: uuid(),
+    name: "Heatmaps"
+  },
+  {
+    type: "regionalmaps",
+    id: uuid(),
+    name: "Regional Maps"
+  },
+]
