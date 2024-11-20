@@ -16,6 +16,8 @@ import { User } from '@prisma/client'
 
 const HeaderAuthControls = ({ user }: { user: User }) => {
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false)
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isNotification, setIsNotification] = useState<boolean>(true)
 
   const handleSignOut = async () => {

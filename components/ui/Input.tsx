@@ -27,6 +27,7 @@ export interface IInputProps extends VariantProps<typeof inputStyles> {
   onChange: (value: string) => void
   placeholder: string
   name: string
+  disabled?: boolean
   id: string
   label?: string
   wrapperClassName?: string
@@ -46,6 +47,7 @@ export default function Input({
   className,
   variant,
   onChange,
+  disabled = false,
   icon: Icon,
   iconClassName,
   error,
@@ -64,6 +66,7 @@ export default function Input({
         className={cn(inputStyles({ variant }), 'w-full', className)}
         onChange={handleChange}
         {...props}
+        disabled={disabled}
       />
       {Icon && (
         <Icon

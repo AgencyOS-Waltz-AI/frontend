@@ -1,79 +1,84 @@
 /* eslint-disable no-useless-catch */
-import { createClient } from "@/utils/supabase/client";
-import axios from "axios";
+import { createClient } from '@/utils/supabase/client'
+import axios from 'axios'
 
 // Create axios instance with default config
 const api = axios.create({
-    baseURL: "https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/api",
-    timeout: 10000,
-    headers: {
-        "Content-Type": "application/json",
-    },
-});
+  baseURL: 'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/api',
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json'
+  }
+})
 
 // Request interceptor
 api.interceptors.request.use(
-    async (config) => {
-        // Get token from localStorage
-        const token = localStorage.getItem("token");
+  async config => {
+    // Get token from localStorage
+    const token = localStorage.getItem('token')
 
-        // If token exists, add it to headers
-        if (!token) {
-            const supabase = createClient();
-            const supabaseToken = (await supabase.auth.getSession()).data.session?.access_token;
-            localStorage.setItem("token", supabaseToken || "");
-        }
-        config.headers.Authorization = `Bearer ${localStorage.getItem("token")}`;
-
-        return config;
-    },
-    (error) => {
-        return Promise.reject(error);
+    // If token exists, add it to headers
+    if (!token) {
+      const supabase = createClient()
+      const supabaseToken = (await supabase.auth.getSession()).data.session
+        ?.access_token
+      localStorage.setItem('token', supabaseToken || '')
     }
-);
+    config.headers.Authorization = `Bearer ${localStorage.getItem('token')}`
+
+    return config
+  },
+  error => {
+    return Promise.reject(error)
+  }
+)
 
 // Response interceptor
 api.interceptors.response.use(
-    (response) => {
-        return response;
-    },
-    async (error) => {
-        const originalRequest = error.config;
+  response => {
+    return response
+  },
+  async error => {
+    const originalRequest = error.config
 
-        // Handle 403 Invalid tokens
-        if (error.status === 403 && !originalRequest._retry) {
-            originalRequest._retry = true;
-            const supabase = createClient();
-            try {
-                // Attempt to refresh token
-                const refreshToken = (await supabase.auth.getSession()).data.session?.refresh_token;
-                if (!refreshToken) {
-
-                }
-                const { data: { session } } = await supabase.auth.refreshSession({
-                    refresh_token: refreshToken || ""
-                });
-
-                if (session?.access_token) {
-                    localStorage.setItem("token", session.access_token);
-                    api.defaults.headers.Authorization = `Bearer ${session?.access_token}`;
-                    return api(originalRequest);
-                }
-            } catch (refreshError) {
-                // Handle refresh token failure
-                localStorage.removeItem("token");
-                localStorage.removeItem("refreshToken");
-                window.location.href = "/agency/signup";
-                return Promise.reject(refreshError);
-            }
+    // Handle 403 Invalid tokens
+    if (error.status === 403 && !originalRequest._retry) {
+      originalRequest._retry = true
+      const supabase = createClient()
+      try {
+        // Attempt to refresh token
+        const {
+          data: { session }
+        } = await supabase.auth.getSession()
+        const refreshToken = session?.refresh_token
+        if (!refreshToken) {
+          throw new Error('No refresh token available')
         }
-
-        // Handle other errors
-        const errorMessage = error.response?.data?.message || "An error occurred";
-        console.error("API Error:", errorMessage);
-        return Promise.reject(error);
+        const {
+          data: { session: newSession }
+        } = await supabase.auth.refreshSession({
+          refresh_token: refreshToken
+        })
+        if (newSession?.access_token) {
+          localStorage.setItem('token', newSession.access_token)
+          api.defaults.headers.Authorization = `Bearer ${newSession?.access_token}`
+          return api(originalRequest)
+        }
+      } catch (refreshError) {
+        // Handle refresh token failure
+        localStorage.removeItem('token')
+        localStorage.removeItem('refreshToken')
+        window.location.href = '/agency/signup'
+        return Promise.reject(refreshError)
+      }
     }
-);
+
+    // Handle other errors
+    const errorMessage = error.response?.data?.message || 'An error occurred'
+    console.error('API Error:', errorMessage)
+    return Promise.reject(error)
+  }
+)
 
 // API methods
 // export const apiService = {
@@ -167,5 +172,44 @@ api.interceptors.response.use(
 //     }
 //   },
 // };
+interface TemplatePublishBody {
+  projectData: unknown // Replace with proper GrapesJS project data type if available
+  subdomain: string
+  siteId: string
+}
 
-export default api;
+interface PublishResponse {
+  message: string
+  url: {
+    customDomain: string
+    cloudfrontUrl: string
+  }
+  folderNumber: number
+}
+
+export const publishTemplate = async (
+  body: TemplatePublishBody
+): Promise<PublishResponse> => {
+  const { data } = await api.post<PublishResponse>(
+    '/template/publish-template',
+    body
+  )
+  return data
+}
+
+interface TemplatePreviewBody {
+  content: string
+  // Add any other required properties for preview
+}
+
+export const previewTemplate = async (body: TemplatePreviewBody) => {
+  try {
+    const { data } = await api.post('/template/preview-template', body)
+    return data
+  } catch (error) {
+    console.error('Preview error:', error)
+    throw error
+  }
+}
+
+export default api

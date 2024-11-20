@@ -48,13 +48,22 @@ import { useParams } from 'next/navigation'
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import React, { memo, useEffect, useRef, useState, useCallback } from 'react'
 
-function ImageComponent({ name }: { name: string }) {
+interface ImageComponentProps {
+  name: string
+  src?: string
+  alt?: string
+  className?: string
+}
+
+function ImageComponent({ name, src, alt, className }: ImageComponentProps) {
   const supabase = createClient()
   const params = useParams()
-  const [ImageUrl, setImageUrl] = useState('')
+  const [ImageUrl, setImageUrl] = useState(src || '')
   const [isLoading, setisLoading] = useState(true)
 
   const fetchSignedUrl = useCallback(async () => {
+    if (src) return // Skip if src is provided directly
+
     try {
       setisLoading(true)
       const {
@@ -72,14 +81,23 @@ function ImageComponent({ name }: { name: string }) {
     } finally {
       setisLoading(false)
     }
-  }, [supabase, params, name])
+  }, [supabase, params, name, src])
 
   useEffect(() => {
     fetchSignedUrl()
   }, [fetchSignedUrl])
 
   if (isLoading) return <Loader className='animate-spin' width={24} />
-  return <Image height={24} width={24} src={ImageUrl} alt='' loading='lazy' />
+  return (
+    <Image
+      height={24}
+      width={24}
+      src={ImageUrl}
+      alt={alt || ''}
+      className={className}
+      loading='lazy'
+    />
+  )
 }
 
 export default memo(ImageComponent)

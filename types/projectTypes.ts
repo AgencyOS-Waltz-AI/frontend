@@ -1,11 +1,14 @@
 import { Prisma } from '@prisma/client'
 import { getMedia } from '@/lib/queries'
+import React from 'react'
+import { FC } from 'react'
 
 export interface ISidebarLink {
   title: string
   path?: string
   subLinks?: ISidebarLink[]
   id: string
+  icon?: FC<React.SVGProps<SVGSVGElement>>
 }
 export interface ISortOption {
   title: string

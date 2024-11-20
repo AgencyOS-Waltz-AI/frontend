@@ -9,9 +9,8 @@ export default function SortFilter() {
   const [activeSorting] = useState<ISortOption>(landingPagesSortOptions[0])
 
   return (
-    <div className='flex items-center rounded-2xl bg-ui-lightGray px-4 py-3'>
-      <p className='text-ui-gray'>Sort by:</p>
-      <div className='ml-2 flex items-center gap-4'>
+    <div className='flex w-full cursor-pointer items-center rounded-xl border border-[#EAECF2] px-4 py-3'>
+      <div className='ml-2 flex w-full items-center justify-between gap-4'>
         <p>{activeSorting.title}</p>
         <ChevronDown />
       </div>

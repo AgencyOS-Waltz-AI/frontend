@@ -1,22 +1,12 @@
-// /** @type {import('next').NextConfig} */
-// const nextConfig = {
-//   images: {
-//     domains: [
-//       'subdomain',
-//       'picsum.photos',
-//       'ogynjtpkjmuesfhvzluk.supabase.co'
-//       //   'files.stripe.com'
-//     ]
-//   }
-//   //   reactStrictMode: false
-// }
-
-// export default nextConfig
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
     remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'static.simpsonswiki.com',
+        pathname: '/images/**' // Matches any images under the /images directory
+      },
       {
         protocol: 'https',
         hostname: 'subdomain'

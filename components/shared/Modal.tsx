@@ -1,15 +1,21 @@
 import { cn } from '@/lib/classMerge'
 import Title from '@/components/ui/Title'
-import { X } from 'lucide-react'
+import { X, LucideIcon } from 'lucide-react'
 import React from 'react'
 
 interface IModalProps {
   title?: string
+  TitleIcon?: LucideIcon
   onClose: () => void
   children: React.ReactNode
 }
 
-export default function Modal({ title, onClose, children }: IModalProps) {
+export default function Modal({
+  title,
+  TitleIcon,
+  onClose,
+  children
+}: IModalProps) {
   const modalRef = React.useRef<HTMLDivElement>(null)
 
   React.useEffect(() => {
@@ -46,7 +52,14 @@ export default function Modal({ title, onClose, children }: IModalProps) {
           )}
         >
           {!!title && (
-            <Title tag='h3' text={title} className='text-darkGray !text-2xl' />
+            <div className='flex items-center gap-2'>
+              {TitleIcon && <TitleIcon size={24} />}
+              <Title
+                tag='h3'
+                text={title}
+                className='text-darkGray !text-2xl'
+              />
+            </div>
           )}
           <button onClick={onClose}>
             <X />

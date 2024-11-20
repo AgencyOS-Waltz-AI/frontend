@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import dynamic from 'next/dynamic'
 
 // Dynamically import GrapesEditor with no SSR
-const GrapesEditor = dynamic(() => import('./_components/GrapesEditor'), {
+const GrapesEditor = dynamic(() => import('./GrapesEditor'), {
   ssr: false
 })
 

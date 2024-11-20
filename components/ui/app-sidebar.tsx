@@ -1,0 +1,152 @@
+'use client'
+import React from 'react'
+import { useState, useCallback } from 'react'
+import { ISidebarLink } from '@/types/projectTypes'
+import { sidebarLinks } from '@/utils/constants'
+import Link from 'next/link'
+import { ChevronRight } from 'lucide-react'
+import { useParams, usePathname } from 'next/navigation'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarTrigger,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
+  useSidebar
+} from '@/components/ui/sidebar'
+
+export function AppSidebar() {
+  const { open } = useSidebar()
+  const [openMenus, setOpenMenus] = useState<{ [key: string]: boolean }>({})
+  const params = useParams()
+  const pathname = usePathname()
+
+  const getFullPath = useCallback(
+    (link: ISidebarLink) => {
+      const defaultAgencyId = '79baa551-5d1c-4637-a3ba-9ab274381a31'
+      const defaultSubAccountId = '79baa551-5d1c-4637-a3ba-9ab274381a31'
+      const defaultLandingId = 'e64ca8b5-9a28-4573-a5fa-77c661bc483f'
+      const defaultLandingPageId = 'fe057e4a-0956-48b4-9f30-953595f5f9bb'
+
+      if (link.path === 'dashboard') {
+        return `/agency/${params.agencyId || defaultAgencyId}/dashboard`
+      }
+
+      if (link.path === 'assets' || link.path?.startsWith('assets/')) {
+        const basePath = `/subaccount/${params.subAccountId || defaultSubAccountId}/landings/${params.landingId || defaultLandingId}/assets`
+        return link.path === 'assets'
+          ? basePath
+          : `${basePath}/${link.path.split('/')[1]}`
+      }
+
+      if (link.path === 'analytics') {
+        return `/subaccount/${params.subAccountId || defaultSubAccountId}/landings/${params.landingId || defaultLandingId}/analytics/${params.landingPageId || defaultLandingPageId}`
+      }
+
+      if (link.path === 'landings') {
+        return `/subaccount/${params.subAccountId || defaultSubAccountId}/landings/${params.landingId || defaultLandingId}/landings`
+      }
+
+      return `/${link.path}`
+    },
+    [params]
+  )
+
+  const toggleSubmenu = (linkId: string) => {
+    setOpenMenus(prev => ({
+      ...prev,
+      [linkId]: !prev[linkId]
+    }))
+  }
+
+  const renderSidebarItems = (links: ISidebarLink[]) => {
+    return links.map(link => (
+      <SidebarMenuItem key={link.id}>
+        <div className='flex items-center'>
+          <SidebarMenuButton
+            asChild
+            className={`py-[24px] ${pathname.includes(link?.path || '') ? 'text-[#2E6CFF]' : ''}`}
+          >
+            <Link href={getFullPath(link)} className='flex items-center gap-2'>
+              {link.icon &&
+                React.createElement(link.icon, {
+                  className: 'text-foreground h-4 w-4'
+                })}
+              <span
+                className={`${
+                  open
+                    ? 'visible'
+                    : 'hidden group-data-[collapsible=icon]:hidden'
+                }`}
+              >
+                {link.title}
+              </span>
+            </Link>
+          </SidebarMenuButton>
+
+          {link.subLinks && link.subLinks.length > 0 && open && (
+            <button
+              onClick={() => toggleSubmenu(link.id)}
+              className='ml-2 rounded p-1 hover:bg-[EAF0FF]'
+            >
+              <ChevronRight
+                className={`h-4 w-4 transition-transform ${
+                  openMenus[link.id] ? 'rotate-90' : ''
+                }`}
+              />
+            </button>
+          )}
+        </div>
+
+        {link.subLinks && link.subLinks.length > 0 && openMenus[link.id] && (
+          <SidebarMenuSub>
+            {link.subLinks.map(subLink => (
+              <SidebarMenuSubItem key={subLink.id}>
+                <SidebarMenuSubButton
+                  href={getFullPath(subLink)}
+                  className={
+                    pathname.includes(subLink?.path || '')
+                      ? 'text-[#2E6CFF]'
+                      : ''
+                  }
+                >
+                  {subLink.icon &&
+                    React.createElement(subLink.icon, {
+                      className: 'text-foreground h-4 w-4 mr-2'
+                    })}
+                  <span>{subLink.title}</span>
+                </SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            ))}
+          </SidebarMenuSub>
+        )}
+      </SidebarMenuItem>
+    ))
+  }
+
+  return (
+    <Sidebar
+      collapsible='icon'
+      variant='sidebar'
+      side='left'
+      className='h-screen w-[240px] border-r bg-background py-6'
+    >
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>{renderSidebarItems(sidebarLinks)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <div className='flex justify-start p-2'>
+        <SidebarTrigger open={open} />
+      </div>
+    </Sidebar>
+  )
+}

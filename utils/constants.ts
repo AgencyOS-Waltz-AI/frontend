@@ -7,46 +7,69 @@ import {
 } from '../types/projectTypes'
 import landingCardPlaceholder from '@/public/images/landingCardPlaceholder.png'
 import { v4 as uuid } from 'uuid'
+import {
+  LayoutDashboard,
+  AppWindow,
+  ChartPie,
+  Settings,
+  ChartCandlestick,
+  Building2,
+  TableOfContents,
+  File,
+  Folder,
+  Copy,
+  Edit,
+  FolderOpen,
+  Share2,
+  Trash
+} from 'lucide-react'
 
 export const sidebarLinks: ISidebarLink[] = [
   {
     title: 'Dashboard',
     path: 'dashboard',
-    id: uuid()
+    id: uuid(),
+    icon: LayoutDashboard
   },
   {
     title: 'Landing Pages',
     path: 'landings',
-    id: uuid()
+    id: uuid(),
+    icon: AppWindow
   },
   {
     title: 'Analytics',
     path: 'analytics',
-    id: uuid()
+    id: uuid(),
+    icon: ChartPie
   },
   {
     title: 'Assets',
     id: uuid(),
-    path: "assets",
+    path: 'assets',
+    icon: ChartCandlestick,
     subLinks: [
-      { title: 'Files', path: 'assets/files', id: uuid() },
-      { title: 'Folders', path: 'assets/folders', id: uuid() }
+      { title: 'Files', path: 'assets/files', id: uuid(), icon: File },
+      { title: 'Folders', path: 'assets/folders', id: uuid(), icon: Folder }
     ]
   },
   {
     title: 'Management',
     path: 'management',
-    id: uuid()
+    id: uuid(),
+    icon: Settings
   },
   {
     title: 'Campaign',
     path: 'campaign',
-    id: uuid()
+    id: uuid(),
+    icon: Building2
   },
   {
     title: 'Content',
     path: 'content',
-    id: uuid()
+    id: uuid(),
+    icon: TableOfContents
   }
 ]
 
@@ -178,3 +201,26 @@ export const ContactUserFormSchema = z.object({
   name: z.string().min(1, 'Required'),
   email: z.string().email()
 })
+
+export const menuOptions = [
+  {
+    label: 'Settings',
+    icon: Settings,
+    action: () => {},
+    divider: true
+  },
+  { label: 'Edit', icon: Edit, action: () => {} },
+  { label: 'Duplicate', icon: Copy, action: () => {} },
+  {
+    label: 'Move to folder',
+    icon: FolderOpen,
+    action: () => {}
+  },
+  { label: 'Share', icon: Share2, action: () => {} },
+  { label: 'Delete', icon: Trash, action: () => {} }
+]
+
+export type dialogInfo = {
+  type: string
+  landingPageId: string
+}

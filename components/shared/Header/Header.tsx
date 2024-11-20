@@ -3,6 +3,7 @@ import Image from 'next/image'
 import React from 'react'
 import logo from '@/public/images/waltzlogo.svg'
 import { createClient } from '@/utils/supabase/server'
+import prisma from '@/prisma/prisma-client'
 
 import HeaderGuestControls from './HeaderGuestControls'
 import HeaderAuthControls from './HeaderAuthControls'
@@ -10,8 +11,16 @@ import HeaderAuthControls from './HeaderAuthControls'
 export default async function BuilderHeader() {
   const supabase = createClient()
   const {
-    data: { user }
+    data: { user: authUser }
   } = await supabase.auth.getUser()
+
+  const user = authUser?.email
+    ? await prisma.user.findUnique({
+        where: {
+          email: authUser.email
+        }
+      })
+    : null
 
   return (
     <nav className='w-full border-b border-gray-200 bg-white'>
