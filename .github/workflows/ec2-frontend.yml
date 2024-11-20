@@ -1,0 +1,189 @@
+name: Deploy to EC2
+
+on:
+  push:
+    branches:
+      - pre-develop
+      - dev-grapesjs
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Get commit info
+        run: |
+          echo "📝 Deployment triggered by:"
+          echo "Commit message: ${{ github.event.head_commit.message }}"
+          echo "Author: ${{ github.event.head_commit.author.name }}"
+          echo "Commit SHA: ${{ github.sha }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "----------------------------"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          echo "📦 Installing dependencies..."
+          npm install
+          npm ci
+          echo "✅ Dependencies installed successfully"
+
+      - name: Generate Prisma Client
+        run: |
+          echo "🔄 Generating Prisma Client..."
+          npx prisma generate
+          echo "✅ Prisma Client generated successfully"
+
+      - name: Build application
+        run: |
+          echo "🏗️ Building application..."
+          npm run build
+          echo "✅ Build completed successfully"
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY:
+            ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          NEXT_PUBLIC_REDIRECT_URL: ${{ secrets.NEXT_PUBLIC_REDIRECT_URL }}
+          NEXT_OAUTH_REDIRECT_URL: ${{ secrets.NEXT_OAUTH_REDIRECT_URL }}
+          NODE_ENV: 'production'
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Copy files to EC2
+        uses: appleboy/scp-action@v0.1.6
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source:
+            '.next/**,public/**,package.json,package-lock.json,next.config.js,
+            prisma/**'
+          target: '/var/www/html'
+          timeout: '300s'
+          command_timeout: '30m'
+
+      - name: Setup and Deploy
+        uses: appleboy/ssh-action@v0.1.6
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          timeout: '120s'
+          command_timeout: '30m'
+          script: |
+            echo "📝 Deployment Log - $(date)"
+            echo "Commit: ${{ github.event.head_commit.message }}"
+            echo "Author: ${{ github.event.head_commit.author.name }}"
+            echo "Branch: ${{ github.ref_name }}"
+            echo "----------------------------"
+
+            echo "🔄 Updating system packages..."
+            sudo apt-get update
+            sudo apt-get install -y curl nginx
+
+            echo "⚙️ Checking Node.js installation..."
+            if ! command -v node &> /dev/null; then
+              echo "📦 Installing Node.js..."
+              curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+              sudo apt-get install -y nodejs
+              echo "Node.js version: $(node -v)"
+            else
+              echo "✅ Node.js already installed: $(node -v)"
+            fi
+
+            echo "⚙️ Checking PM2 installation..."
+            if ! command -v pm2 &> /dev/null; then
+              echo "📦 Installing PM2..."
+              sudo npm install -g pm2
+              echo "PM2 version: $(pm2 -v)"
+            else
+              echo "✅ PM2 already installed: $(pm2 -v)"
+            fi
+
+            echo "🔧 Configuring Nginx..."
+            sudo tee /etc/nginx/sites-available/default > /dev/null <<EOT
+            server {
+                proxy_busy_buffers_size   512k;
+                proxy_buffers   4 512k;
+                proxy_buffer_size   256k;
+
+                root /var/www/html;
+                index index.html index.htm index.nginx-debian.html;
+
+                server_name app.test.waltz-ai.com;
+
+                location /_next/static {
+                    alias /var/www/html/.next/static;
+                    expires 365d;
+                    access_log off;
+                }
+
+                location / {
+                    proxy_set_header X-Real-IP \$remote_addr;
+                    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+                    proxy_set_header X-Forwarded-Host \$host;
+                    proxy_set_header X-Forwarded-Proto \$scheme;
+                    proxy_set_header Host \$http_host;
+                    proxy_set_header X-NginX-Proxy true;
+                    
+                    proxy_ssl_session_reuse off;
+                    proxy_cache_bypass \$http_upgrade;
+                    proxy_redirect off;
+
+                    proxy_pass http://127.0.0.1:3000;
+                }
+
+                listen [::]:443 ssl ipv6only=on;
+                listen 443 ssl;
+                ssl_certificate /etc/letsencrypt/live/app.test.waltz-ai.com/fullchain.pem;
+                ssl_certificate_key /etc/letsencrypt/live/app.test.waltz-ai.com/privkey.pem;
+                include /etc/letsencrypt/options-ssl-nginx.conf;
+                ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+            }
+
+            # Redirect HTTP to HTTPS
+            server {
+                listen 80;
+                listen [::]:80;
+                server_name app.test.waltz-ai.com;
+                
+                location / {
+                    return 301 https://\$server_name\$request_uri;
+                }
+            }
+            EOT
+
+            echo "📦 Installing production dependencies..."
+            cd /var/www/html
+            npm install --production
+
+            echo "🚀 Starting application with PM2..."
+            pm2 delete next-app || true
+            PORT=3000 NODE_ENV=production pm2 start npm --name "next-app" -- start
+
+            echo "🔄 Restarting Nginx..."
+            sudo systemctl enable nginx
+            sudo systemctl restart nginx
+
+            echo "✅ Deployment completed successfully"
+            echo "----------------------------"
+            echo "📊 Service Status:"
+            echo "PM2 processes:"
+            pm2 list
+            echo "Nginx status:"
+            sudo systemctl status nginx --no-pager

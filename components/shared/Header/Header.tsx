@@ -1,0 +1,45 @@
+import Link from 'next/link'
+import Image from 'next/image'
+import React from 'react'
+import logo from '@/public/images/waltzlogo.svg'
+import { createClient } from '@/utils/supabase/server'
+import prisma from '@/prisma/prisma-client'
+
+import HeaderGuestControls from './HeaderGuestControls'
+import HeaderAuthControls from './HeaderAuthControls'
+
+export default async function BuilderHeader() {
+  const supabase = createClient()
+  const {
+    data: { user: authUser }
+  } = await supabase.auth.getUser()
+
+  const user = authUser?.email
+    ? await prisma.user.findUnique({
+        where: {
+          email: authUser.email
+        }
+      })
+    : null
+
+  return (
+    <nav className='w-full border-b border-gray-200 bg-white'>
+      <div className='sm:px-6 lg:px-8 mx-auto px-6'>
+        <div className='flex h-[64px] items-center justify-between px-6 py-3'>
+          <div className='flex-shrink-0'>
+            <Link href='/'>
+              <Image
+                src={logo.src}
+                alt='Waltz AI'
+                width={108}
+                height={40}
+                className='md:w-[150px] md:h-[56px] h-[40px] w-[108px]'
+              />
+            </Link>
+          </div>
+          {user ? <HeaderAuthControls user={user} /> : <HeaderGuestControls />}
+        </div>
+      </div>
+    </nav>
+  )
+}

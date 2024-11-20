@@ -1,0 +1,48 @@
+import React from 'react'
+import prisma from '@/prisma/prisma-client'
+import BuilderProvider from '@/providers/builder/builder-provider'
+import { redirect } from 'next/navigation'
+import dynamic from 'next/dynamic'
+
+// Dynamically import GrapesEditor with no SSR
+const GrapesEditor = dynamic(() => import('./GrapesEditor'), {
+  ssr: false
+})
+
+type Props = {
+  params: {
+    subaccountId: string
+    landingId: string
+    landingPageId: string
+  }
+}
+
+export default async function BuilderPage({ params }: Props) {
+  const landingPageDetails = await prisma.landingPage.findUnique({
+    where: {
+      landingPageId: params.landingPageId
+    }
+  })
+
+  if (!landingPageDetails) {
+    return redirect(
+      `/subaccount/${params.subaccountId}/landings/${params.landingId}`
+    )
+  }
+
+  return (
+    <div className='h-screen w-full'>
+      <BuilderProvider
+        subaccountId={params.subaccountId}
+        landingId={params.landingId}
+        pageDetails={landingPageDetails}
+      >
+        <GrapesEditor
+          landingPageId={params.landingPageId}
+          subaccountId={params.subaccountId}
+          landingPageDetails={landingPageDetails}
+        />
+      </BuilderProvider>
+    </div>
+  )
+}
