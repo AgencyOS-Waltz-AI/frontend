@@ -1,6 +1,6 @@
 import React from 'react'
 import type { Metadata } from 'next'
-import Header from '@/components/shared/Header/Header'
+// import Header from '@/components/shared/Header/Header'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/ui/app-sidebar'
 
@@ -16,7 +16,7 @@ export default function AgencyLayout({
 }>) {
   return (
     <div className='flex h-full flex-col'>
-      <Header />
+      {/* <Header /> */}
       <SidebarProvider>
         <AppSidebar />
         {children}

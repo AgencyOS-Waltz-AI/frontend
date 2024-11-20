@@ -5,7 +5,6 @@ import prisma from '@/prisma/prisma-client'
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/agency'
 
   if (code) {
     const supabase = createClient()
@@ -18,13 +17,13 @@ export async function GET(request: Request) {
         : [null, null]
 
       let user = await prisma.user.findUnique({
-        where: { email: email }
+        where: { email }
       })
 
       if (user) {
         if (!user.firstName || !user.lastName) {
           user = await prisma.user.update({
-            where: { email: email },
+            where: { email },
             data: {
               firstName: firstName || user.firstName,
               lastName: lastName || user.lastName
@@ -45,15 +44,18 @@ export async function GET(request: Request) {
         })
       }
 
+      const agencyId = user.agencyId || 'defaultAgencyId'
+      const redirectPath = `/agency/${agencyId}/dashboard`
+
       const forwardedHost = request.headers.get('x-forwarded-host')
       const isLocalEnv = process.env.NODE_ENV === 'development'
 
       if (isLocalEnv) {
-        return NextResponse.redirect(`${origin}${next}`)
+        return NextResponse.redirect(`${origin}${redirectPath}`)
       } else if (forwardedHost) {
-        return NextResponse.redirect(`https://${forwardedHost}${next}`)
+        return NextResponse.redirect(`https://${forwardedHost}${redirectPath}`)
       } else {
-        return NextResponse.redirect(`/agency`)
+        return NextResponse.redirect(redirectPath)
       }
     }
   }
