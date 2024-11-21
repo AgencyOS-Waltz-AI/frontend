@@ -19,7 +19,7 @@ export default function AgencyLayout({
       {/* <Header /> */}
       <SidebarProvider>
         <AppSidebar />
-        {children}
+        <div className='h-[92vh] flex-1 overflow-auto'>{children}</div>
       </SidebarProvider>
     </div>
   )

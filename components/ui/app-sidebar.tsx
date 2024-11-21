@@ -71,7 +71,7 @@ export function AppSidebar() {
         <div className='flex items-center'>
           <SidebarMenuButton
             asChild
-            className={`py-[24px] ${pathname.includes(link?.path || '') ? 'text-[#2E6CFF]' : ''}`}
+            className={`py-[24px] ${pathname === getFullPath(link) ? 'text-[#2E6CFF]' : ''}`}
           >
             <Link href={getFullPath(link)} className='flex items-center gap-2'>
               {link.icon &&
@@ -135,7 +135,7 @@ export function AppSidebar() {
       collapsible='icon'
       variant='sidebar'
       side='left'
-      className='h-screen w-[240px] border-r bg-background py-6'
+      className='h-[92vh] w-[240px] border-r bg-background py-6'
     >
       <SidebarContent>
         <SidebarGroup>
