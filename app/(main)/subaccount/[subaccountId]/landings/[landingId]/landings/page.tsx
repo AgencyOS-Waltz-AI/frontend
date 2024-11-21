@@ -3,7 +3,6 @@ import * as React from 'react'
 import { cn } from '@/lib/classMerge'
 import Title from '@/components/ui/Title'
 import Button from '@/components/ui/Button'
-import SortFilter from '@/components/pages/landings/SortFilter'
 import SearchInput from '@/components/shared/SearchInput'
 import LandingList from '@/components/pages/landings/LandingList'
 import { useState } from 'react'
@@ -69,10 +68,10 @@ export default function LandingsOverview() {
               )}
             />
           </div>
-          <div className='w-full max-w-[300px]'>
+          {/* <div className='w-full max-w-[300px]'>
             <p className='my-1 text-sm font-medium text-[#646363]'>Sort By:</p>
             <SortFilter />
-          </div>
+          </div> */}
           {/* <div className='flex items-center gap-4'>
             <SortFilter />
             <AddFolder />

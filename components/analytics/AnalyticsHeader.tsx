@@ -1,5 +1,5 @@
-import { ExternalLink } from 'lucide-react'
-import Button from '@/components/ui/Button'
+// import { ExternalLink } from 'lucide-react'
+// import Button from '@/components/ui/Button'
 import {
   Select,
   SelectContent,
@@ -7,26 +7,49 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { SlidersHorizontal } from 'lucide-react'
+// import { SlidersHorizontal } from 'lucide-react'
+import { type LandingPage } from '@prisma/client'
 
-export default function AnalyticsHeader() {
+interface IAnalyticsHeader {
+  landingPages: (LandingPage & { subAccountId: string })[]
+  selectedLandingPageId: string
+  handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
+  isFetching: boolean
+}
+
+export default function AnalyticsHeader({
+  landingPages,
+  selectedLandingPageId,
+  handleSelectedlandingPageIdChange,
+  isFetching
+}: IAnalyticsHeader) {
   return (
     <div className='flex items-center justify-between px-8 py-4'>
       <h1 className='text-[32px] font-semibold leading-[40px]'>Analytics</h1>
 
       <div className='flex items-center gap-6'>
-        <Select defaultValue='all'>
+        <Select
+          defaultValue=''
+          onValueChange={value => handleSelectedlandingPageIdChange(value)}
+          value={selectedLandingPageId}
+          disabled={isFetching}
+        >
           <SelectTrigger className='w-[240px]'>
             <SelectValue placeholder='Landing name' />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value='all'>Landing Name</SelectItem>
-            <SelectItem value='landing1'>Landing 1</SelectItem>
-            <SelectItem value='landing2'>Landing 2</SelectItem>
+            {landingPages.map(landingPage => (
+              <SelectItem
+                key={landingPage.landingPageId}
+                value={landingPage.landingPageId}
+              >
+                {landingPage.name}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
 
-        <Button
+        {/* <Button
           variant='ghost'
           className='flex items-center gap-2 border border-input text-gray-500 hover:bg-gray-100'
         >
@@ -37,7 +60,7 @@ export default function AnalyticsHeader() {
         <Button className='flex items-center gap-2 rounded-full bg-[#4F46E5] px-4 text-white hover:bg-[#4338CA]'>
           <ExternalLink className='h-5 w-5' />
           Export
-        </Button>
+        </Button> */}
       </div>
     </div>
   )

@@ -6,7 +6,15 @@ import { revalidatePath } from 'next/cache'
 import { UpsertLandingPage } from '@/types/projectTypes'
 import { type LandingPage, Prisma } from '@prisma/client'
 import { v4 } from 'uuid'
-import { createHeatMap, getMatomoSite, motomoCreateSite } from './services'
+import {
+  createHeatMap,
+  getHeatMap,
+  getMatomoSite,
+  getRegionalMapCountriesIframe,
+  motomoCreateSite,
+  ResponseGetCountriesIframe,
+  ResponseGetHeatMap
+} from './services'
 
 export const saveActivityLogsNotification = async ({
   agencyId,
@@ -538,3 +546,27 @@ export const createlandingPage = async (
 //   })
 //   return mediafiles
 // }
+
+export const fetchAnalytics = async (
+  siteId: number,
+  sideHsrId: number
+): Promise<ResponseGetCountriesIframe & ResponseGetHeatMap> => {
+  const [heatmapResult, regionalmapsResult] = await Promise.allSettled([
+    getHeatMap(siteId, sideHsrId),
+    getRegionalMapCountriesIframe(siteId)
+  ])
+
+  const heatmap =
+    heatmapResult.status === 'fulfilled'
+      ? heatmapResult.value
+      : { heatmapViewUrl: '' }
+  const regionalmaps =
+    regionalmapsResult.status === 'fulfilled'
+      ? regionalmapsResult.value
+      : { iframe_url: '' }
+
+  return {
+    heatmapViewUrl: heatmap?.heatmapViewUrl || '',
+    iframe_url: regionalmaps?.iframe_url || ''
+  }
+}
