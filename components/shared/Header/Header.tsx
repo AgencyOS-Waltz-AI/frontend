@@ -23,7 +23,7 @@ export default async function BuilderHeader() {
     : null
 
   return (
-    <nav className='w-full border-b border-gray-200 bg-white'>
+    <nav className='h-[8vh] w-full border-b border-gray-200 bg-white'>
       <div className='sm:px-6 lg:px-8 mx-auto px-6'>
         <div className='flex h-[64px] items-center justify-between px-6 py-3'>
           <div className='flex-shrink-0'>
