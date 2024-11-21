@@ -323,14 +323,7 @@ export const createlandingPage = async (
   landingId: string,
   subAccountId: string
 ) => {
-  await getMatomoSite()
   const { idSite } = await motomoCreateSite(name)
-  const matomoSite = await getMatomoSite(idSite)
-  const heatMap = await createHeatMap(
-    idSite,
-    matomoSite?.name as string,
-    matomoSite?.main_url as string
-  )
   const newLandingPage = await prisma.landingPage.create({
     data: {
       landingPageId: v4(),
@@ -344,7 +337,7 @@ export const createlandingPage = async (
       order: 0,
       name,
       siteId: idSite,
-      siteHsrId: heatMap ? heatMap.idSiteHsr : -1
+      siteHsrId: -1
     },
     include: {
       Landing: {
@@ -359,6 +352,20 @@ export const createlandingPage = async (
     ...newLandingPage,
     subAccountId: newLandingPage.Landing.subAccountId
   }
+}
+
+export const AddIdHsrToLandingPage = async (
+  landingPageId: string,
+  siteHsrId: number
+) => {
+  await prisma?.landingPage.update({
+    where: {
+      landingPageId
+    },
+    data: {
+      siteHsrId
+    }
+  })
 }
 
 // 'use server'

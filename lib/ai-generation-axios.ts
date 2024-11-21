@@ -175,7 +175,7 @@ api.interceptors.response.use(
 interface TemplatePublishBody {
   projectData: unknown
   subdomain: string
-  siteId: string
+  siteId: number
 }
 
 interface PublishResponse {

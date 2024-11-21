@@ -1,3 +1,4 @@
+'use server'
 import api from './matomo-axios'
 
 interface ApiResponse {
@@ -87,7 +88,7 @@ export const motomoCreateSite = async (
 }
 
 export const updateMotomoSite = async (
-  site_id: string,
+  site_id: number | string,
   site_name: string = '',
   timezone: string = 'UTC',
   urls: string
@@ -154,8 +155,8 @@ export const getHeatMap = async (
 ): Promise<ResponseGetHeatMap | null> => {
   try {
     const response = await api.post<ResponseGetHeatMap>('heatmap/get-heatmap', {
-      idSite,
-      idSiteHsr
+      site_id: idSite,
+      id_site_hsr: idSiteHsr
     })
     return response.data
   } catch (error) {
@@ -173,7 +174,7 @@ export const createHeatMap = async (
     const response = await api.post<ResponseCreateHeatMap>(
       'heatmap/create-heatmap',
       {
-        idSite,
+        site_id: idSite,
         name,
         url
       }
