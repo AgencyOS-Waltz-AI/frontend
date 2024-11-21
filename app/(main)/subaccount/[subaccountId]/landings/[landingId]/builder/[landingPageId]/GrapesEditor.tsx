@@ -12,11 +12,11 @@ import presetNewsletter from 'grapesjs-preset-newsletter'
 import debounce from 'lodash/debounce'
 import { saveLandingPage } from './_actions/actions'
 import AIPlugin from './_components/AIPlugin/AIPlugin'
-import { aiService } from '@/lib/axios'
+// import { aiService } from '@/lib/axios'
 import { toast } from '@/components/ui/use-toast'
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { publishTemplate, previewTemplate } from '@/lib/axios'
-// import axios from 'axios'
+import { publishTemplate } from '@/lib/ai-generation-axios'
+import api from '@/lib/ai-generation-axios'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -55,7 +55,7 @@ export default function GrapesEditor({
         )
 
         // Send to AI generation endpoint
-        const res = await aiService.post('/landing-page/generate', {
+        const res = await api.post('/landing-page/generate', {
           landingPageId: landingPageDetails.landingPageId,
           fetchAlreadyGenerated: false,
           prompt
@@ -322,8 +322,9 @@ export default function GrapesEditor({
                   })
                   return
                 }
-
-                const customUrl = `https://${domain.trim()}-1.app.dev.waltz-ai.com/LP/${domain.trim()}/1/index.html`
+                //Custom URL takes too long to open, for now we will expose cloudfront url for demonstration purposes
+                // const customUrl = `https://${domain.trim()}-1.app.dev.waltz-ai.com/LP/${domain.trim()}/1/index.html`
+                const customUrl = `https://d32zozai5e5gjo.cloudfront.net/LP/${domain.trim()}/1/index.html`
                 window.open(customUrl, '_blank')?.focus()
               })
             }
