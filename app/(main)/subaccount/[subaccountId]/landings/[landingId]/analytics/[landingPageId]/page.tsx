@@ -1,41 +1,98 @@
-import Title from '@/components/ui/Title'
-import { Card } from '@/components/ui/card'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+'use client'
+import * as React from 'react'
+import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
+import AnalyticsMap from '@/components/analytics/AnalyticsMap'
+import { fetchAnalytics, getAllLandings } from '@/lib/queries'
+import { analyticsMapsTypes } from '@/utils/constants'
+import { createClient } from '@/utils/supabase/client'
+import { type LandingPage } from '@prisma/client'
+import { useCallback, useEffect, useState } from 'react'
+import { Loader } from 'lucide-react'
 
-const Analytics = async () => {
+const Analytics = () => {
+  const supabase = createClient()
+  const [isFetching, setIsFetching] = useState<boolean>(true)
+  const [landingPages, setLandingPages] = useState<
+    (LandingPage & { subAccountId: string })[]
+  >([])
+  const [selectedLandingPageId, setSelectedLandingPageId] = useState<string>('')
+
+  const handleSelectedlandingPageIdChange = (selectedLandingPageId: string) => {
+    setSelectedLandingPageId(selectedLandingPageId)
+  }
+
+  const [iframes, setIframes] = useState<{ [key: string]: string }>({
+    heatMap: '',
+    top5Countries: ''
+  })
+
+  const fetchLandings = useCallback(async () => {
+    setIsFetching(true)
+    const { data: user } = await supabase.auth.getUser()
+    const landings = await getAllLandings(user.user?.email || '')
+    setLandingPages(landings)
+    if (landings.length > 0) setSelectedLandingPageId(landings[0].landingPageId)
+    setIsFetching(false)
+  }, [supabase.auth])
+
+  const fetchAllAnalytics = useCallback(async () => {
+    setIsFetching(true)
+    const selectedLandingPage = landingPages.find(
+      landingpage => landingpage.landingPageId === selectedLandingPageId
+    )
+    if (selectedLandingPage) {
+      const { heatmapViewUrl, iframe_url } = await fetchAnalytics(
+        selectedLandingPage.siteId,
+        selectedLandingPage.siteHsrId
+      )
+      setIframes({
+        heatMap: heatmapViewUrl,
+        top5Countries: iframe_url
+      })
+    }
+
+    setIsFetching(false)
+  }, [selectedLandingPageId])
+
+  useEffect(() => {
+    fetchLandings()
+  }, [fetchLandings])
+
+  useEffect(() => {
+    if (selectedLandingPageId) {
+      fetchAllAnalytics()
+    }
+  }, [fetchAllAnalytics])
+
   return (
-    <div className='flex-1 space-y-4 p-8 pt-6'>
-      <div className='flex items-center justify-between space-y-2'>
-        <Title tag='h2' text='Analytics' />
-      </div>
-      <Tabs defaultValue='overview' className='space-y-4'>
-        <TabsList>
-          <TabsTrigger value='overview'>Overview</TabsTrigger>
-          <TabsTrigger value='visitors'>Visitors</TabsTrigger>
-          <TabsTrigger value='conversions'>Conversions</TabsTrigger>
-          <TabsTrigger value='behavior'>Behavior</TabsTrigger>
-        </TabsList>
-        <TabsContent value='overview' className='space-y-4'>
-          <div className='md:grid-cols-2 lg:grid-cols-4 grid gap-4'>
-            <Card className='p-6'>
-              <h3 className='text-sm font-medium'>Total Visitors</h3>
-              <div className='mt-2 text-2xl font-bold'>0</div>
-            </Card>
-            <Card className='p-6'>
-              <h3 className='text-sm font-medium'>Conversion Rate</h3>
-              <div className='mt-2 text-2xl font-bold'>0%</div>
-            </Card>
-            <Card className='p-6'>
-              <h3 className='text-sm font-medium'>Avg. Time on Page</h3>
-              <div className='mt-2 text-2xl font-bold'>0m</div>
-            </Card>
-            <Card className='p-6'>
-              <h3 className='text-sm font-medium'>Bounce Rate</h3>
-              <div className='mt-2 text-2xl font-bold'>0%</div>
-            </Card>
-          </div>
-        </TabsContent>
-      </Tabs>
+    <div className='flex-1'>
+      <AnalyticsHeader
+        isFetching={isFetching}
+        selectedLandingPageId={selectedLandingPageId}
+        handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
+        landingPages={landingPages}
+      />
+
+      {isFetching ? (
+        <div className='my-8 text-center'>
+          {' '}
+          <Loader className='mx-auto animate-spin' />
+        </div>
+      ) : (
+        <div className='grid grid-cols-2 gap-4 p-4'>
+          {analyticsMapsTypes?.map(e => {
+            return (
+              <AnalyticsMap
+                identifier={e.identifier}
+                iframes={iframes}
+                type={e.type}
+                key={e.id}
+                name={e.name}
+              />
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

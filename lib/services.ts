@@ -40,6 +40,14 @@ interface ResponseCreateHeatMap {
   idSiteHsr: number
 }
 
+export interface ResponseGetHeatMap {
+  heatmapViewUrl: string
+}
+
+export interface ResponseGetCountriesIframe {
+  iframe_url: string
+}
+
 const handleApiError = (error: unknown): ApiResponse => {
   console.error('API Error:', error)
   return { detail: [] }
@@ -120,25 +128,39 @@ export const getRegionalMapTopFiveCountries = async (
 }
 
 export const getRegionalMapCountriesIframe = async (
-  site_id: string,
+  site_id: string | number,
   period: string = 'day',
   date: string = 'today'
-): Promise<ApiResponse> => {
-  return getRegionalMapTopFiveCountries(site_id, period, date)
+): Promise<ResponseGetCountriesIframe | null> => {
+  try {
+    const response = await api.post<ResponseGetCountriesIframe>(
+      'regional-map/get-countries-iframe',
+      {
+        site_id,
+        period,
+        date
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
 }
 
 export const getHeatMap = async (
   idSite: string | number,
   idSiteHsr: string | number
-): Promise<ApiResponse> => {
+): Promise<ResponseGetHeatMap | null> => {
   try {
-    const response = await api.post<ApiResponse>('heatmap/create-heatmap', {
+    const response = await api.post<ResponseGetHeatMap>('heatmap/get-heatmap', {
       idSite,
       idSiteHsr
     })
     return response.data
   } catch (error) {
-    return handleApiError(error)
+    console.log(error)
+    return null
   }
 }
 
