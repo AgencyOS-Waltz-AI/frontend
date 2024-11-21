@@ -1,4 +1,4 @@
-import api from './axios'
+import { matomoService } from './axios'
 
 interface ApiResponse {
   detail: Array<{
@@ -57,7 +57,7 @@ export const getMatomoSite = async (
   idSite: number = 40
 ): Promise<ResponseGetMatomoSite | null> => {
   try {
-    const response = await api.get<ResponseGetMatomoSite>(
+    const response = await matomoService.get<ResponseGetMatomoSite>(
       `/matomo/get-site/${idSite}`
     )
     return response.data
@@ -72,7 +72,7 @@ export const motomoCreateSite = async (
   timezone: string = 'UTC'
 ): Promise<ResponseCreateMatomoSite> => {
   try {
-    const response = await api.post<ResponseCreateMatomoSite>(
+    const response = await matomoService.post<ResponseCreateMatomoSite>(
       '/matomo/create-site',
       {
         site_name,
@@ -93,7 +93,7 @@ export const updateMotomoSite = async (
   urls: string
 ): Promise<ApiResponse> => {
   try {
-    const response = await api.put<ApiResponse>(
+    const response = await matomoService.put<ApiResponse>(
       `/matomo/update-site/${site_id}`,
       {
         site_name,
@@ -113,7 +113,7 @@ export const getRegionalMapTopFiveCountries = async (
   date: string = 'today'
 ): Promise<ApiResponse> => {
   try {
-    const response = await api.post<ApiResponse>(
+    const response = await matomoService.post<ApiResponse>(
       'regional-map/get-top-five-countries',
       {
         site_id,
@@ -133,7 +133,7 @@ export const getRegionalMapCountriesIframe = async (
   date: string = 'today'
 ): Promise<ResponseGetCountriesIframe | null> => {
   try {
-    const response = await api.post<ResponseGetCountriesIframe>(
+    const response = await matomoService.post<ResponseGetCountriesIframe>(
       'regional-map/get-countries-iframe',
       {
         site_id,
@@ -153,10 +153,13 @@ export const getHeatMap = async (
   idSiteHsr: string | number
 ): Promise<ResponseGetHeatMap | null> => {
   try {
-    const response = await api.post<ResponseGetHeatMap>('heatmap/get-heatmap', {
-      idSite,
-      idSiteHsr
-    })
+    const response = await matomoService.post<ResponseGetHeatMap>(
+      'heatmap/get-heatmap',
+      {
+        idSite,
+        idSiteHsr
+      }
+    )
     return response.data
   } catch (error) {
     console.log(error)
@@ -170,7 +173,7 @@ export const createHeatMap = async (
   url: string
 ): Promise<ResponseCreateHeatMap | null> => {
   try {
-    const response = await api.post<ResponseCreateHeatMap>(
+    const response = await matomoService.post<ResponseCreateHeatMap>(
       'heatmap/create-heatmap',
       {
         idSite,
