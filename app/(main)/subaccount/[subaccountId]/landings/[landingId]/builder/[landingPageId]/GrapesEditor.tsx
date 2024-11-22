@@ -17,11 +17,15 @@ import { toast } from '@/components/ui/use-toast'
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { publishTemplate } from '@/lib/ai-generation-axios'
 import api from '@/lib/ai-generation-axios'
+import { createHeatMap, updateMotomoSite } from '@/lib/services'
+import { AddIdHsrToLandingPage } from '@/lib/queries'
 
 interface GrapesEditorProps {
   landingPageId: string
   subaccountId: string
   landingPageDetails: LandingPage
+  siteId: number
+  siteName: string
 }
 
 export default function GrapesEditor({
@@ -284,11 +288,26 @@ export default function GrapesEditor({
                   const response = await publishTemplate({
                     projectData,
                     subdomain: domain.trim(),
-                    siteId: landingPageId
+                    siteId: landingPageDetails.siteId
                   })
 
                   if (response?.url?.cloudfrontUrl) {
                     setPublishedUrl(response.url.cloudfrontUrl)
+                    await updateMotomoSite(
+                      landingPageDetails.siteId,
+                      landingPageDetails.name,
+                      'UTC',
+                      response.url.cloudfrontUrl
+                    )
+                    const createHeatMapResponse = await createHeatMap(
+                      landingPageDetails.siteId,
+                      landingPageDetails.name,
+                      response.url.cloudfrontUrl
+                    )
+                    await AddIdHsrToLandingPage(
+                      landingPageDetails.landingPageId,
+                      createHeatMapResponse?.idSiteHsr || -1
+                    )
                     toast({
                       description: 'Successfully published to staging',
                       duration: 3000

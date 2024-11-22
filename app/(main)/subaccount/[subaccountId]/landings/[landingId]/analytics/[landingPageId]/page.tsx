@@ -45,6 +45,8 @@ const Analytics = () => {
         selectedLandingPage.siteId,
         selectedLandingPage.siteHsrId
       )
+      console.log(iframe_url)
+
       setIframes({
         heatMap: heatmapViewUrl,
         top5Countries: iframe_url
@@ -52,7 +54,8 @@ const Analytics = () => {
     }
 
     setIsFetching(false)
-  }, [selectedLandingPageId])
+    // }, [selectedLandingPageId]) fix error: a missing dependency: 'landingPages'
+  }, [selectedLandingPageId, landingPages])
 
   useEffect(() => {
     fetchLandings()
@@ -62,7 +65,8 @@ const Analytics = () => {
     if (selectedLandingPageId) {
       fetchAllAnalytics()
     }
-  }, [fetchAllAnalytics])
+    // }, [fetchAllAnalytics]) fix error: a missing dependency: 'selectedLandingPageId'
+  }, [fetchAllAnalytics, selectedLandingPageId])
 
   return (
     <div className='flex-1'>

@@ -239,3 +239,5 @@ export const analyticsMapsTypes = [
     name: 'Regional Maps'
   }
 ]
+
+export const DEFAULT_AGENCY_ID = 'b496696e-b63e-4365-9ed3-ee9f47b81b01'
