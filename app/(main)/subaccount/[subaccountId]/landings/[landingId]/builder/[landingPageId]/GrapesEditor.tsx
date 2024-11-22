@@ -1,5 +1,4 @@
 'use client'
-
 import React, { useEffect, useRef, useCallback, useState } from 'react'
 import type { Editor } from 'grapesjs'
 import grapesjs from 'grapesjs'
@@ -264,6 +263,20 @@ export default function GrapesEditor({
             const viewStagingBtn = publishPanel.querySelector(
               '#preview-staging-btn'
             )
+
+            const yourDomainSite = publishPanel!.querySelector(
+              '#staging-domain'
+            ) as HTMLInputElement
+            yourDomainSite.addEventListener('input', () => {
+              if (!viewStagingBtn) return
+              viewStagingBtn!.classList.remove('class', 'block')
+              viewStagingBtn!.classList.add('class', 'hidden')
+              setTimeout(() => {
+                if (!yourDomainSite.value.trim()) return
+                viewStagingBtn!.classList.remove('class', 'hidden')
+                viewStagingBtn!.classList.add('class', 'block')
+              }, 500)
+            })
 
             if (publishStagingBtn) {
               publishStagingBtn.addEventListener('click', async () => {
