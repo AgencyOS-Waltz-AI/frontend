@@ -160,7 +160,7 @@ export async function signInWithPlatform(platform: Provider) {
   const { data, error } = (await supabase.auth.signInWithOAuth({
     provider: platform,
     options: {
-      redirectTo: process.env.NEXT_OAUTH_REDIRECT_URL
+      redirectTo: process.env.NEXT_PUBLIC_REDIRECT_URL
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   })) as { data?: { session?: UserSession; url?: string }; error?: any } // Updated typecast here
