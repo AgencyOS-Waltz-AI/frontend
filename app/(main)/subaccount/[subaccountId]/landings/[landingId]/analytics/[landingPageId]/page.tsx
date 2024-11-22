@@ -45,6 +45,8 @@ const Analytics = () => {
         selectedLandingPage.siteId,
         selectedLandingPage.siteHsrId
       )
+      console.log(iframe_url)
+
       setIframes({
         heatMap: heatmapViewUrl,
         top5Countries: iframe_url
