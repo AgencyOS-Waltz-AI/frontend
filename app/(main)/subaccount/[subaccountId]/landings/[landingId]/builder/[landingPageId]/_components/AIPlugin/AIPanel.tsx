@@ -86,21 +86,32 @@ const createTextarea: () => HTMLTextAreaElement = (): HTMLTextAreaElement => {
 
 const createButton: () => HTMLButtonElement = (): HTMLButtonElement => {
   const button: HTMLButtonElement = document.createElement('button')
-  button.className = 'generate-button'
+  button.className = 'generate-button flex items-center justify-center gap-2'
+  button.dataset.state = 'enabled'
 
   const textSpan: HTMLSpanElement = document.createElement('span')
   textSpan.textContent = 'Generate AI Content'
 
-  const svgString = `
+  const loadingSpinner: HTMLDivElement = document.createElement('div')
+  loadingSpinner.className = 'hidden ml-2'
+  loadingSpinner.innerHTML = `
+    <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
+  `
+
+  const svgContainer: HTMLDivElement = document.createElement('div')
+  svgContainer.className = 'flex items-center justify-center'
+
+  svgContainer.innerHTML = `
     <svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M8.47878 2.68146C8.14256 1.77285 6.85744 1.77285 6.52122 2.68146L6.05581 3.93921C5.95011 4.22488 5.72488 4.45011 5.43921 4.55581L4.18146 5.02122C3.27285 5.35744 3.27285 6.64256 4.18146 6.97878L5.43921 7.44419C5.72488 7.54989 5.95011 7.77512 6.05581 8.06079L6.52122 9.31854C6.85744 10.2272 8.14256 10.2272 8.47878 9.31854L8.94419 8.06079C9.04989 7.77512 9.27512 7.54989 9.56079 7.44419L10.8185 6.97878C11.7272 6.64256 11.7272 5.35744 10.8185 5.02122L9.56079 4.55581C9.27512 4.45011 9.04989 4.22488 8.94419 3.93921L8.47878 2.68146Z" fill="white"/>
       <path d="M16.8352 8.27773C16.2048 6.57409 13.7952 6.57409 13.1648 8.27773L12.2921 10.636C12.0939 11.1716 11.6716 11.5939 11.136 11.7921L8.77773 12.6648C7.07409 13.2952 7.07409 15.7048 8.77773 16.3352L11.136 17.2079C11.6716 17.4061 12.0939 17.8284 12.2921 18.364L13.1648 20.7223C13.7952 22.4259 16.2048 22.4259 16.8352 20.7223L17.7079 18.364C17.9061 17.8284 18.3284 17.4061 18.864 17.2079L21.2223 16.3352C22.9259 15.7048 22.9259 13.2952 21.2223 12.6648L18.864 11.7921C18.3284 11.5939 17.9061 11.1716 17.7079 10.636L16.8352 8.27773Z" fill="white"/>
     </svg>
   `
-  const container: HTMLDivElement = document.createElement('div')
-  container.innerHTML = svgString
-  button.append(textSpan, container.firstElementChild!)
 
+  button.append(textSpan, loadingSpinner, svgContainer)
   return button
 }
 
@@ -109,9 +120,27 @@ const addButtonListeners = (
   createEnhancedContent: (inputValue: string) => Promise<void>,
   textarea: HTMLTextAreaElement
 ): void => {
-  generateBtn.addEventListener('click', (): void => {
+  generateBtn.addEventListener('click', async (): Promise<void> => {
     const textareaValue: string = textarea?.value
 
-    createEnhancedContent(textareaValue)
+    const textSpan = generateBtn.querySelector('span')!
+    const loadingSpinner = generateBtn.querySelector('div:nth-child(2)')!
+    const buttonIcon = generateBtn.querySelector('div:last-child')!
+
+    textSpan.textContent = 'Generating...'
+    loadingSpinner.classList.remove('hidden')
+    buttonIcon.classList.add('hidden')
+    generateBtn.classList.add('opacity-50', 'cursor-not-allowed')
+    generateBtn.disabled = true
+
+    try {
+      await createEnhancedContent(textareaValue)
+    } finally {
+      textSpan.textContent = 'Generate AI Content'
+      loadingSpinner.classList.add('hidden')
+      buttonIcon.classList.remove('hidden')
+      generateBtn.classList.remove('opacity-50', 'cursor-not-allowed')
+      generateBtn.disabled = false
+    }
   })
 }
