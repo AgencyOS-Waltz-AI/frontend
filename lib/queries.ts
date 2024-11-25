@@ -325,26 +325,27 @@ export const createlandingPage = async (
   email: string
 ) => {
   let subId: string = subAccountId
+  let agencyId: string = ''
   if (!subAccountId) {
-    subId =
-      (
-        await prisma.user.findUnique({
-          where: {
-            email
-          },
+    const existingAgencySubAccount = await prisma.user.findUnique({
+      where: {
+        email
+      },
+      select: {
+        Agency: {
           select: {
-            Agency: {
+            id: true,
+            SubAccount: {
               select: {
-                SubAccount: {
-                  select: {
-                    id: true
-                  }
-                }
+                id: true
               }
             }
           }
-        })
-      )?.Agency?.SubAccount[0].id || ''
+        }
+      }
+    })
+    subId = existingAgencySubAccount?.Agency?.SubAccount[0].id || ''
+    agencyId = existingAgencySubAccount?.Agency?.id || ''
   }
   const { idSite } = await motomoCreateSite(name)
   const newLandingPage = await prisma.landingPage.create({
@@ -357,8 +358,45 @@ export const createlandingPage = async (
             subAccountId: subId
           },
           create: {
+            SubAccount: {
+              connectOrCreate: {
+                where: {
+                  id: subId
+                },
+                create: {
+                  address: '',
+                  city: '',
+                  companyEmail: '',
+                  companyPhone: '',
+                  id: v4(),
+                  country: '',
+                  name: 'Sub account',
+                  state: '',
+                  subAccountLogo: '',
+                  zipCode: '',
+                  Agency: {
+                    connectOrCreate: {
+                      where: {
+                        id: agencyId
+                      },
+                      create: {
+                        address: '',
+                        city: '',
+                        companyEmail: '',
+                        companyPhone: '',
+                        id: v4(),
+                        country: '',
+                        name: 'my agency',
+                        state: '',
+                        zipCode: '',
+                        agencyLogo: ''
+                      }
+                    }
+                  }
+                }
+              }
+            },
             name: 'New Landing',
-            subAccountId: subId,
             id: v4()
           }
         }
