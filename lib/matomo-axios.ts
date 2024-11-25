@@ -1,6 +1,6 @@
 /* eslint-disable no-useless-catch */
 'use server'
-import { createClient } from '@/utils/supabase/client'
+import { createClient } from '@/utils/supabase/server'
 import axios from 'axios'
 import { cookies } from 'next/headers'
 
@@ -18,26 +18,23 @@ const api = axios.create({
   }
 })
 
-const supabase = createClient()
-
 // Request interceptor
 api.interceptors.request.use(
   async config => {
-    const supabaseToken = (await supabase.auth.getSession()).data.session
-      ?.access_token
-    if (supabaseToken) config.headers.Authorization = `Bearer ${supabaseToken}`
-    else {
+    const supabase = createClient()
+    const {
+      data: { session }
+    } = await supabase.auth.getSession()
+
+    if (session?.access_token) {
+      config.headers.Authorization = `Bearer ${session.access_token}`
+    } else if (authToken) {
       const access_token = Buffer.from(
-        authToken?.value.replace('base64-', '') as string,
+        authToken.value.replace('base64-', '') as string,
         'base64'
       ).toString('utf-8')
       config.headers.Authorization = `Bearer ${JSON.parse(access_token)?.access_token}`
-      // const user = await supabase.auth.getUser(
-      //   `${JSON.parse(access_token)?.access_token}`
-      // )
-      // console.log('user_token: ', config.headers.Authorization, user)
     }
-    // config.headers.Authorization = `Bearer eyJhbGciOiJIUzI1NiIsImtpZCI6IjNKSjk0TFBIbmg3dC9KV0ciLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL29neW5qdHBram11ZXNmaHZ6bHVrLnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiIwMTA3YjBiMy1lOGI1LTQyMDYtOTMwMy1iMjYwY2RhYTczM2QiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzMyMTMwOTg3LCJpYXQiOjE3MzIxMjczODcsImVtYWlsIjoibm90eW91cnRlc3R1c2VyQGdtYWlsLmNvbSIsInBob25lIjoiIiwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwiLCJwcm92aWRlcnMiOlsiZW1haWwiXX0sInVzZXJfbWV0YWRhdGEiOnsiZW1haWwiOiJub3R5b3VydGVzdHVzZXJAZ21haWwuY29tIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJwaG9uZV92ZXJpZmllZCI6ZmFsc2UsInN1YiI6IjAxMDdiMGIzLWU4YjUtNDIwNi05MzAzLWIyNjBjZGFhNzMzZCJ9LCJyb2xlIjoiYXV0aGVudGljYXRlZCIsImFhbCI6ImFhbDEiLCJhbXIiOlt7Im1ldGhvZCI6InBhc3N3b3JkIiwidGltZXN0YW1wIjoxNzMyMTI3Mzg3fV0sInNlc3Npb25faWQiOiJhN2FiYzJlOC00NzZlLTQwYjMtYmRjMC0wNWFmNjIyMDM2OGMiLCJpc19hbm9ueW1vdXMiOmZhbHNlfQ.Q_klT9ROW0EuVEF4hRHs1Q17Kx1Rmk15aOFbT_eoTKY`
     return config
   },
   error => {

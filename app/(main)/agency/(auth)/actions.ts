@@ -7,6 +7,7 @@ import { createClient } from '@/utils/supabase/server'
 import prisma from '@/prisma/prisma-client'
 import { Provider } from '@supabase/supabase-js'
 import { DEFAULT_AGENCY_ID } from '@/utils/constants'
+import { v4 } from 'uuid'
 
 export async function emailLogin(formData: FormData, withOtp: boolean = false) {
   const supabase = createClient()
@@ -21,7 +22,6 @@ export async function emailLogin(formData: FormData, withOtp: boolean = false) {
   const { error } = withOtp
     ? await supabase.auth.signInWithOtp({ email })
     : await supabase.auth.signInWithPassword(data)
-
   if (error) {
     return { success: false, error: error.message }
   }
@@ -67,7 +67,36 @@ export async function signup(formData: FormData) {
         agreeToTerms: formData.get('agreeToTerms') === 'true', // Explicitly store consent in case if the frontend validation is bypassed (e.g., via malicious actors), users still need to agree to the terms
         companyName: formData.get('companyName') as string,
         industry: formData.get('industry') as string,
-        numOfEmployees: formData.get('employees') as string
+        numOfEmployees: formData.get('employees') as string,
+        Agency: {
+          create: {
+            address: '',
+            city: '',
+            companyEmail: '',
+            companyPhone: '',
+            id: v4(),
+            agencyLogo: '',
+            country: '',
+            name: 'Agnecy',
+            state: '',
+            zipCode: '',
+
+            SubAccount: {
+              create: {
+                address: '',
+                city: '',
+                companyEmail: '',
+                companyPhone: '',
+                id: v4(),
+                country: '',
+                name: 'Sub account',
+                state: '',
+                subAccountLogo: '',
+                zipCode: ''
+              }
+            }
+          }
+        }
       }
     })
     return { success: true }
@@ -160,7 +189,7 @@ export async function signInWithPlatform(platform: Provider) {
   const { data, error } = (await supabase.auth.signInWithOAuth({
     provider: platform,
     options: {
-      redirectTo: process.env.NEXT_OAUTH_REDIRECT_URL
+      redirectTo: process.env.NEXT_PUBLIC_REDIRECT_URL
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   })) as { data?: { session?: UserSession; url?: string }; error?: any } // Updated typecast here

@@ -154,13 +154,16 @@ export const getHeatMap = async (
   idSiteHsr: string | number
 ): Promise<ResponseGetHeatMap | null> => {
   try {
+    // console.log('Fetching heatmap with:', { idSite, idSiteHsr })
     const response = await api.post<ResponseGetHeatMap>('heatmap/get-heatmap', {
       site_id: idSite,
       id_site_hsr: idSiteHsr
     })
+    // console.log(response.data)
     return response.data
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }

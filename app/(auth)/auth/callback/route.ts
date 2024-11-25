@@ -5,6 +5,7 @@ import { DEFAULT_AGENCY_ID } from '@/utils/constants'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
+  const forwardedHost = request.headers.get('x-forwarded-host')
   const code = searchParams.get('code')
   const next =
     searchParams.get('next') ?? `/agency/${DEFAULT_AGENCY_ID}/dashboard`
@@ -43,7 +44,15 @@ export async function GET(request: Request) {
       const agencyId = user.agencyId || DEFAULT_AGENCY_ID
       const redirectUrl = next || `/agency/${agencyId}/dashboard`
 
-      return NextResponse.redirect(`${origin}${redirectUrl}`)
+      const isLocalEnv = process.env.NODE_ENV === 'development'
+
+      if (isLocalEnv) {
+        return NextResponse.redirect(`${origin}${redirectUrl}`)
+      } else if (forwardedHost) {
+        return NextResponse.redirect(`https://${forwardedHost}${redirectUrl}`)
+      } else {
+        return NextResponse.redirect(`/agency`)
+      }
     }
   }
 

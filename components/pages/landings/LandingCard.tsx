@@ -2,12 +2,13 @@
 
 import * as React from 'react'
 import Image from 'next/image'
-import { Ellipsis } from 'lucide-react'
+import { Ellipsis, PencilLine } from 'lucide-react'
 import { formatDate } from '@/utils/formatDate'
 import { useRouter } from 'next/navigation'
 import CustomMenu from '@/components/ui/menu-bar/CustomMenu'
 import { dialogInfo, menuOptions } from '@/utils/constants'
 import landingCardPlaceholder from '@/public/images/landingCardPlaceholder.png'
+import Button from '@/components/ui/Button'
 
 interface ILandingCardProps {
   title: string
@@ -32,15 +33,10 @@ export default function LandingCard({
   openDialog,
   selectedDropDownId
 }: ILandingCardProps) {
-  // const [idDropdownOpen, setDropdownOpen] = useState<boolean>(false)
   const router = useRouter()
-
-  // const toggleDropdown = () => {
-  //   setDropdownOpen(!idDropdownOpen)
-  // }
+  const [isHovered, setIsHovered] = React.useState(false)
 
   const handleViewLanding = () => {
-    // Construct the dynamic route and navigate to it
     router.push(
       `/subaccount/${subaccountId}/landings/${landingId}/builder/${landingPageId}`
     )
@@ -48,16 +44,12 @@ export default function LandingCard({
 
   return (
     <div className='w-[191px]'>
-      <div className='relative mb-4 h-[120px] w-full overflow-hidden rounded-lg'>
+      <div
+        className='relative mb-4 h-[120px] w-full overflow-hidden rounded-lg'
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
         {imageUrl ? (
-          //   <Image src={imageUrl} alt={title} fill className='object-cover' />
-          // ) : (
-          //   <Image
-          //     src={landingCardPlaceholder.src}
-          //     alt={title}
-          //     fill
-          //     className='object-cover'
-          //   />
           <Image
             src={imageUrl}
             alt={title}
@@ -82,10 +74,28 @@ export default function LandingCard({
             }}
           />
         )}
+        {isHovered && (
+          <div className='absolute inset-0 flex items-center justify-center bg-black bg-opacity-50'>
+            <div className='flex w-full px-2'>
+              <Button
+                variant={'cta'}
+                size={'cta'}
+                className='flex w-full flex-grow items-center justify-center gap-2 bg-[#2E6CFF] px-4 py-3 text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+                onClick={() => {
+                  router.push(
+                    `/subaccount/${subaccountId}/landings/${landingId}/builder/${landingPageId}`
+                  )
+                }}
+              >
+                Edit
+                <PencilLine />
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
       <div className='relative mb-1 flex justify-between'>
         <div className='font-semibold'>{title}</div>
-        {/* {idDropdownOpen && <LandingPageDropdown />} */}
         <CustomMenu
           TriggerIcon={Ellipsis}
           menuOptions={menuOptions.map(option => {
@@ -96,11 +106,12 @@ export default function LandingCard({
                   router.push(
                     `/subaccount/${subaccountId}/landings/${landingId}/builder/${landingPageId}`
                   )
-                } else
+                } else {
                   openDialog({
                     type: option.label,
                     landingPageId
                   })
+                }
               }
             }
           })}
@@ -111,9 +122,6 @@ export default function LandingCard({
       <div className='text-sm text-ui-gray'>
         Last updated: {formatDate(updateDate)}
       </div>
-      {/* <a href='#' className='mt-2 block text-sm font-semibold text-ui-blue'>
-        View Landing
-      </a> */}
       <button
         onClick={handleViewLanding}
         className='mt-2 block text-sm font-semibold text-ui-blue'
