@@ -85,12 +85,12 @@ export default function LandingList({
   }, [fetchLandings])
 
   const handleCreateLandingPage = async (name: string) => {
-    const defaultLandingId = 'e64ca8b5-9a28-4573-a5fa-77c661bc483f'
-    const defaultSubAccountId = '79baa551-5d1c-4637-a3ba-9ab274381a31'
+    const { data: user } = await supabase.auth.getUser()
     const newLanding = await createlandingPage(
       name,
-      landings[0]?.landingId || defaultLandingId,
-      landings[0]?.subAccountId || defaultSubAccountId
+      landings[0]?.landingId,
+      landings[0]?.subAccountId,
+      user.user?.email as string
     )
 
     if (newLanding) {

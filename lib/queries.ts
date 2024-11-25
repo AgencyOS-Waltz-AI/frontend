@@ -321,16 +321,46 @@ export const DuplicateLanding = async (id: string) => {
 export const createlandingPage = async (
   name: string,
   landingId: string,
-  subAccountId: string
+  subAccountId: string,
+  email: string
 ) => {
+  let subId: string = subAccountId
+  if (!subAccountId) {
+    subId =
+      (
+        await prisma.user.findUnique({
+          where: {
+            email
+          },
+          select: {
+            Agency: {
+              select: {
+                SubAccount: {
+                  select: {
+                    id: true
+                  }
+                }
+              }
+            }
+          }
+        })
+      )?.Agency?.SubAccount[0].id || ''
+  }
   const { idSite } = await motomoCreateSite(name)
   const newLandingPage = await prisma.landingPage.create({
     data: {
       landingPageId: v4(),
       Landing: {
-        connect: {
-          id: landingId,
-          subAccountId: subAccountId
+        connectOrCreate: {
+          where: {
+            id: landingId || '',
+            subAccountId: subId
+          },
+          create: {
+            name: 'New Landing',
+            subAccountId: subId,
+            id: v4()
+          }
         }
       },
       aiEnhanced: false,
