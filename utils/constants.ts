@@ -207,16 +207,18 @@ export const menuOptions = [
     label: 'Settings',
     icon: Settings,
     action: () => {},
-    divider: true
+    divider: true,
+    disabled: true
   },
   { label: 'Edit', icon: Edit, action: () => {} },
   { label: 'Duplicate', icon: Copy, action: () => {} },
   {
     label: 'Move to folder',
     icon: FolderOpen,
-    action: () => {}
+    action: () => {},
+    disabled: true
   },
-  { label: 'Share', icon: Share2, action: () => {} },
+  { label: 'Share', icon: Share2, action: () => {}, disabled: true },
   { label: 'Delete', icon: Trash, action: () => {} }
 ]
 
