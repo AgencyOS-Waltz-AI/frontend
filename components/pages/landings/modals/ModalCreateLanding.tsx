@@ -47,7 +47,7 @@ export default function ModalCreateLanding({
           size={'cta'}
           className='float-end mt-6 duration-100 ease-in-out hover:bg-ui-darkGray hover:text-white'
           onClick={handleSubmitAction}
-          disabled={isSubmitting}
+          disabled={isSubmitting || value.trim().length <= 0}
         >
           {isSubmitting ? (
             <Loader className='animate-spin' />
