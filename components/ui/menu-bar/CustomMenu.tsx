@@ -13,6 +13,7 @@ interface IOption {
   action: () => void
   icon: LucideIcon
   divider?: boolean
+  disabled?: boolean
 }
 
 interface ICustomMenu {
@@ -41,6 +42,7 @@ const CustomMenu: React.FC<ICustomMenu> = ({
         {menuOptions.map((option, index) => (
           <>
             <DropdownMenuItem
+              disabled={option?.disabled || false}
               key={index}
               onClick={option.action}
               className='flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-[#646363] hover:bg-gray-100'
