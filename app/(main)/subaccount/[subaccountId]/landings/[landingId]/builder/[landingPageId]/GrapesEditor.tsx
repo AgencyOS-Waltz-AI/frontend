@@ -229,20 +229,19 @@ export default function GrapesEditor({
                    <p class="text-xs text-gray-500 mt-1 text-left text-pretty">Must be alphanumeric (A-Z, 0-9) with dashes between words.</p>
                  </div>
  
-                 <div className="flex flex-col gap-2 w-full">
-                   <button
-                     id="publish-staging-btn"
-                     class="mb-2 w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
-                   >
-                     Publish to Staging
-                   </button>
-                   <button
-                     id="preview-staging-btn"
-                     class="w-full bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
-                   >
-                     View Staging Site
-                   </button>
-                 </div>
+                <button
+        id="publish-staging-btn"
+        class="mb-2 w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
+      >
+        Publish to Staging
+      </button>
+      <button
+        id="preview-staging-btn"
+        class=" w-full bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center justify-center gap-2"
+      >
+        <span>View Staging Site</span>
+        <div id="staging-loader" class="hidden w-4 h-4 border-2 border-gray-300 border-t-white rounded-full animate-spin"></div>
+      </button>
                </div>
              `
             viewsContainer.appendChild(publishPanel)
@@ -264,20 +263,6 @@ export default function GrapesEditor({
               '#preview-staging-btn'
             )
 
-            const yourDomainSite = publishPanel!.querySelector(
-              '#staging-domain'
-            ) as HTMLInputElement
-            yourDomainSite.addEventListener('input', () => {
-              if (!viewStagingBtn) return
-              viewStagingBtn!.classList.remove('class', 'block')
-              viewStagingBtn!.classList.add('class', 'hidden')
-              setTimeout(() => {
-                if (!yourDomainSite.value.trim()) return
-                viewStagingBtn!.classList.remove('class', 'hidden')
-                viewStagingBtn!.classList.add('class', 'block')
-              }, 500)
-            })
-
             if (publishStagingBtn) {
               publishStagingBtn.addEventListener('click', async () => {
                 const domain = (
@@ -292,6 +277,16 @@ export default function GrapesEditor({
                 }
 
                 try {
+                  const viewStagingBtn = document.querySelector(
+                    '#preview-staging-btn'
+                  )
+                  const loader = document.querySelector('#staging-loader')
+
+                  if (viewStagingBtn && loader) {
+                    viewStagingBtn.classList.remove('hidden')
+                    loader.classList.remove('hidden')
+                  }
+
                   const projectData = editor.getProjectData()
                   toast({
                     description: 'Publishing to staging...',
@@ -336,6 +331,12 @@ export default function GrapesEditor({
                         : 'Failed to publish to staging',
                     duration: 5000
                   })
+                } finally {
+                  // Hide loader after completion
+                  const loader = document.querySelector('#staging-loader')
+                  if (loader) {
+                    loader.classList.add('hidden')
+                  }
                 }
               })
             }
