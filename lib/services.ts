@@ -115,7 +115,7 @@ export const getRegionalMapTopFiveCountries = async (
 ): Promise<ApiResponse> => {
   try {
     const response = await api.post<ApiResponse>(
-      'regional-map/get-top-five-countries',
+      'regional-map/top-five-countries',
       {
         site_id,
         period,
@@ -135,7 +135,7 @@ export const getRegionalMapCountriesIframe = async (
 ): Promise<ResponseGetCountriesIframe | null> => {
   try {
     const response = await api.post<ResponseGetCountriesIframe>(
-      'regional-map/get-countries-iframe',
+      'regional-map/countries-iframe',
       {
         site_id,
         period,

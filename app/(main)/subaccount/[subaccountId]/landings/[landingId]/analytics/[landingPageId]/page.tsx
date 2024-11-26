@@ -43,10 +43,8 @@ const Analytics = () => {
     if (selectedLandingPage) {
       const { heatmapViewUrl, iframe_url } = await fetchAnalytics(
         selectedLandingPage.siteId,
-        // selectedLandingPage.siteHsrId
-        38
+        selectedLandingPage.siteHsrId
       )
-      console.log(iframe_url)
 
       setIframes({
         heatMap: heatmapViewUrl,
