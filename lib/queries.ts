@@ -631,6 +631,7 @@ export const fetchAnalytics = async (
     getRegionalMapCountriesIframe(siteId)
   ])
 
+  console.log(heatmapResult, regionalmapsResult)
   const heatmap =
     heatmapResult.status === 'fulfilled'
       ? heatmapResult.value
