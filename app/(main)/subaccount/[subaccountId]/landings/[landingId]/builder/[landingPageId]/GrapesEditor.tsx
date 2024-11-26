@@ -279,12 +279,13 @@ export default function GrapesEditor({
                 try {
                   const viewStagingBtn = document.querySelector(
                     '#preview-staging-btn'
-                  )
+                  ) as HTMLButtonElement
                   const loader = document.querySelector('#staging-loader')
 
                   if (viewStagingBtn && loader) {
-                    viewStagingBtn.classList.remove('hidden')
+                    viewStagingBtn.disabled = true
                     loader.classList.remove('hidden')
+                    viewStagingBtn.style.opacity = '0.5'
                   }
 
                   const projectData = editor.getProjectData()
@@ -333,9 +334,16 @@ export default function GrapesEditor({
                   })
                 } finally {
                   // Hide loader after completion
+                  const viewStagingBtn = document.querySelector(
+                    '#preview-staging-btn'
+                  ) as HTMLButtonElement
                   const loader = document.querySelector('#staging-loader')
                   if (loader) {
                     loader.classList.add('hidden')
+                  }
+                  if (viewStagingBtn) {
+                    viewStagingBtn.disabled = false
+                    viewStagingBtn.style.opacity = '1'
                   }
                 }
               })
