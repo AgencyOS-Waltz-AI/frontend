@@ -365,7 +365,8 @@ export default function GrapesEditor({
                 }
                 //Custom URL takes too long to open, for now we will expose cloudfront url for demonstration purposes
                 // const customUrl = `https://${domain.trim()}-1.app.dev.waltz-ai.com/LP/${domain.trim()}/1/index.html`
-                const customUrl = `https://d32zozai5e5gjo.cloudfront.net/LP/${domain.trim()}/1/index.html`
+                // const customUrl = `https://d32zozai5e5gjo.cloudfront.net/LP/${domain.trim()}/1/index.html`
+                const customUrl = `https://${domain.trim()}.dev.waltz-ai.com/1`
                 window.open(customUrl, '_blank')?.focus()
               })
             }
