@@ -1,10 +1,10 @@
 'use client'
 import React, { useEffect, useRef, useCallback, useState } from 'react'
-import type { Editor } from 'grapesjs'
+import type { BlockProperties, Editor } from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
-import gjsPresetWebpage from 'grapesjs-preset-webpage'
+// import gjsPresetWebpage from 'grapesjs-preset-webpage'
 import gjsForms from 'grapesjs-plugin-forms'
 import plugin from 'grapesjs-tailwind'
 import presetNewsletter from 'grapesjs-preset-newsletter'
@@ -126,19 +126,56 @@ export default function GrapesEditor({
     if (!editorRef.current) {
       editorRef.current = grapesjs.init({
         container: '#gjs',
+        height: '100%',
         fromElement: false,
+        panels: { defaults: [] }, // Avoid default panels
         plugins: [
-          gjsPresetWebpage,
+          editor => {
+            const wrappedPresetNewsletter = (editor: Editor) => {
+              const category = 'Basic'
+              const bm = editor.BlockManager
+              // Store original add method with binding
+              const originalAdd = bm.add.bind(bm)
+              // Override add method
+              bm.add = (id: string, opts: BlockProperties) => {
+                return originalAdd(id, { ...opts, category })
+              }
+              presetNewsletter(editor, {
+                // blocks: [
+                //   'sect100',
+                //   'sect50',
+                //   'sect30',
+                //   'sect37',
+                //   'button',
+                //   'divider',
+                //   'text',
+                //   'text-sect',
+                //   'image',
+                //   'link',
+                //   'ink-block',
+                //   'quote',
+                //   'grid-items',
+                //   'list-items'
+                // ],
+                useCustomTheme: true,
+                showBlocksOnLoad: true
+              })
+              // Restore original add method
+              bm.add = originalAdd
+            }
+            return wrappedPresetNewsletter(editor)
+          },
+          // gjsPresetWebpage,
           gjsForms,
           plugin,
-          presetNewsletter,
+          // presetNewsletter,
           editor => AIPlugin(editor, { createEnhancedContent })
         ],
-        pluginsOpts: {
-          [plugin]: {
-            /* Tailwind plugin options */
-          }
-        },
+        // pluginsOpts: {
+        //   [plugin]: {
+        //     /* Tailwind plugin options */
+        //   }
+        // },
         storageManager: {
           type: 'local',
           autoload: true,
