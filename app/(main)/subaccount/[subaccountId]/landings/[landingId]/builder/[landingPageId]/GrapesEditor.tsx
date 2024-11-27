@@ -425,6 +425,14 @@ export default function GrapesEditor({
     return () => {
       editorRef.current?.destroy()
       editorRef.current = null
+      const keysToRemove = Object.keys(localStorage).filter(
+        key =>
+          key.startsWith('gjs-') ||
+          key.startsWith('gjsModel-') ||
+          key.startsWith('gjsStyle-')
+      )
+
+      keysToRemove.forEach(key => localStorage.removeItem(key))
     }
   }, [landingPageId, landingPageDetails, createEnhancedContent])
 
