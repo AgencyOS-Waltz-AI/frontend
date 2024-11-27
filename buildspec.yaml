@@ -1,0 +1,26 @@
+version: 0.2
+
+phases:
+  install:
+    commands:
+      - echo "Login to Amazon ECR..."
+      - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 825765413740.dkr.ecr.us-east-1.amazonaws.com
+  
+  build:
+    commands:
+      - echo "Building the Docker image..."
+      - docker build -t deployment-candidate --build-arg NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL} --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY} --build-arg DATABASE_URL=${DATABASE_URL} --build-arg DIRECT_URL=${DIRECT_URL} --build-arg NEXT_PUBLIC_REDIRECT_URL=${NEXT_PUBLIC_REDIRECT_URL} --build-arg NEXT_OAUTH_REDIRECT_URL=${NEXT_OAUTH_REDIRECT_URL} --build-arg NODE_ENV=${NODE_ENV} .
+      - docker tag deployment-candidate $REPOSITORY_URI:${CODEBUILD_RESOLVED_SOURCE_VERSION}
+
+  post_build:
+    commands:
+      - echo "Pushing Docker image to ECR..."
+      - docker push $REPOSITORY_URI:${CODEBUILD_RESOLVED_SOURCE_VERSION}
+      - echo "Docker image pushed to ECR successfully!"
+      - echo "Creating image-definition.json"
+      - printf '[{"name":"frontend-container","imageUri":"%s"}]' $REPOSITORY_URI:${CODEBUILD_RESOLVED_SOURCE_VERSION} > imagedefinitions.json
+      - cat imagedefinitions.json  
+      
+artifacts:
+  files:
+    - imagedefinitions.json
