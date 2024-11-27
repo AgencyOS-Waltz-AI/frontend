@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // 'use server'
 
 // import api from '@/lib/axios'
@@ -19,14 +20,25 @@
 
 import prisma from '@/prisma/prisma-client'
 
-export async function saveLandingPage(landingPageId: string, content: string) {
+// export async function saveLandingPage(landingPageId: string, content: string) {
+export async function saveLandingPage(
+  landingPageId: string,
+  content: any
+  // content: {
+  //   components: any[]
+  //   styles: any[]
+  //   html?: string
+  //   css?: string
+  // }
+) {
   try {
     const updatedPage = await prisma.landingPage.update({
       where: {
         landingPageId
       },
       data: {
-        content,
+        // content,
+        content: content,
         updatedAt: new Date()
       }
     })
