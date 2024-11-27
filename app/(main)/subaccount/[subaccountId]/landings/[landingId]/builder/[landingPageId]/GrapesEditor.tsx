@@ -43,26 +43,17 @@ export default function GrapesEditor({
           duration: 3000
         })
 
-        // Get current editor content and format it properly
-        const currentContent = {
-          components: editorRef.current?.getComponents() || [],
-          styles: editorRef.current?.getStyle() || [],
-          html: editorRef.current?.getHtml() || '',
-          css: editorRef.current?.getCss() || ''
-        }
+        // Get current editor content
+        const currentContent = editorRef.current?.getProjectData()
 
         // Save current content
-        await saveLandingPage(
-          landingPageId,
-          JSON.stringify(currentContent) // Stringify before saving
-        )
+        await saveLandingPage(landingPageId, currentContent)
 
         // Send to AI generation endpoint
         const res = await api.post('/landing-page/generate', {
           landingPageId: landingPageDetails.landingPageId,
           fetchAlreadyGenerated: false,
           prompt
-          // content: currentContent // Send as object for API
         })
 
         const aiData = res?.data
@@ -78,24 +69,20 @@ export default function GrapesEditor({
                 ? JSON.parse(aiData.aiContentJson)
                 : aiData.aiContentJson
 
-            const components = aiContent.components || []
-            const styles = aiContent.styles || []
+            // Extract the components from the pages structure
+            const mainFrame = aiContent.pages[0].frames[0]
+            const components = mainFrame.component.components || []
 
             // Clear existing content first
             editorRef.current.Components.clear()
+
             // Set new content
             editorRef.current.setComponents(components)
-            editorRef.current.setStyle(styles)
 
-            // Save the changes with proper structure
+            // Save the changes
             await saveLandingPage(
               landingPageId,
-              JSON.stringify({
-                components,
-                styles,
-                html: editorRef.current.getHtml(),
-                css: editorRef.current.getCss()
-              })
+              editorRef.current.getProjectData()
             )
 
             toast({
@@ -267,18 +254,18 @@ export default function GrapesEditor({
                  </div>
  
                 <button
-        id="publish-staging-btn"
-        class="mb-2 w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
-      >
-        Publish to Staging
-      </button>
-      <button
-        id="preview-staging-btn"
-        class=" w-full bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center justify-center gap-2"
-      >
-        <span>View Staging Site</span>
-        <div id="staging-loader" class="hidden w-4 h-4 border-2 border-gray-300 border-t-white rounded-full animate-spin"></div>
-      </button>
+                 id="publish-staging-btn"
+                  class="mb-2 w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
+                >
+                  Publish to Staging
+                </button>
+                <button
+                  id="preview-staging-btn"
+                  class=" w-full bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center justify-center gap-2"
+                >
+                  <span>View Staging Site</span>
+                  <div id="staging-loader" class="hidden w-4 h-4 border-2 border-gray-300 border-t-white rounded-full animate-spin"></div>
+                </button>
                </div>
              `
             viewsContainer.appendChild(publishPanel)
@@ -442,12 +429,9 @@ export default function GrapesEditor({
         if (!editorRef.current) return
 
         try {
-          const components = editorRef.current.getComponents()
-          const styles = editorRef.current.getStyle()
-          await saveLandingPage(
-            landingPageId,
-            JSON.stringify({ components, styles })
-          )
+          const content = editorRef.current.getProjectData()
+
+          await saveLandingPage(landingPageId, content)
         } catch (error) {
           console.error('Error autosaving:', error)
         }
