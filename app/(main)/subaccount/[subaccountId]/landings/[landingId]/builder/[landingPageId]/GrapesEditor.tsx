@@ -1,6 +1,6 @@
 'use client'
 import React, { useEffect, useRef, useCallback, useState } from 'react'
-import type { BlockProperties, Editor } from 'grapesjs'
+import type { BlockProperties, ComponentDefinition, ComponentProperties, Editor, TraitProperties } from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
@@ -121,8 +121,11 @@ export default function GrapesEditor({
             const wrappedPresetNewsletter = (editor: Editor) => {
               const category = 'Basic'
               const bm = editor.BlockManager
+
               // Store original add method with binding
               const originalAdd = bm.add.bind(bm)
+
+
               // Override add method
               bm.add = (id: string, opts: BlockProperties) => {
                 return originalAdd(id, { ...opts, category })
@@ -152,8 +155,71 @@ export default function GrapesEditor({
             }
             return wrappedPresetNewsletter(editor)
           },
+          editor => {
+            const wrappedGJSForms = (editor: Editor) => {
+              const category = 'Forms'
+              const bm = editor.BlockManager
+              const originalAdd = bm.add.bind(bm)
+
+              bm.add = (id: string, opts: BlockProperties) => {
+                let options = { ...opts };
+
+                if (opts?.label === 'Form') {
+                  options = {
+                    ...opts,
+                    content: {
+                      ...(opts.content as ComponentDefinition),
+                      components: ((opts?.content as ComponentDefinition)?.components as ComponentDefinition[])?.map((item: ComponentDefinition) => {
+                        if (
+                          Array.isArray(item?.components) &&
+                          typeof item?.components?.[0] !== 'string' &&
+                          item?.components?.[0]?.components === 'Gender'
+                        ) {
+                          return [
+                            {
+                              type: 'label',
+                              components: 'Gender',
+                            },
+                            {
+                              type: 'radio',
+                              attributes: {
+                                value: 'M',
+                                name: 'gender',
+                              },
+                            },
+                            {
+                              type: 'label',
+                              components: 'M',
+                            },
+                            {
+                              type: 'radio',
+                              attributes: {
+                                value: 'F',
+                                name: 'gender',
+                              },
+                            },
+                            {
+                              type: 'label',
+                              components: 'F',
+                            },
+                          ] as ComponentDefinition[];
+                        }
+
+                        return item;
+                      }) as ComponentDefinition[],
+                    } as ComponentDefinition,
+                  };
+                }
+
+                return originalAdd(id, { ...options, category });
+              };
+
+              gjsForms(editor, {})
+              bm.add = originalAdd
+            }
+            return wrappedGJSForms(editor)
+          },
           // gjsPresetWebpage,
-          gjsForms,
           plugin,
           // presetNewsletter,
           editor => AIPlugin(editor, { createEnhancedContent })
@@ -199,7 +265,7 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ;(publishContent as HTMLElement).style.display = 'none'
+        ; (publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
@@ -227,7 +293,7 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#publish-panel')
             if (existingPanel) {
-              ;(existingPanel as HTMLElement).style.display = 'block'
+              ; (existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -402,7 +468,7 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ;(publishPanel as HTMLElement).style.display = 'none'
+              ; (publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },
