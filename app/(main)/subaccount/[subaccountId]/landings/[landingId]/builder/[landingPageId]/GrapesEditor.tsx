@@ -161,6 +161,26 @@ export default function GrapesEditor({
               const bm = editor.BlockManager
               const originalAdd = bm.add.bind(bm)
 
+              editor.on('component:selected', (component) => {
+                // Find the parent form component
+                let formComponent = component;
+
+                if (formComponent) {
+                  const isFirstClick = !formComponent.get('_wasClicked');
+
+                  if (isFirstClick) {
+                    formComponent.set('_wasClicked', true);
+                    while (formComponent && formComponent.get('type') !== 'form') {
+                      formComponent = formComponent.parent();
+                    }
+                    editor.select(formComponent);
+                  } else {
+                    formComponent.set('_wasClicked', false);
+                    editor.select(component);
+                  }
+                }
+              });
+
               bm.add = (id: string, opts: BlockProperties) => {
                 let options = { ...opts };
 
