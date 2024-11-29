@@ -18,6 +18,8 @@ import { publishTemplate } from '@/lib/ai-generation-axios'
 import api from '@/lib/ai-generation-axios'
 import { createHeatMap, updateMotomoSite } from '@/lib/services'
 import { AddIdHsrToLandingPage } from '@/lib/queries'
+import { v4 as uuid } from 'uuid'
+import FormPlugin from './_components/FormsPlugin'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -155,90 +157,7 @@ export default function GrapesEditor({
             }
             return wrappedPresetNewsletter(editor)
           },
-          editor => {
-            const wrappedGJSForms = (editor: Editor) => {
-              const category = 'Forms'
-              const bm = editor.BlockManager
-              const originalAdd = bm.add.bind(bm)
-
-              editor.on('component:selected', (component) => {
-                // Find the parent form component
-                let formComponent = component;
-
-                if (formComponent) {
-                  const isFirstClick = !formComponent.get('_wasClicked');
-
-                  if (isFirstClick) {
-                    formComponent.set('_wasClicked', true);
-                    while (formComponent && formComponent.get('type') !== 'form') {
-                      formComponent = formComponent.parent();
-                    }
-                    editor.select(formComponent);
-                  } else {
-                    formComponent.set('_wasClicked', false);
-                    editor.select(component);
-                  }
-                }
-              });
-
-              bm.add = (id: string, opts: BlockProperties) => {
-                let options = { ...opts };
-
-                if (opts?.label === 'Form') {
-                  options = {
-                    ...opts,
-                    content: {
-                      ...(opts.content as ComponentDefinition),
-                      components: ((opts?.content as ComponentDefinition)?.components as ComponentDefinition[])?.map((item: ComponentDefinition) => {
-                        if (
-                          Array.isArray(item?.components) &&
-                          typeof item?.components?.[0] !== 'string' &&
-                          item?.components?.[0]?.components === 'Gender'
-                        ) {
-                          return [
-                            {
-                              type: 'label',
-                              components: 'Gender',
-                            },
-                            {
-                              type: 'radio',
-                              attributes: {
-                                value: 'M',
-                                name: 'gender',
-                              },
-                            },
-                            {
-                              type: 'label',
-                              components: 'M',
-                            },
-                            {
-                              type: 'radio',
-                              attributes: {
-                                value: 'F',
-                                name: 'gender',
-                              },
-                            },
-                            {
-                              type: 'label',
-                              components: 'F',
-                            },
-                          ] as ComponentDefinition[];
-                        }
-
-                        return item;
-                      }) as ComponentDefinition[],
-                    } as ComponentDefinition,
-                  };
-                }
-
-                return originalAdd(id, { ...options, category });
-              };
-
-              gjsForms(editor, {})
-              bm.add = originalAdd
-            }
-            return wrappedGJSForms(editor)
-          },
+          editor => FormPlugin(editor),
           // gjsPresetWebpage,
           plugin,
           // presetNewsletter,
@@ -260,6 +179,12 @@ export default function GrapesEditor({
             'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css'
           ]
         }
+      })
+
+      // Assign unique class names to new components
+      editorRef.current.on('component:add', component => {
+        const uniqueClass = `custom-class-${uuid()}`
+        component.addClass(uniqueClass)
       })
 
       // Create and add the publish panel content
