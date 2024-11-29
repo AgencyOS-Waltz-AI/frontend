@@ -1,24 +1,24 @@
-name: Deploy to Dev environment
+name: Deploy to Test environment
 
 on:
   push:
     branches:
-      - develop  # Trigger workflow on pushes to the `dev-grapesjs` branch.
+      - staging  # Trigger workflow on pushes to the `main` branch.
 
 env:
   AWS_REGION: us-east-1
   ECR_REGISTRY: 825765413740.dkr.ecr.us-east-1.amazonaws.com
-  REPOSITORY_NAME: wai-dev-frontend
-  ECS_CLUSTER: wai-dev-frontend-cluster # Replace with your ECS cluster name
-  ECS_SERVICE: waltz-ai-develop-frontend-service  # Replace with your ECS service name
-  ECS_TASK_DEFINITION: 	wai-dev-frontend-tdf # Replace with your ECS task definition family name
+  REPOSITORY_NAME: wai-testing-frontend
+  ECS_CLUSTER: wai-testing-frontend-cluster # Replace with your ECS cluster name
+  ECS_SERVICE: waltz-ai-testing-frontend-service  # Replace with your ECS service name
+  ECS_TASK_DEFINITION: wai-testing-frontend-tdf # Replace with your ECS task definition family name
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
   
     environment:
-      name: Development
+      name: Testing
 
     steps:
       # Checkout the repository
@@ -98,7 +98,15 @@ jobs:
           
           NEW_TASK_DEF_ARN=$(aws ecs register-task-definition --cli-input-json file://task-definition.json --query "taskDefinition.taskDefinitionArn" --output text)
           
-          # Update ECS service to use the new task definition
-          aws ecs update-service --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --task-definition $NEW_TASK_DEF_ARN
+          if [ -n "$TASK_VERSION" ]; then
+              echo "Update ECS Cluster: " ${{ env.ECS_CLUSTER }}
+              echo "Service: " ${{ env.ECS_SERVICE }}
+              echo "Task Definition: " $NEW_TASK_DEF_ARN
+              
+              DEPLOYED_SERVICE=$(aws ecs update-service --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --task-definition $NEW_TASK_DEF_ARN --force-new-deployment | jq --raw-output '.service.serviceName')
+              echo "Deployment of $DEPLOYED_SERVICE complete!!"
 
-          echo "Deployment to ECS service completed."
+          else
+              echo "exit: No task definition"
+              exit;
+          fi
