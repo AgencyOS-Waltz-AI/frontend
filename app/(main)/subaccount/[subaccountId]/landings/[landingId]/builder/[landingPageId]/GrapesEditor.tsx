@@ -1,6 +1,6 @@
 'use client'
 import React, { useEffect, useRef, useCallback, useState } from 'react'
-import type { BlockProperties, ComponentDefinition, ComponentProperties, Editor, TraitProperties } from 'grapesjs'
+import type { BlockProperties, ComponentDefinition, Editor } from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
