@@ -98,15 +98,9 @@ jobs:
           
           NEW_TASK_DEF_ARN=$(aws ecs register-task-definition --cli-input-json file://task-definition.json --query "taskDefinition.taskDefinitionArn" --output text)
           
-          if [ -n "$TASK_VERSION" ]; then
-              echo "Update ECS Cluster: " ${{ env.ECS_CLUSTER }}
-              echo "Service: " ${{ env.ECS_SERVICE }}
-              echo "Task Definition: " $NEW_TASK_DEF_ARN
-              
-              DEPLOYED_SERVICE=$(aws ecs update-service --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --task-definition $NEW_TASK_DEF_ARN --force-new-deployment | jq --raw-output '.service.serviceName')
-              echo "Deployment of $DEPLOYED_SERVICE complete!!"
-
-          else
-              echo "exit: No task definition"
-              exit;
-          fi
+          echo "Update ECS Cluster: " ${{ env.ECS_CLUSTER }}
+          echo "Service: " ${{ env.ECS_SERVICE }}
+          echo "Task Definition: " $NEW_TASK_DEF_ARN
+          
+          DEPLOYED_SERVICE=$(aws ecs update-service --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --task-definition $NEW_TASK_DEF_ARN --force-new-deployment | jq --raw-output '.service.serviceName')
+          echo "Deployment of $DEPLOYED_SERVICE complete!!"
