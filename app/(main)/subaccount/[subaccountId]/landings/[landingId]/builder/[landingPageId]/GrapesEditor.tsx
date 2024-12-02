@@ -1,10 +1,12 @@
 'use client'
 import React, { useEffect, useRef, useCallback, useState } from 'react'
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import type { BlockProperties, ComponentDefinition, Editor } from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
 // import gjsPresetWebpage from 'grapesjs-preset-webpage'
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import gjsForms from 'grapesjs-plugin-forms'
 import plugin from 'grapesjs-tailwind'
 import presetNewsletter from 'grapesjs-preset-newsletter'
@@ -27,11 +29,14 @@ interface GrapesEditorProps {
   landingPageDetails: LandingPage
   siteId: number
   siteName: string
+  landingId: string
 }
 
 export default function GrapesEditor({
   landingPageId,
-  landingPageDetails
+  landingPageDetails,
+  subaccountId,
+  landingId
 }: GrapesEditorProps) {
   const editorRef = useRef<Editor | null>(null)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -127,7 +132,6 @@ export default function GrapesEditor({
               // Store original add method with binding
               const originalAdd = bm.add.bind(bm)
 
-
               // Override add method
               bm.add = (id: string, opts: BlockProperties) => {
                 return originalAdd(id, { ...opts, category })
@@ -210,7 +214,7 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ; (publishContent as HTMLElement).style.display = 'none'
+        ;(publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
@@ -238,7 +242,7 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#publish-panel')
             if (existingPanel) {
-              ; (existingPanel as HTMLElement).style.display = 'block'
+              ;(existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -413,7 +417,7 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ; (publishPanel as HTMLElement).style.display = 'none'
+              ;(publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },
@@ -452,6 +456,61 @@ export default function GrapesEditor({
         'component:update component:add component:remove',
         autoSave
       )
+
+      // Add the Save button
+      editorRef.current.Panels.addButton('options', [
+        {
+          id: 'save-button',
+          className: 'gjs-pn-btn',
+          // attributes: { title: 'Save Page' },
+          label: `<svg style="display: block; max-width: 22px" viewBox="0 0 24 24">
+              <path fill="currentColor" d="M17 3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V7L17 3M19 19H5V5H16.17L19 7.83V19M12 12C10.34 12 9 13.34 9 15S10.34 18 12 18 15 16.66 15 15 13.66 12 12 12M6 6H15V10H6V6Z"></path>
+          </svg>`,
+          command: async (editor: Editor) => {
+            try {
+              const btn = editor.Panels.getButton('options', 'save-button')
+              btn?.set('active', true)
+              const projectData = editor.getProjectData()
+              await saveLandingPage(landingPageId, projectData)
+              console.log('Page saved successfully:', projectData)
+              toast({
+                title: 'Success',
+                description: 'Page saved successfully!',
+                // variant: 'success',
+                duration: 2000,
+                className: 'border-green-500'
+              })
+              setTimeout(() => {
+                btn?.set('active', false)
+              }, 1000)
+            } catch (error) {
+              console.error('Error saving:', error)
+              toast({
+                title: 'Error',
+                description: 'Failed to save page',
+                variant: 'destructive',
+                duration: 3000
+              })
+            }
+          },
+          active: false
+        },
+        {
+          id: 'back-button',
+          className: 'gjs-pn-btn',
+          // attributes: { title: 'Go Back' },
+          // <path fill="currentColor" d="M11 21l-9-9 9-9v6h12v6H11z"/>
+          label: `<svg style="display: block; max-width: 22px" viewBox="0 0 24 24">
+              <path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path>
+          </svg>`,
+          command: (editor: Editor) => {
+            const btn = editor.Panels.getButton('options', 'back-button')
+            btn?.set('active', true)
+            window.location.href = `/subaccount/${subaccountId}/landings/${landingId}/landings`
+          },
+          active: false
+        }
+      ])
     }
 
     return () => {

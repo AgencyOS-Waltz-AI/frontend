@@ -21,6 +21,9 @@ export default async function BuilderPage({ params }: Props) {
   const landingPageDetails = await prisma.landingPage.findUnique({
     where: {
       landingPageId: params.landingPageId
+    },
+    include: {
+      Landing: true
     }
   })
 
@@ -42,6 +45,7 @@ export default async function BuilderPage({ params }: Props) {
           siteId={landingPageDetails.siteId}
           landingPageId={params.landingPageId}
           subaccountId={params.subaccountId}
+          landingId={landingPageDetails.landingId}
           landingPageDetails={landingPageDetails}
         />
       </BuilderProvider>
