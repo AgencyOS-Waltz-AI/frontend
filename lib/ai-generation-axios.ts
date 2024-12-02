@@ -1,212 +1,253 @@
-/* eslint-disable no-useless-catch */
 import { createClient } from '@/utils/supabase/client'
-import axios from 'axios'
+import axios, {
+  AxiosInstance,
+  AxiosError,
+  InternalAxiosRequestConfig
+} from 'axios'
+import { createHeatMap, updateMotomoSite } from '@/lib/services'
+import { AddIdHsrToLandingPage } from '@/lib/queries'
 
-// Create axios instance with default config
-const api = axios.create({
-  // baseURL: 'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/api',
-  baseURL: 'https://dev.matomo-wrapper.waltz-ai.com',
+// Types for API responses and requests
+interface RetryConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean
+}
 
-  headers: {
-    'Content-Type': 'application/json'
-  }
-})
+interface GenerateAIParams {
+  landing_page_id: string
+  fetch_already_generated: boolean
+  prompt: string
+}
 
-// Request interceptor
-api.interceptors.request.use(
-  async config => {
-    // Get token from localStorage
-    const token = localStorage.getItem('token')
+// GrapesJS component type
+interface GrapesComponent {
+  type: string
+  tagName?: string
+  attributes?: Record<string, string>
+  content?: string
+  components?: GrapesComponent[]
+  style?: Record<string, string>
+  classes?: string[]
+}
 
-    // If token exists, add it to headers
-    if (!token) {
-      const supabase = createClient()
-      const supabaseToken = (await supabase.auth.getSession()).data.session
-        ?.access_token
-      localStorage.setItem('token', supabaseToken || '')
-    }
-    config.headers.Authorization = `Bearer ${localStorage.getItem('token')}`
-
-    return config
-  },
-  error => {
-    return Promise.reject(error)
-  }
-)
-
-// Response interceptor
-api.interceptors.response.use(
-  response => {
-    return response
-  },
-  async error => {
-    const originalRequest = error.config
-
-    // Handle 403 Invalid tokens
-    if (error.status === 403 && !originalRequest._retry) {
-      originalRequest._retry = true
-      const supabase = createClient()
-      try {
-        // Attempt to refresh token
-        const {
-          data: { session }
-        } = await supabase.auth.getSession()
-        const refreshToken = session?.refresh_token
-        if (!refreshToken) {
-          throw new Error('No refresh token available')
+interface GenerateAIResponse {
+  aiContentJson: {
+    pages: Array<{
+      frames: Array<{
+        component: {
+          components: GrapesComponent[]
         }
-        const {
-          data: { session: newSession }
-        } = await supabase.auth.refreshSession({
-          refresh_token: refreshToken
-        })
-        if (newSession?.access_token) {
-          localStorage.setItem('token', newSession.access_token)
-          api.defaults.headers.Authorization = `Bearer ${newSession?.access_token}`
-          return api(originalRequest)
-        }
-      } catch (refreshError) {
-        // Handle refresh token failure
-        localStorage.removeItem('token')
-        localStorage.removeItem('refreshToken')
-        window.location.href = '/agency/signup'
-        return Promise.reject(refreshError)
-      }
-    }
-
-    // Handle other errors
-    const errorMessage = error.response?.data?.message || 'An error occurred'
-    console.error('API Error:', errorMessage)
-    return Promise.reject(error)
+      }>
+    }>
   }
-)
+}
 
-// API methods
-// export const apiService = {
-//   // GET request
-//   get: async (url, params = {}) => {
-//     try {
-//       return await api.get(url, { params });
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
-
-//   // POST request
-//   post: async (url, data = {}, config = {}) => {
-//     try {
-//       return await api.post(url, data, config);
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
-
-//   // PUT request
-//   put: async (url, data = {}) => {
-//     try {
-//       return await api.put(url, data);
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
-
-//   // PATCH request
-//   patch: async (url, data = {}) => {
-//     try {
-//       return await api.patch(url, data);
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
-
-//   // DELETE request
-//   delete: async (url) => {
-//     try {
-//       return await api.delete(url);
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
-
-//   // Upload file
-//   upload: async (url, file, onUploadProgress = () => {}) => {
-//     const formData = new FormData();
-//     formData.append("file", file);
-
-//     try {
-//       return await api.post(url, formData, {
-//         headers: {
-//           "Content-Type": "multipart/form-data",
-//         },
-//         onUploadProgress: (progressEvent) => {
-//           const percentCompleted = Math.round(
-//             (progressEvent.loaded * 100) / progressEvent.total
-//           );
-//           onUploadProgress(percentCompleted);
-//         },
-//       });
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
-
-//   // Download file
-//   download: async (url, filename) => {
-//     try {
-//       const response = await api.get(url, {
-//         responseType: "blob",
-//       });
-
-//       const blob = new Blob([response], { type: response.type });
-//       const downloadUrl = window.URL.createObjectURL(blob);
-//       const link = document.createElement("a");
-//       link.href = downloadUrl;
-//       link.download = filename;
-//       document.body.appendChild(link);
-//       link.click();
-//       link.remove();
-//       window.URL.revokeObjectURL(downloadUrl);
-
-//       return response;
-//     } catch (error) {
-//       throw error;
-//     }
-//   },
-// };
-interface TemplatePublishBody {
-  // projectData: unknown
+interface PublishTemplateParams {
   landingPageId: string
   subdomain: string
-  siteId: number
+  siteId: number | string
+  name: string
 }
 
 interface PublishResponse {
-  message: string
+  success: boolean
   url: {
     customDomain: string
     cloudfrontUrl: string
   }
-  folderNumber: number
 }
 
-export const publishTemplate = async (
-  body: TemplatePublishBody
-): Promise<PublishResponse> => {
-  const { data } = await api.post<PublishResponse>(
-    '/template/publish-template',
-    body
+// Add new interface for combined response
+interface PublishCompleteResponse extends PublishResponse {
+  heatMapId?: number
+  motomoUpdated?: boolean
+}
+
+// Create API instances with different base URLs
+const createApiInstance = (
+  baseURL: string,
+  timeout: number = 30000
+): AxiosInstance => {
+  const instance = axios.create({
+    baseURL,
+    timeout,
+    headers: { 'Content-Type': 'application/json' }
+  })
+
+  // Add auth interceptor
+  instance.interceptors.request.use(
+    async config => {
+      let token = localStorage.getItem('token')
+
+      if (!token) {
+        const supabase = createClient()
+        const session = await supabase.auth.getSession()
+        token = session.data.session?.access_token || ''
+        if (token) {
+          localStorage.setItem('token', token)
+        }
+      }
+
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+      }
+      return config
+    },
+    error => Promise.reject(error)
   )
-  return data
+
+  // Add response interceptor for token refresh
+  instance.interceptors.response.use(
+    response => response,
+    async (error: AxiosError) => {
+      const originalRequest = error.config as RetryConfig
+      if (!originalRequest) return Promise.reject(error)
+
+      if (error.response?.status === 403 && !originalRequest._retry) {
+        originalRequest._retry = true
+        try {
+          const supabase = createClient()
+          const {
+            data: { session }
+          } = await supabase.auth.getSession()
+
+          if (!session?.refresh_token) {
+            throw new Error('No refresh token available')
+          }
+
+          const {
+            data: { session: newSession }
+          } = await supabase.auth.refreshSession({
+            refresh_token: session.refresh_token
+          })
+
+          if (newSession?.access_token) {
+            localStorage.setItem('token', newSession.access_token)
+            originalRequest.headers.Authorization = `Bearer ${newSession.access_token}`
+            return instance(originalRequest)
+          }
+        } catch (refreshError) {
+          localStorage.removeItem('token')
+          localStorage.removeItem('refreshToken')
+          window.location.href = '/agency/signup'
+          return Promise.reject(refreshError)
+        }
+      }
+      return Promise.reject(error)
+    }
+  )
+
+  return instance
 }
 
-export const previewTemplate = async (content: string) => {
-  try {
-    const { data } = await api.post('/template/preview-template', { content })
-    return data
-  } catch (error) {
-    console.error('Preview error:', error)
-    throw error
+// Create instances for each API
+const matomoApi = createApiInstance(
+  'https://dev.matomo-wrapper.waltz-ai.com',
+  120000
+)
+const publishApi = createApiInstance(
+  'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/api',
+  60000
+)
+
+// API service with proper error handling and response typing
+const landingPageService = {
+  generateAIContent: async (
+    params: GenerateAIParams
+  ): Promise<GenerateAIResponse> => {
+    try {
+      const { data } = await matomoApi.post<GenerateAIResponse>(
+        '/landing-page/generate',
+        params
+      )
+      return data
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 403) {
+          throw new Error('Authentication required')
+        }
+        if (error.response?.status === 422) {
+          throw new Error('Invalid parameters provided')
+        }
+        if (error.code === 'ECONNABORTED') {
+          throw new Error('Request timeout - please try again')
+        }
+      }
+      throw error
+    }
+  },
+
+  publishTemplate: async (
+    params: PublishTemplateParams
+  ): Promise<PublishCompleteResponse> => {
+    try {
+      // First, publish the template
+      const { data: publishData } = await publishApi.post<PublishResponse>(
+        '/template/publish-template',
+        params
+      )
+
+      if (publishData?.url?.cloudfrontUrl) {
+        try {
+          // Make parallel requests for Motomo and HeatMap
+          const [, heatMapResult] = await Promise.all([
+            updateMotomoSite(
+              params.siteId,
+              params.name,
+              'UTC',
+              publishData.url.cloudfrontUrl
+            ),
+            createHeatMap(
+              params.siteId,
+              params.name,
+              publishData.url.cloudfrontUrl
+            )
+          ])
+
+          // Update HSR ID if heatmap was created
+          if (heatMapResult?.idSiteHsr) {
+            await AddIdHsrToLandingPage(
+              params.landingPageId,
+              heatMapResult.idSiteHsr
+            )
+          }
+
+          return {
+            ...publishData,
+            heatMapId: heatMapResult?.idSiteHsr,
+            motomoUpdated: true
+          }
+        } catch (serviceError) {
+          console.error('Service integration error:', serviceError)
+          // Return publish data even if services fail
+          return publishData
+        }
+      }
+
+      return publishData
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        if (error.response?.status === 403) {
+          throw new Error('Authentication required')
+        }
+        if (error.response?.status === 400) {
+          throw new Error('Missing required parameters')
+        }
+        if (error.response?.status === 500) {
+          throw new Error('Server error - please try again later')
+        }
+        if (error.code === 'ECONNABORTED') {
+          throw new Error('Request timeout - please try again')
+        }
+      }
+      throw error
+    }
   }
 }
 
-export default api
+export { landingPageService }
+export type {
+  GenerateAIParams,
+  GenerateAIResponse,
+  PublishTemplateParams,
+  PublishResponse
+}
