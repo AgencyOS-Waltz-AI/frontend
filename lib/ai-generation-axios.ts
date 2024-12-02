@@ -4,7 +4,8 @@ import axios from 'axios'
 
 // Create axios instance with default config
 const api = axios.create({
-  baseURL: 'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/api',
+  // baseURL: 'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/api',
+  baseURL: 'https://dev.matomo-wrapper.waltz-ai.com',
 
   headers: {
     'Content-Type': 'application/json'

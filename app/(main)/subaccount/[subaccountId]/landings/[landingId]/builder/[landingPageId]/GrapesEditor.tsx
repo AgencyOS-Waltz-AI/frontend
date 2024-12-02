@@ -11,7 +11,7 @@ import gjsForms from 'grapesjs-plugin-forms'
 import plugin from 'grapesjs-tailwind'
 import presetNewsletter from 'grapesjs-preset-newsletter'
 import debounce from 'lodash/debounce'
-import { saveLandingPage } from './_actions/actions'
+import { markLandingPageAsEnhanced, saveLandingPage } from './_actions/actions'
 import AIPlugin from './_components/AIPlugin/AIPlugin'
 // import { aiService } from '@/lib/axios'
 import { toast } from '@/components/ui/use-toast'
@@ -43,7 +43,8 @@ export default function GrapesEditor({
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null)
 
   const createEnhancedContent = useCallback(
-    async (prompt: string) => {
+    // async (prompt: string) => {
+    async (prompt: string, utmParams?: Record<string, string>) => {
       try {
         toast({
           description: 'Generating content...',
@@ -53,14 +54,46 @@ export default function GrapesEditor({
         // Get current editor content
         const currentContent = editorRef.current?.getProjectData()
 
-        // Save current content
-        await saveLandingPage(landingPageId, currentContent)
+        // Save current content with UTM parameters
+        await saveLandingPage(
+          landingPageId,
+          currentContent,
+          utmParams ? JSON.stringify(utmParams) : undefined // Stringify UTM params before saving
+        )
+
+        // Create UTM-based prompt if UTM params exist
+        const utmPrompt = utmParams
+          ? `Optimize the landing page for the following campaign parameters:
+             - Campaign Name: ${utmParams.utm_campaign}
+             - Content Type: ${utmParams.utm_content}
+             - Marketing Medium: ${utmParams.utm_medium}
+             - Traffic Source: ${utmParams.utm_source}
+             - Target Keywords: ${utmParams.utm_term}`
+          : ''
+
+        // Determine final prompt based on what user provided
+        let finalPrompt: string
+        if (prompt && utmPrompt) {
+          // Both prompts provided - combine them
+          finalPrompt = `${prompt.trim()}\n\nAdditionally, ${utmPrompt}`
+        } else if (prompt) {
+          // Only textarea prompt
+          finalPrompt = prompt.trim()
+        } else if (utmPrompt) {
+          // Only UTM parameters
+          finalPrompt = utmPrompt
+        } else {
+          throw new Error('Please provide either a prompt or UTM parameters')
+        }
 
         // Send to AI generation endpoint
         const res = await api.post('/landing-page/generate', {
-          landingPageId: landingPageDetails.landingPageId,
-          fetchAlreadyGenerated: false,
-          prompt
+          // landingPageId: landingPageDetails.landingPageId,
+          // fetchAlreadyGenerated: false,
+          // prompt
+          landing_page_id: landingPageDetails.landingPageId,
+          fetch_already_generated: false,
+          prompt: finalPrompt
         })
 
         const aiData = res?.data
@@ -89,8 +122,12 @@ export default function GrapesEditor({
             // Save the changes
             await saveLandingPage(
               landingPageId,
-              editorRef.current.getProjectData()
+              editorRef.current.getProjectData(),
+              utmParams ? JSON.stringify(utmParams) : undefined // Keep UTM params when saving
             )
+
+            // Mark as AI enhanced only after successful generation
+            await markLandingPageAsEnhanced(landingPageId)
 
             toast({
               description: 'Content generated successfully!',
@@ -445,8 +482,14 @@ export default function GrapesEditor({
 
         try {
           const content = editorRef.current.getProjectData()
+          // Get existing UTM params from landingPageDetails and handle null case
+          const existingUtmParams = landingPageDetails.utmParams || undefined // Convert null to undefined
 
-          await saveLandingPage(landingPageId, content)
+          await saveLandingPage(
+            landingPageId,
+            content,
+            existingUtmParams // Keep existing UTM params during autosave
+          )
         } catch (error) {
           console.error('Error autosaving:', error)
         }
