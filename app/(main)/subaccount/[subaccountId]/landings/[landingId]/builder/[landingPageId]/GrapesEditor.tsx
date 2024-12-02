@@ -364,14 +364,19 @@ export default function GrapesEditor({
                     viewStagingBtn.style.opacity = '0.5'
                   }
 
-                  const projectData = editor.getProjectData()
+                  // const projectData = editor.getProjectData()
+                  console.log(
+                    'Publishing with siteId:',
+                    landingPageDetails.siteId
+                  )
                   toast({
                     description: 'Publishing to staging...',
                     duration: 3000
                   })
 
                   const response = await publishTemplate({
-                    projectData,
+                    // projectData,
+                    landingPageId: landingPageDetails.landingPageId,
                     subdomain: domain.trim(),
                     siteId: landingPageDetails.siteId
                   })

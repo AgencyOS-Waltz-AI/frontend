@@ -174,7 +174,8 @@ api.interceptors.response.use(
 //   },
 // };
 interface TemplatePublishBody {
-  projectData: unknown
+  // projectData: unknown
+  landingPageId: string
   subdomain: string
   siteId: number
 }
