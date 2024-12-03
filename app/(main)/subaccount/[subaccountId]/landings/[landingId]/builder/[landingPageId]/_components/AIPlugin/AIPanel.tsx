@@ -1,4 +1,9 @@
 import { toast } from '@/components/ui/use-toast'
+import {
+  UTM_VALIDATION,
+  validateUtmValue,
+  formatUtmValueForPrompt
+} from './AIConstants'
 
 export const createAIPanel = (
   createEnhancedContent: (
@@ -159,6 +164,7 @@ const addButtonListeners = (
     const textareaValue: string = textarea?.value?.trim()
     const utmParams: Record<string, string> = {}
     let hasUtmParams = false
+    const utmValidationErrors: string[] = []
 
     // Check UTM parameters if section is visible
     if (utmSection.style.display === 'block') {
@@ -174,30 +180,178 @@ const addButtonListeners = (
           'utm_term'
         ]
 
+        // Create a map to store field-specific errors
+        const fieldErrors = new Map<string, string>()
+
+        // First check for test values
+        let hasTestValue = false
         requiredParams.forEach(param => {
-          const value = formData.get(param)?.toString().trim()
+          const value = formData.get(param)?.toString().trim() || ''
           const input = form.querySelector(
             `[name="${param}"]`
           ) as HTMLInputElement
+          const errorContainer = form.querySelector(
+            `#${param}-error`
+          ) as HTMLDivElement
+          const lowerValue = value.toLowerCase()
 
-          if (value) {
-            utmParams[param] = value
-            input?.classList.remove('border-red-500')
-          } else {
-            allUtmFieldsFilled = false
+          // Check for common test values first
+          if (UTM_VALIDATION.COMMON_VALUES.includes(lowerValue)) {
+            hasTestValue = true
             input?.classList.add('border-red-500')
+            const fieldName = param.replace('utm_', '').replace('_', ' ')
+            const errorMessage = `"${value}" is not allowed in ${fieldName} as it's a common test value`
+            utmValidationErrors.push(errorMessage)
+            if (errorContainer) {
+              const errorText = errorContainer.querySelector('span')
+              if (errorText) {
+                errorText.textContent = errorMessage
+                errorContainer.style.display = 'flex'
+              }
+            }
+          } else {
+            if (errorContainer) {
+              const errorText = errorContainer.querySelector('span')
+              if (errorText) {
+                errorText.textContent = ''
+                errorContainer.style.display = 'none'
+              }
+            }
           }
         })
 
-        // If UTM section is open and partially filled, require all fields
-        if (!allUtmFieldsFilled && Object.keys(utmParams).length > 0) {
+        if (hasTestValue) {
+          allUtmFieldsFilled = false
+        } else {
+          // Only proceed with other validations if no test values found
+          const utmValues = new Set<string>()
+          const lowerCaseValues = new Set<string>() // For case-insensitive duplicate check
+
+          requiredParams.forEach(param => {
+            const value = formData.get(param)?.toString().trim() || ''
+            const input = form.querySelector(
+              `[name="${param}"]`
+            ) as HTMLInputElement
+            const errorContainer = form.querySelector(
+              `#${param}-error`
+            ) as HTMLDivElement
+            const fieldName = param.replace('utm_', '').replace('_', ' ')
+
+            // Reset error state
+            input?.classList.remove('border-red-500')
+            if (errorContainer) {
+              errorContainer.style.display = 'none'
+              errorContainer.textContent = ''
+            }
+
+            // Check for empty fields first
+            if (!value) {
+              const emptyError = `${fieldName} cannot be empty`
+              utmValidationErrors.push(emptyError)
+              fieldErrors.set(param, emptyError)
+              input?.classList.add('border-red-500')
+              if (errorContainer) {
+                errorContainer.textContent = emptyError
+                errorContainer.style.display = 'block'
+              }
+              allUtmFieldsFilled = false
+              return // Skip other validations for empty fields
+            }
+
+            // Check for test values
+            const lowerValue = value.toLowerCase()
+            if (UTM_VALIDATION.COMMON_VALUES.includes(lowerValue)) {
+              const testError = `"${value}" is not allowed in ${fieldName} as it's a common test value`
+              utmValidationErrors.push(testError)
+              fieldErrors.set(param, testError)
+              input?.classList.add('border-red-500')
+              if (errorContainer) {
+                errorContainer.textContent = testError
+                errorContainer.style.display = 'block'
+              }
+              allUtmFieldsFilled = false
+              return
+            }
+
+            // Check for pattern and length
+            const validation = validateUtmValue(value, fieldName)
+            if (!validation.isValid) {
+              utmValidationErrors.push(validation.error!)
+              fieldErrors.set(param, validation.error!)
+              input?.classList.add('border-red-500')
+              if (errorContainer) {
+                errorContainer.textContent = validation.error || ''
+                errorContainer.style.display = 'block'
+              }
+              allUtmFieldsFilled = false
+              return
+            }
+
+            // Check for duplicates
+            if (lowerCaseValues.has(lowerValue)) {
+              const duplicateError = `"${value}" is already used in another field`
+              utmValidationErrors.push(duplicateError)
+              fieldErrors.set(param, duplicateError)
+              input?.classList.add('border-red-500')
+              if (errorContainer) {
+                errorContainer.textContent = duplicateError
+                errorContainer.style.display = 'block'
+              }
+              allUtmFieldsFilled = false
+              return
+            }
+
+            // If all validations pass
+            utmValues.add(value)
+            lowerCaseValues.add(lowerValue)
+            utmParams[param] = formatUtmValueForPrompt(value)
+          })
+        }
+
+        if (!allUtmFieldsFilled) {
+          // Show first error in toast
+          const firstError = utmValidationErrors[0]
           toast({
             variant: 'destructive',
-            description: 'Please fill all UTM fields or close the UTM section',
+            description: firstError,
             duration: 3000
           })
+
+          // Update error display under fields using field-specific errors
+          requiredParams.forEach(param => {
+            const errorContainer = form.querySelector(
+              `#${param}-error`
+            ) as HTMLDivElement
+            const input = form.querySelector(
+              `[name="${param}"]`
+            ) as HTMLInputElement
+
+            if (input?.classList.contains('border-red-500') && errorContainer) {
+              const errorText = errorContainer.querySelector('span')
+              if (errorText) {
+                const fieldError = fieldErrors.get(param) || 'Invalid input'
+                errorText.textContent = fieldError
+                errorContainer.style.display = 'flex'
+              }
+            }
+          })
+
           return
         }
+
+        // Clear error messages if validation passes
+        requiredParams.forEach(param => {
+          const errorContainer = form.querySelector(
+            `#${param}-error`
+          ) as HTMLDivElement
+          if (errorContainer) {
+            const errorText = errorContainer.querySelector('span')
+            if (errorText) {
+              errorText.textContent = ''
+              errorContainer.style.display = 'none'
+            }
+          }
+        })
 
         hasUtmParams = allUtmFieldsFilled
       }
@@ -325,10 +479,10 @@ const createInputField = (field: {
   placeholder: string
 }): HTMLDivElement => {
   const container = document.createElement('div')
-  container.className = 'input-field'
+  container.className = 'input-field mb-2'
 
   const labelContainer = document.createElement('div')
-  labelContainer.className = 'flex items-center gap-1'
+  labelContainer.className = 'flex items-center gap-1 mb-1'
 
   const label = document.createElement('label')
   label.htmlFor = field.id
@@ -347,6 +501,8 @@ const createInputField = (field: {
   input.name = field.id
   input.required = true
   input.placeholder = field.placeholder
+  input.maxLength = UTM_VALIDATION.MAX_LENGTH
+  input.pattern = UTM_VALIDATION.PATTERN.source
   input.className = `
     w-full
     px-3
@@ -363,6 +519,33 @@ const createInputField = (field: {
     focus:ring-[#2e6cff]
   `
 
-  container.append(labelContainer, input)
+  // Add error message container
+  const errorContainer = document.createElement('div')
+  errorContainer.className =
+    'text-xs text-red-500 mt-0.5 min-h-[16px] text-left'
+  errorContainer.id = `${field.id}-error`
+  errorContainer.style.display = 'none'
+
+  // Add real-time validation
+  input.addEventListener('input', e => {
+    const target = e.target as HTMLInputElement
+    const value = target.value.trim()
+    const fieldName = field.id.replace('utm_', '').replace('_', ' ')
+    const validation = validateUtmValue(value, fieldName)
+
+    if (!validation.isValid) {
+      target.classList.add('border-red-500')
+      target.title = validation.error || ''
+      errorContainer.textContent = validation.error || ''
+      errorContainer.style.display = 'block'
+    } else {
+      target.classList.remove('border-red-500')
+      target.title = ''
+      errorContainer.style.display = 'none'
+      errorContainer.textContent = ''
+    }
+  })
+
+  container.append(labelContainer, input, errorContainer)
   return container
 }
