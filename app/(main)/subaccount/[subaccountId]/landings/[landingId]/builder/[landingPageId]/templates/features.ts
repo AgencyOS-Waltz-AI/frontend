@@ -262,10 +262,10 @@ export const simpleTemplate = {
  <!-- Testimonial  -->
 <section class="testimonials py-24 bg-white text-center relative">
   <!-- Blockquote Icon -->
-  <div class="blockquote-icon relative h-12 mb-8">
-    <div class="icon absolute inset-x-0 text-8xl text-orange-500 opacity-100">
-      <span>&ldquo;</span>
-    </div>
+  <div class="mb-8">
+    <svg width="42" height="30" viewBox="0 0 42 30" fill="none" xmlns="http://www.w3.org/2000/svg" class="mx-auto">
+      <path d="M16.8 0.299994L12.6 7.49999C15.2 8.69999 17.4 10.5 19.2 12.9C21 15.3 21.9 18 21.9 21C21.9 24.2 20.9 26.7 18.9 28.5C16.9 30.3 14.5 31.2 11.7 31.2C8.7 31.2 6.2 30.2 4.2 28.2C2.2 26.2 1.2 23.7 1.2 20.7C1.2 19.7 1.3 18.7 1.5 17.7C1.7 16.7 2 15.7 2.4 14.7L9.9 0.299994H16.8ZM36.9 0.299994L32.7 7.49999C35.3 8.69999 37.5 10.5 39.3 12.9C41.1 15.3 42 18 42 21C42 24.2 41 26.7 39 28.5C37 30.3 34.6 31.2 31.8 31.2C28.8 31.2 26.3 30.2 24.3 28.2C22.3 26.2 21.3 23.7 21.3 20.7C21.3 19.7 21.4 18.7 21.6 17.7C21.8 16.7 22.1 15.7 22.5 14.7L30 0.299994H36.9Z" fill="#F97316"/>
+    </svg>
   </div>
 
   <!-- Testimonial Slide -->
@@ -273,25 +273,32 @@ export const simpleTemplate = {
     <blockquote class="testimonial-quote text-xl leading-relaxed text-gray-900 mb-8">
       With the help of Waltz AI I have created a landing page for my startup. The UI kit is so intuitive and easy to use.
     </blockquote>
-    <div class="testimonial-author flex flex-col items-center justify-center gap-4 mt-8">
-      <img src="servicenow-logo.svg" alt="ServiceNow" class="testimonial-logo w-30 h-auto">
-      <div class="author-info text-left">
-        <div class="author-name font-semibold text-gray-900">Floyd Miles</div>
-        <div class="author-title text-gray-600 text-sm">Vice President, GoPro</div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Testimonial Navigation -->
-  <div class="testimonial-nav absolute top-1/2 w-full flex justify-between px-8 transform -translate-y-1/2">
-    <button class="nav-button w-12 h-12 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-100 hover:-translate-y-1 transition-transform">
-      ←
-    </button>
-    <button class="nav-button w-12 h-12 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-100 hover:-translate-y-1 transition-transform">
-      →
-    </button>
+    <div class="testimonial-author flex flex-col items-center justify-center gap-4">
+  <img src="servicenow-logo.svg" alt="ServiceNow" class="h-8">
+  <div class="flex items-center gap-2">
+    <span class="font-semibold text-gray-900">Floyd Miles</span>
+    <span class="text-gray-600">Vice President, GoPro</span>
   </div>
+</div>
+
+<!-- Navigation Arrows -->
+<div class="absolute inset-y-0 left-0 right-0 flex items-center justify-between">
+  <button class="ml-4 w-12 h-12 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
+      ←
+  </button>
+  <button class="mr-4 w-12 h-12 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
+      →
+  </button>
+</div>
+
+
+
 </section>
+
+
+
+
 
 
 
@@ -299,84 +306,172 @@ export const simpleTemplate = {
 
 
 
-<section class="pricing py-24 px-20 bg-gray-100">
-  <div class="pricing-header text-center mb-16">
-    <h2 class="pricing-title text-4xl font-bold text-gray-900 mb-4">
+<section class="py-24 px-8 bg-gray-100">
+  <div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <h2 class="text-4xl font-bold text-gray-900 mb-16">
       Find a plan that works for you
     </h2>
-  </div>
-  <div class="pricing-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-    <!-- Starter Plan -->
-    <div class="pricing-card border-t border-gray-300 p-8 flex flex-col items-start justify-between">
-      <h3 class="plan-name text-xl font-semibold text-gray-900 mb-4">Starter</h3>
-      <ul class="plan-features list-none mb-6">
-        <li class="feature-item flex items-center gap-2 text-gray-600 mb-4">
-          <span class="text-orange-500 font-bold">✓</span> 3 Projects
-        </li>
-        <li class="feature-item flex items-center gap-2 text-gray-600 mb-4">
-          <span class="text-orange-500 font-bold">✓</span> 1 Member
-        </li>
-        <li class="feature-item flex items-center gap-2 text-gray-600">
-          <span class="text-orange-500 font-bold">✓</span> Unlimited File Uploads
-        </li>
-      </ul>
-      <div class="plan-price text-4xl font-bold text-gray-900 mb-4">$399</div>
-      <a href="#" class="plan-button bg-orange-500 text-white py-3 px-6 rounded-md font-medium hover:-translate-y-1 transition-transform">
-        Get Started
-      </a>
+
+    <!-- Desktop Layout (>= 750px) -->
+    <div class="hidden md:flex flex-col gap-8">
+      <!-- Starter Row -->
+      <div class="flex items-center justify-between py-8 border-t border-gray-200">
+        <div class="w-1/4">
+          <h3 class="text-xl font-semibold text-gray-900">Starter</h3>
+        </div>
+        <div class="w-1/4">
+          <ul class="space-y-4">
+            <li class="flex items-center gap-2 text-gray-600">
+              <span class="text-orange-500 font-bold">✓</span> 3 Projects
+            </li>
+            <li class="flex items-center gap-2 text-gray-600">
+              <span class="text-orange-500 font-bold">✓</span> 1 Member
+            </li>
+            <li class="flex items-center gap-2 text-gray-600">
+              <span class="text-orange-500 font-bold">✓</span> Unlimited File Uploads
+            </li>
+          </ul>
+        </div>
+        <div class="w-1/4">
+          <span class="text-4xl font-bold text-gray-900">$399</span>
+        </div>
+        <div class="w-1/4 text-right">
+          <a href="#" class="inline-block bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform">
+            Get Started →
+          </a>
+        </div>
+      </div>
+
+      <!-- Standard Row -->
+      <div class="flex items-center justify-between py-8 border-t border-gray-200">
+        <div class="w-1/4">
+          <h3 class="text-xl font-semibold text-gray-900">Standard</h3>
+        </div>
+        <div class="w-1/4">
+          <ul class="space-y-4">
+            <li class="flex items-center gap-2 text-gray-600">
+              <span class="text-orange-500 font-bold">✓</span> 20 Projects
+            </li>
+            <li class="flex items-center gap-2 text-gray-600">
+              <span class="text-orange-500 font-bold">✓</span> 10 Members
+            </li>
+            <li class="flex items-center gap-2 text-gray-600">
+              <span class="text-orange-500 font-bold">✓</span> Unlimited File Uploads
+            </li>
+          </ul>
+        </div>
+        <div class="w-1/4">
+          <span class="text-4xl font-bold text-gray-900">$799</span>
+        </div>
+        <div class="w-1/4 text-right">
+          <a href="#" class="inline-block bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform">
+            Get Started →
+          </a>
+        </div>
+      </div>
+
+      <!-- Premium Row -->
+      <div class="flex items-center justify-between py-8 border-t border-gray-200">
+        <div class="w-1/4">
+          <h3 class="text-xl font-semibold text-gray-900">Premium</h3>
+        </div>
+        <div class="w-1/4">
+          <ul class="space-y-4">
+            <li class="flex items-center gap-2 text-gray-600">
+              <span class="text-orange-500 font-bold">✓</span> Unlimited Projects
+            </li>
+            <li class="flex items-center gap-2 text-gray-600">
+              <span class="text-orange-500 font-bold">✓</span> Unlimited Members
+            </li>
+            <li class="flex items-center gap-2 text-gray-600">
+              <span class="text-orange-500 font-bold">✓</span> Unlimited File Uploads
+            </li>
+          </ul>
+        </div>
+        <div class="w-1/4">
+          <span class="text-4xl font-bold text-gray-900">$1,999</span>
+        </div>
+        <div class="w-1/4 text-right">
+          <a href="#" class="inline-block bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform">
+            Get Started →
+          </a>
+        </div>
+      </div>
     </div>
 
-    <!-- Standard Plan -->
-    <div class="pricing-card border-t border-gray-300 p-8 flex flex-col items-start justify-between">
-      <h3 class="plan-name text-xl font-semibold text-gray-900 mb-4">Standard</h3>
-      <ul class="plan-features list-none mb-6">
-        <li class="feature-item flex items-center gap-2 text-gray-600 mb-4">
-          <span class="text-orange-500 font-bold">✓</span> 20 Projects
-        </li>
-        <li class="feature-item flex items-center gap-2 text-gray-600 mb-4">
-          <span class="text-orange-500 font-bold">✓</span> 10 Members
-        </li>
-        <li class="feature-item flex items-center gap-2 text-gray-600">
-          <span class="text-orange-500 font-bold">✓</span> Unlimited File Uploads
-        </li>
-      </ul>
-      <div class="plan-price text-4xl font-bold text-gray-900 mb-4">$799</div>
-      <a href="#" class="plan-button bg-orange-500 text-white py-3 px-6 rounded-md font-medium hover:-translate-y-1 transition-transform">
-        Get Started
-      </a>
-    </div>
+    <!-- Tablet/Mobile Layout (< 750px) -->
+    <div class="md:hidden grid grid-cols-1 sm:grid-cols-3 gap-8">
+      <!-- Starter Card -->
+      <div class="bg-white p-8 rounded-lg border-t border-gray-200">
+        <h3 class="text-xl font-semibold text-gray-900 mb-6">Starter</h3>
+        <ul class="space-y-4 mb-8">
+          <li class="flex items-center gap-2 text-gray-600">
+            <span class="text-orange-500 font-bold">✓</span> 3 Projects
+          </li>
+          <li class="flex items-center gap-2 text-gray-600">
+            <span class="text-orange-500 font-bold">✓</span> 1 Member
+          </li>
+          <li class="flex items-center gap-2 text-gray-600">
+            <span class="text-orange-500 font-bold">✓</span> Unlimited File Uploads
+          </li>
+        </ul>
+        <div class="text-4xl font-bold text-gray-900 mb-6">$399</div>
+        <a href="#" class="block text-center bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform">
+          Get Started →
+        </a>
+      </div>
 
-    <!-- Premium Plan -->
-    <div class="pricing-card border-t border-gray-300 p-8 flex flex-col items-start justify-between">
-      <h3 class="plan-name text-xl font-semibold text-gray-900 mb-4">Premium</h3>
-      <ul class="plan-features list-none mb-6">
-        <li class="feature-item flex items-center gap-2 text-gray-600 mb-4">
-          <span class="text-orange-500 font-bold">✓</span> Unlimited Projects
-        </li>
-        <li class="feature-item flex items-center gap-2 text-gray-600 mb-4">
-          <span class="text-orange-500 font-bold">✓</span> Unlimited Members
-        </li>
-        <li class="feature-item flex items-center gap-2 text-gray-600">
-          <span class="text-orange-500 font-bold">✓</span> Unlimited File Uploads
-        </li>
-      </ul>
-      <div class="plan-price text-4xl font-bold text-gray-900 mb-4">$1,999</div>
-      <a href="#" class="plan-button bg-orange-500 text-white py-3 px-6 rounded-md font-medium hover:-translate-y-1 transition-transform">
-        Get Started
-      </a>
+      <!-- Standard Card -->
+      <div class="bg-white p-8 rounded-lg border-t border-gray-200">
+        <h3 class="text-xl font-semibold text-gray-900 mb-6">Standard</h3>
+        <ul class="space-y-4 mb-8">
+          <li class="flex items-center gap-2 text-gray-600">
+            <span class="text-orange-500 font-bold">✓</span> 20 Projects
+          </li>
+          <li class="flex items-center gap-2 text-gray-600">
+            <span class="text-orange-500 font-bold">✓</span> 10 Members
+          </li>
+          <li class="flex items-center gap-2 text-gray-600">
+            <span class="text-orange-500 font-bold">✓</span> Unlimited File Uploads
+          </li>
+        </ul>
+        <div class="text-4xl font-bold text-gray-900 mb-6">$799</div>
+        <a href="#" class="block text-center bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform">
+          Get Started →
+        </a>
+      </div>
+
+      <!-- Premium Card -->
+      <div class="bg-white p-8 rounded-lg border-t border-gray-200">
+        <h3 class="text-xl font-semibold text-gray-900 mb-6">Premium</h3>
+        <ul class="space-y-4 mb-8">
+          <li class="flex items-center gap-2 text-gray-600">
+            <span class="text-orange-500 font-bold">✓</span> Unlimited Projects
+          </li>
+          <li class="flex items-center gap-2 text-gray-600">
+            <span class="text-orange-500 font-bold">✓</span> Unlimited Members
+          </li>
+          <li class="flex items-center gap-2 text-gray-600">
+            <span class="text-orange-500 font-bold">✓</span> Unlimited File Uploads
+          </li>
+        </ul>
+        <div class="text-4xl font-bold text-gray-900 mb-6">$1,999</div>
+        <a href="#" class="block text-center bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform">
+          Get Started →
+        </a>
+      </div>
     </div>
   </div>
 </section>
-
-
  <!-- Faq-->
 <section class="faq py-24 px-8 max-w-6xl mx-auto">
-  <div class="faq-header text-center mb-12">
+  <div class="faq-header mb-12">
     <h2 class="faq-title text-4xl font-bold text-gray-900 mb-4">
       Frequently Asked Questions
     </h2>
-    <p class="faq-description text-lg text-gray-600 max-w-2xl mx-auto">
-      Find answers to common questions about Waltz AI and how it can help streamline your hiring process.
+    <p class="faq-description text-lg text-gray-600 max-w-2xl">
+      This will be a two liner description about the section. You can modify here.
     </p>
   </div>
 
