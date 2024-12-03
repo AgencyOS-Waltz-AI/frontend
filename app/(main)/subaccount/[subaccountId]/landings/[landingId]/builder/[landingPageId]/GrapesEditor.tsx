@@ -16,12 +16,11 @@ import AIPlugin from './_components/AIPlugin/AIPlugin'
 // import { aiService } from '@/lib/axios'
 import { toast } from '@/components/ui/use-toast'
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { publishTemplate } from '@/lib/ai-generation-axios'
-import api from '@/lib/ai-generation-axios'
-import { createHeatMap, updateMotomoSite } from '@/lib/services'
-import { AddIdHsrToLandingPage } from '@/lib/queries'
 import { v4 as uuid } from 'uuid'
 import FormPlugin from './_components/FormsPlugin'
+import { landingPageService } from '@/lib/ai-generation-axios'
+import { createHeatMap, updateMotomoSite } from '@/lib/services'
+import { AddIdHsrToLandingPage } from '@/lib/queries'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -87,16 +86,12 @@ export default function GrapesEditor({
         }
 
         // Send to AI generation endpoint
-        const res = await api.post('/landing-page/generate', {
-          // landingPageId: landingPageDetails.landingPageId,
-          // fetchAlreadyGenerated: false,
-          // prompt
+        const aiData = await landingPageService.generateAIContent({
           landing_page_id: landingPageDetails.landingPageId,
           fetch_already_generated: false,
           prompt: finalPrompt
         })
 
-        const aiData = res?.data
         if (!aiData?.aiContentJson) {
           throw new Error('No AI content received')
         }
@@ -353,6 +348,7 @@ export default function GrapesEditor({
                 }
 
                 try {
+                  // Show loading state
                   const viewStagingBtn = document.querySelector(
                     '#preview-staging-btn'
                   ) as HTMLButtonElement
@@ -364,21 +360,23 @@ export default function GrapesEditor({
                     viewStagingBtn.style.opacity = '0.5'
                   }
 
-                  // const projectData = editor.getProjectData()
+                  // Log publishing data
                   console.log(
                     'Publishing with siteId:',
                     landingPageDetails.siteId
                   )
+
                   toast({
                     description: 'Publishing to staging...',
                     duration: 3000
                   })
 
-                  const response = await publishTemplate({
-                    // projectData,
+                  // Single API call that handles everything
+                  const response = await landingPageService.publishTemplate({
                     landingPageId: landingPageDetails.landingPageId,
                     subdomain: domain.trim(),
-                    siteId: landingPageDetails.siteId
+                    siteId: landingPageDetails.siteId,
+                    name: landingPageDetails.name
                   })
 
                   if (response?.url?.cloudfrontUrl) {
