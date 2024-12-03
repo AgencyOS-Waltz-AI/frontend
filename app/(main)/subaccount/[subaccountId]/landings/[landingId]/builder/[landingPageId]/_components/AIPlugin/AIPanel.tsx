@@ -223,6 +223,29 @@ const addButtonListeners = (
         textareaValue,
         hasUtmParams ? utmParams : undefined
       )
+
+      // Clear form fields after successful generation
+      const clearForms = () => {
+        // Clear textarea
+        textarea.value = ''
+        textarea.classList.remove('border-red-500')
+
+        // Clear UTM fields if they were used
+        if (hasUtmParams) {
+          const form = utmSection.querySelector('form')
+          if (form) {
+            const inputs = form.querySelectorAll('input')
+            inputs.forEach(input => {
+              input.value = ''
+              input.classList.remove('border-red-500')
+            })
+          }
+        }
+      }
+
+      clearForms()
+    } catch (error) {
+      console.error('Generation failed:', error)
     } finally {
       setButtonLoading(generateBtn, false)
     }

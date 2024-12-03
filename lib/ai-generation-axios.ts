@@ -1,125 +1,54 @@
 import { createClient } from '@/utils/supabase/client'
-import axios, {
-  AxiosInstance,
-  AxiosError,
-  InternalAxiosRequestConfig
-} from 'axios'
-import { createHeatMap, updateMotomoSite } from '@/lib/services'
-import { AddIdHsrToLandingPage } from '@/lib/queries'
+import axios, { AxiosInstance } from 'axios'
 
-// Types for API responses and requests
-interface RetryConfig extends InternalAxiosRequestConfig {
-  _retry?: boolean
-}
+// Create API instances for different services
+const matomoApi = axios.create({
+  baseURL: 'https://dev.matomo-wrapper.waltz-ai.com',
+  headers: { 'Content-Type': 'application/json' }
+})
 
-interface GenerateAIParams {
-  landing_page_id: string
-  fetch_already_generated: boolean
-  prompt: string
-}
+const publishApi = axios.create({
+  baseURL: 'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/api',
+  headers: { 'Content-Type': 'application/json' }
+})
 
-// GrapesJS component type
-interface GrapesComponent {
-  type: string
-  tagName?: string
-  attributes?: Record<string, string>
-  content?: string
-  components?: GrapesComponent[]
-  style?: Record<string, string>
-  classes?: string[]
-}
-
-interface GenerateAIResponse {
-  aiContentJson: {
-    pages: Array<{
-      frames: Array<{
-        component: {
-          components: GrapesComponent[]
-        }
-      }>
-    }>
-  }
-}
-
-interface PublishTemplateParams {
-  landingPageId: string
-  subdomain: string
-  siteId: number | string
-  name: string
-}
-
-interface PublishResponse {
-  success: boolean
-  url: {
-    customDomain: string
-    cloudfrontUrl: string
-  }
-}
-
-// Add new interface for combined response
-interface PublishCompleteResponse extends PublishResponse {
-  heatMapId?: number
-  motomoUpdated?: boolean
-}
-
-// Create API instances with different base URLs
-const createApiInstance = (
-  baseURL: string,
-  timeout: number = 30000
-): AxiosInstance => {
-  const instance = axios.create({
-    baseURL,
-    timeout,
-    headers: { 'Content-Type': 'application/json' }
-  })
-
-  // Add auth interceptor
+// Add auth interceptor
+const setupAuthInterceptor = (instance: AxiosInstance) => {
   instance.interceptors.request.use(
     async config => {
-      let token = localStorage.getItem('token')
-
+      const token = localStorage.getItem('token')
       if (!token) {
         const supabase = createClient()
-        const session = await supabase.auth.getSession()
-        token = session.data.session?.access_token || ''
-        if (token) {
-          localStorage.setItem('token', token)
-        }
+        const supabaseToken = (await supabase.auth.getSession()).data.session
+          ?.access_token
+        localStorage.setItem('token', supabaseToken || '')
       }
-
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`
-      }
+      config.headers.Authorization = `Bearer ${localStorage.getItem('token')}`
       return config
     },
     error => Promise.reject(error)
   )
 
-  // Add response interceptor for token refresh
   instance.interceptors.response.use(
     response => response,
-    async (error: AxiosError) => {
-      const originalRequest = error.config as RetryConfig
-      if (!originalRequest) return Promise.reject(error)
-
+    async error => {
+      const originalRequest = error.config
       if (error.response?.status === 403 && !originalRequest._retry) {
         originalRequest._retry = true
+        const supabase = createClient()
         try {
-          const supabase = createClient()
           const {
             data: { session }
           } = await supabase.auth.getSession()
-
-          if (!session?.refresh_token) {
+          const refreshToken = session?.refresh_token
+          if (!refreshToken) {
             throw new Error('No refresh token available')
           }
-
           const {
             data: { session: newSession }
           } = await supabase.auth.refreshSession({
-            refresh_token: session.refresh_token
+            refresh_token: refreshToken
           })
-
           if (newSession?.access_token) {
             localStorage.setItem('token', newSession.access_token)
             originalRequest.headers.Authorization = `Bearer ${newSession.access_token}`
@@ -135,119 +64,58 @@ const createApiInstance = (
       return Promise.reject(error)
     }
   )
-
-  return instance
 }
 
-// Create instances for each API
-const matomoApi = createApiInstance(
-  'https://dev.matomo-wrapper.waltz-ai.com',
-  120000
-)
-const publishApi = createApiInstance(
-  'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/api',
-  60000
-)
+// Apply auth interceptor to both instances
+setupAuthInterceptor(matomoApi)
+setupAuthInterceptor(publishApi)
 
-// API service with proper error handling and response typing
+// Types
+interface GenerateAIParams {
+  landing_page_id: string
+  fetch_already_generated: boolean
+  prompt: string
+}
+
+interface PublishTemplateParams {
+  landingPageId: string
+  subdomain: string
+  siteId: number | string
+  name: string
+}
+
+interface PublishResponse {
+  message: string
+  url: {
+    customDomain: string
+    cloudfrontUrl: string
+  }
+  folderNumber: number
+}
+
+// Service with both APIs
 const landingPageService = {
-  generateAIContent: async (
-    params: GenerateAIParams
-  ): Promise<GenerateAIResponse> => {
-    try {
-      const { data } = await matomoApi.post<GenerateAIResponse>(
-        '/landing-page/generate',
-        params
-      )
-      return data
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        if (error.response?.status === 403) {
-          throw new Error('Authentication required')
-        }
-        if (error.response?.status === 422) {
-          throw new Error('Invalid parameters provided')
-        }
-        if (error.code === 'ECONNABORTED') {
-          throw new Error('Request timeout - please try again')
-        }
-      }
-      throw error
-    }
+  generateAIContent: async (params: GenerateAIParams) => {
+    const { data } = await matomoApi.post('/landing-page/generate', params)
+    return data
   },
 
   publishTemplate: async (
     params: PublishTemplateParams
-  ): Promise<PublishCompleteResponse> => {
-    try {
-      // First, publish the template
-      const { data: publishData } = await publishApi.post<PublishResponse>(
-        '/template/publish-template',
-        params
-      )
+  ): Promise<PublishResponse> => {
+    const { data } = await publishApi.post<PublishResponse>(
+      '/template/publish-template',
+      params
+    )
+    return data
+  },
 
-      if (publishData?.url?.cloudfrontUrl) {
-        try {
-          // Make parallel requests for Motomo and HeatMap
-          const [, heatMapResult] = await Promise.all([
-            updateMotomoSite(
-              params.siteId,
-              params.name,
-              'UTC',
-              publishData.url.cloudfrontUrl
-            ),
-            createHeatMap(
-              params.siteId,
-              params.name,
-              publishData.url.cloudfrontUrl
-            )
-          ])
-
-          // Update HSR ID if heatmap was created
-          if (heatMapResult?.idSiteHsr) {
-            await AddIdHsrToLandingPage(
-              params.landingPageId,
-              heatMapResult.idSiteHsr
-            )
-          }
-
-          return {
-            ...publishData,
-            heatMapId: heatMapResult?.idSiteHsr,
-            motomoUpdated: true
-          }
-        } catch (serviceError) {
-          console.error('Service integration error:', serviceError)
-          // Return publish data even if services fail
-          return publishData
-        }
-      }
-
-      return publishData
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        if (error.response?.status === 403) {
-          throw new Error('Authentication required')
-        }
-        if (error.response?.status === 400) {
-          throw new Error('Missing required parameters')
-        }
-        if (error.response?.status === 500) {
-          throw new Error('Server error - please try again later')
-        }
-        if (error.code === 'ECONNABORTED') {
-          throw new Error('Request timeout - please try again')
-        }
-      }
-      throw error
-    }
+  previewTemplate: async (content: string) => {
+    const { data } = await publishApi.post('/template/preview-template', {
+      content
+    })
+    return data
   }
 }
 
 export { landingPageService }
-export type {
-  GenerateAIParams,
-  GenerateAIResponse,
-  PublishTemplateParams,
-  PublishResponse
-}
