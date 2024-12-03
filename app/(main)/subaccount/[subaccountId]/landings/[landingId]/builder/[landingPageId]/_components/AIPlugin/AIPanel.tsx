@@ -182,9 +182,11 @@ const addButtonListeners = (
 
         // Create a map to store field-specific errors
         const fieldErrors = new Map<string, string>()
+        // Create sets for tracking unique values
+        const utmValues = new Set<string>()
+        const lowerCaseValues = new Set<string>()
 
-        // First check for test values
-        let hasTestValue = false
+        // First check for test values and empty fields
         requiredParams.forEach(param => {
           const value = formData.get(param)?.toString().trim() || ''
           const input = form.querySelector(
@@ -193,75 +195,31 @@ const addButtonListeners = (
           const errorContainer = form.querySelector(
             `#${param}-error`
           ) as HTMLDivElement
+          const fieldName = param.replace('utm_', '').replace('_', ' ')
           const lowerValue = value.toLowerCase()
 
-          // Check for common test values first
-          if (UTM_VALIDATION.COMMON_VALUES.includes(lowerValue)) {
-            hasTestValue = true
-            input?.classList.add('border-red-500')
-            const fieldName = param.replace('utm_', '').replace('_', ' ')
-            const errorMessage = `"${value}" is not allowed in ${fieldName} as it's a common test value`
-            utmValidationErrors.push(errorMessage)
-            if (errorContainer) {
-              const errorText = errorContainer.querySelector('span')
-              if (errorText) {
-                errorText.textContent = errorMessage
-                errorContainer.style.display = 'flex'
-              }
-            }
-          } else {
-            if (errorContainer) {
-              const errorText = errorContainer.querySelector('span')
-              if (errorText) {
-                errorText.textContent = ''
-                errorContainer.style.display = 'none'
-              }
-            }
+          // Reset error state
+          input?.classList.remove('border-red-500')
+          if (errorContainer) {
+            errorContainer.textContent = ''
+            errorContainer.style.display = 'none'
           }
-        })
 
-        if (hasTestValue) {
-          allUtmFieldsFilled = false
-        } else {
-          // Only proceed with other validations if no test values found
-          const utmValues = new Set<string>()
-          const lowerCaseValues = new Set<string>() // For case-insensitive duplicate check
-
-          requiredParams.forEach(param => {
-            const value = formData.get(param)?.toString().trim() || ''
-            const input = form.querySelector(
-              `[name="${param}"]`
-            ) as HTMLInputElement
-            const errorContainer = form.querySelector(
-              `#${param}-error`
-            ) as HTMLDivElement
-            const fieldName = param.replace('utm_', '').replace('_', ' ')
-
-            // Reset error state
-            input?.classList.remove('border-red-500')
+          // Check for empty fields
+          if (!value) {
+            const emptyError = `${fieldName} cannot be empty`
+            utmValidationErrors.push(emptyError)
+            fieldErrors.set(param, emptyError)
+            input?.classList.add('border-red-500')
             if (errorContainer) {
-              errorContainer.style.display = 'none'
-              errorContainer.textContent = ''
+              errorContainer.textContent = emptyError
+              errorContainer.style.display = 'block'
             }
-
-            // Check for empty fields first
-            if (!value) {
-              const emptyError = `${fieldName} cannot be empty`
-              utmValidationErrors.push(emptyError)
-              fieldErrors.set(param, emptyError)
-              input?.classList.add('border-red-500')
-              if (errorContainer) {
-                errorContainer.textContent = emptyError
-                errorContainer.style.display = 'block'
-              }
-              allUtmFieldsFilled = false
-              return // Skip other validations for empty fields
-            }
-
+            allUtmFieldsFilled = false
+          } else {
             // Check for test values
-            const lowerValue = value.toLowerCase()
             if (UTM_VALIDATION.COMMON_VALUES.includes(lowerValue)) {
-              const testError = `"${value}" is not allowed in ${fieldName} as it's a common test value`
+              const testError = `${fieldName} cannot be a test or placeholder value`
               utmValidationErrors.push(testError)
               fieldErrors.set(param, testError)
               input?.classList.add('border-red-500')
@@ -270,43 +228,40 @@ const addButtonListeners = (
                 errorContainer.style.display = 'block'
               }
               allUtmFieldsFilled = false
-              return
-            }
-
-            // Check for pattern and length
-            const validation = validateUtmValue(value, fieldName)
-            if (!validation.isValid) {
-              utmValidationErrors.push(validation.error!)
-              fieldErrors.set(param, validation.error!)
-              input?.classList.add('border-red-500')
-              if (errorContainer) {
-                errorContainer.textContent = validation.error || ''
-                errorContainer.style.display = 'block'
+            } else {
+              // Check for duplicates
+              if (lowerCaseValues.has(lowerValue)) {
+                const duplicateError = `"${value}" is already used in another field`
+                utmValidationErrors.push(duplicateError)
+                fieldErrors.set(param, duplicateError)
+                input?.classList.add('border-red-500')
+                if (errorContainer) {
+                  errorContainer.textContent = duplicateError
+                  errorContainer.style.display = 'block'
+                }
+                allUtmFieldsFilled = false
+              } else {
+                // Check pattern and length
+                const validation = validateUtmValue(value, fieldName)
+                if (!validation.isValid) {
+                  utmValidationErrors.push(validation.error!)
+                  fieldErrors.set(param, validation.error!)
+                  input?.classList.add('border-red-500')
+                  if (errorContainer) {
+                    errorContainer.textContent = validation.error || ''
+                    errorContainer.style.display = 'block'
+                  }
+                  allUtmFieldsFilled = false
+                } else {
+                  // All validations passed for this field
+                  utmValues.add(value)
+                  lowerCaseValues.add(lowerValue)
+                  utmParams[param] = formatUtmValueForPrompt(value)
+                }
               }
-              allUtmFieldsFilled = false
-              return
             }
-
-            // Check for duplicates
-            if (lowerCaseValues.has(lowerValue)) {
-              const duplicateError = `"${value}" is already used in another field`
-              utmValidationErrors.push(duplicateError)
-              fieldErrors.set(param, duplicateError)
-              input?.classList.add('border-red-500')
-              if (errorContainer) {
-                errorContainer.textContent = duplicateError
-                errorContainer.style.display = 'block'
-              }
-              allUtmFieldsFilled = false
-              return
-            }
-
-            // If all validations pass
-            utmValues.add(value)
-            lowerCaseValues.add(lowerValue)
-            utmParams[param] = formatUtmValueForPrompt(value)
-          })
-        }
+          }
+        })
 
         if (!allUtmFieldsFilled) {
           // Show first error in toast
@@ -316,26 +271,6 @@ const addButtonListeners = (
             description: firstError,
             duration: 3000
           })
-
-          // Update error display under fields using field-specific errors
-          requiredParams.forEach(param => {
-            const errorContainer = form.querySelector(
-              `#${param}-error`
-            ) as HTMLDivElement
-            const input = form.querySelector(
-              `[name="${param}"]`
-            ) as HTMLInputElement
-
-            if (input?.classList.contains('border-red-500') && errorContainer) {
-              const errorText = errorContainer.querySelector('span')
-              if (errorText) {
-                const fieldError = fieldErrors.get(param) || 'Invalid input'
-                errorText.textContent = fieldError
-                errorContainer.style.display = 'flex'
-              }
-            }
-          })
-
           return
         }
 
