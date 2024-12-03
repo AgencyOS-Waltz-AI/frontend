@@ -18,6 +18,7 @@ import { publishTemplate } from '@/lib/ai-generation-axios'
 import api from '@/lib/ai-generation-axios'
 import { createHeatMap, updateMotomoSite } from '@/lib/services'
 import { AddIdHsrToLandingPage } from '@/lib/queries'
+import { templates } from './templates'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -125,7 +126,6 @@ export default function GrapesEditor({
               // Store original add method with binding
               const originalAdd = bm.add.bind(bm)
 
-
               // Override add method
               bm.add = (id: string, opts: BlockProperties) => {
                 return originalAdd(id, { ...opts, category })
@@ -161,35 +161,41 @@ export default function GrapesEditor({
               const bm = editor.BlockManager
               const originalAdd = bm.add.bind(bm)
 
-              editor.on('component:selected', (component) => {
+              editor.on('component:selected', component => {
                 // Find the parent form component
-                let formComponent = component;
+                let formComponent = component
 
                 if (formComponent) {
-                  const isFirstClick = !formComponent.get('_wasClicked');
+                  const isFirstClick = !formComponent.get('_wasClicked')
 
                   if (isFirstClick) {
-                    formComponent.set('_wasClicked', true);
-                    while (formComponent && formComponent.get('type') !== 'form') {
-                      formComponent = formComponent.parent();
+                    formComponent.set('_wasClicked', true)
+                    while (
+                      formComponent &&
+                      formComponent.get('type') !== 'form'
+                    ) {
+                      formComponent = formComponent.parent()
                     }
-                    editor.select(formComponent);
+                    editor.select(formComponent)
                   } else {
-                    formComponent.set('_wasClicked', false);
-                    editor.select(component);
+                    formComponent.set('_wasClicked', false)
+                    editor.select(component)
                   }
                 }
-              });
+              })
 
               bm.add = (id: string, opts: BlockProperties) => {
-                let options = { ...opts };
+                let options = { ...opts }
 
                 if (opts?.label === 'Form') {
                   options = {
                     ...opts,
                     content: {
                       ...(opts.content as ComponentDefinition),
-                      components: ((opts?.content as ComponentDefinition)?.components as ComponentDefinition[])?.map((item: ComponentDefinition) => {
+                      components: (
+                        (opts?.content as ComponentDefinition)
+                          ?.components as ComponentDefinition[]
+                      )?.map((item: ComponentDefinition) => {
                         if (
                           Array.isArray(item?.components) &&
                           typeof item?.components?.[0] !== 'string' &&
@@ -198,41 +204,41 @@ export default function GrapesEditor({
                           return [
                             {
                               type: 'label',
-                              components: 'Gender',
+                              components: 'Gender'
                             },
                             {
                               type: 'radio',
                               attributes: {
                                 value: 'M',
-                                name: 'gender',
-                              },
+                                name: 'gender'
+                              }
                             },
                             {
                               type: 'label',
-                              components: 'M',
+                              components: 'M'
                             },
                             {
                               type: 'radio',
                               attributes: {
                                 value: 'F',
-                                name: 'gender',
-                              },
+                                name: 'gender'
+                              }
                             },
                             {
                               type: 'label',
-                              components: 'F',
-                            },
-                          ] as ComponentDefinition[];
+                              components: 'F'
+                            }
+                          ] as ComponentDefinition[]
                         }
 
-                        return item;
-                      }) as ComponentDefinition[],
-                    } as ComponentDefinition,
-                  };
+                        return item
+                      }) as ComponentDefinition[]
+                    } as ComponentDefinition
+                  }
                 }
 
-                return originalAdd(id, { ...options, category });
-              };
+                return originalAdd(id, { ...options, category })
+              }
 
               gjsForms(editor, {})
               bm.add = originalAdd
@@ -262,6 +268,17 @@ export default function GrapesEditor({
         }
       })
 
+      const blockManager = editorRef.current.BlockManager
+
+      templates.forEach(template => {
+        blockManager.add(template.id, {
+          label: template.label,
+          category: template.category,
+          content: template.content,
+          attributes: template.attributes
+        })
+      })
+
       // Create and add the publish panel content
       const publishPanelContainer = document.createElement('div')
       publishPanelContainer.id = 'publish-panel'
@@ -285,7 +302,7 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ; (publishContent as HTMLElement).style.display = 'none'
+        ;(publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
@@ -313,7 +330,7 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#publish-panel')
             if (existingPanel) {
-              ; (existingPanel as HTMLElement).style.display = 'block'
+              ;(existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -488,7 +505,7 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ; (publishPanel as HTMLElement).style.display = 'none'
+              ;(publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },
