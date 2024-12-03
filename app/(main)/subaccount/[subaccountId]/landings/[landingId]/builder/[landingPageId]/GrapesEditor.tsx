@@ -19,6 +19,8 @@ import { toast } from '@/components/ui/use-toast'
 import { v4 as uuid } from 'uuid'
 import FormPlugin from './_components/FormsPlugin'
 import { landingPageService } from '@/lib/ai-generation-axios'
+import { createHeatMap, updateMotomoSite } from '@/lib/services'
+import { AddIdHsrToLandingPage } from '@/lib/queries'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -358,6 +360,12 @@ export default function GrapesEditor({
                     viewStagingBtn.style.opacity = '0.5'
                   }
 
+                  // Log publishing data
+                  console.log(
+                    'Publishing with siteId:',
+                    landingPageDetails.siteId
+                  )
+
                   toast({
                     description: 'Publishing to staging...',
                     duration: 3000
@@ -373,6 +381,21 @@ export default function GrapesEditor({
 
                   if (response?.url?.cloudfrontUrl) {
                     setPublishedUrl(response.url.cloudfrontUrl)
+                    await updateMotomoSite(
+                      landingPageDetails.siteId,
+                      landingPageDetails.name,
+                      'UTC',
+                      response.url.cloudfrontUrl
+                    )
+                    const createHeatMapResponse = await createHeatMap(
+                      landingPageDetails.siteId,
+                      landingPageDetails.name,
+                      response.url.cloudfrontUrl
+                    )
+                    await AddIdHsrToLandingPage(
+                      landingPageDetails.landingPageId,
+                      createHeatMapResponse?.idSiteHsr || -1
+                    )
                     toast({
                       description: 'Successfully published to staging',
                       duration: 3000
