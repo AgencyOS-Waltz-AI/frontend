@@ -264,7 +264,6 @@ export default function GrapesEditor({
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
         ; (publishContent as HTMLElement).style.display = 'none'
-          ; (publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
