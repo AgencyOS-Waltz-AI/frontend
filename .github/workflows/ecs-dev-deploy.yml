@@ -3,7 +3,7 @@ name: Deploy to Dev environment
 on:
   push:
     branches:
-      - dev-grapesjs  # Trigger workflow on pushes to the `dev-grapesjs` branch.
+      - develop  # Trigger workflow on pushes to the `dev-grapesjs` branch.
 
 env:
   AWS_REGION: us-east-1

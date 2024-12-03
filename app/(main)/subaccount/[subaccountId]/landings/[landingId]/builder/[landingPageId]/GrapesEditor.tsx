@@ -1,15 +1,17 @@
 'use client'
 import React, { useEffect, useRef, useCallback, useState } from 'react'
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import type { BlockProperties, ComponentDefinition, Editor } from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
 // import gjsPresetWebpage from 'grapesjs-preset-webpage'
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import gjsForms from 'grapesjs-plugin-forms'
 import plugin from 'grapesjs-tailwind'
 import presetNewsletter from 'grapesjs-preset-newsletter'
 import debounce from 'lodash/debounce'
-import { saveLandingPage } from './_actions/actions'
+import { markLandingPageAsEnhanced, saveLandingPage } from './_actions/actions'
 import AIPlugin from './_components/AIPlugin/AIPlugin'
 // import { aiService } from '@/lib/axios'
 import { toast } from '@/components/ui/use-toast'
@@ -18,6 +20,8 @@ import { publishTemplate } from '@/lib/ai-generation-axios'
 import api from '@/lib/ai-generation-axios'
 import { createHeatMap, updateMotomoSite } from '@/lib/services'
 import { AddIdHsrToLandingPage } from '@/lib/queries'
+import { v4 as uuid } from 'uuid'
+import FormPlugin from './_components/FormsPlugin'
 import { templates } from './templates'
 
 interface GrapesEditorProps {
@@ -26,18 +30,22 @@ interface GrapesEditorProps {
   landingPageDetails: LandingPage
   siteId: number
   siteName: string
+  landingId: string
 }
 
 export default function GrapesEditor({
   landingPageId,
-  landingPageDetails
+  landingPageDetails,
+  subaccountId,
+  landingId
 }: GrapesEditorProps) {
   const editorRef = useRef<Editor | null>(null)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null)
 
   const createEnhancedContent = useCallback(
-    async (prompt: string) => {
+    // async (prompt: string) => {
+    async (prompt: string, utmParams?: Record<string, string>) => {
       try {
         toast({
           description: 'Generating content...',
@@ -47,14 +55,46 @@ export default function GrapesEditor({
         // Get current editor content
         const currentContent = editorRef.current?.getProjectData()
 
-        // Save current content
-        await saveLandingPage(landingPageId, currentContent)
+        // Save current content with UTM parameters
+        await saveLandingPage(
+          landingPageId,
+          currentContent,
+          utmParams ? JSON.stringify(utmParams) : undefined // Stringify UTM params before saving
+        )
+
+        // Create UTM-based prompt if UTM params exist
+        const utmPrompt = utmParams
+          ? `Optimize the landing page for the following campaign parameters:
+             - Campaign Name: ${utmParams.utm_campaign}
+             - Content Type: ${utmParams.utm_content}
+             - Marketing Medium: ${utmParams.utm_medium}
+             - Traffic Source: ${utmParams.utm_source}
+             - Target Keywords: ${utmParams.utm_term}`
+          : ''
+
+        // Determine final prompt based on what user provided
+        let finalPrompt: string
+        if (prompt && utmPrompt) {
+          // Both prompts provided - combine them
+          finalPrompt = `${prompt.trim()}\n\nAdditionally, ${utmPrompt}`
+        } else if (prompt) {
+          // Only textarea prompt
+          finalPrompt = prompt.trim()
+        } else if (utmPrompt) {
+          // Only UTM parameters
+          finalPrompt = utmPrompt
+        } else {
+          throw new Error('Please provide either a prompt or UTM parameters')
+        }
 
         // Send to AI generation endpoint
         const res = await api.post('/landing-page/generate', {
-          landingPageId: landingPageDetails.landingPageId,
-          fetchAlreadyGenerated: false,
-          prompt
+          // landingPageId: landingPageDetails.landingPageId,
+          // fetchAlreadyGenerated: false,
+          // prompt
+          landing_page_id: landingPageDetails.landingPageId,
+          fetch_already_generated: false,
+          prompt: finalPrompt
         })
 
         const aiData = res?.data
@@ -83,8 +123,12 @@ export default function GrapesEditor({
             // Save the changes
             await saveLandingPage(
               landingPageId,
-              editorRef.current.getProjectData()
+              editorRef.current.getProjectData(),
+              utmParams ? JSON.stringify(utmParams) : undefined // Keep UTM params when saving
             )
+
+            // Mark as AI enhanced only after successful generation
+            await markLandingPageAsEnhanced(landingPageId)
 
             toast({
               description: 'Content generated successfully!',
@@ -155,96 +199,7 @@ export default function GrapesEditor({
             }
             return wrappedPresetNewsletter(editor)
           },
-          editor => {
-            const wrappedGJSForms = (editor: Editor) => {
-              const category = 'Forms'
-              const bm = editor.BlockManager
-              const originalAdd = bm.add.bind(bm)
-
-              editor.on('component:selected', component => {
-                // Find the parent form component
-                let formComponent = component
-
-                if (formComponent) {
-                  const isFirstClick = !formComponent.get('_wasClicked')
-
-                  if (isFirstClick) {
-                    formComponent.set('_wasClicked', true)
-                    while (
-                      formComponent &&
-                      formComponent.get('type') !== 'form'
-                    ) {
-                      formComponent = formComponent.parent()
-                    }
-                    editor.select(formComponent)
-                  } else {
-                    formComponent.set('_wasClicked', false)
-                    editor.select(component)
-                  }
-                }
-              })
-
-              bm.add = (id: string, opts: BlockProperties) => {
-                let options = { ...opts }
-
-                if (opts?.label === 'Form') {
-                  options = {
-                    ...opts,
-                    content: {
-                      ...(opts.content as ComponentDefinition),
-                      components: (
-                        (opts?.content as ComponentDefinition)
-                          ?.components as ComponentDefinition[]
-                      )?.map((item: ComponentDefinition) => {
-                        if (
-                          Array.isArray(item?.components) &&
-                          typeof item?.components?.[0] !== 'string' &&
-                          item?.components?.[0]?.components === 'Gender'
-                        ) {
-                          return [
-                            {
-                              type: 'label',
-                              components: 'Gender'
-                            },
-                            {
-                              type: 'radio',
-                              attributes: {
-                                value: 'M',
-                                name: 'gender'
-                              }
-                            },
-                            {
-                              type: 'label',
-                              components: 'M'
-                            },
-                            {
-                              type: 'radio',
-                              attributes: {
-                                value: 'F',
-                                name: 'gender'
-                              }
-                            },
-                            {
-                              type: 'label',
-                              components: 'F'
-                            }
-                          ] as ComponentDefinition[]
-                        }
-
-                        return item
-                      }) as ComponentDefinition[]
-                    } as ComponentDefinition
-                  }
-                }
-
-                return originalAdd(id, { ...options, category })
-              }
-
-              gjsForms(editor, {})
-              bm.add = originalAdd
-            }
-            return wrappedGJSForms(editor)
-          },
+          editor => FormPlugin(editor),
           // gjsPresetWebpage,
           plugin,
           // presetNewsletter,
@@ -266,6 +221,12 @@ export default function GrapesEditor({
             'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css'
           ]
         }
+      })
+
+      // Assign unique class names to new components
+      editorRef.current.on('component:add', component => {
+        const uniqueClass = `custom-class-${uuid()}`
+        component.addClass(uniqueClass)
       })
 
       const blockManager = editorRef.current.BlockManager
@@ -302,7 +263,8 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ;(publishContent as HTMLElement).style.display = 'none'
+        ; (publishContent as HTMLElement).style.display = 'none'
+          ; (publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
@@ -330,7 +292,8 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#publish-panel')
             if (existingPanel) {
-              ;(existingPanel as HTMLElement).style.display = 'block'
+              ; (existingPanel as HTMLElement).style.display = 'block'
+                ; (existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -415,14 +378,19 @@ export default function GrapesEditor({
                     viewStagingBtn.style.opacity = '0.5'
                   }
 
-                  const projectData = editor.getProjectData()
+                  // const projectData = editor.getProjectData()
+                  console.log(
+                    'Publishing with siteId:',
+                    landingPageDetails.siteId
+                  )
                   toast({
                     description: 'Publishing to staging...',
                     duration: 3000
                   })
 
                   const response = await publishTemplate({
-                    projectData,
+                    // projectData,
+                    landingPageId: landingPageDetails.landingPageId,
                     subdomain: domain.trim(),
                     siteId: landingPageDetails.siteId
                   })
@@ -505,7 +473,8 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ;(publishPanel as HTMLElement).style.display = 'none'
+              ; (publishPanel as HTMLElement).style.display = 'none'
+                ; (publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },
@@ -533,8 +502,14 @@ export default function GrapesEditor({
 
         try {
           const content = editorRef.current.getProjectData()
+          // Get existing UTM params from landingPageDetails and handle null case
+          const existingUtmParams = landingPageDetails.utmParams || undefined // Convert null to undefined
 
-          await saveLandingPage(landingPageId, content)
+          await saveLandingPage(
+            landingPageId,
+            content,
+            existingUtmParams // Keep existing UTM params during autosave
+          )
         } catch (error) {
           console.error('Error autosaving:', error)
         }
@@ -544,6 +519,61 @@ export default function GrapesEditor({
         'component:update component:add component:remove',
         autoSave
       )
+
+      // Add the Save button
+      editorRef.current.Panels.addButton('options', [
+        {
+          id: 'save-button',
+          className: 'gjs-pn-btn',
+          // attributes: { title: 'Save Page' },
+          label: `<svg style="display: block; max-width: 22px" viewBox="0 0 24 24">
+              <path fill="currentColor" d="M17 3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V7L17 3M19 19H5V5H16.17L19 7.83V19M12 12C10.34 12 9 13.34 9 15S10.34 18 12 18 15 16.66 15 15 13.66 12 12 12M6 6H15V10H6V6Z"></path>
+          </svg>`,
+          command: async (editor: Editor) => {
+            try {
+              const btn = editor.Panels.getButton('options', 'save-button')
+              btn?.set('active', true)
+              const projectData = editor.getProjectData()
+              await saveLandingPage(landingPageId, projectData)
+              console.log('Page saved successfully:', projectData)
+              toast({
+                title: 'Success',
+                description: 'Page saved successfully!',
+                // variant: 'success',
+                duration: 2000,
+                className: 'border-green-500'
+              })
+              setTimeout(() => {
+                btn?.set('active', false)
+              }, 1000)
+            } catch (error) {
+              console.error('Error saving:', error)
+              toast({
+                title: 'Error',
+                description: 'Failed to save page',
+                variant: 'destructive',
+                duration: 3000
+              })
+            }
+          },
+          active: false
+        },
+        {
+          id: 'back-button',
+          className: 'gjs-pn-btn',
+          // attributes: { title: 'Go Back' },
+          // <path fill="currentColor" d="M11 21l-9-9 9-9v6h12v6H11z"/>
+          label: `<svg style="display: block; max-width: 22px" viewBox="0 0 24 24">
+              <path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path>
+          </svg>`,
+          command: (editor: Editor) => {
+            const btn = editor.Panels.getButton('options', 'back-button')
+            btn?.set('active', true)
+            window.location.href = `/subaccount/${subaccountId}/landings/${landingId}/landings`
+          },
+          active: false
+        }
+      ])
     }
 
     return () => {
