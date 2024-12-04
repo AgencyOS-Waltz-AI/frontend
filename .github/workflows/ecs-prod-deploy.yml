@@ -84,7 +84,7 @@ jobs:
       - name: Deploy to Amazon ECS
         run: |
           echo "Updating ECS service..."
-          IMAGE_URI=${{ env.ECR_REGISTRY }}/${{ env.uriNAME }}:${{ github.sha }}
+          IMAGE_URI=${{ env.ECR_REGISTRY }}/${{ env.REPOSITORY_NAME }}:${{ github.sha }}
 
           TASK_DEFINITION=$(aws ecs describe-task-definition --task-definition $ECS_TASK_DEFINITION --region $AWS_REGION)
 
