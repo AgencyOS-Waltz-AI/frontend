@@ -466,18 +466,71 @@ const createInputField = (field: {
     const target = e.target as HTMLInputElement
     const value = target.value.trim()
     const fieldName = field.id.replace('utm_', '').replace('_', ' ')
-    const validation = validateUtmValue(value, fieldName)
 
+    // Get all UTM inputs for duplicate check
+    const form = target.closest('form')
+    const allUtmInputs = form?.querySelectorAll('input') || []
+    const lowerCaseValues = new Set<string>()
+
+    // Check other fields for duplicates
+    allUtmInputs.forEach(otherInput => {
+      if (otherInput !== target) {
+        const otherValue = otherInput.value.trim().toLowerCase()
+        if (otherValue) {
+          lowerCaseValues.add(otherValue)
+        }
+      }
+    })
+
+    // Reset error state
+    target.classList.remove('border-red-500')
+    errorContainer.style.display = 'none'
+    errorContainer.textContent = ''
+
+    // Check for empty value
+    if (!value) {
+      target.classList.add('border-red-500')
+      errorContainer.textContent = `${fieldName} cannot be empty`
+      errorContainer.style.display = 'block'
+      return
+    }
+
+    // Check for test values
+    if (UTM_VALIDATION.COMMON_VALUES.includes(value.toLowerCase())) {
+      target.classList.add('border-red-500')
+      errorContainer.textContent = `${fieldName} cannot be a test or placeholder value`
+      errorContainer.style.display = 'block'
+      return
+    }
+
+    // Check for duplicates
+    if (lowerCaseValues.has(value.toLowerCase())) {
+      target.classList.add('border-red-500')
+      errorContainer.textContent = `"${value}" is already used in another field`
+      errorContainer.style.display = 'block'
+      return
+    }
+
+    // Check pattern and length
+    const validation = validateUtmValue(value, fieldName)
     if (!validation.isValid) {
       target.classList.add('border-red-500')
-      target.title = validation.error || ''
       errorContainer.textContent = validation.error || ''
       errorContainer.style.display = 'block'
-    } else {
-      target.classList.remove('border-red-500')
-      target.title = ''
-      errorContainer.style.display = 'none'
-      errorContainer.textContent = ''
+      return
+    }
+  })
+
+  // Also add blur event for validation when leaving the field
+  input.addEventListener('blur', e => {
+    const target = e.target as HTMLInputElement
+    const value = target.value.trim()
+    const fieldName = field.id.replace('utm_', '').replace('_', ' ')
+
+    if (!value) {
+      target.classList.add('border-red-500')
+      errorContainer.textContent = `${fieldName} cannot be empty`
+      errorContainer.style.display = 'block'
     }
   })
 

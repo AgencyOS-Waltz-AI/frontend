@@ -21,6 +21,7 @@ import FormPlugin from './_components/FormsPlugin'
 import { landingPageService } from '@/lib/ai-generation-axios'
 import { createHeatMap, updateMotomoSite } from '@/lib/services'
 import { AddIdHsrToLandingPage } from '@/lib/queries'
+import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -63,11 +64,11 @@ export default function GrapesEditor({
         // Create UTM-based prompt if UTM params exist
         const utmPrompt = utmParams
           ? `Optimize the landing page for the following campaign parameters:
-             - Campaign Name: ${utmParams.utm_campaign}
-             - Content Type: ${utmParams.utm_content}
-             - Marketing Medium: ${utmParams.utm_medium}
-             - Traffic Source: ${utmParams.utm_source}
-             - Target Keywords: ${utmParams.utm_term}`
+             - Campaign Name: ${formatUtmValueForPrompt(utmParams.utm_campaign)}
+             - Content Type: ${formatUtmValueForPrompt(utmParams.utm_content)}
+             - Marketing Medium: ${formatUtmValueForPrompt(utmParams.utm_medium)}
+             - Traffic Source: ${formatUtmValueForPrompt(utmParams.utm_source)}
+             - Target Keywords: ${formatUtmValueForPrompt(utmParams.utm_term)}`
           : ''
 
         // Determine final prompt based on what user provided
