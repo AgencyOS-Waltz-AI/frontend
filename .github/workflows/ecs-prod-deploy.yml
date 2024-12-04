@@ -1,24 +1,24 @@
-name: Deploy to Dev environment
+name: Deploy to Prod environment
 
 on:
   push:
     branches:
-      - dev-grapesjs  # Trigger workflow on pushes to the `dev-grapesjs` branch.
+      - main  # Trigger workflow on pushes to the `main` branch.
 
 env:
   AWS_REGION: us-east-1
   ECR_REGISTRY: 825765413740.dkr.ecr.us-east-1.amazonaws.com
-  REPOSITORY_NAME: wai-dev-frontend
-  ECS_CLUSTER: wai-dev-frontend-cluster # Replace with your ECS cluster name
-  ECS_SERVICE: waltz-ai-develop-frontend-service  # Replace with your ECS service name
-  ECS_TASK_DEFINITION: 	wai-dev-frontend-tdf # Replace with your ECS task definition family name
+  REPOSITORY_NAME: wai-prod-frontend
+  ECS_CLUSTER: wai-production-frontend-cluster # Replace with your ECS cluster name
+  ECS_SERVICE: waltz-ai-prod-frontend-service  # Replace with your ECS service name
+  ECS_TASK_DEFINITION: 	wai-prod-frontend-tdf # Replace with your ECS task definition family name
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
   
     environment:
-      name: Development
+      name: Production
 
     steps:
       # Checkout the repository
@@ -84,7 +84,7 @@ jobs:
       - name: Deploy to Amazon ECS
         run: |
           echo "Updating ECS service..."
-          IMAGE_URI=${{ env.ECR_REGISTRY }}/${{ env.REPOSITORY_NAME }}:${{ github.sha }}
+          IMAGE_URI=${{ env.ECR_REGISTRY }}/${{ env.uriNAME }}:${{ github.sha }}
 
           TASK_DEFINITION=$(aws ecs describe-task-definition --task-definition $ECS_TASK_DEFINITION --region $AWS_REGION)
 
