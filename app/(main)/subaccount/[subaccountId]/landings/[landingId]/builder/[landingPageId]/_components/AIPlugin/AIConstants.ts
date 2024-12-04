@@ -2,6 +2,7 @@ export const AI_BUTTON_ID = 'ai-button'
 export const PANEL_ID = 'ai-dialog-panel'
 
 export const UTM_VALIDATION = {
+  MIN_LENGTH: 2,
   MAX_LENGTH: 150, // Increased to accommodate longer campaign names
   // Updated pattern to allow:
   // - Letters (a-z, A-Z)
@@ -18,10 +19,12 @@ export const UTM_VALIDATION = {
   // - "v1.0.1"                  ✓ (dots)
   // - "Cost Per Click (CPC)"    ✓ (spaces and parentheses)
   // - "em_mktgm.2023"           ✓ (underscore and dot)
+  // - "Summer's Sale"            ✓ (apostrophe)
+  // Length requirements:
+  // - Minimum 2 characters
+  // - Maximum 150 characters
   // eslint-disable-next-line no-useless-escape
-  PATTERN: /^[a-zA-Z0-9_\-+,() \.]+$/,
-
-  // Common test values to prevent in production
+  PATTERN: /^[a-zA-Z0-9_\-+,() \.']+$/,
   COMMON_VALUES: [
     'lorem',
     'ipsum',
@@ -55,7 +58,15 @@ export const validateUtmValue = (
     return { isValid: false, error: `${fieldName} cannot be empty` }
   }
 
-  // Check length - increased to accommodate longer campaign names and complex identifiers
+  // Check minimum length
+  if (value.length < UTM_VALIDATION.MIN_LENGTH) {
+    return {
+      isValid: false,
+      error: `${fieldName} must be at least ${UTM_VALIDATION.MIN_LENGTH} characters`
+    }
+  }
+
+  // Check maximum length
   if (value.length > UTM_VALIDATION.MAX_LENGTH) {
     return {
       isValid: false,
@@ -63,11 +74,11 @@ export const validateUtmValue = (
     }
   }
 
-  // Check pattern - allowing more special characters for real-world usage
+  // Check pattern with updated error message
   if (!UTM_VALIDATION.PATTERN.test(value)) {
     return {
       isValid: false,
-      error: `${fieldName} can only contain letters, numbers, spaces, and basic punctuation (_, -, +, ,, (), .)`
+      error: `${fieldName} can only contain letters, numbers, spaces, and basic punctuation (_, -, +, ,, (), ', .)`
     }
   }
 

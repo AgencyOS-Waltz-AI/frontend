@@ -470,32 +470,29 @@ const createInputField = (field: {
     // Get all UTM inputs for duplicate check
     const form = target.closest('form')
     const allUtmInputs = form?.querySelectorAll('input') || []
-    const lowerCaseValues = new Set<string>()
 
-    // Check other fields for duplicates
-    allUtmInputs.forEach(otherInput => {
-      if (otherInput !== target) {
-        const otherValue = otherInput.value.trim().toLowerCase()
-        if (otherValue) {
-          lowerCaseValues.add(otherValue)
-        }
+    // Clear all duplicate errors first
+    allUtmInputs.forEach(input => {
+      const inputErrorContainer = form?.querySelector(
+        `#${input.id}-error`
+      ) as HTMLDivElement
+      if (
+        inputErrorContainer?.textContent?.includes(
+          'already used in another field'
+        )
+      ) {
+        input.classList.remove('border-red-500')
+        inputErrorContainer.style.display = 'none'
+        inputErrorContainer.textContent = ''
       }
     })
 
-    // Reset error state
+    // Reset current field's error state
     target.classList.remove('border-red-500')
     errorContainer.style.display = 'none'
     errorContainer.textContent = ''
 
-    // Check for empty value
-    if (!value) {
-      target.classList.add('border-red-500')
-      errorContainer.textContent = `${fieldName} cannot be empty`
-      errorContainer.style.display = 'block'
-      return
-    }
-
-    // Check for test values
+    // Check for test values first
     if (UTM_VALIDATION.COMMON_VALUES.includes(value.toLowerCase())) {
       target.classList.add('border-red-500')
       errorContainer.textContent = `${fieldName} cannot be a test or placeholder value`
@@ -503,21 +500,65 @@ const createInputField = (field: {
       return
     }
 
-    // Check for duplicates
-    if (lowerCaseValues.has(value.toLowerCase())) {
-      target.classList.add('border-red-500')
-      errorContainer.textContent = `"${value}" is already used in another field`
-      errorContainer.style.display = 'block'
-      return
-    }
+    // First collect all current values
+    const currentValues = new Map<HTMLInputElement, string>()
+    allUtmInputs.forEach(input => {
+      const inputValue = input.value.trim().toLowerCase()
+      if (inputValue) {
+        currentValues.set(input, inputValue)
+      }
+    })
 
-    // Check pattern and length
-    const validation = validateUtmValue(value, fieldName)
-    if (!validation.isValid) {
-      target.classList.add('border-red-500')
-      errorContainer.textContent = validation.error || ''
-      errorContainer.style.display = 'block'
-      return
+    let hasDuplicates = false
+
+    // Check for duplicates and show errors on both fields
+    currentValues.forEach((value1, input1) => {
+      currentValues.forEach((value2, input2) => {
+        if (input1 !== input2 && value1 === value2) {
+          hasDuplicates = true
+          const duplicateError = `"${input1.value}" is already used in another field`
+
+          // Show error on both fields involved in the duplication
+          input1.classList.add('border-red-500')
+          input2.classList.add('border-red-500')
+
+          const error1 = form?.querySelector(
+            `#${input1.id}-error`
+          ) as HTMLDivElement
+          const error2 = form?.querySelector(
+            `#${input2.id}-error`
+          ) as HTMLDivElement
+
+          if (error1) {
+            error1.textContent = duplicateError
+            error1.style.display = 'block'
+          }
+          if (error2) {
+            error2.textContent = duplicateError
+            error2.style.display = 'block'
+          }
+        }
+      })
+    })
+
+    // If no duplicates, check other validations
+    if (!hasDuplicates) {
+      // Check for empty value
+      if (!value) {
+        target.classList.add('border-red-500')
+        errorContainer.textContent = `${fieldName} cannot be empty`
+        errorContainer.style.display = 'block'
+        return
+      }
+
+      // Check pattern and length
+      const validation = validateUtmValue(value, fieldName)
+      if (!validation.isValid) {
+        target.classList.add('border-red-500')
+        errorContainer.textContent = validation.error || ''
+        errorContainer.style.display = 'block'
+        return
+      }
     }
   })
 
