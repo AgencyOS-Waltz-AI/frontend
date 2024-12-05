@@ -1,21 +1,17 @@
 'use client'
-import React, { useEffect, useRef, useCallback, useState } from 'react'
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import type { BlockProperties, ComponentDefinition, Editor } from 'grapesjs'
+import React, { useEffect, useRef, useCallback } from 'react'
+import type { BlockProperties, Editor } from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
 // import gjsPresetWebpage from 'grapesjs-preset-webpage'
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import gjsForms from 'grapesjs-plugin-forms'
+// import gjsForms from 'grapesjs-plugin-forms'
 import plugin from 'grapesjs-tailwind'
 import presetNewsletter from 'grapesjs-preset-newsletter'
 import debounce from 'lodash/debounce'
 import { markLandingPageAsEnhanced, saveLandingPage } from './_actions/actions'
 import AIPlugin from './_components/AIPlugin/AIPlugin'
-// import { aiService } from '@/lib/axios'
 import { toast } from '@/components/ui/use-toast'
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { v4 as uuid } from 'uuid'
 import FormPlugin from './_components/FormsPlugin'
 import { landingPageService } from '@/lib/ai-generation-axios'
@@ -39,8 +35,14 @@ export default function GrapesEditor({
   landingId
 }: GrapesEditorProps) {
   const editorRef = useRef<Editor | null>(null)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [publishedUrl, setPublishedUrl] = useState<string | null>(null)
+  // Create a ref to store the URLs that can be accessed by event listeners
+  const publishedUrlsRef = useRef<{
+    url: string | null
+    utmUrl: string | null
+  }>({
+    url: null,
+    utmUrl: null
+  })
 
   const createEnhancedContent = useCallback(
     // async (prompt: string) => {
@@ -380,28 +382,65 @@ export default function GrapesEditor({
                     name: landingPageDetails.name
                   })
 
-                  if (response?.url?.cloudfrontUrl) {
-                    setPublishedUrl(response.url.cloudfrontUrl)
-                    await updateMotomoSite(
-                      landingPageDetails.siteId,
-                      landingPageDetails.name,
-                      'UTC',
-                      response.url.cloudfrontUrl
-                    )
-                    const createHeatMapResponse = await createHeatMap(
-                      landingPageDetails.siteId,
-                      landingPageDetails.name,
-                      response.url.cloudfrontUrl
-                    )
-                    await AddIdHsrToLandingPage(
-                      landingPageDetails.landingPageId,
-                      createHeatMapResponse?.idSiteHsr || -1
-                    )
-                    toast({
-                      description: 'Successfully published to staging',
-                      duration: 3000
-                    })
+                  // if (response?.url?.cloudfrontUrl) {
+                  //   setPublishedUrl(response.url.cloudfrontUrl)
+                  //   await updateMotomoSite(
+                  //     landingPageDetails.siteId,
+                  //     landingPageDetails.name,
+                  //     'UTC',
+                  //     response.url.cloudfrontUrl
+                  //   )
+                  //   const createHeatMapResponse = await
+                  //createHeatMap(
+                  //     landingPageDetails.siteId,
+                  //     landingPageDetails.name,
+                  //     response.url.cloudfrontUrl
+                  //   )
+                  //   await AddIdHsrToLandingPage(
+                  //     landingPageDetails.landingPageId,
+                  //     createHeatMapResponse?.idSiteHsr || -1
+                  //   )
+                  //   toast({
+                  //     description: 'Successfully published to
+                  //     staging',
+                  //     duration: 3000
+                  //   })
+                  // }
+
+                  console.log('Publish response:', response)
+
+                  // Store both URLs
+                  // setPublishedUrls({
+
+                  // Store URLs in the ref instead of state
+                  publishedUrlsRef.current = {
+                    url: response.url || null,
+                    utmUrl: response.utmUrl || null
                   }
+
+                  // Update Matomo and create heatmap with the base URL
+                  await updateMotomoSite(
+                    landingPageDetails.siteId,
+                    landingPageDetails.name,
+                    'UTC',
+                    response.url
+                  )
+
+                  const createHeatMapResponse = await createHeatMap(
+                    landingPageDetails.siteId,
+                    landingPageDetails.name,
+                    response.url
+                  )
+
+                  await AddIdHsrToLandingPage(
+                    landingPageDetails.landingPageId,
+                    createHeatMapResponse?.idSiteHsr || -1
+                  )
+
+                  toast({
+                    description: 'Successfully published to staging',
+                    duration: 3000
+                  })
                 } catch (error) {
                   console.error('Publishing failed:', error)
                   toast({
@@ -443,11 +482,44 @@ export default function GrapesEditor({
                   })
                   return
                 }
-                //Custom URL takes too long to open, for now we will expose cloudfront url for demonstration purposes
-                // const customUrl = `https://${domain.trim()}-1.app.dev.waltz-ai.com/LP/${domain.trim()}/1/index.html`
-                // const customUrl = `https://d32zozai5e5gjo.cloudfront.net/LP/${domain.trim()}/1/index.html`
-                const customUrl = `https://${domain.trim()}.dev.waltz-ai.com/1`
-                window.open(customUrl, '_blank')?.focus()
+
+                //Custom URL takes too long to open, for now we will
+                // expose cloudfront url for demonstration purposes
+                // // const customUrl = `https://${domain.trim()}-1.app.
+                // dev.waltz-ai.com/LP/${domain.trim()}/1/index.html`
+                // // const customUrl = `https://d32zozai5e5gjo.
+                // cloudfront.net/LP/${domain.trim()}/1/index.html`
+                // const customUrl = `https://${domain.trim()}.dev.
+                // waltz-ai.com/1`
+                // window.open(customUrl, '_blank')?.focus()
+                // Log available URLs from the ref
+                console.log('Available URLs:', publishedUrlsRef.current)
+
+                //  // Log available URLs
+                //  console.log('Available URLs:', {
+                //   utmUrl: publishedUrls.utmUrl,
+                //   baseUrl: publishedUrls.url
+                // })
+
+                // // Open UTM URL if available, otherwise use base URL
+                // const urlToOpen = publishedUrls.utmUrl ||
+                // publishedUrls.url
+                // Use URLs from the ref
+                const urlToOpen =
+                  publishedUrlsRef.current.utmUrl ||
+                  publishedUrlsRef.current.url
+
+                if (!urlToOpen) {
+                  toast({
+                    variant: 'destructive',
+                    description:
+                      'No published URL available. Please publish the page first.',
+                    duration: 3000
+                  })
+                  return
+                }
+
+                window.open(urlToOpen, '_blank')?.focus()
               })
             }
           },
