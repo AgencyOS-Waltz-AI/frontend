@@ -16,13 +16,13 @@ import AIPlugin from './_components/AIPlugin/AIPlugin'
 // import { aiService } from '@/lib/axios'
 import { toast } from '@/components/ui/use-toast'
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { publishTemplate } from '@/lib/ai-generation-axios'
-import api from '@/lib/ai-generation-axios'
-import { createHeatMap, updateMotomoSite } from '@/lib/services'
-import { AddIdHsrToLandingPage } from '@/lib/queries'
 import { v4 as uuid } from 'uuid'
 import FormPlugin from './_components/FormsPlugin'
 import { templates } from './templates'
+import { landingPageService } from '@/lib/ai-generation-axios'
+import { createHeatMap, updateMotomoSite } from '@/lib/services'
+import { AddIdHsrToLandingPage } from '@/lib/queries'
+import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -65,11 +65,11 @@ export default function GrapesEditor({
         // Create UTM-based prompt if UTM params exist
         const utmPrompt = utmParams
           ? `Optimize the landing page for the following campaign parameters:
-             - Campaign Name: ${utmParams.utm_campaign}
-             - Content Type: ${utmParams.utm_content}
-             - Marketing Medium: ${utmParams.utm_medium}
-             - Traffic Source: ${utmParams.utm_source}
-             - Target Keywords: ${utmParams.utm_term}`
+             - Campaign Name: ${formatUtmValueForPrompt(utmParams.utm_campaign)}
+             - Content Type: ${formatUtmValueForPrompt(utmParams.utm_content)}
+             - Marketing Medium: ${formatUtmValueForPrompt(utmParams.utm_medium)}
+             - Traffic Source: ${formatUtmValueForPrompt(utmParams.utm_source)}
+             - Target Keywords: ${formatUtmValueForPrompt(utmParams.utm_term)}`
           : ''
 
         // Determine final prompt based on what user provided
@@ -88,16 +88,12 @@ export default function GrapesEditor({
         }
 
         // Send to AI generation endpoint
-        const res = await api.post('/landing-page/generate', {
-          // landingPageId: landingPageDetails.landingPageId,
-          // fetchAlreadyGenerated: false,
-          // prompt
+        const aiData = await landingPageService.generateAIContent({
           landing_page_id: landingPageDetails.landingPageId,
           fetch_already_generated: false,
           prompt: finalPrompt
         })
 
-        const aiData = res?.data
         if (!aiData?.aiContentJson) {
           throw new Error('No AI content received')
         }
@@ -287,7 +283,7 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ;(publishContent as HTMLElement).style.display = 'none'
+        ; (publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
@@ -315,7 +311,7 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#publish-panel')
             if (existingPanel) {
-              ;(existingPanel as HTMLElement).style.display = 'block'
+              ; (existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -389,6 +385,7 @@ export default function GrapesEditor({
                 }
 
                 try {
+                  // Show loading state
                   const viewStagingBtn = document.querySelector(
                     '#preview-staging-btn'
                   ) as HTMLButtonElement
@@ -400,21 +397,23 @@ export default function GrapesEditor({
                     viewStagingBtn.style.opacity = '0.5'
                   }
 
-                  // const projectData = editor.getProjectData()
+                  // Log publishing data
                   console.log(
                     'Publishing with siteId:',
                     landingPageDetails.siteId
                   )
+
                   toast({
                     description: 'Publishing to staging...',
                     duration: 3000
                   })
 
-                  const response = await publishTemplate({
-                    // projectData,
+                  // Single API call that handles everything
+                  const response = await landingPageService.publishTemplate({
                     landingPageId: landingPageDetails.landingPageId,
                     subdomain: domain.trim(),
-                    siteId: landingPageDetails.siteId
+                    siteId: landingPageDetails.siteId,
+                    name: landingPageDetails.name
                   })
 
                   if (response?.url?.cloudfrontUrl) {
@@ -495,7 +494,7 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ;(publishPanel as HTMLElement).style.display = 'none'
+              ; (publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },
@@ -595,6 +594,42 @@ export default function GrapesEditor({
           active: false
         }
       ])
+
+      const editor = editorRef.current
+
+      // Remove object-cover class from all images when components are loaded
+      editor.on('component:loaded', component => {
+        if (component.get('type') === 'image') {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          const classes = component.getClasses()
+          component.removeClass('object-cover')
+          component.addClass('object-contain')
+        }
+      })
+
+      // Also handle new components being added
+      editor.on('component:add', component => {
+        if (component.get('type') === 'image') {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          const classes = component.getClasses()
+          component.removeClass('object-cover')
+          component.addClass('object-contain')
+        }
+      })
+
+      // Update the CSS to ensure proper image fitting
+      editor.Canvas.getDocument().head.insertAdjacentHTML(
+        'beforeend',
+        `
+        <style>
+          img.object-contain {
+            object-fit: contain !important;
+            width: 100%;
+            height: 100%;
+          }
+        </style>
+        `
+      )
     }
 
     return () => {
