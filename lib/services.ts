@@ -1,4 +1,9 @@
 'use server'
+import {
+  type DatewiseData,
+  type CumulativeData,
+  ClickStreamDimension
+} from '@/context/analytics-context/types'
 import api from './matomo-axios'
 
 interface ApiResponse {
@@ -41,12 +46,54 @@ interface ResponseCreateHeatMap {
   idSiteHsr: number
 }
 
+interface ClickStreamVisitDetailsPayload {
+  site_id: number
+  period: string
+  date: string
+  filter_limit: number
+  expanded: boolean | number
+}
+
+interface PageSpeedPerformancepayload {
+  site_id: number
+  period: string
+  device_type: string
+  traffic_source: string
+  location_type: string
+  locations: string[]
+}
+
+type UserBehaviourAnalysispayload = PageSpeedPerformancepayload
+
 export interface ResponseGetHeatMap {
   heatmapViewUrl: string
 }
 
 export interface ResponseGetCountriesIframe {
   iframe_url: string
+}
+
+export interface ResponseSpeedPerformance {
+  countries: {
+    [key: string]: {
+      [pageName: string]: {
+        'cumulative-data': CumulativeData
+        'datewise-data': DatewiseData[]
+      }
+    }
+  }
+}
+
+export interface ResponseClickStreams {
+  'click-stream': {
+    label: string
+    'click-dimension': ClickStreamDimension[]
+    'click-count': number
+  }[]
+}
+
+export interface ResponseUserBehaviourAnalysis {
+  [key: string]: string
 }
 
 const handleApiError = (error: unknown): ApiResponse => {
@@ -180,6 +227,87 @@ export const createHeatMap = async (
         site_id: idSite,
         name,
         url
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getClickStreamVisitDetails = async ({
+  date = 'today',
+  expanded = 1,
+  filter_limit = -1,
+  period = 'day',
+  site_id = -1
+}: ClickStreamVisitDetailsPayload): Promise<ResponseClickStreams | null> => {
+  try {
+    const response = await api.post<ResponseClickStreams>(
+      '/clickstream/visit-details',
+      {
+        site_id,
+        period,
+        date,
+        filter_limit,
+        expanded
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getPageSpeedPerformance = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  traffic_source = '',
+  location_type = '',
+  locations = []
+}: PageSpeedPerformancepayload): Promise<ResponseSpeedPerformance | null> => {
+  try {
+    const response = await api.post<ResponseSpeedPerformance>(
+      '/speed-performance/page-performance',
+      {
+        site_id,
+        period,
+        device_type,
+        traffic_source,
+        location_type,
+        locations
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getUserBehaviourAnalysis = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  traffic_source = '',
+  location_type = '',
+  locations = []
+}: UserBehaviourAnalysispayload): Promise<
+  ResponseUserBehaviourAnalysis[] | null
+> => {
+  try {
+    const response = await api.post<ResponseUserBehaviourAnalysis[]>(
+      '/user-behaviours-analysis/users-per-time',
+      {
+        site_id,
+        period,
+        device_type,
+        traffic_source,
+        location_type,
+        locations
       }
     )
     return response.data

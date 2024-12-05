@@ -11,17 +11,18 @@ import gjsForms from 'grapesjs-plugin-forms'
 import plugin from 'grapesjs-tailwind'
 import presetNewsletter from 'grapesjs-preset-newsletter'
 import debounce from 'lodash/debounce'
-import { saveLandingPage } from './_actions/actions'
+import { markLandingPageAsEnhanced, saveLandingPage } from './_actions/actions'
 import AIPlugin from './_components/AIPlugin/AIPlugin'
 // import { aiService } from '@/lib/axios'
 import { toast } from '@/components/ui/use-toast'
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { publishTemplate } from '@/lib/ai-generation-axios'
-import api from '@/lib/ai-generation-axios'
-import { createHeatMap, updateMotomoSite } from '@/lib/services'
-import { AddIdHsrToLandingPage } from '@/lib/queries'
 import { v4 as uuid } from 'uuid'
 import FormPlugin from './_components/FormsPlugin'
+import { templates } from './templates'
+import { landingPageService } from '@/lib/ai-generation-axios'
+import { createHeatMap, updateMotomoSite } from '@/lib/services'
+import { AddIdHsrToLandingPage } from '@/lib/queries'
+import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -43,7 +44,8 @@ export default function GrapesEditor({
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null)
 
   const createEnhancedContent = useCallback(
-    async (prompt: string) => {
+    // async (prompt: string) => {
+    async (prompt: string, utmParams?: Record<string, string>) => {
       try {
         toast({
           description: 'Generating content...',
@@ -53,17 +55,45 @@ export default function GrapesEditor({
         // Get current editor content
         const currentContent = editorRef.current?.getProjectData()
 
-        // Save current content
-        await saveLandingPage(landingPageId, currentContent)
+        // Save current content with UTM parameters
+        await saveLandingPage(
+          landingPageId,
+          currentContent,
+          utmParams ? JSON.stringify(utmParams) : undefined // Stringify UTM params before saving
+        )
+
+        // Create UTM-based prompt if UTM params exist
+        const utmPrompt = utmParams
+          ? `Optimize the landing page for the following campaign parameters:
+             - Campaign Name: ${formatUtmValueForPrompt(utmParams.utm_campaign)}
+             - Content Type: ${formatUtmValueForPrompt(utmParams.utm_content)}
+             - Marketing Medium: ${formatUtmValueForPrompt(utmParams.utm_medium)}
+             - Traffic Source: ${formatUtmValueForPrompt(utmParams.utm_source)}
+             - Target Keywords: ${formatUtmValueForPrompt(utmParams.utm_term)}`
+          : ''
+
+        // Determine final prompt based on what user provided
+        let finalPrompt: string
+        if (prompt && utmPrompt) {
+          // Both prompts provided - combine them
+          finalPrompt = `${prompt.trim()}\n\nAdditionally, ${utmPrompt}`
+        } else if (prompt) {
+          // Only textarea prompt
+          finalPrompt = prompt.trim()
+        } else if (utmPrompt) {
+          // Only UTM parameters
+          finalPrompt = utmPrompt
+        } else {
+          throw new Error('Please provide either a prompt or UTM parameters')
+        }
 
         // Send to AI generation endpoint
-        const res = await api.post('/landing-page/generate', {
-          landingPageId: landingPageDetails.landingPageId,
-          fetchAlreadyGenerated: false,
-          prompt
+        const aiData = await landingPageService.generateAIContent({
+          landing_page_id: landingPageDetails.landingPageId,
+          fetch_already_generated: false,
+          prompt: finalPrompt
         })
 
-        const aiData = res?.data
         if (!aiData?.aiContentJson) {
           throw new Error('No AI content received')
         }
@@ -89,8 +119,12 @@ export default function GrapesEditor({
             // Save the changes
             await saveLandingPage(
               landingPageId,
-              editorRef.current.getProjectData()
+              editorRef.current.getProjectData(),
+              utmParams ? JSON.stringify(utmParams) : undefined // Keep UTM params when saving
             )
+
+            // Mark as AI enhanced only after successful generation
+            await markLandingPageAsEnhanced(landingPageId)
 
             toast({
               description: 'Content generated successfully!',
@@ -185,10 +219,45 @@ export default function GrapesEditor({
         }
       })
 
+      editorRef.current.DomComponents.addType('toggle-menu', {
+        isComponent: function (el) {
+          if (el && typeof el === 'object' && 'getAttribute' in el) {
+            return el.getAttribute('data-gjs-type') === 'toggle-menu'
+          }
+          return false
+        },
+        model: {
+          defaults: {
+            traits: [],
+            script: function () {
+              const toggleMenu = function () {
+                const mobileMenu = document.getElementById('mobile-menu')
+                if (mobileMenu) {
+                  mobileMenu.classList.toggle('hidden')
+                }
+              }
+
+              const el = this as unknown as HTMLElement
+              el.addEventListener('click', toggleMenu)
+            }
+          }
+        }
+      })
       // Assign unique class names to new components
       editorRef.current.on('component:add', component => {
         const uniqueClass = `custom-class-${uuid()}`
         component.addClass(uniqueClass)
+      })
+
+      const blockManager = editorRef.current.BlockManager
+
+      templates.forEach(template => {
+        blockManager.add(template.id, {
+          label: template.label,
+          category: template.category,
+          content: template.content,
+          attributes: template.attributes
+        })
       })
 
       // Create and add the publish panel content
@@ -214,7 +283,7 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ;(publishContent as HTMLElement).style.display = 'none'
+        ; (publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
@@ -242,7 +311,7 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#publish-panel')
             if (existingPanel) {
-              ;(existingPanel as HTMLElement).style.display = 'block'
+              ; (existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -316,6 +385,7 @@ export default function GrapesEditor({
                 }
 
                 try {
+                  // Show loading state
                   const viewStagingBtn = document.querySelector(
                     '#preview-staging-btn'
                   ) as HTMLButtonElement
@@ -327,16 +397,23 @@ export default function GrapesEditor({
                     viewStagingBtn.style.opacity = '0.5'
                   }
 
-                  const projectData = editor.getProjectData()
+                  // Log publishing data
+                  console.log(
+                    'Publishing with siteId:',
+                    landingPageDetails.siteId
+                  )
+
                   toast({
                     description: 'Publishing to staging...',
                     duration: 3000
                   })
 
-                  const response = await publishTemplate({
-                    projectData,
+                  // Single API call that handles everything
+                  const response = await landingPageService.publishTemplate({
+                    landingPageId: landingPageDetails.landingPageId,
                     subdomain: domain.trim(),
-                    siteId: landingPageDetails.siteId
+                    siteId: landingPageDetails.siteId,
+                    name: landingPageDetails.name
                   })
 
                   if (response?.url?.cloudfrontUrl) {
@@ -417,7 +494,7 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ;(publishPanel as HTMLElement).style.display = 'none'
+              ; (publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },
@@ -445,8 +522,14 @@ export default function GrapesEditor({
 
         try {
           const content = editorRef.current.getProjectData()
+          // Get existing UTM params from landingPageDetails and handle null case
+          const existingUtmParams = landingPageDetails.utmParams || undefined // Convert null to undefined
 
-          await saveLandingPage(landingPageId, content)
+          await saveLandingPage(
+            landingPageId,
+            content,
+            existingUtmParams // Keep existing UTM params during autosave
+          )
         } catch (error) {
           console.error('Error autosaving:', error)
         }
@@ -511,6 +594,42 @@ export default function GrapesEditor({
           active: false
         }
       ])
+
+      const editor = editorRef.current
+
+      // Remove object-cover class from all images when components are loaded
+      editor.on('component:loaded', component => {
+        if (component.get('type') === 'image') {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          const classes = component.getClasses()
+          component.removeClass('object-cover')
+          component.addClass('object-contain')
+        }
+      })
+
+      // Also handle new components being added
+      editor.on('component:add', component => {
+        if (component.get('type') === 'image') {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          const classes = component.getClasses()
+          component.removeClass('object-cover')
+          component.addClass('object-contain')
+        }
+      })
+
+      // Update the CSS to ensure proper image fitting
+      editor.Canvas.getDocument().head.insertAdjacentHTML(
+        'beforeend',
+        `
+        <style>
+          img.object-contain {
+            object-fit: contain !important;
+            width: 100%;
+            height: 100%;
+          }
+        </style>
+        `
+      )
     }
 
     return () => {
