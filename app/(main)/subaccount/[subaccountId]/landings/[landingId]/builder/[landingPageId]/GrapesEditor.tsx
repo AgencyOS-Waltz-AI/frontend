@@ -18,6 +18,7 @@ import { toast } from '@/components/ui/use-toast'
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { v4 as uuid } from 'uuid'
 import FormPlugin from './_components/FormsPlugin'
+import { templates } from './templates'
 import { landingPageService } from '@/lib/ai-generation-axios'
 import { createHeatMap, updateMotomoSite } from '@/lib/services'
 import { AddIdHsrToLandingPage } from '@/lib/queries'
@@ -218,10 +219,45 @@ export default function GrapesEditor({
         }
       })
 
+      editorRef.current.DomComponents.addType('toggle-menu', {
+        isComponent: function (el) {
+          if (el && typeof el === 'object' && 'getAttribute' in el) {
+            return el.getAttribute('data-gjs-type') === 'toggle-menu'
+          }
+          return false
+        },
+        model: {
+          defaults: {
+            traits: [],
+            script: function () {
+              const toggleMenu = function () {
+                const mobileMenu = document.getElementById('mobile-menu')
+                if (mobileMenu) {
+                  mobileMenu.classList.toggle('hidden')
+                }
+              }
+
+              const el = this as unknown as HTMLElement
+              el.addEventListener('click', toggleMenu)
+            }
+          }
+        }
+      })
       // Assign unique class names to new components
       editorRef.current.on('component:add', component => {
         const uniqueClass = `custom-class-${uuid()}`
         component.addClass(uniqueClass)
+      })
+
+      const blockManager = editorRef.current.BlockManager
+
+      templates.forEach(template => {
+        blockManager.add(template.id, {
+          label: template.label,
+          category: template.category,
+          content: template.content,
+          attributes: template.attributes
+        })
       })
 
       // Create and add the publish panel content
@@ -247,7 +283,7 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ;(publishContent as HTMLElement).style.display = 'none'
+        ; (publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
@@ -275,7 +311,7 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#publish-panel')
             if (existingPanel) {
-              ;(existingPanel as HTMLElement).style.display = 'block'
+              ; (existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -458,7 +494,7 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ;(publishPanel as HTMLElement).style.display = 'none'
+              ; (publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },
