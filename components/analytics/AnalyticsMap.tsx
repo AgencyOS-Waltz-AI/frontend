@@ -1,16 +1,18 @@
-import { Info } from 'lucide-react'
+import { Info, Loader } from 'lucide-react'
 import Image from 'next/image'
 
 const AnalyticsMap = ({
   type,
   name,
   identifier,
-  iframes
+  iframes,
+  isFetching
 }: {
   type: string
   name: string
   identifier: string
   iframes: { [key: string]: string }
+  isFetching: boolean
 }) => {
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'>
@@ -34,14 +36,20 @@ const AnalyticsMap = ({
         </div>
       </div>
       <div className='aspect-video w-full overflow-hidden rounded-md border border-slate-200 bg-slate-50'>
-        <iframe
-          src={iframes[identifier]}
-          width='100%'
-          height='100%'
-          style={{ border: 0 }}
-          allowFullScreen
-          loading='lazy'
-        ></iframe>
+        {isFetching ? (
+          <div className='flex h-[100%] w-[100%] items-center justify-center'>
+            <Loader className='animate-spin' />
+          </div>
+        ) : (
+          <iframe
+            src={iframes[identifier]}
+            width='100%'
+            height='100%'
+            style={{ border: 0 }}
+            allowFullScreen
+            loading='lazy'
+          ></iframe>
+        )}
       </div>
     </div>
   )

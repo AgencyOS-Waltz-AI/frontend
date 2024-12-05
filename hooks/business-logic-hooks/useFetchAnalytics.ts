@@ -1,0 +1,164 @@
+import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import { fetchAnalytics, getAllLandings } from '@/lib/queries'
+import {
+  getClickStreamVisitDetails,
+  getPageSpeedPerformance,
+  getUserBehaviourAnalysis
+} from '@/lib/services'
+import { createClient } from '@/utils/supabase/client'
+import { useCallback, useEffect, useState } from 'react'
+
+const useFetchAnalytics = () => {
+  const { analyticsState, analyticsDispatch } = useAnalytics()
+  const { selectedLandingPageId, landingPages, analytics } = analyticsState
+  const supabase = createClient()
+  const [isFetching, setIsFetching] = useState<boolean>(true)
+
+  const selectedLandingPage = landingPages.pages.find(
+    landingpage => landingpage.landingPageId === selectedLandingPageId
+  )
+
+  const handleSelectedlandingPageIdChange = (selectedLandingPageId: string) => {
+    analyticsDispatch({
+      type: 'SELECT_LANDING_PAGE',
+      payload: { selectedLandingpageId: selectedLandingPageId }
+    })
+  }
+
+  const fetchLandings = useCallback(async () => {
+    const { data: user } = await supabase.auth.getUser()
+    const landings = await getAllLandings(user.user?.email || '')
+    if (landings.length > 0)
+      analyticsDispatch({
+        type: 'SELECT_LANDING_PAGE',
+        payload: { selectedLandingpageId: landings[0].landingPageId }
+      })
+    analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
+  }, [supabase.auth])
+
+  async function fetchSpeedPerformanceAnalytics() {
+    const response2 = await getPageSpeedPerformance({
+      site_id: selectedLandingPage?.siteId || -1,
+      ...analyticsState.analytics.speed_performance.filters
+    })
+    if (response2 !== null) {
+      const firstpage = Object.keys(response2?.countries?.world_wide)[0]
+      const speedPerformanceData = response2.countries.world_wide[firstpage]
+      analyticsDispatch({
+        type: 'SET_SPEED_PERFORMACE_DATA',
+        payload: {
+          cumulativeData: speedPerformanceData['cumulative-data'],
+          datewiseData: speedPerformanceData['datewise-data']
+        }
+      })
+    } else {
+      analyticsDispatch({
+        type: 'SET_SPEED_PERFORMACE_DATA',
+        payload: {
+          cumulativeData: null,
+          datewiseData: []
+        }
+      })
+    }
+  }
+
+  async function fetchClickStreamData() {
+    const response = await getClickStreamVisitDetails({
+      site_id: selectedLandingPage?.siteId || -1,
+      period: 'last month',
+      date: 'today',
+      filter_limit: -1,
+      expanded: 1
+    })
+
+    if (response !== null) {
+      analyticsDispatch({
+        type: 'SET_CLICK_STREAM_DATA',
+        payload: {
+          clickStreamData: response['click-stream'].map(item => ({
+            ...item,
+            dimensions: item['click-dimension'],
+            clickCount: item['click-count']
+          }))
+        }
+      })
+    } else {
+      analyticsDispatch({
+        type: 'SET_CLICK_STREAM_DATA',
+        payload: {
+          clickStreamData: []
+        }
+      })
+    }
+  }
+
+  async function fetchUserBehaviourAnalysis() {
+    const response3 = await getUserBehaviourAnalysis({
+      site_id: selectedLandingPage?.siteId || -1,
+      ...analytics.userBehaviourAnalysis.filters
+    })
+    if (response3 !== null && response3.length > 0) {
+      analyticsDispatch({
+        type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA',
+        paylaod: response3
+      })
+    } else {
+      analyticsDispatch({
+        type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA',
+        paylaod: []
+      })
+    }
+  }
+
+  const fetchAllAnalytics = useCallback(async () => {
+    setIsFetching(true)
+    if (selectedLandingPage) {
+      const { heatmapViewUrl, iframe_url } = await fetchAnalytics(
+        selectedLandingPage.siteId,
+        selectedLandingPage.siteHsrId
+      )
+
+      analyticsDispatch({
+        type: 'SET_IFRAMES',
+        payload: {
+          heat_map: heatmapViewUrl,
+          countries_regional_map: iframe_url
+        }
+      })
+    }
+
+    setIsFetching(false)
+  }, [selectedLandingPageId])
+
+  useEffect(() => {
+    if (landingPages.pages.length <= 0 && fetchLandings) fetchLandings()
+  }, [fetchLandings])
+
+  useEffect(() => {
+    if (selectedLandingPageId) {
+      fetchAllAnalytics()
+    }
+  }, [fetchAllAnalytics])
+
+  useEffect(() => {
+    if (selectedLandingPageId) {
+      fetchClickStreamData()
+    }
+  }, [analytics.clickStream.filters, selectedLandingPageId])
+
+  useEffect(() => {
+    if (selectedLandingPageId) {
+      fetchSpeedPerformanceAnalytics()
+    }
+  }, [analytics.speed_performance.filters, selectedLandingPageId])
+
+  useEffect(() => {
+    if (selectedLandingPageId) {
+      fetchUserBehaviourAnalysis()
+    }
+  }, [analytics.userBehaviourAnalysis.filters, selectedLandingPageId])
+
+  return { isFetchingIframes: isFetching, handleSelectedlandingPageIdChange }
+}
+
+export default useFetchAnalytics
