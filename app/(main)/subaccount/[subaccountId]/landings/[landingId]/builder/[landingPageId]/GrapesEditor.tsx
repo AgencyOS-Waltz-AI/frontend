@@ -223,6 +223,30 @@ export default function GrapesEditor({
         }
       })
 
+      editorRef.current.DomComponents.addType('toggle-menu', {
+        isComponent: function (el) {
+          if (el && typeof el === 'object' && 'getAttribute' in el) {
+            return el.getAttribute('data-gjs-type') === 'toggle-menu'
+          }
+          return false
+        },
+        model: {
+          defaults: {
+            traits: [],
+            script: function () {
+              const toggleMenu = function () {
+                const mobileMenu = document.getElementById('mobile-menu')
+                if (mobileMenu) {
+                  mobileMenu.classList.toggle('hidden')
+                }
+              }
+
+              const el = this as unknown as HTMLElement
+              el.addEventListener('click', toggleMenu)
+            }
+          }
+        }
+      })
       // Assign unique class names to new components
       editorRef.current.on('component:add', component => {
         const uniqueClass = `custom-class-${uuid()}`
@@ -263,7 +287,7 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ; (publishContent as HTMLElement).style.display = 'none'
+        ;(publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
@@ -291,7 +315,7 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#publish-panel')
             if (existingPanel) {
-              ; (existingPanel as HTMLElement).style.display = 'block'
+              ;(existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -471,7 +495,7 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ; (publishPanel as HTMLElement).style.display = 'none'
+              ;(publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },

@@ -1,30 +1,33 @@
 export const simpleTemplate = {
-    id: 'simple-template',
-    label: 'Business / Light',
-    category: 'Templates',
-    content: `
+  id: 'simple-template',
+  label: 'Business / Light',
+  category: 'Templates',
+  content: `
 
     <!-- Navbar -->
 
-
-<header class="py-4 px-8 bg-white relative">
+    <header class="py-4 px-8 bg-white relative">
   <div class="max-w-screen-xl mx-auto flex justify-between items-center">
     <!-- Logo -->
+    <div class="pr-8 w-[200px]">
     <a href="/" class="flex items-center gap-2">
       <img src="./Logo.svg" alt="Waltz AI Logo" class="h-8 w-auto">
     </a>
+      </div>
 
     <!-- Desktop Navigation -->
-    <div class="hidden lg:flex items-center gap-8">
+    <div class="hidden lg:flex items-center flex-1">
+    <div class="flex items-center gap-12">
       <a href="#" class="text-gray-600 hover:text-gray-900">For Candidates</a>
       <a href="#" class="text-gray-600 hover:text-gray-900">For Employees</a>
       <a href="#" class="text-gray-600 hover:text-gray-900">About</a>
       <a href="#" class="text-gray-600 hover:text-gray-900">Blog</a>
+       </div>
     </div>
 
     <div class="flex items-center gap-4">
       <!-- Auth Buttons (visible on tablet and desktop) -->
-      <div class="hidden md:flex lg:flex items-center gap-4">
+      <div class="hidden md:flex lg:flex items-center gap-4 ">
         <a href="#" class="bg-orange-50 text-orange-500 px-4 py-2 rounded-lg hover:bg-orange-100 transition-colors">Sign in</a>
         <a href="#" class="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors">
           Start Hiring
@@ -33,11 +36,37 @@ export const simpleTemplate = {
 
       
       <!-- Mobile Menu Button -->
-      <button class="block lg:hidden" id="menu-toggle" aria-label="Toggle navigation">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
+     
+
+        <div class="block lg:hidden">   
+  <div
+     data-gjs-type="toggle-menu"
+    role="button"
+    class="p-2 cursor-pointer"
+      aria-label="Toggle Menu"
+    
+  >
+    <svg 
+      xmlns="http://www.w3.org/2000/svg" 
+      width="24" 
+      height="24" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      stroke-width="2" 
+      stroke-linecap="round" 
+      stroke-linejoin="round" 
+      class="w-6 h-6"
+    >
+      <line x1="4" x2="20" y1="12" y2="12"/>
+      <line x1="4" x2="20" y1="6" y2="6"/>
+      <line x1="4" x2="20" y1="18" y2="18"/>
+    </svg>
+  </div>
+      
+</div>
+
+
     </div>
   </div>
 
@@ -50,7 +79,7 @@ export const simpleTemplate = {
       <a href="#" class="text-gray-600 hover:text-gray-900 py-2">Blog</a>
       <!-- Auth Buttons (only visible in mobile menu) -->
       <div class="md:hidden flex flex-col gap-3 pt-4 border-t border-gray-100">
-        <a href="#" class="bg-orange-50 text-orange-500 px-4 py-2 rounded-lg hover:bg-orange-100 transition-colors text-center">Sign in</a>
+        <a href="#" class="bg-orange-500  text-white px-4 py-2 rounded-lg hover:bg-orange-100 transition-colors text-center">Sign in</a>
         <a href="#" class="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors text-center">
           Start Hiring
         </a>
@@ -59,7 +88,9 @@ export const simpleTemplate = {
   </div>
 </header>
 
-   
+
+
+
 
 
              <!-- Hiring Process Made Simple  -->
@@ -80,11 +111,14 @@ export const simpleTemplate = {
         </a>
       </div>
     </div>
+    
     <div class="w-full lg:w-1/2">
-      <div class="bg-[#F9FAFB] rounded-2xl p-8 shadow-lg">
+      <div class="bg-gray-100 rounded-2xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.12)] h-[480px]">
         <img src="hero-image.svg" alt="Hiring Platform" class="w-full h-auto">
       </div>
     </div>
+
+
   </div>
 </section>
 
@@ -100,49 +134,65 @@ export const simpleTemplate = {
       <!-- Feature Card 1 -->
       <div class="bg-white p-8 rounded-1xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
-        <div class="text-[#F97316]">⚡</div>
+       <div class="text-[#F97316]">
+    <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+  </div>
       </div>
 
       <!-- Feature Card 2 -->
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
-        <div class="text-[#F97316]">🎯</div>
+        <div class="text-[#F97316]">
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+        </div>
       </div>
 
       <!-- Feature Card 3 -->
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
-        <div class="text-[#F97316]">📊</div>
+        <div class="text-[#F97316]">
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+         </div>
       </div>
 
       <!-- Feature Card 4 -->
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
-        <div class="text-[#F97316]">🔍</div>
+        <div class="text-[#F97316]">
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+         </div>
       </div>
 
       <!-- Feature Card 5 -->
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
-        <div class="text-[#F97316]">📈</div>
+        <div class="text-[#F97316]">
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+         </div>
       </div>
 
       <!-- Feature Card 6 -->
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
-        <div class="text-[#F97316]">🤝</div>
+        <div class="text-[#F97316]">
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+         </div>
       </div>
 
       <!-- Feature Card 7 -->
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
-        <div class="text-[#F97316]">📱</div>
+        <div class="text-[#F97316]">
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+         </div>
       </div>
 
       <!-- Feature Card 8 -->
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
-        <div class="text-[#F97316]">⚙️</div>
+        <div class="text-[#F97316]">
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+         </div>
       </div>
     </div>
   </div>
@@ -154,85 +204,39 @@ export const simpleTemplate = {
 
  <!-- Logos  -->
 
+<!-- Logos Section -->
 <section class="py-24 px-8">
   <div class="max-w-screen-xl mx-auto text-center">
-    <!-- Heading - Made responsive -->
     <h2 class="text-4xl md:text-5xl font-bold text-[#1F2937] mb-4 max-w-[800px] mx-auto">
       Over 50,000 people & companies use Waltz AI
     </h2>
-    
-    <!-- Subheading -->
     <p class="text-xl text-[#6B7280] mb-16">We have been working with some Fortune 500 clients</p>
     
-    <!-- Desktop Layout (3 columns) -->
-    <div class="hidden lg:grid lg:grid-cols-3 gap-16 max-w-4xl mx-auto mb-8">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/Airbnb_Logo_B%C3%A9lo.svg" 
-           alt="Airbnb" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" 
-           alt="Google" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/8/89/Bookmyshow_logo.svg" 
-           alt="BookMyShow" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      
-      <img src="https://upload.wikimedia.org/wikipedia/commons/9/96/Microsoft_logo_%282012%29.svg" 
-           alt="Microsoft" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/b/b0/FedEx_Express.svg" 
-           alt="FedEx" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/c/ca/Walmart_logo.svg" 
-           alt="Walmart" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      
-      <img src="https://upload.wikimedia.org/wikipedia/commons/5/5f/OYO_Rooms_logo.svg" 
-           alt="OYO" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/8/8d/Ola_Cabs_logo.svg" 
-           alt="OLA" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" 
-           alt="Amazon" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-    </div>
+    <!-- Desktop Layout (visible only on large screens) -->
+    <img 
+      src="/images/Container.svg" 
+      alt="Company Logos Desktop" 
+      class="hidden lg:block max-w-4xl mx-auto mb-8"
+    />
 
-    <!-- Tablet and Mobile Layout (2 columns) -->
-    <div class="grid grid-cols-2 gap-x-8 gap-y-16 max-w-lg mx-auto lg:hidden">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/Airbnb_Logo_B%C3%A9lo.svg" 
-           alt="Airbnb" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" 
-           alt="Google" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      
-      <img src="https://upload.wikimedia.org/wikipedia/commons/8/89/Bookmyshow_logo.svg" 
-           alt="BookMyShow" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/9/96/Microsoft_logo_%282012%29.svg" 
-           alt="Microsoft" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      
-      <img src="https://upload.wikimedia.org/wikipedia/commons/b/b0/FedEx_Express.svg" 
-           alt="FedEx" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/c/ca/Walmart_logo.svg" 
-           alt="Walmart" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      
-      <img src="https://upload.wikimedia.org/wikipedia/commons/5/5f/OYO_Rooms_logo.svg" 
-           alt="OYO" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/8/8d/Ola_Cabs_logo.svg" 
-           alt="OLA" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      
-      <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" 
-           alt="Amazon" 
-           class="w-[122px] h-[26px] object-contain mx-auto col-span-2 mx-auto">
-    </div>
+    <!-- Tablet Layout (visible only on medium screens) -->
+    <img 
+      src="/images/Container1.svg" 
+      alt="Company Logos Tablet" 
+      class="hidden md:block lg:hidden max-w-2xl mx-auto mb-8"
+    />
+
+    <!-- Mobile Layout (visible only on small screens) -->
+    <img 
+      src="/images/Container.svg" 
+      alt="Company Logos Mobile" 
+      class="block md:hidden max-w-xs mx-auto mb-8"
+    />
   </div>
 </section>
+
+
+
 
 
  <!-- CTA  -->
@@ -726,17 +730,23 @@ export const simpleTemplate = {
   </div>
 </footer>
 <script>
-  // Make sure this script runs after the DOM is loaded
-  document.addEventListener('DOMContentLoaded', function() {
-    const menuToggle = document.getElementById('menu-toggle');
-    const mobileMenu = document.getElementById('mobile-menu');
-    
+console.log('Script loaded');
+document.addEventListener('DOMContentLoaded', function() {
+ console.log('DOM Content Loaded');
+  const menuToggle = document.getElementById('menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  console.log('Menu Toggle Element:', menuToggle);
+  console.log('Mobile Menu Element:', mobileMenu);
+  
+  if (menuToggle && mobileMenu) {
     menuToggle.addEventListener('click', function() {
+    console.log('Toggle clicked via event listener');
       mobileMenu.classList.toggle('hidden');
     });
-  });
+  }
+});
 </script>
 
   `,
-    attributes: { class: 'fa fa-file-o' }
-  }
+  attributes: { class: 'fa fa-file-o' }
+}
