@@ -86,11 +86,13 @@ interface PublishTemplateParams {
 
 interface PublishResponse {
   message: string
-  url: {
-    customDomain: string
-    cloudfrontUrl: string
-  }
+  // url: {
+  //   customDomain: string
+  //   cloudfrontUrl: string
+  // }
+  url: string
   folderNumber: number
+  utmUrl?: string
 }
 
 // Service with both APIs
