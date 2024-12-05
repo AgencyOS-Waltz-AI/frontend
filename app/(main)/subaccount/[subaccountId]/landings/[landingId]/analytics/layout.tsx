@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Header from '@/components/shared/Header/Header'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/ui/app-sidebar'
+import { AnalyticsProvider } from '@/context/analytics-context/AnalyticsContext'
 
 export const metadata: Metadata = {
   title: 'Agency Dashboard - Waltz AI',
@@ -19,7 +20,9 @@ export default function AgencyLayout({
       <Header />
       <SidebarProvider>
         <AppSidebar />
-        <div className='h-[92vh] flex-1 overflow-auto'>{children}</div>
+        <AnalyticsProvider>
+          <div className='h-[92vh] flex-1 overflow-auto'>{children}</div>
+        </AnalyticsProvider>
       </SidebarProvider>
     </div>
   )

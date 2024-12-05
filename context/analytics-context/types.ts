@@ -1,0 +1,419 @@
+import { ResponseUserBehaviourAnalysis } from '@/lib/services'
+import { LandingPage } from '@prisma/client'
+import { Chart } from 'chart.js'
+
+export interface AnalyticsState {
+  landingPages: {
+    isFetching: boolean
+    pages: (LandingPage & { subAccountId: string })[]
+    isFetched: boolean
+  }
+  selectedLandingPageId: string
+  analytics: {
+    iframe_urls: {
+      heat_map: string
+      countries_regional_map: string
+      [key: string]: string
+    }
+    speed_performance: {
+      isFetching: boolean
+      filters: SpeedPerformanceFilter
+      cumulativeData: CumulativeData | null
+      datewiseData: DatewiseData[]
+    }
+    clickStream: {
+      isFetching: boolean
+      clickStramData: ClickStreamData[]
+      filters: ClickStreamFilter
+    }
+    userBehaviourAnalysis: {
+      isFetching: boolean
+      userBehaviourAnalysisData: ResponseUserBehaviourAnalysis[]
+      filters: UserBehaviorAnalysisFilter
+    }
+  }
+}
+
+export interface CumulativeData {
+  min_server_time: number
+  avg_server_time: number
+  max_server_time: number
+  good_server_time: string
+  average_server_time: string
+  bad_server_time: string
+  min_page_load_time: number
+  avg_page_load_time: number
+  max_page_load_time: number
+  good_page_load_time: string
+  average_page_load_time: string
+  bad_page_load_time: string
+}
+
+export interface DatewiseData {
+  label: string
+  min_time_network: string
+  max_time_network: string
+  avg_time_network: number
+  min_time_server: string
+  max_time_server: string
+  avg_time_server: number
+  min_time_transfer: string
+  max_time_transfer: string
+  avg_time_transfer: number
+  avg_time_on_load: number
+  avg_page_load_time: number
+  avg_time_to_first_byte: number
+  url: string
+  date: string
+}
+
+export interface ClickStreamDimension {
+  clickX: number
+  clickY: number
+}
+
+export interface ClickStreamData {
+  label: string
+  dimensions: ClickStreamDimension[]
+  clickCount: number
+}
+
+export enum device_type {
+  desktop = 'desktop',
+  tab = 'tablet',
+  mobile = 'mobile'
+}
+
+export interface SpeedPerformanceFilter {
+  device_type: device_type
+  location_type: string
+  locations: string[]
+  period: 'last month' | 'last 7 days'
+  traffic_source: string
+}
+
+export interface ClickStreamFilter {
+  date: string
+  expanded: number
+  filter_limit: number
+  period: string
+}
+
+export type UserBehaviorAnalysisFilter = SpeedPerformanceFilter
+
+export const speedPerformanceInitialState: SpeedPerformanceFilter = {
+  device_type: device_type.desktop,
+  location_type: '',
+  locations: [],
+  period: 'last month',
+  traffic_source: ''
+}
+
+export const clickStreamFilter: ClickStreamFilter = {
+  period: 'last month',
+  date: 'today',
+  filter_limit: -1,
+  expanded: 1
+}
+
+export const userBehaviorFilterInitialState = speedPerformanceInitialState
+
+export const initialAnalyticsState: AnalyticsState = {
+  landingPages: {
+    isFetching: true,
+    pages: [],
+    isFetched: false
+  },
+  selectedLandingPageId: '',
+  analytics: {
+    iframe_urls: {
+      heat_map: '',
+      countries_regional_map: ''
+    },
+    speed_performance: {
+      isFetching: true,
+      filters: speedPerformanceInitialState,
+      cumulativeData: null,
+      datewiseData: []
+    },
+    clickStream: {
+      isFetching: true,
+      clickStramData: [],
+      filters: clickStreamFilter
+    },
+    userBehaviourAnalysis: {
+      isFetching: true,
+      userBehaviourAnalysisData: [],
+      filters: userBehaviorFilterInitialState
+    }
+  }
+}
+
+export type AnalyticsAction =
+  | {
+      type: 'SAVE_LANDINGS'
+      payload: { pages: (LandingPage & { subAccountId: string })[] }
+    }
+  | { type: 'SELECT_LANDING_PAGE'; payload: { selectedLandingpageId: string } }
+  | {
+      type: 'SET_IFRAMES'
+      payload: {
+        heat_map: string
+        countries_regional_map: string
+        [key: string]: string
+      }
+    }
+  | {
+      type: 'UPDATE_FILTERS'
+      payload:
+        | {
+            graphType: 'speed_performance'
+            filters: Partial<SpeedPerformanceFilter>
+          }
+        | { graphType: 'clickStream'; filters: Partial<ClickStreamFilter> }
+        | {
+            graphType: 'userBehaviourAnalysis'
+            filters: Partial<UserBehaviorAnalysisFilter>
+          }
+    }
+  | {
+      type: 'SET_SPEED_PERFORMACE_DATA'
+      payload: {
+        cumulativeData: CumulativeData | null
+        datewiseData: DatewiseData[]
+      }
+    }
+  | {
+      type: 'SET_CLICK_STREAM_DATA'
+      payload: { clickStreamData: ClickStreamData[] }
+    }
+  | {
+      type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA'
+      paylaod: ResponseUserBehaviourAnalysis[]
+    }
+
+export const formatSpeedperformanceData = (speed_performance: {
+  filters: SpeedPerformanceFilter
+  cumulativeData: CumulativeData | null
+  datewiseData: DatewiseData[]
+}) => {
+  const { datewiseData, cumulativeData } = speed_performance
+  const labels: string[] = []
+  const avgPageLoadDataSets: number[] = []
+  const avgServerResponseDataSets: number[] = []
+  datewiseData.forEach(singleData => {
+    labels.push(singleData.date)
+    avgPageLoadDataSets.push(singleData.avg_page_load_time)
+    avgServerResponseDataSets.push(singleData.avg_time_server)
+  })
+  const barData = {
+    labels,
+    datasets: [
+      {
+        label: 'Avg Page load time',
+        data: avgPageLoadDataSets,
+        backgroundColor: ['rgba(46, 108, 255, 1)']
+      },
+      {
+        label: 'Avg Server response time',
+        data: avgServerResponseDataSets,
+        backgroundColor: ['rgba(164, 222, 27, 1)']
+      }
+    ]
+  }
+  const barOptions = {
+    responsive: true,
+    scales: {
+      y: {
+        title: {
+          display: true,
+          text: 'Averge Load time'
+        },
+        beginAtZero: true,
+        max: (cumulativeData?.max_page_load_time || 0) + 1,
+        ticks: {
+          stepSize: 0.5,
+          callback: (value: string | number) => {
+            return `${value}s`
+          }
+        }
+      },
+      x: {
+        title: {
+          display: false,
+          text: 'dates'
+        },
+        grid: {
+          display: false
+        }
+      }
+    }
+  }
+  return { barData, barOptions }
+}
+
+export function getRandomLightColorWithOpacity(): string {
+  // Generate random values for red, green, and blue, ensuring they are in the lighter range (128–255)
+  const r = Math.floor(178 + Math.random() * 78) // 128–255
+  const g = Math.floor(178 + Math.random() * 78) // 128–255
+  const b = Math.floor(178 + Math.random() * 78) // 128–255
+
+  // Convert to rgba format with opacity 0.3
+  return `rgba(${r}, ${g}, ${b}, 1)`
+}
+
+export const formatClickStreamData = (clickStream: ClickStreamData[]) => {
+  const labels = clickStream.map(item => item.label)
+
+  const chartData = {
+    datasets: clickStream.map((clickStreamData, index) => ({
+      label: clickStreamData.label,
+      data: clickStreamData.dimensions.map(dimension => ({
+        x: dimension.clickX + index * 100,
+        y: dimension.clickY
+      })),
+      backgroundColor: getRandomLightColorWithOpacity()
+    }))
+    // datasets: [
+    //   {
+    //     label: 'Click Stream Data',
+    //     data: scatterData,
+    //     backgroundColor: 'rgba(138, 43, 226, 0.6)' // Purple color for dots
+    //   }
+    // ]
+  }
+
+  const options = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        display: false
+      },
+      tooltip: {
+        callbacks: {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          label: (context: any) =>
+            `ClicksX: ${context.raw.x} \n  ClicksY: ${context.raw.y}`
+        }
+      }
+    },
+    scales: {
+      x: {
+        beginAtZero: true,
+        grid: {
+          drawTicks: false,
+          drawOnChartArea: false
+        },
+        title: {
+          display: false
+        },
+        ticks: {
+          stepSize: 100,
+          align: 'center',
+          callback: (value: number) => {
+            return labels[Math.floor(value / 100)]
+          },
+          padding: 10
+        }
+      },
+      y: {
+        beginAtZero: true,
+        grid: {
+          drawOnChartArea: false
+        },
+        title: {
+          display: true,
+          text: 'Click Intensity'
+        }
+      }
+    },
+    background: {
+      drawCallback: (chart: Chart) => {
+        const { ctx, chartArea } = chart
+        const width = chartArea.right - chartArea.left
+        const sectionWidth = width / labels.length
+        labels.forEach((label, index) => {
+          ctx.save()
+          ctx.fillStyle = getRandomLightColorWithOpacity()
+          ctx.fillRect(
+            chartArea.left + index * sectionWidth,
+            chartArea.top,
+            sectionWidth,
+            chartArea.bottom - chartArea.top
+          )
+          ctx.restore()
+        })
+      }
+    }
+  }
+  return { chartData, options }
+}
+
+export const formatUserBehaviorAnalysis = (
+  data: ResponseUserBehaviourAnalysis[]
+) => {
+  const labels = data.map(
+    (item, index) =>
+      `${Object.keys(item)[0]} : ${Object.values(data[index])[0]}`
+  )
+  const percentages = data.map(item =>
+    parseFloat(Object.values(item)[0].replace('%', ''))
+  )
+
+  const isEmptyData = percentages.every(item => item === 0)
+
+  const backgroundColors = [
+    '#4285F4', // Blue
+    '#34A853', // Green
+    '#FBBC04', // Yellow
+    '#EA4335', // Red
+    '#AB47BC' // Purple
+  ]
+
+  const backgroundHoverColors = [
+    '#357AE8', // Darker Blue
+    '#2C9E49', // Darker Green
+    '#F9A825', // Darker Yellow
+    '#D93025', // Darker Red
+    '#9C27B0' // Darker Purple
+  ]
+
+  // Chart data configuration
+  const chartData = {
+    labels: isEmptyData ? ['', ...labels] : labels, // Only show meaningful labels
+    datasets: [
+      {
+        data: isEmptyData ? [1, ...percentages] : percentages, // Filter out 0% values
+        backgroundColor: isEmptyData
+          ? ['#E0E0E0', ...backgroundColors]
+          : backgroundColors,
+        hoverBackgroundColor: isEmptyData
+          ? ['#E0E0E0', ...backgroundHoverColors]
+          : backgroundHoverColors,
+        borderWidth: 2
+      }
+    ]
+  }
+
+  // Chart options
+  const options = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'right' as const
+      },
+      tooltip: {
+        callbacks: {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          label: (tooltipItem: any) => {
+            const label = chartData.labels[tooltipItem.dataIndex]
+            return `${label}`
+          }
+        }
+      }
+    }
+  }
+  return { chartData, options }
+}

@@ -229,13 +229,13 @@ export type dialogInfo = {
 
 export const analyticsMapsTypes = [
   {
-    identifier: 'heatMap',
+    identifier: 'heat_map',
     type: 'heatmaps',
     id: uuid(),
     name: 'Heatmaps'
   },
   {
-    identifier: 'top5Countries',
+    identifier: 'countries_regional_map',
     type: 'regionalmaps',
     id: uuid(),
     name: 'Regional Maps'
