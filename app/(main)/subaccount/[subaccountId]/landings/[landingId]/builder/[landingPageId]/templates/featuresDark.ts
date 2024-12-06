@@ -210,72 +210,27 @@ export const simpleTemplateDark = {
     <p class="text-xl text-white mb-16">We have been working with some Fortune 500 clients</p>
     
     <!-- Desktop Layout (3 columns) -->
-    <div class="hidden lg:grid lg:grid-cols-3 gap-16 max-w-4xl mx-auto mb-8">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/Airbnb_Logo_B%C3%A9lo.svg" 
-           alt="Airbnb" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" 
-           alt="Google" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/8/89/Bookmyshow_logo.svg" 
-           alt="BookMyShow" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      
-      <img src="https://upload.wikimedia.org/wikipedia/commons/9/96/Microsoft_logo_%282012%29.svg" 
-           alt="Microsoft" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/b/b0/FedEx_Express.svg" 
-           alt="FedEx" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/c/ca/Walmart_logo.svg" 
-           alt="Walmart" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      
-      <img src="https://upload.wikimedia.org/wikipedia/commons/5/5f/OYO_Rooms_logo.svg" 
-           alt="OYO" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/8/8d/Ola_Cabs_logo.svg" 
-           alt="OLA" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" 
-           alt="Amazon" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-    </div>
+ 
+        
+   <img 
+      src="/images/Containerblack.svg" 
+      alt="Company Logos Desktop" 
+      class="hidden lg:block max-w-4xl mx-auto mb-8"
+    />
 
-    <!-- Tablet and Mobile Layout (2 columns) -->
-    <div class="grid grid-cols-2 gap-x-8 gap-y-16 max-w-lg mx-auto lg:hidden">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/6/69/Airbnb_Logo_B%C3%A9lo.svg" 
-           alt="Airbnb" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" 
-           alt="Google" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      
-      <img src="https://upload.wikimedia.org/wikipedia/commons/8/89/Bookmyshow_logo.svg" 
-           alt="BookMyShow" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/9/96/Microsoft_logo_%282012%29.svg" 
-           alt="Microsoft" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      
-      <img src="https://upload.wikimedia.org/wikipedia/commons/b/b0/FedEx_Express.svg" 
-           alt="FedEx" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/c/ca/Walmart_logo.svg" 
-           alt="Walmart" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      
-      <img src="https://upload.wikimedia.org/wikipedia/commons/5/5f/OYO_Rooms_logo.svg" 
-           alt="OYO" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/8/8d/Ola_Cabs_logo.svg" 
-           alt="OLA" 
-           class="w-[122px] h-[26px] object-contain mx-auto">
-      
-      <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" 
-           alt="Amazon" 
-           class="w-[122px] h-[26px] object-contain mx-auto col-span-2 mx-auto">
-    </div>
+    <!-- Tablet Layout (visible only on medium screens) -->
+    <img 
+      src="/images/Containerblackmd.svg" 
+      alt="Company Logos Tablet" 
+      class="hidden md:block lg:hidden max-w-2xl mx-auto mb-8"
+    />
+
+    <!-- Mobile Layout (visible only on small screens) -->
+    <img 
+      src="/images/Containerblacksm.svg" 
+      alt="Company Logos Mobile" 
+      class="block md:hidden w-full max-w-[320px] mx-auto mb-8 "
+    />
   </div>
 </section>
 
@@ -330,7 +285,21 @@ export const simpleTemplateDark = {
 </div>
 
 <!-- Navigation Arrows -->
-<div class="absolute inset-y-0 left-0 right-0 flex items-center justify-between">
+
+ <!-- Desktop arrows (hidden on mobile) -->
+
+<div class="absolute inset-y-0 left-0 right-0 flex items-center justify-between hidden sm:flex">
+  <button class="ml-4 w-12 h-12 rounded-full bg-black text-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
+      ←
+  </button>
+  <button class="mr-4 w-12 h-12 rounded-full bg-black text-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
+      →
+  </button>
+</div>
+ 
+ <!-- Mobile arrows (shown only on mobile, positioned at bottom) -->
+
+<div class="sm:hidden flex justify-center gap-4 mt-8"">
   <button class="ml-4 w-12 h-12 rounded-full bg-black text-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
       ←
   </button>
