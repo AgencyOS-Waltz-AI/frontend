@@ -29,6 +29,33 @@ interface GrapesEditorProps {
   landingId: string
 }
 
+interface PageComponent {
+  type: string
+  components?: unknown[]
+  [key: string]: unknown
+}
+
+interface PageFrame {
+  component: {
+    type: string
+    components: PageComponent[]
+    [key: string]: unknown
+  }
+}
+
+interface Page {
+  id: string
+  type: string
+  frames: PageFrame[]
+}
+
+interface ProjectData {
+  pages?: Page[]
+  components?: unknown[]
+  styles?: unknown[]
+  assets?: unknown[]
+}
+
 export default function GrapesEditor({
   landingPageId,
   landingPageDetails,
@@ -153,7 +180,27 @@ export default function GrapesEditor({
   )
 
   useEffect(() => {
+    console.log('Initializing editor for landingPage:', {
+      id: landingPageId,
+      content: landingPageDetails?.content
+    })
+
     if (!editorRef.current) {
+      // Clear localStorage only after we've retrieved the content
+      const clearLocalStorage = () => {
+        const keysToRemove = Object.keys(localStorage).filter(
+          key =>
+            key.startsWith('gjs-') ||
+            key.startsWith('gjsModel-') ||
+            key.startsWith('gjsStyle-')
+        )
+        keysToRemove.forEach(key => localStorage.removeItem(key))
+        console.log('Cleared localStorage keys:', keysToRemove)
+      }
+
+      clearLocalStorage()
+
+      console.log('Creating new editor instance')
       editorRef.current = grapesjs.init({
         container: '#gjs',
         height: '100%',
@@ -209,9 +256,9 @@ export default function GrapesEditor({
         //   }
         // },
         storageManager: {
-          type: 'local',
-          autoload: true,
-          autosave: true,
+          type: 'none',
+          autoload: false,
+          autosave: false,
           stepsBeforeSave: 1
         },
         canvas: {
@@ -220,6 +267,57 @@ export default function GrapesEditor({
           ]
         }
       })
+
+      // Load content immediately after editor initialization
+      if (landingPageDetails?.content) {
+        try {
+          console.log('Loading content for landing page:', {
+            id: landingPageId,
+            rawContent: landingPageDetails.content
+          })
+
+          const content =
+            typeof landingPageDetails.content === 'string'
+              ? JSON.parse(landingPageDetails.content)
+              : landingPageDetails.content
+
+          console.log('Parsed content:', content)
+
+          if (content) {
+            // First clear any existing content
+            editorRef.current.setComponents([])
+            editorRef.current.setStyle([])
+
+            // Then load the new content
+            if (content.pages) {
+              console.log('Loading content from pages structure')
+              const mainPage = content.pages.find(
+                (p: Page) => p.type === 'main'
+              )
+              if (mainPage?.frames?.[0]?.component) {
+                console.log('Setting components from main page')
+                editorRef.current.setComponents(
+                  mainPage.frames[0].component.components || []
+                )
+              }
+            } else if (content.components) {
+              console.log('Loading content from components directly')
+              editorRef.current.setComponents(content.components)
+            }
+
+            if (content.styles) {
+              console.log('Setting styles')
+              editorRef.current.setStyle(content.styles)
+            }
+
+            console.log('Content loaded successfully')
+          }
+        } catch (err) {
+          console.error('Error loading content:', err)
+        }
+      } else {
+        console.log('No content available for landing page:', landingPageId)
+      }
 
       editorRef.current.DomComponents.addType('toggle-menu', {
         isComponent: function (el) {
@@ -285,7 +383,7 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ; (publishContent as HTMLElement).style.display = 'none'
+        ;(publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
@@ -313,7 +411,7 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#publish-panel')
             if (existingPanel) {
-              ; (existingPanel as HTMLElement).style.display = 'block'
+              ;(existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -566,41 +664,23 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ; (publishPanel as HTMLElement).style.display = 'none'
+              ;(publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },
         active: false
       })
 
-      // Load initial content if available
-      if (landingPageDetails.content) {
-        try {
-          if (typeof landingPageDetails.content === 'string') {
-            const content = JSON.parse(landingPageDetails.content)
-            if (content && typeof content === 'object') {
-              editorRef.current.setComponents(content.components || [])
-              editorRef.current.setStyle(content.styles || [])
-            }
-          }
-        } catch (err) {
-          console.error('Error loading initial content:', err)
-        }
-      }
-
-      // Setup autosave
+      // Setup autosave to database only
       const autoSave = debounce(async () => {
         if (!editorRef.current) return
 
         try {
-          const content = editorRef.current.getProjectData()
-          // Get existing UTM params from landingPageDetails and handle null case
-          const existingUtmParams = landingPageDetails.utmParams || undefined // Convert null to undefined
-
+          const projectData = editorRef.current.getProjectData() as ProjectData
           await saveLandingPage(
             landingPageId,
-            content,
-            existingUtmParams // Keep existing UTM params during autosave
+            projectData,
+            landingPageDetails.utmParams || undefined
           )
         } catch (error) {
           console.error('Error autosaving:', error)
@@ -704,17 +784,13 @@ export default function GrapesEditor({
       )
     }
 
+    // Cleanup
     return () => {
-      editorRef.current?.destroy()
-      editorRef.current = null
-      const keysToRemove = Object.keys(localStorage).filter(
-        key =>
-          key.startsWith('gjs-') ||
-          key.startsWith('gjsModel-') ||
-          key.startsWith('gjsStyle-')
-      )
-
-      keysToRemove.forEach(key => localStorage.removeItem(key))
+      console.log('Cleaning up editor for landing page:', landingPageId)
+      if (editorRef.current) {
+        editorRef.current.destroy()
+        editorRef.current = null
+      }
     }
   }, [landingPageId, landingPageDetails, createEnhancedContent])
 
