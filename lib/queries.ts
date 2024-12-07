@@ -7,9 +7,9 @@ import { UpsertLandingPage } from '@/types/projectTypes'
 import { type LandingPage, Prisma } from '@prisma/client'
 import { v4 } from 'uuid'
 import {
-  createHeatMap,
+  // createHeatMap,
   getHeatMap,
-  getMatomoSite,
+  // getMatomoSite,
   getRegionalMapCountriesIframe,
   motomoCreateSite,
   ResponseGetCountriesIframe,
@@ -278,15 +278,17 @@ export const DuplicateLanding = async (id: string) => {
       name,
       previewImage,
       url,
-      visits
+      visits,
+      // siteId,
+      utmParams // Get UTM params from original page
     } = duplicateLanding
     const { idSite } = await motomoCreateSite(name)
-    const matomoSite = await getMatomoSite(idSite)
-    const heatMap = await createHeatMap(
-      idSite,
-      matomoSite?.name as string,
-      matomoSite?.main_url as string
-    )
+    // const matomoSite = await getMatomoSite(idSite)
+    // const heatMap = await createHeatMap(
+    //   idSite,
+    //   matomoSite?.name as string,
+    //   matomoSite?.main_url as string
+    // )
     const newLandingPage = await prisma.landingPage.create({
       data: {
         aiContentJson: aiContentJson ? aiContentJson : '',
@@ -299,7 +301,9 @@ export const DuplicateLanding = async (id: string) => {
         url,
         visits,
         siteId: idSite,
-        siteHsrId: heatMap ? heatMap.idSiteHsr : -1,
+        // siteHsrId: heatMap ? heatMap.idSiteHsr : -1,
+        siteHsrId: -1, // Set default value for duplicated pages
+        utmParams: utmParams || undefined, // Copy UTM params if they exist
         landingPageId: v4()
       },
       include: {
@@ -310,6 +314,11 @@ export const DuplicateLanding = async (id: string) => {
         }
       }
     })
+
+    if (!newLandingPage.Landing) {
+      throw new Error('Failed to create landing page with Landing relation')
+    }
+
     return {
       ...newLandingPage,
       subAccountId: newLandingPage.Landing.subAccountId
