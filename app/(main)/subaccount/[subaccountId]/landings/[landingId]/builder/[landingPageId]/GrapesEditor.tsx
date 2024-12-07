@@ -676,12 +676,20 @@ export default function GrapesEditor({
         if (!editorRef.current) return
 
         try {
+          console.log('Autosaving started...')
           const projectData = editorRef.current.getProjectData() as ProjectData
-          await saveLandingPage(
+          console.log('Project data to save:', projectData)
+
+          const existingUtmParams = landingPageDetails.utmParams
+            ? landingPageDetails.utmParams
+            : undefined
+
+          const saveResult = await saveLandingPage(
             landingPageId,
             projectData,
-            landingPageDetails.utmParams || undefined
+            existingUtmParams
           )
+          console.log('Autosave result:', saveResult)
         } catch (error) {
           console.error('Error autosaving:', error)
         }
@@ -689,7 +697,14 @@ export default function GrapesEditor({
 
       editorRef.current.on(
         'component:update component:add component:remove',
-        autoSave
+        component => {
+          console.log('Editor change detected:', {
+            type: component.get('type'),
+            event: 'change',
+            timestamp: new Date().toISOString()
+          })
+          autoSave()
+        }
       )
 
       // Add the Save button
@@ -705,9 +720,22 @@ export default function GrapesEditor({
             try {
               const btn = editor.Panels.getButton('options', 'save-button')
               btn?.set('active', true)
-              const projectData = editor.getProjectData()
-              await saveLandingPage(landingPageId, projectData)
-              console.log('Page saved successfully:', projectData)
+
+              console.log('Manual save started...')
+              const projectData = editor.getProjectData() as ProjectData
+              console.log('Project data to save:', projectData)
+
+              const existingUtmParams = landingPageDetails.utmParams
+                ? landingPageDetails.utmParams
+                : undefined
+
+              const saveResult = await saveLandingPage(
+                landingPageId,
+                projectData,
+                existingUtmParams
+              )
+              console.log('Manual save result:', saveResult)
+
               toast({
                 title: 'Success',
                 description: 'Page saved successfully!',

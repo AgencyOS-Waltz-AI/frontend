@@ -262,13 +262,13 @@ export const DeleteLanding = async (id: string, subAccountId: string) => {
   }
 }
 
-export const DuplicateLanding = async (id: string) => {
+export const DuplicateLanding = async (landingPageId: string) => {
   const duplicateLanding = await prisma.landingPage.findUnique({
-    where: {
-      landingPageId: id
-    }
+    where: { landingPageId },
+    include: { Landing: true }
   })
-  if (duplicateLanding) {
+
+  if (duplicateLanding && duplicateLanding.Landing) {
     const {
       aiContentJson,
       aiEnhanced,
@@ -278,17 +278,14 @@ export const DuplicateLanding = async (id: string) => {
       name,
       previewImage,
       url,
-      visits,
+      // visits,
       // siteId,
       utmParams // Get UTM params from original page
     } = duplicateLanding
+
+    // Create new Matomo site for the duplicate
     const { idSite } = await motomoCreateSite(name)
-    // const matomoSite = await getMatomoSite(idSite)
-    // const heatMap = await createHeatMap(
-    //   idSite,
-    //   matomoSite?.name as string,
-    //   matomoSite?.main_url as string
-    // )
+
     const newLandingPage = await prisma.landingPage.create({
       data: {
         aiContentJson: aiContentJson ? aiContentJson : '',
@@ -299,11 +296,10 @@ export const DuplicateLanding = async (id: string) => {
         name: name + ' duplicate',
         previewImage,
         url,
-        visits,
+        visits: 0, // Set visits to 0 for new duplicate unti we create API endpoint that fetches visit data from Matomo
         siteId: idSite,
-        // siteHsrId: heatMap ? heatMap.idSiteHsr : -1,
-        siteHsrId: -1, // Set default value for duplicated pages
-        utmParams: utmParams || undefined, // Copy UTM params if they exist
+        siteHsrId: -1, // Correct - start with -1 until published
+        utmParams: utmParams || undefined,
         landingPageId: v4()
       },
       include: {
