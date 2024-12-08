@@ -19,30 +19,54 @@
 'use server'
 
 import prisma from '@/prisma/prisma-client'
+import { Prisma } from '@prisma/client'
 
-// export async function saveLandingPage(landingPageId: string, content: string) {
+// Define the type that matches GrapesJS's ProjectData structure
+export type GrapesProjectData = {
+  pages?: Array<{
+    id: string
+    type: string
+    frames: Array<{
+      component: {
+        type: string
+        components: unknown[]
+        stylable?: string[]
+      }
+    }>
+  }>
+  assets?: unknown[]
+  styles?: unknown[]
+  [key: string]: unknown // Add index signature for other potential properties
+}
+
 export async function saveLandingPage(
   landingPageId: string,
-  content: any,
-  utmParams?: string
-  // content: {
-  //   components: any[]
-  //   styles: any[]
-  //   html?: string
-  //   css?: string
-  // }
+  content: GrapesProjectData,
+  utmParams?: string | null
 ) {
   try {
+    console.log('Saving landing page:', {
+      landingPageId,
+      utmParams,
+      hasContent: !!content
+    })
+
     const updatedPage = await prisma.landingPage.update({
       where: {
         landingPageId
       },
       data: {
-        content,
-        utmParams: utmParams || undefined,
+        content: content as Prisma.InputJsonValue, // Cast to Prisma's JSON type
+        utmParams: utmParams || null,
         updatedAt: new Date()
       }
     })
+
+    console.log('Updated landing page:', {
+      id: updatedPage.landingPageId,
+      utmParams: updatedPage.utmParams
+    })
+
     return { success: true, data: updatedPage }
   } catch (error) {
     console.error('Error saving landing page:', error)
@@ -63,6 +87,27 @@ export async function markLandingPageAsEnhanced(landingPageId: string) {
     return { success: true, data: updatedPage }
   } catch (error) {
     console.error('Error updating landing page AI status:', error)
+    return { success: false, error }
+  }
+}
+
+export async function updateLandingPageUtmParams(
+  landingPageId: string,
+  utmParams: string | null
+) {
+  try {
+    const updatedPage = await prisma.landingPage.update({
+      where: {
+        landingPageId
+      },
+      data: {
+        utmParams,
+        updatedAt: new Date()
+      }
+    })
+    return { success: true, data: updatedPage }
+  } catch (error) {
+    console.error('Error updating UTM params:', error)
     return { success: false, error }
   }
 }
