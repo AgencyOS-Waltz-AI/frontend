@@ -269,37 +269,24 @@ export const DuplicateLanding = async (landingPageId: string) => {
   })
 
   if (duplicateLanding && duplicateLanding.Landing) {
-    const {
-      aiContentJson,
-      aiEnhanced,
-      content,
-      landingId,
-      order,
-      name,
-      previewImage,
-      url,
-      // visits,
-      // siteId,
-      utmParams // Get UTM params from original page
-    } = duplicateLanding
-
-    // Create new Matomo site for the duplicate
-    const { idSite } = await motomoCreateSite(name)
+    const { idSite } = await motomoCreateSite(duplicateLanding.name)
 
     const newLandingPage = await prisma.landingPage.create({
       data: {
-        aiContentJson: aiContentJson ? aiContentJson : '',
-        aiEnhanced,
-        content: content ? content : undefined,
-        landingId,
-        order,
-        name: name + ' duplicate',
-        previewImage,
-        url,
-        visits: 0, // Set visits to 0 for new duplicate unti we create API endpoint that fetches visit data from Matomo
+        aiContentJson: duplicateLanding.aiContentJson
+          ? duplicateLanding.aiContentJson
+          : '',
+        aiEnhanced: duplicateLanding.aiEnhanced,
+        content: duplicateLanding.content as Prisma.InputJsonValue,
+        landingId: duplicateLanding.landingId,
+        order: duplicateLanding.order,
+        name: duplicateLanding.name + ' duplicate',
+        previewImage: duplicateLanding.previewImage,
+        url: duplicateLanding.url,
+        visits: 0,
         siteId: idSite,
-        siteHsrId: -1, // Correct - start with -1 until published
-        utmParams: utmParams || undefined,
+        siteHsrId: -1,
+        utmParams: null,
         landingPageId: v4()
       },
       include: {
@@ -311,9 +298,10 @@ export const DuplicateLanding = async (landingPageId: string) => {
       }
     })
 
-    if (!newLandingPage.Landing) {
-      throw new Error('Failed to create landing page with Landing relation')
-    }
+    console.log('Created duplicate landing page:', {
+      id: newLandingPage.landingPageId,
+      utmParams: newLandingPage.utmParams
+    })
 
     return {
       ...newLandingPage,

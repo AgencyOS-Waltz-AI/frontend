@@ -9,7 +9,11 @@ import type { LandingPage } from '@prisma/client'
 import plugin from 'grapesjs-tailwind'
 import presetNewsletter from 'grapesjs-preset-newsletter'
 import debounce from 'lodash/debounce'
-import { markLandingPageAsEnhanced, saveLandingPage } from './_actions/actions'
+import {
+  markLandingPageAsEnhanced,
+  saveLandingPage,
+  GrapesProjectData
+} from './_actions/actions'
 import AIPlugin from './_components/AIPlugin/AIPlugin'
 import { toast } from '@/components/ui/use-toast'
 import { v4 as uuid } from 'uuid'
@@ -49,12 +53,12 @@ interface Page {
   frames: PageFrame[]
 }
 
-interface ProjectData {
-  pages?: Page[]
-  components?: unknown[]
-  styles?: unknown[]
-  assets?: unknown[]
-}
+// interface ProjectData {
+//   pages?: Page[]
+//   components?: unknown[]
+//   styles?: unknown[]
+//   assets?: unknown[]
+// }
 
 export default function GrapesEditor({
   landingPageId,
@@ -73,7 +77,6 @@ export default function GrapesEditor({
   })
 
   const createEnhancedContent = useCallback(
-    // async (prompt: string) => {
     async (prompt: string, utmParams?: Record<string, string>) => {
       try {
         toast({
@@ -81,15 +84,17 @@ export default function GrapesEditor({
           duration: 3000
         })
 
-        // Get current editor content
         const currentContent = editorRef.current?.getProjectData()
+        if (!currentContent) {
+          throw new Error('No editor content available')
+        }
 
-        // Save current content with UTM parameters
-        await saveLandingPage(
-          landingPageId,
-          currentContent,
-          utmParams ? JSON.stringify(utmParams) : undefined // Stringify UTM params before saving
-        )
+        // Convert UTM params to string
+        const utmParamsString = utmParams ? JSON.stringify(utmParams) : null
+        console.log('Using UTM params:', utmParamsString)
+
+        // Initial save with new UTM params
+        await saveLandingPage(landingPageId, currentContent, utmParamsString)
 
         // Create UTM-based prompt if UTM params exist
         const utmPrompt = utmParams
@@ -164,6 +169,25 @@ export default function GrapesEditor({
             throw error
           }
         }
+
+        // After successful AI generation, save again with the same UTM params
+        if (editorRef.current) {
+          const updatedContent = editorRef.current.getProjectData()
+          await saveLandingPage(landingPageId, updatedContent, utmParamsString)
+
+          // Update local state
+          landingPageDetails.utmParams = utmParamsString
+
+          console.log('Updated landing page with new content and UTM params:', {
+            landingPageId,
+            utmParams: utmParamsString
+          })
+        }
+
+        toast({
+          description: 'Content generated and saved successfully!',
+          duration: 3000
+        })
       } catch (error) {
         console.error('AI Generation Error:', error)
         toast({
@@ -176,7 +200,7 @@ export default function GrapesEditor({
         })
       }
     },
-    [landingPageDetails.landingPageId, landingPageId]
+    [landingPageId, landingPageDetails]
   )
 
   useEffect(() => {
@@ -187,19 +211,18 @@ export default function GrapesEditor({
 
     if (!editorRef.current) {
       // Clear localStorage only after we've retrieved the content
-      const clearLocalStorage = () => {
-        const keysToRemove = Object.keys(localStorage).filter(
-          key =>
-            key.startsWith('gjs-') ||
-            key.startsWith('gjsModel-') ||
-            key.startsWith('gjsStyle-')
-        )
-        keysToRemove.forEach(key => localStorage.removeItem(key))
-        console.log('Cleared localStorage keys:', keysToRemove)
-      }
+      // const clearLocalStorage = () => {
+      //   const keysToRemove = Object.keys(localStorage).filter(
+      //     key =>
+      //       key.startsWith('gjs-') ||
+      //       key.startsWith('gjsModel-') ||
+      //       key.startsWith('gjsStyle-')
+      //   )
+      //   keysToRemove.forEach(key => localStorage.removeItem(key))
+      //   console.log('Cleared localStorage keys:', keysToRemove)
+      // }
 
-      clearLocalStorage()
-
+      // clearLocalStorage()
       console.log('Creating new editor instance')
       editorRef.current = grapesjs.init({
         container: '#gjs',
@@ -677,17 +700,18 @@ export default function GrapesEditor({
 
         try {
           console.log('Autosaving started...')
-          const projectData = editorRef.current.getProjectData() as ProjectData
-          console.log('Project data to save:', projectData)
+          const projectData =
+            editorRef.current.getProjectData() as GrapesProjectData
 
-          const existingUtmParams = landingPageDetails.utmParams
-            ? landingPageDetails.utmParams
-            : undefined
+          // Use current UTM params from landingPageDetails
+          const currentUtmParams = landingPageDetails.utmParams
+
+          console.log('Autosaving with UTM params:', currentUtmParams)
 
           const saveResult = await saveLandingPage(
             landingPageId,
             projectData,
-            existingUtmParams
+            currentUtmParams
           )
           console.log('Autosave result:', saveResult)
         } catch (error) {
@@ -697,14 +721,15 @@ export default function GrapesEditor({
 
       editorRef.current.on(
         'component:update component:add component:remove',
-        component => {
-          console.log('Editor change detected:', {
-            type: component.get('type'),
-            event: 'change',
-            timestamp: new Date().toISOString()
-          })
-          autoSave()
-        }
+        // component => {
+        //   console.log('Editor change detected:', {
+        //     type: component.get('type'),
+        //     event: 'change',
+        //     timestamp: new Date().toISOString()
+        //   })
+        //   autoSave()
+        // }
+        () => autoSave()
       )
 
       // Add the Save button
@@ -722,19 +747,14 @@ export default function GrapesEditor({
               btn?.set('active', true)
 
               console.log('Manual save started...')
-              const projectData = editor.getProjectData() as ProjectData
+              const projectData = editor.getProjectData() as GrapesProjectData
               console.log('Project data to save:', projectData)
 
-              const existingUtmParams = landingPageDetails.utmParams
-                ? landingPageDetails.utmParams
-                : undefined
-
-              const saveResult = await saveLandingPage(
+              await saveLandingPage(
                 landingPageId,
                 projectData,
-                existingUtmParams
+                landingPageDetails.utmParams || null
               )
-              console.log('Manual save result:', saveResult)
 
               toast({
                 title: 'Success',
