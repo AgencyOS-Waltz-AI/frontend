@@ -832,7 +832,7 @@ export default function GrapesEditor({
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
           const classes = component.getClasses()
           component.removeClass('object-cover')
-          component.addClass('object-contain')
+          // component.addClass('object-contain')
         }
       })
 
@@ -842,23 +842,23 @@ export default function GrapesEditor({
           // eslint-disable-next-line @typescript-eslint/no-unused-vars
           const classes = component.getClasses()
           component.removeClass('object-cover')
-          component.addClass('object-contain')
+          // component.addClass('object-contain')
         }
       })
 
       // Update the CSS to ensure proper image fitting
-      editor.Canvas.getDocument().head.insertAdjacentHTML(
-        'beforeend',
-        `
-        <style>
-          img.object-contain {
-            object-fit: contain !important;
-            width: 100%;
-            height: 100%;
-          }
-        </style>
-        `
-      )
+      // editor.Canvas.getDocument().head.insertAdjacentHTML(
+      //   'beforeend',
+      //   `
+      //   <style>
+      //     img.object-contain {
+      //       object-fit: contain !important;
+      //       width: 100%;
+      //       height: 100%;
+      //     }
+      //   </style>
+      //   `
+      // )
     }
 
     // Cleanup
