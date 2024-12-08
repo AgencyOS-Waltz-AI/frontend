@@ -703,17 +703,24 @@ export default function GrapesEditor({
           const projectData =
             editorRef.current.getProjectData() as GrapesProjectData
 
-          // Use current UTM params from landingPageDetails
+          // Get current UTM params from landingPageDetails
           const currentUtmParams = landingPageDetails.utmParams
-
-          console.log('Autosaving with UTM params:', currentUtmParams)
 
           const saveResult = await saveLandingPage(
             landingPageId,
             projectData,
             currentUtmParams
           )
-          console.log('Autosave result:', saveResult)
+
+          if (saveResult.success && saveResult.data) {
+            console.log('Autosave completed successfully')
+            // Update local state if UTM params changed
+            if (saveResult.data.utmParams !== landingPageDetails.utmParams) {
+              landingPageDetails.utmParams = saveResult.data.utmParams
+            }
+          } else {
+            console.error('Autosave failed:', saveResult.error)
+          }
         } catch (error) {
           console.error('Error autosaving:', error)
         }
@@ -748,32 +755,54 @@ export default function GrapesEditor({
 
               console.log('Manual save started...')
               const projectData = editor.getProjectData() as GrapesProjectData
-              console.log('Project data to save:', projectData)
+              console.log('Project data prepared for manual save')
 
-              await saveLandingPage(
+              const saveResult = await saveLandingPage(
                 landingPageId,
                 projectData,
-                landingPageDetails.utmParams || null
+                landingPageDetails.utmParams
               )
+              console.log('Save operation completed, checking result...')
 
-              toast({
-                title: 'Success',
-                description: 'Page saved successfully!',
-                // variant: 'success',
-                duration: 2000,
-                className: 'border-green-500'
-              })
+              if (saveResult.success && saveResult.data) {
+                console.log('Manual save successful:', {
+                  landingPageId,
+                  utmParams: saveResult.data.utmParams
+                })
+
+                // Update local state if UTM params changed
+                if (
+                  saveResult.data.utmParams !== landingPageDetails.utmParams
+                ) {
+                  landingPageDetails.utmParams = saveResult.data.utmParams
+                  console.log('UTM params updated in local state')
+                }
+
+                toast({
+                  title: 'Success',
+                  description: 'Page saved successfully!',
+                  duration: 2000,
+                  className: 'border-green-500'
+                })
+              } else {
+                console.error('Manual save failed with result:', saveResult)
+                throw new Error('Failed to save page')
+              }
+
               setTimeout(() => {
                 btn?.set('active', false)
+                console.log('Save button state reset')
               }, 1000)
             } catch (error) {
-              console.error('Error saving:', error)
+              console.error('Error in manual save:', error)
               toast({
                 title: 'Error',
                 description: 'Failed to save page',
                 variant: 'destructive',
                 duration: 3000
               })
+            } finally {
+              console.log('Manual save operation completed')
             }
           },
           active: false
