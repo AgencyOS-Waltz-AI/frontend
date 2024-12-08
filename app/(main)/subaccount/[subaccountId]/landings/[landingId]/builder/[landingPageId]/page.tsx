@@ -1,6 +1,6 @@
 import React from 'react'
 import prisma from '@/prisma/prisma-client'
-// import BuilderProvider from '@/providers/builder/builder-provider'
+import BuilderProvider from '@/providers/builder/builder-provider'
 import { redirect } from 'next/navigation'
 import dynamic from 'next/dynamic'
 
@@ -35,20 +35,20 @@ export default async function BuilderPage({ params }: Props) {
 
   return (
     <div className='h-screen w-full'>
-      {/* <BuilderProvider
+      <BuilderProvider
         subaccountId={params.subaccountId}
         landingId={params.landingId}
         pageDetails={landingPageDetails}
-      > */}
-      <GrapesEditor
-        siteName={landingPageDetails.name}
-        siteId={landingPageDetails.siteId}
-        landingPageId={params.landingPageId}
-        subaccountId={params.subaccountId}
-        landingId={landingPageDetails.landingId}
-        landingPageDetails={landingPageDetails}
-      />
-      {/* </BuilderProvider> */}
+      >
+        <GrapesEditor
+          siteName={landingPageDetails.name}
+          siteId={landingPageDetails.siteId}
+          landingPageId={params.landingPageId}
+          subaccountId={params.subaccountId}
+          landingId={landingPageDetails.landingId}
+          landingPageDetails={landingPageDetails}
+        />
+      </BuilderProvider>
     </div>
   )
 }
