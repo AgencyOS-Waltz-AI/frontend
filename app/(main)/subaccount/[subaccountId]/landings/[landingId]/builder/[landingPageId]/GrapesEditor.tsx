@@ -404,16 +404,20 @@ export default function GrapesEditor({
             const position = siblings.indexOf(component) + 1
             const tagName = component.get('tagName')
 
-            component.set('attributes', {
-              ...component.get('attributes'),
+            // component.set('attributes', {
+            //   ...component.get('attributes'),
+            component.setAttributes({
+              ...component.getAttributes(),
               'data-parent-name': `${tagName}-${uuid()}`,
               'data-parent-position': position,
               'data-is-container': 'true'
             })
           } else {
             const parentAttributes = parent.getAttributes()
-            component.set('attributes', {
-              ...component.get('attributes'),
+            // component.set('attributes', {
+            //   ...component.get('attributes'),
+            component.setAttributes({
+              ...component.getAttributes(),
               'data-parent-name': parentAttributes['data-parent-name'],
               'data-parent-position': parentAttributes['data-parent-position'],
               'data-is-nested': 'true'
@@ -435,7 +439,8 @@ export default function GrapesEditor({
           siblings.forEach((sibling: Component, index: number) => {
             const attributes = sibling.getAttributes()
             if (attributes['data-is-container']) {
-              sibling.set('attributes', {
+              // sibling.set('attributes', {
+              sibling.setAttributes({
                 ...attributes,
                 'data-parent-position': index + 1
               })
@@ -443,7 +448,8 @@ export default function GrapesEditor({
               const updateNestedPositions = (comp: Component) => {
                 comp.components().forEach(nested => {
                   if (nested.getAttributes()['data-is-nested']) {
-                    nested.set('attributes', {
+                    // nested.set('attributes', {
+                    nested.setAttributes({
                       ...nested.getAttributes(),
                       'data-parent-position': index + 1
                     })
