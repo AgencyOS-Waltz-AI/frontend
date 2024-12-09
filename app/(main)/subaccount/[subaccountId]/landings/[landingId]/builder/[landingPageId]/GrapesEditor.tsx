@@ -1,6 +1,6 @@
 'use client'
 import React, { useEffect, useRef, useCallback } from 'react'
-import type { BlockProperties, Editor } from 'grapesjs'
+import type { BlockProperties, Component, Editor } from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
@@ -383,6 +383,72 @@ export default function GrapesEditor({
       } else {
         console.log('No content available for landing page:', landingPageId)
       }
+
+      editorRef.current.on('component:add', component => {
+        const parent = component.parent()
+
+        if (parent) {
+          const isTopLevel =
+            parent.get('tagName') === 'body' || parent.get('tagName') === 'main'
+
+          if (isTopLevel) {
+            const siblings = parent.components()
+            const position = siblings.indexOf(component) + 1
+            const tagName = component.get('tagName')
+
+            component.set('attributes', {
+              ...component.get('attributes'),
+              'data-parent-name': `${tagName}-${uuid()}`,
+              'data-parent-position': position,
+              'data-is-container': 'true'
+            })
+          } else {
+            const parentAttributes = parent.getAttributes()
+            component.set('attributes', {
+              ...component.get('attributes'),
+              'data-parent-name': parentAttributes['data-parent-name'],
+              'data-parent-position': parentAttributes['data-parent-position'],
+              'data-is-nested': 'true'
+            })
+          }
+        }
+      })
+
+      editorRef.current.on('component:remove', component => {
+        const parent = component.parent()
+        if (!parent) return
+
+        const isTopLevel =
+          parent.get('tagName') === 'body' || parent.get('tagName') === 'main'
+
+        if (isTopLevel) {
+          const siblings = parent.components()
+
+          siblings.forEach((sibling: Component, index: number) => {
+            const attributes = sibling.getAttributes()
+            if (attributes['data-is-container']) {
+              sibling.set('attributes', {
+                ...attributes,
+                'data-parent-position': index + 1
+              })
+
+              const updateNestedPositions = (comp: Component) => {
+                comp.components().forEach(nested => {
+                  if (nested.getAttributes()['data-is-nested']) {
+                    nested.set('attributes', {
+                      ...nested.getAttributes(),
+                      'data-parent-position': index + 1
+                    })
+                    updateNestedPositions(nested)
+                  }
+                })
+              }
+
+              updateNestedPositions(sibling)
+            }
+          })
+        }
+      })
 
       editorRef.current.DomComponents.addType('toggle-menu', {
         isComponent: function (el) {
