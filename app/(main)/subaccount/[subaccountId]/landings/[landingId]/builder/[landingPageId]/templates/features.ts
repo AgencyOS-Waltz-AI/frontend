@@ -27,6 +27,8 @@ export const simpleTemplate = {
 
     <div class="flex items-center gap-4">
       <!-- Auth Buttons (visible on tablet and desktop) -->
+
+      
       <div class="hidden md:flex lg:flex items-center gap-4 ">
         <a href="#" class="bg-orange-50 text-orange-500 px-4 py-2 rounded-lg hover:bg-orange-100 transition-colors">Sign in</a>
         <a href="#" class="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors">
@@ -228,9 +230,9 @@ export const simpleTemplate = {
 
     <!-- Mobile Layout (visible only on small screens) -->
     <img 
-      src="/images/Container.svg" 
+      src="/images/ContainerMobile.svg" 
       alt="Company Logos Mobile" 
-      class="block md:hidden max-w-xs mx-auto mb-8"
+      class="block md:hidden w-full max-w-[320px] mx-auto mb-8 "
     />
   </div>
 </section>
@@ -272,34 +274,42 @@ export const simpleTemplate = {
     </svg>
   </div>
 
-  <!-- Testimonial Slide -->
+  <!-- Testimonial Content -->
   <div class="testimonial-slide max-w-3xl mx-auto p-8">
     <blockquote class="testimonial-quote text-xl leading-relaxed text-gray-900 mb-8">
       With the help of Waltz AI I have created a landing page for my startup. The UI kit is so intuitive and easy to use.
     </blockquote>
 
     <div class="testimonial-author flex flex-col items-center justify-center gap-4">
-  <img src="servicenow-logo.svg" alt="ServiceNow" class="h-8">
-  <div class="flex items-center gap-2">
-    <span class="font-semibold text-gray-900">Floyd Miles</span>
-    <span class="text-gray-600">Vice President, GoPro</span>
+      <img src="servicenow-logo.svg" alt="ServiceNow" class="h-8">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-gray-900">Floyd Miles</span>
+        <span class="text-gray-600">Vice President, GoPro</span>
+      </div>
+    </div>
   </div>
-</div>
 
-<!-- Navigation Arrows -->
-<div class="absolute inset-y-0 left-0 right-0 flex items-center justify-between">
-  <button class="ml-4 w-12 h-12 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
+  <!-- Navigation Arrows -->
+  <!-- Desktop arrows (hidden on mobile) -->
+  <div class="absolute inset-y-0 left-0 right-0 items-center justify-between hidden sm:flex">
+    <button class="ml-4 w-12 h-12 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
       ←
-  </button>
-  <button class="mr-4 w-12 h-12 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
+    </button>
+    <button class="mr-4 w-12 h-12 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
       →
-  </button>
-</div>
+    </button>
+  </div>
 
-
-
+  <!-- Mobile arrows (shown only on mobile, positioned at bottom) -->
+  <div class="sm:hidden flex justify-center gap-4 mt-8">
+    <button class="w-12 h-12 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
+      ←
+    </button>
+    <button class="w-12 h-12 rounded-full bg-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
+      →
+    </button>
+  </div>
 </section>
-
 
 
 
@@ -537,22 +547,39 @@ export const simpleTemplate = {
 
 <!-- Waitlist-->
 
-<section class="waitlist py-16 px-8 max-w-6xl mx-auto">
-  <div class="waitlist-card bg-gradient-to-br from-orange-500 to-orange-400 rounded-xl py-16 pl-16 flex gap-16 items-center relative overflow-hidden justify-between">
-    <div class="waitlist-content text-white">
-      <h2 class="waitlist-title text-4xl lg:text-5xl font-bold mb-4 leading-snug">
-        Curious to try?<br>Join the waiting list
+<!-- Waitlist -->
+<section class="waitlist py-8 px-4 max-w-6xl mx-auto">
+  <div class="waitlist-card bg-orange-500 rounded-[32px] p-8 md:p-16 flex flex-col md:flex-row items-center relative overflow-hidden">
+    <!-- Mobile Design (visible only on small screens) -->
+    <div class="w-full md:hidden text-center text-white">
+      <h2 class="text-[40px] font-bold leading-tight mb-4">
+        Curious to try?<br/>
+        Join the waiting list
       </h2>
-      <p class="waitlist-subtitle text-lg lg:text-xl mb-8 opacity-90">
+      <p class="text-xl mb-8">
         Be the first to experience the future of hiring
       </p>
-      <a href="#" class="waitlist-button bg-white text-orange-500 py-4 px-8 rounded-lg font-medium transition-transform hover:-translate-y-1">
+      <a href="#" class="block w-full bg-white text-orange-500 py-4 px-6 rounded-2xl font-medium text-xl">
         Join the waitlist
       </a>
     </div>
-    <div class="waitlist-image-container bg-orange-600 w-[30rem] h-[20rem] hidden md:block">
-      <!-- Uncomment and use the image below if needed -->
-      <!-- <img src="waitlist-image.jpg" alt="Join Waltz AI" class="waitlist-image w-full h-auto rounded-lg"> -->
+
+    <!-- Desktop Design (hidden on mobile) -->
+    <div class="hidden md:block waitlist-content text-white">
+      <h2 class="text-5xl font-bold mb-4 leading-snug">
+        Curious to try?<br/>Join the waiting list
+      </h2>
+      <p class="text-xl mb-8 opacity-90">
+        Be the first to experience the future of hiring
+      </p>
+      <a href="#" class="inline-block bg-white text-orange-500 px-8 py-4 rounded-lg font-medium transition-transform hover:-translate-y-1">
+        Join the waitlist
+      </a>
+    </div>
+
+    <!-- Image container (only visible on desktop) -->
+    <div class="hidden md:block waitlist-image-container bg-orange-600 w-[30rem] h-[20rem]">
+      <!-- Image placeholder -->
     </div>
   </div>
 </section>
@@ -572,7 +599,7 @@ export const simpleTemplate = {
       <div class="flex items-start">
         <a href="#" class="flex items-center gap-2">
           <img src="./Logo1.svg" alt="Waltz AI" class="h-10 w-auto">
-          <span class="text-xl font-semibold">Waltz AI</span>
+          
         </a>
       </div>
 
@@ -653,7 +680,7 @@ export const simpleTemplate = {
     <div class="mb-12 md:mb-10 sm:mb-8">
       <a href="#" class="flex items-center gap-2">
         <img src="./Logo1.svg" alt="Waltz AI" class="h-8 w-auto">
-        <span class="text-lg font-semibold">Waltz AI</span>
+       
       </a>
     </div>
 
