@@ -15,7 +15,7 @@ import {
   GrapesProjectData
 } from './_actions/actions'
 import AIPlugin from './_components/AIPlugin/AIPlugin'
-import { toast } from '@/components/ui/use-toast'
+import { useToast } from '@/hooks/use-toast'
 import { v4 as uuid } from 'uuid'
 import FormPlugin from './_components/FormsPlugin'
 import { templates } from './templates'
@@ -67,7 +67,8 @@ export default function GrapesEditor({
   subaccountId,
   landingId
 }: GrapesEditorProps) {
-  const editorRef = useRef<Editor | null>(null)
+  const editorRef = useRef<Editor | null>(null);
+  const { toast } = useToast()
   // Create a ref to store the URLs that can be accessed by event listeners
   const publishedUrlsRef = useRef<{
     url: string | null
@@ -247,7 +248,7 @@ export default function GrapesEditor({
   )
 
 
-  const handleFormSubmit = useCallback(async (e: any) => {
+  const handleFormSubmit = async (e: any) => {
     e.preventDefault();
     const action = e.srcElement.getAttribute('action');
     const method = e.srcElement.getAttribute('method');
@@ -255,7 +256,7 @@ export default function GrapesEditor({
 
     const formData: Record<string, string> = {};
     [...e.target?.elements]?.forEach(e => {
-      if(!NotFormData.includes(e?.tagName?.toLowerCase())){
+      if (!NotFormData.includes(e?.tagName?.toLowerCase())) {
         formData[e?.name] = e?.value
       }
     });
@@ -267,16 +268,16 @@ export default function GrapesEditor({
           "Content-Type": "application/json"
         }
       });
-      if(res.ok && message){
+      if (res.ok && message) {
         toast({
           description: message,
           duration: 3000
-        })
+        });
       }
     } catch (error: any) {
       console.error(error?.message)
     }
-  }, [])
+  }
 
   useEffect(() => {
     console.log('Initializing editor for landingPage:', {
@@ -506,7 +507,7 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ;(publishContent as HTMLElement).style.display = 'none'
+        ; (publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
@@ -534,7 +535,7 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#publish-panel')
             if (existingPanel) {
-              ;(existingPanel as HTMLElement).style.display = 'block'
+              ; (existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -787,7 +788,7 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ;(publishPanel as HTMLElement).style.display = 'none'
+              ; (publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },
