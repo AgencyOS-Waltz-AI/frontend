@@ -23,6 +23,7 @@ import { landingPageService } from '@/lib/ai-generation-axios'
 import { createHeatMap, updateMotomoSite } from '@/lib/services'
 import { AddIdHsrToLandingPage } from '@/lib/queries'
 import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
+import { NotFormData } from '@/utils/constants'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -245,6 +246,38 @@ export default function GrapesEditor({
     [landingPageId, landingPageDetails]
   )
 
+
+  const handleFormSubmit = useCallback(async (e: any) => {
+    e.preventDefault();
+    const action = e.srcElement.getAttribute('action');
+    const method = e.srcElement.getAttribute('method');
+    const message = e.srcElement.getAttribute('message');
+
+    const formData: Record<string, string> = {};
+    [...e.target?.elements]?.forEach(e => {
+      if(!NotFormData.includes(e?.tagName?.toLowerCase())){
+        formData[e?.name] = e?.value
+      }
+    });
+    try {
+      const res = await fetch(action, {
+        method: method?.toUpperCase(),
+        body: JSON.stringify(formData),
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+      if(res.ok && message){
+        toast({
+          description: message,
+          duration: 3000
+        })
+      }
+    } catch (error: any) {
+      console.error(error?.message)
+    }
+  }, [])
+
   useEffect(() => {
     console.log('Initializing editor for landingPage:', {
       id: landingPageId,
@@ -332,6 +365,31 @@ export default function GrapesEditor({
           ]
         }
       })
+
+      const form = editorRef.current.DomComponents.getType("form");
+      const traits = form?.model.prototype.defaults.traits
+
+      editorRef.current.DomComponents.addType("form", {
+        model: {
+          defaults: {
+            traits: [
+              ...traits,
+              {
+                label: 'Message',
+                name: 'message',
+                type: 'text'
+              }
+            ]
+          }
+        }
+      })
+
+      if (form) {
+        // Get the actual DOM element of the form component
+        form.view.__super__.events.submit = handleFormSubmit;
+
+        // console.log(form.view.__super__.events.submit);
+      }
 
       // Load content immediately after editor initialization
       if (landingPageDetails?.content) {
