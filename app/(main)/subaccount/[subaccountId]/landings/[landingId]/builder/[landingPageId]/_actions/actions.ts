@@ -98,23 +98,23 @@ export async function markLandingPageAsEnhanced(landingPageId: string) {
   }
 }
 
-export async function updateLandingPageUtmParams(
-  landingPageId: string,
-  utmParams: string | null
-) {
-  try {
-    const updatedPage = await prisma.landingPage.update({
-      where: {
-        landingPageId
-      },
-      data: {
-        utmParams,
-        updatedAt: new Date()
-      }
-    })
-    return { success: true, data: updatedPage }
-  } catch (error) {
-    console.error('Error updating UTM params:', error)
-    return { success: false, error }
-  }
-}
+// export async function updateLandingPageUtmParams(
+//   landingPageId: string,
+//   utmParams: string | null
+// ) {
+//   try {
+//     const updatedPage = await prisma.landingPage.update({
+//       where: {
+//         landingPageId
+//       },
+//       data: {
+//         utmParams,
+//         updatedAt: new Date()
+//       }
+//     })
+//     return { success: true, data: updatedPage }
+//   } catch (error) {
+//     console.error('Error updating UTM params:', error)
+//     return { success: false, error }
+//   }
+// }
