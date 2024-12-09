@@ -593,21 +593,15 @@ export default function GrapesEditor({
         if (!editorRef.current) return
 
         try {
-          console.log('Autosaving started...')
-          const projectData =
-            editorRef.current.getProjectData() as GrapesProjectData
+          const content = editorRef.current.getProjectData()
+          // Get existing UTM params from landingPageDetails and handle null case
+          const existingUtmParams = landingPageDetails.utmParams || undefined // Convert null to undefined
 
-          // Use current UTM params from landingPageDetails
-          const currentUtmParams = landingPageDetails.utmParams
-
-          console.log('Autosaving with UTM params:', currentUtmParams)
-
-          const saveResult = await saveLandingPage(
+          await saveLandingPage(
             landingPageId,
-            projectData,
-            currentUtmParams
+            content,
+            existingUtmParams // Keep existing UTM params during autosave
           )
-          console.log('Autosave result:', saveResult)
         } catch (error) {
           console.error('Error autosaving:', error)
         }
@@ -631,17 +625,9 @@ export default function GrapesEditor({
             try {
               const btn = editor.Panels.getButton('options', 'save-button')
               btn?.set('active', true)
-
-              console.log('Manual save started...')
-              const projectData = editor.getProjectData() as GrapesProjectData
-              console.log('Project data to save:', projectData)
-
-              await saveLandingPage(
-                landingPageId,
-                projectData,
-                landingPageDetails.utmParams || null
-              )
-
+              const projectData = editor.getProjectData()
+              await saveLandingPage(landingPageId, projectData)
+              console.log('Page saved successfully:', projectData)
               toast({
                 title: 'Success',
                 description: 'Page saved successfully!',
@@ -653,7 +639,6 @@ export default function GrapesEditor({
                 btn?.set('active', false)
               }, 1000)
             } catch (error) {
-              console.error('Error saving:', error)
               console.error('Error saving:', error)
               toast({
                 title: 'Error',
@@ -719,18 +704,18 @@ export default function GrapesEditor({
       )
     }
 
-    return () => {
-      editorRef.current?.destroy()
-      editorRef.current = null
-      const keysToRemove = Object.keys(localStorage).filter(
-        key =>
-          key.startsWith('gjs-') ||
-          key.startsWith('gjsModel-') ||
-          key.startsWith('gjsStyle-')
-      )
+    // return () => {
+    //   editorRef.current?.destroy()
+    //   editorRef.current = null
+    //   const keysToRemove = Object.keys(localStorage).filter(
+    //     key =>
+    //       key.startsWith('gjs-') ||
+    //       key.startsWith('gjsModel-') ||
+    //       key.startsWith('gjsStyle-')
+    //   )
 
-      keysToRemove.forEach(key => localStorage.removeItem(key))
-    }
+    //   keysToRemove.forEach(key => localStorage.removeItem(key))
+    // }
   }, [landingPageId, landingPageDetails, createEnhancedContent])
 
   return (
