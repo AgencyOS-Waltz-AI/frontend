@@ -12,6 +12,7 @@ WORKDIR /app
 
 # Copy package.json and pnpm-lock.yaml to the container
 COPY package.json ./
+COPY pnpm-lock.yaml ./
 
 # Install dependencies using pnpm
 RUN pnpm install
