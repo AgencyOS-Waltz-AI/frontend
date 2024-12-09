@@ -23,6 +23,7 @@ import { landingPageService } from '@/lib/ai-generation-axios'
 import { createHeatMap, updateMotomoSite } from '@/lib/services'
 import { AddIdHsrToLandingPage } from '@/lib/queries'
 import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
+import { useRouter } from 'next/navigation'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -75,6 +76,8 @@ export default function GrapesEditor({
     url: null,
     utmUrl: null
   })
+
+  const router = useRouter()
 
   const createEnhancedContent = useCallback(
     async (prompt: string, utmParams?: Record<string, string>) => {
@@ -244,6 +247,11 @@ export default function GrapesEditor({
     },
     [landingPageId, landingPageDetails]
   )
+
+  // Create a memoized navigation handler
+  const handleBackNavigation = useCallback(() => {
+    router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
+  }, [router, subaccountId, landingId])
 
   useEffect(() => {
     console.log('Initializing editor for landingPage:', {
@@ -828,11 +836,13 @@ export default function GrapesEditor({
           label: `<svg style="display: block; max-width: 22px" viewBox="0 0 24 24">
               <path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path>
           </svg>`,
-          command: (editor: Editor) => {
-            const btn = editor.Panels.getButton('options', 'back-button')
-            btn?.set('active', true)
-            window.location.href = `/subaccount/${subaccountId}/landings/${landingId}/landings`
-          },
+          // command: (editor: Editor) => {
+          //   const btn = editor.Panels.getButton('options', 'back-button')
+          //   btn?.set('active', true)
+          //   window.location.href = `/subaccount/${subaccountId}/landings/${landingId}/
+          //   landings`
+          // },
+          command: handleBackNavigation,
           active: false
         }
       ])
@@ -882,7 +892,12 @@ export default function GrapesEditor({
         editorRef.current = null
       }
     }
-  }, [landingPageId, landingPageDetails, createEnhancedContent])
+  }, [
+    landingPageId,
+    landingPageDetails,
+    createEnhancedContent,
+    handleBackNavigation
+  ])
 
   return (
     <div className='h-full w-full'>
@@ -890,7 +905,6 @@ export default function GrapesEditor({
     </div>
   )
 }
-
 // 'use client'
 // import React, { useEffect, useRef, useCallback } from 'react'
 // import type { BlockProperties, Editor } from 'grapesjs'
