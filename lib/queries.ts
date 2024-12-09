@@ -286,7 +286,7 @@ export const DuplicateLanding = async (landingPageId: string) => {
         visits: 0,
         siteId: idSite,
         siteHsrId: -1,
-        utmParams: null,
+        utmParams: duplicateLanding.utmParams,
         landingPageId: v4()
       },
       include: {
