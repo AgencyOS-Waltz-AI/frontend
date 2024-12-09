@@ -1,6 +1,6 @@
 'use client'
 import React, { useEffect, useRef, useCallback } from 'react'
-import type { BlockProperties, Editor } from 'grapesjs'
+import type { BlockProperties, Component, Editor } from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
@@ -24,6 +24,7 @@ import { createHeatMap, updateMotomoSite } from '@/lib/services'
 import { AddIdHsrToLandingPage } from '@/lib/queries'
 import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
 import { NotFormData } from '@/utils/constants'
+import { useRouter } from 'next/navigation'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -77,6 +78,8 @@ export default function GrapesEditor({
     url: null,
     utmUrl: null
   })
+
+  const router = useRouter()
 
   const createEnhancedContent = useCallback(
     async (prompt: string, utmParams?: Record<string, string>) => {
@@ -278,6 +281,10 @@ export default function GrapesEditor({
       console.error(error?.message)
     }
   }
+  // Create a memoized navigation handler
+  const handleBackNavigation = useCallback(() => {
+    router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
+  }, [router, subaccountId, landingId])
 
   useEffect(() => {
     console.log('Initializing editor for landingPage:', {
@@ -442,6 +449,72 @@ export default function GrapesEditor({
       } else {
         console.log('No content available for landing page:', landingPageId)
       }
+
+      editorRef.current.on('component:add', component => {
+        const parent = component.parent()
+
+        if (parent) {
+          const isTopLevel =
+            parent.get('tagName') === 'body' || parent.get('tagName') === 'main'
+
+          if (isTopLevel) {
+            const siblings = parent.components()
+            const position = siblings.indexOf(component) + 1
+            const tagName = component.get('tagName')
+
+            component.set('attributes', {
+              ...component.get('attributes'),
+              'data-parent-name': `${tagName}-${uuid()}`,
+              'data-parent-position': position,
+              'data-is-container': 'true'
+            })
+          } else {
+            const parentAttributes = parent.getAttributes()
+            component.set('attributes', {
+              ...component.get('attributes'),
+              'data-parent-name': parentAttributes['data-parent-name'],
+              'data-parent-position': parentAttributes['data-parent-position'],
+              'data-is-nested': 'true'
+            })
+          }
+        }
+      })
+
+      editorRef.current.on('component:remove', component => {
+        const parent = component.parent()
+        if (!parent) return
+
+        const isTopLevel =
+          parent.get('tagName') === 'body' || parent.get('tagName') === 'main'
+
+        if (isTopLevel) {
+          const siblings = parent.components()
+
+          siblings.forEach((sibling: Component, index: number) => {
+            const attributes = sibling.getAttributes()
+            if (attributes['data-is-container']) {
+              sibling.set('attributes', {
+                ...attributes,
+                'data-parent-position': index + 1
+              })
+
+              const updateNestedPositions = (comp: Component) => {
+                comp.components().forEach(nested => {
+                  if (nested.getAttributes()['data-is-nested']) {
+                    nested.set('attributes', {
+                      ...nested.getAttributes(),
+                      'data-parent-position': index + 1
+                    })
+                    updateNestedPositions(nested)
+                  }
+                })
+              }
+
+              updateNestedPositions(sibling)
+            }
+          })
+        }
+      })
 
       editorRef.current.DomComponents.addType('toggle-menu', {
         isComponent: function (el) {
@@ -887,11 +960,13 @@ export default function GrapesEditor({
           label: `<svg style="display: block; max-width: 22px" viewBox="0 0 24 24">
               <path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path>
           </svg>`,
-          command: (editor: Editor) => {
-            const btn = editor.Panels.getButton('options', 'back-button')
-            btn?.set('active', true)
-            window.location.href = `/subaccount/${subaccountId}/landings/${landingId}/landings`
-          },
+          // command: (editor: Editor) => {
+          //   const btn = editor.Panels.getButton('options', 'back-button')
+          //   btn?.set('active', true)
+          //   window.location.href = `/subaccount/${subaccountId}/landings/${landingId}/
+          //   landings`
+          // },
+          command: handleBackNavigation,
           active: false
         }
       ])
@@ -941,7 +1016,12 @@ export default function GrapesEditor({
         editorRef.current = null
       }
     }
-  }, [landingPageId, landingPageDetails, createEnhancedContent])
+  }, [
+    landingPageId,
+    landingPageDetails,
+    createEnhancedContent,
+    handleBackNavigation
+  ])
 
   return (
     <div className='h-full w-full'>
@@ -949,7 +1029,6 @@ export default function GrapesEditor({
     </div>
   )
 }
-
 // 'use client'
 // import React, { useEffect, useRef, useCallback } from 'react'
 // import type { BlockProperties, Editor } from 'grapesjs'
