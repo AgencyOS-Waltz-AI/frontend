@@ -7,9 +7,9 @@ import { UpsertLandingPage } from '@/types/projectTypes'
 import { type LandingPage, Prisma } from '@prisma/client'
 import { v4 } from 'uuid'
 import {
-  // createHeatMap,
+  createHeatMap,
   getHeatMap,
-  // getMatomoSite,
+  getMatomoSite,
   getRegionalMapCountriesIframe,
   motomoCreateSite,
   ResponseGetCountriesIframe,
@@ -262,28 +262,42 @@ export const DeleteLanding = async (id: string, subAccountId: string) => {
   }
 }
 
-export const DuplicateLanding = async (landingPageId: string) => {
+export const DuplicateLanding = async (id: string) => {
   const duplicateLanding = await prisma.landingPage.findUnique({
-    where: { landingPageId },
-    include: { Landing: true }
+    where: {
+      landingPageId: id
+    }
   })
-
-  if (duplicateLanding && duplicateLanding.Landing) {
-    const { idSite } = await motomoCreateSite(duplicateLanding.name)
-
+  if (duplicateLanding) {
+    const {
+      aiContentJson,
+      aiEnhanced,
+      content,
+      landingId,
+      order,
+      name,
+      previewImage,
+      url,
+      visits
+    } = duplicateLanding
+    const { idSite } = await motomoCreateSite(name)
+    const matomoSite = await getMatomoSite(idSite)
+    const heatMap = await createHeatMap(
+      idSite,
+      matomoSite?.name as string,
+      matomoSite?.main_url as string
+    )
     const newLandingPage = await prisma.landingPage.create({
       data: {
-        aiContentJson: duplicateLanding.aiContentJson
-          ? duplicateLanding.aiContentJson
-          : '',
-        aiEnhanced: duplicateLanding.aiEnhanced,
-        content: duplicateLanding.content as Prisma.InputJsonValue,
-        landingId: duplicateLanding.landingId,
-        order: duplicateLanding.order,
-        name: duplicateLanding.name + ' duplicate',
-        previewImage: duplicateLanding.previewImage,
-        url: duplicateLanding.url,
-        visits: 0,
+        aiContentJson: aiContentJson ? aiContentJson : '',
+        aiEnhanced,
+        content: content ? content : undefined,
+        landingId,
+        order,
+        name: name + ' duplicate',
+        previewImage,
+        url,
+        visits,
         siteId: idSite,
         siteHsrId: -1,
         utmParams: duplicateLanding.utmParams,
@@ -297,12 +311,6 @@ export const DuplicateLanding = async (landingPageId: string) => {
         }
       }
     })
-
-    console.log('Created duplicate landing page:', {
-      id: newLandingPage.landingPageId,
-      utmParams: newLandingPage.utmParams
-    })
-
     return {
       ...newLandingPage,
       subAccountId: newLandingPage.Landing.subAccountId

@@ -9,11 +9,7 @@ import type { LandingPage } from '@prisma/client'
 import plugin from 'grapesjs-tailwind'
 import presetNewsletter from 'grapesjs-preset-newsletter'
 import debounce from 'lodash/debounce'
-import {
-  markLandingPageAsEnhanced,
-  saveLandingPage,
-  GrapesProjectData
-} from './_actions/actions'
+import { markLandingPageAsEnhanced, saveLandingPage } from './_actions/actions'
 import AIPlugin from './_components/AIPlugin/AIPlugin'
 import { toast } from '@/components/ui/use-toast'
 import { v4 as uuid } from 'uuid'
@@ -33,33 +29,6 @@ interface GrapesEditorProps {
   landingId: string
 }
 
-interface PageComponent {
-  type: string
-  components?: unknown[]
-  [key: string]: unknown
-}
-
-interface PageFrame {
-  component: {
-    type: string
-    components: PageComponent[]
-    [key: string]: unknown
-  }
-}
-
-interface Page {
-  id: string
-  type: string
-  frames: PageFrame[]
-}
-
-// interface ProjectData {
-//   pages?: Page[]
-//   components?: unknown[]
-//   styles?: unknown[]
-//   assets?: unknown[]
-// }
-
 export default function GrapesEditor({
   landingPageId,
   landingPageDetails,
@@ -77,6 +46,7 @@ export default function GrapesEditor({
   })
 
   const createEnhancedContent = useCallback(
+    // async (prompt: string) => {
     async (prompt: string, utmParams?: Record<string, string>) => {
       try {
         toast({
@@ -84,17 +54,15 @@ export default function GrapesEditor({
           duration: 3000
         })
 
+        // Get current editor content
         const currentContent = editorRef.current?.getProjectData()
-        if (!currentContent) {
-          throw new Error('No editor content available')
-        }
 
-        // Convert UTM params to string
-        const utmParamsString = utmParams ? JSON.stringify(utmParams) : null
-        console.log('Using UTM params:', utmParamsString)
-
-        // Initial save with new UTM params
-        await saveLandingPage(landingPageId, currentContent, utmParamsString)
+        // Save current content with UTM parameters
+        await saveLandingPage(
+          landingPageId,
+          currentContent,
+          utmParams ? JSON.stringify(utmParams) : undefined // Stringify UTM params before saving
+        )
 
         // Create UTM-based prompt if UTM params exist
         const utmPrompt = utmParams
@@ -169,25 +137,6 @@ export default function GrapesEditor({
             throw error
           }
         }
-
-        // After successful AI generation, save again with the same UTM params
-        if (editorRef.current) {
-          const updatedContent = editorRef.current.getProjectData()
-          await saveLandingPage(landingPageId, updatedContent, utmParamsString)
-
-          // Update local state
-          landingPageDetails.utmParams = utmParamsString
-
-          console.log('Updated landing page with new content and UTM params:', {
-            landingPageId,
-            utmParams: utmParamsString
-          })
-        }
-
-        toast({
-          description: 'Content generated and saved successfully!',
-          duration: 3000
-        })
       } catch (error) {
         console.error('AI Generation Error:', error)
         toast({
@@ -200,30 +149,11 @@ export default function GrapesEditor({
         })
       }
     },
-    [landingPageId, landingPageDetails]
+    [landingPageDetails.landingPageId, landingPageId]
   )
 
   useEffect(() => {
-    console.log('Initializing editor for landingPage:', {
-      id: landingPageId,
-      content: landingPageDetails?.content
-    })
-
     if (!editorRef.current) {
-      // Clear localStorage only after we've retrieved the content
-      // const clearLocalStorage = () => {
-      //   const keysToRemove = Object.keys(localStorage).filter(
-      //     key =>
-      //       key.startsWith('gjs-') ||
-      //       key.startsWith('gjsModel-') ||
-      //       key.startsWith('gjsStyle-')
-      //   )
-      //   keysToRemove.forEach(key => localStorage.removeItem(key))
-      //   console.log('Cleared localStorage keys:', keysToRemove)
-      // }
-
-      // clearLocalStorage()
-      console.log('Creating new editor instance')
       editorRef.current = grapesjs.init({
         container: '#gjs',
         height: '100%',
@@ -279,9 +209,9 @@ export default function GrapesEditor({
         //   }
         // },
         storageManager: {
-          type: 'none',
-          autoload: false,
-          autosave: false,
+          type: 'local',
+          autoload: true,
+          autosave: true,
           stepsBeforeSave: 1
         },
         canvas: {
@@ -290,57 +220,6 @@ export default function GrapesEditor({
           ]
         }
       })
-
-      // Load content immediately after editor initialization
-      if (landingPageDetails?.content) {
-        try {
-          console.log('Loading content for landing page:', {
-            id: landingPageId,
-            rawContent: landingPageDetails.content
-          })
-
-          const content =
-            typeof landingPageDetails.content === 'string'
-              ? JSON.parse(landingPageDetails.content)
-              : landingPageDetails.content
-
-          console.log('Parsed content:', content)
-
-          if (content) {
-            // First clear any existing content
-            editorRef.current.setComponents([])
-            editorRef.current.setStyle([])
-
-            // Then load the new content
-            if (content.pages) {
-              console.log('Loading content from pages structure')
-              const mainPage = content.pages.find(
-                (p: Page) => p.type === 'main'
-              )
-              if (mainPage?.frames?.[0]?.component) {
-                console.log('Setting components from main page')
-                editorRef.current.setComponents(
-                  mainPage.frames[0].component.components || []
-                )
-              }
-            } else if (content.components) {
-              console.log('Loading content from components directly')
-              editorRef.current.setComponents(content.components)
-            }
-
-            if (content.styles) {
-              console.log('Setting styles')
-              editorRef.current.setStyle(content.styles)
-            }
-
-            console.log('Content loaded successfully')
-          }
-        } catch (err) {
-          console.error('Error loading content:', err)
-        }
-      } else {
-        console.log('No content available for landing page:', landingPageId)
-      }
 
       editorRef.current.DomComponents.addType('toggle-menu', {
         isComponent: function (el) {
@@ -694,7 +573,22 @@ export default function GrapesEditor({
         active: false
       })
 
-      // Setup autosave to database only
+      // Load initial content if available
+      if (landingPageDetails.content) {
+        try {
+          if (typeof landingPageDetails.content === 'string') {
+            const content = JSON.parse(landingPageDetails.content)
+            if (content && typeof content === 'object') {
+              editorRef.current.setComponents(content.components || [])
+              editorRef.current.setStyle(content.styles || [])
+            }
+          }
+        } catch (err) {
+          console.error('Error loading initial content:', err)
+        }
+      }
+
+      // Setup autosave
       const autoSave = debounce(async () => {
         if (!editorRef.current) return
 
@@ -721,15 +615,7 @@ export default function GrapesEditor({
 
       editorRef.current.on(
         'component:update component:add component:remove',
-        // component => {
-        //   console.log('Editor change detected:', {
-        //     type: component.get('type'),
-        //     event: 'change',
-        //     timestamp: new Date().toISOString()
-        //   })
-        //   autoSave()
-        // }
-        () => autoSave()
+        autoSave
       )
 
       // Add the Save button
@@ -767,6 +653,7 @@ export default function GrapesEditor({
                 btn?.set('active', false)
               }, 1000)
             } catch (error) {
+              console.error('Error saving:', error)
               console.error('Error saving:', error)
               toast({
                 title: 'Error',
@@ -832,13 +719,17 @@ export default function GrapesEditor({
       )
     }
 
-    // Cleanup
     return () => {
-      console.log('Cleaning up editor for landing page:', landingPageId)
-      if (editorRef.current) {
-        editorRef.current.destroy()
-        editorRef.current = null
-      }
+      editorRef.current?.destroy()
+      editorRef.current = null
+      const keysToRemove = Object.keys(localStorage).filter(
+        key =>
+          key.startsWith('gjs-') ||
+          key.startsWith('gjsModel-') ||
+          key.startsWith('gjsStyle-')
+      )
+
+      keysToRemove.forEach(key => localStorage.removeItem(key))
     }
   }, [landingPageId, landingPageDetails, createEnhancedContent])
 
