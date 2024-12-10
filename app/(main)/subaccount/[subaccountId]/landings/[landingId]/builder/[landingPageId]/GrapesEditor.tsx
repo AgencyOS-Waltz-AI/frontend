@@ -691,10 +691,22 @@ export default function GrapesEditor({
                   // Store both URLs
                   // setPublishedUrls({
 
-                  // Store URLs in the ref instead of state
+                  // Store URLs in the ref
                   publishedUrlsRef.current = {
                     url: response.url || null,
                     utmUrl: response.utmUrl || null
+                  }
+
+                  // Save the URL to the database
+                  if (response.url) {
+                    const projectData =
+                      editorRef.current?.getProjectData() as GrapesProjectData
+                    await saveLandingPage(
+                      landingPageId,
+                      projectData,
+                      landingPageDetails.utmParams || null,
+                      response.url // Pass the URL to save
+                    )
                   }
 
                   // Update Matomo and create heatmap with the base URL
@@ -872,24 +884,30 @@ export default function GrapesEditor({
               const projectData = editor.getProjectData() as GrapesProjectData
               console.log('Project data to save:', projectData)
 
-              await saveLandingPage(
+              const saveResult = await saveLandingPage(
                 landingPageId,
                 projectData,
                 landingPageDetails.utmParams || null
+                // No URL parameter for manual saves
               )
 
-              toast({
-                title: 'Success',
-                description: 'Page saved successfully!',
-                // variant: 'success',
-                duration: 2000,
-                className: 'border-green-500'
-              })
+              if (saveResult.success && saveResult.data) {
+                console.log('Manual save successful')
+                toast({
+                  title: 'Success',
+                  description: 'Page saved successfully!',
+                  duration: 2000,
+                  className: 'border-green-500'
+                })
+              } else {
+                throw new Error('Failed to save page')
+              }
+
               setTimeout(() => {
                 btn?.set('active', false)
               }, 1000)
             } catch (error) {
-              console.error('Error saving:', error)
+              console.error('Error in manual save:', error)
               toast({
                 title: 'Error',
                 description: 'Failed to save page',
