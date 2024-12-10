@@ -1,4 +1,6 @@
 import { simpleTemplate } from './features'
 import { simpleTemplateDark } from './featuresDark'
-export { simpleTemplate, simpleTemplateDark }
-export const templates = [simpleTemplate, simpleTemplateDark]
+import { SaasTemplate } from './Saas'
+
+export { simpleTemplate, simpleTemplateDark, SaasTemplate }
+export const templates = [simpleTemplate, simpleTemplateDark, SaasTemplate]
