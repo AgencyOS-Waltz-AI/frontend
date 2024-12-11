@@ -16,7 +16,6 @@ export default function AgencyLayout({
 }>) {
   return (
     <div className='flex h-full flex-col'>
-      {/* @ts-expect-error Server Component */}
       <Header />
       {/* <SidebarProvider>
         <AppSidebar /> */}
