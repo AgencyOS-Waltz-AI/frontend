@@ -8,7 +8,7 @@ const matomoApi = axios.create({
 })
 
 const publishApi = axios.create({
-  baseURL: 'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/api',
+  baseURL: 'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/nd/api',
   headers: { 'Content-Type': 'application/json' }
 })
 
