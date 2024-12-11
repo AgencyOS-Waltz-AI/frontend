@@ -11,7 +11,7 @@ export const simpleTemplate = {
     <!-- Logo -->
     <div class="pr-8 w-[200px]">
     <a href="/" class="flex items-center gap-2">
-      <img src="./Logo.svg" alt="Waltz AI Logo" class="h-8 w-auto">
+      <img src="./Logo.svg" alt="Waltz AI Logo" class="h-8 w-auto template-image">
     </a>
       </div>
 
@@ -116,7 +116,7 @@ export const simpleTemplate = {
     
     <div class="w-full lg:w-1/2">
       <div class="bg-gray-100 rounded-2xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.12)] h-[480px]">
-        <img src="hero-image.svg" alt="Hiring Platform" class="w-full h-auto">
+        <img src="hero-image.svg" alt="Hiring Platform" class="w-full h-auto template-image">
       </div>
     </div>
 
@@ -137,7 +137,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-1xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
        <div class="text-[#F97316]">
-    <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+    <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
   </div>
       </div>
 
@@ -145,7 +145,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
         </div>
       </div>
 
@@ -153,7 +153,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
          </div>
       </div>
 
@@ -161,7 +161,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
          </div>
       </div>
 
@@ -169,7 +169,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
          </div>
       </div>
 
@@ -177,7 +177,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
          </div>
       </div>
 
@@ -185,7 +185,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
          </div>
       </div>
 
@@ -193,7 +193,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6" /> <!-- Added image -->
+         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
          </div>
       </div>
     </div>
@@ -218,21 +218,21 @@ export const simpleTemplate = {
     <img 
       src="/images/Container.svg" 
       alt="Company Logos Desktop" 
-      class="hidden lg:block max-w-4xl mx-auto mb-8"
+      class="hidden lg:block max-w-4xl mx-auto mb-8 template-image"
     />
 
     <!-- Tablet Layout (visible only on medium screens) -->
     <img 
       src="/images/Container1.svg" 
       alt="Company Logos Tablet" 
-      class="hidden md:block lg:hidden max-w-2xl mx-auto mb-8"
+      class="hidden md:block lg:hidden max-w-2xl mx-auto mb-8 template-image"
     />
 
     <!-- Mobile Layout (visible only on small screens) -->
     <img 
       src="/images/ContainerMobile.svg" 
       alt="Company Logos Mobile" 
-      class="block md:hidden w-full max-w-[320px] mx-auto mb-8 "
+      class="block md:hidden w-full max-w-[320px] mx-auto mb-8 template-image"
     />
   </div>
 </section>
@@ -257,7 +257,7 @@ export const simpleTemplate = {
 
   <!-- CTA Image -->
   <div class="cta-image bg-orange-600 p-16 flex-1 min-w-[300px] flex items-center justify-center">
-    <img src="phone-outline.svg" alt="Mobile App" class="cta-phone max-w-full h-auto">
+    <img src="phone-outline.svg" alt="Mobile App" class="cta-phone max-w-full h-auto template-image">
   </div>
 </section>
 
@@ -281,7 +281,7 @@ export const simpleTemplate = {
     </blockquote>
 
     <div class="testimonial-author flex flex-col items-center justify-center gap-4">
-      <img src="servicenow-logo.svg" alt="ServiceNow" class="h-8">
+      <img src="servicenow-logo.svg" alt="ServiceNow" class="h-8 template-image">
       <div class="flex items-center gap-2">
         <span class="font-semibold text-gray-900">Floyd Miles</span>
         <span class="text-gray-600">Vice President, GoPro</span>
@@ -598,7 +598,7 @@ export const simpleTemplate = {
       <!-- Logo Section -->
       <div class="flex items-start">
         <a href="#" class="flex items-center gap-2">
-          <img src="./Logo1.svg" alt="Waltz AI" class="h-10 w-auto">
+          <img src="./Logo1.svg" alt="Waltz AI" class="h-10 w-auto template-image">
           
         </a>
       </div>
@@ -679,8 +679,7 @@ export const simpleTemplate = {
     <!-- Logo Section -->
     <div class="mb-12 md:mb-10 sm:mb-8">
       <a href="#" class="flex items-center gap-2">
-        <img src="./Logo1.svg" alt="Waltz AI" class="h-8 w-auto">
-       
+        <img src="./Logo1.svg" alt="Waltz AI" class="h-8 w-auto template-image">
       </a>
     </div>
 

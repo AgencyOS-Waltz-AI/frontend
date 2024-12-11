@@ -32,7 +32,7 @@ export default function AnalyticsHeader({
           defaultValue=''
           onValueChange={value => handleSelectedlandingPageIdChange(value)}
           value={selectedLandingPageId}
-          disabled={isFetching}
+          disabled={isFetching || landingPages.length <= 0}
         >
           <SelectTrigger className='w-[240px]'>
             <SelectValue placeholder='Landing name' />

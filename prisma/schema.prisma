@@ -298,16 +298,16 @@ model LandingPage {
   url           String   @default("")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
-  content       Json?
-  siteId        Int
-  siteHsrId     Int      @default(-1)
-  utmParams     String?
   landingId     String
   order         Int
   previewImage  String?
   visits        Int      @default(0)
-  aiEnhanced    Boolean? @default(false) // AI-enhanced flag
   aiContentJson Json?    @default("{}")
+  aiEnhanced    Boolean? @default(false)
+  siteId        Int
+  utmParams     String?
+  content       Json?
+  siteHsrId     Int      @default(-1)
   Landing       Landing  @relation(fields: [landingId], references: [id], onDelete: Cascade)
   Page          Page[]
 
@@ -325,6 +325,7 @@ model Landing {
   favicon       String?
   subAccountId  String
   liveProducts  String?       @default("[]")
+  domain        String?
   ClassName     ClassName[]
   SubAccount    SubAccount    @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
   LandingPages  LandingPage[]
@@ -373,16 +374,16 @@ model SubAccountSidebarOption {
 
 model Page {
   pageId          String           @id @default(uuid())
-  landingPageId   String
   pageName        String
   pageDescription String
   contentJson     Json
-  conversionGoal  Boolean
+  conversionGoal  Int
   status          Boolean
-  funnelId        Int
   createdAt       DateTime         @default(now())
   updatedAt       DateTime?
   deletedAt       DateTime?
+  funnelId        Int?
+  landingPageId   String
   FormSubmission  FormSubmission[]
   LandingPage     LandingPage      @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
   Section         Section[]

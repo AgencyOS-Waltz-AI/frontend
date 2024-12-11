@@ -43,6 +43,21 @@ const Analytics = () => {
   const { isFetchingIframes, handleSelectedlandingPageIdChange } =
     useFetchAnalytics()
 
+  if (landingPages.isFetched && landingPages.pages.length <= 0) {
+    return (
+      <div>
+        <AnalyticsHeader
+          isFetching={landingPages.isFetching}
+          selectedLandingPageId={selectedLandingPageId}
+          handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
+          landingPages={landingPages.pages}
+        />
+        <h1 className='my-3 text-center text-lg font-bold'>
+          No Landing pages Avalaible for tracking Analytics
+        </h1>
+      </div>
+    )
+  }
   return (
     <div className='flex-1'>
       <AnalyticsHeader
