@@ -377,13 +377,13 @@ model Page {
   pageName        String
   pageDescription String
   contentJson     Json
-  conversionGoal  Int
   status          Boolean
   createdAt       DateTime         @default(now())
   updatedAt       DateTime?
   deletedAt       DateTime?
   funnelId        Int?
   landingPageId   String
+  conversionGoal  Int
   FormSubmission  FormSubmission[]
   LandingPage     LandingPage      @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
   Section         Section[]
@@ -394,12 +394,12 @@ model Section {
   pageId             String
   sectionName        String
   sectionDescription String
-  order              Int              @default(-1)
   contentJson        Json
   status             Boolean
   createdAt          DateTime         @default(now())
   updatedAt          DateTime?
   deletedAt          DateTime?
+  order              Int              @default(-1)
   FormSubmission     FormSubmission[] @relation("SectionToFormSubmission")
   Page               Page             @relation(fields: [pageId], references: [pageId])
 }
