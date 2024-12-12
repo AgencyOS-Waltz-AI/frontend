@@ -1,6 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useCallback } from 'react'
-import type { BlockProperties, Component, Editor } from 'grapesjs'
+// import type { BlockProperties, Component, Editor } from 'grapesjs'
+import type { BlockProperties, Editor } from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
@@ -392,77 +393,77 @@ export default function GrapesEditor({
         console.log('No content available for landing page:', landingPageId)
       }
 
-      editorRef.current.on('component:add', component => {
-        const parent = component.parent()
+      // editorRef.current.on('component:add', component => {
+      //   const parent = component.parent()
 
-        if (parent) {
-          const isTopLevel =
-            parent.get('tagName') === 'body' || parent.get('tagName') === 'main'
+      //   if (parent) {
+      //     const isTopLevel =
+      //       parent.get('tagName') === 'body' || parent.get('tagName') === 'main'
 
-          if (isTopLevel) {
-            const siblings = parent.components()
-            const position = siblings.indexOf(component) + 1
-            const tagName = component.get('tagName')
+      //     if (isTopLevel) {
+      //       const siblings = parent.components()
+      //       const position = siblings.indexOf(component) + 1
+      //       const tagName = component.get('tagName')
 
-            // component.set('attributes', {
-            //   ...component.get('attributes'),
-            component.setAttributes({
-              ...component.getAttributes(),
-              'data-parent-name': `${tagName}-${uuid()}`,
-              'data-parent-position': position,
-              'data-is-container': 'true'
-            })
-          } else {
-            const parentAttributes = parent.getAttributes()
-            // component.set('attributes', {
-            //   ...component.get('attributes'),
-            component.setAttributes({
-              ...component.getAttributes(),
-              'data-parent-name': parentAttributes['data-parent-name'],
-              'data-parent-position': parentAttributes['data-parent-position'],
-              'data-is-nested': 'true'
-            })
-          }
-        }
-      })
+      //       // component.set('attributes', {
+      //       //   ...component.get('attributes'),
+      //       component.setAttributes({
+      //         ...component.getAttributes(),
+      //         'data-parent-name': `${tagName}-${uuid()}`,
+      //         'data-parent-position': position,
+      //         'data-is-container': 'true'
+      //       })
+      //     } else {
+      //       const parentAttributes = parent.getAttributes()
+      //       // component.set('attributes', {
+      //       //   ...component.get('attributes'),
+      //       component.setAttributes({
+      //         ...component.getAttributes(),
+      //         'data-parent-name': parentAttributes['data-parent-name'],
+      //         'data-parent-position': parentAttributes['data-parent-position'],
+      //         'data-is-nested': 'true'
+      //       })
+      //     }
+      //   }
+      // })
 
-      editorRef.current.on('component:remove', component => {
-        const parent = component.parent()
-        if (!parent) return
+      // editorRef.current.on('component:remove', component => {
+      //   const parent = component.parent()
+      //   if (!parent) return
 
-        const isTopLevel =
-          parent.get('tagName') === 'body' || parent.get('tagName') === 'main'
+      //   const isTopLevel =
+      //     parent.get('tagName') === 'body' || parent.get('tagName') === 'main'
 
-        if (isTopLevel) {
-          const siblings = parent.components()
+      //   if (isTopLevel) {
+      //     const siblings = parent.components()
 
-          siblings.forEach((sibling: Component, index: number) => {
-            const attributes = sibling.getAttributes()
-            if (attributes['data-is-container']) {
-              // sibling.set('attributes', {
-              sibling.setAttributes({
-                ...attributes,
-                'data-parent-position': index + 1
-              })
+      //     siblings.forEach((sibling: Component, index: number) => {
+      //       const attributes = sibling.getAttributes()
+      //       if (attributes['data-is-container']) {
+      //         // sibling.set('attributes', {
+      //         sibling.setAttributes({
+      //           ...attributes,
+      //           'data-parent-position': index + 1
+      //         })
 
-              const updateNestedPositions = (comp: Component) => {
-                comp.components().forEach(nested => {
-                  if (nested.getAttributes()['data-is-nested']) {
-                    // nested.set('attributes', {
-                    nested.setAttributes({
-                      ...nested.getAttributes(),
-                      'data-parent-position': index + 1
-                    })
-                    updateNestedPositions(nested)
-                  }
-                })
-              }
+      //         const updateNestedPositions = (comp: Component) => {
+      //           comp.components().forEach(nested => {
+      //             if (nested.getAttributes()['data-is-nested']) {
+      //               // nested.set('attributes', {
+      //               nested.setAttributes({
+      //                 ...nested.getAttributes(),
+      //                 'data-parent-position': index + 1
+      //               })
+      //               updateNestedPositions(nested)
+      //             }
+      //           })
+      //         }
 
-              updateNestedPositions(sibling)
-            }
-          })
-        }
-      })
+      //         updateNestedPositions(sibling)
+      //       }
+      //     })
+      //   }
+      // })
 
       editorRef.current.DomComponents.addType('toggle-menu', {
         isComponent: function (el) {
@@ -692,10 +693,22 @@ export default function GrapesEditor({
                   // Store both URLs
                   // setPublishedUrls({
 
-                  // Store URLs in the ref instead of state
+                  // Store URLs in the ref
                   publishedUrlsRef.current = {
                     url: response.url || null,
                     utmUrl: response.utmUrl || null
+                  }
+
+                  // Save the URL to the database
+                  if (response.url) {
+                    const projectData =
+                      editorRef.current?.getProjectData() as GrapesProjectData
+                    await saveLandingPage(
+                      landingPageId,
+                      projectData,
+                      landingPageDetails.utmParams || null,
+                      response.url // Pass the URL to save
+                    )
                   }
 
                   // Update Matomo and create heatmap with the base URL
@@ -873,24 +886,30 @@ export default function GrapesEditor({
               const projectData = editor.getProjectData() as GrapesProjectData
               console.log('Project data to save:', projectData)
 
-              await saveLandingPage(
+              const saveResult = await saveLandingPage(
                 landingPageId,
                 projectData,
                 landingPageDetails.utmParams || null
+                // No URL parameter for manual saves
               )
 
-              toast({
-                title: 'Success',
-                description: 'Page saved successfully!',
-                // variant: 'success',
-                duration: 2000,
-                className: 'border-green-500'
-              })
+              if (saveResult.success && saveResult.data) {
+                console.log('Manual save successful')
+                toast({
+                  title: 'Success',
+                  description: 'Page saved successfully!',
+                  duration: 2000,
+                  className: 'border-green-500'
+                })
+              } else {
+                throw new Error('Failed to save page')
+              }
+
               setTimeout(() => {
                 btn?.set('active', false)
               }, 1000)
             } catch (error) {
-              console.error('Error saving:', error)
+              console.error('Error in manual save:', error)
               toast({
                 title: 'Error',
                 description: 'Failed to save page',
@@ -920,41 +939,47 @@ export default function GrapesEditor({
         }
       ])
 
-      // const editor = editorRef.current
+      const editor = editorRef.current
 
-      // // Remove object-cover class from all images when components are loaded
-      // editor.on('component:loaded', component => {
-      //   if (component.get('type') === 'image') {
-      //     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      //     const classes = component.getClasses()
-      //     component.removeClass('object-cover')
-      //     component.addClass('object-contain')
-      //   }
-      // })
+      // Remove object-cover class from all images when components are loaded
+      editor.on('component:loaded', component => {
+        if (component.get('type') === 'image') {
+          const classes = component.getClasses()
+          const type = component.get('type')
+          component.removeClass('object-cover')
+          // Only add object-contain if it's not a template image and not an SVG
+          if (!classes.includes('template-image') && !type.includes('svg')) {
+            component.addClass('object-contain')
+          }
+        }
+      })
 
       // Also handle new components being added
-      // editor.on('component:add', component => {
-      //   if (component.get('type') === 'image') {
-      //     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      //     const classes = component.getClasses()
-      //     component.removeClass('object-cover')
-      //     component.addClass('object-contain')
-      //   }
-      // })
+      editor.on('component:add', component => {
+        if (component.get('type') === 'image') {
+          const classes = component.getClasses()
+          const type = component.get('type')
+          component.removeClass('object-cover')
+          // Only add object-contain if it's not a template image and not an SVG
+          if (!classes.includes('template-image') && !type.includes('svg')) {
+            component.addClass('object-contain')
+          }
+        }
+      })
 
-      // Update the CSS to ensure proper image fitting
-      // editor.Canvas.getDocument().head.insertAdjacentHTML(
-      //   'beforeend',
-      //   `
-      //   <style>
-      //     img.object-contain {
-      //       object-fit: contain !important;
-      //       width: 100%;
-      //       height: 100%;
-      //     }
-      //   </style>
-      //   `
-      // )
+      // Update the CSS to ensure proper image fitting, excluding template images and SVGs
+      editor.Canvas.getDocument().head.insertAdjacentHTML(
+        'beforeend',
+        `
+        <style>
+          img:not(.template-image):not([type*="svg"]).object-contain {
+            object-fit: contain !important;
+            width: 100%;
+            height: 100%;
+          }
+        </style>
+        `
+      )
     }
 
     // Cleanup
@@ -978,6 +1003,7 @@ export default function GrapesEditor({
     </div>
   )
 }
+
 // 'use client'
 // import React, { useEffect, useRef, useCallback } from 'react'
 // import type { BlockProperties, Editor } from 'grapesjs'
@@ -1003,7 +1029,6 @@ export default function GrapesEditor({
 // import { createHeatMap, updateMotomoSite } from '@/lib/services'
 // import { AddIdHsrToLandingPage } from '@/lib/queries'
 // import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
-
 // interface GrapesEditorProps {
 //   landingPageId: string
 //   subaccountId: string
@@ -1012,13 +1037,11 @@ export default function GrapesEditor({
 //   siteName: string
 //   landingId: string
 // }
-
 // interface PageComponent {
 //   type: string
 //   components?: unknown[]
 //   [key: string]: unknown
 // }
-
 // interface PageFrame {
 //   component: {
 //     type: string
@@ -1026,20 +1049,17 @@ export default function GrapesEditor({
 //     [key: string]: unknown
 //   }
 // }
-
 // interface Page {
 //   id: string
 //   type: string
 //   frames: PageFrame[]
 // }
-
 // // interface ProjectData {
 // //   pages?: Page[]
 // //   components?: unknown[]
 // //   styles?: unknown[]
 // //   assets?: unknown[]
 // // }
-
 // export default function GrapesEditor({
 //   landingPageId,
 //   landingPageDetails,
@@ -1055,7 +1075,6 @@ export default function GrapesEditor({
 //     url: null,
 //     utmUrl: null
 //   })
-
 //   const createEnhancedContent = useCallback(
 //     async (prompt: string, utmParams?: Record<string, string>) => {
 //       try {
@@ -1063,19 +1082,15 @@ export default function GrapesEditor({
 //           description: 'Generating content...',
 //           duration: 3000
 //         })
-
 //         const currentContent = editorRef.current?.getProjectData()
 //         if (!currentContent) {
 //           throw new Error('No editor content available')
 //         }
-
 //         // Convert UTM params to string
 //         const utmParamsString = utmParams ? JSON.stringify(utmParams) : null
 //         console.log('Using UTM params:', utmParamsString)
-
 //         // Initial save with new UTM params
 //         await saveLandingPage(landingPageId, currentContent, utmParamsString)
-
 //         // Create UTM-based prompt if UTM params exist
 //         const utmPrompt = utmParams
 //           ? `Optimize the landing page for the following campaign parameters:
@@ -1085,7 +1100,6 @@ export default function GrapesEditor({
 //              - Traffic Source: ${formatUtmValueForPrompt(utmParams.utm_source)}
 //              - Target Keywords: ${formatUtmValueForPrompt(utmParams.utm_term)}`
 //           : ''
-
 //         // Determine final prompt based on what user provided
 //         let finalPrompt: string
 //         if (prompt && utmPrompt) {
@@ -1100,18 +1114,15 @@ export default function GrapesEditor({
 //         } else {
 //           throw new Error('Please provide either a prompt or UTM parameters')
 //         }
-
 //         // Send to AI generation endpoint
 //         const aiData = await landingPageService.generateAIContent({
 //           landing_page_id: landingPageDetails.landingPageId,
 //           fetch_already_generated: false,
 //           prompt: finalPrompt
 //         })
-
 //         if (!aiData?.aiContentJson) {
 //           throw new Error('No AI content received')
 //         }
-
 //         // Update editor content
 //         if (editorRef.current) {
 //           try {
@@ -1119,27 +1130,21 @@ export default function GrapesEditor({
 //               typeof aiData.aiContentJson === 'string'
 //                 ? JSON.parse(aiData.aiContentJson)
 //                 : aiData.aiContentJson
-
 //             // Extract the components from the pages structure
 //             const mainFrame = aiContent.pages[0].frames[0]
 //             const components = mainFrame.component.components || []
-
 //             // Clear existing content first
 //             editorRef.current.Components.clear()
-
 //             // Set new content
 //             editorRef.current.setComponents(components)
-
 //             // Save the changes
 //             await saveLandingPage(
 //               landingPageId,
 //               editorRef.current.getProjectData(),
 //               utmParams ? JSON.stringify(utmParams) : undefined // Keep UTM params when saving
 //             )
-
 //             // Mark as AI enhanced only after successful generation
 //             await markLandingPageAsEnhanced(landingPageId)
-
 //             toast({
 //               description: 'Content generated successfully!',
 //               duration: 3000
@@ -1149,21 +1154,17 @@ export default function GrapesEditor({
 //             throw error
 //           }
 //         }
-
 //         // After successful AI generation, save again with the same UTM params
 //         if (editorRef.current) {
 //           const updatedContent = editorRef.current.getProjectData()
 //           await saveLandingPage(landingPageId, updatedContent, utmParamsString)
-
 //           // Update local state
 //           landingPageDetails.utmParams = utmParamsString
-
 //           console.log('Updated landing page with new content and UTM params:', {
 //             landingPageId,
 //             utmParams: utmParamsString
 //           })
 //         }
-
 //         toast({
 //           description: 'Content generated and saved successfully!',
 //           duration: 3000
@@ -1182,13 +1183,11 @@ export default function GrapesEditor({
 //     },
 //     [landingPageId, landingPageDetails]
 //   )
-
 //   useEffect(() => {
 //     console.log('Initializing editor for landingPage:', {
 //       id: landingPageId,
 //       content: landingPageDetails?.content
 //     })
-
 //     if (!editorRef.current) {
 //       // Clear localStorage only after we've retrieved the content
 //       // const clearLocalStorage = () => {
@@ -1201,7 +1200,6 @@ export default function GrapesEditor({
 //       //   keysToRemove.forEach(key => localStorage.removeItem(key))
 //       //   console.log('Cleared localStorage keys:', keysToRemove)
 //       // }
-
 //       // clearLocalStorage()
 //       console.log('Creating new editor instance')
 //       editorRef.current = grapesjs.init({
@@ -1214,10 +1212,8 @@ export default function GrapesEditor({
 //             const wrappedPresetNewsletter = (editor: Editor) => {
 //               const category = 'Basic'
 //               const bm = editor.BlockManager
-
 //               // Store original add method with binding
 //               const originalAdd = bm.add.bind(bm)
-
 //               // Override add method
 //               bm.add = (id: string, opts: BlockProperties) => {
 //                 return originalAdd(id, { ...opts, category })
@@ -1270,7 +1266,6 @@ export default function GrapesEditor({
 //           ]
 //         }
 //       })
-
 //       // Load content immediately after editor initialization
 //       if (landingPageDetails?.content) {
 //         try {
@@ -1278,19 +1273,15 @@ export default function GrapesEditor({
 //             id: landingPageId,
 //             rawContent: landingPageDetails.content
 //           })
-
 //           const content =
 //             typeof landingPageDetails.content === 'string'
 //               ? JSON.parse(landingPageDetails.content)
 //               : landingPageDetails.content
-
 //           console.log('Parsed content:', content)
-
 //           if (content) {
 //             // First clear any existing content
 //             editorRef.current.setComponents([])
 //             editorRef.current.setStyle([])
-
 //             // Then load the new content
 //             if (content.pages) {
 //               console.log('Loading content from pages structure')
@@ -1307,12 +1298,10 @@ export default function GrapesEditor({
 //               console.log('Loading content from components directly')
 //               editorRef.current.setComponents(content.components)
 //             }
-
 //             if (content.styles) {
 //               console.log('Setting styles')
 //               editorRef.current.setStyle(content.styles)
 //             }
-
 //             console.log('Content loaded successfully')
 //           }
 //         } catch (err) {
@@ -1321,7 +1310,6 @@ export default function GrapesEditor({
 //       } else {
 //         console.log('No content available for landing page:', landingPageId)
 //       }
-
 //       editorRef.current.DomComponents.addType('toggle-menu', {
 //         isComponent: function (el) {
 //           if (el && typeof el === 'object' && 'getAttribute' in el) {
@@ -1339,7 +1327,6 @@ export default function GrapesEditor({
 //                   mobileMenu.classList.toggle('hidden')
 //                 }
 //               }
-
 //               const el = this as unknown as HTMLElement
 //               el.addEventListener('click', toggleMenu)
 //             }
@@ -1351,9 +1338,7 @@ export default function GrapesEditor({
 //         const uniqueClass = `custom-class-${uuid()}`
 //         component.addClass(uniqueClass)
 //       })
-
 //       const blockManager = editorRef.current.BlockManager
-
 //       templates.forEach(template => {
 //         blockManager.add(template.id, {
 //           label: template.label,
@@ -1362,7 +1347,6 @@ export default function GrapesEditor({
 //           attributes: template.attributes
 //         })
 //       })
-
 //       // Create and add the publish panel content
 //       const publishPanelContainer = document.createElement('div')
 //       publishPanelContainer.id = 'publish-panel'
@@ -1381,14 +1365,12 @@ export default function GrapesEditor({
 //       document
 //         .querySelector('.gjs-pn-views-container')
 //         ?.appendChild(publishPanelContainer)
-
 //       // Hide publish panel content initially
 //       const publishContent =
 //         publishPanelContainer.querySelector('.gjs-blocks-c')
 //       if (publishContent) {
 //         ;(publishContent as HTMLElement).style.display = 'none'
 //       }
-
 //       // Add the panel button
 //       editorRef.current.Panels.addButton('views', {
 //         id: 'publish-btn',
@@ -1405,19 +1387,15 @@ export default function GrapesEditor({
 //           run: function (editor: Editor) {
 //             const btn = editor.Panels.getButton('views', 'publish-btn')
 //             btn?.set('active', true)
-
 //             const viewsContainer = editor
 //               .getContainer()
 //               ?.querySelector('.gjs-pn-views-container')
-
 //             if (!viewsContainer) return
-
 //             const existingPanel = viewsContainer.querySelector('#publish-panel')
 //             if (existingPanel) {
 //               ;(existingPanel as HTMLElement).style.display = 'block'
 //               return
 //             }
-
 //             const publishPanel = document.createElement('div')
 //             publishPanel.id = 'publish-panel'
 //             publishPanel.className = 'gjs-block-category gjs-open'
@@ -1425,7 +1403,6 @@ export default function GrapesEditor({
 //                <div class="gjs-blocks-c p-4">
 //                  <h2 class="text-lg font-bold mb-2">Staging</h2>
 //                  <p class="text-sm mb-4 text-pretty text-left">Configure an environment to review changes privately or with public URLs.</p>
-
 //                  <div class="mb-4">
 //                    <label class="block text-sm font-medium mb-1 text-left">Your domain</label>
 //                    <div class="relative">
@@ -1439,7 +1416,6 @@ export default function GrapesEditor({
 //                    </div>
 //                    <p class="text-xs text-gray-500 mt-1 text-left text-pretty">Must be alphanumeric (A-Z, 0-9) with dashes between words.</p>
 //                  </div>
-
 //                 <button
 //                  id="publish-staging-btn"
 //                   class="mb-2 w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
@@ -1456,7 +1432,6 @@ export default function GrapesEditor({
 //                </div>
 //              `
 //             viewsContainer.appendChild(publishPanel)
-
 //             // Add input validation and event listeners
 //             const inputs = publishPanel.querySelectorAll('input')
 //             inputs.forEach(input => {
@@ -1465,7 +1440,6 @@ export default function GrapesEditor({
 //                 target.value = target.value.replace(/[^a-zA-Z0-9-]/g, '-')
 //               })
 //             })
-
 //             // Add publish and preview functionality
 //             const publishStagingBtn = publishPanel.querySelector(
 //               '#publish-staging-btn'
@@ -1473,7 +1447,6 @@ export default function GrapesEditor({
 //             const viewStagingBtn = publishPanel.querySelector(
 //               '#preview-staging-btn'
 //             )
-
 //             if (publishStagingBtn) {
 //               publishStagingBtn.addEventListener('click', async () => {
 //                 const domain = (
@@ -1486,31 +1459,26 @@ export default function GrapesEditor({
 //                   })
 //                   return
 //                 }
-
 //                 try {
 //                   // Show loading state
 //                   const viewStagingBtn = document.querySelector(
 //                     '#preview-staging-btn'
 //                   ) as HTMLButtonElement
 //                   const loader = document.querySelector('#staging-loader')
-
 //                   if (viewStagingBtn && loader) {
 //                     viewStagingBtn.disabled = true
 //                     loader.classList.remove('hidden')
 //                     viewStagingBtn.style.opacity = '0.5'
 //                   }
-
 //                   // Log publishing data
 //                   console.log(
 //                     'Publishing with siteId:',
 //                     landingPageDetails.siteId
 //                   )
-
 //                   toast({
 //                     description: 'Publishing to staging...',
 //                     duration: 3000
 //                   })
-
 //                   // Single API call that handles everything
 //                   const response = await landingPageService.publishTemplate({
 //                     landingPageId: landingPageDetails.landingPageId,
@@ -1518,7 +1486,6 @@ export default function GrapesEditor({
 //                     siteId: landingPageDetails.siteId,
 //                     name: landingPageDetails.name
 //                   })
-
 //                   // if (response?.url?.cloudfrontUrl) {
 //                   //   setPublishedUrl(response.url.cloudfrontUrl)
 //                   //   await updateMotomoSite(
@@ -1543,18 +1510,14 @@ export default function GrapesEditor({
 //                   //     duration: 3000
 //                   //   })
 //                   // }
-
 //                   console.log('Publish response:', response)
-
 //                   // Store both URLs
 //                   // setPublishedUrls({
-
 //                   // Store URLs in the ref instead of state
 //                   publishedUrlsRef.current = {
 //                     url: response.url || null,
 //                     utmUrl: response.utmUrl || null
 //                   }
-
 //                   // Update Matomo and create heatmap with the base URL
 //                   await updateMotomoSite(
 //                     landingPageDetails.siteId,
@@ -1562,18 +1525,15 @@ export default function GrapesEditor({
 //                     'UTC',
 //                     response.url
 //                   )
-
 //                   const createHeatMapResponse = await createHeatMap(
 //                     landingPageDetails.siteId,
 //                     landingPageDetails.name,
 //                     response.url
 //                   )
-
 //                   await AddIdHsrToLandingPage(
 //                     landingPageDetails.landingPageId,
 //                     createHeatMapResponse?.idSiteHsr || -1
 //                   )
-
 //                   toast({
 //                     description: 'Successfully published to staging',
 //                     duration: 3000
@@ -1604,13 +1564,11 @@ export default function GrapesEditor({
 //                 }
 //               })
 //             }
-
 //             if (viewStagingBtn) {
 //               viewStagingBtn.addEventListener('click', () => {
 //                 const domain = (
 //                   document.querySelector('#staging-domain') as HTMLInputElement
 //                 )?.value
-
 //                 if (!domain) {
 //                   toast({
 //                     variant: 'destructive',
@@ -1619,7 +1577,6 @@ export default function GrapesEditor({
 //                   })
 //                   return
 //                 }
-
 //                 //Custom URL takes too long to open, for now we will
 //                 // expose cloudfront url for demonstration purposes
 //                 // // const customUrl = `https://${domain.trim()}-1.app.
@@ -1631,13 +1588,11 @@ export default function GrapesEditor({
 //                 // window.open(customUrl, '_blank')?.focus()
 //                 // Log available URLs from the ref
 //                 console.log('Available URLs:', publishedUrlsRef.current)
-
 //                 //  // Log available URLs
 //                 //  console.log('Available URLs:', {
 //                 //   utmUrl: publishedUrls.utmUrl,
 //                 //   baseUrl: publishedUrls.url
 //                 // })
-
 //                 // // Open UTM URL if available, otherwise use base URL
 //                 // const urlToOpen = publishedUrls.utmUrl ||
 //                 // publishedUrls.url
@@ -1645,7 +1600,6 @@ export default function GrapesEditor({
 //                 const urlToOpen =
 //                   publishedUrlsRef.current.utmUrl ||
 //                   publishedUrlsRef.current.url
-
 //                 if (!urlToOpen) {
 //                   toast({
 //                     variant: 'destructive',
@@ -1655,7 +1609,6 @@ export default function GrapesEditor({
 //                   })
 //                   return
 //                 }
-
 //                 window.open(urlToOpen, '_blank')?.focus()
 //               })
 //             }
@@ -1673,25 +1626,20 @@ export default function GrapesEditor({
 //         },
 //         active: false
 //       })
-
 //       // Setup autosave to database only
 //       const autoSave = debounce(async () => {
 //         if (!editorRef.current) return
-
 //         try {
 //           console.log('Autosaving started...')
 //           const projectData =
 //             editorRef.current.getProjectData() as GrapesProjectData
-
 //           // Get current UTM params from landingPageDetails
 //           const currentUtmParams = landingPageDetails.utmParams
-
 //           const saveResult = await saveLandingPage(
 //             landingPageId,
 //             projectData,
 //             currentUtmParams
 //           )
-
 //           if (saveResult.success && saveResult.data) {
 //             console.log('Autosave completed successfully')
 //             // Update local state if UTM params changed
@@ -1705,7 +1653,6 @@ export default function GrapesEditor({
 //           console.error('Error autosaving:', error)
 //         }
 //       }, 3000)
-
 //       editorRef.current.on(
 //         'component:update component:add component:remove',
 //         // component => {
@@ -1718,7 +1665,6 @@ export default function GrapesEditor({
 //         // }
 //         () => autoSave()
 //       )
-
 //       // Add the Save button
 //       editorRef.current.Panels.addButton('options', [
 //         {
@@ -1732,24 +1678,20 @@ export default function GrapesEditor({
 //             try {
 //               const btn = editor.Panels.getButton('options', 'save-button')
 //               btn?.set('active', true)
-
 //               console.log('Manual save started...')
 //               const projectData = editor.getProjectData() as GrapesProjectData
 //               console.log('Project data prepared for manual save')
-
 //               const saveResult = await saveLandingPage(
 //                 landingPageId,
 //                 projectData,
 //                 landingPageDetails.utmParams
 //               )
 //               console.log('Save operation completed, checking result...')
-
 //               if (saveResult.success && saveResult.data) {
 //                 console.log('Manual save successful:', {
 //                   landingPageId,
 //                   utmParams: saveResult.data.utmParams
 //                 })
-
 //                 // Update local state if UTM params changed
 //                 if (
 //                   saveResult.data.utmParams !== landingPageDetails.utmParams
@@ -1757,7 +1699,6 @@ export default function GrapesEditor({
 //                   landingPageDetails.utmParams = saveResult.data.utmParams
 //                   console.log('UTM params updated in local state')
 //                 }
-
 //                 toast({
 //                   title: 'Success',
 //                   description: 'Page saved successfully!',
@@ -1768,7 +1709,6 @@ export default function GrapesEditor({
 //                 console.error('Manual save failed with result:', saveResult)
 //                 throw new Error('Failed to save page')
 //               }
-
 //               setTimeout(() => {
 //                 btn?.set('active', false)
 //                 console.log('Save button state reset')
@@ -1803,9 +1743,7 @@ export default function GrapesEditor({
 //           active: false
 //         }
 //       ])
-
 //       const editor = editorRef.current
-
 //       // Remove object-cover class from all images when components are loaded
 //       editor.on('component:loaded', component => {
 //         if (component.get('type') === 'image') {
@@ -1815,7 +1753,6 @@ export default function GrapesEditor({
 //           component.addClass('object-contain')
 //         }
 //       })
-
 //       // Also handle new components being added
 //       editor.on('component:add', component => {
 //         if (component.get('type') === 'image') {
@@ -1825,7 +1762,6 @@ export default function GrapesEditor({
 //           component.addClass('object-contain')
 //         }
 //       })
-
 //       // Update the CSS to ensure proper image fitting
 //       editor.Canvas.getDocument().head.insertAdjacentHTML(
 //         'beforeend',
@@ -1840,7 +1776,6 @@ export default function GrapesEditor({
 //         `
 //       )
 //     }
-
 //     // Cleanup
 //     return () => {
 //       console.log('Cleaning up editor for landing page:', landingPageId)
@@ -1850,7 +1785,6 @@ export default function GrapesEditor({
 //       }
 //     }
 //   }, [landingPageId, landingPageDetails, createEnhancedContent])
-
 //   return (
 //     <div className='h-full w-full'>
 //       <div id='gjs' className='h-full w-full' />
