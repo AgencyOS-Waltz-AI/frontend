@@ -19,7 +19,6 @@
 'use server'
 
 import prisma from '@/prisma/prisma-client'
-import { syncFunnelData } from '@/utils/funnel-utils'
 import { Prisma } from '@prisma/client'
 
 // Define the type that matches GrapesJS's ProjectData structure
@@ -76,18 +75,6 @@ export async function saveLandingPage(
       },
       data: updateData
     })
-
-     // Sync funnel data if URL is set
-     if (updatedPage.url) {
-      try {
-        await syncFunnelData(landingPageId)
-        console.log('Funnel data synced successfully')
-      } catch (syncError) {
-        console.error('Error syncing funnel data:', syncError)
-        // Don't throw the error to prevent blocking the save operation
-      }
-    }
-
 
     console.log('Updated landing page:', {
       id: updatedPage.landingPageId,
