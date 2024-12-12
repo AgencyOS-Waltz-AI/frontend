@@ -489,6 +489,7 @@ export default function GrapesEditor({
           }
         }
       })
+
       // Assign unique class names to new components
       editorRef.current.on('component:add', component => {
         const uniqueClass = `custom-class-${uuid()}`
@@ -1002,7 +1003,6 @@ export default function GrapesEditor({
     </div>
   )
 }
-
 
 // 'use client'
 // import React, { useEffect, useRef, useCallback } from 'react'

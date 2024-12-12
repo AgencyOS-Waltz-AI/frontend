@@ -299,7 +299,7 @@ export const simpleTemplateDark = {
  
  <!-- Mobile arrows (shown only on mobile, positioned at bottom) -->
 
-<div class="sm:hidden flex justify-center gap-4 mt-8"">
+<div class="sm:hidden flex justify-center gap-4 mt-8">
   <button class="ml-4 w-12 h-12 rounded-full bg-black text-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
       ←
   </button>
