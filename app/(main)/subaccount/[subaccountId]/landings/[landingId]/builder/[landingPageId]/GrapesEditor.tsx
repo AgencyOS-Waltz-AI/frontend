@@ -25,6 +25,7 @@ import { createHeatMap, updateMotomoSite } from '@/lib/services'
 import { AddIdHsrToLandingPage } from '@/lib/queries'
 import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
 import { useRouter } from 'next/navigation'
+import { syncFunnelData } from '@/utils/funnel-utils'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -54,13 +55,6 @@ interface Page {
   type: string
   frames: PageFrame[]
 }
-
-// interface ProjectData {
-//   pages?: Page[]
-//   components?: unknown[]
-//   styles?: unknown[]
-//   assets?: unknown[]
-// }
 
 export default function GrapesEditor({
   landingPageId,
@@ -202,8 +196,8 @@ export default function GrapesEditor({
             // Clear undo stack and mark as saved
             editorRef.current.UndoManager.clear()
             editorRef.current.StorageManager.store({
-              data: editorRef.current.getProjectData(),
-              options: { silent: true }
+            data: editorRef.current.getProjectData(),
+            options: { silent: true }
             })
 
             toast({
@@ -835,10 +829,7 @@ export default function GrapesEditor({
 
         try {
           console.log('Autosaving started...')
-          const projectData =
-            editorRef.current.getProjectData() as GrapesProjectData
-
-          // Use current UTM params from landingPageDetails
+          const projectData = editorRef.current.getProjectData() as GrapesProjectData
           const currentUtmParams = landingPageDetails.utmParams
 
           console.log('Autosaving with UTM params:', currentUtmParams)
@@ -848,6 +839,17 @@ export default function GrapesEditor({
             projectData,
             currentUtmParams
           )
+
+          // Sync funnel data if URL is set
+          if (landingPageDetails.url) {
+            try {
+              await syncFunnelData(landingPageId)
+              console.log('Funnel data synced successfully')
+            } catch (syncError) {
+              console.error('Error syncing funnel data:', syncError)
+            }
+          }
+
           console.log('Autosave result:', saveResult)
         } catch (error) {
           console.error('Error autosaving:', error)
@@ -855,7 +857,7 @@ export default function GrapesEditor({
       }, 3000)
 
       editorRef.current.on(
-        'component:update component:add component:remove',
+        //'component:update component:add component:remove',
         // component => {
         //   console.log('Editor change detected:', {
         //     type: component.get('type'),
@@ -864,6 +866,7 @@ export default function GrapesEditor({
         //   })
         //   autoSave()
         // }
+        'component:update component:add component:remove component:drag:end',
         () => autoSave()
       )
 
@@ -981,6 +984,34 @@ export default function GrapesEditor({
       )
     }
 
+    //   // TO GET THE ORDER OF THE COMPONENTS AKA SECTIONS
+    //   // Add event listeners for GrapesJS drag-drop events
+    //   editor.on('component:drag:end', async () => {
+    //     const projectData = editor.getProjectData() as GrapesProjectData;
+        
+    //     // Update the landing page content
+    //     await updateLandingPageContent(landingPageId, projectData);
+    //   });
+
+    //   async function updateLandingPageContent(
+    //     landingPageId: string, 
+    //     content: GrapesProjectData
+    //   ) {
+    //     try {
+    //       await prisma.landingPage.update({
+    //         where: { 
+    //           landingPageId
+    //         },
+    //         data: {
+    //           content: content as Prisma.InputJsonValue
+    //         },
+    //       });
+    //     } catch (error) {
+    //       console.error('Error updating landing page content:', error);
+    //     }
+    //   }
+    // }
+
     // Cleanup
     return () => {
       console.log('Cleaning up editor for landing page:', landingPageId)
@@ -1002,8 +1033,6 @@ export default function GrapesEditor({
     </div>
   )
 }
-
-
 // 'use client'
 // import React, { useEffect, useRef, useCallback } from 'react'
 // import type { BlockProperties, Editor } from 'grapesjs'
@@ -1791,3 +1820,4 @@ export default function GrapesEditor({
 //     </div>
 //   )
 // }
+

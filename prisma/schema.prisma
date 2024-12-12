@@ -394,6 +394,7 @@ model Section {
   pageId             String
   sectionName        String
   sectionDescription String
+  order              Int              @default(-1)
   contentJson        Json
   status             Boolean
   createdAt          DateTime         @default(now())
