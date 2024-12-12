@@ -12,11 +12,10 @@ export const SaasTemplate = {
     <div class="flex items-center space-x-8">
       <div class="flex items-center space-x-2">
         <img 
-          src="/waltz-logo.png" 
+          src="/images/SaasLogo.svg" 
           alt="Waltz AI Logo" 
           class="h-8"
         />
-       
       </div>
       <nav class="hidden md:flex space-x-6">
         <a href="#features" class="text-sm text-gray-600">Features</a>
@@ -26,29 +25,79 @@ export const SaasTemplate = {
       </nav>
     </div>
     <div class="flex items-center space-x-4">
-      <div class="flex space-x-2">
-        
-      </div>
-      <div class="flex space-x-2">
-        <img src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" 
+      <!-- App Store Buttons - Hidden on Mobile -->
+      <div class="hidden md:flex space-x-2">
+        <img src="/images/googlePlay.svg" 
              alt="Get it on Google Play" 
              class="h-8" />
         <img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-example-preferred.png" 
              alt="Download on the App Store" 
              class="h-8" />
       </div>
+      
+      <!-- Mobile Menu Button -->
+      <div class="md:hidden">
+      <div
+     data-gjs-type="toggle-menu"
+    role="button"
+    class="p-2 cursor-pointer"
+      aria-label="Toggle Menu"
+    
+  >
+    <svg 
+      xmlns="http://www.w3.org/2000/svg" 
+      width="24" 
+      height="24" 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      stroke-width="2" 
+      stroke-linecap="round" 
+      stroke-linejoin="round" 
+      class="w-6 h-6"
+    >
+      <line x1="4" x2="20" y1="12" y2="12"/>
+      <line x1="4" x2="20" y1="6" y2="6"/>
+      <line x1="4" x2="20" y1="18" y2="18"/>
+    </svg>
+  </div>
+  </div>
+      
+    </div>
+  </div>
+
+  <!-- Mobile Menu (Initially Hidden) -->
+  <div class="hidden md:hidden w-full bg-white border-t" id="mobile-menu">
+    <div class="container mx-auto px-4 py-4">
+      <nav class="flex flex-col space-y-4">
+        <a href="#features" class="text-sm text-gray-600">Features</a>
+        <a href="#pricing" class="text-sm text-gray-600">Pricing</a>
+        <a href="#careers" class="text-sm text-gray-600">Careers</a>
+        <a href="#help" class="text-sm text-gray-600">Help</a>
+        <!-- App Store Buttons in Mobile Menu -->
+        <div class="flex space-x-2 pt-4">
+          <img src="/images/googlePlay.svg" 
+               alt="Get it on Google Play" 
+               class="h-8" />
+          <img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-example-preferred.png" 
+               alt="Download on the App Store" 
+               class="h-8" />
+        </div>
+      </nav>
     </div>
   </div>
 </header>
 
-<!-- Hero Section -->
 
+
+<!-- Hero Section -->
 <section class="relative pt-16 pb-16 px-4 bg-white">
   <div class="container mx-auto">
-    <div class="flex flex-col lg:flex-row items-center justify-between">
+    <!-- Desktop Layout -->
+    <div class="hidden lg:flex flex-row items-center justify-between">
       <!-- Text Content -->
       <div class="lg:w-1/2 space-y-6 max-w-2xl">
-        <h1 class="text-6xl  font-bold  text-[#1E293B]">
+        <h1 class="text-6xl font-bold text-[#1E293B]">
           The easiest way to<br/> manage projects
         </h1>
         <p class="text-lg text-gray-600 max-w-xl">
@@ -65,12 +114,43 @@ export const SaasTemplate = {
         </div>
       </div>
 
-      <!-- Mobile Image -->
-      <div class="lg:w-1/2 absolute right-0 top-20 lg:relative lg:top-0">
+      <!-- Desktop Image -->
+      <div class="lg:w-1/2 relative">
         <img 
-          src="/iphone-mockup.png" 
+          src="/images/Mobile.svg" 
           alt="iPhone Mockup" 
           class="w-full max-w-md ml-auto"
+        />
+      </div>
+    </div>
+
+    <!-- Mobile/Tablet Layout -->
+    <div class="lg:hidden flex flex-col">
+      <!-- Text Content -->
+      <div class="space-y-4 text-center mb-8">
+        <h1 class="text-4xl md:text-5xl font-bold text-[#1E293B]">
+          The easiest way to manage projects
+        </h1>
+        <p class="text-base md:text-lg text-gray-600 max-w-xl mx-auto">
+          From the small stuff to the big picture, organizes the work so teams know 
+          what to do, why it matters, and how to get it done.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center space-y-3 sm:space-y-0 sm:space-x-4 mt-6">
+          <button class="bg-[#4B6BFB] bg-blue-700 text-white px-6 py-3 rounded-lg w-full sm:w-auto">
+            Get Started
+          </button>
+          <button class="text-blue-700 px-6 py-3 rounded-lg hover:bg-gray-100 w-full sm:w-auto">
+            Watch Video
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Image -->
+      <div class="relative mt-8">
+        <img 
+          src="/images/Mobile.svg" 
+          alt="iPhone Mockup" 
+          class="w-full max-w-[280px] mx-auto"
         />
       </div>
     </div>
@@ -86,32 +166,32 @@ export const SaasTemplate = {
   <div class="w-full h-[1px] bg-gray-200 mb-16"></div>
     <div class="flex flex-wrap justify-center items-center gap-10">
       <img 
-        src="/airbnb-logo.png" 
+        src="/images/Airbnb.svg" 
         alt="airbnb logo" 
         class="h-8 "
       />
       <img 
-        src="/hubspot-logo.png" 
+        src="/images/Hubspot.svg" 
         alt="hubspot logo" 
         class="h-8 "
       />
       <img 
-        src="/google-logo.png" 
+        src="/images/Google.svg" 
         alt="google logo" 
         class="h-8 "
       />
       <img 
-        src="/microsoft-logo.png" 
+        src="/images/Microsoft.svg" 
         alt="microsoft logo" 
         class="h-8 "
       />
       <img 
-        src="/walmart-logo.png" 
+        src="/images/Walmart.svg" 
         alt="walmart logo" 
         class="h-8 "
       />
       <img 
-        src="/fedex-logo.png" 
+        src="/images/FedEx.svg" 
         alt="fedex logo" 
         class="h-8"
       />
@@ -122,7 +202,7 @@ export const SaasTemplate = {
 
 
 
-
+<!-- Tailor Made Features -->
 
 <section class="py-20">
   <div class="container mx-auto px-4">
@@ -138,7 +218,7 @@ export const SaasTemplate = {
       <!-- Feature 1 -->
       <div class="p-6 text-center rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow">
         <img 
-          src="/robust-workflow-icon.png" 
+          src="/images/Robust.svg" 
           alt="Robust workflow" 
           class="w-10 h-10 mx-auto mb-6"
         />
@@ -151,7 +231,7 @@ export const SaasTemplate = {
       <!-- Feature 2 -->
       <div class="p-6 text-center rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow">
         <img 
-          src="/robust-workflow-icon.png" 
+         src="/images/Robust.svg" 
           alt="Robust workflow" 
           class="w-10 h-10 mx-auto mb-6"
         />
@@ -164,7 +244,7 @@ export const SaasTemplate = {
       <!-- Feature 3 -->
       <div class="p-6 text-center rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow">
         <img 
-          src="/robust-workflow-icon.png" 
+          src="/images/Robust.svg"  
           alt="Robust workflow" 
           class="w-10 h-10 mx-auto mb-6"
         />
@@ -177,7 +257,7 @@ export const SaasTemplate = {
       <!-- Feature 4 -->
       <div class="p-6 text-center rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow">
         <img 
-          src="/robust-workflow-icon.png" 
+          src="/images/Robust.svg"  
           alt="Robust workflow" 
           class="w-10 h-10 mx-auto mb-6"
         />
@@ -190,7 +270,7 @@ export const SaasTemplate = {
       <!-- Feature 5 -->
       <div class="p-6 text-center rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow">
         <img 
-          src="/robust-workflow-icon.png" 
+       src="/images/Robust.svg" 
           alt="Robust workflow" 
           class="w-10 h-10 mx-auto mb-6"
         />
@@ -203,7 +283,7 @@ export const SaasTemplate = {
       <!-- Feature 6 -->
       <div class="p-6 text-center rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow">
         <img 
-          src="/robust-workflow-icon.png" 
+          src="/images/Robust.svg" 
           alt="Robust workflow" 
           class="w-10 h-10 mx-auto mb-6"
         />
@@ -221,93 +301,105 @@ export const SaasTemplate = {
 
 
 
-<section class="py-20 bg-gray-50">
-  <div class="container mx-auto px-4">
-    <div class="max-w-4xl mx-auto">
-      <h2 class="text-4xl font-bold mb-2">Real Stories from Real Customers</h2>
-      <p class="text-gray-600 mb-12">Get inspired by these stories.</p>
 
-      <div class="grid md:grid-cols-2 gap-6">
-        <!-- Testimonial 1 -->
-        <div class="p-6 bg-blue-600 rounded-lg text-white">
-          <img 
-            src="/hubspot-logo-white.png" 
-            alt="hubspot logo" 
-            class="h-8 mb-4"
-          />
-          <p class="text-lg mb-4">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Auctor neque sed imperdiet nibh lectus feugiat nunc sem.
-          </p>
-          <div>
-            <p class="font-semibold">Leslie Alexander</p>
-            <p class="text-blue-200">Vice President, GoPro</p>
-          </div>
-        </div>
 
-        <!-- Testimonial 2 -->
-        <div class="p-6 bg-blue-600 rounded-lg text-white">
-          <img 
-            src="/airbnb-logo-white.png" 
-            alt="airbnb logo" 
-            class="h-8 mb-4"
-          />
-          <p class="text-lg mb-4">
-            I used Waltz AI and created a landing page for my startup within a week. The Waltz AI is simple and highly intuitive, so anyone can use it.
-          </p>
-          <div>
-            <p class="font-semibold">Jane Cooper</p>
-            <p class="text-blue-200">CEO, Airbnb</p>
-          </div>
-        </div>
-
-        <!-- Testimonial 3 -->
-        <div class="p-6 bg-blue-600 rounded-lg text-white">
-          <img 
-            src="/strapi-logo-white.png" 
-            alt="strapi logo" 
-            class="h-8 mb-4"
-          />
-          <p class="text-lg mb-4">
-            Waltz AI saved our time in designing my company page.
-          </p>
-          <div>
-            <p class="font-semibold">Kristin Watson</p>
-            <p class="text-blue-200">Co-Founder, Strapi</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
+<!-- Acheivement -->
 
 <section class="py-20">
   <div class="container mx-auto px-4">
-    <div class="flex flex-col lg:flex-row items-center justify-between">
-      <div class="lg:w-1/3 mb-12 lg:mb-0">
-        <h2 class="text-4xl font-bold mb-4">Our 18 years of achievements</h2>
+    <!-- Desktop Layout -->
+    <div class="hidden lg:flex flex-row items-start justify-between">
+      <!-- Left side text -->
+      <div class="lg:w-1/3">
+        <h2 class="text-5xl font-bold leading-tight mb-4">Our 18 years of achievements</h2>
         <p class="text-gray-600">With our super powers we have reached this</p>
       </div>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-8">
+
+      <!-- Right side stats -->
+      <div class="grid grid-cols-2 gap-x-16 gap-y-8 lg:w-2/3">
+        <!-- Stats (same as original for desktop) -->
+        <div class="flex items-center gap-4">
+          <img src="/images/Robust.svg" alt="Downloads icon" class="w-8 h-8"/>
+          <div>
+            <div class="text-3xl font-bold mb-1">10,000+</div>
+            <div class="text-gray-600">Downloads per day</div>
+          </div>
+        </div>
+
+
+          <div class="flex items-center gap-4">
+          <img src="/images/Robust.svg" alt="Users icon" class="w-8 h-8"/>
+          <div>
+            <div class="text-3xl font-bold mb-1">2 Million</div>
+            <div class="text-gray-600">Users</div>
+          </div>
+        </div>
+
+
+         <div class="flex items-center gap-4">
+          <img src="/images/Robust.svg" alt="Clients icon" class="w-8 h-8"/>
+          <div>
+            <div class="text-3xl font-bold mb-1">500+</div>
+            <div class="text-gray-600">Clients</div>
+          </div>
+        </div>
+
+         <div class="flex items-center gap-4">
+          <img src="/images/Robust.svg" alt="Countries icon" class="w-8 h-8"/>
+          <div>
+            <div class="text-3xl font-bold mb-1">140</div>
+            <div class="text-gray-600">Countries</div>
+          </div>
+        </div>
+        
+        
+      </div>
+    </div>
+
+    <!-- Tablet/Mobile Layout -->
+    <div class="lg:hidden">
+      <!-- Header -->
+      <div class="mb-12">
+        <h2 class="text-4xl font-bold leading-tight mb-4">Our 18 years of achievements</h2>
+        <p class="text-gray-600">With our super powers we have reached this</p>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid md:grid-cols-2 grid-cols-1 gap-8">
         <!-- Stat 1 -->
-        <div class="text-center">
-          <div class="text-3xl font-bold mb-2">10,000+</div>
-          <div class="text-gray-600">Downloads per day</div>
+        <div class="flex items-center gap-4">
+          <img src="/images/Robust.svg" alt="Downloads icon" class="w-8 h-8"/>
+          <div>
+            <div class="text-3xl font-bold mb-1">10,000+</div>
+            <div class="text-gray-600">Downloads per day</div>
+          </div>
         </div>
+
         <!-- Stat 2 -->
-        <div class="text-center">
-          <div class="text-3xl font-bold mb-2">2 Million</div>
-          <div class="text-gray-600">Users</div>
+        <div class="flex items-center gap-4">
+          <img src="/images/Robust.svg" alt="Users icon" class="w-8 h-8"/>
+          <div>
+            <div class="text-3xl font-bold mb-1">2 Million</div>
+            <div class="text-gray-600">Users</div>
+          </div>
         </div>
+
         <!-- Stat 3 -->
-        <div class="text-center">
-          <div class="text-3xl font-bold mb-2">500+</div>
-          <div class="text-gray-600">Clients</div>
+        <div class="flex items-center gap-4">
+          <img src="/images/Robust.svg" alt="Clients icon" class="w-8 h-8"/>
+          <div>
+            <div class="text-3xl font-bold mb-1">500+</div>
+            <div class="text-gray-600">Clients</div>
+          </div>
         </div>
+
         <!-- Stat 4 -->
-        <div class="text-center">
-          <div class="text-3xl font-bold mb-2">140</div>
-          <div class="text-gray-600">Countries</div>
+        <div class="flex items-center gap-4">
+          <img src="/images/Robust.svg" alt="Countries icon" class="w-8 h-8"/>
+          <div>
+            <div class="text-3xl font-bold mb-1">140</div>
+            <div class="text-gray-600">Countries</div>
+          </div>
         </div>
       </div>
     </div>
@@ -315,112 +407,105 @@ export const SaasTemplate = {
 </section>
 
 
+<!--Manage your projects from mobile -->
 
-<section class="py-20 bg-gray-50">
+
+<section class="relative bg-gray-50">
   <div class="container mx-auto px-4">
-    <div class="flex flex-col lg:flex-row items-center justify-between">
+    <div class="flex flex-col lg:flex-row items-center justify-between min-h-[600px]">
       <!-- Text Content -->
-      <div class="lg:w-1/2 mb-12 lg:mb-0">
-        <h2 class="text-4xl font-bold mb-4">Manage all projects from your mobile</h2>
-        <p class="text-gray-600 mb-8">
+      <div class="lg:w-1/2 py-20 lg:pr-20">
+        <h2 class="text-5xl font-bold leading-tight mb-4">
+          Manage all projects from your mobile
+        </h2>
+        <p class="text-gray-600 text-lg mb-8 max-w-xl">
           Download the app to manage your projects, keep track of the progress and complete tasks
           without procrastinating. Stay on track and complete on time!
         </p>
-        <div class="flex space-x-4">
-          <img 
-            src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" 
-            alt="Get it on Google Play" 
-            class="h-12"
-          />
-          <img 
-            src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-example-preferred.png" 
-            alt="Download on the App Store" 
-            class="h-12"
-          />
+        <div class="flex items-center gap-4">
+          <a href="#" class="h-[40px]">
+            <img 
+              src="/images/googlePlay.svg"
+              alt="Get it on Google Play" 
+              class="h-8"
+            />
+          </a>
+          <a href="#" class="h-[40px]">
+            <img 
+              src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-example-preferred.png"
+              alt="Download on the App Store" 
+              class="h-8"
+            />
+          </a>
         </div>
       </div>
+      
       <!-- Image Content -->
-      <div class="lg:w-1/2">
-        <img 
-          src="/mobile-mockup.png" 
-          alt="Mobile mockup" 
-          class="w-full max-w-md mx-auto"
-        />
+      <div class="lg:w-1/2 lg:absolute lg:right-0 lg:top-0 lg:bottom-0 flex items-center justify-center lg:justify-end">
+        <div class="hidden lg:block relative w-full max-w-[560px] h-full">
+          <!-- Phone mockups -->
+          <img 
+            src="/images/DuplicateMobile.svg" 
+            alt="Mobile mockups" 
+            class="w-full h-full  lg:object-cover"
+          />
+        </div>
+
+         <div class="hidden md:block lg:hidden relative w-full max-w-[400px]">
+          <img 
+            src="/images/TabletManage.svg" 
+            alt="Tablet mockup" 
+            class="w-full h-full object-contain"
+          />
+        </div>
+
+        <div class="md:hidden relative w-full max-w-[280px]">
+          <img 
+            src="/images/Mobile.svg" 
+            alt="Mobile mockup" 
+            class="w-full h-full object-contain"
+          />
+        </div>
+
       </div>
     </div>
   </div>
 </section>
 
+
+<!-- Connect Waltz AI -->
 
 <section class="py-20 bg-blue-600 text-white">
   <div class="container mx-auto px-4">
     <div class="flex flex-col lg:flex-row items-center justify-between">
-      <!-- Text Content -->
-      <div class="lg:w-1/2 mb-12 lg:mb-0">
-        <h2 class="text-4xl font-bold mb-4">Easy integrations with 170+ tools</h2>
-        <p class="text-blue-100">
+      <!-- Left Content -->
+      <div class="lg:w-1/2 lg:pr-20">
+        <h2 class="text-5xl font-bold leading-tight mb-6">
+          Easy integrations with 170+ tools
+        </h2>
+        <p class="text-xl text-blue-100">
           Connect Waltz AI with your favourite tools that you use daily and keep things on track.
         </p>
       </div>
-      <!-- Tools Grid -->
-      <div class="lg:w-1/2">
-        <div class="grid grid-cols-3 gap-4">
-          <!-- Tool 1 -->
-          <div class="p-4 bg-white/10 rounded-lg">
-            <img 
-              src="/notion-logo.png" 
-              alt="notion logo" 
-              class="w-10 h-10"
-            />
-          </div>
-          <!-- Tool 2 -->
-          <div class="p-4 bg-white/10 rounded-lg">
-            <img 
-              src="/slack-logo.png" 
-              alt="slack logo" 
-              class="w-10 h-10"
-            />
-          </div>
-          <!-- Tool 3 -->
-          <div class="p-4 bg-white/10 rounded-lg">
-            <img 
-              src="/zapier-logo.png" 
-              alt="zapier logo" 
-              class="w-10 h-10"
-            />
-          </div>
-          <!-- Tool 4 -->
-          <div class="p-4 bg-white/10 rounded-lg">
-            <img 
-              src="/github-logo.png" 
-              alt="github logo" 
-              class="w-10 h-10"
-            />
-          </div>
-          <!-- Tool 5 -->
-          <div class="p-4 bg-white/10 rounded-lg">
-            <img 
-              src="/dropbox-logo.png" 
-              alt="dropbox logo" 
-              class="w-10 h-10"
-            />
-          </div>
-          <!-- Tool 6 -->
-          <div class="p-4 bg-white/10 rounded-lg">
-            <img 
-              src="/mailchimp-logo.png" 
-              alt="mailchimp logo" 
-              class="w-10 h-10"
-            />
-          </div>
-          <!-- Tool 7 -->
-          <div class="p-4 bg-white/10 rounded-lg">
-            <img 
-              src="/intercom-logo.png" 
-              alt="intercom logo" 
-              class="w-10 h-10"
-            />
-          </div>
+
+      <!-- Right Content with Background -->
+      <div class="lg:w-1/2 relative mt-12 lg:mt-0">
+        <!-- Dark Blue Half Circle Background -->
+        <div class="absolute inset-0">
+          <img 
+            src="/images/bgBlue.svg" 
+            alt="background shape" 
+            class="w-full"
+          />
+        </div>
+
+        <!-- Integration Tools Image -->
+        <div class="relative">
+          <img 
+            src="/images/logos.svg" 
+            alt="Integration tools" 
+            class="w-full"
+          />
         </div>
       </div>
     </div>
@@ -428,54 +513,104 @@ export const SaasTemplate = {
 </section>
 
 
-<footer class="py-12 bg-white">
+
+
+<footer class="py-12 bg-white relative">
   <div class="container mx-auto px-4">
-    <!-- Logo and Top Links -->
-    <div class="flex flex-col md:flex-row justify-between items-center mb-8">
-      <!-- Logo Section -->
-      <div class="flex items-center space-x-2 mb-4 md:mb-0">
-        <div class="w-8 h-8 text-blue-600">
-          <!-- Replace with an appropriate SVG or icon for LayoutGrid -->
-          <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="7" height="7"></rect>
-            <rect x="14" y="3" width="7" height="7"></rect>
-            <rect x="3" y="14" width="7" height="7"></rect>
-            <rect x="14" y="14" width="7" height="7"></rect>
-          </svg>
+    <!-- Desktop/Tablet Layout -->
+    <div class="hidden md:flex justify-between">
+      <!-- Left Side Content -->
+      <div class="flex flex-col space-y-8">
+        <img 
+          src="/images/SaasLogo.svg" 
+          alt="Waltz AI" 
+          class="h-8"
+        />
+        <div class="flex space-x-6">
+          <a href="#download" class="text-gray-600">Download Now</a>
+          <a href="#license" class="text-gray-600">License</a>
         </div>
-        <span class="font-semibold text-xl">Waltz AI</span>
+        <div class="flex flex-wrap gap-x-6">
+          <a href="#about" class="text-gray-600">About</a>
+          <a href="#features" class="text-gray-600">Features</a>
+          <a href="#pricing" class="text-gray-600">Pricing</a>
+          <a href="#news" class="text-gray-600">News</a>
+          <a href="#help" class="text-gray-600">Help</a>
+          <a href="#contact" class="text-gray-600">Contact</a>
+        </div>
+        <div class="text-gray-600">
+          © 2024 Waltz AI UI Kit. All rights reserved
+        </div>
       </div>
-      <!-- Top Navigation Links -->
-      <div class="flex space-x-6">
-        <a href="#download" class="text-sm">Download Now</a>
-        <a href="#license" class="text-sm">License</a>
+
+      <!-- Right Side Content -->
+      <div class="flex flex-col items-end">
+        <p class="mb-2">Get the App</p>
+        <div class="flex flex-col space-y-2">
+          <img 
+            src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-example-preferred.png"
+            alt="Download on the App Store" 
+            class="h-8"
+          />
+          <img 
+            src="/images/googlePlay.svg"
+            alt="Get it on Google Play" 
+            class="h-8"
+          />
+        </div>
       </div>
     </div>
-    <!-- Bottom Links and Copyright -->
-    <div class="flex flex-col md:flex-row justify-between items-center">
-      <!-- Bottom Navigation Links -->
-      <div class="flex space-x-6 mb-4 md:mb-0">
-        <a href="#about" class="text-sm">About</a>
-        <a href="#features" class="text-sm">Features</a>
-        <a href="#pricing" class="text-sm">Pricing</a>
-        <a href="#news" class="text-sm">News</a>
-        <a href="#help" class="text-sm">Help</a>
-        <a href="#contact" class="text-sm">Contact</a>
+
+    <!-- Mobile Layout -->
+    <div class="md:hidden flex flex-col space-y-8">
+      <!-- Logo -->
+      <img 
+        src="/images/SaasLogo.svg" 
+        alt="Waltz AI" 
+        class="h-8"
+      />
+
+      <!-- Primary Links -->
+      <div class="flex space-x-6">
+        <a href="#download" class="text-gray-600">Download Now</a>
+        <a href="#license" class="text-gray-600">License</a>
       </div>
+
+      <!-- Navigation Links -->
+      <div class="flex flex-col space-y-4">
+        <a href="#about" class="text-gray-600">About</a>
+        <a href="#features" class="text-gray-600">Features</a>
+        <a href="#pricing" class="text-gray-600">Pricing</a>
+        <a href="#news" class="text-gray-600">News</a>
+        <a href="#help" class="text-gray-600">Help</a>
+        <a href="#contact" class="text-gray-600">Contact</a>
+      </div>
+
       <!-- Copyright -->
-      <div class="text-sm text-gray-600">
+      <div class="text-gray-600">
         © 2024 Waltz AI UI Kit. All rights reserved
+      </div>
+
+      <!-- App Store Links -->
+      <div class="space-y-4">
+        <p class="text-gray-800 font-medium">Get the App</p>
+        <div class="flex flex-col space-y-3">
+          <img 
+            src="/images/googlePlay.svg"
+            alt="Download on the App Store" 
+            class="h-8"
+          />
+          <img 
+            src="/images/googlePlay.svg"
+            alt="Get it on Google Play" 
+            class="h-8"
+          />
+        </div>
       </div>
     </div>
   </div>
 </footer>
-
-
-
-
-
    
-  
     `,
   attributes: { class: 'fa fa-file-o' }
 }

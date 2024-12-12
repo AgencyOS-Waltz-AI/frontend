@@ -920,41 +920,41 @@ export default function GrapesEditor({
         }
       ])
 
-      const editor = editorRef.current
+      // const editor = editorRef.current
 
-      // Remove object-cover class from all images when components are loaded
-      editor.on('component:loaded', component => {
-        if (component.get('type') === 'image') {
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
-          const classes = component.getClasses()
-          component.removeClass('object-cover')
-          component.addClass('object-contain')
-        }
-      })
+      // // Remove object-cover class from all images when components are loaded
+      // editor.on('component:loaded', component => {
+      //   if (component.get('type') === 'image') {
+      //     // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      //     const classes = component.getClasses()
+      //     component.removeClass('object-cover')
+      //     component.addClass('object-contain')
+      //   }
+      // })
 
       // Also handle new components being added
-      editor.on('component:add', component => {
-        if (component.get('type') === 'image') {
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
-          const classes = component.getClasses()
-          component.removeClass('object-cover')
-          component.addClass('object-contain')
-        }
-      })
+      // editor.on('component:add', component => {
+      //   if (component.get('type') === 'image') {
+      //     // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      //     const classes = component.getClasses()
+      //     component.removeClass('object-cover')
+      //     component.addClass('object-contain')
+      //   }
+      // })
 
       // Update the CSS to ensure proper image fitting
-      editor.Canvas.getDocument().head.insertAdjacentHTML(
-        'beforeend',
-        `
-        <style>
-          img.object-contain {
-            object-fit: contain !important;
-            width: 100%;
-            height: 100%;
-          }
-        </style>
-        `
-      )
+      // editor.Canvas.getDocument().head.insertAdjacentHTML(
+      //   'beforeend',
+      //   `
+      //   <style>
+      //     img.object-contain {
+      //       object-fit: contain !important;
+      //       width: 100%;
+      //       height: 100%;
+      //     }
+      //   </style>
+      //   `
+      // )
     }
 
     // Cleanup
