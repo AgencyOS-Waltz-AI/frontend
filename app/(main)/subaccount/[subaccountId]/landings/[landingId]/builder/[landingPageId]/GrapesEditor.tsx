@@ -1,7 +1,7 @@
 'use client'
 // import type { BlockProperties, Component, Editor } from 'grapesjs'
 import React, { useEffect, useRef, useCallback, useState } from 'react'
-import type { BlockProperties, Component, Editor } from 'grapesjs'
+import type { BlockProperties, Editor } from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
@@ -62,16 +62,16 @@ interface Page {
 //   styles?: unknown[]
 //   assets?: unknown[]
 // }
-type mode = "dark" | 'light';
-let currentMode: mode = "light";
-let componentId = '';
+type mode = 'dark' | 'light'
+let currentMode: mode = 'light'
+let componentId = ''
 export default function GrapesEditor({
   landingPageId,
   landingPageDetails,
   subaccountId,
   landingId
 }: GrapesEditorProps) {
-  const editorRef = useRef<Editor | null>(null);
+  const editorRef = useRef<Editor | null>(null)
   const [isLoadingNewTheme, setisLoadingNewTheme] = useState(false)
   // Create a ref to store the URLs that can be accessed by event listeners
   const publishedUrlsRef = useRef<{
@@ -260,40 +260,46 @@ export default function GrapesEditor({
 
   const windowEventListener = (e: MessageEvent) => {
     if (e.origin === window.location.origin && e?.data?.componentId) {
-      if (!editorRef.current) return;
+      if (!editorRef.current) return
 
-      const editor = editorRef.current;
-      setisLoadingNewTheme(true);
-      console.log("Clearing editor content...");
+      const editor = editorRef.current
+      setisLoadingNewTheme(true)
+      console.log('Clearing editor content...', e.data.componentId)
 
       // Clear existing components properly
-      editor.Components.clear();
-      editor.Styles.clear();
+      editor.Components.clear()
+      editor.Styles.clear()
 
-      const blockManager = editor.BlockManager;
-      const targetTemplate = currentMode === "light" ? componentId + '-dark' : componentId?.split("-dark")[0];
+      const blockManager = editor.BlockManager
+      const targetTemplate =
+        currentMode === 'light'
+          ? componentId + '-dark'
+          : componentId?.split('-dark')[0]
 
-      const block = blockManager.get(targetTemplate);
+      const block = blockManager.get(targetTemplate)
       if (block) {
-        console.log(`Adding ${targetTemplate} components...`);
+        console.log(`Adding ${targetTemplate} components...`)
         // Wrap in try-catch for better error handling
         try {
           // Remove setTimeout to avoid potential timing issues
-          editor.addComponents(block.get('content'));
-          componentId = block.get("id") || componentId;
-          console.log(`Successfully added ${targetTemplate} components`);
-          setisLoadingNewTheme(false);
+          editor.addComponents(block.get('content'))
+          componentId = block.get('id') || componentId
+          console.log(`Successfully added ${targetTemplate} components`)
+          setisLoadingNewTheme(false)
         } catch (error) {
-          setisLoadingNewTheme(false);
-          console.error(`Error adding components from ${targetTemplate}:`, error);
+          setisLoadingNewTheme(false)
+          console.error(
+            `Error adding components from ${targetTemplate}:`,
+            error
+          )
         }
       } else {
-        console.warn(`Template block '${targetTemplate}' not found`);
+        console.warn(`Template block '${targetTemplate}' not found`)
       }
 
       // Toggle mode after successful template change
-      currentMode = currentMode === "dark" ? "light" : "dark";
-      console.log(`Switched to ${currentMode} mode`);
+      currentMode = currentMode === 'dark' ? 'light' : 'dark'
+      console.log(`Switched to ${currentMode} mode`)
     }
   }
 
@@ -524,19 +530,21 @@ export default function GrapesEditor({
                 // const event = new CustomEvent('theme-toggle', {
                 //   detail: { componentId: this.getAttribute('id') }
                 // });
-                window.parent.postMessage({ componentId: this.getAttribute('id') });
-              };
-          
+                window.parent.postMessage({
+                  componentId: this.getAttribute('id')
+                })
+              }
+
               // Remove any existing listeners first to prevent duplicates
-              const el = this;
-              el.removeEventListener('click', toggleTheme);
-              el.addEventListener('click', toggleTheme);
-            },
+              const el = this
+              el.removeEventListener('click', toggleTheme)
+              el.addEventListener('click', toggleTheme)
+            }
           }
         }
       })
 
-      window.addEventListener('message', windowEventListener);
+      window.addEventListener('message', windowEventListener)
 
       editorRef.current.DomComponents.addType('toggle-menu', {
         isComponent: function (el) {
@@ -580,9 +588,9 @@ export default function GrapesEditor({
         })
       })
 
-      editorRef.current.on('block:drag:stop', (component) => {
-        componentId = component?.ccid;
-        currentMode = component?.ccid?.includes("-dark") ? 'dark' : 'light';
+      editorRef.current.on('block:drag:stop', component => {
+        componentId = component?.ccid
+        currentMode = component?.ccid?.includes('-dark') ? 'dark' : 'light'
       })
 
       // Create and add the publish panel content
@@ -1067,7 +1075,7 @@ export default function GrapesEditor({
         editorRef.current.destroy()
         editorRef.current = null
       }
-      window.removeEventListener("message", windowEventListener)
+      window.removeEventListener('message', windowEventListener)
     }
   }, [
     landingPageId,
@@ -1078,10 +1086,12 @@ export default function GrapesEditor({
 
   return (
     <>
-      {isLoadingNewTheme && <div className='absolute h-full w-full bg-slate-700 opacity-50 inset-0 flex items-center justify-center z-50'>
+      {isLoadingNewTheme && (
+        <div className='absolute inset-0 z-50 flex h-full w-full items-center justify-center bg-slate-700 opacity-50'>
           <Loading />
-          <p className='text-white' >Processing...</p>
-      </div>}
+          <p className='text-white'>Processing...</p>
+        </div>
+      )}
       <div className='h-full w-full'>
         <div id='gjs' className='h-full w-full' />
       </div>

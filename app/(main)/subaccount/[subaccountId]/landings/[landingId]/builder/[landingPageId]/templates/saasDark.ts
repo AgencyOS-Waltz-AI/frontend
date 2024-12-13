@@ -1,5 +1,5 @@
 export const SaasTemplateDark = {
-  id: 'simple-saasDark-templates',
+  id: 'simple-saas-dark',
   label: 'Saas / Dark',
   category: 'Templates',
   content: `
@@ -25,6 +25,8 @@ export const SaasTemplateDark = {
         </nav>
       </div>
       <div class="flex items-center space-x-4">
+
+      
         <!-- App Store Buttons - Hidden on Mobile -->
         <div class="hidden md:flex space-x-2">
           <img src="/images/googlePlay.svg" 
@@ -42,7 +44,7 @@ export const SaasTemplateDark = {
       role="button"
       class="p-2 cursor-pointer"
         aria-label="Toggle Menu"
-      
+    
     >
       <svg 
         xmlns="http://www.w3.org/2000/svg" 
@@ -296,6 +298,78 @@ export const SaasTemplateDark = {
     </div>
   </section>
   
+
+
+  <!-- Real Stories Section -->
+<section class="py-20 bg-blue-600">
+  <div class="container mx-auto px-4">
+    <!-- Section Header -->
+    <div class="max-w-2xl mb-20">
+      <div class="text-[100px] text-[#6B82FB] font-serif leading-none mb-4"></div>
+      <h2 class="text-5xl font-bold text-white mb-4">Real Stories from Real Customers</h2>
+      <p class="text-gray-200 text-lg">Get inspired by these stories.</p>
+    </div>
+
+    <!-- Testimonials Grid -->
+    <div class="grid md:grid-cols-12 gap-8">
+      <!-- Left Column - Takes 5 columns -->
+      <div class="md:col-span-5">
+        <!-- Hubspot Testimonial -->
+        <div class="bg-blue-700 rounded-2xl p-8 shadow-lg">
+          <img 
+            src="/images/Hubspot.svg" 
+            alt="Hubspot Logo" 
+            class="h-8 mb-8 template-image"
+          />
+          <blockquote class="text-lg text-white mb-8">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
+            Auctor neque sed imperdiet nibh lectus feugiat nunc sem.
+          </blockquote>
+          <div class="text-white">
+            <p class="font-semibold">Leslie Alexander</p>
+            <p class="text-gray-300">Vice President, GoPro</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column - Takes 6 columns and starts with offset -->
+      <div class="md:col-span-6 md:col-start-7 md:mt-24">
+        <!-- Airbnb Testimonial -->
+        <div class="bg-blue-700 rounded-2xl p-8 shadow-lg mb-8">
+          <img 
+            src="/images/Airbnb.svg" 
+            alt="Airbnb Logo" 
+            class="h-8 mb-8 template-image"
+          />
+          <blockquote class="text-lg text-white mb-8">
+            I used Waltz AI and created a landing page for my startup within a week. 
+            The Waltz AI is simple and highly intuitive, so anyone can use it.
+          </blockquote>
+          <div class="text-white">
+            <p class="font-semibold">Jane Cooper</p>
+            <p class="text-gray-300">CEO, Airbnb</p>
+          </div>
+        </div>
+
+        <!-- Strapi Testimonial -->
+        <div class="bg-blue-700 rounded-2xl p-8 shadow-lg">
+          <img 
+            src="/images/Strapi.svg" 
+            alt="Strapi Logo" 
+            class="h-8 mb-8 template-image"
+          />
+          <blockquote class="text-lg text-white mb-8">
+            Waltz AI saved our time in designing my company page.
+          </blockquote>
+          <div class="text-white">
+            <p class="font-semibold">Kristin Watson</p>
+            <p class="text-gray-300">Co-Founder, Strapi</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
   
   
   
@@ -612,6 +686,8 @@ export const SaasTemplateDark = {
       </div>
     </div>
   </footer>
+
+
      
       `,
   attributes: { class: 'fa fa-file-o' }

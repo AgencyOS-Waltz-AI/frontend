@@ -1,6 +1,6 @@
 import { simpleTemplate } from './features'
 import { simpleTemplateDark } from './featuresDark'
-import { SaasTemplate } from './Saas'
+import { SaasTemplate } from './saas'
 import { SaasTemplateDark } from './saasDark'
 
 export { simpleTemplate, simpleTemplateDark, SaasTemplate, SaasTemplateDark }
