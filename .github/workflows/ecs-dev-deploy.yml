@@ -55,6 +55,8 @@ jobs:
           NEXT_PUBLIC_REDIRECT_URL: ${{ secrets.NEXT_PUBLIC_REDIRECT_URL }}
           NEXT_OAUTH_REDIRECT_URL: ${{ secrets.NEXT_OAUTH_REDIRECT_URL }}
           NODE_ENV: ${{ secrets.NODE_ENV }}
+          NEXT_PUBLIC_MATOMO_API_URL: ${{ secrets.NEXT_PUBLIC_MATOMO_API_URL }}
+          NEXT_PUBLIC_BACKEND_API_URL: ${{ secrets.NEXT_PUBLIC_BACKEND_API_URL }}
         run: |
           echo "Building the Docker image..."
           IMAGE_TAG=${{ github.sha }}
