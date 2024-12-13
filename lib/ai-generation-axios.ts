@@ -3,12 +3,14 @@ import axios, { AxiosInstance } from 'axios'
 
 // Create API instances for different services
 const matomoApi = axios.create({
-  baseURL: 'https://dev.matomo-wrapper.waltz-ai.com',
+  // baseURL: 'https://dev.matomo-wrapper.waltz-ai.com',
+  baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
   headers: { 'Content-Type': 'application/json' }
 })
 
 const publishApi = axios.create({
-  baseURL: 'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/api',
+  // baseURL: 'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/nd/api',
+  baseURL: process.env.NEXT_PUBLIC_BACKEND_API_URL,
   headers: { 'Content-Type': 'application/json' }
 })
 

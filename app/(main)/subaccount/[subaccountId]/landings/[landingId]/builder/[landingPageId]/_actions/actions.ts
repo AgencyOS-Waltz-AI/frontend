@@ -42,13 +42,15 @@ export type GrapesProjectData = {
 export async function saveLandingPage(
   landingPageId: string,
   content: GrapesProjectData,
-  utmParams?: string | null
+  utmParams?: string | null,
+  url?: string
 ) {
   try {
     console.log('Saving landing page:', {
       landingPageId,
       utmParams,
-      hasContent: !!content
+      hasContent: !!content,
+      url
     })
 
     // Prepare the update data
@@ -62,6 +64,11 @@ export async function saveLandingPage(
       updateData.utmParams = utmParams
     }
 
+    // Add URL to update data if provided
+    if (url) {
+      updateData.url = url
+    }
+
     const updatedPage = await prisma.landingPage.update({
       where: {
         landingPageId
@@ -71,7 +78,8 @@ export async function saveLandingPage(
 
     console.log('Updated landing page:', {
       id: updatedPage.landingPageId,
-      utmParams: updatedPage.utmParams
+      utmParams: updatedPage.utmParams,
+      url: updatedPage.url
     })
 
     return { success: true, data: updatedPage }
