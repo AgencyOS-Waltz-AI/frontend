@@ -16,7 +16,7 @@ import {
   GrapesProjectData
 } from './_actions/actions'
 import AIPlugin from './_components/AIPlugin/AIPlugin'
-import { toast } from '@/components/ui/use-toast'
+import { useToast } from '@/hooks/use-toast'
 import { v4 as uuid } from 'uuid'
 import FormPlugin from './_components/FormsPlugin'
 import { templates } from './templates'
@@ -24,6 +24,7 @@ import { landingPageService } from '@/lib/ai-generation-axios'
 import { createHeatMap, updateMotomoSite } from '@/lib/services'
 import { AddIdHsrToLandingPage } from '@/lib/queries'
 import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
+import { NotFormData } from '@/utils/constants'
 import { useRouter } from 'next/navigation'
 
 interface GrapesEditorProps {
@@ -68,7 +69,8 @@ export default function GrapesEditor({
   subaccountId,
   landingId
 }: GrapesEditorProps) {
-  const editorRef = useRef<Editor | null>(null)
+  const editorRef = useRef<Editor | null>(null);
+  const { toast } = useToast()
   // Create a ref to store the URLs that can be accessed by event listeners
   const publishedUrlsRef = useRef<{
     url: string | null
@@ -249,6 +251,37 @@ export default function GrapesEditor({
     [landingPageId, landingPageDetails]
   )
 
+
+  const handleFormSubmit = async (e: any) => {
+    e.preventDefault();
+    const action = e.srcElement.getAttribute('action');
+    const method = e.srcElement.getAttribute('method');
+    const message = e.srcElement.getAttribute('message');
+
+    const formData: Record<string, string> = {};
+    [...e.target?.elements]?.forEach(e => {
+      if (!NotFormData.includes(e?.tagName?.toLowerCase())) {
+        formData[e?.name] = e?.value
+      }
+    });
+    try {
+      const res = await fetch(action, {
+        method: method?.toUpperCase(),
+        body: JSON.stringify(formData),
+        headers: {
+          "Content-Type": "application/json"
+        }
+      });
+      if (res.ok && message) {
+        toast({
+          description: message,
+          duration: 3000
+        });
+      }
+    } catch (error: any) {
+      console.error(error?.message)
+    }
+  }
   // Create a memoized navigation handler
   const handleBackNavigation = useCallback(() => {
     router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
@@ -341,6 +374,31 @@ export default function GrapesEditor({
           ]
         }
       })
+
+      const form = editorRef.current.DomComponents.getType("form");
+      const traits = form?.model.prototype.defaults.traits
+
+      editorRef.current.DomComponents.addType("form", {
+        model: {
+          defaults: {
+            traits: [
+              ...traits,
+              {
+                label: 'Message',
+                name: 'message',
+                type: 'text'
+              }
+            ]
+          }
+        }
+      })
+
+      if (form) {
+        // Get the actual DOM element of the form component
+        form.view.__super__.events.submit = handleFormSubmit;
+
+        // console.log(form.view.__super__.events.submit);
+      }
 
       // Load content immediately after editor initialization
       if (landingPageDetails?.content) {
@@ -530,7 +588,7 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ;(publishContent as HTMLElement).style.display = 'none'
+        ; (publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
@@ -558,7 +616,7 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#publish-panel')
             if (existingPanel) {
-              ;(existingPanel as HTMLElement).style.display = 'block'
+              ; (existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -823,7 +881,7 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ;(publishPanel as HTMLElement).style.display = 'none'
+              ; (publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },
