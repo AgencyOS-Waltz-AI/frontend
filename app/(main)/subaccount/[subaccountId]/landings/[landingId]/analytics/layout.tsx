@@ -9,12 +9,12 @@ export const metadata: Metadata = {
   title: 'Agency Dashboard - Waltz AI',
   description: 'Manage your agency dashboard with Waltz AI'
 }
-
 export default function AgencyLayout({
   children
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  console.log('analytics layout')
   return (
     <div className='flex h-full flex-col'>
       <Header />
