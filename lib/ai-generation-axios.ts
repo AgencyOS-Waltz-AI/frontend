@@ -3,12 +3,14 @@ import axios, { AxiosInstance } from 'axios'
 
 // Create API instances for different services
 const matomoApi = axios.create({
-  baseURL: 'https://dev.matomo-wrapper.waltz-ai.com',
+  // baseURL: 'https://dev.matomo-wrapper.waltz-ai.com',
+  baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
   headers: { 'Content-Type': 'application/json' }
 })
 
 const publishApi = axios.create({
-  baseURL: 'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/api',
+  // baseURL: 'https://1nwvr41p5g.execute-api.us-east-1.amazonaws.com/prod/nd/api',
+  baseURL: process.env.NEXT_PUBLIC_BACKEND_API_URL,
   headers: { 'Content-Type': 'application/json' }
 })
 
@@ -95,6 +97,15 @@ interface PublishResponse {
   utmUrl?: string
 }
 
+// Interface to create funnelId for a page
+interface CreateFunnelParams {
+  page_id: string
+  landing_page_id: string
+  site_id: number
+  funnel_id: number
+  funnel_name: string
+}
+
 // Service with both APIs
 const landingPageService = {
   generateAIContent: async (params: GenerateAIParams) => {
@@ -117,6 +128,62 @@ const landingPageService = {
       content
     })
     return data
+  },
+
+  createFunnel: async (params: CreateFunnelParams): Promise<string> => {
+    //   const { data } = await matomoApi.post<string>(
+    //     '/funnel/create-funnel',
+    //     params
+    //   )
+    //   return data
+    // }
+
+    try {
+      // const { data } = await matomoApi.post<string>(
+      //   '/funnel/create-funnel',
+      //   params
+      // )
+      console.log(
+        'Making funnel API request to:',
+        `${matomoApi.defaults.baseURL}/funnel/create-funnel`
+      )
+      console.log('Request params:', params)
+
+      const { data, status, headers } = await matomoApi.post<string>(
+        '/funnel/create-funnel',
+        params
+      )
+      console.log('Funnel API response:', {
+        status,
+        headers,
+        data
+      })
+
+      return data
+    } catch (error) {
+      // if (axios.isAxiosError(error) && error.response?.status === 422) {
+      //   throw new Error(
+      //     `Validation Error: ${JSON.stringify(error.response.data.detail)}`
+      //   )
+      if (axios.isAxiosError(error)) {
+        console.error('Funnel API error:', {
+          status: error.response?.status,
+          data: error.response?.data,
+          headers: error.response?.headers,
+          config: {
+            url: error.config?.url,
+            method: error.config?.method,
+            headers: error.config?.headers
+          }
+        })
+        if (error.response?.status === 422) {
+          throw new Error(
+            `Validation Error: ${JSON.stringify(error.response.data.detail)}`
+          )
+        }
+      }
+      throw error
+    }
   }
 }
 

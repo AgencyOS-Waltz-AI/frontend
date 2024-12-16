@@ -23,6 +23,7 @@ import {
   Share2,
   Trash
 } from 'lucide-react'
+import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
 
 export const sidebarLinks: ISidebarLink[] = [
   {
@@ -41,7 +42,44 @@ export const sidebarLinks: ISidebarLink[] = [
     title: 'Analytics',
     path: 'analytics',
     id: uuid(),
-    icon: ChartPie
+    icon: ChartPie,
+    subLinks: [
+      {
+        title: 'Speed Performance',
+        path: 'analytics/speed-performance',
+        id: uuid()
+      },
+      {
+        title: 'Click Stream',
+        path: 'analytics/click-stream',
+        id: uuid()
+      },
+      {
+        title: 'Regional Map',
+        path: 'analytics/regional-maps',
+        id: uuid()
+      },
+      {
+        title: 'Heatmaps',
+        path: 'analytics/heat-maps',
+        id: uuid()
+      },
+      {
+        title: 'Drop Off',
+        path: 'analytics/drop-off',
+        id: uuid()
+      },
+      {
+        title: 'User Behaviour',
+        path: 'analytics/user-behaviour',
+        id: uuid()
+      },
+      {
+        title: 'Predictive Modeling',
+        path: 'analytics/predictive-modeling',
+        id: uuid()
+      }
+    ]
   },
   {
     title: 'Assets',
@@ -243,3 +281,88 @@ export const analyticsMapsTypes = [
 ]
 
 export const DEFAULT_AGENCY_ID = 'b496696e-b63e-4365-9ed3-ee9f47b81b01'
+
+export const NotFormData = ['button']
+export const analyticsPeriodFilterStates = ['last 7 days', 'last month']
+
+export const predictionColors = ['#FEF3E6', '#F5EEFF', '#FFFBE6', '#FFECF2']
+
+export const speedPerformancePredictionData: IPredictionCard[] = [
+  {
+    heading: 'Drop-off Rate Prediction',
+    aiPrediction:
+      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
+    recommendation:
+      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
+    percentage: '+25%',
+    bgColor: '#F5EEFF'
+  },
+  {
+    heading: 'Conversion Rate Prediction',
+    aiPrediction:
+      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
+    recommendation:
+      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
+    percentage: '+25%',
+    bgColor: '#e3e3e3'
+  },
+  {
+    heading: 'Engagement Time Prediction',
+    aiPrediction:
+      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
+    recommendation:
+      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
+    percentage: '+25%',
+    bgColor: '#e3e3e3'
+  },
+  {
+    heading: 'Click-through Rate (CTR) Prediction',
+    aiPrediction:
+      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
+    recommendation:
+      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
+    percentage: '+25%',
+    bgColor: 'bg-pink-100'
+  }
+]
+
+export const clickStramPredictionData: IPredictionCard[] = [
+  {
+    heading: 'Clickstream Data',
+    aiPrediction:
+      'Page load time on mobile is expected to increase by 0.3 seconds over the next week due to high traffic',
+    recommendation:
+      'Optimize media files and use a CDN to improve mobile speed.',
+    percentage: '+0.3s',
+    bgColor: '#F4E8FF' // Light purple background
+  },
+  {
+    heading: 'Top Click Areas',
+    aiPrediction:
+      'Desktop response times are predicted to improve by 0.1 seconds next week due to planned server upgrades in North America',
+    recommendation:
+      'Notify users about upcoming maintenance windows to prevent traffic spikes.',
+    percentage: '+0.1s',
+    bgColor: '#FFF5E4'
+  }
+]
+
+export const predictiveModelPredictionData: IPredictionCard[] = [
+  {
+    heading: 'Traffic Rate',
+    aiPrediction:
+      'Desktop response data visits are predicted to increase by 20% in the next 30 days.',
+    recommendation:
+      'Notify users about upcoming maintenance windows to prevent traffic spikes.',
+    percentage: '+0.3s',
+    bgColor: '#F4E8FF' // Light purple background
+  },
+  {
+    heading: 'Conversion Rate',
+    aiPrediction:
+      'Desktop response times are predicted to rise to 5% by the end of the month.',
+    recommendation: '',
+    percentage: '+0.1s',
+    bgColor: '#FFF5E4' // Light orange background
+  }
+]

@@ -44,8 +44,11 @@ export function AppSidebar() {
           : `${basePath}/${link.path.split('/')[1]}`
       }
 
-      if (link.path === 'analytics') {
-        return `/subaccount/${params.subAccountId || defaultSubAccountId}/landings/${params.landingId || defaultLandingId}/analytics`
+      if (link.path === 'analytics' || link.path?.startsWith('analytics/')) {
+        const basePath = `/subaccount/${params.subAccountId || defaultSubAccountId}/landings/${params.landingId || defaultLandingId}/analytics`
+        return link.path === 'analytics'
+          ? basePath
+          : `${basePath}/${link.path.split('/')[1]}`
       }
 
       if (link.path === 'landings') {
