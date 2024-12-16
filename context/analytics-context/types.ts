@@ -1,4 +1,9 @@
-import { ResponseUserBehaviourAnalysis } from '@/lib/services'
+import {
+  type CountryRegionalMapData,
+  ResponseDropDownAnalysis,
+  ResponsePredictiveModeling,
+  ResponseUserBehaviourAnalysis
+} from '@/lib/services'
 import { LandingPage } from '@prisma/client'
 import { Chart } from 'chart.js'
 
@@ -31,6 +36,23 @@ export interface AnalyticsState {
       userBehaviourAnalysisData: ResponseUserBehaviourAnalysis[]
       filters: UserBehaviorAnalysisFilter
     }
+    dropDownAnalysis: {
+      isFetching: boolean
+      dropDownAnalysisData: ResponseDropDownAnalysis[]
+      filters: dropDownAnalysisFilter
+    }
+    predictiveModeling: {
+      isFetching: boolean
+      predictiveModelingData: ResponsePredictiveModeling
+    }
+  }
+  top5ReginalMapCountryData: {
+    data: CountryRegionalMapData[]
+    isFetching: boolean
+  }
+  userEngagementImpact: {
+    isFetching: boolean
+    data: ResponseUserBehaviourAnalysis[]
   }
 }
 
@@ -88,7 +110,7 @@ export interface SpeedPerformanceFilter {
   device_type: device_type
   location_type: string
   locations: string[]
-  period: 'last month' | 'last 7 days'
+  period: string
   traffic_source: string
 }
 
@@ -99,7 +121,25 @@ export interface ClickStreamFilter {
   period: string
 }
 
+export interface dropDownAnalysisFilter {
+  funnel_id: number
+  period: string
+  device_type: device_type
+  traffic_source: string
+  user_segment: string
+  kpi: string
+}
+
 export type UserBehaviorAnalysisFilter = SpeedPerformanceFilter
+
+export const dropDownAnalysisFilter: dropDownAnalysisFilter = {
+  funnel_id: -1,
+  period: 'last 7 days',
+  device_type: device_type.desktop,
+  traffic_source: '',
+  user_segment: '',
+  kpi: ''
+}
 
 export const speedPerformanceInitialState: SpeedPerformanceFilter = {
   device_type: device_type.desktop,
@@ -145,7 +185,29 @@ export const initialAnalyticsState: AnalyticsState = {
       isFetching: true,
       userBehaviourAnalysisData: [],
       filters: userBehaviorFilterInitialState
+    },
+    dropDownAnalysis: {
+      isFetching: true,
+      dropDownAnalysisData: [],
+      filters: dropDownAnalysisFilter
+    },
+    predictiveModeling: {
+      isFetching: true,
+      predictiveModelingData: {
+        forecast_days: 0,
+        last_trained: '',
+        metric: '',
+        predictions: []
+      }
     }
+  },
+  top5ReginalMapCountryData: {
+    isFetching: true,
+    data: []
+  },
+  userEngagementImpact: {
+    isFetching: true,
+    data: []
   }
 }
 
@@ -175,6 +237,10 @@ export type AnalyticsAction =
             graphType: 'userBehaviourAnalysis'
             filters: Partial<UserBehaviorAnalysisFilter>
           }
+        | {
+            graphType: 'dropDownAnalysis'
+            filters: Partial<dropDownAnalysisFilter>
+          }
     }
   | {
       type: 'SET_SPEED_PERFORMACE_DATA'
@@ -191,12 +257,38 @@ export type AnalyticsAction =
       type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA'
       paylaod: ResponseUserBehaviourAnalysis[]
     }
+  | {
+      type: 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA'
+      payload: CountryRegionalMapData[]
+    }
+  | {
+      type: 'SET_USER_ENGAGEMENT_IMPACT'
+      payload: ResponseUserBehaviourAnalysis[]
+    }
+  | {
+      type: 'SET_DROP_OFF_ANALYSIS_DATA'
+      payload: ResponseDropDownAnalysis[]
+    }
+  | {
+      type: 'SET_PREDICTIVE_MODELING_DATA'
+      payload: ResponsePredictiveModeling
+    }
 
-export const formatSpeedperformanceData = (speed_performance: {
-  filters: SpeedPerformanceFilter
-  cumulativeData: CumulativeData | null
-  datewiseData: DatewiseData[]
-}) => {
+export type analyticsType =
+  | 'speed_performance'
+  | 'clickStream'
+  | 'userBehaviourAnalysis'
+  | 'dropDownAnalysis'
+
+export const formatSpeedperformanceData = (
+  speed_performance: {
+    filters: SpeedPerformanceFilter
+    cumulativeData: CumulativeData | null
+    datewiseData: DatewiseData[]
+  },
+  avg_page_load: boolean = true,
+  avg_server_respnse: boolean = true
+) => {
   const { datewiseData, cumulativeData } = speed_performance
   const labels: string[] = []
   const avgPageLoadDataSets: number[] = []
@@ -208,21 +300,39 @@ export const formatSpeedperformanceData = (speed_performance: {
   })
   const barData = {
     labels,
-    datasets: [
-      {
-        label: 'Avg Page load time',
-        data: avgPageLoadDataSets,
-        backgroundColor: ['rgba(46, 108, 255, 1)']
-      },
-      {
-        label: 'Avg Server response time',
-        data: avgServerResponseDataSets,
-        backgroundColor: ['rgba(164, 222, 27, 1)']
-      }
-    ]
+    datasets: avg_page_load
+      ? [
+          {
+            label: 'Avg Page load time',
+            data: avgPageLoadDataSets,
+            backgroundColor: ['rgba(46, 108, 255, 1)']
+          }
+        ]
+      : []
   }
+  if (avg_server_respnse) {
+    barData.datasets.push({
+      label: 'Avg Server response time',
+      data: avgServerResponseDataSets,
+      backgroundColor: ['rgba(164, 222, 27, 1)']
+    })
+  }
+  let max_time_range: number =
+    (avg_page_load && cumulativeData?.max_page_load_time) || 0
+  if (
+    avg_server_respnse &&
+    (cumulativeData?.max_server_time || 0) > max_time_range
+  ) {
+    max_time_range = cumulativeData?.max_server_time || 0
+  }
+
   const barOptions = {
     responsive: true,
+    plugins: {
+      legend: {
+        display: false
+      }
+    },
     scales: {
       y: {
         title: {
@@ -230,7 +340,7 @@ export const formatSpeedperformanceData = (speed_performance: {
           text: 'Averge Load time'
         },
         beginAtZero: true,
-        max: (cumulativeData?.max_page_load_time || 0) + 1,
+        max: max_time_range + 1,
         ticks: {
           stepSize: 0.5,
           callback: (value: string | number) => {
@@ -330,6 +440,7 @@ export const formatClickStreamData = (clickStream: ClickStreamData[]) => {
     },
     background: {
       drawCallback: (chart: Chart) => {
+        // Background color management
         const { ctx, chartArea } = chart
         const width = chartArea.right - chartArea.left
         const sectionWidth = width / labels.length

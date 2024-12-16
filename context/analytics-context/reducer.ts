@@ -31,6 +31,10 @@ export const analyticsReducer = (
           userBehaviourAnalysis: {
             ...state.analytics.userBehaviourAnalysis,
             isFetching: true
+          },
+          dropDownAnalysis: {
+            ...state.analytics.dropDownAnalysis,
+            isFetching: true
           }
         }
       }
@@ -95,6 +99,45 @@ export const analyticsReducer = (
             ...state.analytics.userBehaviourAnalysis,
             userBehaviourAnalysisData: action.paylaod,
             isFetching: false
+          }
+        }
+      }
+    case 'SET_DROP_OFF_ANALYSIS_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          dropDownAnalysis: {
+            ...state.analytics.dropDownAnalysis,
+            dropDownAnalysisData: action.payload,
+            isFetching: false
+          }
+        }
+      }
+    case 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA':
+      return {
+        ...state,
+        top5ReginalMapCountryData: {
+          data: action.payload,
+          isFetching: false
+        }
+      }
+    case 'SET_USER_ENGAGEMENT_IMPACT':
+      return {
+        ...state,
+        userEngagementImpact: {
+          data: action.payload,
+          isFetching: false
+        }
+      }
+    case 'SET_PREDICTIVE_MODELING_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          predictiveModeling: {
+            isFetching: false,
+            predictiveModelingData: action.payload
           }
         }
       }
