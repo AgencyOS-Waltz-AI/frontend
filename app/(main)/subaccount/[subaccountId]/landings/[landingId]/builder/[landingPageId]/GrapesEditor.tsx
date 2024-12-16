@@ -26,7 +26,7 @@ import { AddIdHsrToLandingPage } from '@/lib/queries'
 import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
 import { NotFormData } from '@/utils/constants'
 import { useRouter } from 'next/navigation'
-import { blockTypes } from './_actions/actions'
+import { blockTypes } from './_actions/types'
 
 interface GrapesEditorProps {
   landingPageId: string
