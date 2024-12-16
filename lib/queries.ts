@@ -203,62 +203,40 @@ export const createLanding = async (
 }
 
 export const getAllLandings = async (email: string) => {
-  try {
-    if (!email) {
-      throw new Error('Email is required')
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { email },
-      select: {
-        Agency: {
-          select: {
-            SubAccount: {
-              select: {
-                Landings: {
-                  include: {
-                    SubAccount: true,
-                    LandingPages: true
-                  }
+  const user = await prisma.user.findUnique({
+    where: {
+      email
+    },
+    select: {
+      Agency: {
+        select: {
+          SubAccount: {
+            select: {
+              Landings: {
+                include: {
+                  SubAccount: true,
+                  LandingPages: true
                 }
               }
             }
           }
         }
       }
-    })
-
-    if (!user) {
-      console.log('No user found with email:', email)
-      return []
     }
-
-    const allLandings: (LandingPage & { subAccountId: string })[] = []
-
-    // Safe navigation through potentially null objects
-    user?.Agency?.SubAccount?.forEach(account => {
-      if (!account?.Landings) return
-      
-      account.Landings.forEach(landing => {
-        if (!landing?.LandingPages) return
-        
-        landing.LandingPages.forEach(landingPage => {
-          if (landingPage && landing.subAccountId) {
-            allLandings.push({
-              ...landingPage,
-              subAccountId: landing.subAccountId
-            })
-          }
+  })
+  const allLandings: (LandingPage & { subAccountId: string })[] = []
+  user?.Agency?.SubAccount.forEach(account => {
+    account.Landings.forEach(landing => {
+      landing.LandingPages.forEach(landingPage => {
+        allLandings.push({
+          ...landingPage,
+          subAccountId: landing.subAccountId
         })
       })
     })
+  })
 
-    return allLandings
-
-  } catch (error) {
-    console.error('Error in getAllLandings:', error)
-    throw new Error(`Failed to fetch landings: ${error instanceof Error ? error.message : 'Unknown error'}`)
-  }
+  return allLandings
 }
 
 export const DeleteLanding = async (id: string, subAccountId: string) => {
