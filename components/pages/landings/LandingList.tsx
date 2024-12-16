@@ -92,21 +92,25 @@ export default function LandingList({
 
   useEffect(() => {
     fetchLandings()
-  }, [fetchLandings])
+  }, [])
 
   const handleCreateLandingPage = async (name: string) => {
-    const user = await getUser()
-    if (user !== null) {
-      const newLanding = await createlandingPage(
-        name,
-        landings[0]?.landingId,
-        landings[0]?.subAccountId,
-        user.email as string
-      )
+    try {
+      const user = await getUser()
+      if (user !== null) {
+        const newLanding = await createlandingPage(
+          name,
+          landings[0]?.landingId,
+          landings[0]?.subAccountId,
+          user.email as string
+        )
 
-      if (newLanding) {
-        setlandings(landings => [...landings, newLanding])
+        if (newLanding) {
+          setlandings(landings => [...landings, newLanding])
+        }
       }
+    } catch (err) {
+      console.log(err)
     }
   }
 
