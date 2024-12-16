@@ -73,11 +73,16 @@ export default function LandingList({
   }
   const fetchLandings = useCallback(async () => {
     setIsFetching(true)
-    const { data: user } = await supabase.auth.getUser()
-    const landings = await getAllLandings(user.user?.email || '')
-    console.log(landings)
-    setlandings(landings)
-    setIsFetching(false)
+    try {
+      const { data: user } = await supabase.auth.getUser()
+      const landings = await getAllLandings(user.user?.email || '')
+      setlandings(landings)
+    } catch (error) {
+      console.error('Error fetching landings:', error)
+      setlandings([])
+    } finally {
+      setIsFetching(false)
+    }
   }, [supabase.auth])
 
   useEffect(() => {
