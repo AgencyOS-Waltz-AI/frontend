@@ -31,6 +31,10 @@ export const analyticsReducer = (
           userBehaviourAnalysis: {
             ...state.analytics.userBehaviourAnalysis,
             isFetching: true
+          },
+          dropDownAnalysis: {
+            ...state.analytics.dropDownAnalysis,
+            isFetching: true
           }
         }
       }
@@ -94,6 +98,18 @@ export const analyticsReducer = (
           userBehaviourAnalysis: {
             ...state.analytics.userBehaviourAnalysis,
             userBehaviourAnalysisData: action.paylaod,
+            isFetching: false
+          }
+        }
+      }
+    case 'SET_DROP_OFF_ANALYSIS_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          dropDownAnalysis: {
+            ...state.analytics.dropDownAnalysis,
+            dropDownAnalysisData: action.payload,
             isFetching: false
           }
         }

@@ -63,9 +63,25 @@ interface PageSpeedPerformancepayload {
   locations: string[]
 }
 
+export interface ResponseDropDownAnalysis {
+  label: string
+  step_proceeded_rate: string
+  step_exited_rate: string
+}
+
 type PageUserEngagementImpactPayload = PageSpeedPerformancepayload
 
 type UserBehaviourAnalysispayload = PageSpeedPerformancepayload
+
+interface DropOffAnalysisPayload {
+  site_id: number
+  funnel_id: number
+  period: string
+  device_type: string
+  traffic_source: string
+  user_segment: string
+  kpi: string
+}
 
 export interface ResponseGetHeatMap {
   heatmapViewUrl: string
@@ -346,6 +362,35 @@ export const getUserBehaviourAnalysis = async ({
         traffic_source,
         location_type,
         locations
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getDropOffAnalysis = async ({
+  site_id = -1,
+  funnel_id = -1,
+  period = 'last 7 days',
+  device_type = 'desktop',
+  traffic_source = '',
+  user_segment = '',
+  kpi = ''
+}: DropOffAnalysisPayload): Promise<ResponseDropDownAnalysis[] | null> => {
+  try {
+    const response = await api.post<ResponseDropDownAnalysis[]>(
+      '/drop-off-analysis/drop-off-percentage',
+      {
+        site_id,
+        funnel_id,
+        period,
+        device_type,
+        traffic_source,
+        user_segment,
+        kpi
       }
     )
     return response.data

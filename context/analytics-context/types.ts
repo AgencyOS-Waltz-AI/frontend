@@ -1,5 +1,6 @@
 import {
   type CountryRegionalMapData,
+  ResponseDropDownAnalysis,
   ResponseUserBehaviourAnalysis
 } from '@/lib/services'
 import { LandingPage } from '@prisma/client'
@@ -33,6 +34,11 @@ export interface AnalyticsState {
       isFetching: boolean
       userBehaviourAnalysisData: ResponseUserBehaviourAnalysis[]
       filters: UserBehaviorAnalysisFilter
+    }
+    dropDownAnalysis: {
+      isFetching: boolean
+      dropDownAnalysisData: ResponseDropDownAnalysis[]
+      filters: dropDownAnalysisFilter
     }
   }
   top5ReginalMapCountryData: {
@@ -110,7 +116,25 @@ export interface ClickStreamFilter {
   period: string
 }
 
+export interface dropDownAnalysisFilter {
+  funnel_id: number
+  period: string
+  device_type: device_type
+  traffic_source: string
+  user_segment: string
+  kpi: string
+}
+
 export type UserBehaviorAnalysisFilter = SpeedPerformanceFilter
+
+export const dropDownAnalysisFilter: dropDownAnalysisFilter = {
+  funnel_id: -1,
+  period: 'last 7 days',
+  device_type: device_type.desktop,
+  traffic_source: '',
+  user_segment: '',
+  kpi: ''
+}
 
 export const speedPerformanceInitialState: SpeedPerformanceFilter = {
   device_type: device_type.desktop,
@@ -156,6 +180,11 @@ export const initialAnalyticsState: AnalyticsState = {
       isFetching: true,
       userBehaviourAnalysisData: [],
       filters: userBehaviorFilterInitialState
+    },
+    dropDownAnalysis: {
+      isFetching: true,
+      dropDownAnalysisData: [],
+      filters: dropDownAnalysisFilter
     }
   },
   top5ReginalMapCountryData: {
@@ -194,6 +223,10 @@ export type AnalyticsAction =
             graphType: 'userBehaviourAnalysis'
             filters: Partial<UserBehaviorAnalysisFilter>
           }
+        | {
+            graphType: 'dropDownAnalysis'
+            filters: Partial<dropDownAnalysisFilter>
+          }
     }
   | {
       type: 'SET_SPEED_PERFORMACE_DATA'
@@ -217,6 +250,10 @@ export type AnalyticsAction =
   | {
       type: 'SET_USER_ENGAGEMENT_IMPACT'
       payload: ResponseUserBehaviourAnalysis[]
+    }
+  | {
+      type: 'SET_DROP_OFF_ANALYSIS_DATA'
+      payload: ResponseDropDownAnalysis[]
     }
 
 export type analyticsType =

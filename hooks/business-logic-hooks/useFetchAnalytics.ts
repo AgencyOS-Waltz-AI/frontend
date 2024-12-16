@@ -2,6 +2,7 @@ import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { fetchAnalytics, getAllLandings } from '@/lib/queries'
 import {
   getClickStreamVisitDetails,
+  getDropOffAnalysis,
   getPageSpeedPerformance,
   getUserBehaviourAnalysis
 } from '@/lib/services'
@@ -42,7 +43,7 @@ const useFetchAnalytics = () => {
       ...analyticsState.analytics.speed_performance.filters
     })
     if (response2 !== null) {
-      console.log(response2);
+      console.log(response2)
       const firstpage = Object.keys(response2?.countries?.world_wide)[0]
       const speedPerformanceData = response2.countries.world_wide[firstpage]
       analyticsDispatch({
@@ -111,6 +112,29 @@ const useFetchAnalytics = () => {
     }
   }
 
+  async function fetchDropOffAnalysis() {
+    const response = await getDropOffAnalysis({
+      site_id: 2,
+      funnel_id: 183,
+      period: 'last 7 days',
+      device_type: 'desktop',
+      traffic_source: '',
+      user_segment: '',
+      kpi: ''
+    })
+    if (response !== null) {
+      analyticsDispatch({
+        type: 'SET_DROP_OFF_ANALYSIS_DATA',
+        payload: response
+      })
+    } else {
+      analyticsDispatch({
+        type: 'SET_DROP_OFF_ANALYSIS_DATA',
+        payload: []
+      })
+    }
+  }
+
   const fetchAllAnalytics = useCallback(async () => {
     setIsFetching(true)
     if (selectedLandingPage) {
@@ -163,6 +187,12 @@ const useFetchAnalytics = () => {
       fetchUserBehaviourAnalysis()
     }
   }, [analytics.userBehaviourAnalysis.filters, selectedLandingPageId])
+
+  useEffect(() => {
+    if (selectedLandingPageId) {
+      fetchDropOffAnalysis()
+    }
+  }, [analytics.dropDownAnalysis.filters, selectedLandingPageId])
 
   return { isFetchingIframes: isFetching, handleSelectedlandingPageIdChange }
 }
