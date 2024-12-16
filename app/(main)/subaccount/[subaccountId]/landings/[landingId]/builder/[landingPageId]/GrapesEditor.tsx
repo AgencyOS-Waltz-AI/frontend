@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useCallback } from 'react'
 // import type { BlockProperties, Component, Editor } from 'grapesjs'
-import type { BlockProperties, Editor } from 'grapesjs'
+import type { Block, BlockProperties, Editor, Component } from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
@@ -26,6 +26,7 @@ import { AddIdHsrToLandingPage } from '@/lib/queries'
 import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
 import { NotFormData } from '@/utils/constants'
 import { useRouter } from 'next/navigation'
+import { blockTypes } from './_actions/actions'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -63,13 +64,16 @@ interface Page {
 //   assets?: unknown[]
 // }
 
+// Add at the top of the file, outside the component
+let currentDraggedBlockId = ''
+
 export default function GrapesEditor({
   landingPageId,
   landingPageDetails,
   subaccountId,
   landingId
 }: GrapesEditorProps) {
-  const editorRef = useRef<Editor | null>(null);
+  const editorRef = useRef<Editor | null>(null)
   const { toast } = useToast()
   // Create a ref to store the URLs that can be accessed by event listeners
   const publishedUrlsRef = useRef<{
@@ -251,33 +255,35 @@ export default function GrapesEditor({
     [landingPageId, landingPageDetails]
   )
 
-
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleFormSubmit = async (e: any) => {
-    e.preventDefault();
-    const action = e.srcElement.getAttribute('action');
-    const method = e.srcElement.getAttribute('method');
-    const message = e.srcElement.getAttribute('message');
+    e.preventDefault()
+    const action = e.srcElement.getAttribute('action')
+    const method = e.srcElement.getAttribute('method')
+    const message = e.srcElement.getAttribute('message')
 
-    const formData: Record<string, string> = {};
-    [...e.target?.elements]?.forEach(e => {
+    const formData: Record<string, string> = {}
+    // eslint-disable-next-line no-unsafe-optional-chaining
+    ;[...e.target?.elements]?.forEach(e => {
       if (!NotFormData.includes(e?.tagName?.toLowerCase())) {
         formData[e?.name] = e?.value
       }
-    });
+    })
     try {
       const res = await fetch(action, {
         method: method?.toUpperCase(),
         body: JSON.stringify(formData),
         headers: {
-          "Content-Type": "application/json"
+          'Content-Type': 'application/json'
         }
-      });
+      })
       if (res.ok && message) {
         toast({
           description: message,
           duration: 3000
-        });
+        })
       }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error(error?.message)
     }
@@ -375,10 +381,10 @@ export default function GrapesEditor({
         }
       })
 
-      const form = editorRef.current.DomComponents.getType("form");
+      const form = editorRef.current.DomComponents.getType('form')
       const traits = form?.model.prototype.defaults.traits
 
-      editorRef.current.DomComponents.addType("form", {
+      editorRef.current.DomComponents.addType('form', {
         model: {
           defaults: {
             traits: [
@@ -395,7 +401,7 @@ export default function GrapesEditor({
 
       if (form) {
         // Get the actual DOM element of the form component
-        form.view.__super__.events.submit = handleFormSubmit;
+        form.view.__super__.events.submit = handleFormSubmit
 
         // console.log(form.view.__super__.events.submit);
       }
@@ -588,7 +594,7 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ; (publishContent as HTMLElement).style.display = 'none'
+        ;(publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
@@ -616,7 +622,7 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#publish-panel')
             if (existingPanel) {
-              ; (existingPanel as HTMLElement).style.display = 'block'
+              ;(existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -881,33 +887,30 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ; (publishPanel as HTMLElement).style.display = 'none'
+              ;(publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },
         active: false
       })
 
-      // Setup autosave to database only
+      // Setup autosave to database
       const autoSave = debounce(async () => {
         if (!editorRef.current) return
-
         try {
           console.log('Autosaving started...')
           const projectData =
             editorRef.current.getProjectData() as GrapesProjectData
-
-          // Use current UTM params from landingPageDetails
-          const currentUtmParams = landingPageDetails.utmParams
-
-          console.log('Autosaving with UTM params:', currentUtmParams)
-
           const saveResult = await saveLandingPage(
             landingPageId,
             projectData,
-            currentUtmParams
+            landingPageDetails.utmParams
           )
-          console.log('Autosave result:', saveResult)
+          if (saveResult.success) {
+            console.log('Autosave completed successfully')
+          } else {
+            console.error('Autosave failed:', saveResult.error)
+          }
         } catch (error) {
           console.error('Error autosaving:', error)
         }
@@ -926,7 +929,7 @@ export default function GrapesEditor({
         () => autoSave()
       )
 
-      // Add the Save button
+      // Add the Save button with manual save functionality
       editorRef.current.Panels.addButton('options', [
         {
           id: 'save-button',
@@ -947,12 +950,14 @@ export default function GrapesEditor({
               const saveResult = await saveLandingPage(
                 landingPageId,
                 projectData,
-                landingPageDetails.utmParams || null
+                // landingPageDetails.utmParams || null
+                landingPageDetails.utmParams
                 // No URL parameter for manual saves
               )
 
-              if (saveResult.success && saveResult.data) {
-                console.log('Manual save successful')
+              // if (saveResult.success && saveResult.data) {
+              if (saveResult.success) {
+                // console.log('Manual save successful')
                 toast({
                   title: 'Success',
                   description: 'Page saved successfully!',
@@ -1004,9 +1009,14 @@ export default function GrapesEditor({
         if (component.get('type') === 'image') {
           const classes = component.getClasses()
           const type = component.get('type')
+          const blockId = component.getAttributes()['data-block-id']
           component.removeClass('object-cover')
-          // Only add object-contain if it's not a template image and not an SVG
-          if (!classes.includes('template-image') && !type.includes('svg')) {
+          // Only add object-contain if it's not a template image, not an SVG, and not a basic image block
+          if (
+            !classes.includes('template-image') &&
+            !type.includes('svg') &&
+            blockId !== 'image'
+          ) {
             component.addClass('object-contain')
           }
         }
@@ -1017,9 +1027,14 @@ export default function GrapesEditor({
         if (component.get('type') === 'image') {
           const classes = component.getClasses()
           const type = component.get('type')
+          const blockId = component.getAttributes()['data-block-id']
           component.removeClass('object-cover')
-          // Only add object-contain if it's not a template image and not an SVG
-          if (!classes.includes('template-image') && !type.includes('svg')) {
+          // Only add object-contain if it's not a template image, not an SVG, and not a basic image block
+          if (
+            !classes.includes('template-image') &&
+            !type.includes('svg') &&
+            blockId !== 'image'
+          ) {
             component.addClass('object-contain')
           }
         }
@@ -1030,7 +1045,7 @@ export default function GrapesEditor({
         'beforeend',
         `
         <style>
-          img:not(.template-image):not([type*="svg"]).object-contain {
+          img:not(.template-image):not([type*="svg"]):not([data-block-id="image"]).object-contain {
             object-fit: contain !important;
             width: 100%;
             height: 100%;
@@ -1038,6 +1053,148 @@ export default function GrapesEditor({
         </style>
         `
       )
+
+      // Add section tracking
+      editorRef.current.on(
+        'component:add component:remove component:move',
+        () => {
+          const wrapper = editorRef.current?.getWrapper()
+          if (!wrapper) return
+
+          const topLevelComponents = wrapper
+            .components()
+            .filter((comp: Component) => {
+              const parent = comp.parent()
+              return Boolean(
+                parent &&
+                  (parent.get('tagName') === 'wrapper' ||
+                    parent.get('tagName') === 'body')
+              )
+            })
+
+          topLevelComponents.forEach((component: Component, index: number) => {
+            // Try to get block ID from the component
+            const blockId = component.get('blockId') || component.get('type')
+
+            component.addAttributes({
+              'data-section-position': (index + 1).toString(),
+              'data-section-type': component.get('type'),
+              'data-is-section': 'true',
+              'data-block-id': blockId
+            })
+          })
+        }
+      )
+
+      editor.on('component:add', (component: Component) => {
+        const parent = component.parent()
+        if (
+          !parent ||
+          (parent.get('tagName') !== 'wrapper' &&
+            parent.get('tagName') !== 'body')
+        ) {
+          return
+        }
+
+        // Get block ID and metadata
+        const blockId = currentDraggedBlockId || component.get('blockId')
+        const blockMetadata = blockTypes[blockId]
+
+        // Handle section attributes based on component type
+        if (isComplexBlock(blockId)) {
+          // For complex blocks (sections, layouts, etc)
+          component.addAttributes({
+            'data-block-id': blockId,
+            'data-section-name': blockMetadata?.name || 'Unknown Section',
+            'data-section-description':
+              blockMetadata?.description || 'No description available',
+            'data-section-category': blockMetadata?.category || 'Uncategorized',
+            'data-is-section': 'true'
+          })
+        } else {
+          // For simple elements (text, image, etc)
+          component.addAttributes({
+            'data-block-id': blockId,
+            'data-element-name': blockMetadata?.name || component.get('type'),
+            'data-element-description':
+              blockMetadata?.description ||
+              `Basic ${component.get('type')} element`,
+            'data-is-section': 'false'
+          })
+        }
+
+        // Update positions for all top-level components
+        const wrapper = editor.getWrapper()
+        if (!wrapper) return
+
+        const topLevelComponents = wrapper
+          .components()
+          .filter((comp: Component) => {
+            const compParent = comp.parent()
+            return (
+              Boolean(compParent) &&
+              (compParent?.get('tagName') === 'wrapper' ||
+                compParent?.get('tagName') === 'body')
+            )
+          })
+
+        // Update positions
+        topLevelComponents.forEach((comp: Component, index: number) => {
+          comp.addAttributes({
+            'data-section-position': (index + 1).toString()
+          })
+        })
+      })
+
+      // Helper function to determine if a block is a complex section
+      function isComplexBlock(blockId: string): boolean {
+        const complexBlockPrefixes = [
+          'sect',
+          'column',
+          'header',
+          'footer',
+          'a',
+          'b',
+          'c',
+          'd',
+          'e',
+          'f',
+          'g',
+          'h',
+          'm',
+          'p',
+          'q',
+          'r',
+          's',
+          't',
+          'z'
+        ]
+
+        return complexBlockPrefixes.some(
+          prefix =>
+            blockId?.startsWith(prefix) ||
+            ['form', 'grid-items', 'list-items'].includes(blockId)
+        )
+      }
+
+      // Track the currently dragged block ID
+      editor.on('block:drag:start', (block: Block) => {
+        currentDraggedBlockId = block.get('id') || ''
+        console.log('Block drag started:', {
+          id: currentDraggedBlockId,
+          label: block.get('label'),
+          content: block.get('content')
+        })
+      })
+
+      // Clear the ID when drag ends
+      editor.on('block:drag:stop', () => {
+        console.log('Block drag stopped, current ID:', currentDraggedBlockId)
+        setTimeout(() => {
+          currentDraggedBlockId = ''
+          console.log('Block ID cleared')
+        }, 100)
+      })
     }
 
     // Cleanup

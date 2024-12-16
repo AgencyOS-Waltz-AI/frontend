@@ -239,26 +239,74 @@ export const getAllLandings = async (email: string) => {
   return allLandings
 }
 
+// export const DeleteLanding = async (id: string, subAccountId: string) => {
+//   const landingPage = await prisma.landingPage.findUnique({
+//     where: {
+//       landingPageId: id
+//     },
+//     select: {
+//       Landing: {
+//         select: {
+//           subAccountId: true
+//         }
+//       }
+//     }
+//   })
+//   console.log(id, landingPage)
+//   if (landingPage && landingPage.Landing.subAccountId === subAccountId) {
+//     return await prisma.landingPage.delete({
+//       where: {
+//         landingPageId: id
+//       }
+//     })
+
 export const DeleteLanding = async (id: string, subAccountId: string) => {
-  const landingPage = await prisma.landingPage.findUnique({
-    where: {
-      landingPageId: id
-    },
-    select: {
-      Landing: {
-        select: {
-          subAccountId: true
+  try {
+    console.log('Starting deletion process for landingPage:', id)
+
+    const landingPage = await prisma.landingPage.findFirst({
+      where: { landingPageId: id },
+      include: {
+        Landing: true,
+        Page: {
+          include: {
+            Section: true
+          }
         }
       }
-    }
-  })
-  console.log(id, landingPage)
-  if (landingPage && landingPage.Landing.subAccountId === subAccountId) {
-    return await prisma.landingPage.delete({
-      where: {
-        landingPageId: id
-      }
     })
+
+    console.log('Found landing page with related data:', landingPage)
+
+    if (landingPage && landingPage.Landing.subAccountId === subAccountId) {
+      // Use transaction to ensure all deletions succeed or none do
+      return await prisma.$transaction(async tx => {
+        // 1. First delete all sections for each page
+        for (const page of landingPage.Page) {
+          console.log('Deleting sections for page:', page.pageId)
+          await tx.section.deleteMany({
+            where: { pageId: page.pageId }
+          })
+        }
+
+        // 2. Then delete all pages
+        console.log('Deleting pages for landing page:', id)
+        await tx.page.deleteMany({
+          where: { landingPageId: id }
+        })
+
+        // 3. Finally delete the landing page
+        console.log('Deleting landing page:', id)
+        return await tx.landingPage.delete({
+          where: { landingPageId: id }
+        })
+      })
+    }
+
+    throw new Error('Landing page not found or unauthorized')
+  } catch (error) {
+    console.error('Error deleting landing page:', error)
+    throw error
   }
 }
 
