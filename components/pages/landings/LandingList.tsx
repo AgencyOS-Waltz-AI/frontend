@@ -74,11 +74,24 @@ export default function LandingList({
   const fetchLandings = useCallback(async () => {
     setIsFetching(true)
     try {
-      const { data: user } = await supabase.auth.getUser()
-      const landings = await getAllLandings(user.user?.email || '')
+      const { data: user, error: authError } = await supabase.auth.getUser()
+      
+      if (authError) {
+        throw new Error(`Authentication error: ${authError.message}`)
+      }
+
+      if (!user.user?.email) {
+        throw new Error('No user email found')
+      }
+
+      const landings = await getAllLandings(user.user.email)
+      if (!landings) {
+        throw new Error('Failed to fetch landings')
+      }
+
       setlandings(landings)
     } catch (error) {
-      console.error('Error fetching landings:', error)
+      console.error('Error details:', error)
       setlandings([])
     } finally {
       setIsFetching(false)
