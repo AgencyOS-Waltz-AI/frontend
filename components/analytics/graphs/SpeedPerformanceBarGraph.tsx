@@ -8,14 +8,26 @@ import {
 } from '@/context/analytics-context/types'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
-const SpeedPerformanceBarGraph = () => {
+interface SpeedPerformanceProps {
+  avg_page_load: boolean
+  avg_server_respnse: boolean
+  title: string
+}
+
+const SpeedPerformanceBarGraph = ({
+  avg_page_load,
+  avg_server_respnse,
+  title
+}: SpeedPerformanceProps) => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
 
   const { isFetching, filters, cumulativeData } =
     analyticsState.analytics.speed_performance
 
   const { barData, barOptions } = formatSpeedperformanceData(
-    analyticsState.analytics.speed_performance
+    analyticsState.analytics.speed_performance,
+    avg_page_load,
+    avg_server_respnse
   )
 
   const handleFilterChange = (device_type: device_type) => {
@@ -37,7 +49,7 @@ const SpeedPerformanceBarGraph = () => {
           <div className='flex items-center'>
             <div className='mr-2 flex items-center gap-2'>
               <h3 className='font-semibold capitalize text-slate-700'>
-                Speed Performance
+                {title}
               </h3>
             </div>
             <Info />
@@ -71,26 +83,50 @@ const SpeedPerformanceBarGraph = () => {
         ) : (
           <div className=''>
             <Bar data={barData} options={barOptions} />
-            <div className='my-1 flex flex-wrap items-center justify-around gap-1'>
-              <p className='flex items-center gap-1 text-sm text-[#54AA19]'>
-                ●{' '}
-                <span className='text-xs text-[#010101]'>
-                  {cumulativeData?.good_page_load_time}
-                </span>
-              </p>
-              <p className='flex items-center gap-1 text-sm text-[#FAD801]'>
-                ●{' '}
-                <span className='text-xs text-[#010101]'>
-                  {cumulativeData?.average_page_load_time}
-                </span>
-              </p>
-              <p className='flex items-center gap-1 text-sm text-[#FF5C39]'>
-                ●{' '}
-                <span className='text-xs text-[#010101]'>
-                  {cumulativeData?.bad_page_load_time}
-                </span>
-              </p>
-            </div>
+            {avg_page_load && (
+              <div className='my-1 flex flex-wrap items-center justify-around gap-1'>
+                <p className='flex items-center gap-1 text-sm text-[#54AA19]'>
+                  ●{' '}
+                  <span className='text-xs text-[#010101]'>
+                    {cumulativeData?.good_page_load_time}
+                  </span>
+                </p>
+                <p className='flex items-center gap-1 text-sm text-[#FAD801]'>
+                  ●{' '}
+                  <span className='text-xs text-[#010101]'>
+                    {cumulativeData?.average_page_load_time}
+                  </span>
+                </p>
+                <p className='flex items-center gap-1 text-sm text-[#FF5C39]'>
+                  ●{' '}
+                  <span className='text-xs text-[#010101]'>
+                    {cumulativeData?.bad_page_load_time}
+                  </span>
+                </p>
+              </div>
+            )}
+            {avg_server_respnse && (
+              <div className='my-1 flex flex-wrap items-center justify-around gap-1'>
+                <p className='flex items-center gap-1 text-sm text-[#54AA19]'>
+                  ●{' '}
+                  <span className='text-xs text-[#010101]'>
+                    {cumulativeData?.good_server_time}
+                  </span>
+                </p>
+                <p className='flex items-center gap-1 text-sm text-[#FAD801]'>
+                  ●{' '}
+                  <span className='text-xs text-[#010101]'>
+                    {cumulativeData?.average_server_time}
+                  </span>
+                </p>
+                <p className='flex items-center gap-1 text-sm text-[#FF5C39]'>
+                  ●{' '}
+                  <span className='text-xs text-[#010101]'>
+                    {cumulativeData?.bad_server_time}
+                  </span>
+                </p>
+              </div>
+            )}
           </div>
         )}
       </div>

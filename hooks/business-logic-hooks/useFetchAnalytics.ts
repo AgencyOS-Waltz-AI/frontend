@@ -42,6 +42,7 @@ const useFetchAnalytics = () => {
       ...analyticsState.analytics.speed_performance.filters
     })
     if (response2 !== null) {
+      console.log(response2);
       const firstpage = Object.keys(response2?.countries?.world_wide)[0]
       const speedPerformanceData = response2.countries.world_wide[firstpage]
       analyticsDispatch({
@@ -131,7 +132,12 @@ const useFetchAnalytics = () => {
   }, [selectedLandingPageId])
 
   useEffect(() => {
-    if (landingPages.pages.length <= 0 && fetchLandings) fetchLandings()
+    if (
+      landingPages.pages.length <= 0 &&
+      fetchLandings &&
+      !landingPages.isFetched
+    )
+      fetchLandings()
   }, [fetchLandings])
 
   useEffect(() => {

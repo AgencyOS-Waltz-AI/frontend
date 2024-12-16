@@ -98,6 +98,22 @@ export const analyticsReducer = (
           }
         }
       }
+    case 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA':
+      return {
+        ...state,
+        top5ReginalMapCountryData: {
+          data: action.payload,
+          isFetching: false
+        }
+      }
+    case 'SET_USER_ENGAGEMENT_IMPACT':
+      return {
+        ...state,
+        userEngagementImpact: {
+          data: action.payload,
+          isFetching: false
+        }
+      }
     default:
       return state
   }

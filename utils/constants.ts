@@ -41,7 +41,44 @@ export const sidebarLinks: ISidebarLink[] = [
     title: 'Analytics',
     path: 'analytics',
     id: uuid(),
-    icon: ChartPie
+    icon: ChartPie,
+    subLinks: [
+      {
+        title: 'Speed Performance',
+        path: 'analytics/speed-performance',
+        id: uuid()
+      },
+      {
+        title: 'Click Stream',
+        path: 'analytics/click-stream',
+        id: uuid()
+      },
+      {
+        title: 'Regional Map',
+        path: 'analytics/regional-maps',
+        id: uuid()
+      },
+      {
+        title: 'Heatmaps',
+        path: 'analytics/heat-maps',
+        id: uuid()
+      },
+      {
+        title: 'Drop Off',
+        path: 'analytics/drop-off',
+        id: uuid()
+      },
+      {
+        title: 'User Behaviour',
+        path: 'analytics/user-behaviour',
+        id: uuid()
+      },
+      {
+        title: 'Predictive Modeling',
+        path: 'analytics/predictive-modeling',
+        id: uuid()
+      }
+    ]
   },
   {
     title: 'Assets',
@@ -244,4 +281,5 @@ export const analyticsMapsTypes = [
 
 export const DEFAULT_AGENCY_ID = 'b496696e-b63e-4365-9ed3-ee9f47b81b01'
 
-export const NotFormData = ['button'];
+export const NotFormData = ['button']
+export const analyticsPeriodFilterStates = ['last 7 days', 'last month']

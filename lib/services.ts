@@ -63,6 +63,8 @@ interface PageSpeedPerformancepayload {
   locations: string[]
 }
 
+type PageUserEngagementImpactPayload = PageSpeedPerformancepayload
+
 type UserBehaviourAnalysispayload = PageSpeedPerformancepayload
 
 export interface ResponseGetHeatMap {
@@ -94,6 +96,12 @@ export interface ResponseClickStreams {
 
 export interface ResponseUserBehaviourAnalysis {
   [key: string]: string
+}
+
+export type CountryRegionalMapData = {
+  country: string
+  nb_of_users: number
+  traffic_percentage: number
 }
 
 const handleApiError = (error: unknown): ApiResponse => {
@@ -156,12 +164,12 @@ export const updateMotomoSite = async (
 }
 
 export const getRegionalMapTopFiveCountries = async (
-  site_id: string,
+  site_id: number,
   period: string = 'day',
   date: string = 'today'
-): Promise<ApiResponse> => {
+): Promise<CountryRegionalMapData[]> => {
   try {
-    const response = await api.post<ApiResponse>(
+    const response = await api.post<CountryRegionalMapData[]>(
       'regional-map/top-five-countries',
       {
         site_id,
@@ -171,7 +179,8 @@ export const getRegionalMapTopFiveCountries = async (
     )
     return response.data
   } catch (error) {
-    return handleApiError(error)
+    console.log(error)
+    return []
   }
 }
 
@@ -285,6 +294,35 @@ export const getPageSpeedPerformance = async ({
   } catch (error) {
     console.log(error)
     return null
+  }
+}
+
+export const getPageUserEngagementImpact = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  traffic_source = '',
+  location_type = '',
+  locations = []
+}: PageUserEngagementImpactPayload): Promise<
+  ResponseUserBehaviourAnalysis[]
+> => {
+  try {
+    const response = await api.post<ResponseUserBehaviourAnalysis[]>(
+      '/user-behaviours-analysis/users-per-time',
+      {
+        site_id,
+        period,
+        device_type,
+        traffic_source,
+        location_type,
+        locations
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return []
   }
 }
 
