@@ -1,9 +1,11 @@
 'use client'
+import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 import AnalyticsMap from '@/components/analytics/AnalyticsMap'
 import AnalyticsTop5CountriesTable from '@/components/analytics/tables/AnalyticsTop5CountriesTable'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchRegionalMaps from '@/hooks/business-logic-hooks/useFetchRegionalmaps'
+import { speedPerformancePredictionData } from '@/utils/constants'
 import { Loader } from 'lucide-react'
 import React from 'react'
 
@@ -58,6 +60,7 @@ const AnalyticsRegionalMapDetailPage = () => {
           <AnalyticsTop5CountriesTable />
         </div>
       )}
+      <AiPrediction data={speedPerformancePredictionData} />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import {
   type CountryRegionalMapData,
   ResponseDropDownAnalysis,
+  ResponsePredictiveModeling,
   ResponseUserBehaviourAnalysis
 } from '@/lib/services'
 import { LandingPage } from '@prisma/client'
@@ -39,6 +40,10 @@ export interface AnalyticsState {
       isFetching: boolean
       dropDownAnalysisData: ResponseDropDownAnalysis[]
       filters: dropDownAnalysisFilter
+    }
+    predictiveModeling: {
+      isFetching: boolean
+      predictiveModelingData: ResponsePredictiveModeling
     }
   }
   top5ReginalMapCountryData: {
@@ -185,6 +190,15 @@ export const initialAnalyticsState: AnalyticsState = {
       isFetching: true,
       dropDownAnalysisData: [],
       filters: dropDownAnalysisFilter
+    },
+    predictiveModeling: {
+      isFetching: true,
+      predictiveModelingData: {
+        forecast_days: 0,
+        last_trained: '',
+        metric: '',
+        predictions: []
+      }
     }
   },
   top5ReginalMapCountryData: {
@@ -255,11 +269,16 @@ export type AnalyticsAction =
       type: 'SET_DROP_OFF_ANALYSIS_DATA'
       payload: ResponseDropDownAnalysis[]
     }
+  | {
+      type: 'SET_PREDICTIVE_MODELING_DATA'
+      payload: ResponsePredictiveModeling
+    }
 
 export type analyticsType =
   | 'speed_performance'
   | 'clickStream'
   | 'userBehaviourAnalysis'
+  | 'dropDownAnalysis'
 
 export const formatSpeedperformanceData = (
   speed_performance: {
@@ -421,6 +440,7 @@ export const formatClickStreamData = (clickStream: ClickStreamData[]) => {
     },
     background: {
       drawCallback: (chart: Chart) => {
+        // Background color management
         const { ctx, chartArea } = chart
         const width = chartArea.right - chartArea.left
         const sectionWidth = width / labels.length

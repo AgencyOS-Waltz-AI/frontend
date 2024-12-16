@@ -18,6 +18,8 @@ import {
   ScatterController,
   ArcElement
 } from 'chart.js'
+import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
+import { speedPerformancePredictionData } from '@/utils/constants'
 
 ChartJS.register(
   ScatterController,
@@ -74,7 +76,7 @@ const AnalyticsSpeedPerformanceDetailPage = () => {
           <Loader className='mx-auto animate-spin' />
         </div>
       ) : (
-        <div className='grid grid-cols-2 gap-4 p-4'>
+        <div className='grid grid-cols-2 gap-4 p-8'>
           <SpeedPerformanceBarGraph
             title='Page Load time'
             avg_page_load={true}
@@ -87,6 +89,7 @@ const AnalyticsSpeedPerformanceDetailPage = () => {
           />
         </div>
       )}
+      <AiPrediction data={speedPerformancePredictionData} />
     </div>
   )
 }

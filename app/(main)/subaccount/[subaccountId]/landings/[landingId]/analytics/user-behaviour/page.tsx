@@ -1,7 +1,9 @@
 'use client'
+import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchUserBehaviourAnalytics from '@/hooks/business-logic-hooks/useFetchUserBehaviourAnalytics'
+import { clickStramPredictionData } from '@/utils/constants'
 import { Loader } from 'lucide-react'
 import React from 'react'
 
@@ -45,7 +47,9 @@ const AnalyticsUserBehaviourDetailPage = () => {
           <Loader className='mx-auto animate-spin' />
         </div>
       ) : (
-        <div className='grid grid-cols-2 gap-4 p-4'></div>
+        <div className=''>
+          <AiPrediction data={clickStramPredictionData} />
+        </div>
       )}
     </div>
   )

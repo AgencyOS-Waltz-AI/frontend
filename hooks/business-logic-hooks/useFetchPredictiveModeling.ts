@@ -1,5 +1,6 @@
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { getAllLandings } from '@/lib/queries'
+import { getPredictiveModeling } from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
 import { useCallback, useEffect } from 'react'
 
@@ -31,17 +32,37 @@ const useFetchPredictiveModeling = () => {
     analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
   }, [supabase.auth])
 
+  const fetchPredictiveModeling = async () => {
+    const data = await getPredictiveModeling()
+    if (data !== null) {
+      analyticsDispatch({
+        type: 'SET_PREDICTIVE_MODELING_DATA',
+        payload: data
+      })
+    } else {
+      analyticsDispatch({
+        type: 'SET_PREDICTIVE_MODELING_DATA',
+        payload: {
+          forecast_days: 0,
+          last_trained: '',
+          metric: '',
+          predictions: []
+        }
+      })
+    }
+  }
+
   useEffect(() => {
     if (!landingPages.isFetched) {
       fetchLandings()
     }
   }, [fetchLandings])
 
-  //   useEffect(() => {
-  //     if (selectedLandingPageId) {
-  //         // fetch the analytics
-  //     }
-  //   }, [analytics.speed_performance.filters, selectedLandingPageId])
+  useEffect(() => {
+    if (selectedLandingPageId) {
+      fetchPredictiveModeling()
+    }
+  }, [selectedLandingPageId])
 
   return { handleSelectedlandingPageIdChange }
 }

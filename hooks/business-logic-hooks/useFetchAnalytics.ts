@@ -4,6 +4,7 @@ import {
   getClickStreamVisitDetails,
   getDropOffAnalysis,
   getPageSpeedPerformance,
+  getPredictiveModeling,
   getUserBehaviourAnalysis
 } from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
@@ -135,6 +136,11 @@ const useFetchAnalytics = () => {
     }
   }
 
+  async function fetchPredictiveModeling() {
+    const data = await getPredictiveModeling()
+    console.log('predictive modeling', data)
+  }
+
   const fetchAllAnalytics = useCallback(async () => {
     setIsFetching(true)
     if (selectedLandingPage) {
@@ -193,6 +199,12 @@ const useFetchAnalytics = () => {
       fetchDropOffAnalysis()
     }
   }, [analytics.dropDownAnalysis.filters, selectedLandingPageId])
+
+  useEffect(() => {
+    if (selectedLandingPageId) {
+      fetchPredictiveModeling()
+    }
+  }, [selectedLandingPageId])
 
   return { isFetchingIframes: isFetching, handleSelectedlandingPageIdChange }
 }

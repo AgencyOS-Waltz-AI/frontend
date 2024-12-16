@@ -130,6 +130,17 @@ export const analyticsReducer = (
           isFetching: false
         }
       }
+    case 'SET_PREDICTIVE_MODELING_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          predictiveModeling: {
+            isFetching: false,
+            predictiveModelingData: action.payload
+          }
+        }
+      }
     default:
       return state
   }

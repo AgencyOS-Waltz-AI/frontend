@@ -1,7 +1,9 @@
 'use client'
+import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchDropOffAnalytics from '@/hooks/business-logic-hooks/useFetchDropOffAnalytics'
+import { speedPerformancePredictionData } from '@/utils/constants'
 import { Loader } from 'lucide-react'
 import React from 'react'
 
@@ -45,7 +47,9 @@ const AnalyticsDropOffDetailPage = () => {
           <Loader className='mx-auto animate-spin' />
         </div>
       ) : (
-        <div className=''></div>
+        <div className=''>
+          <AiPrediction data={speedPerformancePredictionData} />
+        </div>
       )}
     </div>
   )

@@ -69,6 +69,20 @@ export interface ResponseDropDownAnalysis {
   step_exited_rate: string
 }
 
+export interface PredictedData {
+  date: string
+  value: number
+  lower_bound: number
+  upper_bound: number
+}
+
+export interface ResponsePredictiveModeling {
+  metric: string
+  forecast_days: number
+  last_trained: string
+  predictions: PredictedData[]
+}
+
 type PageUserEngagementImpactPayload = PageSpeedPerformancepayload
 
 type UserBehaviourAnalysispayload = PageSpeedPerformancepayload
@@ -392,6 +406,20 @@ export const getDropOffAnalysis = async ({
         user_segment,
         kpi
       }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getPredictiveModeling = async (
+  kpi: string = 'nb_visits'
+): Promise<ResponsePredictiveModeling | null> => {
+  try {
+    const response = await api.post<ResponsePredictiveModeling>(
+      `/matomo/dropoff-ai/predict/${kpi}`
     )
     return response.data
   } catch (error) {

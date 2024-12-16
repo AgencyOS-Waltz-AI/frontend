@@ -1,8 +1,10 @@
 'use client'
+import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 import AnalyticsMap from '@/components/analytics/AnalyticsMap'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchRegionalMaps from '@/hooks/business-logic-hooks/useFetchRegionalmaps'
+import { speedPerformancePredictionData } from '@/utils/constants'
 import { Loader } from 'lucide-react'
 import React from 'react'
 
@@ -46,7 +48,7 @@ const AnalyticsHeatMapsDetailPage = () => {
           <Loader className='mx-auto animate-spin' />
         </div>
       ) : (
-        <div className=''>
+        <div className='p-4 px-8'>
           <AnalyticsMap
             identifier='heat_map'
             isFetching={isFetching}
@@ -56,6 +58,7 @@ const AnalyticsHeatMapsDetailPage = () => {
           />
         </div>
       )}
+      <AiPrediction data={speedPerformancePredictionData} />
     </div>
   )
 }
