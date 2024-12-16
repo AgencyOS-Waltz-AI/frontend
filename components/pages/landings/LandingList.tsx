@@ -4,7 +4,7 @@ import LandingCard from './LandingCard'
 import { v4 as uuid } from 'uuid'
 import Button from '@/components/ui/Button'
 import { Loader, Plus } from 'lucide-react'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import ModalDeletelanding from './modals/ModalDeleteLanding'
 import ModalSharelanding from './modals/ModalShareLanding'
 import ModalDuplicateLanding from './modals/ModalDuplicateLanding'
@@ -15,9 +15,9 @@ import {
   DuplicateLanding,
   getAllLandings
 } from '@/lib/queries'
-import { createClient } from '@/utils/supabase/client'
 import { LandingPage } from '@prisma/client'
 import ModalCreateLanding from './modals/ModalCreateLanding'
+import useFetchUser from '@/hooks/useFetchUser'
 // import axios from 'axios'
 
 const landingDialogs: {
@@ -49,7 +49,7 @@ export default function LandingList({
   handleOpenModal,
   isCreateModalOpen
 }: ILandingList) {
-  const supabase = createClient()
+  const { getUser } = useFetchUser()
   const [landings, setlandings] = useState<
     (LandingPage & { subAccountId: string })[]
   >([])
@@ -71,35 +71,42 @@ export default function LandingList({
     if (selectedDropDownId) setSelectedDropDownId(null)
     else setSelectedDropDownId(dropdownId)
   }
-  const fetchLandings = useCallback(async () => {
+  const fetchLandings = async () => {
     setIsFetching(true)
+    const user = await getUser()
     try {
-      const { data: user } = await supabase.auth.getUser()
-      const landings = await getAllLandings(user.user?.email || '')
-      setlandings(landings)
+      if (user !== null) {
+        const landings = await getAllLandings(user.email || '')
+        setlandings(landings)
+      } else {
+        setlandings([])
+        setIsFetching(false)
+      }
     } catch (error) {
       console.error('Error fetching landings:', error)
       setlandings([])
     } finally {
       setIsFetching(false)
     }
-  }, [supabase.auth])
+  }
 
   useEffect(() => {
     fetchLandings()
   }, [fetchLandings])
 
   const handleCreateLandingPage = async (name: string) => {
-    const { data: user } = await supabase.auth.getUser()
-    const newLanding = await createlandingPage(
-      name,
-      landings[0]?.landingId,
-      landings[0]?.subAccountId,
-      user.user?.email as string
-    )
+    const user = await getUser()
+    if (user !== null) {
+      const newLanding = await createlandingPage(
+        name,
+        landings[0]?.landingId,
+        landings[0]?.subAccountId,
+        user.email as string
+      )
 
-    if (newLanding) {
-      setlandings(landings => [...landings, newLanding])
+      if (newLanding) {
+        setlandings(landings => [...landings, newLanding])
+      }
     }
   }
 
