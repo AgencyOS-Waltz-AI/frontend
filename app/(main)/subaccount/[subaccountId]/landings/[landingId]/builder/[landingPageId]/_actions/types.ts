@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // May be needed for proper section name and description management
 export interface BlockMetadata {
   name: string
@@ -6,7 +7,7 @@ export interface BlockMetadata {
 }
 
 export const blockTypes: Record<string, BlockMetadata> = {
-  // grapesjs Blocks from Basic category
+  // grapesjs Blocks from Basic category - standalone elements
   column1: {
     name: 'Single Column',
     description: 'A single full-width column layout',
@@ -28,18 +29,18 @@ export const blockTypes: Record<string, BlockMetadata> = {
     category: 'Basic'
   },
   text: {
-    name: 'Text Component',
-    description: 'A simple text element for content',
+    name: 'Text Block',
+    description: 'A standalone text element',
     category: 'Basic'
   },
   link: {
-    name: 'Link Component',
-    description: 'Hyperlink for navigation or references',
+    name: 'Link Block',
+    description: 'A standalone link element',
     category: 'Basic'
   },
   image: {
-    name: 'Image Component',
-    description: 'Add visual elements with an image component',
+    name: 'Image Block',
+    description: 'A standalone image element',
     category: 'Basic'
   },
   video: {
@@ -121,7 +122,7 @@ export const blockTypes: Record<string, BlockMetadata> = {
   },
   button: {
     name: 'Button block',
-    description: 'Clickable button for calls-to-action',
+    description: 'A standalone button element',
     category: 'Basic'
   },
   divider: {
@@ -466,6 +467,35 @@ export const blockTypes: Record<string, BlockMetadata> = {
     description: 'A block to showcase footer content',
     category: 'Footer'
   }
+}
+
+// Helper to determine if a component is a standalone basic element
+export function isStandaloneBasicElement(component: any): boolean {
+  const basicTypes = ['text', 'button', 'image', 'link']
+  return (
+    basicTypes.includes(component.type) &&
+    (!component.parent || component.parent.type === 'wrapper')
+  )
+}
+
+// Helper to get block type for component
+export function getBlockType(component: any): string {
+  // Check if it's a standalone basic element
+  if (isStandaloneBasicElement(component)) {
+    return component.type
+  }
+
+  // Check for block ID attribute
+  if (component.attributes?.['data-block-id']) {
+    return component.attributes['data-block-id']
+  }
+
+  // Recursively check parent components
+  if (component.parent) {
+    return getBlockType(component.parent)
+  }
+
+  return 'unknown'
 }
 
 // export function getBlockMetadata(blockId: string): BlockMetadata {
