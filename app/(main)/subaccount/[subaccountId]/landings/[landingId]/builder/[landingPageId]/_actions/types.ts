@@ -156,313 +156,313 @@ export const blockTypes: Record<string, BlockMetadata> = {
     category: 'Basic'
   },
   // grapesjs-tailwind Blocks
-  a1: {
+  'cta-block-1': {
     name: 'Call-to-action Block 1',
     description: 'An engaging block for primary calls-to-action',
     category: 'CTA'
   },
-  a2: {
+  'cta-block-2': {
     name: 'Call-to-action Block 2',
     description: 'An engaging block for primary calls-to-action',
     category: 'CTA'
   },
-  a3: {
+  'cta-block-3': {
     name: 'Call-to-action Block 3',
     description: 'An engaging block for primary calls-to-action',
     category: 'CTA'
   },
-  a4: {
+  'cta-block-4': {
     name: 'Call-to-action Block 4',
     description: 'An engaging block for primary calls-to-action',
     category: 'CTA'
   },
-  b1: {
+  'blog-block-1': {
     name: 'Blog post block 1',
     description: 'A layout optimized for blog posts',
     category: 'Blog'
   },
-  b2: {
+  'blog-block-2': {
     name: 'Blog post block 2',
     description: 'A layout optimized for blog posts',
     category: 'Blog'
   },
-  b3: {
+  'blog-block-3': {
     name: 'Blog post block 3',
     description: 'A layout optimized for blog posts',
     category: 'Blog'
   },
-  b4: {
+  'blog-block-4': {
     name: 'Blog post block 4',
     description: 'A layout optimized for blog posts',
     category: 'Blog'
   },
-  b5: {
+  'blog-block-5': {
     name: 'Blog post block 5',
     description: 'A layout optimized for blog posts',
     category: 'Blog'
   },
-  c1: {
+  'contact-block-1': {
     name: 'Contact block 1',
     description: 'A contact section with form and details',
     category: 'Contact'
   },
-  c2: {
+  'contact-block-2': {
     name: 'Contact block 2',
     description: 'A contact section with form and details',
     category: 'Contact'
   },
-  c3: {
+  'contact-block-3': {
     name: 'Contact block 3',
     description: 'A contact section with form and details',
     category: 'Contact'
   },
-  d1: {
+  'content-block-1': {
     name: 'Content block 1',
     description: 'Standard content block with text and visuals',
     category: 'Content'
   },
-  d2: {
+  'content-block-2': {
     name: 'Content block 2',
     description: 'Standard content block with text and visuals',
     category: 'Content'
   },
-  d3: {
+  'content-block-3': {
     name: 'Content block 3',
     description: 'Standard content block with text and visuals',
     category: 'Content'
   },
-  d4: {
+  'content-block-4': {
     name: 'Content block 4',
     description: 'Standard content block with text and visuals',
     category: 'Content'
   },
-  d5: {
+  'content-block-5': {
     name: 'Content block 5',
     description: 'Standard content block with text and visuals',
     category: 'Content'
   },
-  d6: {
+  'content-block-6': {
     name: 'Content block 6',
     description: 'Standard content block with text and visuals',
     category: 'Content'
   },
-  d7: {
+  'content-block-7': {
     name: 'Content block 7',
     description: 'Standard content block with text and visuals',
     category: 'Content'
   },
-  d8: {
+  'content-block-8': {
     name: 'Content block 8',
     description: 'Standard content block with text and visuals',
     category: 'Content'
   },
   // E-commerce Blocks
-  e1: {
+  'commerce-block-1': {
     name: 'E-commerce block 1',
     description: 'Showcase a single product with description and pricing',
     category: 'Commerce'
   },
-  e2: {
+  'commerce-block-2': {
     name: 'E-commerce block 2',
     description: 'Showcase a single product with description and pricing',
     category: 'Commerce'
   },
-  e3: {
+  'commerce-block-3': {
     name: 'E-commerce block 3',
     description: 'Showcase a single product with description and pricing',
     category: 'Commerce'
   },
-  f1: {
+  'feature-block-1': {
     name: 'Feature block 1',
     description: 'A block to highlight features or benefits',
     category: 'Features'
   },
-  f2: {
+  'feature-block-2': {
     name: 'Feature block 2',
     description: 'A block to highlight features or benefits',
     category: 'Features'
   },
-  f3: {
+  'feature-block-3': {
     name: 'Feature block 3',
     description: 'A block to highlight features or benefits',
     category: 'Features'
   },
-  f4: {
+  'feature-block-4': {
     name: 'Feature block 4',
     description: 'A block to highlight features or benefits',
     category: 'Features'
   },
-  f5: {
+  'feature-block-5': {
     name: 'Feature block 5',
     description: 'A block to highlight features or benefits',
     category: 'Features'
   },
-  f6: {
+  'feature-block-6': {
     name: 'Feature block 6',
     description: 'A block to highlight features or benefits',
     category: 'Features'
   },
-  f7: {
+  'feature-block-7': {
     name: 'Feature block 7',
     description: 'A block to highlight features or benefits',
     category: 'Features'
   },
-  f8: {
+  'feature-block-8': {
     name: 'Feature block 8',
     description: 'A block to highlight features or benefits',
     category: 'Features'
   },
-  g1: {
+  'gallery-block-1': {
     name: 'Gallery block 1',
     description: 'A block to showcase images in a gallery format',
     category: 'Gallery'
   },
-  g2: {
+  'gallery-block-2': {
     name: 'Gallery block 2',
     description: 'A block to showcase images in a gallery format',
     category: 'Gallery'
   },
-  g3: {
+  'gallery-block-3': {
     name: 'Gallery block 3',
     description: 'A block to showcase images in a gallery format',
     category: 'Gallery'
   },
-  h1: {
+  'header-block-1': {
     name: 'Header block 1',
     description: 'A block to showcase images in a gallery format',
     category: 'Header'
   },
-  h2: {
+  'header-block-2': {
     name: 'Header block 2',
     description: 'A block to showcase images in a gallery format',
     category: 'Header'
   },
-  h3: {
+  'header-block-3': {
     name: 'Header block 3',
     description: 'A block to showcase images in a gallery format',
     category: 'Header'
   },
-  h4: {
+  'header-block-4': {
     name: 'Header block 4',
     description: 'A block to showcase images in a gallery format',
     category: 'Header'
   },
-  m1: {
+  'testimonial-block-1': {
     name: 'Testimonial block 1',
     description: 'A block to showcase testimonials',
     category: 'Testimonials'
   },
-  m2: {
+  'testimonial-block-2': {
     name: 'Testimonial block 2',
     description: 'A block to showcase testimonials',
     category: 'Testimonials'
   },
-  m3: {
+  'testimonial-block-3': {
     name: 'Testimonial block 3',
     description: 'A block to showcase testimonials',
     category: 'Testimonials'
   },
-  p1: {
+  'pricing-block-1': {
     name: 'Pricing block 1',
     description: 'A block to showcase pricing options',
     category: 'Pricing'
   },
-  p2: {
+  'pricing-block-2': {
     name: 'Pricing block 2',
     description: 'A block to showcase pricing options',
     category: 'Pricing'
   },
-  q1: {
+  'step-block-1': {
     name: 'Step block 1',
     description: 'A block to showcase steps or process',
     category: 'Steps'
   },
-  q3: {
+  'step-block-3': {
     name: 'Step block 3',
     description: 'A block to showcase steps or process',
     category: 'Steps'
   },
-  r1: {
+  'hero-block-1': {
     name: 'Hero block 1',
     description: 'A block to showcase hero content',
     category: 'Hero'
   },
-  r2: {
+  'hero-block-2': {
     name: 'Hero block 2',
     description: 'A block to showcase hero content',
     category: 'Hero'
   },
-  r3: {
+  'hero-block-3': {
     name: 'Hero block 3',
     description: 'A block to showcase hero content',
     category: 'Hero'
   },
-  r4: {
+  'hero-block-4': {
     name: 'Hero block 4',
     description: 'A block to showcase hero content',
     category: 'Hero'
   },
-  r5: {
+  'hero-block-5': {
     name: 'Hero block 5',
     description: 'A block to showcase hero content',
     category: 'Hero'
   },
-  r6: {
+  'hero-block-6': {
     name: 'Hero block 6',
     description: 'A block to showcase hero content',
     category: 'Hero'
   },
-  s1: {
+  'statistic-block-1': {
     name: 'Statistic block 1',
     description: 'A block to showcase statistics',
     category: 'Statistics'
   },
-  s2: {
+  'statistic-block-2': {
     name: 'Statistic block 2',
     description: 'A block to showcase statistics',
     category: 'Statistics'
   },
-  s3: {
+  'statistic-block-3': {
     name: 'Statistic block 3',
     description: 'A block to showcase statistics',
     category: 'Statistics'
   },
-  t1: {
+  'team-block-1': {
     name: 'Team block 1',
     description: 'A block to showcase team members',
     category: 'Team'
   },
-  t2: {
+  'team-block-2': {
     name: 'Team block 2',
     description: 'A block to showcase team members',
     category: 'Team'
   },
-  t3: {
+  'team-block-3': {
     name: 'Team block 3',
     description: 'A block to showcase team members',
     category: 'Team'
   },
-  z1: {
+  'footer-1': {
     name: 'Footer block 1',
     description: 'A block to showcase footer content',
     category: 'Footer'
   },
-  z2: {
+  'footer-2': {
     name: 'Footer block 2',
     description: 'A block to showcase footer content',
     category: 'Footer'
   },
-  z3: {
+  'footer-3': {
     name: 'Footer block 3',
     description: 'A block to showcase footer content',
     category: 'Footer'
   },
-  z4: {
+  'footer-4': {
     name: 'Footer block 4',
     description: 'A block to showcase footer content',
     category: 'Footer'
   },
-  z5: {
+  'footer-5': {
     name: 'Footer block 5',
     description: 'A block to showcase footer content',
     category: 'Footer'
