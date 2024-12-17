@@ -216,7 +216,7 @@ export const getRegionalMapTopFiveCountries = async (
 
 export const getRegionalMapCountriesIframe = async (
   site_id: string | number,
-  period: string = 'day',
+  period: string = 'year',
   date: string = 'today'
 ): Promise<ResponseGetCountriesIframe | null> => {
   try {
@@ -279,7 +279,7 @@ export const getClickStreamVisitDetails = async ({
   date = 'today',
   expanded = 1,
   filter_limit = -1,
-  period = 'day',
+  period = 'last month',
   site_id = -1
 }: ClickStreamVisitDetailsPayload): Promise<ResponseClickStreams | null> => {
   try {
