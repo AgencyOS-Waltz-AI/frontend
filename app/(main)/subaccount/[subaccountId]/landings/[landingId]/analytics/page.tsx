@@ -47,6 +47,7 @@ const Analytics = () => {
     return (
       <div>
         <AnalyticsHeader
+          heading='Analytics'
           isFetching={landingPages.isFetching}
           selectedLandingPageId={selectedLandingPageId}
           handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
@@ -61,6 +62,7 @@ const Analytics = () => {
   return (
     <div className='flex-1'>
       <AnalyticsHeader
+        heading='Analytics'
         isFetching={landingPages.isFetching}
         selectedLandingPageId={selectedLandingPageId}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
@@ -86,7 +88,11 @@ const Analytics = () => {
               />
             )
           })}
-          <SpeedPerformanceBarGraph />
+          <SpeedPerformanceBarGraph
+            title='Speed Performance'
+            avg_page_load={true}
+            avg_server_respnse={false}
+          />
           <UserBehaviourAnalysisGraph />
           <ClickStreamGraph />
         </div>
