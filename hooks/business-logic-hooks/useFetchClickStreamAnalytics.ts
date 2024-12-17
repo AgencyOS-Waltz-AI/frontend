@@ -37,7 +37,8 @@ const useFetchClickStreamAnalytics = () => {
       period: 'last month',
       date: 'today',
       filter_limit: -1,
-      expanded: 1
+      expanded: 1,
+      type: 'page'
     })
 
     if (response !== null) {

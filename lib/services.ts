@@ -52,6 +52,7 @@ interface ClickStreamVisitDetailsPayload {
   date: string
   filter_limit: number
   expanded: boolean | number
+  type: string
 }
 
 interface PageSpeedPerformancepayload {
@@ -280,7 +281,8 @@ export const getClickStreamVisitDetails = async ({
   expanded = 1,
   filter_limit = -1,
   period = 'last month',
-  site_id = -1
+  site_id = -1,
+  type = 'page'
 }: ClickStreamVisitDetailsPayload): Promise<ResponseClickStreams | null> => {
   try {
     const response = await api.post<ResponseClickStreams>(
@@ -290,7 +292,8 @@ export const getClickStreamVisitDetails = async ({
         period,
         date,
         filter_limit,
-        expanded
+        expanded,
+        type
       }
     )
     return response.data
