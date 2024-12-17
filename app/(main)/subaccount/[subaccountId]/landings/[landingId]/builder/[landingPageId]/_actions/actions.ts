@@ -22,6 +22,7 @@ import prisma from '@/prisma/prisma-client'
 import { Prisma } from '@prisma/client'
 import { landingPageService } from '@/lib/ai-generation-axios'
 import { v4 as uuid } from 'uuid'
+import { getSectionMetadata } from './types'
 
 // Define the type that matches GrapesJS's ProjectData structure
 export type GrapesProjectData = {
@@ -87,8 +88,8 @@ export async function saveLandingPage(
   landingPageId: string,
   content: GrapesProjectData,
   utmParams?: string | null,
-  url?: string,
-  editor?: any
+  url?: string
+  // editor?: any
 ) {
   try {
     // Start a transaction to ensure all updates are atomic
@@ -228,30 +229,17 @@ export async function saveLandingPage(
         )
         const blockId = section.attributes?.['data-block-id']
 
-        // Get block information from GrapesJS block manager
-        let sectionName = 'Unknown Section'
-        let sectionDescription = ''
-
-        if (editor && blockId) {
-          const block = editor.Blocks.get(blockId)
-          if (block) {
-            sectionName =
-              block.get('label') || section.tagName || 'Unknown Section'
-            sectionDescription =
-              block.get('description') ||
-              `${sectionName} at position ${position}`
-          }
-        } else {
-          // Fallback to tagName if block info not available
-          sectionName = section.tagName || 'Unknown Section'
-          sectionDescription = `${sectionName} at position ${position}`
-        }
+        // Get section metadata using our helper function
+        const { name, description } = getSectionMetadata(
+          blockId || '',
+          position
+        )
 
         return tx.section.create({
           data: {
             pageId: page.pageId,
-            sectionName,
-            sectionDescription,
+            sectionName: name,
+            sectionDescription: description,
             contentJson: section as unknown as Prisma.InputJsonValue,
             status: true,
             order: position

@@ -1,7 +1,13 @@
 'use client'
 import React, { useEffect, useRef, useCallback } from 'react'
 // import type { BlockProperties, Component, Editor } from 'grapesjs'
-import type { Block, BlockProperties, Editor, Component } from 'grapesjs'
+import type {
+  Block,
+  BlockProperties,
+  Editor,
+  Component,
+  ComponentDefinition
+} from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
@@ -65,7 +71,7 @@ interface Page {
 // }
 
 // Add at the top of the file, outside the component
-let currentDraggedBlockId = ''
+let currentDraggedBlockId: string = ''
 
 export default function GrapesEditor({
   landingPageId,
@@ -1088,106 +1094,305 @@ export default function GrapesEditor({
 
       editor.on('component:add', (component: Component) => {
         const parent = component.parent()
-        if (
-          !parent ||
-          (parent.get('tagName') !== 'wrapper' &&
-            parent.get('tagName') !== 'body')
-        ) {
-          return
-        }
+        // if (
+        //   !parent ||
+        //   (parent.get('tagName') !== 'wrapper' &&
+        //     parent.get('tagName') !== 'body')
+        // ) {
+        //   return
+        // }
+        // Check if component is at root level (direct child of wrapper)
+        const isRootLevel =
+          parent &&
+          (parent.get('tagName') === 'wrapper' ||
+            parent.get('tagName') === 'body')
+
+        if (!isRootLevel) return
 
         // Get block ID and metadata
-        const blockId = currentDraggedBlockId || component.get('blockId')
-        const blockMetadata = blockTypes[blockId]
+        const blockId = currentDraggedBlockId
+        const componentType = component.get('type') as string // Force type as  string since we know it exists
+        const blockMetadata = blockTypes[blockId] || blockTypes[componentType] // Remove empty object fallback
 
-        // Handle section attributes based on component type
-        if (isComplexBlock(blockId)) {
-          // For complex blocks (sections, layouts, etc)
+        // const isBasicElement = [
+        // 'sect100',
+        // 'sect50',
+        // 'sect30',
+        // 'sect37',
+        // 'button',
+        // 'divider',
+        // 'text',
+        // 'text-sect',
+        // 'image',
+        // 'quote',
+        // 'link',
+        // 'link-block',
+        // 'grid-items',
+        // 'list-items',
+        // 'column1',
+        // 'column2',
+        // 'column3',
+        // 'column3-7',
+        // 'video',
+        // 'map'
+        // ].includes(componentType)
+        // Check if it's a standalone basic element
+        const basicTypes = [
+          'sect100',
+          'sect50',
+          'sect30',
+          'sect37',
+          'button',
+          'divider',
+          'text',
+          'text-sect',
+          'image',
+          'quote',
+          'link',
+          'link-block',
+          'grid-items',
+          'list-items',
+          'column1',
+          'column2',
+          'column3',
+          'column3-7',
+          'video',
+          'map'
+        ]
+        const isBasicElement = basicTypes.includes(componentType)
+        const isStandalone = !component.components().length // No child components
+
+        if (isBasicElement && isStandalone) {
+          // Register basic element as a section
           component.addAttributes({
-            'data-block-id': blockId,
-            'data-section-name': blockMetadata?.name || 'Unknown Section',
+            'data-block-id': componentType,
+            'data-section-name':
+              blockMetadata?.name ||
+              `${componentType.charAt(0).toUpperCase() + componentType.slice(1)} Block`,
             'data-section-description':
-              blockMetadata?.description || 'No description available',
-            'data-section-category': blockMetadata?.category || 'Uncategorized',
+              blockMetadata?.description ||
+              `Standalone ${componentType} element`,
+            'data-section-type': componentType,
+            'data-section-category': blockMetadata?.category || 'Basic',
             'data-is-section': 'true'
           })
-        } else {
-          // For simple elements (text, image, etc)
+        } else if (blockId) {
+          // Complex block/section
+          const sectionName =
+            blockMetadata?.name ||
+            blockId
+              .split('-')
+              .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+              .join(' ')
+
+          const sectionDescription =
+            blockMetadata?.description || `${blockId} section`
+
           component.addAttributes({
             'data-block-id': blockId,
-            'data-element-name': blockMetadata?.name || component.get('type'),
-            'data-element-description':
-              blockMetadata?.description ||
-              `Basic ${component.get('type')} element`,
-            'data-is-section': 'false'
+            'data-section-name': sectionName,
+            'data-section-description': sectionDescription,
+            'data-section-type': blockId,
+            'data-section-category': blockMetadata?.category || 'Sections',
+            'data-is-section': 'true'
           })
         }
 
-        // Update positions for all top-level components
+        // Update positions for all sections
+        updateSectionPositions(editor)
+        // // Handle section attributes based on component type
+        // if (isComplexBlock(blockId)) {
+        //   // For complex blocks (sections, layouts, etc)
+        //   component.addAttributes({
+        //     'data-block-id': blockId,
+        //     'data-section-name': blockMetadata?.name || 'Unknown Section',
+        //     'data-section-description':
+        //       blockMetadata?.description || 'No description available',
+        //     'data-section-category': blockMetadata?.category || 'Uncategorized',
+        //     'data-is-section': 'true'
+        //   })
+        // } else {
+        //   // For simple elements (text, image, etc)
+        //   component.addAttributes({
+        //     'data-block-id': blockId,
+        //     'data-element-name': blockMetadata?.name || component.get('type'),
+        //     'data-element-description':
+        //       blockMetadata?.description ||
+        //       `Basic ${component.get('type')} element`,
+        //     'data-is-section': 'false'
+        //   })
+        // }
+
+        // // Update positions for all top-level components
+        // const wrapper = editor.getWrapper()
+        // if (!wrapper) return
+
+        // const topLevelComponents = wrapper
+        //   .components()
+        //   .filter((comp: Component) => {
+        //     const compParent = comp.parent()
+        //     return (
+        //       Boolean(compParent) &&
+        //       (compParent?.get('tagName') === 'wrapper' ||
+        //         compParent?.get('tagName') === 'body')
+        //     )
+        //   })
+
+        // // Update positions
+        // topLevelComponents.forEach((comp: Component, index: number) => {
+        //   comp.addAttributes({
+        //     'data-section-position': (index + 1).toString()
+        //   })
+        // })
+      })
+
+      // Helper function to update section positions
+      function updateSectionPositions(editor: Editor) {
         const wrapper = editor.getWrapper()
         if (!wrapper) return
 
         const topLevelComponents = wrapper
           .components()
           .filter((comp: Component) => {
-            const compParent = comp.parent()
-            return (
-              Boolean(compParent) &&
-              (compParent?.get('tagName') === 'wrapper' ||
-                compParent?.get('tagName') === 'body')
+            const parent = comp.parent()
+            return Boolean(
+              parent &&
+                (parent.get('tagName') === 'wrapper' ||
+                  parent.get('tagName') === 'body')
             )
           })
 
-        // Update positions
         topLevelComponents.forEach((comp: Component, index: number) => {
+          const attrs = comp.getAttributes()
+          const sectionName = attrs['data-section-name']
+          const sectionType = attrs['data-section-type']
+
           comp.addAttributes({
-            'data-section-position': (index + 1).toString()
+            'data-section-position': (index + 1).toString(),
+            'data-section-description':
+              attrs['data-section-description'] ||
+              `${sectionName || sectionType} at position ${index + 1}`
           })
         })
-      })
+      }
 
       // Helper function to determine if a block is a complex section
-      function isComplexBlock(blockId: string): boolean {
-        const complexBlockPrefixes = [
-          'sect',
-          'column',
-          'header',
-          'footer',
-          'a',
-          'b',
-          'c',
-          'd',
-          'e',
-          'f',
-          'g',
-          'h',
-          'm',
-          'p',
-          'q',
-          'r',
-          's',
-          't',
-          'z'
-        ]
+      // function isComplexBlock(blockId: string): boolean {
+      //   const complexBlockPrefixes = [
+      //     'sect',
+      //     'column',
+      //     'header',
+      //     'footer',
+      //     'a',
+      //     'b',
+      //     'c',
+      //     'd',
+      //     'e',
+      //     'f',
+      //     'g',
+      //     'h',
+      //     'm',
+      //     'p',
+      //     'q',
+      //     'r',
+      //     's',
+      //     't',
+      //     'z'
+      //   ]
 
-        return complexBlockPrefixes.some(
-          prefix =>
-            blockId?.startsWith(prefix) ||
-            ['form', 'grid-items', 'list-items'].includes(blockId)
-        )
-      }
+      //   return complexBlockPrefixes.some(
+      //     prefix =>
+      //       blockId?.startsWith(prefix) ||
+      //       ['form', 'grid-items', 'list-items'].includes(blockId)
+      //   )
+      // }
 
       // Track the currently dragged block ID
       editor.on('block:drag:start', (block: Block) => {
-        currentDraggedBlockId = block.get('id') || ''
+        const blockId = block.get('id')
+        // if (!blockId) return
+        if (!blockId) {
+          currentDraggedBlockId = ''
+          return
+        }
+
+        // const content = block.get('content') as ComponentDefinition
+
+        // const isBasicElement =
+        //   content &&
+        //   typeof content === 'object' &&
+        //   [
+        // 'sect100',
+        // 'sect50',
+        // 'sect30',
+        // 'sect37',
+        // 'button',
+        // 'divider',
+        // 'text',
+        // 'text-sect',
+        // 'image',
+        // 'quote',
+        // 'link',
+        // 'link-block',
+        // 'grid-items',
+        // 'list-items',
+        // 'column1',
+        // 'column2',
+        // 'column3',
+        // 'column3-7',
+        // 'video',
+        // 'map'
+        //   ].includes(content.type || '')
+
+        // Get content and ensure proper typing
+        const content = block.get('content') as ComponentDefinition & {
+          type?: string
+        }
+
+        // Check if it's a basic element block
+        const basicTypes = [
+          'sect100',
+          'sect50',
+          'sect30',
+          'sect37',
+          'button',
+          'divider',
+          'text',
+          'text-sect',
+          'image',
+          'quote',
+          'link',
+          'link-block',
+          'grid-items',
+          'list-items',
+          'column1',
+          'column2',
+          'column3',
+          'column3-7',
+          'video',
+          'map'
+        ]
+        const isBasicElement =
+          content &&
+          typeof content === 'object' &&
+          'type' in content &&
+          typeof content.type === 'string' &&
+          basicTypes.includes(content.type)
+
+        // Set currentDraggedBlockId with type safety
+        currentDraggedBlockId =
+          isBasicElement && content.type ? content.type : blockId
+
         console.log('Block drag started:', {
           id: currentDraggedBlockId,
           label: block.get('label'),
-          content: block.get('content')
+          // content: block.get('content')
+          content: content,
+          isBasicElement
         })
       })
 
-      // Clear the ID when drag ends
+      // Make sure to clear the ID when drag ends
       editor.on('block:drag:stop', () => {
         console.log('Block drag stopped, current ID:', currentDraggedBlockId)
         setTimeout(() => {
@@ -1218,7 +1423,6 @@ export default function GrapesEditor({
     </div>
   )
 }
-
 // 'use client'
 // import React, { useEffect, useRef, useCallback } from 'react'
 // import type { BlockProperties, Editor } from 'grapesjs'

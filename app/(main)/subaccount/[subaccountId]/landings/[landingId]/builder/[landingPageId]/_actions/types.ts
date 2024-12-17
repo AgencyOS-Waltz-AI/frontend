@@ -30,17 +30,17 @@ export const blockTypes: Record<string, BlockMetadata> = {
   },
   text: {
     name: 'Text Block',
-    description: 'A standalone text element',
+    description: 'standalone text element',
     category: 'Basic'
   },
   link: {
     name: 'Link Block',
-    description: 'A standalone link element',
+    description: 'Standalone link element',
     category: 'Basic'
   },
   image: {
     name: 'Image Block',
-    description: 'A standalone image element',
+    description: 'Standalone image element',
     category: 'Basic'
   },
   video: {
@@ -635,5 +635,33 @@ export function getBlockType(component: any): string {
 
 //   return 'unknown'
 // }
+
+// Helper function to format section name and description from block ID
+export function getSectionMetadata(
+  blockId: string,
+  position: number
+): { name: string; description: string } {
+  if (!blockId) {
+    return {
+      name: 'Unknown Section',
+      description: `Unknown Section at position ${position}`
+    }
+  }
+
+  // Handle hyphenated IDs (e.g., "feature-block-1")
+  if (blockId.includes('-')) {
+    const firstWord = blockId.split('-')[0]
+    return {
+      name: firstWord.charAt(0).toUpperCase() + firstWord.slice(1),
+      description: `${blockId} at position ${position}`
+    }
+  }
+
+  // Handle simple IDs (e.g., "image")
+  return {
+    name: blockId.charAt(0).toUpperCase() + blockId.slice(1),
+    description: `${blockId} at position ${position}`
+  }
+}
 
 //////////////////////////////////////////////////////////////////////////////
