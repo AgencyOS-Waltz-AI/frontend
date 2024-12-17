@@ -1,6 +1,7 @@
 'use client'
-import React, { useEffect, useRef, useCallback } from 'react'
 // import type { BlockProperties, Component, Editor } from 'grapesjs'
+import React, { useEffect, useRef, useCallback, useState } from 'react'
+
 import type {
   Block,
   BlockProperties,
@@ -32,6 +33,7 @@ import { AddIdHsrToLandingPage } from '@/lib/queries'
 import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
 import { NotFormData } from '@/utils/constants'
 import { useRouter } from 'next/navigation'
+import Loading from '@/components/ui/loading'
 import { blockTypes } from './_actions/types'
 
 interface GrapesEditorProps {
@@ -69,6 +71,9 @@ interface Page {
 //   styles?: unknown[]
 //   assets?: unknown[]
 // }
+type mode = 'dark' | 'light'
+let currentMode: mode = 'light'
+let componentId = ''
 
 // Add at the top of the file, outside the component
 let currentDraggedBlockId: string = ''
@@ -86,6 +91,7 @@ export default function GrapesEditor({
   landingId
 }: GrapesEditorProps) {
   const editorRef = useRef<Editor | null>(null)
+  const [isLoadingNewTheme, setisLoadingNewTheme] = useState(false)
   const { toast } = useToast()
   // Create a ref to store the URLs that can be accessed by event listeners
   const publishedUrlsRef = useRef<{
@@ -304,6 +310,52 @@ export default function GrapesEditor({
   const handleBackNavigation = useCallback(() => {
     router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
   }, [router, subaccountId, landingId])
+
+  const windowEventListener = (e: MessageEvent) => {
+    if (e.origin === window.location.origin && e?.data?.componentId) {
+      if (!editorRef.current) return
+
+      const editor = editorRef.current
+      setisLoadingNewTheme(true)
+      console.log('Clearing editor content...', e.data.componentId)
+
+      // Clear existing components properly
+      editor.Components.clear()
+      editor.Styles.clear()
+
+      const blockManager = editor.BlockManager
+
+      const targetTemplate =
+        currentMode === 'light'
+          ? componentId + '-dark'
+          : componentId?.split('-dark')[0]
+
+      const block = blockManager.get(targetTemplate)
+      if (block) {
+        console.log(`Adding ${targetTemplate} components...`)
+        // Wrap in try-catch for better error handling
+        try {
+          // Remove setTimeout to avoid potential timing issues
+          editor.addComponents(block.get('content'))
+          componentId = block.get('id') || componentId
+          console.log(`Successfully added ${targetTemplate} components`)
+          setisLoadingNewTheme(false)
+        } catch (error) {
+          setisLoadingNewTheme(false)
+          console.error(
+            `Error adding components from ${targetTemplate}:`,
+            error
+          )
+        }
+      } else {
+        console.warn(`Template block '${targetTemplate}' not found`)
+      }
+
+      // Toggle mode after successful template change
+      currentMode = currentMode === 'dark' ? 'light' : 'dark'
+      console.log(`Switched to ${currentMode} mode`)
+    }
+  }
 
   useEffect(() => {
     console.log('Initializing editor for landingPage:', {
@@ -541,6 +593,38 @@ export default function GrapesEditor({
       //   }
       // })
 
+      editorRef.current.DomComponents.addType('theme-toggle-bussines', {
+        isComponent: function (el) {
+          if (el && typeof el === 'object' && 'getAttribute' in el) {
+            return el.getAttribute('data-gjs-type') === 'theme-toggle-bussines'
+          }
+          return false
+        },
+        model: {
+          defaults: {
+            traits: [],
+            script: function () {
+              const toggleTheme = () => {
+                // Dispatch a custom event with the component's ID
+                // const event = new CustomEvent('theme-toggle', {
+                //   detail: { componentId: this.getAttribute('id') }
+                // });
+                window.parent.postMessage({
+                  componentId: this.getAttribute('id')
+                })
+              }
+
+              // Remove any existing listeners first to prevent duplicates
+              const el = this
+              el.removeEventListener('click', toggleTheme)
+              el.addEventListener('click', toggleTheme)
+            }
+          }
+        }
+      })
+
+      window.addEventListener('message', windowEventListener)
+
       editorRef.current.DomComponents.addType('toggle-menu', {
         isComponent: function (el) {
           if (el && typeof el === 'object' && 'getAttribute' in el) {
@@ -572,6 +656,22 @@ export default function GrapesEditor({
         component.addClass(uniqueClass)
       })
 
+      // Add hidden functionality component type
+      editorRef.current.DomComponents.addType('hidden-functionality', {
+        isComponent: function (el) {
+          if (!el || typeof el.getAttribute !== 'function') {
+            return false
+          }
+          return el.getAttribute('data-gjs-type') === 'hidden-functionality'
+        },
+        model: {
+          defaults: {
+            traits: [],
+            attributes: { style: 'display: none;' }
+          }
+        }
+      })
+
       const blockManager = editorRef.current.BlockManager
 
       templates.forEach(template => {
@@ -581,6 +681,11 @@ export default function GrapesEditor({
           content: template.content,
           attributes: template.attributes
         })
+      })
+
+      editorRef.current.on('block:drag:stop', component => {
+        componentId = component?.ccid
+        currentMode = component?.ccid?.includes('-dark') ? 'dark' : 'light'
       })
 
       // Create and add the publish panel content
@@ -1444,6 +1549,7 @@ export default function GrapesEditor({
         editorRef.current.destroy()
         editorRef.current = null
       }
+      window.removeEventListener('message', windowEventListener)
     }
   }, [
     landingPageId,
@@ -1453,8 +1559,16 @@ export default function GrapesEditor({
   ])
 
   return (
-    <div className='h-full w-full'>
-      <div id='gjs' className='h-full w-full' />
-    </div>
+    <>
+      {isLoadingNewTheme && (
+        <div className='absolute inset-0 z-50 flex h-full w-full items-center justify-center bg-slate-700 opacity-50'>
+          <Loading />
+          <p className='text-white'>Processing...</p>
+        </div>
+      )}
+      <div className='h-full w-full'>
+        <div id='gjs' className='h-full w-full' />
+      </div>
+    </>
   )
 }

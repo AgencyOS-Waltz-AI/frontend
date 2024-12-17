@@ -3,7 +3,7 @@ export const simpleTemplateDark = {
   label: 'Business / Dark',
   category: 'Templates',
   content: `
-
+<div id="simple-template-dark" >
     <!-- Navbar -->
 
 
@@ -29,6 +29,26 @@ export const simpleTemplateDark = {
     <div class="flex items-center gap-4">
       <!-- Auth Buttons (visible on tablet and desktop) -->
       <div class="hidden md:flex lg:flex items-center gap-4 ">
+      <div data-gjs-type="theme-toggle-bussines" class="flex items-center gap-2 bg-[#FFF1E6] dark:bg-gray-800 p-1 rounded-full cursor-pointer">
+        <div class="theme-icon p-2 rounded-full bg-white dark:bg-transparent">
+          <svg class="w-5 h-5 text-[#F6AD55]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </div>
+        <div class="theme-icon p-2 rounded-full dark:bg-gray-700">
+          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </div>
+      </div>
         <a href="#" class="bg-gray-900  text-white px-4 py-2 rounded-lg hover:bg-[#4D2E1A] transition-colors">Sign in</a>
         <a href="#" class="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors">
           Start Hiring
@@ -747,6 +767,7 @@ export const simpleTemplateDark = {
     
   </div>
 </footer>
+</div>
 <script>
   // Make sure this script runs after the DOM is loaded
   document.addEventListener('DOMContentLoaded', function() {
