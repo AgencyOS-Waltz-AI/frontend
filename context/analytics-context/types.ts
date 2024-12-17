@@ -119,6 +119,7 @@ export interface ClickStreamFilter {
   expanded: number
   filter_limit: number
   period: string
+  type: string
 }
 
 export interface dropDownAnalysisFilter {
@@ -153,7 +154,8 @@ export const clickStreamFilter: ClickStreamFilter = {
   period: 'last month',
   date: 'today',
   filter_limit: -1,
-  expanded: 1
+  expanded: 1,
+  type: 'page'
 }
 
 export const userBehaviorFilterInitialState = speedPerformanceInitialState

@@ -615,9 +615,8 @@ export default function GrapesEditor({
               }
 
               // Remove any existing listeners first to prevent duplicates
-              const el = this
-              el.removeEventListener('click', toggleTheme)
-              el.addEventListener('click', toggleTheme)
+              this.removeEventListener('click', toggleTheme)
+              this.addEventListener('click', toggleTheme)
             }
           }
         }
