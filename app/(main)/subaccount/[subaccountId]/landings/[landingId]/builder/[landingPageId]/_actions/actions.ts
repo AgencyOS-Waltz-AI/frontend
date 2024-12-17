@@ -22,6 +22,7 @@ import prisma from '@/prisma/prisma-client'
 import { Prisma } from '@prisma/client'
 import { landingPageService } from '@/lib/ai-generation-axios'
 import { v4 as uuid } from 'uuid'
+// import { getSectionMetadata } from './types'
 
 // Define the type that matches GrapesJS's ProjectData structure
 export type GrapesProjectData = {
@@ -43,6 +44,8 @@ export type GrapesProjectData = {
 
 interface SectionAttributes {
   'data-section-position'?: string
+  'data-section-name'?: string
+  'data-section-description'?: string
   'data-section-type'?: string
   'data-is-section'?: string
   'data-block-id'?: string
@@ -87,8 +90,8 @@ export async function saveLandingPage(
   landingPageId: string,
   content: GrapesProjectData,
   utmParams?: string | null,
-  url?: string,
-  editor?: any
+  url?: string
+  // editor?: any
 ) {
   try {
     // Start a transaction to ensure all updates are atomic
@@ -226,26 +229,13 @@ export async function saveLandingPage(
           section.attributes?.['data-section-position'] || '0',
           10
         )
-        const blockId = section.attributes?.['data-block-id']
 
-        // Get block information from GrapesJS block manager
-        let sectionName = 'Unknown Section'
-        let sectionDescription = ''
-
-        if (editor && blockId) {
-          const block = editor.Blocks.get(blockId)
-          if (block) {
-            sectionName =
-              block.get('label') || section.tagName || 'Unknown Section'
-            sectionDescription =
-              block.get('description') ||
-              `${sectionName} at position ${position}`
-          }
-        } else {
-          // Fallback to tagName if block info not available
-          sectionName = section.tagName || 'Unknown Section'
-          sectionDescription = `${sectionName} at position ${position}`
-        }
+        // Ensure we have string values for required fields
+        const sectionName =
+          section.attributes?.['data-section-name'] || 'Unknown Section'
+        const sectionDescription =
+          section.attributes?.['data-section-description'] ||
+          `Unknown Section at position ${position}`
 
         return tx.section.create({
           data: {
