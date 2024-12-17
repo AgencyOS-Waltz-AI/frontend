@@ -271,6 +271,7 @@ export default function GrapesEditor({
       editor.Styles.clear()
 
       const blockManager = editor.BlockManager
+
       const targetTemplate =
         currentMode === 'light'
           ? componentId + '-dark'
@@ -575,6 +576,22 @@ export default function GrapesEditor({
       editorRef.current.on('component:add', component => {
         const uniqueClass = `custom-class-${uuid()}`
         component.addClass(uniqueClass)
+      })
+
+      // Add hidden functionality component type
+      editorRef.current.DomComponents.addType('hidden-functionality', {
+        isComponent: function (el) {
+          if (!el || typeof el.getAttribute !== 'function') {
+            return false
+          }
+          return el.getAttribute('data-gjs-type') === 'hidden-functionality'
+        },
+        model: {
+          defaults: {
+            traits: [],
+            attributes: { style: 'display: none;' }
+          }
+        }
       })
 
       const blockManager = editorRef.current.BlockManager

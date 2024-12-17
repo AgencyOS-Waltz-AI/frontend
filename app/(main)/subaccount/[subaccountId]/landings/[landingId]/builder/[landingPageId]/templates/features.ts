@@ -1,6 +1,6 @@
 export const simpleTemplate = {
   id: 'simple-template',
-  label: 'Business / Light',
+  label: 'Business ',
   category: 'Templates',
   content: `
 <div id="simple-template" >
