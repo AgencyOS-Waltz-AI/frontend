@@ -73,6 +73,12 @@ interface Page {
 // Add at the top of the file, outside the component
 let currentDraggedBlockId: string = ''
 
+// Add this at the top level of your file, outside the component
+const currentDraggedBlock: {
+  id: string
+  label: string
+} | null = null
+
 export default function GrapesEditor({
   landingPageId,
   landingPageDetails,
@@ -1399,6 +1405,20 @@ export default function GrapesEditor({
           currentDraggedBlockId = ''
           console.log('Block ID cleared')
         }, 100)
+      })
+
+      // Add component:add event listener to set section attributes
+      editorRef.current.on('component:add', (component: Component) => {
+        if (component.get('tagName') === 'section') {
+          const blockName = currentDraggedBlock?.id?.split('-')[0] || 'Unknown'
+          component.addAttributes({
+            'data-block-id': currentDraggedBlock?.id || '',
+            'data-is-section': 'true',
+            'data-section-name':
+              blockName.charAt(0).toUpperCase() + blockName.slice(1),
+            'data-section-description': `${currentDraggedBlock?.id || 'Unknown'} section`
+          })
+        }
       })
     }
 
