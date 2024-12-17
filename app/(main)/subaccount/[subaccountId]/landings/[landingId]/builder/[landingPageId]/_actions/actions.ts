@@ -20,7 +20,7 @@
 
 import prisma from '@/prisma/prisma-client'
 import { Prisma } from '@prisma/client'
-import { landingPageService } from '@/lib/ai-generation-axios'
+// import { landingPageService } from '@/lib/ai-generation-axios'
 import { v4 as uuid } from 'uuid'
 // import { getSectionMetadata } from './types'
 
@@ -61,30 +61,32 @@ interface Section {
 }
 
 // Separate function to handle funnel creation
-async function createFunnelForPage(
-  pageId: string, // Generated UUID
-  landingPageId: string,
-  siteId: number,
-  pageName: string
-): Promise<number | null> {
-  try {
-    // Use the generated pageId in the API call
-    const funnelResponse = await landingPageService.createFunnel({
-      page_id: pageId, // Pass the UUID we generated
-      landing_page_id: landingPageId,
-      site_id: siteId,
-      funnel_id: 0, // Initial value, will be replaced by API response
-      funnel_name: pageName
-    })
+// async function createFunnelForPage(
+//   pageId: string, // Generated UUID
+//   landingPageId: string,
+//   siteId: number,
+//   pageName: string
+// ): Promise<number | null> {
+//   try {
+//     // Use the generated pageId in the API call
+//     const funnelResponse = await landingPageService.createFunnel({
+//       page_id: pageId, // Pass the UUID we generated
+//       landing_page_id: landingPageId,
+//       site_id: siteId,
+//       funnel_id: 0, // Initial value, will be replaced by API response
+//       funnel_name: pageName
+//     })
 
-    // Parse the response string to number
-    const funnelId = parseInt(funnelResponse, 10)
-    return isNaN(funnelId) ? null : funnelId
-  } catch (error) {
-    console.error('Error creating funnel:', error)
-    return null
-  }
-}
+//     // Parse the response string to number
+//     const funnelId = parseInt(funnelResponse, 10)
+//     return isNaN(funnelId) ? null : funnelId
+//   } catch (error) {
+//     console.error('Error creating funnel:', error)
+//     return null
+//   }
+// }
+// Set default funnelId as -1
+const funnelId = -1
 
 export async function saveLandingPage(
   landingPageId: string,
@@ -157,51 +159,49 @@ export async function saveLandingPage(
         console.log('Generated pageId:', pageId)
 
         // Create funnel before creating the page
-        const funnelId = await createFunnelForPage(
-          pageId, // Pass the generated UUID
-          landingPageId,
-          updatedPage.siteId,
-          'index.html' // or a more descriptive name
-        )
-        console.log('Received funnelId from API:', funnelId)
-
-        // Create the page with the generated IDs
+        // const funnelId = await createFunnelForPage(
+        //   pageId, // Pass the generated UUID
+        //   landingPageId,
+        //   updatedPage.siteId,
+        //   'index.html' // or a more descriptive name
+        // )
+        // console.log('Received funnelId from API:', funnelId)
+        // Create the page with default funnelId of -1
         page = await tx.page.create({
           data: {
             pageId, // Use the same ID we used for funnel creation
+            funnelId, // Set default funnelId to -1
             landingPageId,
             pageName: 'index.html',
             pageDescription: 'main',
             contentJson: content as unknown as Prisma.InputJsonValue,
             status: true,
-            conversionGoal: 0,
-            funnelId // Will be null if funnel creation failed
+            conversionGoal: 0
           }
         })
         console.log('Created new page:', page)
-      } else if (!page.funnelId) {
-        // If page exists but doesn't have a funnelId, create one
-        console.log('Existing page has no funnelId, creating funnel...')
-        const funnelId = await createFunnelForPage(
-          page.pageId,
-          landingPageId,
-          updatedPage.siteId,
-          'index.html'
-        )
-        console.log('Received funnelId for existing page:', funnelId)
-
-        // Update the page with the new funnelId
-        page = await tx.page.update({
-          where: { pageId: page.pageId },
-          data: {
-            funnelId,
-            contentJson: content as unknown as Prisma.InputJsonValue,
-            updatedAt: new Date()
-          }
-        })
-        console.log('Updated existing page with funnelId:', page)
+        // } else if (!page.funnelId) {
+        //   // If page exists but doesn't have a funnelId, create one
+        //   console.log('Existing page has no funnelId, creating funnel...')
+        //   // const funnelId = await createFunnelForPage(
+        //   //   page.pageId,
+        //   //   landingPageId,
+        //   //   updatedPage.siteId,
+        //   //   'index.html'
+        //   // )
+        //   // console.log('Received funnelId for existing page:', funnelId)
+        //   // Update the page with the new funnelId
+        //   page = await tx.page.update({
+        //     where: { pageId: page.pageId },
+        //     data: {
+        //       funnelId,
+        //       contentJson: content as unknown as Prisma.InputJsonValue,
+        //       updatedAt: new Date()
+        //     }
+        //   })
+        //   console.log('Updated existing page with funnelId:', page)
       } else {
-        // Update existing page that already has a funnelId
+        // Update existing page
         page = await tx.page.update({
           where: { pageId: page.pageId },
           data: {
