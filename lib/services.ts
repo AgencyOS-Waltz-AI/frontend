@@ -52,6 +52,7 @@ interface ClickStreamVisitDetailsPayload {
   date: string
   filter_limit: number
   expanded: boolean | number
+  type: string
 }
 
 interface PageSpeedPerformancepayload {
@@ -216,7 +217,7 @@ export const getRegionalMapTopFiveCountries = async (
 
 export const getRegionalMapCountriesIframe = async (
   site_id: string | number,
-  period: string = 'day',
+  period: string = 'year',
   date: string = 'today'
 ): Promise<ResponseGetCountriesIframe | null> => {
   try {
@@ -279,8 +280,9 @@ export const getClickStreamVisitDetails = async ({
   date = 'today',
   expanded = 1,
   filter_limit = -1,
-  period = 'day',
-  site_id = -1
+  period = 'last month',
+  site_id = -1,
+  type = 'page'
 }: ClickStreamVisitDetailsPayload): Promise<ResponseClickStreams | null> => {
   try {
     const response = await api.post<ResponseClickStreams>(
@@ -290,7 +292,8 @@ export const getClickStreamVisitDetails = async ({
         period,
         date,
         filter_limit,
-        expanded
+        expanded,
+        type
       }
     )
     return response.data
