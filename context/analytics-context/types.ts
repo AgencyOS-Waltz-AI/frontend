@@ -6,6 +6,7 @@ import {
 } from '@/lib/services'
 import { LandingPage } from '@prisma/client'
 import { Chart } from 'chart.js'
+import { ApexOptions } from 'apexcharts'
 
 export interface AnalyticsState {
   landingPages: {
@@ -317,13 +318,15 @@ export const formatSpeedperformanceData = (
     ...(avg_server_respnse ? [cumulativeData?.max_server_time || 0] : [])
   )
 
-  const options = {
+  const options: ApexOptions = {
     chart: {
-      type: 'bar' as const,
+      type: 'bar',
       height: 350,
       toolbar: {
         show: false
-      }
+      },
+      background: '#FFFFFF',
+      fontFamily: 'Inter, sans-serif'
     },
     plotOptions: {
       bar: {
@@ -338,6 +341,9 @@ export const formatSpeedperformanceData = (
       enabled: false
     },
     grid: {
+      borderColor: '#F1F4F9', // Main grid color
+      strokeDashArray: 0,
+      position: 'back',
       xaxis: {
         lines: {
           show: false
@@ -354,6 +360,46 @@ export const formatSpeedperformanceData = (
         bottom: 0,
         left: 0
       }
+    },
+    annotations: {
+      yaxis: [
+        {
+          y: 1.5,
+          borderColor: '#54AA19',
+          label: {
+            text: 'Good',
+            style: {
+              // color: '#54AA19',
+              background: 'transparent'
+            }
+          },
+          strokeDashArray: 5
+        },
+        {
+          y: 3.5,
+          borderColor: '#FAD801',
+          label: {
+            text: 'Average',
+            style: {
+              // color: '#FAD801',
+              background: 'transparent'
+            }
+          },
+          strokeDashArray: 5
+        },
+        {
+          y: 4.0,
+          borderColor: '#FF5C39',
+          label: {
+            text: 'Bad',
+            style: {
+              // color: '#FF5C39',
+              background: 'transparent'
+            }
+          },
+          strokeDashArray: 5
+        }
+      ]
     },
     xaxis: {
       categories,
@@ -390,7 +436,7 @@ export const formatSpeedperformanceData = (
       show: false
     },
     theme: {
-      mode: 'light'
+      mode: 'light' as const
     }
   }
 

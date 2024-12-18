@@ -8,7 +8,6 @@ import {
   formatSpeedperformanceData
 } from '@/context/analytics-context/types'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { ApexOptions } from 'apexcharts'
 
 // Dynamically import ApexCharts to avoid SSR issues
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
@@ -44,68 +43,6 @@ const SpeedPerformanceBarGraph = ({
     avg_page_load,
     avg_server_respnse
   )
-
-  // Add the threshold lines to match Figma design
-  const customOptions: ApexOptions = {
-    ...options,
-    annotations: {
-      yaxis: [
-        {
-          y: 1.5,
-          borderColor: '#54AA19',
-          label: {
-            text: 'Good',
-            style: {
-              color: '#54AA19',
-              background: 'transparent'
-            }
-          },
-          strokeDashArray: 5
-        },
-        {
-          y: 3.5,
-          borderColor: '#FAD801',
-          label: {
-            text: 'Average',
-            style: {
-              color: '#FAD801',
-              background: 'transparent'
-            }
-          },
-          strokeDashArray: 5
-        },
-        {
-          y: 4.0,
-          borderColor: '#FF5C39',
-          label: {
-            text: 'Bad',
-            style: {
-              color: '#FF5C39',
-              background: 'transparent'
-            }
-          },
-          strokeDashArray: 5
-        }
-      ]
-    },
-    grid: {
-      ...options.grid,
-      borderColor: '#E5E7EB',
-      strokeDashArray: 4,
-      position: 'back'
-    },
-    chart: {
-      ...options.chart,
-      background: '#FFFFFF',
-      fontFamily: 'Inter, sans-serif',
-      toolbar: {
-        show: false
-      }
-    },
-    theme: {
-      mode: 'light' as const
-    }
-  } as ApexOptions
 
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'>
@@ -145,52 +82,49 @@ const SpeedPerformanceBarGraph = ({
           </div>
         ) : (
           <div>
-            <Chart
-              options={customOptions}
-              series={series}
-              type='bar'
-              height={350}
-            />
+            <Chart options={options} series={series} type='bar' height={350} />
             {avg_page_load && (
-              <div className='mt-4 flex items-center justify-center gap-6 text-sm'>
+              <div className='mt-4 flex items-start justify-center gap-x-4 self-stretch text-sm'>
                 <div className='flex items-center gap-2'>
-                  <span className='h-3 w-3 rounded-full bg-[#1DB118]' />
-                  <span className='text-xs text-[#010101]'>
-                    {cumulativeData?.good_page_load_time || '<2s'}
+                  <span className='h-3 w-3 bg-[#1DB118]' />
+                  <span>
+                    {cumulativeData?.good_page_load_time || '<2 seconds; Good'}
                   </span>
                 </div>
                 <div className='flex items-center gap-2'>
-                  <span className='h-3 w-3 rounded-full bg-[#FFDE2E]' />
-                  <span className='text-xs text-[#010101]'>
-                    {cumulativeData?.average_page_load_time || '2-4s'}
+                  <span className='h-3 w-3 bg-[#FFDE2E]' />
+                  <span>
+                    {cumulativeData?.average_page_load_time ||
+                      '2-4 seconds; Average'}
                   </span>
                 </div>
                 <div className='flex items-center gap-2'>
-                  <span className='h-3 w-3 rounded-full bg-[#FF542E]' />
-                  <span className='text-xs text-[#010101]'>
-                    {cumulativeData?.bad_page_load_time || '>4s'}
+                  <span className='h-3 w-3 bg-[#FF542E]' />
+                  <span>
+                    {cumulativeData?.bad_page_load_time || '>4 seconds; Bad'}
                   </span>
                 </div>
               </div>
             )}
             {avg_server_respnse && (
-              <div className='mt-4 flex items-center justify-center gap-6 text-sm'>
+              <div className='mt-4 flex items-start justify-center gap-x-4 self-stretch text-sm'>
                 <div className='flex items-center gap-2'>
-                  <span className='h-3 w-3 rounded-full bg-[#1DB118]' />
-                  <span className='text-xs text-[#010101]'>
-                    {cumulativeData?.good_server_time || '<2s'}
+                  <span className='h-3 w-3 bg-[#1DB118]' />
+                  <span>
+                    {cumulativeData?.good_server_time || '<2 seconds; Good'}
                   </span>
                 </div>
                 <div className='flex items-center gap-2'>
-                  <span className='h-3 w-3 rounded-full bg-[#FFDE2E]' />
-                  <span className='text-xs text-[#010101]'>
-                    {cumulativeData?.average_server_time || '2-4s'}
+                  <span className='h-3 w-3 bg-[#FFDE2E]' />
+                  <span>
+                    {cumulativeData?.average_server_time ||
+                      '2-4 seconds; Average'}
                   </span>
                 </div>
                 <div className='flex items-center gap-2'>
-                  <span className='h-3 w-3 rounded-full bg-[#FF542E]' />
-                  <span className='text-xs text-[#010101]'>
-                    {cumulativeData?.bad_server_time || '>4s'}
+                  <span className='h-3 w-3 bg-[#FF542E]' />
+                  <span>
+                    {cumulativeData?.bad_server_time || '>4 seconds; Bad'}
                   </span>
                 </div>
               </div>
