@@ -330,7 +330,7 @@ export const formatSpeedperformanceData = (
     },
     plotOptions: {
       bar: {
-        borderRadius: 4,
+        // borderRadius: 4,
         columnWidth: '40%',
         dataLabels: {
           position: 'top'
