@@ -269,12 +269,14 @@ export const analyticsMapsTypes = [
   {
     identifier: 'heat_map',
     type: 'heatmaps',
+    path: 'heat-maps',
     id: uuid(),
     name: 'Heatmaps'
   },
   {
     identifier: 'countries_regional_map',
     type: 'regionalmaps',
+    path: 'regional-maps',
     id: uuid(),
     name: 'Regional Maps'
   }

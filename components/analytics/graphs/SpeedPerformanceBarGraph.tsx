@@ -1,7 +1,10 @@
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { Info, Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
 import { Bar } from 'react-chartjs-2'
 import React from 'react'
+import Image from 'next/image'
 import {
   device_type,
   formatSpeedperformanceData
@@ -12,13 +15,21 @@ interface SpeedPerformanceProps {
   avg_page_load: boolean
   avg_server_respnse: boolean
   title: string
+  showExploreButton?: boolean
 }
 
 const SpeedPerformanceBarGraph = ({
   avg_page_load,
   avg_server_respnse,
-  title
+  title,
+  showExploreButton = true
 }: SpeedPerformanceProps) => {
+  const params = useParams()
+
+  const getExploreLink = () => {
+    return `/subaccount/${params.subaccountId}/landings/${params.landingId}/analytics/speed-performance`
+  }
+
   const { analyticsState, analyticsDispatch } = useAnalytics()
 
   const { isFetching, filters, cumulativeData } =
@@ -48,12 +59,27 @@ const SpeedPerformanceBarGraph = ({
         <div className='flex w-full items-center justify-between'>
           <div className='flex items-center'>
             <div className='mr-2 flex items-center gap-2'>
+              <Image
+                src={`/images/speedperformancelogo.svg`}
+                alt='Regional Map Icon'
+                width={48}
+                height={48}
+                className='text-slate-600'
+              />
               <h3 className='font-semibold capitalize text-slate-700'>
                 {title}
               </h3>
             </div>
             <Info />
           </div>
+          {showExploreButton && (
+            <Link
+              href={getExploreLink()}
+              className='rounded-md px-4 py-2 text-blue-600 hover:bg-blue-50'
+            >
+              Explore
+            </Link>
+          )}
         </div>
       </div>
       <div className=''>

@@ -81,11 +81,13 @@ const AnalyticsSpeedPerformanceDetailPage = () => {
             title='Page Load time'
             avg_page_load={true}
             avg_server_respnse={false}
+            showExploreButton={false}
           />
           <SpeedPerformanceBarGraph
             title='Server Response time'
             avg_page_load={false}
             avg_server_respnse={true}
+            showExploreButton={false}
           />
         </div>
       )}
