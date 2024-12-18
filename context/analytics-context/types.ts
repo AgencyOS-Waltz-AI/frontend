@@ -292,76 +292,109 @@ export const formatSpeedperformanceData = (
   avg_server_respnse: boolean = true
 ) => {
   const { datewiseData, cumulativeData } = speed_performance
-  const labels: string[] = []
-  const avgPageLoadDataSets: number[] = []
-  const avgServerResponseDataSets: number[] = []
-  datewiseData.forEach(singleData => {
-    labels.push(singleData.date)
-    avgPageLoadDataSets.push(singleData.avg_page_load_time)
-    avgServerResponseDataSets.push(singleData.avg_time_server)
-  })
-  const barData = {
-    labels,
-    datasets: avg_page_load
-      ? [
-          {
-            label: 'Avg Page load time',
-            data: avgPageLoadDataSets,
-            backgroundColor: ['rgba(46, 108, 255, 1)']
-          }
-        ]
-      : []
-  }
-  if (avg_server_respnse) {
-    barData.datasets.push({
-      label: 'Avg Server response time',
-      data: avgServerResponseDataSets,
-      backgroundColor: ['rgba(164, 222, 27, 1)']
+  const categories = datewiseData.map(data => data.date)
+
+  const series = []
+
+  if (avg_page_load) {
+    series.push({
+      name: 'Avg Page Load Time',
+      data: datewiseData.map(data => data.avg_page_load_time),
+      color: '#2E6CFF' // Blue color for page load time
     })
   }
-  let max_time_range: number =
-    (avg_page_load && cumulativeData?.max_page_load_time) || 0
-  if (
-    avg_server_respnse &&
-    (cumulativeData?.max_server_time || 0) > max_time_range
-  ) {
-    max_time_range = cumulativeData?.max_server_time || 0
+
+  if (avg_server_respnse) {
+    series.push({
+      name: 'Avg Server Response Time',
+      data: datewiseData.map(data => data.avg_time_server),
+      color: '#A4DE1B' // Green color for server response time
+    })
   }
 
-  const barOptions = {
-    responsive: true,
-    plugins: {
-      legend: {
-        display: false
+  const maxValue = Math.max(
+    ...(avg_page_load ? [cumulativeData?.max_page_load_time || 0] : []),
+    ...(avg_server_respnse ? [cumulativeData?.max_server_time || 0] : [])
+  )
+
+  const options = {
+    chart: {
+      type: 'bar' as const,
+      height: 350,
+      toolbar: {
+        show: false
       }
     },
-    scales: {
-      y: {
-        title: {
-          display: true,
-          text: 'Averge Load time'
-        },
-        beginAtZero: true,
-        max: max_time_range + 1,
-        ticks: {
-          stepSize: 0.5,
-          callback: (value: string | number) => {
-            return `${value}s`
-          }
-        }
-      },
-      x: {
-        title: {
-          display: false,
-          text: 'dates'
-        },
-        grid: {
-          display: false
+    plotOptions: {
+      bar: {
+        borderRadius: 4,
+        columnWidth: '40%',
+        dataLabels: {
+          position: 'top'
         }
       }
+    },
+    dataLabels: {
+      enabled: false
+    },
+    grid: {
+      xaxis: {
+        lines: {
+          show: false
+        }
+      },
+      yaxis: {
+        lines: {
+          show: true
+        }
+      },
+      padding: {
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0
+      }
+    },
+    xaxis: {
+      categories,
+      axisBorder: {
+        show: false
+      },
+      axisTicks: {
+        show: false
+      }
+    },
+    yaxis: {
+      min: 0,
+      max: maxValue + 1,
+      tickAmount: 4,
+      title: {
+        text: 'Average Load Time',
+        style: {
+          fontSize: '12px',
+          fontWeight: 400
+        }
+      },
+      labels: {
+        formatter: (value: number) => `${value.toFixed(1)}s`
+      }
+    },
+    tooltip: {
+      shared: true,
+      intersect: false,
+      y: {
+        formatter: (value: number) => `${value.toFixed(2)}s`
+      }
+    },
+    legend: {
+      show: false
+    },
+    theme: {
+      mode: 'light'
     }
   }
-  return { barData, barOptions }
+
+  return { series, options }
 }
 
 export function getRandomLightColorWithOpacity(): string {
