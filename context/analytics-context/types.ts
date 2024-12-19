@@ -429,7 +429,7 @@ export const formatSpeedperformanceData = (
       title: {
         text: 'Average Load Time',
         style: {
-          fontSize: '12px',
+          fontSize: '14px',
           fontWeight: 400
         }
       },
