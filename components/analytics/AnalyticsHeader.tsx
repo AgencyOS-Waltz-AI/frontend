@@ -31,16 +31,17 @@ export default function AnalyticsHeader({
         <h1 className='py-4 text-[32px] font-semibold leading-[40px]'>
           {heading}
         </h1>
+
+        <AnalyticsFIlters
+          analyticsType={analyticsType}
+          hideFilters={hideFilters}
+          handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
+          isFetching={isFetching}
+          landingPages={landingPages}
+          selectedLandingPageId={selectedLandingPageId}
+        />
       </div>
       <Separator />
-      <AnalyticsFIlters
-        analyticsType={analyticsType}
-        hideFilters={hideFilters}
-        handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
-        isFetching={isFetching}
-        landingPages={landingPages}
-        selectedLandingPageId={selectedLandingPageId}
-      />
 
       {/* <Button
           variant='ghost'

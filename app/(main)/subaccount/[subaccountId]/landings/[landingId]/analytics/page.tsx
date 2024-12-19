@@ -83,6 +83,7 @@ const Analytics = () => {
                 identifier={e.identifier}
                 iframes={analytics.iframe_urls}
                 type={e.type}
+                path={e.path}
                 key={e.id}
                 name={e.name}
               />

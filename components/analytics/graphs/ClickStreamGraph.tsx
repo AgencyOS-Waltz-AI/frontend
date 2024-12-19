@@ -4,8 +4,17 @@ import { ChartOptions } from 'chart.js'
 import { Info, Loader } from 'lucide-react'
 import React from 'react'
 import { Scatter } from 'react-chartjs-2'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
+import Image from 'next/image'
 
 const ClickStreamGraph = () => {
+  const params = useParams()
+
+  const getExploreLink = () => {
+    return `/subaccount/${params.subaccountId}/landings/${params.landingId}/analytics/click-stream`
+  }
+
   const { analyticsState } = useAnalytics()
 
   const { clickStramData, isFetching } = analyticsState.analytics.clickStream
@@ -30,12 +39,26 @@ const ClickStreamGraph = () => {
         <div className='flex w-full items-center justify-between'>
           <div className='flex items-center'>
             <div className='mr-2 flex items-center gap-2'>
+              <Image
+                src={`/images/clickstreamlogo.svg`}
+                alt='Regional Map Icon'
+                width={48}
+                height={48}
+                className='text-slate-600'
+              />
               <h3 className='font-semibold capitalize text-slate-700'>
                 Clickstream Analytics
               </h3>
             </div>
             <Info />
           </div>
+
+          <Link
+            href={getExploreLink()}
+            className='rounded-md px-4 py-2 text-blue-600 hover:bg-blue-50'
+          >
+            Explore
+          </Link>
         </div>
       </div>
       {/* <div className=''>

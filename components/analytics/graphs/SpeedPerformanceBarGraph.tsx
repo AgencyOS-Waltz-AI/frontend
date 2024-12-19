@@ -2,7 +2,10 @@
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { Info, Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
 import dynamic from 'next/dynamic'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
 import React from 'react'
+import Image from 'next/image'
 import {
   device_type,
   formatSpeedperformanceData
@@ -16,16 +19,31 @@ interface SpeedPerformanceProps {
   avg_page_load: boolean
   avg_server_respnse: boolean
   title: string
+  showExploreButton?: boolean
 }
 
 const SpeedPerformanceBarGraph = ({
   avg_page_load,
   avg_server_respnse,
-  title
+  title,
+  showExploreButton = true
 }: SpeedPerformanceProps) => {
+  const params = useParams()
+
+  const getExploreLink = () => {
+    return `/subaccount/${params.subaccountId}/landings/${params.landingId}/analytics/speed-performance`
+  }
+
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { isFetching, filters, cumulativeData } =
     analyticsState.analytics.speed_performance
+
+  // Get formatted data using our helper function
+  const { series, options } = formatSpeedperformanceData(
+    analyticsState.analytics.speed_performance,
+    avg_page_load,
+    avg_server_respnse
+  )
 
   const handleFilterChange = (device_type: device_type) => {
     analyticsDispatch({
@@ -37,25 +55,42 @@ const SpeedPerformanceBarGraph = ({
     })
   }
 
-  // Get formatted data using our helper function
-  const { series, options } = formatSpeedperformanceData(
-    analyticsState.analytics.speed_performance,
-    avg_page_load,
-    avg_server_respnse
-  )
-
   return (
-    <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'>
-      <div className='border-slate-250 -mx-4 mb-4 flex items-center gap-2 border-b px-4 pb-4'>
+    <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
+      <div className='border-slate-250 flex items-center gap-2 border-b'>
         <div className='flex w-full items-center justify-between'>
-          <div className='flex items-center gap-2'>
+          {/* <div className='flex items-center gap-2'>
             <h3 className='font-semibold capitalize text-slate-700'>{title}</h3>
             <Info className='h-4 w-4 text-slate-500' />
+          </div> */}
+          <div className='flex items-center'>
+            <div className='mr-2 flex items-center gap-2'>
+              <Image
+                src={`/images/speedperformancelogo.svg`}
+                alt='Regional Map Icon'
+                width={48}
+                height={48}
+                className='text-slate-600'
+              />
+              <h3 className='font-semibold capitalize text-slate-700'>
+                {title}
+              </h3>
+            </div>
+            <Info />
           </div>
+          {showExploreButton && (
+            <Link
+              href={getExploreLink()}
+              className='rounded-md px-4 py-2 text-blue-600 hover:bg-blue-50'
+            >
+              Explore
+            </Link>
+          )}
         </div>
       </div>
 
-      <div className='mb-4'>
+      {/* <div className='mb-4'> */}
+      <div className='my-4'>
         <ToggleGroup
           value={filters.device_type}
           onValueChange={(value: device_type) => handleFilterChange(value)}
@@ -64,13 +99,13 @@ const SpeedPerformanceBarGraph = ({
           disabled={isFetching}
         >
           <ToggleGroupItem value={device_type.desktop}>
-            <Monitor className='h-4 w-4' />
+            <Monitor />
           </ToggleGroupItem>
           <ToggleGroupItem value={device_type.tab}>
-            <Tablet className='h-4 w-4' />
+            <Tablet />
           </ToggleGroupItem>
           <ToggleGroupItem value={device_type.mobile}>
-            <Smartphone className='h-4 w-4' />
+            <Smartphone />
           </ToggleGroupItem>
         </ToggleGroup>
       </div>
@@ -84,7 +119,7 @@ const SpeedPerformanceBarGraph = ({
           <div>
             <Chart options={options} series={series} type='bar' height={350} />
             {avg_page_load && (
-              <div className='mt-4 flex items-start justify-center gap-x-4 self-stretch text-sm'>
+              <div className='tems-center my-1 flex flex-wrap items-center justify-around gap-1 text-sm'>
                 <div className='flex items-center gap-2'>
                   <span className='h-3 w-3 bg-[#1DB118]' />
                   <span>
@@ -107,7 +142,7 @@ const SpeedPerformanceBarGraph = ({
               </div>
             )}
             {avg_server_respnse && (
-              <div className='mt-4 flex items-start justify-center gap-x-4 self-stretch text-sm'>
+              <div className='tems-center my-1 flex flex-wrap items-center justify-around gap-1 text-sm'>
                 <div className='flex items-center gap-2'>
                   <span className='h-3 w-3 bg-[#1DB118]' />
                   <span>

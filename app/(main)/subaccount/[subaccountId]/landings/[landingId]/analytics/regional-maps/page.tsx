@@ -56,6 +56,8 @@ const AnalyticsRegionalMapDetailPage = () => {
             iframes={analytics.iframe_urls}
             name='Regional map'
             type='regionalmaps'
+            // path='/subaccount/:subaccountId/landings/:landingId/analytics/regional-maps'
+            showExploreButton={false}
           />
           <AnalyticsTop5CountriesTable />
         </div>

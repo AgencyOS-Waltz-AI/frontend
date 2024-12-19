@@ -269,12 +269,14 @@ export const analyticsMapsTypes = [
   {
     identifier: 'heat_map',
     type: 'heatmaps',
+    path: 'heat-maps',
     id: uuid(),
     name: 'Heatmaps'
   },
   {
     identifier: 'countries_regional_map',
     type: 'regionalmaps',
+    path: 'regional-maps',
     id: uuid(),
     name: 'Regional Maps'
   }
@@ -289,40 +291,44 @@ export const predictionColors = ['#FEF3E6', '#F5EEFF', '#FFFBE6', '#FFECF2']
 
 export const speedPerformancePredictionData: IPredictionCard[] = [
   {
-    heading: 'Drop-off Rate Prediction',
+    heading: 'Page Load Time Prediction',
     aiPrediction:
-      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
+      'Page load time on mobile is expected to increase by 0.3 seconds over the next week due to high traffic.',
     recommendation:
-      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
-    percentage: '+25%',
-    bgColor: '#F5EEFF'
+      'Optimize media files and use a CDN to improve mobile speed.',
+    percentage: '+0.3s',
+    bgColor: '#F5EEFF',
+    iconBgColor: '#9B56FE'
   },
   {
-    heading: 'Conversion Rate Prediction',
+    heading: 'Server Response Time Prediction',
     aiPrediction:
-      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
+      'Desktop response times are predicted to improve by 0.1 seconds next week due to planned server upgrades in North America.',
     recommendation:
-      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
-    percentage: '+25%',
-    bgColor: '#e3e3e3'
+      'Notify users about upcoming maintenance windows to prevent traffic spikes.',
+    percentage: '+0.1s',
+    bgColor: '#FEF3E6',
+    iconBgColor: '#F68601'
   },
   {
-    heading: 'Engagement Time Prediction',
+    heading: 'Time to First Byte (TTFB) Prediction',
     aiPrediction:
-      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
+      'Desktop response times are predicted to improve by 0.1 seconds next week due to planned server upgrades in North America.',
     recommendation:
-      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
-    percentage: '+25%',
-    bgColor: '#e3e3e3'
+      'Notify users about upcoming maintenance windows to prevent traffic spikes.',
+    percentage: '+0.1s',
+    bgColor: '#FFFBE6',
+    iconBgColor: '#FAD801'
   },
   {
-    heading: 'Click-through Rate (CTR) Prediction',
+    heading: 'User Engagement Prediction',
     aiPrediction:
-      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
+      'Desktop drop-off rate are predicted to reduce by 10% next week due to planned server upgrades in North America.',
     recommendation:
-      'Lorem ipsum dolor sit amet consectetur ullamcorper varius risus eu turpis etiam.',
-    percentage: '+25%',
-    bgColor: 'bg-pink-100'
+      'Notify users about upcoming maintenance windows to prevent traffic spikes.',
+    percentage: '+10%',
+    bgColor: '#FFECF2',
+    iconBgColor: '#FF5C39'
   }
 ]
 

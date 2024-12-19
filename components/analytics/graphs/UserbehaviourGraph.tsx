@@ -1,5 +1,7 @@
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
 import {
   device_type,
   formatUserBehaviorAnalysis
@@ -7,8 +9,15 @@ import {
 import { Info, Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
 import React from 'react'
 import { Doughnut } from 'react-chartjs-2'
+import Image from 'next/image'
 
 const UserBehaviourAnalysisGraph = () => {
+  const params = useParams()
+
+  const getExploreLink = () => {
+    return `/subaccount/${params.subaccountId}/landings/${params.landingId}/analytics/user-behaviour`
+  }
+
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { filters, isFetching, userBehaviourAnalysisData } =
     analyticsState.analytics.userBehaviourAnalysis
@@ -35,12 +44,26 @@ const UserBehaviourAnalysisGraph = () => {
         <div className='flex w-full items-center justify-between'>
           <div className='flex items-center'>
             <div className='mr-2 flex items-center gap-2'>
+              <Image
+                src={`/images/userbehaviourlogo.svg`}
+                alt='Regional Map Icon'
+                width={48}
+                height={48}
+                className='text-slate-600'
+              />
               <h3 className='font-semibold capitalize text-slate-700'>
                 User Behaviour Analysis
               </h3>
             </div>
             <Info />
           </div>
+
+          <Link
+            href={getExploreLink()}
+            className='rounded-md px-4 py-2 text-blue-600 hover:bg-blue-50'
+          >
+            Explore
+          </Link>
         </div>
       </div>
       <div className=''>
