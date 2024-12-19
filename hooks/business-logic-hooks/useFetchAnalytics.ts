@@ -68,10 +68,7 @@ const useFetchAnalytics = () => {
   async function fetchClickStreamData() {
     const response = await getClickStreamVisitDetails({
       site_id: selectedLandingPage?.siteId || -1,
-      period: 'last month',
-      date: 'today',
-      filter_limit: -1,
-      expanded: 1
+      ...analytics.clickStream.filters
     })
 
     if (response !== null) {

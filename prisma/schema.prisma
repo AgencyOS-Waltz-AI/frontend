@@ -395,6 +395,8 @@ model Section {
   sectionName        String
   sectionDescription String
   contentJson        Json
+  purifiedContentJson Json?
+  purifiedContextJson Json?
   status             Boolean
   createdAt          DateTime         @default(now())
   updatedAt          DateTime?

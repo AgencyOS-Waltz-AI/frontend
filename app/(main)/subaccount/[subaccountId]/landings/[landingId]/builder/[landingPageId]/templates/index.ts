@@ -3,10 +3,26 @@ import { simpleTemplateDark } from './featuresDark'
 import { SaasTemplate } from './Saas'
 import { SaasTemplateDark } from './saasDark'
 
-export { simpleTemplate, simpleTemplateDark, SaasTemplate, SaasTemplateDark }
+const hiddenDarkTemplate = {
+  type: 'hidden-functionality',
+  style: 'display: none;'
+}
+
 export const templates = [
   simpleTemplate,
-  simpleTemplateDark,
+  {
+    ...simpleTemplateDark,
+    attributes: {
+      ...simpleTemplateDark.attributes,
+      ...hiddenDarkTemplate
+    }
+  },
   SaasTemplate,
-  SaasTemplateDark
+  {
+    ...SaasTemplateDark,
+    attributes: {
+      ...SaasTemplateDark.attributes,
+      ...hiddenDarkTemplate
+    }
+  }
 ]

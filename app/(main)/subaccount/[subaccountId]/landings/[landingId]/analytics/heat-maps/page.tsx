@@ -55,6 +55,7 @@ const AnalyticsHeatMapsDetailPage = () => {
             iframes={analytics.iframe_urls}
             name='Heat Map'
             type='Heatmaps'
+            showExploreButton={false}
           />
         </div>
       )}

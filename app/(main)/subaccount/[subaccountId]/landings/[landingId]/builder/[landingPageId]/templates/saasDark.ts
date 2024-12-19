@@ -1,11 +1,11 @@
 export const SaasTemplateDark = {
-  id: 'simple-saasDark-templates',
-  label: 'Saas / Dark',
+  id: 'simple-saas-templates-dark',
+  label: 'Saas ',
   category: 'Templates',
   content: `
     
   
-  
+    <div id="simple-saas-templates-dark" >
   <!-- Navbar -->
   <header class="w-full bg-gray-900">
     <div class="container mx-auto px-4 h-16 flex items-center justify-between">
@@ -25,6 +25,31 @@ export const SaasTemplateDark = {
         </nav>
       </div>
       <div class="flex items-center space-x-4">
+
+      <div data-gjs-type="theme-toggle-bussines" class="flex items-center gap-2 bg-[red] p-1 rounded-full cursor-pointer">
+      <!-- Sun Icon -->
+      <div class="p-2 rounded-full bg-[#FF772E]">
+        <svg class="w-5 h-5 text-[#F6AD55]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </div>
+      <!-- Moon Icon -->
+      <div class="p-2 rounded-full">
+        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </div>
+    </div>
+
+      
         <!-- App Store Buttons - Hidden on Mobile -->
         <div class="hidden md:flex space-x-2">
           <img src="/images/googlePlay.svg" 
@@ -42,7 +67,7 @@ export const SaasTemplateDark = {
       role="button"
       class="p-2 cursor-pointer"
         aria-label="Toggle Menu"
-      
+    
     >
       <svg 
         xmlns="http://www.w3.org/2000/svg" 
@@ -220,7 +245,7 @@ export const SaasTemplateDark = {
           <img 
             src="/images/Robust.svg" 
             alt="Robust workflow" 
-            class="w-10 h-10 mx-auto mb-6 template-image"
+            class="w-8 h-8 mx-auto mb-6 template-image"
           />
           <h3 class="text-xl font-semibold text-white mb-2">Robust workflow</h3>
           <p class="text-gray-200">
@@ -233,7 +258,7 @@ export const SaasTemplateDark = {
           <img 
            src="/images/Robust.svg" 
             alt="Robust workflow" 
-            class="w-10 h-10 mx-auto mb-6 template-image"
+            class="w-8 h-8 mx-auto mb-6 template-image"
           />
           <h3 class="text-xl text-white font-semibold mb-2">Flexibility</h3>
           <p class="text-gray-200">
@@ -246,7 +271,7 @@ export const SaasTemplateDark = {
           <img 
             src="/images/Robust.svg"  
             alt="Robust workflow" 
-            class="w-10 h-10 mx-auto mb-6 template-image"
+            class="w-8 h-8 mx-auto mb-6 template-image"
           />
           <h3 class="text-xl font-semibold text-white mb-2">User friendly</h3>
           <p class="text-gray-200">
@@ -259,7 +284,7 @@ export const SaasTemplateDark = {
           <img 
             src="/images/Robust.svg"  
             alt="Robust workflow" 
-            class="w-10 h-10 mx-auto mb-6 template-image"
+            class="w-8 h-8 mx-auto mb-6 template-image"
           />
           <h3 class="text-xl text-white font-semibold mb-2">Multiple layouts</h3>
           <p class="text-gray-200">
@@ -272,7 +297,7 @@ export const SaasTemplateDark = {
           <img 
          src="/images/Robust.svg" 
             alt="Robust workflow" 
-            class="w-10 h-10 mx-auto mb-6 template-image"
+            class="w-8 h-8 mx-auto mb-6 template-image"
           />
           <h3 class="text-xl text-white font-semibold mb-2">Better components</h3>
           <p class="text-gray-200">
@@ -285,7 +310,7 @@ export const SaasTemplateDark = {
           <img 
             src="/images/Robust.svg" 
             alt="Robust workflow" 
-            class="w-10 h-10 mx-auto mb-6 template-image"
+            class="w-8 h-8 mx-auto mb-6 template-image"
           />
           <h3 class="text-xl text-white font-semibold mb-2">Well organised</h3>
           <p class="text-gray-200">
@@ -296,6 +321,78 @@ export const SaasTemplateDark = {
     </div>
   </section>
   
+
+
+  <!-- Real Stories Section -->
+<section class="py-20 bg-blue-600">
+  <div class="container mx-auto px-4">
+    <!-- Section Header -->
+    <div class="max-w-2xl mb-20">
+      <div class="text-[100px] text-[#6B82FB] font-serif leading-none mb-4"></div>
+      <h2 class="text-5xl font-bold text-white mb-4">Real Stories from Real Customers</h2>
+      <p class="text-gray-200 text-lg">Get inspired by these stories.</p>
+    </div>
+
+    <!-- Testimonials Grid -->
+    <div class="grid md:grid-cols-12 gap-8">
+      <!-- Left Column - Takes 5 columns -->
+      <div class="md:col-span-5">
+        <!-- Hubspot Testimonial -->
+        <div class="bg-blue-700 rounded-2xl p-8 shadow-lg">
+          <img 
+            src="/images/Hubspot.svg" 
+            alt="Hubspot Logo" 
+            class="h-8 mb-8 template-image"
+          />
+          <blockquote class="text-lg text-white mb-8">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
+            Auctor neque sed imperdiet nibh lectus feugiat nunc sem.
+          </blockquote>
+          <div class="text-white">
+            <p class="font-semibold">Leslie Alexander</p>
+            <p class="text-gray-300">Vice President, GoPro</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column - Takes 6 columns and starts with offset -->
+      <div class="md:col-span-6 md:col-start-7 md:mt-24">
+        <!-- Airbnb Testimonial -->
+        <div class="bg-blue-700 rounded-2xl p-8 shadow-lg mb-8">
+          <img 
+            src="/images/Airbnb.svg" 
+            alt="Airbnb Logo" 
+            class="h-8 mb-8 template-image"
+          />
+          <blockquote class="text-lg text-white mb-8">
+            I used Waltz AI and created a landing page for my startup within a week. 
+            The Waltz AI is simple and highly intuitive, so anyone can use it.
+          </blockquote>
+          <div class="text-white">
+            <p class="font-semibold">Jane Cooper</p>
+            <p class="text-gray-300">CEO, Airbnb</p>
+          </div>
+        </div>
+
+        <!-- Strapi Testimonial -->
+        <div class="bg-blue-700 rounded-2xl p-8 shadow-lg">
+          <img 
+            src="/images/Strapi.svg" 
+            alt="Strapi Logo" 
+            class="h-8 mb-8 template-image"
+          />
+          <blockquote class="text-lg text-white mb-8">
+            Waltz AI saved our time in designing my company page.
+          </blockquote>
+          <div class="text-white">
+            <p class="font-semibold">Kristin Watson</p>
+            <p class="text-gray-300">Co-Founder, Strapi</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
   
   
   
@@ -526,7 +623,7 @@ export const SaasTemplateDark = {
           <img 
              src="/images/WaltzSaasDark.svg"  
             alt="Waltz AI" 
-            class="h-8 template-image"
+            class="h-8 w-28 template-image"
           />
           <div class="flex space-x-6">
             <a href="#download" class="text-white">Download Now</a>
@@ -569,7 +666,7 @@ export const SaasTemplateDark = {
         <img 
           src="/images/WaltzSaasDark.svg" 
           alt="Waltz AI" 
-          class="h-8 template-image"
+          class="h-8 w-28 template-image"
         />
   
         <!-- Primary Links -->
@@ -579,7 +676,7 @@ export const SaasTemplateDark = {
         </div>
   
         <!-- Navigation Links -->
-        <div class="flex flex-col space-y-4">
+        <div class="flex flex-wrap gap-x-6 gap-y-6">
           <a href="#about" class="text-white">About</a>
           <a href="#features" class="text-white">Features</a>
           <a href="#pricing" class="text-white">Pricing</a>
@@ -600,18 +697,22 @@ export const SaasTemplateDark = {
             <img 
               src="/images/googlePlay.svg"
               alt="Download on the App Store" 
-              class="h-8 template-image"
+              class="h-8 w-28 template-image"
             />
             <img 
               src="/images/googlePlay.svg"
               alt="Get it on Google Play" 
-              class="h-8 template-image"
+              class="h-8 w-28 template-image"
             />
           </div>
         </div>
       </div>
     </div>
   </footer>
+
+    </div>
+
+
      
       `,
   attributes: { class: 'fa fa-file-o' }
