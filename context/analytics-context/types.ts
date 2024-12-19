@@ -292,8 +292,17 @@ export const formatSpeedperformanceData = (
   avg_page_load: boolean = true,
   avg_server_respnse: boolean = true
 ) => {
-  const { datewiseData, cumulativeData } = speed_performance
-  const categories = datewiseData.map(data => data.date)
+  const { datewiseData, cumulativeData, filters } = speed_performance
+
+  // Format categories based on period
+  const categories = datewiseData.map(data => {
+    if (filters.period === 'last 7 days') {
+      // Convert date string to day name
+      const date = new Date(data.date)
+      return date.toLocaleDateString('en-US', { weekday: 'short' }) // Returns: Mon, Tue, etc.
+    }
+    return data.date // Keep original date format for other periods
+  })
 
   const series = []
 
@@ -368,6 +377,7 @@ export const formatSpeedperformanceData = (
           borderColor: '#54AA19',
           label: {
             text: 'Good',
+            borderColor: 'none',
             style: {
               // color: '#54AA19',
               background: 'transparent'
@@ -380,6 +390,7 @@ export const formatSpeedperformanceData = (
           borderColor: '#FAD801',
           label: {
             text: 'Average',
+            borderColor: 'none',
             style: {
               // color: '#FAD801',
               background: 'transparent'
@@ -392,6 +403,7 @@ export const formatSpeedperformanceData = (
           borderColor: '#FF5C39',
           label: {
             text: 'Bad',
+            borderColor: 'none',
             style: {
               // color: '#FF5C39',
               background: 'transparent'
