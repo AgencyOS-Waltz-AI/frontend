@@ -6,6 +6,7 @@ import {
 } from '@/lib/services'
 import { LandingPage } from '@prisma/client'
 import { Chart } from 'chart.js'
+import { ApexOptions } from 'apexcharts'
 
 export interface AnalyticsState {
   landingPages: {
@@ -291,77 +292,167 @@ export const formatSpeedperformanceData = (
   avg_page_load: boolean = true,
   avg_server_respnse: boolean = true
 ) => {
-  const { datewiseData, cumulativeData } = speed_performance
-  const labels: string[] = []
-  const avgPageLoadDataSets: number[] = []
-  const avgServerResponseDataSets: number[] = []
-  datewiseData.forEach(singleData => {
-    labels.push(singleData.date)
-    avgPageLoadDataSets.push(singleData.avg_page_load_time)
-    avgServerResponseDataSets.push(singleData.avg_time_server)
+  const { datewiseData, cumulativeData, filters } = speed_performance
+
+  // Format categories based on period
+  const categories = datewiseData.map(data => {
+    if (filters.period === 'last 7 days') {
+      // Convert date string to day name
+      const date = new Date(data.date)
+      return date.toLocaleDateString('en-US', { weekday: 'short' }) // Returns: Mon, Tue, etc.
+    }
+    return data.date // Keep original date format for other periods
   })
-  const barData = {
-    labels,
-    datasets: avg_page_load
-      ? [
-          {
-            label: 'Avg Page load time',
-            data: avgPageLoadDataSets,
-            backgroundColor: ['rgba(46, 108, 255, 1)']
-          }
-        ]
-      : []
-  }
-  if (avg_server_respnse) {
-    barData.datasets.push({
-      label: 'Avg Server response time',
-      data: avgServerResponseDataSets,
-      backgroundColor: ['rgba(164, 222, 27, 1)']
+
+  const series = []
+
+  if (avg_page_load) {
+    series.push({
+      name: 'Avg Page Load Time',
+      data: datewiseData.map(data => data.avg_page_load_time),
+      color: '#2E6CFF' // Blue color for page load time
     })
   }
-  let max_time_range: number =
-    (avg_page_load && cumulativeData?.max_page_load_time) || 0
-  if (
-    avg_server_respnse &&
-    (cumulativeData?.max_server_time || 0) > max_time_range
-  ) {
-    max_time_range = cumulativeData?.max_server_time || 0
+
+  if (avg_server_respnse) {
+    series.push({
+      name: 'Avg Server Response Time',
+      data: datewiseData.map(data => data.avg_time_server),
+      color: '#A4DE1B' // Green color for server response time
+    })
   }
 
-  const barOptions = {
-    responsive: true,
-    plugins: {
-      legend: {
-        display: false
+  const maxValue = Math.max(
+    ...(avg_page_load ? [cumulativeData?.max_page_load_time || 0] : []),
+    ...(avg_server_respnse ? [cumulativeData?.max_server_time || 0] : [])
+  )
+
+  const options: ApexOptions = {
+    chart: {
+      type: 'bar',
+      height: 350,
+      toolbar: {
+        show: false
+      },
+      background: '#FFFFFF',
+      fontFamily: 'Inter, sans-serif'
+    },
+    plotOptions: {
+      bar: {
+        // borderRadius: 4,
+        columnWidth: '40%',
+        dataLabels: {
+          position: 'top'
+        }
       }
     },
-    scales: {
-      y: {
-        title: {
-          display: true,
-          text: 'Averge Load time'
-        },
-        beginAtZero: true,
-        max: max_time_range + 1,
-        ticks: {
-          stepSize: 0.5,
-          callback: (value: string | number) => {
-            return `${value}s`
-          }
+    dataLabels: {
+      enabled: false
+    },
+    grid: {
+      borderColor: '#F1F4F9', // Main grid color
+      strokeDashArray: 0,
+      position: 'back',
+      xaxis: {
+        lines: {
+          show: false
         }
       },
-      x: {
-        title: {
-          display: false,
-          text: 'dates'
-        },
-        grid: {
-          display: false
+      yaxis: {
+        lines: {
+          show: true
         }
+      },
+      padding: {
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0
       }
+    },
+    annotations: {
+      yaxis: [
+        {
+          y: 1.5,
+          borderColor: '#54AA19',
+          label: {
+            text: 'Good',
+            borderColor: 'none',
+            style: {
+              // color: '#54AA19',
+              background: 'transparent'
+            }
+          },
+          strokeDashArray: 5
+        },
+        {
+          y: 3.5,
+          borderColor: '#FAD801',
+          label: {
+            text: 'Average',
+            borderColor: 'none',
+            style: {
+              // color: '#FAD801',
+              background: 'transparent'
+            }
+          },
+          strokeDashArray: 5
+        },
+        {
+          y: 4.0,
+          borderColor: '#FF5C39',
+          label: {
+            text: 'Bad',
+            borderColor: 'none',
+            style: {
+              // color: '#FF5C39',
+              background: 'transparent'
+            }
+          },
+          strokeDashArray: 5
+        }
+      ]
+    },
+    xaxis: {
+      categories,
+      axisBorder: {
+        show: false
+      },
+      axisTicks: {
+        show: false
+      }
+    },
+    yaxis: {
+      min: 0,
+      max: maxValue + 1,
+      tickAmount: 4,
+      title: {
+        text: 'Average Load Time',
+        style: {
+          fontSize: '14px',
+          fontWeight: 400
+        }
+      },
+      labels: {
+        formatter: (value: number) => `${value.toFixed(1)}s`
+      }
+    },
+    tooltip: {
+      shared: true,
+      intersect: false,
+      y: {
+        formatter: (value: number) => `${value.toFixed(2)}s`
+      }
+    },
+    legend: {
+      show: false
+    },
+    theme: {
+      mode: 'light' as const
     }
   }
-  return { barData, barOptions }
+
+  return { series, options }
 }
 
 export function getRandomLightColorWithOpacity(): string {

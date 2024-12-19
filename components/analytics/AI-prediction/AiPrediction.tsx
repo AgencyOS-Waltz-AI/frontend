@@ -5,11 +5,9 @@ import { predictionColors } from '@/utils/constants'
 
 const AiPrediction = ({ data }: { data: IPredictionCard[] }) => {
   return (
-    <div className='mx-auto mb-4 mt-4 max-w-7xl rounded-md border px-3 pb-4'>
-      <h1 className='mb-4 mt-4 border-b pb-4 text-2xl font-bold'>
-        AI Prediction
-      </h1>
-      <div className='grid grid-cols-2 gap-4'>
+    <div className='mx-auto max-w-7xl rounded-md border p-5 pt-0'>
+      <h1 className='border-b py-4 text-2xl font-bold'>AI Prediction</h1>
+      <div className='grid grid-cols-2 gap-5'>
         {data.map((item, index) => (
           <PredictionCard
             key={index}
@@ -18,6 +16,7 @@ const AiPrediction = ({ data }: { data: IPredictionCard[] }) => {
             percentage={item.percentage}
             recommendation={item.recommendation}
             bgColor={predictionColors[index]}
+            iconBgColor={item.iconBgColor}
           />
         ))}
       </div>

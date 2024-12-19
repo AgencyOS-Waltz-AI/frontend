@@ -390,20 +390,20 @@ model Page {
 }
 
 model Section {
-  sectionId          String           @id @default(uuid())
-  pageId             String
-  sectionName        String
-  sectionDescription String
-  contentJson        Json
+  sectionId           String           @id @default(uuid())
+  pageId              String
+  sectionName         String
+  sectionDescription  String
+  contentJson         Json
+  status              Boolean
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime?
+  deletedAt           DateTime?
+  order               Int              @default(-1)
   purifiedContentJson Json?
   purifiedContextJson Json?
-  status             Boolean
-  createdAt          DateTime         @default(now())
-  updatedAt          DateTime?
-  deletedAt          DateTime?
-  order              Int              @default(-1)
-  FormSubmission     FormSubmission[] @relation("SectionToFormSubmission")
-  Page               Page             @relation(fields: [pageId], references: [pageId])
+  FormSubmission      FormSubmission[] @relation("SectionToFormSubmission")
+  Page                Page             @relation(fields: [pageId], references: [pageId])
 }
 
 model FormSubmission {

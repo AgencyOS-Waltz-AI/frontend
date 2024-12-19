@@ -1,8 +1,9 @@
+'use client'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { Info, Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { Bar } from 'react-chartjs-2'
 import React from 'react'
 import Image from 'next/image'
 import {
@@ -10,6 +11,9 @@ import {
   formatSpeedperformanceData
 } from '@/context/analytics-context/types'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+
+// Dynamically import ApexCharts to avoid SSR issues
+const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
 interface SpeedPerformanceProps {
   avg_page_load: boolean
@@ -31,11 +35,11 @@ const SpeedPerformanceBarGraph = ({
   }
 
   const { analyticsState, analyticsDispatch } = useAnalytics()
-
   const { isFetching, filters, cumulativeData } =
     analyticsState.analytics.speed_performance
 
-  const { barData, barOptions } = formatSpeedperformanceData(
+  // Get formatted data using our helper function
+  const { series, options } = formatSpeedperformanceData(
     analyticsState.analytics.speed_performance,
     avg_page_load,
     avg_server_respnse
@@ -46,17 +50,19 @@ const SpeedPerformanceBarGraph = ({
       type: 'UPDATE_FILTERS',
       payload: {
         graphType: 'speed_performance',
-        filters: {
-          device_type
-        }
+        filters: { device_type }
       }
     })
   }
 
   return (
-    <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'>
-      <div className='border-slate-250 -mx-4 mb-4 flex items-center gap-2 border-b px-4 pb-4'>
+    <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
+      <div className='border-slate-250 flex items-center gap-2 border-b'>
         <div className='flex w-full items-center justify-between'>
+          {/* <div className='flex items-center gap-2'>
+            <h3 className='font-semibold capitalize text-slate-700'>{title}</h3>
+            <Info className='h-4 w-4 text-slate-500' />
+          </div> */}
           <div className='flex items-center'>
             <div className='mr-2 flex items-center gap-2'>
               <Image
@@ -82,7 +88,9 @@ const SpeedPerformanceBarGraph = ({
           )}
         </div>
       </div>
-      <div className=''>
+
+      {/* <div className='mb-4'> */}
+      <div className='my-4'>
         <ToggleGroup
           value={filters.device_type}
           onValueChange={(value: device_type) => handleFilterChange(value)}
@@ -101,56 +109,59 @@ const SpeedPerformanceBarGraph = ({
           </ToggleGroupItem>
         </ToggleGroup>
       </div>
+
       <div className='aspect-video w-full'>
         {isFetching ? (
-          <div className='flex h-[100%] w-[100%] items-center justify-center'>
+          <div className='flex h-full w-full items-center justify-center'>
             <Loader className='animate-spin' />
           </div>
         ) : (
-          <div className=''>
-            <Bar data={barData} options={barOptions} />
+          <div>
+            <Chart options={options} series={series} type='bar' height={350} />
             {avg_page_load && (
-              <div className='my-1 flex flex-wrap items-center justify-around gap-1'>
-                <p className='flex items-center gap-1 text-sm text-[#54AA19]'>
-                  ●{' '}
-                  <span className='text-xs text-[#010101]'>
-                    {cumulativeData?.good_page_load_time}
+              <div className='tems-center my-1 flex flex-wrap items-center justify-around gap-1 text-sm'>
+                <div className='flex items-center gap-2'>
+                  <span className='h-3 w-3 bg-[#1DB118]' />
+                  <span>
+                    {cumulativeData?.good_page_load_time || '<2 seconds; Good'}
                   </span>
-                </p>
-                <p className='flex items-center gap-1 text-sm text-[#FAD801]'>
-                  ●{' '}
-                  <span className='text-xs text-[#010101]'>
-                    {cumulativeData?.average_page_load_time}
+                </div>
+                <div className='flex items-center gap-2'>
+                  <span className='h-3 w-3 bg-[#FFDE2E]' />
+                  <span>
+                    {cumulativeData?.average_page_load_time ||
+                      '2-4 seconds; Average'}
                   </span>
-                </p>
-                <p className='flex items-center gap-1 text-sm text-[#FF5C39]'>
-                  ●{' '}
-                  <span className='text-xs text-[#010101]'>
-                    {cumulativeData?.bad_page_load_time}
+                </div>
+                <div className='flex items-center gap-2'>
+                  <span className='h-3 w-3 bg-[#FF542E]' />
+                  <span>
+                    {cumulativeData?.bad_page_load_time || '>4 seconds; Bad'}
                   </span>
-                </p>
+                </div>
               </div>
             )}
             {avg_server_respnse && (
-              <div className='my-1 flex flex-wrap items-center justify-around gap-1'>
-                <p className='flex items-center gap-1 text-sm text-[#54AA19]'>
-                  ●{' '}
-                  <span className='text-xs text-[#010101]'>
-                    {cumulativeData?.good_server_time}
+              <div className='tems-center my-1 flex flex-wrap items-center justify-around gap-1 text-sm'>
+                <div className='flex items-center gap-2'>
+                  <span className='h-3 w-3 bg-[#1DB118]' />
+                  <span>
+                    {cumulativeData?.good_server_time || '<2 seconds; Good'}
                   </span>
-                </p>
-                <p className='flex items-center gap-1 text-sm text-[#FAD801]'>
-                  ●{' '}
-                  <span className='text-xs text-[#010101]'>
-                    {cumulativeData?.average_server_time}
+                </div>
+                <div className='flex items-center gap-2'>
+                  <span className='h-3 w-3 bg-[#FFDE2E]' />
+                  <span>
+                    {cumulativeData?.average_server_time ||
+                      '2-4 seconds; Average'}
                   </span>
-                </p>
-                <p className='flex items-center gap-1 text-sm text-[#FF5C39]'>
-                  ●{' '}
-                  <span className='text-xs text-[#010101]'>
-                    {cumulativeData?.bad_server_time}
+                </div>
+                <div className='flex items-center gap-2'>
+                  <span className='h-3 w-3 bg-[#FF542E]' />
+                  <span>
+                    {cumulativeData?.bad_server_time || '>4 seconds; Bad'}
                   </span>
-                </p>
+                </div>
               </div>
             )}
           </div>
