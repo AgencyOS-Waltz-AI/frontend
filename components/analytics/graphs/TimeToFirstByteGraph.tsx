@@ -26,15 +26,22 @@ const TimeToFirstByteGraph = ({
   isFetching = false
 }: TimeToFirstByteGraphProps) => {
   const params = useParams()
+  const { analyticsState, analyticsDispatch } = useAnalytics()
+  const { filters } = analyticsState.analytics.speed_performance
 
   const getExploreLink = () => {
     return `/subaccount/${params.subaccountId}/landings/${params.landingId}/analytics/speed-performance`
   }
 
-  const { analyticsState, analyticsDispatch } = useAnalytics()
-  const { filters } = analyticsState.analytics.speed_performance
+  const categories = datewiseData.map(data => {
+    if (filters.period === 'last 7 days') {
+      // Convert date string to day name
+      const date = new Date(data.date)
+      return date.toLocaleDateString('en-US', { weekday: 'short' }) // Returns: Mon, Tue, etc.
+    }
+    return data.date // Keep original date format for other periods
+  })
 
-  const categories = datewiseData.map(item => item.date)
   const networkTimes = datewiseData.map(item => item.avg_time_network)
 
   const options: ApexOptions = {
@@ -55,12 +62,24 @@ const TimeToFirstByteGraph = ({
       type: 'gradient',
       gradient: {
         shadeIntensity: 1,
-        opacityFrom: 0.4,
-        opacityTo: 0.1,
-        stops: [0, 100]
+        opacityFrom: 0.8,
+        opacityTo: 0,
+        stops: [0, 100],
+        colorStops: [
+          {
+            offset: 0,
+            color: '#7161D2',
+            opacity: 0.8
+          },
+          {
+            offset: 100,
+            color: '#7161D2',
+            opacity: 0
+          }
+        ]
       }
     },
-    colors: ['#4F46E5'],
+    colors: ['#7161D2'],
     xaxis: {
       categories: categories,
       labels: {
@@ -104,7 +123,7 @@ const TimeToFirstByteGraph = ({
   }
 
   return (
-    <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'>
+    <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
       {/* <div className='border-slate-250 -mx-4 mb-4 flex items-center justify-between border-b 
       px-4 pb-4'>
         <div className='flex items-center'>
@@ -152,9 +171,10 @@ const TimeToFirstByteGraph = ({
           </ToggleGroupItem>
         </ToggleGroup>
       </div>
-      <div className='aspect-video w-full'>
+      {/* <div className='aspect-video w-full'> */}
+      <div className='h-[400px] w-full'>
         {isFetching ? (
-          <div className='flex h-[100%] w-[100%] items-center justify-center'>
+          <div className='flex h-full w-full items-center justify-center'>
             <Loader className='animate-spin' />
           </div>
         ) : (
