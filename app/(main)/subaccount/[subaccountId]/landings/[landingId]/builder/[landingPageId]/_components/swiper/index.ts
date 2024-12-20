@@ -18,20 +18,13 @@
 import type { Plugin } from 'grapesjs'
 import loadComponents from './components'
 import loadBlocks from './blocks'
-
-interface SwiperPluginOptions {
-  label?: string
-  name?: string
-  category?: string
-  script?: string[]
-  style?: string[]
-}
+import type { SwiperPluginOptions } from './types'
 
 const plugin: Plugin<SwiperPluginOptions> = (editor, opts = {}) => {
   const options: SwiperPluginOptions = {
     label: 'Swiper',
     name: 'swiper',
-    category: 'Extra',
+    category: 'Basic',
     script: ['https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js'],
     style: ['https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css'],
     ...opts
