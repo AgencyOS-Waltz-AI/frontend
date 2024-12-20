@@ -60,6 +60,3 @@
 // }
 
 // export default SpeedPerformanceLayout
-
-// Adding this empty export to make it a module beacuse I keep it commented out for now
-export {}
