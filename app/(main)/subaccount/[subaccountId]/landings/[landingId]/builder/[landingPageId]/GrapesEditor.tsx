@@ -431,11 +431,19 @@ export default function GrapesEditor({
           // presetNewsletter,
           editor => AIPlugin(editor, { createEnhancedContent })
         ],
-        // pluginsOpts: {
-        // [plugin]: {
-        //   /* Tailwind plugin options */
-        // }
-        // },
+        pluginsOpts: {
+          // [plugin]: {
+          //   /* Tailwind plugin options */
+          // }
+          swiperComponent: {
+            slidesPerView: 1,
+            spaceBetween: 30,
+            pagination: {
+              el: '.swiper-pagination',
+              clickable: true
+            }
+          }
+        },
         storageManager: {
           type: 'none',
           autoload: false,
