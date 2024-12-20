@@ -119,7 +119,7 @@ const SpeedPerformanceBarGraph = ({
           <div>
             <Chart options={options} series={series} type='bar' height={350} />
             {avg_page_load && (
-              <div className='tems-center my-1 flex flex-wrap items-center justify-around gap-1 text-sm'>
+              <div className='my-1 flex flex-wrap items-center justify-around gap-1 text-sm'>
                 <div className='flex items-center gap-2'>
                   <span className='h-3 w-3 bg-[#1DB118]' />
                   <span>
@@ -142,7 +142,7 @@ const SpeedPerformanceBarGraph = ({
               </div>
             )}
             {avg_server_respnse && (
-              <div className='tems-center my-1 flex flex-wrap items-center justify-around gap-1 text-sm'>
+              <div className='my-1 flex flex-wrap items-center justify-around gap-1 text-sm'>
                 <div className='flex items-center gap-2'>
                   <span className='h-3 w-3 bg-[#1DB118]' />
                   <span>

@@ -88,6 +88,10 @@ export interface DatewiseData {
   avg_time_to_first_byte: number
   url: string
   date: string
+  exit_rate: string
+  avg_time_on_page: number
+  location_type: string
+  locations: string[]
 }
 
 export interface ClickStreamDimension {
@@ -620,4 +624,142 @@ export const formatUserBehaviorAnalysis = (
     }
   }
   return { chartData, options }
+}
+
+export const formatImpactOnEngagementData = (speed_performance: {
+  filters: SpeedPerformanceFilter
+  datewiseData: DatewiseData[]
+}) => {
+  const { datewiseData } = speed_performance
+
+  const series = [
+    {
+      name: 'Drop off rate',
+      data: datewiseData.map(item => ({
+        x: item.avg_time_on_page,
+        y: item.exit_rate ? parseFloat(item.exit_rate.replace('%', '')) : 0,
+        location: item.locations?.[0] || 'Unknown'
+      }))
+    }
+  ]
+
+  const options: ApexOptions = {
+    chart: {
+      type: 'scatter' as const,
+      zoom: {
+        enabled: true,
+        type: 'xy' as const
+      },
+      toolbar: {
+        show: false
+      }
+    },
+    markers: {
+      size: 6,
+      colors: ['#9B56FE'],
+      strokeWidth: 0
+    },
+    grid: {
+      xaxis: {
+        lines: {
+          show: true
+        }
+      },
+      yaxis: {
+        lines: {
+          show: true
+        }
+      },
+      padding: {
+        top: 0,
+        right: 20,
+        bottom: 0,
+        left: 20
+      }
+    },
+    xaxis: {
+      min: 0,
+      max: 6,
+      tickAmount: 11,
+      title: {
+        text: 'Average load time',
+        style: {
+          fontSize: '12px',
+          color: '#64748B'
+        }
+      },
+      labels: {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        formatter: (value: any) => `${Number(value).toFixed(1)}s`
+      }
+    },
+    yaxis: {
+      min: 0,
+      max: 100,
+      title: {
+        text: 'Drop off rate',
+        style: {
+          fontSize: '12px',
+          color: '#64748B'
+        }
+      },
+      labels: {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        formatter: (value: any) => `${Number(value).toFixed(0)}%`
+      }
+    },
+    tooltip: {
+      custom: ({ seriesIndex, dataPointIndex, w }) => {
+        const data = w.config.series[seriesIndex].data[dataPointIndex]
+        return `
+          <div class="p-2">
+            <div class="text-sm">${data.location}</div>
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2 h-2 rounded-full bg-[#9B56FE]"></span>
+              <span>Drop off rate ${data.y}% at ${data.x}s</span>
+            </div>
+          </div>
+        `
+      }
+    },
+    annotations: {
+      xaxis: [
+        {
+          x: 2,
+          strokeDashArray: 5,
+          borderColor: '#1DB118',
+          label: {
+            text: 'Good',
+            style: {
+              background: 'transparent',
+              color: '#1DB118'
+            }
+          }
+        },
+        {
+          x: 4,
+          strokeDashArray: 5,
+          borderColor: '#FAD801',
+          label: {
+            text: 'Average',
+            style: {
+              background: 'transparent',
+              color: '#FAD801'
+            }
+          }
+        }
+      ],
+      yaxis: [
+        {
+          y: 0,
+          y2: 100,
+          strokeDashArray: 0,
+          opacity: 0.1,
+          fillColor: '#9B56FE'
+        }
+      ]
+    }
+  }
+
+  return { series, options }
 }

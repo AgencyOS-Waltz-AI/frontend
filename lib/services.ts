@@ -342,7 +342,8 @@ export const getPageUserEngagementImpact = async ({
 > => {
   try {
     const response = await api.post<ResponseUserBehaviourAnalysis[]>(
-      '/user-behaviours-analysis/users-per-time',
+      // '/user-behaviours-analysis/users-per-time',
+      '/speed-performance/user-engagement-impact',
       {
         site_id,
         period,
