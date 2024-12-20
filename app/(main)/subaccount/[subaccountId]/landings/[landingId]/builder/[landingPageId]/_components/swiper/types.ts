@@ -13,3 +13,40 @@ export interface SwiperComponent extends Component {
   updated(): void
   removed(): void
 }
+
+// Export Swiper types
+export interface SwiperOptions {
+  slidesPerView: number
+  spaceBetween: number
+  loop: boolean
+  autoplay: {
+    delay: number
+    disableOnInteraction: boolean
+  }
+  pagination: {
+    el: string
+    clickable: boolean
+  }
+  navigation: {
+    nextEl: string
+    prevEl: string
+  }
+  effect: string
+  fadeEffect: {
+    crossFade: boolean
+  }
+}
+
+export interface SwiperInstance {
+  autoplay: {
+    start: () => void
+    stop: () => void
+  }
+}
+
+// Extend Window interface
+declare global {
+  interface Window {
+    Swiper: new (element: HTMLElement, options: SwiperOptions) => SwiperInstance
+  }
+}

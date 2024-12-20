@@ -1,9 +1,9 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// export default (editor, opts = {}) => {
-//   const dc = editor.DomComponents
-// }
 import type { Editor } from 'grapesjs'
-import type { SwiperPluginOptions } from './types'
+import type {
+  SwiperPluginOptions,
+  SwiperOptions,
+  SwiperInstance
+} from './types'
 
 export default function loadComponents(
   editor: Editor,
@@ -107,7 +107,7 @@ export default function loadComponents(
           }
         `,
         script: function () {
-          const options = {
+          const options: SwiperOptions = {
             slidesPerView: 1,
             spaceBetween: 0,
             loop: true,
@@ -129,17 +129,15 @@ export default function loadComponents(
             }
           }
 
-          // Initialize Swiper
-          if (typeof window !== 'undefined' && (window as any).Swiper) {
-            const swiper = new (window as any).Swiper(this, options)
-            // or: const swiper = new (window as any).Swiper(this, options)
+          if (typeof window !== 'undefined' && window.Swiper) {
+            const el = this as unknown as HTMLElement
+            const swiper: SwiperInstance = new window.Swiper(el, options)
 
-            // Pause autoplay on hover
-            this.addEventListener('mouseenter', () => {
+            el.addEventListener('mouseenter', () => {
               swiper.autoplay.stop()
             })
 
-            this.addEventListener('mouseleave', () => {
+            el.addEventListener('mouseleave', () => {
               swiper.autoplay.start()
             })
           }
@@ -183,3 +181,7 @@ export default function loadComponents(
     }
   })
 }
+
+// export default (editor, opts = {}) => {
+//   const dc = editor.DomComponents
+// }
