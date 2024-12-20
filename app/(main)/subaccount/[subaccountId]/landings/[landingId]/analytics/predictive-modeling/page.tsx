@@ -1,3 +1,20 @@
+// 'use client'
+// import PredictiveModelingGraph from '@/components/analytics/graphs/PredictiveModelingGraph'
+// import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+// import React from 'react'
+
+// const AnalyticsPredictiveModelingDetailPage = () => {
+//   const { analyticsState } = useAnalytics()
+//   const { predictive_modeling } = analyticsState.analytics
+
+//   return (
+//     <div>
+//       <PredictiveModelingGraph />
+//     </div>
+//   )
+// }
+
+// export default AnalyticsPredictiveModelingDetailPage
 'use client'
 import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'

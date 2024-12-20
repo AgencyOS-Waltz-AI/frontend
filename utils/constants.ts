@@ -340,7 +340,8 @@ export const clickStramPredictionData: IPredictionCard[] = [
     recommendation:
       'Optimize media files and use a CDN to improve mobile speed.',
     percentage: '+0.3s',
-    bgColor: '#F4E8FF' // Light purple background
+    bgColor: '#F4E8FF', // Light purple background
+    iconBgColor: '#9B56FE'
   },
   {
     heading: 'Top Click Areas',
@@ -349,7 +350,8 @@ export const clickStramPredictionData: IPredictionCard[] = [
     recommendation:
       'Notify users about upcoming maintenance windows to prevent traffic spikes.',
     percentage: '+0.1s',
-    bgColor: '#FFF5E4'
+    bgColor: '#FFF5E4',
+    iconBgColor: '#F68601'
   }
 ]
 
@@ -357,18 +359,19 @@ export const predictiveModelPredictionData: IPredictionCard[] = [
   {
     heading: 'Traffic Rate',
     aiPrediction:
-      'Desktop response data visits are predicted to increase by 20% in the next 30 days.',
+      'Desktop response data visits are Predicted to increase by 20% in the next 30 days.',
     recommendation:
       'Notify users about upcoming maintenance windows to prevent traffic spikes.',
     percentage: '+0.3s',
-    bgColor: '#F4E8FF' // Light purple background
+    bgColor: '#F5EEFF' // Light purple background
   },
   {
     heading: 'Conversion Rate',
     aiPrediction:
-      'Desktop response times are predicted to rise to 5% by the end of the month.',
-    recommendation: '',
+      'Desktop response times are predicted to rise to 5% by the end of the month..',
+    recommendation:
+      'Notify users about upcoming maintenance windows to prevent traffic spikes.',
     percentage: '+0.1s',
-    bgColor: '#FFF5E4' // Light orange background
+    bgColor: '#FEF3E6' // Light orange background
   }
 ]

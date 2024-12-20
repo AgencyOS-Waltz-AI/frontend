@@ -342,8 +342,7 @@ export const getPageUserEngagementImpact = async ({
 > => {
   try {
     const response = await api.post<ResponseUserBehaviourAnalysis[]>(
-      // '/user-behaviours-analysis/users-per-time',
-      '/speed-performance/user-engagement-impact',
+      '/user-behaviours-analysis/users-per-time',
       {
         site_id,
         period,
@@ -419,11 +418,12 @@ export const getDropOffAnalysis = async ({
 }
 
 export const getPredictiveModeling = async (
-  kpi: string = 'nb_visits'
+  kpi: string = 'nb_visits',
+  site_id: number = -1
 ): Promise<ResponsePredictiveModeling | null> => {
   try {
     const response = await api.post<ResponsePredictiveModeling>(
-      `/matomo/dropoff-ai/predict/${kpi}`
+      `/matomo/dropoff-ai/predict/${kpi}/${site_id}`
     )
     return response.data
   } catch (error) {
