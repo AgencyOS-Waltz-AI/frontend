@@ -14,6 +14,8 @@ import 'grapesjs/dist/css/grapes.min.css'
 import type { LandingPage } from '@prisma/client'
 // import gjsPresetWebpage from 'grapesjs-preset-webpage'
 // import gjsForms from 'grapesjs-plugin-forms'
+// import swiperComponent from './_components/swiper'
+import swiperPlugin from './_components/swiper'
 import plugin from 'grapesjs-tailwind'
 import presetNewsletter from 'grapesjs-preset-newsletter'
 import debounce from 'lodash/debounce'
@@ -424,13 +426,15 @@ export default function GrapesEditor({
           editor => FormPlugin(editor),
           // gjsPresetWebpage,
           plugin,
+          swiperPlugin,
+          // swiperComponent,
           // presetNewsletter,
           editor => AIPlugin(editor, { createEnhancedContent })
         ],
         // pluginsOpts: {
-        //   [plugin]: {
-        //     /* Tailwind plugin options */
-        //   }
+        // [plugin]: {
+        //   /* Tailwind plugin options */
+        // }
         // },
         storageManager: {
           type: 'none',
@@ -440,7 +444,11 @@ export default function GrapesEditor({
         },
         canvas: {
           styles: [
-            'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css'
+            'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css',
+            'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css'
+          ],
+          scripts: [
+            'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js'
           ]
         }
       })
