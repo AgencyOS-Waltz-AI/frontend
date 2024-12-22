@@ -36,7 +36,7 @@ import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
 import { NotFormData } from '@/utils/constants'
 import { useRouter } from 'next/navigation'
 import Loading from '@/components/ui/loading'
-import { blockTypes } from './_actions/types'
+import { blockTypes, getSectionMetadataFromType } from './_actions/types'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -1555,6 +1555,63 @@ export default function GrapesEditor({
           }
         }
       })
+
+      // Add these event listeners after editor initialization
+      editorRef.current.on('component:drag:end', (component: Component) => {
+        if (component.get('tagName') === 'section') {
+          const index = component.collection.indexOf(component)
+          const sectionName = component.get('sectionName')
+
+          if (sectionName === 'Unknown Section' || !sectionName) {
+            const componentType = component.get('type')
+            if (componentType) {
+              const sectionMetadata = getSectionMetadataFromType(componentType)
+              component.set({
+                sectionName: sectionMetadata?.name || `Section ${index + 1}`,
+                sectionDescription:
+                  sectionMetadata?.description ||
+                  `Section at position ${index + 1}`
+              })
+            }
+          }
+        }
+      })
+
+      editorRef.current.on('component:move', (component: Component) => {
+        if (component.get('tagName') === 'section') {
+          const blockType = component.get('type')
+          if (!blockType) return
+
+          const sectionMetadata = getSectionMetadataFromType(blockType)
+          const index = component.collection.indexOf(component)
+
+          component.set({
+            sectionName: sectionMetadata?.name || `Section ${index + 1}`,
+            sectionDescription:
+              sectionMetadata?.description ||
+              `Custom section at position ${index + 1}`
+          })
+        }
+      })
+
+      // Add these event listeners right after the ones above
+      editorRef.current.on(
+        'component:update:components',
+        (component: Component) => {
+          if (component.get('tagName') === 'section') {
+            const blockType = component.get('type')
+            if (!blockType) return
+
+            const sectionMetadata = getSectionMetadataFromType(blockType)
+            if (sectionMetadata) {
+              component.set({
+                sectionName: sectionMetadata.name,
+                sectionDescription: sectionMetadata.description
+              })
+            }
+          }
+        }
+      )
     }
 
     // Cleanup
