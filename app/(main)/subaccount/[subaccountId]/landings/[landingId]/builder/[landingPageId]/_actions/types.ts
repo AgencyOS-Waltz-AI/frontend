@@ -664,16 +664,4 @@ export function getSectionMetadata(
   }
 }
 
-// Add a function to get section metadata
-export const getSectionMetadataFromType = (
-  type: string
-): BlockMetadata | null => {
-  const metadata = blockTypes[type]
-  if (!metadata) {
-    console.warn(`No metadata found for block type: ${type}`)
-    return null
-  }
-  return metadata
-}
-
 //////////////////////////////////////////////////////////////////////////////
