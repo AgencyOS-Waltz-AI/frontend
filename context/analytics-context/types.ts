@@ -670,8 +670,9 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
       type: 'scatter',
       height: 350,
       zoom: {
-        enabled: true,
-        type: 'xy'
+        // enabled: true,
+        // type: 'xy'
+        enabled: false
       },
       toolbar: {
         show: false
