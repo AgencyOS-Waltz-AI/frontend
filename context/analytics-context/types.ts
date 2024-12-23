@@ -2,6 +2,7 @@ import {
   type CountryRegionalMapData,
   ResponseDropDownAnalysis,
   ResponsePredictiveModeling,
+  ResponseRegionalMapData,
   ResponseUserBehaviourAnalysis
 } from '@/lib/services'
 import { LandingPage } from '@prisma/client'
@@ -50,6 +51,11 @@ export interface AnalyticsState {
     predictiveModeling: {
       isFetching: boolean
       predictiveModelingData: ResponsePredictiveModeling
+    }
+    reginalMap: {
+      isFetching: boolean
+      RegionalMapData: ResponseRegionalMapData[]
+      filters: RegionalMapFilter
     }
   }
   top5ReginalMapCountryData: {
@@ -142,6 +148,14 @@ export interface dropDownAnalysisFilter {
   kpi: string
 }
 
+export interface RegionalMapFilter {
+  period: string
+  device_type: string
+  user_segment: string
+  location_type: string
+  location: string
+}
+
 export type UserBehaviorAnalysisFilter = SpeedPerformanceFilter
 
 export const dropDownAnalysisFilter: dropDownAnalysisFilter = {
@@ -170,6 +184,14 @@ export const clickStreamFilter: ClickStreamFilter = {
 }
 
 export const userBehaviorFilterInitialState = speedPerformanceInitialState
+
+export const regionalMapFilter: RegionalMapFilter = {
+  device_type: 'desktop',
+  location: '',
+  location_type: '',
+  period: 'last month',
+  user_segment: 'new'
+}
 
 export const initialAnalyticsState: AnalyticsState = {
   landingPages: {
@@ -217,6 +239,11 @@ export const initialAnalyticsState: AnalyticsState = {
         metric: '',
         predictions: []
       }
+    },
+    reginalMap: {
+      isFetching: true,
+      RegionalMapData: [],
+      filters: regionalMapFilter
     }
   },
   top5ReginalMapCountryData: {
@@ -290,6 +317,21 @@ export type AnalyticsAction =
   | {
       type: 'SET_PREDICTIVE_MODELING_DATA'
       payload: ResponsePredictiveModeling
+    }
+  | {
+      type: 'UPDATE_FILTERS_FOR_ALL'
+      payload:
+        | Partial<SpeedPerformanceFilter>
+        | Partial<UserBehaviorAnalysisFilter>
+        | Partial<ClickStreamFilter>
+        | Partial<dropDownAnalysisFilter>
+    }
+  | {
+      type: 'CLEAR_FILTERS_FOR_ALL'
+    }
+  | {
+      type: 'SET_REGIONAL_MAP_DATA'
+      payload: ResponseRegionalMapData[]
     }
   | { type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA'; payload: Graph[] }
 

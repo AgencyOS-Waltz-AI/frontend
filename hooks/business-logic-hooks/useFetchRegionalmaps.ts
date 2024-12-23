@@ -1,14 +1,17 @@
 'use client'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { fetchAnalytics, getAllLandings } from '@/lib/queries'
-import { getRegionalMapTopFiveCountries } from '@/lib/services'
+import {
+  getRegionalMapData,
+  getRegionalMapTopFiveCountries
+} from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
 import { useCallback, useEffect, useState } from 'react'
 
 const useFetchRegionalMaps = () => {
   const [isFetching, setIsFetching] = useState<boolean>(true)
   const { analyticsState, analyticsDispatch } = useAnalytics()
-  const { selectedLandingPageId, landingPages } = analyticsState
+  const { selectedLandingPageId, landingPages, analytics } = analyticsState
   const supabase = createClient()
 
   const selectedLandingPage = landingPages.pages.find(
@@ -53,6 +56,25 @@ const useFetchRegionalMaps = () => {
     setIsFetching(false)
   }, [selectedLandingPageId])
 
+  async function fetchRegionalMap() {
+    const data = await getRegionalMapData({
+      site_id: selectedLandingPage?.siteId || -1,
+      ...analytics.reginalMap.filters
+    })
+    console.log('regional map data', data)
+    if (data !== null) {
+      analyticsDispatch({
+        type: 'SET_REGIONAL_MAP_DATA',
+        payload: data
+      })
+    } else {
+      analyticsDispatch({
+        type: 'SET_REGIONAL_MAP_DATA',
+        payload: []
+      })
+    }
+  }
+
   const fetchRegioanlMapTop5CountriesAnalytics = async () => {
     const response = await getRegionalMapTopFiveCountries(
       selectedLandingPage?.siteId || -1
@@ -71,6 +93,12 @@ const useFetchRegionalMaps = () => {
       fetchLandings()
     }
   }, [fetchLandings])
+
+  useEffect(() => {
+    if (selectedLandingPageId) {
+      fetchRegionalMap()
+    }
+  }, [selectedLandingPageId, analytics.reginalMap.filters])
 
   useEffect(() => {
     if (selectedLandingPageId) {

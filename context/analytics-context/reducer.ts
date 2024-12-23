@@ -1,4 +1,12 @@
-import { type AnalyticsAction, type AnalyticsState } from './types'
+import {
+  clickStreamFilter,
+  dropDownAnalysisFilter,
+  regionalMapFilter,
+  speedPerformanceInitialState,
+  userBehaviorFilterInitialState,
+  type AnalyticsAction,
+  type AnalyticsState
+} from './types'
 
 export const analyticsReducer = (
   state: AnalyticsState,
@@ -34,6 +42,10 @@ export const analyticsReducer = (
           },
           dropDownAnalysis: {
             ...state.analytics.dropDownAnalysis,
+            isFetching: true
+          },
+          reginalMap: {
+            ...state.analytics.reginalMap,
             isFetching: true
           }
         }
@@ -141,6 +153,18 @@ export const analyticsReducer = (
           }
         }
       }
+    case 'SET_REGIONAL_MAP_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          reginalMap: {
+            ...state.analytics.reginalMap,
+            isFetching: false,
+            RegionalMapData: action.payload
+          }
+        }
+      }
     case 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA':
       return {
         ...state,
@@ -150,6 +174,77 @@ export const analyticsReducer = (
             ...state.analytics.impact_on_user_engagement,
             data: action.payload,
             isFetching: false
+          }
+        }
+      }
+    case 'UPDATE_FILTERS_FOR_ALL':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          speed_performance: {
+            ...state.analytics.speed_performance,
+            isFetching: true,
+            filters: {
+              ...state.analytics.speed_performance.filters,
+              ...action.payload
+            }
+          },
+          userBehaviourAnalysis: {
+            ...state.analytics.userBehaviourAnalysis,
+            isFetching: true,
+            filters: {
+              ...state.analytics.userBehaviourAnalysis.filters,
+              ...action.payload
+            }
+          },
+          clickStream: {
+            ...state.analytics.clickStream,
+            isFetching: true,
+            filters: {
+              ...state.analytics.clickStream.filters,
+              ...action.payload
+            }
+          },
+          dropDownAnalysis: {
+            ...state.analytics.dropDownAnalysis,
+            isFetching: true,
+            filters: {
+              ...state.analytics.dropDownAnalysis.filters,
+              ...action.payload
+            }
+          }
+        }
+      }
+    case 'CLEAR_FILTERS_FOR_ALL':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          speed_performance: {
+            ...state.analytics.speed_performance,
+            isFetching: true,
+            filters: speedPerformanceInitialState
+          },
+          userBehaviourAnalysis: {
+            ...state.analytics.userBehaviourAnalysis,
+            isFetching: true,
+            filters: userBehaviorFilterInitialState
+          },
+          clickStream: {
+            ...state.analytics.clickStream,
+            isFetching: true,
+            filters: clickStreamFilter
+          },
+          dropDownAnalysis: {
+            ...state.analytics.dropDownAnalysis,
+            isFetching: true,
+            filters: dropDownAnalysisFilter
+          },
+          reginalMap: {
+            ...state.analytics.reginalMap,
+            isFetching: true,
+            filters: regionalMapFilter
           }
         }
       }

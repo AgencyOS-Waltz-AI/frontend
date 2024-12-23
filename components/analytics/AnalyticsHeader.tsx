@@ -4,7 +4,14 @@
 import { type LandingPage } from '@prisma/client'
 import { Separator } from '../ui/separator'
 import AnalyticsFIlters from './AnalyticsFIlters'
+import AnalyticsDateFilter from './AnalyticsDateFilter'
 import { analyticsType } from '@/context/analytics-context/types'
+import AnalyticsFilterButton from './AnalyticsFilterButton'
+import AnalyticsFilterModal, {
+  IDialogFilterState
+} from './AnalyticsFilterModal'
+import { useState } from 'react'
+import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 
 interface IAnalyticsHeader {
   hideFilters?: boolean
@@ -14,6 +21,7 @@ interface IAnalyticsHeader {
   selectedLandingPageId: string
   handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
   isFetching: boolean
+  showDateFilter?: boolean
 }
 
 export default function AnalyticsHeader({
@@ -23,15 +31,45 @@ export default function AnalyticsHeader({
   landingPages,
   selectedLandingPageId,
   handleSelectedlandingPageIdChange,
-  isFetching
+  isFetching,
+  showDateFilter = false
 }: IAnalyticsHeader) {
+  const { analyticsDispatch } = useAnalytics()
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
+  const handleFilterClick = () => {
+    setIsFilterModalOpen(true)
+  }
+
+  const handleCloseModal = () => {
+    setIsFilterModalOpen(false)
+  }
+
+  const handleApplyFilters = (filters: IDialogFilterState) => {
+    analyticsDispatch({
+      type: 'UPDATE_FILTERS_FOR_ALL',
+      payload: {
+        ...filters
+      }
+    })
+    setIsFilterModalOpen(false)
+  }
+
+  const handleClearFilters = () => {
+    analyticsDispatch({
+      type: 'CLEAR_FILTERS_FOR_ALL'
+    })
+    setIsFilterModalOpen(false)
+  }
   return (
     <div className='px-8 py-4'>
       <div className='flex items-center justify-between'>
         <h1 className='py-4 text-[32px] font-semibold leading-[40px]'>
           {heading}
         </h1>
+      </div>
+      <Separator />
 
+      <div className='item-center flex gap-4'>
         <AnalyticsFIlters
           analyticsType={analyticsType}
           hideFilters={hideFilters}
@@ -40,8 +78,30 @@ export default function AnalyticsHeader({
           landingPages={landingPages}
           selectedLandingPageId={selectedLandingPageId}
         />
+
+        {showDateFilter && (
+          <>
+            <AnalyticsDateFilter
+              value='last 7 days'
+              onValueChange={value => {
+                console.log(value)
+              }}
+              disabled={isFetching}
+            />
+            <AnalyticsFilterButton
+              onClick={handleFilterClick}
+              disabled={isFetching}
+            />
+          </>
+        )}
+
+        <AnalyticsFilterModal
+          isOpen={isFilterModalOpen}
+          onClose={handleCloseModal}
+          onApply={handleApplyFilters}
+          onClear={handleClearFilters}
+        />
       </div>
-      <Separator />
 
       {/* <Button
           variant='ghost'

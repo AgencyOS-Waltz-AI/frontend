@@ -67,6 +67,7 @@ const Analytics = () => {
         selectedLandingPageId={selectedLandingPageId}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
         landingPages={landingPages.pages}
+        showDateFilter={true}
       />
 
       {landingPages.isFetching ? (

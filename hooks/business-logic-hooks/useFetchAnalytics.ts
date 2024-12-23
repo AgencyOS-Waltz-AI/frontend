@@ -5,6 +5,7 @@ import {
   getDropOffAnalysis,
   getPageSpeedPerformance,
   getPredictiveModeling,
+  getRegionalMapData,
   getUserBehaviourAnalysis
 } from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
@@ -174,6 +175,25 @@ const useFetchAnalytics = () => {
     console.log('predictive modeling', data)
   }
 
+  async function fetchRegionalMap() {
+    const data = await getRegionalMapData({
+      site_id: selectedLandingPage?.siteId || -1,
+      ...analytics.reginalMap.filters
+    })
+    console.log('regional map data', data)
+    if (data !== null) {
+      analyticsDispatch({
+        type: 'SET_REGIONAL_MAP_DATA',
+        payload: data
+      })
+    } else {
+      analyticsDispatch({
+        type: 'SET_REGIONAL_MAP_DATA',
+        payload: []
+      })
+    }
+  }
+
   const fetchAllAnalytics = useCallback(async () => {
     setIsFetching(true)
     if (selectedLandingPage) {
@@ -232,6 +252,12 @@ const useFetchAnalytics = () => {
       fetchDropOffAnalysis()
     }
   }, [analytics.dropDownAnalysis.filters, selectedLandingPageId])
+
+  useEffect(() => {
+    if (selectedLandingPageId) {
+      fetchRegionalMap()
+    }
+  }, [selectedLandingPageId, analytics.reginalMap.filters])
 
   useEffect(() => {
     if (selectedLandingPageId) {
