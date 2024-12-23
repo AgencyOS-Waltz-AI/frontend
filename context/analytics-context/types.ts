@@ -643,8 +643,16 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
   isFetching: boolean
   filters: SpeedPerformanceFilter
 }) => {
-  const { data = [] } = impact_on_user_engagement
+  const { data = [], filters } = impact_on_user_engagement
   const safeData = Array.isArray(data) ? data : []
+
+  // Determine location display text
+  const getLocationText = () => {
+    if (filters.locations?.length) {
+      return filters.locations.join(', ')
+    }
+    return 'World Wide'
+  }
 
   // Calculate max time from data for x-axis (convert to minutes)
   const maxTimeInSeconds = Math.max(
@@ -742,10 +750,15 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
       custom: function ({ seriesIndex, dataPointIndex, w }) {
         const data = w.config.series[seriesIndex].data[dataPointIndex]
         return `
-          <div class="p-2">
-            <div class="flex items-center gap-2">
-              <span class="inline-block w-2 h-2 rounded-full bg-[#9B56FE]"></span>
-              <span>Drop off rate <span class="font-bold">${data.y}% at ${data.originalSeconds}s</span></span>
+           <div class="p-2">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold">${getLocationText()}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div style="width: 8px; height: 8px; border-radius: 50%; background-color: #9B56FE; display: inline-block;"></div>
+                <span>Drop off rate <span class="font-bold">${data.y}% at ${data.originalSeconds}s</span></span>
+              </div>
             </div>
           </div>
         `

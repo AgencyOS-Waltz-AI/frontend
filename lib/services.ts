@@ -353,8 +353,8 @@ export const getPageSpeedPerformance = async ({
 
 interface ImpactOnUserEngagementResponse {
   countries: {
-    world_wide: {
-      [key: string]: {
+    [key: string]: {
+      [pageId: string]: {
         label: string
         graph: Graph[]
       }
@@ -386,8 +386,27 @@ export const getPageImpactOnUserEngagement = async ({
     )
 
     // Extract graph data from the nested structure
-    const firstPage = Object.keys(response.data.countries.world_wide)[0]
-    return response.data.countries.world_wide[firstPage].graph
+    // const firstPage = Object.keys(response.data.countries.world_wide)[0]
+    // return response.data.countries.world_wide[firstPage].graph
+    // Get the data for the selected location(s)
+    const locationKey = locations.length > 0 ? locations[0] : 'world_wide'
+    const locationData = response.data.countries[locationKey]
+
+    if (!locationData) {
+      console.log('No data found for location:', locationKey)
+      return null
+    }
+
+    // For now we're using 'index' as it seems to be the default page ID
+    // If there's a way to get the selected page ID, we should use that instead
+    const pageData = locationData['index']
+
+    if (!pageData) {
+      console.log('No data found for page')
+      return null
+    }
+
+    return pageData.graph
   } catch (error) {
     console.log(error)
     return null
