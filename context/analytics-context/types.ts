@@ -675,7 +675,9 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
       },
       toolbar: {
         show: false
-      }
+      },
+      background: '#FFFFFF',
+      fontFamily: 'Inter, sans-serif'
     },
     markers: {
       size: 6,
@@ -705,10 +707,10 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
       max: roundedMaxMinutes,
       tickAmount: roundedMaxMinutes * 2 + 1, // To get intervals of 0.5
       title: {
-        text: 'Average load time',
+        text: 'Average Load Time',
         style: {
-          fontSize: '12px',
-          color: '#64748B'
+          fontSize: '14px',
+          fontWeight: 400
         }
       },
       labels: {
@@ -724,8 +726,8 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
       title: {
         text: 'Drop off rate',
         style: {
-          fontSize: '12px',
-          color: '#64748B'
+          fontSize: '14px',
+          fontWeight: 400
         }
       },
       labels: {
