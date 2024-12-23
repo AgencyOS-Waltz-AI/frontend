@@ -2,7 +2,8 @@
 import {
   type DatewiseData,
   type CumulativeData,
-  ClickStreamDimension
+  ClickStreamDimension,
+  Graph
 } from '@/context/analytics-context/types'
 import api from './matomo-axios'
 
@@ -64,6 +65,16 @@ interface PageSpeedPerformancepayload {
   locations: string[]
 }
 
+interface PageImpactOnUserEngagementPayload {
+  site_id: number
+  period: string
+  device_type: string
+  traffic_source: string
+  location_type: string
+  locations: string[]
+  user_segment?: string
+}
+
 export interface ResponseDropDownAnalysis {
   label: string
   step_proceeded_rate: string
@@ -112,6 +123,16 @@ export interface ResponseSpeedPerformance {
       [pageName: string]: {
         'cumulative-data': CumulativeData
         'datewise-data': DatewiseData[]
+      }
+    }
+  }
+}
+
+export interface ResponseImpactOnUserEngagement {
+  countries: {
+    [key: string]: {
+      [pageName: string]: {
+        data: Graph[]
       }
     }
   }
@@ -324,6 +345,49 @@ export const getPageSpeedPerformance = async ({
       }
     )
     return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+interface ImpactOnUserEngagementResponse {
+  countries: {
+    world_wide: {
+      [key: string]: {
+        label: string
+        graph: Graph[]
+      }
+    }
+  }
+}
+
+export const getPageImpactOnUserEngagement = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  traffic_source = '',
+  location_type = '',
+  locations = [],
+  user_segment = ''
+}: PageImpactOnUserEngagementPayload): Promise<Graph[] | null> => {
+  try {
+    const response = await api.post<ImpactOnUserEngagementResponse>(
+      '/speed-performance/user-engagement-impact',
+      {
+        site_id,
+        period,
+        device_type,
+        traffic_source,
+        location_type,
+        locations,
+        user_segment
+      }
+    )
+
+    // Extract graph data from the nested structure
+    const firstPage = Object.keys(response.data.countries.world_wide)[0]
+    return response.data.countries.world_wide[firstPage].graph
   } catch (error) {
     console.log(error)
     return null

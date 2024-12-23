@@ -1,7 +1,7 @@
 'use client'
 import SpeedPerformanceBarGraph from '@/components/analytics/graphs/SpeedPerformanceBarGraph'
 import TimeToFirstByteGraph from '@/components/analytics/graphs/TimeToFirstByteGraph'
-// import ImpactOnEngagementGraph from '@/components/analytics/graphs/ImpactOnEngagementGraph'
+import ImpactOnEngagementGraph from '@/components/analytics/graphs/ImpactOnEngagementGraph'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import React from 'react'
 
@@ -27,7 +27,7 @@ const SpeedPerformancePage = () => {
         datewiseData={speed_performance.datewiseData}
         isFetching={speed_performance.isFetching}
       />
-      {/* <ImpactOnEngagementGraph avg_time_on_page={true} /> */}
+      <ImpactOnEngagementGraph />
     </div>
   )
 }
