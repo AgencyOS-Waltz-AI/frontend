@@ -27,6 +27,11 @@ export interface AnalyticsState {
       cumulativeData: CumulativeData | null
       datewiseData: DatewiseData[]
     }
+    impact_on_user_engagement: {
+      isFetching: boolean
+      filters: SpeedPerformanceFilter
+      data: Graph[]
+    }
     clickStream: {
       isFetching: boolean
       clickStramData: ClickStreamData[]
@@ -88,10 +93,11 @@ export interface DatewiseData {
   avg_time_to_first_byte: number
   url: string
   date: string
-  // exit_rate: string
-  // avg_time_on_page: number
-  // location_type: string
-  // locations: string[]
+}
+
+export interface Graph {
+  exit_rate: string
+  avg_time_on_page: number
 }
 
 export interface ClickStreamDimension {
@@ -182,6 +188,11 @@ export const initialAnalyticsState: AnalyticsState = {
       filters: speedPerformanceInitialState,
       cumulativeData: null,
       datewiseData: []
+    },
+    impact_on_user_engagement: {
+      isFetching: false,
+      filters: speedPerformanceInitialState,
+      data: []
     },
     clickStream: {
       isFetching: true,
@@ -280,6 +291,7 @@ export type AnalyticsAction =
       type: 'SET_PREDICTIVE_MODELING_DATA'
       payload: ResponsePredictiveModeling
     }
+  | { type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA'; payload: Graph[] }
 
 export type analyticsType =
   | 'speed_performance'
@@ -626,140 +638,133 @@ export const formatUserBehaviorAnalysis = (
   return { chartData, options }
 }
 
-// export const formatImpactOnEngagementData = (speed_performance: {
-//   filters: SpeedPerformanceFilter
-//   datewiseData: DatewiseData[]
-// }) => {
-//   const { datewiseData } = speed_performance
+export const formatImpactOnEngagementData = (impact_on_user_engagement: {
+  data: Graph[]
+  isFetching: boolean
+  filters: SpeedPerformanceFilter
+}) => {
+  const { data = [], filters } = impact_on_user_engagement
+  const safeData = Array.isArray(data) ? data : []
 
-//   const series = [
-//     {
-//       name: 'Drop off rate',
-//       data: datewiseData.map(item => ({
-//         x: item.avg_time_on_page,
-//         y: item.exit_rate ? parseFloat(item.exit_rate.replace('%', '')) : 0,
-//         location: item.locations?.[0] || 'Unknown'
-//       }))
-//     }
-//   ]
+  // Determine location display text
+  const getLocationText = () => {
+    if (filters.locations?.length) {
+      return filters.locations.join(', ')
+    }
+    return 'World Wide'
+  }
 
-//   const options: ApexOptions = {
-//     chart: {
-//       type: 'scatter' as const,
-//       zoom: {
-//         enabled: true,
-//         type: 'xy' as const
-//       },
-//       toolbar: {
-//         show: false
-//       }
-//     },
-//     markers: {
-//       size: 6,
-//       colors: ['#9B56FE'],
-//       strokeWidth: 0
-//     },
-//     grid: {
-//       xaxis: {
-//         lines: {
-//           show: true
-//         }
-//       },
-//       yaxis: {
-//         lines: {
-//           show: true
-//         }
-//       },
-//       padding: {
-//         top: 0,
-//         right: 20,
-//         bottom: 0,
-//         left: 20
-//       }
-//     },
-//     xaxis: {
-//       min: 0,
-//       max: 6,
-//       tickAmount: 11,
-//       title: {
-//         text: 'Average load time',
-//         style: {
-//           fontSize: '12px',
-//           color: '#64748B'
-//         }
-//       },
-//       labels: {
-//         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//         formatter: (value: any) => `${Number(value).toFixed(1)}s`
-//       }
-//     },
-//     yaxis: {
-//       min: 0,
-//       max: 100,
-//       title: {
-//         text: 'Drop off rate',
-//         style: {
-//           fontSize: '12px',
-//           color: '#64748B'
-//         }
-//       },
-//       labels: {
-//         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//         formatter: (value: any) => `${Number(value).toFixed(0)}%`
-//       }
-//     },
-//     tooltip: {
-//       custom: ({ seriesIndex, dataPointIndex, w }) => {
-//         const data = w.config.series[seriesIndex].data[dataPointIndex]
-//         return `
-//           <div class="p-2">
-//             <div class="text-sm">${data.location}</div>
-//             <div class="flex items-center gap-2">
-//               <span class="inline-block w-2 h-2 rounded-full bg-[#9B56FE]"></span>
-//               <span>Drop off rate ${data.y}% at ${data.x}s</span>
-//             </div>
-//           </div>
-//         `
-//       }
-//     },
-//     annotations: {
-//       xaxis: [
-//         {
-//           x: 2,
-//           strokeDashArray: 5,
-//           borderColor: '#1DB118',
-//           label: {
-//             text: 'Good',
-//             style: {
-//               background: 'transparent',
-//               color: '#1DB118'
-//             }
-//           }
-//         },
-//         {
-//           x: 4,
-//           strokeDashArray: 5,
-//           borderColor: '#FAD801',
-//           label: {
-//             text: 'Average',
-//             style: {
-//               background: 'transparent',
-//               color: '#FAD801'
-//             }
-//           }
-//         }
-//       ],
-//       yaxis: [
-//         {
-//           y: 0,
-//           y2: 100,
-//           strokeDashArray: 0,
-//           opacity: 0.1,
-//           fillColor: '#9B56FE'
-//         }
-//       ]
-//     }
-//   }
+  // Calculate max time from data for x-axis (convert to minutes)
+  const maxTimeInSeconds = Math.max(
+    ...safeData.map(item => item.avg_time_on_page)
+  )
+  const maxTimeInMinutes = maxTimeInSeconds / 60
+  // Round up to nearest multiple of 0.5 minutes
+  const roundedMaxMinutes = Math.ceil(maxTimeInMinutes / 0.5) * 0.5
 
-//   return { series, options }
-// }
+  const series = [
+    {
+      name: 'Drop off rate',
+      data: safeData.map(item => ({
+        x: item.avg_time_on_page / 60, // Convert to minutes for display
+        originalSeconds: item.avg_time_on_page, // Keep original seconds for tooltip
+        y: item.exit_rate ? parseFloat(item.exit_rate.replace('%', '')) : 0
+      }))
+    }
+  ]
+
+  const options: ApexOptions = {
+    chart: {
+      type: 'scatter',
+      height: 350,
+      zoom: {
+        // enabled: true,
+        // type: 'xy'
+        enabled: false
+      },
+      toolbar: {
+        show: false
+      },
+      background: '#FFFFFF',
+      fontFamily: 'Inter, sans-serif'
+    },
+    markers: {
+      size: 6,
+      colors: ['#9B56FE'],
+      strokeWidth: 0
+    },
+    grid: {
+      xaxis: {
+        lines: {
+          show: true
+        }
+      },
+      yaxis: {
+        lines: {
+          show: true
+        }
+      },
+      padding: {
+        top: 0,
+        right: 20,
+        bottom: 0,
+        left: 20
+      }
+    },
+    xaxis: {
+      min: 0,
+      max: roundedMaxMinutes,
+      tickAmount: roundedMaxMinutes * 2 + 1, // To get intervals of 0.5
+      title: {
+        text: 'Average Load Time',
+        style: {
+          fontSize: '14px',
+          fontWeight: 400
+        }
+      },
+      labels: {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        formatter: (val: any): string => {
+          return `${Number(val).toFixed(1)}m`
+        }
+      }
+    },
+    yaxis: {
+      min: 0,
+      max: 100,
+      title: {
+        text: 'Drop off rate',
+        style: {
+          fontSize: '14px',
+          fontWeight: 400
+        }
+      },
+      labels: {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        formatter: (val: any): string => {
+          return `${Number(val).toFixed(0)}%`
+        }
+      }
+    },
+    tooltip: {
+      custom: function ({ seriesIndex, dataPointIndex, w }) {
+        const data = w.config.series[seriesIndex].data[dataPointIndex]
+        return `
+           <div class="p-2">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold">${getLocationText()}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div style="width: 8px; height: 8px; border-radius: 50%; background-color: #9B56FE; display: inline-block;"></div>
+                <span>Drop off rate <span class="font-bold">${data.y}% at ${data.originalSeconds}s</span></span>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    }
+  }
+
+  return { series, options }
+}
