@@ -2,8 +2,7 @@
 import {
   type DatewiseData,
   type CumulativeData,
-  ClickStreamDimension,
-  Graph
+  ClickStreamDimension
 } from '@/context/analytics-context/types'
 import api from './matomo-axios'
 
@@ -65,16 +64,6 @@ interface PageSpeedPerformancepayload {
   locations: string[]
 }
 
-interface PageImpactOnUserEngagementPayload {
-  site_id: number
-  period: string
-  device_type: string
-  traffic_source: string
-  location_type: string
-  locations: string[]
-  user_segment?: string
-}
-
 export interface ResponseDropDownAnalysis {
   label: string
   step_proceeded_rate: string
@@ -123,16 +112,6 @@ export interface ResponseSpeedPerformance {
       [pageName: string]: {
         'cumulative-data': CumulativeData
         'datewise-data': DatewiseData[]
-      }
-    }
-  }
-}
-
-export interface ResponseImpactOnUserEngagement {
-  countries: {
-    [key: string]: {
-      [pageName: string]: {
-        data: Graph[]
       }
     }
   }
@@ -345,68 +324,6 @@ export const getPageSpeedPerformance = async ({
       }
     )
     return response.data
-  } catch (error) {
-    console.log(error)
-    return null
-  }
-}
-
-interface ImpactOnUserEngagementResponse {
-  countries: {
-    [key: string]: {
-      [pageId: string]: {
-        label: string
-        graph: Graph[]
-      }
-    }
-  }
-}
-
-export const getPageImpactOnUserEngagement = async ({
-  site_id = -1,
-  period = 'last month',
-  device_type = 'desktop',
-  traffic_source = '',
-  location_type = '',
-  locations = [],
-  user_segment = ''
-}: PageImpactOnUserEngagementPayload): Promise<Graph[] | null> => {
-  try {
-    const response = await api.post<ImpactOnUserEngagementResponse>(
-      '/speed-performance/user-engagement-impact',
-      {
-        site_id,
-        period,
-        device_type,
-        traffic_source,
-        location_type,
-        locations,
-        user_segment
-      }
-    )
-
-    // Extract graph data from the nested structure
-    // const firstPage = Object.keys(response.data.countries.world_wide)[0]
-    // return response.data.countries.world_wide[firstPage].graph
-    // Get the data for the selected location(s)
-    const locationKey = locations.length > 0 ? locations[0] : 'world_wide'
-    const locationData = response.data.countries[locationKey]
-
-    if (!locationData) {
-      console.log('No data found for location:', locationKey)
-      return null
-    }
-
-    // For now we're using 'index' as it seems to be the default page ID
-    // If there's a way to get the selected page ID, we should use that instead
-    const pageData = locationData['index']
-
-    if (!pageData) {
-      console.log('No data found for page')
-      return null
-    }
-
-    return pageData.graph
   } catch (error) {
     console.log(error)
     return null

@@ -141,18 +141,6 @@ export const analyticsReducer = (
           }
         }
       }
-    case 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA':
-      return {
-        ...state,
-        analytics: {
-          ...state.analytics,
-          impact_on_user_engagement: {
-            ...state.analytics.impact_on_user_engagement,
-            data: action.payload,
-            isFetching: false
-          }
-        }
-      }
     default:
       return state
   }
