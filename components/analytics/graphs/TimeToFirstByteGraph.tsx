@@ -1,10 +1,7 @@
 'use client'
-import { Info, Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
+import { Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
 import React from 'react'
-import Image from 'next/image'
 import { DatewiseData, device_type } from '@/context/analytics-context/types'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { ApexOptions } from 'apexcharts'
@@ -22,16 +19,10 @@ interface TimeToFirstByteGraphProps {
 const TimeToFirstByteGraph = ({
   datewiseData,
   title = 'Time to First Byte (TTFB)',
-  showExploreButton = true,
   isFetching = false
 }: TimeToFirstByteGraphProps) => {
-  const params = useParams()
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { filters } = analyticsState.analytics.speed_performance
-
-  const getExploreLink = () => {
-    return `/subaccount/${params.subaccountId}/landings/${params.landingId}/analytics/speed-performance`
-  }
 
   const categories = datewiseData.map(data => {
     if (filters.period === 'last 7 days') {
@@ -135,29 +126,9 @@ const TimeToFirstByteGraph = ({
       px-4 pb-4'>
         <div className='flex items-center'>
           <div className='mr-2 flex items-center gap-2'></div> */}
-      <div className='mb-4 flex items-center justify-between'>
-        <div className='flex items-center gap-2'>
-          <div className='flex items-center gap-3'>
-            <Image
-              src='/images/ttfblogo.svg'
-              alt='TTFB Icon'
-              width={48}
-              height={48}
-              className='text-slate-600'
-            />
-            <h3 className='font-semibold text-slate-700'>{title}</h3>
-          </div>
-          <Info className='h-4 w-4 text-slate-400' />
-        </div>
-        {showExploreButton && (
-          <Link
-            href={getExploreLink()}
-            className='rounded-md px-4 py-2 text-blue-600 hover:bg-blue-50'
-          >
-            Explore
-          </Link>
-        )}
-      </div>
+
+      <h3 className='mb-8 font-semibold text-slate-700'>{title}</h3>
+
       {/* <div className='mb-4'> */}
       <div className='my-4'>
         <ToggleGroup

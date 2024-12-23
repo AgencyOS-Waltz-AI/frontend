@@ -1,12 +1,9 @@
 'use client'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchImpactOnEngagement from '@/hooks/business-logic-hooks/useFetchImpactOnEngagement'
-import { Info, Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
+import { Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
-import { useParams } from 'next/navigation'
 import React from 'react'
-import Image from 'next/image'
 import {
   formatImpactOnEngagementData,
   device_type
@@ -17,15 +14,12 @@ const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
 interface ImpactOnEngagementGraphProps {
   title?: string
-  showExploreButton?: boolean
 }
 
 const ImpactOnEngagementGraph = ({
-  title = 'Impact on User Engagement',
-  showExploreButton = true
+  title = 'Impact on User Engagement'
 }: ImpactOnEngagementGraphProps) => {
   useFetchImpactOnEngagement()
-  const params = useParams()
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { impact_on_user_engagement, speed_performance } =
     analyticsState.analytics
@@ -40,46 +34,13 @@ const ImpactOnEngagementGraph = ({
     })
   }
 
-  const getExploreLink = () => {
-    return `/subaccount/${params.subaccountId}/landings/${params.landingId}/analytics/speed-performance`
-  }
-
   const { series, options } = formatImpactOnEngagementData(
     impact_on_user_engagement
   )
 
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
-      <div className='border-slate-250 flex items-center gap-2 border-b pb-4'>
-        <div className='flex w-full items-center justify-between'>
-          {/* <div className='flex items-center gap-2'>
-          <h3 className='font-semibold capitalize text-slate-700'>{title}</h3>
-          <Info className='h-4 w-4 text-slate-500' />
-        </div> */}
-          <div className='flex items-center'>
-            <div className='mr-2 flex items-center gap-2'>
-              <Image
-                src='/images/impactlogo.svg'
-                alt='Impact on Engagement'
-                width={48}
-                height={48}
-              />
-              <h3 className='font-semibold capitalize text-slate-700'>
-                {title}
-              </h3>
-            </div>
-            <Info className='h-4 w-4 text-slate-500' />
-          </div>
-          {showExploreButton && (
-            <Link
-              href={getExploreLink()}
-              className='rounded-md px-4 py-2 text-blue-600 hover:bg-blue-50'
-            >
-              Explore
-            </Link>
-          )}
-        </div>
-      </div>
+      <h3 className='mb-8 font-semibold text-slate-700'>{title}</h3>
       {/* <div className='mb-4'> */}
       <div className='my-4'>
         <ToggleGroup
