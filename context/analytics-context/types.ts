@@ -646,16 +646,20 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
   const { data = [] } = impact_on_user_engagement
   const safeData = Array.isArray(data) ? data : []
 
-  // Calculate max time from data for x-axis
-  const maxTime = Math.max(...safeData.map(item => item.avg_time_on_page))
-  // Round up to nearest multiple of 0.5 for better readability
-  const roundedMaxTime = Math.ceil(maxTime / 0.5) * 0.5
+  // Calculate max time from data for x-axis (convert to minutes)
+  const maxTimeInSeconds = Math.max(
+    ...safeData.map(item => item.avg_time_on_page)
+  )
+  const maxTimeInMinutes = maxTimeInSeconds / 60
+  // Round up to nearest multiple of 0.5 minutes
+  const roundedMaxMinutes = Math.ceil(maxTimeInMinutes / 0.5) * 0.5
 
   const series = [
     {
       name: 'Drop off rate',
       data: safeData.map(item => ({
-        x: item.avg_time_on_page,
+        x: item.avg_time_on_page / 60, // Convert to minutes for display
+        originalSeconds: item.avg_time_on_page, // Keep original seconds for tooltip
         y: item.exit_rate ? parseFloat(item.exit_rate.replace('%', '')) : 0
       }))
     }
@@ -698,8 +702,8 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
     },
     xaxis: {
       min: 0,
-      max: roundedMaxTime,
-      tickAmount: roundedMaxTime * 2 + 1, // To get intervals of 0.5
+      max: roundedMaxMinutes,
+      tickAmount: roundedMaxMinutes * 2 + 1, // To get intervals of 0.5
       title: {
         text: 'Average load time',
         style: {
@@ -710,7 +714,7 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
       labels: {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         formatter: (val: any): string => {
-          return `${Number(val).toFixed(1)}s`
+          return `${Number(val).toFixed(1)}m`
         }
       }
     },
@@ -738,7 +742,7 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
           <div class="p-2">
             <div class="flex items-center gap-2">
               <span class="inline-block w-2 h-2 rounded-full bg-[#9B56FE]"></span>
-              <span>Drop off rate <span class="font-bold">${data.y}% at ${data.x}s</span></span>
+              <span>Drop off rate <span class="font-bold">${data.y}% at ${data.originalSeconds}s</span></span>
             </div>
           </div>
         `
