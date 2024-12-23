@@ -90,6 +90,13 @@ const TimeToFirstByteGraph = ({
       }
     },
     yaxis: {
+      title: {
+        text: 'Average Load Time',
+        style: {
+          fontSize: '14px',
+          fontWeight: 400
+        }
+      },
       labels: {
         formatter: (value: number) => `${value.toFixed(1)}s`,
         style: {
