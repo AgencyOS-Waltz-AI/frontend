@@ -6,6 +6,7 @@ import {
 } from '@/lib/services'
 import { LandingPage } from '@prisma/client'
 import { Chart } from 'chart.js'
+import { ApexOptions } from 'apexcharts'
 
 export interface AnalyticsState {
   landingPages: {
@@ -25,6 +26,11 @@ export interface AnalyticsState {
       filters: SpeedPerformanceFilter
       cumulativeData: CumulativeData | null
       datewiseData: DatewiseData[]
+    }
+    impact_on_user_engagement: {
+      isFetching: boolean
+      filters: SpeedPerformanceFilter
+      data: Graph[]
     }
     clickStream: {
       isFetching: boolean
@@ -87,6 +93,11 @@ export interface DatewiseData {
   avg_time_to_first_byte: number
   url: string
   date: string
+}
+
+export interface Graph {
+  exit_rate: string
+  avg_time_on_page: number
 }
 
 export interface ClickStreamDimension {
@@ -177,6 +188,11 @@ export const initialAnalyticsState: AnalyticsState = {
       filters: speedPerformanceInitialState,
       cumulativeData: null,
       datewiseData: []
+    },
+    impact_on_user_engagement: {
+      isFetching: false,
+      filters: speedPerformanceInitialState,
+      data: []
     },
     clickStream: {
       isFetching: true,
@@ -275,6 +291,7 @@ export type AnalyticsAction =
       type: 'SET_PREDICTIVE_MODELING_DATA'
       payload: ResponsePredictiveModeling
     }
+  | { type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA'; payload: Graph[] }
 
 export type analyticsType =
   | 'speed_performance'
@@ -291,77 +308,167 @@ export const formatSpeedperformanceData = (
   avg_page_load: boolean = true,
   avg_server_respnse: boolean = true
 ) => {
-  const { datewiseData, cumulativeData } = speed_performance
-  const labels: string[] = []
-  const avgPageLoadDataSets: number[] = []
-  const avgServerResponseDataSets: number[] = []
-  datewiseData.forEach(singleData => {
-    labels.push(singleData.date)
-    avgPageLoadDataSets.push(singleData.avg_page_load_time)
-    avgServerResponseDataSets.push(singleData.avg_time_server)
+  const { datewiseData, cumulativeData, filters } = speed_performance
+
+  // Format categories based on period
+  const categories = datewiseData.map(data => {
+    if (filters.period === 'last 7 days') {
+      // Convert date string to day name
+      const date = new Date(data.date)
+      return date.toLocaleDateString('en-US', { weekday: 'short' }) // Returns: Mon, Tue, etc.
+    }
+    return data.date // Keep original date format for other periods
   })
-  const barData = {
-    labels,
-    datasets: avg_page_load
-      ? [
-          {
-            label: 'Avg Page load time',
-            data: avgPageLoadDataSets,
-            backgroundColor: ['rgba(46, 108, 255, 1)']
-          }
-        ]
-      : []
-  }
-  if (avg_server_respnse) {
-    barData.datasets.push({
-      label: 'Avg Server response time',
-      data: avgServerResponseDataSets,
-      backgroundColor: ['rgba(164, 222, 27, 1)']
+
+  const series = []
+
+  if (avg_page_load) {
+    series.push({
+      name: 'Avg Page Load Time',
+      data: datewiseData.map(data => data.avg_page_load_time),
+      color: '#2E6CFF' // Blue color for page load time
     })
   }
-  let max_time_range: number =
-    (avg_page_load && cumulativeData?.max_page_load_time) || 0
-  if (
-    avg_server_respnse &&
-    (cumulativeData?.max_server_time || 0) > max_time_range
-  ) {
-    max_time_range = cumulativeData?.max_server_time || 0
+
+  if (avg_server_respnse) {
+    series.push({
+      name: 'Avg Server Response Time',
+      data: datewiseData.map(data => data.avg_time_server),
+      color: '#A4DE1B' // Green color for server response time
+    })
   }
 
-  const barOptions = {
-    responsive: true,
-    plugins: {
-      legend: {
-        display: false
+  const maxValue = Math.max(
+    ...(avg_page_load ? [cumulativeData?.max_page_load_time || 0] : []),
+    ...(avg_server_respnse ? [cumulativeData?.max_server_time || 0] : [])
+  )
+
+  const options: ApexOptions = {
+    chart: {
+      type: 'bar',
+      height: 350,
+      toolbar: {
+        show: false
+      },
+      background: '#FFFFFF',
+      fontFamily: 'Inter, sans-serif'
+    },
+    plotOptions: {
+      bar: {
+        // borderRadius: 4,
+        columnWidth: '40%',
+        dataLabels: {
+          position: 'top'
+        }
       }
     },
-    scales: {
-      y: {
-        title: {
-          display: true,
-          text: 'Averge Load time'
-        },
-        beginAtZero: true,
-        max: max_time_range + 1,
-        ticks: {
-          stepSize: 0.5,
-          callback: (value: string | number) => {
-            return `${value}s`
-          }
+    dataLabels: {
+      enabled: false
+    },
+    grid: {
+      borderColor: '#F1F4F9', // Main grid color
+      strokeDashArray: 0,
+      position: 'back',
+      xaxis: {
+        lines: {
+          show: false
         }
       },
-      x: {
-        title: {
-          display: false,
-          text: 'dates'
-        },
-        grid: {
-          display: false
+      yaxis: {
+        lines: {
+          show: true
         }
+      },
+      padding: {
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0
       }
+    },
+    annotations: {
+      yaxis: [
+        {
+          y: 1.5,
+          borderColor: '#54AA19',
+          label: {
+            text: 'Good',
+            borderColor: 'none',
+            style: {
+              // color: '#54AA19',
+              background: 'transparent'
+            }
+          },
+          strokeDashArray: 5
+        },
+        {
+          y: 3.5,
+          borderColor: '#FAD801',
+          label: {
+            text: 'Average',
+            borderColor: 'none',
+            style: {
+              // color: '#FAD801',
+              background: 'transparent'
+            }
+          },
+          strokeDashArray: 5
+        },
+        {
+          y: 4.0,
+          borderColor: '#FF5C39',
+          label: {
+            text: 'Bad',
+            borderColor: 'none',
+            style: {
+              // color: '#FF5C39',
+              background: 'transparent'
+            }
+          },
+          strokeDashArray: 5
+        }
+      ]
+    },
+    xaxis: {
+      categories,
+      axisBorder: {
+        show: false
+      },
+      axisTicks: {
+        show: false
+      }
+    },
+    yaxis: {
+      min: 0,
+      max: maxValue + 1,
+      tickAmount: 4,
+      title: {
+        text: 'Average Load Time',
+        style: {
+          fontSize: '14px',
+          fontWeight: 400
+        }
+      },
+      labels: {
+        formatter: (value: number) => `${value.toFixed(1)}s`
+      }
+    },
+    tooltip: {
+      shared: true,
+      intersect: false,
+      y: {
+        formatter: (value: number) => `${value.toFixed(2)}s`
+      }
+    },
+    legend: {
+      show: false
+    },
+    theme: {
+      mode: 'light' as const
     }
   }
-  return { barData, barOptions }
+
+  return { series, options }
 }
 
 export function getRandomLightColorWithOpacity(): string {
@@ -529,4 +636,135 @@ export const formatUserBehaviorAnalysis = (
     }
   }
   return { chartData, options }
+}
+
+export const formatImpactOnEngagementData = (impact_on_user_engagement: {
+  data: Graph[]
+  isFetching: boolean
+  filters: SpeedPerformanceFilter
+}) => {
+  const { data = [], filters } = impact_on_user_engagement
+  const safeData = Array.isArray(data) ? data : []
+
+  // Determine location display text
+  const getLocationText = () => {
+    if (filters.locations?.length) {
+      return filters.locations.join(', ')
+    }
+    return 'World Wide'
+  }
+
+  // Calculate max time from data for x-axis (convert to minutes)
+  const maxTimeInSeconds = Math.max(
+    ...safeData.map(item => item.avg_time_on_page)
+  )
+  const maxTimeInMinutes = maxTimeInSeconds / 60
+  // Round up to nearest multiple of 0.5 minutes
+  const roundedMaxMinutes = Math.ceil(maxTimeInMinutes / 0.5) * 0.5
+
+  const series = [
+    {
+      name: 'Drop off rate',
+      data: safeData.map(item => ({
+        x: item.avg_time_on_page / 60, // Convert to minutes for display
+        originalSeconds: item.avg_time_on_page, // Keep original seconds for tooltip
+        y: item.exit_rate ? parseFloat(item.exit_rate.replace('%', '')) : 0
+      }))
+    }
+  ]
+
+  const options: ApexOptions = {
+    chart: {
+      type: 'scatter',
+      height: 350,
+      zoom: {
+        // enabled: true,
+        // type: 'xy'
+        enabled: false
+      },
+      toolbar: {
+        show: false
+      },
+      background: '#FFFFFF',
+      fontFamily: 'Inter, sans-serif'
+    },
+    markers: {
+      size: 6,
+      colors: ['#9B56FE'],
+      strokeWidth: 0
+    },
+    grid: {
+      xaxis: {
+        lines: {
+          show: true
+        }
+      },
+      yaxis: {
+        lines: {
+          show: true
+        }
+      },
+      padding: {
+        top: 0,
+        right: 20,
+        bottom: 0,
+        left: 20
+      }
+    },
+    xaxis: {
+      min: 0,
+      max: roundedMaxMinutes,
+      tickAmount: roundedMaxMinutes * 2 + 1, // To get intervals of 0.5
+      title: {
+        text: 'Average Load Time',
+        style: {
+          fontSize: '14px',
+          fontWeight: 400
+        }
+      },
+      labels: {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        formatter: (val: any): string => {
+          return `${Number(val).toFixed(1)}m`
+        }
+      }
+    },
+    yaxis: {
+      min: 0,
+      max: 100,
+      title: {
+        text: 'Drop off rate',
+        style: {
+          fontSize: '14px',
+          fontWeight: 400
+        }
+      },
+      labels: {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        formatter: (val: any): string => {
+          return `${Number(val).toFixed(0)}%`
+        }
+      }
+    },
+    tooltip: {
+      custom: function ({ seriesIndex, dataPointIndex, w }) {
+        const data = w.config.series[seriesIndex].data[dataPointIndex]
+        return `
+           <div class="p-2">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold">${getLocationText()}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div style="width: 8px; height: 8px; border-radius: 50%; background-color: #9B56FE; display: inline-block;"></div>
+                <span>Drop off rate <span class="font-bold">${data.y}% at ${data.originalSeconds}s</span></span>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    }
+  }
+
+  return { series, options }
 }
