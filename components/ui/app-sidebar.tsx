@@ -32,7 +32,6 @@ export function AppSidebar() {
       const defaultAgencyId = '79baa551-5d1c-4637-a3ba-9ab274381a31'
       const defaultSubAccountId = '79baa551-5d1c-4637-a3ba-9ab274381a31'
       const defaultLandingId = 'e64ca8b5-9a28-4573-a5fa-77c661bc483f'
-      const defaultLandingPageId = 'fe057e4a-0956-48b4-9f30-953595f5f9bb'
 
       if (link.path === 'dashboard') {
         return `/agency/${params.agencyId || defaultAgencyId}/dashboard`
@@ -45,8 +44,11 @@ export function AppSidebar() {
           : `${basePath}/${link.path.split('/')[1]}`
       }
 
-      if (link.path === 'analytics') {
-        return `/subaccount/${params.subAccountId || defaultSubAccountId}/landings/${params.landingId || defaultLandingId}/analytics/${params.landingPageId || defaultLandingPageId}`
+      if (link.path === 'analytics' || link.path?.startsWith('analytics/')) {
+        const basePath = `/subaccount/${params.subAccountId || defaultSubAccountId}/landings/${params.landingId || defaultLandingId}/analytics`
+        return link.path === 'analytics'
+          ? basePath
+          : `${basePath}/${link.path.split('/')[1]}`
       }
 
       if (link.path === 'landings') {

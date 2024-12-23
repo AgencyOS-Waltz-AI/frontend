@@ -23,6 +23,7 @@ import {
   Share2,
   Trash
 } from 'lucide-react'
+import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
 
 export const sidebarLinks: ISidebarLink[] = [
   {
@@ -41,7 +42,44 @@ export const sidebarLinks: ISidebarLink[] = [
     title: 'Analytics',
     path: 'analytics',
     id: uuid(),
-    icon: ChartPie
+    icon: ChartPie,
+    subLinks: [
+      {
+        title: 'Speed Performance',
+        path: 'analytics/speed-performance',
+        id: uuid()
+      },
+      {
+        title: 'Click Stream',
+        path: 'analytics/click-stream',
+        id: uuid()
+      },
+      {
+        title: 'Regional Map',
+        path: 'analytics/regional-maps',
+        id: uuid()
+      },
+      {
+        title: 'Heatmaps',
+        path: 'analytics/heat-maps',
+        id: uuid()
+      },
+      {
+        title: 'Drop Off',
+        path: 'analytics/drop-off',
+        id: uuid()
+      },
+      {
+        title: 'User Behaviour',
+        path: 'analytics/user-behaviour',
+        id: uuid()
+      },
+      {
+        title: 'Predictive Modeling',
+        path: 'analytics/predictive-modeling',
+        id: uuid()
+      }
+    ]
   },
   {
     title: 'Assets',
@@ -229,17 +267,111 @@ export type dialogInfo = {
 
 export const analyticsMapsTypes = [
   {
-    identifier: 'heatMap',
+    identifier: 'heat_map',
     type: 'heatmaps',
+    path: 'heat-maps',
     id: uuid(),
     name: 'Heatmaps'
   },
   {
-    identifier: 'top5Countries',
+    identifier: 'countries_regional_map',
     type: 'regionalmaps',
+    path: 'regional-maps',
     id: uuid(),
     name: 'Regional Maps'
   }
 ]
 
 export const DEFAULT_AGENCY_ID = 'b496696e-b63e-4365-9ed3-ee9f47b81b01'
+
+export const NotFormData = ['button']
+export const analyticsPeriodFilterStates = ['last 7 days', 'last month']
+
+export const predictionColors = ['#FEF3E6', '#F5EEFF', '#FFFBE6', '#FFECF2']
+
+export const speedPerformancePredictionData: IPredictionCard[] = [
+  {
+    heading: 'Page Load Time Prediction',
+    aiPrediction:
+      'Page load time on mobile is expected to increase by 0.3 seconds over the next week due to high traffic.',
+    recommendation:
+      'Optimize media files and use a CDN to improve mobile speed.',
+    percentage: '+0.3s',
+    bgColor: '#F5EEFF',
+    iconBgColor: '#9B56FE'
+  },
+  {
+    heading: 'Server Response Time Prediction',
+    aiPrediction:
+      'Desktop response times are predicted to improve by 0.1 seconds next week due to planned server upgrades in North America.',
+    recommendation:
+      'Notify users about upcoming maintenance windows to prevent traffic spikes.',
+    percentage: '+0.1s',
+    bgColor: '#FEF3E6',
+    iconBgColor: '#F68601'
+  },
+  {
+    heading: 'Time to First Byte (TTFB) Prediction',
+    aiPrediction:
+      'Desktop response times are predicted to improve by 0.1 seconds next week due to planned server upgrades in North America.',
+    recommendation:
+      'Notify users about upcoming maintenance windows to prevent traffic spikes.',
+    percentage: '+0.1s',
+    bgColor: '#FFFBE6',
+    iconBgColor: '#FAD801'
+  },
+  {
+    heading: 'User Engagement Prediction',
+    aiPrediction:
+      'Desktop drop-off rate are predicted to reduce by 10% next week due to planned server upgrades in North America.',
+    recommendation:
+      'Notify users about upcoming maintenance windows to prevent traffic spikes.',
+    percentage: '+10%',
+    bgColor: '#FFECF2',
+    iconBgColor: '#FF5C39'
+  }
+]
+
+export const clickStramPredictionData: IPredictionCard[] = [
+  {
+    heading: 'Clickstream Data',
+    aiPrediction:
+      'Page load time on mobile is expected to increase by 0.3 seconds over the next week due to high traffic',
+    recommendation:
+      'Optimize media files and use a CDN to improve mobile speed.',
+    percentage: '+0.3s',
+    bgColor: '#F4E8FF', // Light purple background
+    iconBgColor: '#9B56FE'
+  },
+  {
+    heading: 'Top Click Areas',
+    aiPrediction:
+      'Desktop response times are predicted to improve by 0.1 seconds next week due to planned server upgrades in North America',
+    recommendation:
+      'Notify users about upcoming maintenance windows to prevent traffic spikes.',
+    percentage: '+0.1s',
+    bgColor: '#FFF5E4',
+    iconBgColor: '#F68601'
+  }
+]
+
+export const predictiveModelPredictionData: IPredictionCard[] = [
+  {
+    heading: 'Traffic Rate',
+    aiPrediction:
+      'Desktop response data visits are Predicted to increase by 20% in the next 30 days.',
+    recommendation:
+      'Notify users about upcoming maintenance windows to prevent traffic spikes.',
+    percentage: '+0.3s',
+    bgColor: '#F5EEFF' // Light purple background
+  },
+  {
+    heading: 'Conversion Rate',
+    aiPrediction:
+      'Desktop response times are predicted to rise to 5% by the end of the month..',
+    recommendation:
+      'Notify users about upcoming maintenance windows to prevent traffic spikes.',
+    percentage: '+0.1s',
+    bgColor: '#FEF3E6' // Light orange background
+  }
+]

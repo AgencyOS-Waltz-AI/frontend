@@ -1,4 +1,10 @@
 'use server'
+import {
+  type DatewiseData,
+  type CumulativeData,
+  ClickStreamDimension,
+  Graph
+} from '@/context/analytics-context/types'
 import api from './matomo-axios'
 
 interface ApiResponse {
@@ -41,12 +47,113 @@ interface ResponseCreateHeatMap {
   idSiteHsr: number
 }
 
+interface ClickStreamVisitDetailsPayload {
+  site_id: number
+  period: string
+  date: string
+  filter_limit: number
+  expanded: boolean | number
+  type: string
+}
+
+interface PageSpeedPerformancepayload {
+  site_id: number
+  period: string
+  device_type: string
+  traffic_source: string
+  location_type: string
+  locations: string[]
+}
+
+interface PageImpactOnUserEngagementPayload {
+  site_id: number
+  period: string
+  device_type: string
+  traffic_source: string
+  location_type: string
+  locations: string[]
+  user_segment?: string
+}
+
+export interface ResponseDropDownAnalysis {
+  label: string
+  step_proceeded_rate: string
+  step_exited_rate: string
+}
+
+export interface PredictedData {
+  date: string
+  value: number
+  lower_bound: number
+  upper_bound: number
+}
+
+export interface ResponsePredictiveModeling {
+  metric: string
+  forecast_days: number
+  last_trained: string
+  predictions: PredictedData[]
+}
+
+type PageUserEngagementImpactPayload = PageSpeedPerformancepayload
+
+type UserBehaviourAnalysispayload = PageSpeedPerformancepayload
+
+interface DropOffAnalysisPayload {
+  site_id: number
+  funnel_id: number
+  period: string
+  device_type: string
+  traffic_source: string
+  user_segment: string
+  kpi: string
+}
+
 export interface ResponseGetHeatMap {
   heatmapViewUrl: string
 }
 
 export interface ResponseGetCountriesIframe {
   iframe_url: string
+}
+
+export interface ResponseSpeedPerformance {
+  countries: {
+    [key: string]: {
+      [pageName: string]: {
+        'cumulative-data': CumulativeData
+        'datewise-data': DatewiseData[]
+      }
+    }
+  }
+}
+
+export interface ResponseImpactOnUserEngagement {
+  countries: {
+    [key: string]: {
+      [pageName: string]: {
+        data: Graph[]
+      }
+    }
+  }
+}
+
+export interface ResponseClickStreams {
+  'click-stream': {
+    label: string
+    'click-dimension': ClickStreamDimension[]
+    'click-count': number
+  }[]
+}
+
+export interface ResponseUserBehaviourAnalysis {
+  [key: string]: string
+}
+
+export type CountryRegionalMapData = {
+  country: string
+  nb_of_users: number
+  traffic_percentage: number
 }
 
 const handleApiError = (error: unknown): ApiResponse => {
@@ -109,12 +216,12 @@ export const updateMotomoSite = async (
 }
 
 export const getRegionalMapTopFiveCountries = async (
-  site_id: string,
+  site_id: number,
   period: string = 'day',
   date: string = 'today'
-): Promise<ApiResponse> => {
+): Promise<CountryRegionalMapData[]> => {
   try {
-    const response = await api.post<ApiResponse>(
+    const response = await api.post<CountryRegionalMapData[]>(
       'regional-map/top-five-countries',
       {
         site_id,
@@ -124,13 +231,14 @@ export const getRegionalMapTopFiveCountries = async (
     )
     return response.data
   } catch (error) {
-    return handleApiError(error)
+    console.log(error)
+    return []
   }
 }
 
 export const getRegionalMapCountriesIframe = async (
   site_id: string | number,
-  period: string = 'day',
+  period: string = 'year',
   date: string = 'today'
 ): Promise<ResponseGetCountriesIframe | null> => {
   try {
@@ -181,6 +289,224 @@ export const createHeatMap = async (
         name,
         url
       }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getClickStreamVisitDetails = async ({
+  date = 'today',
+  expanded = 1,
+  filter_limit = -1,
+  period = 'last month',
+  site_id = -1,
+  type = 'page'
+}: ClickStreamVisitDetailsPayload): Promise<ResponseClickStreams | null> => {
+  try {
+    const response = await api.post<ResponseClickStreams>(
+      '/clickstream/visit-details',
+      {
+        site_id,
+        period,
+        date,
+        filter_limit,
+        expanded,
+        type
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getPageSpeedPerformance = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  traffic_source = '',
+  location_type = '',
+  locations = []
+}: PageSpeedPerformancepayload): Promise<ResponseSpeedPerformance | null> => {
+  try {
+    const response = await api.post<ResponseSpeedPerformance>(
+      '/speed-performance/page-performance',
+      {
+        site_id,
+        period,
+        device_type,
+        traffic_source,
+        location_type,
+        locations
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+interface ImpactOnUserEngagementResponse {
+  countries: {
+    [key: string]: {
+      [pageId: string]: {
+        label: string
+        graph: Graph[]
+      }
+    }
+  }
+}
+
+export const getPageImpactOnUserEngagement = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  traffic_source = '',
+  location_type = '',
+  locations = [],
+  user_segment = ''
+}: PageImpactOnUserEngagementPayload): Promise<Graph[] | null> => {
+  try {
+    const response = await api.post<ImpactOnUserEngagementResponse>(
+      '/speed-performance/user-engagement-impact',
+      {
+        site_id,
+        period,
+        device_type,
+        traffic_source,
+        location_type,
+        locations,
+        user_segment
+      }
+    )
+
+    // Extract graph data from the nested structure
+    // const firstPage = Object.keys(response.data.countries.world_wide)[0]
+    // return response.data.countries.world_wide[firstPage].graph
+    // Get the data for the selected location(s)
+    const locationKey = locations.length > 0 ? locations[0] : 'world_wide'
+    const locationData = response.data.countries[locationKey]
+
+    if (!locationData) {
+      console.log('No data found for location:', locationKey)
+      return null
+    }
+
+    // For now we're using 'index' as it seems to be the default page ID
+    // If there's a way to get the selected page ID, we should use that instead
+    const pageData = locationData['index']
+
+    if (!pageData) {
+      console.log('No data found for page')
+      return null
+    }
+
+    return pageData.graph
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getPageUserEngagementImpact = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  traffic_source = '',
+  location_type = '',
+  locations = []
+}: PageUserEngagementImpactPayload): Promise<
+  ResponseUserBehaviourAnalysis[]
+> => {
+  try {
+    const response = await api.post<ResponseUserBehaviourAnalysis[]>(
+      '/user-behaviours-analysis/users-per-time',
+      {
+        site_id,
+        period,
+        device_type,
+        traffic_source,
+        location_type,
+        locations
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return []
+  }
+}
+
+export const getUserBehaviourAnalysis = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  traffic_source = '',
+  location_type = '',
+  locations = []
+}: UserBehaviourAnalysispayload): Promise<
+  ResponseUserBehaviourAnalysis[] | null
+> => {
+  try {
+    const response = await api.post<ResponseUserBehaviourAnalysis[]>(
+      '/user-behaviours-analysis/users-per-time',
+      {
+        site_id,
+        period,
+        device_type,
+        traffic_source,
+        location_type,
+        locations
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getDropOffAnalysis = async ({
+  site_id = -1,
+  funnel_id = -1,
+  period = 'last 7 days',
+  device_type = 'desktop',
+  traffic_source = '',
+  user_segment = '',
+  kpi = ''
+}: DropOffAnalysisPayload): Promise<ResponseDropDownAnalysis[] | null> => {
+  try {
+    const response = await api.post<ResponseDropDownAnalysis[]>(
+      '/drop-off-analysis/drop-off-percentage',
+      {
+        site_id,
+        funnel_id,
+        period,
+        device_type,
+        traffic_source,
+        user_segment,
+        kpi
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getPredictiveModeling = async (
+  kpi: string = 'nb_visits',
+  site_id: number = -1
+): Promise<ResponsePredictiveModeling | null> => {
+  try {
+    const response = await api.post<ResponsePredictiveModeling>(
+      `/matomo/dropoff-ai/predict/${kpi}/${site_id}`
     )
     return response.data
   } catch (error) {
