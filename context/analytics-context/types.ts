@@ -646,6 +646,11 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
   const { data = [] } = impact_on_user_engagement
   const safeData = Array.isArray(data) ? data : []
 
+  // Calculate max time from data for x-axis
+  const maxTime = Math.max(...safeData.map(item => item.avg_time_on_page))
+  // Round up to nearest multiple of 0.5 for better readability
+  const roundedMaxTime = Math.ceil(maxTime / 0.5) * 0.5
+
   const series = [
     {
       name: 'Drop off rate',
@@ -693,8 +698,8 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
     },
     xaxis: {
       min: 0,
-      max: 6,
-      tickAmount: 11,
+      max: roundedMaxTime,
+      tickAmount: roundedMaxTime * 2 + 1, // To get intervals of 0.5
       title: {
         text: 'Average load time',
         style: {
@@ -733,7 +738,7 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
           <div class="p-2">
             <div class="flex items-center gap-2">
               <span class="inline-block w-2 h-2 rounded-full bg-[#9B56FE]"></span>
-              <span>Drop off rate ${data.y}% at ${data.x}s</span>
+              <span>Drop off rate <span class="font-bold">${data.y}% at ${data.x}s</span></span>
             </div>
           </div>
         `
