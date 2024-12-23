@@ -24,6 +24,7 @@ import {
   Trash
 } from 'lucide-react'
 import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
+import { device_type } from '@/context/analytics-context/types'
 
 export const sidebarLinks: ISidebarLink[] = [
   {
@@ -375,3 +376,67 @@ export const predictiveModelPredictionData: IPredictionCard[] = [
     bgColor: '#FEF3E6' // Light orange background
   }
 ]
+
+export const trafficSources: string[] = [
+  'direct',
+  'website',
+  'search',
+  'social',
+  'campaign'
+]
+
+export const userSegments: string[] = ['new', 'returning', 'returningCustomer']
+
+export const kpis: string[] = ['Traffic', 'Conversion Rate', 'Bounce Rate']
+
+export const desktopFields = {
+  label: 'Device type',
+  key: 'device_type',
+  placeholder: 'Select device type',
+  options: [
+    {
+      label: 'Desktop',
+      value: device_type.desktop
+    },
+    {
+      label: 'Tablet',
+      value: device_type.tab
+    },
+    {
+      label: 'Mobile',
+      value: device_type.mobile
+    }
+  ],
+  metaData: ['desktop', 'tab', 'tablet', 'mobile', 'device type']
+}
+
+export const userSegmentsFields = {
+  label: 'User segments',
+  key: 'user_segment',
+  placeholder: 'Select user segment',
+  options: userSegments.map(item => ({ label: item, value: item })),
+  metaData: [
+    'User segments',
+    'user_segment',
+    ...userSegments.map(userSegment => userSegment.toLowerCase())
+  ]
+}
+
+export const trafficSourcesFields = {
+  label: 'Traffic source',
+  key: 'traffic_source',
+  placeholder: 'Select traffic source',
+  options: trafficSources.map(item => ({ label: item, value: item })),
+  metaData: [
+    'traffic source',
+    ...trafficSources.map(trafficSource => trafficSource.toLowerCase())
+  ]
+}
+
+export const kpisFields = {
+  label: 'KPIs',
+  key: 'kpi',
+  placeholder: 'Select KPI',
+  options: kpis.map(item => ({ label: item, value: item })),
+  metaData: ['kpis', ...kpis.map(kpi => kpi.toLowerCase())]
+}

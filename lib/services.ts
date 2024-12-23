@@ -65,6 +65,14 @@ interface PageSpeedPerformancepayload {
   locations: string[]
 }
 
+interface RegionalMapPayload {
+  site_id: number
+  period: string
+  device_type: string
+  user_segment: string
+  location_type: string
+  location: string
+}
 interface PageImpactOnUserEngagementPayload {
   site_id: number
   period: string
@@ -154,6 +162,31 @@ export type CountryRegionalMapData = {
   country: string
   nb_of_users: number
   traffic_percentage: number
+}
+
+interface Goal {
+  nb_conversions: number
+  nb_visits_converted: number
+  revenue: number
+}
+
+export interface ResponseRegionalMapData {
+  label: string // Country name
+  nb_visits: number // Number of visits
+  nb_actions: number // Number of actions
+  max_actions: number // Maximum actions in a single visit
+  sum_visit_length: number // Total visit length in seconds
+  bounce_count: number // Number of bounces
+  nb_visits_converted: number // Number of visits that converted
+  goals: Record<string, Goal> // Goals data, keyed by goal ID
+  nb_conversions: number // Total number of conversions
+  revenue: number // Total revenue
+  sum_daily_nb_users: number // Total number of daily unique users
+  code: string // Country code
+  logo: string // URL to the country flag/logo
+  segment: string // Segment information (e.g., filter condition)
+  logoHeight: number
+  number_of_unique_visitors: number
 }
 
 const handleApiError = (error: unknown): ApiResponse => {
@@ -507,6 +540,33 @@ export const getPredictiveModeling = async (
   try {
     const response = await api.post<ResponsePredictiveModeling>(
       `/matomo/dropoff-ai/predict/${kpi}/${site_id}`
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getRegionalMapData = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  location_type = '',
+  location = '',
+  user_segment = 'new'
+}: RegionalMapPayload): Promise<ResponseRegionalMapData[] | null> => {
+  try {
+    const response = await api.post<ResponseRegionalMapData[]>(
+      '/regional-map/regional-map-data',
+      {
+        site_id,
+        period,
+        device_type,
+        location_type,
+        location,
+        user_segment
+      }
     )
     return response.data
   } catch (error) {
