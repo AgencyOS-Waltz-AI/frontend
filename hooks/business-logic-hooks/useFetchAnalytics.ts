@@ -38,23 +38,59 @@ const useFetchAnalytics = () => {
     analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
   }, [supabase.auth])
 
-  async function fetchSpeedPerformanceAnalytics() {
-    const response2 = await getPageSpeedPerformance({
-      site_id: selectedLandingPage?.siteId || -1,
-      ...analyticsState.analytics.speed_performance.filters
-    })
-    if (response2 !== null) {
-      console.log(response2)
-      const firstpage = Object.keys(response2?.countries?.world_wide)[0]
-      const speedPerformanceData = response2.countries.world_wide[firstpage]
+  const fetchSpeedPerformanceAnalytics = async () => {
+    try {
+      const response = await getPageSpeedPerformance({
+        site_id: selectedLandingPage?.siteId || -1,
+        period: analyticsState.analytics.speed_performance.filters.period,
+        device_type:
+          analyticsState.analytics.speed_performance.filters.device_type,
+        traffic_source:
+          analyticsState.analytics.speed_performance.filters.traffic_source,
+        location_type:
+          analyticsState.analytics.speed_performance.filters.location_type,
+        locations: analyticsState.analytics.speed_performance.filters.locations
+      })
+
+      // Check if response exists and has valid data
+      if (
+        !response?.countries?.world_wide ||
+        Object.keys(response.countries.world_wide).length === 0
+      ) {
+        analyticsDispatch({
+          type: 'SET_SPEED_PERFORMACE_DATA',
+          payload: {
+            cumulativeData: null,
+            datewiseData: []
+          }
+        })
+        return
+      }
+
+      // Get the first page data
+      const pageKey = Object.keys(response.countries.world_wide)[0]
+      const pageData = response.countries.world_wide[pageKey]
+
+      if (!pageData) {
+        analyticsDispatch({
+          type: 'SET_SPEED_PERFORMACE_DATA',
+          payload: {
+            cumulativeData: null,
+            datewiseData: []
+          }
+        })
+        return
+      }
+
       analyticsDispatch({
         type: 'SET_SPEED_PERFORMACE_DATA',
         payload: {
-          cumulativeData: speedPerformanceData['cumulative-data'],
-          datewiseData: speedPerformanceData['datewise-data']
+          cumulativeData: pageData['cumulative-data'] || null,
+          datewiseData: pageData['datewise-data'] || []
         }
       })
-    } else {
+    } catch (error) {
+      console.error('Error fetching speed performance data:', error)
       analyticsDispatch({
         type: 'SET_SPEED_PERFORMACE_DATA',
         payload: {

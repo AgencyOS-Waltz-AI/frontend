@@ -57,6 +57,9 @@ const SpeedPerformanceBarGraph = ({
     avg_server_respnse
   )
 
+  const showNoDataMessage =
+    !isFetching && (!cumulativeData || series.length === 0)
+
   const handleFilterChange = (device_type: device_type) => {
     analyticsDispatch({
       type: 'UPDATE_FILTERS',
@@ -128,6 +131,10 @@ const SpeedPerformanceBarGraph = ({
         {isFetching ? (
           <div className='flex h-full w-full items-center justify-center'>
             <Loader className='animate-spin' />
+          </div>
+        ) : showNoDataMessage ? (
+          <div className='flex h-full w-full items-center justify-center'>
+            <p className='text-slate-500'>No data available</p>
           </div>
         ) : (
           <div>
