@@ -20,25 +20,13 @@ interface SpeedPerformanceProps {
   avg_server_respnse: boolean
   title: string
   showExploreButton?: boolean
-  showImage?: boolean
-  showInfo?: boolean
-  className?: string
-  headerClassName?: string
-  contentClassName?: string
-  imageUrl?: string
 }
 
 const SpeedPerformanceBarGraph = ({
   avg_page_load,
   avg_server_respnse,
   title,
-  showExploreButton = true,
-  showImage = true,
-  showInfo = true,
-  className = 'rounded-lg border border-slate-200 bg-white p-5 shadow-sm',
-  headerClassName = 'border-slate-250 flex items-center gap-2 border-b pb-4',
-  contentClassName = 'my-4',
-  imageUrl = '/images/speedperformancelogo.svg'
+  showExploreButton = true
 }: SpeedPerformanceProps) => {
   const params = useParams()
 
@@ -68,30 +56,27 @@ const SpeedPerformanceBarGraph = ({
   }
 
   return (
-    <div className={className}>
-      <div className={headerClassName}>
+    <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
+      <div className='border-slate-250 flex items-center gap-2 border-b'>
         <div className='flex w-full items-center justify-between'>
+          {/* <div className='flex items-center gap-2'>
+            <h3 className='font-semibold capitalize text-slate-700'>{title}</h3>
+            <Info className='h-4 w-4 text-slate-500' />
+          </div> */}
           <div className='flex items-center'>
-            {showImage && (
-              <div className='mr-2 flex items-center gap-2'>
-                <Image
-                  src={imageUrl}
-                  alt='Graph Icon'
-                  width={48}
-                  height={48}
-                  className='text-slate-600'
-                />
-                <h3 className='font-semibold capitalize text-slate-700'>
-                  {title}
-                </h3>
-              </div>
-            )}
-            {!showImage && (
+            <div className='mr-2 flex items-center gap-2'>
+              <Image
+                src={`/images/speedperformancelogo.svg`}
+                alt='Regional Map Icon'
+                width={48}
+                height={48}
+                className='text-slate-600'
+              />
               <h3 className='font-semibold capitalize text-slate-700'>
                 {title}
               </h3>
-            )}
-            {showInfo && <Info />}
+            </div>
+            <Info />
           </div>
           {showExploreButton && (
             <Link
@@ -104,7 +89,8 @@ const SpeedPerformanceBarGraph = ({
         </div>
       </div>
 
-      <div className={contentClassName}>
+      {/* <div className='mb-4'> */}
+      <div className='my-4'>
         <ToggleGroup
           value={filters.device_type}
           onValueChange={(value: device_type) => handleFilterChange(value)}
