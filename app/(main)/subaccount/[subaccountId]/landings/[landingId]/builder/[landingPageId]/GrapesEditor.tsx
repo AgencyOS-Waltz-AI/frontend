@@ -1142,12 +1142,17 @@ export default function GrapesEditor({
           const classes = component.getClasses()
           const type = component.get('type')
           const blockId = component.getAttributes()['data-block-id']
+          const parentType = component.parent()?.get('type') // Get parent type
+
           component.removeClass('object-cover')
-          // Only add object-contain if it's not a template image, not an SVG, and not a basic image block
+
+          // Only add object-contain if it's not a template image, not an SVG, not a basic image block,
+          // and not inside a swiper-slide
           if (
             !classes.includes('template-image') &&
             !type.includes('svg') &&
-            blockId !== 'image'
+            blockId !== 'image' &&
+            parentType !== 'swiper-slide'
           ) {
             component.addClass('object-contain')
           }
@@ -1160,12 +1165,17 @@ export default function GrapesEditor({
           const classes = component.getClasses()
           const type = component.get('type')
           const blockId = component.getAttributes()['data-block-id']
+          const parentType = component.parent()?.get('type') // Get parent type
+
           component.removeClass('object-cover')
-          // Only add object-contain if it's not a template image, not an SVG, and not a basic image block
+
+          // Only add object-contain if it's not a template image, not an SVG, not a basic image block,
+          // and not inside a swiper-slide
           if (
             !classes.includes('template-image') &&
             !type.includes('svg') &&
-            blockId !== 'image'
+            blockId !== 'image' &&
+            parentType !== 'swiper-slide'
           ) {
             component.addClass('object-contain')
           }
@@ -1177,7 +1187,7 @@ export default function GrapesEditor({
         'beforeend',
         `
         <style>
-          img:not(.template-image):not([type*="svg"]):not([data-block-id="image"]).object-contain {
+          img:not(.template-image):not([type*="svg"]):not([data-block-id="image"]):not(.swiper-slide img).object-contain {
             object-fit: contain !important;
             width: 100%;
             height: 100%;

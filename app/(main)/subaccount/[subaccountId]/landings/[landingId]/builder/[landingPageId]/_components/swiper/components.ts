@@ -1,8 +1,8 @@
 import type { Editor } from 'grapesjs'
 import type {
   SwiperPluginOptions,
-  SwiperOptions,
-  SwiperInstance
+  SwiperOptions
+  //SwiperInstance
 } from './types'
 
 export default function loadComponents(
@@ -29,7 +29,7 @@ export default function loadComponents(
                   {
                     type: 'image',
                     attributes: {
-                      src: 'https://via.placeholder.com/800x400/FF5733/FFFFFF?text=Slide+1',
+                      src: 'https://via.placeholder.com/1920x560/FF5733/FFFFFF?text=Slide+1',
                       alt: 'Slide 1',
                       style: 'width: 100%; height: 100%; object-fit: cover;'
                     }
@@ -42,7 +42,7 @@ export default function loadComponents(
                   {
                     type: 'image',
                     attributes: {
-                      src: 'https://via.placeholder.com/800x400/33FF57/FFFFFF?text=Slide+2',
+                      src: 'https://via.placeholder.com/1920x560/33FF57/FFFFFF?text=Slide+2',
                       alt: 'Slide 2',
                       style: 'width: 100%; height: 100%; object-fit: cover;'
                     }
@@ -55,8 +55,34 @@ export default function loadComponents(
                   {
                     type: 'image',
                     attributes: {
-                      src: 'https://via.placeholder.com/800x400/5733FF/FFFFFF?text=Slide+3',
+                      src: 'https://via.placeholder.com/1920x560/5733FF/FFFFFF?text=Slide+3',
                       alt: 'Slide 3',
+                      style: 'width: 100%; height: 100%; object-fit: cover;'
+                    }
+                  }
+                ]
+              },
+              {
+                type: 'swiper-slide',
+                components: [
+                  {
+                    type: 'image',
+                    attributes: {
+                      src: 'https://via.placeholder.com/1920x560/FFD700/FFFFFF?text=Slide+4',
+                      alt: 'Slide 4',
+                      style: 'width: 100%; height: 100%; object-fit: cover;'
+                    }
+                  }
+                ]
+              },
+              {
+                type: 'swiper-slide',
+                components: [
+                  {
+                    type: 'image',
+                    attributes: {
+                      src: 'https://via.placeholder.com/1920x560/33AAFF/FFFFFF?text=Slide+5',
+                      alt: 'Slide 5',
                       style: 'width: 100%; height: 100%; object-fit: cover;'
                     }
                   }
@@ -66,80 +92,94 @@ export default function loadComponents(
           },
           {
             type: 'div',
-            attributes: { class: 'swiper-pagination' }
-          },
-          {
-            type: 'div',
-            attributes: { class: 'swiper-button-prev' }
-          },
-          {
-            type: 'div',
-            attributes: { class: 'swiper-button-next' }
+            attributes: {
+              class: 'swiper-pagination',
+              style:
+                'position: absolute; right: 16.3rem; left: auto; width: auto; bottom: 48px;'
+            }
           }
+          // {
+          //   type: 'div',
+          //   attributes: { class: 'swiper-button-prev' }
+          // },
+          // {
+          //   type: 'div',
+          //   attributes: { class: 'swiper-button-next' }
+          // }
         ],
         styles: `
           .swiper {
             width: 100%;
-            height: 400px;
+            height: 560px;
           }
           .swiper-slide img {
             width: 100%;
             height: 100%;
             object-fit: cover;
           }
-          .swiper-button-next,
-          .swiper-button-prev {
-            color: #ffffff;
-            background: rgba(0,0,0,0.5);
-            padding: 30px 20px;
-            border-radius: 5px;
-          }
-          .swiper-button-next:hover,
-          .swiper-button-prev:hover {
-            background: rgba(0,0,0,0.8);
+          .swiper-pagination.swiper-pagination {
+            position: absolute;
+            right: 16.3rem;
+            left: auto;
+            width: auto;
+            bottom: 48px;
           }
           .swiper-pagination-bullet {
-            background: #ffffff;
+            background: #FFFFFF;
             opacity: 0.7;
+            margin: 0 4px;
+            width: 12px;
+            height: 12px;
           }
           .swiper-pagination-bullet-active {
             opacity: 1;
+            background: #E16D38;
           }
         `,
         script: function () {
           const options: SwiperOptions = {
-            slidesPerView: 1,
-            spaceBetween: 0,
-            loop: true,
+            // slidesPerView: 1,
+            spaceBetween: 30,
+            centeredSlides: true,
+            // loop: true,
             autoplay: {
-              delay: 3000,
+              delay: 2500,
               disableOnInteraction: false
             },
             pagination: {
               el: '.swiper-pagination',
               clickable: true
-            },
-            navigation: {
-              nextEl: '.swiper-button-next',
-              prevEl: '.swiper-button-prev'
-            },
-            effect: 'fade',
-            fadeEffect: {
-              crossFade: true
             }
+            // navigation: {
+            //   nextEl: '.swiper-button-next',
+            //   prevEl: '.swiper-button-prev'
+            // },
+            // effect: 'fade',
+            // fadeEffect: {
+            //   crossFade: true
+            // }
           }
 
+          // if (typeof window !== 'undefined' && window.Swiper) {
+          //   const el = this as unknown as HTMLElement
+          //   const swiper: SwiperInstance = new window.Swiper(el, options)
+
+          //   el.addEventListener('mouseenter', () => {
+          //     swiper.autoplay.stop()
+          //   })
           if (typeof window !== 'undefined' && window.Swiper) {
             const el = this as unknown as HTMLElement
-            const swiper: SwiperInstance = new window.Swiper(el, options)
+            // const swiper = new window.Swiper(el, options)
 
-            el.addEventListener('mouseenter', () => {
-              swiper.autoplay.stop()
-            })
+            // Hover effects remain commented out
+            // el.addEventListener('mouseenter', () => {
+            //   swiper.autoplay.stop()
+            // })
 
-            el.addEventListener('mouseleave', () => {
-              swiper.autoplay.start()
-            })
+            // el.addEventListener('mouseleave', () => {
+            //   swiper.autoplay.start()
+            // })
+            void new window.Swiper(el, options)
           }
         },
         'script-deps': opts.script
@@ -154,7 +194,12 @@ export default function loadComponents(
         tagName: 'div',
         draggable: false,
         droppable: true,
-        attributes: { class: 'swiper-wrapper' }
+        attributes: { class: 'swiper-wrapper' },
+        styles: `
+          .swiper-wrapper {
+            height: 560px !important;
+          }
+        `
       }
     }
   })
@@ -184,4 +229,33 @@ export default function loadComponents(
 
 // export default (editor, opts = {}) => {
 //   const dc = editor.DomComponents
+// }
+
+// styles:
+// .swiper {
+//   width: 100%;
+//   height: 400px;
+// }
+// .swiper-slide img {
+//   width: 100%;
+//   height: 100%;
+//   object-fit: cover;
+// }
+// .swiper-button-next,
+// .swiper-button-prev {
+//   color: #ffffff;
+//   background: rgba(0,0,0,0.5);
+//   padding: 30px 20px;
+//   border-radius: 5px;
+// }
+// .swiper-button-next:hover,
+// .swiper-button-prev:hover {
+//   background: rgba(0,0,0,0.8);
+// }
+// .swiper-pagination-bullet {
+//   background: #ffffff;
+//   opacity: 0.7;
+// }
+// .swiper-pagination-bullet-active {
+//   opacity: 1;
 // }
