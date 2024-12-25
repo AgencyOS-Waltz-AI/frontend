@@ -225,8 +225,51 @@ export default function loadComponents(
       }
     }
   })
-}
 
+  // Add trait for images
+  domc.addType('image', {
+    isComponent: el => el.tagName === 'IMG',
+    model: {
+      defaults: {
+        traits: [
+          {
+            type: 'select',
+            name: 'object-fit',
+            label: 'Object Fit',
+            options: [
+              { id: 'cover', name: 'Cover' },
+              { id: 'contain', name: 'Contain' },
+              { id: 'fill', name: 'Fill' },
+              { id: 'none', name: 'None' },
+              { id: 'scale-down', name: 'Scale Down' }
+            ]
+          }
+        ]
+      },
+      init() {
+        this.on('change:attributes:object-fit', this.handleObjectFit)
+      },
+      handleObjectFit() {
+        //     const attributes = this.get('attributes')
+        //     if (attributes && typeof attributes === 'object') {
+        //       const objectFit = attributes['object-fit']
+        //       if (objectFit) {
+        //         this.addStyle({ 'object-fit': objectFit })
+        //       }
+        //     }
+        //   }
+        // }
+        const attributes = this.get('attributes')
+        if (!attributes) return
+
+        const objectFit = attributes['object-fit']
+        if (typeof objectFit === 'string') {
+          this.addStyle({ 'object-fit': objectFit })
+        }
+      }
+    }
+  })
+}
 // export default (editor, opts = {}) => {
 //   const dc = editor.DomComponents
 // }
