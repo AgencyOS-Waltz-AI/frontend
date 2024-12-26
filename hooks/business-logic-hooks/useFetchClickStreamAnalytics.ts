@@ -36,33 +36,23 @@ const useFetchClickStreamAnalytics = () => {
       site_id: selectedLandingPage?.siteId || -1,
       ...analytics.clickStream.filters
     })
+
     if (response !== null) {
       analyticsDispatch({
-        type: 'SET_CLICK_STREAM_ANALYTICS_DATA',
+        type: 'SET_CLICK_STREAM_DATA',
         payload: {
-          clickStreamAnalyticData: response
+          clickStreamData: response['click-stream'].map(item => ({
+            ...item,
+            dimensions: item['click-dimension'],
+            clickCount: item['click-count']
+          }))
         }
       })
     } else {
       analyticsDispatch({
-        type: 'SET_CLICK_STREAM_ANALYTICS_DATA',
+        type: 'SET_CLICK_STREAM_DATA',
         payload: {
-          clickStreamAnalyticData: {
-            'click-stream': [
-              {
-                label: '',
-                'click-dimension': [],
-                'click-count': 0
-              }
-            ],
-            'top-click-areas': [
-              {
-                label: '',
-                type: '',
-                total_clicks: 0
-              }
-            ]
-          }
+          clickStreamData: []
         }
       })
     }

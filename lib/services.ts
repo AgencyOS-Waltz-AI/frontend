@@ -152,11 +152,6 @@ export interface ResponseClickStreams {
     'click-dimension': ClickStreamDimension[]
     'click-count': number
   }[]
-  'top-click-areas': {
-    label: string
-    type: string
-    total_clicks: number
-  }[]
 }
 
 export interface ResponseUserBehaviourAnalysis {

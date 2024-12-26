@@ -12,8 +12,6 @@ import AnalyticsFilterModal, {
 } from './AnalyticsFilterModal'
 import { useState } from 'react'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import Button from '../ui/Button'
-import { Upload } from 'lucide-react'
 
 interface IAnalyticsHeader {
   hideFilters?: boolean
@@ -24,8 +22,6 @@ interface IAnalyticsHeader {
   handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
   isFetching: boolean
   showDateFilter?: boolean
-  isClickStreamFilter?: boolean
-  isExport?: boolean | false
 }
 
 export default function AnalyticsHeader({
@@ -36,9 +32,7 @@ export default function AnalyticsHeader({
   selectedLandingPageId,
   handleSelectedlandingPageIdChange,
   isFetching,
-  showDateFilter = false,
-  isClickStreamFilter = false,
-  isExport = false
+  showDateFilter = false
 }: IAnalyticsHeader) {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
@@ -72,10 +66,6 @@ export default function AnalyticsHeader({
         <h1 className='py-4 text-[32px] font-semibold leading-[40px]'>
           {heading}
         </h1>
-        {isExport !== undefined && isExport && <Button className='flex items-center gap-2 rounded-full bg-[#4F46E5] px-4 text-white hover:bg-[#4338CA]'>
-          <Upload className='h-5 w-5' />
-          Export
-        </Button>}
       </div>
       <Separator />
 
@@ -91,15 +81,13 @@ export default function AnalyticsHeader({
 
         {showDateFilter && (
           <>
-            {analyticsType !== 'clickStream' && (
-              <AnalyticsDateFilter
-                value='last 7 days'
-                onValueChange={value => {
-                  console.log(value)
-                }}
-                disabled={isFetching}
-              />
-            )}
+            <AnalyticsDateFilter
+              value='last 7 days'
+              onValueChange={value => {
+                console.log(value)
+              }}
+              disabled={isFetching}
+            />
             <AnalyticsFilterButton
               onClick={handleFilterClick}
               disabled={isFetching}
@@ -112,7 +100,6 @@ export default function AnalyticsHeader({
           onClose={handleCloseModal}
           onApply={handleApplyFilters}
           onClear={handleClearFilters}
-          isClickStreamFilter={isClickStreamFilter}
         />
       </div>
 

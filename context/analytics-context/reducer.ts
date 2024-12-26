@@ -102,18 +102,6 @@ export const analyticsReducer = (
           }
         }
       }
-    case 'SET_CLICK_STREAM_ANALYTICS_DATA':
-      return {
-        ...state,
-        analytics: {
-          ...state.analytics,
-          clickStream: {
-            ...state.analytics.clickStream,
-            clickStreamAnalyticData: action.payload.clickStreamAnalyticData,
-            isFetching: false
-          }
-        }
-      }
     case 'SET_USER_BEHAVIOUR_ANALYSIS_DATA':
       return {
         ...state,
