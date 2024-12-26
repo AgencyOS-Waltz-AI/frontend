@@ -24,7 +24,7 @@ export const websiteTemplate: WhoopGoTemplate = {
       <div class="grid grid-cols-12 items-center h-full">
         <!-- Logo - positioned absolutely to maintain overlap -->
         <div class="absolute left-16 top-0" style="z-index: 10;">
-          <img src="/images/whoopgo_destination.svg" alt="WhoopGo" class="template-image" style="width: auto; height: auto;" />
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_destination.svg" alt="WhoopGo" class="template-image" style="width: auto; height: auto;" />
         </div>
 
         <!-- Middle Navigation - centered in grid -->
@@ -45,7 +45,7 @@ export const websiteTemplate: WhoopGoTemplate = {
           <button class="text-sm text-white whitespace-nowrap flex items-center justify-center" style="padding: 4px 8px; border-radius: 999px; background: #3276B6;">Whoop Partners</button>
           
           <div class="flex items-center ">
-            <img src="/images/globe-icon.svg" alt="" class="w-4 h-4 template-image" />
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/globe-icon.svg" alt="" class="w-4 h-4 template-image" />
             <select class="border-none bg-transparent text-sm">
               
             </select>
@@ -56,19 +56,15 @@ export const websiteTemplate: WhoopGoTemplate = {
 
           <div class="flex items-center gap-2">
   <div class="flex flex-col items-center">
-    <img src="/images/iphone-icon.svg" alt="iPhone" class="w-auto h-auto template-image" />
+    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/iphone-icon.svg" alt="iPhone" class="w-auto h-auto template-image" />
     <span class="text-[10px]">Compatible</span>
     
   </div>
 
-      <img src="https://imgur.com/Zz9qr9F.png" alt="Android" class="w-auto h-auto template-image"  />
- 
-  
+      <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/android-logo-0.png" alt="Android" class="w-auto h-auto template-image"  />
 </div>
 
-        
-
-          
+               
         </div>
       </div>
     </div>
@@ -81,7 +77,6 @@ export const websiteTemplate: WhoopGoTemplate = {
 
   <!-- Hero Section -->
 
-  
      
 <!-- Info Section -->
 
@@ -100,7 +95,7 @@ export const websiteTemplate: WhoopGoTemplate = {
       <!-- Let's Talk Button -->
      <div class=" flex items-center justify-center mt-5">
   <!-- Mobile Phone Icon -->
-  <img src="/images/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" />
+  <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" />
   
  
   <div class="text-white px-6 py-2 flex items-center " style="border-radius: 999px; border: 1px solid #FFF; background: #3376B7;">
@@ -114,7 +109,7 @@ export const websiteTemplate: WhoopGoTemplate = {
       <!-- Left Column - Image -->
       <div class="relative">
         <img
-          src="/images/info_whoopgo.svg"
+          src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/info_whoopgo.svg"
           alt="View from plane window"
           class="w-full h-auto rounded-lg shadow-lg template-image"
         />
@@ -146,7 +141,7 @@ export const websiteTemplate: WhoopGoTemplate = {
         
         <div class=" flex items-center ">
   <!-- Mobile Phone Icon -->
-  <img src="/images/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" />
+  <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" />
   
   <div class="text-white px-6 py-2 flex items-center " style="border-radius: 999px; border: 1px solid #FFF; background: #3376B7;">
     <span class="text-lg font-montserrat">Where can Whoop take you</span>
@@ -160,13 +155,13 @@ export const websiteTemplate: WhoopGoTemplate = {
 
     <!-- world wide esim by -->
 
-    <section class="relative bg-cover" style="background-image: url('/images/BackgroundWhoopgo1.svg'); height:960px;">
+    <section class="relative bg-cover" style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/BackgroundWhoopgo1.svg?t=2024-12-26T17%3A59%3A23.979Z'); height:960px;">
   <!-- Top Text and Logo -->
   <div class="container mx-auto px-16 pt-16">
     <div class="text-white">
      <h1 class="text-5xl font-montserrat mb-2">
   The Worldwide <span class="text-orange-500">e</span>SIM<br />
-  by/ <img src="/images/whoopgo_logo.svg" alt="WhoopGo" class="inline-block template-image" style="width: 459px; height: 135px;" />
+  by/ <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo" class="inline-block template-image" style="width: 459px; height: 135px;" />
 </h1>
     </div>
   </div>
@@ -193,7 +188,7 @@ export const websiteTemplate: WhoopGoTemplate = {
  <!-- Bottom Right Get Connected Button -->
 <div class="absolute bottom-4 right-16 flex items-center">
   <!-- Mobile Phone Icon -->
-  <img src="/images/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" />
+  <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" />
   
   <!-- Get Connected Button -->
   <div class="text-white px-6 py-2 flex items-center " style="border-radius: 999px; border: 1px solid #FFF; background: #3376B7;">
@@ -209,7 +204,7 @@ export const websiteTemplate: WhoopGoTemplate = {
     <div class="grid grid-cols-3 gap-16 items-center"> <!-- Added gap-16 for proper spacing -->
       <!-- Left side - Question Mark Image (spans 1 column) -->
       <div class="col-span-1 mt-12">
-        <img src="/images/QuestionsWhoopgo.svg" alt="" class="w-full h-auto template-image" />
+        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/QuestionsWhoopgo.svg" alt="" class="w-full h-auto template-image" />
       </div>
 
       <!-- Right side - Text Content (spans 2 columns) -->
@@ -244,7 +239,7 @@ export const websiteTemplate: WhoopGoTemplate = {
 
           <!-- Middle Section -->
           <div class="flex flex-col items-center space-y-6 mt-12">
-            <img src="/images/whoopgo_logo.svg" alt="WhoopGo Logo" class="template-image w-68 h-20" />
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo Logo" class="template-image w-68 h-20" />
 
             <div class="flex space-x-4">
          <a href="#" class="font-montserrat text-[18px]  text-gray-400 ">Privacy Policy</a>
@@ -257,29 +252,29 @@ export const websiteTemplate: WhoopGoTemplate = {
           <!-- Right Section - Social Icons Grid -->
           <div class="grid grid-cols-4 gap-4">
             <a href="#" class=" p-2 rounded-lg">
-              <img src="/images/TwitterWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/TwitterWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
             </a>
             <a href="#" class=" p-2 rounded-lg">
-              <img src="/images/LinkedinWhoopgo.svg" alt="LinkedIn" class="w-12 h-12 template-image" />
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/LinkedinWhoopgo.svg" alt="LinkedIn" class="w-12 h-12 template-image" />
             </a>
              <a href="#" class=" p-2 rounded-lg">
-              <img src="/images/TwitterWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/TwitterWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
             </a>
             <a href="#" class=" p-2 rounded-lg">
-              <img src="/images/LinkedinWhoopgo.svg" alt="WhatsApp" class="w-12 h-12 template-image" />
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/LinkedinWhoopgo.svg" alt="WhatsApp" class="w-12 h-12 template-image" />
             </a>
             <a href="#" class=" p-2 rounded-lg">
-              <img src="/images/WhatsappWhoopgo.svg" alt="Facebook" class="w-12 h-12 template-image" />
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhatsappWhoopgo.svg" alt="Facebook" class="w-12 h-12 template-image" />
             </a>
 
             <a href="#" class=" p-2 rounded-lg">
-              <img src="/images/FacebookWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
             </a>
             <a href="#" class=" p-2 rounded-lg">
-              <img src="/images/WhatsappWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhatsappWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
             </a>
             <a href="#" class=" p-2 rounded-lg">
-              <img src="/images/FacebookWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
             </a>
           </div>
         </div>

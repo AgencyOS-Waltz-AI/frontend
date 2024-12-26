@@ -480,6 +480,7 @@ export default function GrapesEditor({
         }
       })
 
+      // ... rest of the code ...
       if (form) {
         // Get the actual DOM element of the form component
         form.view.__super__.events.submit = handleFormSubmit
