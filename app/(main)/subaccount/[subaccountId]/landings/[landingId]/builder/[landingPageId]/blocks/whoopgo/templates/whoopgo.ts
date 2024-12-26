@@ -1,0 +1,296 @@
+import { WhoopGoTemplate } from '../types'
+
+export const websiteTemplate: WhoopGoTemplate = {
+  id: 'whoopgo-website',
+  label: 'whoopGo ',
+  category: 'WhoopGo',
+  metadata: {
+    name: 'WhoopGo Complete Website',
+    description: 'A full-featured website template with all necessary sections',
+    version: '1.0.0'
+  },
+  content: `
+    <div class="whoopgo-website">
+
+  <!-- navbar -->
+
+
+
+<div class="relative">
+  <!-- Navbar -->
+  <nav class="bg-white" style="height: 80px;">
+    <div class="container mx-auto px-16 h-full">
+      <!-- Three-column grid layout -->
+      <div class="grid grid-cols-12 items-center h-full">
+        <!-- Logo - positioned absolutely to maintain overlap -->
+        <div class="absolute left-16 top-0" style="z-index: 10;">
+          <img src="/images/whoopgo_destination.svg" alt="WhoopGo" class="template-image" style="width: auto; height: auto;" />
+        </div>
+
+        <!-- Middle Navigation - centered in grid -->
+       <div class="col-span-8 col-start-3 flex items-center justify-center" style="padding: 4px 8px; gap: 10px;">
+  <button class="px-4 py-2 text-sm text-white flex items-center justify-center" style="border-radius: 999px; background: #E16D38;">Destinations</button>
+  <button class="px-4 py-2 text-sm text-white flex items-center justify-center" style="border-radius: 999px; background: #E16D38;">How to Use</button>
+  <button class="px-4 py-2 text-sm text-white flex items-center justify-center" style="border-radius: 999px; background: #E16D38;">FAQ</button>
+  <button class="px-4 py-2 text-sm text-white flex items-center justify-center" style="border-radius: 999px; background: #E16D38;">About Us</button>
+  <button class="px-4 py-2 text-sm text-white flex items-center justify-center" style="border-radius: 999px; background: #E16D38;">Contact Us</button>
+</div>
+
+
+
+
+        <!-- Right Side Elements - aligned to end -->
+        <div class="col-span-2 col-start-11 flex items-center justify-end gap-4">
+    
+          <button class="text-sm text-white whitespace-nowrap flex items-center justify-center" style="padding: 4px 8px; border-radius: 999px; background: #3276B6;">Whoop Partners</button>
+          
+          <div class="flex items-center ">
+            <img src="/images/globe-icon.svg" alt="" class="w-4 h-4 template-image" />
+            <select class="border-none bg-transparent text-sm">
+              
+            </select>
+          </div>
+
+        
+
+
+          <div class="flex items-center gap-2">
+  <div class="flex flex-col items-center">
+    <img src="/images/iphone-icon.svg" alt="iPhone" class="w-auto h-auto template-image" />
+    <span class="text-[10px]">Compatible</span>
+    
+  </div>
+
+      <img src="https://imgur.com/Zz9qr9F.png" alt="Android" class="w-auto h-auto template-image"  />
+ 
+  
+</div>
+
+        
+
+          
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Banner -->
+  <div class="w-full py-2 h-12" style="background-color: #E5C1AA;">
+  </div>
+</div>
+
+  <!-- Hero Section -->
+
+  
+     
+<!-- Info Section -->
+
+<section class="relative" style="background-color: #F1986F;">
+  <div class="container mx-auto px-8 lg:px-16">
+    <!-- Top Banner -->
+    <div
+      class="text-center   text-white"
+      style="background-color: rgba(225, 109, 56, 0.80); padding: 24px; "
+    >
+      <p class="text-2xl leading-relaxed">
+        Whoop Go! is a cutting-edge eSIM platform that redefines connectivity for global travelers.
+        It offers seamless, affordable data roaming in over 190 countries, so you have the freedom
+        to talk through your apps, text, chat & post anywhere you travel.
+      </p>
+      <!-- Let's Talk Button -->
+     <div class=" flex items-center justify-center mt-5">
+  <!-- Mobile Phone Icon -->
+  <img src="/images/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" />
+  
+ 
+  <div class="text-white px-6 py-2 flex items-center " style="border-radius: 999px; border: 1px solid #FFF; background: #3376B7;">
+    <span class="text-lg font-montserrat">Lets Talk</span>
+</div>
+</div>
+    </div>
+
+    <!-- Content Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative">
+      <!-- Left Column - Image -->
+      <div class="relative">
+        <img
+          src="/images/info_whoopgo.svg"
+          alt="View from plane window"
+          class="w-full h-auto rounded-lg shadow-lg template-image"
+        />
+        <div class="absolute inset-0 flex flex-col justify-between p-8 text-white">
+          <h2 class="text-4xl font-bold">eSIMple.</h2>
+          <div class="text-xl text-right">
+            <p>Affordable Data.</p>
+            <p>Any Device.</p>
+            <p>Anywhere You Travel.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column - Text Content -->
+      <div>
+        <h2 class="text-4xl lg:text-5xl font-bold mb-4 text-white">Never heard of an eSIM?</h2>
+        <h3 class="text-2xl lg:text-3xl mb-6 text-white" style="color:#3276B6;">You and everyone else.</h3>
+        <p class="text-lg lg:text-xl text-white leading-relaxed mb-8">
+          eSIMs are the next frontier of connectivity. They work just like a regular SIM to keep
+          you connected, but they are 100% digital for online access anytime and anywhere. Simple
+          & easy. Plus, Whoop Go works with your home cell plan and offers access to networks in
+          190+ countries to keep you connected around the globe.
+        </p>
+
+
+        
+        <!-- Where can Whoop take you Button -->
+
+        
+        <div class=" flex items-center ">
+  <!-- Mobile Phone Icon -->
+  <img src="/images/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" />
+  
+  <div class="text-white px-6 py-2 flex items-center " style="border-radius: 999px; border: 1px solid #FFF; background: #3376B7;">
+    <span class="text-lg font-montserrat">Where can Whoop take you</span>
+</div>
+</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+    <!-- world wide esim by -->
+
+    <section class="relative bg-cover" style="background-image: url('/images/BackgroundWhoopgo1.svg'); height:960px;">
+  <!-- Top Text and Logo -->
+  <div class="container mx-auto px-16 pt-16">
+    <div class="text-white">
+     <h1 class="text-5xl font-montserrat mb-2">
+  The Worldwide <span class="text-orange-500">e</span>SIM<br />
+  by/ <img src="/images/whoopgo_logo.svg" alt="WhoopGo" class="inline-block template-image" style="width: 459px; height: 135px;" />
+</h1>
+    </div>
+  </div>
+
+  <!-- Orange Banner with Text -->
+  <div class="absolute inset-0 flex items-center">
+    <div class="w-full  py-14 mt-80" style="background-color:rgba(225, 109, 56, 0.80); ">
+      <div class="container mx-auto px-16">
+        <p class="text-5xl text-white mb-6" style="font-family: Montserrat; font-style: normal;">
+          Talk, Text, Chat, Post – Whoop Go makes it all possible!
+        </p>
+       <ul class="space-y-3">
+  <li class="text-white text-2xl" style="font-family: Montserrat; font-weight: 500; line-height: 32px;">• Affordable data for anywhere you travel</li>
+  <li class="text-white text-2xl" style="font-family: Montserrat; font-weight: 500; line-height: 32px;">• eSIM for instant data that works with any device & home plan</li>
+  <li class="text-white text-2xl" style="font-family: Montserrat; font-weight: 500; line-height: 32px;">• Easy to install, user-friendly website</li>
+  <li class="text-white text-2xl" style="font-family: Montserrat; font-weight: 500; line-height: 32px;">• Access in 190+ Countries</li>
+  <li class="text-white text-2xl" style="font-family: Montserrat; font-weight: 500; line-height: 32px;">• Talk, Text, Chat, Post – Whoop Go makes it all possible!</li>
+</ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Right Get Connected Button -->
+ <!-- Bottom Right Get Connected Button -->
+<div class="absolute bottom-4 right-16 flex items-center">
+  <!-- Mobile Phone Icon -->
+  <img src="/images/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" />
+  
+  <!-- Get Connected Button -->
+  <div class="text-white px-6 py-2 flex items-center " style="border-radius: 999px; border: 1px solid #FFF; background: #3376B7;">
+    <span class="text-lg font-montserrat">Get Connected</span>
+</div>
+</div>
+</section>
+
+
+    <!-- How it Works Section -->
+    <section class="flex-shrink-0" style="background-color: #3376B7; height: 444px;">
+  <div class="container mx-auto px-16">
+    <div class="grid grid-cols-3 gap-16 items-center"> <!-- Added gap-16 for proper spacing -->
+      <!-- Left side - Question Mark Image (spans 1 column) -->
+      <div class="col-span-1 mt-12">
+        <img src="/images/QuestionsWhoopgo.svg" alt="" class="w-full h-auto template-image" />
+      </div>
+
+      <!-- Right side - Text Content (spans 2 columns) -->
+      <div class="col-span-2 mt-16">
+        <h2 class="text-5xl font-normal text-white mb-2" style="font-family: Montserrat;">How does this work?</h2>
+        <h2 class="text-5xl text-white mb-6" style="font-family: Montserrat;">How To Get Connected</h3>
+        <p class="text-3xl text-white mb-8" style="font-family: Montserrat;">
+          Whoop Go makes data easy with our inexpensive online eSims:
+        </p>
+        <ul class="space-y-4">
+          <li class="text-2xl text-white" style="font-family: Montserrat;">• Pick Your Country / Data Plan</li>
+          <li class="text-2xl text-white" style="font-family: Montserrat;">• Install your eSIM</li>
+          <li class="text-2xl text-white" style="font-family: Montserrat;">• Activate Your Plan!</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+    <!-- Footer Section -->
+
+    <footer class="w-[1440px] h-[279px] flex-shrink-0 bg-white px-16 py-12">
+        <div class="flex justify-between items-start">
+          <!-- Left Column -->
+          <div class="flex flex-col space-y-4 ">
+        <a href="#" class="font-montserrat text-[18px]  leading-[24px] text-black ">Plans</a>
+       <a href="#" class="font-montserrat text-[18px]  leading-[24px] text-black ">How to Use</a>
+       <a href="#" class="font-montserrat text-[18px]  leading-[24px] text-black ">Contact Us</a>
+       <a href="#" class="font-montserrat text-[18px]  leading-[24px] text-black ">Whoop for Partners</a>
+       </div>
+
+          <!-- Middle Section -->
+          <div class="flex flex-col items-center space-y-6 mt-12">
+            <img src="/images/whoopgo_logo.svg" alt="WhoopGo Logo" class="template-image w-68 h-20" />
+
+            <div class="flex space-x-4">
+         <a href="#" class="font-montserrat text-[18px]  text-gray-400 ">Privacy Policy</a>
+        <a href="#" class="font-montserrat text-[18px]  text-gray-400">Terms & Conditions</a>
+        <a href="#" class="font-montserrat text-[18px]  text-gray-400">Cookie Policy</a>
+        </div>
+
+          </div>
+
+          <!-- Right Section - Social Icons Grid -->
+          <div class="grid grid-cols-4 gap-4">
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="/images/TwitterWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="/images/LinkedinWhoopgo.svg" alt="LinkedIn" class="w-12 h-12 template-image" />
+            </a>
+             <a href="#" class=" p-2 rounded-lg">
+              <img src="/images/TwitterWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="/images/LinkedinWhoopgo.svg" alt="WhatsApp" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="/images/WhatsappWhoopgo.svg" alt="Facebook" class="w-12 h-12 template-image" />
+            </a>
+
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="/images/FacebookWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="/images/WhatsappWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="/images/FacebookWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+            </a>
+          </div>
+        </div>
+      </footer>
+      
+    </div>
+  `,
+  // attributes: {
+  //   class: 'whoopgo-template',
+  //   'data-gjs-type': 'whoopgo-website',
+  //   'data-template-version': '1.0.0'
+  // }
+  attributes: { class: 'fa fa-file-o' }
+}
