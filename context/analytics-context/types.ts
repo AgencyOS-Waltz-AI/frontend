@@ -1,5 +1,6 @@
 import {
   type CountryRegionalMapData,
+  ResponseClickStreams,
   ResponseDropDownAnalysis,
   ResponsePredictiveModeling,
   ResponseRegionalMapData,
@@ -36,6 +37,7 @@ export interface AnalyticsState {
     clickStream: {
       isFetching: boolean
       clickStramData: ClickStreamData[]
+      clickStreamAnalyticData: ResponseClickStreams
       filters: ClickStreamFilter
     }
     userBehaviourAnalysis: {
@@ -137,6 +139,7 @@ export interface ClickStreamFilter {
   filter_limit: number
   period: string
   type: string
+  device_type?: device_type
 }
 
 export interface dropDownAnalysisFilter {
@@ -176,11 +179,12 @@ export const speedPerformanceInitialState: SpeedPerformanceFilter = {
 }
 
 export const clickStreamFilter: ClickStreamFilter = {
-  period: 'last month',
+  period: 'last 7 days',
   date: 'today',
   filter_limit: -1,
   expanded: 1,
-  type: 'page'
+  type: 'page',
+  device_type: device_type.desktop
 }
 
 export const userBehaviorFilterInitialState = speedPerformanceInitialState
@@ -219,6 +223,22 @@ export const initialAnalyticsState: AnalyticsState = {
     clickStream: {
       isFetching: true,
       clickStramData: [],
+      clickStreamAnalyticData: {
+        'click-stream': [
+          {
+            label: '',
+            'click-dimension': [],
+            'click-count': 0
+          }
+        ],
+        'top-click-areas': [
+          {
+            label: '',
+            type: '',
+            total_clicks: 0
+          }
+        ]
+      },
       filters: clickStreamFilter
     },
     userBehaviourAnalysis: {
@@ -297,6 +317,12 @@ export type AnalyticsAction =
   | {
       type: 'SET_CLICK_STREAM_DATA'
       payload: { clickStreamData: ClickStreamData[] }
+    }
+  | {
+      type: 'SET_CLICK_STREAM_ANALYTICS_DATA'
+      payload: {
+        clickStreamAnalyticData: ResponseClickStreams
+      }
     }
   | {
       type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA'
