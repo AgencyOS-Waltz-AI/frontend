@@ -37,6 +37,7 @@ import { NotFormData } from '@/utils/constants'
 import { useRouter } from 'next/navigation'
 import Loading from '@/components/ui/loading'
 import { blockTypes } from './_actions/types'
+import { WhoopGoBlockManager } from './blocks/whoopgo'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -686,6 +687,10 @@ export default function GrapesEditor({
           }
         }
       })
+
+      // for whoopgo website
+
+      new WhoopGoBlockManager(editorRef.current)
 
       const blockManager = editorRef.current.BlockManager
 
