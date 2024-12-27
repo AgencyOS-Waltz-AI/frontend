@@ -1,7 +1,7 @@
 'use-client'
 import React from 'react'
 import PredictionCard, { IPredictionCard } from './PredictionCard'
-import { predictionColors } from '@/utils/constants'
+// import { predictionColors } from '@/utils/constants'
 
 const AiPrediction = ({
   data,
@@ -27,7 +27,7 @@ const AiPrediction = ({
             heading={item.heading}
             percentage={item.percentage}
             recommendation={item.recommendation}
-            bgColor={predictionColors[index]}
+            bgColor={item.bgColor}
             iconBgColor={item.iconBgColor}
           />
         ))}

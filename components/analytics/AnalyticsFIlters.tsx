@@ -49,6 +49,11 @@ const AnalyticsFIlters = ({
         graphType: analyticsType,
         filters: { period: value }
       }
+    if (analyticsType === 'predictive_modeling')
+      payload = {
+        graphType: analyticsType,
+        filters: { period: value }
+      }
     if (payload && analyticsType) {
       analyticsDispatch({
         type: 'UPDATE_FILTERS',

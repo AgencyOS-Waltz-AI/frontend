@@ -364,7 +364,8 @@ export const predictiveModelPredictionData: IPredictionCard[] = [
     recommendation:
       'Notify users about upcoming maintenance windows to prevent traffic spikes.',
     percentage: '+0.3s',
-    bgColor: '#F5EEFF' // Light purple background
+    bgColor: '#F5EEFF', // Light purple background
+    iconBgColor: '#9B56FE'
   },
   {
     heading: 'Conversion Rate',
@@ -373,7 +374,8 @@ export const predictiveModelPredictionData: IPredictionCard[] = [
     recommendation:
       'Notify users about upcoming maintenance windows to prevent traffic spikes.',
     percentage: '+0.1s',
-    bgColor: '#FEF3E6' // Light orange background
+    bgColor: '#FEF3E6', // Light orange background
+    iconBgColor: '#F68601'
   }
 ]
 

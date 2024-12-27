@@ -2,7 +2,6 @@ import {
   type CountryRegionalMapData,
   ResponseClickStreams,
   ResponseDropDownAnalysis,
-  ResponsePredictiveModeling,
   ResponseRegionalMapData,
   ResponseUserBehaviourAnalysis
 } from '@/lib/services'
@@ -50,9 +49,10 @@ export interface AnalyticsState {
       dropDownAnalysisData: ResponseDropDownAnalysis[]
       filters: dropDownAnalysisFilter
     }
-    predictiveModeling: {
+    predictive_modeling: {
       isFetching: boolean
-      predictiveModelingData: ResponsePredictiveModeling
+      data: RegionalPrediction[]
+      filters: PredictiveModelingFilter
     }
     reginalMap: {
       isFetching: boolean
@@ -104,7 +104,7 @@ export interface DatewiseData {
 }
 
 export interface Graph {
-  exit_rate: string
+  bounce_rate: string
   avg_time_on_page: number
 }
 
@@ -117,6 +117,16 @@ export interface ClickStreamData {
   label: string
   dimensions: ClickStreamDimension[]
   clickCount: number
+}
+
+export interface Prediction {
+  date: string
+  value: number
+}
+
+export interface RegionalPrediction {
+  region: string
+  predictions: Prediction[]
 }
 
 export enum device_type {
@@ -168,6 +178,31 @@ export const dropDownAnalysisFilter: dropDownAnalysisFilter = {
   traffic_source: '',
   user_segment: '',
   kpi: ''
+}
+
+export interface PredictiveModelingFilter {
+  device_type: device_type
+  location_type: string
+  locations: string[]
+  traffic_source: string
+  period: string
+  kpi: string
+  forecast_days: number
+  date_range: number
+  region: string
+}
+
+export const predictiveModelingInitialState: PredictiveModelingFilter = {
+  device_type: device_type.desktop,
+  traffic_source: '',
+  location_type: '',
+  locations: [],
+  kpi: 'nb_visits',
+  forecast_days: 30,
+  date_range: 30,
+  region: '',
+  period: 'last month'
+  // data: [forecast_days: number, date_range: number]
 }
 
 export const speedPerformanceInitialState: SpeedPerformanceFilter = {
@@ -251,14 +286,10 @@ export const initialAnalyticsState: AnalyticsState = {
       dropDownAnalysisData: [],
       filters: dropDownAnalysisFilter
     },
-    predictiveModeling: {
+    predictive_modeling: {
       isFetching: true,
-      predictiveModelingData: {
-        forecast_days: 0,
-        last_trained: '',
-        metric: '',
-        predictions: []
-      }
+      filters: predictiveModelingInitialState,
+      data: []
     },
     reginalMap: {
       isFetching: true,
@@ -297,6 +328,10 @@ export type AnalyticsAction =
             graphType: 'speed_performance'
             filters: Partial<SpeedPerformanceFilter>
           }
+        | {
+            graphType: 'impact_on_user_engagement'
+            filters: Partial<SpeedPerformanceFilter>
+          }
         | { graphType: 'clickStream'; filters: Partial<ClickStreamFilter> }
         | {
             graphType: 'userBehaviourAnalysis'
@@ -305,6 +340,10 @@ export type AnalyticsAction =
         | {
             graphType: 'dropDownAnalysis'
             filters: Partial<dropDownAnalysisFilter>
+          }
+        | {
+            graphType: 'predictive_modeling'
+            filters: Partial<PredictiveModelingFilter>
           }
     }
   | {
@@ -342,7 +381,7 @@ export type AnalyticsAction =
     }
   | {
       type: 'SET_PREDICTIVE_MODELING_DATA'
-      payload: ResponsePredictiveModeling
+      payload: RegionalPrediction[]
     }
   | {
       type: 'UPDATE_FILTERS_FOR_ALL'
@@ -351,6 +390,7 @@ export type AnalyticsAction =
         | Partial<UserBehaviorAnalysisFilter>
         | Partial<ClickStreamFilter>
         | Partial<dropDownAnalysisFilter>
+        | Partial<PredictiveModelingFilter>
     }
   | {
       type: 'CLEAR_FILTERS_FOR_ALL'
@@ -366,6 +406,7 @@ export type analyticsType =
   | 'clickStream'
   | 'userBehaviourAnalysis'
   | 'dropDownAnalysis'
+  | 'predictive_modeling'
 
 export const formatSpeedperformanceData = (
   speed_performance: {
@@ -714,14 +755,6 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
   const { data = [], filters } = impact_on_user_engagement
   const safeData = Array.isArray(data) ? data : []
 
-  // Determine location display text
-  const getLocationText = () => {
-    if (filters.locations?.length) {
-      return filters.locations.join(', ')
-    }
-    return 'World Wide'
-  }
-
   // Calculate max time from data for x-axis (convert to minutes)
   const maxTimeInSeconds = Math.max(
     ...safeData.map(item => item.avg_time_on_page)
@@ -736,7 +769,7 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
       data: safeData.map(item => ({
         x: item.avg_time_on_page / 60, // Convert to minutes for display
         originalSeconds: item.avg_time_on_page, // Keep original seconds for tooltip
-        y: item.exit_rate ? parseFloat(item.exit_rate.replace('%', '')) : 0
+        y: item.bounce_rate ? parseFloat(item.bounce_rate.replace('%', '')) : 0
       }))
     }
   ]
@@ -744,7 +777,7 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
   const options: ApexOptions = {
     chart: {
       type: 'scatter',
-      height: 350,
+      // height: 350,
       zoom: {
         // enabled: true,
         // type: 'xy'
@@ -815,24 +848,423 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
       }
     },
     tooltip: {
-      custom: function ({ seriesIndex, dataPointIndex, w }) {
-        const data = w.config.series[seriesIndex].data[dataPointIndex]
-        return `
-           <div class="p-2">
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-bold">${getLocationText()}</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <div style="width: 8px; height: 8px; border-radius: 50%; background-color: #9B56FE; display: inline-block;"></div>
-                <span>Drop off rate <span class="font-bold">${data.y}% at ${data.originalSeconds}s</span></span>
-              </div>
-            </div>
-          </div>
-        `
+      shared: false,
+      intersect: true,
+      x: {
+        show: true,
+        formatter: () =>
+          filters.locations?.length
+            ? filters.locations.join(', ')
+            : 'World Wide'
+      },
+      y: {
+        title: {
+          formatter: () => 'Drop off rate:'
+        },
+        formatter: (value, { seriesIndex, dataPointIndex, w }) => {
+          const data = w.globals.initialSeries[seriesIndex].data[dataPointIndex]
+          return `${value}% at ${data.originalSeconds}s`
+        }
       }
     }
   }
+
+  return { series, options }
+}
+
+const REGION_STYLES = {
+  Europe: {
+    lineColor: '#2E6CFF',
+    gradientFrom: 'rgba(46, 108, 255, 0.45)',
+    gradientTo: 'rgba(46, 108, 255, 0.05)',
+    dashArray: 0
+  },
+  Asia: {
+    lineColor: '#EB56FE',
+    gradientFrom: 'rgba(235, 86, 254, 0.45)',
+    gradientTo: 'rgba(235, 86, 254, 0.05)',
+    dashArray: 5
+  },
+  'North America': {
+    lineColor: '#FF6B6B',
+    gradientFrom: 'rgba(255, 107, 107, 0.45)',
+    gradientTo: 'rgba(255, 107, 107, 0.05)',
+    dashArray: 0
+  },
+  'South America': {
+    lineColor: '#4ECDC4',
+    gradientFrom: 'rgba(78, 205, 196, 0.45)',
+    gradientTo: 'rgba(78, 205, 196, 0.05)',
+    dashArray: 5
+  },
+  Africa: {
+    lineColor: '#FFD93D',
+    gradientFrom: 'rgba(255, 217, 61, 0.45)',
+    gradientTo: 'rgba(255, 217, 61, 0.05)',
+    dashArray: 0
+  },
+  Oceania: {
+    lineColor: '#95A5A6',
+    gradientFrom: 'rgba(149, 165, 166, 0.45)',
+    gradientTo: 'rgba(149, 165, 166, 0.05)',
+    dashArray: 5
+  },
+  'Middle East': {
+    lineColor: '#6C5CE7',
+    gradientFrom: 'rgba(108, 92, 231, 0.45)',
+    gradientTo: 'rgba(108, 92, 231, 0.05)',
+    dashArray: 0
+  },
+  Caribbean: {
+    lineColor: '#00B894',
+    gradientFrom: 'rgba(0, 184, 148, 0.45)',
+    gradientTo: 'rgba(0, 184, 148, 0.05)',
+    dashArray: 5
+  },
+  'Central America': {
+    lineColor: '#FD79A8',
+    gradientFrom: 'rgba(253, 121, 168, 0.45)',
+    gradientTo: 'rgba(253, 121, 168, 0.05)',
+    dashArray: 0
+  },
+  Antarctica: {
+    lineColor: '#A8E6CF',
+    gradientFrom: 'rgba(168, 230, 207, 0.45)',
+    gradientTo: 'rgba(168, 230, 207, 0.05)',
+    dashArray: 5
+  }
+} as const
+
+export const formatPredictiveModelingData = (
+  data: RegionalPrediction[],
+  period: string,
+  regionsToShow: string[] = [
+    'Europe',
+    'Asia',
+    'North America',
+    'South America',
+    'Africa',
+    'Oceania'
+  ]
+) => {
+  // console.log('Formatting Data:', {
+  //   data,
+  //   period,
+  //   regionsToShow
+  // })
+
+  const series = data
+    .filter(region => regionsToShow.includes(region.region))
+    .map(region => {
+      const predictions = region.predictions
+        .filter(pred => pred.value > 0) // Filter out zero values
+        .map(pred => ({
+          x: new Date(pred.date).getTime(),
+          y: pred.value
+        }))
+
+      return {
+        name: region.region,
+        type: 'area',
+        data: predictions
+      }
+    })
+    .filter(series => series.data.length > 0) // Only include series with data
+
+  // console.log('Formatted Series:', series)
+
+  const getPeriodDays = (period: string) => {
+    switch (period) {
+      case 'last7':
+      case 'last 7 days':
+        return 7
+      case 'last30':
+      case 'last month':
+        return 30
+      default:
+        return 30
+    }
+  }
+
+  const days = getPeriodDays(period)
+  const now = new Date()
+  const pastDate = new Date(now)
+  pastDate.setDate(now.getDate() - days)
+
+  const options: ApexOptions = {
+    chart: {
+      height: 350,
+      type: 'area',
+      toolbar: {
+        show: false
+      }
+    },
+    colors: regionsToShow.map(
+      region => REGION_STYLES[region as keyof typeof REGION_STYLES]?.lineColor
+    ),
+    dataLabels: {
+      enabled: false
+    },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shadeIntensity: 1,
+        inverseColors: false,
+        opacityFrom: 0.45,
+        opacityTo: 0.05,
+        stops: [20, 100]
+      }
+    },
+    stroke: {
+      curve: 'straight',
+      width: 2,
+      dashArray: regionsToShow.map(
+        region => REGION_STYLES[region as keyof typeof REGION_STYLES]?.dashArray
+      )
+    },
+    grid: {
+      borderColor: '#E2E8F0'
+    },
+    xaxis: {
+      type: 'datetime',
+      labels: {
+        style: {
+          colors: '#64748B',
+          fontSize: '12px'
+        },
+        datetimeFormatter: {
+          year: 'yyyy',
+          month: "MMM 'yy",
+          day: 'dd MMM'
+        }
+      },
+      axisBorder: {
+        show: false
+      },
+      axisTicks: {
+        show: false
+      }
+    },
+    yaxis: {
+      title: {
+        text: 'Conversion Rate',
+        style: {
+          fontSize: '14px',
+          fontWeight: 400
+        }
+      },
+      labels: {
+        style: {
+          colors: '#64748B',
+          fontSize: '12px'
+        }
+      }
+    },
+    tooltip: {
+      x: {
+        format: 'dd MMM yyyy'
+      },
+      y: {
+        formatter: value => `${value} visits`
+      }
+    },
+    // tooltip: {
+    //   shared: true,
+    //   intersect: false,
+    //   custom: function ({ series, seriesIndex, dataPointIndex, w }) {
+    //     // Get all series values at this data point
+    //     const allSeriesData = w.globals.seriesNames
+    //       .map((name, index) => ({
+    //         name,
+    //         value: series[index][dataPointIndex],
+    //         color: w.globals.colors[index]
+    //       }))
+    //       .filter(item => !isNaN(item.value)) // Filter out undefined/null values
+    //       .sort((a, b) => b.value - a.value) // Sort by value descending
+
+    //     const date = new Date(
+    //       w.globals.seriesX[0][dataPointIndex]
+    //     ).toLocaleDateString('en-US', {
+    //       day: 'numeric',
+    //       month: 'short',
+    //       year: 'numeric'
+    //     })
+
+    //     return `
+    //       <div style="padding: 8px;">
+    //         <div style="margin-bottom: 8px; color: #64748B;">${date}</div>
+    //         ${allSeriesData
+    //           .map(
+    //             item => `
+    //           <div style="display: flex; align-items: center; gap: 8px; margin: 4px 0;">
+    //             <div style="width: 8px; height: 8px; border-radius: 50%; background: ${item.color};"></div>
+    //             <span style="color: #1E293B;">${item.name}:</span>
+    //             <span style="color: #64748B; font-weight: 500;">${item.value} visits</span>
+    //           </div>
+    //         `
+    //           )
+    //           .join('')}
+    //       </div>
+    //     `
+    //   }
+    // },
+    legend: {
+      position: 'bottom',
+      horizontalAlign: 'left',
+      markers: {
+        size: 8,
+        strokeWidth: 0,
+        fillColors: regionsToShow.map(
+          region =>
+            REGION_STYLES[region as keyof typeof REGION_STYLES]?.lineColor
+        ),
+        shape: 'square',
+        offsetX: -4
+      },
+      itemMargin: {
+        horizontal: 16
+      }
+    },
+    annotations: {
+      xaxis: [
+        {
+          x: new Date().getTime(),
+          strokeDashArray: 0,
+          borderColor: '#A0AEC0',
+          label: {
+            text: 'Today',
+            style: {
+              color: '#64748B',
+              background: '#F8FAFC'
+            }
+          }
+        }
+      ]
+    }
+  }
+
+  return { series, options }
+}
+
+export const formatTimeToFirstByteData = (
+  datewiseData: DatewiseData[],
+  period: string
+) => {
+  const categories = datewiseData.map(data => {
+    if (period === 'last 7 days') {
+      const date = new Date(data.date)
+      return date.toLocaleDateString('en-US', { weekday: 'short' })
+    }
+    return data.date
+  })
+
+  const networkTimes = datewiseData.map(item => item.avg_time_network)
+
+  const options: ApexOptions = {
+    chart: {
+      type: 'area',
+      toolbar: {
+        show: false
+      }
+      // animations: {
+      //   enabled: false // Disable animations for sharper lines
+      // }
+    },
+    dataLabels: {
+      enabled: false
+    },
+    stroke: {
+      curve: 'straight',
+      width: 2,
+      colors: ['#7B6EF6'] // More vibrant purple color
+    },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shadeIntensity: 1,
+        opacityFrom: 0.45,
+        opacityTo: 0.05,
+        stops: [0, 100],
+        colorStops: [
+          {
+            offset: 0,
+            color: '#7B6EF6',
+            opacity: 0.45
+          },
+          {
+            offset: 100,
+            color: '#7B6EF6',
+            opacity: 0.05
+          }
+        ]
+      }
+    },
+    colors: ['#7B6EF6'],
+    xaxis: {
+      categories: categories,
+      labels: {
+        style: {
+          colors: '#64748B',
+          fontSize: '12px'
+        }
+      }
+      // axisBorder: {
+      //   show: false
+      // },
+      // axisTicks: {
+      //   show: false
+      // }
+    },
+    yaxis: {
+      // min: 0,
+      // max: Math.ceil(Math.max(...networkTimes) + 0.5),
+      // tickAmount: 5,
+      title: {
+        text: 'Average load time',
+        style: {
+          fontSize: '14px',
+          fontWeight: 400
+        }
+      },
+      labels: {
+        formatter: (value: number) => `${value.toFixed(1)}s`,
+        style: {
+          colors: '#64748B',
+          fontSize: '12px'
+        }
+      }
+    },
+    tooltip: {
+      // theme: 'light',
+      // x: {
+      //   show: true,
+      //   formatter: (val: number, opts?: any) => {
+      //     return categories[val - 1]
+      //   }
+      // },
+      y: {
+        formatter: (value: number) => `${value.toFixed(2)}s`
+        //     formatter: (value: number) => `Average load time ${value.toFixed(1)}s`
+      }
+      //   marker: {
+      //     show: true
+      //   }
+      // },
+      // markers: {
+      //   size: 0,
+      //   hover: {
+      //     size: 5,
+      //     sizeOffset: 0
+      //   }
+    }
+  }
+
+  const series = [
+    {
+      name: 'Time to First Byte',
+      data: networkTimes
+    }
+  ]
 
   return { series, options }
 }

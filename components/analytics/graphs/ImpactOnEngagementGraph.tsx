@@ -24,11 +24,17 @@ const ImpactOnEngagementGraph = ({
   const { impact_on_user_engagement, speed_performance } =
     analyticsState.analytics
 
+  const showNoDataMessage =
+    !impact_on_user_engagement.isFetching &&
+    (!impact_on_user_engagement.data ||
+      !Array.isArray(impact_on_user_engagement.data) ||
+      impact_on_user_engagement.data.length === 0)
+
   const handleFilterChange = (device_type: device_type) => {
     analyticsDispatch({
       type: 'UPDATE_FILTERS',
       payload: {
-        graphType: 'speed_performance',
+        graphType: 'impact_on_user_engagement',
         filters: { device_type }
       }
     })
@@ -44,11 +50,13 @@ const ImpactOnEngagementGraph = ({
       {/* <div className='mb-4'> */}
       <div className='my-4'>
         <ToggleGroup
-          value={speed_performance.filters.device_type}
+          value={impact_on_user_engagement.filters.device_type}
           onValueChange={(value: device_type) => handleFilterChange(value)}
           className='block w-fit rounded-none border *:rounded-none'
           type='single'
-          disabled={speed_performance.isFetching}
+          disabled={
+            impact_on_user_engagement.isFetching || speed_performance.isFetching
+          }
         >
           <ToggleGroupItem value={device_type.desktop}>
             <Monitor className='h-4 w-4' />
@@ -62,9 +70,14 @@ const ImpactOnEngagementGraph = ({
         </ToggleGroup>
       </div>
       <div className='h-[400px] w-full'>
-        {speed_performance.isFetching ? (
+        {impact_on_user_engagement.isFetching ||
+        speed_performance.isFetching ? (
           <div className='flex h-full w-full items-center justify-center'>
             <Loader className='animate-spin' />
+          </div>
+        ) : showNoDataMessage ? (
+          <div className='flex h-full w-full items-center justify-center'>
+            <p className='text-slate-500'>No data available</p>
           </div>
         ) : (
           <Chart

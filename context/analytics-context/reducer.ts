@@ -5,7 +5,8 @@ import {
   speedPerformanceInitialState,
   userBehaviorFilterInitialState,
   type AnalyticsAction,
-  type AnalyticsState
+  type AnalyticsState,
+  predictiveModelingInitialState
 } from './types'
 
 export const analyticsReducer = (
@@ -46,6 +47,10 @@ export const analyticsReducer = (
           },
           reginalMap: {
             ...state.analytics.reginalMap,
+            isFetching: true
+          },
+          predictive_modeling: {
+            ...state.analytics.predictive_modeling,
             isFetching: true
           }
         }
@@ -159,9 +164,10 @@ export const analyticsReducer = (
         ...state,
         analytics: {
           ...state.analytics,
-          predictiveModeling: {
-            isFetching: false,
-            predictiveModelingData: action.payload
+          predictive_modeling: {
+            ...state.analytics.predictive_modeling,
+            data: action.payload,
+            isFetching: false
           }
         }
       }
@@ -202,6 +208,14 @@ export const analyticsReducer = (
               ...action.payload
             }
           },
+          impact_on_user_engagement: {
+            ...state.analytics.impact_on_user_engagement,
+            isFetching: true,
+            filters: {
+              ...state.analytics.impact_on_user_engagement.filters,
+              ...action.payload
+            }
+          },
           userBehaviourAnalysis: {
             ...state.analytics.userBehaviourAnalysis,
             isFetching: true,
@@ -223,6 +237,14 @@ export const analyticsReducer = (
             isFetching: true,
             filters: {
               ...state.analytics.dropDownAnalysis.filters,
+              ...action.payload
+            }
+          },
+          predictive_modeling: {
+            ...state.analytics.predictive_modeling,
+            isFetching: true,
+            filters: {
+              ...state.analytics.predictive_modeling.filters,
               ...action.payload
             }
           }
@@ -257,6 +279,11 @@ export const analyticsReducer = (
             ...state.analytics.reginalMap,
             isFetching: true,
             filters: regionalMapFilter
+          },
+          predictive_modeling: {
+            ...state.analytics.predictive_modeling,
+            isFetching: true,
+            filters: predictiveModelingInitialState
           }
         }
       }

@@ -22,6 +22,7 @@ import {
 import ClickStreamGraph from '@/components/analytics/graphs/ClickStreamGraph'
 import UserBehaviourAnalysisGraph from '@/components/analytics/graphs/UserbehaviourGraph'
 import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
+import PredictiveModelingGraph from '@/components/analytics/graphs/PredictiveModelingGraph'
 
 ChartJS.register(
   ScatterController,
@@ -97,6 +98,7 @@ const Analytics = () => {
           />
           <UserBehaviourAnalysisGraph />
           <ClickStreamGraph />
+          <PredictiveModelingGraph title='Predictive Modeling' />
         </div>
       )}
     </div>

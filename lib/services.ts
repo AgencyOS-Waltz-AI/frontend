@@ -96,11 +96,17 @@ export interface PredictedData {
   upper_bound: number
 }
 
-export interface ResponsePredictiveModeling {
-  metric: string
+export interface PredictiveModelingPayload {
+  site_id: number
+  kpi: string
   forecast_days: number
-  last_trained: string
-  predictions: PredictedData[]
+  date_range: number
+  region: string
+  period: string
+  device_type: string
+  traffic_source: string
+  location_type: string
+  locations: string[]
 }
 
 type PageUserEngagementImpactPayload = PageSpeedPerformancepayload
@@ -538,21 +544,6 @@ export const getDropOffAnalysis = async ({
   }
 }
 
-export const getPredictiveModeling = async (
-  kpi: string = 'nb_visits',
-  site_id: number = -1
-): Promise<ResponsePredictiveModeling | null> => {
-  try {
-    const response = await api.post<ResponsePredictiveModeling>(
-      `/matomo/dropoff-ai/predict/${kpi}/${site_id}`
-    )
-    return response.data
-  } catch (error) {
-    console.log(error)
-    return null
-  }
-}
-
 export const getRegionalMapData = async ({
   site_id = -1,
   period = 'last month',
@@ -576,6 +567,62 @@ export const getRegionalMapData = async ({
     return response.data
   } catch (error) {
     console.log(error)
+    return null
+  }
+}
+
+interface Prediction {
+  date: string
+  value: number
+}
+
+interface RegionalPrediction {
+  region: string
+  predictions: Prediction[]
+}
+
+export type ResponsePredictiveModeling = RegionalPrediction[]
+
+interface PredictiveModelingResponse {
+  regional_data: RegionalPrediction[]
+}
+
+export const getPredictiveModeling = async ({
+  site_id = -1,
+  kpi = 'nb_visits',
+  forecast_days = 30,
+  date_range = 30,
+  region = '',
+  period = 'last month',
+  device_type = 'desktop',
+  traffic_source = 'direct',
+  location_type = '',
+  locations = []
+}: PredictiveModelingPayload): Promise<RegionalPrediction[] | null> => {
+  try {
+    const response = await api.post<PredictiveModelingResponse>(
+      `/matomo/dropoff-ai/predict/${kpi}/${site_id}`,
+      {
+        site_id,
+        kpi,
+        forecast_days,
+        date_range,
+        region,
+        period,
+        device_type,
+        traffic_source,
+        location_type,
+        locations
+      }
+    )
+
+    if (response.data && response.data.regional_data) {
+      return response.data.regional_data
+    }
+
+    return null
+  } catch (error) {
+    console.error(error)
     return null
   }
 }
