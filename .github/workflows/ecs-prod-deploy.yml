@@ -7,11 +7,11 @@ on:
 
 env:
   AWS_REGION: us-east-1
-  ECR_REGISTRY: 825765413740.dkr.ecr.us-east-1.amazonaws.com
-  REPOSITORY_NAME: wai-prod-frontend
-  ECS_CLUSTER: wai-production-frontend-cluster # Replace with your ECS cluster name
-  ECS_SERVICE: waltz-ai-prod-frontend-service  # Replace with your ECS service name
-  ECS_TASK_DEFINITION: 	wai-prod-frontend-tdf # Replace with your ECS task definition family name
+  ECR_REGISTRY: 149536497554.dkr.ecr.us-east-1.amazonaws.com
+  REPOSITORY_NAME: waltz-ai-prod-fe-nextjs-repo
+  ECS_CLUSTER: waltz-ai-production-cluster # Replace with your ECS cluster name
+  ECS_SERVICE: waltz-ai-prod-FE-service  # Replace with your ECS service name
+  ECS_TASK_DEFINITION: waltz-ai-prod-nextjs # Replace with your ECS task definition family name
 
 jobs:
   build-and-deploy:
@@ -55,6 +55,8 @@ jobs:
           NEXT_PUBLIC_REDIRECT_URL: ${{ secrets.NEXT_PUBLIC_REDIRECT_URL }}
           NEXT_OAUTH_REDIRECT_URL: ${{ secrets.NEXT_OAUTH_REDIRECT_URL }}
           NODE_ENV: ${{ secrets.NODE_ENV }}
+          NEXT_PUBLIC_MATOMO_API_URL: ${{ secrets.NEXT_PUBLIC_MATOMO_API_URL }}
+          NEXT_PUBLIC_BACKEND_API_URL: ${{ secrets.NEXT_PUBLIC_BACKEND_API_URL }}
         run: |
           echo "Building the Docker image..."
           IMAGE_TAG=${{ github.sha }}
@@ -66,7 +68,9 @@ jobs:
             --build-arg DIRECT_URL=$DIRECT_URL \
             --build-arg NEXT_PUBLIC_REDIRECT_URL=$NEXT_PUBLIC_REDIRECT_URL \
             --build-arg NEXT_OAUTH_REDIRECT_URL=$NEXT_OAUTH_REDIRECT_URL \
-            --build-arg NODE_ENV=$NODE_ENV .
+            --build-arg NODE_ENV=$NODE_ENV \
+            --build-arg NEXT_PUBLIC_MATOMO_API_URL=$NEXT_PUBLIC_MATOMO_API_URL \
+            --build-arg NEXT_PUBLIC_BACKEND_API_URL=$NEXT_PUBLIC_BACKEND_API_URL .
 
       # Tag Docker image
       - name: Tag Docker image
@@ -98,7 +102,9 @@ jobs:
           
           NEW_TASK_DEF_ARN=$(aws ecs register-task-definition --cli-input-json file://task-definition.json --query "taskDefinition.taskDefinitionArn" --output text)
           
-          # Update ECS service to use the new task definition
-          aws ecs update-service --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --task-definition $NEW_TASK_DEF_ARN
-
-          echo "Deployment to ECS service completed."
+          echo "Update ECS Cluster: " ${{ env.ECS_CLUSTER }}
+          echo "Service: " ${{ env.ECS_SERVICE }}
+          echo "Task Definition: " $NEW_TASK_DEF_ARN
+          
+          DEPLOYED_SERVICE=$(aws ecs update-service --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --task-definition $NEW_TASK_DEF_ARN --force-new-deployment | jq --raw-output '.service.serviceName')
+          echo "Deployment of $DEPLOYED_SERVICE complete!!"
