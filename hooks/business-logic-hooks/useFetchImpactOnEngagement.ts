@@ -1,4 +1,7 @@
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import { Graph } from '@/context/analytics-context/types'
+import { ImpactOnUserEngagementCumulativeData } from '@/context/analytics-context/types'
+// import { Graph } from '@/context/analytics-context/types'
 import { getAllLandings } from '@/lib/queries'
 import { getPageImpactOnUserEngagement } from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
@@ -31,22 +34,83 @@ const useFetchImpactOnEngagement = () => {
     analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
   }, [supabase.auth])
 
-  async function fetchImpactOnEngagement() {
-    const response = await getPageImpactOnUserEngagement({
-      site_id: selectedLandingPage?.siteId || -1,
-      ...analytics.impact_on_user_engagement.filters
-    })
-    console.log('impact on user engagement response', response)
+  // async function fetchImpactOnEngagement() {
+  //   try {
+  //     const response = (await getPageImpactOnUserEngagement({
+  //       site_id: selectedLandingPage?.siteId || -1,
+  //       ...analytics.impact_on_user_engagement.filters
+  //     })) as ImpactOnUserEngagementResponse | null
+  //     console.log('impact on user engagement response', response)
+  //     if (response?.countries?.world_wide) {
+  //       const pageKey = Object.keys(response.countries.world_wide)[0]
+  //       const data = response.countries.world_wide[pageKey]
 
-    if (response !== null) {
-      analyticsDispatch({
-        type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA',
-        payload: response
+  //       analyticsDispatch({
+  //         type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA',
+  //         payload: {
+  //           graph: data.graph || [],
+  //           cumulativeData: data.cumulative_data || null
+  //         }
+  //       })
+  //     } else {
+  //       analyticsDispatch({
+  //         type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA',
+  //         payload: {
+  //           graph: [],
+  //           cumulativeData: null
+  //         }
+  //       })
+  //     }
+  //   } catch (error) {
+  //     console.error('Error fetching impact on engagement:', error)
+  //     analyticsDispatch({
+  //       type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA',
+  //       payload: {
+  //         graph: [],
+  //         cumulativeData: null
+  //       }
+  //     })
+  //   }
+  // }
+  async function fetchImpactOnEngagement() {
+    try {
+      const response = await getPageImpactOnUserEngagement({
+        site_id: selectedLandingPage?.siteId || -1,
+        ...analytics.impact_on_user_engagement.filters
       })
-    } else {
+
+      if (response?.countries?.world_wide) {
+        const pageKey = Object.keys(response.countries.world_wide)[0]
+        const data = response.countries.world_wide[pageKey] as {
+          label: string
+          cumulative_data: ImpactOnUserEngagementCumulativeData
+          graph: Graph[]
+        }
+
+        analyticsDispatch({
+          type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA',
+          payload: {
+            graph: data.graph || [],
+            cumulativeData: data.cumulative_data || null
+          }
+        })
+      } else {
+        analyticsDispatch({
+          type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA',
+          payload: {
+            graph: [],
+            cumulativeData: null
+          }
+        })
+      }
+    } catch (error) {
+      console.error('Error fetching impact on engagement:', error)
       analyticsDispatch({
         type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA',
-        payload: []
+        payload: {
+          graph: [],
+          cumulativeData: null
+        }
       })
     }
   }

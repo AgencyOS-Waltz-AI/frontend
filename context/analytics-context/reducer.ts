@@ -190,7 +190,8 @@ export const analyticsReducer = (
           ...state.analytics,
           impact_on_user_engagement: {
             ...state.analytics.impact_on_user_engagement,
-            data: action.payload,
+            cumulativeData: action.payload.cumulativeData,
+            data: action.payload.graph,
             isFetching: false
           }
         }

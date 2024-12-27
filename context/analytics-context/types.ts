@@ -32,6 +32,7 @@ export interface AnalyticsState {
       isFetching: boolean
       filters: SpeedPerformanceFilter
       data: Graph[]
+      cumulativeData: ImpactOnUserEngagementCumulativeData | null
     }
     clickStream: {
       isFetching: boolean
@@ -101,6 +102,15 @@ export interface DatewiseData {
   avg_time_to_first_byte: number
   url: string
   date: string
+}
+
+// Add new interface for cumulative data for impact on user engagement
+export interface ImpactOnUserEngagementCumulativeData {
+  good_time_string: string
+  average_time_string: string
+  bad_time_string: string
+  good_time: number
+  bad_time: number
 }
 
 export interface Graph {
@@ -253,6 +263,7 @@ export const initialAnalyticsState: AnalyticsState = {
     impact_on_user_engagement: {
       isFetching: false,
       filters: speedPerformanceInitialState,
+      cumulativeData: null,
       data: []
     },
     clickStream: {
@@ -354,6 +365,13 @@ export type AnalyticsAction =
       }
     }
   | {
+      type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA'
+      payload: {
+        graph: Graph[]
+        cumulativeData: ImpactOnUserEngagementCumulativeData | null
+      }
+    }
+  | {
       type: 'SET_CLICK_STREAM_DATA'
       payload: { clickStreamData: ClickStreamData[] }
     }
@@ -399,7 +417,6 @@ export type AnalyticsAction =
       type: 'SET_REGIONAL_MAP_DATA'
       payload: ResponseRegionalMapData[]
     }
-  | { type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA'; payload: Graph[] }
 
 export type analyticsType =
   | 'speed_performance'
@@ -749,19 +766,22 @@ export const formatUserBehaviorAnalysis = (
 
 export const formatImpactOnEngagementData = (impact_on_user_engagement: {
   data: Graph[]
-  isFetching: boolean
   filters: SpeedPerformanceFilter
+  cumulativeData: ImpactOnUserEngagementCumulativeData | null
 }) => {
-  const { data = [], filters } = impact_on_user_engagement
+  const { data = [], filters, cumulativeData } = impact_on_user_engagement
   const safeData = Array.isArray(data) ? data : []
 
   // Calculate max time from data for x-axis (convert to minutes)
-  const maxTimeInSeconds = Math.max(
-    ...safeData.map(item => item.avg_time_on_page)
-  )
-  const maxTimeInMinutes = maxTimeInSeconds / 60
-  // Round up to nearest multiple of 0.5 minutes
-  const roundedMaxMinutes = Math.ceil(maxTimeInMinutes / 0.5) * 0.5
+  // const maxTimeInSeconds = Math.max(
+  //   ...safeData.map(item => item.avg_time_on_page)
+  // )
+  // const maxTimeInMinutes = maxTimeInSeconds / 60
+  // // Round up to nearest multiple of 0.5 minutes
+  // const roundedMaxMinutes = Math.ceil(maxTimeInMinutes / 0.5) * 0.5
+  // Get time values from cumulative data or use defaults
+  const goodTime = cumulativeData?.good_time || 2
+  const badTime = cumulativeData?.bad_time || 4
 
   const series = [
     {
@@ -795,27 +815,29 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
       strokeWidth: 0
     },
     grid: {
+      padding: {
+        top: 0,
+        right: 20,
+        bottom: 0,
+        left: 20
+      },
       xaxis: {
         lines: {
-          show: true
+          show: false
         }
       },
       yaxis: {
         lines: {
           show: true
         }
-      },
-      padding: {
-        top: 0,
-        right: 20,
-        bottom: 0,
-        left: 20
       }
     },
     xaxis: {
       min: 0,
-      max: roundedMaxMinutes,
-      tickAmount: roundedMaxMinutes * 2 + 1, // To get intervals of 0.5
+      // max: roundedMaxMinutes,
+      // tickAmount: roundedMaxMinutes * 2 + 1, // To get intervals of 0.5
+      max: badTime / 60,
+      tickAmount: (badTime / 60) * 2 + 1, // To get intervals of 0.5
       title: {
         text: 'Average Load Time',
         style: {
@@ -866,6 +888,52 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
           return `${value}% at ${data.originalSeconds}s`
         }
       }
+    },
+    annotations: {
+      xaxis: [
+        {
+          x: 0,
+          x2: goodTime / 60, // Convert to minutes
+          fillColor: 'rgba(29, 177, 24, 0.06)', // Green for good
+          opacity: 1,
+          borderColor: '#1DB118',
+          label: {
+            text: 'Good',
+            borderColor: 'none',
+            style: {
+              background: 'transparent'
+            }
+          }
+        },
+        {
+          x: goodTime / 60,
+          x2: badTime / 60,
+          fillColor: 'rgba(174, 177, 24, 0.06)', // Yellow for average
+          opacity: 1,
+          borderColor: '#1DB118',
+          label: {
+            text: 'Average',
+            borderColor: 'none',
+            style: {
+              background: 'transparent'
+            }
+          }
+        },
+        {
+          x: badTime / 60,
+          x2: Math.max(...safeData.map(item => item.avg_time_on_page)) / 60,
+          fillColor: 'rgba(255, 222, 215, 0.35)', // Red for bad
+          opacity: 1,
+          borderColor: '#1DB118',
+          label: {
+            text: 'Bad',
+            borderColor: 'none',
+            style: {
+              background: 'transparent'
+            }
+          }
+        }
+      ]
     }
   }
 

@@ -43,6 +43,7 @@ const ImpactOnEngagementGraph = ({
   const { series, options } = formatImpactOnEngagementData(
     impact_on_user_engagement
   )
+  //  const { series, options, legendData } = formatImpactOnEngagementData(impact_on_user_engagement)
 
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
@@ -88,28 +89,31 @@ const ImpactOnEngagementGraph = ({
           />
         )}
       </div>
-      {/* {avg_time_on_page && (
+      {impact_on_user_engagement.cumulativeData && (
         <div className='mt-4 flex gap-4'>
           <div className='flex items-center gap-2'>
-            <div className='h-4 w-4 rounded bg-[#1DB118]/20'></div>
+            <div className='h-4 w-4 rounded bg-[#1DB118]'></div>
             <span className='text-sm text-slate-600'>
-              {cumulativeData?.avg_time_on_page || '<2 seconds; Good'}
+              {impact_on_user_engagement.cumulativeData?.good_time_string ||
+                '<2 seconds; Good'}
             </span>
           </div>
           <div className='flex items-center gap-2'>
-            <div className='h-4 w-4 rounded bg-[#FFDE2E]/20'></div>
+            <div className='h-4 w-4 rounded bg-[#FFDE2E]'></div>
             <span className='text-sm text-slate-600'>
-              {cumulativeData?.avg_time_on_page || '2-4 seconds; Average'}
+              {impact_on_user_engagement.cumulativeData?.average_time_string ||
+                '2-4 seconds; Average'}
             </span>
           </div>
           <div className='flex items-center gap-2'>
-            <div className='h-4 w-4 rounded bg-[#FF542E]/20'></div>
+            <div className='h-4 w-4 rounded bg-[#FF542E]'></div>
             <span className='text-sm text-slate-600'>
-              {cumulativeData?.avg_time_on_page || '>4 seconds; Bad'}
+              {impact_on_user_engagement.cumulativeData?.bad_time_string ||
+                '>4 seconds; Bad'}
             </span>
           </div>
         </div>
-      )} */}
+      )}
     </div>
   )
 }

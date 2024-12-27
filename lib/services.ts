@@ -3,7 +3,8 @@ import {
   type DatewiseData,
   type CumulativeData,
   ClickStreamDimension,
-  Graph
+  Graph,
+  ImpactOnUserEngagementCumulativeData
 } from '@/context/analytics-context/types'
 import api from './matomo-axios'
 
@@ -397,9 +398,10 @@ export const getPageSpeedPerformance = async ({
 
 interface ImpactOnUserEngagementResponse {
   countries: {
-    [key: string]: {
-      [pageId: string]: {
+    world_wide: {
+      [key: string]: {
         label: string
+        cumulative_data: ImpactOnUserEngagementCumulativeData
         graph: Graph[]
       }
     }
@@ -414,7 +416,7 @@ export const getPageImpactOnUserEngagement = async ({
   location_type = '',
   locations = [],
   user_segment = ''
-}: PageImpactOnUserEngagementPayload): Promise<Graph[] | null> => {
+}: PageImpactOnUserEngagementPayload): Promise<ImpactOnUserEngagementResponse | null> => {
   try {
     const response = await api.post<ImpactOnUserEngagementResponse>(
       '/speed-performance/user-engagement-impact',
@@ -428,29 +430,7 @@ export const getPageImpactOnUserEngagement = async ({
         user_segment
       }
     )
-
-    // Extract graph data from the nested structure
-    // const firstPage = Object.keys(response.data.countries.world_wide)[0]
-    // return response.data.countries.world_wide[firstPage].graph
-    // Get the data for the selected location(s)
-    const locationKey = locations.length > 0 ? locations[0] : 'world_wide'
-    const locationData = response.data.countries[locationKey]
-
-    if (!locationData) {
-      console.log('No data found for location:', locationKey)
-      return null
-    }
-
-    // For now we're using 'index' as it seems to be the default page ID
-    // If there's a way to get the selected page ID, we should use that instead
-    const pageData = locationData['index']
-
-    if (!pageData) {
-      console.log('No data found for page')
-      return null
-    }
-
-    return pageData.graph
+    return response.data
   } catch (error) {
     console.log(error)
     return null
