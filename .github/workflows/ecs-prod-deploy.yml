@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
   
     environment:
-      name: Testing
+      name: Production
 
     steps:
       # Checkout the repository
