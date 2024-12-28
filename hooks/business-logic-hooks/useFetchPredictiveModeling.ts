@@ -23,13 +23,14 @@ const useFetchPredictiveModeling = () => {
   const fetchLandings = useCallback(async () => {
     const { data: user } = await supabase.auth.getUser()
     const landings = await getAllLandings(user.user?.email || '')
-    if (landings.length > 0)
+    if (landings.length > 0) {
       analyticsDispatch({
         type: 'SELECT_LANDING_PAGE',
         payload: { selectedLandingpageId: landings[0].landingPageId }
       })
+    }
     analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
-  }, [supabase.auth])
+  }, [analyticsDispatch, supabase.auth])
 
   async function fetchPredictiveModeling() {
     const getPeriodDays = (period: string) => {
@@ -48,10 +49,22 @@ const useFetchPredictiveModeling = () => {
     const days = getPeriodDays(analytics.predictive_modeling.filters.period)
 
     const response = await getPredictiveModeling({
+      // site_id: selectedLandingPage?.siteId || -1,
+      // ...analytics.predictive_modeling.filters,
+      // date_range: days,
+      // forecast_days: days
       site_id: selectedLandingPage?.siteId || -1,
-      ...analytics.predictive_modeling.filters,
+      kpi: 'nb_visits',
+      forecast_days: days,
       date_range: days,
-      forecast_days: days
+      region: '',
+      device_type:
+        analytics.predictive_modeling.filters.device_type || 'desktop',
+      traffic_source:
+        analytics.predictive_modeling.filters.traffic_source || 'direct',
+      location_type: analytics.predictive_modeling.filters.location_type || '',
+      locations: analytics.predictive_modeling.filters.locations || [],
+      period: analytics.predictive_modeling.filters.period
     })
     console.log('predictive modeling response', response)
 
@@ -63,7 +76,7 @@ const useFetchPredictiveModeling = () => {
     } else {
       analyticsDispatch({
         type: 'SET_PREDICTIVE_MODELING_DATA',
-        payload: []
+        payload: null
       })
     }
   }
@@ -72,7 +85,7 @@ const useFetchPredictiveModeling = () => {
     if (!landingPages.isFetched) {
       fetchLandings()
     }
-  }, [fetchLandings])
+  }, [fetchLandings, landingPages.isFetched])
 
   useEffect(() => {
     if (selectedLandingPageId) {

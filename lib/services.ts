@@ -649,44 +649,58 @@ interface RegionalPrediction {
 
 export type ResponsePredictiveModeling = RegionalPrediction[]
 
-interface PredictiveModelingResponse {
-  regional_data: RegionalPrediction[]
+export interface PredictiveModelingResponse {
+  historical_data: HistoricalDataPoint[]
+  predicted_data: PredictedDataPoint[]
+}
+
+export interface HistoricalDataPoint {
+  date: string
+  value: number
+}
+
+export interface PredictedDataPoint {
+  date: string
+  value: number
 }
 
 export const getPredictiveModeling = async ({
   site_id = -1,
-  kpi = 'nb_visits',
-  forecast_days = 30,
-  date_range = 30,
-  region = '',
-  period = 'last month',
-  device_type = 'desktop',
-  traffic_source = 'direct',
-  location_type = '',
-  locations = []
-}: PredictiveModelingPayload): Promise<RegionalPrediction[] | null> => {
+  // kpi = 'nb_visits',
+  // forecast_days = 30,
+  // date_range = 30,
+  // region = '',
+  // period = 'last month',
+  // device_type = 'desktop',
+  // traffic_source = 'direct',
+  // location_type = '',
+  // locations = []
+  ...filters
+}: PredictiveModelingPayload): Promise<PredictiveModelingResponse | null> => {
   try {
     const response = await api.post<PredictiveModelingResponse>(
-      `/matomo/dropoff-ai/predict/${kpi}/${site_id}`,
-      {
-        site_id,
-        kpi,
-        forecast_days,
-        date_range,
-        region,
-        period,
-        device_type,
-        traffic_source,
-        location_type,
-        locations
-      }
+      `/matomo/dropoff-ai/predict/nb_visits/${site_id}`,
+      filters
+      // {
+      //   site_id,
+      //   kpi,
+      //   forecast_days,
+      //   date_range,
+      //   region,
+      //   period,
+      //   device_type,
+      //   traffic_source,
+      //   location_type,
+      //   locations
+      // }
     )
 
-    if (response.data && response.data.regional_data) {
-      return response.data.regional_data
-    }
+    // if (response.data && response.data.regional_data) {
+    //   return response.data.regional_data
+    // }
 
-    return null
+    // return null
+    return response.data
   } catch (error) {
     console.error(error)
     return null

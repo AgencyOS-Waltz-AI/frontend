@@ -74,11 +74,7 @@ export interface AnalyticsState {
       dropDownAnalysisData: ResponseDropDownAnalysis[]
       filters: dropDownAnalysisFilter
     }
-    predictive_modeling: {
-      isFetching: boolean
-      data: RegionalPrediction[]
-      filters: PredictiveModelingFilter
-    }
+    predictive_modeling: PredictiveModelingState
     reginalMap: {
       isFetching: boolean
       RegionalMapData: ResponseRegionalMapData[]
@@ -219,29 +215,64 @@ export const dropDownAnalysisFilter: dropDownAnalysisFilter = {
   kpi: ''
 }
 
-export interface PredictiveModelingFilter {
-  device_type: device_type
-  location_type: string
-  locations: string[]
-  traffic_source: string
-  period: string
-  kpi: string
-  forecast_days: number
-  date_range: number
-  region: string
+export interface HistoricalDataPoint {
+  date: string
+  value: number
 }
 
-export const predictiveModelingInitialState: PredictiveModelingFilter = {
-  device_type: device_type.desktop,
-  traffic_source: '',
-  location_type: '',
-  locations: [],
-  kpi: 'nb_visits',
-  forecast_days: 30,
-  date_range: 30,
-  region: '',
-  period: 'last month'
-  // data: [forecast_days: number, date_range: number]
+export interface PredictedDataPoint {
+  date: string
+  value: number
+}
+
+export interface PredictiveModelingResponse {
+  historical_data: HistoricalDataPoint[]
+  predicted_data: PredictedDataPoint[]
+}
+
+export interface PredictiveModelingFilter {
+  period: string
+  kpi?: string
+  forecast_days?: number
+  date_range?: string | number
+  region?: string
+  device_type?: string
+  traffic_source?: string
+  location_type?: string
+  locations?: string[]
+}
+
+export interface PredictiveModelingState {
+  data: PredictiveModelingResponse | null
+  isFetching: boolean
+  filters: PredictiveModelingFilter
+}
+
+// export const predictiveModelingInitialState: PredictiveModelingFilter = {
+//   device_type: device_type.desktop,
+//   traffic_source: '',
+//   location_type: '',
+//   locations: [],
+//   kpi: 'nb_visits',
+//   forecast_days: 30,
+//   date_range: 30,
+//   region: '',
+//   period: 'last month'
+// data: [forecast_days: number, date_range: number]
+export const predictiveModelingInitialState: PredictiveModelingState = {
+  data: null,
+  isFetching: false,
+  filters: {
+    period: 'last month',
+    kpi: 'nb_visits',
+    forecast_days: 30,
+    date_range: 'last30',
+    region: '',
+    device_type: device_type.desktop,
+    traffic_source: 'direct',
+    location_type: '',
+    locations: []
+  }
 }
 
 export const speedPerformanceInitialState: SpeedPerformanceFilter = {
@@ -356,9 +387,8 @@ export const initialAnalyticsState: AnalyticsState = {
       filters: dropDownAnalysisFilter
     },
     predictive_modeling: {
-      isFetching: true,
-      filters: predictiveModelingInitialState,
-      data: []
+      ...predictiveModelingInitialState,
+      isFetching: true
     },
     reginalMap: {
       isFetching: true,
@@ -489,7 +519,7 @@ export type AnalyticsAction =
     }
   | {
       type: 'SET_PREDICTIVE_MODELING_DATA'
-      payload: RegionalPrediction[]
+      payload: PredictiveModelingResponse | null
     }
   | {
       type: 'UPDATE_FILTERS_FOR_ALL'
@@ -1038,6 +1068,7 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
   return { series, options }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const REGION_STYLES = {
   Europe: {
     lineColor: '#2E6CFF',
@@ -1102,210 +1133,128 @@ const REGION_STYLES = {
 } as const
 
 export const formatPredictiveModelingData = (
-  data: RegionalPrediction[],
-  period: string,
-  regionsToShow: string[] = [
-    'Europe',
-    'Asia',
-    'North America',
-    'South America',
-    'Africa',
-    'Oceania'
-  ]
+  data: PredictiveModelingResponse | null,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  period: string
 ) => {
-  // console.log('Formatting Data:', {
-  //   data,
-  //   period,
-  //   regionsToShow
-  // })
-
-  const series = data
-    .filter(region => regionsToShow.includes(region.region))
-    .map(region => {
-      const predictions = region.predictions
-        .filter(pred => pred.value > 0) // Filter out zero values
-        .map(pred => ({
-          x: new Date(pred.date).getTime(),
-          y: pred.value
-        }))
-
-      return {
-        name: region.region,
-        type: 'area',
-        data: predictions
-      }
-    })
-    .filter(series => series.data.length > 0) // Only include series with data
-
-  // console.log('Formatted Series:', series)
-
-  const getPeriodDays = (period: string) => {
-    switch (period) {
-      case 'last7':
-      case 'last 7 days':
-        return 7
-      case 'last30':
-      case 'last month':
-        return 30
-      default:
-        return 30
-    }
+  if (
+    !data ||
+    (!data.historical_data?.length && !data.predicted_data?.length)
+  ) {
+    return { series: [], options: {} }
   }
 
-  const days = getPeriodDays(period)
-  const now = new Date()
-  const pastDate = new Date(now)
-  pastDate.setDate(now.getDate() - days)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  // const todayTimestamp = today.getTime()
+
+  const series = [
+    {
+      name: 'Visits',
+      type: 'area',
+      data: [
+        ...data.historical_data.map(point => ({
+          x: new Date(point.date).getTime(),
+          y: point.value,
+          isHistorical: true
+        })),
+        ...data.predicted_data.map(point => ({
+          x: new Date(point.date).getTime(),
+          y: point.value,
+          isHistorical: false
+        }))
+      ]
+    }
+  ]
 
   const options: ApexOptions = {
     chart: {
-      height: 350,
       type: 'area',
+      height: 350,
       toolbar: {
         show: false
       }
     },
-    colors: regionsToShow.map(
-      region => REGION_STYLES[region as keyof typeof REGION_STYLES]?.lineColor
-    ),
     dataLabels: {
       enabled: false
-    },
-    fill: {
-      type: 'gradient',
-      gradient: {
-        shadeIntensity: 1,
-        inverseColors: false,
-        opacityFrom: 0.45,
-        opacityTo: 0.05,
-        stops: [20, 100]
-      }
     },
     stroke: {
       curve: 'straight',
       width: 2,
-      dashArray: regionsToShow.map(
-        region => REGION_STYLES[region as keyof typeof REGION_STYLES]?.dashArray
-      )
+      colors: ['#7161D2'] // Purple color matching the gradient
     },
-    grid: {
-      borderColor: '#E2E8F0'
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shade: 'dark',
+        type: 'vertical',
+        shadeIntensity: 0.6,
+        gradientToColors: ['rgba(113, 97, 210, 0)'], // Transparent purple
+        inverseColors: false,
+        opacityFrom: 0.6,
+        opacityTo: 0.0,
+        stops: [-78.77, 95.98],
+        colorStops: [
+          {
+            offset: 0,
+            color: 'rgba(113, 97, 210, 0.60)',
+            opacity: 0.6
+          },
+          {
+            offset: 100,
+            color: 'rgba(113, 97, 210, 0.00)',
+            opacity: 0
+          }
+        ]
+      }
     },
+    colors: ['#7161D2'], // Purple color for the line
     xaxis: {
       type: 'datetime',
       labels: {
-        style: {
-          colors: '#64748B',
-          fontSize: '12px'
-        },
         datetimeFormatter: {
           year: 'yyyy',
           month: "MMM 'yy",
           day: 'dd MMM'
+        },
+        style: {
+          fontSize: '14px',
+          fontWeight: 400
         }
-      },
-      axisBorder: {
-        show: false
-      },
-      axisTicks: {
-        show: false
       }
     },
     yaxis: {
       title: {
-        text: 'Conversion Rate',
+        text: 'Number of Visits',
         style: {
           fontSize: '14px',
           fontWeight: 400
         }
       },
       labels: {
-        style: {
-          colors: '#64748B',
-          fontSize: '12px'
-        }
+        formatter: value => Math.round(value).toString()
       }
     },
     tooltip: {
+      shared: true,
       x: {
         format: 'dd MMM yyyy'
       },
       y: {
-        formatter: value => `${value} visits`
-      }
-    },
-    // tooltip: {
-    //   shared: true,
-    //   intersect: false,
-    //   custom: function ({ series, seriesIndex, dataPointIndex, w }) {
-    //     // Get all series values at this data point
-    //     const allSeriesData = w.globals.seriesNames
-    //       .map((name, index) => ({
-    //         name,
-    //         value: series[index][dataPointIndex],
-    //         color: w.globals.colors[index]
-    //       }))
-    //       .filter(item => !isNaN(item.value)) // Filter out undefined/null values
-    //       .sort((a, b) => b.value - a.value) // Sort by value descending
-
-    //     const date = new Date(
-    //       w.globals.seriesX[0][dataPointIndex]
-    //     ).toLocaleDateString('en-US', {
-    //       day: 'numeric',
-    //       month: 'short',
-    //       year: 'numeric'
-    //     })
-
-    //     return `
-    //       <div style="padding: 8px;">
-    //         <div style="margin-bottom: 8px; color: #64748B;">${date}</div>
-    //         ${allSeriesData
-    //           .map(
-    //             item => `
-    //           <div style="display: flex; align-items: center; gap: 8px; margin: 4px 0;">
-    //             <div style="width: 8px; height: 8px; border-radius: 50%; background: ${item.color};"></div>
-    //             <span style="color: #1E293B;">${item.name}:</span>
-    //             <span style="color: #64748B; font-weight: 500;">${item.value} visits</span>
-    //           </div>
-    //         `
-    //           )
-    //           .join('')}
-    //       </div>
-    //     `
-    //   }
-    // },
-    legend: {
-      position: 'bottom',
-      horizontalAlign: 'left',
-      markers: {
-        size: 8,
-        strokeWidth: 0,
-        fillColors: regionsToShow.map(
-          region =>
-            REGION_STYLES[region as keyof typeof REGION_STYLES]?.lineColor
-        ),
-        shape: 'square',
-        offsetX: -4
-      },
-      itemMargin: {
-        horizontal: 16
-      }
-    },
-    annotations: {
-      xaxis: [
-        {
-          x: new Date().getTime(),
-          strokeDashArray: 0,
-          borderColor: '#A0AEC0',
-          label: {
-            text: 'Today',
-            style: {
-              color: '#64748B',
-              background: '#F8FAFC'
-            }
+        title: {
+          formatter: (seriesName, { dataPointIndex, w }) => {
+            const dataPoint = w.globals.initialSeries[0].data[dataPointIndex]
+            return dataPoint.isHistorical
+              ? 'Historical data Visits: '
+              : 'Predicted data Visits: '
           }
-        }
-      ]
+        },
+        formatter: value => Math.round(value).toString()
+      }
+    },
+    legend: {
+      position: 'top',
+      horizontalAlign: 'right'
     }
   }
 

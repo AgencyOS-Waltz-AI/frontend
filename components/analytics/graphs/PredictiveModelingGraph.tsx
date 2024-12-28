@@ -64,6 +64,7 @@ const PredictiveModelingGraph = ({
   //   }, [selectedLandingPageId, landingPages.isFetched])
 
   // Fix type checking for data
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const availableRegions = Array.isArray(data)
     ? [...new Set(data.map(d => d.region))]
     : []
@@ -72,10 +73,8 @@ const PredictiveModelingGraph = ({
 
   // Get formatted data using our helper function
   const { series, options } = formatPredictiveModelingData(
-    Array.isArray(data) ? data : [],
-    filters.period,
-    availableRegions
-    // availableRegions.length > 0 ? availableRegions : ['Europe', 'Asia'] // Provide default regions if none available
+    data,
+    filters.period || 'last month'
   )
 
   // console.log('Formatted Data:', {
@@ -85,12 +84,8 @@ const PredictiveModelingGraph = ({
 
   const showNoDataMessage =
     !isFetching &&
-    (!data ||
-      !Array.isArray(data) ||
-      data.length === 0 ||
-      !series ||
-      series.length === 0 ||
-      series.every(s => s.data.length === 0))
+    !data?.historical_data?.length &&
+    !data?.predicted_data?.length
 
   // console.log('Show No Data Message:', {
   //   showNoDataMessage,
