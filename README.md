@@ -184,3 +184,4 @@ npm run prisma:migrate <migration_name>
 
 For feedback, questions, or issues, please open an issue on the GitHub
 repository or contact the development team directly.
+
