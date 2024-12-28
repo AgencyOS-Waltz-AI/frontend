@@ -2,6 +2,11 @@ import { type LandingPage } from '@prisma/client'
 import { Separator } from '../ui/separator'
 import AnalyticsFIlters from './AnalyticsFIlters'
 import { analyticsType } from '@/context/analytics-context/types'
+import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import { useState } from 'react'
+import AnalyticsFilterModal, {
+  IDialogFilterState
+} from './AnalyticsFilterModal'
 
 interface IAnalyticsHeaderInternal {
   hideFilters?: boolean
@@ -11,6 +16,7 @@ interface IAnalyticsHeaderInternal {
   selectedLandingPageId: string
   handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
   isFetching: boolean
+  isUserBehaviourFilter?: boolean
 }
 
 export default function AnalyticsHeaderInternal({
@@ -20,8 +26,35 @@ export default function AnalyticsHeaderInternal({
   landingPages,
   selectedLandingPageId,
   handleSelectedlandingPageIdChange,
-  isFetching
+  isFetching,
+  isUserBehaviourFilter
 }: IAnalyticsHeaderInternal) {
+  const { analyticsDispatch } = useAnalytics()
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
+  const handleFilterClick = () => {
+    setIsFilterModalOpen(true)
+  }
+
+  const handleCloseModal = () => {
+    setIsFilterModalOpen(false)
+  }
+
+  const handleApplyFilters = (filters: IDialogFilterState) => {
+    analyticsDispatch({
+      type: 'UPDATE_FILTERS_FOR_ALL',
+      payload: {
+        ...filters
+      }
+    })
+    setIsFilterModalOpen(false)
+  }
+
+  const handleClearFilters = () => {
+    analyticsDispatch({
+      type: 'CLEAR_FILTERS_FOR_ALL'
+    })
+    setIsFilterModalOpen(false)
+  }
   return (
     <div>
       <div className='flex items-center justify-between'>
@@ -35,6 +68,15 @@ export default function AnalyticsHeaderInternal({
         isFetching={isFetching}
         landingPages={landingPages}
         selectedLandingPageId={selectedLandingPageId}
+        handleFilterClick={handleFilterClick}
+      />
+
+      <AnalyticsFilterModal
+        isOpen={isFilterModalOpen}
+        onClose={handleCloseModal}
+        onApply={handleApplyFilters}
+        onClear={handleClearFilters}
+        isUserBehaviourFilter={isUserBehaviourFilter}
       />
 
       {/* <Button

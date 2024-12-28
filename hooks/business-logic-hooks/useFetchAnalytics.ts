@@ -134,7 +134,7 @@ const useFetchAnalytics = () => {
       site_id: selectedLandingPage?.siteId || -1,
       ...analytics.userBehaviourAnalysis.filters
     })
-    if (response3 !== null && response3.length > 0) {
+    if (response3 !== null && response3?.length > 0) {
       analyticsDispatch({
         type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA',
         paylaod: response3

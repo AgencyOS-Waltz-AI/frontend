@@ -30,6 +30,8 @@ interface IAnalyticsFilterModal {
   onClose: () => void
   onApply: (IDialogFilters: IDialogFilterState) => void
   onClear: () => void
+  isClickStreamFilter?: boolean
+  isUserBehaviourFilter?: boolean
 }
 
 const AnalyticsFilterModal = ({
@@ -37,8 +39,9 @@ const AnalyticsFilterModal = ({
   onClose,
   onApply,
   onClear,
-  isClickStreamFilter
-}: IAnalyticsFilterModal & { isClickStreamFilter?: boolean }) => {
+  isClickStreamFilter,
+  isUserBehaviourFilter
+}: IAnalyticsFilterModal) => {
   const [search, setSearch] = useState<string>('')
   const [dialogFilters, setDialogFilters] = useState<IDialogFilterState>({
     device_type: device_type.desktop,
@@ -75,7 +78,7 @@ const AnalyticsFilterModal = ({
     desktopFields,
     userSegmentsFields,
     trafficSourcesFields,
-    ...(isClickStreamFilter ? [] : [kpisFields])
+    ...(isClickStreamFilter || isUserBehaviourFilter ? [] : [kpisFields])
   ].filter(item =>
     item.metaData.find(data => data.includes(search.toLowerCase()))
   )

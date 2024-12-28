@@ -3,7 +3,11 @@ import {
   ResponseClickStreams,
   ResponseDropDownAnalysis,
   ResponseRegionalMapData,
-  ResponseUserBehaviourAnalysis
+  ResponseUserBehaviourAnalysis,
+  ResponseUserBehaviourHeatmap,
+  ResponseUserBehaviourHoverEngagement,
+  ResponseUserBehaviourTimeOnPage,
+  ResponseUserBehaviourScrollDepth
 } from '@/lib/services'
 import { LandingPage } from '@prisma/client'
 import { Chart } from 'chart.js'
@@ -44,6 +48,26 @@ export interface AnalyticsState {
       isFetching: boolean
       userBehaviourAnalysisData: ResponseUserBehaviourAnalysis[]
       filters: UserBehaviorAnalysisFilter
+    }
+    userBehaviourAnalysisTimeOnPage: {
+      isFetching: boolean
+      filters: UserBehaviorAnalysisTimeOnPageFilter
+      userBehaviourTimeOnPageData: ResponseUserBehaviourTimeOnPage
+    }
+    userBehaviourAnalysisHoverEngagement: {
+      isFetching: boolean
+      filters: UserBehaviorAnalysisHoverEngagementFilter
+      userBehaviourHoverEngagementData: ResponseUserBehaviourHoverEngagement
+    }
+    userBehaviourAnalysisHeatmap: {
+      isFetching: boolean
+      filters: UserBehaviorAnalysisHeatmapFilter
+      userBehaviourHeatmapData: ResponseUserBehaviourHeatmap
+    }
+    userBehaviourAnalysisScrollDepth: {
+      isFetching: boolean
+      filters: UserBehaviorAnalysisScrollDepthFilter
+      userBehaviourScrollDepthData: ResponseUserBehaviourScrollDepth
     }
     dropDownAnalysis: {
       isFetching: boolean
@@ -180,6 +204,11 @@ export interface RegionalMapFilter {
 }
 
 export type UserBehaviorAnalysisFilter = SpeedPerformanceFilter
+export type UserBehaviorAnalysisTimeOnPageFilter = UserBehaviorAnalysisFilter
+export type UserBehaviorAnalysisHoverEngagementFilter =
+  UserBehaviorAnalysisFilter
+export type UserBehaviorAnalysisHeatmapFilter = UserBehaviorAnalysisFilter
+export type UserBehaviorAnalysisScrollDepthFilter = UserBehaviorAnalysisFilter
 
 export const dropDownAnalysisFilter: dropDownAnalysisFilter = {
   funnel_id: -1,
@@ -292,6 +321,35 @@ export const initialAnalyticsState: AnalyticsState = {
       userBehaviourAnalysisData: [],
       filters: userBehaviorFilterInitialState
     },
+    userBehaviourAnalysisHeatmap: {
+      isFetching: true,
+      filters: userBehaviorFilterInitialState,
+      userBehaviourHeatmapData: {
+        elements: []
+      }
+    },
+    userBehaviourAnalysisHoverEngagement: {
+      isFetching: true,
+      filters: userBehaviorFilterInitialState,
+      userBehaviourHoverEngagementData: {
+        nb_of_users: 0,
+        avg_duration_on_page: 0,
+        nb_of_actions: 0
+      }
+    },
+    userBehaviourAnalysisTimeOnPage: {
+      isFetching: true,
+      filters: userBehaviorFilterInitialState,
+      userBehaviourTimeOnPageData: [] as ResponseUserBehaviourTimeOnPage
+    },
+    userBehaviourAnalysisScrollDepth: {
+      isFetching: true,
+      filters: userBehaviorFilterInitialState,
+      userBehaviourScrollDepthData: {
+        cumulative_data: {},
+        daily_data: {}
+      }
+    },
     dropDownAnalysis: {
       isFetching: true,
       dropDownAnalysisData: [],
@@ -356,6 +414,22 @@ export type AnalyticsAction =
             graphType: 'predictive_modeling'
             filters: Partial<PredictiveModelingFilter>
           }
+        | {
+            graphType: 'userBehaviourAnalysisTimeOnPage'
+            filters: Partial<UserBehaviorAnalysisTimeOnPageFilter>
+          }
+        | {
+            graphType: 'userBehaviourAnalysisHoverEngagement'
+            filters: Partial<UserBehaviorAnalysisHoverEngagementFilter>
+          }
+        | {
+            graphType: 'userBehaviourAnalysisHeatmap'
+            filters: Partial<UserBehaviorAnalysisHeatmapFilter>
+          }
+        | {
+            graphType: 'userBehaviourAnalysisScrollDepth'
+            filters: Partial<UserBehaviorAnalysisScrollDepthFilter>
+          }
     }
   | {
       type: 'SET_SPEED_PERFORMACE_DATA'
@@ -386,6 +460,22 @@ export type AnalyticsAction =
       paylaod: ResponseUserBehaviourAnalysis[]
     }
   | {
+      type: 'SET_USER_BEHAVIOUR_HOVER_ENGAGEMENT_DATA'
+      paylaod: ResponseUserBehaviourHoverEngagement
+    }
+  | {
+      type: 'SET_USER_BEHAVIOUR_HEATMAP_DATA'
+      payload: ResponseUserBehaviourHeatmap
+    }
+  | {
+      type: 'SET_USER_BEHAVIOUR_TIME_ON_PAGE_DATA'
+      payload: ResponseUserBehaviourTimeOnPage
+    }
+  | {
+      type: 'SET_USER_BEHAVIOUR_SCROLL_DEPTH_DATA'
+      payload: ResponseUserBehaviourScrollDepth
+    }
+  | {
       type: 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA'
       payload: CountryRegionalMapData[]
     }
@@ -409,6 +499,10 @@ export type AnalyticsAction =
         | Partial<ClickStreamFilter>
         | Partial<dropDownAnalysisFilter>
         | Partial<PredictiveModelingFilter>
+        | Partial<UserBehaviorAnalysisTimeOnPageFilter>
+        | Partial<UserBehaviorAnalysisHoverEngagementFilter>
+        | Partial<UserBehaviorAnalysisHeatmapFilter>
+        | Partial<UserBehaviorAnalysisScrollDepthFilter>
     }
   | {
       type: 'CLEAR_FILTERS_FOR_ALL'
@@ -424,6 +518,10 @@ export type analyticsType =
   | 'userBehaviourAnalysis'
   | 'dropDownAnalysis'
   | 'predictive_modeling'
+  | 'userBehaviourAnalysisTimeOnPage'
+  | 'userBehaviourAnalysisHoverEngagement'
+  | 'userBehaviourAnalysisHeatmap'
+  | 'userBehaviourAnalysisScrollDepth'
 
 export const formatSpeedperformanceData = (
   speed_performance: {
