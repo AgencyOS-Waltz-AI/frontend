@@ -306,6 +306,7 @@ model LandingPage {
   aiEnhanced    Boolean? @default(false)
   siteId        Int
   utmParams     String?
+  createdResources Json?
   content       Json?
   siteHsrId     Int      @default(-1)
   Landing       Landing  @relation(fields: [landingId], references: [id], onDelete: Cascade)
