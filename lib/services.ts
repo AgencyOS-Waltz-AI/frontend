@@ -118,7 +118,7 @@ export interface PredictiveModelingPayload {
   site_id: number
   kpi: string
   forecast_days: number
-  date_range: number
+  date_range: string
   region: string
   period: string
   device_type: string
@@ -703,6 +703,7 @@ export const getPredictiveModeling = async ({
     return response.data
   } catch (error) {
     console.error(error)
+    // Return null structure matching the interface
     return null
   }
 }

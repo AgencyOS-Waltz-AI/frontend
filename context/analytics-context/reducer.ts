@@ -404,7 +404,7 @@ export const analyticsReducer = (
           predictive_modeling: {
             ...state.analytics.predictive_modeling,
             isFetching: true,
-            filters: predictiveModelingInitialState
+            filters: predictiveModelingInitialState.filters
           }
         }
       }

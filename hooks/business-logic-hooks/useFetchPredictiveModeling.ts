@@ -33,20 +33,20 @@ const useFetchPredictiveModeling = () => {
   }, [analyticsDispatch, supabase.auth])
 
   async function fetchPredictiveModeling() {
-    const getPeriodDays = (period: string) => {
-      switch (period) {
-        case 'last7':
-        case 'last 7 days':
-          return 7
-        case 'last30':
-        case 'last month':
-          return 30
-        default:
-          return 30
-      }
-    }
+    // const getPeriodDays = (period: string) => {
+    //   switch (period) {
+    //     case 'last7':
+    //     case 'last 7 days':
+    //       return 7
+    //     case 'last30':
+    //     case 'last month':
+    //       return 30
+    //     default:
+    //       return 30
+    //   }
+    // }
 
-    const days = getPeriodDays(analytics.predictive_modeling.filters.period)
+    // const days = getPeriodDays(analytics.predictive_modeling.filters.period)
 
     const response = await getPredictiveModeling({
       // site_id: selectedLandingPage?.siteId || -1,
@@ -55,8 +55,8 @@ const useFetchPredictiveModeling = () => {
       // forecast_days: days
       site_id: selectedLandingPage?.siteId || -1,
       kpi: 'nb_visits',
-      forecast_days: days,
-      date_range: days,
+      forecast_days: 30,
+      date_range: 'last30',
       region: '',
       device_type:
         analytics.predictive_modeling.filters.device_type || 'desktop',

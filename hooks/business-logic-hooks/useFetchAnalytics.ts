@@ -180,7 +180,8 @@ const useFetchAnalytics = () => {
         kpi: analytics.predictive_modeling.filters.kpi || 'nb_visits',
         forecast_days:
           analytics.predictive_modeling.filters.forecast_days || 30,
-        date_range: analytics.predictive_modeling.filters.date_range || 30,
+        date_range:
+          analytics.predictive_modeling.filters.date_range || 'last30',
         region: analytics.predictive_modeling.filters.region || '',
         period: analytics.predictive_modeling.filters.period || 'last month',
         device_type:
@@ -202,14 +203,20 @@ const useFetchAnalytics = () => {
       } else {
         analyticsDispatch({
           type: 'SET_PREDICTIVE_MODELING_DATA',
-          payload: []
+          payload: {
+            historical_data: [],
+            predicted_data: []
+          }
         })
       }
     } catch (error) {
       console.error('Error fetching predictive modeling data:', error)
       analyticsDispatch({
         type: 'SET_PREDICTIVE_MODELING_DATA',
-        payload: []
+        payload: {
+          historical_data: [],
+          predicted_data: []
+        }
       })
     }
   }

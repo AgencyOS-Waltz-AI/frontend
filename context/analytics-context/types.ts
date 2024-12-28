@@ -193,7 +193,7 @@ export interface dropDownAnalysisFilter {
 
 export interface RegionalMapFilter {
   period: string
-  device_type: string
+  device_type: device_type
   user_segment: string
   location_type: string
   location: string
@@ -232,14 +232,14 @@ export interface PredictiveModelingResponse {
 
 export interface PredictiveModelingFilter {
   period: string
-  kpi?: string
-  forecast_days?: number
-  date_range?: string | number
-  region?: string
-  device_type?: string
-  traffic_source?: string
-  location_type?: string
-  locations?: string[]
+  kpi: string
+  forecast_days: number
+  date_range: string
+  region: string
+  device_type: device_type
+  traffic_source: string
+  location_type: string
+  locations: string[]
 }
 
 export interface PredictiveModelingState {
@@ -295,7 +295,7 @@ export const clickStreamFilter: ClickStreamFilter = {
 export const userBehaviorFilterInitialState = speedPerformanceInitialState
 
 export const regionalMapFilter: RegionalMapFilter = {
-  device_type: 'desktop',
+  device_type: device_type.desktop,
   location: '',
   location_type: '',
   period: 'last month',
