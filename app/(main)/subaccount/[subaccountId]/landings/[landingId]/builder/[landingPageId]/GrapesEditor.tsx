@@ -38,6 +38,7 @@ import { useRouter } from 'next/navigation'
 import Loading from '@/components/ui/loading'
 import { blockTypes } from './_actions/types'
 import { WhoopGoBlockManager } from './blocks/whoopgo'
+import GrapejsDropers from './_components/GrapejsDropers'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -284,12 +285,12 @@ export default function GrapesEditor({
     const message = e.srcElement.getAttribute('message')
 
     const formData: Record<string, string> = {}
-    // eslint-disable-next-line no-unsafe-optional-chaining
-    ;[...e.target?.elements]?.forEach(e => {
-      if (!NotFormData.includes(e?.tagName?.toLowerCase())) {
-        formData[e?.name] = e?.value
-      }
-    })
+      // eslint-disable-next-line no-unsafe-optional-chaining
+      ;[...e.target?.elements]?.forEach(e => {
+        if (!NotFormData.includes(e?.tagName?.toLowerCase())) {
+          formData[e?.name] = e?.value
+        }
+      })
     try {
       const res = await fetch(action, {
         method: method?.toUpperCase(),
@@ -611,6 +612,8 @@ export default function GrapesEditor({
       //   }
       // })
 
+      GrapejsDropers(editorRef);
+
       editorRef.current.DomComponents.addType('theme-toggle-bussines', {
         isComponent: function (el) {
           if (el && typeof el === 'object' && 'getAttribute' in el) {
@@ -732,7 +735,7 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ;(publishContent as HTMLElement).style.display = 'none'
+        ; (publishContent as HTMLElement).style.display = 'none'
       }
 
       // Add the panel button
@@ -760,7 +763,7 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#publish-panel')
             if (existingPanel) {
-              ;(existingPanel as HTMLElement).style.display = 'block'
+              ; (existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -1025,7 +1028,7 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ;(publishPanel as HTMLElement).style.display = 'none'
+              ; (publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },
@@ -1215,8 +1218,8 @@ export default function GrapesEditor({
               const parent = comp.parent()
               return Boolean(
                 parent &&
-                  (parent.get('tagName') === 'wrapper' ||
-                    parent.get('tagName') === 'body')
+                (parent.get('tagName') === 'wrapper' ||
+                  parent.get('tagName') === 'body')
               )
             })
 
@@ -1399,8 +1402,8 @@ export default function GrapesEditor({
             const parent = comp.parent()
             return Boolean(
               parent &&
-                (parent.get('tagName') === 'wrapper' ||
-                  parent.get('tagName') === 'body')
+              (parent.get('tagName') === 'wrapper' ||
+                parent.get('tagName') === 'body')
             )
           })
 
