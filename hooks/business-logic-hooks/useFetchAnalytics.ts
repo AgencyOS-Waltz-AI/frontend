@@ -6,6 +6,7 @@ import {
   getPageSpeedPerformance,
   getPredictiveModeling,
   getRegionalMapData,
+  getRegionalMapData,
   getUserBehaviourAnalysis
 } from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
@@ -135,72 +136,83 @@ const useFetchAnalytics = () => {
       ...analytics.userBehaviourAnalysis.filters
     })
     if (response3 !== null && response3?.length > 0) {
-      analyticsDispatch({
-        type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA',
-        paylaod: response3
-      })
-    } else {
-      analyticsDispatch({
-        type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA',
-        paylaod: []
-      })
+      if (response3 !== null && response3?.length > 0) {
+        analyticsDispatch({
+          type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA',
+          paylaod: response3
+        })
+      } else {
+        analyticsDispatch({
+          type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA',
+          paylaod: []
+        })
+      }
     }
-  }
 
-  async function fetchDropOffAnalysis() {
-    const response = await getDropOffAnalysis({
-      site_id: 2,
-      funnel_id: 183,
-      period: 'last 7 days',
-      device_type: 'desktop',
-      traffic_source: '',
-      user_segment: '',
-      kpi: ''
-    })
-    if (response !== null) {
-      analyticsDispatch({
-        type: 'SET_DROP_OFF_ANALYSIS_DATA',
-        payload: response
+    async function fetchDropOffAnalysis() {
+      const response = await getDropOffAnalysis({
+        site_id: 2,
+        funnel_id: 183,
+        period: 'last 7 days',
+        device_type: 'desktop',
+        traffic_source: '',
+        user_segment: '',
+        kpi: ''
       })
-    } else {
-      analyticsDispatch({
-        type: 'SET_DROP_OFF_ANALYSIS_DATA',
-        payload: []
-      })
-    }
-  }
-
-  async function fetchPredictiveModeling() {
-    // const data = await getPredictiveModeling()
-    // console.log('predictive modeling', data)
-    try {
-      console.log('Fetching predictive modeling data...')
-      const response = await getPredictiveModeling({
-        site_id: selectedLandingPage?.siteId || -1,
-        kpi: analytics.predictive_modeling.filters.kpi || 'nb_visits',
-        forecast_days:
-          analytics.predictive_modeling.filters.forecast_days || 30,
-        date_range:
-          analytics.predictive_modeling.filters.date_range || 'last30',
-        region: analytics.predictive_modeling.filters.region || '',
-        period: analytics.predictive_modeling.filters.period || 'last month',
-        device_type:
-          analytics.predictive_modeling.filters.device_type || 'desktop',
-        traffic_source:
-          analytics.predictive_modeling.filters.traffic_source || 'direct',
-        location_type:
-          analytics.predictive_modeling.filters.location_type || '',
-        locations: analytics.predictive_modeling.filters.locations || []
-      })
-
-      console.log('Predictive modeling response:', response) // Debug log
-
       if (response !== null) {
         analyticsDispatch({
-          type: 'SET_PREDICTIVE_MODELING_DATA',
+          type: 'SET_DROP_OFF_ANALYSIS_DATA',
           payload: response
         })
       } else {
+        analyticsDispatch({
+          type: 'SET_DROP_OFF_ANALYSIS_DATA',
+          payload: []
+        })
+      }
+    }
+
+    async function fetchPredictiveModeling() {
+      // const data = await getPredictiveModeling()
+      // console.log('predictive modeling', data)
+      try {
+        console.log('Fetching predictive modeling data...')
+        const response = await getPredictiveModeling({
+          site_id: selectedLandingPage?.siteId || -1,
+          kpi: analytics.predictive_modeling.filters.kpi || 'nb_visits',
+          forecast_days:
+            analytics.predictive_modeling.filters.forecast_days || 30,
+          date_range:
+            analytics.predictive_modeling.filters.date_range || 'last30',
+          region: analytics.predictive_modeling.filters.region || '',
+          period: analytics.predictive_modeling.filters.period || 'last month',
+          device_type:
+            analytics.predictive_modeling.filters.device_type || 'desktop',
+          traffic_source:
+            analytics.predictive_modeling.filters.traffic_source || 'direct',
+          location_type:
+            analytics.predictive_modeling.filters.location_type || '',
+          locations: analytics.predictive_modeling.filters.locations || []
+        })
+
+        console.log('Predictive modeling response:', response) // Debug log
+
+        if (response !== null) {
+          analyticsDispatch({
+            type: 'SET_PREDICTIVE_MODELING_DATA',
+            payload: response
+          })
+        } else {
+          analyticsDispatch({
+            type: 'SET_PREDICTIVE_MODELING_DATA',
+            payload: {
+              historical_data: [],
+              predicted_data: []
+            }
+          })
+        }
+      } catch (error) {
+        console.error('Error fetching predictive modeling data:', error)
         analyticsDispatch({
           type: 'SET_PREDICTIVE_MODELING_DATA',
           payload: {
@@ -209,109 +221,105 @@ const useFetchAnalytics = () => {
           }
         })
       }
-    } catch (error) {
-      console.error('Error fetching predictive modeling data:', error)
-      analyticsDispatch({
-        type: 'SET_PREDICTIVE_MODELING_DATA',
-        payload: {
-          historical_data: [],
-          predicted_data: []
-        }
-      })
     }
-  }
 
-  async function fetchRegionalMap() {
-    const data = await getRegionalMapData({
-      site_id: selectedLandingPage?.siteId || -1,
-      ...analytics.reginalMap.filters
-    })
-    console.log('regional map data', data)
-    if (data !== null) {
-      analyticsDispatch({
-        type: 'SET_REGIONAL_MAP_DATA',
-        payload: data
+    async function fetchRegionalMap() {
+      const data = await getRegionalMapData({
+        site_id: selectedLandingPage?.siteId || -1,
+        ...analytics.reginalMap.filters
       })
-    } else {
-      analyticsDispatch({
-        type: 'SET_REGIONAL_MAP_DATA',
-        payload: []
-      })
+      console.log('regional map data', data)
+      if (data !== null) {
+        analyticsDispatch({
+          type: 'SET_REGIONAL_MAP_DATA',
+          payload: data
+        })
+      } else {
+        analyticsDispatch({
+          type: 'SET_REGIONAL_MAP_DATA',
+          payload: []
+        })
+      }
     }
-  }
 
-  const fetchAllAnalytics = useCallback(async () => {
-    setIsFetching(true)
-    if (selectedLandingPage) {
-      const { heatmapViewUrl, iframe_url } = await fetchAnalytics(
-        selectedLandingPage.siteId,
-        selectedLandingPage.siteHsrId
+    const fetchAllAnalytics = useCallback(async () => {
+      setIsFetching(true)
+      if (selectedLandingPage) {
+        const { heatmapViewUrl, iframe_url } = await fetchAnalytics(
+          selectedLandingPage.siteId,
+          selectedLandingPage.siteHsrId
+        )
+
+        analyticsDispatch({
+          type: 'SET_IFRAMES',
+          payload: {
+            heat_map: heatmapViewUrl,
+            countries_regional_map: iframe_url
+          }
+        })
+      }
+
+      setIsFetching(false)
+    }, [selectedLandingPageId])
+
+    useEffect(() => {
+      if (
+        landingPages.pages.length <= 0 &&
+        fetchLandings &&
+        !landingPages.isFetched
       )
+        fetchLandings()
+    }, [fetchLandings])
 
-      analyticsDispatch({
-        type: 'SET_IFRAMES',
-        payload: {
-          heat_map: heatmapViewUrl,
-          countries_regional_map: iframe_url
-        }
-      })
-    }
+    useEffect(() => {
+      if (selectedLandingPageId) {
+        fetchAllAnalytics()
+      }
+    }, [fetchAllAnalytics])
 
-    setIsFetching(false)
-  }, [selectedLandingPageId])
+    useEffect(() => {
+      if (selectedLandingPageId) {
+        fetchClickStreamData()
+      }
+    }, [analytics.clickStream.filters, selectedLandingPageId])
 
-  useEffect(() => {
-    if (
-      landingPages.pages.length <= 0 &&
-      fetchLandings &&
-      !landingPages.isFetched
-    )
-      fetchLandings()
-  }, [fetchLandings])
+    useEffect(() => {
+      if (selectedLandingPageId) {
+        fetchSpeedPerformanceAnalytics()
+      }
+    }, [analytics.speed_performance.filters, selectedLandingPageId])
 
-  useEffect(() => {
-    if (selectedLandingPageId) {
-      fetchAllAnalytics()
-    }
-  }, [fetchAllAnalytics])
+    useEffect(() => {
+      if (selectedLandingPageId) {
+        fetchUserBehaviourAnalysis()
+      }
+    }, [analytics.userBehaviourAnalysis.filters, selectedLandingPageId])
 
-  useEffect(() => {
-    if (selectedLandingPageId) {
-      fetchClickStreamData()
-    }
-  }, [analytics.clickStream.filters, selectedLandingPageId])
+    useEffect(() => {
+      if (selectedLandingPageId) {
+        fetchDropOffAnalysis()
+      }
+    }, [analytics.dropDownAnalysis.filters, selectedLandingPageId])
 
-  useEffect(() => {
-    if (selectedLandingPageId) {
-      fetchSpeedPerformanceAnalytics()
-    }
-  }, [analytics.speed_performance.filters, selectedLandingPageId])
+    useEffect(() => {
+      if (selectedLandingPageId) {
+        fetchRegionalMap()
+      }
+    }, [selectedLandingPageId, analytics.reginalMap.filters])
 
-  useEffect(() => {
-    if (selectedLandingPageId) {
-      fetchUserBehaviourAnalysis()
-    }
-  }, [analytics.userBehaviourAnalysis.filters, selectedLandingPageId])
+    useEffect(() => {
+      if (selectedLandingPageId) {
+        fetchRegionalMap()
+      }
+    }, [selectedLandingPageId, analytics.reginalMap.filters])
 
-  useEffect(() => {
-    if (selectedLandingPageId) {
-      fetchDropOffAnalysis()
-    }
-  }, [analytics.dropDownAnalysis.filters, selectedLandingPageId])
+    useEffect(() => {
+      if (selectedLandingPageId) {
+        fetchPredictiveModeling()
+      }
+    }, [selectedLandingPageId])
 
-  useEffect(() => {
-    if (selectedLandingPageId) {
-      fetchRegionalMap()
-    }
-  }, [selectedLandingPageId, analytics.reginalMap.filters])
+    return { isFetchingIframes: isFetching, handleSelectedlandingPageIdChange }
+  }
 
-  useEffect(() => {
-    if (selectedLandingPageId) {
-      fetchPredictiveModeling()
-    }
-  }, [selectedLandingPageId])
-
-  return { isFetchingIframes: isFetching, handleSelectedlandingPageIdChange }
-}
-
-export default useFetchAnalytics
+  export default useFetchAnalytics

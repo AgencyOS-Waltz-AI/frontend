@@ -5,6 +5,7 @@ import { type LandingPage } from '@prisma/client'
 import { Separator } from '../ui/separator'
 import AnalyticsFIlters from './AnalyticsFIlters'
 import AnalyticsDateFilter from './AnalyticsDateFilter'
+import AnalyticsDateFilter from './AnalyticsDateFilter'
 import { analyticsType } from '@/context/analytics-context/types'
 import AnalyticsFilterButton from './AnalyticsFilterButton'
 import AnalyticsFilterModal, {
@@ -41,6 +42,32 @@ export default function AnalyticsHeader({
   isClickStreamFilter = false,
   isExport = false
 }: IAnalyticsHeader) {
+  const { analyticsDispatch } = useAnalytics()
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
+  const handleFilterClick = () => {
+    setIsFilterModalOpen(true)
+  }
+
+  const handleCloseModal = () => {
+    setIsFilterModalOpen(false)
+  }
+
+  const handleApplyFilters = (filters: IDialogFilterState) => {
+    analyticsDispatch({
+      type: 'UPDATE_FILTERS_FOR_ALL',
+      payload: {
+        ...filters
+      }
+    })
+    setIsFilterModalOpen(false)
+  }
+
+  const handleClearFilters = () => {
+    analyticsDispatch({
+      type: 'CLEAR_FILTERS_FOR_ALL'
+    })
+    setIsFilterModalOpen(false)
+  }
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
   const handleFilterClick = () => {

@@ -6,6 +6,9 @@ import {
   Graph,
   device_type,
   ImpactOnUserEngagementCumulativeData
+  Graph,
+  device_type,
+  ImpactOnUserEngagementCumulativeData
 } from '@/context/analytics-context/types'
 import api from './matomo-axios'
 
@@ -63,11 +66,20 @@ interface PageSpeedPerformancepayload {
   period: string
   device_type: string
   traffic_source?: string
+  traffic_source?: string
   location_type: string
   locations: string[]
   user_segment?: string
 }
 
+interface RegionalMapPayload {
+  site_id: number
+  period: string
+  device_type: string
+  user_segment: string
+  location_type: string
+  location: string
+}
 interface RegionalMapPayload {
   site_id: number
   period: string
@@ -107,6 +119,21 @@ export interface ResponseUserBehaviourHeatmap {
 
 export type ResponseUserBehaviourTimeOnPage = Array<Record<string, string>>
 
+export interface ResponseUserBehaviourHoverEngagement {
+  nb_of_users: number
+  avg_duration_on_page: number
+  nb_of_actions: number
+}
+
+export interface ResponseUserBehaviourHeatmap {
+  elements: {
+    name: string
+    percentage: string
+  }[]
+}
+
+export type ResponseUserBehaviourTimeOnPage = Array<Record<string, string>>
+
 export interface PredictedData {
   date: string
   value: number
@@ -130,6 +157,13 @@ export interface PredictiveModelingPayload {
 type PageUserEngagementImpactPayload = PageSpeedPerformancepayload
 
 type UserBehaviourAnalysispayload = PageSpeedPerformancepayload
+
+type UserBehaviourHoverEngagementPayload = PageSpeedPerformancepayload & {
+  traffic_source?: string
+}
+type UserBehaviourTimeOnPagePayload = PageSpeedPerformancepayload & {
+  traffic_source?: string
+}
 
 type UserBehaviourHoverEngagementPayload = PageSpeedPerformancepayload & {
   traffic_source?: string
@@ -182,6 +216,11 @@ export interface ResponseClickStreams {
     label: string
     'click-dimension': ClickStreamDimension[]
     'click-count': number
+  }[]
+  'top-click-areas': {
+    label: string
+    type: string
+    total_clicks: number
   }[]
   'top-click-areas': {
     label: string
@@ -486,22 +525,25 @@ interface ImpactOnUserEngagementResponse {
   countries: {
     world_wide: {
       [key: string]: {
-        label: string
-        cumulative_data: ImpactOnUserEngagementCumulativeData
-        graph: Graph[]
+        world_wide: {
+          [key: string]: {
+            label: string
+            cumulative_data: ImpactOnUserEngagementCumulativeData
+            graph: Graph[]
+          }
+        }
       }
     }
-  }
-}
 
 export const getPageImpactOnUserEngagement = async ({
-  site_id = -1,
-  period = 'last month',
-  device_type = 'desktop',
-  traffic_source = '',
-  location_type = '',
-  locations = [],
-  user_segment = ''
+      site_id = -1,
+      period = 'last month',
+      device_type = 'desktop',
+      traffic_source = '',
+      location_type = '',
+      locations = [],
+      user_segment = ''
+    }: PageImpactOnUserEngagementPayload): Promise<ImpactOnUserEngagementResponse | null> => {
 }: PageImpactOnUserEngagementPayload): Promise<ImpactOnUserEngagementResponse | null> => {
   try {
     const response = await api.post<ImpactOnUserEngagementResponse>(
@@ -517,6 +559,7 @@ export const getPageImpactOnUserEngagement = async ({
       }
     )
     return response.data
+    return response.data
   } catch (error) {
     console.log(error)
     return null
@@ -529,6 +572,8 @@ export const getPageUserEngagementImpact = async ({
   device_type = 'desktop',
   traffic_source = '',
   location_type = '',
+  locations = [],
+  user_segment = ''
   locations = [],
   user_segment = ''
 }: PageUserEngagementImpactPayload): Promise<
@@ -544,8 +589,18 @@ export const getPageUserEngagementImpact = async ({
       ...(user_segment && { user_segment }),
       ...(traffic_source && { traffic_source })
     }
+    const payload = {
+      site_id,
+      period,
+      device_type,
+      ...(location_type && { location_type }),
+      ...(locations?.length > 0 && { locations }),
+      ...(user_segment && { user_segment }),
+      ...(traffic_source && { traffic_source })
+    }
     const response = await api.post<ResponseUserBehaviourAnalysis[]>(
       '/user-behaviours-analysis/users-per-time',
+      payload
       payload
     )
     return response.data
@@ -563,6 +618,8 @@ export const getUserBehaviourAnalysis = async ({
   location_type = '',
   locations = [],
   user_segment = ''
+  locations = [],
+  user_segment = ''
 }: UserBehaviourAnalysispayload): Promise<
   ResponseUserBehaviourAnalysis[] | null
 > => {
@@ -576,8 +633,18 @@ export const getUserBehaviourAnalysis = async ({
       ...(user_segment && { user_segment }),
       ...(traffic_source && { traffic_source })
     }
+    const payload = {
+      site_id,
+      period,
+      device_type,
+      ...(location_type && { location_type }),
+      ...(locations?.length > 0 && { locations }),
+      ...(user_segment && { user_segment }),
+      ...(traffic_source && { traffic_source })
+    }
     const response = await api.post<ResponseUserBehaviourAnalysis[]>(
       '/user-behaviours-analysis/users-per-time',
+      payload
       payload
     )
     return response.data
