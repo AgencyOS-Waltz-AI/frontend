@@ -59,7 +59,7 @@ const useFetchUserBehaviourAnalytics = () => {
   async function fetchUserBehaviourHoverEngagement() {
     const response4 = await getUserBehaviourHoverEngagement({
       site_id: selectedLandingPage?.siteId || -1,
-      ...analytics.userBehaviourAnalysis.filters
+      ...analytics.userBehaviourAnalysisHoverEngagement.filters
     })
     if (response4) {
       analyticsDispatch({
@@ -81,7 +81,7 @@ const useFetchUserBehaviourAnalytics = () => {
   async function fetchUserBehaviourHeatmap() {
     const response5 = await getUserBehaviourHeatmap({
       site_id: selectedLandingPage?.siteId || -1,
-      ...analytics.userBehaviourAnalysis.filters
+      ...analytics.userBehaviourAnalysisHeatmap.filters
     })
     if (response5 && response5.elements && response5.elements.length > 0) {
       analyticsDispatch({
@@ -102,7 +102,7 @@ const useFetchUserBehaviourAnalytics = () => {
   async function fetchUserBehaviourTimeOnPage() {
     const response5 = await getUserBehaviourTimeOnPage({
       site_id: selectedLandingPage?.siteId || -1,
-      ...analytics.userBehaviourAnalysis.filters
+      ...analytics.userBehaviourAnalysisTimeOnPage.filters
     })
     if (response5 && response5.length > 0) {
       analyticsDispatch({

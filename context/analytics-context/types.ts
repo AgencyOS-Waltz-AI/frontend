@@ -226,8 +226,8 @@ export interface PredictedDataPoint {
 }
 
 export interface PredictiveModelingResponse {
-  historical_data: HistoricalDataPoint[]
-  predicted_data: PredictedDataPoint[]
+  historical_data?: HistoricalDataPoint[]
+  predicted_data?: PredictedDataPoint[]
 }
 
 export interface PredictiveModelingFilter {
@@ -240,6 +240,7 @@ export interface PredictiveModelingFilter {
   traffic_source: string
   location_type: string
   locations: string[]
+  modeling_data_type: string
 }
 
 export interface PredictiveModelingState {
@@ -271,7 +272,8 @@ export const predictiveModelingInitialState: PredictiveModelingState = {
     device_type: device_type.desktop,
     traffic_source: 'direct',
     location_type: '',
-    locations: []
+    locations: [],
+    modeling_data_type: 'predictive, historical'
   }
 }
 
@@ -1134,8 +1136,8 @@ const REGION_STYLES = {
 
 export const formatPredictiveModelingData = (
   data: PredictiveModelingResponse | null,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  period: string
+  period: string,
+  modelingType: string
 ) => {
   if (
     !data ||
@@ -1148,25 +1150,52 @@ export const formatPredictiveModelingData = (
   today.setHours(0, 0, 0, 0)
   // const todayTimestamp = today.getTime()
 
+  const getDataPoints = () => {
+    switch (modelingType) {
+      case 'historical':
+        return (
+          data.historical_data?.map(point => ({
+            x: new Date(point.date).getTime(),
+            y: point.value,
+            isHistorical: true
+          })) ?? []
+        )
+      case 'predictive':
+        return (
+          data.predicted_data?.map(point => ({
+            x: new Date(point.date).getTime(),
+            y: point.value,
+            isHistorical: false
+          })) ?? []
+        )
+      default: // both
+        return [
+          ...(data.historical_data?.map(point => ({
+            x: new Date(point.date).getTime(),
+            y: point.value,
+            isHistorical: true
+          })) ?? []),
+          ...(data.predicted_data?.map(point => ({
+            x: new Date(point.date).getTime(),
+            y: point.value,
+            isHistorical: false
+          })) ?? [])
+        ]
+    }
+  }
+
   const series = [
     {
-      name: 'Visits',
+      name:
+        modelingType === 'historical'
+          ? 'Historical Visits'
+          : 'Predicted Visits',
       type: 'area',
-      data: [
-        ...data.historical_data.map(point => ({
-          x: new Date(point.date).getTime(),
-          y: point.value,
-          isHistorical: true
-        })),
-        ...data.predicted_data.map(point => ({
-          x: new Date(point.date).getTime(),
-          y: point.value,
-          isHistorical: false
-        }))
-      ]
+      data: getDataPoints()
     }
   ]
 
+  // Rest of the options remain same
   const options: ApexOptions = {
     chart: {
       type: 'area',
@@ -1383,3 +1412,31 @@ export const formatTimeToFirstByteData = (
 
   return { series, options }
 }
+
+// Define the type for filter values
+export interface DefaultFilterValues {
+  kpi: string
+  forecast_days: number
+  date_range: string
+  region: string
+  device_type: string
+  traffic_source: string
+  location_type: string
+  locations: string[]
+  user_segment: string
+  modeling_data_type: string
+}
+
+// Define the default values
+export const defaultAnalyticsFilters: DefaultFilterValues = {
+  kpi: 'nb_visits',
+  forecast_days: 30,
+  date_range: 'last30',
+  region: '',
+  device_type: 'desktop',
+  traffic_source: 'direct',
+  location_type: '',
+  locations: [],
+  user_segment: '',
+  modeling_data_type: 'predictive, historical'
+} as const

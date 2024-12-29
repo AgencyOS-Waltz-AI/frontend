@@ -529,21 +529,24 @@ export const getPageUserEngagementImpact = async ({
   device_type = 'desktop',
   traffic_source = '',
   location_type = '',
-  locations = []
+  locations = [],
+  user_segment = ''
 }: PageUserEngagementImpactPayload): Promise<
   ResponseUserBehaviourAnalysis[]
 > => {
   try {
+    const payload = {
+      site_id,
+      period,
+      device_type,
+      ...(location_type && { location_type }),
+      ...(locations?.length > 0 && { locations }),
+      ...(user_segment && { user_segment }),
+      ...(traffic_source && { traffic_source })
+    }
     const response = await api.post<ResponseUserBehaviourAnalysis[]>(
       '/user-behaviours-analysis/users-per-time',
-      {
-        site_id,
-        period,
-        device_type,
-        traffic_source,
-        location_type,
-        locations
-      }
+      payload
     )
     return response.data
   } catch (error) {
@@ -558,21 +561,24 @@ export const getUserBehaviourAnalysis = async ({
   device_type = 'desktop',
   traffic_source = '',
   location_type = '',
-  locations = []
+  locations = [],
+  user_segment = ''
 }: UserBehaviourAnalysispayload): Promise<
   ResponseUserBehaviourAnalysis[] | null
 > => {
   try {
+    const payload = {
+      site_id,
+      period,
+      device_type,
+      ...(location_type && { location_type }),
+      ...(locations?.length > 0 && { locations }),
+      ...(user_segment && { user_segment }),
+      ...(traffic_source && { traffic_source })
+    }
     const response = await api.post<ResponseUserBehaviourAnalysis[]>(
       '/user-behaviours-analysis/users-per-time',
-      {
-        site_id,
-        period,
-        device_type,
-        traffic_source,
-        location_type,
-        locations
-      }
+      payload
     )
     return response.data
   } catch (error) {

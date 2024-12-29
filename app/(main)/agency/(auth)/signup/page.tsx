@@ -3,7 +3,7 @@
 import OTPForm from '@/components/pages/auth/OTPForm'
 import SignupFormFirst from '@/components/pages/auth/signup/SignupFormFirst'
 import SignupFormSecond from '@/components/pages/auth/signup/SignupFormSecond'
-import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
+// import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
 import Title from '@/components/ui/Title'
 import { cn } from '@/lib/classMerge'
 import Link from 'next/link'
@@ -70,7 +70,7 @@ export default function Signup() {
       ) : (
         <OTPForm firstStepData={firstStepData} type={'signup'} />
       )}
-      {step === 1 && <AuthButtonsList />}
+      {/* {step === 1 && <AuthButtonsList />} */}
     </div>
   )
 }

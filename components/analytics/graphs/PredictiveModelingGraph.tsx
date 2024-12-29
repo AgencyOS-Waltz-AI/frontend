@@ -71,10 +71,34 @@ const PredictiveModelingGraph = ({
 
   // console.log('Available Regions:', availableRegions)
 
+  // Get formatted data based on modeling type
+  const getFilteredData = () => {
+    if (!data) return null
+
+    switch (filters.modeling_data_type) {
+      case 'historical':
+        return {
+          historical_data: data.historical_data || [],
+          predicted_data: []
+        }
+      case 'predictive':
+        return {
+          historical_data: [],
+          predicted_data: data.predicted_data || []
+        }
+      default: // both
+        return {
+          historical_data: data.historical_data || [],
+          predicted_data: data.predicted_data || []
+        }
+    }
+  }
+
   // Get formatted data using our helper function
   const { series, options } = formatPredictiveModelingData(
-    data,
-    filters.period || 'last month'
+    getFilteredData(),
+    filters.period || 'last month',
+    filters.modeling_data_type || 'historical'
   )
 
   // console.log('Formatted Data:', {
@@ -82,10 +106,11 @@ const PredictiveModelingGraph = ({
   //   hasData: series?.some(s => s.data?.length > 0)
   // })
 
+  const filteredData = getFilteredData()
   const showNoDataMessage =
     !isFetching &&
-    !data?.historical_data?.length &&
-    !data?.predicted_data?.length
+    !filteredData?.historical_data.length &&
+    !filteredData?.predicted_data.length
 
   // console.log('Show No Data Message:', {
   //   showNoDataMessage,

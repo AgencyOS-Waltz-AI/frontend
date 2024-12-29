@@ -45,6 +45,7 @@ const PredictiveModelingLayout = ({
         selectedLandingPageId={selectedLandingPageId}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
         landingPages={landingPages.pages}
+        showFilterButton={true}
       />
 
       {landingPages.isFetching ? (

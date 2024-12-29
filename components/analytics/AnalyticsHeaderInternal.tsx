@@ -7,6 +7,8 @@ import { useState } from 'react'
 import AnalyticsFilterModal, {
   IDialogFilterState
 } from './AnalyticsFilterModal'
+import AnalyticsFilterButton from './AnalyticsFilterButton'
+import SelectedFilters from './SelectedFilters'
 
 interface IAnalyticsHeaderInternal {
   hideFilters?: boolean
@@ -17,6 +19,8 @@ interface IAnalyticsHeaderInternal {
   handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
   isFetching: boolean
   isUserBehaviourFilter?: boolean
+  showFilterButton?: boolean
+  isSpeedPerformanceFilter?: boolean
 }
 
 export default function AnalyticsHeaderInternal({
@@ -27,7 +31,9 @@ export default function AnalyticsHeaderInternal({
   selectedLandingPageId,
   handleSelectedlandingPageIdChange,
   isFetching,
-  isUserBehaviourFilter
+  isUserBehaviourFilter,
+  showFilterButton,
+  isSpeedPerformanceFilter
 }: IAnalyticsHeaderInternal) {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
@@ -61,22 +67,34 @@ export default function AnalyticsHeaderInternal({
         <h1 className='mb-6 text-4xl font-semibold text-gray-900'>{heading}</h1>
       </div>
       <Separator />
-      <AnalyticsFIlters
-        analyticsType={analyticsType}
-        hideFilters={hideFilters}
-        handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
-        isFetching={isFetching}
-        landingPages={landingPages}
-        selectedLandingPageId={selectedLandingPageId}
-        handleFilterClick={handleFilterClick}
-      />
-
+      <div className='item-center flex gap-4' style={{ alignItems: 'center' }}>
+        <AnalyticsFIlters
+          analyticsType={analyticsType}
+          hideFilters={hideFilters}
+          handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
+          isFetching={isFetching}
+          landingPages={landingPages}
+          selectedLandingPageId={selectedLandingPageId}
+        />
+        {showFilterButton && (
+          <>
+            <AnalyticsFilterButton
+              onClick={handleFilterClick}
+              disabled={isFetching}
+              analyticsType={analyticsType}
+            />
+            {analyticsType && <SelectedFilters analyticsType={analyticsType} />}
+          </>
+        )}
+      </div>
       <AnalyticsFilterModal
         isOpen={isFilterModalOpen}
         onClose={handleCloseModal}
         onApply={handleApplyFilters}
         onClear={handleClearFilters}
         isUserBehaviourFilter={isUserBehaviourFilter}
+        isSpeedPerformanceFilter={isSpeedPerformanceFilter}
+        analyticsType={analyticsType}
       />
 
       {/* <Button

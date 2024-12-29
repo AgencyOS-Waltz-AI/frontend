@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import Button from '../ui/Button'
 import { Upload } from 'lucide-react'
+import SelectedFilters from './SelectedFilters'
 
 interface IAnalyticsHeader {
   hideFilters?: boolean
@@ -72,14 +73,16 @@ export default function AnalyticsHeader({
         <h1 className='py-4 text-[32px] font-semibold leading-[40px]'>
           {heading}
         </h1>
-        {isExport !== undefined && isExport && <Button className='flex items-center gap-2 rounded-full bg-[#4F46E5] px-4 text-white hover:bg-[#4338CA]'>
-          <Upload className='h-5 w-5' />
-          Export
-        </Button>}
+        {isExport !== undefined && isExport && (
+          <Button className='flex items-center gap-2 rounded-full bg-[#4F46E5] px-4 text-white hover:bg-[#4338CA]'>
+            <Upload className='h-5 w-5' />
+            Export
+          </Button>
+        )}
       </div>
       <Separator />
 
-      <div className='item-center flex gap-4'>
+      <div className='item-center flex gap-4' style={{ alignItems: 'center' }}>
         <AnalyticsFIlters
           analyticsType={analyticsType}
           hideFilters={hideFilters}
@@ -103,7 +106,9 @@ export default function AnalyticsHeader({
             <AnalyticsFilterButton
               onClick={handleFilterClick}
               disabled={isFetching}
+              analyticsType={analyticsType}
             />
+            {analyticsType && <SelectedFilters analyticsType={analyticsType} />}
           </>
         )}
 

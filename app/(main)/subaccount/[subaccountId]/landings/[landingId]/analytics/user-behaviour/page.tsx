@@ -152,6 +152,7 @@ const AnalyticsUserBehaviourDetailPage = () => {
           handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
           landingPages={landingPages.pages}
           isUserBehaviourFilter={true}
+          showFilterButton={true}
 
         />
       </div>

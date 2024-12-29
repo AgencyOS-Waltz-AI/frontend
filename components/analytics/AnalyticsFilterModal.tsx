@@ -24,6 +24,7 @@ export interface IDialogFilterState {
   traffic_source?: string
   locations?: string[]
   location_type?: string
+  modeling_data_type?: string
 }
 interface IAnalyticsFilterModal {
   isOpen: boolean
@@ -32,6 +33,8 @@ interface IAnalyticsFilterModal {
   onClear: () => void
   isClickStreamFilter?: boolean
   isUserBehaviourFilter?: boolean
+  isSpeedPerformanceFilter?: boolean
+  analyticsType?: string
 }
 
 const AnalyticsFilterModal = ({
@@ -40,7 +43,9 @@ const AnalyticsFilterModal = ({
   onApply,
   onClear,
   isClickStreamFilter,
-  isUserBehaviourFilter
+  isUserBehaviourFilter,
+  isSpeedPerformanceFilter,
+  analyticsType
 }: IAnalyticsFilterModal) => {
   const [search, setSearch] = useState<string>('')
   const [dialogFilters, setDialogFilters] = useState<IDialogFilterState>({
@@ -49,7 +54,8 @@ const AnalyticsFilterModal = ({
     kpi: '',
     traffic_source: '',
     locations: [],
-    location_type: ''
+    location_type: '',
+    modeling_data_type: 'predictive, historical'
   })
 
   const [locationType, setLocationType] = useState<
@@ -78,7 +84,9 @@ const AnalyticsFilterModal = ({
     desktopFields,
     userSegmentsFields,
     trafficSourcesFields,
-    ...(isClickStreamFilter || isUserBehaviourFilter ? [] : [kpisFields])
+    ...(isClickStreamFilter || isUserBehaviourFilter || isSpeedPerformanceFilter
+      ? []
+      : [kpisFields])
   ].filter(item =>
     item.metaData.find(data => data.includes(search.toLowerCase()))
   )
@@ -305,6 +313,35 @@ const AnalyticsFilterModal = ({
                 </Select>
               </div>
             </>
+          )}
+
+          {analyticsType === 'predictive_modeling' && (
+            <div className='mb-4 space-y-2'>
+              <label className='text-sm text-gray-600'>Data</label>
+              <Select
+                onValueChange={value =>
+                  handleDialogFilterChange({
+                    modeling_data_type: value
+                  })
+                }
+                value={dialogFilters.modeling_data_type}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder='Select data type' />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='predictive, historical'>
+                    Predictive modeling, Historical modeling
+                  </SelectItem>
+                  <SelectItem value='historical'>
+                    Historical modeling
+                  </SelectItem>
+                  <SelectItem value='predictive'>
+                    Predictive modeling
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           )}
         </div>
 

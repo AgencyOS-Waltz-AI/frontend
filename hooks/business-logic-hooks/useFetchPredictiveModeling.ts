@@ -54,7 +54,7 @@ const useFetchPredictiveModeling = () => {
       // date_range: days,
       // forecast_days: days
       site_id: selectedLandingPage?.siteId || -1,
-      kpi: 'nb_visits',
+      kpi: analytics.predictive_modeling.filters.kpi || 'nb_visits',
       forecast_days: 30,
       date_range: 'last30',
       region: '',
