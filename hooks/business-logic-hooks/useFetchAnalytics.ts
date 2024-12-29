@@ -134,7 +134,7 @@ const useFetchAnalytics = () => {
       site_id: selectedLandingPage?.siteId || -1,
       ...analytics.userBehaviourAnalysis.filters
     })
-    if (response3 !== null && response3.length > 0) {
+    if (response3 !== null && response3?.length > 0) {
       analyticsDispatch({
         type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA',
         paylaod: response3
@@ -171,8 +171,73 @@ const useFetchAnalytics = () => {
   }
 
   async function fetchPredictiveModeling() {
-    const data = await getPredictiveModeling()
-    console.log('predictive modeling', data)
+    // const data = await getPredictiveModeling()
+    // console.log('predictive modeling', data)
+    try {
+      console.log('Fetching predictive modeling data...')
+      const response = await getPredictiveModeling({
+        site_id: selectedLandingPage?.siteId || -1,
+        kpi: analytics.predictive_modeling.filters.kpi || 'nb_visits',
+        forecast_days:
+          analytics.predictive_modeling.filters.forecast_days || 30,
+        date_range:
+          analytics.predictive_modeling.filters.date_range || 'last30',
+        region: analytics.predictive_modeling.filters.region || '',
+        period: analytics.predictive_modeling.filters.period || 'last month',
+        device_type:
+          analytics.predictive_modeling.filters.device_type || 'desktop',
+        traffic_source:
+          analytics.predictive_modeling.filters.traffic_source || 'direct',
+        location_type:
+          analytics.predictive_modeling.filters.location_type || '',
+        locations: analytics.predictive_modeling.filters.locations || []
+      })
+
+      console.log('Predictive modeling response:', response) // Debug log
+
+      if (response !== null) {
+        analyticsDispatch({
+          type: 'SET_PREDICTIVE_MODELING_DATA',
+          payload: response
+        })
+      } else {
+        analyticsDispatch({
+          type: 'SET_PREDICTIVE_MODELING_DATA',
+          payload: {
+            historical_data: [],
+            predicted_data: []
+          }
+        })
+      }
+    } catch (error) {
+      console.error('Error fetching predictive modeling data:', error)
+      analyticsDispatch({
+        type: 'SET_PREDICTIVE_MODELING_DATA',
+        payload: {
+          historical_data: [],
+          predicted_data: []
+        }
+      })
+    }
+  }
+
+  async function fetchRegionalMap() {
+    const data = await getRegionalMapData({
+      site_id: selectedLandingPage?.siteId || -1,
+      ...analytics.reginalMap.filters
+    })
+    console.log('regional map data', data)
+    if (data !== null) {
+      analyticsDispatch({
+        type: 'SET_REGIONAL_MAP_DATA',
+        payload: data
+      })
+    } else {
+      analyticsDispatch({
+        type: 'SET_REGIONAL_MAP_DATA',
+        payload: []
+      })
+    }
   }
 
   async function fetchRegionalMap() {

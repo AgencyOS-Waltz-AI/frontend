@@ -1,12 +1,24 @@
 'use-client'
 import React from 'react'
 import PredictionCard, { IPredictionCard } from './PredictionCard'
-import { predictionColors } from '@/utils/constants'
+// import { predictionColors } from '@/utils/constants'
 
-const AiPrediction = ({ data }: { data: IPredictionCard[] }) => {
+const AiPrediction = ({
+  data,
+  isClickStream
+}: {
+  data: IPredictionCard[]
+  isClickStream?: boolean
+}) => {
   return (
-    <div className='mx-auto max-w-7xl rounded-md border p-5 pt-0'>
-      <h1 className='border-b py-4 text-2xl font-bold'>AI Prediction</h1>
+    <div
+      className={`${isClickStream ? 'w-full' : 'mx-auto max-w-7xl'} rounded-md border p-5 pt-0`}
+    >
+      <h1
+        className={`${isClickStream ? 'mt-[19px]' : ''} py-4 text-2xl font-bold`}
+      >
+        AI Prediction
+      </h1>
       <div className='grid grid-cols-2 gap-5'>
         {data.map((item, index) => (
           <PredictionCard
@@ -15,7 +27,7 @@ const AiPrediction = ({ data }: { data: IPredictionCard[] }) => {
             heading={item.heading}
             percentage={item.percentage}
             recommendation={item.recommendation}
-            bgColor={predictionColors[index]}
+            bgColor={item.bgColor}
             iconBgColor={item.iconBgColor}
           />
         ))}

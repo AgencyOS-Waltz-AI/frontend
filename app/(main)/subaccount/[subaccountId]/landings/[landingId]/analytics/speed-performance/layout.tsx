@@ -43,6 +43,8 @@ const SpeedPerformanceLayout = ({ children }: SpeedPerformanceLayoutProps) => {
         selectedLandingPageId={selectedLandingPageId}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
         landingPages={landingPages.pages}
+        showFilterButton={true}
+        isSpeedPerformanceFilter={true}
       />
 
       {landingPages.isFetching ? (

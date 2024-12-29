@@ -3,7 +3,9 @@ import {
   type DatewiseData,
   type CumulativeData,
   ClickStreamDimension,
-  Graph
+  Graph,
+  device_type,
+  ImpactOnUserEngagementCumulativeData
 } from '@/context/analytics-context/types'
 import api from './matomo-axios'
 
@@ -60,9 +62,10 @@ interface PageSpeedPerformancepayload {
   site_id: number
   period: string
   device_type: string
-  traffic_source: string
+  traffic_source?: string
   location_type: string
   locations: string[]
+  user_segment?: string
 }
 
 interface RegionalMapPayload {
@@ -89,6 +92,21 @@ export interface ResponseDropDownAnalysis {
   step_exited_rate: string
 }
 
+export interface ResponseUserBehaviourHoverEngagement {
+  nb_of_users: number
+  avg_duration_on_page: number
+  nb_of_actions: number
+}
+
+export interface ResponseUserBehaviourHeatmap {
+  elements: {
+    name: string
+    percentage: string
+  }[]
+}
+
+export type ResponseUserBehaviourTimeOnPage = Array<Record<string, string>>
+
 export interface PredictedData {
   date: string
   value: number
@@ -96,16 +114,29 @@ export interface PredictedData {
   upper_bound: number
 }
 
-export interface ResponsePredictiveModeling {
-  metric: string
+export interface PredictiveModelingPayload {
+  site_id: number
+  kpi: string
   forecast_days: number
-  last_trained: string
-  predictions: PredictedData[]
+  date_range: string
+  region: string
+  period: string
+  device_type: string
+  traffic_source: string
+  location_type: string
+  locations: string[]
 }
 
 type PageUserEngagementImpactPayload = PageSpeedPerformancepayload
 
 type UserBehaviourAnalysispayload = PageSpeedPerformancepayload
+
+type UserBehaviourHoverEngagementPayload = PageSpeedPerformancepayload & {
+  traffic_source?: string
+}
+type UserBehaviourTimeOnPagePayload = PageSpeedPerformancepayload & {
+  traffic_source?: string
+}
 
 interface DropOffAnalysisPayload {
   site_id: number
@@ -152,6 +183,11 @@ export interface ResponseClickStreams {
     'click-dimension': ClickStreamDimension[]
     'click-count': number
   }[]
+  'top-click-areas': {
+    label: string
+    type: string
+    total_clicks: number
+  }[]
 }
 
 export interface ResponseUserBehaviourAnalysis {
@@ -189,6 +225,71 @@ export interface ResponseRegionalMapData {
   number_of_unique_visitors: number
 }
 
+<<<<<<< HEAD
+interface ScrollDepthPayload {
+  site_id?: number
+  period?: string
+  device_type?: string
+  user_segment?: string
+  funnel_id?: number
+  location_type?: string
+  locations?: string[]
+  traffic_source?: string
+}
+
+interface DailyScrollData {
+  date: string
+  day: string
+  scroll_depth: number
+  scroll_percentage: string
+}
+
+interface DeviceData {
+  data: DailyScrollData[]
+}
+
+interface ScrollDepthResponse {
+  cumulative_data: {
+    [key in device_type]?: string
+  }
+  daily_data: {
+    [key in device_type]?: DeviceData
+  }
+}
+
+// For when device_type is in payload (single device)
+export interface ResponseUserBehaviourScrollDepthSingle
+  extends ScrollDepthResponse {
+  cumulative_data: {
+    [key in device_type]?: string
+  }
+  daily_data: {
+    [key in device_type]?: DeviceData
+  }
+}
+
+// For when device_type is not in payload (all devices)
+export interface ResponseUserBehaviourScrollDepthAll
+  extends ScrollDepthResponse {
+  cumulative_data: {
+    desktop: string
+    tablet: string
+    mobile: string
+  }
+  daily_data: {
+    desktop: DeviceData
+    tablet: DeviceData
+    mobile: DeviceData
+  }
+}
+
+// Union type for both responses
+export type ResponseUserBehaviourScrollDepth =
+  | ResponseUserBehaviourScrollDepthSingle
+  | ResponseUserBehaviourScrollDepthAll
+
+=======
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 const handleApiError = (error: unknown): ApiResponse => {
   console.error('API Error:', error)
   return { detail: [] }
@@ -386,9 +487,10 @@ export const getPageSpeedPerformance = async ({
 
 interface ImpactOnUserEngagementResponse {
   countries: {
-    [key: string]: {
-      [pageId: string]: {
+    world_wide: {
+      [key: string]: {
         label: string
+        cumulative_data: ImpactOnUserEngagementCumulativeData
         graph: Graph[]
       }
     }
@@ -403,7 +505,7 @@ export const getPageImpactOnUserEngagement = async ({
   location_type = '',
   locations = [],
   user_segment = ''
-}: PageImpactOnUserEngagementPayload): Promise<Graph[] | null> => {
+}: PageImpactOnUserEngagementPayload): Promise<ImpactOnUserEngagementResponse | null> => {
   try {
     const response = await api.post<ImpactOnUserEngagementResponse>(
       '/speed-performance/user-engagement-impact',
@@ -417,29 +519,7 @@ export const getPageImpactOnUserEngagement = async ({
         user_segment
       }
     )
-
-    // Extract graph data from the nested structure
-    // const firstPage = Object.keys(response.data.countries.world_wide)[0]
-    // return response.data.countries.world_wide[firstPage].graph
-    // Get the data for the selected location(s)
-    const locationKey = locations.length > 0 ? locations[0] : 'world_wide'
-    const locationData = response.data.countries[locationKey]
-
-    if (!locationData) {
-      console.log('No data found for location:', locationKey)
-      return null
-    }
-
-    // For now we're using 'index' as it seems to be the default page ID
-    // If there's a way to get the selected page ID, we should use that instead
-    const pageData = locationData['index']
-
-    if (!pageData) {
-      console.log('No data found for page')
-      return null
-    }
-
-    return pageData.graph
+    return response.data
   } catch (error) {
     console.log(error)
     return null
@@ -452,21 +532,24 @@ export const getPageUserEngagementImpact = async ({
   device_type = 'desktop',
   traffic_source = '',
   location_type = '',
-  locations = []
+  locations = [],
+  user_segment = ''
 }: PageUserEngagementImpactPayload): Promise<
   ResponseUserBehaviourAnalysis[]
 > => {
   try {
+    const payload = {
+      site_id,
+      period,
+      device_type,
+      ...(location_type && { location_type }),
+      ...(locations?.length > 0 && { locations }),
+      ...(user_segment && { user_segment }),
+      ...(traffic_source && { traffic_source })
+    }
     const response = await api.post<ResponseUserBehaviourAnalysis[]>(
       '/user-behaviours-analysis/users-per-time',
-      {
-        site_id,
-        period,
-        device_type,
-        traffic_source,
-        location_type,
-        locations
-      }
+      payload
     )
     return response.data
   } catch (error) {
@@ -481,21 +564,24 @@ export const getUserBehaviourAnalysis = async ({
   device_type = 'desktop',
   traffic_source = '',
   location_type = '',
-  locations = []
+  locations = [],
+  user_segment = ''
 }: UserBehaviourAnalysispayload): Promise<
   ResponseUserBehaviourAnalysis[] | null
 > => {
   try {
+    const payload = {
+      site_id,
+      period,
+      device_type,
+      ...(location_type && { location_type }),
+      ...(locations?.length > 0 && { locations }),
+      ...(user_segment && { user_segment }),
+      ...(traffic_source && { traffic_source })
+    }
     const response = await api.post<ResponseUserBehaviourAnalysis[]>(
       '/user-behaviours-analysis/users-per-time',
-      {
-        site_id,
-        period,
-        device_type,
-        traffic_source,
-        location_type,
-        locations
-      }
+      payload
     )
     return response.data
   } catch (error) {
@@ -533,21 +619,6 @@ export const getDropOffAnalysis = async ({
   }
 }
 
-export const getPredictiveModeling = async (
-  kpi: string = 'nb_visits',
-  site_id: number = -1
-): Promise<ResponsePredictiveModeling | null> => {
-  try {
-    const response = await api.post<ResponsePredictiveModeling>(
-      `/matomo/dropoff-ai/predict/${kpi}/${site_id}`
-    )
-    return response.data
-  } catch (error) {
-    console.log(error)
-    return null
-  }
-}
-
 export const getRegionalMapData = async ({
   site_id = -1,
   period = 'last month',
@@ -574,3 +645,223 @@ export const getRegionalMapData = async ({
     return null
   }
 }
+
+<<<<<<< HEAD
+interface Prediction {
+  date: string
+  value: number
+}
+
+interface RegionalPrediction {
+  region: string
+  predictions: Prediction[]
+}
+
+export type ResponsePredictiveModeling = RegionalPrediction[]
+
+export interface PredictiveModelingResponse {
+  historical_data: HistoricalDataPoint[]
+  predicted_data: PredictedDataPoint[]
+}
+
+export interface HistoricalDataPoint {
+  date: string
+  value: number
+}
+
+export interface PredictedDataPoint {
+  date: string
+  value: number
+}
+
+export const getPredictiveModeling = async ({
+  site_id = -1,
+  // kpi = 'nb_visits',
+  // forecast_days = 30,
+  // date_range = 30,
+  // region = '',
+  // period = 'last month',
+  // device_type = 'desktop',
+  // traffic_source = 'direct',
+  // location_type = '',
+  // locations = []
+  ...filters
+}: PredictiveModelingPayload): Promise<PredictiveModelingResponse | null> => {
+  try {
+    const response = await api.post<PredictiveModelingResponse>(
+      `/matomo/dropoff-ai/predict/nb_visits/${site_id}`,
+      filters
+      // {
+      //   site_id,
+      //   kpi,
+      //   forecast_days,
+      //   date_range,
+      //   region,
+      //   period,
+      //   device_type,
+      //   traffic_source,
+      //   location_type,
+      //   locations
+      // }
+    )
+
+    // if (response.data && response.data.regional_data) {
+    //   return response.data.regional_data
+    // }
+
+    // return null
+    return response.data
+  } catch (error) {
+    console.error(error)
+    // Return null structure matching the interface
+    return null
+  }
+}
+export const getUserBehaviourScrollDepth = async ({
+  site_id = -1,
+  period = 'last month',
+  user_segment = 'new',
+  location_type = '',
+  locations = [],
+  traffic_source = ''
+}: ScrollDepthPayload): Promise<ResponseUserBehaviourScrollDepth | null> => {
+  try {
+    const payload = {
+      site_id,
+      period,
+      funnel_id: 346,
+      ...(location_type && { location_type }),
+      ...(locations?.length > 0 && { locations }),
+      ...(user_segment && { user_segment }),
+      ...(traffic_source && { traffic_source })
+    }
+    const response = await api.post<ResponseUserBehaviourScrollDepth>(
+      '/user-behaviours-analysis/scroll-depth',
+      payload
+=======
+export const getRegionalMapData = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  location_type = '',
+  location = '',
+  user_segment = 'new'
+}: RegionalMapPayload): Promise<ResponseRegionalMapData[] | null> => {
+  try {
+    const response = await api.post<ResponseRegionalMapData[]>(
+      '/regional-map/regional-map-data',
+      {
+        site_id,
+        period,
+        device_type,
+        location_type,
+        location,
+        user_segment
+      }
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+<<<<<<< HEAD
+
+export const getUserBehaviourHoverEngagement = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  location_type = '',
+  locations = [],
+  user_segment = 'new',
+  traffic_source = ''
+}: UserBehaviourHoverEngagementPayload): Promise<ResponseUserBehaviourHoverEngagement | null> => {
+  try {
+    const payload = {
+      site_id,
+      period,
+      device_type,
+      ...(location_type && { location_type }),
+      ...(locations?.length > 0 && { locations }),
+      ...(user_segment && { user_segment }),
+      ...(traffic_source && { traffic_source })
+    }
+
+    const response = await api.post<ResponseUserBehaviourHoverEngagement>(
+      '/user-behaviours-analysis/hover-engagement-data',
+      payload
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error fetching hover engagement data:', error)
+    return {
+      nb_of_users: 0,
+      avg_duration_on_page: 0,
+      nb_of_actions: 0
+    }
+  }
+}
+
+export const getUserBehaviourHeatmap = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  location_type = '',
+  locations = [],
+  user_segment = 'new',
+  traffic_source = ''
+}: UserBehaviourAnalysispayload): Promise<ResponseUserBehaviourHeatmap | null> => {
+  try {
+    const payload = {
+      site_id,
+      period,
+      device_type,
+      ...(location_type && { location_type }),
+      ...(locations?.length > 0 && { locations }),
+      ...(user_segment && { user_segment }),
+      ...(traffic_source && { traffic_source })
+    }
+
+    const response = await api.post<ResponseUserBehaviourHeatmap>(
+      '/user-behaviours-analysis/most-clicked-elements',
+      payload
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error fetching most clicked elements data:', error)
+    return null
+  }
+}
+export const getUserBehaviourTimeOnPage = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  traffic_source = '',
+  location_type = '',
+  locations = [],
+  user_segment = 'new'
+}: UserBehaviourTimeOnPagePayload): Promise<ResponseUserBehaviourTimeOnPage | null> => {
+  try {
+    const payload = {
+      site_id,
+      period,
+      device_type,
+      ...(location_type && { location_type }),
+      ...(locations?.length > 0 && { locations }),
+      ...(user_segment && { user_segment }),
+      ...(traffic_source && { traffic_source })
+    }
+
+    const response = await api.post<ResponseUserBehaviourTimeOnPage>(
+      '/user-behaviours-analysis/users-per-time',
+      payload
+    )
+    return response.data
+  } catch (error) {
+    console.error(error)
+    return null
+  }
+}
+=======
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8

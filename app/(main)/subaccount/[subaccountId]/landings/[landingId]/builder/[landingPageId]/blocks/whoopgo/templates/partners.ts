@@ -1,0 +1,494 @@
+import { WhoopGoTemplate } from '../types'
+
+export const partnerTemplate: WhoopGoTemplate = {
+  id: 'whoopgo-partner',
+  label: 'whoopGo Partners Page ',
+  category: 'WhoopGo',
+  metadata: {
+    name: 'WhoopGo Complete Website',
+    description: 'A full-featured website template with all necessary sections',
+    version: '1.0.0'
+  },
+  content: `
+    <div class="whoopgo-website">
+
+  <!-- navbar -->
+
+<div class="relative">
+  <!-- Navbar -->
+  <nav class="bg-white" style="height: 80px;">
+    <div class="container mx-auto px-16 h-full">
+      <!-- Three-column grid layout -->
+      <div class="grid grid-cols-12 items-center h-full">
+        <!-- Logo - positioned absolutely to maintain overlap -->
+        <div class="absolute left-16 top-0" style="z-index: 10;">
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_destination.svg" alt="WhoopGo" class="template-image" style="width: auto; height: auto;" />
+        </div>
+
+        <!-- Middle Navigation - centered in grid -->
+       <div class="col-span-8 col-start-3 flex items-center justify-center" style="padding: 4px 8px; gap: 10px;">
+  <button class="px-4 py-2 text-sm text-white flex items-center justify-center" style="border-radius: 999px; background: #E16D38;">Destinations</button>
+  <button class="px-4 py-2 text-sm text-white flex items-center justify-center" style="border-radius: 999px; background: #E16D38;">How to Use</button>
+  <button class="px-4 py-2 text-sm text-white flex items-center justify-center" style="border-radius: 999px; background: #E16D38;">FAQ</button>
+  <button class="px-4 py-2 text-sm text-white flex items-center justify-center" style="border-radius: 999px; background: #E16D38;">About Us</button>
+  <button class="px-4 py-2 text-sm text-white flex items-center justify-center" style="border-radius: 999px; background: #E16D38;">Contact Us</button>
+</div>
+
+
+        <!-- Right Side Elements - aligned to end -->
+        <div class="col-span-2 col-start-11 flex items-center justify-end gap-4">
+    
+          <button class="text-sm text-white whitespace-nowrap flex items-center justify-center" style="padding: 4px 8px; border-radius: 999px; background: #3276B6;">Whoop Partners</button>
+          
+          <div class="flex items-center ">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/globe-icon.svg" alt="" class="w-4 h-4 template-image" />
+            <select class="border-none bg-transparent text-sm">
+              
+            </select>
+          </div>
+
+
+          <div class="flex items-center gap-2">
+  <div class="flex flex-col items-center">
+    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/iphone-icon.svg" alt="iPhone" class="w-auto h-auto template-image" />
+    <span class="text-[10px]">Compatible</span>
+    
+  </div>
+
+      <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/android-logo-0.png" alt="Android" class="w-auto h-auto template-image"  />
+</div>
+
+               
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Banner -->
+  <div class="w-full py-2 h-12" style="background-color: #E5C1AA;">
+  </div>
+</div>
+
+
+
+
+   <!-- Hero Section with Background -->
+      <section class="relative w-full h-screen">
+        <!-- Background Image -->
+        <div class="absolute inset-0 ">
+          <img 
+            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/partnersConnectivity.svg" 
+            alt="Night sky with stars" 
+            class="w-full h-full object-cover   template-image"
+             style="object-position: center"
+          />
+         
+        </div>
+
+        <!-- Hero Content -->
+        <div class="relative z-10 container mx-auto px-4 lg:px-16 pt-20 lg:pt-72">
+          <h1 class="text-4xl md:text-6xl lg:text-7xl text-white font-montserrat font-bold text-center mb-8">
+            Connectivity for Customers On-the-Go!
+          </h1>
+        </div>
+
+        <!-- Orange Banner -->
+        <div class="absolute -bottom-56 left-12 right-12 py-12 lg:py-16" style="background-color: rgba(225, 109, 56, 0.80);">
+          <div class="container mx-auto px-4 lg:px-16">
+            <p class="text-lg md:text-xl lg:text-2xl text-white text-center max-w-5xl mx-auto">
+              Whoop Go! provides a white-label solution tailored to empower MVNOs to deliver their own branded roaming eSIM services. By leveraging Whoop Go's established backend infrastructure, API integrations, and global network agreements, MVNOs can launch global data roaming solutions that stand out in the competitive market.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Content Section with Orange Background -->
+      <section class=" py-16 lg:py-32" style="background-color:#F1986F;">
+        <div class="container mx-auto px-4 lg:px-16">
+          <!-- Add your content here -->
+        </div>
+      </section>
+
+
+
+
+
+      
+  <!-- Travel Esim-->
+
+ <section class="relative bg-cover" style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/Whoopgo_bg2.svg'); height:560px;">
+
+  <!-- Orange Banner with Text -->
+  <div class="absolute inset-0 flex items-center">
+    <div class="w-full  py-14 mt-12" style="background-color:rgba(225, 109, 56, 0.80); ">
+      <div class="container mx-auto px-16">
+        <h2 class="text-5xl text-white font-montserrat text-center">
+          Travel eSIM Users will Grow <span style="color: #3276B6;">440%</span><br/>
+          Globally Over the <span style="color: #3276B6;">Next 5 Years</span>
+        </h2>
+      
+      </div>
+    </div>
+  </div>
+
+</section>
+
+
+
+
+<!-- Whoop Makes it Easy -->
+<section class="w-full" style="background-color:rgba(51, 118, 183, 1);">
+  <div class="container mx-auto px-4 lg:px-16">
+    <!-- Grid container -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 items-center">
+      
+      <!-- Text Content - Order changes on mobile -->
+      <div class="order-2 md:order-2 space-y-8 max-w-2xl">
+         <h2 class="text-4xl lg:text-5xl text-white font-montserrat leading-tight">
+          Whoop Makes It Easy:
+        </h2>
+       
+         <ul class="space-y-4">
+          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start">
+            <span class="mr-2">•</span>
+            White-label & reseller partnerships to boost revenue
+          </li>
+          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start">
+            <span class="mr-2">•</span>
+            eSim solutions in 190+ countries on the best local networks
+          </li>
+          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start">
+            <span class="mr-2">•</span>
+            Increased stickiness & value for your customers
+          </li>
+          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start">
+            <span class="mr-2">•</span>
+            Geo-fencing technology to automate offers & connect customers when they enter new regions
+          </li>
+          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start">
+            <span class="mr-2">•</span>
+            Stress free integration & excellent customer service
+          </li>
+        </ul>
+
+          <div class="flex">
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" 
+               alt="Phone" 
+               class="w-12 h-12 template-image -mr-1 z-10" />
+          <button class=" px-8 py-1  text-xl font-montserrat rounded-r-full text-white" 
+                  style="background-color: #E16D38;">
+            Tell Me More!
+          </button>
+        </div>
+        
+      </div>
+
+      <!-- Image - Order changes on mobile -->
+      <div class="order-1 md:order-1">
+        <img 
+          src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_easy.svg" 
+          alt="Partnership" 
+          class="w-full h-auto template-image "
+          
+        />
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+
+
+
+
+
+     <!-- By 2025-->
+
+<section class="relative bg-cover" style="background-image: url('https://s3-alpha-sig.figma.com/img/c151/41e7/a2ed8fa60d90c14a609aca7fb03b2b8e?Expires=1736121600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=cQxLmvjO5Yz-uj7CFCgw2ocGWM276R2m-8uS2peNw0J4AD5pyRzF0WH9dOmF~Fs46teFBcds8rs~i~6BiHRduwjjs4E4fDpS8sxSbTYxBtMEmmRmvgrPz5Q0qkZ-T4FRdBDkH2DhUZgQigayXLEbm3r9unPNFOLPrmJFsDpCUDW8BkYDK5x94NShr9tR~mK0xqtp~LNgpy6RQBVo8FUzD9hAjZ9w5oTptkrFSwNs0In5t4g1LSbp2tfu3cZuMuSIS-hf95oC4~-PmiaDfb~YnuMwheGCUE3FQgkp~3eV67gBpl7aUjEfUDR1RfPnpa8~tQunuwmNfsxRVD4nQotTNg__'); height:560px;">
+
+<!-- blue Banner with Text -->
+<div class="absolute inset-0 flex items-center">
+  <div class="w-full  py-14 mt-12" style="background-color:rgba(51, 118, 183, 0.8); ">
+    <div class="container mx-auto px-16">
+     <h2 class="text-5xl text-white font-montserrat text-center">
+          By <span style="color: #E16D38;">2025</span> the eSIM market will be<br/>
+          valued at <span style="color: #E16D38;">$10.8B</span>
+        </h2>
+    
+    </div>
+  </div>
+</div>
+
+</section>
+
+
+
+
+
+
+
+<!-- Partnership Made Easy Section -->
+<section class="w-full" style="background-color:rgba(241, 152, 111, 1);">
+  <div class="container mx-auto px-4 lg:px-16">
+    <!-- Grid container -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 items-center">
+      
+      <!-- Text Content - Order changes on mobile -->
+      <div class="order-2 md:order-1 space-y-6 max-w-2xl">
+        <h2 class="text-4xl lg:text-5xl font-montserrat text-white leading-tight">
+          Whoop Go!<br/>
+          Partnerships Made Easy.
+        </h2>
+        <p class="text-xl lg:text-2xl text-white font-montserrat leading-relaxed">
+          We want everyone to win with Whoop Go, so we offer different ways to partner that deliver great eSIM options that add value to your customers and new revenue streams for your business.
+        </p>
+      </div>
+
+      <!-- Image - Order changes on mobile -->
+      <div class="order-1 md:order-2">
+        <img 
+          src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/partners_whoopgosection.svg" 
+          alt="Partnership" 
+          class="w-full h-full template-image "
+          
+        />
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+
+
+
+
+
+<!-- White Label Section -->
+<section class="w-full py-20" style="background-color: #3276B6;">
+  <div class="container mx-auto px-4 lg:px-16">
+    <!-- Grid for three columns -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center text-white mb-16">
+      
+      <!-- White-Label API Partner -->
+      <div class="flex flex-col items-center space-y-6">
+        <h3 class="text-4xl font-montserrat">
+          White-Label API<br/>Partner
+        </h3>
+        <p class="text-xl font-montserrat">
+          You have customers and want to sell Whoop eSIMs under your brand or co-branded with us
+        </p>
+      </div>
+
+      <!-- Distributor -->
+      <div class="flex flex-col items-center space-y-6">
+        <h3 class="text-4xl font-montserrat">
+          Distributor
+        </h3>
+        <p class="text-xl font-montserrat">
+          You want to resell our eSIMs through your business using the Whoop Go brand.
+        </p>
+      </div>
+
+      <!-- Whoop Go! for Business -->
+      <div class="flex flex-col items-center space-y-6">
+        <h3 class="text-4xl font-montserrat">
+          Whoop Go! for<br/>Business
+        </h3>
+        <p class="text-xl font-montserrat">
+          You need to keep your team connected while they travel with volume plans that make sense
+        </p>
+      </div>
+    </div>
+
+    <!-- Partnership Question -->
+    <div class="text-center text-white space-y-8">
+      <h2 class="text-5xl font-montserrat">
+        Have another partnership idea?
+      </h2>
+
+      
+      
+      <!-- Let's Talk Button with Phone Icon -->
+      <div class="flex items-center justify-center">
+  <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" 
+       alt="Phone" 
+       class="w-12 h-12 template-image  -mr-1" /> 
+  <button class="px-8 py-1  text-xl font-montserrat rounded-r-full" 
+          style="background-color: #E16D38;">
+    Let's Talk
+  </button>
+</div>
+
+
+    </div>
+  </div>
+</section>
+
+
+
+
+
+
+
+
+ <!-- #1 Reason-->
+
+<section class="relative bg-cover" style="background-image: url('https://s3-alpha-sig.figma.com/img/51b8/b073/990ec477f93c1ac329a42c17d9e1fb25?Expires=1736121600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ph41v8Ru~TB5wbP2i9HiHpnIdwc3k05X~BJ7EfH8Mmx-Z8JWpW4f3fBZJSO0JoFrXxWWu~wQHkwfru7NHcpiEbv8rXY~fXLTQnYkv6vtbQLu22ItUUjb1rHhmk83Ti6IZcaRs8voVl3Lk3vkm8c7XSkluD9EwOms5pIaSEdLIIY0yPTql3r~YY9B1~yfvASgSPxzKtwXWCPe0KuRpYvMysMgmQ2vBqXem-1rldcS2JZ0EdlKwkPZ5Ct0o~53JVJKJFReVm36NB3hsuy0HjnMJKtjMDh0fpEm7A3HBTBkqYvecoR~5gZDdd6yGxfp5wfTabwH3DOhHtWMUibOWWeYuA__'); height:560px;">
+
+<!-- blue Banner with Text -->
+<div class="absolute inset-0 flex items-center">
+  <div class="w-full  py-14 mt-12" style="background-color:rgba(225, 109, 56, 0.8); ">
+    <div class="container mx-auto px-16">
+      <h2 class="text-5xl text-white font-montserrat leading-tight text-center">
+          The #1 Reason Travelers Use eSIM?  To <br/>
+         save money!
+        </h2>
+    
+    </div>
+  </div>
+</div>
+
+</section>
+
+
+
+
+
+
+<!-- Data for Every Destination Section -->
+<section class="w-full py-20" style="background-color:rgba(241, 152, 111, 1);">
+  <div class="container mx-auto px-4 lg:px-16">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      
+      <!-- Left Side - Text -->
+      <div class="space-y-6">
+        <h2 class="text-4xl lg:text-5xl text-white font-montserrat leading-tight">
+          Data for Every<br/>
+          Destination. Partner with<br/>
+          Whoop Go! Today
+        </h2>
+      </div>
+
+      <!-- Right Side - Form -->
+      <div class="rounded-lg p-8" style="background-color:rgb(244,173,141);">
+        <form class="space-y-4">
+          <!-- Name Fields Row -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input 
+              type="text" 
+              placeholder="First Name" 
+              class="w-full px-4 py-3 rounded-lg bg-white text-gray-700 font-montserrat"
+            />
+            <input 
+              type="text" 
+              placeholder="Last Name" 
+              class="w-full px-4 py-3 rounded-lg bg-white text-gray-700 font-montserrat"
+            />
+          </div>
+
+          <!-- Company Name -->
+          <input 
+            type="text" 
+            placeholder="Company name" 
+            class="w-full px-4 py-3 rounded-lg bg-white text-gray-700 font-montserrat"
+          />
+
+          <!-- Email -->
+          <input 
+            type="email" 
+            placeholder="Email" 
+            class="w-full px-4 py-3 rounded-lg bg-white text-gray-700 font-montserrat"
+          />
+
+          <!-- Phone Number -->
+          <input 
+            type="tel" 
+            placeholder="Phone Number" 
+            class="w-full px-4 py-3 rounded-lg bg-white text-gray-700 font-montserrat"
+          />
+
+          <!-- Submit Button -->
+          <button 
+            type="submit" 
+            class="w-full py-3 rounded-full text-white text-xl font-montserrat mt-6"
+            style="background-color: #E16D38;"
+          >
+            Let's Talk
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+
+
+
+ 
+ <!-- Footer-->
+    <footer class="w-[1440px] h-[279px] flex-shrink-0 bg-white px-16 py-12">
+        <div class="flex justify-between items-start">
+          <!-- Left Column -->
+          <div class="flex flex-col space-y-4 ">
+        <a href="#" class="font-montserrat text-[18px]  leading-[24px] text-black ">Plans</a>
+       <a href="#" class="font-montserrat text-[18px]  leading-[24px] text-black ">How to Use</a>
+       <a href="#" class="font-montserrat text-[18px]  leading-[24px] text-black ">Contact Us</a>
+       <a href="#" class="font-montserrat text-[18px]  leading-[24px] text-black ">Whoop for Partners</a>
+       </div>
+
+          <!-- Middle Section -->
+          <div class="flex flex-col items-center space-y-6 mt-12">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo Logo" class="template-image w-68 h-20" />
+
+            <div class="flex space-x-4">
+         <a href="#" class="font-montserrat text-[18px]  text-gray-400 ">Privacy Policy</a>
+        <a href="#" class="font-montserrat text-[18px]  text-gray-400">Terms & Conditions</a>
+        <a href="#" class="font-montserrat text-[18px]  text-gray-400">Cookie Policy</a>
+        </div>
+
+          </div>
+
+          <!-- Right Section - Social Icons Grid -->
+          <div class="grid grid-cols-4 gap-4">
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/TwitterWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/LinkedinWhoopgo.svg" alt="LinkedIn" class="w-12 h-12 template-image" />
+            </a>
+             <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/TwitterWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/LinkedinWhoopgo.svg" alt="WhatsApp" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhatsappWhoopgo.svg" alt="Facebook" class="w-12 h-12 template-image" />
+            </a>
+
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhatsappWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" class="w-12 h-12 template-image" />
+            </a>
+          </div>
+        </div>
+      </footer>
+      
+    </div>
+  `,
+  // attributes: {
+  //   class: 'whoopgo-template',
+  //   'data-gjs-type': 'whoopgo-website',
+  //   'data-template-version': '1.0.0'
+  // }
+  attributes: { class: 'fa fa-file-o' }
+}

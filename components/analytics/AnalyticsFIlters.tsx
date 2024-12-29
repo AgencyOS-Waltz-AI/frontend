@@ -10,6 +10,7 @@ import { LandingPage } from '@prisma/client'
 import { analyticsType } from '@/context/analytics-context/types'
 import { analyticsPeriodFilterStates } from '@/utils/constants'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+// import { SlidersHorizontal } from 'lucide-react'
 
 interface IAnalyticsFilters {
   hideFilters: boolean
@@ -44,7 +45,41 @@ const AnalyticsFIlters = ({
         graphType: analyticsType,
         filters: { period: value }
       }
-    if (analyticsType === 'userBehaviourAnalysis')
+    if (analyticsType === 'userBehaviourAnalysis') {
+      payload = {
+        graphType: analyticsType,
+        filters: { period: value }
+      }
+      analyticsDispatch({
+        type: 'UPDATE_FILTERS',
+        payload: {
+          graphType: 'userBehaviourAnalysisHoverEngagement',
+          filters: { period: value }
+        }
+      })
+      analyticsDispatch({
+        type: 'UPDATE_FILTERS',
+        payload: {
+          graphType: 'userBehaviourAnalysisHeatmap',
+          filters: { period: value }
+        }
+      })
+      analyticsDispatch({
+        type: 'UPDATE_FILTERS',
+        payload: {
+          graphType: 'userBehaviourAnalysisTimeOnPage',
+          filters: { period: value }
+        }
+      })
+      analyticsDispatch({
+        type: 'UPDATE_FILTERS',
+        payload: {
+          graphType: 'userBehaviourAnalysisScrollDepth',
+          filters: { period: value }
+        }
+      })
+    }
+    if (analyticsType === 'predictive_modeling')
       payload = {
         graphType: analyticsType,
         filters: { period: value }

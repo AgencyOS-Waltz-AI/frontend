@@ -1,24 +1,134 @@
 'use client'
 import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
+import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
+import HeatmapGraph from '@/components/analytics/user-behaviour/HeatmapGraph'
+import HoverEngagementGraph from '@/components/analytics/user-behaviour/HoverEngagementGraph'
+import ScrollDepthGraph from '@/components/analytics/user-behaviour/ScrollDepthGraph'
+import TimeOnPageGraph from '@/components/analytics/user-behaviour/TimeOnPageGraph'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchUserBehaviourAnalytics from '@/hooks/business-logic-hooks/useFetchUserBehaviourAnalytics'
-import { clickStramPredictionData } from '@/utils/constants'
+import { userBehaviourPredictionData } from '@/utils/constants'
+import { ApexOptions } from 'apexcharts'
 import { Loader } from 'lucide-react'
 import React from 'react'
 
 const AnalyticsUserBehaviourDetailPage = () => {
   const { analyticsState } = useAnalytics()
 
-  const { landingPages, selectedLandingPageId } = analyticsState
+  const { landingPages, selectedLandingPageId, analytics } = analyticsState
+  const { userBehaviourAnalysisScrollDepth } = analytics
+  const { userBehaviourScrollDepthData } = userBehaviourAnalysisScrollDepth
 
   const { handleSelectedlandingPageIdChange } = useFetchUserBehaviourAnalytics()
+  const scrollDepthChartData = {
+    series: [
+      {
+        name: 'Mobile',
+        data:
+          userBehaviourScrollDepthData?.daily_data?.mobile?.data.map(
+            item => item.scroll_depth
+          ) || []
+      },
+      {
+        name: 'Tablet',
+        data:
+          userBehaviourScrollDepthData?.daily_data?.tablet?.data.map(
+            item => item.scroll_depth
+          ) || []
+      },
+      {
+        name: 'Desktop',
+        data:
+          userBehaviourScrollDepthData?.daily_data?.desktop?.data.map(
+            item => item.scroll_depth
+          ) || []
+      }
+    ],
+    options: {
+      chart: {
+        type: 'bar',
+        toolbar: { show: false }
+      },
+      colors: ['#EAF0FF', '#C5D5FF', '#2E6CFF'],
+      plotOptions: {
+        bar: {
+          horizontal: false,
+          columnWidth: '50%'
+        }
+      },
+      dataLabels: { enabled: false },
+      xaxis: {
+        categories:
+          userBehaviourScrollDepthData?.daily_data?.desktop?.data.map(item =>
+            item?.day.slice(0, 3)
+          ) || [],
+        title: { text: 'Days of the Week' }
+      },
+      yaxis: {
+        title: { text: 'Scroll Depth (in %)' },
+        min: 0,
+        max: 100
+      },
+      legend: { position: 'bottom' }
+    } as ApexOptions
+  }
+  const apexChartData = {
+    series: [
+      {
+        name: 'Mobile',
+        data: [1.2, 2.4, 1.6, 2.0, 1.5, 2.1, 1.7]
+      },
+      {
+        name: 'Tablet',
+        data: [0.8, 1.2, 1.0, 1.1, 0.9, 1.3, 1.1]
+      },
+      {
+        name: 'Desktop',
+        data: [1.0, 1.5, 1.2, 1.4, 1.3, 1.8, 1.4]
+      }
+    ],
+    options: {
+      chart: {
+        type: 'bar',
+        toolbar: {
+          show: false
+        }
+      },
+      colors: ['#EAF0FF', '#C5D5FF', '#2E6CFF'],
+      plotOptions: {
+        bar: {
+          horizontal: false,
+          columnWidth: '50%'
+        }
+      },
+      dataLabels: {
+        enabled: false
+      },
+      xaxis: {
+        categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        title: {
+          text: 'Days of the Week'
+        }
+      },
+      yaxis: {
+        title: {
+          text: 'Scroll Depth (in %)'
+        },
+        min: 0,
+        max: 2.5
+      },
+      legend: {
+        position: 'bottom'
+      }
+    } as ApexOptions
+  }
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
       <div>
         <AnalyticsHeader
-          heading='User Behaviour'
+          heading='User Behaviour Analysis'
           isFetching={landingPages.isFetching}
           selectedLandingPageId={selectedLandingPageId}
           handleSelectedlandingPageIdChange={() => {}}
@@ -32,14 +142,20 @@ const AnalyticsUserBehaviourDetailPage = () => {
   }
 
   return (
-    <div className='flex-1'>
-      <AnalyticsHeader
-        heading='User Behaviour'
-        isFetching={landingPages.isFetching}
-        selectedLandingPageId={selectedLandingPageId}
-        handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
-        landingPages={landingPages.pages}
-      />
+    <div className='flex-1 py-6'>
+      <div className='mx-5'>
+        <AnalyticsHeaderInternal
+          analyticsType='userBehaviourAnalysis'
+          heading='User Behaviour Analysis'
+          isFetching={landingPages.isFetching}
+          selectedLandingPageId={selectedLandingPageId}
+          handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
+          landingPages={landingPages.pages}
+          isUserBehaviourFilter={true}
+          showFilterButton={true}
+
+        />
+      </div>
 
       {landingPages.isFetching ? (
         <div className='my-8 text-center'>
@@ -47,8 +163,41 @@ const AnalyticsUserBehaviourDetailPage = () => {
           <Loader className='mx-auto animate-spin' />
         </div>
       ) : (
-        <div className=''>
-          <AiPrediction data={clickStramPredictionData} />
+        <div className='mx-5'>
+          <div className='grid grid-cols-2 gap-8'>
+            {/* Row 1: Heatmap */}
+            <HeatmapGraph
+              identifier='heat_map'
+              iframes={analytics.iframe_urls}
+            />
+
+            {/* Row 2: Time on Page */}
+            <TimeOnPageGraph />
+          </div>
+
+          <div className='mt-8 grid grid-cols-1 gap-8'>
+            <ScrollDepthGraph
+              apexChartData={scrollDepthChartData}
+              isFetching={userBehaviourAnalysisScrollDepth?.isFetching}
+              cumulativeData={userBehaviourScrollDepthData?.cumulative_data}
+            />
+          </div>
+          <div className='mt-8 grid grid-cols-1 gap-8'>
+            <HoverEngagementGraph
+              identifier='heat_map'
+              iframes={analytics.iframe_urls}
+            />
+          </div>
+          <div className='my-8'>
+            <AiPrediction
+              data={userBehaviourPredictionData}
+              isClickStream={true}
+            />
+            <ScrollDepthGraph
+              IsAiPredictionPart={true}
+              apexChartData={apexChartData}
+            />
+          </div>
         </div>
       )}
     </div>

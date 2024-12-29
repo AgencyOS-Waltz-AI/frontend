@@ -117,21 +117,23 @@ export default function loadComponents(
             height: 100%;
             object-fit: cover;
           }
-          .swiper-pagination.swiper-pagination {
+          /* Increased specificity for pagination */
+          .swiper .swiper-pagination.swiper-pagination-bullets {
             position: absolute;
             right: 16.3rem;
             left: auto;
             width: auto;
             bottom: 48px;
+            z-index: 10;
           }
-          .swiper-pagination-bullet {
+          .swiper .swiper-pagination-bullet.swiper-pagination-bullet {
             background: #FFFFFF;
             opacity: 0.7;
             margin: 0 4px;
             width: 12px;
             height: 12px;
           }
-          .swiper-pagination-bullet-active {
+          .swiper .swiper-pagination-bullet.swiper-pagination-bullet-active {
             opacity: 1;
             background: #E16D38;
           }
@@ -143,7 +145,8 @@ export default function loadComponents(
             centeredSlides: true,
             // loop: true,
             autoplay: {
-              delay: 2500,
+              // delay: 2500,
+              delay: 50000,
               disableOnInteraction: false
             },
             pagination: {

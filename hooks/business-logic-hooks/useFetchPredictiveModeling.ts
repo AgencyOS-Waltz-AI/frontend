@@ -6,13 +6,12 @@ import { useCallback, useEffect } from 'react'
 
 const useFetchPredictiveModeling = () => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
-  const { selectedLandingPageId, landingPages } = analyticsState
+  const { selectedLandingPageId, landingPages, analytics } = analyticsState
   const supabase = createClient()
 
   const selectedLandingPage = landingPages.pages.find(
     landingpage => landingpage.landingPageId === selectedLandingPageId
   )
-  console.log(selectedLandingPage)
 
   const handleSelectedlandingPageIdChange = (selectedLandingPageId: string) => {
     analyticsDispatch({
@@ -24,30 +23,60 @@ const useFetchPredictiveModeling = () => {
   const fetchLandings = useCallback(async () => {
     const { data: user } = await supabase.auth.getUser()
     const landings = await getAllLandings(user.user?.email || '')
-    if (landings.length > 0)
+    if (landings.length > 0) {
       analyticsDispatch({
         type: 'SELECT_LANDING_PAGE',
         payload: { selectedLandingpageId: landings[0].landingPageId }
       })
+    }
     analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
-  }, [supabase.auth])
+  }, [analyticsDispatch, supabase.auth])
 
-  const fetchPredictiveModeling = async () => {
-    const data = await getPredictiveModeling()
-    if (data !== null) {
+  async function fetchPredictiveModeling() {
+    // const getPeriodDays = (period: string) => {
+    //   switch (period) {
+    //     case 'last7':
+    //     case 'last 7 days':
+    //       return 7
+    //     case 'last30':
+    //     case 'last month':
+    //       return 30
+    //     default:
+    //       return 30
+    //   }
+    // }
+
+    // const days = getPeriodDays(analytics.predictive_modeling.filters.period)
+
+    const response = await getPredictiveModeling({
+      // site_id: selectedLandingPage?.siteId || -1,
+      // ...analytics.predictive_modeling.filters,
+      // date_range: days,
+      // forecast_days: days
+      site_id: selectedLandingPage?.siteId || -1,
+      kpi: analytics.predictive_modeling.filters.kpi || 'nb_visits',
+      forecast_days: 30,
+      date_range: 'last30',
+      region: '',
+      device_type:
+        analytics.predictive_modeling.filters.device_type || 'desktop',
+      traffic_source:
+        analytics.predictive_modeling.filters.traffic_source || 'direct',
+      location_type: analytics.predictive_modeling.filters.location_type || '',
+      locations: analytics.predictive_modeling.filters.locations || [],
+      period: analytics.predictive_modeling.filters.period
+    })
+    console.log('predictive modeling response', response)
+
+    if (response !== null) {
       analyticsDispatch({
         type: 'SET_PREDICTIVE_MODELING_DATA',
-        payload: data
+        payload: response
       })
     } else {
       analyticsDispatch({
         type: 'SET_PREDICTIVE_MODELING_DATA',
-        payload: {
-          forecast_days: 0,
-          last_trained: '',
-          metric: '',
-          predictions: []
-        }
+        payload: null
       })
     }
   }
@@ -56,15 +85,91 @@ const useFetchPredictiveModeling = () => {
     if (!landingPages.isFetched) {
       fetchLandings()
     }
-  }, [fetchLandings])
+  }, [fetchLandings, landingPages.isFetched])
 
   useEffect(() => {
     if (selectedLandingPageId) {
       fetchPredictiveModeling()
     }
-  }, [selectedLandingPageId])
+  }, [analytics.predictive_modeling.filters, selectedLandingPageId])
 
   return { handleSelectedlandingPageIdChange }
 }
 
 export default useFetchPredictiveModeling
+// import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+// import { getAllLandings } from '@/lib/queries'
+// import { getPredictiveModeling } from '@/lib/services'
+// import { createClient } from '@/utils/supabase/client'
+// import { useCallback, useEffect } from 'react'
+
+// const useFetchPredictiveModeling = () => {
+//   const { analyticsState, analyticsDispatch } = useAnalytics()
+//   const { selectedLandingPageId, landingPages } = analyticsState
+//   const supabase = createClient()
+
+//   const selectedLandingPage = landingPages.pages.find(
+//     landingpage => landingpage.landingPageId === selectedLandingPageId
+//   )
+//   console.log(selectedLandingPage)
+
+//   const handleSelectedlandingPageIdChange = (selectedLandingPageId: string) => {
+//     analyticsDispatch({
+//       type: 'SELECT_LANDING_PAGE',
+//       payload: { selectedLandingpageId: selectedLandingPageId }
+//     })
+//   }
+
+//   const fetchLandings = useCallback(async () => {
+//     const { data: user } = await supabase.auth.getUser()
+//     const landings = await getAllLandings(user.user?.email || '')
+//     if (landings.length > 0)
+//       analyticsDispatch({
+//         type: 'SELECT_LANDING_PAGE',
+//         payload: { selectedLandingpageId: landings[0].landingPageId }
+//       })
+//     analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
+//   }, [supabase.auth])
+
+//   const fetchPredictiveModeling = async () => {
+//     const data = await getPredictiveModeling({
+//       site_id: selectedLandingPage?.siteId || -1,
+//       kpi: 'nb_visits',
+//       forecast_days: 15,
+//       date_range: 15,
+//       region: ''
+//     })
+//     if (data !== null) {
+//       analyticsDispatch({
+//         type: 'SET_PREDICTIVE_MODELING_DATA',
+//         payload: data
+//       })
+//     } else {
+//       analyticsDispatch({
+//         type: 'SET_PREDICTIVE_MODELING_DATA',
+//         payload: {
+//           forecast_days: 0,
+//           last_trained: '',
+//           metric: '',
+//           predictions: []
+//         }
+//       })
+//     }
+//   }
+
+//   useEffect(() => {
+//     if (!landingPages.isFetched) {
+//       fetchLandings()
+//     }
+//   }, [fetchLandings])
+
+//   useEffect(() => {
+//     if (selectedLandingPageId) {
+//       fetchPredictiveModeling()
+//     }
+//   }, [selectedLandingPageId])
+
+//   return { handleSelectedlandingPageIdChange }
+// }
+
+// export default useFetchPredictiveModeling

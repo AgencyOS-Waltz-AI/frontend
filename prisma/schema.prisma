@@ -123,7 +123,6 @@ model Tag {
   updatedAt    DateTime   @updatedAt
   subAccountId String
   SubAccount   SubAccount @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
-  Ticket       Ticket[]   @relation("TagToTicket")
 
   @@index([subAccountId])
 }
@@ -167,7 +166,6 @@ model Ticket {
   Assigned       User?    @relation(fields: [assignedUserId], references: [userId])
   Customer       Contact? @relation(fields: [customerId], references: [id])
   Lane           Lane     @relation(fields: [laneId], references: [id], onDelete: Cascade)
-  Tags           Tag[]    @relation("TagToTicket")
 
   @@index([laneId])
   @@index([customerId])
@@ -293,23 +291,24 @@ model PaymentTransaction {
 }
 
 model LandingPage {
-  landingPageId String   @id @default("fe057e4a-0956-48b4-9f30-953595f5f9bb")
-  name          String   @default("whoop")
-  url           String   @default("")
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  landingId     String
-  order         Int
-  previewImage  String?
-  visits        Int      @default(0)
-  aiContentJson Json?    @default("{}")
-  aiEnhanced    Boolean? @default(false)
-  siteId        Int
-  utmParams     String?
-  content       Json?
-  siteHsrId     Int      @default(-1)
-  Landing       Landing  @relation(fields: [landingId], references: [id], onDelete: Cascade)
-  Page          Page[]
+  landingPageId    String   @id @default("fe057e4a-0956-48b4-9f30-953595f5f9bb")
+  name             String   @default("whoop")
+  url              String   @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  landingId        String
+  order            Int
+  previewImage     String?
+  visits           Int      @default(0)
+  aiContentJson    Json?    @default("{}")
+  aiEnhanced       Boolean? @default(false)
+  siteId           Int
+  utmParams        String?
+  content          Json?
+  siteHsrId        Int      @default(-1)
+  createdResources Json?
+  Landing          Landing  @relation(fields: [landingId], references: [id], onDelete: Cascade)
+  Page             Page[]
 
   @@index([landingId])
 }

@@ -1,9 +1,19 @@
 import {
   type CountryRegionalMapData,
+  ResponseClickStreams,
   ResponseDropDownAnalysis,
+<<<<<<< HEAD
+  ResponseRegionalMapData,
+  ResponseUserBehaviourAnalysis,
+  ResponseUserBehaviourHeatmap,
+  ResponseUserBehaviourHoverEngagement,
+  ResponseUserBehaviourTimeOnPage,
+  ResponseUserBehaviourScrollDepth
+=======
   ResponsePredictiveModeling,
   ResponseRegionalMapData,
   ResponseUserBehaviourAnalysis
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 } from '@/lib/services'
 import { LandingPage } from '@prisma/client'
 import { Chart } from 'chart.js'
@@ -32,10 +42,12 @@ export interface AnalyticsState {
       isFetching: boolean
       filters: SpeedPerformanceFilter
       data: Graph[]
+      cumulativeData: ImpactOnUserEngagementCumulativeData | null
     }
     clickStream: {
       isFetching: boolean
       clickStramData: ClickStreamData[]
+      clickStreamAnalyticData: ResponseClickStreams
       filters: ClickStreamFilter
     }
     userBehaviourAnalysis: {
@@ -43,14 +55,36 @@ export interface AnalyticsState {
       userBehaviourAnalysisData: ResponseUserBehaviourAnalysis[]
       filters: UserBehaviorAnalysisFilter
     }
+    userBehaviourAnalysisTimeOnPage: {
+      isFetching: boolean
+      filters: UserBehaviorAnalysisTimeOnPageFilter
+      userBehaviourTimeOnPageData: ResponseUserBehaviourTimeOnPage
+    }
+    userBehaviourAnalysisHoverEngagement: {
+      isFetching: boolean
+      filters: UserBehaviorAnalysisHoverEngagementFilter
+      userBehaviourHoverEngagementData: ResponseUserBehaviourHoverEngagement
+    }
+    userBehaviourAnalysisHeatmap: {
+      isFetching: boolean
+      filters: UserBehaviorAnalysisHeatmapFilter
+      userBehaviourHeatmapData: ResponseUserBehaviourHeatmap
+    }
+    userBehaviourAnalysisScrollDepth: {
+      isFetching: boolean
+      filters: UserBehaviorAnalysisScrollDepthFilter
+      userBehaviourScrollDepthData: ResponseUserBehaviourScrollDepth
+    }
     dropDownAnalysis: {
       isFetching: boolean
       dropDownAnalysisData: ResponseDropDownAnalysis[]
       filters: dropDownAnalysisFilter
     }
-    predictiveModeling: {
+    predictive_modeling: PredictiveModelingState
+    reginalMap: {
       isFetching: boolean
-      predictiveModelingData: ResponsePredictiveModeling
+      RegionalMapData: ResponseRegionalMapData[]
+      filters: RegionalMapFilter
     }
     reginalMap: {
       isFetching: boolean
@@ -101,8 +135,17 @@ export interface DatewiseData {
   date: string
 }
 
+// Add new interface for cumulative data for impact on user engagement
+export interface ImpactOnUserEngagementCumulativeData {
+  good_time_string: string
+  average_time_string: string
+  bad_time_string: string
+  good_time: number
+  bad_time: number
+}
+
 export interface Graph {
-  exit_rate: string
+  bounce_rate: string
   avg_time_on_page: number
 }
 
@@ -115,6 +158,16 @@ export interface ClickStreamData {
   label: string
   dimensions: ClickStreamDimension[]
   clickCount: number
+}
+
+export interface Prediction {
+  date: string
+  value: number
+}
+
+export interface RegionalPrediction {
+  region: string
+  predictions: Prediction[]
 }
 
 export enum device_type {
@@ -137,6 +190,7 @@ export interface ClickStreamFilter {
   filter_limit: number
   period: string
   type: string
+  device_type?: device_type
 }
 
 export interface dropDownAnalysisFilter {
@@ -150,13 +204,22 @@ export interface dropDownAnalysisFilter {
 
 export interface RegionalMapFilter {
   period: string
+<<<<<<< HEAD
+  device_type: device_type
+=======
   device_type: string
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
   user_segment: string
   location_type: string
   location: string
 }
 
 export type UserBehaviorAnalysisFilter = SpeedPerformanceFilter
+export type UserBehaviorAnalysisTimeOnPageFilter = UserBehaviorAnalysisFilter
+export type UserBehaviorAnalysisHoverEngagementFilter =
+  UserBehaviorAnalysisFilter
+export type UserBehaviorAnalysisHeatmapFilter = UserBehaviorAnalysisFilter
+export type UserBehaviorAnalysisScrollDepthFilter = UserBehaviorAnalysisFilter
 
 export const dropDownAnalysisFilter: dropDownAnalysisFilter = {
   funnel_id: -1,
@@ -165,6 +228,68 @@ export const dropDownAnalysisFilter: dropDownAnalysisFilter = {
   traffic_source: '',
   user_segment: '',
   kpi: ''
+}
+
+export interface HistoricalDataPoint {
+  date: string
+  value: number
+}
+
+export interface PredictedDataPoint {
+  date: string
+  value: number
+}
+
+export interface PredictiveModelingResponse {
+  historical_data?: HistoricalDataPoint[]
+  predicted_data?: PredictedDataPoint[]
+}
+
+export interface PredictiveModelingFilter {
+  period: string
+  kpi: string
+  forecast_days: number
+  date_range: string
+  region: string
+  device_type: device_type
+  traffic_source: string
+  location_type: string
+  locations: string[]
+  modeling_data_type: string
+}
+
+export interface PredictiveModelingState {
+  data: PredictiveModelingResponse | null
+  isFetching: boolean
+  filters: PredictiveModelingFilter
+}
+
+// export const predictiveModelingInitialState: PredictiveModelingFilter = {
+//   device_type: device_type.desktop,
+//   traffic_source: '',
+//   location_type: '',
+//   locations: [],
+//   kpi: 'nb_visits',
+//   forecast_days: 30,
+//   date_range: 30,
+//   region: '',
+//   period: 'last month'
+// data: [forecast_days: number, date_range: number]
+export const predictiveModelingInitialState: PredictiveModelingState = {
+  data: null,
+  isFetching: false,
+  filters: {
+    period: 'last month',
+    kpi: 'nb_visits',
+    forecast_days: 30,
+    date_range: 'last30',
+    region: '',
+    device_type: device_type.desktop,
+    traffic_source: 'direct',
+    location_type: '',
+    locations: [],
+    modeling_data_type: 'predictive, historical'
+  }
 }
 
 export const speedPerformanceInitialState: SpeedPerformanceFilter = {
@@ -176,17 +301,22 @@ export const speedPerformanceInitialState: SpeedPerformanceFilter = {
 }
 
 export const clickStreamFilter: ClickStreamFilter = {
-  period: 'last month',
+  period: 'last 7 days',
   date: 'today',
   filter_limit: -1,
   expanded: 1,
-  type: 'page'
+  type: 'page',
+  device_type: device_type.desktop
 }
 
 export const userBehaviorFilterInitialState = speedPerformanceInitialState
 
 export const regionalMapFilter: RegionalMapFilter = {
+<<<<<<< HEAD
+  device_type: device_type.desktop,
+=======
   device_type: 'desktop',
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
   location: '',
   location_type: '',
   period: 'last month',
@@ -214,11 +344,28 @@ export const initialAnalyticsState: AnalyticsState = {
     impact_on_user_engagement: {
       isFetching: false,
       filters: speedPerformanceInitialState,
+      cumulativeData: null,
       data: []
     },
     clickStream: {
       isFetching: true,
       clickStramData: [],
+      clickStreamAnalyticData: {
+        'click-stream': [
+          {
+            label: '',
+            'click-dimension': [],
+            'click-count': 0
+          }
+        ],
+        'top-click-areas': [
+          {
+            label: '',
+            type: '',
+            total_clicks: 0
+          }
+        ]
+      },
       filters: clickStreamFilter
     },
     userBehaviourAnalysis: {
@@ -226,13 +373,48 @@ export const initialAnalyticsState: AnalyticsState = {
       userBehaviourAnalysisData: [],
       filters: userBehaviorFilterInitialState
     },
+    userBehaviourAnalysisHeatmap: {
+      isFetching: true,
+      filters: userBehaviorFilterInitialState,
+      userBehaviourHeatmapData: {
+        elements: []
+      }
+    },
+    userBehaviourAnalysisHoverEngagement: {
+      isFetching: true,
+      filters: userBehaviorFilterInitialState,
+      userBehaviourHoverEngagementData: {
+        nb_of_users: 0,
+        avg_duration_on_page: 0,
+        nb_of_actions: 0
+      }
+    },
+    userBehaviourAnalysisTimeOnPage: {
+      isFetching: true,
+      filters: userBehaviorFilterInitialState,
+      userBehaviourTimeOnPageData: [] as ResponseUserBehaviourTimeOnPage
+    },
+    userBehaviourAnalysisScrollDepth: {
+      isFetching: true,
+      filters: userBehaviorFilterInitialState,
+      userBehaviourScrollDepthData: {
+        cumulative_data: {},
+        daily_data: {}
+      }
+    },
     dropDownAnalysis: {
       isFetching: true,
       dropDownAnalysisData: [],
       filters: dropDownAnalysisFilter
     },
-    predictiveModeling: {
+    predictive_modeling: {
+      ...predictiveModelingInitialState,
+      isFetching: true
+    },
+    reginalMap: {
       isFetching: true,
+<<<<<<< HEAD
+=======
       predictiveModelingData: {
         forecast_days: 0,
         last_trained: '',
@@ -242,6 +424,7 @@ export const initialAnalyticsState: AnalyticsState = {
     },
     reginalMap: {
       isFetching: true,
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
       RegionalMapData: [],
       filters: regionalMapFilter
     }
@@ -277,6 +460,10 @@ export type AnalyticsAction =
             graphType: 'speed_performance'
             filters: Partial<SpeedPerformanceFilter>
           }
+        | {
+            graphType: 'impact_on_user_engagement'
+            filters: Partial<SpeedPerformanceFilter>
+          }
         | { graphType: 'clickStream'; filters: Partial<ClickStreamFilter> }
         | {
             graphType: 'userBehaviourAnalysis'
@@ -285,6 +472,26 @@ export type AnalyticsAction =
         | {
             graphType: 'dropDownAnalysis'
             filters: Partial<dropDownAnalysisFilter>
+          }
+        | {
+            graphType: 'predictive_modeling'
+            filters: Partial<PredictiveModelingFilter>
+          }
+        | {
+            graphType: 'userBehaviourAnalysisTimeOnPage'
+            filters: Partial<UserBehaviorAnalysisTimeOnPageFilter>
+          }
+        | {
+            graphType: 'userBehaviourAnalysisHoverEngagement'
+            filters: Partial<UserBehaviorAnalysisHoverEngagementFilter>
+          }
+        | {
+            graphType: 'userBehaviourAnalysisHeatmap'
+            filters: Partial<UserBehaviorAnalysisHeatmapFilter>
+          }
+        | {
+            graphType: 'userBehaviourAnalysisScrollDepth'
+            filters: Partial<UserBehaviorAnalysisScrollDepthFilter>
           }
     }
   | {
@@ -295,12 +502,41 @@ export type AnalyticsAction =
       }
     }
   | {
+      type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA'
+      payload: {
+        graph: Graph[]
+        cumulativeData: ImpactOnUserEngagementCumulativeData | null
+      }
+    }
+  | {
       type: 'SET_CLICK_STREAM_DATA'
       payload: { clickStreamData: ClickStreamData[] }
     }
   | {
+      type: 'SET_CLICK_STREAM_ANALYTICS_DATA'
+      payload: {
+        clickStreamAnalyticData: ResponseClickStreams
+      }
+    }
+  | {
       type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA'
       paylaod: ResponseUserBehaviourAnalysis[]
+    }
+  | {
+      type: 'SET_USER_BEHAVIOUR_HOVER_ENGAGEMENT_DATA'
+      paylaod: ResponseUserBehaviourHoverEngagement
+    }
+  | {
+      type: 'SET_USER_BEHAVIOUR_HEATMAP_DATA'
+      payload: ResponseUserBehaviourHeatmap
+    }
+  | {
+      type: 'SET_USER_BEHAVIOUR_TIME_ON_PAGE_DATA'
+      payload: ResponseUserBehaviourTimeOnPage
+    }
+  | {
+      type: 'SET_USER_BEHAVIOUR_SCROLL_DEPTH_DATA'
+      payload: ResponseUserBehaviourScrollDepth
     }
   | {
       type: 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA'
@@ -316,8 +552,30 @@ export type AnalyticsAction =
     }
   | {
       type: 'SET_PREDICTIVE_MODELING_DATA'
-      payload: ResponsePredictiveModeling
+      payload: PredictiveModelingResponse | null
     }
+  | {
+      type: 'UPDATE_FILTERS_FOR_ALL'
+      payload:
+        | Partial<SpeedPerformanceFilter>
+        | Partial<UserBehaviorAnalysisFilter>
+        | Partial<ClickStreamFilter>
+        | Partial<dropDownAnalysisFilter>
+        | Partial<PredictiveModelingFilter>
+        | Partial<UserBehaviorAnalysisTimeOnPageFilter>
+        | Partial<UserBehaviorAnalysisHoverEngagementFilter>
+        | Partial<UserBehaviorAnalysisHeatmapFilter>
+        | Partial<UserBehaviorAnalysisScrollDepthFilter>
+    }
+  | {
+      type: 'CLEAR_FILTERS_FOR_ALL'
+    }
+  | {
+      type: 'SET_REGIONAL_MAP_DATA'
+      payload: ResponseRegionalMapData[]
+    }
+<<<<<<< HEAD
+=======
   | {
       type: 'UPDATE_FILTERS_FOR_ALL'
       payload:
@@ -334,12 +592,18 @@ export type AnalyticsAction =
       payload: ResponseRegionalMapData[]
     }
   | { type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA'; payload: Graph[] }
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 
 export type analyticsType =
   | 'speed_performance'
   | 'clickStream'
   | 'userBehaviourAnalysis'
   | 'dropDownAnalysis'
+  | 'predictive_modeling'
+  | 'userBehaviourAnalysisTimeOnPage'
+  | 'userBehaviourAnalysisHoverEngagement'
+  | 'userBehaviourAnalysisHeatmap'
+  | 'userBehaviourAnalysisScrollDepth'
 
 export const formatSpeedperformanceData = (
   speed_performance: {
@@ -682,27 +946,22 @@ export const formatUserBehaviorAnalysis = (
 
 export const formatImpactOnEngagementData = (impact_on_user_engagement: {
   data: Graph[]
-  isFetching: boolean
   filters: SpeedPerformanceFilter
+  cumulativeData: ImpactOnUserEngagementCumulativeData | null
 }) => {
-  const { data = [], filters } = impact_on_user_engagement
+  const { data = [], filters, cumulativeData } = impact_on_user_engagement
   const safeData = Array.isArray(data) ? data : []
 
-  // Determine location display text
-  const getLocationText = () => {
-    if (filters.locations?.length) {
-      return filters.locations.join(', ')
-    }
-    return 'World Wide'
-  }
-
   // Calculate max time from data for x-axis (convert to minutes)
-  const maxTimeInSeconds = Math.max(
-    ...safeData.map(item => item.avg_time_on_page)
-  )
-  const maxTimeInMinutes = maxTimeInSeconds / 60
-  // Round up to nearest multiple of 0.5 minutes
-  const roundedMaxMinutes = Math.ceil(maxTimeInMinutes / 0.5) * 0.5
+  // const maxTimeInSeconds = Math.max(
+  //   ...safeData.map(item => item.avg_time_on_page)
+  // )
+  // const maxTimeInMinutes = maxTimeInSeconds / 60
+  // // Round up to nearest multiple of 0.5 minutes
+  // const roundedMaxMinutes = Math.ceil(maxTimeInMinutes / 0.5) * 0.5
+  // Get time values from cumulative data or use defaults
+  const goodTime = cumulativeData?.good_time || 2
+  const badTime = cumulativeData?.bad_time || 4
 
   const series = [
     {
@@ -710,7 +969,7 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
       data: safeData.map(item => ({
         x: item.avg_time_on_page / 60, // Convert to minutes for display
         originalSeconds: item.avg_time_on_page, // Keep original seconds for tooltip
-        y: item.exit_rate ? parseFloat(item.exit_rate.replace('%', '')) : 0
+        y: item.bounce_rate ? parseFloat(item.bounce_rate.replace('%', '')) : 0
       }))
     }
   ]
@@ -718,7 +977,7 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
   const options: ApexOptions = {
     chart: {
       type: 'scatter',
-      height: 350,
+      // height: 350,
       zoom: {
         // enabled: true,
         // type: 'xy'
@@ -736,27 +995,29 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
       strokeWidth: 0
     },
     grid: {
+      padding: {
+        top: 0,
+        right: 20,
+        bottom: 0,
+        left: 20
+      },
       xaxis: {
         lines: {
-          show: true
+          show: false
         }
       },
       yaxis: {
         lines: {
           show: true
         }
-      },
-      padding: {
-        top: 0,
-        right: 20,
-        bottom: 0,
-        left: 20
       }
     },
     xaxis: {
       min: 0,
-      max: roundedMaxMinutes,
-      tickAmount: roundedMaxMinutes * 2 + 1, // To get intervals of 0.5
+      // max: roundedMaxMinutes,
+      // tickAmount: roundedMaxMinutes * 2 + 1, // To get intervals of 0.5
+      max: badTime / 60,
+      tickAmount: (badTime / 60) * 2 + 1, // To get intervals of 0.5
       title: {
         text: 'Average Load Time',
         style: {
@@ -789,24 +1050,443 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
       }
     },
     tooltip: {
-      custom: function ({ seriesIndex, dataPointIndex, w }) {
-        const data = w.config.series[seriesIndex].data[dataPointIndex]
-        return `
-           <div class="p-2">
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-bold">${getLocationText()}</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <div style="width: 8px; height: 8px; border-radius: 50%; background-color: #9B56FE; display: inline-block;"></div>
-                <span>Drop off rate <span class="font-bold">${data.y}% at ${data.originalSeconds}s</span></span>
-              </div>
-            </div>
-          </div>
-        `
+      shared: false,
+      intersect: true,
+      x: {
+        show: true,
+        formatter: () =>
+          filters.locations?.length
+            ? filters.locations.join(', ')
+            : 'World Wide'
+      },
+      y: {
+        title: {
+          formatter: () => 'Drop off rate:'
+        },
+        formatter: (value, { seriesIndex, dataPointIndex, w }) => {
+          const data = w.globals.initialSeries[seriesIndex].data[dataPointIndex]
+          return `${value}% at ${data.originalSeconds}s`
+        }
       }
+    },
+    annotations: {
+      xaxis: [
+        {
+          x: 0,
+          x2: goodTime / 60, // Convert to minutes
+          fillColor: 'rgba(29, 177, 24, 0.06)', // Green for good
+          opacity: 1,
+          borderColor: '#1DB118',
+          label: {
+            text: 'Good',
+            borderColor: 'none',
+            style: {
+              background: 'transparent'
+            }
+          }
+        },
+        {
+          x: goodTime / 60,
+          x2: badTime / 60,
+          fillColor: 'rgba(174, 177, 24, 0.06)', // Yellow for average
+          opacity: 1,
+          borderColor: '#1DB118',
+          label: {
+            text: 'Average',
+            borderColor: 'none',
+            style: {
+              background: 'transparent'
+            }
+          }
+        },
+        {
+          x: badTime / 60,
+          x2: Math.max(...safeData.map(item => item.avg_time_on_page)) / 60,
+          fillColor: 'rgba(255, 222, 215, 0.35)', // Red for bad
+          opacity: 1,
+          borderColor: '#1DB118',
+          label: {
+            text: 'Bad',
+            borderColor: 'none',
+            style: {
+              background: 'transparent'
+            }
+          }
+        }
+      ]
     }
   }
 
   return { series, options }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const REGION_STYLES = {
+  Europe: {
+    lineColor: '#2E6CFF',
+    gradientFrom: 'rgba(46, 108, 255, 0.45)',
+    gradientTo: 'rgba(46, 108, 255, 0.05)',
+    dashArray: 0
+  },
+  Asia: {
+    lineColor: '#EB56FE',
+    gradientFrom: 'rgba(235, 86, 254, 0.45)',
+    gradientTo: 'rgba(235, 86, 254, 0.05)',
+    dashArray: 5
+  },
+  'North America': {
+    lineColor: '#FF6B6B',
+    gradientFrom: 'rgba(255, 107, 107, 0.45)',
+    gradientTo: 'rgba(255, 107, 107, 0.05)',
+    dashArray: 0
+  },
+  'South America': {
+    lineColor: '#4ECDC4',
+    gradientFrom: 'rgba(78, 205, 196, 0.45)',
+    gradientTo: 'rgba(78, 205, 196, 0.05)',
+    dashArray: 5
+  },
+  Africa: {
+    lineColor: '#FFD93D',
+    gradientFrom: 'rgba(255, 217, 61, 0.45)',
+    gradientTo: 'rgba(255, 217, 61, 0.05)',
+    dashArray: 0
+  },
+  Oceania: {
+    lineColor: '#95A5A6',
+    gradientFrom: 'rgba(149, 165, 166, 0.45)',
+    gradientTo: 'rgba(149, 165, 166, 0.05)',
+    dashArray: 5
+  },
+  'Middle East': {
+    lineColor: '#6C5CE7',
+    gradientFrom: 'rgba(108, 92, 231, 0.45)',
+    gradientTo: 'rgba(108, 92, 231, 0.05)',
+    dashArray: 0
+  },
+  Caribbean: {
+    lineColor: '#00B894',
+    gradientFrom: 'rgba(0, 184, 148, 0.45)',
+    gradientTo: 'rgba(0, 184, 148, 0.05)',
+    dashArray: 5
+  },
+  'Central America': {
+    lineColor: '#FD79A8',
+    gradientFrom: 'rgba(253, 121, 168, 0.45)',
+    gradientTo: 'rgba(253, 121, 168, 0.05)',
+    dashArray: 0
+  },
+  Antarctica: {
+    lineColor: '#A8E6CF',
+    gradientFrom: 'rgba(168, 230, 207, 0.45)',
+    gradientTo: 'rgba(168, 230, 207, 0.05)',
+    dashArray: 5
+  }
+} as const
+
+export const formatPredictiveModelingData = (
+  data: PredictiveModelingResponse | null,
+  period: string,
+  modelingType: string
+) => {
+  if (
+    !data ||
+    (!data.historical_data?.length && !data.predicted_data?.length)
+  ) {
+    return { series: [], options: {} }
+  }
+
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  // const todayTimestamp = today.getTime()
+
+  const getDataPoints = () => {
+    switch (modelingType) {
+      case 'historical':
+        return (
+          data.historical_data?.map(point => ({
+            x: new Date(point.date).getTime(),
+            y: point.value,
+            isHistorical: true
+          })) ?? []
+        )
+      case 'predictive':
+        return (
+          data.predicted_data?.map(point => ({
+            x: new Date(point.date).getTime(),
+            y: point.value,
+            isHistorical: false
+          })) ?? []
+        )
+      default: // both
+        return [
+          ...(data.historical_data?.map(point => ({
+            x: new Date(point.date).getTime(),
+            y: point.value,
+            isHistorical: true
+          })) ?? []),
+          ...(data.predicted_data?.map(point => ({
+            x: new Date(point.date).getTime(),
+            y: point.value,
+            isHistorical: false
+          })) ?? [])
+        ]
+    }
+  }
+
+  const series = [
+    {
+      name:
+        modelingType === 'historical'
+          ? 'Historical Visits'
+          : 'Predicted Visits',
+      type: 'area',
+      data: getDataPoints()
+    }
+  ]
+
+  // Rest of the options remain same
+  const options: ApexOptions = {
+    chart: {
+      type: 'area',
+      height: 350,
+      toolbar: {
+        show: false
+      }
+    },
+    dataLabels: {
+      enabled: false
+    },
+    stroke: {
+      curve: 'straight',
+      width: 2,
+      colors: ['#7161D2'] // Purple color matching the gradient
+    },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shade: 'dark',
+        type: 'vertical',
+        shadeIntensity: 0.6,
+        gradientToColors: ['rgba(113, 97, 210, 0)'], // Transparent purple
+        inverseColors: false,
+        opacityFrom: 0.6,
+        opacityTo: 0.0,
+        stops: [-78.77, 95.98],
+        colorStops: [
+          {
+            offset: 0,
+            color: 'rgba(113, 97, 210, 0.60)',
+            opacity: 0.6
+          },
+          {
+            offset: 100,
+            color: 'rgba(113, 97, 210, 0.00)',
+            opacity: 0
+          }
+        ]
+      }
+    },
+    colors: ['#7161D2'], // Purple color for the line
+    xaxis: {
+      type: 'datetime',
+      labels: {
+        datetimeFormatter: {
+          year: 'yyyy',
+          month: "MMM 'yy",
+          day: 'dd MMM'
+        },
+        style: {
+          fontSize: '14px',
+          fontWeight: 400
+        }
+      }
+    },
+    yaxis: {
+      title: {
+        text: 'Number of Visits',
+        style: {
+          fontSize: '14px',
+          fontWeight: 400
+        }
+      },
+      labels: {
+        formatter: value => Math.round(value).toString()
+      }
+    },
+    tooltip: {
+      shared: true,
+      x: {
+        format: 'dd MMM yyyy'
+      },
+      y: {
+        title: {
+          formatter: (seriesName, { dataPointIndex, w }) => {
+            const dataPoint = w.globals.initialSeries[0].data[dataPointIndex]
+            return dataPoint.isHistorical
+              ? 'Historical data Visits: '
+              : 'Predicted data Visits: '
+          }
+        },
+        formatter: value => Math.round(value).toString()
+      }
+    },
+    legend: {
+      position: 'top',
+      horizontalAlign: 'right'
+    }
+  }
+
+  return { series, options }
+}
+
+export const formatTimeToFirstByteData = (
+  datewiseData: DatewiseData[],
+  period: string
+) => {
+  const categories = datewiseData.map(data => {
+    if (period === 'last 7 days') {
+      const date = new Date(data.date)
+      return date.toLocaleDateString('en-US', { weekday: 'short' })
+    }
+    return data.date
+  })
+
+  const networkTimes = datewiseData.map(item => item.avg_time_network)
+
+  const options: ApexOptions = {
+    chart: {
+      type: 'area',
+      toolbar: {
+        show: false
+      }
+      // animations: {
+      //   enabled: false // Disable animations for sharper lines
+      // }
+    },
+    dataLabels: {
+      enabled: false
+    },
+    stroke: {
+      curve: 'straight',
+      width: 2,
+      colors: ['#7B6EF6'] // More vibrant purple color
+    },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shadeIntensity: 1,
+        opacityFrom: 0.45,
+        opacityTo: 0.05,
+        stops: [0, 100],
+        colorStops: [
+          {
+            offset: 0,
+            color: '#7B6EF6',
+            opacity: 0.45
+          },
+          {
+            offset: 100,
+            color: '#7B6EF6',
+            opacity: 0.05
+          }
+        ]
+      }
+    },
+    colors: ['#7B6EF6'],
+    xaxis: {
+      categories: categories,
+      labels: {
+        style: {
+          colors: '#64748B',
+          fontSize: '12px'
+        }
+      }
+      // axisBorder: {
+      //   show: false
+      // },
+      // axisTicks: {
+      //   show: false
+      // }
+    },
+    yaxis: {
+      // min: 0,
+      // max: Math.ceil(Math.max(...networkTimes) + 0.5),
+      // tickAmount: 5,
+      title: {
+        text: 'Average load time',
+        style: {
+          fontSize: '14px',
+          fontWeight: 400
+        }
+      },
+      labels: {
+        formatter: (value: number) => `${value.toFixed(1)}s`,
+        style: {
+          colors: '#64748B',
+          fontSize: '12px'
+        }
+      }
+    },
+    tooltip: {
+      // theme: 'light',
+      // x: {
+      //   show: true,
+      //   formatter: (val: number, opts?: any) => {
+      //     return categories[val - 1]
+      //   }
+      // },
+      y: {
+        formatter: (value: number) => `${value.toFixed(2)}s`
+        //     formatter: (value: number) => `Average load time ${value.toFixed(1)}s`
+      }
+      //   marker: {
+      //     show: true
+      //   }
+      // },
+      // markers: {
+      //   size: 0,
+      //   hover: {
+      //     size: 5,
+      //     sizeOffset: 0
+      //   }
+    }
+  }
+
+  const series = [
+    {
+      name: 'Time to First Byte',
+      data: networkTimes
+    }
+  ]
+
+  return { series, options }
+}
+
+// Define the type for filter values
+export interface DefaultFilterValues {
+  kpi: string
+  forecast_days: number
+  date_range: string
+  region: string
+  device_type: string
+  traffic_source: string
+  location_type: string
+  locations: string[]
+  user_segment: string
+  modeling_data_type: string
+}
+
+// Define the default values
+export const defaultAnalyticsFilters: DefaultFilterValues = {
+  kpi: 'nb_visits',
+  forecast_days: 30,
+  date_range: 'last30',
+  region: '',
+  device_type: 'desktop',
+  traffic_source: 'direct',
+  location_type: '',
+  locations: [],
+  user_segment: '',
+  modeling_data_type: 'predictive, historical'
+} as const

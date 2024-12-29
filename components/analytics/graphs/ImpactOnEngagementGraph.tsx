@@ -24,11 +24,17 @@ const ImpactOnEngagementGraph = ({
   const { impact_on_user_engagement, speed_performance } =
     analyticsState.analytics
 
+  const showNoDataMessage =
+    !impact_on_user_engagement.isFetching &&
+    (!impact_on_user_engagement.data ||
+      !Array.isArray(impact_on_user_engagement.data) ||
+      impact_on_user_engagement.data.length === 0)
+
   const handleFilterChange = (device_type: device_type) => {
     analyticsDispatch({
       type: 'UPDATE_FILTERS',
       payload: {
-        graphType: 'speed_performance',
+        graphType: 'impact_on_user_engagement',
         filters: { device_type }
       }
     })
@@ -37,6 +43,7 @@ const ImpactOnEngagementGraph = ({
   const { series, options } = formatImpactOnEngagementData(
     impact_on_user_engagement
   )
+  //  const { series, options, legendData } = formatImpactOnEngagementData(impact_on_user_engagement)
 
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
@@ -44,11 +51,13 @@ const ImpactOnEngagementGraph = ({
       {/* <div className='mb-4'> */}
       <div className='my-4'>
         <ToggleGroup
-          value={speed_performance.filters.device_type}
+          value={impact_on_user_engagement.filters.device_type}
           onValueChange={(value: device_type) => handleFilterChange(value)}
           className='block w-fit rounded-none border *:rounded-none'
           type='single'
-          disabled={speed_performance.isFetching}
+          disabled={
+            impact_on_user_engagement.isFetching || speed_performance.isFetching
+          }
         >
           <ToggleGroupItem value={device_type.desktop}>
             <Monitor className='h-4 w-4' />
@@ -62,9 +71,14 @@ const ImpactOnEngagementGraph = ({
         </ToggleGroup>
       </div>
       <div className='h-[400px] w-full'>
-        {speed_performance.isFetching ? (
+        {impact_on_user_engagement.isFetching ||
+        speed_performance.isFetching ? (
           <div className='flex h-full w-full items-center justify-center'>
             <Loader className='animate-spin' />
+          </div>
+        ) : showNoDataMessage ? (
+          <div className='flex h-full w-full items-center justify-center'>
+            <p className='text-slate-500'>No data available</p>
           </div>
         ) : (
           <Chart
@@ -75,28 +89,31 @@ const ImpactOnEngagementGraph = ({
           />
         )}
       </div>
-      {/* {avg_time_on_page && (
+      {impact_on_user_engagement.cumulativeData && (
         <div className='mt-4 flex gap-4'>
           <div className='flex items-center gap-2'>
-            <div className='h-4 w-4 rounded bg-[#1DB118]/20'></div>
+            <div className='h-4 w-4 rounded bg-[#1DB118]'></div>
             <span className='text-sm text-slate-600'>
-              {cumulativeData?.avg_time_on_page || '<2 seconds; Good'}
+              {impact_on_user_engagement.cumulativeData?.good_time_string ||
+                '<2 seconds; Good'}
             </span>
           </div>
           <div className='flex items-center gap-2'>
-            <div className='h-4 w-4 rounded bg-[#FFDE2E]/20'></div>
+            <div className='h-4 w-4 rounded bg-[#FFDE2E]'></div>
             <span className='text-sm text-slate-600'>
-              {cumulativeData?.avg_time_on_page || '2-4 seconds; Average'}
+              {impact_on_user_engagement.cumulativeData?.average_time_string ||
+                '2-4 seconds; Average'}
             </span>
           </div>
           <div className='flex items-center gap-2'>
-            <div className='h-4 w-4 rounded bg-[#FF542E]/20'></div>
+            <div className='h-4 w-4 rounded bg-[#FF542E]'></div>
             <span className='text-sm text-slate-600'>
-              {cumulativeData?.avg_time_on_page || '>4 seconds; Bad'}
+              {impact_on_user_engagement.cumulativeData?.bad_time_string ||
+                '>4 seconds; Bad'}
             </span>
           </div>
         </div>
-      )} */}
+      )}
     </div>
   )
 }

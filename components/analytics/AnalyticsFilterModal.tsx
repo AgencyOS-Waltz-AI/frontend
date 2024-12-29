@@ -20,23 +20,46 @@ import {
 export interface IDialogFilterState {
   device_type: device_type
   user_segment: string
+<<<<<<< HEAD
+  kpi?: string
+  traffic_source?: string
+  locations?: string[]
+  location_type?: string
+  modeling_data_type?: string
+=======
   kpi: string
   traffic_source: string
   locations: string[]
   location_type: string
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 }
 interface IAnalyticsFilterModal {
   isOpen: boolean
   onClose: () => void
   onApply: (IDialogFilters: IDialogFilterState) => void
   onClear: () => void
+<<<<<<< HEAD
+  isClickStreamFilter?: boolean
+  isUserBehaviourFilter?: boolean
+  isSpeedPerformanceFilter?: boolean
+  analyticsType?: string
+=======
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 }
 
 const AnalyticsFilterModal = ({
   isOpen,
   onClose,
   onApply,
+<<<<<<< HEAD
+  onClear,
+  isClickStreamFilter,
+  isUserBehaviourFilter,
+  isSpeedPerformanceFilter,
+  analyticsType
+=======
   onClear
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 }: IAnalyticsFilterModal) => {
   const [search, setSearch] = useState<string>('')
   const [dialogFilters, setDialogFilters] = useState<IDialogFilterState>({
@@ -45,7 +68,12 @@ const AnalyticsFilterModal = ({
     kpi: '',
     traffic_source: '',
     locations: [],
+<<<<<<< HEAD
+    location_type: '',
+    modeling_data_type: 'predictive, historical'
+=======
     location_type: ''
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
   })
 
   const [locationType, setLocationType] = useState<
@@ -74,7 +102,13 @@ const AnalyticsFilterModal = ({
     desktopFields,
     userSegmentsFields,
     trafficSourcesFields,
+<<<<<<< HEAD
+    ...(isClickStreamFilter || isUserBehaviourFilter || isSpeedPerformanceFilter
+      ? []
+      : [kpisFields])
+=======
     kpisFields
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
   ].filter(item =>
     item.metaData.find(data => data.includes(search.toLowerCase()))
   )
@@ -232,6 +266,107 @@ const AnalyticsFilterModal = ({
             </div>
           ))}
 
+<<<<<<< HEAD
+          {!isClickStreamFilter && (
+            <>
+              <div className='mb-4 space-y-2'>
+                <label className='text-sm text-gray-600'>
+                  Location(Country)
+                </label>
+                <Select
+                  value={locations.country}
+                  onValueChange={value => {
+                    setLocationType('country')
+                    setLocations(locations => ({
+                      ...locations,
+                      country: value
+                    }))
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder='Select country' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='germany'>Germany</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className='mb-4 space-y-2'>
+                <label className='text-sm text-gray-600'>Location(State)</label>
+                <Select
+                  value={locations.state}
+                  disabled={!locations.country}
+                  onValueChange={value => {
+                    setLocationType('state')
+                    setLocations(locations => ({
+                      ...locations,
+                      state: value
+                    }))
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder='Select state' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='growtsia'>growtsia</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className='mb-4 space-y-2'>
+                <label className='text-sm text-gray-600'>Location(City)</label>
+                <Select
+                  value={locations.city}
+                  disabled={!locations.state}
+                  onValueChange={value => {
+                    setLocationType('city')
+                    setLocations(locations => ({
+                      ...locations,
+                      city: value
+                    }))
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder='Select city' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='gletsy-heeg'>gletsy-heeg</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </>
+          )}
+
+          {analyticsType === 'predictive_modeling' && (
+            <div className='mb-4 space-y-2'>
+              <label className='text-sm text-gray-600'>Data</label>
+              <Select
+                onValueChange={value =>
+                  handleDialogFilterChange({
+                    modeling_data_type: value
+                  })
+                }
+                value={dialogFilters.modeling_data_type}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder='Select data type' />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='predictive, historical'>
+                    Predictive modeling, Historical modeling
+                  </SelectItem>
+                  <SelectItem value='historical'>
+                    Historical modeling
+                  </SelectItem>
+                  <SelectItem value='predictive'>
+                    Predictive modeling
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+=======
           <div className='mb-4 space-y-2'>
             <label className='text-sm text-gray-600'>Location(Country)</label>
             <Select
@@ -296,6 +431,7 @@ const AnalyticsFilterModal = ({
               </SelectContent>
             </Select>
           </div>
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
         </div>
 
         <div className='flex justify-end gap-4 border-t bg-white p-4'>
@@ -323,6 +459,29 @@ const AnalyticsFilterModal = ({
             Clear All
           </Button>
           <Button
+<<<<<<< HEAD
+            onClick={() => {
+              const filters = {
+                ...dialogFilters,
+                ...(isClickStreamFilter
+                  ? {}
+                  : {
+                      kpi: dialogFilters.kpi,
+                      location_type: locationType,
+                      locations: Object.values(locations).filter(item => item)
+                    })
+              }
+
+              // Remove kpi and location fields for click stream
+              if (isClickStreamFilter) {
+                delete filters.kpi
+                delete filters.location_type
+                delete filters.locations
+              }
+
+              onApply(filters)
+            }}
+=======
             onClick={() =>
               onApply({
                 ...dialogFilters,
@@ -330,6 +489,7 @@ const AnalyticsFilterModal = ({
                 locations: Object.values(locations).filter(item => item)
               })
             }
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
             className='rounded-full bg-blue-600 px-8 text-white hover:bg-blue-700'
           >
             Apply

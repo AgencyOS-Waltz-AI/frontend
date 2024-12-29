@@ -1,7 +1,7 @@
 'use client'
 
 import SigninForm from '@/components/pages/auth/signin/SigninForm'
-import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
+// import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
 import Title from '@/components/ui/Title'
 import Link from 'next/link'
 import { useState } from 'react'
@@ -30,7 +30,7 @@ export default function Signin() {
         </Link>
       </div>
       <SigninForm isOTPScreen={isOTPScreen} handleGoToOTP={handleGoToOTP} />
-      {!isOTPScreen && <AuthButtonsList />}
+      {/* {!isOTPScreen && <AuthButtonsList />} */}
     </div>
   )
 }

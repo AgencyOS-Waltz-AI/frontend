@@ -5,7 +5,12 @@ import {
   speedPerformanceInitialState,
   userBehaviorFilterInitialState,
   type AnalyticsAction,
+<<<<<<< HEAD
+  type AnalyticsState,
+  predictiveModelingInitialState
+=======
   type AnalyticsState
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 } from './types'
 
 export const analyticsReducer = (
@@ -40,6 +45,22 @@ export const analyticsReducer = (
             ...state.analytics.userBehaviourAnalysis,
             isFetching: true
           },
+          userBehaviourAnalysisHoverEngagement: {
+            ...state.analytics.userBehaviourAnalysisHoverEngagement,
+            isFetching: true
+          },
+          userBehaviourAnalysisHeatmap: {
+            ...state.analytics.userBehaviourAnalysisHeatmap,
+            isFetching: true
+          },
+          userBehaviourAnalysisTimeOnPage: {
+            ...state.analytics.userBehaviourAnalysisTimeOnPage,
+            isFetching: true
+          },
+          userBehaviourAnalysisScrollDepth: {
+            ...state.analytics.userBehaviourAnalysisScrollDepth,
+            isFetching: true
+          },
           dropDownAnalysis: {
             ...state.analytics.dropDownAnalysis,
             isFetching: true
@@ -47,6 +68,13 @@ export const analyticsReducer = (
           reginalMap: {
             ...state.analytics.reginalMap,
             isFetching: true
+<<<<<<< HEAD
+          },
+          predictive_modeling: {
+            ...state.analytics.predictive_modeling,
+            isFetching: true
+=======
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
           }
         }
       }
@@ -102,6 +130,18 @@ export const analyticsReducer = (
           }
         }
       }
+    case 'SET_CLICK_STREAM_ANALYTICS_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          clickStream: {
+            ...state.analytics.clickStream,
+            clickStreamAnalyticData: action.payload.clickStreamAnalyticData,
+            isFetching: false
+          }
+        }
+      }
     case 'SET_USER_BEHAVIOUR_ANALYSIS_DATA':
       return {
         ...state,
@@ -114,6 +154,57 @@ export const analyticsReducer = (
           }
         }
       }
+
+    case 'SET_USER_BEHAVIOUR_HOVER_ENGAGEMENT_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          userBehaviourAnalysisHoverEngagement: {
+            ...state.analytics.userBehaviourAnalysisHoverEngagement,
+            userBehaviourHoverEngagementData: action.paylaod,
+            isFetching: false
+          }
+        }
+      }
+
+    case 'SET_USER_BEHAVIOUR_HEATMAP_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          userBehaviourAnalysisHeatmap: {
+            ...state.analytics.userBehaviourAnalysisHeatmap,
+            userBehaviourHeatmapData: action.payload,
+            isFetching: false
+          }
+        }
+      }
+    case 'SET_USER_BEHAVIOUR_TIME_ON_PAGE_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          userBehaviourAnalysisTimeOnPage: {
+            ...state.analytics.userBehaviourAnalysisTimeOnPage,
+            userBehaviourTimeOnPageData: action.payload,
+            isFetching: false
+          }
+        }
+      }
+    case 'SET_USER_BEHAVIOUR_SCROLL_DEPTH_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          userBehaviourAnalysisScrollDepth: {
+            ...state.analytics.userBehaviourAnalysisScrollDepth,
+            userBehaviourScrollDepthData: action.payload,
+            isFetching: false
+          }
+        }
+      }
+
     case 'SET_DROP_OFF_ANALYSIS_DATA':
       return {
         ...state,
@@ -147,9 +238,22 @@ export const analyticsReducer = (
         ...state,
         analytics: {
           ...state.analytics,
-          predictiveModeling: {
+          predictive_modeling: {
+            ...state.analytics.predictive_modeling,
+            data: action.payload,
+            isFetching: false
+          }
+        }
+      }
+    case 'SET_REGIONAL_MAP_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          reginalMap: {
+            ...state.analytics.reginalMap,
             isFetching: false,
-            predictiveModelingData: action.payload
+            RegionalMapData: action.payload
           }
         }
       }
@@ -172,7 +276,8 @@ export const analyticsReducer = (
           ...state.analytics,
           impact_on_user_engagement: {
             ...state.analytics.impact_on_user_engagement,
-            data: action.payload,
+            cumulativeData: action.payload.cumulativeData,
+            data: action.payload.graph,
             isFetching: false
           }
         }
@@ -190,6 +295,17 @@ export const analyticsReducer = (
               ...action.payload
             }
           },
+<<<<<<< HEAD
+          impact_on_user_engagement: {
+            ...state.analytics.impact_on_user_engagement,
+            isFetching: true,
+            filters: {
+              ...state.analytics.impact_on_user_engagement.filters,
+              ...action.payload
+            }
+          },
+=======
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
           userBehaviourAnalysis: {
             ...state.analytics.userBehaviourAnalysis,
             isFetching: true,
@@ -198,6 +314,41 @@ export const analyticsReducer = (
               ...action.payload
             }
           },
+<<<<<<< HEAD
+          userBehaviourAnalysisHoverEngagement: {
+            ...state.analytics.userBehaviourAnalysisHoverEngagement,
+            isFetching: true,
+            filters: {
+              ...state.analytics.userBehaviourAnalysisHoverEngagement.filters,
+              ...action.payload
+            }
+          },
+          userBehaviourAnalysisHeatmap: {
+            ...state.analytics.userBehaviourAnalysisHeatmap,
+            isFetching: true,
+            filters: {
+              ...state.analytics.userBehaviourAnalysisHeatmap.filters,
+              ...action.payload
+            }
+          },
+          userBehaviourAnalysisTimeOnPage: {
+            ...state.analytics.userBehaviourAnalysisTimeOnPage,
+            isFetching: true,
+            filters: {
+              ...state.analytics.userBehaviourAnalysisTimeOnPage.filters,
+              ...action.payload
+            }
+          },
+          userBehaviourAnalysisScrollDepth: {
+            ...state.analytics.userBehaviourAnalysisScrollDepth,
+            isFetching: true,
+            filters: {
+              ...state.analytics.userBehaviourAnalysisScrollDepth.filters,
+              ...action.payload
+            }
+          },
+=======
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
           clickStream: {
             ...state.analytics.clickStream,
             isFetching: true,
@@ -213,6 +364,17 @@ export const analyticsReducer = (
               ...state.analytics.dropDownAnalysis.filters,
               ...action.payload
             }
+<<<<<<< HEAD
+          },
+          predictive_modeling: {
+            ...state.analytics.predictive_modeling,
+            isFetching: true,
+            filters: {
+              ...state.analytics.predictive_modeling.filters,
+              ...action.payload
+            }
+=======
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
           }
         }
       }
@@ -231,6 +393,30 @@ export const analyticsReducer = (
             isFetching: true,
             filters: userBehaviorFilterInitialState
           },
+<<<<<<< HEAD
+          userBehaviourAnalysisHoverEngagement: {
+            ...state.analytics.userBehaviourAnalysisHoverEngagement,
+            isFetching: true,
+            filters: userBehaviorFilterInitialState
+          },
+          userBehaviourAnalysisHeatmap: {
+            ...state.analytics.userBehaviourAnalysisHeatmap,
+            isFetching: true,
+            filters: userBehaviorFilterInitialState
+          },
+          userBehaviourAnalysisTimeOnPage: {
+            ...state.analytics.userBehaviourAnalysisTimeOnPage,
+            isFetching: true,
+            filters: userBehaviorFilterInitialState
+          },
+          userBehaviourAnalysisScrollDepth: {
+            ...state.analytics.userBehaviourAnalysisScrollDepth,
+            isFetching: true,
+            filters: userBehaviorFilterInitialState
+          },
+
+=======
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
           clickStream: {
             ...state.analytics.clickStream,
             isFetching: true,
@@ -245,6 +431,14 @@ export const analyticsReducer = (
             ...state.analytics.reginalMap,
             isFetching: true,
             filters: regionalMapFilter
+<<<<<<< HEAD
+          },
+          predictive_modeling: {
+            ...state.analytics.predictive_modeling,
+            isFetching: true,
+            filters: predictiveModelingInitialState.filters
+=======
+>>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
           }
         }
       }

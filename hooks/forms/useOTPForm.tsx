@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 export const OTPFormSchema = z.object({
-  otp: z.string().length(6, { message: 'OTP must be exactly 6 charsacters' })
+  otp: z.string().length(6, { message: 'OTP must be exactly 6 characters' })
 })
 
 export type OTPFormValues = z.infer<typeof OTPFormSchema>

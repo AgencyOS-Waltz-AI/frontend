@@ -38,6 +38,7 @@ import { useRouter } from 'next/navigation'
 import Loading from '@/components/ui/loading'
 import { blockTypes } from './_actions/types'
 import { WhoopGoBlockManager } from './blocks/whoopgo'
+import GrapejsDropers from './_components/GrapejsDropers'
 
 interface GrapesEditorProps {
   landingPageId: string
@@ -480,6 +481,7 @@ export default function GrapesEditor({
         }
       })
 
+      // ... rest of the code ...
       if (form) {
         // Get the actual DOM element of the form component
         form.view.__super__.events.submit = handleFormSubmit
@@ -609,6 +611,8 @@ export default function GrapesEditor({
       //     })
       //   }
       // })
+
+      GrapejsDropers(editorRef)
 
       editorRef.current.DomComponents.addType('theme-toggle-bussines', {
         isComponent: function (el) {
