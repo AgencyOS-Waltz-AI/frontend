@@ -9,9 +9,11 @@ interface SelectedFiltersProps {
   analyticsType: analyticsType
 }
 
+// eslint-disable-next-line react/prop-types
 const SelectedFilters: React.FC<SelectedFiltersProps> = ({ analyticsType }) => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const filters = analyticsState.analytics[analyticsType].filters
+
   const activeFilters = Object.entries(filters).filter(([key, value]) => {
     if (!(key in defaultAnalyticsFilters)) return false
     if (Array.isArray(value)) return value.length > 0

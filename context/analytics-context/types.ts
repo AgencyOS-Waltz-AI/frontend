@@ -2,18 +2,12 @@ import {
   type CountryRegionalMapData,
   ResponseClickStreams,
   ResponseDropDownAnalysis,
-<<<<<<< HEAD
   ResponseRegionalMapData,
   ResponseUserBehaviourAnalysis,
   ResponseUserBehaviourHeatmap,
   ResponseUserBehaviourHoverEngagement,
   ResponseUserBehaviourTimeOnPage,
   ResponseUserBehaviourScrollDepth
-=======
-  ResponsePredictiveModeling,
-  ResponseRegionalMapData,
-  ResponseUserBehaviourAnalysis
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 } from '@/lib/services'
 import { LandingPage } from '@prisma/client'
 import { Chart } from 'chart.js'
@@ -80,25 +74,22 @@ export interface AnalyticsState {
       dropDownAnalysisData: ResponseDropDownAnalysis[]
       filters: dropDownAnalysisFilter
     }
+
     predictive_modeling: PredictiveModelingState
+
     reginalMap: {
       isFetching: boolean
       RegionalMapData: ResponseRegionalMapData[]
       filters: RegionalMapFilter
     }
-    reginalMap: {
+    top5ReginalMapCountryData: {
+      data: CountryRegionalMapData[]
       isFetching: boolean
-      RegionalMapData: ResponseRegionalMapData[]
-      filters: RegionalMapFilter
     }
-  }
-  top5ReginalMapCountryData: {
-    data: CountryRegionalMapData[]
-    isFetching: boolean
-  }
-  userEngagementImpact: {
-    isFetching: boolean
-    data: ResponseUserBehaviourAnalysis[]
+    userEngagementImpact: {
+      isFetching: boolean
+      data: ResponseUserBehaviourAnalysis[]
+    }
   }
 }
 
@@ -204,11 +195,7 @@ export interface dropDownAnalysisFilter {
 
 export interface RegionalMapFilter {
   period: string
-<<<<<<< HEAD
   device_type: device_type
-=======
-  device_type: string
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
   user_segment: string
   location_type: string
   location: string
@@ -312,11 +299,7 @@ export const clickStreamFilter: ClickStreamFilter = {
 export const userBehaviorFilterInitialState = speedPerformanceInitialState
 
 export const regionalMapFilter: RegionalMapFilter = {
-<<<<<<< HEAD
   device_type: device_type.desktop,
-=======
-  device_type: 'desktop',
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
   location: '',
   location_type: '',
   period: 'last month',
@@ -413,29 +396,17 @@ export const initialAnalyticsState: AnalyticsState = {
     },
     reginalMap: {
       isFetching: true,
-<<<<<<< HEAD
-=======
-      predictiveModelingData: {
-        forecast_days: 0,
-        last_trained: '',
-        metric: '',
-        predictions: []
-      }
-    },
-    reginalMap: {
-      isFetching: true,
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
       RegionalMapData: [],
       filters: regionalMapFilter
+    },
+    top5ReginalMapCountryData: {
+      isFetching: true,
+      data: []
+    },
+    userEngagementImpact: {
+      isFetching: true,
+      data: []
     }
-  },
-  top5ReginalMapCountryData: {
-    isFetching: true,
-    data: []
-  },
-  userEngagementImpact: {
-    isFetching: true,
-    data: []
   }
 }
 
@@ -444,7 +415,10 @@ export type AnalyticsAction =
       type: 'SAVE_LANDINGS'
       payload: { pages: (LandingPage & { subAccountId: string })[] }
     }
-  | { type: 'SELECT_LANDING_PAGE'; payload: { selectedLandingpageId: string } }
+  | {
+      type: 'SELECT_LANDING_PAGE'
+      payload: { selectedLandingpageId: string }
+    }
   | {
       type: 'SET_IFRAMES'
       payload: {
@@ -520,11 +494,11 @@ export type AnalyticsAction =
     }
   | {
       type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA'
-      paylaod: ResponseUserBehaviourAnalysis[]
+      payload: ResponseUserBehaviourAnalysis[]
     }
   | {
       type: 'SET_USER_BEHAVIOUR_HOVER_ENGAGEMENT_DATA'
-      paylaod: ResponseUserBehaviourHoverEngagement
+      payload: ResponseUserBehaviourHoverEngagement
     }
   | {
       type: 'SET_USER_BEHAVIOUR_HEATMAP_DATA'
@@ -574,25 +548,6 @@ export type AnalyticsAction =
       type: 'SET_REGIONAL_MAP_DATA'
       payload: ResponseRegionalMapData[]
     }
-<<<<<<< HEAD
-=======
-  | {
-      type: 'UPDATE_FILTERS_FOR_ALL'
-      payload:
-        | Partial<SpeedPerformanceFilter>
-        | Partial<UserBehaviorAnalysisFilter>
-        | Partial<ClickStreamFilter>
-        | Partial<dropDownAnalysisFilter>
-    }
-  | {
-      type: 'CLEAR_FILTERS_FOR_ALL'
-    }
-  | {
-      type: 'SET_REGIONAL_MAP_DATA'
-      payload: ResponseRegionalMapData[]
-    }
-  | { type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA'; payload: Graph[] }
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 
 export type analyticsType =
   | 'speed_performance'

@@ -39,13 +39,13 @@ const UserBehaviourAnalysisGraph = () => {
   )
 
   return (
-    <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'>
-      <div className='border-slate-250 -mx-4 mb-4 flex items-center gap-2 border-b px-4 pb-4'>
+    <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
+      <div className='border-slate-250 flex items-center gap-2 border-b pb-4'>
         <div className='flex w-full items-center justify-between'>
           <div className='flex items-center'>
             <div className='mr-2 flex items-center gap-2'>
               <Image
-                src={`/images/userbehaviourlogo.svg`}
+                src='/images/userbehaviourlogo.svg'
                 alt='Regional Map Icon'
                 width={48}
                 height={48}
@@ -66,7 +66,8 @@ const UserBehaviourAnalysisGraph = () => {
           </Link>
         </div>
       </div>
-      <div className=''>
+
+      <div className='my-4'>
         <ToggleGroup
           value={filters.device_type}
           onValueChange={(value: device_type) => handleFilterChange(value)}
@@ -85,9 +86,10 @@ const UserBehaviourAnalysisGraph = () => {
           </ToggleGroupItem>
         </ToggleGroup>
       </div>
-      <div className='aspect-video w-full'>
+
+      <div className='h-[400px] w-full'>
         {isFetching ? (
-          <div className='flex h-[100%] w-[100%] items-center justify-center'>
+          <div className='flex h-full w-full items-center justify-center'>
             <Loader className='animate-spin' />
           </div>
         ) : (

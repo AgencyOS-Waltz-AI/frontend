@@ -225,7 +225,6 @@ export interface ResponseRegionalMapData {
   number_of_unique_visitors: number
 }
 
-<<<<<<< HEAD
 interface ScrollDepthPayload {
   site_id?: number
   period?: string
@@ -288,8 +287,6 @@ export type ResponseUserBehaviourScrollDepth =
   | ResponseUserBehaviourScrollDepthSingle
   | ResponseUserBehaviourScrollDepthAll
 
-=======
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 const handleApiError = (error: unknown): ApiResponse => {
   console.error('API Error:', error)
   return { detail: [] }
@@ -646,7 +643,6 @@ export const getRegionalMapData = async ({
   }
 }
 
-<<<<<<< HEAD
 interface Prediction {
   date: string
   value: number
@@ -738,27 +734,6 @@ export const getUserBehaviourScrollDepth = async ({
     const response = await api.post<ResponseUserBehaviourScrollDepth>(
       '/user-behaviours-analysis/scroll-depth',
       payload
-=======
-export const getRegionalMapData = async ({
-  site_id = -1,
-  period = 'last month',
-  device_type = 'desktop',
-  location_type = '',
-  location = '',
-  user_segment = 'new'
-}: RegionalMapPayload): Promise<ResponseRegionalMapData[] | null> => {
-  try {
-    const response = await api.post<ResponseRegionalMapData[]>(
-      '/regional-map/regional-map-data',
-      {
-        site_id,
-        period,
-        device_type,
-        location_type,
-        location,
-        user_segment
-      }
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
     )
     return response.data
   } catch (error) {
@@ -766,7 +741,6 @@ export const getRegionalMapData = async ({
     return null
   }
 }
-<<<<<<< HEAD
 
 export const getUserBehaviourHoverEngagement = async ({
   site_id = -1,
@@ -863,5 +837,3 @@ export const getUserBehaviourTimeOnPage = async ({
     return null
   }
 }
-=======
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8

@@ -12,12 +12,9 @@ import AnalyticsFilterModal, {
 } from './AnalyticsFilterModal'
 import { useState } from 'react'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-<<<<<<< HEAD
 import Button from '../ui/Button'
 import { Upload } from 'lucide-react'
 import SelectedFilters from './SelectedFilters'
-=======
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 
 interface IAnalyticsHeader {
   hideFilters?: boolean
@@ -28,11 +25,8 @@ interface IAnalyticsHeader {
   handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
   isFetching: boolean
   showDateFilter?: boolean
-<<<<<<< HEAD
   isClickStreamFilter?: boolean
   isExport?: boolean | false
-=======
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 }
 
 export default function AnalyticsHeader({
@@ -43,13 +37,9 @@ export default function AnalyticsHeader({
   selectedLandingPageId,
   handleSelectedlandingPageIdChange,
   isFetching,
-<<<<<<< HEAD
   showDateFilter = false,
   isClickStreamFilter = false,
   isExport = false
-=======
-  showDateFilter = false
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 }: IAnalyticsHeader) {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
@@ -77,13 +67,13 @@ export default function AnalyticsHeader({
     })
     setIsFilterModalOpen(false)
   }
+
   return (
     <div className='px-8 py-4'>
       <div className='flex items-center justify-between'>
         <h1 className='py-4 text-[32px] font-semibold leading-[40px]'>
           {heading}
         </h1>
-<<<<<<< HEAD
         {isExport !== undefined && isExport && (
           <Button className='flex items-center gap-2 rounded-full bg-[#4F46E5] px-4 text-white hover:bg-[#4338CA]'>
             <Upload className='h-5 w-5' />
@@ -94,12 +84,6 @@ export default function AnalyticsHeader({
       <Separator />
 
       <div className='item-center flex gap-4' style={{ alignItems: 'center' }}>
-=======
-      </div>
-      <Separator />
-
-      <div className='item-center flex gap-4'>
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
         <AnalyticsFIlters
           analyticsType={analyticsType}
           hideFilters={hideFilters}
@@ -111,7 +95,6 @@ export default function AnalyticsHeader({
 
         {showDateFilter && (
           <>
-<<<<<<< HEAD
             {analyticsType !== 'clickStream' && (
               <AnalyticsDateFilter
                 value='last 7 days'
@@ -127,19 +110,6 @@ export default function AnalyticsHeader({
               analyticsType={analyticsType}
             />
             {analyticsType && <SelectedFilters analyticsType={analyticsType} />}
-=======
-            <AnalyticsDateFilter
-              value='last 7 days'
-              onValueChange={value => {
-                console.log(value)
-              }}
-              disabled={isFetching}
-            />
-            <AnalyticsFilterButton
-              onClick={handleFilterClick}
-              disabled={isFetching}
-            />
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
           </>
         )}
 
@@ -148,10 +118,7 @@ export default function AnalyticsHeader({
           onClose={handleCloseModal}
           onApply={handleApplyFilters}
           onClear={handleClearFilters}
-<<<<<<< HEAD
           isClickStreamFilter={isClickStreamFilter}
-=======
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
         />
       </div>
 

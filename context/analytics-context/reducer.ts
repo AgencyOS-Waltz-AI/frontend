@@ -5,12 +5,8 @@ import {
   speedPerformanceInitialState,
   userBehaviorFilterInitialState,
   type AnalyticsAction,
-<<<<<<< HEAD
   type AnalyticsState,
   predictiveModelingInitialState
-=======
-  type AnalyticsState
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 } from './types'
 
 export const analyticsReducer = (
@@ -68,13 +64,10 @@ export const analyticsReducer = (
           reginalMap: {
             ...state.analytics.reginalMap,
             isFetching: true
-<<<<<<< HEAD
           },
           predictive_modeling: {
             ...state.analytics.predictive_modeling,
             isFetching: true
-=======
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
           }
         }
       }
@@ -149,7 +142,7 @@ export const analyticsReducer = (
           ...state.analytics,
           userBehaviourAnalysis: {
             ...state.analytics.userBehaviourAnalysis,
-            userBehaviourAnalysisData: action.paylaod,
+            userBehaviourAnalysisData: action.payload,
             isFetching: false
           }
         }
@@ -162,7 +155,7 @@ export const analyticsReducer = (
           ...state.analytics,
           userBehaviourAnalysisHoverEngagement: {
             ...state.analytics.userBehaviourAnalysisHoverEngagement,
-            userBehaviourHoverEngagementData: action.paylaod,
+            userBehaviourHoverEngagementData: action.payload,
             isFetching: false
           }
         }
@@ -204,7 +197,6 @@ export const analyticsReducer = (
           }
         }
       }
-
     case 'SET_DROP_OFF_ANALYSIS_DATA':
       return {
         ...state,
@@ -220,17 +212,23 @@ export const analyticsReducer = (
     case 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA':
       return {
         ...state,
-        top5ReginalMapCountryData: {
-          data: action.payload,
-          isFetching: false
+        analytics: {
+          ...state.analytics,
+          top5ReginalMapCountryData: {
+            data: action.payload,
+            isFetching: false
+          }
         }
       }
     case 'SET_USER_ENGAGEMENT_IMPACT':
       return {
         ...state,
-        userEngagementImpact: {
-          data: action.payload,
-          isFetching: false
+        analytics: {
+          ...state.analytics,
+          userEngagementImpact: {
+            data: action.payload,
+            isFetching: false
+          }
         }
       }
     case 'SET_PREDICTIVE_MODELING_DATA':
@@ -242,18 +240,6 @@ export const analyticsReducer = (
             ...state.analytics.predictive_modeling,
             data: action.payload,
             isFetching: false
-          }
-        }
-      }
-    case 'SET_REGIONAL_MAP_DATA':
-      return {
-        ...state,
-        analytics: {
-          ...state.analytics,
-          reginalMap: {
-            ...state.analytics.reginalMap,
-            isFetching: false,
-            RegionalMapData: action.payload
           }
         }
       }
@@ -295,7 +281,6 @@ export const analyticsReducer = (
               ...action.payload
             }
           },
-<<<<<<< HEAD
           impact_on_user_engagement: {
             ...state.analytics.impact_on_user_engagement,
             isFetching: true,
@@ -304,8 +289,6 @@ export const analyticsReducer = (
               ...action.payload
             }
           },
-=======
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
           userBehaviourAnalysis: {
             ...state.analytics.userBehaviourAnalysis,
             isFetching: true,
@@ -314,7 +297,6 @@ export const analyticsReducer = (
               ...action.payload
             }
           },
-<<<<<<< HEAD
           userBehaviourAnalysisHoverEngagement: {
             ...state.analytics.userBehaviourAnalysisHoverEngagement,
             isFetching: true,
@@ -347,8 +329,6 @@ export const analyticsReducer = (
               ...action.payload
             }
           },
-=======
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
           clickStream: {
             ...state.analytics.clickStream,
             isFetching: true,
@@ -364,7 +344,6 @@ export const analyticsReducer = (
               ...state.analytics.dropDownAnalysis.filters,
               ...action.payload
             }
-<<<<<<< HEAD
           },
           predictive_modeling: {
             ...state.analytics.predictive_modeling,
@@ -373,8 +352,6 @@ export const analyticsReducer = (
               ...state.analytics.predictive_modeling.filters,
               ...action.payload
             }
-=======
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
           }
         }
       }
@@ -393,7 +370,6 @@ export const analyticsReducer = (
             isFetching: true,
             filters: userBehaviorFilterInitialState
           },
-<<<<<<< HEAD
           userBehaviourAnalysisHoverEngagement: {
             ...state.analytics.userBehaviourAnalysisHoverEngagement,
             isFetching: true,
@@ -415,8 +391,6 @@ export const analyticsReducer = (
             filters: userBehaviorFilterInitialState
           },
 
-=======
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
           clickStream: {
             ...state.analytics.clickStream,
             isFetching: true,
@@ -431,14 +405,11 @@ export const analyticsReducer = (
             ...state.analytics.reginalMap,
             isFetching: true,
             filters: regionalMapFilter
-<<<<<<< HEAD
           },
           predictive_modeling: {
             ...state.analytics.predictive_modeling,
             isFetching: true,
             filters: predictiveModelingInitialState.filters
-=======
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
           }
         }
       }

@@ -1,27 +1,20 @@
 import { SlidersHorizontal } from 'lucide-react'
 import Button from '../ui/Button'
-<<<<<<< HEAD
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import {
   analyticsType,
   defaultAnalyticsFilters,
   DefaultFilterValues
 } from '@/context/analytics-context/types'
-=======
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 
 interface IAnalyticsFilterButton {
   onClick?: () => void
   disabled?: boolean
-<<<<<<< HEAD
   analyticsType?: analyticsType
-=======
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
 }
 
 const AnalyticsFilterButton = ({
   onClick,
-<<<<<<< HEAD
   disabled = false,
   analyticsType
 }: IAnalyticsFilterButton) => {
@@ -69,20 +62,6 @@ const AnalyticsFilterButton = ({
         )}
       </Button>
     </div>
-=======
-  disabled = false
-}: IAnalyticsFilterButton) => {
-  return (
-    <Button
-      variant='default'
-      onClick={onClick}
-      disabled={disabled}
-      className='mt-4 flex h-10 items-center gap-1 rounded-lg border border-gray-200 bg-white px-4 text-sm text-gray-600 shadow-sm'
-    >
-      <SlidersHorizontal className='h-4 w-4' />
-      Filter
-    </Button>
->>>>>>> 3ef35d6f89ce1c6cd8e8de29ab5fde1cfc658ba8
   )
 }
 
