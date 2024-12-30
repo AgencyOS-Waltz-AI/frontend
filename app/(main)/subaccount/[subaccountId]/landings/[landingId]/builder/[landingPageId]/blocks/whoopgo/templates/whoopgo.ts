@@ -2,7 +2,7 @@ import { WhoopGoTemplate } from '../types'
 
 export const websiteTemplate: WhoopGoTemplate = {
   id: 'whoopgo-website',
-  label: 'whoopGo',
+  label: 'whoopGo ',
   category: 'WhoopGo',
   metadata: {
     name: 'WhoopGo Complete Website',
@@ -11,29 +11,68 @@ export const websiteTemplate: WhoopGoTemplate = {
   },
   content: `
    <div class="whoopgo-website">
-
+    
+  <!-- navbar -->
+   
+   
+   
+   <div class="relative">
       <!-- Navbar -->
      <div class="relative font-montserrat">
-        <nav  class="bg-white" style="font-family: montserrat;height: 80px;">
-          <div  class="container mx-auto px-16 h-full">
+        <nav  class="bg-white h-14 md:h-20" style="font-family: montserrat;"> <-- height: 80px; -->
+          <div  class="container mx-auto px-4 md:px-8 lg:px-16 h-full">
+            <!-- Three-column grid layout -->
             <div  class="grid grid-cols-12 items-center h-full">
-              <div  class="absolute left-16 top-0" style="font-family: montserrat;z-index: 10;">
-                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_destination.svg" alt="WhoopGo" style="font-family: montserrat;" class="template-image" style="font-family: montserrat;width: auto; height: auto;" />
+              <!-- Logo - positioned absolutely to maintain overlap -->
+              <div class="absolute left-0 md:left-16 top-0 w-52 sm:w-full max-w-96" style="font-family: montserrat;z-index: 10;">
+                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_destination.svg" alt="WhoopGo" class="template-image" style="font-family: montserrat;" style="font-family: montserrat; width: auto; height: auto;" />
               </div>
-              <div class="col-span-8 col-start-3 flex items-center justify-center" style="font-family: montserrat;padding: 4px 8px; gap: 10px;">
-                <button class="px-4 py-2 text-sm text-white flex items-center font-montserrat  justify-center" style="font-family: montserrat; border-radius: 999px; background: #E16D38;">Destinations</button>
-                <button class="px-4 py-2 text-sm text-white flex items-center font-montserrat justify-center" style="font-family: montserrat; border-radius: 999px; background: #E16D38;">How to Use</button>
-                <button class="px-4 py-2 text-sm text-white flex items-center font-montserrat justify-center" style="font-family: montserrat; border-radius: 999px; background: #E16D38;">FAQ</button>
-                <button class="px-4 py-2 text-sm text-white flex items-center font-montserrat justify-center" style="font-family: montserrat; border-radius: 999px; background: #E16D38;">About Us</button>
-                <button class="px-4 py-2 text-sm text-white flex items-center font-montserrat justify-center" style="font-family: montserrat; border-radius: 999px; background: #E16D38;">Contact Us</button>
+
+              <!-- Middle Navigation - centered in grid -->
+              <div class="col-span-8 col-start-3 flex items-center justify-center" style="font-family: montserrat; padding: 4px 8px; gap: 10px;">
+                <button class="px-4 py-2 text-sm text-white hidden items-center justify-center lg:flex font-montserrat" style="font-family: montserrat; border-radius: 999px; background: #E16D38;">Destinations</button>
+                <button class="px-4 py-2 text-sm text-white hidden items-center justify-center lg:flex font-montserrat" style="font-family: montserrat; border-radius: 999px; background: #E16D38;">How to Use</button>
+                <button class="px-4 py-2 text-sm text-white hidden items-center justify-center lg:flex font-montserrat" style="font-family: montserrat; border-radius: 999px; background: #E16D38;">FAQ</button>
+                <button class="px-4 py-2 text-sm text-white hidden items-center justify-center lg:flex font-montserrat" style="font-family: montserrat; border-radius: 999px; background: #E16D38;">About Us</button>
+                <button class="px-4 py-2 text-sm text-white hidden items-center justify-center lg:flex font-montserrat" style="font-family: montserrat; border-radius: 999px; background: #E16D38;">Contact Us</button>
               </div>
-              <div class="col-span-2 col-start-11 flex items-center justify-end gap-4">
-                <button style="font-family: montserrat;" class="text-sm text-white whitespace-nowrap font-montserrat flex items-center justify-center" style="font-family: montserrat; padding: 4px 8px; border-radius: 999px; background: #3276B6;">Whoop Partners</button>
+
+
+
+              <!-- Right Side Elements - aligned to end -->
+              <div class="col-span-2 col-start-11 items-center justify-end gap-4 flex">
+                <button style="font-family: montserrat;" class="text-sm text-white whitespace-nowrap font-montserrat hidden items-center justify-center lg:flex" style="font-family: montserrat; padding: 4px 8px; border-radius: 999px; background: #3276B6;">Whoop Partners</button>
+
                 <div class="flex items-center">
-                  <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/globe-icon.svg" alt="" class="w-4 h-4 template-image" />
-                  <select class="border-none bg-transparent text-sm"></select>
+                  <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/globe-icon.svg" alt="" class="hidden md:flex w-4 h-4 template-image" />
+                  <select class="border-none bg-transparent text-sm hidden md:flex">
+                  
+                  </select>
+                  <div
+                    data-gjs-type="toggle-menu"
+                    role="button"
+                    class="p-2 cursor-pointer block lg:hidden"
+                    aria-label="Toggle Menu" >
+                      <svg 
+                        xmlns="http://www.w3.org/2000/svg" 
+                        width="24" 
+                        height="24" 
+                        viewBox="0 0 24 24" 
+                        fill="none" 
+                        stroke="currentColor" 
+                        stroke-width="2" 
+                        stroke-linecap="round" 
+                        stroke-linejoin="round" 
+                        class="w-6 h-6"
+                      >
+                      <line x1="4" x2="20" y1="12" y2="12"/>
+                      <line x1="4" x2="20" y1="6" y2="6"/>
+                      <line x1="4" x2="20" y1="18" y2="18"/>
+                    </svg>
+                  </div>
                 </div>
-               <div class="flex items-center gap-2">
+
+               <div class="hidden lg:flex items-center gap-2">
                  <div class="flex flex-col items-center">
                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/iphone-icon.svg" alt="iPhone" class="w-auto h-auto template-image" />
                     <span style="font-family: montserrat;" class="text-[10px] font-montserrat">Compatible</span>
@@ -44,10 +83,26 @@ export const websiteTemplate: WhoopGoTemplate = {
             </div>
           </div>
         </nav>
-        <div class="w-full py-2 h-12" style="font-family: montserrat;background-color: #E5C1AA;"></div>
+
+        <!-- Mobile Menu (Initially Hidden) -->
+        <div class="hidden lg:hidden w-full bg-white border-t" id="mobile-menu">
+          <div class="container mx-auto px-4 py-4">
+            <nav class="flex flex-col space-y-4">
+              <a href="#features" class="text-sm text-orange-600">Destinations</a>
+              <a href="#pricing" class="text-sm text-orange-600">How to Use</a>
+              <a href="#careers" class="text-sm text-orange-600">FAQ</a>
+              <a href="#help" class="text-sm text-orange-600">About Us</a>
+              <a href="#help" class="text-sm text-orange-600">Contact Us</a>
+            </nav>
+          </div>
+        </div>
+
+        <!-- Banner -->
+        <div class="w-full py-2 h-12" style="font-family: montserrat; background-color: #E5C1AA;"></div>
       </div>
 
       <!-- Hero Section -->
+
       <section style="font-family: montserrat;" class="hero-section relative">
         <div data-gjs-type="swiper-container">
          <div class="swiper-wrapper">
@@ -180,7 +235,7 @@ export const websiteTemplate: WhoopGoTemplate = {
      
       <!-- Info Section -->
       <section class="relative" style="font-family: montserrat; background-color: #F1986F;">
-       <div class="container">
+       <div class="container mx-auto px-3 lg:px-16">
           <!-- Top Banner -->
          <div class="transform -translate-y-8 relative z-10">
             <div
@@ -358,7 +413,7 @@ export const websiteTemplate: WhoopGoTemplate = {
             <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
               <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhatsappWhoopgo.svg" alt="Twitter" style="font-family: montserrat;" class="w-12 h-12 template-image" />
             </a>
-            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+            <a href="#" style="font-family: montserrat;" class="rounded-lg">
               <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" style="font-family: montserrat;" class="w-12 h-12 template-image" />
             </a>
           </div>

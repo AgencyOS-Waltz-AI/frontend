@@ -8,15 +8,15 @@ import {
 import landingCardPlaceholder from '@/public/images/landingCardPlaceholder.png'
 import { v4 as uuid } from 'uuid'
 import {
-  LayoutDashboard,
+  // LayoutDashboard,
   AppWindow,
   ChartPie,
   Settings,
-  ChartCandlestick,
-  Building2,
-  TableOfContents,
-  File,
-  Folder,
+  // ChartCandlestick,
+  // Building2,
+  // TableOfContents,
+  // File,
+  // Folder,
   Copy,
   Edit,
   FolderOpen,
@@ -25,14 +25,14 @@ import {
 } from 'lucide-react'
 import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
 import { device_type } from '@/context/analytics-context/types'
-
+//Hiding some navbar items for production environment
 export const sidebarLinks: ISidebarLink[] = [
-  {
-    title: 'Dashboard',
-    path: 'dashboard',
-    id: uuid(),
-    icon: LayoutDashboard
-  },
+  // {
+  //   title: 'Dashboard',
+  //   path: 'dashboard',
+  //   id: uuid(),
+  //   icon: LayoutDashboard
+  // },
   {
     title: 'Landing Pages',
     path: 'landings',
@@ -81,35 +81,35 @@ export const sidebarLinks: ISidebarLink[] = [
         id: uuid()
       }
     ]
-  },
-  {
-    title: 'Assets',
-    id: uuid(),
-    path: 'assets',
-    icon: ChartCandlestick,
-    subLinks: [
-      { title: 'Files', path: 'assets/files', id: uuid(), icon: File },
-      { title: 'Folders', path: 'assets/folders', id: uuid(), icon: Folder }
-    ]
-  },
-  {
-    title: 'Management',
-    path: 'management',
-    id: uuid(),
-    icon: Settings
-  },
-  {
-    title: 'Campaign',
-    path: 'campaign',
-    id: uuid(),
-    icon: Building2
-  },
-  {
-    title: 'Content',
-    path: 'content',
-    id: uuid(),
-    icon: TableOfContents
   }
+  // {
+  //   title: 'Assets',
+  //   id: uuid(),
+  //   path: 'assets',
+  //   icon: ChartCandlestick,
+  //   subLinks: [
+  //     { title: 'Files', path: 'assets/files', id: uuid(), icon: File },
+  //     { title: 'Folders', path: 'assets/folders', id: uuid(), icon: Folder }
+  //   ]
+  // },
+  // {
+  //   title: 'Management',
+  //   path: 'management',
+  //   id: uuid(),
+  //   icon: Settings
+  // },
+  // {
+  //   title: 'Campaign',
+  //   path: 'campaign',
+  //   id: uuid(),
+  //   icon: Building2
+  // },
+  // {
+  //   title: 'Content',
+  //   path: 'content',
+  //   id: uuid(),
+  //   icon: TableOfContents
+  // }
 ]
 
 export const landingPagesSortOptions: ISortOption[] = [
