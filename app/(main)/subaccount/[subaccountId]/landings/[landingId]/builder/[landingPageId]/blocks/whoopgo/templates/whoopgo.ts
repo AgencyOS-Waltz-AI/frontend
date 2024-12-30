@@ -235,25 +235,24 @@ export const websiteTemplate: WhoopGoTemplate = {
      
       <!-- Info Section -->
       <section class="relative" style="font-family: montserrat; background-color: #F1986F;">
-       <div class="container mx-auto px-3 lg:px-16">
+        <div class="container mx-auto px-3 lg:px-16">
           <!-- Top Banner -->
-         <div class="transform -translate-y-8 relative z-10">
-            <div
-              class="text-center text-white mx-14"
-              style="font-family: montserrat; background-color: rgba(225, 109, 56, 0.80);">
-              <p style="font-family: montserrat;" class="text-2xl leading-relaxed pt-16">
-                Whoop Go! is a cutting-edge eSIM platform that redefines connectivity for global travelers.
-                It offers seamless, affordable data roaming in over 190 countries, so you have the freedom
-                to talk through your apps, text, chat & post anywhere you travel.
-              </p>
-              <!-- Let's Talk Button -->
-             <div class="flex items-center justify-center pt-12 pb-16">
-                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" />
-                 <div class="text-white px-6 py-2 flex items-center" style="font-family: montserrat; border-radius: 999px; border: 1px solid #FFF; background: #3376B7;">
-                    <span style="font-family: montserrat;" class="text-lg font-montserrat">Lets Talk</span>
-                  </div>
-              </div>
+          <div class="px-3 py-6 text-white" style="font-family: montserrat; background-color: rgba(225, 109, 56, 0.80); margin-top: -15px;">
+            <!-- <div class="text-center text-white mx-14" style="font-family: montserrat; background-color: rgba(225, 109, 56, 0.80);"> -->
+            <p style="font-family: montserrat;" class="text-base md:text-2xl leading-relaxed pt-16">
+              Whoop Go! is a cutting-edge eSIM platform that redefines connectivity for global travelers.
+              It offers seamless, affordable data roaming in over 190 countries, so you have the freedom
+              to talk through your apps, text, chat & post anywhere you travel.
+            </p>
+            <!-- Let's Talk Button -->
+            <div class="flex items-center justify-center mt-5">
+              <!-- Mobile Phone Icon -->
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" style=" margin-right: -3px;" />
+                <div class="text-white px-6 py-2 flex items-center" style="font-family: montserrat; border-radius: 999px; border: 1px solid #FFF; background: #3376B7; border-left-color: transparent;">
+                  <span style="font-family: montserrat;" class="text-sm sm:text-lg font-montserrat">Lets Talk</span>
+                </div>
             </div>
+           <!-- </div> -->
           </div>
   
           <!-- Content Section -->
@@ -277,100 +276,106 @@ export const websiteTemplate: WhoopGoTemplate = {
 
             <!-- Right Column - Text Content -->
             <div>
-              <h2 style="font-family: montserrat;" class="text-4xl lg:text-5xl font-bold mb-4 text-white">Never heard of an eSIM?</h2>
-              <h3 class="text-2xl lg:text-3xl mb-6 text-white" style="font-family: montserrat;color:#3276B6;">You and everyone else.</h3>
-              <p style="font-family: montserrat;" class="text-lg lg:text-xl text-white leading-relaxed mb-8">
+              <h2 style="font-family: montserrat;" class="text-3xl lg:text-5xl font-bold mb-4 text-white text-center md:text-left">Never heard of an eSIM?</h2>
+              <h3 class="text-lg lg:text-3xl mb-6 text-white text-center md:text-left" style="font-family: montserrat; color:#3276B6;">You and everyone else.</h3>
+              <p style="font-family: montserrat;" class="text-base lg:text-xl text-white leading-relaxed mb-8 text-center md:text-left">
                 eSIMs are the next frontier of connectivity. They work just like a regular SIM to keep
                 you connected, but they are 100% digital for online access anytime and anywhere. Simple
                 & easy. Plus, Whoop Go works with your home cell plan and offers access to networks in
                 190+ countries to keep you connected around the globe.
               </p>
       
-            <!-- Where can Whoop take you Button -->
-             <div class="flex items-center">
+             <!-- Where can Whoop take you Button -->
+              <div class="flex items-center mb-3 md:mb-0 md:hidden lg:flex">
                 <!-- Mobile Phone Icon -->
-                  <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" style="font-family: montserrat;" class="w-12 h-12 template-image" />
-                 <div class="text-white px-6 py-2 flex items-center" style="font-family: montserrat; border-radius: 999px; border: 1px solid #FFF; background: #3376B7;">
-                    <span style="font-family: montserrat;" class="text-lg font-montserrat">Where can Whoop take you</span>
-                  </div>
-                </div>
+                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" style="font-family: montserrat; margin-right: -3px;" class="w-12 h-12 template-image" />
+                <div class="text-white px-6 py-2 flex items-center" style="font-family: montserrat; border-radius: 999px; border: 1px solid #FFF; background: #3376B7; border-left-color: transparent;">
+                  <span style="font-family: montserrat;" class="text-sm sm:text-lg font-montserrat">Where can Whoop take you</span>
+                </div>  
               </div>
-          </div>
-        </div>
-      </section>
+            </div>
+         </div>
+       </section>
 
       <!-- world wide esim by -->
       <section 
         class="relative bg-cover" 
         style="font-family: montserrat; background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/BackgroundWhoopgo1.svg?t=2024-12-26T17%3A59%3A23.979Z'); height:960px;">
         <!-- Top Text and Logo -->
-       <div class="container mx-auto px-16 pt-16">
+       <div class="container mx-auto py-4 md:py-14 pt-16">
          <div class="text-white">
-            <h1 style="font-family: montserrat;" class="text-5xl font-montserrat mb-2">
+            <h1 style="font-family: montserrat;" class="text-3xl md:text-5xl text-center mb-0 md:mb-2 mt-6 md:mt-0 font-montserrat">
               The Worldwide <span style="font-family: montserrat;" class="text-orange-500">e</span>SIM<br />
-              by/ <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo" class="inline-block template-image" style="width: 459px; height: 135px;" />
+              by/ <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo" class="inline-block template-image" style="width: 50%; height: auto;" />
             </h1>
           </div>
         </div>
  
         <!-- Orange Banner with Text -->
        <div class="absolute inset-0 flex items-center">
-         <div class="w-full py-14 mt-96" style="font-family: montserrat; background-color:rgba(225, 109, 56, 0.80); ">
-           <div class="container mx-auto px-10">
-              <p  class="text-5xl text-white mb-6" style="font-family: montserrat; font-style: normal;">
+         <div class="w-full py-4 md:py-14 mt-32 md:mt-80" style="font-family: montserrat; background-color:rgba(225, 109, 56, 0.80); ">
+           <div class="container mx-auto px-3 md:px-16">
+              <p  class="text-4xl md:text-5xl text-white mb-6" style="font-family: montserrat; font-style: normal;">
                 Talk, Text, Chat, Post – Whoop Go makes it all possible!
               </p>
               <ul class="space-y-3">
-                <li class="text-white text-2xl" style="font-family: montserrat; font-weight: 500; line-height: 32px;">• Affordable data for anywhere you travel</li>
-                <li class="text-white text-2xl" style="font-family: montserrat; font-weight: 500; line-height: 32px;">• eSIM for instant data that works with any device & home plan</li>
-                <li class="text-white text-2xl" style="font-family: montserrat; font-weight: 500; line-height: 32px;">• Easy to install, user-friendly website</li>
-                <li class="text-white text-2xl" style="font-family: montserrat; font-weight: 500; line-height: 32px;">• Access in 190+ Countries</li>
-                <li class="text-white text-2xl" style="font-family: montserrat; font-weight: 500; line-height: 32px;">• Talk, Text, Chat, Post – Whoop Go makes it all possible!</li>
+                <li class="text-white text-base md:text-2xl" style="font-family: montserrat; font-weight: 500; line-height: 32px;">• Affordable data for anywhere you travel</li>
+                <li class="text-white text-base md:text-2xl" style="font-family: montserrat; font-weight: 500; line-height: 32px;">• eSIM for instant data that works with any device & home plan</li>
+                <li class="text-white text-base md:text-2xl" style="font-family: montserrat; font-weight: 500; line-height: 32px;">• Easy to install, user-friendly website</li>
+                <li class="text-white text-base md:text-2xl" style="font-family: montserrat; font-weight: 500; line-height: 32px;">• Access in 190+ Countries</li>
+                <li class="text-white text-base md:text-2xl" style="font-family: montserrat; font-weight: 500; line-height: 32px;">• Talk, Text, Chat, Post – Whoop Go makes it all possible!</li>
               </ul>
             </div>
           </div>
         </div>
 
         <!-- Bottom Right Get Connected Button -->
-       <div class="absolute bottom-4 right-16 flex items-center">
+        <div class="absolute bottom-4 right-16 flex items-center">
           <!-- Mobile Phone Icon -->
-          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" />
-  
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" style=" margin-right: -3px;" />
+
           <!-- Get Connected Button -->
-         <div class="text-white px-6 py-2 flex items-center " style="font-family: montserrat; border-radius: 999px; border: 1px solid #FFF; background: #3376B7;">
-            <span style="font-family: montserrat;" class="text-lg font-montserrat">Get Connected</span>
+         <div class="text-white px-6 py-2 flex items-center" style="font-family: montserrat; border-radius: 999px; border: 1px solid #FFF; background: #3376B7; border-left-color: transparent;">
+            <span style="font-family: montserrat;" class="text-sm sm:text-lg font-montserrat">Get Connected</span>
           </div>
         </div>
       </section>
 
       <!-- How it Works Section -->
-      <section class="flex-shrink-0" style="font-family: montserrat;background-color: #3376B7; height: 444px;">
-       <div class="container mx-auto px-16">
-         <div class="grid grid-cols-3 gap-16 items-center">
-            <!-- Left side - Question Mark Image -->
-           <div class="col-span-1 mt-12">
-              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/QuestionsWhoopgo.svg" alt="" style="font-family: montserrat;" class="w-full h-auto template-image" />
-            </div>
+      <section class="flex-shrink-0" style="font-family: montserrat; background-color: #3376B7;">
+       <div class="container flex flex-wrap justify-center items-center gap-5 mx-auto px-3 lg:px-16 pb-6">
+          <!-- Left side - Question Mark Image (spans 1 column) -->
+          <div class="max-w-80 min-w-52 mt-12">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/QuestionsWhoopgo.svg" alt="" style="font-family: montserrat;" class="w-full h-auto template-image" />
+          </div>
 
-            <!-- Right side - Text Content -->
-           <div class="col-span-2 mt-16">
-              <h2 class="text-5xl font-normal text-white mb-2" style="font-family: montserrat;">How does this work?</h2>
-              <h2 class="text-5xl text-white mb-6" style="font-family: montserrat;">How To Get Connected</h3>
-              <p class="text-3xl text-white mb-8" style="font-family: montserrat;">
-                Whoop Go makes data easy with our inexpensive online eSims:
-              </p>
-              <ul class="space-y-4">
-                <li class="text-2xl text-white" style="font-family: montserrat;">• Pick Your Country / Data Plan</li>
-                <li class="text-2xl text-white" style="font-family: montserrat;">• Install your eSIM</li>
-                <li class="text-2xl text-white" style="font-family: montserrat;">• Activate Your Plan!</li>
-              </ul>
+          <!-- Right side - Text Content (spans 2 columns) -->
+          <div class=" flex-grow mt-16 w-2/4" style="width: 50%;">
+            <h2 class="text-5xl font-normal text-white mb-2" style="font-family: montserrat;">How does this work?</h2>
+            <h2 class="text-5xl text-white mb-6" style="font-family: montserrat;">How To Get Connected</h3>
+            <p class="text-3xl text-white mb-8" style="font-family: montserrat;">
+              Whoop Go makes data easy with our inexpensive online eSims:
+            </p>
+            <ul class="space-y-4">
+              <li class="text-2xl text-white" style="font-family: montserrat;">• Pick Your Country / Data Plan</li>
+              <li class="text-2xl text-white" style="font-family: montserrat;">• Install your eSIM</li>
+              <li class="text-2xl text-white" style="font-family: montserrat;">• Activate Your Plan!</li>
+            </ul>
+            <div class="flex items-center mt-4">
+              <!-- Mobile Phone Icon -->
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" style=" margin-right: -3px;" />
+  
+              <!-- Ready to Take Off? Button -->
+              <div class=" text-white px-6 py-2 flex items-center" style="border-radius: 0 999px 999px 0; border: 1px solid #FFF; background: #E16D38; border-left-color: transparent;">
+                <span class="text-sm sm:text-lg font-montserrat">Ready to Take Off?</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Footer Section -->
-      <footer style="font-family: montserrat;" class="w-[1440px] h-[279px] flex-shrink-0 bg-white px-16 py-12">
+      <footer style="font-family: montserrat;" class="w-[1440px] h-[279px] flex-shrink-0 bg-white px-16 py-12 hidden md:block">
        <div class="flex justify-between items-start">
           <!-- Left Column -->
          <div class="flex flex-col space-y-4">
@@ -381,8 +386,8 @@ export const websiteTemplate: WhoopGoTemplate = {
           </div>
 
           <!-- Middle Section -->
-         <div class="flex flex-col items-center space-y-6 mt-12">
-            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo Logo" style="font-family: montserrat;" class="template-image w-68 h-20" />
+         <div class="flex flex-col items-center space-y-6 mt-18">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo Logo" style="font-family: montserrat; margin-top: 80px;" class="template-image w-68 h-20" />
            <div class="flex space-x-4">
               <a href="#" style="font-family: montserrat;" class="font-montserrat text-[18px] text-gray-400">Privacy Policy</a>
               <a href="#" style="font-family: montserrat;" class="font-montserrat text-[18px] text-gray-400">Terms & Conditions</a>
@@ -419,6 +424,58 @@ export const websiteTemplate: WhoopGoTemplate = {
           </div>
         </div>
       </footer>
+
+      <footer class="w-[1440px] h-[279px] flex-shrink-0 bg-white px-3 py-4 block md:hidden">
+        <div class="flex flex-col items-center space-y-6 my-12">
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo Logo" class="template-image w-68 h-20" />
+        </div>
+
+        <!-- Left Column -->
+        <div class="my-3">
+          <div class="flex flex-wrap justify-between items-center">
+            <a href="#" class="flex-grow text-center font-montserrat text-[18px]  leading-[24px] text-black ">Plans</a>
+            <a href="#" class=" flex-grow text-center font-montserrat text-[18px]  leading-[24px] text-black ">How to Use</a>
+          </div>
+          <div class="flex flex-wrap justify-between items-center">
+            <a href="#" class="flex-grow text-center font-montserrat text-[18px]  leading-[24px] text-black ">Contact Us</a>
+            <a href="#" class="flex-grow text-center font-montserrat text-[18px]  leading-[24px] text-black ">Whoop for Partners</a>
+          </div>
+        </div>
+        <!-- lables Section - Social Icons Grid -->
+        <div class="flex flex-wrap items-center justify-center">
+          <a href="#" class=" p-2 rounded-lg">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/TwitterWhoopgo.svg" alt="Twitter" class="w-7 md:w-12 h-12 template-image" />
+          </a>
+          <a href="#" class=" p-2 rounded-lg">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/LinkedinWhoopgo.svg" alt="LinkedIn" class="w-7 md:w-12 h-12 template-image" />
+          </a>
+          <a href="#" class=" p-2 rounded-lg">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/TwitterWhoopgo.svg" alt="Twitter" class="w-7 md:w-12 h-12 template-image" />
+          </a>
+          <a href="#" class=" p-2 rounded-lg">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/LinkedinWhoopgo.svg" alt="WhatsApp" class="w-7 md:w-12 h-12 template-image" />
+          </a>
+          <a href="#" class=" p-2 rounded-lg">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhatsappWhoopgo.svg" alt="Facebook" class="w-7 md:w-12 h-12 template-image" />
+          </a>
+
+          <a href="#" class=" p-2 rounded-lg">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" class="w-7 md:w-12 h-12 template-image" />
+          </a>
+          <a href="#" class=" p-2 rounded-lg">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhatsappWhoopgo.svg" alt="Twitter" class="w-7 md:w-12 h-12 template-image" />
+          </a>
+          <a href="#" class=" p-2 rounded-lg">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" class="w-7 md:w-12 h-12 template-image" />
+          </a>
+        </div>
+        <div class="flex justify-between my-3">
+          <a href="#" class="font-montserrat text-xs  text-gray-400 ">Privacy Policy</a>
+          <a href="#" class="font-montserrat text-xs  text-gray-400">Terms & Conditions</a>
+          <a href="#" class="font-montserrat text-xs  text-gray-400">Cookie Policy</a>
+        </div>
+      </footer>
+
     </div>
   `,
   attributes: { class: 'fa fa-file-o' }
