@@ -8,7 +8,7 @@ import {
   getUserBehaviourScrollDepth
 } from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
-import { elements } from 'chart.js'
+// import { elements } from 'chart.js'
 import { useCallback, useEffect } from 'react'
 
 const useFetchUserBehaviourAnalytics = () => {
@@ -46,12 +46,12 @@ const useFetchUserBehaviourAnalytics = () => {
     if (response3 !== null && response3?.length > 0) {
       analyticsDispatch({
         type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA',
-        paylaod: response3
+        payload: response3
       })
     } else {
       analyticsDispatch({
         type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA',
-        paylaod: []
+        payload: []
       })
     }
   }
@@ -64,12 +64,12 @@ const useFetchUserBehaviourAnalytics = () => {
     if (response4) {
       analyticsDispatch({
         type: 'SET_USER_BEHAVIOUR_HOVER_ENGAGEMENT_DATA',
-        paylaod: response4
+        payload: response4
       })
     } else {
       analyticsDispatch({
         type: 'SET_USER_BEHAVIOUR_HOVER_ENGAGEMENT_DATA',
-        paylaod: {
+        payload: {
           nb_of_users: 0,
           avg_duration_on_page: 0,
           nb_of_actions: 0

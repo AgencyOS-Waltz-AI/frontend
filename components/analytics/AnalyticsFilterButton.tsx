@@ -45,10 +45,11 @@ const AnalyticsFilterButton = ({
         variant='default'
         onClick={onClick}
         disabled={disabled}
-        className={`flex h-10 items-center gap-2 rounded-[24px] border ${activeFiltersCount > 0
+        className={`flex h-10 items-center gap-2 rounded-[24px] border ${
+          activeFiltersCount > 0
             ? 'border-[#2E6CFF] bg-[#EAF0FF] text-[#2E6CFF]'
             : 'border-[#EDEDED] bg-transparent text-[#646363]'
-          } px-[12px]`}
+        } px-[12px]`}
       >
         <SlidersHorizontal
           className={`h-4 w-4 ${activeFiltersCount > 0 ? 'text-[#2E6CFF]' : ''}`}

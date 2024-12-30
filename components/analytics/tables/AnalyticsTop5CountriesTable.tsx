@@ -12,7 +12,8 @@ import React from 'react'
 
 const AnalyticsTop5CountriesTable = () => {
   const { analyticsState } = useAnalytics()
-  const { data, isFetching } = analyticsState.top5ReginalMapCountryData
+  const { data, isFetching } =
+    analyticsState.analytics.top5ReginalMapCountryData
   return (
     <div className='mx-auto mt-8 w-full'>
       <h3 className='mb-4 text-lg font-semibold'>Top 5 countries</h3>

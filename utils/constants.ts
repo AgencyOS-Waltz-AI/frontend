@@ -25,7 +25,6 @@ import {
 } from 'lucide-react'
 import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
 import { device_type } from '@/context/analytics-context/types'
-import { device_type } from '@/context/analytics-context/types'
 
 export const sidebarLinks: ISidebarLink[] = [
   {
@@ -246,20 +245,20 @@ export const menuOptions = [
   {
     label: 'Settings',
     icon: Settings,
-    action: () => { },
+    action: () => {},
     divider: true,
     disabled: true
   },
-  { label: 'Edit', icon: Edit, action: () => { } },
-  { label: 'Duplicate', icon: Copy, action: () => { } },
+  { label: 'Edit', icon: Edit, action: () => {} },
+  { label: 'Duplicate', icon: Copy, action: () => {} },
   {
     label: 'Move to folder',
     icon: FolderOpen,
-    action: () => { },
+    action: () => {},
     disabled: true
   },
-  { label: 'Share', icon: Share2, action: () => { }, disabled: true },
-  { label: 'Delete', icon: Trash, action: () => { } }
+  { label: 'Share', icon: Share2, action: () => {}, disabled: true },
+  { label: 'Delete', icon: Trash, action: () => {} }
 ]
 
 export type dialogInfo = {
@@ -367,8 +366,6 @@ export const predictiveModelPredictionData: IPredictionCard[] = [
     percentage: '+0.3s',
     bgColor: '#F5EEFF', // Light purple background
     iconBgColor: '#9B56FE'
-    bgColor: '#F5EEFF', // Light purple background
-    iconBgColor: '#9B56FE'
   },
   {
     heading: 'Conversion Rate',
@@ -382,14 +379,6 @@ export const predictiveModelPredictionData: IPredictionCard[] = [
   }
 ]
 
-export const trafficSources: string[] = [
-  'direct',
-  'website',
-  'search',
-  'social',
-  'campaign'
-]
-
 export const userSegments: string[] = ['new', 'returning', 'returningCustomer']
 
 export const kpis: string[] = ['Traffic', 'Conversion Rate', 'Bounce Rate']
@@ -426,6 +415,14 @@ export const userSegmentsFields = {
     ...userSegments.map(userSegment => userSegment.toLowerCase())
   ]
 }
+
+export const trafficSources: string[] = [
+  'direct',
+  'website',
+  'search',
+  'social',
+  'campaign'
+]
 
 export const trafficSourcesFields = {
   label: 'Traffic source',
@@ -468,169 +465,41 @@ export const userBehaviourPredictionData: IPredictionCard[] = [
   }
 ]
 
-export const trafficSources: string[] = [
-  'direct',
-  'website',
-  'search',
-  'social',
-  'campaign'
-]
-
-export const userSegments: string[] = ['new', 'returning', 'returningCustomer']
-
-export const kpis: string[] = ['Traffic', 'Conversion Rate', 'Bounce Rate']
-
-export const desktopFields = {
-  label: 'Device type',
-  key: 'device_type',
-  placeholder: 'Select device type',
-  options: [
-    {
-      label: 'Desktop',
-      value: device_type.desktop
-    },
-    {
-      label: 'Tablet',
-      value: device_type.tab
-    },
-    {
-      label: 'Mobile',
-      value: device_type.mobile
-    }
-  ],
-  metaData: ['desktop', 'tab', 'tablet', 'mobile', 'device type']
-}
-
-export const userSegmentsFields = {
-  label: 'User segments',
-  key: 'user_segment',
-  placeholder: 'Select user segment',
-  options: userSegments.map(item => ({ label: item, value: item })),
-  metaData: [
-    'User segments',
-    'user_segment',
-    ...userSegments.map(userSegment => userSegment.toLowerCase())
-  ]
-}
-
-export const trafficSourcesFields = {
-  label: 'Traffic source',
-  key: 'traffic_source',
-  placeholder: 'Select traffic source',
-  options: trafficSources.map(item => ({ label: item, value: item })),
-  metaData: [
-    'traffic source',
-    ...trafficSources.map(trafficSource => trafficSource.toLowerCase())
-  ]
-}
-
-export const kpisFields = {
-  label: 'KPIs',
-  key: 'kpi',
-  placeholder: 'Select KPI',
-  options: kpis.map(item => ({ label: item, value: item })),
-  metaData: ['kpis', ...kpis.map(kpi => kpi.toLowerCase())]
-}
-
-export const userBehaviourPredictionData: IPredictionCard[] = [
-  {
-    heading: 'Drop-off Rate Prediction',
-    aiPrediction:
-      'The drop-off rate is predicted to increase by 25% due to upcoming changes in user behavior patterns.',
-    recommendation:
-      'Implement personalized content strategies to reduce drop-offs and enhance user engagement.',
-    percentage: '+25%',
-    bgColor: '#F5EEFF' // Light purple background
-  },
-  {
-    heading: 'Conversion Rate Prediction',
-    aiPrediction:
-      'The conversion rate is predicted to increase by 25% based on the analysis of recent marketing efforts.',
-    recommendation:
-      'Focus on optimizing landing pages and ensuring seamless checkout experiences.',
-    percentage: '+25%',
-    bgColor: '#FEF3E6' // Light orange background
-  },
-  {
-    heading: 'Engagement Time Prediction',
-    aiPrediction:
-      'Engagement time is expected to rise by 25% due to improved content and UI updates.',
-    recommendation:
-      'Continue to refine content strategies and invest in interactive elements.',
-    percentage: '+25%',
-    bgColor: '#FFFBE6' // Light yellow background
-  },
-  {
-    heading: 'Click-through Rate (CTR) Prediction',
-    aiPrediction:
-      'Click-through rates are anticipated to improve by 25% due to the introduction of new targeted campaigns.',
-    recommendation:
-      'Enhance targeting strategies and improve ad copy for better engagement.',
-    percentage: '+25%',
-    bgColor: '#FFECF2' // Light red/pink background
-  }
-]
-
-export const trafficSources: string[] = [
-  'direct',
-  'website',
-  'search',
-  'social',
-  'campaign'
-]
-
-export const userSegments: string[] = ['new', 'returning', 'returningCustomer']
-
-export const kpis: string[] = ['Traffic', 'Conversion Rate', 'Bounce Rate']
-
-export const desktopFields = {
-  label: 'Device type',
-  key: 'device_type',
-  placeholder: 'Select device type',
-  options: [
-    {
-      label: 'Desktop',
-      value: device_type.desktop
-    },
-    {
-      label: 'Tablet',
-      value: device_type.tab
-    },
-    {
-      label: 'Mobile',
-      value: device_type.mobile
-    }
-  ],
-  metaData: ['desktop', 'tab', 'tablet', 'mobile', 'device type']
-}
-
-export const userSegmentsFields = {
-  label: 'User segments',
-  key: 'user_segment',
-  placeholder: 'Select user segment',
-  options: userSegments.map(item => ({ label: item, value: item })),
-  metaData: [
-    'User segments',
-    'user_segment',
-    ...userSegments.map(userSegment => userSegment.toLowerCase())
-  ]
-}
-
-export const trafficSourcesFields = {
-  label: 'Traffic source',
-  key: 'traffic_source',
-  placeholder: 'Select traffic source',
-  options: trafficSources.map(item => ({ label: item, value: item })),
-  metaData: [
-    'traffic source',
-    ...trafficSources.map(trafficSource => trafficSource.toLowerCase())
-  ]
-}
-
-export const kpisFields = {
-  label: 'KPIs',
-  key: 'kpi',
-  placeholder: 'Select KPI',
-  options: kpis.map(item => ({ label: item, value: item })),
-  metaData: ['kpis', ...kpis.map(kpi => kpi.toLowerCase())]
-}
+// export const userBehaviourPredictionData: IPredictionCard[] = [
+//   {
+//     heading: 'Drop-off Rate Prediction',
+//     aiPrediction:
+//       'The drop-off rate is predicted to increase by 25% due to upcoming changes in user behavior patterns.',
+//     recommendation:
+//       'Implement personalized content strategies to reduce drop-offs and enhance user engagement.',
+//     percentage: '+25%',
+//     bgColor: '#F5EEFF' // Light purple background
+//   },
+//   {
+//     heading: 'Conversion Rate Prediction',
+//     aiPrediction:
+//       'The conversion rate is predicted to increase by 25% based on the analysis of recent marketing efforts.',
+//     recommendation:
+//       'Focus on optimizing landing pages and ensuring seamless checkout experiences.',
+//     percentage: '+25%',
+//     bgColor: '#FEF3E6' // Light orange background
+//   },
+//   {
+//     heading: 'Engagement Time Prediction',
+//     aiPrediction:
+//       'Engagement time is expected to rise by 25% due to improved content and UI updates.',
+//     recommendation:
+//       'Continue to refine content strategies and invest in interactive elements.',
+//     percentage: '+25%',
+//     bgColor: '#FFFBE6' // Light yellow background
+//   },
+//   {
+//     heading: 'Click-through Rate (CTR) Prediction',
+//     aiPrediction:
+//       'Click-through rates are anticipated to improve by 25% due to the introduction of new targeted campaigns.',
+//     recommendation:
+//       'Enhance targeting strategies and improve ad copy for better engagement.',
+//     percentage: '+25%',
+//     bgColor: '#FFECF2' // Light red/pink background
+//   }
+// ]
