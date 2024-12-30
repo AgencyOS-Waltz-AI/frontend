@@ -143,10 +143,10 @@ export default function loadComponents(
             // slidesPerView: 1,
             spaceBetween: 30,
             centeredSlides: true,
-            // loop: true,
+            loop: true,
             autoplay: {
-              // delay: 2500,
-              delay: 50000,
+              delay: 2500,
+              // delay: 50000,
               disableOnInteraction: false
             },
             pagination: {

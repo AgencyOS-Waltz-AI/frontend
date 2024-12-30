@@ -19,7 +19,7 @@ export interface SwiperOptions {
   // slidesPerView: number
   spaceBetween: number
   centeredSlides: boolean
-  // loop: boolean
+  loop: boolean
   autoplay: {
     delay: number
     disableOnInteraction: boolean
