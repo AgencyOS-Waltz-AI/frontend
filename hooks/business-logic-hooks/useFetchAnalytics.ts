@@ -315,7 +315,7 @@ const useFetchAnalytics = () => {
     if (selectedLandingPageId) {
       fetchPredictiveModeling()
     }
-  }, [selectedLandingPageId])
+  }, [selectedLandingPageId, analytics.predictive_modeling.filters])
 
   return { isFetchingIframes: isFetching, handleSelectedlandingPageIdChange }
 }
