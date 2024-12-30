@@ -87,7 +87,7 @@ export const partnerTemplate: WhoopGoTemplate = {
 
         <!-- Hero Content -->
         <div class="relative z-10 container mx-auto px-4 lg:px-16 pt-20 lg:pt-72">
-          <h1 class="text-4xl md:text-6xl lg:text-7xl text-white font-montserrat font-bold text-center mb-8" style="font-family: Montserrat;">
+          <h1 class="text-4xl md:text-6xl lg:text-7xl text-white font-montserrat font-bold text-center mb-8" style="font-family: montserrat;">
             Connectivity for Customers On-the-Go!
           </h1>
         </div>
@@ -95,7 +95,7 @@ export const partnerTemplate: WhoopGoTemplate = {
         <!-- Orange Banner -->
         <div class="absolute -bottom-56 left-12 right-12 py-12 lg:py-16" style="background-color: rgba(225, 109, 56, 0.80);">
           <div class="container mx-auto px-4 lg:px-16">
-            <p class="text-lg md:text-xl lg:text-2xl text-white text-center max-w-5xl mx-auto" style="font-family: Montserrat;">
+            <p class="text-lg md:text-xl lg:text-2xl text-white text-center max-w-5xl mx-auto" style="font-family: montserrat;">
               Whoop Go! provides a white-label solution tailored to empower MVNOs to deliver their own branded roaming eSIM services. By leveraging Whoop Go's established backend infrastructure, API integrations, and global network agreements, MVNOs can launch global data roaming solutions that stand out in the competitive market.
             </p>
           </div>
@@ -122,7 +122,7 @@ export const partnerTemplate: WhoopGoTemplate = {
   <div class="absolute inset-0 flex items-center">
     <div class="w-full lg:py-14 md:py-10 py-14 " style="background-color:rgba(225, 109, 56, 0.80); ">
       <div class="container mx-auto md:px-16">
-        <h2 class="lg:text-5xl md:text-3xl text-2xl text-white font-montserrat text-center" style="font-family: Montserrat;">
+        <h2 class="lg:text-5xl md:text-3xl text-2xl text-white font-montserrat text-center" style="font-family: montserrat;">
           Travel eSIM Users will Grow <span style="color: #3276B6;">440%</span><br/>
           Globally Over the <span style="color: #3276B6;">Next 5 Years</span>
         </h2>
@@ -141,7 +141,7 @@ export const partnerTemplate: WhoopGoTemplate = {
 <div class="absolute inset-0 flex items-center">
   <div class="w-full lg:py-14 md:py-10   py-14 " style="background-color:rgba(51, 118, 183, 0.8); ">
     <div class="container mx-auto md:px-16">
-     <h2 class="lg:text-5xl md:text-3xl text-2xl text-white font-montserrat text-center" style="font-family: Montserrat;">
+     <h2 class="lg:text-5xl md:text-3xl text-2xl text-white font-montserrat text-center" style="font-family: montserrat;">
           By <span style="color: #E16D38;">2025</span> the eSIM market will be<br/>
           valued at <span style="color: #E16D38;">$10.8B</span>
         </h2>
@@ -165,28 +165,28 @@ export const partnerTemplate: WhoopGoTemplate = {
       
       <!-- Text Content - Order changes on mobile -->
       <div class="order-2 md:order-2 space-y-6 max-w-2xl">
-         <h2 class="text-4xl lg:text-5xl text-white font-montserrat leading-tight" style="font-family: Montserrat;">
+         <h2 class="text-4xl lg:text-5xl text-white font-montserrat leading-tight" style="font-family: montserrat;">
           Whoop Makes It Easy:
         </h2>
        
          <ul class="space-y-4">
-          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start" style="font-family: Montserrat;">
+          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start" style="font-family: montserrat;">
             <span class="mr-2">•</span>
             White-label & reseller partnerships to boost revenue
           </li>
-          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start" style="font-family: Montserrat;">
+          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start" style="font-family: montserrat;">
             <span class="mr-2">•</span>
             eSim solutions in 190+ countries on the best local networks
           </li>
-          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start" style="font-family: Montserrat;">
+          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start" style="font-family: montserrat;">
             <span class="mr-2">•</span>
             Increased stickiness & value for your customers
           </li>
-          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start" style="font-family: Montserrat;">
+          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start" style="font-family: montserrat;">
             <span class="mr-2">•</span>
             Geo-fencing technology to automate offers & connect customers when they enter new regions
           </li>
-          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start" style="font-family: Montserrat;">
+          <li class="text-white text-xl lg:text-2xl font-montserrat flex items-start" style="font-family: montserrat;">
             <span class="mr-2">•</span>
             Stress free integration & excellent customer service
           </li>
@@ -197,7 +197,7 @@ export const partnerTemplate: WhoopGoTemplate = {
                alt="Phone" 
                class="w-12 h-12 template-image -mr-1 z-10" />
           <button class=" px-8 py-1  text-xl font-montserrat rounded-r-full text-white" 
-                  style="background-color: #E16D38; font-family: Montserrat;">
+                  style="background-color: #E16D38; font-family: montserrat;">
             Tell Me More!
           </button>
         </div>
@@ -232,7 +232,7 @@ export const partnerTemplate: WhoopGoTemplate = {
 <div class="absolute inset-0 flex items-center">
   <div class="w-full lg:py-14 md:py-10   py-14 " style="background-color:rgba(51, 118, 183, 0.8); ">
     <div class="container mx-auto md:px-16">
-     <h2 class="lg:text-5xl md:text-3xl text-2xl text-white font-montserrat text-center" style="font-family: Montserrat;">
+     <h2 class="lg:text-5xl md:text-3xl text-2xl text-white font-montserrat text-center" style="font-family: montserrat;">
           By <span style="color: #E16D38;">2025</span> the eSIM market will be<br/>
           valued at <span style="color: #E16D38;">$10.8B</span>
         </h2>
@@ -258,11 +258,11 @@ export const partnerTemplate: WhoopGoTemplate = {
       
       <!-- Text Content - Order changes on mobile -->
       <div class="order-2 lg:order-1 md:order-2  max-w-2xl">
-        <h2 class="text-4xl lg:text-5xl font-montserrat text-white leading-tight" style="font-family: Montserrat;">
+        <h2 class="text-4xl lg:text-5xl font-montserrat text-white leading-tight" style="font-family: montserrat;">
           Whoop Go!<br/>
           Partnerships Made Easy.
         </h2>
-        <p class="text-xl lg:text-2xl text-white font-montserrat leading-relaxed" style="font-family: Montserrat;">
+        <p class="text-xl lg:text-2xl text-white font-montserrat leading-relaxed" style="font-family: montserrat;">
           We want everyone to win with Whoop Go, so we offer different ways to partner that deliver great eSIM options that add value to your customers and new revenue streams for your business.
         </p>
       </div>
@@ -295,30 +295,30 @@ export const partnerTemplate: WhoopGoTemplate = {
       
       <!-- White-Label API Partner -->
       <div class="flex flex-col items-center space-y-6">
-        <h3 class="text-4xl font-montserrat" style="font-family: Montserrat;">
+        <h3 class="text-4xl font-montserrat" style="font-family: montserrat;">
           White-Label API<br/>Partner
         </h3>
-        <p class="text-xl font-montserrat" style="font-family: Montserrat;">
+        <p class="text-xl font-montserrat" style="font-family: montserrat;">
           You have customers and want to sell Whoop eSIMs under your brand or co-branded with us
         </p>
       </div>
 
       <!-- Distributor -->
       <div class="flex flex-col items-center space-y-6">
-        <h3 class="text-4xl font-montserrat" style="font-family: Montserrat;">
+        <h3 class="text-4xl font-montserrat" style="font-family: montserrat;">
           Distributor
         </h3>
-        <p class="text-xl font-montserrat" style="font-family: Montserrat;">
+        <p class="text-xl font-montserrat" style="font-family: montserrat;">
           You want to resell our eSIMs through your business using the Whoop Go brand.
         </p>
       </div>
 
       <!-- Whoop Go! for Business -->
       <div class="flex flex-col items-center space-y-6">
-        <h3 class="text-4xl font-montserrat" style="font-family: Montserrat;">
+        <h3 class="text-4xl font-montserrat" style="font-family: montserrat;">
           Whoop Go! for<br/>Business
         </h3>
-        <p class="text-xl font-montserrat" style="font-family: Montserrat;">
+        <p class="text-xl font-montserrat" style="font-family: montserrat;">
           You need to keep your team connected while they travel with volume plans that make sense
         </p>
       </div>
@@ -327,7 +327,7 @@ export const partnerTemplate: WhoopGoTemplate = {
     <!-- Partnership Question -->
    
   <div class="text-center block md:flex md:space-y-0 md:gap-32 lg:gap-0 gap-0 lg:space-y-8 lg:block text-white space-y-8">
-      <h2 class="lg:text-5xl md:text-3xl text-3xl  font-montserrat" style="font-family: Montserrat;">
+      <h2 class="lg:text-5xl md:text-3xl text-3xl  font-montserrat" style="font-family: montserrat;">
         Have another partnership idea?
       </h2>
 
@@ -364,7 +364,7 @@ export const partnerTemplate: WhoopGoTemplate = {
 <div class="absolute inset-0 flex items-center">
   <div class="w-full  lg:py-14 md:py-10 py-14 " style="background-color:rgba(225, 109, 56, 0.8); ">
     <div class="container mx-auto md:px-16">
-      <h2 class="lg:text-5xl md:text-3xl text-2xl text-white font-montserrat leading-tight text-center" style="font-family: Montserrat;">
+      <h2 class="lg:text-5xl md:text-3xl text-2xl text-white font-montserrat leading-tight text-center" style="font-family: montserrat;">
           The #1 Reason Travelers Use eSIM?  To <br/>
          save money!
         </h2>
@@ -387,7 +387,7 @@ export const partnerTemplate: WhoopGoTemplate = {
       
       <!-- Left Side - Text -->
       <div class="space-y-6">
-        <h2 class="text-4xl lg:text-5xl text-white" style="font-family: Montserrat;">
+        <h2 class="text-4xl lg:text-5xl text-white" style="font-family: montserrat;">
           Data for Every<br/>
           Destination. Partner with<br/>
           Whoop Go! Today
