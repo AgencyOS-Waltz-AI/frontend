@@ -304,14 +304,11 @@ model LandingPage {
   aiEnhanced       Boolean? @default(false)
   siteId           Int
   utmParams        String?
-  content       Json?
   content          Json?
   siteHsrId        Int      @default(-1)
   createdResources Json?
-  userDomain  String?
-  siteHsrId     Int      @default(-1)
-  Landing       Landing  @relation(fields: [landingId], references: [id], onDelete: Cascade)
-  Page          Page[]
+  Landing          Landing  @relation(fields: [landingId], references: [id], onDelete: Cascade)
+  Page             Page[]
 
   @@index([landingId])
 }
@@ -404,7 +401,6 @@ model Section {
   order               Int              @default(-1)
   purifiedContentJson Json?
   purifiedContextJson Json?
-  matomoData Json?
   FormSubmission      FormSubmission[] @relation("SectionToFormSubmission")
   Page                Page             @relation(fields: [pageId], references: [pageId])
 }
