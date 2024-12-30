@@ -1,23 +1,36 @@
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { formatClickStreamData } from '@/context/analytics-context/types'
+import {
+  device_type,
+  formatClickStreamData
+} from '@/context/analytics-context/types'
 import { ChartOptions } from 'chart.js'
-import { Info, Loader } from 'lucide-react'
+import { Info, Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
 import React from 'react'
 import { Scatter } from 'react-chartjs-2'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import Image from 'next/image'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 const ClickStreamGraph = () => {
   const params = useParams()
+  const { analyticsState, analyticsDispatch } = useAnalytics()
+  const { clickStramData, isFetching, filters } =
+    analyticsState.analytics.clickStream
+
+  const handleFilterChange = (device_type: device_type) => {
+    analyticsDispatch({
+      type: 'UPDATE_FILTERS',
+      payload: {
+        graphType: 'clickStream',
+        filters: { device_type }
+      }
+    })
+  }
 
   const getExploreLink = () => {
     return `/subaccount/${params.subaccountId}/landings/${params.landingId}/analytics/click-stream`
   }
-
-  const { analyticsState } = useAnalytics()
-
-  const { clickStramData, isFetching } = analyticsState.analytics.clickStream
 
   const { chartData, options } = formatClickStreamData(clickStramData)
 
@@ -34,13 +47,13 @@ const ClickStreamGraph = () => {
   // }
 
   return (
-    <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'>
-      <div className='border-slate-250 -mx-4 mb-4 flex items-center gap-2 border-b px-4 pb-4'>
+    <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
+      <div className='border-slate-250 flex items-center gap-2 border-b pb-4'>
         <div className='flex w-full items-center justify-between'>
           <div className='flex items-center'>
             <div className='mr-2 flex items-center gap-2'>
               <Image
-                src={`/images/clickstreamlogo.svg`}
+                src='/images/clickstreamlogo.svg'
                 alt='Regional Map Icon'
                 width={48}
                 height={48}
@@ -52,7 +65,6 @@ const ClickStreamGraph = () => {
             </div>
             <Info />
           </div>
-
           <Link
             href={getExploreLink()}
             className='rounded-md px-4 py-2 text-blue-600 hover:bg-blue-50'
@@ -61,14 +73,14 @@ const ClickStreamGraph = () => {
           </Link>
         </div>
       </div>
-      {/* <div className=''>
+
+      <div className='my-4'>
         <ToggleGroup
-          value={
-            analyticsState.analytics.speed_performance.filters.device_type
-          }
+          value={filters.device_type}
           onValueChange={(value: device_type) => handleFilterChange(value)}
           className='block w-fit rounded-none border *:rounded-none'
           type='single'
+          disabled={isFetching}
         >
           <ToggleGroupItem value={device_type.desktop}>
             <Monitor />
@@ -80,10 +92,11 @@ const ClickStreamGraph = () => {
             <Smartphone />
           </ToggleGroupItem>
         </ToggleGroup>
-      </div> */}
-      <div className='aspect-video w-full'>
+      </div>
+
+      <div className='h-[400px] w-full'>
         {isFetching ? (
-          <div className='flex h-[100%] w-[100%] items-center justify-center'>
+          <div className='flex h-full w-full items-center justify-center'>
             <Loader className='animate-spin' />
           </div>
         ) : (
