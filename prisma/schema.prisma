@@ -123,6 +123,7 @@ model Tag {
   updatedAt    DateTime   @updatedAt
   subAccountId String
   SubAccount   SubAccount @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
+  Ticket       Ticket[]   @relation("TagToTicket")
 
   @@index([subAccountId])
 }
@@ -166,6 +167,7 @@ model Ticket {
   Assigned       User?    @relation(fields: [assignedUserId], references: [userId])
   Customer       Contact? @relation(fields: [customerId], references: [id])
   Lane           Lane     @relation(fields: [laneId], references: [id], onDelete: Cascade)
+  Tag            Tag[]    @relation("TagToTicket")
 
   @@index([laneId])
   @@index([customerId])
@@ -304,14 +306,12 @@ model LandingPage {
   aiEnhanced       Boolean? @default(false)
   siteId           Int
   utmParams        String?
-  content       Json?
   content          Json?
   siteHsrId        Int      @default(-1)
   createdResources Json?
-  userDomain  String?
-  siteHsrId     Int      @default(-1)
-  Landing       Landing  @relation(fields: [landingId], references: [id], onDelete: Cascade)
-  Page          Page[]
+  userDomain       String?
+  Landing          Landing  @relation(fields: [landingId], references: [id], onDelete: Cascade)
+  Page             Page[]
 
   @@index([landingId])
 }
@@ -404,7 +404,7 @@ model Section {
   order               Int              @default(-1)
   purifiedContentJson Json?
   purifiedContextJson Json?
-  matomoData Json?
+  matomoData          Json?
   FormSubmission      FormSubmission[] @relation("SectionToFormSubmission")
   Page                Page             @relation(fields: [pageId], references: [pageId])
 }
