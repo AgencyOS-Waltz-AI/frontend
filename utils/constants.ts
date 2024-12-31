@@ -65,11 +65,11 @@ export const sidebarLinks: ISidebarLink[] = [
         path: 'analytics/heat-maps',
         id: uuid()
       },
-      {
-        title: 'Drop Off',
-        path: 'analytics/drop-off',
-        id: uuid()
-      },
+      // {
+      //   title: 'Drop Off',
+      //   path: 'analytics/drop-off',
+      //   id: uuid()
+      // },
       {
         title: 'User Behaviour',
         path: 'analytics/user-behaviour',
