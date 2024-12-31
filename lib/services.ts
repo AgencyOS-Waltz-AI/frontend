@@ -73,6 +73,7 @@ interface RegionalMapPayload {
   period: string
   device_type: string
   user_segment: string
+  traffic_source: string
   location_type: string
   location: string
 }
@@ -85,6 +86,11 @@ interface PageImpactOnUserEngagementPayload {
   locations: string[]
   user_segment?: string
 }
+
+type RegionalMapTop5CountriesPayload = Omit<
+  RegionalMapPayload,
+  'location' | 'location_type'
+>
 
 export interface ResponseDropDownAnalysis {
   label: string
@@ -346,18 +352,22 @@ export const updateMotomoSite = async (
   }
 }
 
-export const getRegionalMapTopFiveCountries = async (
-  site_id: number,
-  period: string = 'day',
-  date: string = 'today'
-): Promise<CountryRegionalMapData[]> => {
+export const getRegionalMapTopFiveCountries = async ({
+  site_id = -1,
+  period = 'last 7 days',
+  device_type = 'desktop',
+  traffic_source = 'direct',
+  user_segment = 'new'
+}: RegionalMapTop5CountriesPayload): Promise<CountryRegionalMapData[]> => {
   try {
     const response = await api.post<CountryRegionalMapData[]>(
       'regional-map/top-five-countries',
       {
         site_id,
         period,
-        date
+        device_type,
+        traffic_source,
+        user_segment
       }
     )
     return response.data

@@ -199,6 +199,7 @@ export interface RegionalMapFilter {
   user_segment: string
   location_type: string
   location: string
+  traffic_source: string
 }
 
 export type UserBehaviorAnalysisFilter = SpeedPerformanceFilter
@@ -301,9 +302,10 @@ export const userBehaviorFilterInitialState = speedPerformanceInitialState
 export const regionalMapFilter: RegionalMapFilter = {
   device_type: device_type.desktop,
   location: '',
-  location_type: '',
+  location_type: 'worldwide',
   period: 'last month',
-  user_segment: 'new'
+  user_segment: 'new',
+  traffic_source: 'direct'
 }
 
 export const initialAnalyticsState: AnalyticsState = {

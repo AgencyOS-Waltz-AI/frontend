@@ -69,6 +69,10 @@ export const analyticsReducer = (
             ...state.analytics.predictive_modeling,
             isFetching: true
           }
+        },
+        top5ReginalMapCountryData: {
+          ...state.top5ReginalMapCountryData,
+          isFetching: true
         }
       }
     case 'SET_IFRAMES':
