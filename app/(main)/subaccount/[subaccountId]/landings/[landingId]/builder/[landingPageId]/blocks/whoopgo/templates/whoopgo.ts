@@ -237,9 +237,9 @@ export const websiteTemplate: WhoopGoTemplate = {
       <section class="relative" style="font-family: montserrat; background-color: #F1986F;">
         <div class="container mx-auto px-3 lg:px-16">
           <!-- Top Banner -->
-          <div class="px-3 py-6 text-white" style="font-family: montserrat; background-color: rgba(225, 109, 56, 0.80); margin-top: -15px;">
+          <div class="px-3 py-6 text-white relative bottom-4 z-50" style="font-family: montserrat; background-color: rgba(225, 109, 56, 0.80); margin-top: -15px;">
             <!-- <div class="text-center text-white mx-14" style="font-family: montserrat; background-color: rgba(225, 109, 56, 0.80);"> -->
-            <p style="font-family: montserrat;" class="text-base md:text-2xl leading-relaxed pt-16">
+            <p style="font-family: montserrat;" class=" text-base md:text-2xl leading-relaxed pt-16">
               Whoop Go! is a cutting-edge eSIM platform that redefines connectivity for global travelers.
               It offers seamless, affordable data roaming in over 190 countries, so you have the freedom
               to talk through your apps, text, chat & post anywhere you travel.
@@ -256,7 +256,7 @@ export const websiteTemplate: WhoopGoTemplate = {
           </div>
   
           <!-- Content Section -->
-         <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+         <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center -mt-4">
             <!-- Left Column - Image -->
            <div class="relative">
               <img
@@ -385,7 +385,7 @@ export const websiteTemplate: WhoopGoTemplate = {
       </section>
 
       <!-- Footer Section -->
-      <footer style="font-family: montserrat;" class="w-[1440px] h-[279px] flex-shrink-0 bg-white px-16 py-12 hidden md:block">
+      <footer style="font-family: montserrat;" class="w-[1440px] h-[279px] flex-shrink-0 bg-white px-16 py-12 hidden lg:block">
        <div class="flex justify-between items-start">
           <!-- Left Column -->
          <div class="flex flex-col space-y-4">
@@ -432,6 +432,55 @@ export const websiteTemplate: WhoopGoTemplate = {
               <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" style="font-family: montserrat;" class="w-12 h-12 template-image" />
             </a>
           </div>
+        </div>
+      </footer>
+
+      <footer class="w-[1440px] h-[279px] flex-shrink-0 bg-white px-16 py-4 hidden md:block lg:hidden">
+
+        <!-- Left Column -->
+        <div class="flex justify-between items-center">
+        <div class="flex flex-col space-y-4">
+            <a href="#" style="font-family: montserrat;" class="font-montserrat text-[18px] leading-[24px] text-black">Plans</a>
+            <a href="#" style="font-family: montserrat;" class="font-montserrat text-[18px] leading-[24px] text-black">How to Use</a>
+            <a href="#" style="font-family: montserrat;" class="font-montserrat text-[18px] leading-[24px] text-black">Contact Us</a>
+            <a href="#" style="font-family: montserrat;" class="font-montserrat text-[18px] leading-[24px] text-black">Whoop for Partners</a>
+          </div>
+        <!-- lables Section - Social Icons Grid -->
+        <div class="grid grid-cols-4 gap-4">
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/TwitterWhoopgo.svg" alt="Twitter" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/LinkedinWhoopgo.svg" alt="LinkedIn" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/TwitterWhoopgo.svg" alt="Twitter" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/LinkedinWhoopgo.svg" alt="WhatsApp" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhatsappWhoopgo.svg" alt="Facebook" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhatsappWhoopgo.svg" alt="Twitter" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center space-y-6 my-12">
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo Logo" class="template-image w-68 h-20" />
+        </div>
+        <div class="flex justify-center items-center gap-2 my-3">
+          <a href="#" class="font-montserrat text-xs  text-gray-400 ">Privacy Policy</a>
+          <a href="#" class="font-montserrat text-xs  text-gray-400">Terms & Conditions</a>
+          <a href="#" class="font-montserrat text-xs  text-gray-400">Cookie Policy</a>
         </div>
       </footer>
 
