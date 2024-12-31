@@ -62,15 +62,13 @@ const AnalyticsUserBehaviourDetailPage = () => {
         categories:
           userBehaviourScrollDepthData?.daily_data?.desktop?.data.map(item =>
             item?.day.slice(0, 3)
-          ) || [],
-        title: { text: 'Days of the Week' }
+          ) || []
       },
       yaxis: {
-        title: { text: 'Scroll Depth (in %)' },
         min: 0,
         max: 100
       },
-      legend: { position: 'bottom' }
+      legend: { position: 'bottom', show: false }
     } as ApexOptions
   }
   const apexChartData = {
@@ -106,20 +104,15 @@ const AnalyticsUserBehaviourDetailPage = () => {
         enabled: false
       },
       xaxis: {
-        categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-        title: {
-          text: 'Days of the Week'
-        }
+        categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
       },
       yaxis: {
-        title: {
-          text: 'Scroll Depth (in %)'
-        },
         min: 0,
         max: 2.5
       },
       legend: {
-        position: 'bottom'
+        position: 'bottom',
+        show: false
       }
     } as ApexOptions
   }
@@ -153,7 +146,6 @@ const AnalyticsUserBehaviourDetailPage = () => {
           landingPages={landingPages.pages}
           isUserBehaviourFilter={true}
           showFilterButton={true}
-
         />
       </div>
 

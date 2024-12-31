@@ -55,7 +55,7 @@ const AnalyticsHeatMapsDetailPage = () => {
             isFetching={isFetching}
             iframes={analytics.iframe_urls}
             name='Heat Map'
-            type='Heatmaps'
+            type='heatmaps'
             path='/heat-maps'
             showExploreButton={false}
           />
