@@ -7,6 +7,7 @@ import HoverEngagementGraph from '@/components/analytics/user-behaviour/HoverEng
 import ScrollDepthGraph from '@/components/analytics/user-behaviour/ScrollDepthGraph'
 import TimeOnPageGraph from '@/components/analytics/user-behaviour/TimeOnPageGraph'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import { formatDateWiseData } from '@/context/analytics-context/types'
 import useFetchUserBehaviourAnalytics from '@/hooks/business-logic-hooks/useFetchUserBehaviourAnalytics'
 import { userBehaviourPredictionData } from '@/utils/constants'
 import { ApexOptions } from 'apexcharts'
@@ -59,10 +60,10 @@ const AnalyticsUserBehaviourDetailPage = () => {
       },
       dataLabels: { enabled: false },
       xaxis: {
-        categories:
-          userBehaviourScrollDepthData?.daily_data?.desktop?.data.map(item =>
-            item?.day.slice(0, 3)
-          ) || []
+        categories: formatDateWiseData(
+          userBehaviourScrollDepthData?.daily_data?.desktop?.data,
+          userBehaviourAnalysisScrollDepth?.filters?.period
+        )
       },
       yaxis: {
         min: 0,

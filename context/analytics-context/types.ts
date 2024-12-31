@@ -402,8 +402,8 @@ export const initialAnalyticsState: AnalyticsState = {
       filters: regionalMapFilter
     },
     top5ReginalMapCountryData: {
-      isFetching: true,
-      data: []
+      data: [],
+      isFetching: true
     },
     userEngagementImpact: {
       isFetching: true,
@@ -580,7 +580,13 @@ export const formatSpeedperformanceData = (
       const date = new Date(data.date)
       return date.toLocaleDateString('en-US', { weekday: 'short' }) // Returns: Mon, Tue, etc.
     }
-    return data.date // Keep original date format for other periods
+    // return data.date // Keep original date format for other periods
+    const date = new Date(data.date)
+    const day = date.getDate()
+    const month = date.toLocaleDateString('en-US', { month: 'short' })
+    const year = date.getFullYear()
+    const formattedDate = `${day} ${month}, ${year}`
+    return formattedDate
   })
 
   const series = []
@@ -1306,7 +1312,12 @@ export const formatTimeToFirstByteData = (
       const date = new Date(data.date)
       return date.toLocaleDateString('en-US', { weekday: 'short' })
     }
-    return data.date
+    const date = new Date(data.date)
+    const day = date.getDate()
+    const month = date.toLocaleDateString('en-US', { month: 'short' })
+    const year = date.getFullYear()
+    const formattedDate = `${day} ${month}, ${year}`
+    return formattedDate
   })
 
   const networkTimes = datewiseData.map(item => item.avg_time_network)
@@ -1447,3 +1458,28 @@ export const defaultAnalyticsFilters: DefaultFilterValues = {
   user_segment: '',
   modeling_data_type: 'predictive, historical'
 } as const
+
+interface DatewiseDataItem {
+  date: string
+  scroll_depth: number
+}
+
+export const formatDateWiseData = (
+  datewiseData: DatewiseDataItem[] | undefined,
+  period: string
+) => {
+  if (!datewiseData) return []
+  const categories = datewiseData.map(data => {
+    if (period === 'last 7 days') {
+      const date = new Date(data.date)
+      return date.toLocaleDateString('en-US', { weekday: 'short' })
+    }
+    const date = new Date(data.date)
+    const day = date.getDate()
+    const month = date.toLocaleDateString('en-US', { month: 'short' })
+    const year = date.getFullYear()
+    const formattedDate = `${day} ${month}, ${year}`
+    return formattedDate
+  })
+  return categories
+}
