@@ -19,7 +19,7 @@ export const websiteTemplate: WhoopGoTemplate = {
    <div class="relative">
       <!-- Navbar -->
      <div class="relative font-montserrat">
-        <nav  class="bg-white h-14 md:h-20" style="font-family: montserrat;"> <-- height: 80px; -->
+        <nav  class="bg-white h-14 md:h-20" style="font-family: montserrat;">
           <div  class="container mx-auto px-4 md:px-8 lg:px-16 h-full">
             <!-- Three-column grid layout -->
             <div  class="grid grid-cols-12 items-center h-full">
@@ -84,6 +84,8 @@ export const websiteTemplate: WhoopGoTemplate = {
           </div>
         </nav>
 
+        <!-- Banner -->
+        <div class="w-full py-2 h-3 md:h-12" style="font-family: montserrat; background-color: #E5C1AA;"></div>
         <!-- Mobile Menu (Initially Hidden) -->
         <div class="hidden lg:hidden w-full bg-white border-t" id="mobile-menu">
           <div class="container mx-auto px-4 py-4">
@@ -96,10 +98,8 @@ export const websiteTemplate: WhoopGoTemplate = {
             </nav>
           </div>
         </div>
-
-        <!-- Banner -->
-        <div class="w-full py-2 h-12" style="font-family: montserrat; background-color: #E5C1AA;"></div>
       </div>
+
 
       <!-- Hero Section -->
 
@@ -248,7 +248,7 @@ export const websiteTemplate: WhoopGoTemplate = {
             <div class="flex items-center justify-center mt-5">
               <!-- Mobile Phone Icon -->
               <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" style=" margin-right: -3px;" />
-                <div class="text-white px-6 py-2 flex items-center" style="font-family: montserrat; border-radius: 999px; border: 1px solid #FFF; background: #3376B7; border-left-color: transparent;">
+                <div class="text-white px-6 py-2 flex items-center" style="border-radius: 0 999px 999px 0; border: 1px solid #FFF; background: #3376B7; border-left-color: transparent;">
                   <span style="font-family: montserrat;" class="text-sm sm:text-lg font-montserrat">Lets Talk</span>
                 </div>
             </div>
@@ -256,7 +256,7 @@ export const websiteTemplate: WhoopGoTemplate = {
           </div>
   
           <!-- Content Section -->
-         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center px-14 -mt-8">
+         <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <!-- Left Column - Image -->
            <div class="relative">
               <img
@@ -289,18 +289,28 @@ export const websiteTemplate: WhoopGoTemplate = {
               <div class="flex items-center mb-3 md:mb-0 md:hidden lg:flex">
                 <!-- Mobile Phone Icon -->
                 <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" style="font-family: montserrat; margin-right: -3px;" class="w-12 h-12 template-image" />
-                <div class="text-white px-6 py-2 flex items-center" style="font-family: montserrat; border-radius: 999px; border: 1px solid #FFF; background: #3376B7; border-left-color: transparent;">
+                <div class="text-white px-6 py-2 flex items-center" style="border-radius: 0 999px 999px 0; border: 1px solid #FFF; background: #3376B7; border-left-color: transparent;">
                   <span style="font-family: montserrat;" class="text-sm sm:text-lg font-montserrat">Where can Whoop take you</span>
                 </div>  
               </div>
             </div>
          </div>
+         <div class="w-full flex items-center justify-center py-3">
+             <div class="mx-auto hidden items-center py-3 md:py-0 md:flex lg:hidden">
+  <!-- Mobile Phone Icon -->
+  <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" style=" margin-right: -3px;" />
+  
+  <div class="text-white px-6 py-2 flex items-center " style="border-radius: 0 999px 999px 0; border: 1px solid #FFF; background: #3376B7; border-left-color: transparent;">
+    <span class="text-sm sm:text-lg font-montserrat">Where can Whoop take you</span>
+</div>
+</div>
+     </div>
        </section>
 
       <!-- world wide esim by -->
       <section 
         class="relative bg-cover" 
-        style="font-family: montserrat; background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/BackgroundWhoopgo1.svg?t=2024-12-26T17%3A59%3A23.979Z'); height:960px;">
+        style="font-family: montserrat; background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/BackgroundWhoopgo1.svg?t=2024-12-26T17%3A59%3A23.979Z'); height:960px; background-position: 65%;">
         <!-- Top Text and Logo -->
        <div class="container mx-auto py-4 md:py-14 pt-16">
          <div class="text-white">
@@ -313,7 +323,7 @@ export const websiteTemplate: WhoopGoTemplate = {
  
         <!-- Orange Banner with Text -->
        <div class="absolute inset-0 flex items-center">
-         <div class="w-full py-4 md:py-14 mt-32 md:mt-80" style="font-family: montserrat; background-color:rgba(225, 109, 56, 0.80); ">
+         <div class="w-full py-4 md:py-14 mt-80" style="font-family: montserrat; background-color:rgba(225, 109, 56, 0.80); ">
            <div class="container mx-auto px-3 md:px-16">
               <p  class="text-4xl md:text-5xl text-white mb-6" style="font-family: montserrat; font-style: normal;">
                 Talk, Text, Chat, Post – Whoop Go makes it all possible!
@@ -335,7 +345,7 @@ export const websiteTemplate: WhoopGoTemplate = {
           <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobileWhoopgo1.svg" alt="" class="w-12 h-12 template-image" style=" margin-right: -3px;" />
 
           <!-- Get Connected Button -->
-         <div class="text-white px-6 py-2 flex items-center" style="font-family: montserrat; border-radius: 999px; border: 1px solid #FFF; background: #3376B7; border-left-color: transparent;">
+         <div class="text-white px-6 py-2 flex items-center" style="border-radius: 0 999px 999px 0; border: 1px solid #FFF; background: #3376B7; border-left-color: transparent;">
             <span style="font-family: montserrat;" class="text-sm sm:text-lg font-montserrat">Get Connected</span>
           </div>
         </div>
