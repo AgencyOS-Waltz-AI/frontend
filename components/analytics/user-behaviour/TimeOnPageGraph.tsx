@@ -1,29 +1,50 @@
 import React from 'react'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { device_type } from '@/context/analytics-context/types'
+import {  device_type } from '@/context/analytics-context/types'
 import { Monitor, Smartphone, Tablet, Loader } from 'lucide-react'
 import ReactApexChart from 'react-apexcharts'
 import { ApexOptions } from 'apexcharts'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import { ResponseUserBehaviourTimeOnPage } from '@/lib/services'
 
-const TimeOnPageGraph = () => {
+interface TimeOnPageGraphProps {
+  data: ResponseUserBehaviourTimeOnPage;
+  analyticsType: 'dropOffByVisitorType' | 'dropOffByTrafficType' | 'userBehaviourAnalysisTimeOnPage';
+  title: string;
+  totalExitCount?: number;
+  distributionTitle?: string;
+}
+
+const TimeOnPageGraph = ({
+  data,
+  analyticsType,
+  title,
+  totalExitCount,
+  distributionTitle
+}: TimeOnPageGraphProps) => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
-  const { filters, userBehaviourTimeOnPageData, isFetching } =
-    analyticsState.analytics.userBehaviourAnalysisTimeOnPage
-
+  const { filters, isFetching } =
+    analyticsState.analytics[analyticsType]
   const handleFilterChange = (device_type: device_type) => {
     analyticsDispatch({
-      type: 'UPDATE_FILTERS',
+      type: 'UPDATE_FILTERS',   
       payload: {
-        graphType: 'userBehaviourAnalysisTimeOnPage',
+        graphType: analyticsType,
         filters: { device_type }
       }
     })
   }
 
+  const capitalizedData = data.map(item => {
+    const key = Object.keys(item)[0];
+    return {
+      [key.charAt(0).toUpperCase() + key.slice(1)]: item[key]
+    };
+  });
+
   // Convert data for ApexChart
   const apexChartData = {
-    series: userBehaviourTimeOnPageData?.map(item =>
+    series: capitalizedData?.map(item =>
       parseFloat(Object.values(item)[0].replace('%', ''))
     ),
     options: {
@@ -31,20 +52,31 @@ const TimeOnPageGraph = () => {
         type: 'donut',
         height: 300
       },
-      labels: userBehaviourTimeOnPageData?.map(item => Object.keys(item)[0]),
+      labels: capitalizedData?.map(item => Object.keys(item)[0]),
       colors: ['#9B56FE', '#54AA19', '#2E6CFF'], // Keep existing colors
       plotOptions: {
         pie: {
           donut: {
             size: '65%',
             labels: {
-              show: false
+              show: true,
+              total: {
+                show: totalExitCount ? true : false,
+                showAlways: totalExitCount ? true : false,
+                label: 'Total',
+                fontSize: '14px',
+                fontWeight: 600,
+                color: '#373d3f',
+                formatter: function() {
+                  return `${totalExitCount?.toLocaleString() || '0'}`
+                }
+              }
             }
           }
         }
       },
       legend: {
-        show: false // Hide legend
+        show: false
       },
       dataLabels: {
         enabled: false // Hide data labels
@@ -63,7 +95,7 @@ const TimeOnPageGraph = () => {
         <div className='flex w-full items-center justify-between'>
           <div className='flex items-center'>
             <h3 className='font-semibold capitalize text-slate-700'>
-              Time on Page
+              {title}
             </h3>
           </div>
         </div>
@@ -97,7 +129,7 @@ const TimeOnPageGraph = () => {
             <div className='flex h-full w-full items-center justify-center'>
               <Loader className='animate-spin' />
             </div>
-          ) : !userBehaviourTimeOnPageData?.length ? (
+          ) : !data?.length ? (
             <div className='flex h-full w-full items-center justify-center'>
               <p className='text-center text-gray-500'>No data available</p>
             </div>
@@ -113,15 +145,17 @@ const TimeOnPageGraph = () => {
       </div>
 
       {/* Time-on-Page Distribution Section */}
-      {userBehaviourTimeOnPageData &&
+      {data &&
         !isFetching &&
-        userBehaviourTimeOnPageData.length > 0 && (
+        data.length > 0 && (
           <div className='mt-4'>
-            <h4 className='mb-2 font-semibold text-slate-700'>
-              Time-on-Page Distribution
-            </h4>
+            {distributionTitle && (
+              <h4 className='mb-2 font-semibold text-slate-700'>
+                {distributionTitle}
+              </h4>
+            )}
             <ul className='text-sm text-slate-600'>
-              {userBehaviourTimeOnPageData.map((item, index) => {
+              {capitalizedData.map((item, index) => {
                 const label = Object.keys(item)[0]
                 const value = Object.values(item)[0]
                 const colors = ['bg-purple-500', 'bg-green-500', 'bg-blue-500']

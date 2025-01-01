@@ -18,8 +18,12 @@ const AnalyticsUserBehaviourDetailPage = () => {
   const { analyticsState } = useAnalytics()
 
   const { landingPages, selectedLandingPageId, analytics } = analyticsState
-  const { userBehaviourAnalysisScrollDepth } = analytics
+  const {
+    userBehaviourAnalysisScrollDepth,
+    userBehaviourAnalysisHoverEngagement
+  } = analytics
   const { userBehaviourScrollDepthData } = userBehaviourAnalysisScrollDepth
+  const { userBehaviourAnalysisTimeOnPage } = analyticsState.analytics
 
   const { handleSelectedlandingPageIdChange } = useFetchUserBehaviourAnalytics()
   const scrollDepthChartData = {
@@ -164,8 +168,12 @@ const AnalyticsUserBehaviourDetailPage = () => {
               iframes={analytics.iframe_urls}
             />
 
-            {/* Row 2: Time on Page */}
-            <TimeOnPageGraph />
+            <TimeOnPageGraph
+              data={userBehaviourAnalysisTimeOnPage.userBehaviourTimeOnPageData}
+              analyticsType='userBehaviourAnalysisTimeOnPage'
+              title='Time on Page'
+              distributionTitle='Time on Page Distribution'
+            />
           </div>
 
           <div className='mt-8 grid grid-cols-1 gap-8'>
@@ -179,6 +187,10 @@ const AnalyticsUserBehaviourDetailPage = () => {
             <HoverEngagementGraph
               identifier='heat_map'
               iframes={analytics.iframe_urls}
+              data={
+                userBehaviourAnalysisHoverEngagement.userBehaviourHoverEngagementData
+              }
+              analyticsType='userBehaviourAnalysisHoverEngagement'
             />
           </div>
           <div className='my-8'>

@@ -35,6 +35,7 @@ interface IAnalyticsFilterModal {
   isUserBehaviourFilter?: boolean
   isSpeedPerformanceFilter?: boolean
   analyticsType?: string
+  isDropOffAnalysisFilter?: boolean
 }
 
 const AnalyticsFilterModal = ({
@@ -45,7 +46,8 @@ const AnalyticsFilterModal = ({
   isClickStreamFilter,
   isUserBehaviourFilter,
   isSpeedPerformanceFilter,
-  analyticsType
+  analyticsType,
+  isDropOffAnalysisFilter
 }: IAnalyticsFilterModal) => {
   const [search, setSearch] = useState<string>('')
   const [dialogFilters, setDialogFilters] = useState<IDialogFilterState>({
@@ -244,7 +246,7 @@ const AnalyticsFilterModal = ({
             </div>
           ))}
 
-          {!isClickStreamFilter && (
+          {!isClickStreamFilter && !isDropOffAnalysisFilter && (
             <>
               <div className='mb-4 space-y-2'>
                 <label className='text-sm text-gray-600'>

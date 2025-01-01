@@ -1,16 +1,34 @@
 'use client'
 import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
+import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
+import HoverEngagementGraph from '@/components/analytics/user-behaviour/HoverEngagementGraph'
+import TimeOnPageGraph from '@/components/analytics/user-behaviour/TimeOnPageGraph'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchDropOffAnalytics from '@/hooks/business-logic-hooks/useFetchDropOffAnalytics'
+import {
+  ResponseDropOffByTrafficType,
+  ResponseDropOffByVisitorType
+} from '@/lib/services'
 import { speedPerformancePredictionData } from '@/utils/constants'
 import { Loader } from 'lucide-react'
 import React from 'react'
+import DropOffRateChart from '@/components/analytics/drop-off/DropOffRateChart'
+import DropOffAnalysisPercentage from '@/components/analytics/drop-off/DropOffPercentage'
+// import TopClickedAreasGraph from '@/components/analytics/graphs/ClickStreamTopClickedAreasGraph'
 
 const AnalyticsDropOffDetailPage = () => {
   const { analyticsState } = useAnalytics()
 
-  const { landingPages, selectedLandingPageId } = analyticsState
+  const { landingPages, selectedLandingPageId, analytics } = analyticsState
+  const {
+    dropOffByTrafficType,
+    dropOffByVisitorType,
+    userBehaviourAnalysisHoverEngagement,
+    dropOffOverTime,
+    dropOffPercentage
+  } = analytics
+  // const { clickStreamAnalyticData, isFetching } = analytics.clickStream
 
   const { handleSelectedlandingPageIdChange } = useFetchDropOffAnalytics()
 
@@ -31,14 +49,29 @@ const AnalyticsDropOffDetailPage = () => {
     )
   }
 
+  const mapTrafficSourcesToResponse = (data: ResponseDropOffByTrafficType) => {
+    return data.traffic_sources.map(source => ({
+      [source.traffic_type]: source.data.exit_rate
+    }))
+  }
+
+  const mapVisitorTypesToResponse = (data: ResponseDropOffByVisitorType) => {
+    return data.visitor_types.map(visitor => ({
+      [visitor.visitor_type]: visitor.data.exit_rate
+    }))
+  }
+
   return (
     <div className='flex-1'>
-      <AnalyticsHeader
+      <AnalyticsHeaderInternal
+        analyticsType='dropDownAnalysis'
         heading='Drop Off Analysis'
         isFetching={landingPages.isFetching}
         selectedLandingPageId={selectedLandingPageId}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
         landingPages={landingPages.pages}
+        showFilterButton={true}
+        isDropOffAnalysisFilter={true}
       />
 
       {landingPages.isFetching ? (
@@ -47,8 +80,58 @@ const AnalyticsDropOffDetailPage = () => {
           <Loader className='mx-auto animate-spin' />
         </div>
       ) : (
-        <div className=''>
-          <AiPrediction data={speedPerformancePredictionData} />
+        <div className='mx-5 flex flex-col gap-4'>
+          <DropOffAnalysisPercentage
+            analyticsType='dropOffPercentage'
+            data={dropOffPercentage.data}
+            title='Drop Off Analysis'
+          />
+          <div>
+            <DropOffRateChart
+              data={
+                dropOffOverTime.data ?? {
+                  datewise_data: [],
+                  drop_off_by_devices: []
+                }
+              }
+              analyticsType='dropOffOverTime'
+              title='Drop Off Rate Over Time'
+            />
+          </div>
+          <div className='grid grid-cols-2 gap-8'>
+            <TimeOnPageGraph
+              analyticsType='dropOffByTrafficType'
+              data={
+                dropOffByTrafficType.data
+                  ? mapTrafficSourcesToResponse(dropOffByTrafficType.data)
+                  : []
+              }
+              title='Drop Off by Traffic Type'
+            />
+            <TimeOnPageGraph
+              analyticsType='dropOffByVisitorType'
+              data={
+                dropOffByVisitorType.data
+                  ? mapVisitorTypesToResponse(dropOffByVisitorType.data)
+                  : []
+              }
+              totalExitCount={dropOffByVisitorType.data?.total_exit_count || 0}
+              title='Drop Off by Device Type'
+            />
+          </div>
+          <div className='mt-8 grid grid-cols-1 gap-8'>
+            <HoverEngagementGraph
+              identifier='heat_map'
+              iframes={analytics.iframe_urls}
+              data={
+                userBehaviourAnalysisHoverEngagement.userBehaviourHoverEngagementData
+              }
+              analyticsType='userBehaviourAnalysisHoverEngagement'
+            />
+          </div>
+          <div className=''>
+            <AiPrediction data={speedPerformancePredictionData} />
+          </div>
         </div>
       )}
     </div>

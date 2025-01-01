@@ -7,11 +7,16 @@ import {
   ResponseUserBehaviourHeatmap,
   ResponseUserBehaviourHoverEngagement,
   ResponseUserBehaviourTimeOnPage,
-  ResponseUserBehaviourScrollDepth
+  ResponseUserBehaviourScrollDepth,
+  ResponseDropOffByTrafficType,
+  ResponseDropOffByVisitorType
 } from '@/lib/services'
 import { LandingPage } from '@prisma/client'
 import { Chart } from 'chart.js'
 import { ApexOptions } from 'apexcharts'
+
+// Define a common device type
+export type DeviceType = 'desktop' | 'smartphone' | 'tablet'
 
 export interface AnalyticsState {
   landingPages: {
@@ -89,6 +94,26 @@ export interface AnalyticsState {
     userEngagementImpact: {
       isFetching: boolean
       data: ResponseUserBehaviourAnalysis[]
+    }
+    dropOffByTrafficType: {
+      isFetching: boolean
+      data: ResponseDropOffByTrafficType | null
+      filters: DropOffByTrafficTypeFilter
+    }
+    dropOffByVisitorType: {
+      isFetching: boolean
+      data: ResponseDropOffByVisitorType | null
+      filters: DropOffByVisitorTypeFilter
+    }
+    dropOffOverTime: {
+      isFetching: boolean
+      data: DropOffAnalysisResponse | null
+      filters: DropOffOverTimeFilter
+    }
+    dropOffPercentage: {
+      isFetching: boolean
+      data: DropOffPercentageStep[] | null
+      filters: DropOffPercentageFilter
     }
   }
 }
@@ -252,6 +277,112 @@ export interface PredictiveModelingState {
   filters: PredictiveModelingFilter
 }
 
+export interface DropOffByTrafficTypeFilter {
+  site_id?: number
+  period?: string
+  device_type?: string
+}
+
+export const dropOffByTrafficTypeInitialState: DropOffByTrafficTypeFilter = {
+  site_id: 267,
+  period: 'last month',
+  device_type: 'desktop'
+}
+
+export interface DropOffByVisitorTypeFilter {
+  site_id?: number
+  period?: string
+  device_type?: string
+}
+
+export const dropOffByVisitorTypeInitialState: DropOffByVisitorTypeFilter = {
+  site_id: 267,
+  period: 'last 7 days',
+  device_type: 'desktop'
+}
+
+// Payload interface
+export interface DropOffAnalysisPayload {
+  site_id?: number
+  period?: string
+  traffic_source?: string
+  user_segment?: string
+  kpi?: string
+  device_type?: device_type
+}
+
+// Response interfaces
+export interface DeviceData {
+  device_type: 'desktop' | 'smartphone' | 'tablet'
+  exit_count: number
+  exit_rate: string
+}
+
+export interface DatewiseEntry {
+  date: string
+  day: string
+  devices: DeviceData[]
+}
+
+export interface DeviceDropOffData {
+  exit_rate: string
+  exit_count: number
+}
+
+export interface DropOffByDevice {
+  device_type: 'desktop' | 'smartphone' | 'tablet'
+  data: DeviceDropOffData
+}
+
+export interface DropOffAnalysisResponse {
+  datewise_data: DatewiseEntry[]
+  drop_off_by_devices: DropOffByDevice[]
+}
+
+export interface DropOffOverTimeFilter {
+  site_id: number
+  period: string
+  traffic_source: string
+  user_segment: string
+  kpi: string
+  device_type?: device_type
+}
+
+export const dropOffOverTimeInitialState: DropOffOverTimeFilter = {
+  site_id: 267,
+  period: 'last 7 days',
+  traffic_source: 'direct',
+  user_segment: '',
+  kpi: 'nb_visits',
+  device_type: device_type.desktop
+}
+
+export interface DropOffPercentageStep {
+  label: string
+  step_proceeded_rate: string
+  step_exited_rate: string
+}
+
+export interface DropOffPercentageFilter {
+  site_id: number
+  funnel_id: number
+  period: string
+  device_type: string
+  traffic_source: string
+  user_segment: string
+  kpi: string
+}
+
+export const dropOffPercentageInitialState: DropOffPercentageFilter = {
+  site_id: 267,
+  funnel_id: 346,
+  period: 'last 7 days',
+  device_type: 'desktop',
+  traffic_source: 'direct',
+  user_segment: 'new',
+  kpi: 'Traffic'
+}
+
 // export const predictiveModelingInitialState: PredictiveModelingFilter = {
 //   device_type: device_type.desktop,
 //   traffic_source: '',
@@ -408,6 +539,26 @@ export const initialAnalyticsState: AnalyticsState = {
     userEngagementImpact: {
       isFetching: true,
       data: []
+    },
+    dropOffByTrafficType: {
+      isFetching: true,
+      data: null,
+      filters: dropOffByTrafficTypeInitialState
+    },
+    dropOffByVisitorType: {
+      isFetching: true,
+      data: null,
+      filters: dropOffByVisitorTypeInitialState
+    },
+    dropOffOverTime: {
+      isFetching: true,
+      data: null,
+      filters: dropOffOverTimeInitialState
+    },
+    dropOffPercentage: {
+      isFetching: true,
+      data: null,
+      filters: dropOffPercentageInitialState
     }
   }
 }
@@ -468,6 +619,22 @@ export type AnalyticsAction =
         | {
             graphType: 'userBehaviourAnalysisScrollDepth'
             filters: Partial<UserBehaviorAnalysisScrollDepthFilter>
+          }
+        | {
+            graphType: 'dropOffOverTime'
+            filters: Partial<DropOffOverTimeFilter>
+          }
+        | {
+            graphType: 'dropOffByTrafficType'
+            filters: Partial<DropOffByTrafficTypeFilter>
+          }
+        | {
+            graphType: 'dropOffByVisitorType'
+            filters: Partial<DropOffByVisitorTypeFilter>
+          }
+        | {
+            graphType: 'dropOffPercentage'
+            filters: Partial<DropOffPercentageFilter>
           }
     }
   | {
@@ -550,6 +717,22 @@ export type AnalyticsAction =
       type: 'SET_REGIONAL_MAP_DATA'
       payload: ResponseRegionalMapData[]
     }
+  | {
+      type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA'
+      payload: ResponseDropOffByTrafficType | null
+    }
+  | {
+      type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA'
+      payload: ResponseDropOffByVisitorType | null
+    }
+  | {
+      type: 'SET_DROP_OFF_OVER_TIME_DATA'
+      payload: DropOffAnalysisResponse | null
+    }
+  | {
+      type: 'SET_DROP_OFF_PERCENTAGE_DATA'
+      payload: DropOffPercentageStep[] | null
+    }
 
 export type analyticsType =
   | 'speed_performance'
@@ -561,6 +744,10 @@ export type analyticsType =
   | 'userBehaviourAnalysisHoverEngagement'
   | 'userBehaviourAnalysisHeatmap'
   | 'userBehaviourAnalysisScrollDepth'
+  | 'dropOffByTrafficType'
+  | 'dropOffByVisitorType'
+  | 'dropOffOverTime'
+  | 'dropOffPercentage'
 
 export const formatSpeedperformanceData = (
   speed_performance: {
@@ -1459,27 +1646,28 @@ export const defaultAnalyticsFilters: DefaultFilterValues = {
   modeling_data_type: 'predictive, historical'
 } as const
 
-interface DatewiseDataItem {
-  date: string
-  scroll_depth: number
+
+// Generic interface for date-wise data
+export interface DateWiseDataBase {
+  day?: string
+  date?: string
 }
 
-export const formatDateWiseData = (
-  datewiseData: DatewiseDataItem[] | undefined,
+// Function type with generic constraint
+export function formatDateWiseData<T extends DateWiseDataBase>(
+  datewiseData: T[] | undefined,
   period: string
-) => {
-  if (!datewiseData) return []
-  const categories = datewiseData.map(data => {
+): string[] {
+  if (!datewiseData || datewiseData.length === 0) return []
+  return datewiseData.map(data => {
     if (period === 'last 7 days') {
-      const date = new Date(data.date)
+      const date = new Date(data.date || '')
       return date.toLocaleDateString('en-US', { weekday: 'short' })
     }
-    const date = new Date(data.date)
+    const date = new Date(data.date || '')
     const day = date.getDate()
     const month = date.toLocaleDateString('en-US', { month: 'short' })
     const year = date.getFullYear()
-    const formattedDate = `${day} ${month}, ${year}`
-    return formattedDate
+    return `${day} ${month}, ${year}`
   })
-  return categories
 }
