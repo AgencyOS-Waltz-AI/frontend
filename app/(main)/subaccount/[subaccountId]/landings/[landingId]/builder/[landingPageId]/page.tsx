@@ -41,6 +41,7 @@ export default async function BuilderPage({ params }: Props) {
         pageDetails={landingPageDetails}
       > */}
       <GrapesEditor
+        landingDomain={landingPageDetails.Landing.domain || ''}
         siteName={landingPageDetails.name}
         siteId={landingPageDetails.siteId}
         landingPageId={params.landingPageId}
