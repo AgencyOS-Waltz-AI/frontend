@@ -1,6 +1,7 @@
 'use client'
 import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
+import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
 import AnalyticsMap from '@/components/analytics/AnalyticsMap'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchRegionalMaps from '@/hooks/business-logic-hooks/useFetchRegionalmaps'
@@ -34,13 +35,14 @@ const AnalyticsHeatMapsDetailPage = () => {
 
   return (
     <div className='flex-1'>
-      <AnalyticsHeader
+      <AnalyticsHeaderInternal
+        analyticsType='userBehaviourAnalysisHeatmap'
         heading='Heat Maps'
         isFetching={landingPages.isFetching}
         selectedLandingPageId={selectedLandingPageId}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
         landingPages={landingPages.pages}
-        showDateFilter={true}
+        showFilterButton={true}
       />
 
       {landingPages.isFetching ? (

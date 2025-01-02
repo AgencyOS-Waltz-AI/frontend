@@ -395,6 +395,14 @@ export const analyticsReducer = (
               ...state.analytics.dropOffPercentage.filters,
               ...action.payload
             }
+          },
+          reginalMap: {
+            ...state.analytics.reginalMap,
+            isFetching: true,
+            filters: {
+              ...state.analytics.reginalMap.filters,
+              ...action.payload
+            }
           }
         }
       }
