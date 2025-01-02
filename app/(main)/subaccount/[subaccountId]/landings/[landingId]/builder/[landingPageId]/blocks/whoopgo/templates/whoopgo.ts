@@ -31,13 +31,12 @@ export const websiteTemplate: WhoopGoTemplate = {
 
             <!-- Contact Information -->
             <div class="text-gray-600">
-                <p class="text-sm sm:text-base mb-3 sm:mb-4">
-                    Have questions? Contact us at:
+                <p class="text-sm sm:text-base">
+                    <a href="https://portal.whoopgo.com/contact" 
+                       class="text-blue-600 hover:text-blue-700 transition-colors duration-200">
+                        Have questions? Contact us
+                    </a>
                 </p>
-                <a href="mailto:customersupport@whoopconnect.com" 
-                   class="text-xs sm:text-sm md:text-base text-blue-600 hover:text-blue-700 transition-colors duration-200 whitespace-nowrap">
-                    customersupport@whoopconnect.com
-                </a>
             </div>
         </div>
 
