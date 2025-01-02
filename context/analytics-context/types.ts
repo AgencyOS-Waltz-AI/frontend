@@ -1646,7 +1646,6 @@ export const defaultAnalyticsFilters: DefaultFilterValues = {
   modeling_data_type: 'predictive, historical'
 } as const
 
-
 // Generic interface for date-wise data
 export interface DateWiseDataBase {
   day?: string
