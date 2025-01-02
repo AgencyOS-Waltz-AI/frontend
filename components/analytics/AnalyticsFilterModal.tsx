@@ -225,10 +225,10 @@ const AnalyticsFilterModal = ({
                 }
                 value={
                   dialogFilters[
-                    customField.key as keyof Omit<
-                      IDialogFilterState,
-                      'locations' | 'location_type'
-                    >
+                  customField.key as keyof Omit<
+                    IDialogFilterState,
+                    'locations' | 'location_type'
+                  >
                   ]
                 }
               >
@@ -378,10 +378,10 @@ const AnalyticsFilterModal = ({
                 ...(isClickStreamFilter
                   ? {}
                   : {
-                      kpi: dialogFilters.kpi,
-                      location_type: locationType,
-                      locations: Object.values(locations).filter(item => item)
-                    })
+                    kpi: dialogFilters.kpi,
+                    location_type: locationType,
+                    locations: Object.values(locations).filter(item => item)
+                  })
               }
 
               // Remove kpi and location fields for click stream

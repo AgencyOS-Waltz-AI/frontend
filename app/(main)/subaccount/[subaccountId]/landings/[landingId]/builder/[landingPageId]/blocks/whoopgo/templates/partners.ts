@@ -550,6 +550,104 @@ export const partnerTemplate: WhoopGoTemplate = {
           </div>
         </div>
       </footer>
+
+      <footer class="w-[1440px] h-[279px] flex-shrink-0 bg-white px-16 py-4 hidden md:block lg:hidden">
+
+        <!-- Left Column -->
+        <div class="flex justify-between items-center">
+        <div class="flex flex-col space-y-4">
+            <a href="#" style="font-family: montserrat;" class="font-montserrat text-[18px] leading-[24px] text-black">Plans</a>
+            <a href="#" style="font-family: montserrat;" class="font-montserrat text-[18px] leading-[24px] text-black">How to Use</a>
+            <a href="#" style="font-family: montserrat;" class="font-montserrat text-[18px] leading-[24px] text-black">Contact Us</a>
+            <a href="#" style="font-family: montserrat;" class="font-montserrat text-[18px] leading-[24px] text-black">Whoop for Partners</a>
+          </div>
+        <!-- lables Section - Social Icons Grid -->
+        <div class="grid grid-cols-4 gap-4">
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/TwitterWhoopgo.svg" alt="Twitter" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/LinkedinWhoopgo.svg" alt="LinkedIn" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/TwitterWhoopgo.svg" alt="Twitter" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/LinkedinWhoopgo.svg" alt="WhatsApp" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhatsappWhoopgo.svg" alt="Facebook" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhatsappWhoopgo.svg" alt="Twitter" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+            <a href="#" style="font-family: montserrat;" class="rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" style="font-family: montserrat;" class="w-12 h-12 template-image" />
+            </a>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center space-y-6 my-12">
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo Logo" class="template-image w-68 h-20" />
+        </div>
+        <div class="flex justify-center items-center gap-2 my-3">
+          <a href="#" class="font-montserrat text-xs  text-gray-400 ">Privacy Policy</a>
+          <a href="#" class="font-montserrat text-xs  text-gray-400">Terms & Conditions</a>
+          <a href="#" class="font-montserrat text-xs  text-gray-400">Cookie Policy</a>
+        </div>
+      </footer>
+
+      <footer class="w-[1440px] h-[279px] flex-shrink-0 bg-white px-3 py-4 block md:hidden">
+       <div class="flex flex-col items-center space-y-6 my-12">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo Logo" class="template-image w-68 h-20" />
+          </div>
+          <!-- Left Column -->
+          <div class="my-3">
+          <div class="flex flex-wrap justify-between items-center">
+        <a href="#" class="flex-grow text-center font-montserrat text-[18px]  leading-[24px] text-black ">Plans</a>
+       <a href="#" class=" flex-grow text-center font-montserrat text-[18px]  leading-[24px] text-black ">How to Use</a>
+       </div>
+       <div class="flex flex-wrap justify-between items-center">
+       <a href="#" class="flex-grow text-center font-montserrat text-[18px]  leading-[24px] text-black ">Contact Us</a>
+       <a href="#" class="flex-grow text-center font-montserrat text-[18px]  leading-[24px] text-black ">Whoop for Partners</a>
+       </div>
+       </div>
+        <!-- lables Section - Social Icons Grid -->
+          <div class="flex flex-wrap items-center justify-center">
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/TwitterWhoopgo.svg" alt="Twitter" class="w-7 md:w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/LinkedinWhoopgo.svg" alt="LinkedIn" class="w-7 md:w-12 h-12 template-image" />
+            </a>
+             <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/TwitterWhoopgo.svg" alt="Twitter" class="w-7 md:w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/LinkedinWhoopgo.svg" alt="WhatsApp" class="w-7 md:w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhatsappWhoopgo.svg" alt="Facebook" class="w-7 md:w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" class="w-7 md:w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhatsappWhoopgo.svg" alt="Twitter" class="w-7 md:w-12 h-12 template-image" />
+            </a>
+            <a href="#" class=" p-2 rounded-lg">
+              <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FacebookWhoopgo.svg" alt="Twitter" class="w-7 md:w-12 h-12 template-image" />
+            </a>
+          </div>
+         <div class="flex justify-between my-3">
+         <a href="#" class="font-montserrat text-xs  text-gray-400 ">Privacy Policy</a>
+        <a href="#" class="font-montserrat text-xs  text-gray-400">Terms & Conditions</a>
+        <a href="#" class="font-montserrat text-xs  text-gray-400">Cookie Policy</a>
+        </div>
+      </footer>
       
       <footer class="w-[1440px] h-[279px] flex-shrink-0 bg-white px-16 py-4 hidden md:block lg:hidden">
 
