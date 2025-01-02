@@ -433,10 +433,10 @@ export const userBehaviorFilterInitialState = speedPerformanceInitialState
 export const regionalMapFilter: RegionalMapFilter = {
   device_type: device_type.desktop,
   location: '',
-  location_type: 'worldwide',
+  location_type: '',
   period: 'last month',
-  user_segment: 'new',
-  traffic_source: 'direct'
+  user_segment: '',
+  traffic_source: ''
 }
 
 export const initialAnalyticsState: AnalyticsState = {
@@ -636,6 +636,10 @@ export type AnalyticsAction =
             graphType: 'dropOffPercentage'
             filters: Partial<DropOffPercentageFilter>
           }
+        | {
+            graphType: 'reginalMap'
+            filters: Partial<RegionalMapFilter>
+          }
     }
   | {
       type: 'SET_SPEED_PERFORMACE_DATA'
@@ -709,6 +713,8 @@ export type AnalyticsAction =
         | Partial<UserBehaviorAnalysisHoverEngagementFilter>
         | Partial<UserBehaviorAnalysisHeatmapFilter>
         | Partial<UserBehaviorAnalysisScrollDepthFilter>
+        | Partial<RegionalMapFilter>
+        | Partial<UserBehaviorAnalysisHeatmapFilter>
     }
   | {
       type: 'CLEAR_FILTERS_FOR_ALL'
@@ -748,6 +754,7 @@ export type analyticsType =
   | 'dropOffByVisitorType'
   | 'dropOffOverTime'
   | 'dropOffPercentage'
+  | 'reginalMap'
 
 export const formatSpeedperformanceData = (
   speed_performance: {

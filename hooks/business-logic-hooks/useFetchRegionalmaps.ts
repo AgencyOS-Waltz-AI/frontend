@@ -86,7 +86,6 @@ const useFetchRegionalMaps = () => {
       traffic_source,
       user_segment
     })
-    console.log(response)
     if (response.length >= 0) {
       analyticsDispatch({
         type: 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA',

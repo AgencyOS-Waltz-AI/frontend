@@ -1,8 +1,9 @@
 'use client'
 import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
+import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
 import AnalyticsMap from '@/components/analytics/AnalyticsMap'
-// import AnalyticsTop5CountriesTable from '@/components/analytics/tables/AnalyticsTop5CountriesTable'
+import AnalyticsTop5CountriesTable from '@/components/analytics/tables/AnalyticsTop5CountriesTable'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchRegionalMaps from '@/hooks/business-logic-hooks/useFetchRegionalmaps'
 import { speedPerformancePredictionData } from '@/utils/constants'
@@ -35,13 +36,14 @@ const AnalyticsRegionalMapDetailPage = () => {
 
   return (
     <div className='flex-1'>
-      <AnalyticsHeader
+      <AnalyticsHeaderInternal
+        analyticsType='reginalMap'
         heading='Regional Mapping'
         isFetching={landingPages.isFetching}
         selectedLandingPageId={selectedLandingPageId}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
         landingPages={landingPages.pages}
-        showDateFilter={true}
+        showFilterButton={true}
       />
 
       {landingPages.isFetching ? (
@@ -50,7 +52,7 @@ const AnalyticsRegionalMapDetailPage = () => {
           <Loader className='mx-auto animate-spin' />
         </div>
       ) : (
-        <div className='flex gap-4 px-8 py-4 flex-col'>
+        <div className='flex flex-col gap-4 px-8 py-4'>
           <AnalyticsMap
             identifier='countries_regional_map'
             isFetching={isFetching}
@@ -60,7 +62,7 @@ const AnalyticsRegionalMapDetailPage = () => {
             path='/regional-maps'
             showExploreButton={false}
           />
-          {/* <AnalyticsTop5CountriesTable /> */}
+          <AnalyticsTop5CountriesTable />
           <AiPrediction data={speedPerformancePredictionData} />
         </div>
       )}

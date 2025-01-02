@@ -416,20 +416,21 @@ export const updateMotomoSite = async (
 export const getRegionalMapTopFiveCountries = async ({
   site_id = -1,
   period = 'last 7 days',
-  device_type = 'desktop',
-  traffic_source = 'direct',
-  user_segment = 'new'
+  device_type = '',
+  traffic_source = '',
+  user_segment = ''
 }: RegionalMapTop5CountriesPayload): Promise<CountryRegionalMapData[]> => {
   try {
+    const payload = {
+      site_id,
+      period,
+      device_type,
+      ...(traffic_source && { traffic_source }),
+      ...(user_segment && { user_segment })
+    }
     const response = await api.post<CountryRegionalMapData[]>(
       'regional-map/top-five-countries',
-      {
-        site_id,
-        period,
-        device_type,
-        traffic_source,
-        user_segment
-      }
+      payload
     )
     return response.data
   } catch (error) {
@@ -694,19 +695,32 @@ export const getRegionalMapData = async ({
   device_type = 'desktop',
   location_type = '',
   location = '',
-  user_segment = 'new'
+  user_segment = 'new',
+  traffic_source = 'direct'
 }: RegionalMapPayload): Promise<ResponseRegionalMapData[] | null> => {
   try {
+    console.log('getRegionalMapData payload', {
+      site_id,
+      period,
+      device_type,
+      location_type,
+      location,
+      user_segment,
+      traffic_source
+    })
+
+    const payload = {
+      site_id,
+      period,
+      device_type,
+      ...(location_type ? { location_type } : { location_type: 'worldwide' }),
+      ...(location && { location }),
+      ...(user_segment ? { user_segment } : { user_segment: 'new' }),
+      ...(traffic_source ? { traffic_source } : { traffic_source: 'direct' })
+    }
     const response = await api.post<ResponseRegionalMapData[]>(
       '/regional-map/regional-map-data',
-      {
-        site_id,
-        period,
-        device_type,
-        location_type,
-        location,
-        user_segment
-      }
+      payload
     )
     return response.data
   } catch (error) {

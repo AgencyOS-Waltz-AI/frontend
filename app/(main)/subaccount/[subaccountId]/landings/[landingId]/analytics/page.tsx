@@ -23,6 +23,7 @@ import ClickStreamGraph from '@/components/analytics/graphs/ClickStreamGraph'
 import UserBehaviourAnalysisGraph from '@/components/analytics/graphs/UserbehaviourGraph'
 import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 import PredictiveModelingGraph from '@/components/analytics/graphs/PredictiveModelingGraph'
+import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
 
 ChartJS.register(
   ScatterController,
@@ -62,13 +63,15 @@ const Analytics = () => {
   }
   return (
     <div className='flex-1'>
-      <AnalyticsHeader
+       <AnalyticsHeaderInternal
+        analyticsType='dropDownAnalysis'
         heading='Analytics'
         isFetching={landingPages.isFetching}
         selectedLandingPageId={selectedLandingPageId}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
         landingPages={landingPages.pages}
-        showDateFilter={true}
+        showFilterButton={true}
+        isDropOffAnalysisFilter={true}
       />
 
       {landingPages.isFetching ? (

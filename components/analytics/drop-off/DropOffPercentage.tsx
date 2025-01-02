@@ -1,9 +1,13 @@
 import React from 'react'
+import Chart from 'react-apexcharts'
+import { ApexOptions } from 'apexcharts'
 import { Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { DropOffPercentageStep } from '@/context/analytics-context/types'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { device_type } from '@/context/analytics-context/types'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import {
+  device_type,
+  DropOffPercentageStep
+} from '@/context/analytics-context/types'
 
 interface DropOffAnalysisPercentageProps {
   analyticsType: 'dropOffPercentage'
@@ -18,33 +22,83 @@ const DropOffAnalysisPercentage = ({
 }: DropOffAnalysisPercentageProps) => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { filters, isFetching } = analyticsState.analytics[analyticsType]
-  const colors = [
-    '#D6E9FF',
-    '#9FBBFF',
-    '#5889FF',
-    '#2A62E8',
-    '#193B8C',
-    '#142C66'
-  ]
 
-  const handleFilterChange = (device_type: device_type) => {
+  const handleFilterChange = (value: device_type) => {
     analyticsDispatch({
       type: 'UPDATE_FILTERS',
       payload: {
         graphType: analyticsType,
-        filters: { device_type }
+        filters: { device_type: value }
       }
     })
   }
 
-  const getPercentageValue = (percentStr: string) => {
-    return parseFloat(percentStr.replace('%', '')) || 0
+  // Function to create colors with decreasing opacity
+  const getChartColors = (totalSections: number) => {
+    return Array.from({ length: totalSections }, (_, index) => {
+      // Start from 1 (full opacity) and decrease, but never go below 0.2
+      const opacity = Math.max(0.2, 1 - index * (0.8 / (totalSections - 1)))
+      return `rgba(25, 59, 140, ${opacity})`
+    }).reverse() // Reverse to have darkest at the end
   }
+
+  const chartColors = getChartColors(data?.length ?? 0)
+
+  const options: ApexOptions = {
+    chart: {
+      type: 'bar',
+      toolbar: { show: false },
+      height: 350,
+      stacked: true
+    },
+    plotOptions: {
+      bar: {
+        horizontal: false,
+        columnWidth: '100%',
+        borderRadius: 0
+      }
+    },
+    dataLabels: {
+      enabled: false
+    },
+    xaxis: {
+      categories: data?.map(item => item.label) ?? [],
+      labels: { show: false },
+      axisBorder: { show: false },
+      axisTicks: { show: false }
+    },
+    yaxis: {
+      max: 100,
+      labels: { show: false }
+    },
+    colors: chartColors,
+    grid: { show: false },
+    tooltip: { enabled: true },
+    states: {
+      hover: {
+        filter: { type: 'none' }
+      }
+    },
+    fill: {
+      type: 'solid'
+    }
+  }
+
+  const series = [
+    {
+      name: 'Progression Rate',
+      data:
+        data?.map((item, index) => ({
+          x: item.label,
+          y: parseFloat(item.step_proceeded_rate.replace('%', '')),
+          fillColor: chartColors[index]
+        })) ?? []
+    }
+  ]
 
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-6 shadow-sm'>
       <div className='mb-6 flex flex-col'>
-        {/* <h3 className='text-lg font-semibold'>{title}</h3> */}
         <div className='border-slate-250 -mx-4 mb-4 flex items-center gap-2 border-b px-4 pb-4'>
           <div className='flex w-full items-center justify-between'>
             <div className='flex items-center'>
@@ -54,7 +108,6 @@ const DropOffAnalysisPercentage = ({
             </div>
           </div>
         </div>
-
 
         <div className='mb-4'>
           <ToggleGroup
@@ -77,49 +130,38 @@ const DropOffAnalysisPercentage = ({
         </div>
       </div>
 
-      <div className='relative mt-12 h-[300px]'>
-        <div className='flex h-full'>
+      <div className='relative'>
+        <div className='flex justify-between px-8'>
+          {data?.map((item, index) => (
+            <div key={index} className='mb-8 flex flex-col items-center gap-2'>
+              <span className='text-xl font-bold text-gray-800'>
+                {item.step_proceeded_rate}
+              </span>
+              <span className='text-sm font-medium text-gray-600'>
+                {item.label}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div className='h-[350px]'>
+          <style>{
+            /* css */ `
+            :global(.apexcharts-bar-series) {
+              clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);
+            }
+          `
+          }</style>
           {isFetching ? (
-            <div className='flex h-full w-full items-center justify-center'>
+            <div className='flex h-full items-center justify-center'>
               <Loader className='animate-spin' />
             </div>
           ) : !data?.length ? (
-            <div className='flex h-full w-full items-center justify-center'>
+            <div className='flex h-full items-center justify-center'>
               <p className='text-center text-gray-500'>No data available</p>
             </div>
           ) : (
-            data.map((step, index) => {
-              const percentValue = getPercentageValue(step.step_proceeded_rate)
-              const barHeight = percentValue === 0 ? 0 : `${percentValue}%`
-
-              return (
-                <div key={step.label} className='relative flex-1'>
-                  <div className='absolute left-1/2 top-0 z-10 -translate-x-1/2 text-center'>
-                    <div className='text-2xl font-bold'>
-                      {step.step_proceeded_rate}
-                    </div>
-                    <div className='text-sm text-gray-600'>{step.label}</div>
-                  </div>
-
-                  <div
-                    className='absolute bottom-0 w-full transition-all'
-                    style={{
-                      height: barHeight,
-                      background: colors[index],
-                      opacity: percentValue === 0 ? 0.3 : 1,
-                      clipPath:
-                        index === data.length - 1
-                          ? 'polygon(0 0, 100% 0, 100% 100%, 0 100%)'
-                          : `path('M 0,0 
-                            L 100,0 
-                            L 100,100 
-                            Q 50,100 0,100
-                            Z')`
-                    }}
-                  />
-                </div>
-              )
-            })
+            <Chart options={options} series={series} type='bar' height={350} />
           )}
         </div>
       </div>
