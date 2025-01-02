@@ -191,6 +191,7 @@ const AnalyticsUserBehaviourDetailPage = () => {
                 userBehaviourAnalysisHoverEngagement.userBehaviourHoverEngagementData
               }
               analyticsType='userBehaviourAnalysisHoverEngagement'
+              title='Hover Engagement'
             />
           </div>
           <div className='my-8'>

@@ -1,11 +1,11 @@
 import React from 'react'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import {  device_type } from '@/context/analytics-context/types'
-import { Monitor, Smartphone, Tablet, Loader } from 'lucide-react'
+import { Loader } from 'lucide-react'
 import ReactApexChart from 'react-apexcharts'
 import { ApexOptions } from 'apexcharts'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { ResponseUserBehaviourTimeOnPage } from '@/lib/services'
+import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
 
 interface TimeOnPageGraphProps {
   data: ResponseUserBehaviourTimeOnPage;
@@ -91,7 +91,7 @@ const TimeOnPageGraph = ({
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'>
       {/* Header Section */}
-      <div className='border-slate-250 -mx-4 mb-4 flex items-center gap-2 border-b px-4 pb-4'>
+      {/* <div className='border-slate-250 -mx-4 mb-4 flex items-center gap-2 border-b px-4 pb-4'>
         <div className='flex w-full items-center justify-between'>
           <div className='flex items-center'>
             <h3 className='font-semibold capitalize text-slate-700'>
@@ -101,26 +101,21 @@ const TimeOnPageGraph = ({
         </div>
       </div>
 
-      {/* Toggle Group Section */}
-      <div className='mb-4'>
-        <ToggleGroup
-          value={filters.device_type}
-          onValueChange={(value: device_type) => handleFilterChange(value)}
-          className='block w-fit rounded-md border'
-          type='single'
-          disabled={isFetching}
-        >
-          <ToggleGroupItem value={device_type.desktop}>
-            <Monitor />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.tab}>
-            <Tablet />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.mobile}>
-            <Smartphone />
-          </ToggleGroupItem>
-        </ToggleGroup>
+      {/* Toggle Group Section */} 
+      <div className='border-slate-250 -mx-4 mb-4 flex items-center gap-2 border-b px-4 pb-4'>
+        <div className='flex w-full items-center justify-between'>
+          <div className='flex items-center'>
+            <h3 className='font-semibold capitalize text-slate-700'>
+              {title}
+            </h3>
+          </div>
+        </div>
       </div>
+      <HeaderWithToggleGroup  
+        deviceType={filters.device_type as device_type}
+        onDeviceChange={handleFilterChange}
+        isLoading={isFetching}
+      />
 
       {/* ApexChart Section */}
       <div className='flex flex-col items-center'>

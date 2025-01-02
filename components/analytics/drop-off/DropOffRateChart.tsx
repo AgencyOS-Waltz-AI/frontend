@@ -6,9 +6,9 @@ import {
   DropOffAnalysisResponse,
   formatDateWiseData
 } from '@/context/analytics-context/types'
-import { Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Loader } from 'lucide-react'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
 
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -102,29 +102,17 @@ const DropOffRateChart = ({
       <div className='border-slate-250 -mx-4 mb-4 flex items-center gap-2 border-b px-4 pb-4'>
         <div className='flex w-full items-center justify-between'>
           <div className='flex items-center'>
-            <h3 className='font-semibold capitalize text-slate-700'>{title}</h3>
+            <h3 className='font-semibold capitalize text-slate-700'>
+              {title}
+            </h3>
           </div>
         </div>
       </div>
-      <div className='mb-4'>
-        <ToggleGroup
-          value={filters.device_type}
-          onValueChange={(value: device_type) => handleFilterChange(value)}
-          className='block w-fit rounded-md border'
-          type='single'
-          disabled={isFetching}
-        >
-          <ToggleGroupItem value={device_type.desktop}>
-            <Monitor />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.tab}>
-            <Tablet />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.mobile}>
-            <Smartphone />
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </div>
+      <HeaderWithToggleGroup  
+        deviceType={filters.device_type as device_type}
+        onDeviceChange={handleFilterChange}
+        isLoading={isFetching}
+      />
 
       <div className='w-full'>
         <div className='relative h-[calc(100%-4rem)]'>

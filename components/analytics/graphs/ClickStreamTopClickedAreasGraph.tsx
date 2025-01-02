@@ -1,9 +1,9 @@
 import dynamic from 'next/dynamic'
 import { device_type } from '@/context/analytics-context/types'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { ApexOptions } from 'apexcharts'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
+import { Loader } from 'lucide-react'
+import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
 const ApexCharts = dynamic(() => import('react-apexcharts'), { ssr: false })
 
 interface TopClickArea {
@@ -146,26 +146,11 @@ const TopClickedAreasGraph = ({
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
       <h3 className='mb-8 font-semibold text-slate-700'>{title}</h3>
-
-      <div className='my-4'>
-        <ToggleGroup
-          value={filters.device_type}
-          onValueChange={(value: device_type) => handleFilterChange(value)}
-          className='block w-fit rounded-none border *:rounded-none'
-          type='single'
-          disabled={isFetching}
-        >
-          <ToggleGroupItem value={device_type.desktop}>
-            <Monitor />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.tab}>
-            <Tablet />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.mobile}>
-            <Smartphone />
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </div>
+      <HeaderWithToggleGroup
+        deviceType={filters.device_type as device_type}
+        onDeviceChange={handleFilterChange}
+        isLoading={isFetching}
+      />
 
       <div className='h-[500px] w-full'>
         <div className='relative h-[calc(100%-4rem)]'>
@@ -174,17 +159,14 @@ const TopClickedAreasGraph = ({
               <Loader className='animate-spin' />
             </div>
           ) : !data['top-click-areas']?.some(item => item?.total_clicks > 0) ? (
-            <div className='flex h-[400px] h-full w-full items-center justify-center'>
+            <div className='flex h-[400px] w-full items-center justify-center'>
               <p className='text-center text-gray-500'>No data available</p>
             </div>
           ) : (
             <>
               <div className='flex'>
                 {sortedData.map((area, index) => (
-                  <div
-                    key={area.label}
-                    className='relative flex-1 pl-4'
-                  >
+                  <div key={area.label} className='relative flex-1 pl-4'>
                     <div className='text-left text-sm text-gray-600'>
                       {area.label}
                     </div>

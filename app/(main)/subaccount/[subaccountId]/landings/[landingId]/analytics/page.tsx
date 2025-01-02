@@ -24,6 +24,7 @@ import UserBehaviourAnalysisGraph from '@/components/analytics/graphs/Userbehavi
 import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 import PredictiveModelingGraph from '@/components/analytics/graphs/PredictiveModelingGraph'
 import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
+import DropOffAnalysisPercentage from '@/components/analytics/drop-off/DropOffPercentage'
 
 ChartJS.register(
   ScatterController,
@@ -41,6 +42,7 @@ ChartJS.register(
 const Analytics = () => {
   const { analyticsState } = useAnalytics()
   const { analytics, landingPages, selectedLandingPageId } = analyticsState
+  const { dropOffPercentage } = analytics
 
   const { isFetchingIframes, handleSelectedlandingPageIdChange } =
     useFetchAnalytics()
@@ -63,7 +65,7 @@ const Analytics = () => {
   }
   return (
     <div className='flex-1'>
-       <AnalyticsHeaderInternal
+      <AnalyticsHeaderInternal
         analyticsType='dropDownAnalysis'
         heading='Analytics'
         isFetching={landingPages.isFetching}
@@ -81,6 +83,18 @@ const Analytics = () => {
         </div>
       ) : (
         <div className='grid grid-cols-2 gap-4 p-4'>
+          <DropOffAnalysisPercentage
+            analyticsType='dropOffPercentage'
+            data={dropOffPercentage.data}
+            title='Drop Off Analysis'
+            imageUrl='/images/DropOffAnalysis.svg'
+            headerClassName='border-slate-250 flex items-center gap-2 border-b pb-4'
+            showExploreButton={true}
+            showInfo={true}
+            showClass={true}
+            isTruncateLabel={true}
+            className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'
+          />
           {analyticsMapsTypes?.map(e => {
             return (
               <AnalyticsMap

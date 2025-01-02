@@ -1,14 +1,14 @@
 'use client'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchImpactOnEngagement from '@/hooks/business-logic-hooks/useFetchImpactOnEngagement'
-import { Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
+import { Loader } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import React from 'react'
 import {
   formatImpactOnEngagementData,
   device_type
 } from '@/context/analytics-context/types'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
 
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -48,28 +48,11 @@ const ImpactOnEngagementGraph = ({
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
       <h3 className='mb-8 font-semibold text-slate-700'>{title}</h3>
-      {/* <div className='mb-4'> */}
-      <div className='my-4'>
-        <ToggleGroup
-          value={impact_on_user_engagement.filters.device_type}
-          onValueChange={(value: device_type) => handleFilterChange(value)}
-          className='block w-fit rounded-none border *:rounded-none'
-          type='single'
-          disabled={
-            impact_on_user_engagement.isFetching || speed_performance.isFetching
-          }
-        >
-          <ToggleGroupItem value={device_type.desktop}>
-            <Monitor className='h-4 w-4' />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.tab}>
-            <Tablet className='h-4 w-4' />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.mobile}>
-            <Smartphone className='h-4 w-4' />
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </div>
+      <HeaderWithToggleGroup
+        deviceType={impact_on_user_engagement.filters.device_type as device_type}
+        onDeviceChange={handleFilterChange}
+        isLoading={impact_on_user_engagement.isFetching || speed_performance.isFetching}
+      />
       <div className='h-[400px] w-full'>
         {impact_on_user_engagement.isFetching ||
         speed_performance.isFetching ? (
