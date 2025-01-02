@@ -5,7 +5,8 @@ import {
   ClickStreamDimension,
   Graph,
   device_type,
-  ImpactOnUserEngagementCumulativeData
+  ImpactOnUserEngagementCumulativeData,
+  DropOffAnalysisResponse
 } from '@/context/analytics-context/types'
 import api from './matomo-axios'
 
@@ -73,6 +74,7 @@ interface RegionalMapPayload {
   period: string
   device_type: string
   user_segment: string
+  traffic_source: string
   location_type: string
   location: string
 }
@@ -85,6 +87,11 @@ interface PageImpactOnUserEngagementPayload {
   locations: string[]
   user_segment?: string
 }
+
+type RegionalMapTop5CountriesPayload = Omit<
+  RegionalMapPayload,
+  'location' | 'location_type'
+>
 
 export interface ResponseDropDownAnalysis {
   label: string
@@ -140,7 +147,7 @@ type UserBehaviourTimeOnPagePayload = PageSpeedPerformancepayload & {
 
 interface DropOffAnalysisPayload {
   site_id: number
-  funnel_id: number
+  funnel_id?: number
   period: string
   device_type: string
   traffic_source: string
@@ -292,6 +299,66 @@ const handleApiError = (error: unknown): ApiResponse => {
   return { detail: [] }
 }
 
+export interface TrafficSourceData {
+  exit_rate: string
+  exit_count: number
+}
+
+export interface TrafficSource {
+  traffic_type: 'direct' | 'website' | 'search' | 'social' | 'campaign'
+  data: TrafficSourceData
+}
+
+export interface ResponseDropOffByTrafficType {
+  traffic_sources: TrafficSource[]
+  total_exit_count: number
+}
+
+interface DropOffAnalysisByTrafficTypePayload {
+  site_id?: number
+  period?: string
+  device_type?: string
+}
+
+export type VisitorType = 'new' | 'returning' | 'returningCustomer'
+
+export interface VisitorTypeData {
+  exit_rate: string
+  exit_count: number
+}
+
+export interface VisitorTypeSource {
+  visitor_type: VisitorType
+  data: VisitorTypeData
+}
+
+export interface ResponseDropOffByVisitorType {
+  visitor_types: VisitorTypeSource[]
+  total_exit_count: number
+}
+
+interface DropOffAnalysisByVisitorTypePayload {
+  site_id?: number
+  period?: string
+  device_type?: string
+}
+
+interface DropOffPercentagePayload {
+  site_id: number
+  funnel_id: number
+  period: string
+  device_type: string
+  traffic_source: string
+  user_segment: string
+  kpi: string
+}
+
+interface DropOffPercentageStep {
+  label: string
+  step_proceeded_rate: string
+  step_exited_rate: string
+}
+
 export const getMatomoSite = async (
   idSite: number = 40
 ): Promise<ResponseGetMatomoSite | null> => {
@@ -346,18 +413,22 @@ export const updateMotomoSite = async (
   }
 }
 
-export const getRegionalMapTopFiveCountries = async (
-  site_id: number,
-  period: string = 'day',
-  date: string = 'today'
-): Promise<CountryRegionalMapData[]> => {
+export const getRegionalMapTopFiveCountries = async ({
+  site_id = -1,
+  period = 'last 7 days',
+  device_type = 'desktop',
+  traffic_source = 'direct',
+  user_segment = 'new'
+}: RegionalMapTop5CountriesPayload): Promise<CountryRegionalMapData[]> => {
   try {
     const response = await api.post<CountryRegionalMapData[]>(
       'regional-map/top-five-countries',
       {
         site_id,
         period,
-        date
+        device_type,
+        traffic_source,
+        user_segment
       }
     )
     return response.data
@@ -597,17 +668,18 @@ export const getDropOffAnalysis = async ({
   kpi = ''
 }: DropOffAnalysisPayload): Promise<ResponseDropDownAnalysis[] | null> => {
   try {
+    const payload = {
+      site_id,
+      funnel_id,
+      period,
+      device_type,
+      ...(traffic_source && { traffic_source }),
+      ...(user_segment && { user_segment }),
+      ...(kpi && { kpi })
+    }
     const response = await api.post<ResponseDropDownAnalysis[]>(
       '/drop-off-analysis/drop-off-percentage',
-      {
-        site_id,
-        funnel_id,
-        period,
-        device_type,
-        traffic_source,
-        user_segment,
-        kpi
-      }
+      payload
     )
     return response.data
   } catch (error) {
@@ -834,6 +906,105 @@ export const getUserBehaviourTimeOnPage = async ({
     return response.data
   } catch (error) {
     console.error(error)
+    return null
+  }
+}
+
+export const getDropOffAnalysisByTrafficType = async ({
+  site_id = 267,
+  period = 'last month',
+  device_type = 'desktop'
+}: DropOffAnalysisByTrafficTypePayload): Promise<ResponseDropOffByTrafficType | null> => {
+  try {
+    const payload = {
+      site_id,
+      period,
+      device_type
+    }
+    const response = await api.post<ResponseDropOffByTrafficType>(
+      '/drop-off-analysis/drop-off-by-traffic-type',
+      payload
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getDropOffAnalysisByVisitorType = async ({
+  site_id = 267,
+  period = 'last 7 days',
+  device_type = 'desktop'
+}: DropOffAnalysisByVisitorTypePayload): Promise<ResponseDropOffByVisitorType | null> => {
+  try {
+    const response = await api.post<ResponseDropOffByVisitorType>(
+      '/drop-off-analysis/drop-off-by-visitor-type',
+      {
+        site_id,
+        period,
+        device_type
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getDropOffOverTime = async ({
+  site_id = 267,
+  period = 'last 7 days',
+  traffic_source = 'direct',
+  user_segment = 'new',
+  kpi = 'Traffic'
+}: DropOffAnalysisPayload): Promise<DropOffAnalysisResponse | null> => {
+  try {
+    const payload = {
+      site_id,
+      period,
+      ...(user_segment && { user_segment }),
+      ...(traffic_source && { traffic_source }),
+      ...(kpi && { kpi })
+    }
+    const response = await api.post<DropOffAnalysisResponse>(
+      '/drop-off-analysis/drop-off-over-time',
+      payload
+    )
+    return response.data
+  } catch (error) {
+    console.error(error)
+    return null
+  }
+}
+
+export const getDropOffPercentage = async ({
+  site_id = 267,
+  funnel_id = 346,
+  period = 'last month',
+  device_type = 'desktop',
+  traffic_source = 'direct',
+  user_segment = 'new',
+  kpi = 'Traffic'
+}: DropOffPercentagePayload): Promise<DropOffPercentageStep[] | null> => {
+  try {
+    const payload = {
+      site_id,
+      period,
+      device_type,
+      ...(funnel_id && { funnel_id: funnel_id || 346 }),
+      ...(user_segment && { user_segment }),
+      ...(traffic_source && { traffic_source }),
+      ...(kpi && { kpi })
+    }
+    const response = await api.post<DropOffPercentageStep[]>(
+      'drop-off-analysis/drop-off-percentage',
+      payload
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error fetching drop-off percentage:', error)
     return null
   }
 }

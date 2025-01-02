@@ -84,6 +84,44 @@ const AnalyticsFIlters = ({
         graphType: analyticsType,
         filters: { period: value }
       }
+
+    if (analyticsType === 'dropDownAnalysis') {
+      payload = {
+        graphType: analyticsType,
+        filters: { period: value }
+      }
+      analyticsDispatch({
+        type: 'UPDATE_FILTERS',
+        payload: {
+          graphType: 'dropOffOverTime',
+          filters: { period: value }
+        }
+      })
+      analyticsDispatch({
+        type: 'UPDATE_FILTERS',
+        payload: {
+          graphType: 'dropOffByTrafficType',
+          filters: { period: value }
+        }
+      })
+
+      analyticsDispatch({
+        type: 'UPDATE_FILTERS',
+        payload: {
+          graphType: 'dropOffByVisitorType',
+          filters: { period: value }
+        }
+      })
+
+      analyticsDispatch({
+        type: 'UPDATE_FILTERS',
+        payload: {
+          graphType: 'dropOffPercentage',
+          filters: { period: value }
+        }
+      })
+    }
+
     if (payload && analyticsType) {
       analyticsDispatch({
         type: 'UPDATE_FILTERS',

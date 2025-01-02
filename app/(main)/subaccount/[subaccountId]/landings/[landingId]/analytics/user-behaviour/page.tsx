@@ -7,6 +7,7 @@ import HoverEngagementGraph from '@/components/analytics/user-behaviour/HoverEng
 import ScrollDepthGraph from '@/components/analytics/user-behaviour/ScrollDepthGraph'
 import TimeOnPageGraph from '@/components/analytics/user-behaviour/TimeOnPageGraph'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import { formatDateWiseData } from '@/context/analytics-context/types'
 import useFetchUserBehaviourAnalytics from '@/hooks/business-logic-hooks/useFetchUserBehaviourAnalytics'
 import { userBehaviourPredictionData } from '@/utils/constants'
 import { ApexOptions } from 'apexcharts'
@@ -17,8 +18,12 @@ const AnalyticsUserBehaviourDetailPage = () => {
   const { analyticsState } = useAnalytics()
 
   const { landingPages, selectedLandingPageId, analytics } = analyticsState
-  const { userBehaviourAnalysisScrollDepth } = analytics
+  const {
+    userBehaviourAnalysisScrollDepth,
+    userBehaviourAnalysisHoverEngagement
+  } = analytics
   const { userBehaviourScrollDepthData } = userBehaviourAnalysisScrollDepth
+  const { userBehaviourAnalysisTimeOnPage } = analyticsState.analytics
 
   const { handleSelectedlandingPageIdChange } = useFetchUserBehaviourAnalytics()
   const scrollDepthChartData = {
@@ -59,10 +64,10 @@ const AnalyticsUserBehaviourDetailPage = () => {
       },
       dataLabels: { enabled: false },
       xaxis: {
-        categories:
-          userBehaviourScrollDepthData?.daily_data?.desktop?.data.map(item =>
-            item?.day.slice(0, 3)
-          ) || []
+        categories: formatDateWiseData(
+          userBehaviourScrollDepthData?.daily_data?.desktop?.data,
+          userBehaviourAnalysisScrollDepth?.filters?.period
+        )
       },
       yaxis: {
         min: 0,
@@ -163,8 +168,12 @@ const AnalyticsUserBehaviourDetailPage = () => {
               iframes={analytics.iframe_urls}
             />
 
-            {/* Row 2: Time on Page */}
-            <TimeOnPageGraph />
+            <TimeOnPageGraph
+              data={userBehaviourAnalysisTimeOnPage.userBehaviourTimeOnPageData}
+              analyticsType='userBehaviourAnalysisTimeOnPage'
+              title='Time on Page'
+              distributionTitle='Time on Page Distribution'
+            />
           </div>
 
           <div className='mt-8 grid grid-cols-1 gap-8'>
@@ -178,6 +187,10 @@ const AnalyticsUserBehaviourDetailPage = () => {
             <HoverEngagementGraph
               identifier='heat_map'
               iframes={analytics.iframe_urls}
+              data={
+                userBehaviourAnalysisHoverEngagement.userBehaviourHoverEngagementData
+              }
+              analyticsType='userBehaviourAnalysisHoverEngagement'
             />
           </div>
           <div className='my-8'>

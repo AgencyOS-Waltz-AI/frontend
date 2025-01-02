@@ -76,9 +76,16 @@ const useFetchRegionalMaps = () => {
   }
 
   const fetchRegioanlMapTop5CountriesAnalytics = async () => {
-    const response = await getRegionalMapTopFiveCountries(
-      selectedLandingPage?.siteId || -1
-    )
+    const { device_type, period, traffic_source, user_segment } =
+      analytics.reginalMap.filters
+
+    const response = await getRegionalMapTopFiveCountries({
+      site_id: selectedLandingPage?.siteId || -1,
+      device_type,
+      period,
+      traffic_source,
+      user_segment
+    })
     console.log(response)
     if (response.length >= 0) {
       analyticsDispatch({
@@ -97,13 +104,13 @@ const useFetchRegionalMaps = () => {
   useEffect(() => {
     if (selectedLandingPageId) {
       fetchRegionalMap()
+      fetchRegioanlMapTop5CountriesAnalytics()
     }
   }, [selectedLandingPageId, analytics.reginalMap.filters])
 
   useEffect(() => {
     if (selectedLandingPageId) {
       fetchAllAnalytics()
-      fetchRegioanlMapTop5CountriesAnalytics()
     }
   }, [selectedLandingPageId])
 

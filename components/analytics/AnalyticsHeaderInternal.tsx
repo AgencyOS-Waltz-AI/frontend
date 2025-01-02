@@ -21,6 +21,7 @@ interface IAnalyticsHeaderInternal {
   isUserBehaviourFilter?: boolean
   showFilterButton?: boolean
   isSpeedPerformanceFilter?: boolean
+  isDropOffAnalysisFilter?: boolean
 }
 
 export default function AnalyticsHeaderInternal({
@@ -33,7 +34,8 @@ export default function AnalyticsHeaderInternal({
   isFetching,
   isUserBehaviourFilter,
   showFilterButton,
-  isSpeedPerformanceFilter
+  isSpeedPerformanceFilter,
+  isDropOffAnalysisFilter
 }: IAnalyticsHeaderInternal) {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
@@ -95,6 +97,7 @@ export default function AnalyticsHeaderInternal({
         isUserBehaviourFilter={isUserBehaviourFilter}
         isSpeedPerformanceFilter={isSpeedPerformanceFilter}
         analyticsType={analyticsType}
+        isDropOffAnalysisFilter={isDropOffAnalysisFilter}
       />
 
       {/* <Button

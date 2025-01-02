@@ -41,6 +41,7 @@ import { WhoopGoBlockManager } from './blocks/whoopgo'
 import GrapejsDropers from './_components/GrapejsDropers'
 
 interface GrapesEditorProps {
+  landingDomain: string
   landingPageId: string
   subaccountId: string
   landingPageDetails: LandingPage
@@ -89,6 +90,7 @@ let currentDraggedBlockId: string = ''
 // } | null = null
 
 export default function GrapesEditor({
+  landingDomain,
   landingPageId,
   landingPageDetails,
   subaccountId,
@@ -865,7 +867,8 @@ export default function GrapesEditor({
                     landingPageId: landingPageDetails.landingPageId,
                     subdomain: domain.trim(),
                     siteId: landingPageDetails.siteId,
-                    name: landingPageDetails.name
+                    pagePath: landingPageDetails.name,
+                    customDomain: landingDomain ? true : false
                   })
 
                   // if (response?.url?.cloudfrontUrl) {

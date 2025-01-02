@@ -83,7 +83,9 @@ interface PublishTemplateParams {
   landingPageId: string
   subdomain: string
   siteId: number | string
-  name: string
+  funnelName?: string
+  pagePath?: string
+  customDomain: true | false
 }
 
 interface PublishResponse {

@@ -6,7 +6,14 @@ import {
   userBehaviorFilterInitialState,
   type AnalyticsAction,
   type AnalyticsState,
-  predictiveModelingInitialState
+  predictiveModelingInitialState,
+  DropOffOverTimeFilter,
+  DropOffByTrafficTypeFilter,
+  DropOffByVisitorTypeFilter,
+  dropOffOverTimeInitialState,
+  dropOffByVisitorTypeInitialState,
+  dropOffByTrafficTypeInitialState,
+  dropOffPercentageInitialState
 } from './types'
 
 export const analyticsReducer = (
@@ -67,6 +74,10 @@ export const analyticsReducer = (
           },
           predictive_modeling: {
             ...state.analytics.predictive_modeling,
+            isFetching: true
+          },
+          top5ReginalMapCountryData: {
+            ...state.analytics.top5ReginalMapCountryData,
             isFetching: true
           }
         }
@@ -352,9 +363,42 @@ export const analyticsReducer = (
               ...state.analytics.predictive_modeling.filters,
               ...action.payload
             }
+          },
+          dropOffOverTime: {
+            ...state.analytics.dropOffOverTime,
+            isFetching: true,
+            filters: {
+              ...state.analytics.dropOffOverTime.filters,
+              ...(action.payload as DropOffOverTimeFilter)
+            }
+          },
+          dropOffByTrafficType: {
+            ...state.analytics.dropOffByTrafficType,
+            isFetching: true,
+            filters: {
+              ...state.analytics.dropOffByTrafficType.filters,
+              ...(action.payload as DropOffByTrafficTypeFilter)
+            }
+          },
+          dropOffByVisitorType: {
+            ...state.analytics.dropOffByVisitorType,
+            isFetching: true,
+            filters: {
+              ...state.analytics.dropOffByVisitorType.filters,
+              ...(action.payload as DropOffByVisitorTypeFilter)
+            }
+          },
+          dropOffPercentage: {
+            ...state.analytics.dropOffPercentage,
+            isFetching: true,
+            filters: {
+              ...state.analytics.dropOffPercentage.filters,
+              ...action.payload
+            }
           }
         }
       }
+
     case 'CLEAR_FILTERS_FOR_ALL':
       return {
         ...state,
@@ -410,6 +454,74 @@ export const analyticsReducer = (
             ...state.analytics.predictive_modeling,
             isFetching: true,
             filters: predictiveModelingInitialState.filters
+          },
+          dropOffOverTime: {
+            ...state.analytics.dropOffOverTime,
+            isFetching: true,
+            filters: dropOffOverTimeInitialState
+          },
+          dropOffByTrafficType: {
+            ...state.analytics.dropOffByTrafficType,
+            isFetching: true,
+            filters: dropOffByTrafficTypeInitialState
+          },
+          dropOffByVisitorType: {
+            ...state.analytics.dropOffByVisitorType,
+            isFetching: true,
+            filters: dropOffByVisitorTypeInitialState
+          },
+          dropOffPercentage: {
+            ...state.analytics.dropOffPercentage,
+            isFetching: true,
+            filters: dropOffPercentageInitialState
+          }
+        }
+      }
+    case 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          dropOffByTrafficType: {
+            ...state.analytics.dropOffByTrafficType,
+            data: action.payload,
+            isFetching: false
+          }
+        }
+      }
+    case 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          dropOffByVisitorType: {
+            ...state.analytics.dropOffByVisitorType,
+            data: action.payload,
+            isFetching: false
+          }
+        }
+      }
+    case 'SET_DROP_OFF_OVER_TIME_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          dropOffOverTime: {
+            ...state.analytics.dropOffOverTime,
+            data: action.payload,
+            isFetching: false
+          }
+        }
+      }
+    case 'SET_DROP_OFF_PERCENTAGE_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          dropOffPercentage: {
+            ...state.analytics.dropOffPercentage,
+            data: action.payload,
+            isFetching: false
           }
         }
       }
