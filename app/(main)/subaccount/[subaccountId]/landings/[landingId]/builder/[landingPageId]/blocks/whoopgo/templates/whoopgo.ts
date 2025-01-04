@@ -1,8 +1,8 @@
 import { WhoopGoTemplate } from '../types'
 
 export const websiteTemplate: WhoopGoTemplate = {
-  id: 'whoopgo-website',
-  label: 'whoopGo ',
+  id: 'whoopgo-home',
+  label: 'WhoopGo Home Page',
   category: 'WhoopGo',
   metadata: {
     name: 'WhoopGo Complete Website',
@@ -10,41 +10,467 @@ export const websiteTemplate: WhoopGoTemplate = {
     version: '1.0.0'
   },
   content: `
-  <div class="whoopgo-website min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4 sm:p-6 md:p-8">
-        <div class="w-full max-w-xs sm:max-w-md md:max-w-lg lg:max-w-2xl mx-auto text-center">
-        <!-- Logo Container -->
-        <div class="mb-6 sm:mb-8 md:mb-10">
-            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/footer-whoop-logo.svg" 
-                 alt="WhoopGo Logo" 
-                 class="h-12 sm:h-16 md:h-20 lg:h-24 mx-auto w-auto"
-                 style="max-width: 90vw;">
+  <div class="whoopgo-website font-montserrat">
+    <!-- Navigation with Modal Menu -->
+    <nav class="w-full bg-white">
+        <div class="mx-auto px-4 md:px-12 lg:px-14 border-b-1 border-[#F2F5F9]">
+            <!-- Hidden checkbox for toggle -->
+            <input type="checkbox" id="nav-toggle" class="hidden peer">
+            
+            <div class="flex items-center h-16 md:h-20">
+                <!-- Mobile Menu Button - Label for checkbox -->
+                <label for="nav-toggle" class="lg:hidden cursor-pointer">
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-hamburger-menu.svg"
+                         alt="Menu"
+                         class="w-8 h-8 template-image">
+                </label>
+
+                <!-- Logo -->     
+                <a href="/" class="flex-shrink-0 lg:flex-shrink mx-auto lg:mx-0">
+                    <picture>
+                        <!-- Desktop version -->
+                        <source 
+                            srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/footer-logo-whoop.svg"
+                            media="(min-width: 1024px)"
+                            class="w-44 h-14 template-image"
+                        >
+                        <!-- Tablet and Mobile version -->
+                        <source 
+                            srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/home-logo.svg"
+                            media="(min-width: 0px)"
+                            class="w-28 h-8 template-image"
+                        >
+                        <img 
+                            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/home-logo.svg"
+                            alt="Whoop Go"
+                            class="w-28 h-8 md:w-44 md:h-14 template-image"
+                        >
+                    </picture>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden lg:flex flex-1 items-center justify-center">
+                    <div class="inline-flex items-center gap-x-8">
+                        <a href="#" class="hover:text-[#E16D38] text-base font-semibold transition-colors" style="color: #0F172A;">Destinations</a>
+                        <a href="#" class="hover:text-[#E16D38] text-base font-semibold transition-colors" style="color: #0F172A;">How to Use</a>
+                        <a href="#" class="hover:text-[#E16D38] text-base font-semibold transition-colors" style="color: #0F172A;">FAQ</a>
+                        <a href="#" class="hover:text-[#E16D38] text-base font-semibold transition-colors" style="color: #0F172A;">Contact Us</a>
+                    </div>
+                </div>
+
+                <!-- Right Side Actions -->
+                <div class="hidden lg:flex items-center gap-x-8">
+                    <!-- CTA Button -->
+                    <a href="#" 
+                       class="inline-flex items-center justify-center px-6 py-3 hover:bg-[#2472D1] text-white text-sm rounded-full transition-colors" style="background-color: #3276B6;">
+                        Whoop Partners
+                    </a>
+                </div>
+
+                <!-- Empty div for mobile layout balance -->
+                <div class="w-8 lg:hidden"></div>
+            </div>
+
+            <!-- Modal Menu - Hidden by default, shown when checkbox is checked -->
+            <div class="fixed inset-y-0 left-0 lg:hidden bg-white w-full md:max-w-md -translate-x-full peer-checked:translate-x-0 transition-transform duration-300 z-50">
+                <div class="h-screen overflow-y-auto px-4 py-4 md:px-6 md:py-6">
+                    <!-- Modal Header -->
+                    <div class="flex items-center justify-between mb-4 md:mb-6">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/home-logo.svg" 
+                             alt="Whoop Go" 
+                             class="h-12 w-40 template-image">
+                        <label for="nav-toggle" class="cursor-pointer">
+                            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-close.svg" 
+                                 alt="Close menu" 
+                                 class="w-6 h-6 template-image">
+                        </label>
+                    </div>
+
+                    <!-- Modal Content -->
+                    <div class="flex flex-col gap-y-6">
+                        <p class="text-xs md:text-sm text-slate-600">
+                            eSIM solutions offering seamless digital cellular connectivity for international travelers. Instantly access local networks across multiple countries without the hassle of physical SIM cards or high roaming fees. Simplify cross-border communication with flexible, cost-efficient connectivity.
+                        </p>
+                        
+                        <!-- First Divider -->
+                        <div class="h-px -mx-4 md:-mx-6" style="background-color: #F2F5F9;"></div>
+                        
+                        <nav class="flex flex-col gap-y-6 mb-11 md:mb-12">
+                            <a href="#" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold">Destinations</a>
+                            <a href="#" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold">How to Use</a>
+                            <a href="#" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold">FAQ</a>
+                            <a href="#" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold">Contact Us</a>
+                        </nav>
+
+                        <!-- Second Divider -->
+                        <div class="h-px -mx-4 md:-mx-6" style="background-color: #F2F5F9;"></div>
+
+                        <a href="#" 
+                           class="inline-flex items-center justify-center py-3 text-white text-sm rounded-full hover:bg-[#2472D1] transition-colors" style="background-color: #3276B6;">
+                            Whoop Partners
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overlay -->
+            <div class="fixed inset-0 opacity-0 pointer-events-none peer-checked:opacity-100 peer-checked:pointer-events-auto transition-opacity duration-300 lg:hidden" style="background-color: rgba(15, 23, 42, 0.60);">
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="bg-white">
+        <div class="mx-auto">
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                <!-- Text Content -->
+                <div class="w-full lg:w-1/2 self-center px-5 pr-5 md:px-14 lg:pl-20 lg:pr-12">
+                    <h1 class="font-extrabold text-3xl md:text-4xl lg:text-6xl mb-5 md:mb-8 lg:mb-6">
+                        What's the point of <span style="color: #E16D38;">going to Ibiza</span> if noody knows?
+                    </h1>
+                    <p class="text-base md:text-2xl mb-9 md:mb-20 lg:mb-8">Post. DM. Share. Text.<br>Do it all with <span class="font-semibold">Whoop <span style="color: #E16D38;">e</span>Sim Data</span>.</p>
+                    <div class="relative">                                    
+                        <form action="#" method="GET" class="relative flex items-center">
+                            <!-- Location Icon -->
+                            <div class="
+                                absolute left-0
+                                py-2.5 px-1.5 
+                                md:py-5 md:pl-4] md:pr-1.5
+                                lg:py-5 lg:pl-4 lg:pr-1.5
+                            ">
+                                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/hero-location.svg"
+                                     alt="Location icon"
+                                     class="flex-shrink-0 w-6 h-6 template-image">
+                            </div>
+
+                            <!-- Search Input -->
+                            <input type="text" 
+                                   name="destination"
+                                    data-gjs-type="search-with-dropdown"
+                                   placeholder="Where can Whoop take data you?" 
+                                    class="w-full pl-10 md:pl-14 lg:pl-14 pr-9 md:pr-14 lg:pr-14 py-4 border rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">                            
+                            <!-- Dropdown List -->
+                              <div id="dropdown-list" class="absolute z-50 bg-white border rounded-md w-full hidden max-h-60 overflow-auto top-full mt-1">
+                                    <ul id="suggestions" class="py-2"></ul>
+                                </div>
+                            <!-- Search Button -->
+                            <div class="
+                                absolute right-1 md:right-2 lg:right-1
+                                py-1 md:py-2 lg:py-2
+                                pr-1 md:pr-2 lg:pr-1
+                            ">
+                                <button type="submit" 
+                                        class="
+                                            flex items-center justify-center
+                                            w-8 h-8 md:w-12 lg:w-12 md:h-12 lg:h-12
+                                            rounded-full"
+                                            style="background-color: #E16D38;">
+                                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/hero-search.svg"
+                                         alt="Search icon"
+                                         class="w-5 h-5 md:w-6 lg:w-6 md:h-6 lg:h-6 flex-shrink-0 template-image">
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Image Section -->
+                <div class="w-full lg:w-1/2 pl-16 md:pl-40 lg:pl-0">
+                    <div class="relative w-full overflow-visible">
+                        <!-- Background Orange Element -->
+                        <div class="absolute w-full h-full">
+                            <div class="
+                                w-52 h-96 md:w-max-w-md md:h-3/4 lg:w-5/6 lg:h-full
+                                rounded-xl md:rounded-3xl lg:rounded-3xl
+                                flex-shrink-0
+                                absolute
+                                bottom-0 left-0
+                                origin-bottom-left
+                                transform
+                                -rotate-12 lg:-rotate-6 z-0
+                                " style="background-color: #E16D38;"
+                            ></div>
+                        </div>
+
+                        <!-- Image Container -->
+                        <div class="relative" style="z-index: 2;">
+                            <picture>
+                                <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/hero-IbizaFull-webp.webp" 
+                                        type="image/webp">
+                                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/hero_jpg_IbizaFull.jpg" 
+                                     alt="Person in Ibiza" 
+                                     class="w-full h-96 md:h-4/5 lg:h-5/6 object-cover"
+                                     width="720"
+                                     height="800"
+                                     loading="lazy">
+                            </picture>
+                            <!-- Blurred Overlay with Flag -->
+                            <div class="absolute bottom-14 left-8 md:bottom-24 md:left-14 right-0 md:right-5 lg:inset-x-16 lg:bottom-28 bg-white/40 backdrop-blur-md">
+                                <div class="flex items-center justify-between h-10 md:h-20 lg:h-24 pe-2 md:pe-3 lg:pe-4 py-2 md:py-3 lg:py-4">
+                                    <div class="flex items-center gap-x-4">
+                                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide1Ibiza.svg" 
+                                             alt="Ibiza flag" 
+                                             class="w-14 md:w-28 lg:w-32 template-image">
+                                        <div>
+                                            <p class="font-extrabold text-xs md:text-xl lg:text-2xl mb-1 md:mb-2 lg:mb-2">IBIZA</p>
+                                            <p class="text-xs md:text-base lg:text-lg font-medium">20 GB / Data Only <span class="font-bold">$39</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Info Section -->
+    <section class="text-white px-12 md:px-4 lg:px-48 py-16 md:py-10 lg:py-20" style="background-color: #E47543;">
+        <div class="container max-w-5xl mx-auto text-center">
+            <p class="text-base md:text-2xl text-center mb-8">
+                Whoop Go! is a cutting-edge eSIM platform that redefines connectivity for global travelers. 
+                It offers seamless, affordable data roaming <span class="font-semibold">in over 190 countries</span>, so you have the freedom to talk through your apps, text, <span class="font-semibold">chat & post anywhere you travel</span>.
+            </p>
+            <button class="mx-auto block bg-white px-8 py-3 rounded-full font-bold text-sm md:text-lg hover:bg-gray-100 transition-colors" style="color: #AA4D23;">
+                Let's Talk
+            </button>
+        </div>
+    </section>
+
+    <!-- eSIMple Section -->
+    <section class="w-full mx-auto">
+        <!-- Top row -->
+        <div class="grid md:grid-cols-2 items-center h-[676px] px-8 gap-16">
+            <!-- Image div 1 -->
+            <div>
+                <picture class="w-full h-full">
+                    <source 
+                        srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-plane.webp"
+                        type="image/webp"
+                    />
+                    <img 
+                        src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/eSimple-plane.jpg"
+                        alt="Person looking through airplane window"
+                        class="w-full h-full object-cover"
+                        loading="lazy"
+                    />
+                </picture>
+            </div>
+
+            <!-- Text div 2 -->
+            <div class="flex flex-col justify-center gap-6 text-left">
+                <h2 class="text-2xl md:text-3xl lg:text-5xl font-extrabold">
+                    Never heard of an <span style="color:#E16D38">e</span>SIM?
+                </h2>
+                <p class="text-xl md:text-2xl font-semibold" style="color: #3276B6;">
+                    You and everyone else.
+                </p>
+                <p class="text-sm md:text-base lg:text-lg">
+                    eSIMs are the next frontier of connectivity. They work just like a regular SIM to keep you connected, but they are <span class="font-semibold">100% digital</span> for <span class="font-semibold">online access anytime and anywhere</span>. <br><br>
+                    Simple & easy. Plus, Whoop Go works with your home cell plan and offers access to <span class="font-semibold">networks in 174+ countries</span> to keep you connected around the globe.
+                </p>
+                <a href="#" class="inline-flex items-center justify-center px-12 py-3 text-white font-bold text-base rounded-full hover:bg-blue-700 transition" style="background-color: #3276B6;">
+                    Where can Whoop take you?
+                </a>
+            </div>
         </div>
 
-        <!-- Content -->
-        <div class="bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-6 sm:p-8 md:p-10 lg:p-12">
-            <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3 sm:mb-4">
-                Under Construction
-            </h1>
-            <p class="text-base sm:text-lg md:text-xl text-gray-600 mb-6 sm:mb-8">
-                We're working hard to bring you something amazing. Please check back soon!
-            </p>
+        <!-- Bottom row -->
+        <div class="grid md:grid-cols-2 items-center h-[676px] px-8 gap-16">
+            <!-- Text div 3 -->
+            <div class="flex flex-col justify-center gap-6 text-left">
+                <h2 class="text-2xl lg:text-5xl font-extrabold">
+                    <span style="color: #E16D38">Talk, Text, Chat, Post –</span> Whoop Go makes it all possible!
+                </h2>
+                <ul class="space-y-4 text-sm lg:text-lg">
+                    <li class="flex items-start gap-4">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-checkmark-circle.svg" 
+                            alt="Check mark" 
+                            class="w-6 h-6 mt-1 template-image">
+                        <span class="text-base md:text-lg text-slate-700">Affordable data for <span class="font-semibold">anywhere you travel</span>;</span>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-checkmark-circle.svg" 
+                            alt="Check mark" 
+                            class="w-6 h-6 mt-1 template-image">
+                        <span class="text-base md:text-lg text-slate-700"><span class="font-semibold"   style="color: #E16D38;">e</span>SIM for instant data that works with <span class="font-semibold">any device & home plan</span>;</span>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-checkmark-circle.svg" 
+                            alt="Check mark" 
+                            class="w-6 h-6 mt-1 template-image">
+                        <span class="text-base md:text-lg text-slate-700"><span class="font-semibold">Easy to install</span>, user-friendly website;</span>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-checkmark-circle.svg" 
+                            alt="Check mark" 
+                            class="w-6 h-6 mt-1 template-image">
+                        <span class="text-base md:text-lg text-slate-700">Access in <span class="font-semibold">174+ Countries</span>;</span>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-checkmark-circle.svg" 
+                            alt="Check mark" 
+                            class="w-6 h-6 mt-1 template-image">
+                        <span class="text-base md:text-lg text-slate-700"><span class="font-semibold">Talk, Text, Chat, Post</span> – Whoop Go makes it all possible!</span>
+                    </li>
+                </ul>
+                <a href="#" class="inline-flex items-center justify-center px-12 py-3 text-white font-bold text-base rounded-full hover:bg-blue-700 transition" style="background-color: #E16D38;">
+                Get Started
+                </a>
+            </div>
 
-            <!-- Contact Information -->
-            <div class="text-gray-600">
-                <p class="text-sm sm:text-base">
-                    <a href="https://portal.whoopgo.com/contact" 
-                       class="text-blue-600 hover:text-blue-700 transition-colors duration-200">
-                        Have questions? Contact us
-                    </a>
+            <!-- Image div 4 -->
+            <div>
+                <picture class="w-full h-full">
+                    <source 
+                        srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-girls.webp"
+                            type="image/webp"
+                    />
+                    <img 
+                        src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/eSimple-girls.jpg"
+                        alt="Friends taking selfie"
+                        class="w-full h-full object-cover"
+                        loading="lazy"
+                    />
+                </picture>
+            </div>
+        </div>
+    </section>
+
+
+   <!-- How does it work Section -->
+   <section class="text-white pt-8 pb-14 md:pt-12 md:pb-16 lg:py-20" style="background-color: #3376B7;">
+    <div class="mx-auto px-4">
+        <!-- Header -->
+        <div class="text-center mb-14 lg:mb-12">
+            <h2 class="text-2xl lg:text-5xl	font-extrabold mb-5 md:mb-3.5 lg:mb-2">How does this work?<br>How To <span style="color: #FF864F;">Get Connected</span></h2>
+            <p class="text-sm md:text-base lg:text-2xl font-semibold">
+                Whoop Go makes data easy with our inexpensive online <span style="color: #FF864F;">e</span>Sims:
+            </p>
+        </div>
+
+        <!-- Steps Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-14 md:gap-6 lg:gap-8 max-w-7xl mx-auto">
+            <!-- Step 1 -->
+            <div class="flex flex-col items-center text-center">
+                <div class="rounded-full p-3 mb-6" style="background-color: #E16D38;">
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/hero-globe.svg"
+                        alt="Globe icon"
+                        class="w-6 h-6 lg:w-8 lg:h-8 flex-shrink-0 template-image">
+                </div>
+                <h4 class="text-sm lg:text-2xl font-bold lg:font-semibold mb-4">Pick Your Country / Data Plan</h4>
+                <p class="text-sm lg:text-lg font-normal">
+                    Munich for Oktoberfest? Family in Oaxaca? Street Food in Saigon? Whoop has you covered!
+                </p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="flex flex-col items-center text-center">
+                <div class="rounded-full p-3 mb-6" style="background-color: #E16D38;">
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/hero-smartphone.svg"
+                    alt="Smartphone icon"
+                    class="w-6 h-6 lg:w-8 lg:h-8 template-image">
+                </div>
+                <h4 class="text-sm lg:text-2xl font-bold lg:font-semibold mb-4">Install your <span style="color: #E16D38;">e</span>SIM</h4>
+                <p class="text-sm lg:text-lg font-normal">
+                    Just get online, follow the easy steps and we'll keep you connected for the rest of your trip
+                </p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="flex flex-col items-center text-center">
+                <div class="rounded-full p-3 mb-6" style="background-color: #E16D38;">
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/hero-airplane.svg"
+                        alt="Airplane icon"
+                        class="w-6 h-6 lg:w-8 lg:h-8 template-image">
+                </div>
+                <h4 class="text-sm lg:text-2xl font-bold lg:font-semibold mb-4">Activate Your Plan</h4>
+                <p class="text-sm lg:text-lg font-normal">
+                    Upon arrival just flip the switch to turn on instant, stress-free connectivity!
                 </p>
             </div>
         </div>
 
-        <!-- Footer -->
-        <p class="mt-6 sm:mt-8 text-xs sm:text-sm text-gray-500">
-            &copy; 2024 WhoopGo. All rights reserved.
-        </p>
+        <!-- CTA Button -->
+        <div class="text-center mt-14 md:mt-10">
+            <button class="text-white px-6 py-3 md:px-12 md:py-3 lg:px-12 lg:py-4 rounded-full text-sm	md:text-base lg:text-lg	font-bold transition-colors" style="background-color: #F26B3A; hover:bg-[#E25B2A]">
+                Ready to Take Off?
+            </button>
+        </div>
     </div>
+</section>
+    
+    <footer class="px-4 pt-9 pb-7 md:px-8 md:pt-9 md:pb-11 lg:py-10 lg:ps-14 lg:pe-0">
+        <div class="flex flex-row justify-start gap-x-4 md:gap-x-5 lg:gap-x-6">
+            <!-- Left Column: Logo and Payment Methods -->
+            <div class="flex flex-col h-full justify-between gap-y-16">
+                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/footer-logo-whoop.svg" 
+                     alt="Whoop Go!" 
+                     class="h-4 md:h-14 lg:max-h-14 w-14 md:w-44 lg:max-w-44 template-image">
+    
+                <!-- Payment Methods (Visible only on large screens) -->
+                <div class="hidden lg:flex gap-x-2 w-64 md:w-72 lg:w-80">
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p1-apple_Pay.svg" alt="Apple Pay" class="h-6 w-auto template-image">
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p2-google-pay.svg" alt="Google Pay" class="h-6 w-auto template-image">
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p3-maestro.svg" alt="Maestro" class="h-6 w-auto template-image">
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p4-mastercard.svg" alt="Mastercard" class="h-6 w-auto template-image">
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p5-amEx.svg" alt="American Express" class="h-6 w-auto template-image">
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p6-visa.svg" alt="Visa" class="h-6 w-auto template-image">
+                </div>
+            </div>
+    
+            <!-- Right Column: Navigation Links -->
+            <div class="grid grid-cols-3 gap-x-3 md:gap-x-5 lg:gap-x-44 lg:mt-4 max-w-full">
+                <!-- Popular Destinations -->
+                <div class="min-w-0">
+                    <h3 class="text-slate-900 text-xs md:text-base font-semibold mb-4 break-words">
+                        Popular Destinations
+                    </h3>
+                    <nav class="flex flex-col gap-y-2">
+                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Mexico</a>
+                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Canada</a>
+                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Honduras</a>
+                    </nav>
+                </div>
+    
+                <!-- Getting Started -->
+                <div class="min-w-0">
+                    <h3 class="text-slate-900 text-xs md:text-base font-semibold mb-4 break-words">
+                        Getting Started
+                    </h3>
+                    <nav class="flex flex-col gap-y-2">
+                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">First Use</a>
+                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">About eSim</a>
+                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Supported Devices</a>
+                    </nav>
+                </div>
+    
+                <!-- About Us -->
+                <div class="min-w-0">
+                    <h3 class="text-slate-900 text-xs md:text-base font-semibold mb-4 break-words">
+                        About Us
+                    </h3>
+                    <nav class="flex flex-col gap-y-2">
+                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Get in touch</a>
+                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Terms and Conditions</a>
+                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Privacy Policy</a>
+                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Cookie Policy</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    
+        <!-- Payment Methods (Visible only on small and medium screens) -->
+        <div class="flex lg:hidden gap-x-2 mt-6">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p1-apple_Pay.svg" alt="Apple Pay" class="h-6 w-auto template-image">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p2-google-pay.svg" alt="Google Pay" class="h-6 w-auto template-image">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p3-maestro.svg" alt="Maestro" class="h-6 w-auto template-image">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p4-mastercard.svg" alt="Mastercard" class="h-6 w-auto template-image">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p5-amEx.svg" alt="American Express" class="h-6 w-auto template-image">
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p6-visa.svg" alt="Visa" class="h-6 w-auto template-image">
+        </div>
+    </footer>
   </div>
   `,
   attributes: { class: 'fa fa-file-o' }
