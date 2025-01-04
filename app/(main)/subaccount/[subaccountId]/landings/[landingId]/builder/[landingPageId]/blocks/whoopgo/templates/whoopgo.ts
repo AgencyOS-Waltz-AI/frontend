@@ -12,8 +12,8 @@ export const websiteTemplate: WhoopGoTemplate = {
   content: `
   <div class="whoopgo-website font-montserrat">
     <!-- Navigation with Modal Menu -->
-    <nav class="w-full bg-white">
-        <div class="mx-auto px-4 md:px-12 lg:px-14 border-b-1 border-[#F2F5F9]">
+    <nav class="w-full bg-white border-b border-gray-100">
+        <div class="mx-auto px-4 md:px-12 lg:px-14">
             <!-- Hidden checkbox for toggle -->
             <input type="checkbox" id="nav-toggle" class="hidden peer">
             
@@ -26,7 +26,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                 </label>
 
                 <!-- Logo -->     
-                <a href="/" class="flex-shrink-0 lg:flex-shrink mx-auto lg:mx-0">
+                <a href="https://portal.whoopgo.com/" class="flex-shrink-0 lg:flex-shrink mx-auto lg:mx-0">
                     <picture>
                         <!-- Desktop version -->
                         <source 
@@ -51,17 +51,17 @@ export const websiteTemplate: WhoopGoTemplate = {
                 <!-- Desktop Navigation -->
                 <div class="hidden lg:flex flex-1 items-center justify-center">
                     <div class="inline-flex items-center gap-x-8">
-                        <a href="#" class="hover:text-[#E16D38] text-base font-semibold transition-colors" style="color: #0F172A;">Destinations</a>
-                        <a href="#" class="hover:text-[#E16D38] text-base font-semibold transition-colors" style="color: #0F172A;">How to Use</a>
-                        <a href="#" class="hover:text-[#E16D38] text-base font-semibold transition-colors" style="color: #0F172A;">FAQ</a>
-                        <a href="#" class="hover:text-[#E16D38] text-base font-semibold transition-colors" style="color: #0F172A;">Contact Us</a>
+                        <a href="https://portal.whoopgo.com/" class="hover:text-[#E16D38] text-base font-semibold transition-colors" style="color: #0F172A;">Destinations</a>
+                        <a href="https://portal.whoopgo.com/esim/" class="hover:text-[#E16D38] text-base font-semibold transition-colors" style="color: #0F172A;">How to Use</a>
+                        <a href="https://portal.whoopgo.com/faq/first-use/" class="hover:text-[#E16D38] text-base font-semibold transition-colors" style="color: #0F172A;">FAQ</a>
+                        <a href="https://portal.whoopgo.com/contact/" class="hover:text-[#E16D38] text-base font-semibold transition-colors" style="color: #0F172A;">Contact Us</a>
                     </div>
                 </div>
 
                 <!-- Right Side Actions -->
                 <div class="hidden lg:flex items-center gap-x-8">
                     <!-- CTA Button -->
-                    <a href="#" 
+                    <a href="https://portal.whoopgo.com/" 
                        class="inline-flex items-center justify-center px-6 py-3 hover:bg-[#2472D1] text-white text-sm rounded-full transition-colors" style="background-color: #3276B6;">
                         Whoop Partners
                     </a>
@@ -96,10 +96,10 @@ export const websiteTemplate: WhoopGoTemplate = {
                         <div class="h-px -mx-4 md:-mx-6" style="background-color: #F2F5F9;"></div>
                         
                         <nav class="flex flex-col gap-y-6 mb-11 md:mb-12">
-                            <a href="#" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold">Destinations</a>
-                            <a href="#" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold">How to Use</a>
-                            <a href="#" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold">FAQ</a>
-                            <a href="#" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold">Contact Us</a>
+                            <a href="https://portal.whoopgo.com/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold">Destinations</a>
+                            <a href="https://portal.whoopgo.com/esim/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold">How to Use</a>
+                            <a href="https://portal.whoopgo.com/faq/first-use/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold">FAQ</a>
+                            <a href="https://portal.whoopgo.com/contact/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold">Contact Us</a>
                         </nav>
 
                         <!-- Second Divider -->
@@ -118,6 +118,193 @@ export const websiteTemplate: WhoopGoTemplate = {
             </div>
         </div>
     </nav>
+
+    <!-- HERO SLIDER-->
+    <section class="bg-white">
+        <div class="mx-auto">
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                <!-- Text Content -->
+                <div class="w-full lg:w-1/2 self-center px-5 pr-5 md:px-14 lg:pl-20 lg:pr-12">
+                    <h1 class="font-extrabold text-3xl md:text-4xl lg:text-6xl mb-5 md:mb-8 lg:mb-6">
+                        What's the point of <span style="color: #E16D38;">going to Ibiza</span> if noody knows?
+                    </h1>
+                    <p class="text-base md:text-2xl mb-9 md:mb-20 lg:mb-8">Post. DM. Share. Text.<br>Do it all with <span class="font-semibold">Whoop <span style="color: #E16D38;">e</span>Sim Data</span>.</p>
+                    <div class="relative">                                    
+                        <form action="#" method="GET" class="relative flex items-center">
+                            <!-- Location Icon -->
+                            <div class="
+                                absolute left-0
+                                py-2.5 px-1.5 
+                                md:py-5 md:pl-4] md:pr-1.5
+                                lg:py-5 lg:pl-4 lg:pr-1.5
+                            ">
+                                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/hero-location.svg"
+                                     alt="Location icon"
+                                     class="flex-shrink-0 w-6 h-6 template-image">
+                            </div>
+
+                            <!-- Search Input -->
+                            <input type="text" 
+                                   name="destination"
+                                    data-gjs-type="search-with-dropdown"
+                                   placeholder="Where can Whoop take data you?" 
+                                    class="w-full pl-10 md:pl-14 lg:pl-14 pr-9 md:pr-14 lg:pr-14 py-4 border rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">                            
+                            <!-- Dropdown List -->
+                              <div id="dropdown-list" class="absolute z-50 bg-white border rounded-md w-full hidden max-h-60 overflow-auto top-full mt-1">
+                                    <ul id="suggestions" class="py-2"></ul>
+                                </div>
+                            <!-- Search Button -->
+                            <div class="
+                                absolute right-1 md:right-2 lg:right-1
+                                py-1 md:py-2 lg:py-2
+                                pr-1 md:pr-2 lg:pr-1
+                            ">
+                                <button type="submit" 
+                                        class="
+                                            flex items-center justify-center
+                                            w-8 h-8 md:w-12 lg:w-12 md:h-12 lg:h-12
+                                            rounded-full"
+                                            style="background-color: #E16D38;">
+                                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/hero-search.svg"
+                                         alt="Search icon"
+                                         class="w-5 h-5 md:w-6 lg:w-6 md:h-6 lg:h-6 flex-shrink-0 template-image">
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Image Section -->
+                <div class="w-full lg:w-1/2 pl-16 md:pl-40 lg:pl-0">
+                    <div class="relative w-full overflow-visible">
+            
+                        <!-- Image Container -->
+                        <div class="relative" style="z-index: 2;">
+
+                            <div data-gjs-type="swiper-container">
+                            
+     <div class="swiper-wrapper">
+
+        <!-- slide 1 content -->
+        <div class="swiper-slide relative">
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider1.svg" alt="WhoopGo Slide 1" style="width: 100%; height: 100%; object-fit: cover;">
+          <div class="absolute inset-0 flex flex-col justify-center items-center px-14">
+            <p class="text-white font-montserrat font-normal text-center text-6xl" style="font-family: montserrat; -webkit-text-stroke: 1px black; text-stroke: 1px black;">What's the point of going to Ibiza if nobody knows?</p>
+            <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl font-normal mt-6 self-end">Post. DM. Share. Text. Do it all with Whoop eSim Data.</p>
+            <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat ;margin-right: 100px;">
+              <div class="mr-4">
+                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide1Ibiza.svg" alt="Ibiza Flag" class="w-16 h-12 template-image" />
+              </div>
+              <div class="flex flex-col justify-center items-start">
+                <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">Ibiza</p>
+                <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- slide 2 content -->
+       <div class="swiper-slide relative">
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider2.svg" alt="WhoopGo Slide 2" style="font-family: montserrat;width: 100%; height: 100%; object-fit: cover;">
+         <div class="absolute inset-0 flex flex-col justify-center items-end px-14 -mt-32">
+            <p style="font-family: montserrat;" class="text-black font-montserrat font-normal text-right text-6xl max-w-3xl">FACETIME from FRANCE?</p>
+            <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl font-normal mt-6">Go ahead! You're on the Worldwide <span style="font-family: montserrat;" class="text-orange-500">e</span>SIM from Whoop Go!</p>
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo Logo small" class="flex-shrink-0 mt-6" style="font-family: montserrat;width: 258px; height: 76px;" />
+           <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat; margin-right: 100px;">
+             <div class="mr-4">
+                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide2_France.svg" alt="France Flag" class="w-16 h-12 template-image" />
+              </div>
+             <div class="flex flex-col justify-center items-start">
+                <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">France</p>
+                <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3 Content -->
+       <div class="swiper-slide relative">
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider3.svg" alt="WhoopGo Slide 2" width: 100%; height: 100%; object-fit: cover;">
+         <div class="absolute inset-0 flex flex-col justify-center items-start px-14 -mt-36">
+            <p style="font-family: montserrat;" class="text-white font-montserrat font-normal text-right text-5xl">Pics or it didn't happen. </p>
+            <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl font-normal mt-6">Post. Share. Text. every vacay pic with Worldwide <span style="font-family: montserrat;" class="text-orange-500">e</span>SIM.</p>
+           <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat; margin-right: 100px;">
+             <div class="mr-4">
+                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide3Thailand.svg" alt="Thailand Flag" class="w-16 h-12 template-image" />
+              </div>
+             <div class="flex flex-col justify-center items-start">
+                <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">Thailand</p>
+                <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 4 Content -->
+       <div class="swiper-slide relative">
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider4.svg" alt="WhoopGo Slide 2" style="font-family: montserrat;width: 100%; height: 100%; object-fit: cover;">
+         <div class="absolute inset-0 flex flex-col justify-center items-start px-14 -mt-32">
+            <p style="font-family: montserrat;" class="text-white font-montserrat font-normal text-right text-5xl pt-10">Tell your Taiwan Tales. In real time.</p>
+            <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl font-normal mt-6">Post. Share. Text. Affordable Data. Any Device. Anywhere You Travel.</p>
+           <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat; margin-right: 100px;">
+             <div class="mr-4">
+                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide4Taiwan.svg" alt="Taiwan Flag" class="w-16 h-12 template-image" />
+              </div>
+             <div class="flex flex-col justify-center items-start">
+                <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">Taiwan</p>
+                <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 5 Content -->
+       <div class="swiper-slide relative">
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider5.svg" alt="WhoopGo Slide 2" style="font-family: montserrat; width: 100%; height: 100%; object-fit: cover;">
+         <div class="absolute inset-0 flex flex-col justify-center items-start px-14 -mt-32">
+            <p style="font-family: montserrat;" class="text-white font-montserrat font-normal text-right text-5xl pt-56">Show your followers there's more to Mexico than just tacos.</p>
+            <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl font-normal mt-6">Whoop Go! Affordable Data. Any Device. Anywhere You Travel.</p>
+           <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat; margin-right: 100px;">
+             <div class="mr-4">
+                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide5Mexico.svg" alt="France Flag" style="font-family: montserrat;" class="w-16 h-12 template-image" />
+              </div>
+             <div class="flex flex-col justify-center items-start">
+                <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">Mexico</p>
+                <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    <!-- Custom Navigation -->
+    <div class="swiper-button-prev !text-white after:content-['prev'] hover:text-[#E16D38] transition-colors"></div>
+    <div class="swiper-button-next !text-white after:content-['next'] hover:text-[#E16D38] transition-colors"></div>
+    </div>
+
+                            <!-- Blurred Overlay with Flag -->
+                            <div class="absolute bottom-14 left-8 md:bottom-24 md:left-14 right-0 md:right-5 lg:inset-x-16 lg:bottom-28 bg-white/40 backdrop-blur-md">
+                                <div class="flex items-center justify-between h-10 md:h-20 lg:h-24 pe-2 md:pe-3 lg:pe-4 py-2 md:py-3 lg:py-4">
+                                    <div class="flex items-center gap-x-4">
+                                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide1Ibiza.svg" 
+                                             alt="Ibiza flag" 
+                                             class="w-14 md:w-28 lg:w-32 template-image">
+                                        <div>
+                                            <p class="font-extrabold text-xs md:text-xl lg:text-2xl mb-1 md:mb-2 lg:mb-2">IBIZA</p>
+                                            <p class="text-xs md:text-base lg:text-lg font-medium">20 GB / Data Only <span class="font-bold">$39</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
 
     <!-- Hero Section -->
     <section class="bg-white">
@@ -177,21 +364,6 @@ export const websiteTemplate: WhoopGoTemplate = {
                 <!-- Image Section -->
                 <div class="w-full lg:w-1/2 pl-16 md:pl-40 lg:pl-0">
                     <div class="relative w-full overflow-visible">
-                        <!-- Background Orange Element -->
-                        <div class="absolute w-full h-full">
-                            <div class="
-                                w-52 h-96 md:w-max-w-md md:h-3/4 lg:w-5/6 lg:h-full
-                                rounded-xl md:rounded-3xl lg:rounded-3xl
-                                flex-shrink-0
-                                absolute
-                                bottom-0 left-0
-                                origin-bottom-left
-                                transform
-                                -rotate-12 lg:-rotate-6 z-0
-                                " style="background-color: #E16D38;"
-                            ></div>
-                        </div>
-
                         <!-- Image Container -->
                         <div class="relative" style="z-index: 2;">
                             <picture>
@@ -394,9 +566,9 @@ export const websiteTemplate: WhoopGoTemplate = {
 
         <!-- CTA Button -->
         <div class="text-center mt-14 md:mt-10">
-            <button class="text-white px-6 py-3 md:px-12 md:py-3 lg:px-12 lg:py-4 rounded-full text-sm	md:text-base lg:text-lg	font-bold transition-colors" style="background-color: #F26B3A; hover:bg-[#E25B2A]">
+            <a href="https://portal.whoopgo.com/" class="text-white px-6 py-3 md:px-12 md:py-3 lg:px-12 lg:py-4 rounded-full text-sm md:text-base lg:text-lg	font-bold transition-colors" style="background-color: #F26B3A; hover:bg-[#E25B2A]">
                 Ready to Take Off?
-            </button>
+            </a>
         </div>
     </div>
 </section>
@@ -405,9 +577,11 @@ export const websiteTemplate: WhoopGoTemplate = {
         <div class="flex flex-row justify-start gap-x-4 md:gap-x-5 lg:gap-x-6">
             <!-- Left Column: Logo and Payment Methods -->
             <div class="flex flex-col h-full justify-between gap-y-16">
-                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/footer-logo-whoop.svg" 
-                     alt="Whoop Go!" 
-                     class="h-4 md:h-14 lg:max-h-14 w-14 md:w-44 lg:max-w-44 template-image">
+                <a href="https://portal.whoopgo.com/" class="inline-block">
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/footer-logo-whoop.svg" 
+                         alt="Whoop Go!" 
+                         class="h-4 md:h-14 lg:max-h-14 w-14 md:w-44 lg:max-w-44 template-image">
+                </a>
     
                 <!-- Payment Methods (Visible only on large screens) -->
                 <div class="hidden lg:flex gap-x-2 w-64 md:w-72 lg:w-80">
@@ -428,9 +602,9 @@ export const websiteTemplate: WhoopGoTemplate = {
                         Popular Destinations
                     </h3>
                     <nav class="flex flex-col gap-y-2">
-                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Mexico</a>
-                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Canada</a>
-                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Honduras</a>
+                        <a href="https://portal.whoopgo.com/plan/mexico/" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Mexico</a>
+                        <a href="https://portal.whoopgo.com/plan/canada/" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Canada</a>
+                        <a href="https://portal.whoopgo.com/plan/honduras/" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Honduras</a>
                     </nav>
                 </div>
     
@@ -440,9 +614,9 @@ export const websiteTemplate: WhoopGoTemplate = {
                         Getting Started
                     </h3>
                     <nav class="flex flex-col gap-y-2">
-                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">First Use</a>
-                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">About eSim</a>
-                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Supported Devices</a>
+                        <a href="https://portal.whoopgo.com/faq/first-use/" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">First Use</a>
+                        <a href="https://portal.whoopgo.com/esim/" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">About eSim</a>
+                        <a href="https://portal.whoopgo.com/compatible-devices/" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Supported Devices</a>
                     </nav>
                 </div>
     
@@ -452,10 +626,10 @@ export const websiteTemplate: WhoopGoTemplate = {
                         About Us
                     </h3>
                     <nav class="flex flex-col gap-y-2">
-                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Get in touch</a>
-                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Terms and Conditions</a>
-                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Privacy Policy</a>
-                        <a href="#" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Cookie Policy</a>
+                        <a href="https://portal.whoopgo.com/contact/" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Get in touch</a>
+                        <a href="https://portal.whoopgo.com/terms-and-conditions/" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Terms and Conditions</a>
+                        <a href="https://portal.whoopgo.com/privacy-policy/" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Privacy Policy</a>
+                        <a href="https://portal.whoopgo.com/cookie-policy/" class="text-slate-900 hover:text-slate-700 text-xs md:text-sm lg:text-base break-words">Cookie Policy</a>
                     </nav>
                 </div>
             </div>
@@ -471,6 +645,42 @@ export const websiteTemplate: WhoopGoTemplate = {
             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p6-visa.svg" alt="Visa" class="h-6 w-auto template-image">
         </div>
     </footer>
+
+    <style>
+  /* Hide all country names by default */
+  .country-name span {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Show country name based on active slide */
+  .swiper-slide-active:nth-child(1) ~ .absolute .slide-1-text,
+  .swiper-slide-active:nth-child(2) ~ .absolute .slide-2-text,
+  .swiper-slide-active:nth-child(3) ~ .absolute .slide-3-text,
+  .swiper-slide-active:nth-child(4) ~ .absolute .slide-4-text,
+  .swiper-slide-active:nth-child(5) ~ .absolute .slide-5-text {
+    display: inline-block;
+    opacity: 1;
+  }
+
+  /* Animation for text transition */
+  .country-name span {
+    animation: fadeInOut 0.5s ease;
+  }
+
+  @keyframes fadeInOut {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+
   </div>
   `,
   attributes: { class: 'fa fa-file-o' }
@@ -573,137 +783,137 @@ export const websiteTemplate: WhoopGoTemplate = {
 //         </div>
 //       </div>
 
-//       <!-- Hero Section -->
+//   <!-- Hero Section -->
 
-//       <section style="font-family: montserrat;" class="hero-section relative">
-//         <div data-gjs-type="swiper-container">
-//          <div class="swiper-wrapper">
+//   <section style="font-family: montserrat;" class="hero-section relative">
+// <div data-gjs-type="swiper-container">
+//  <div class="swiper-wrapper">
 
-//             <!-- slide 1 content -->
-//             <div class="swiper-slide relative">
-//               <div class="absolute top-4 left-0 right-0 z-10 px-14">
-//                 <div class="flex items-center bg-white rounded-lg overflow-hidden">
-//                   <span class="text-gray-600 font-montserrat font-medium px-4">SEARCH:</span>
-//                   <input type="text" placeholder="Where can Whoop take you?" style="font-family: montserrat;" class="w-full py-2 px-4 text-gray-700 font-montserrat focus:outline-none" style="font-family: montserrat;height: 40px;" />
-//                 </div>
-//               </div>
-//               <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider1.svg" alt="WhoopGo Slide 1" style="width: 100%; height: 100%; object-fit: cover;">
-//               <div class="absolute inset-0 flex flex-col justify-center items-center px-14">
-//                 <p class="text-white font-montserrat font-normal text-center text-6xl" style="font-family: montserrat; -webkit-text-stroke: 1px black; text-stroke: 1px black;">What's the point of going to Ibiza if nobody knows?</p>
-//                 <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl font-normal mt-6 self-end">Post. DM. Share. Text. Do it all with Whoop eSim Data.</p>
-//                 <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat ;margin-right: 100px;">
-//                   <div class="mr-4">
-//                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide1Ibiza.svg" alt="Ibiza Flag" class="w-16 h-12 template-image" />
-//                   </div>
-//                   <div class="flex flex-col justify-center items-start">
-//                     <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">Ibiza</p>
-//                     <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
-//                   </div>
-//                 </div>
-//               </div>
-//             </div>
-
-//             <!-- slide 2 content -->
-//            <div class="swiper-slide relative">
-//              <div class="absolute top-4 left-0 right-0 z-10 px-14">
-//                <div class="flex items-center bg-white rounded-lg overflow-hidden">
-//                   <span style="font-family: montserrat;" class="text-gray-600 font-montserrat font-medium px-4">SEARCH:</span>
-//                   <input type="text" placeholder="Where can Whoop take you?" style="font-family: montserrat;" class="w-full py-2 px-4 text-gray-700 font-montserrat focus:outline-none" style="font-family: montserrat;height: 40px;" />
-//                 </div>
-//               </div>
-//               <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider2.svg" alt="WhoopGo Slide 2" style="font-family: montserrat;width: 100%; height: 100%; object-fit: cover;">
-//              <div class="absolute inset-0 flex flex-col justify-center items-end px-14 -mt-32">
-//                 <p style="font-family: montserrat;" class="text-black font-montserrat font-normal text-right text-6xl max-w-3xl">FACETIME from FRANCE?</p>
-//                 <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl font-normal mt-6">Go ahead! You're on the Worldwide <span style="font-family: montserrat;" class="text-orange-500">e</span>SIM from Whoop Go!</p>
-//                 <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo Logo small" class="flex-shrink-0 mt-6" style="font-family: montserrat;width: 258px; height: 76px;" />
-//                <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat; margin-right: 100px;">
-//                  <div class="mr-4">
-//                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide2_France.svg" alt="France Flag" class="w-16 h-12 template-image" />
-//                   </div>
-//                  <div class="flex flex-col justify-center items-start">
-//                     <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">France</p>
-//                     <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
-//                   </div>
-//                 </div>
-//               </div>
-//             </div>
-
-//             <!-- Slide 3 Content -->
-//            <div class="swiper-slide relative">
-//              <div class="absolute top-4 left-0 right-0 z-10 px-14">
-//                <div class="flex items-center bg-white rounded-lg overflow-hidden">
-//                   <span style="font-family: montserrat;" class="text-gray-600 font-montserrat font-medium px-4">SEARCH:</span>
-//                   <input type="text" placeholder="Where can Whoop take you?" class="w-full py-2 px-4 text-gray-700 font-montserrat focus:outline-none" style="font-family: montserrat; height: 40px;" />
-//                 </div>
-//               </div>
-//               <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider3.svg" alt="WhoopGo Slide 2" width: 100%; height: 100%; object-fit: cover;">
-//              <div class="absolute inset-0 flex flex-col justify-center items-start px-14 -mt-36">
-//                 <p style="font-family: montserrat;" class="text-white font-montserrat font-normal text-right text-5xl">Pics or it didn't happen. </p>
-//                 <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl font-normal mt-6">Post. Share. Text. every vacay pic with Worldwide <span style="font-family: montserrat;" class="text-orange-500">e</span>SIM.</p>
-//                <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat; margin-right: 100px;">
-//                  <div class="mr-4">
-//                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide3Thailand.svg" alt="Thailand Flag" class="w-16 h-12 template-image" />
-//                   </div>
-//                  <div class="flex flex-col justify-center items-start">
-//                     <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">Thailand</p>
-//                     <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
-//                   </div>
-//                 </div>
-//               </div>
-//             </div>
-
-//             <!-- Slide 4 Content -->
-//            <div class="swiper-slide relative">
-//              <div class="absolute top-4 left-0 right-0 z-10 px-14">
-//                <div class="flex items-center bg-white rounded-lg overflow-hidden">
-//                   <span style="font-family: montserrat;" class="text-gray-600 font-montserrat font-medium px-4">SEARCH:</span>
-//                   <input type="text" placeholder="Where can Whoop take you?" class="w-full py-2 px-4 text-gray-700 font-montserrat focus:outline-none" style="font-family: montserrat; height: 40px;" />
-//                 </div>
-//               </div>
-//               <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider4.svg" alt="WhoopGo Slide 2" style="font-family: montserrat;width: 100%; height: 100%; object-fit: cover;">
-//              <div class="absolute inset-0 flex flex-col justify-center items-start px-14 -mt-32">
-//                 <p style="font-family: montserrat;" class="text-white font-montserrat font-normal text-right text-5xl pt-10">Tell your Taiwan Tales. In real time.</p>
-//                 <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl font-normal mt-6">Post. Share. Text. Affordable Data. Any Device. Anywhere You Travel.</p>
-//                <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat; margin-right: 100px;">
-//                  <div class="mr-4">
-//                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide4Taiwan.svg" alt="Taiwan Flag" class="w-16 h-12 template-image" />
-//                   </div>
-//                  <div class="flex flex-col justify-center items-start">
-//                     <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">Taiwan</p>
-//                     <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
-//                   </div>
-//                 </div>
-//               </div>
-//             </div>
-
-//             <!-- Slide 5 Content -->
-//            <div class="swiper-slide relative">
-//              <div class="absolute top-4 left-0 right-0 z-10 px-14">
-//                <div class="flex items-center bg-white rounded-lg overflow-hidden">
-//                   <span style="font-family: montserrat;" class="text-gray-600 font-montserrat font-medium px-4">SEARCH:</span>
-//                   <input type="text" placeholder="Where can Whoop take you?" style="font-family: montserrat;" class="w-full py-2 px-4 text-gray-700 font-montserrat focus:outline-none" style="font-family: montserrat; height: 40px;" />
-//                 </div>
-//               </div>
-//               <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider5.svg" alt="WhoopGo Slide 2" style="font-family: montserrat; width: 100%; height: 100%; object-fit: cover;">
-//              <div class="absolute inset-0 flex flex-col justify-center items-start px-14 -mt-32">
-//                 <p style="font-family: montserrat;" class="text-white font-montserrat font-normal text-right text-5xl pt-56">Show your followers there's more to Mexico than just tacos.</p>
-//                 <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl font-normal mt-6">Whoop Go! Affordable Data. Any Device. Anywhere You Travel.</p>
-//                <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat; margin-right: 100px;">
-//                  <div class="mr-4">
-//                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide5Mexico.svg" alt="France Flag" style="font-family: montserrat;" class="w-16 h-12 template-image" />
-//                   </div>
-//                  <div class="flex flex-col justify-center items-start">
-//                     <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">Mexico</p>
-//                     <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
-//                   </div>
-//                 </div>
-//               </div>
-//             </div>
-
-//           </div>
-//          <div class="swiper-pagination"></div>
+//     <!-- slide 1 content -->
+//     <div class="swiper-slide relative">
+//       <div class="absolute top-4 left-0 right-0 z-10 px-14">
+//         <div class="flex items-center bg-white rounded-lg overflow-hidden">
+//           <span class="text-gray-600 font-montserrat font-medium px-4">SEARCH:</span>
+//           <input type="text" placeholder="Where can Whoop take you?" style="font-family: montserrat;" class="w-full py-2 px-4 text-gray-700 font-montserrat focus:outline-none" style="font-family: montserrat;height: 40px;" />
 //         </div>
-//       </section>
+//       </div>
+//       <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider1.svg" alt="WhoopGo Slide 1" style="width: 100%; height: 100%; object-fit: cover;">
+//       <div class="absolute inset-0 flex flex-col justify-center items-center px-14">
+//         <p class="text-white font-montserrat font-normal text-center text-6xl" style="font-family: montserrat; -webkit-text-stroke: 1px black; text-stroke: 1px black;">What's the point of going to Ibiza if nobody knows?</p>
+//         <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl font-normal mt-6 self-end">Post. DM. Share. Text. Do it all with Whoop eSim Data.</p>
+//         <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat ;margin-right: 100px;">
+//           <div class="mr-4">
+//             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide1Ibiza.svg" alt="Ibiza Flag" class="w-16 h-12 template-image" />
+//           </div>
+//           <div class="flex flex-col justify-center items-start">
+//             <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">Ibiza</p>
+//             <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+
+//     <!-- slide 2 content -->
+//    <div class="swiper-slide relative">
+//      <div class="absolute top-4 left-0 right-0 z-10 px-14">
+//        <div class="flex items-center bg-white rounded-lg overflow-hidden">
+//           <span style="font-family: montserrat;" class="text-gray-600 font-montserrat font-medium px-4">SEARCH:</span>
+//           <input type="text" placeholder="Where can Whoop take you?" style="font-family: montserrat;" class="w-full py-2 px-4 text-gray-700 font-montserrat focus:outline-none" style="font-family: montserrat;height: 40px;" />
+//         </div>
+//       </div>
+//       <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider2.svg" alt="WhoopGo Slide 2" style="font-family: montserrat;width: 100%; height: 100%; object-fit: cover;">
+//      <div class="absolute inset-0 flex flex-col justify-center items-end px-14 -mt-32">
+//         <p style="font-family: montserrat;" class="text-black font-montserrat font-normal text-right text-6xl max-w-3xl">FACETIME from FRANCE?</p>
+//         <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl font-normal mt-6">Go ahead! You're on the Worldwide <span style="font-family: montserrat;" class="text-orange-500">e</span>SIM from Whoop Go!</p>
+//         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/whoopgo_logo.svg" alt="WhoopGo Logo small" class="flex-shrink-0 mt-6" style="font-family: montserrat;width: 258px; height: 76px;" />
+//        <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat; margin-right: 100px;">
+//          <div class="mr-4">
+//             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide2_France.svg" alt="France Flag" class="w-16 h-12 template-image" />
+//           </div>
+//          <div class="flex flex-col justify-center items-start">
+//             <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">France</p>
+//             <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+
+//     <!-- Slide 3 Content -->
+//    <div class="swiper-slide relative">
+//      <div class="absolute top-4 left-0 right-0 z-10 px-14">
+//        <div class="flex items-center bg-white rounded-lg overflow-hidden">
+//           <span style="font-family: montserrat;" class="text-gray-600 font-montserrat font-medium px-4">SEARCH:</span>
+//           <input type="text" placeholder="Where can Whoop take you?" class="w-full py-2 px-4 text-gray-700 font-montserrat focus:outline-none" style="font-family: montserrat; height: 40px;" />
+//         </div>
+//       </div>
+//       <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider3.svg" alt="WhoopGo Slide 2" width: 100%; height: 100%; object-fit: cover;">
+//      <div class="absolute inset-0 flex flex-col justify-center items-start px-14 -mt-36">
+//         <p style="font-family: montserrat;" class="text-white font-montserrat font-normal text-right text-5xl">Pics or it didn't happen. </p>
+//         <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl font-normal mt-6">Post. Share. Text. every vacay pic with Worldwide <span style="font-family: montserrat;" class="text-orange-500">e</span>SIM.</p>
+//        <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat; margin-right: 100px;">
+//          <div class="mr-4">
+//             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide3Thailand.svg" alt="Thailand Flag" class="w-16 h-12 template-image" />
+//           </div>
+//          <div class="flex flex-col justify-center items-start">
+//             <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">Thailand</p>
+//             <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+
+//     <!-- Slide 4 Content -->
+//    <div class="swiper-slide relative">
+//      <div class="absolute top-4 left-0 right-0 z-10 px-14">
+//        <div class="flex items-center bg-white rounded-lg overflow-hidden">
+//           <span style="font-family: montserrat;" class="text-gray-600 font-montserrat font-medium px-4">SEARCH:</span>
+//           <input type="text" placeholder="Where can Whoop take you?" class="w-full py-2 px-4 text-gray-700 font-montserrat focus:outline-none" style="font-family: montserrat; height: 40px;" />
+//         </div>
+//       </div>
+//       <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider4.svg" alt="WhoopGo Slide 2" style="font-family: montserrat;width: 100%; height: 100%; object-fit: cover;">
+//      <div class="absolute inset-0 flex flex-col justify-center items-start px-14 -mt-32">
+//         <p style="font-family: montserrat;" class="text-white font-montserrat font-normal text-right text-5xl pt-10">Tell your Taiwan Tales. In real time.</p>
+//         <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl font-normal mt-6">Post. Share. Text. Affordable Data. Any Device. Anywhere You Travel.</p>
+//        <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat; margin-right: 100px;">
+//          <div class="mr-4">
+//             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide4Taiwan.svg" alt="Taiwan Flag" class="w-16 h-12 template-image" />
+//           </div>
+//          <div class="flex flex-col justify-center items-start">
+//             <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">Taiwan</p>
+//             <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+
+//     <!-- Slide 5 Content -->
+//    <div class="swiper-slide relative">
+//      <div class="absolute top-4 left-0 right-0 z-10 px-14">
+//        <div class="flex items-center bg-white rounded-lg overflow-hidden">
+//           <span style="font-family: montserrat;" class="text-gray-600 font-montserrat font-medium px-4">SEARCH:</span>
+//           <input type="text" placeholder="Where can Whoop take you?" style="font-family: montserrat;" class="w-full py-2 px-4 text-gray-700 font-montserrat focus:outline-none" style="font-family: montserrat; height: 40px;" />
+//         </div>
+//       </div>
+//       <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/homeSlider5.svg" alt="WhoopGo Slide 2" style="font-family: montserrat; width: 100%; height: 100%; object-fit: cover;">
+//      <div class="absolute inset-0 flex flex-col justify-center items-start px-14 -mt-32">
+//         <p style="font-family: montserrat;" class="text-white font-montserrat font-normal text-right text-5xl pt-56">Show your followers there's more to Mexico than just tacos.</p>
+//         <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl font-normal mt-6">Whoop Go! Affordable Data. Any Device. Anywhere You Travel.</p>
+//        <div class="fixed bottom-12 right-5 flex items-center justify-end" style="font-family: montserrat; margin-right: 100px;">
+//          <div class="mr-4">
+//             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/slide5Mexico.svg" alt="France Flag" style="font-family: montserrat;" class="w-16 h-12 template-image" />
+//           </div>
+//          <div class="flex flex-col justify-center items-start">
+//             <p style="font-family: montserrat;" class="text-white font-montserrat text-3xl">Mexico</p>
+//             <p style="font-family: montserrat;" class="text-white font-montserrat text-2xl">20 GB / Data Only $39</p>
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+
+//   </div>
+//  <div class="swiper-pagination"></div>
+// </div>
+//   </section>
 
 //       <!-- Info Section -->
 //       <section class="relative" style="font-family: montserrat; background-color: #F1986F;">

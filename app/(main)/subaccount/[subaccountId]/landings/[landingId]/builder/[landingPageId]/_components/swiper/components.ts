@@ -137,6 +137,26 @@ export default function loadComponents(
             opacity: 1;
             background: #E16D38;
           }
+
+          .swiper .swiper-button-next,
+    .swiper-hero .swiper-button-prev {
+      width: 50px;
+      height: 50px;
+      background-color: rgba(0, 0, 0, 0.5);
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+
+    .swiper .swiper-button-next:hover,
+    .swiper-hero .swiper-button-prev:hover {
+      background-color: rgba(225, 109, 56, 0.8);
+    }
+
+    .swiper .swiper-button-next::after,
+    .swiper-hero .swiper-button-prev::after {
+      font-size: 20px;
+      font-weight: bold;
+    }
         `,
         script: function () {
           const options: SwiperOptions = {
@@ -145,18 +165,18 @@ export default function loadComponents(
             centeredSlides: true,
             loop: true,
             autoplay: {
-              delay: 2500,
-              // delay: 50000,
+              // delay: 2500,
+              delay: 10000,
               disableOnInteraction: false
             },
             pagination: {
               el: '.swiper-pagination',
               clickable: true
+            },
+            navigation: {
+              nextEl: '.swiper-button-next',
+              prevEl: '.swiper-button-prev'
             }
-            // navigation: {
-            //   nextEl: '.swiper-button-next',
-            //   prevEl: '.swiper-button-prev'
-            // },
             // effect: 'fade',
             // fadeEffect: {
             //   crossFade: true
