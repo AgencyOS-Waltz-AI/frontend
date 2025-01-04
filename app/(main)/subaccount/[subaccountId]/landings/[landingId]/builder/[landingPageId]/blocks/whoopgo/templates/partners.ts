@@ -10,105 +10,19 @@ export const partnerTemplate: WhoopGoTemplate = {
     version: '1.0.0'
   },
   content: `
-  <div class="whoopgo-website min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4 sm:p-6 md:p-8">
-        <div class="w-full max-w-xs sm:max-w-md md:max-w-lg lg:max-w-2xl mx-auto text-center">
-        <!-- Logo Container -->
-        <div class="mb-6 sm:mb-8 md:mb-10">
-            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/footer-whoop-logo.svg" 
-                 alt="WhoopGo Logo" 
-                 class="h-12 sm:h-16 md:h-20 lg:h-24 mx-auto w-auto"
-                 style="max-width: 90vw;">
-        </div>
 
-        <!-- Middle Navigation - centered in grid -->
-       <div class="col-span-8 col-start-3 items-center justify-center flex" style="padding: 4px 8px; gap: 10px;">
-  <button class="px-4 py-2 text-sm text-white hidden items-center justify-center lg:flex" style="border-radius: 999px; background: #E16D38;">Destinations</button>
-  <button class="px-4 py-2 text-sm text-white hidden items-center justify-center lg:flex" style="border-radius: 999px; background: #E16D38;">How to Use</button>
-  <button class="px-4 py-2 text-sm text-white hidden items-center justify-center lg:flex" style="border-radius: 999px; background: #E16D38;">FAQ</button>
-  <button class="px-4 py-2 text-sm text-white hidden items-center justify-center lg:flex" style="border-radius: 999px; background: #E16D38;">About Us</button>
-  <button class="px-4 py-2 text-sm text-white hidden items-center justify-center lg:flex" style="border-radius: 999px; background: #E16D38;">Contact Us</button>
-</div>
-
-
-        <!-- Right Side Elements - aligned to end -->
-        <div class="col-span-2 col-start-11 items-center justify-end gap-4 flex">
-    
-          <button class="text-sm text-white whitespace-nowrap hidden items-center justify-center lg:flex" style="padding: 4px 8px; border-radius: 999px; background: #3276B6;">Whoop Partners</button>
-          
-          <div class="flex items-center ">
-            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/globe-icon.svg" alt="" class="hidden md:flex w-4 h-4 template-image" />
-            <select class="border-none bg-transparent text-sm hidden md:flex">
-              
-            </select>
-             <div
-     data-gjs-type="toggle-menu"
-    role="button"
-    class="p-2 cursor-pointer block lg:hidden"
-      aria-label="Toggle Menu" >
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      width="24" 
-      height="24" 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      stroke-width="2" 
-      stroke-linecap="round" 
-      stroke-linejoin="round" 
-      class="w-6 h-6"
-    >
-      <line x1="4" x2="20" y1="12" y2="12"/>
-      <line x1="4" x2="20" y1="6" y2="6"/>
-      <line x1="4" x2="20" y1="18" y2="18"/>
-    </svg>
-  </div>
-          </div>
-
-
-           <div class="hidden lg:flex items-center gap-2">
-  <div class="flex flex-col items-center">
-    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/iphone-icon.svg" alt="iPhone" class="w-auto h-auto template-image" />
-    <span class="text-[10px]">Compatible</span>
-    
-  </div>
-
-      <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/android-logo-0.png" alt="Android" class="w-auto h-auto template-image"  />
-</div>
-     
-        </div>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Banner -->
-  <div class="w-full py-2 h-4 md:h-12" style="background-color: #E5C1AA;">
-  </div>
-    <!-- Mobile Menu (Initially Hidden) -->
-  <div class="hidden lg:hidden w-full bg-white border-t" id="mobile-menu">
-    <div class="container mx-auto px-4 py-4">
-      <nav class="flex flex-col space-y-4">
-        <a href="#features" class="text-sm text-orange-600">Destinations</a>
-        <a href="#pricing" class="text-sm text-orange-600">How to Use</a>
-        <a href="#careers" class="text-sm text-orange-600">FAQ</a>
-        <a href="#help" class="text-sm text-orange-600">About Us</a>
-        <a href="#help" class="text-sm text-orange-600">Contact Us</a>
-   </nav>
-   </div>
-   </div>
-</div>
-
-
-
+      
+      
 
 
 <!-- Connectivity for customers-->
 
-<section class="relative bg-cover" style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/connectivity_partners.svg'); height:560px;">
+<section class="relative " style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/connectivity_partners.svg');  background-size: cover; background-position:center ; height:560px;">
 
 <div class="absolute inset-0 flex items-center">
-  <div class="w-full lg:py-14 md:py-10   py-14 ">
-    <div class="container mx-auto md:px-16">
-     <h2 class="lg:text-6xl md:text-4xl text-3xl text-white font-extrabold font-montserrat text-center" style="font-family: montserrat;">
+  <div class="w-full ">
+    <div class="container mx-auto md:px-0 sm:px-8">
+     <h2 class="lg:text-6xl md:text-4xl text-3xl text-white font-extrabold font-montserrat text-center">
          Connectivity <span style="color:#E16D38;"> for Customers </span> 
 
            On-the-Go!
@@ -123,8 +37,8 @@ export const partnerTemplate: WhoopGoTemplate = {
 
 
 <section class="lg:py-16 md:py-8 py-8" style="background:#E47543;">
-  <div class="container mx-auto px-4">
-    <p class="text-white text-center text-xl md:text-2xl max-w-6xl mx-auto font-montserrat leading-relaxed" style="font-family: montserrat;">
+  <div class="container mx-auto lg:px-32 px-4">
+    <p class="text-white text-center text-base md:text-2xl  mx-auto font-montserrat leading-relaxed" >
       Whoop Go! provides a white-label solution tailored to empower MVNOs to deliver their own branded roaming 
       <span class="font-bold">eSIM services</span>. 
       By leveraging Whoop Go's established backend infrastructure, API integrations, and global network agreements, MVNOs can launch 
@@ -142,15 +56,15 @@ export const partnerTemplate: WhoopGoTemplate = {
       
   <!-- Travel Esim-->
 
- <section class="relative bg-cover" style="background-image: url('https://s3-alpha-sig.figma.com/img/6c0f/328a/dfa36987be4bff51ef54a6507486496b?Expires=1736726400&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=Estkk1oPTY6X8jwKos9~oo3O3Z5-MiRCXUgVahj~3-2FQvL5DJ1Jc8YHy2CFa~Kbcvmnz8~WXbhXauxB5zCfXJZMK74egH-mC4BSKBM71erxb5rjPHOSh~TQTZGV7hbGS58xyjxWf9siu~-RAmmlZG8wf5iPLjEz7sDEi5huVLbmaux7pxbzMGziPnsMmm0wysv7IaYe1huWDObKIO~5ZGeVN6hiAHewTZ-c-R9GJwcQYMEhBiP-6-sm4V-UrHEQ6z5s9WPd3G8dpkol~unJh0MLFuG92UtqNPCMW4QeIBRZsMqCe5bHWoINCJyab~V2hDvYL~ebJdI7ggX4oGSk~Q__'); height:560px;">
+ <section class="relative " style="background-image: url('https://s3-alpha-sig.figma.com/img/6c0f/328a/dfa36987be4bff51ef54a6507486496b?Expires=1736726400&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=Estkk1oPTY6X8jwKos9~oo3O3Z5-MiRCXUgVahj~3-2FQvL5DJ1Jc8YHy2CFa~Kbcvmnz8~WXbhXauxB5zCfXJZMK74egH-mC4BSKBM71erxb5rjPHOSh~TQTZGV7hbGS58xyjxWf9siu~-RAmmlZG8wf5iPLjEz7sDEi5huVLbmaux7pxbzMGziPnsMmm0wysv7IaYe1huWDObKIO~5ZGeVN6hiAHewTZ-c-R9GJwcQYMEhBiP-6-sm4V-UrHEQ6z5s9WPd3G8dpkol~unJh0MLFuG92UtqNPCMW4QeIBRZsMqCe5bHWoINCJyab~V2hDvYL~ebJdI7ggX4oGSk~Q__'); background-size: cover; background-position:center; height:560px;">
 
   <!-- Orange Banner with Text -->
   <div class="absolute inset-0 flex items-center">
-    <div class="w-full lg:py-14 md:py-10 py-14 " style="background-color:rgba(225, 109, 56, 0.80); ">
-      <div class="container mx-auto md:px-16">
-        <h2 class="lg:text-5xl md:text-4xl text-2xl text-white font-extrabold text-center" style="font-family: montserrat;">
-          Travel eSIM Users will Grow <span style="color: #3276B6;">440%</span><br/>
-          Globally Over the <span style="color: #3276B6;">Next 5 Years</span>
+    <div class="w-full py-14 " style="background-color:rgba(225, 109, 56, 0.80); ">
+      <div class="container mx-auto md:px-16 lg:max-w-4xl   ">
+        <h2 class="lg:text-5xl md:text-4xl text-2xl text-white font-medium  text-center font-montserrat">
+          Travel eSIM Users will Grow <span class="font-extrabold" >440%</span>
+          Globally Over the <span class="font-extrabold" >Next 5 Years</span>
         </h2>
       
       </div>
@@ -173,8 +87,8 @@ export const partnerTemplate: WhoopGoTemplate = {
 <!-- Partnership Made Easy Section -->
 <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 py-0">
   <!-- Left content -->
-  <div class="p-16 space-y-8">
-    <h2 class="text-2xl lg:text-5xl font-montserrat font-bold" style="font-family: montserrat;">
+  <div class=" md:mt-16 p-6 space-y-8 order-2 md:order-1">
+    <h2 class="text-2xl lg:text-5xl font-montserrat font-bold" >
       Whoop Makes It <span class="text-[#E16D38]" style="color:rgba(225, 109, 56, 1);">Easy</span>:
     </h2>
 
@@ -183,9 +97,9 @@ export const partnerTemplate: WhoopGoTemplate = {
         <img 
           src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/checkmark-circle%201.svg" 
           alt="" 
-          class="w-6 h-6 mt-1 template-image"
+          class="w-6 h-6  template-image"
         />
-        <span class="font-montserrat" style="font-family: montserrat;">
+        <span class="font-montserrat" >
           White-label & reseller partnerships to <span class="font-bold">boost revenue</span>;
         </span>
       </li>
@@ -194,9 +108,9 @@ export const partnerTemplate: WhoopGoTemplate = {
         <img 
           src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/checkmark-circle%201.svg" 
           alt="" 
-          class="w-6 h-6 mt-1 template-image"
+          class="w-6 h-6  template-image"
         />
-        <span class="font-montserrat" style="font-family: montserrat;">
+        <span class="font-montserrat" >
           eSim solutions in <span class="font-bold">174+ countries</span> on the best local networks;
         </span>
       </li>
@@ -205,9 +119,9 @@ export const partnerTemplate: WhoopGoTemplate = {
         <img 
           src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/checkmark-circle%201.svg" 
           alt="" 
-          class="w-6 h-6 mt-1 template-image"
+          class="w-6 h-6  template-image"
         />
-        <span class="font-montserrat" style="font-family: montserrat;">
+        <span class="font-montserrat" >
           Increased stickiness & <span class="font-bold">value for your customers</span>;
         </span>
       </li>
@@ -216,9 +130,9 @@ export const partnerTemplate: WhoopGoTemplate = {
         <img 
           src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/checkmark-circle%201.svg" 
           alt="" 
-          class="w-6 h-6 mt-1 template-image"
+          class="w-6 h-6  template-image"
         />
-        <span class="font-montserrat" style="font-family: montserrat;">
+        <span class="font-montserrat" >
           Geo-fencing technology to <span class="font-bold">automate offers & connect customers</span> when they enter new regions;
         </span>
       </li>
@@ -227,9 +141,9 @@ export const partnerTemplate: WhoopGoTemplate = {
         <img 
           src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/checkmark-circle%201.svg" 
           alt="" 
-          class="w-6 h-6 mt-1 template-image"
+          class="w-6 h-6  template-image"
         />
-        <span class="font-montserrat" style="font-family: montserrat;">
+        <span class="font-montserrat" >
           Stress free integration & <span class="font-bold">excellent customer service</span>.
         </span>
       </li>
@@ -238,8 +152,8 @@ export const partnerTemplate: WhoopGoTemplate = {
 
      <a href="https://portal.whoopgo.com/contact" >
   <button 
-    class="bg-[#3276B6] text-white px-8 py-3 rounded-full text-xl mt-5" 
-    style="background:#3276B6; font-family: montserrat;" >
+    class=" text-white px-8 py-3 rounded-full text-xl mt-5 font-montserrat" 
+    style="background:#3276B6; " >
     Tell Me More
   </button>
 
@@ -248,12 +162,19 @@ export const partnerTemplate: WhoopGoTemplate = {
   </div>
 
   <!-- Right image -->
-  <div class="relative h-full">
-    <img 
-      src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/easy_parnters.svg" 
-      alt="Tourist taking photo" 
-      class="w-full h-full object-cover template-image"
-    />
+  <div class="relative h-full order-1 md:order-2">
+   <img 
+    src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/easy_parnters.svg" 
+    alt="Tourist taking photo" 
+    class="hidden lg:block w-full h-full object-cover template-image"
+  />
+  
+ 
+  <img 
+    src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/mobile_p_image.svg" 
+    alt="Tourist taking photo" 
+    class="block lg:hidden w-full h-full object-cover template-image"
+  />
   </div>
 </section>
 
@@ -264,17 +185,18 @@ export const partnerTemplate: WhoopGoTemplate = {
 
 
 
+
 <!-- By 2025-->
 
-<section class="relative bg-cover" style="background-image: url('https://s3-alpha-sig.figma.com/img/c151/41e7/a2ed8fa60d90c14a609aca7fb03b2b8e?Expires=1736121600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=cQxLmvjO5Yz-uj7CFCgw2ocGWM276R2m-8uS2peNw0J4AD5pyRzF0WH9dOmF~Fs46teFBcds8rs~i~6BiHRduwjjs4E4fDpS8sxSbTYxBtMEmmRmvgrPz5Q0qkZ-T4FRdBDkH2DhUZgQigayXLEbm3r9unPNFOLPrmJFsDpCUDW8BkYDK5x94NShr9tR~mK0xqtp~LNgpy6RQBVo8FUzD9hAjZ9w5oTptkrFSwNs0In5t4g1LSbp2tfu3cZuMuSIS-hf95oC4~-PmiaDfb~YnuMwheGCUE3FQgkp~3eV67gBpl7aUjEfUDR1RfPnpa8~tQunuwmNfsxRVD4nQotTNg__'); height:560px;">
+<section class="relative bg-cover" style="background-image: url('https://s3-alpha-sig.figma.com/img/c151/41e7/a2ed8fa60d90c14a609aca7fb03b2b8e?Expires=1736121600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=cQxLmvjO5Yz-uj7CFCgw2ocGWM276R2m-8uS2peNw0J4AD5pyRzF0WH9dOmF~Fs46teFBcds8rs~i~6BiHRduwjjs4E4fDpS8sxSbTYxBtMEmmRmvgrPz5Q0qkZ-T4FRdBDkH2DhUZgQigayXLEbm3r9unPNFOLPrmJFsDpCUDW8BkYDK5x94NShr9tR~mK0xqtp~LNgpy6RQBVo8FUzD9hAjZ9w5oTptkrFSwNs0In5t4g1LSbp2tfu3cZuMuSIS-hf95oC4~-PmiaDfb~YnuMwheGCUE3FQgkp~3eV67gBpl7aUjEfUDR1RfPnpa8~tQunuwmNfsxRVD4nQotTNg__');background-size: cover; background-position:center ; height:560px;">
 
 <!-- blue Banner with Text -->
 <div class="absolute inset-0 flex items-center">
-  <div class="w-full lg:py-14 md:py-10   py-14 " style="background-color:rgba(225, 109, 56, 0.8); ">
-    <div class="container mx-auto md:px-16">
-     <h2 class="lg:text-5xl md:text-3xl text-2xl text-white font-extrabold font-montserrat text-center" style="font-family: montserrat;">
-         By<span style="color: rgba(51, 118, 183, 1);"> 2025</span> the <span style="color: rgba(51, 118, 183, 1)">e</span>SIM  market will be <br/>
-         valued at $10.8b
+  <div class="w-full   py-14 " style="background-color:rgba(225, 109, 56, 0.8); ">
+    <div class="container mx-auto md:px-6 lg:max-w-4xl">
+     <h2 class="lg:text-5xl md:text-4xl text-2xl text-white font-medium font-montserrat text-center" >
+         By<span class="font-extrabold"> 2025</span> the <span class="font-extrabold">e</span>SIM  market will be
+         valued at <span class="font-extrabold">$10.8b</span> 
         </h2>
     
     </div>
@@ -296,11 +218,11 @@ export const partnerTemplate: WhoopGoTemplate = {
   
 
     <div class="text-center mb-8">
-      <h2 class="text-white lg:text-5xl md:text-3xl text-2xl mb-4 font-extrabold"  style="font-family: montserrat;">
+      <h2 class="text-white lg:text-5xl md:text-3xl text-2xl mb-4 font-extrabold  font-montserrat" >
         Whoop Go!<br/>
         <span  style="color:#E16D38;">Partnerships</span> Made <span style="color:#E16D38;">Easy</span>
       </h2>
-      <p class="text-white text-lg max-w-4xl mx-auto " style="font-family: montserrat;">
+      <p class="text-white text-lg max-w-4xl mx-auto font-montserrat ">
         We want everyone to <span class="font-bold">win with Whoop Go</span>, so we offer different ways to partner that deliver
         <span class="font-bold">great <span  style="color:#E16D38;">e</span>SIM options</span> that add value to your customers and new revenue streams for your business.
       </p>
@@ -310,14 +232,14 @@ export const partnerTemplate: WhoopGoTemplate = {
     <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center text-white mb-12">
      
       <div class="flex flex-col items-center space-y-4">
-        <div class="bg-[#E16D38] rounded-full p-6 w-24 h-24 flex items-center justify-center">
+        <div class="">
           <img 
             src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/white_label.svg" 
             alt="API" 
             class="w-16 h-16"
           />
         </div>
-        <h3 class="text-2xl font-montserrat">White-Label API Partner</h3>
+        <h3 class="text-2xl font-montserrat font-semibold ">White-Label API Partner</h3>
         <p class="font-montserrat">
           You have customers and want to sell Whoop eSIMs under your brand or co-branded with us
         </p>
@@ -325,14 +247,14 @@ export const partnerTemplate: WhoopGoTemplate = {
 
      
       <div class="flex flex-col items-center space-y-4">
-        <div class="bg-[#E16D38] rounded-full p-6 w-24 h-24 flex items-center justify-center">
+        <div class="">
           <img 
             src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/distributer.svg" 
             alt="Store" 
             class="w-16 h-16"
           />
         </div>
-        <h3 class="text-2xl font-montserrat">Distributor</h3>
+        <h3 class="text-2xl font-montserrat font-semibold ">Distributor</h3>
         <p class="font-montserrat">
           You want to resell our eSIMs through your business using the Whoop Go brand
         </p>
@@ -340,14 +262,14 @@ export const partnerTemplate: WhoopGoTemplate = {
 
      
       <div class="flex flex-col items-center space-y-4">
-        <div class="bg-[#E16D38] rounded-full p-6 w-24 h-24 flex items-center justify-center">
+        <div class="">
           <img 
             src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/businessgo.svg" 
             alt="Business" 
             class="w-16 h-16"
           />
         </div>
-        <h3 class="text-2xl font-montserrat">Whoop Go! for Business</h3>
+        <h3 class="text-2xl font-montserrat font-semibold ">Whoop Go! for Business</h3>
         <p class="font-montserrat">
           You need to keep your team connected while they travel with volume plans that make sense
         </p>
@@ -357,7 +279,7 @@ export const partnerTemplate: WhoopGoTemplate = {
    
     <div class="text-center">
       <a href="https://portal.whoopgo.com/contact" class="inline-block">
-  <button class="bg-white px-8 py-3 rounded-full text-xl font-extrabold" style="color:#E16D38;font-family: montserrat;">
+  <button class="text-white px-12 py-3 rounded-full text-xl font-extrabold font-montserrat" style="background:#E16D38;">
     Let's Talk
   </button>
 </a>
@@ -368,17 +290,19 @@ export const partnerTemplate: WhoopGoTemplate = {
 
 
 
+
+
+
  <!-- #1 Reason-->
 
-<section class="relative bg-cover " style="background-image: url('https://s3-alpha-sig.figma.com/img/51b8/b073/990ec477f93c1ac329a42c17d9e1fb25?Expires=1736121600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ph41v8Ru~TB5wbP2i9HiHpnIdwc3k05X~BJ7EfH8Mmx-Z8JWpW4f3fBZJSO0JoFrXxWWu~wQHkwfru7NHcpiEbv8rXY~fXLTQnYkv6vtbQLu22ItUUjb1rHhmk83Ti6IZcaRs8voVl3Lk3vkm8c7XSkluD9EwOms5pIaSEdLIIY0yPTql3r~YY9B1~yfvASgSPxzKtwXWCPe0KuRpYvMysMgmQ2vBqXem-1rldcS2JZ0EdlKwkPZ5Ct0o~53JVJKJFReVm36NB3hsuy0HjnMJKtjMDh0fpEm7A3HBTBkqYvecoR~5gZDdd6yGxfp5wfTabwH3DOhHtWMUibOWWeYuA__'); height:560px;">
+<section class="relative bg-cover " style="background-image: url('https://s3-alpha-sig.figma.com/img/51b8/b073/990ec477f93c1ac329a42c17d9e1fb25?Expires=1736121600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ph41v8Ru~TB5wbP2i9HiHpnIdwc3k05X~BJ7EfH8Mmx-Z8JWpW4f3fBZJSO0JoFrXxWWu~wQHkwfru7NHcpiEbv8rXY~fXLTQnYkv6vtbQLu22ItUUjb1rHhmk83Ti6IZcaRs8voVl3Lk3vkm8c7XSkluD9EwOms5pIaSEdLIIY0yPTql3r~YY9B1~yfvASgSPxzKtwXWCPe0KuRpYvMysMgmQ2vBqXem-1rldcS2JZ0EdlKwkPZ5Ct0o~53JVJKJFReVm36NB3hsuy0HjnMJKtjMDh0fpEm7A3HBTBkqYvecoR~5gZDdd6yGxfp5wfTabwH3DOhHtWMUibOWWeYuA__'); background-size: cover; background-position:center ; height:560px;">
 
 <!-- blue Banner with Text -->
 <div class="absolute inset-0 flex items-center">
   <div class="w-full  lg:py-14 md:py-24 py-14 " style="background-color:rgba(225, 109, 56, 0.8); ">
-    <div class="container mx-auto md:px-16">
-      <h2 class="lg:text-5xl md:text-4xl text-2xl  font-extrabold font-montserrat leading-tight text-center text-white" style="font-family: montserrat;">
-          <span style="color: rgba(51, 118, 183, 1)">The #1 Reason</span>  Travelers Use <span style="color: rgba(51, 118, 183, 1)">e</span>SIM?  To <br/>
-         save money!
+    <div class="container mx-auto md:px-16 lg:max-w-5xl">
+      <h2 class="lg:text-5xl md:text-4xl text-2xl  font-montserrat  text-center text-white">
+          <span class="font-extrabold">The #1 Reason</span>  Travelers Use <span class="font-extrabold">e</span>SIM? To save money!
         </h2>
     
     </div>
@@ -397,8 +321,8 @@ export const partnerTemplate: WhoopGoTemplate = {
 
 <section class="grid grid-cols-1 lg:grid-cols-2 w-full">
 
-  <div class="lg:p-20 p-10 flex items-center justify-center" style="background-color:rgba(238, 240, 237, 1);">
-    <h2 class="text-4xl lg:text-5xl font-extrabold" style="font-family: montserrat; ">
+  <div class="lg:p-20 p-5 md:p-10 flex items-center justify-center" style="background-color:rgba(238, 240, 237, 1);">
+    <h2 class="md:text-4xl lg:text-5xl text-2xl font-extrabold font-montserrat">
           Data for Every
           Destination. <span style="color:rgba(225, 109, 56, 1);">Partner
           with Whoop Go! Today</span>
@@ -417,7 +341,7 @@ export const partnerTemplate: WhoopGoTemplate = {
         />
         <input 
           type="text" 
-          placeholder="First Name" 
+          placeholder="Last Name" 
           class="w-full px-4 py-3 rounded-lg bg-white text-gray-700"
         />
       </div>
@@ -618,7 +542,7 @@ export const partnerTemplate: WhoopGoTemplate = {
         </div>
       </footer>
       
-    </div>
+  
   `,
   attributes: { class: 'fa fa-file-o' }
 }
