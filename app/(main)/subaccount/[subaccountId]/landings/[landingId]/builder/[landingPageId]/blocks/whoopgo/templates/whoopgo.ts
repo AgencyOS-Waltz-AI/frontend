@@ -55,6 +55,10 @@ export const websiteTemplate: WhoopGoTemplate = {
                         <a href="https://portal.whoopgo.com/esim/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">How to Use</a>
                         <a href="https://portal.whoopgo.com/faq/first-use/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">FAQ</a>
                             <a href="https://portal.whoopgo.com/contact/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Contact Us</a>
+                        <a href="https://portal.whoopgo.com/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Destinations</a>
+                        <a href="https://portal.whoopgo.com/esim/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">How to Use</a>
+                        <a href="https://portal.whoopgo.com/faq/first-use/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">FAQ</a>
+                            <a href="https://portal.whoopgo.com/contact/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Contact Us</a>
                     </div>
                 </div>
 
@@ -62,6 +66,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                 <div class="hidden lg:flex items-center gap-x-8">
                     <!-- CTA Button -->
                     <a href="https://portal.whoopgo.com/" 
+                       class="inline-flex items-center justify-center px-6 py-3 hover:bg-[#2472D1] text-white text-sm rounded-full transition-colors font-montserrat" style="background-color: #3276B6;">
                        class="inline-flex items-center justify-center px-6 py-3 hover:bg-[#2472D1] text-white text-sm rounded-full transition-colors font-montserrat" style="background-color: #3276B6;">
                         Whoop Partners
                     </a>
@@ -397,16 +402,156 @@ export const websiteTemplate: WhoopGoTemplate = {
         </div>
     </section>
 
-    <!-- Info Section -->
-    <section class="text-white px-12 md:px-4 lg:px-48 py-16 md:py-10 lg:py-20" style="background-color: #E47543;">
-        <div class="container max-w-5xl mx-auto text-center">
-            <p class="text-base md:text-2xl text-center mb-8">
-                Whoop Go! is a cutting-edge eSIM platform that redefines connectivity for global travelers. 
-                It offers seamless, affordable data roaming <span class="font-semibold">in over 190 countries</span>, so you have the freedom to talk through your apps, text, <span class="font-semibold">chat & post anywhere you travel</span>.
-            </p>
-            <button class="mx-auto block bg-white px-8 py-3 rounded-full font-bold text-sm md:text-lg hover:bg-gray-100 transition-colors" style="color: #AA4D23;">
-                Let's Talk
-            </button>
+    <!-- Destinations Section -->
+    <section class="py-16 md:py-20" style="background-color: #E47543;">
+        <!-- Top Text --> 
+        <div class="mx-auto max-w-screen-sm text-center text-white mb-12 px-4 md:px-8 lg:px-0">
+            <h2 class="text-4xl md:text-5xl font-extrabold mb-2 font-montserrat">Data for every destination!</h2>
+            <p class="text-lg md:text-2xl font-semibold font-montserrat">Check out data plans for 174+ countries</p>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="container mx-auto px-4 md:px-8 lg:px-16">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
+            <!-- United States -->
+            <a href="https://portal.whoopgo.com/?country=us" target="_blank" class="bg-white rounded-lg p-4 cursor-pointer hover:shadow-lg transition-shadow flex-1">
+                <div class="flex items-start">
+                    <div class="flex flex-start">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-usa.svg" 
+                            alt="US Flag" 
+                            class="w-7 h-14 mr-3">
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center mb-4 w-full">
+                            <span class="font-extrabold text-lg md:text-2xl text-nowrap font-montserrat">United States</span>
+                            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-arrowRight.svg" 
+                                alt="Arrow Right" 
+                                class="w-6 h-6 ml-auto">
+                        </div>
+                        <div class="text-base md:text-lg">
+                            from <span class="font-extrabold font-montserrat">$ 3.99</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- France -->
+            <a href="https://portal.whoopgo.com/?country=fr" target="_blank" class="bg-white rounded-lg p-4 cursor-pointer hover:shadow-lg transition-shadow flex-1">
+                <div class="flex items-start">
+                    <div class="flex flex-start">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-fr.svg" 
+                            alt="France Flag" 
+                            class="w-7 h-14 mr-3">
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center mb-4 w-full">
+                            <span class="font-extrabold text-lg md:text-2xl text-nowrap font-montserrat">France</span>
+                            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-arrowRight.svg" 
+                                alt="Arrow Right" 
+                                class="w-6 h-6 ml-auto">
+                        </div>
+                        <div class="text-base md:text-lg">
+                            from <span class="font-extrabold font-montserrat">$ 3.99</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+                
+            <!-- Japan -->
+            <a href="https://portal.whoopgo.com/?country=jp" target="_blank" class="bg-white rounded-lg p-4 cursor-pointer hover:shadow-lg transition-shadow flex-1">
+                <div class="flex items-start">
+                    <div class="flex flex-start">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-fr.svg" 
+                            alt="Japan Flag" 
+                            class="w-7 h-14 mr-3">
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center mb-4 w-full">
+                            <span class="font-extrabold text-lg md:text-2xl text-nowrap font-montserrat">Japan</span>
+                            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-arrowRight.svg" 
+                                alt="Arrow Right" 
+                                class="w-6 h-6 ml-auto">
+                        </div>
+                        <div class="text-base md:text-lg">
+                            from <span class="font-extrabold font-montserrat">$ 3.99</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Canada -->
+            <a href="https://portal.whoopgo.com/?country=ca" target="_blank" class="bg-white rounded-lg p-4 cursor-pointer hover:shadow-lg transition-shadow flex-1">
+                <div class="flex items-start">
+                    <div class="flex flex-start">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-ca.svg" 
+                             alt="Canada Flag" 
+                             class="w-7 h-14 mr-3">
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center mb-4 w-full">
+                            <span class="font-extrabold text-lg md:text-2xl text-nowrap font-montserrat">Canada</span>
+                            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-arrowRight.svg" 
+                                alt="Arrow Right" 
+                                class="w-6 h-6 ml-auto">
+                        </div>
+                        <div class="text-base md:text-lg">
+                            from <span class="font-extrabold font-montserrat">$ 3.99</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Mexico -->
+            <a href="https://portal.whoopgo.com/?country=mx" target="_blank" class="bg-white rounded-lg p-4 cursor-pointer hover:shadow-lg transition-shadow flex-1">
+                <div class="flex items-start">
+                    <div class="flex flex-start">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-mx.svg" 
+                             alt="Mexico Flag" 
+                             class="w-7 h-14 mr-3">
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center mb-4 w-full">
+                            <span class="font-extrabold text-lg md:text-2xl text-nowrap font-montserrat">Mexico</span>
+                            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-arrowRight.svg" 
+                                alt="Arrow Right" 
+                                class="w-6 h-6 ml-auto">
+                        </div>
+                        <div class="text-base md:text-lg">
+                            from <span class="font-extrabold font-montserrat">$ 5.49</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        
+            <!-- United Kingdom -->
+            <a href="https://portal.whoopgo.com/?country=uk" target="_blank" class="bg-white rounded-lg p-4 cursor-pointer hover:shadow-lg transition-shadow flex-1">
+                <div class="flex items-start">
+                    <div class="flex flex-start">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-uk.svg" 
+                             alt="UK Flag" 
+                             class="w-7 h-14 mr-3">
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center mb-4 w-full">
+                            <span class="font-extrabold text-lg md:text-2xl text-nowrap font-montserrat">United Kingdom</span>
+                            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-arrowRight.svg" 
+                                alt="Arrow Right" 
+                                class="w-6 h-6 ml-auto">
+                        </div>
+                        <div class="text-base md:text-lg">
+                            from <span class="font-extrabold font-montserrat">$ 3.99</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+            <!-- CTA Button -->
+            <div class="text-center mt-10">
+                <a href="https://portal.whoopgo.com/" class="inline-block px-6 py-4 md:px-12 md:py-3 text-white rounded-full text-base md:text-lg font-bold hover:bg-gray-100 transition-colors font-montserrat bg-white" style="color:#AA4D23;">
+                    More destinations
+                </a>
+            </div>
         </div>
     </section>
 
@@ -415,30 +560,48 @@ export const websiteTemplate: WhoopGoTemplate = {
         <!-- Row 1 -->
         <div class="flex flex-col md:flex-row">
             <!-- Image Column -->
-            <div class="w-full md:w-1/2 order-1 h-[375px] md:h-[425px] lg:h-[676px]">
+            <div class="w-full md:w-1/2 order-1 relative">
                 <picture class="block w-full h-full">
                     <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-plane.webp" type="image/webp">
                     <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/eSimple-plane.jpg" type="image/jpeg">
                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/eSimple-plane.jpg"
-                        alt="Airplane window view"
-                        class="w-full h-full object-cover">
+                         alt="Airplane window view"
+                         class="w-full h-full object-cover template-image"
+                         width="720"
+                         height="676"
+                         loading="lazy"
+                         style="min-height: 375px; max-height: 676px;">
                 </picture>
+
+                <!-- eSIMple Logo -->
+                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/eSIMple.svg"
+                    alt="eSIMple"
+                    class="absolute top-4 left-4 md:top-10 md:left-10 w-auto h-8 template-image">
+
+                <!-- Text Overlay -->
+                <div class="absolute bottom-0 right-0 backdrop-blur-[2px] text-white">
+                    <p class="p-4 md:p-10 text-base md:text-lg lg:text-2xl font-semibold text-center font-montserrat" style="background-color: #E47543;">
+                        Affordable Data.<br>
+                        Any Device.<br>
+                        Anywhere You Travel.
+                    </p>
+                </div>
             </div>
 
             <!-- Text Column -->
-            <div class="w-full md:w-1/2 flex items-center justify-center order-4 md:order-1 md:h-[425px] lg:h-[676px]">
-                <div class="w-full max-w-xl mx-auto pt-8 pb-16 md:py-[34px] px-4 md:px-[34px] lg:px-0 space-y-6">
-                    <h2 class="text-2xl md:text-3xl lg:text-5xl font-extrabold">
+            <div class="w-full md:w-1/2 flex items-center justify-center order-4 md:order-1" style="max-height: 676px;">
+                <div class="w-full max-w-xl mt-8 mb-16 mx-4 md:my-9 md:mx-8 lg:mx-16 lg:my-36">
+                    <h2 class="text-4xl lg:text-5xl font-extrabold mb-2 font-montserrat">
                         Never heard of an <span style="color:#E16D38">e</span>SIM?
                     </h2>
-                    <p class="text-xl md:text-2xl font-semibold" style="color: #3276B6;">
+                    <p class="text-lg md:text-2xl font-semibold mb-6 font-montserrat" style="color: #3276B6;">
                         You and everyone else.
                     </p>
-                    <p class="text-sm md:text-base lg:text-lg">
+                    <p class="text-base lg:text-lg mb-10 font-montserrat">
                         eSIMs are the next frontier of connectivity. They work just like a regular SIM to keep you connected, but they are <span class="font-semibold">100% digital</span> for <span class="font-semibold">online access anytime and anywhere</span>. <br><br>
                         Simple & easy. Plus, Whoop Go works with your home cell plan and offers access to <span class="font-semibold">networks in 174+ countries</span> to keep you connected around the globe.
                     </p>
-                    <a href="#" class="inline-flex items-center justify-center px-12 py-3 text-white font-bold text-base rounded-full hover:bg-blue-700 transition" style="background-color: #3276B6;">
+                    <a href="#" class="inline-flex items-center justify-center px-6 py-4 md:px-12 md:py-4 text-white font-bold text-base lg:text-lg rounded-full hover:bg-blue-700 transition font-montserrat" style="background-color: #3276B6;">
                         Where can Whoop take you?
                     </a>
                 </div>
@@ -448,63 +611,92 @@ export const websiteTemplate: WhoopGoTemplate = {
         <!-- Row 2 -->
         <div class="flex flex-col md:flex-row">
             <!-- Text Column -->
-            <div class="w-full md:w-1/2 flex items-center justify-center order-4 md:order-1 md:h-[425px] lg:h-[676px]">
-                <div class="w-full max-w-xl mx-auto pt-8 pb-16 md:py-[34px] px-4 md:px-[34px] lg:px-0 space-y-6">
-                    <h2 class="text-2xl lg:text-5xl font-extrabold">
+            <div class="w-full md:w-1/2 flex items-center justify-center order-4 md:order-1" style="max-height: 676px;">
+                <div class="w-full max-w-xl mt-8 mb-16 mx-4 md:my-9 md:mx-8 lg:mx-16 lg:my-36">
+                    <h2 class="text-4xl lg:text-5xl font-extrabold mb-6 font-montserrat">
                         <span style="color: #E16D38">Talk, Text, Chat, Post –</span> Whoop Go makes it all possible!
                     </h2>
-                    <ul class="space-y-4 text-sm lg:text-lg">
+                    <ul class="space-y-4 text-base lg:text-lg mb-10 font-montserrat">
                         <li class="flex items-start gap-4">
                             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-checkmark-circle.svg" 
                                 alt="Check mark" 
                                 class="w-6 h-6 mt-1 template-image">
-                            <span class="text-base md:text-lg text-slate-700">Affordable data for <span class="font-semibold">anywhere you travel</span>;</span>
+                            <span class="text-base md:text-2xl text-slate-700 font-semibold font-montserrat">Affordable data for <span class="font-semibold font-montserrat">anywhere you travel</span>;</span>
                         </li>
                         <li class="flex items-start gap-4">
                             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-checkmark-circle.svg" 
                                 alt="Check mark" 
                                 class="w-6 h-6 mt-1 template-image">
-                            <span class="text-base md:text-lg text-slate-700"><span class="font-semibold" style="color: #E16D38;">e</span>SIM for instant data that works with <span class="font-semibold">any device & home plan</span>;</span>
+                            <span class="text-base md:text-lg text-slate-700 font-montserrat"><span class="font-semibold font-montserrat" style="color: #E16D38;">e</span>SIM for instant data that works with <span class="font-semibold font-montserrat">any device & home plan</span>;</span>
                         </li>
                         <li class="flex items-start gap-4">
                             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-checkmark-circle.svg" 
                                 alt="Check mark" 
                                 class="w-6 h-6 mt-1 template-image">
-                            <span class="text-base md:text-lg text-slate-700"><span class="font-semibold">Easy to install</span>, user-friendly website;</span>
+                            <span class="text-base md:text-lg text-slate-700 font-montserrat"><span class="font-semibold font-montserrat">Easy to install</span>, user-friendly website;</span>
                         </li>
                         <li class="flex items-start gap-4">
                             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-checkmark-circle.svg" 
                                 alt="Check mark" 
                                 class="w-6 h-6 mt-1 template-image">
-                            <span class="text-base md:text-lg text-slate-700">Access in <span class="font-semibold">174+ Countries</span>;</span>
+                            <span class="text-base md:text-lg text-slate-700 font-montserrat">Access in <span class="font-semibold font-montserrat">174+ Countries</span>;</span>
                         </li>
                         <li class="flex items-start gap-4">
                             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-checkmark-circle.svg" 
                                 alt="Check mark" 
                                 class="w-6 h-6 mt-1 template-image">
-                            <span class="text-base md:text-lg text-slate-700"><span class="font-semibold">Talk, Text, Chat, Post</span> – Whoop Go makes it all possible!</span>
+                            <span class="text-base md:text-lg text-slate-700 font-montserrat"><span class="font-semibold font-montserrat">Talk, Text, Chat, Post</span> – Whoop Go makes it all possible!</span>
                         </li>
                     </ul>
-                    <a href="#" class="inline-flex items-center justify-center px-12 py-3 text-white font-bold text-base rounded-full hover:bg-blue-700 transition" style="background-color: #E16D38;">
+                    <a href="#" class="inline-flex items-center justify-center px-6 py-4 md:px-12 md:py-4 text-white font-bold text-base lg:text-lg rounded-full hover:bg-blue-700 transition font-montserrat" style="background-color: #E16D38;">
                         Get Started
                     </a>
                 </div>
             </div>
 
             <!-- Image Column -->
-            <div class="w-full md:w-1/2 order-3 md:order-2 h-[375px] md:h-[425px] lg:h-[676px]">
+            <div class="w-full md:w-1/2 order-3 md:order-2 relative">
                 <picture class="block w-full h-full">
                     <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/esimple-girls.webp" type="image/webp">
                     <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/eSimple-girls.jpg" type="image/jpeg">
                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/eSimple-girls.jpg"
-                        alt="Girls taking selfie"
-                        class="w-full h-full object-cover">
+                         alt="Girls taking selfie"
+                         class="w-full h-full object-cover template-image"
+                         width="720"
+                         height="676"
+                         loading="lazy"
+                         style="min-height: 375px; max-height: 676px;">
                 </picture>
+
+                <!-- Logo Overlay -->
+                <div class="absolute left-0 top-0 bg-white/40 backdrop-blur-md p-4 md:pt-11 md:px-3 md:pb-8 rounded">
+                    <!-- First Row -->
+                    <div class="mb-2 md:mb-4">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/The%20Worldwide%20eSIM.svg"
+                            alt="The Worldwide eSIM"
+                            class="h-4 md:h-6 template-image">
+                    </div>
+                    <!-- Second Row -->
+                    <div class="flex items-center justify-end gap-2">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/by.svg"
+                            alt="by"
+                            class="h-5 md:h-11 template-image">
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/WhoopGo_small%202.svg"
+                            alt="WhoopGo"
+                            class="h-9 md:h-14 template-image">
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
 
+    <!-- How does this work Section -->
+    <section class="py-16 md:py-20" style="background-color: #3376B7;">
+        <!-- Top Text --> 
+        <div class="mx-auto max-w-screen-sm text-center text-white mb-12 px-4 md:px-8 lg:px-0">
+            <h2 class="text-4xl md:text-5xl font-extrabold mb-2 font-montserrat">How does this work? How To <span style="color:#FF864F;">Get Connected</span></h2>
+            <p class="text-lg md:text-2xl font-semibold font-montserrat">Whoop Go makes data easy with our inexpensive online <span style="color:#FF864F;">e</span>SIMs</p>
     <!-- How does this work Section -->
     <section class="py-16 md:py-20" style="background-color: #3376B7;">
         <!-- Top Text --> 
@@ -600,6 +792,7 @@ export const websiteTemplate: WhoopGoTemplate = {
             <div class="grid grid-cols-3 gap-x-3 md:gap-x-5 lg:gap-x-44 lg:mt-4 max-w-full">
                 <!-- Popular Destinations -->
                 <div class="min-w-0">
+                    <h3 class="text-slate-900 text-xs md:text-base font-semibold mb-4 break-words font-montserrat">
                     <h3 class="text-slate-900 text-xs md:text-base font-semibold mb-4 break-words font-montserrat">
                         Popular Destinations
                     </h3>
