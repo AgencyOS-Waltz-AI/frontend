@@ -11,7 +11,7 @@ export const websiteTemplate: WhoopGoTemplate = {
   },
   content: `
   <div class="whoopgo-website">
-      <!-- Navigation with Modal Menu -->
+        <!-- Navigation with Modal Menu -->
     <nav class="w-full bg-white border-b border-gray-100">
         <div class="mx-auto px-4 md:px-12 lg:px-14">
             <!-- Hidden checkbox for toggle -->
@@ -26,7 +26,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                 </label>
 
                 <!-- Logo -->     
-                <a href="https://portal.whoopgo.com/" class="flex-shrink-0 lg:flex-shrink mx-auto lg:mx-0">
+                <a href="https://whoopgo.com/" target="_blank" rel="noopener noreferrer" class="flex-shrink-0 lg:flex-shrink mx-auto lg:mx-0">
                     <picture>
                         <!-- Desktop version -->
                         <source 
@@ -52,16 +52,16 @@ export const websiteTemplate: WhoopGoTemplate = {
                 <div class="hidden lg:flex flex-1 items-center justify-center">
                     <div class="inline-flex items-center gap-x-8">
                         <a href="https://portal.whoopgo.com/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Destinations</a>
-                        <a href="https://portal.whoopgo.com/esim/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">How to Use</a>
-                        <a href="https://portal.whoopgo.com/faq/first-use/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">FAQ</a>
-                            <a href="https://portal.whoopgo.com/contact/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Contact Us</a>
+                        <a href="https://whoopgo.com/how-to/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">How to Use</a>
+                        <a href="https://portal.whoopgo.com/esim/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">FAQ</a>
+                        <a href="https://portal.whoopgo.com/contact/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Contact Us</a>
                     </div>
                 </div>
 
                 <!-- Right Side Actions -->
                 <div class="hidden lg:flex items-center gap-x-8">
                     <!-- CTA Button -->
-                    <a href="https://portal.whoopgo.com/" 
+                    <a href="https://whoopgo.com/partners/" 
                        class="inline-flex items-center justify-center px-6 py-3 hover:bg-[#2472D1] text-white text-sm rounded-full transition-colors font-montserrat" style="background-color: #3276B6;">
                         Whoop Partners
                     </a>
@@ -97,15 +97,15 @@ export const websiteTemplate: WhoopGoTemplate = {
                         
                         <nav class="flex flex-col gap-y-6 mb-11 md:mb-12">
                             <a href="https://portal.whoopgo.com/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">Destinations</a>
-                            <a href="https://portal.whoopgo.com/esim/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">How to Use</a>
-                            <a href="https://portal.whoopgo.com/faq/first-use/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">FAQ</a>
+                            <a href="https://whoopgo.com/how-to/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">How to Use</a>
+                            <a href="https://portal.whoopgo.com/esim/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">FAQ</a>
                             <a href="https://portal.whoopgo.com/contact/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">Contact Us</a>
                         </nav>
 
                         <!-- Second Divider -->
                         <div class="h-px -mx-4 md:-mx-6" style="background-color: #F2F5F9;"></div>
 
-                        <a href="#" 
+                        <a href="https://whoopgo.com/partners/" 
                            class="inline-flex items-center justify-center py-3 text-white text-sm rounded-full hover:bg-[#2472D1] transition-colors font-montserrat" style="background-color: #3276B6;">
                             Whoop Partners
                         </a>
@@ -125,15 +125,16 @@ export const websiteTemplate: WhoopGoTemplate = {
         <!-- Text Column -->
         <div class="w-full lg:w-1/2 order-1 lg:h-full flex items-center relative" style="height: 800px;">
             <div class="w-full px-5 md:px-14 lg:pl-20 lg:pr-12">
-                <h1 class="font-extrabold text-3xl md:text-4xl lg:text-6xl mb-5 md:mb-8 lg:mb-6">
-                    <span class="font-montserrat" style="color: #E16D38">Pics</span> or it didn't happen.
+                        <!-- Dynamic Text -->
+                <h1 id="dynamic-title" class="font-extrabold text-3xl md:text-4xl lg:text-6xl mb-5 md:mb-8 lg:mb-6" style="width: 104%">
+                <span class="font-montserrat" style="color: #E16D38">Pics</span> or it didn't happen.
                 </h1>
-                <p class="text-base md:text-2xl mb-9 md:mb-20 lg:mb-8">
-                    Post. Share. Text. every vacay pic with<br>
-                    <span class="font-montserrat" style="color: #E16D38">Worldwide eSIM</span>.
+                <p id="dynamic-subtitle" class="text-base md:text-2xl mb-9 md:mb-20 lg:mb-8">
+                Post. Share. Text. every vacay pic with<br>
+                <span class="font-montserrat" style="color: #E16D38">Worldwide eSIM.</span>.
                 </p>
                 <div class="relative">                                    
-                    <form action="#" method="GET" class="relative flex items-center mb-4 md:mb-14 lg:mb-0">
+                    <form action="#" method="GET" class="relative flex items-center mb-20 md:mb-20 lg:mb-0">
                             <!-- Location Icon -->
                             <div class="
                                 absolute left-0
@@ -150,40 +151,34 @@ export const websiteTemplate: WhoopGoTemplate = {
                             <input type="text" 
                                    name="destination"
                                     data-gjs-type="search-with-dropdown"
-                                   placeholder="Where can Whoop take data you?" 
-                                    class="w-full pl-10 md:pl-14 lg:pl-14 pr-9 md:pr-14 lg:pr-14 py-4 border rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">                            
+                                   placeholder="Where can Whoop take you?" 
+                                    class="w-full pl-6 md:pl-14 lg:pl-14 pr-9 md:pr-14 lg:pr-14 py-4 border rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">                            
                             <!-- Dropdown List -->
                               <div id="dropdown-list" class="absolute z-50 bg-white border rounded-md w-full hidden max-h-60 overflow-auto top-full mt-1">
                                     <ul id="suggestions" class="py-2"></ul>
                                 </div>
                             <!-- Search Button -->
                             <div class="absolute right-1 md:right-2 lg:right-1 py-1 md:py-2 lg:py-2 pr-1 md:pr-2 lg:pr-1">
-                                <button type="submit" 
-                                        class="flex items-center justify-center w-8 h-8 md:w-12 lg:w-12 md:h-12 lg:h-12 rounded-full" 
-                                        style="background-color: #E16D38;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" 
-                                         width="24" 
-                                         height="24" 
-                                         viewBox="0 0 24 24" 
-                                         fill="none"
-                                         class="w-6 h-6 flex-shrink-0">
-                                        <path fill-rule="evenodd" 
-                                              clip-rule="evenodd" 
-                                              d="M15.8453 17.3663C14.5006 18.3913 12.8214 19 11 19C6.58172 19 3 15.4183 3 11C3 6.58172 6.58172 3 11 3C15.4183 3 19 6.58172 19 11C19 13.0713 18.2128 14.9587 16.9214 16.3794C16.9479 16.3975 16.9736 16.4175 16.9983 16.4394L21.4983 20.4394C21.8079 20.7146 21.8357 21.1887 21.5606 21.4983C21.2854 21.8079 20.8113 21.8357 20.5017 21.5606L16.0017 17.5606C15.9373 17.5033 15.8851 17.4375 15.8453 17.3663ZM17.5 11C17.5 14.5899 14.5899 17.5 11 17.5C7.41015 17.5 4.5 14.5899 4.5 11C4.5 7.41015 7.41015 4.5 11 4.5C14.5899 4.5 17.5 7.41015 17.5 11Z" 
-                                              fill="white"/>
+                            <div
+                                    class="flex items-center justify-center w-8 h-8 md:w-12 lg:w-12 md:h-12 lg:h-12 rounded-full" 
+                                    style="background-color: #E16D38;">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M15.8453 17.3663C14.5006 18.3913 12.8214 19 11 19C6.58172 19 3 15.4183 3 11C3 6.58172 6.58172 3 11 3C15.4183 3 19 6.58172 19 11C19 13.0713 18.2128 14.9587 16.9214 16.3794C16.9479 16.3975 16.9736 16.4175 16.9983 16.4394L21.4983 20.4394C21.8079 20.7146 21.8357 21.1887 21.5606 21.4983C21.2854 21.8079 20.8113 21.8357 20.5017 21.5606L16.0017 17.5606C15.9373 17.5033 15.8851 17.4375 15.8453 17.3663ZM17.5 11C17.5 14.5899 14.5899 17.5 11 17.5C7.41015 17.5 4.5 14.5899 4.5 11C4.5 7.41015 7.41015 4.5 11 4.5C14.5899 4.5 17.5 7.41015 17.5 11Z" fill="white"/>
                                     </svg>
-                                </button>
+                                
+                                </div>
                             </div>
                         </form>
-                </div>
+            </div>
 
-                <!-- Slider Navigation Buttons -->
-                <div class="absolute left-8 lg:left-16 bottom-20 lg:bottom-26 flex items-center gap-x-4">
-                    <div class="swiper-button-next !static !w-12 !h-12 lg:!w-14 lg:!h-14 !m-0 rounded-full bg-black/50 hover:bg-[#E16D38]/80 transition-colors bottom-8 left-20" style="color: #E16D38;"></div>
-                    <div class="swiper-button-prev !static !w-12 !h-12 lg:!w-14 lg:!h-14 !m-0 after:!text-lg rounded-full bg-black/50 hover:bg-[#E16D38]/80 transition-colors bottom-8 md:left-6" style="color: #E16D38; width: 24px; height: 24px;"></div>
-                </div>
+                 <!-- Slider Navigation Buttons -->
+            <div class="absolute left-8 lg:left-16 bottom-20 lg:bottom-26 flex items-center gap-x-4 swipper-tab-wrapper">
+            <div class="swiper-button-next !static !w-12 !h-12 lg:!w-14 lg:!h-14 !m-0 rounded-full bg-black/50 hover:bg-[#E16D38]/80 transition-colors bottom-8 left-20" style="color: #E16D38;"></div>
+            <div class="swiper-button-prev !static !w-12 !h-12 lg:!w-14 lg:!h-14 !m-0 after:!text-lg rounded-full bg-black/50 hover:bg-[#E16D38]/80 transition-colors bottom-8 md:left-6" style="color: #E16D38; width: 24px; height: 24px;"></div>
+            </div>
             </div>
         </div>
+
 
         <!-- Slider Column -->
         <div class="w-full lg:w-1/2 order-2 lg:h-full relative overflow-hidden" style="height: 800px;">
@@ -376,9 +371,9 @@ export const websiteTemplate: WhoopGoTemplate = {
             <a href="https://portal.whoopgo.com/?country=jp" target="_blank" class="bg-white rounded-lg p-4 cursor-pointer hover:shadow-lg transition-shadow flex-1">
                 <div class="flex items-start">
                     <div class="flex flex-start">
-                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-fr.svg" 
+                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/flag-jp.svg" 
                             alt="Japan Flag" 
-                            class="w-7 h-14 mr-3 template-image">
+                           class="w-7 h-14 mr-3 template-image">
                     </div>
                     <div class="flex-1">
                         <div class="flex justify-between items-center mb-4 w-full">
@@ -516,7 +511,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                         eSIMs are the next frontier of connectivity. They work just like a regular SIM to keep you connected, but they are <span class="font-semibold">100% digital</span> for <span class="font-semibold">online access anytime and anywhere</span>. <br><br>
                         Simple & easy. Plus, Whoop Go works with your home cell plan and offers access to <span class="font-semibold">networks in 174+ countries</span> to keep you connected around the globe.
                     </p>
-                    <a href="#" class="inline-flex items-center justify-center px-6 py-4 md:px-12 md:py-4 text-white font-bold text-base lg:text-lg rounded-full hover:bg-blue-700 transition font-montserrat" style="background-color: #3276B6;">
+                    <a href="https://portal.whoopgo.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-6 py-4 md:px-12 md:py-4 text-white font-bold text-base lg:text-lg rounded-full hover:bg-blue-700 transition font-montserrat" style="background-color: #3276B6;">
                         Where can Whoop take you?
                     </a>
                 </div>
@@ -563,7 +558,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                             <span class="text-base md:text-lg text-slate-700 font-montserrat"><span class="font-semibold font-montserrat">Talk, Text, Chat, Post</span> – Whoop Go makes it all possible!</span>
                         </li>
                     </ul>
-                    <a href="#" class="inline-flex items-center justify-center px-6 py-4 md:px-12 md:py-4 text-white font-bold text-base lg:text-lg rounded-full hover:bg-blue-700 transition font-montserrat" style="background-color: #E16D38;">
+                    <a href="https://portal.whoopgo.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-6 py-4 md:px-12 md:py-4 text-white font-bold text-base lg:text-lg rounded-full hover:bg-blue-700 transition font-montserrat" style="background-color: #E16D38;">
                         Get Started
                     </a>
                 </div>
@@ -671,7 +666,7 @@ export const websiteTemplate: WhoopGoTemplate = {
 
             <!-- Bottom Text -->
             <div class="text-center mt-10">
-                <a href="https://portal.whoopgo.com/" class="inline-block px-6 py-4 md:px-12 md:py-4 text-white rounded-full text-base md:text-lg font-bold hover:bg-gray-100 transition-colors font-montserrat" style="background-color:#E16D38;">
+                <a href="https://portal.whoopgo.com/" target="_blank" rel="noopener noreferrer" class="inline-block px-6 py-4 md:px-12 md:py-4 text-white rounded-full text-base md:text-lg font-bold hover:bg-gray-100 transition-colors font-montserrat" style="background-color:#E16D38;">
                     Ready to Take Off?
                 </a>
             </div>
@@ -682,9 +677,11 @@ export const websiteTemplate: WhoopGoTemplate = {
         <div class="flex flex-row justify-start gap-x-4 md:gap-x-5 lg:gap-x-6">
             <!-- Left Column: Logo and Payment Methods -->
             <div class="flex flex-col h-full justify-between gap-y-16">
-                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/footer-logo-whoop.svg" 
-                     alt="Whoop Go!" 
-                     class="h-4 md:h-14 lg:max-h-14 w-14 md:w-44 lg:max-w-44 template-image">
+                <a href="https://whoopgo.com/" target="_blank" rel="noopener noreferrer">
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/footer-logo-whoop.svg" 
+                         alt="Whoop Go!" 
+                         class="h-4 md:h-14 lg:max-h-14 w-14 md:w-44 lg:max-w-44 template-image">
+                </a>
     
                 <!-- Payment Methods (Visible only on large screens) -->
                 <div class="hidden lg:flex gap-x-2 w-64 md:w-72 lg:w-80">
