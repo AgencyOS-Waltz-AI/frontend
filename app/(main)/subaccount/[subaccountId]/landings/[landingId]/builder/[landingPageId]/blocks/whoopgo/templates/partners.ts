@@ -290,7 +290,7 @@ export const partnerTemplate: WhoopGoTemplate = {
 
 <!-- By 2025-->
 
-<section class="relative bg-cover" style="background-image: url('https://s3-alpha-sig.figma.com/img/c151/41e7/a2ed8fa60d90c14a609aca7fb03b2b8e?Expires=1736121600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=cQxLmvjO5Yz-uj7CFCgw2ocGWM276R2m-8uS2peNw0J4AD5pyRzF0WH9dOmF~Fs46teFBcds8rs~i~6BiHRduwjjs4E4fDpS8sxSbTYxBtMEmmRmvgrPz5Q0qkZ-T4FRdBDkH2DhUZgQigayXLEbm3r9unPNFOLPrmJFsDpCUDW8BkYDK5x94NShr9tR~mK0xqtp~LNgpy6RQBVo8FUzD9hAjZ9w5oTptkrFSwNs0In5t4g1LSbp2tfu3cZuMuSIS-hf95oC4~-PmiaDfb~YnuMwheGCUE3FQgkp~3eV67gBpl7aUjEfUDR1RfPnpa8~tQunuwmNfsxRVD4nQotTNg__');background-size: cover; background-position:center ; height:560px;">
+<section class="relative bg-cover" style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/partners_bgs1.png');background-size: cover; background-position:center ; height:560px;">
 
 <!-- blue Banner with Text -->
 <div class="absolute inset-0 flex items-center">
@@ -397,7 +397,7 @@ export const partnerTemplate: WhoopGoTemplate = {
 
  <!-- #1 Reason-->
 
-<section class="relative bg-cover " style="background-image: url('https://s3-alpha-sig.figma.com/img/51b8/b073/990ec477f93c1ac329a42c17d9e1fb25?Expires=1736121600&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ph41v8Ru~TB5wbP2i9HiHpnIdwc3k05X~BJ7EfH8Mmx-Z8JWpW4f3fBZJSO0JoFrXxWWu~wQHkwfru7NHcpiEbv8rXY~fXLTQnYkv6vtbQLu22ItUUjb1rHhmk83Ti6IZcaRs8voVl3Lk3vkm8c7XSkluD9EwOms5pIaSEdLIIY0yPTql3r~YY9B1~yfvASgSPxzKtwXWCPe0KuRpYvMysMgmQ2vBqXem-1rldcS2JZ0EdlKwkPZ5Ct0o~53JVJKJFReVm36NB3hsuy0HjnMJKtjMDh0fpEm7A3HBTBkqYvecoR~5gZDdd6yGxfp5wfTabwH3DOhHtWMUibOWWeYuA__'); background-size: cover; background-position:center ; height:560px;">
+<section class="relative bg-cover " style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/partners_bgs2.png'); background-size: cover; background-position:center ; height:560px;">
 
 <!-- blue Banner with Text -->
 <div class="absolute inset-0 flex items-center">
