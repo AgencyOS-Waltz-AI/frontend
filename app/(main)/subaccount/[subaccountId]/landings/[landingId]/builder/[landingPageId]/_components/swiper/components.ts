@@ -191,6 +191,12 @@ export default function loadComponents(
               bottom: -20px;
             }
           }
+          /* Mobile styles */
+          @media (max-width: 780px) {
+              .swipper-tab-wrapper {
+              bottom: 3.6rem !important;
+            }
+          }
         `,
         script: function () {
           const options: SwiperOptions = {
