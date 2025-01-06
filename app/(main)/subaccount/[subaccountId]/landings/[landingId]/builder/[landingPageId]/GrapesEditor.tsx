@@ -24557,7 +24557,138 @@ export default function GrapesEditor({
               }
 
               initSearchHandler()
+            }
+          }
+        }
+      })
 
+      editor.DomComponents.addType('swiper-container', {
+        isComponent: el => el.classList?.contains('swiper-container'),
+        model: {
+          defaults: {
+            script: function () {
+              const sliderDescriptions: { title: string; subtitle: string }[] =
+                [
+                  {
+                    title: `
+                        <span class="swiper-heading-title-dark">What's the point of</span><br>
+                        <span class="swiper-heading-title-orange">going to Spain</span><br>
+                        <span class="swiper-heading-title-dark">if nobody knows?</span>
+                    `,
+                    subtitle: `
+                        <span class="swiper-subtitle-dark">Post. DM. Share. Text.</span><br>
+                        <span class="swiper-subtitle-dark">Do it all with </span>
+                        <span class="swiper-subtitle-bold">Whoop </span>
+                        <span class="swiper-subtitle-orange">e</span><span class="swiper-subtitle-bold">Sim Data.</span>
+                    `
+                  },
+
+                  {
+                    title: `
+                              <span class="swiper-heading-title-dark">Facetime</span> <br>
+                                 <span class="swiper-heading-title-dark">From</span> <br>
+                              <span class="swiper-heading-title-orange">France</span>
+                            `,
+                    subtitle: `
+                              <span class="swiper-subtitle-dark">Go ahead! You're on</span><br> 
+                              <span class="swiper-subtitle-bold">the Worldwide</span> 
+                              <span class="swiper-subtitle-orange">e<span class="swiper-subtitle-bold">SIM.</span></span>                    
+                            `
+                  },
+
+                  {
+                    title: `
+                              <span class="swiper-heading-title-orange">Pics <span class="swiper-heading-title-dark">or it</span></span> <br>
+                              <span class="swiper-heading-title-dark">didn't.</span><br>
+                                 <span class="swiper-heading-title-dark">happen.</span>
+                            `,
+                    subtitle: `
+                              <span class="swiper-subtitle-dark">Post. Share. Text. every vacay pic with</span><br>
+                              <span class="swiper-subtitle-orange">Worldwide eSIM.</span>
+                            `
+                  },
+                  {
+                    title: `
+                              <span class="swiper-heading-title-dark">Tell your</span> <br>
+                              <span class="swiper-heading-title-orange">Taiwan Tales.</span> <br>
+                              <span class="swiper-heading-title-dark">In real time.</span>
+                            `,
+                    subtitle: `
+                              <span class="swiper-subtitle-dark">Post. Share. Text. Affordable Data.
+                              </span>
+                              <br>
+                              <span class="swiper-subtitle-bold"> <span class="swiper-subtitle-dark">Any Device.</span> Anywhere You Travel.</span>
+                            `
+                  },
+                  {
+                    title: `
+                              <span class="swiper-heading-title-dark">Show your followers</span><br>
+                              <span class="swiper-heading-title-dark">there's more to  <span class="swiper-heading-title-orange">Mexico</span></span><br>
+                              <span class="swiper-heading-title-dark">than just tacos.</span>
+                            `,
+                    subtitle: `
+                              <span class="swiper-subtitle-bold">Whoop Go!</span>
+                              <span class="swiper-subtitle-dark"> Affordable Data. </span>
+                              <br>
+                              <span class="swiper-subtitle-bold"> <span class="swiper-subtitle-dark">Any Device.</span> Anywhere You Travel.</span>
+                            `
+                  }
+                ]
+
+              // Initialize Dynamic Text Updates
+
+              const dynamicTitle = document.getElementById('dynamic-title')
+              const dynamicSubtitle =
+                document.getElementById('dynamic-subtitle')
+              const swiperWrapper = document.querySelector('.swiper-wrapper')
+              const slides = document.querySelectorAll('.swiper-slide')
+              const nextButton = document.querySelector('.swiper-button-next')
+              const prevButton = document.querySelector('.swiper-button-prev')
+
+              let currentIndex = 0
+
+              if (swiperWrapper) {
+                ;(swiperWrapper as HTMLElement).style.transition =
+                  'transform 0.5s ease-in-out'
+              }
+
+              // Function to update text
+              const updateDynamicText = (index: number) => {
+                const { title, subtitle } = sliderDescriptions[index]
+                if (dynamicTitle) dynamicTitle.innerHTML = title
+                if (dynamicSubtitle) dynamicSubtitle.innerHTML = subtitle
+              }
+
+              // Function to update the slide
+              const updateSlide = () => {
+                if (swiperWrapper) {
+                  ;(swiperWrapper as HTMLElement).style.transform =
+                    `translateX(-${currentIndex * 100}%)`
+                }
+                updateDynamicText(currentIndex)
+              }
+
+              // Function to navigate to the next slide
+              const nextSlide = () => {
+                currentIndex = (currentIndex + 1) % slides.length
+                updateSlide()
+              }
+
+              // setInterval(nextSlide, 10000)
+
+              // Function to navigate to the previous slide
+              const prevSlide = () => {
+                currentIndex =
+                  (currentIndex - 1 + slides.length) % slides.length
+                updateSlide()
+              }
+
+              // Add event listeners for navigation buttons
+              if (nextButton) nextButton.addEventListener('click', nextSlide)
+              if (prevButton) prevButton.addEventListener('click', prevSlide)
+
+              // Initialize the first slide
+              updateSlide()
             }
           }
         }

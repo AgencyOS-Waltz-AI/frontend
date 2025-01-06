@@ -108,7 +108,46 @@ export default function loadComponents(
           // }
         ],
         styles: `
-          .swiper {
+        .swiper-heading-title-orange {
+          font-size: 26px; 
+          font-style: normal; 
+          font-weight: 800; 
+          line-height: 120%; 
+          letter-spacing: -1.68px; 
+          color: #E16D38;
+        }
+        .swiper-heading-title-dark {
+          font-size: 28px; 
+          font-style: normal; 
+          font-weight: 800; 
+          line-height: 120%; 
+          letter-spacing: -1.68px; 
+          color: #000;
+        }
+        .swiper-subtitle-dark {
+          font-size: 18px;
+           font-style: normal;
+           font-weight: 400;
+           line-height: 130%;
+           letter-spacing: -0.7px;
+            color: black;"
+        }
+        .swiper-subtitle-orange {
+          font-size: 18px;
+           font-style: normal;
+           font-weight: 400;
+           line-height: 130%;
+            color: #E16D38;"
+        }
+        .swiper-subtitle-bold {
+         font-size: 18px;
+           font-style: normal;
+           font-weight: 600;
+           line-height: 130%;
+            letter-spacing: -0.48px;
+            color: black;"
+        }
+        .swiper {
             width: 100%;
             height: 560px;
           }
@@ -191,6 +230,39 @@ export default function loadComponents(
               bottom: -20px;
             }
           }
+          /* Mobile styles */
+          @media (max-width: 780px) {
+              .swipper-tab-wrapper {
+              bottom: 3.6rem !important;
+            }
+          }
+          @media (min-width: 768px) {
+           .swiper-heading-title-orange {
+            font-size: 40px;
+           }
+           .swiper-heading-title-dark {
+            font-size: 40px;
+           }
+            .swiper-subtitle-bold {
+            font-size: 24px;
+           }
+           .swiper-subtitle-dark {
+            font-size: 24px;
+            letter-spacing: -0.48px;
+           }
+           .swiper-subtitle-orange {
+            font-size: 24px;
+           }
+          }
+          @media (min-width: 1024px) {
+           .swiper-heading-title-orange {
+            font-size: 50px;
+           }
+           .swiper-heading-title-dark {
+            font-size: 50px;
+           }
+          }
+       
         `,
         script: function () {
           const options: SwiperOptions = {
