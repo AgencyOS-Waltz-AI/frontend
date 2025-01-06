@@ -25,7 +25,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                 </label>
 
                 <!-- Logo -->     
-                <a href="https://portal.whoopgo.com/" class="flex-shrink-0 lg:flex-shrink mx-auto lg:mx-0">
+                <a href="https://whoopgo.com/" target="_blank" rel="noopener noreferrer" class="flex-shrink-0 lg:flex-shrink mx-auto lg:mx-0">
                     <picture>
                         <!-- Desktop version -->
                         <source 
@@ -51,16 +51,16 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                 <div class="hidden lg:flex flex-1 items-center justify-center">
                     <div class="inline-flex items-center gap-x-8">
                         <a href="https://portal.whoopgo.com/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Destinations</a>
-                        <a href="https://portal.whoopgo.com/esim/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">How to Use</a>
-                        <a href="https://portal.whoopgo.com/faq/first-use/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">FAQ</a>
-                            <a href="https://portal.whoopgo.com/contact/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Contact Us</a>
+                        <a href="https://whoopgo.com/how-to/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">How to Use</a>
+                        <a href="https://portal.whoopgo.com/esim/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">FAQ</a>
+                        <a href="https://portal.whoopgo.com/contact/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Contact Us</a>
                     </div>
                 </div>
 
                 <!-- Right Side Actions -->
                 <div class="hidden lg:flex items-center gap-x-8">
                     <!-- CTA Button -->
-                    <a href="https://portal.whoopgo.com/" 
+                    <a href="https://whoopgo.com/partners/" 
                        class="inline-flex items-center justify-center px-6 py-3 hover:bg-[#2472D1] text-white text-sm rounded-full transition-colors font-montserrat" style="background-color: #3276B6;">
                         Whoop Partners
                     </a>
@@ -96,15 +96,15 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                         
                         <nav class="flex flex-col gap-y-6 mb-11 md:mb-12">
                             <a href="https://portal.whoopgo.com/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">Destinations</a>
-                            <a href="https://portal.whoopgo.com/esim/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">How to Use</a>
-                            <a href="https://portal.whoopgo.com/faq/first-use/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">FAQ</a>
+                            <a href="https://whoopgo.com/how-to/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">How to Use</a>
+                            <a href="https://portal.whoopgo.com/esim/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">FAQ</a>
                             <a href="https://portal.whoopgo.com/contact/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">Contact Us</a>
                         </nav>
 
                         <!-- Second Divider -->
                         <div class="h-px -mx-4 md:-mx-6" style="background-color: #F2F5F9;"></div>
 
-                        <a href="#" 
+                        <a href="https://whoopgo.com/partners/" 
                            class="inline-flex items-center justify-center py-3 text-white text-sm rounded-full hover:bg-[#2472D1] transition-colors font-montserrat" style="background-color: #3276B6;">
                             Whoop Partners
                         </a>
@@ -272,7 +272,9 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                     
                     <!-- Text Content -->
                     <div class="backdrop-blur-sm px-4 py-4 rounded-b-lg w-full" style="background-color: rgba(255, 255, 255, 0.20);">
-                        <h3 class="text-white text-2xl font-extrabold mb-2 font-montserrat">North America</h3>
+                        <a href="https://portal.whoopgo.com/" target="_blank" rel="noopener noreferrer" aria-label="Learn more about how WhoopGo works">
+                            <h3 class="text-white text-2xl font-extrabold mb-2 font-montserrat hover:underline">North America</h3>
+                        </a>
                         <ul class="text-white mb-4 space-y-1 text-lg font-medium font-montserrat">
                             <li>1 GB <span class="font-bold font-montserrat">$4.99</span></li>
                             <li>3 GB <span class="font-bold font-montserrat">$12.49</span></li>
@@ -308,7 +310,9 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                     </picture>
                     
                     <div class="backdrop-blur-sm px-4 py-4 rounded-b-lg w-full" style="background-color: rgba(255, 255, 255, 0.20);">
-                        <h3 class="text-white text-2xl font-extrabold mb-2 font-montserrat">European Union</h3>
+                        <a href="https://portal.whoopgo.com/" target="_blank" rel="noopener noreferrer" aria-label="Learn more about how WhoopGo works">
+                            <h3 class="text-white text-2xl font-extrabold mb-2 font-montserrat hover:underline">European Union</h3>
+                        </a>
                         <ul class="text-white mb-4 space-y-1 text-lg font-medium font-montserrat">
                             <li>1 GB <span class="font-bold font-montserrat">$4.99</span></li>
                             <li>3 GB <span class="font-bold font-montserrat">$12.49</span></li>
@@ -342,7 +346,9 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                     </picture>
                     
                     <div class="backdrop-blur-sm px-4 py-4 rounded-b-lg w-full" style="background-color: rgba(255, 255, 255, 0.20);">
-                        <h3 class="text-white text-2xl font-bold mb-2 font-montserrat">Asia</h3>
+                        <a href="https://portal.whoopgo.com/" target="_blank" rel="noopener noreferrer" aria-label="Learn more about how WhoopGo works">
+                            <h3 class="text-white text-2xl font-extrabold mb-2 font-montserrat hover:underline">Asia</h3>
+                        </a>
                         <ul class="text-white mb-4 space-y-1 text-lg font-medium font-montserrat">
                             <li>1 GB <span class="font-bold font-montserrat">$4.99</span></li>
                             <li>3 GB <span class="font-bold font-montserrat">$12.49</span></li>
@@ -376,7 +382,9 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                     </picture>
                     
                     <div class="backdrop-blur-sm px-4 py-4 rounded-b-lg w-full" style="background-color: rgba(255, 255, 255, 0.20);">
-                        <h3 class="text-white text-2xl font-bold mb-2 font-montserrat">Latin America</h3>
+                         <a href="https://portal.whoopgo.com/" target="_blank" rel="noopener noreferrer" aria-label="Learn more about how WhoopGo works">
+                            <h3 class="text-white text-2xl font-extrabold mb-2 font-montserrat hover:underline">Latin America</h3>
+                        </a>
                         <ul class="text-white mb-4 space-y-1 text-lg font-medium font-montserrat">
                             <li>1 GB <span class="font-bold font-montserrat">$8.99</span></li>
                             <li>3 GB <span class="font-bold font-montserrat">$19.99</span></li>
@@ -416,9 +424,11 @@ export const howtoworkTemplate: WhoopGoTemplate = {
         <div class="flex flex-row justify-start gap-x-4 md:gap-x-5 lg:gap-x-6">
             <!-- Left Column: Logo and Payment Methods -->
             <div class="flex flex-col h-full justify-between gap-y-16">
-                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/footer-logo-whoop.svg" 
-                     alt="Whoop Go!" 
-                     class="h-4 md:h-14 lg:max-h-14 w-14 md:w-44 lg:max-w-44 template-image">
+                <a href="https://whoopgo.com/" target="_blank" rel="noopener noreferrer">
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/footer-logo-whoop.svg" 
+                         alt="Whoop Go!" 
+                         class="h-4 md:h-14 lg:max-h-14 w-14 md:w-44 lg:max-w-44 template-image">
+                </a>
     
                 <!-- Payment Methods (Visible only on large screens) -->
                 <div class="hidden lg:flex gap-x-2 w-64 md:w-72 lg:w-80">
