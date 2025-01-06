@@ -10,7 +10,6 @@ export const websiteTemplate: WhoopGoTemplate = {
     version: '1.0.0'
   },
   content: `
-  <div class="whoopgo-website font-montserrat">
         <!-- Navigation with Modal Menu -->
     <nav class="w-full bg-white border-b border-gray-100">
         <div class="mx-auto px-4 md:px-12 lg:px-14">
@@ -754,7 +753,6 @@ export const websiteTemplate: WhoopGoTemplate = {
             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/p6-visa.svg" alt="Visa" class="h-6 w-auto template-image">
         </div>
     </footer>
-  </div>
   `,
   attributes: { class: 'fa fa-file-o' }
 }
