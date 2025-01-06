@@ -10,7 +10,8 @@ export const websiteTemplate: WhoopGoTemplate = {
     version: '1.0.0'
   },
   content: `
-        <!-- Navigation with Modal Menu -->
+  <div class="whoopgo-website">
+      <!-- Navigation with Modal Menu -->
     <nav class="w-full bg-white border-b border-gray-100">
         <div class="mx-auto px-4 md:px-12 lg:px-14">
             <!-- Hidden checkbox for toggle -->
@@ -605,13 +606,7 @@ export const websiteTemplate: WhoopGoTemplate = {
     </section>
 
 
-    <!-- How does this work Section -->
-    <section class="py-16 md:py-20" style="background-color: #3376B7;">
-        <!-- Top Text --> 
-        <div class="mx-auto max-w-screen-sm text-center text-white mb-12 px-4 md:px-8 lg:px-0">
-            <h2 class="text-4xl md:text-5xl font-extrabold mb-2 font-montserrat">How does this work? How To <span style="color:#FF864F;">Get Connected</span></h2>
-            <p class="text-lg md:text-2xl font-semibold font-montserrat">Whoop Go makes data easy with our inexpensive online <span style="color:#FF864F;">e</span>SIMs</p>
-    <!-- How does this work Section -->
+     <!-- How does this work Section -->
     <section class="py-16 md:py-20" style="background-color: #3376B7;">
         <!-- Top Text --> 
         <div class="mx-auto max-w-screen-sm text-center text-white mb-12 px-4 md:px-8 lg:px-0">
