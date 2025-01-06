@@ -138,25 +138,59 @@ export default function loadComponents(
             background: #E16D38;
           }
 
-          .swiper .swiper-button-next,
-    .swiper-hero .swiper-button-prev {
-      width: 50px;
-      height: 50px;
-      background-color: rgba(0, 0, 0, 0.5);
-      border-radius: 50%;
-      transition: all 0.3s ease;
-    }
+          /* Navigation Arrows */
+          .swiper-button-next,
+          .swiper-button-prev {
+            width: 48px !important;
+            height: 48px !important;
+            border-radius: 50%;
+            border: 1px solid #E16D38;
+            background: transparent;
+            transition: all 0.3s ease;
+          }
 
-    .swiper .swiper-button-next:hover,
-    .swiper-hero .swiper-button-prev:hover {
-      background-color: rgba(225, 109, 56, 0.8);
-    }
+          .swiper-button-next:hover,
+          .swiper-button-prev:hover {
+            background-color: #E16D38;
+          }
 
-    .swiper .swiper-button-next::after,
-    .swiper-hero .swiper-button-prev::after {
-      font-size: 20px;
-      font-weight: bold;
-    }
+          .swiper-button-next::after,
+          .swiper-button-prev::after {
+            font-size: 16px !important;
+            font-weight: bold;
+            color: #E16D38;
+          }
+
+          .swiper-button-next:hover::after,
+          .swiper-button-prev:hover::after {
+            color: #FFFFFF;
+          }
+
+          /* Custom arrow positioning */
+          .swiper-button-prev {
+            left: 64px;
+            bottom: 32px;
+            top: auto;
+          }
+
+          .swiper-button-next {
+            left: 124px;
+            bottom: 32px;
+            top: auto;
+          }
+
+          /* Mobile styles */
+          @media (max-width: 768px) {
+            .swiper-button-prev {
+              left: -10px;
+              bottom: -20px;
+            }
+            
+            .swiper-button-next {
+              left: 50px;
+              bottom: -20px;
+            }
+          }
         `,
         script: function () {
           const options: SwiperOptions = {
