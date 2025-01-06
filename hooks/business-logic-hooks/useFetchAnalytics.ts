@@ -344,7 +344,6 @@ const useFetchAnalytics = () => {
     }
   }, [selectedLandingPageId, analytics.predictive_modeling.filters])
 
-
   useEffect(() => {
     if (selectedLandingPageId) {
       fetchDropOffPercentage()

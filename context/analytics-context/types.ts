@@ -433,7 +433,7 @@ export const userBehaviorFilterInitialState = speedPerformanceInitialState
 export const regionalMapFilter: RegionalMapFilter = {
   device_type: device_type.desktop,
   location: '',
-  location_type: '',
+  location_type: 'worldwide',
   period: 'last month',
   user_segment: '',
   traffic_source: ''

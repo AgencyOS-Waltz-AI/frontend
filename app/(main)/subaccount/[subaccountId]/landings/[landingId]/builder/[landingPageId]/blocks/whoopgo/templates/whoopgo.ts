@@ -11,7 +11,7 @@ export const websiteTemplate: WhoopGoTemplate = {
   },
   content: `
   <div class="whoopgo-website font-montserrat">
-    <!-- Navigation with Modal Menu -->
+        <!-- Navigation with Modal Menu -->
     <nav class="w-full bg-white border-b border-gray-100">
         <div class="mx-auto px-4 md:px-12 lg:px-14">
             <!-- Hidden checkbox for toggle -->
@@ -55,10 +55,6 @@ export const websiteTemplate: WhoopGoTemplate = {
                         <a href="https://portal.whoopgo.com/esim/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">How to Use</a>
                         <a href="https://portal.whoopgo.com/faq/first-use/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">FAQ</a>
                             <a href="https://portal.whoopgo.com/contact/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Contact Us</a>
-                        <a href="https://portal.whoopgo.com/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Destinations</a>
-                        <a href="https://portal.whoopgo.com/esim/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">How to Use</a>
-                        <a href="https://portal.whoopgo.com/faq/first-use/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">FAQ</a>
-                            <a href="https://portal.whoopgo.com/contact/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Contact Us</a>
                     </div>
                 </div>
 
@@ -66,7 +62,6 @@ export const websiteTemplate: WhoopGoTemplate = {
                 <div class="hidden lg:flex items-center gap-x-8">
                     <!-- CTA Button -->
                     <a href="https://portal.whoopgo.com/" 
-                       class="inline-flex items-center justify-center px-6 py-3 hover:bg-[#2472D1] text-white text-sm rounded-full transition-colors font-montserrat" style="background-color: #3276B6;">
                        class="inline-flex items-center justify-center px-6 py-3 hover:bg-[#2472D1] text-white text-sm rounded-full transition-colors font-montserrat" style="background-color: #3276B6;">
                         Whoop Partners
                     </a>
@@ -712,7 +707,6 @@ export const websiteTemplate: WhoopGoTemplate = {
             <div class="grid grid-cols-3 gap-x-3 md:gap-x-5 lg:gap-x-44 lg:mt-4 max-w-full">
                 <!-- Popular Destinations -->
                 <div class="min-w-0">
-                    <h3 class="text-slate-900 text-xs md:text-base font-semibold mb-4 break-words font-montserrat">
                     <h3 class="text-slate-900 text-xs md:text-base font-semibold mb-4 break-words font-montserrat">
                         Popular Destinations
                     </h3>
