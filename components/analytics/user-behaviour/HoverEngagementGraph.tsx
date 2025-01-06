@@ -8,12 +8,14 @@ const HoverEngagementGraph = ({
   identifier,
   iframes,
   data,
-  analyticsType
+  analyticsType,
+  title
 }: {
   identifier: string
   iframes: { [key: string]: string }
   data: ResponseUserBehaviourHoverEngagement
   analyticsType: analyticsType
+  title: string
 }) => {
   const { analyticsState } = useAnalytics()
   const { isFetching } = analyticsState.analytics[analyticsType]
@@ -25,7 +27,7 @@ const HoverEngagementGraph = ({
         <div className='flex w-full items-center justify-between'>
           <div className='flex items-center'>
             <h3 className='font-semibold capitalize text-slate-700'>
-              Hover Engagement
+              {title}
             </h3>
           </div>
         </div>

@@ -1,8 +1,9 @@
 import React from 'react'
 import ApexCharts from 'react-apexcharts'
-import { Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Loader } from 'lucide-react'
 import { ApexOptions } from 'apexcharts'
+import { device_type } from '@/context/analytics-context/types'
+import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
 
 interface ScrollDepthGraphProps {
   isFetching?: boolean
@@ -46,27 +47,14 @@ const ScrollDepthGraph: React.FC<ScrollDepthGraphProps> = ({
           </div>
         </div>
       )}
+      
 
       {/* Toggle Group Section */}
-      <div className='mb-4'>
-        <ToggleGroup
-          value='desktop'
-          onValueChange={value => console.log(value)} // Replace with actual handler
-          className='block w-fit rounded-md border *:rounded-md'
-          type='single'
-          disabled={true}
-        >
-          <ToggleGroupItem value='desktop'>
-            <Monitor />
-          </ToggleGroupItem>
-          <ToggleGroupItem value='tablet'>
-            <Tablet />
-          </ToggleGroupItem>
-          <ToggleGroupItem value='mobile'>
-            <Smartphone />
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </div>
+      <HeaderWithToggleGroup
+        deviceType={device_type.desktop}
+        onDeviceChange={() => {}}
+        isLoading={true}
+      />
 
       {/* Chart Section */}
       <div className='aspect-video w-full'>

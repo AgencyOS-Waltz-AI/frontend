@@ -137,6 +137,60 @@ export default function loadComponents(
             opacity: 1;
             background: #E16D38;
           }
+
+          /* Navigation Arrows */
+          .swiper-button-next,
+          .swiper-button-prev {
+            width: 48px !important;
+            height: 48px !important;
+            border-radius: 50%;
+            border: 1px solid #E16D38;
+            background: transparent;
+            transition: all 0.3s ease;
+          }
+
+          .swiper-button-next:hover,
+          .swiper-button-prev:hover {
+            background-color: #E16D38;
+          }
+
+          .swiper-button-next::after,
+          .swiper-button-prev::after {
+            font-size: 16px !important;
+            font-weight: bold;
+            color: #E16D38;
+          }
+
+          .swiper-button-next:hover::after,
+          .swiper-button-prev:hover::after {
+            color: #FFFFFF;
+          }
+
+          /* Custom arrow positioning */
+          .swiper-button-prev {
+            left: 64px;
+            bottom: 32px;
+            top: auto;
+          }
+
+          .swiper-button-next {
+            left: 124px;
+            bottom: 32px;
+            top: auto;
+          }
+
+          /* Mobile styles */
+          @media (max-width: 768px) {
+            .swiper-button-prev {
+              left: -10px;
+              bottom: -20px;
+            }
+            
+            .swiper-button-next {
+              left: 50px;
+              bottom: -20px;
+            }
+          }
         `,
         script: function () {
           const options: SwiperOptions = {
@@ -145,18 +199,18 @@ export default function loadComponents(
             centeredSlides: true,
             loop: true,
             autoplay: {
-              delay: 2500,
-              // delay: 50000,
+              // delay: 2500,
+              delay: 10000,
               disableOnInteraction: false
             },
             pagination: {
               el: '.swiper-pagination',
               clickable: true
+            },
+            navigation: {
+              nextEl: '.swiper-button-next',
+              prevEl: '.swiper-button-prev'
             }
-            // navigation: {
-            //   nextEl: '.swiper-button-next',
-            //   prevEl: '.swiper-button-prev'
-            // },
             // effect: 'fade',
             // fadeEffect: {
             //   crossFade: true

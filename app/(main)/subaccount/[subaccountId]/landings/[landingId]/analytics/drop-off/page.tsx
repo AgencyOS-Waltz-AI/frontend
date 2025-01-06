@@ -85,6 +85,11 @@ const AnalyticsDropOffDetailPage = () => {
             analyticsType='dropOffPercentage'
             data={dropOffPercentage.data}
             title='Drop Off Analysis'
+            showImage={false}
+            showInfo={false}
+            showExploreButton={false}
+            className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'
+            headerClassName='border-slate-250 flex items-center gap-2 pb-4'
           />
           <div>
             <DropOffRateChart
@@ -127,6 +132,7 @@ const AnalyticsDropOffDetailPage = () => {
                 userBehaviourAnalysisHoverEngagement.userBehaviourHoverEngagementData
               }
               analyticsType='userBehaviourAnalysisHoverEngagement'
+              title='Scroll Heatmap'
             />
           </div>
           <div className=''>

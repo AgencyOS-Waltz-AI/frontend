@@ -1,5 +1,5 @@
 'use client'
-import { Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
+import { Loader } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import React from 'react'
 import {
@@ -7,8 +7,8 @@ import {
   device_type,
   formatTimeToFirstByteData
 } from '@/context/analytics-context/types'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
 
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -54,26 +54,12 @@ const TimeToFirstByteGraph = ({
 
       <h3 className='mb-8 font-semibold text-slate-700'>{title}</h3>
 
-      {/* <div className='mb-4'> */}
-      <div className='my-4'>
-        <ToggleGroup
-          value={filters.device_type}
-          onValueChange={(value: device_type) => handleFilterChange(value)}
-          className='block w-fit rounded-none border *:rounded-none'
-          type='single'
-          disabled={isFetching}
-        >
-          <ToggleGroupItem value={device_type.desktop}>
-            <Monitor />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.tab}>
-            <Tablet />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.mobile}>
-            <Smartphone />
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </div>
+      <HeaderWithToggleGroup  
+        // title={title}
+        deviceType={filters.device_type as device_type}
+        onDeviceChange={handleFilterChange}
+        isLoading={isFetching}
+      />
       {/* <div className='aspect-video w-full'> */}
       <div className='h-[400px] w-full'>
         {isFetching ? (

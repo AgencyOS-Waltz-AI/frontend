@@ -1,6 +1,6 @@
 'use client'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { Info, Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
+import { Info, Loader, } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -10,7 +10,7 @@ import {
   device_type,
   formatSpeedperformanceData
 } from '@/context/analytics-context/types'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
 
 // Dynamically import ApexCharts to avoid SSR issues
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
@@ -37,7 +37,6 @@ const SpeedPerformanceBarGraph = ({
   showInfo = true,
   className = 'rounded-lg border border-slate-200 bg-white p-5 shadow-sm',
   headerClassName = 'border-slate-250 flex items-center gap-2 border-b pb-4',
-  contentClassName = 'my-4',
   imageUrl = '/images/speedperformancelogo.svg'
 }: SpeedPerformanceProps) => {
   const params = useParams()
@@ -106,26 +105,11 @@ const SpeedPerformanceBarGraph = ({
           )}
         </div>
       </div>
-
-      <div className={contentClassName}>
-        <ToggleGroup
-          value={filters.device_type}
-          onValueChange={(value: device_type) => handleFilterChange(value)}
-          className='block w-fit rounded-none border *:rounded-none'
-          type='single'
-          disabled={isFetching}
-        >
-          <ToggleGroupItem value={device_type.desktop}>
-            <Monitor />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.tab}>
-            <Tablet />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.mobile}>
-            <Smartphone />
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </div>
+      <HeaderWithToggleGroup
+        deviceType={filters.device_type as device_type}
+        onDeviceChange={handleFilterChange}
+        isLoading={isFetching}
+      />
 
       <div className='aspect-video w-full'>
         {isFetching ? (

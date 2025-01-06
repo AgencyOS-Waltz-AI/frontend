@@ -28,10 +28,10 @@ export interface SwiperOptions {
     el: string
     clickable: boolean
   }
-  // navigation: {
-  //   nextEl: string
-  //   prevEl: string
-  // }
+  navigation: {
+    nextEl: string
+    prevEl: string
+  }
   // effect: string
   // fadeEffect: {
   //   crossFade: boolean

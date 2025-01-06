@@ -62,7 +62,7 @@ const AnalyticsRegionalMapDetailPage = () => {
             path='/regional-maps'
             showExploreButton={false}
           />
-          <AnalyticsTop5CountriesTable  />
+          <AnalyticsTop5CountriesTable />
           <AiPrediction data={speedPerformancePredictionData} />
         </div>
       )}

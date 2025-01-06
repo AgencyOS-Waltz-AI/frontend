@@ -1,9 +1,9 @@
 import dynamic from 'next/dynamic'
 import { device_type } from '@/context/analytics-context/types'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { ApexOptions } from 'apexcharts'
-import { Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
+import { Loader } from 'lucide-react'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
 
 const ApexCharts = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -114,25 +114,11 @@ const ClickStreamDataDetailsGraph = ({
     <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
       <h3 className='mb-8 font-semibold text-slate-700'>{title}</h3>
 
-      <div className='my-4'>
-        <ToggleGroup
-          value={filters.device_type}
-          onValueChange={(value: device_type) => handleFilterChange(value)}
-          className='block w-fit rounded-none border *:rounded-none'
-          type='single'
-          disabled={isFetching}
-        >
-          <ToggleGroupItem value={device_type.desktop}>
-            <Monitor />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.tab}>
-            <Tablet />
-          </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.mobile}>
-            <Smartphone />
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </div>
+      <HeaderWithToggleGroup
+        deviceType={filters.device_type as device_type}
+        onDeviceChange={handleFilterChange}
+        isLoading={isFetching}
+      />
 
       <div className='h-[500px] w-full'>
         <div className='relative h-[calc(100%-4rem)]'>

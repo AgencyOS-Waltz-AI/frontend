@@ -3,6 +3,7 @@ import { fetchAnalytics, getAllLandings } from '@/lib/queries'
 import {
   getClickStreamVisitDetails,
   getDropOffAnalysis,
+  getDropOffPercentage,
   getPageSpeedPerformance,
   getPredictiveModeling,
   getRegionalMapData,
@@ -240,6 +241,32 @@ const useFetchAnalytics = () => {
     }
   }
 
+  async function fetchDropOffPercentage() {
+    const response = await getDropOffPercentage({
+      site_id: selectedLandingPage?.siteId || -1,
+      funnel_id: 346,
+      period: analyticsState.analytics.dropOffPercentage.filters.period,
+      device_type:
+        analyticsState.analytics.dropOffPercentage.filters.device_type,
+      traffic_source:
+        analyticsState.analytics.dropOffPercentage.filters.traffic_source,
+      user_segment:
+        analyticsState.analytics.dropOffPercentage.filters.user_segment,
+      kpi: analyticsState.analytics.dropOffPercentage.filters.kpi
+    })
+    if (response) {
+      analyticsDispatch({
+        type: 'SET_DROP_OFF_PERCENTAGE_DATA',
+        payload: response
+      })
+    } else {
+      analyticsDispatch({
+        type: 'SET_DROP_OFF_PERCENTAGE_DATA',
+        payload: null
+      })
+    }
+  }
+
   const fetchAllAnalytics = useCallback(async () => {
     setIsFetching(true)
     if (selectedLandingPage) {
@@ -316,6 +343,12 @@ const useFetchAnalytics = () => {
       fetchPredictiveModeling()
     }
   }, [selectedLandingPageId, analytics.predictive_modeling.filters])
+
+  useEffect(() => {
+    if (selectedLandingPageId) {
+      fetchDropOffPercentage()
+    }
+  }, [analytics.dropOffPercentage.filters, selectedLandingPageId])
 
   return { isFetchingIframes: isFetching, handleSelectedlandingPageIdChange }
 }
