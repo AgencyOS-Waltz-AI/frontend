@@ -130,7 +130,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                 </h1>
                 <p class="text-base md:text-2xl mb-9 md:mb-20 lg:mb-8">
                     Post. Share. Text. every vacay pic with<br>
-                    <span class="font-montserrat" style="color: #E16D38">Worldwide eSIM.</span>.
+                    <span class="font-montserrat" style="color: #E16D38">Worldwide eSIM</span>.
                 </p>
                 <div class="relative">                                    
                     <form action="#" method="GET" class="relative flex items-center mb-4 md:mb-14 lg:mb-0">
@@ -606,7 +606,7 @@ export const websiteTemplate: WhoopGoTemplate = {
     </section>
 
 
-     <!-- How does this work Section -->
+    <!-- How does this work Section -->
     <section class="py-16 md:py-20" style="background-color: #3376B7;">
         <!-- Top Text --> 
         <div class="mx-auto max-w-screen-sm text-center text-white mb-12 px-4 md:px-8 lg:px-0">
