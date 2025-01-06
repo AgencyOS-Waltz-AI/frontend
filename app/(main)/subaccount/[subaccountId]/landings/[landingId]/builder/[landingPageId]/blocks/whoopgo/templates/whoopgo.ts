@@ -606,7 +606,7 @@ export const websiteTemplate: WhoopGoTemplate = {
     </section>
 
 
-     <!-- How does this work Section -->
+    <!-- How does this work Section -->
     <section class="py-16 md:py-20" style="background-color: #3376B7;">
         <!-- Top Text --> 
         <div class="mx-auto max-w-screen-sm text-center text-white mb-12 px-4 md:px-8 lg:px-0">
