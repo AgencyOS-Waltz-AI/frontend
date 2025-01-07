@@ -10,6 +10,19 @@ export const websiteTemplate: WhoopGoTemplate = {
     version: '1.0.0'
   },
   content: `
+  
+  <style>
+      @media (max-width: 480px) {
+              .input-search-left-icon{
+                left: 10px;
+              }
+              .input-search-text{
+                padding-left: 2.5rem;
+                font-size:14px;
+              }
+          }
+  </style>
+
   <div class="whoopgo-website">
         <!-- Navigation with Modal Menu -->
     <nav class="w-full bg-white border-b border-gray-100">
@@ -59,16 +72,38 @@ export const websiteTemplate: WhoopGoTemplate = {
                 </div>
 
                 <!-- Right Side Actions -->
-                <div class="hidden lg:flex items-center gap-x-8">
-                    <!-- CTA Button -->
-                    <a href="https://whoopgo.com/partners/" 
-                       class="inline-flex items-center justify-center px-6 py-3 hover:bg-[#2472D1] text-white text-sm rounded-full transition-colors font-montserrat" style="background-color: #3276B6;">
-                        Whoop Partners
-                    </a>
+                <div class="flex gap-4">
+                    <div class="hidden lg:flex items-center gap-x-8">
+                        <!-- CTA Button -->
+                        <a href="https://whoopgo.com/partners/" 
+                        class="inline-flex items-center justify-center px-6 py-3 hover:bg-[#2472D1] text-white text-sm rounded-full transition-colors font-montserrat" style="background-color: #3276B6;">
+                            Whoop Partners
+                        </a>
+                    </div>
+
+                    <div class="hidden lg:flex items-center gap-x-8 ">
+                        <!-- CTA Button -->
+                        <a href="https://portal.whoopgo.com/login" target="_self">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M2.73595 22.392C2.71195 22.392 2.71195 22.392 2.68795 22.392C2.37595 22.368 2.15995 22.104 2.18395 21.816C2.49595 17.232 6.81595 13.656 11.9999 13.656C17.1839 13.656 21.5039 17.232 21.8159 21.792C21.8399 22.104 21.5999 22.344 21.3119 22.368C20.9999 22.392 20.7599 22.152 20.7359 21.864C20.4479 17.856 16.6079 14.736 11.9999 14.736C7.36795 14.736 3.52795 17.88 3.26395 21.888C3.23995 22.176 2.99995 22.392 2.73595 22.392Z" fill="black"/>
+                        <path d="M11.9998 12.552C8.97583 12.552 6.52783 10.104 6.52783 7.08003C6.52783 4.05603 8.97583 1.60803 11.9998 1.60803C15.0238 1.60803 17.4718 4.05603 17.4718 7.08003C17.4718 10.104 15.0238 12.552 11.9998 12.552ZM11.9998 2.71203C9.59983 2.71203 7.63183 4.68003 7.63183 7.08003C7.63183 9.48003 9.59983 11.448 11.9998 11.448C14.3998 11.448 16.3678 9.48003 16.3678 7.08003C16.3678 4.68003 14.3998 2.71203 11.9998 2.71203Z" fill="black"/>
+                        </svg>
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Empty div for mobile layout balance -->
                 <div class="w-8 lg:hidden"></div>
+
+                <div class="lg:flex lg:hidden items-center gap-x-8 ">
+                    <!-- CTA Button -->
+                    <a href="https://portal.whoopgo.com/login" target="_self">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M2.73595 22.392C2.71195 22.392 2.71195 22.392 2.68795 22.392C2.37595 22.368 2.15995 22.104 2.18395 21.816C2.49595 17.232 6.81595 13.656 11.9999 13.656C17.1839 13.656 21.5039 17.232 21.8159 21.792C21.8399 22.104 21.5999 22.344 21.3119 22.368C20.9999 22.392 20.7599 22.152 20.7359 21.864C20.4479 17.856 16.6079 14.736 11.9999 14.736C7.36795 14.736 3.52795 17.88 3.26395 21.888C3.23995 22.176 2.99995 22.392 2.73595 22.392Z" fill="black"/>
+                    <path d="M11.9998 12.552C8.97583 12.552 6.52783 10.104 6.52783 7.08003C6.52783 4.05603 8.97583 1.60803 11.9998 1.60803C15.0238 1.60803 17.4718 4.05603 17.4718 7.08003C17.4718 10.104 15.0238 12.552 11.9998 12.552ZM11.9998 2.71203C9.59983 2.71203 7.63183 4.68003 7.63183 7.08003C7.63183 9.48003 9.59983 11.448 11.9998 11.448C14.3998 11.448 16.3678 9.48003 16.3678 7.08003C16.3678 4.68003 14.3998 2.71203 11.9998 2.71203Z" fill="black"/>
+                    </svg>
+                    </a>
+                </div>  
             </div>
 
             <!-- Modal Menu - Hidden by default, shown when checkbox is checked -->
@@ -141,6 +176,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                                 py-2.5 px-1.5 
                                 md:py-5 md:pl-4 md:pr-1.5
                                 lg:py-5 lg:pl-4 lg:pr-1.5
+                                input-search-left-icon
                             ">
                                 <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/hero-location.svg"
                                      alt="Location icon"
@@ -152,7 +188,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                                    name="destination"
                                     data-gjs-type="search-with-dropdown"
                                    placeholder="Where can Whoop take you?" 
-                                    class="w-full pl-6 md:pl-14 lg:pl-14 pr-9 md:pr-14 lg:pr-14 py-4 border rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">                            
+                                    class="w-full pl-6 md:pl-14 lg:pl-14 pr-9 md:pr-14 lg:pr-14 py-4 border rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 input-search-text">                            
                             <!-- Dropdown List -->
                               <div id="dropdown-list" class="absolute z-50 bg-white border rounded-md w-full hidden max-h-60 overflow-auto top-full mt-1">
                                     <ul id="suggestions" class="py-2"></ul>
