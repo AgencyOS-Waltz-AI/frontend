@@ -29,18 +29,18 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                     <picture>
                         <!-- Desktop version -->
                         <source 
-                            srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/footer-logo-whoop.svg"
+                            srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg"
                             media="(min-width: 1024px)"
                             class="w-44 h-14 template-image"
                         >
                         <!-- Tablet and Mobile version -->
                         <source 
-                            srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/home-logo.svg"
+                            srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg"
                             media="(min-width: 0px)"
                             class="w-28 h-8 template-image"
                         >
                         <img 
-                            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/home-logo.svg"
+                            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg"
                             alt="Whoop Go"
                             class="w-28 h-8 md:w-44 md:h-14 template-image"
                         >
@@ -95,9 +95,11 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                 <div class="h-screen overflow-y-auto px-4 py-4 md:px-6 md:py-6">
                     <!-- Modal Header -->
                     <div class="flex items-center justify-between mb-4 md:mb-6">
-                        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/home-logo.svg" 
-                             alt="Whoop Go" 
-                             class="h-12 w-40 template-image">
+                        <a href="https://whoopgo.com/" target="_blank" rel="noopener noreferrer">
+                            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg" 
+                                 alt="Whoop Go" 
+                                 class="h-12 w-40 template-image">
+                        </a>
                         <label for="nav-toggle" class="cursor-pointer">
                             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-close.svg" 
                                  alt="Close menu" 
@@ -107,7 +109,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
 
                     <!-- Modal Content -->
                     <div class="flex flex-col gap-y-6">
-                        <p class="text-xs md:text-sm text-slate-600 font-montserrat">
+                        <p class="text-xs md:text-sm text-slate-600 font-montserrat text-pretty">
                             eSIM solutions offering seamless digital cellular connectivity for international travelers. Instantly access local networks across multiple countries without the hassle of physical SIM cards or high roaming fees. Simplify cross-border communication with flexible, cost-efficient connectivity.
                         </p>
                         
@@ -445,7 +447,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
             <!-- Left Column: Logo and Payment Methods -->
             <div class="flex flex-col h-full justify-between gap-y-16">
                 <a href="https://whoopgo.com/" target="_blank" rel="noopener noreferrer">
-                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/footer-logo-whoop.svg" 
+                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg" 
                          alt="Whoop Go!" 
                          class="h-4 md:h-14 lg:max-h-14 w-14 md:w-44 lg:max-w-44 template-image">
                 </a>
