@@ -4,6 +4,7 @@ export interface WhoopGoTemplate {
   category: 'WhoopGo'
   content: string
   thumbnail?: string
+  head?: string
   attributes?: {
     class?: string
     [key: string]: unknown

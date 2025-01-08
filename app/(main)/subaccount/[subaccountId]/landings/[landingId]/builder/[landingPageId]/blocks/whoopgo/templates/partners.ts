@@ -10,6 +10,12 @@ export const partnerTemplate: WhoopGoTemplate = {
     version: '1.0.0'
   },
   content: `
+
+   <head>
+    <title>Whoop Go</title>
+    <meta name="description" content="Stay connected worldwide with Whoop Go's international SIM service. Enjoy seamless mobile data in multiple countries with affordable plans and reliable coverage. Travel smarter with Whoop Go!">
+    <link rel="icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%2032x32.svg" type="image/svg+xml">
+  </head>
     <!-- Navigation with Modal Menu -->
     <nav class="w-full bg-white border-b border-gray-100">
         <div class="mx-auto px-4 md:px-12 lg:px-14">

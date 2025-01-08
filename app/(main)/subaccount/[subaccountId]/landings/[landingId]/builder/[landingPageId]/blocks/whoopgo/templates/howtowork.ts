@@ -10,6 +10,13 @@ export const howtoworkTemplate: WhoopGoTemplate = {
     version: '1.0.0'
   },
   content: `
+
+   <head>
+    <title>Whoop Go</title>
+    <meta name="description" content="Stay connected worldwide with Whoop Go's international SIM service. Enjoy seamless mobile data in multiple countries with affordable plans and reliable coverage. Travel smarter with Whoop Go!">
+    <link rel="icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%2032x32.svg" type="image/svg+xml">
+   
+  </head>
     <!-- Navigation with Modal Menu -->
     <nav class="w-full bg-white border-b border-gray-100">
         <div class="mx-auto px-4 md:px-12 lg:px-14">
@@ -294,7 +301,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                     
                     <!-- Text Content -->
                     <div class="backdrop-blur-sm px-4 py-4 rounded-b-lg w-full" style="background-color: rgba(255, 255, 255, 0.20);">
-                        <a href="https://portal.whoopgo.com/" target="_blank" rel="noopener noreferrer" aria-label="Learn more about how WhoopGo works">
+                        <a href="https://portal.whoopgo.com/plan/north-america" target="_blank" rel="noopener noreferrer" aria-label="Learn more about how WhoopGo works">
                             <h3 class="text-white text-2xl font-extrabold mb-2 font-montserrat hover:underline">North America</h3>
                         </a>
                         <ul class="text-white mb-4 space-y-1 text-lg font-medium font-montserrat">
@@ -368,7 +375,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                     </picture>
                     
                     <div class="backdrop-blur-sm px-4 py-4 rounded-b-lg w-full" style="background-color: rgba(255, 255, 255, 0.20);">
-                        <a href="https://portal.whoopgo.com/" target="_blank" rel="noopener noreferrer" aria-label="Learn more about how WhoopGo works">
+                        <a href="https://portal.whoopgo.com/plan/asia" target="_blank" rel="noopener noreferrer" aria-label="Learn more about how WhoopGo works">
                             <h3 class="text-white text-2xl font-extrabold mb-2 font-montserrat hover:underline">Asia</h3>
                         </a>
                         <ul class="text-white mb-4 space-y-1 text-lg font-medium font-montserrat">
@@ -404,7 +411,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                     </picture>
                     
                     <div class="backdrop-blur-sm px-4 py-4 rounded-b-lg w-full" style="background-color: rgba(255, 255, 255, 0.20);">
-                         <a href="https://portal.whoopgo.com/" target="_blank" rel="noopener noreferrer" aria-label="Learn more about how WhoopGo works">
+                         <a href="https://portal.whoopgo.com/plan/latin-america" target="_blank" rel="noopener noreferrer" aria-label="Learn more about how WhoopGo works">
                             <h3 class="text-white text-2xl font-extrabold mb-2 font-montserrat hover:underline">Latin America</h3>
                         </a>
                         <ul class="text-white mb-4 space-y-1 text-lg font-medium font-montserrat">

@@ -11,17 +11,24 @@ export const websiteTemplate: WhoopGoTemplate = {
   },
   content: `
   
-  <style>
-      @media (max-width: 480px) {
+ <style>
+      @media (max-width: 680px) {
               .input-search-left-icon{
-                left: 10px;
+                left: 10px !important;
               }
               .input-search-text{
-                padding-left: 2.5rem;
-                font-size:14px;
+                padding-left: 2.5rem !important;
+                font-size:14px !important;
               }
           }
-  </style>
+  </style
+
+   <head>
+    <title>Whoop Go</title>
+    <meta name="description" content="Stay connected worldwide with Whoop Go's international SIM service. Enjoy seamless mobile data in multiple countries with affordable plans and reliable coverage. Travel smarter with Whoop Go!">
+    <link rel="icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%2032x32.svg" type="image/svg+xml">
+  </head>
+
 
   <div class="whoopgo-website">
     <!-- Navigation with Modal Menu -->
@@ -230,11 +237,11 @@ export const websiteTemplate: WhoopGoTemplate = {
                                      class="w-full h-full object-cover">
                             </picture>
                             <!-- Blurred Overlay with Flag -->
-                            <div class="absolute inset-x-4 bottom-4 lg:inset-x-16 lg:bottom-14 bg-white/40 backdrop-blur-md z-50">
+                            <a href="https://portal.whoopgo.com/plan/spain" target="_blank" rel="noopener noreferrer" class="absolute inset-x-4 bottom-4 lg:inset-x-16 lg:bottom-14 bg-white/40 backdrop-blur-md z-50 hover:bg-white/50 transition-colors">
                                 <div class="flex items-center h-[88px]">
                                     <div class="flex items-center gap-x-4">
                                         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/heroslider-FlagSpain.svg" 
-                                             alt="Ibiza flag" 
+                                             alt="Spain flag" 
                                              class="h-[60px] w-auto template-image">
                                         <div>
                                             <p class="font-extrabold text-2xl mb-1 md:mb-2 lg:mb-2 font-montserrat">Spain</p>
@@ -242,7 +249,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </a>
                         </div>
 
                         <!-- France Slide -->
@@ -254,7 +261,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                                      class="w-full h-full object-cover">
                             </picture>
                             <!-- Blurred Overlay with Flag -->
-                            <div class="absolute inset-x-4 bottom-4 lg:inset-x-16 lg:bottom-14 bg-white/40 backdrop-blur-md z-50">
+                            <a href="https://portal.whoopgo.com/plan/france" target="_blank" rel="noopener noreferrer" class="absolute inset-x-4 bottom-4 lg:inset-x-16 lg:bottom-14 bg-white/40 backdrop-blur-md z-50 hover:bg-white/50 transition-colors">
                                 <div class="flex items-center h-[88px]">
                                     <div class="flex items-center gap-x-4">
                                         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/heroslider-FlagFrance.svg" 
@@ -266,7 +273,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </a>
                         </div>
 
                         <!-- Thailand Slide -->
@@ -278,7 +285,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                                      class="w-full h-full object-cover">
                             </picture>
                             <!-- Blurred Overlay with Flag -->
-                            <div class="absolute inset-x-4 bottom-4 lg:inset-x-16 lg:bottom-14 bg-white/40 backdrop-blur-md z-50">
+                            <a href="https://portal.whoopgo.com/plan/thailand" target="_blank" rel="noopener noreferrer" class="absolute inset-x-4 bottom-4 lg:inset-x-16 lg:bottom-14 bg-white/40 backdrop-blur-md z-50 hover:bg-white/50 transition-colors">
                                 <div class="flex items-center h-[88px]">
                                     <div class="flex items-center gap-x-4">
                                         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/heroslider-FlagThailand.svg" 
@@ -290,7 +297,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </a>
                         </div>
 
                         <!-- Taiwan Slide -->
@@ -302,7 +309,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                                      class="w-full h-full object-cover">
                             </picture>
                             <!-- Blurred Overlay with Flag -->
-                            <div class="absolute inset-x-4 bottom-4 lg:inset-x-16 lg:bottom-14 bg-white/40 backdrop-blur-md z-50">
+                            <a href="https://portal.whoopgo.com/plan/asia" target="_blank" rel="noopener noreferrer" class="absolute inset-x-4 bottom-4 lg:inset-x-16 lg:bottom-14 bg-white/40 backdrop-blur-md z-50 hover:bg-white/50 transition-colors">
                                 <div class="flex items-center h-[88px]">
                                     <div class="flex items-center gap-x-4">
                                         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/heroslider-FlagTaiwan.svg" 
@@ -314,7 +321,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </a>
                         </div>
 
                         <!-- Mexico Slide -->
@@ -326,7 +333,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                                      class="w-full h-full object-cover">
                             </picture>
                             <!-- Blurred Overlay with Flag -->
-                            <div class="absolute inset-x-4 bottom-4 lg:inset-x-16 lg:bottom-14 bg-white/40 backdrop-blur-md z-50">
+                             <a href="https://portal.whoopgo.com/plan/mexico" target="_blank" rel="noopener noreferrer" class="absolute inset-x-4 bottom-4 lg:inset-x-16 lg:bottom-14 bg-white/40 backdrop-blur-md z-50 hover:bg-white/50 transition-colors">
                                 <div class="flex items-center h-[88px]">
                                     <div class="flex items-center gap-x-4">
                                         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/heroslider-FlagMexico.svg" 
@@ -338,7 +345,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </a>
                         </div>
 
                     </div>
