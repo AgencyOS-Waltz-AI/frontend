@@ -1640,6 +1640,24 @@ export default function GrapesEditor({
                 mnc: string
               }
 
+              let cachedProducts: { data: Product[] } | null = null
+
+              const fetchProducts = async () => {
+                try {
+                  const response = await fetch(
+                    `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/landing-page/whoopgo-products`
+                  )
+                  const products = await response.json()
+                  cachedProducts = products
+                  // console.log('Products pre-loaded:', cachedProducts);
+                } catch (error) {
+                  console.error('Error pre-loading products:', error)
+                }
+              }
+
+              // Fetch products immediately when script loads
+              fetchProducts()
+
               const initSearchHandler = () => {
                 const searchInput = document.querySelector(
                   'input[name="destination"]'
@@ -1668,8 +1686,6 @@ export default function GrapesEditor({
                 // Add single click listener
                 document.addEventListener('click', handleClickOutside)
 
-                let cachedProducts: { data: Product[] } | null = null
-
                 const showSuggestions = async (query: string = '') => {
                   if (query.length < 2) {
                     dropdownList.classList.add('hidden')
@@ -1677,11 +1693,7 @@ export default function GrapesEditor({
                   }
 
                   if (!cachedProducts) {
-                    const response = await fetch(
-                      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/landing-page/whoopgo-products`
-                    )
-                    const products = await response.json()
-                    cachedProducts = products // Store in cache
+                    await fetchProducts()
                   }
                   // Clear previous suggestions
                   suggestionsList.innerHTML = ''
@@ -1739,8 +1751,6 @@ export default function GrapesEditor({
                       e.stopPropagation() // Prevent event from bubbling up
                       const productId = li.getAttribute('data-product-id')
                       // searchInput.value = li.textContent?.trim() || ''
-                      dropdownList.classList.add('hidden')
-
                       // Open product page in new tab
                       if (productId) {
                         window.open(
@@ -1748,6 +1758,8 @@ export default function GrapesEditor({
                           '_blank'
                         )
                       }
+
+                      dropdownList.classList.add('hidden')
                     })
                   })
                 }
@@ -1756,6 +1768,7 @@ export default function GrapesEditor({
 
                 // Debounced input handler
                 searchInput.addEventListener('input', e => {
+                  e.preventDefault() // Prevent default behavior
                   clearTimeout(timeoutId)
                   const value = (e.target as HTMLInputElement).value
 

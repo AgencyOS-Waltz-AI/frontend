@@ -27,6 +27,7 @@ export const websiteTemplate: WhoopGoTemplate = {
     <title>Whoop Go</title>
     <meta name="description" content="Stay connected worldwide with Whoop Go's international SIM service. Enjoy seamless mobile data in multiple countries with affordable plans and reliable coverage. Travel smarter with Whoop Go!">
     <link rel="icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%2032x32.svg" type="image/svg+xml">
+     <link rel="apple-touch-icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/favIcon.png">
   </head>
 
 
@@ -46,7 +47,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                 </label>
 
                 <!-- Logo -->     
-                <a href="https://whoopgo.com/" target="_blank" rel="noopener noreferrer" class="flex-shrink-0 lg:flex-shrink mx-auto lg:mx-0">
+                <a href="https://whoopgo.com/" class="flex-shrink-0 lg:flex-shrink mx-auto lg:mx-0">
                     <picture>
                         <!-- Desktop version -->
                         <source 
@@ -116,7 +117,7 @@ export const websiteTemplate: WhoopGoTemplate = {
                 <div class="h-screen overflow-y-auto px-4 py-4 md:px-6 md:py-6">
                     <!-- Modal Header -->
                     <div class="flex items-center justify-between mb-4 md:mb-6">
-                        <a href="https://whoopgo.com/" target="_blank" rel="noopener noreferrer">
+                        <a href="https://whoopgo.com/">
                             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg" 
                                  alt="Whoop Go" 
                                  class="h-12 w-40 template-image">
@@ -720,7 +721,7 @@ export const websiteTemplate: WhoopGoTemplate = {
         <div class="flex flex-row justify-start gap-x-4 md:gap-x-5 lg:gap-x-6">
             <!-- Left Column: Logo and Payment Methods -->
             <div class="flex flex-col h-full justify-between gap-y-16">
-                <a href="https://whoopgo.com/" target="_blank" rel="noopener noreferrer">
+                <a href="https://whoopgo.com/">
                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg" 
                          alt="Whoop Go!" 
                          class="h-4 md:h-14 lg:max-h-14 w-14 md:w-44 lg:max-w-44 template-image">
