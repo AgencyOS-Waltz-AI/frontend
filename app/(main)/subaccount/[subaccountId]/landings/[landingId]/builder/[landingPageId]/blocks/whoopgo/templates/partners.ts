@@ -32,7 +32,7 @@ export const partnerTemplate: WhoopGoTemplate = {
                 </label>
 
                 <!-- Logo -->     
-                <a href="https://whoopgo.com/" class="flex-shrink-0 lg:flex-shrink mx-auto lg:mx-0">
+                <a href="https://www.whoopgo.com/" class="flex-shrink-0 lg:flex-shrink mx-auto lg:mx-0">
                     <picture>
                         <!-- Desktop version -->
                         <source 
@@ -58,7 +58,7 @@ export const partnerTemplate: WhoopGoTemplate = {
                 <div class="hidden lg:flex flex-1 items-center justify-center">
                     <div class="inline-flex items-center gap-x-8">
                         <a href="https://portal.whoopgo.com/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Destinations</a>
-                        <a href="https://whoopgo.com/how-to/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">How to Use</a>
+                        <a href="https://www.whoopgo.com/how-to/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">How to Use</a>
                         <a href="https://portal.whoopgo.com/esim/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">FAQ</a>
                         <a href="https://portal.whoopgo.com/contact/" class="hover:text-[#E16D38] text-base font-semibold transition-colors font-montserrat" style="color: #0F172A;">Contact Us</a>
                     </div>
@@ -68,7 +68,7 @@ export const partnerTemplate: WhoopGoTemplate = {
                 <div class="flex gap-4">
                     <div class="hidden lg:flex items-center gap-x-8">
                         <!-- CTA Button -->
-                        <a href="https://whoopgo.com/partners/" 
+                        <a href="https://www.whoopgo.com/partners/" 
                         class="inline-flex items-center justify-center px-6 py-3 hover:bg-[#2472D1] text-white text-sm rounded-full transition-colors font-montserrat" style="background-color: #3276B6;">
                             Whoop Partners
                         </a>
@@ -102,7 +102,7 @@ export const partnerTemplate: WhoopGoTemplate = {
                 <div class="h-screen overflow-y-auto px-4 py-4 md:px-6 md:py-6">
                     <!-- Modal Header -->
                     <div class="flex items-center justify-between mb-4 md:mb-6">
-                        <a href="https://whoopgo.com/">
+                        <a href="https://www.whoopgo.com/">
                             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg" 
                                  alt="Whoop Go" 
                                  class="h-12 w-40 template-image">
@@ -125,7 +125,7 @@ export const partnerTemplate: WhoopGoTemplate = {
                         
                         <nav class="flex flex-col gap-y-6 mb-11 md:mb-12">
                             <a href="https://portal.whoopgo.com/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">Destinations</a>
-                            <a href="https://whoopgo.com/how-to/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">How to Use</a>
+                            <a href="https://www.whoopgo.com/how-to/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">How to Use</a>
                             <a href="https://portal.whoopgo.com/esim/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">FAQ</a>
                             <a href="https://portal.whoopgo.com/contact/" class="text-slate-900 hover:text-[#E16D38] text-sm md:text-base font-semibold font-montserrat">Contact Us</a>
                         </nav>
@@ -133,7 +133,7 @@ export const partnerTemplate: WhoopGoTemplate = {
                         <!-- Second Divider -->
                         <div class="h-px -mx-4 md:-mx-6" style="background-color: #F2F5F9;"></div>
 
-                        <a href="https://whoopgo.com/partners/" 
+                        <a href="https://www.whoopgo.com/partners/" 
                            class="inline-flex items-center justify-center py-3 text-white text-sm rounded-full hover:bg-[#2472D1] transition-colors font-montserrat" style="background-color: #3276B6;">
                             Whoop Partners
                         </a>
@@ -453,7 +453,7 @@ export const partnerTemplate: WhoopGoTemplate = {
         <div class="flex flex-row justify-start gap-x-4 md:gap-x-5 lg:gap-x-6">
             <!-- Left Column: Logo and Payment Methods -->
             <div class="flex flex-col h-full justify-between gap-y-16">
-                <a href="https://whoopgo.com/">
+                <a href="https://www.whoopgo.com/">
                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg" 
                          alt="Whoop Go!" 
                          class="h-4 md:h-14 lg:max-h-14 w-14 md:w-44 lg:max-w-44 template-image">
