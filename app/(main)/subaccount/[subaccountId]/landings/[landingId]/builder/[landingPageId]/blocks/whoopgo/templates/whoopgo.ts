@@ -26,8 +26,9 @@ export const websiteTemplate: WhoopGoTemplate = {
    <head>
     <title>Whoop Go</title>
     <meta name="description" content="Stay connected worldwide with Whoop Go's international SIM service. Enjoy seamless mobile data in multiple countries with affordable plans and reliable coverage. Travel smarter with Whoop Go!">
-    <link rel="icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%2032x32.svg" type="image/svg+xml">
-     <link rel="apple-touch-icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/favIcon.png">
+   <link rel="icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%20180.png?v=1" type="image/png">
+<link rel="apple-touch-icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%20180.png?v=1">
+
   </head>
 
 

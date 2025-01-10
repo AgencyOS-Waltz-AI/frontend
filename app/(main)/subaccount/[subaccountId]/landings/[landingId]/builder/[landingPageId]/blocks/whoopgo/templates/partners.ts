@@ -14,8 +14,9 @@ export const partnerTemplate: WhoopGoTemplate = {
    <head>
     <title>Whoop Go</title>
     <meta name="description" content="Stay connected worldwide with Whoop Go's international SIM service. Enjoy seamless mobile data in multiple countries with affordable plans and reliable coverage. Travel smarter with Whoop Go!">
-    <link rel="icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%2032x32.svg" type="image/svg+xml">
-     <link rel="apple-touch-icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/favIcon.png">
+    <link rel="icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%20180.png?v=1" type="image/png">
+<link rel="apple-touch-icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%20180.png?v=1">
+
   </head>
     <!-- Navigation with Modal Menu -->
     <nav class="w-full bg-white border-b border-gray-100">
@@ -447,6 +448,74 @@ export const partnerTemplate: WhoopGoTemplate = {
 <!-- Data for Every Destination Section  SHOULD BE PASTED HERE ONCE DONE-->
 
 
+<!-- Data for Every Destination Section -->
+
+
+
+<section class="grid grid-cols-1 lg:grid-cols-2 w-full">
+
+  <div class="lg:p-20 p-5 md:p-10 flex items-center justify-center" style="background-color:rgba(238, 240, 237, 1);">
+    <h2 class="md:text-4xl lg:text-5xl text-2xl font-extrabold font-montserrat">
+          Data for Every
+          Destination. <span style="color:rgba(225, 109, 56, 1);">Partner
+          with Whoop Go! Today</span>
+        </h2>
+  </div>
+
+
+  <div class="lg:p-20 md:p-10 p-6" style="background-color:rgba(50, 118, 182, 1);">
+    <form class="space-y-6" type="contact" name="partner contact us" >
+     
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input 
+        name="first_name"
+          type="text" 
+          placeholder="First Name" 
+          class="w-full px-4 py-3 rounded-lg bg-white text-gray-700"
+        />
+        <input
+        name="last_name" 
+          type="text" 
+          placeholder="Last Name" 
+          class="w-full px-4 py-3 rounded-lg bg-white text-gray-700"
+        />
+      </div>
+
+     
+      <input 
+      name="company_name"
+        type="text" 
+        placeholder="Company name" 
+        class="w-full px-4 py-3 rounded-lg bg-white text-gray-700"
+      />
+
+     
+      <input 
+      name="email"
+        type="email" 
+        placeholder="Email" 
+        class="w-full px-4 py-3 rounded-lg bg-white text-gray-700"
+      />
+
+    
+      <input 
+      name="phone_number"
+        type="tel" 
+        placeholder="Phone Number" 
+        class="w-full px-4 py-3 rounded-lg bg-white text-gray-700"
+      />
+
+      
+      <button 
+        type="submit" 
+        class="w-full py-3 px-4 rounded-full text-white text-xl"
+        style="background-color: #E16D38;"
+      >
+        Let's Talk
+      </button>
+    </form>
+  </div>
+</section>
 
 
 <footer class="px-4 pt-9 pb-7 md:px-8 md:pt-9 md:pb-11 lg:py-10 lg:ps-14 lg:pe-0">
