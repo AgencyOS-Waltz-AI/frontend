@@ -18,7 +18,7 @@ export const websiteTemplate: WhoopGoTemplate = {
               }
               .input-search-text{
                 padding-left: 2.5rem !important;
-                font-size:14px !important;
+                font-size:16px !important;
               }
           }
   </style
