@@ -59,7 +59,8 @@ const setupAuthInterceptor = (instance: AxiosInstance) => {
         } catch (refreshError) {
           localStorage.removeItem('token')
           localStorage.removeItem('refreshToken')
-          window.location.href = '/agency/signup'
+          // window.location.href = '/agency/signup'
+          window.location.href = '/agency/signin'
           return Promise.reject(refreshError)
         }
       }

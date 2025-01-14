@@ -17,7 +17,8 @@ export async function middleware(request: NextRequest) {
 
   // If not authenticated, redirect to signup page
   if (!response) {
-    const redirectUrl = new URL('/agency/signup', request.url)
+    // const redirectUrl = new URL('/agency/signup', request.url)
+    const redirectUrl = new URL('/agency/signin', request.url)
     return NextResponse.redirect(redirectUrl)
   }
 

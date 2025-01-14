@@ -3,7 +3,7 @@
 import SigninForm from '@/components/pages/auth/signin/SigninForm'
 import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
 import Title from '@/components/ui/Title'
-import Link from 'next/link'
+// import Link from 'next/link'
 import { useState } from 'react'
 
 export default function Signin() {
@@ -20,7 +20,7 @@ export default function Signin() {
         text='Sign in'
         className='mb-3 text-center !text-[28px] font-semibold !leading-[34px]'
       />
-      <div className='flex items-center justify-center gap-2 text-center'>
+      {/* <div className='flex items-center justify-center gap-2 text-center'>
         <p className='text-gray-500'>Don&apos;t have an account ?</p>
         <Link
           href={'/agency/signup'}
@@ -28,9 +28,9 @@ export default function Signin() {
         >
           Sign up
         </Link>
-      </div>
+      </div> */}
       <SigninForm isOTPScreen={isOTPScreen} handleGoToOTP={handleGoToOTP} />
-      {!isOTPScreen && <AuthButtonsList />}
+      {/* {!isOTPScreen && <AuthButtonsList />} */}
     </div>
   )
 }

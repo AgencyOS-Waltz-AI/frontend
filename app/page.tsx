@@ -19,15 +19,15 @@ export default function Home() {
 
   return (
     <>
-      <section className='relative mt-[-70px] flex h-full w-full flex-col items-center justify-center md:pt-44'>
+      <section className='md:pt-44 relative mt-[-70px] flex h-full w-full flex-col items-center justify-center'>
         <p className='text-center'>
           Transform Your Marketing with AI-Driven Landing Pages & Insights
         </p>
-        <h1 className='text-center text-9xl font-bold md:text-[300px]'>
+        <h1 className='md:text-[300px] text-center text-9xl font-bold'>
           Waltz AI
         </h1>
       </section>
-      <section className='mt-[-60px] flex flex-col items-center justify-center gap-4 md:!mt-20'>
+      <section className='md:!mt-20 mt-[-60px] flex flex-col items-center justify-center gap-4'>
         <h2 className='text-center text-4xl'>Choose Your Plan</h2>
         <p className='text-center text-muted-foreground'>
           Ready to create your AI landing page?
@@ -73,7 +73,8 @@ export default function Home() {
                   ))}
                 </div>
                 <Link
-                  href='/agency/signup'
+                  // href='/agency/signup'
+                  href='/agency/signin'
                   className={clsx(
                     'w-full rounded-md bg-white p-2 text-center text-black',
                     {
