@@ -46,6 +46,17 @@ declare global {
   }
 }
 
+interface TraitOption {
+  id: string;
+  name: string;
+}
+
+interface Trait {
+  type: string;
+  name: string;
+  options?: TraitOption[];
+}
+
 interface GrapesEditorProps {
   landingDomain: string
   landingPageId: string
@@ -1055,22 +1066,65 @@ export default function GrapesEditor({
         active: false
       })
 
+      const saveWithComponentTypes = async () => {
+        if (!editorRef.current) return;
+      
+        try {
+          const editor = editorRef.current;
+          const projectData = editor.getProjectData() as GrapesProjectData;
+          
+          const componentTypes = editor.DomComponents.getTypes()
+            .map(type => {
+              const defaults = editor.DomComponents.getType(type.id)?.model?.prototype?.defaults;
+              if (!defaults) return null;
+      
+              return {
+                name: type.id,
+                ...(defaults.script && { script: defaults.script.toString() }),
+                ...(Array.isArray(defaults.traits) && {
+                  traits: defaults.traits.map((trait: string | Trait) => 
+                    typeof trait === 'string' ? trait : {
+                      type: trait.type,
+                      name: trait.name,
+                      options: trait.options
+                    }
+                  )
+                }),
+                ...(defaults.tagName && { tag: defaults.tagName }),
+                ...(defaults.void && { void: defaults.void }),
+                ...(defaults.attributes && {
+                  attributes: Object.fromEntries(
+                    Object.entries(defaults.attributes)
+                      .filter(([, value]) => typeof value === 'string')
+                  )
+                }),
+                ...(Array.isArray(defaults.classes) && { defaultClasses: defaults.classes })
+              };
+            })
+            .filter(Boolean);
+      
+          const enhancedProjectData = {
+            ...projectData,
+            componentTypes: JSON.parse(JSON.stringify(componentTypes))
+          };
+      
+          return await saveLandingPage(landingPageId, enhancedProjectData, landingPageDetails.utmParams);
+        } catch (error) {
+          console.error('Failed to serialize project data:', error);
+        }
+      };
+
       // Setup autosave to database
       const autoSave = debounce(async () => {
         if (!editorRef.current) return
         try {
           console.log('Autosaving started...')
-          const projectData =
-            editorRef.current.getProjectData() as GrapesProjectData
-          const saveResult = await saveLandingPage(
-            landingPageId,
-            projectData,
-            landingPageDetails.utmParams
-          )
-          if (saveResult.success) {
+          const saveResult = await saveWithComponentTypes();
+
+          if (saveResult?.success) {
             console.log('Autosave completed successfully')
           } else {
-            console.error('Autosave failed:', saveResult.error)
+            console.error('Autosave failed:', saveResult?.error)
           }
         } catch (error) {
           console.error('Error autosaving:', error)
@@ -1095,51 +1149,39 @@ export default function GrapesEditor({
         {
           id: 'save-button',
           className: 'gjs-pn-btn',
-          // attributes: { title: 'Save Page' },
           label: `<svg style="display: block; max-width: 22px" viewBox="0 0 24 24">
               <path fill="currentColor" d="M17 3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V7L17 3M19 19H5V5H16.17L19 7.83V19M12 12C10.34 12 9 13.34 9 15S10.34 18 12 18 15 16.66 15 15 13.66 12 12 12M6 6H15V10H6V6Z"></path>
           </svg>`,
           command: async (editor: Editor) => {
             try {
-              const btn = editor.Panels.getButton('options', 'save-button')
-              btn?.set('active', true)
-
-              console.log('Manual save started...')
-              const projectData = editor.getProjectData() as GrapesProjectData
-              console.log('Project data to save:', projectData)
-
-              const saveResult = await saveLandingPage(
-                landingPageId,
-                projectData,
-                // landingPageDetails.utmParams || null
-                landingPageDetails.utmParams
-                // No URL parameter for manual saves
-              )
-
-              // if (saveResult.success && saveResult.data) {
-              if (saveResult.success) {
-                // console.log('Manual save successful')
+              const btn = editor.Panels.getButton('options', 'save-button');
+              btn?.set('active', true);
+      
+              console.log('Manual save started...');
+              const saveResult = await saveWithComponentTypes();
+      
+              if (saveResult?.success) {
                 toast({
                   title: 'Success',
                   description: 'Page saved successfully!',
                   duration: 2000,
                   className: 'border-green-500'
-                })
+                });
               } else {
-                throw new Error('Failed to save page')
+                throw new Error('Failed to save page');
               }
-
+      
               setTimeout(() => {
-                btn?.set('active', false)
-              }, 1000)
+                btn?.set('active', false);
+              }, 1000);
             } catch (error) {
-              console.error('Error in manual save:', error)
+              console.error('Error in manual save:', error);
               toast({
                 title: 'Error',
                 description: 'Failed to save page',
                 variant: 'destructive',
                 duration: 3000
-              })
+              });
             }
           },
           active: false
@@ -1645,10 +1687,10 @@ export default function GrapesEditor({
               const fetchProducts = async () => {
                 try {
                   const response = await fetch(
-                    `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/landing-page/whoopgo-products`
-                  )
-                  const products = await response.json()
-                  cachedProducts = products
+                    `https://api.waltz-ai.com/nd/landing-page/whoopgo-products`
+                  );
+                  const products = await response.json();
+                  cachedProducts = products;
                   // console.log('Products pre-loaded:', cachedProducts);
                 } catch (error) {
                   console.error('Error pre-loading products:', error)
