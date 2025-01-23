@@ -8,10 +8,10 @@ on:
 env:
   AWS_REGION: us-east-1
   ECR_REGISTRY: 825765413740.dkr.ecr.us-east-1.amazonaws.com
-  REPOSITORY_NAME: wai-testing-frontend
-  ECS_CLUSTER: wai-testing-frontend-cluster # Replace with your ECS cluster name
-  ECS_SERVICE: waltz-ai-testing-frontend-service  # Replace with your ECS service name
-  ECS_TASK_DEFINITION: wai-testing-frontend-tdf # Replace with your ECS task definition family name
+  REPOSITORY_NAME: waltz-ai-testing-fe-nextjs-repo
+  ECS_CLUSTER: waltz-ai-testing-cluster # Replace with your ECS cluster name
+  ECS_SERVICE: waltz-ai-testing-FE-service  # Replace with your ECS service name
+  ECS_TASK_DEFINITION: waltz-ai-testing-nextjs-tdf # Replace with your ECS task definition family name
 
 jobs:
   build-and-deploy:

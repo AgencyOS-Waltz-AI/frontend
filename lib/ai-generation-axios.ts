@@ -76,6 +76,7 @@ setupAuthInterceptor(publishApi)
 // Types
 interface GenerateAIParams {
   landing_page_id: string
+  page_id: string
   fetch_already_generated: boolean
   prompt: string
 }
@@ -84,6 +85,7 @@ interface PublishTemplateParams {
   landingPageId: string
   subdomain: string
   siteId: number | string
+  pageId: string
   funnelName?: string
   pagePath?: string
   customDomain: true | false
@@ -99,6 +101,26 @@ interface PublishResponse {
   folderNumber: number
   utmUrl?: string
 }
+
+interface CreateInfrastructureParams {
+  landing_page_id: string;
+  client_name: string;
+  custom_domain: string;
+}
+
+interface PublishSiteParams {
+  subdomain: string;
+  landingPageId: string;
+  siteId: number;
+  pagePath: string;
+  customDomain: boolean;
+}
+
+interface UpdateCertificateParams {
+  landing_page_id: string;
+}
+
+
 
 // Service with both APIs
 const landingPageService = {
@@ -122,7 +144,23 @@ const landingPageService = {
       content
     })
     return data
+  },
+
+  createInfrastructure: async (params: CreateInfrastructureParams) => {
+    const { data } = await matomoApi.post('/infrastructure/create', params);
+    return data;
+  },
+
+   // New function for publishing site
+   publishSite: async (params: PublishSiteParams) => {
+    const { data } = await publishApi.post('/template/publish-template', params);
+    return data;
+  },
+
+  updateCertificate: async (params: UpdateCertificateParams) => {
+    const { data } = await matomoApi.post('/certificate/update', params);
+    return data;
   }
 }
 
-export { landingPageService }
+export { landingPageService}

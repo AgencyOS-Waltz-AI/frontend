@@ -36,7 +36,7 @@ export default function ModalDeletelanding({
     <Modal TitleIcon={Trash2} title='Delete landing' onClose={onClose}>
       <div>
         <p className='mb-3 text-sm font-normal text-[#646363]'>
-          Deleting this landing page e will immediately remove it from your
+          Deleting this landing page will immediately remove it from your
           dashboard
         </p>
         <p className='text-[15px] font-medium text-[#212121]'>

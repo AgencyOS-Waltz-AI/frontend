@@ -4,7 +4,7 @@ import { DEFAULT_AGENCY_ID } from '../constants'
 
 const publicUrls = [
   '/agency/signin',
-  //'/agency/signup',
+  // '/agency/signup',
   '/agency/password-recovery',
   '/auth/callback'
 ]
@@ -39,7 +39,7 @@ export async function updateSession(request: NextRequest) {
   // Check if the user is not authenticated and not in a public route
   if (!user && !publicUrls.includes(request.nextUrl.pathname)) {
     const url = request.nextUrl.clone()
-    //url.pathname = '/agency/signup' // Redirect to signup page if not authenticated
+    // url.pathname = '/agency/signup' // Redirect to signup page if not authenticated
     url.pathname = '/agency/signin'
     return NextResponse.redirect(url)
   } else if (user && publicUrls.includes(request.nextUrl.pathname)) {

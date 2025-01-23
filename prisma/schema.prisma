@@ -34,6 +34,7 @@ model User {
   agencyId           String?
   avatarUrl          String?
   roleName           RoleName?            @default(SUBACCOUNT_USER)
+  Landing            Landing[]
   Notification       Notification[]
   PaymentTransaction PaymentTransaction[]
   Permissions        Permissions[]
@@ -123,6 +124,7 @@ model Tag {
   updatedAt    DateTime   @updatedAt
   subAccountId String
   SubAccount   SubAccount @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
+  Ticket       Ticket[]   @relation("TagToTicket")
 
   @@index([subAccountId])
 }
@@ -166,6 +168,7 @@ model Ticket {
   Assigned       User?    @relation(fields: [assignedUserId], references: [userId])
   Customer       Contact? @relation(fields: [customerId], references: [id])
   Lane           Lane     @relation(fields: [laneId], references: [id], onDelete: Cascade)
+  Tag            Tag[]    @relation("TagToTicket")
 
   @@index([laneId])
   @@index([customerId])
@@ -291,24 +294,30 @@ model PaymentTransaction {
 }
 
 model LandingPage {
-  landingPageId    String   @id @default("fe057e4a-0956-48b4-9f30-953595f5f9bb")
-  name             String   @default("whoop")
-  url              String   @default("")
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-  landingId        String
-  order            Int
-  previewImage     String?
-  visits           Int      @default(0)
-  aiContentJson    Json?    @default("{}")
-  aiEnhanced       Boolean? @default(false)
-  siteId           Int
-  utmParams        String?
-  content          Json?
-  siteHsrId        Int      @default(-1)
-  createdResources Json?
-  Landing          Landing  @relation(fields: [landingId], references: [id], onDelete: Cascade)
-  Page             Page[]
+  landingPageId              String           @id @default("fe057e4a-0956-48b4-9f30-953595f5f9bb")
+  name                       String           @default("whoop")
+  url                        String           @default("")
+  createdAt                  DateTime         @default(now())
+  updatedAt                  DateTime         @updatedAt
+  landingId                  String
+  order                      Int
+  previewImage               String?
+  visits                     Int              @default(0)
+  aiContentJson              Json?            @default("{}")
+  aiEnhanced                 Boolean?         @default(false)
+  siteId                     Int
+  utmParams                  String?
+  content                    Json?
+  siteHsrId                  Int              @default(-1)
+  createdResources           Json?
+  userDomain                 String?
+  certAttached               Boolean          @default(false)
+  allocatedDomain            String?
+  allocatedDomainPublishedAt DateTime?
+  userDomainPublishedAt      DateTime?
+  FormSubmission             FormSubmission[]
+  Landing                    Landing          @relation(fields: [landingId], references: [id], onDelete: Cascade)
+  Page                       Page[]
 
   @@index([landingId])
 }
@@ -325,11 +334,14 @@ model Landing {
   subAccountId  String
   liveProducts  String?       @default("[]")
   domain        String?
+  userId        String?
   ClassName     ClassName[]
   SubAccount    SubAccount    @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
+  User          User?         @relation(fields: [userId], references: [userId], onDelete: Cascade)
   LandingPages  LandingPage[]
 
   @@index([subAccountId])
+  @@index([userId])
 }
 
 model ClassName {
@@ -375,7 +387,7 @@ model Page {
   pageId          String           @id @default(uuid())
   pageName        String
   pageDescription String
-  contentJson     Json
+  contentJson     Json?
   status          Boolean
   createdAt       DateTime         @default(now())
   updatedAt       DateTime?
@@ -383,6 +395,9 @@ model Page {
   funnelId        Int?
   landingPageId   String
   conversionGoal  Int
+  aiContentJson   Json?            @default("{}")
+  aiEnhanced      Boolean?         @default(false)
+  siteHsrId       Int              @default(-1)
   FormSubmission  FormSubmission[]
   LandingPage     LandingPage      @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
   Section         Section[]
@@ -401,23 +416,27 @@ model Section {
   order               Int              @default(-1)
   purifiedContentJson Json?
   purifiedContextJson Json?
+  matomoData          Json?
   FormSubmission      FormSubmission[] @relation("SectionToFormSubmission")
   Page                Page             @relation(fields: [pageId], references: [pageId])
 }
 
 model FormSubmission {
-  formSubmissionId     String    @id @default(uuid())
-  landingPageVariantId String
-  pageId               String
-  sectionId            String
-  userEmail            String
-  formData             Json
-  submittedAt          DateTime  @default(now())
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime?
-  deletedAt            DateTime?
-  Page                 Page      @relation(fields: [pageId], references: [pageId])
-  Section              Section   @relation("SectionToFormSubmission", fields: [sectionId], references: [sectionId])
+  formSubmissionId String      @id @default(uuid())
+  pageId           String
+  sectionId        String
+  userEmail        String
+  formData         Json
+  submittedAt      DateTime    @default(now())
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime?
+  deletedAt        DateTime?
+  landingPageId    String
+  typeOf           FormType    @default(Contact_Us)
+  formName         String?
+  LandingPage      LandingPage @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
+  Page             Page        @relation(fields: [pageId], references: [pageId], onDelete: Cascade)
+  Section          Section     @relation("SectionToFormSubmission", fields: [sectionId], references: [sectionId], onDelete: Cascade)
 }
 
 model Campaign {
@@ -590,4 +609,8 @@ enum CampaignType {
   Social_Media
   PPC
   SEO
+}
+
+enum FormType {
+  Contact_Us
 }

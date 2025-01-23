@@ -1,10 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+
+import { Prisma } from '@prisma/client'
+
 // May be needed for proper section name and description management
 export interface BlockMetadata {
   name: string
   description: string
   category: string
 }
+
+export type landingPageWithPages = Prisma.LandingPageGetPayload<{
+  include: {
+    Page: true
+    Landing: true
+  }
+}>
 
 export const blockTypes: Record<string, BlockMetadata> = {
   // grapesjs Blocks from Basic category - standalone elements

@@ -155,6 +155,17 @@ interface DropOffAnalysisPayload {
   kpi: string
 }
 
+interface saveFormPayload {
+  formData: {
+    [key: string]: string | number
+  }
+  landingPageId: string
+  pageId: string
+  sectionId: string
+  typeOf: string
+  userEmail: string
+}
+
 export interface ResponseGetHeatMap {
   heatmapViewUrl: string
 }
@@ -1020,5 +1031,15 @@ export const getDropOffPercentage = async ({
   } catch (error) {
     console.error('Error fetching drop-off percentage:', error)
     return null
+  }
+}
+
+export const SaveFormData = async (payload: saveFormPayload) => {
+  try {
+    await api.post('form/submit', {
+      ...payload
+    })
+  } catch (error) {
+    console.log(error)
   }
 }

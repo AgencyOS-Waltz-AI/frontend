@@ -4,7 +4,7 @@ import prisma from '@/prisma/prisma-client'
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { UpsertLandingPage } from '@/types/projectTypes'
-import { type LandingPage, Prisma } from '@prisma/client'
+import { FormSubmission, Page, Prisma } from '@prisma/client'
 import { v4 } from 'uuid'
 import {
   // createHeatMap,
@@ -133,14 +133,37 @@ export const upsertLandingPage = async (
   landingId: string
 ) => {
   if (!subaccountId || !landingId) return
+
+  // Ensure required fields are present
+  if (!landingPage.siteId) {
+    throw new Error('siteId is required')
+  }
+
+  const baseData = {
+    name: landingPage.name || 'Untitled',
+    url: landingPage.url || '',
+    order: landingPage.order,
+    previewImage: landingPage.previewImage,
+    visits: landingPage.visits || 0,
+    utmParams: landingPage.utmParams,
+    siteId: landingPage.siteId,
+    landingId
+  }
+
+  // Create or update the landing page
   const response = await prisma.landingPage.upsert({
     where: { landingPageId: landingPage.landingPageId || '' },
-    update: { ...landingPage },
+    update: baseData,
     create: {
-      ...landingPage,
-      content: landingPage.content
-        ? landingPage.content
-        : JSON.stringify([
+      ...baseData,
+      landingPageId: landingPage.landingPageId || v4(),
+      // Create default page with content
+      Page: {
+        create: {
+          pageName: 'index.html',
+          pageDescription: 'Main page',
+          status: true,
+          contentJson: JSON.stringify([
             {
               content: [],
               id: '__body',
@@ -149,7 +172,12 @@ export const upsertLandingPage = async (
               type: '__body'
             }
           ]),
-      landingId
+          conversionGoal: 0,
+          aiContentJson: {},
+          aiEnhanced: false,
+          siteHsrId: -1
+        }
+      }
     }
   })
 
@@ -161,6 +189,29 @@ export const getLandingPageDetails = async (landingPageId: string) => {
   const response = await prisma.landingPage.findUnique({
     where: {
       landingPageId: landingPageId
+    },
+    include: {
+      Page: {
+        where: {
+          pageName: 'index.html'
+        },
+        select: {
+          contentJson: true, // Using Page model's contentJson
+          aiContentJson: true,
+          aiEnhanced: true,
+          siteHsrId: true
+        }
+      },
+      Landing: {
+        select: {
+          userId: true,
+          User: {
+            select: {
+              email: true
+            }
+          }
+        }
+      }
     }
   })
 
@@ -193,72 +244,203 @@ export const getMedia = async (subaccountId: string) => {
 }
 
 export const createLanding = async (
-  newLanding: Prisma.LandingCreateWithoutLandingPagesInput
+  newLanding: Prisma.LandingCreateWithoutLandingPagesInput,
+  email: string
 ) => {
+  // Get user ID from email
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { userId: true }
+  })
+
+  if (!user) throw new Error('User not found')
+
+  // Use proper Prisma create input type
   return prisma.landing.create({
     data: {
-      ...newLanding
+      ...newLanding,
+      // Use connect instead of direct userId assignment
+      User: {
+        connect: {
+          userId: user.userId
+        }
+      }
+    },
+    include: {
+      User: {
+        select: {
+          email: true,
+          userId: true
+        }
+      }
     }
+    // Use connect instead of direct userId assignment
   })
 }
 
-export const getAllLandings = async (email: string) => {
-  const user = await prisma.user.findUnique({
-    where: {
-      email
-    },
-    select: {
-      Agency: {
-        select: {
-          SubAccount: {
-            select: {
-              Landings: {
-                include: {
-                  SubAccount: true,
-                  LandingPages: true
-                }
+type ExtendedLandingPage = Prisma.LandingPageGetPayload<{
+  include: {
+    Page: true
+  }
+}> & { email: string; subAccountId: string }
+
+export const getAllLandings = async (
+  email: string
+): Promise<ExtendedLandingPage[]> => {
+  try {
+    const userLandings = await prisma.user.findUnique({
+      where: {
+        email
+      },
+      select: {
+        email: true,
+        Agency: {
+          select: {
+            SubAccount: {
+              select: {
+                id: true
+              }
+            }
+          }
+        },
+        Landing: {
+          include: {
+            LandingPages: {
+              include: {
+                Page: true
               }
             }
           }
         }
       }
-    }
-  })
-  const allLandings: (LandingPage & { subAccountId: string })[] = []
-  user?.Agency?.SubAccount.forEach(account => {
-    account.Landings.forEach(landing => {
-      landing.LandingPages.forEach(landingPage => {
-        allLandings.push({
-          ...landingPage,
-          subAccountId: landing.subAccountId
+    })
+    const landingPages: ExtendedLandingPage[] = []
+    if (userLandings?.Landing && userLandings.Landing.length > 0) {
+      userLandings.Landing.forEach(landing => {
+        landing.LandingPages.filter(landingPage => {
+          landingPages.push({
+            ...landingPage,
+            email: userLandings.email,
+            subAccountId: landing.subAccountId
+          })
         })
       })
-    })
-  })
-
-  return allLandings
+    }
+    return landingPages
+  } catch (error) {
+    console.log(error)
+    return []
+  }
 }
 
-// export const DeleteLanding = async (id: string, subAccountId: string) => {
-//   const landingPage = await prisma.landingPage.findUnique({
-//     where: {
-//       landingPageId: id
-//     },
+// export const getAllLandings = async (email: string) => {
+//   const user = await prisma.user.findUnique({
+//     where: { email },
 //     select: {
-//       Landing: {
+//       Agency: {
 //         select: {
-//           subAccountId: true
+//           SubAccount: {
+//             select: {
+//               Landings: {
+//                 include: {
+//                   SubAccount: true,
+//                   LandingPages: true,
+//                   //include user information
+//                   User: {
+//                     select: {
+//                       email: true,
+//                       userId: true
+//                     }
+//                   }
+//                   //include user information
+//                 }
+//               }
+//             }
+//           }
 //         }
 //       }
 //     }
 //   })
-//   console.log(id, landingPage)
-//   if (landingPage && landingPage.Landing.subAccountId === subAccountId) {
-//     return await prisma.landingPage.delete({
-//       where: {
-//         landingPageId: id
-//       }
+
+//   const allLandings: (LandingPage & {
+//     subAccountId: string
+//     //include user information
+//     userId: string | null
+//     userEmail: string | null
+//     //include user information
+//   })[] = []
+
+//   user?.Agency?.SubAccount.forEach(account => {
+//     account.Landings.forEach(landing => {
+//       landing.LandingPages.forEach(landingPage => {
+//         allLandings.push({
+//           ...landingPage,
+//           subAccountId: landing.subAccountId,
+//           //include user information
+//           userId: landing.userId,
+//           userEmail: landing.User?.email || null
+//           //include user information
+//         })
+//       })
 //     })
+//   })
+
+//   return allLandings
+// }
+
+export const getSingleLandingPage = async (
+  landingPageId: string
+): Promise<ExtendedLandingPage | null> => {
+  try {
+    // Fetch the single landing page by its ID along with its related data
+    const landingPage = await prisma.landingPage.findUnique({
+      where: {
+        landingPageId
+      },
+      include: {
+        Page: true,
+        Landing: {
+          include: {
+            User: {
+              select: {
+                email: true
+              }
+            }
+          }
+        }
+      }
+    })
+    if (!landingPage) {
+      return null
+    }
+
+    // Return extended landing page with email and subAccountId
+    return {
+      ...landingPage,
+      email: landingPage.Landing.User?.email || '',
+      subAccountId: landingPage.Landing?.subAccountId ?? '' // Fallback to empty string if subAccountId is not found
+    }
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getAllPagesForLandings = async (
+  landingPageId: string
+): Promise<Page[]> => {
+  try {
+    const allpages = await prisma.page.findMany({
+      where: {
+        landingPageId
+      }
+    })
+    return allpages
+  } catch (error) {
+    console.log(error)
+    return []
+  }
+}
 
 export const DeleteLanding = async (id: string, subAccountId: string) => {
   try {
@@ -310,53 +492,143 @@ export const DeleteLanding = async (id: string, subAccountId: string) => {
   }
 }
 
-export const DuplicateLanding = async (landingPageId: string) => {
-  const duplicateLanding = await prisma.landingPage.findUnique({
-    where: { landingPageId },
-    include: { Landing: true }
-  })
+// export const DuplicateLanding = async (landingPageId: string) => {
+//   const duplicateLanding = await prisma.landingPage.findUnique({
+//     where: { landingPageId },
+//     include: {
+//       Landing: true,
+//       Page: true
+//     }
+//   })
 
-  if (duplicateLanding && duplicateLanding.Landing) {
+//   if (duplicateLanding && duplicateLanding.Landing) {
+//     const { idSite } = await motomoCreateSite(duplicateLanding.name)
+//     const originalPage = duplicateLanding.Page[0]
+
+//     const newLandingPage = await prisma.landingPage.create({
+//       data: {
+//         landingId: duplicateLanding.landingId,
+//         order: duplicateLanding.order,
+//         name: duplicateLanding.name + ' duplicate',
+//         previewImage: duplicateLanding.previewImage,
+//         url: duplicateLanding.url,
+//         visits: 0,
+//         siteId: idSite,
+//         utmParams: duplicateLanding.utmParams,
+//         landingPageId: v4(),
+//         // Duplicate all pages with their content
+//         Page: {
+//           create: {
+//             pageName: 'index.html',
+//             pageDescription: originalPage?.pageDescription || 'Main page',
+//             contentJson: originalPage?.contentJson as Prisma.InputJsonValue,
+//             status: originalPage?.status ?? true,
+//             conversionGoal: originalPage?.conversionGoal ?? 0,
+//             aiContentJson: originalPage?.aiContentJson as Prisma.InputJsonValue,
+//             aiEnhanced: originalPage?.aiEnhanced ?? false,
+//             siteHsrId: originalPage?.siteHsrId ?? -1
+//           }
+//         }
+//       },
+//       include: {
+//         Landing: {
+//           select: {
+//             subAccountId: true
+//           }
+//         }
+//       }
+//     })
+
+//     console.log('Created duplicate landing page:', {
+//       id: newLandingPage.landingPageId,
+//       utmParams: newLandingPage.utmParams
+//     })
+
+//     return {
+//       ...newLandingPage,
+//       subAccountId: newLandingPage.Landing.subAccountId
+//     }
+//   }
+//   return null
+// }
+
+export const DuplicateLanding = async (
+  landingPageId: string
+): Promise<ExtendedLandingPage | null> => {
+  try {
+    const duplicateLanding = await prisma.landingPage.findUnique({
+      where: { landingPageId },
+      include: {
+        Landing: true,
+        Page: true
+      }
+    })
+
+    if (!duplicateLanding || !duplicateLanding.Landing) {
+      console.log('Landing page or related data not found')
+      return null
+    }
+
     const { idSite } = await motomoCreateSite(duplicateLanding.name)
 
     const newLandingPage = await prisma.landingPage.create({
       data: {
-        aiContentJson: duplicateLanding.aiContentJson
-          ? duplicateLanding.aiContentJson
-          : '',
-        aiEnhanced: duplicateLanding.aiEnhanced,
-        content: duplicateLanding.content as Prisma.InputJsonValue,
         landingId: duplicateLanding.landingId,
         order: duplicateLanding.order,
         name: duplicateLanding.name + ' duplicate',
         previewImage: duplicateLanding.previewImage,
         url: duplicateLanding.url,
-        visits: 0,
-        siteId: idSite,
-        siteHsrId: -1,
+        visits: 0, // Reset visits count
+        siteId: idSite, // Use the new site created on Motomo
         utmParams: duplicateLanding.utmParams,
-        landingPageId: v4()
-      },
-      include: {
-        Landing: {
-          select: {
-            subAccountId: true
-          }
-        }
+        landingPageId: v4() // Generate a new unique ID for the duplicated landing page
       }
     })
 
+    // Step 3: Prepare an array to store the duplicated pages
+    const duplicatedPagesPromises = duplicateLanding.Page.map(
+      async originalPage => {
+        // Step 4: Create a duplicate for each page
+        return prisma.page.create({
+          data: {
+            pageName: originalPage.pageName,
+            pageDescription: originalPage.pageDescription || 'Main page',
+            contentJson: originalPage.contentJson as Prisma.InputJsonValue,
+            status: originalPage.status ?? true, // Default status to true
+            conversionGoal: originalPage.conversionGoal ?? 0, // Default to 0 if not provided
+            aiContentJson: originalPage.aiContentJson as Prisma.InputJsonValue,
+            aiEnhanced: originalPage.aiEnhanced ?? false,
+            siteHsrId: originalPage.siteHsrId ?? -1, // Use the original `siteHsrId` or default to -1
+            LandingPage: {
+              connect: {
+                landingPageId: newLandingPage.landingPageId
+              }
+            }
+          }
+        })
+      }
+    )
+
+    // Step 5: Wait for all pages to be created
+    const duplicatedPages = await Promise.all(duplicatedPagesPromises)
+
+    console.log(duplicatedPages)
+
+    // Step 7: Return the new landing page with the extended data (including subAccountId)
     console.log('Created duplicate landing page:', {
       id: newLandingPage.landingPageId,
       utmParams: newLandingPage.utmParams
     })
 
-    return {
-      ...newLandingPage,
-      subAccountId: newLandingPage.Landing.subAccountId
-    }
+    const duplicateLanidngPage = await getSingleLandingPage(
+      newLandingPage.landingPageId
+    )
+
+    return duplicateLanidngPage
+  } catch (error) {
+    console.error('Error duplicating landing page:', error)
+    return null // Return null in case of any error
   }
-  return null
 }
 
 export const createlandingPage = async (
@@ -367,19 +639,16 @@ export const createlandingPage = async (
 ) => {
   let subId: string = subAccountId
   let agencyId: string = ''
+  // Keep existing subaccount logic
   if (!subAccountId) {
     const existingAgencySubAccount = await prisma.user.findUnique({
-      where: {
-        email
-      },
+      where: { email },
       select: {
         Agency: {
           select: {
             id: true,
             SubAccount: {
-              select: {
-                id: true
-              }
+              select: { id: true }
             }
           }
         }
@@ -388,17 +657,29 @@ export const createlandingPage = async (
     subId = existingAgencySubAccount?.Agency?.SubAccount[0].id || ''
     agencyId = existingAgencySubAccount?.Agency?.id || ''
   }
+
   const { idSite } = await motomoCreateSite(name)
-  const newLandingPage = await prisma.landingPage.create({
+
+  // Get user for the relationship
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { userId: true }
+  })
+
+  if (!user) throw new Error('User not found')
+  // new code to include userId ends
+
+  const response = await prisma.landingPage.create({
     data: {
       landingPageId: v4(),
       Landing: {
         connectOrCreate: {
           where: {
-            id: landingId || '',
-            subAccountId: subId
+            id: landingId || ''
           },
           create: {
+            id: landingId || v4(),
+            name: 'New Landing',
             SubAccount: {
               connectOrCreate: {
                 where: {
@@ -437,39 +718,54 @@ export const createlandingPage = async (
                 }
               }
             },
-            name: 'New Landing',
-            id: v4()
+            // Properly connect the user
+            User: {
+              connect: {
+                userId: user.userId
+              }
+            }
           }
         }
       },
-      aiEnhanced: false,
       order: 0,
       name,
       siteId: idSite,
-      siteHsrId: -1
-    },
-    include: {
-      Landing: {
-        select: {
-          id: true,
-          subAccountId: true
+      // Create default page
+      Page: {
+        create: {
+          pageName: 'index.html',
+          pageDescription: 'Main page',
+          status: true,
+          contentJson: JSON.stringify([
+            {
+              content: [],
+              id: '__body',
+              name: 'Body',
+              styles: { backgroundColor: 'white' },
+              type: '__body'
+            }
+          ]),
+          conversionGoal: 0,
+          aiContentJson: {},
+          aiEnhanced: false,
+          siteHsrId: -1
         }
       }
     }
   })
-  return {
-    ...newLandingPage,
-    subAccountId: newLandingPage.Landing.subAccountId
-  }
+  const newLandingPage = await getSingleLandingPage(response.landingPageId)
+  return newLandingPage
 }
 
 export const AddIdHsrToLandingPage = async (
   landingPageId: string,
   siteHsrId: number
 ) => {
-  await prisma?.landingPage.update({
+  // Update siteHsrId in Page model instead of LandingPage
+  await prisma.page.updateMany({
     where: {
-      landingPageId
+      landingPageId,
+      pageName: 'index.html'
     },
     data: {
       siteHsrId
@@ -477,191 +773,20 @@ export const AddIdHsrToLandingPage = async (
   })
 }
 
-// 'use server'
-
-// import prisma from '@/prisma/prisma-client'
-// import { createClient } from '@/utils/supabase/server'
-// import { revalidatePath } from 'next/cache'
-// import { UpsertLandingPage } from '@/types/projectTypes'
-// // import { Prisma } from '@prisma/client'
-// import { type LandingPage, Prisma } from '@prisma/client'
-// import { v4 } from 'uuid'
-
-// export const saveActivityLogsNotification = async ({
-//   agencyId,
-//   description,
-//   subaccountId
-// }: {
-//   agencyId?: string
-//   description: string
-//   subaccountId?: string
-// }) => {
-//   const supabase = createClient()
-
-//   // Get the authenticated user from Supabase
-//   const {
-//     data: { user: authUser },
-//     error
-//   } = await supabase.auth.getUser()
-
-//   if (error) {
-//     console.log('Error fetching user:', error.message)
-//     return
-//   }
-
-//   let userData
-//   if (!authUser) {
-//     // If the user is not authenticated, try to find a user by subaccount
-//     const response = await prisma.user.findFirst({
-//       where: {
-//         Agency: {
-//           SubAccount: {
-//             some: { id: subaccountId }
-//           }
-//         }
-//       }
-//     })
-//     if (response) {
-//       userData = response
-//     }
-//   } else {
-//     // If the user is authenticated, find them in the Prisma database by email
-//     userData = await prisma.user.findUnique({
-//       where: { email: authUser.email }
-//     })
-//   }
-
-//   if (!userData) {
-//     console.log('Could not find a user')
-//     return
-//   }
-
-//   let foundAgencyId = agencyId
-//   if (!foundAgencyId) {
-//     if (!subaccountId) {
-//       throw new Error(
-//         'You need to provide atleast an agency Id or subaccount Id'
-//       )
-//     }
-//     const response = await prisma.subAccount.findUnique({
-//       where: { id: subaccountId }
-//     })
-//     if (response) foundAgencyId = response.agencyId
-//   }
-//   // Create the notification, either connecting to the subaccount or just the agency
-//   if (subaccountId) {
-//     await prisma.notification.create({
-//       data: {
-//         notification: `${userData.firstName} ${userData.lastName} | ${description}`,
-//         User: {
-//           connect: {
-//             userId: userData.userId
-//           }
-//         },
-//         Agency: {
-//           connect: {
-//             id: foundAgencyId
-//           }
-//         },
-//         SubAccount: {
-//           connect: { id: subaccountId }
-//         }
-//       }
-//     })
-//   } else {
-//     await prisma.notification.create({
-//       data: {
-//         notification: `${userData.firstName} ${userData.lastName} | ${description}`,
-//         User: {
-//           connect: {
-//             userId: userData.userId
-//           }
-//         },
-//         Agency: {
-//           connect: {
-//             id: foundAgencyId
-//           }
-//         }
-//       }
-//     })
-//   }
-// }
-
-// export const upsertContact = async (
-//   contact: Prisma.ContactUncheckedCreateInput
-// ) => {
-//   const response = await prisma.contact.upsert({
-//     where: { id: contact.id || v4() },
-//     update: contact,
-//     create: contact
-//   })
-//   return response
-// }
-
-// export const upsertLandingPage = async (
-//   subaccountId: string,
-//   landingPage: UpsertLandingPage,
-//   landingId: string
-// ) => {
-//   if (!subaccountId || !landingId) return
-//   const response = await prisma.landingPage.upsert({
-//     where: { landingPageId: landingPage.landingPageId || '' },
-//     update: { ...landingPage },
-//     create: {
-//       ...landingPage,
-//       content: landingPage.content
-//         ? landingPage.content
-//         : JSON.stringify([
-//             {
-//               content: [],
-//               id: '__body',
-//               name: 'Body',
-//               styles: { backgroundColor: 'white' },
-//               type: '__body'
-//             }
-//           ]),
-//       landingId
-//     }
-//   })
-
-//   revalidatePath(`/subaccount/${subaccountId}/landings/${landingId}`, 'page')
-//   return response
-// }
-
-// export const getLandingPageDetails = async (landingPageId: string) => {
-//   const response = await prisma.landingPage.findUnique({
-//     where: {
-//       landingPageId: landingPageId
-//     }
-//   })
-
-//   return response
-// }
-
-// export const getLanding = async (landingId: string) => {
-//   const landing = await prisma.landing.findUnique({
-//     where: { id: landingId },
-//     include: {
-//       LandingPages: {
-//         orderBy: {
-//           order: 'asc'
-//         }
-//       }
-//     }
-//   })
-
-//   return landing
-// }
-
-// export const getMedia = async (subaccountId: string) => {
-//   const mediafiles = await prisma.subAccount.findUnique({
-//     where: {
-//       id: subaccountId
-//     },
-//     include: { Asset: true }
-//   })
-//   return mediafiles
-// }
+export const AddIdHsrToPage = async (pageId: string, siteHsrId: number) => {
+  try {
+    await prisma.page.update({
+      where: {
+        pageId
+      },
+      data: {
+        siteHsrId
+      }
+    })
+  } catch (error) {
+    console.log(error)
+  }
+}
 
 export const fetchAnalytics = async (
   siteId: number,
@@ -685,5 +810,33 @@ export const fetchAnalytics = async (
   return {
     heatmapViewUrl: heatmap?.heatmapViewUrl || '',
     iframe_url: regionalmaps?.iframe_url || ''
+  }
+}
+
+export const getFormSubmissions = async (landingPageId: string) => {
+  try {
+    const landingpage = await prisma.landingPage.findFirst({
+      where: {
+        landingPageId
+      },
+      select: {
+        Page: {
+          select: {
+            FormSubmission: true
+          }
+        }
+      }
+    })
+    const submissions: FormSubmission[] = []
+    landingpage?.Page.forEach(page => {
+      page.FormSubmission.forEach(submission => {
+        submissions.push(submission)
+      })
+    })
+    console.log(submissions)
+    return submissions.filter(submission => submission.typeOf === 'Contact_Us')
+  } catch (error) {
+    console.log(error)
+    return []
   }
 }

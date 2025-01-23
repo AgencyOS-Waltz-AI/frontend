@@ -79,6 +79,11 @@ export const sidebarLinks: ISidebarLink[] = [
         title: 'Predictive Modeling',
         path: 'analytics/predictive-modeling',
         id: uuid()
+      },
+      {
+        title: 'Form Submissions',
+        path: 'analytics/form-submissions',
+        id: uuid()
       }
     ]
   }
@@ -286,6 +291,9 @@ export const analyticsMapsTypes = [
 export const DEFAULT_AGENCY_ID = 'b496696e-b63e-4365-9ed3-ee9f47b81b01'
 
 export const NotFormData = ['button']
+
+export const formDataAttributes = ['input', 'select', 'textarea']
+
 export const analyticsPeriodFilterStates = ['last 7 days', 'last month']
 
 export const predictionColors = ['#FEF3E6', '#F5EEFF', '#FFFBE6', '#FFECF2']
