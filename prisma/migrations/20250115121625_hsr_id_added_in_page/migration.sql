@@ -1,2 +1,0 @@
--- AlterTable
-ALTER TABLE "Page" ADD COLUMN     "siteHsrId" INTEGER NOT NULL DEFAULT -1;

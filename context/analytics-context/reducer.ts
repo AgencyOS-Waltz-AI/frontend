@@ -79,22 +79,6 @@ export const analyticsReducer = (
           top5ReginalMapCountryData: {
             ...state.analytics.top5ReginalMapCountryData,
             isFetching: true
-          },
-          dropOffByTrafficType: {
-            ...state.analytics.dropOffByTrafficType,
-            isFetching: true
-          },
-          dropOffByVisitorType: {
-            ...state.analytics.dropOffByVisitorType,
-            isFetching: true
-          },
-          dropOffOverTime: {
-            ...state.analytics.dropOffOverTime,
-            isFetching: true
-          },
-          dropOffPercentage: {
-            ...state.analytics.dropOffPercentage,
-            isFetching: true
           }
         }
       }

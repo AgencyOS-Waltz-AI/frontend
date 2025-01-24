@@ -19,20 +19,15 @@ export const SaasTemplate = {
           class="h-8 template-image"
         />
       </div>
-      <nav class="hidden lg:flex space-x-6" aria-label="Main navigation">
-        <a href="#features" class="text-sm text-gray-600" aria-label="View Features">Features</a>
-        <a href="#pricing" class="text-sm text-gray-600" aria-label="View Pricing">Pricing</a>
-        <a href="#careers" class="text-sm text-gray-600" aria-label="View Careers">Careers</a>
-        <a href="#help" class="text-sm text-gray-600" aria-label="Get Help">Help</a>
+      <nav class="hidden md:flex space-x-6">
+        <a href="#features" class="text-sm text-gray-600">Features</a>
+        <a href="#pricing" class="text-sm text-gray-600">Pricing</a>
+        <a href="#careers" class="text-sm text-gray-600">Careers</a>
+        <a href="#help" class="text-sm text-gray-600">Help</a>
       </nav>
     </div>
     <div class="flex items-center space-x-4">
-     <div data-gjs-type="theme-toggle-bussines" 
-          class="flex items-center gap-2 bg-[red] p-1 rounded-full cursor-pointer"
-          role="button"
-          tabindex="0"
-          aria-label="Toggle theme"
-          aria-pressed="false">
+     <div data-gjs-type="theme-toggle-bussines" class="flex items-center gap-2 bg-[red] p-1 rounded-full cursor-pointer">
       <!-- Sun Icon -->
       <div class="p-2 rounded-full bg-[#FF772E]">
         <svg class="w-5 h-5 text-[#F6AD55]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,7 +52,7 @@ export const SaasTemplate = {
 
       
       <!-- App Store Buttons - Hidden on Mobile -->
-      <div class="hidden lg:flex space-x-2">
+      <div class="hidden md:flex space-x-2">
         <img src="/images/googlePlay.svg" 
              alt="Get it on Google Play" 
              class="h-8 template-image" />
@@ -67,15 +62,12 @@ export const SaasTemplate = {
       </div>
       
       <!-- Mobile Menu Button -->
-      <div class="lg:hidden">
+      <div class="md:hidden">
       <div
      data-gjs-type="toggle-menu"
     role="button"
     class="p-2 cursor-pointer"
-    tabindex="0"
-    aria-expanded="false"
-    aria-controls="mobile-menu"
-    aria-label="Toggle navigation menu">
+      aria-label="Toggle Menu" >
     <svg 
       xmlns="http://www.w3.org/2000/svg" 
       width="24" 
@@ -99,17 +91,14 @@ export const SaasTemplate = {
   </div>
 
   <!-- Mobile Menu (Initially Hidden) -->
-  <div class="hidden lg:hidden w-full bg-white border-t" 
-       id="mobile-menu"
-       role="navigation"
-       aria-label="Mobile navigation">
+  <div class="hidden md:hidden w-full bg-white border-t" id="mobile-menu">
     <div class="container mx-auto px-4 py-4">
       <nav class="flex flex-col space-y-4">
         <a href="#features" class="text-sm text-gray-600">Features</a>
         <a href="#pricing" class="text-sm text-gray-600">Pricing</a>
         <a href="#careers" class="text-sm text-gray-600">Careers</a>
         <a href="#help" class="text-sm text-gray-600">Help</a>
-        <!-- App Store Buttons in Mobile/Tablet Menu -->
+        <!-- App Store Buttons in Mobile Menu -->
         <div class="flex space-x-2 pt-4">
           <img src="/images/googlePlay.svg" 
                alt="Get it on Google Play" 
@@ -144,12 +133,10 @@ export const SaasTemplate = {
           what to do, why it matters, and how to get it done.
         </p>
         <div class="flex space-x-4">
-          <button class="bg-[#4B6BFB] bg-blue-700 text-white px-6 py-3 rounded-lg"
-                  aria-label="Get started with our service">
+          <button class="bg-[#4B6BFB] bg-blue-700 text-white px-6 py-3 rounded-lg">
             Get Started
           </button>
-          <button class="text-blue-700 px-6 py-3 rounded-lg hover:bg-gray-100"
-                  aria-label="Watch demonstration video">
+          <button class="text-blue-700 px-6 py-3 rounded-lg hover:bg-gray-100">
             Watch Video
           </button>
         </div>
@@ -361,7 +348,7 @@ export const SaasTemplate = {
             alt="Hubspot Logo" 
             class="h-8 mb-6 template-image"
           />
-          <blockquote class="md:text-lg sm:text-base  mb-6">
+          <blockquote class="text-lg mb-6">
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
             Auctor neque sed imperdiet nibh lectus feugiat nunc sem.
           </blockquote>
@@ -381,7 +368,7 @@ export const SaasTemplate = {
             alt="Airbnb Logo" 
             class="h-8 mb-6 template-image"
           />
-          <blockquote class="md:text-lg sm:text-base  mb-6">
+          <blockquote class="text-lg mb-6">
             I used Waltz AI and created a landing page for my startup within a week. 
             The Waltz AI is simple and highly intuitive, so anyone can use it.
           </blockquote>
@@ -398,7 +385,7 @@ export const SaasTemplate = {
             alt="Strapi Logo" 
             class="h-8 mb-6 template-image"
           />
-          <blockquote class="md:text-lg sm:text-base  mb-6">
+          <blockquote class="text-lg mb-6">
             Waltz AI saved our time in designing my company page.
           </blockquote>
           <div>

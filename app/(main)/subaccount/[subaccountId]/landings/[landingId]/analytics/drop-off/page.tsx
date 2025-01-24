@@ -32,18 +32,6 @@ const AnalyticsDropOffDetailPage = () => {
 
   const { handleSelectedlandingPageIdChange } = useFetchDropOffAnalytics()
 
-  const mapTrafficSourcesToResponse = (data: ResponseDropOffByTrafficType) => {
-    return data.traffic_sources.map(source => ({
-      [source.traffic_type]: source.data.exit_rate
-    }))
-  }
-
-  const mapVisitorTypesToResponse = (data: ResponseDropOffByVisitorType) => {
-    return data.visitor_types.map(visitor => ({
-      [visitor.visitor_type]: visitor.data.exit_rate
-    }))
-  }
-
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
       <div>
@@ -59,6 +47,18 @@ const AnalyticsDropOffDetailPage = () => {
         </h1>
       </div>
     )
+  }
+
+  const mapTrafficSourcesToResponse = (data: ResponseDropOffByTrafficType) => {
+    return data.traffic_sources.map(source => ({
+      [source.traffic_type]: source.data.exit_rate
+    }))
+  }
+
+  const mapVisitorTypesToResponse = (data: ResponseDropOffByVisitorType) => {
+    return data.visitor_types.map(visitor => ({
+      [visitor.visitor_type]: visitor.data.exit_rate
+    }))
   }
 
   return (

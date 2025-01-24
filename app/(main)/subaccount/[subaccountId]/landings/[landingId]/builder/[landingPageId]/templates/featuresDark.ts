@@ -11,27 +11,27 @@ export const simpleTemplateDark = {
   <div class="max-w-screen-xl mx-auto flex justify-between items-center">
     <!-- Logo -->
     <div class="pr-8 w-[200px]">
-    <a href="/" class="flex items-center gap-2" aria-label="Home">
+    <a href="/" class="flex items-center gap-2">
       <img src="./Logo.svg" alt="Waltz AI Logo" class="h-8 w-auto template-image">
     </a>
       </div>
 
     <!-- Desktop Navigation -->
-    <nav class="hidden lg:flex items-center flex-1" aria-label="Main navigation">
-      <div class="flex items-center gap-12">
-        <a href="#" class="text-white" role="menuitem">For Candidates</a>
-        <a href="#" class="text-white" role="menuitem">For Employees</a>
-        <a href="#" class="text-white" role="menuitem">About</a>
-        <a href="#" class="text-white" role="menuitem">Blog</a>
+    <div class="hidden lg:flex items-center flex-1">
+    <div class="flex items-center gap-12">
+      <a href="#" class="text-white">For Candidates</a>
+      <a href="#" class="text-white">For Employees</a>
+      <a href="#" class="text-white">About</a>
+      <a href="#" class="text-white">Blog</a>
        </div>
-    </nav>
+    </div>
 
     <div class="flex items-center gap-4">
       <!-- Auth Buttons (visible on tablet and desktop) -->
       <div class="hidden md:flex lg:flex items-center gap-4 ">
-      <div data-gjs-type="theme-toggle-bussines" class="flex items-center gap-2 bg-[#FFF1E6] dark:bg-gray-800 p-1 rounded-full cursor-pointer" role="switch" aria-label="Toggle theme" tabindex="0">
-        <div class="theme-icon p-2 rounded-full dark:bg-transparent">
-          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <div data-gjs-type="theme-toggle-bussines" class="flex items-center gap-2 bg-[#FFF1E6] dark:bg-gray-800 p-1 rounded-full cursor-pointer">
+        <div class="theme-icon p-2 rounded-full bg-white dark:bg-transparent">
+          <svg class="w-5 h-5 text-[#F6AD55]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
             <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -44,13 +44,13 @@ export const simpleTemplateDark = {
           </svg>
         </div>
         <div class="theme-icon p-2 rounded-full dark:bg-gray-700">
-          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </div>
       </div>
-        <a href="#" class="bg-gray-900  text-white px-4 py-2 rounded-lg hover:bg-[#4D2E1A] transition-colors" role="button">Sign in</a>
-        <a href="#" class="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors" role="button">
+        <a href="#" class="bg-gray-900  text-white px-4 py-2 rounded-lg hover:bg-[#4D2E1A] transition-colors">Sign in</a>
+        <a href="#" class="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors">
           Start Hiring
         </a>
       </div>
@@ -79,7 +79,6 @@ export const simpleTemplateDark = {
       stroke-linecap="round" 
       stroke-linejoin="round" 
       class="w-6 h-6 stroke-white text-white"
-      aria-hidden="true"
     >
       <line x1="4" x2="20" y1="12" y2="12"/>
       <line x1="4" x2="20" y1="6" y2="6"/>
@@ -94,16 +93,16 @@ export const simpleTemplateDark = {
   </div>
 
   <!-- Mobile Menu (Initially Hidden) -->
-  <div class="lg:hidden absolute top-full left-0 right-0 bg-black shadow-lg hidden z-50 w-full" id="mobile-menu" role="menu" aria-label="Mobile navigation">
+  <div class="lg:hidden absolute top-full left-0 right-0 bg-black shadow-lg hidden z-50 w-full" id="mobile-menu">
     <div class="flex flex-col p-6 space-y-4">
-      <a href="#" class="text-white py-2" role="menuitem">For Candidates</a>
-      <a href="#" class="text-white py-2" role="menuitem">For Employees</a>
-      <a href="#" class="text-white py-2" role="menuitem">About</a>
-      <a href="#" class="text-white py-2" role="menuitem">Blog</a>
+      <a href="#" class="text-white py-2">For Candidates</a>
+      <a href="#" class="text-white py-2">For Employees</a>
+      <a href="#" class="text-white py-2">About</a>
+      <a href="#" class="text-white py-2">Blog</a>
       <!-- Auth Buttons (only visible in mobile menu) -->
       <div class="md:hidden flex flex-col gap-3 pt-4 border-t border-gray-100">
-        <a href="#" class="bg-orange-500  text-white px-4 py-2 rounded-lg hover:bg-orange-100 transition-colors text-center" role="button">Sign in</a>
-        <a href="#" class="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors text-center" role="button">
+        <a href="#" class="bg-orange-500  text-white px-4 py-2 rounded-lg hover:bg-orange-100 transition-colors text-center">Sign in</a>
+        <a href="#" class="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors text-center">
           Start Hiring
         </a>
       </div>
@@ -124,17 +123,17 @@ export const simpleTemplateDark = {
       <h1 class="text-6xl leading-[1.1] font-bold mb-6 text-white">Hiring process made simple</h1>
       <p class="text-xl text-white mb-8">All-in-one recruiting platform that helps you hire the best candidate your mission needs.</p>
       <div class="flex items-center gap-6">
-        <a href="#" class="bg-[#F97316] text-white px-8 py-4 bg-orange-500 rounded-lg hover:bg-orange-600 transition-colors font-medium" role="button">
+        <a href="#" class="bg-[#F97316] text-white px-8 py-4 bg-orange-500 rounded-lg hover:bg-orange-600 transition-colors font-medium">
           Start Hiring
         </a>
-        <a href="#" class="text-[#F97316] font-medium text-orange-600 transition-colors" role="link">
+        <a href="#" class="text-[#F97316] font-medium text-orange-600 transition-colors">
           How it works
         </a>
       </div>
     </div>
     <div class="w-full lg:w-1/2">
       <div class="bg-gray-900 rounded-2xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.12)] h-[480px]">
-        <img src="hero-image.svg" alt="Hiring Platform" class="w-full h-auto template-image template-img-noremove" data-gjs-type="template-img-noremove">
+        <img src="hero-image.svg" alt="Hiring Platform" class="w-full h-auto template-image">
       </div>
     </div>
   </div>
@@ -153,7 +152,7 @@ export const simpleTemplateDark = {
       <div class="bg-black p-8 rounded-1xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-white mb-8">Headline</h3>
         <div class="text-[#F97316]">
-        <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+        <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
         </div>
       </div>
 
@@ -161,7 +160,7 @@ export const simpleTemplateDark = {
       <div class="bg-black p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-white mb-8">Headline</h3>
         <div class="text-[#F97316]">
-        <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+        <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
         </div>
       </div>
 
@@ -169,7 +168,7 @@ export const simpleTemplateDark = {
       <div class="bg-black p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-white mb-8">Headline</h3>
         <div class="text-[#F97316]">
-        <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+        <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
         </div>
       </div>
 
@@ -177,7 +176,7 @@ export const simpleTemplateDark = {
       <div class="bg-black p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-white mb-8">Headline</h3>
         <div class="text-[#F97316]">
-        <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+        <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
         </div>
       </div>
 
@@ -185,7 +184,7 @@ export const simpleTemplateDark = {
       <div class="bg-black p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-white mb-8">Headline</h3>
         <div class="text-[#F97316]">
-        <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+        <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
         </div>
       </div>
 
@@ -193,21 +192,21 @@ export const simpleTemplateDark = {
       <div class="bg-black p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-white mb-8">Headline</h3>
         <div class="text-[#F97316]">
-        <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+        <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
         </div>
       </div>
 
       <!-- Feature Card 7 -->
       <div class="bg-black p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-white mb-8">Headline</h3>
-        <div class="text-[#F97316]"><img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+        <div class="text-[#F97316]"><img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
         </div>
       </div>
 
       <!-- Feature Card 8 -->
       <div class="bg-black p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-white mb-8">Headline</h3>
-        <div class="text-[#F97316]"><img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+        <div class="text-[#F97316]"><img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" /> <!-- Added image -->
         </div>
       </div>
     </div>
@@ -267,14 +266,14 @@ export const simpleTemplateDark = {
     <p class="cta-text text-lg mb-8 opacity-90">
       Keep track of the progress and complete tasks without procrastinating. Stay on track and complete on time!
     </p>
-    <a href="#" class="cta-button inline-block bg-white text-orange-500 px-8 py-4 rounded-md font-medium hover:-translate-y-1 transition-transform" role="button">
+    <a href="#" class="cta-button inline-block bg-white text-orange-500 px-8 py-4 rounded-md font-medium hover:-translate-y-1 transition-transform">
       Download Now
     </a>
   </div>
 
   <!-- CTA Image -->
   <div class="cta-image bg-orange-600 p-16 flex-1 min-w-[300px] flex items-center justify-center">
-    <img src="phone-outline.svg" alt="Mobile App" class="cta-phone max-w-full h-auto template-image template-img-noremove" data-gjs-type="template-img-noremove">
+    <img src="phone-outline.svg" alt="Mobile App" class="cta-phone max-w-full h-auto template-image">
   </div>
 </section>
 
@@ -310,10 +309,10 @@ export const simpleTemplateDark = {
  <!-- Desktop arrows (hidden on mobile) -->
 
 <div class="absolute inset-y-0 left-0 right-0 flex items-center justify-between hidden sm:flex">
-  <button class="ml-4 w-12 h-12 rounded-full bg-black text-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md" role="button" aria-label="Previous testimonial">
+  <button class="ml-4 w-12 h-12 rounded-full bg-black text-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
       ←
   </button>
-  <button class="mr-4 w-12 h-12 rounded-full bg-black text-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md" role="button" aria-label="Next testimonial">
+  <button class="mr-4 w-12 h-12 rounded-full bg-black text-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
       →
   </button>
 </div>
@@ -321,10 +320,10 @@ export const simpleTemplateDark = {
  <!-- Mobile arrows (shown only on mobile, positioned at bottom) -->
 
 <div class="sm:hidden flex justify-center gap-4 mt-8">
-  <button class="ml-4 w-12 h-12 rounded-full bg-black text-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md" role="button" aria-label="Previous testimonial">
+  <button class="ml-4 w-12 h-12 rounded-full bg-black text-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
       ←
   </button>
-  <button class="mr-4 w-12 h-12 rounded-full bg-black text-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md" role="button" aria-label="Next testimonial">
+  <button class="mr-4 w-12 h-12 rounded-full bg-black text-white border border-gray-100 shadow-sm flex items-center justify-center hover:-translate-y-1 transition-all hover:shadow-md">
       →
   </button>
 </div>
@@ -374,7 +373,7 @@ export const simpleTemplateDark = {
           <span class="text-4xl font-bold text-white">$399</span>
         </div>
         <div class="w-1/4 text-right">
-          <a href="#" class="inline-block bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform" role="button">
+          <a href="#" class="inline-block bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform">
             Get Started →
           </a>
         </div>
@@ -402,7 +401,7 @@ export const simpleTemplateDark = {
           <span class="text-4xl font-bold text-white">$799</span>
         </div>
         <div class="w-1/4 text-right">
-          <a href="#" class="inline-block bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform" role="button">
+          <a href="#" class="inline-block bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform">
             Get Started →
           </a>
         </div>
@@ -430,7 +429,7 @@ export const simpleTemplateDark = {
           <span class="text-4xl font-bold text-white">$1,999</span>
         </div>
         <div class="w-1/4 text-right">
-          <a href="#" class="inline-block bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform" role="button">
+          <a href="#" class="inline-block bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform">
             Get Started →
           </a>
         </div>
@@ -454,7 +453,7 @@ export const simpleTemplateDark = {
           </li>
         </ul>
         <div class="text-4xl font-bold text-white  mb-6">$399</div>
-        <a href="#" class="block text-center bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform" role="button">
+        <a href="#" class="block text-center bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform">
           Get Started →
         </a>
       </div>
@@ -474,7 +473,7 @@ export const simpleTemplateDark = {
           </li>
         </ul>
         <div class="text-4xl font-bold text-white mb-6">$799</div>
-        <a href="#" class="block text-center bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform" role="button">
+        <a href="#" class="block text-center bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform">
           Get Started →
         </a>
       </div>
@@ -494,7 +493,7 @@ export const simpleTemplateDark = {
           </li>
         </ul>
         <div class="text-4xl font-bold text-white mb-6">$1,999</div>
-        <a href="#" class="block text-center bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform" role="button">
+        <a href="#" class="block text-center bg-orange-500 text-white px-6 py-3 rounded-lg hover:-translate-y-1 transition-transform">
           Get Started →
         </a>
       </div>
@@ -585,7 +584,7 @@ export const simpleTemplateDark = {
       <p class="waitlist-subtitle text-lg lg:text-xl mb-8 opacity-90">
         Be the first to experience the future of hiring
       </p>
-      <a href="#" class="waitlist-button bg-white text-orange-500 py-4 px-8 rounded-lg font-medium transition-transform hover:-translate-y-1" role="button">
+      <a href="#" class="waitlist-button bg-white text-orange-500 py-4 px-8 rounded-lg font-medium transition-transform hover:-translate-y-1">
         Join the waitlist
       </a>
     </div>
@@ -609,8 +608,9 @@ export const simpleTemplateDark = {
     <div class="flex justify-between mb-24">
       <!-- Logo Section -->
       <div class="flex items-start">
-        <a href="#" class="flex items-center gap-2" aria-label="Home">
-          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/waltzmain_business_dark.svg" alt="Waltz AI" class="h-10 w-auto template-image">
+        <a href="#" class="flex items-center gap-2">
+          <img src="./Logo1.svg" alt="Waltz AI" class="h-10 w-auto template-image">
+          <span class="text-xl font-semibold">Waltz AI</span>
         </a>
       </div>
 
@@ -620,11 +620,11 @@ export const simpleTemplateDark = {
         <div class="flex flex-col gap-4">
           <h3 class="text-xl font-semibold mb-4">Product</h3>
           <div class="flex flex-col gap-3">
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Overview</a>
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Features</a>
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Tutorials</a>
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Pricing</a>
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Releases</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Overview</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Features</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Tutorials</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Pricing</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Releases</a>
           </div>
         </div>
 
@@ -632,11 +632,11 @@ export const simpleTemplateDark = {
         <div class="flex flex-col gap-4">
           <h3 class="text-xl font-semibold mb-4">Company</h3>
           <div class="flex flex-col gap-3">
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">About</a>
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Press</a>
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Careers</a>
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Contact</a>
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Partners</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">About</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Press</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Careers</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Contact</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Partners</a>
           </div>
         </div>
 
@@ -644,11 +644,11 @@ export const simpleTemplateDark = {
         <div class="flex flex-col gap-4">
           <h3 class="text-xl font-semibold mb-4">Support</h3>
           <div class="flex flex-col gap-3">
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Help Center</a>
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Terms of service</a>
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Legal</a>
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Privacy Policy</a>
-            <a href="#" class="text-gray-400 hover:text-white transition-colors" role="menuitem">Status</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Help Center</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Terms of service</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Legal</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">Status</a>
           </div>
         </div>
       </div>
@@ -661,23 +661,23 @@ export const simpleTemplateDark = {
       </div>
       <!-- Social Links -->
       <div class="flex items-center gap-6">
-       <a href="#" class="text-gray-400 hover:text-white transition-colors cursor-pointer" data-gjs-type="link" data-gjs-draggable="false" role="link">
-          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" data-gjs-selectable="false">
+        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12c0-5.523-4.477-10-10-10z"/>
           </svg>
         </a>
-        <a href="#" class="text-gray-400 hover:text-white transition-colors cursor-pointer" data-gjs-type="link" data-gjs-draggable="false" role="link">
-          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" data-gjs-selectable="false">
+        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
             <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"/>
           </svg>
         </a>
-        <a href="#" class="text-gray-400 hover:text-white transition-colors cursor-pointer" data-gjs-type="link" data-gjs-draggable="false" role="link">
-          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" data-gjs-selectable="false">
+        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
           </svg>
         </a>
-        <a href="#" class="text-gray-400 hover:text-white transition-colors cursor-pointer" data-gjs-type="link" data-gjs-draggable="false" role="link">
-          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" data-gjs-selectable="false">
+        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
             <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
           </svg>
         </a>
@@ -689,8 +689,9 @@ export const simpleTemplateDark = {
   <div class="lg:hidden max-w-3xl mx-auto">
     <!-- Logo Section -->
     <div class="mb-12 md:mb-10 sm:mb-8">
-      <a href="#" class="flex items-center gap-2" aria-label="Home">
-        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/waltzmain_business_dark.svg" alt="Waltz AI" class="h-8 w-auto template-image">
+      <a href="#" class="flex items-center gap-2">
+        <img src="./Logo1.svg" alt="Waltz AI" class="h-8 w-auto template-image">
+        <span class="text-lg font-semibold">Waltz AI</span>
       </a>
     </div>
 
@@ -700,11 +701,11 @@ export const simpleTemplateDark = {
       <div class="flex flex-col gap-4 sm:gap-2">
         <h3 class="text-lg font-semibold mb-4 sm:mb-2">Product</h3>
         <div class="flex flex-col gap-3 sm:gap-2">
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Overview</a>
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Features</a>
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Tutorials</a>
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Pricing</a>
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Releases</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Overview</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Features</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Tutorials</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Pricing</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Releases</a>
         </div>
       </div>
 
@@ -712,11 +713,11 @@ export const simpleTemplateDark = {
       <div class="flex flex-col gap-4 sm:gap-2">
         <h3 class="text-lg font-semibold mb-4 sm:mb-2">Company</h3>
         <div class="flex flex-col gap-3 sm:gap-2">
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">About</a>
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Press</a>
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Careers</a>
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Contact</a>
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Partners</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">About</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Press</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Careers</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Contact</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Partners</a>
         </div>
       </div>
 
@@ -724,11 +725,11 @@ export const simpleTemplateDark = {
       <div class="flex flex-col gap-4 sm:gap-2">
         <h3 class="text-lg font-semibold mb-4 sm:mb-2">Support</h3>
         <div class="flex flex-col gap-3 sm:gap-2">
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Help Center</a>
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Terms of service</a>
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Legal</a>
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Privacy Policy</a>
-          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm" role="menuitem">Status</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Help Center</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Terms of service</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Legal</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Privacy Policy</a>
+          <a href="#" class="text-gray-400 hover:text-white transition-colors text-sm">Status</a>
         </div>
       </div>
     </div>
@@ -740,23 +741,23 @@ export const simpleTemplateDark = {
       </div>
       <!-- Social Links -->
       <div class="flex items-center gap-4">
-               <a href="#" class="text-gray-400 hover:text-white transition-colors cursor-pointer" data-gjs-type="link" data-gjs-draggable="false" role="link">
-          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" data-gjs-selectable="false">
+        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12c0-5.523-4.477-10-10-10z"/>
           </svg>
         </a>
-        <a href="#" class="text-gray-400 hover:text-white transition-colors cursor-pointer" data-gjs-type="link" data-gjs-draggable="false" role="link">
-          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" data-gjs-selectable="false">
+        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"/>
           </svg>
         </a>
-        <a href="#" class="text-gray-400 hover:text-white transition-colors cursor-pointer" data-gjs-type="link" data-gjs-draggable="false" role="link">
-          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" data-gjs-selectable="false">
-            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
           </svg>
         </a>
-        <a href="#" class="text-gray-400 hover:text-white transition-colors cursor-pointer" data-gjs-type="link" data-gjs-draggable="false" role="link">
-          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" data-gjs-selectable="false">
+        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
           </svg>
         </a>

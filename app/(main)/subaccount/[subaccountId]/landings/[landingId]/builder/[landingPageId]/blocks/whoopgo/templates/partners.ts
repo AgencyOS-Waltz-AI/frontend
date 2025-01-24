@@ -12,14 +12,14 @@ export const partnerTemplate: WhoopGoTemplate = {
   content: `
 
    <head>
-    <title attribute-for-section="true" >Whoop Go</title>
-    <meta attribute-for-section="true" name="description" content="Stay connected worldwide with Whoop Go's international SIM service. Enjoy seamless mobile data in multiple countries with affordable plans and reliable coverage. Travel smarter with Whoop Go!">
-    <link attribute-for-section="true" rel="icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%20180.png?v=1" type="image/png">
-<link  attribute-for-section="true" rel="apple-touch-icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%20180.png?v=1">
+    <title>Whoop Go</title>
+    <meta name="description" content="Stay connected worldwide with Whoop Go's international SIM service. Enjoy seamless mobile data in multiple countries with affordable plans and reliable coverage. Travel smarter with Whoop Go!">
+    <link rel="icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%20180.png?v=1" type="image/png">
+<link rel="apple-touch-icon" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/FAv%20180.png?v=1">
 
   </head>
     <!-- Navigation with Modal Menu -->
-    <nav class="w-full bg-white border-b border-gray-100" data-section-name="whoopgo-partners-nav" >
+    <nav class="w-full bg-white border-b border-gray-100">
         <div class="mx-auto px-4 md:px-12 lg:px-14">
             <!-- Hidden checkbox for toggle -->
             <input type="checkbox" id="nav-toggle" class="hidden peer">
@@ -34,32 +34,25 @@ export const partnerTemplate: WhoopGoTemplate = {
 
                 <!-- Logo -->     
                 <a href="https://www.whoopgo.com/" class="flex-shrink-0 lg:flex-shrink mx-auto lg:mx-0">
-                  <!-- Desktop version -->
-                  <img 
-                    src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg"
-                    alt="Whoop Go"
-                    class="hidden lg:block w-44 h-14 template-image"
-                    data-gjs-type="image"
-                    draggable="true"
-                  />
-                  
-                  <!-- Tablet version -->
-                  <img 
-                    src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg"
-                    alt="Whoop Go"
-                    class="hidden md:block lg:hidden w-44 h-14 template-image"
-                    data-gjs-type="image"
-                    draggable="true"
-                  />
-                  
-                  <!-- Mobile version -->
-                  <img 
-                    src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg"
-                    alt="Whoop Go"
-                    class="block md:hidden w-28 h-8 template-image"
-                    data-gjs-type="image"
-                    draggable="true"
-                  />
+                    <picture>
+                        <!-- Desktop version -->
+                        <source 
+                            srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg"
+                            media="(min-width: 1024px)"
+                            class="w-44 h-14 template-image"
+                        >
+                        <!-- Tablet and Mobile version -->
+                        <source 
+                            srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg"
+                            media="(min-width: 0px)"
+                            class="w-28 h-8 template-image"
+                        >
+                        <img 
+                            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-logo-HR.svg"
+                            alt="Whoop Go"
+                            class="w-28 h-8 md:w-44 md:h-14 template-image"
+                        >
+                    </picture>
                 </a>
 
                 <!-- Desktop Navigation -->
@@ -155,8 +148,8 @@ export const partnerTemplate: WhoopGoTemplate = {
         </div>
     </nav>
 
-
-<section data-section-name="whoopgo-partners-connectivity" class="relative " style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/connectivity_partners.svg');  background-size: cover; background-position:center ; height:560px;">
+<!-- Connectivity for customers-->
+<section class="relative " style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/connectivity_partners.svg');  background-size: cover; background-position:center ; height:560px;">
 
 <div class="absolute inset-0 flex items-center">
   <div class="w-full ">
@@ -175,7 +168,7 @@ export const partnerTemplate: WhoopGoTemplate = {
 
 
 
-<section data-section-name="whoopgo-partners-section" class="lg:py-16 md:py-8 py-8" style="background:#E47543;">
+<section class="lg:py-16 md:py-8 py-8" style="background:#E47543;">
   <div class="container mx-auto lg:px-32 px-4">
     <p class="text-white text-center text-base md:text-2xl  mx-auto font-montserrat leading-relaxed" >
       Whoop Go! provides a white-label solution tailored to empower MVNOs to deliver their own branded roaming 
@@ -193,9 +186,9 @@ export const partnerTemplate: WhoopGoTemplate = {
 
 
       
+  <!-- Travel Esim-->
 
-
- <section data-section-name="whoopgo-partners-esim" class="relative " style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/Frame%2034%20(1).png?t=2025-01-14T14%3A55%3A04.459Z'); background-size: cover; background-position:center; height:560px;">
+ <section class="relative " style="background-image: url('https://s3-alpha-sig.figma.com/img/6c0f/328a/dfa36987be4bff51ef54a6507486496b?Expires=1736726400&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=Estkk1oPTY6X8jwKos9~oo3O3Z5-MiRCXUgVahj~3-2FQvL5DJ1Jc8YHy2CFa~Kbcvmnz8~WXbhXauxB5zCfXJZMK74egH-mC4BSKBM71erxb5rjPHOSh~TQTZGV7hbGS58xyjxWf9siu~-RAmmlZG8wf5iPLjEz7sDEi5huVLbmaux7pxbzMGziPnsMmm0wysv7IaYe1huWDObKIO~5ZGeVN6hiAHewTZ-c-R9GJwcQYMEhBiP-6-sm4V-UrHEQ6z5s9WPd3G8dpkol~unJh0MLFuG92UtqNPCMW4QeIBRZsMqCe5bHWoINCJyab~V2hDvYL~ebJdI7ggX4oGSk~Q__'); background-size: cover; background-position:center; height:560px;">
 
   <!-- Orange Banner with Text -->
   <div class="absolute inset-0 flex items-center">
@@ -223,8 +216,8 @@ export const partnerTemplate: WhoopGoTemplate = {
      
  
 
-
-<section data-section-name="whoopgo-partners-easysection" class="grid grid-cols-1 lg:grid-cols-2 gap-8 py-0">
+<!-- Partnership Made Easy Section -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-8 py-0">
   <!-- Left content -->
   <div class=" md:mt-16 p-6 space-y-8 order-2 md:order-1">
     <h2 class="text-2xl lg:text-5xl font-montserrat font-bold" >
@@ -325,9 +318,9 @@ export const partnerTemplate: WhoopGoTemplate = {
 
 
 
+<!-- By 2025-->
 
-
-<section data-section-name="whoopgo-partners-by2025" class="relative bg-cover" style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/partners_bgs1.png');background-size: cover; background-position:center ; height:560px;">
+<section class="relative bg-cover" style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/partners_bgs1.png');background-size: cover; background-position:center ; height:560px;">
 
 <!-- blue Banner with Text -->
 <div class="absolute inset-0 flex items-center">
@@ -349,10 +342,10 @@ export const partnerTemplate: WhoopGoTemplate = {
 
 
 
+<!-- 3 cards -->
 
 
-
-<section data-section-name="whoopgo-partners-cards" class="py-20" style="background: #3376B7;">
+<section class="py-20" style="background: #3376B7;">
   <div class="container mx-auto px-4">
   
 
@@ -432,9 +425,9 @@ export const partnerTemplate: WhoopGoTemplate = {
 
 
 
+ <!-- #1 Reason-->
 
-
-<section data-section-name="whoopgo-partners-reason" class="relative bg-cover " style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/partners_bgs2.png'); background-size: cover; background-position:center ; height:560px;">
+<section class="relative bg-cover " style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/partners_bgs2.png'); background-size: cover; background-position:center ; height:560px;">
 
 <!-- blue Banner with Text -->
 <div class="absolute inset-0 flex items-center">
@@ -452,14 +445,14 @@ export const partnerTemplate: WhoopGoTemplate = {
 
 
 
+<!-- Data for Every Destination Section  SHOULD BE PASTED HERE ONCE DONE-->
+
+
+<!-- Data for Every Destination Section -->
 
 
 
-
-
-
-
-<section data-section-name="whoopgo-partners-dataforeverydestination" class="grid grid-cols-1 lg:grid-cols-2 w-full">
+<section class="grid grid-cols-1 lg:grid-cols-2 w-full">
 
   <div class="lg:p-20 p-5 md:p-10 flex items-center justify-center" style="background-color:rgba(238, 240, 237, 1);">
     <h2 class="md:text-4xl lg:text-5xl text-2xl font-extrabold font-montserrat">
@@ -471,58 +464,44 @@ export const partnerTemplate: WhoopGoTemplate = {
 
 
   <div class="lg:p-20 md:p-10 p-6" style="background-color:rgba(50, 118, 182, 1);">
-    <form class="space-y-6" 
-          role="form" 
-          aria-label="Partner contact form"
-          type="Contact_Us" 
-          name="partner contact us">
-      
+    <form class="space-y-6" type="contact" name="partner contact us" >
+     
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <input 
-          name="first_name"
+        name="first_name"
           type="text" 
           placeholder="First Name" 
-          aria-label="First Name"
-          required
           class="w-full px-4 py-3 rounded-lg bg-white text-gray-700"
         />
         <input
-          name="last_name" 
+        name="last_name" 
           type="text" 
           placeholder="Last Name" 
-          aria-label="Last Name"
-          required
           class="w-full px-4 py-3 rounded-lg bg-white text-gray-700"
         />
       </div>
 
      
       <input 
-        name="company_name"
+      name="company_name"
         type="text" 
         placeholder="Company name" 
-        aria-label="Company name"
-        required
         class="w-full px-4 py-3 rounded-lg bg-white text-gray-700"
       />
 
      
       <input 
-        name="email"
+      name="email"
         type="email" 
         placeholder="Email" 
-        aria-label="Email address"
-        required
         class="w-full px-4 py-3 rounded-lg bg-white text-gray-700"
       />
 
     
       <input 
-        name="phone_number"
+      name="phone_number"
         type="tel" 
         placeholder="Phone Number" 
-        aria-label="Phone number"
-        required
         class="w-full px-4 py-3 rounded-lg bg-white text-gray-700"
       />
 
@@ -530,7 +509,6 @@ export const partnerTemplate: WhoopGoTemplate = {
       <button 
         type="submit" 
         class="w-full py-3 px-4 rounded-full text-white text-xl"
-        aria-label="Submit contact form"
         style="background-color: #E16D38;"
       >
         Let's Talk
@@ -540,7 +518,7 @@ export const partnerTemplate: WhoopGoTemplate = {
 </section>
 
 
-<footer data-section-name="whoopgo-partners-footer" class="px-4 pt-9 pb-7 md:px-8 md:pt-9 md:pb-11 lg:py-10 lg:ps-14 lg:pe-0">
+<footer class="px-4 pt-9 pb-7 md:px-8 md:pt-9 md:pb-11 lg:py-10 lg:ps-14 lg:pe-0">
         <div class="flex flex-row justify-start gap-x-4 md:gap-x-5 lg:gap-x-6">
             <!-- Left Column: Logo and Payment Methods -->
             <div class="flex flex-col h-full justify-between gap-y-16">

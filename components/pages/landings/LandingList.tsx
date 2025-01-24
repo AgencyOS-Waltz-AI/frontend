@@ -106,7 +106,7 @@ export default function LandingList({
         )
 
         if (newLanding) {
-          setlandings(landings => [newLanding, ...landings])
+          setlandings(landings => [...landings, newLanding])
         }
       }
     } catch (err) {
@@ -136,7 +136,10 @@ export default function LandingList({
           dialogInfo?.landingPageId || ''
         )
         if (duplicateLanding) {
-          setlandings(landings => [{ ...duplicateLanding }, ...landings])
+          setlandings(landings => [
+            ...landings,
+            { ...duplicateLanding, subAccountId: duplicateLanding.subAccountId }
+          ])
         }
       }
     }),

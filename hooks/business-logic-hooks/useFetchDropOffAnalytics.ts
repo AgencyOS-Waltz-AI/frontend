@@ -1,9 +1,5 @@
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import {
-  fetchAnalytics,
-  getAllLandings,
-  getAllPagesForLandings
-} from '@/lib/queries'
+import { fetchAnalytics, getAllLandings } from '@/lib/queries'
 import {
   getClickStreamVisitDetails,
   getDropOffAnalysis,
@@ -45,11 +41,9 @@ const useFetchDropOffAnalytics = () => {
   }, [supabase.auth])
 
   async function fetchDropOffAnalysis() {
-    const pages = await getAllPagesForLandings(selectedLandingPageId)
-    const funnel_id = (pages && pages.length > 0 && pages[0].funnelId) || 0
     const response = await getDropOffAnalysis({
-      site_id: selectedLandingPage?.siteId || -1,
-      funnel_id: funnel_id === -1 ? 0 : funnel_id,
+      site_id: 2,
+      funnel_id: 183,
       period: 'last 7 days',
       device_type: 'desktop',
       traffic_source: '',
