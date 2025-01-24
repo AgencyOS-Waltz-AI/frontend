@@ -1,12 +1,12 @@
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import {
   fetchAnalytics,
-  getAllLandings,
-  getAllPagesForLandings
+  getAllLandings
+  // getAllPagesForLandings
 } from '@/lib/queries'
 import {
   getClickStreamVisitDetails,
-  getDropOffAnalysis,
+  // getDropOffAnalysis,
   getDropOffAnalysisByTrafficType,
   getDropOffAnalysisByVisitorType,
   getDropOffOverTime,
@@ -44,30 +44,30 @@ const useFetchDropOffAnalytics = () => {
     analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
   }, [supabase.auth])
 
-  async function fetchDropOffAnalysis() {
-    const pages = await getAllPagesForLandings(selectedLandingPageId)
-    const funnel_id = (pages && pages.length > 0 && pages[0].funnelId) || 0
-    const response = await getDropOffAnalysis({
-      site_id: selectedLandingPage?.siteId || -1,
-      funnel_id: funnel_id === -1 ? 0 : funnel_id,
-      period: 'last 7 days',
-      device_type: 'desktop',
-      traffic_source: '',
-      user_segment: '',
-      kpi: ''
-    })
-    if (response !== null) {
-      analyticsDispatch({
-        type: 'SET_DROP_OFF_ANALYSIS_DATA',
-        payload: response
-      })
-    } else {
-      analyticsDispatch({
-        type: 'SET_DROP_OFF_ANALYSIS_DATA',
-        payload: []
-      })
-    }
-  }
+  // async function fetchDropOffAnalysis() {
+  //   const pages = await getAllPagesForLandings(selectedLandingPageId)
+  //   const funnel_id = (pages && pages.length > 0 && pages[0].funnelId) || 0
+  //   const response = await getDropOffAnalysis({
+  //     site_id: selectedLandingPage?.siteId || -1,
+  //     funnel_id: funnel_id === -1 ? 0 : funnel_id,
+  //     period: 'last 7 days',
+  //     device_type: 'desktop',
+  //     traffic_source: '',
+  //     user_segment: '',
+  //     kpi: ''
+  //   })
+  //   if (response !== null) {
+  //     analyticsDispatch({
+  //       type: 'SET_DROP_OFF_ANALYSIS_DATA',
+  //       payload: response
+  //     })
+  //   } else {
+  //     analyticsDispatch({
+  //       type: 'SET_DROP_OFF_ANALYSIS_DATA',
+  //       payload: []
+  //     })
+  //   }
+  // }
   async function fetchDropOffAnalysisByTrafficType() {
     const response = await getDropOffAnalysisByTrafficType({
       site_id: selectedLandingPage?.siteId || -1,
@@ -265,11 +265,11 @@ const useFetchDropOffAnalytics = () => {
     }
   }, [selectedLandingPageId])
 
-  useEffect(() => {
-    if (selectedLandingPageId) {
-      fetchDropOffAnalysis()
-    }
-  }, [analytics.dropDownAnalysis.filters, selectedLandingPageId])
+  // useEffect(() => {
+  //   if (selectedLandingPageId) {
+  //     fetchDropOffAnalysis()
+  //   }
+  // }, [analytics.dropDownAnalysis.filters, selectedLandingPageId])
 
   useEffect(() => {
     if (selectedLandingPageId) {
