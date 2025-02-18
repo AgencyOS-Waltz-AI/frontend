@@ -87,6 +87,8 @@ jobs:
           NEXT_PUBLIC_BACKEND_API_URL: ${{ vars.NEXT_PUBLIC_BACKEND_API_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           NEXT_PUBLIC_DOMAIN: ${{ vars.NEXT_PUBLIC_DOMAIN }}
+          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
+
         run: |
           echo "Building the Docker image..."
           IMAGE_TAG=${{ github.sha }}
@@ -102,6 +104,7 @@ jobs:
             --build-arg NEXT_PUBLIC_MATOMO_API_URL=$NEXT_PUBLIC_MATOMO_API_URL \
             --build-arg SUPABASE_SECRET_KEY=$SUPABASE_SECRET_KEY \
             --build-arg NEXT_PUBLIC_DOMAIN=$NEXT_PUBLIC_DOMAIN \
+            --build-arg NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY \
             --build-arg NEXT_PUBLIC_BACKEND_API_URL=$NEXT_PUBLIC_BACKEND_API_URL .
 
       # Tag Docker images
