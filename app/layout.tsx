@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import React from 'react'
 import { Toaster } from '@/components/ui/toaster'
+import UrlChecker from '@/components/shared/UrlChecker'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -22,8 +23,9 @@ export default function RootLayout({
         <link rel='icon' href='/favicon.ico' sizes='any' />
       </head>
       <body className={`${inter.className} antialiased`}>
-        <main className='h-full'>{children}</main>
+        <main className='min-h-screen'>{children}</main>
         <Toaster />
+        <UrlChecker />
       </body>
     </html>
   )

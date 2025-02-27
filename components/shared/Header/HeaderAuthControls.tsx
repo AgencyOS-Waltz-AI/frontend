@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import Button from '@/components/ui/Button'
 import { Bell, Search, ChevronDown } from 'lucide-react'
 import Link from 'next/link'
 import { signOut } from '@/app/(main)/agency/(auth)/actions'
@@ -66,16 +65,12 @@ const HeaderAuthControls = ({ user }: { user: User }) => {
         </DropdownMenuTrigger>
 
         <DropdownMenuContent className='mt-1 w-48 rounded-md border border-gray-200 bg-white shadow-lg'>
-          <DropdownMenuItem className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100'>
-            <Button
-              onClick={handleSignOut}
-              variant={'clear'}
-              size={'clear'}
-              className='w-max'
-              disabled={isLoggingOut}
-            >
-              Sign out
-            </Button>
+          <DropdownMenuItem 
+            className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100'
+            onClick={handleSignOut}
+            disabled={isLoggingOut}
+          >
+            Sign out
           </DropdownMenuItem>
           <DropdownMenuItem className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100'>
             <Link href={'/profile'} className='flex w-max items-center gap-2'>

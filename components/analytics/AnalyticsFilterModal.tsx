@@ -16,6 +16,7 @@ import {
   trafficSourcesFields,
   userSegmentsFields
 } from '@/utils/constants'
+import { FixedSizeList as List, ListChildComponentProps } from 'react-window'
 
 export interface IDialogFilterState {
   device_type: device_type
@@ -36,6 +37,17 @@ interface IAnalyticsFilterModal {
   isSpeedPerformanceFilter?: boolean
   analyticsType?: string
   isDropOffAnalysisFilter?: boolean
+  locationData?: {
+    loading: boolean
+    states: ILocation[]
+    cities: ILocation[]
+    countries: ILocation[]
+  }
+}
+
+interface ILocation {
+  name: string
+  code: string
 }
 
 const AnalyticsFilterModal = ({
@@ -47,9 +59,16 @@ const AnalyticsFilterModal = ({
   isUserBehaviourFilter,
   isSpeedPerformanceFilter,
   analyticsType,
-  isDropOffAnalysisFilter
+  isDropOffAnalysisFilter,
+  locationData
 }: IAnalyticsFilterModal) => {
   const [search, setSearch] = useState<string>('')
+  const locationData_ = locationData
+    ? locationData
+    : { loading: false, states: [], cities: [], countries: [] }
+
+  const { loading, states, cities, countries } = locationData_
+
   const [dialogFilters, setDialogFilters] = useState<IDialogFilterState>({
     device_type: device_type.desktop,
     user_segment: '',
@@ -61,7 +80,7 @@ const AnalyticsFilterModal = ({
   })
 
   const [locationType, setLocationType] = useState<
-    'country' | 'state' | 'city' | ''
+    'country' | 'state' | 'city' | '' | 'continent'
   >('')
   const [locations, setLocations] = useState<{
     country: string
@@ -225,10 +244,10 @@ const AnalyticsFilterModal = ({
                 }
                 value={
                   dialogFilters[
-                  customField.key as keyof Omit<
-                    IDialogFilterState,
-                    'locations' | 'location_type'
-                  >
+                    customField.key as keyof Omit<
+                      IDialogFilterState,
+                      'locations' | 'location_type'
+                    >
                   ]
                 }
               >
@@ -246,73 +265,202 @@ const AnalyticsFilterModal = ({
             </div>
           ))}
 
-          {!isClickStreamFilter && !isDropOffAnalysisFilter && (
+          {!isClickStreamFilter &&
+            !isDropOffAnalysisFilter &&
+            !isSpeedPerformanceFilter && (
+              <>
+                <div className='mb-4 space-y-2'>
+                  <label className='text-sm text-gray-600'>
+                    Location(Country)
+                  </label>
+                  <Select
+                    value={locations.country}
+                    onValueChange={value => {
+                      setLocationType('country')
+                      setLocations(locations => ({
+                        ...locations,
+                        country: value
+                      }))
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder='Select country' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value='germany'>Germany</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className='mb-4 space-y-2'>
+                  <label className='text-sm text-gray-600'>
+                    Location(State)
+                  </label>
+                  <Select
+                    value={locations.state}
+                    disabled={!locations.country}
+                    onValueChange={value => {
+                      setLocationType('state')
+                      setLocations(locations => ({
+                        ...locations,
+                        state: value
+                      }))
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder='Select state' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value='growtsia'>growtsia</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className='mb-4 space-y-2'>
+                  <label className='text-sm text-gray-600'>
+                    Location(City)
+                  </label>
+                  <Select
+                    value={locations.city}
+                    disabled={!locations.state}
+                    onValueChange={value => {
+                      setLocationType('city')
+                      setLocations(locations => ({
+                        ...locations,
+                        city: value
+                      }))
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder='Select city' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value='gletsy-heeg'>gletsy-heeg</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </>
+            )}
+          {isSpeedPerformanceFilter && (
             <>
               <div className='mb-4 space-y-2'>
                 <label className='text-sm text-gray-600'>
-                  Location(Country)
+                  Select Location Type
                 </label>
                 <Select
-                  value={locations.country}
-                  onValueChange={value => {
-                    setLocationType('country')
-                    setLocations(locations => ({
-                      ...locations,
-                      country: value
-                    }))
+                  value={locationType}
+                  onValueChange={(
+                    value: 'country' | 'state' | 'city' | '' | 'continent'
+                  ) => {
+                    setLocationType(value)
+                    setLocations({
+                      city: '',
+                      country: '',
+                      state: ''
+                    })
                   }}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder='Select country' />
+                    <SelectValue placeholder='Select Location Type' />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value='germany'>Germany</SelectItem>
+                    <SelectItem value='country'>Country</SelectItem>
+                    <SelectItem value='state'>State</SelectItem>
+                    <SelectItem value='city'>City</SelectItem>
+                    {/* <SelectItem value='continent'>Continents</SelectItem> */}
                   </SelectContent>
                 </Select>
-              </div>
+                {loading && <div>Loading...</div>}
+                {locationType && (
+                  <div className='mb-4 space-y-2'>
+                    <label className='text-sm text-gray-600'>
+                      Location(
+                      {locationType === 'continent' ? 'country' : locationType})
+                    </label>
+                    <Select
+                      value={
+                        locations[
+                          locationType === 'continent'
+                            ? 'country'
+                            : (locationType as 'country' | 'state' | 'city')
+                        ]
+                      }
+                      onValueChange={value => {
+                        setLocations(prev => {
+                          const typeKey =
+                            locationType === 'continent'
+                              ? 'country'
+                              : locationType
+                          const currentString =
+                            prev[typeKey as 'country' | 'state' | 'city'] || ''
 
-              <div className='mb-4 space-y-2'>
-                <label className='text-sm text-gray-600'>Location(State)</label>
-                <Select
-                  value={locations.state}
-                  disabled={!locations.country}
-                  onValueChange={value => {
-                    setLocationType('state')
-                    setLocations(locations => ({
-                      ...locations,
-                      state: value
-                    }))
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder='Select state' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value='growtsia'>growtsia</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+                          if (currentString.includes(value)) {
+                            const updatedString = currentString
+                              .split(', ')
+                              .filter(item => item !== value)
+                              .join(', ')
+                            return { ...prev, [typeKey]: updatedString }
+                          } else {
+                            const updatedString = currentString
+                              ? `${currentString}, ${value}`
+                              : value
+                            return { ...prev, [typeKey]: updatedString }
+                          }
+                        })
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue
+                          placeholder={`Select ${locationType === 'continent' ? 'Country' : locationType}`}
+                        >
+                          {locations[
+                            locationType === 'continent'
+                              ? 'country'
+                              : (locationType as 'country' | 'state' | 'city')
+                          ] ||
+                            `Select ${locationType === 'continent' ? 'Country' : locationType}`}
+                        </SelectValue>
+                      </SelectTrigger>
 
-              <div className='mb-4 space-y-2'>
-                <label className='text-sm text-gray-600'>Location(City)</label>
-                <Select
-                  value={locations.city}
-                  disabled={!locations.state}
-                  onValueChange={value => {
-                    setLocationType('city')
-                    setLocations(locations => ({
-                      ...locations,
-                      city: value
-                    }))
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder='Select city' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value='gletsy-heeg'>gletsy-heeg</SelectItem>
-                  </SelectContent>
-                </Select>
+                      <SelectContent>
+                        {locationType === 'country' ||
+                        locationType === 'continent' ? (
+                          countries?.map(item => (
+                            <SelectItem key={item.code} value={item?.name}>
+                              {item?.name}
+                            </SelectItem>
+                          ))
+                        ) : locationType === 'state' ||
+                          locationType === 'city' ? (
+                          <List
+                            height={300} // Adjust height as needed
+                            itemCount={
+                              locationType === 'state'
+                                ? states.length
+                                : cities.length
+                            }
+                            itemSize={35} // Adjust based on item height
+                            width='100%'
+                          >
+                            {({ index, style }: ListChildComponentProps) => {
+                              const item =
+                                locationType === 'state'
+                                  ? states[index]
+                                  : cities[index]
+                              return (
+                                <div style={style} key={item.code}>
+                                  <SelectItem value={item.name}>
+                                    {item.name}
+                                  </SelectItem>
+                                </div>
+                              )
+                            }}
+                          </List>
+                        ) : null}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
               </div>
             </>
           )}
@@ -378,10 +526,18 @@ const AnalyticsFilterModal = ({
                 ...(isClickStreamFilter
                   ? {}
                   : {
-                    kpi: dialogFilters.kpi,
-                    location_type: locationType,
-                    locations: Object.values(locations).filter(item => item)
-                  })
+                      kpi: dialogFilters.kpi,
+                      location_type: locationType,
+                      locations: isSpeedPerformanceFilter
+                        ? locationType
+                          ? locations[
+                              locationType === 'continent'
+                                ? 'country'
+                                : (locationType as 'country' | 'state' | 'city')
+                            ]?.split(', ')
+                          : []
+                        : Object.values(locations).filter(item => item)
+                    })
               }
 
               // Remove kpi and location fields for click stream
@@ -389,6 +545,10 @@ const AnalyticsFilterModal = ({
                 delete filters.kpi
                 delete filters.location_type
                 delete filters.locations
+              }
+              if (isSpeedPerformanceFilter) {
+                delete filters.kpi
+                delete filters.modeling_data_type
               }
 
               onApply(filters)

@@ -7,6 +7,7 @@ import { EyeOff, Mail } from 'lucide-react'
 import Link from 'next/link'
 import OTPForm from '../OTPForm'
 import { FieldValues } from 'react-hook-form'
+import AuthButtonsList from '../../../shared/AuthButtons/AuthButtonsList'
 
 interface ISigninFormProps {
   isOTPScreen: boolean
@@ -30,9 +31,9 @@ const SigninForm = ({ isOTPScreen, handleGoToOTP }: ISigninFormProps) => {
     >
       <FormInput
         type='email'
-        variant='black'
+        variant='primary'
         placeholder='Email'
-        label='EMAIL ADDRESS'
+        label='Email Address'
         id='signin-form-email'
         labelClassName='text-ui-black'
         icon={Mail}
@@ -42,9 +43,9 @@ const SigninForm = ({ isOTPScreen, handleGoToOTP }: ISigninFormProps) => {
       />
       <FormInput
         type='password'
-        variant='black'
+        variant='primary'
         placeholder='Password'
-        label='PASSWORD'
+        label='Enter password'
         wrapperClassName='mt-6'
         id='signin-form-password'
         labelClassName='text-ui-black'
@@ -53,22 +54,36 @@ const SigninForm = ({ isOTPScreen, handleGoToOTP }: ISigninFormProps) => {
         error={errors.password?.message}
         disabled={isLoading}
       />
-      <Link
-        href='/password-recovery'
-        className='float-end mt-2 text-sm font-medium text-ui-black hover:text-ui-gray'
-        type='button'
-      >
-        Forgot Password?
-      </Link>
+  <div className='w-full text-right mt-2'>
+  <Link
+      href="/agency/password-recovery"
+      className="text-[#2E6CFF] text-sm font-medium underline decoration-solid decoration-skip-ink-none underline-offset-auto"
+      type="button"
+    >
+      Forgot Password?
+    </Link>
+  </div>
       <Button
-        variant='black'
-        size='black'
+        variant='primary'
+        size='primary'
         className='mt-7 w-full'
         type='submit'
         disabled={isLoading}
       >
-        Sign in
+        Continue
       </Button>
+      
+    <AuthButtonsList/>
+
+    <div className='mt-4 text-left'>
+    <span className='text-gray-500 text-sm'>Don&apos;t have an account </span>
+    <Link 
+        href="/agency/signup" 
+        className='text-[#2E6CFF] text-sm font-medium underline decoration-solid decoration-skip-ink-none underline-offset-auto'
+      >
+        Sign Up
+    </Link>
+    </div>
     </form>
   )
 }

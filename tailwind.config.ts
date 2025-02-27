@@ -40,7 +40,12 @@ const config: Config = {
           lightGray: '#EFF3FC',
           semiGray: '#DBDFE8',
           blue: '#1746AE',
-          black: '#1E1E1E'
+          black: '#1E1E1E',
+          plainGrey: '#888888',
+          marine: '#3762D0',
+          plainBlue: '#2E6CFF',
+          cinnabar: '#EA4335',
+          solitude: '#EAF0FF'
         },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
@@ -126,6 +131,10 @@ const config: Config = {
       }
     },
     screens: {
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      xl: '1280px',
       '2xl': '1400px'
     }
   },

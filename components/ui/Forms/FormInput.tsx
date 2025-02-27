@@ -16,8 +16,11 @@ export interface IFormInputProps extends VariantProps<typeof inputStyles> {
   className?: string
   labelClassName?: string
   icon?: React.ElementType
+  iconClassName?: string
   error?: string | FieldErrors<FormData>
   disabled?: boolean
+  errorWrapperClassName?: string
+  isDummy?: boolean
 }
 
 const FormInput = React.forwardRef<HTMLInputElement, IFormInputProps>(
@@ -31,8 +34,11 @@ const FormInput = React.forwardRef<HTMLInputElement, IFormInputProps>(
       className,
       variant,
       icon: Icon,
+      iconClassName,
       error,
       disabled = false,
+      errorWrapperClassName,
+      isDummy = false,
       ...props
     },
     ref
@@ -50,36 +56,56 @@ const FormInput = React.forwardRef<HTMLInputElement, IFormInputProps>(
     return (
       <div className={cn('relative', wrapperClassName)}>
         {!!label && <Label text={label} className={labelClassName} />}
-        <input
-          id={id}
-          ref={ref}
-          placeholder={placeholder}
-          className={cn(
-            inputStyles({ variant }),
-            'w-full',
-            className,
-            disabled && 'cursor-not-allowed opacity-50'
-          )}
-          disabled={disabled}
-          {...props}
-          type={
-            isPasswordInput
-              ? isFieldVisible
-                ? 'text'
-                : 'password'
-              : props.type
-          }
-        />
+        {!isDummy ? (
+          <input
+            id={id}
+            ref={ref}
+            placeholder={placeholder}
+            className={cn(
+              inputStyles({ variant }),
+              'w-full',
+              className,
+              disabled && 'cursor-not-allowed opacity-50'
+            )}
+            disabled={disabled}
+            {...props}
+            type={
+              isPasswordInput
+                ? isFieldVisible
+                  ? 'text'
+                  : 'password'
+                : props.type
+            }
+          />
+        ) : (
+          <div
+            className={cn(
+              inputStyles({ variant }),
+              'w-full',
+              className,
+              'cursor-not-allowed opacity-50'
+            )}
+          >
+            {placeholder}
+          </div>
+        )}
         {Icon && (
           <Icon
             onClick={toggleFieldVisibility}
             className={cn(
-              'absolute right-4 top-[43px] text-ui-gray',
+              iconClassName
+                ? iconClassName
+                : 'absolute right-4 top-[43px] text-ui-gray',
               isPasswordInput && 'cursor-pointer'
             )}
           />
         )}
-        {!!error && <FormError wrapperClassName='mt-2' text={error} />}
+        {!!error && (
+          <FormError
+            wrapperClassName={`mt-2 ${errorWrapperClassName || ''}`}
+            text={error}
+          />
+        )}
       </div>
     )
   }

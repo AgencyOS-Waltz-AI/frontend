@@ -106,7 +106,7 @@ export default function LandingList({
         )
 
         if (newLanding) {
-          setlandings(landings => [...landings, newLanding])
+          setlandings(landings => [newLanding, ...landings])
         }
       }
     } catch (err) {
@@ -136,10 +136,7 @@ export default function LandingList({
           dialogInfo?.landingPageId || ''
         )
         if (duplicateLanding) {
-          setlandings(landings => [
-            ...landings,
-            { ...duplicateLanding, subAccountId: duplicateLanding.subAccountId }
-          ])
+          setlandings(landings => [{ ...duplicateLanding }, ...landings])
         }
       }
     }),
@@ -163,7 +160,7 @@ export default function LandingList({
       </div>
     )
   }
-  if (landings.length <= 0)
+  if (landings?.length <= 0)
     return (
       <div className='flex min-h-[50vh] w-full items-center justify-center'>
         <div className='text-center'>

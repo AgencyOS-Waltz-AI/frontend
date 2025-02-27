@@ -4,7 +4,7 @@ import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 import ClickStreamDataDetailsGraph from '@/components/analytics/graphs/ClickStreamDataDetailsGraph'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchClickStreamAnalytics from '@/hooks/business-logic-hooks/useFetchClickStreamAnalytics'
-import { clickStramPredictionData } from '@/utils/constants'
+// import { clickStramPredictionData } from '@/utils/constants'
 import { Loader } from 'lucide-react'
 import React from 'react'
 import TopClickedAreasGraph from '@/components/analytics/graphs/ClickStreamTopClickedAreasGraph'
@@ -48,6 +48,7 @@ const AnalyticsClickStreamDetailPage = () => {
         isClickStreamFilter={true}
         analyticsType='clickStream'
         isExport={true}
+        showSubPageDropdown={false}
       />
 
       {landingPages.isFetching ? (
@@ -68,7 +69,7 @@ const AnalyticsClickStreamDetailPage = () => {
             isFetching={isFetching}
           />
 
-          <AiPrediction data={clickStramPredictionData} isClickStream={true} />
+          <AiPrediction isClickStream={true} />
         </div>
       )}
     </div>

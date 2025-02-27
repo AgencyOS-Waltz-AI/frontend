@@ -30,6 +30,12 @@ export enum LoginProviders {
   LINKEDIN = 'linkedin_oidc'
 }
 
+export const prettyLoginProviders: Record<LoginProviders, string> = {
+  [LoginProviders.GOOGLE]: 'Google',
+  [LoginProviders.FACEBOOK]: 'Facebook',
+  [LoginProviders.LINKEDIN]: 'LinkedIn'
+}
+
 export type BuilderBtns =
   | 'button'
   | 'text'
@@ -105,4 +111,14 @@ export type AssetHeader = {
   title?: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setaddedData?: React.Dispatch<React.SetStateAction<any[] | null>>
+}
+
+export type Card = {
+  title: string
+  description: string
+  features: string[]
+  isHighlighted: boolean
+  buttonText?: string
+  monthlyPrice?: string
+  yearlyPrice?: string
 }

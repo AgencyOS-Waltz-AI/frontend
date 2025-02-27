@@ -6,35 +6,83 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { LandingPage } from '@prisma/client'
+// import { LandingPage } from '@prisma/client'
 import { analyticsType } from '@/context/analytics-context/types'
 import { analyticsPeriodFilterStates } from '@/utils/constants'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import { LandingPage } from '@prisma/client'
 // import { SlidersHorizontal } from 'lucide-react'
+export interface LandingSubPageData {
+  pageId: string
+  pageName: string
+  pageDescription: string
+  landingPageId: string
+  siteHsrId: number
+  funnelId: number
+  status: boolean
+  aiEnhanced: boolean
+}
+export interface ExtendedLandingPage extends LandingPage {
+  Page?: Array<{
+    pageId: string
+    pageName: string
+    pageDescription: string
+    landingPageId: string
+    siteHsrId: number
+    funnelId: number
+    status: boolean
+    aiEnhanced: boolean
+  }>
+}
 
 interface IAnalyticsFilters {
+  heading?: string
   hideFilters: boolean
   analyticsType?: analyticsType
-  landingPages: (LandingPage & { subAccountId: string })[]
+  landingPages: ExtendedLandingPage[]
   selectedLandingPageId: string
   handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
   isFetching: boolean
+  showSubPageDropdown?: boolean
 }
 
 const AnalyticsFIlters = ({
   hideFilters,
   analyticsType,
+  heading,
   handleSelectedlandingPageIdChange,
   isFetching,
   landingPages,
-  selectedLandingPageId
+  selectedLandingPageId,
+  showSubPageDropdown = true
 }: IAnalyticsFilters) => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
 
   const { analytics } = analyticsState
 
+  const getPeriodFilterStates = () => {
+    if (
+      analyticsType === 'predictive_modeling' &&
+      heading === 'Predictive/Historical analysis'
+    ) {
+      return analyticsPeriodFilterStates
+    }
+    return analyticsPeriodFilterStates.filter(period => period !== 'last year')
+  }
+
   const handlePeriodChange = (value: string) => {
     let payload = null
+
+    if (analyticsType === 'reginalMap') {
+      analyticsDispatch({
+        type: 'UPDATE_FILTERS',
+        payload: {
+          graphType: 'reginalMap',
+          filters: { period: value }
+        }
+      })
+    }
+
     if (analyticsType === 'speed_performance')
       payload = {
         graphType: analyticsType,
@@ -86,6 +134,32 @@ const AnalyticsFIlters = ({
       }
 
     if (analyticsType === 'dropDownAnalysis') {
+      if (heading === 'Analytics') {
+        analyticsDispatch({
+          type: 'UPDATE_FILTERS',
+          payload: {
+            graphType: 'reginalMap',
+            filters: { period: value }
+          }
+        })
+
+        analyticsDispatch({
+          type: 'UPDATE_FILTERS',
+          payload: {
+            graphType: 'speed_performance',
+            filters: { period: value }
+          }
+        })
+
+        analyticsDispatch({
+          type: 'UPDATE_FILTERS',
+          payload: {
+            graphType: 'predictive_modeling',
+            filters: { period: value }
+          }
+        })
+      }
+
       payload = {
         graphType: analyticsType,
         filters: { period: value }
@@ -129,6 +203,20 @@ const AnalyticsFIlters = ({
       })
     }
   }
+
+  const selectedLandingPage =
+    landingPages?.length > 0
+      ? landingPages?.find(
+          page => page?.landingPageId === selectedLandingPageId
+        )
+      : null
+  const SubPages =
+    selectedLandingPage && selectedLandingPage?.Page
+      ? selectedLandingPage?.Page?.map(page => {
+          return page
+        })
+      : []
+
   return (
     <div className='flex items-center gap-2 py-4'>
       <Select
@@ -151,9 +239,38 @@ const AnalyticsFIlters = ({
           ))}
         </SelectContent>
       </Select>
+      {showSubPageDropdown && (
+        <Select
+          defaultValue=''
+          onValueChange={value => {
+            const selectedPage = SubPages?.find(page => page?.pageId === value)
+            if (selectedPage) {
+              analyticsDispatch({
+                type: 'UPDATE_FUNNEL_ID_FILTER',
+                payload: {
+                  funnel_id: selectedPage
+                }
+              })
+            }
+          }}
+          value={analytics.dropOffPercentage?.filters?.funnel_id?.pageId || ''}
+          disabled={isFetching || SubPages?.length <= 0}
+        >
+          <SelectTrigger className='w-[240px]'>
+            <SelectValue placeholder='Select Page' />
+          </SelectTrigger>
+          <SelectContent>
+            {SubPages?.map((page: LandingSubPageData) => (
+              <SelectItem key={page?.pageId} value={page?.pageId?.toString()}>
+                {page?.pageName || 'Untitled Page'}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
       {!hideFilters && analyticsType && (
         <Select
-          defaultValue={analyticsPeriodFilterStates[0]}
+          defaultValue={analyticsPeriodFilterStates[1]}
           onValueChange={handlePeriodChange}
           value={analytics[analyticsType].filters.period}
           disabled={analytics[analyticsType].isFetching}
@@ -162,7 +279,7 @@ const AnalyticsFIlters = ({
             <SelectValue placeholder='Period' />
           </SelectTrigger>
           <SelectContent>
-            {analyticsPeriodFilterStates.map(value => (
+            {getPeriodFilterStates().map(value => (
               <SelectItem key={value} value={value}>
                 {value}
               </SelectItem>

@@ -1,16 +1,18 @@
 'use client'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import { ContinentsData } from '@/context/analytics-context/types'
 import { getAllLandings } from '@/lib/queries'
 import {
   getPageSpeedPerformance,
   getPageUserEngagementImpact
 } from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 const useFetchSpeedPerformance = () => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { selectedLandingPageId, landingPages, analytics } = analyticsState
+  const [isFetching,setIsFetching] = useState<boolean>(true)
   const supabase = createClient()
 
   const selectedLandingPage = landingPages.pages.find(
@@ -22,21 +24,126 @@ const useFetchSpeedPerformance = () => {
       type: 'SELECT_LANDING_PAGE',
       payload: { selectedLandingpageId: selectedLandingPageId }
     })
+    const selectedLandingPage =
+      landingPages?.pages?.length > 0
+        ? landingPages?.pages?.find(
+            page => page.landingPageId === selectedLandingPageId
+          )
+        : null
+    const SubPages =
+      selectedLandingPage && selectedLandingPage.Page
+        ? selectedLandingPage.Page.map(page => {
+            return page
+          })
+        : []
+    if (SubPages?.length > 0) {
+      analyticsDispatch({
+        type: 'UPDATE_FUNNEL_ID_FILTER',
+        payload: {
+          funnel_id: SubPages[0]
+        }
+      })
+    }
   }
 
   const fetchLandings = useCallback(async () => {
     const { data: user } = await supabase.auth.getUser()
     const landings = await getAllLandings(user.user?.email || '')
-    if (landings.length > 0)
+    if (landings?.length > 0) {
       analyticsDispatch({
         type: 'SELECT_LANDING_PAGE',
         payload: { selectedLandingpageId: landings[0].landingPageId }
       })
-    analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
+      analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
+      if (
+        !analytics.dropOffPercentage.filters?.funnel_id?.pageId &&
+        landings[0]?.Page &&
+        Array.isArray(landings[0]?.Page) &&
+        landings[0]?.Page?.length > 0
+      ) {
+        analyticsDispatch({
+          type: 'UPDATE_FUNNEL_ID_FILTER',
+          payload: {
+            funnel_id: {
+              ...landings[0]?.Page[0],
+              aiEnhanced: landings[0]?.Page[0]?.aiEnhanced || false
+            }
+          }
+        })
+      }
+    }
   }, [supabase.auth])
 
+  const countryToContinentMap: Record<string, string> = {
+    "India": "Asia",
+    "Pakistan": "Asia",
+    "China": "Asia",
+    "Canada": "North America",
+    "USA": "North America",
+    "Mexico": "North America",
+    "Brazil": "South America",
+    "Argentina": "South America",
+    "Germany": "Europe",
+    "France": "Europe",
+    "Australia": "Australia",
+    "South Africa": "Africa",
+    "Nigeria": "Africa"
+    // Add more countries as needed
+  };
+
+  const processSpeedPerformanceData = (
+    response: any, 
+    locationType: "country" | "state" | "city" | "continent" | ""
+  ) => {
+    const locationKey = locationType === "country" || "continent" ? "countries" 
+                       : locationType === "state" ? "states" 
+                       : locationType === "city" ? "cities" 
+                       : null;
+  
+    if (!locationKey || !response?.[locationKey] || Object.keys(response[locationKey]).length === 0) {
+      return [];
+    }
+  
+    const locationData = {} as any;
+  
+    for (const location in response[locationKey]) {
+      const locationName = locationType === "continent" ?  countryToContinentMap[location] || "Other" : location ; // Default to "Other"
+  
+      if (!locationData[locationName]) {
+        locationData[locationName] = {
+          "cumulative-data": null,
+          "datewise-data": []
+        };
+      }
+  
+      const pages = response[locationKey][location];
+  
+      for (const page in pages) {
+        const pageData = pages[page];
+  
+        // Merge cumulative data (Taking the latest available one)
+        if (pageData["cumulative-data"]) {
+          locationData[locationName]["cumulative-data"] = pageData["cumulative-data"];
+        }
+  
+        // Merge datewise data (Appending all location-specific data under the locationName)
+        if (pageData["datewise-data"]) {
+          locationData[locationName]["datewise-data"].push(...pageData["datewise-data"]);
+        }
+      }
+    }
+  
+    // Convert object to array of objects
+    return {
+      continents: Object.keys(locationData).map(continent => ({
+        [continent]: locationData[continent]
+      }))
+    };
+  };
+  
   const fetchSpeedPerformanceAnalytics = async () => {
     try {
+      setIsFetching(true)
       const response = await getPageSpeedPerformance({
         site_id: selectedLandingPage?.siteId || -1,
         period: analyticsState.analytics.speed_performance.filters.period,
@@ -45,44 +152,64 @@ const useFetchSpeedPerformance = () => {
         traffic_source:
           analyticsState.analytics.speed_performance.filters.traffic_source,
         location_type:
-          analyticsState.analytics.speed_performance.filters.location_type,
+          analyticsState.analytics.speed_performance.filters.location_type === "continent" ? 'country' : analyticsState.analytics.speed_performance.filters.location_type,
         locations: analyticsState.analytics.speed_performance.filters.locations
       })
 
-      // Check if we have valid data
-      if (
-        !response?.countries?.world_wide ||
-        Object.keys(response.countries.world_wide).length === 0
-      ) {
-        analyticsDispatch({
+      let processedData ;
+      if(response === null)
+      {
+          analyticsDispatch({
           type: 'SET_SPEED_PERFORMACE_DATA',
           payload: {
             cumulativeData: null,
-            datewiseData: []
+            datewiseData: [],
+            continents: []
           }
         })
-        return
+        return 
       }
-
+      if (response?.countries?.world_wide && Object.keys(response.countries.world_wide).length > 0) 
+      {
+      
       const pageKey = Object.keys(response.countries.world_wide)[0]
       const pageData = response.countries.world_wide[pageKey]
+      processedData = {
+        cumulativeData: pageData?.["cumulative-data"] || null,
+        datewiseData: pageData?.["datewise-data"] || [],
+        continents: []
+      };
+      analyticsDispatch({
+        type: 'SET_SPEED_PERFORMACE_DATA',
+        payload: processedData
+      })
+      }
+      else
+      {
+
+      const processedData = processSpeedPerformanceData(response, analyticsState?.analytics?.speed_performance?.filters?.location_type as "country" | "state" | "city" | "continent" | "") as { continents: ContinentsData[] } || [];
 
       analyticsDispatch({
         type: 'SET_SPEED_PERFORMACE_DATA',
         payload: {
-          cumulativeData: pageData?.['cumulative-data'] || null,
-          datewiseData: pageData?.['datewise-data'] || []
+          cumulativeData: null,
+          datewiseData: [],
+          continents: processedData?.['continents'] || []
         }
-      })
+      }) 
+      }
+      setIsFetching(false)
     } catch (error) {
       console.error('Error fetching speed performance data:', error)
       analyticsDispatch({
         type: 'SET_SPEED_PERFORMACE_DATA',
         payload: {
           cumulativeData: null,
-          datewiseData: []
+          datewiseData: [],
+          continents: []
         }
       })
+      setIsFetching(false)
     }
   }
 
@@ -110,7 +237,7 @@ const useFetchSpeedPerformance = () => {
     }
   }, [analytics.speed_performance.filters, selectedLandingPageId])
 
-  return { handleSelectedlandingPageIdChange }
+  return { isFetching, handleSelectedlandingPageIdChange }
 }
 
 export default useFetchSpeedPerformance

@@ -5,7 +5,7 @@ import useFetchPredictiveModeling from '@/hooks/business-logic-hooks/useFetchPre
 import { Loader } from 'lucide-react'
 import React from 'react'
 import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
-import { predictiveModelPredictionData } from '@/utils/constants'
+// import { predictiveModelPredictionData } from '@/utils/constants'
 
 interface SpeedPerformanceLayoutProps {
   children: React.ReactNode
@@ -55,7 +55,7 @@ const PredictiveModelingLayout = ({
       ) : (
         <div className='flex flex-col gap-8'>
           {children}
-          <AiPrediction data={predictiveModelPredictionData} />
+          <AiPrediction />
         </div>
       )}
     </div>

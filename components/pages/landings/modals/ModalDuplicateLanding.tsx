@@ -4,19 +4,70 @@ import * as React from 'react'
 import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
 import { CopyPlus, Loader } from 'lucide-react'
+import CheckboxTooltip from '@/components/ui/checkboxTooltip'
 
 interface IModalProps {
   onClose: () => void
   handleSubmit: () => void | Promise<void>
 }
 
-const duplicateOptions: { label: string; checked: boolean }[] = [
-  { label: 'Copy hosting settings', checked: false },
+const duplicateOptions: {
+  label: string
+  checked: boolean
+  tooltipContent: React.ReactNode
+  tooltipPosition: 'lb' | 'rb' | 'lt' | 'rt'
+}[] = [
+  {
+    label: 'Copy hosting settings',
+    checked: false,
+    tooltipContent: (
+      <p>
+        Maintains the current hosting settings and keeps the{' '}
+        <a
+          className='underline'
+          href='https://waltz.ai'
+          target='_blank'
+          rel='noreferrer'
+        >
+          waltz.ai
+        </a>{' '}
+        domain linked to the original landing page. This means the domain cannot
+        be used for another page.
+      </p>
+    ),
+    tooltipPosition: 'rb'
+  },
   {
     label: 'Everyone in the workspace will lose access to this site',
-    checked: false
+    checked: false,
+    tooltipContent: (
+      <p>
+        Duplicating this page will remove all current workspace members,
+        preventing them from viewing or editing the new version.
+      </p>
+    ),
+    tooltipPosition: 'lt'
   },
-  { label: 'The waltz.Ai domain will remain reserved', checked: false }
+  {
+    label: 'The waltz.Ai domain will remain reserved',
+    checked: false,
+    tooltipContent: (
+      <p>
+        The{' '}
+        <a
+          className='underline'
+          href='https://waltz.ai'
+          target='_blank'
+          rel='noreferrer'
+        >
+          waltz.ai
+        </a>{' '}
+        domain will stay reserved and maintain the same hosting setup as the
+        original landing page, ensuring seamless functionality.
+      </p>
+    ),
+    tooltipPosition: 'lt'
+  }
 ]
 
 export default function ModalDuplicateLanding({
@@ -64,18 +115,21 @@ export default function ModalDuplicateLanding({
           Select the settings you want to copy:
         </p>
         {options.map((option, index) => (
-          <label
-            key={index}
-            className='my-1 flex items-center text-sm font-normal text-[#646363]'
-          >
-            <input
-              type='checkbox'
-              checked={option.checked}
-              onChange={() => toggleOption(index)}
-              className='mr-2'
+          <div className='flex items-center gap-2' key={index}>
+            <label className='my-1 flex items-center text-sm font-normal text-[#646363]'>
+              <input
+                type='checkbox'
+                checked={option.checked}
+                onChange={() => toggleOption(index)}
+                className='mr-2'
+              />
+              {option.label}
+            </label>
+            <CheckboxTooltip
+              position={option.tooltipPosition}
+              content={option.tooltipContent}
             />
-            {option.label}
-          </label>
+          </div>
         ))}
       </div>
       <div className='mt-4 flex items-center justify-end gap-3'>

@@ -2,7 +2,7 @@ import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { fetchAnalytics, getAllLandings } from '@/lib/queries'
 import {
   getClickStreamVisitDetails,
-  getDropOffAnalysis,
+  // getDropOffAnalysis,
   getDropOffPercentage,
   getPageSpeedPerformance,
   getPredictiveModeling,
@@ -27,17 +27,49 @@ const useFetchAnalytics = () => {
       type: 'SELECT_LANDING_PAGE',
       payload: { selectedLandingpageId: selectedLandingPageId }
     })
+    const selectedLandingPage =
+      landingPages?.pages?.length > 0
+        ? landingPages?.pages?.find(
+            page => page.landingPageId === selectedLandingPageId
+          )
+        : null
+    const SubPages =
+      selectedLandingPage && selectedLandingPage.Page
+        ? selectedLandingPage.Page.map(page => {
+            return page
+          })
+        : []
+    if (SubPages?.length > 0) {
+      analyticsDispatch({
+        type: 'UPDATE_FUNNEL_ID_FILTER',
+        payload: {
+          funnel_id: SubPages[0]
+        }
+      })
+    }
   }
 
   const fetchLandings = useCallback(async () => {
     const { data: user } = await supabase.auth.getUser()
     const landings = await getAllLandings(user.user?.email || '')
-    if (landings.length > 0)
+    if (landings.length > 0) {
       analyticsDispatch({
         type: 'SELECT_LANDING_PAGE',
         payload: { selectedLandingpageId: landings[0].landingPageId }
       })
-    analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
+      analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
+      if (!analytics.dropOffPercentage.filters?.funnel_id?.pageId) {
+        analyticsDispatch({
+          type: 'UPDATE_FUNNEL_ID_FILTER',
+          payload: {
+            funnel_id: {
+              ...landings[0]?.Page[0],
+              aiEnhanced: landings[0]?.Page[0]?.aiEnhanced || false
+            }
+          }
+        })
+      }
+    }
   }, [supabase.auth])
 
   const fetchSpeedPerformanceAnalytics = async () => {
@@ -110,23 +142,51 @@ const useFetchAnalytics = () => {
     })
 
     if (response !== null) {
+      // analyticsDispatch({
+      //   type: 'SET_CLICK_STREAM_DATA',
+      //   payload: {
+      //     clickStreamData: response['click-stream'].map(item => ({
+      //       ...item,
+      //       dimensions: item['click-dimension'],
+      //       clickCount: item['click-count']
+      //     }))
+      //   }
+      // })
       analyticsDispatch({
-        type: 'SET_CLICK_STREAM_DATA',
+        type: 'SET_CLICK_STREAM_ANALYTICS_DATA',
         payload: {
-          clickStreamData: response['click-stream'].map(item => ({
-            ...item,
-            dimensions: item['click-dimension'],
-            clickCount: item['click-count']
-          }))
+          clickStreamAnalyticData: response
         }
       })
     } else {
+      // analyticsDispatch({
+      //   type: 'SET_CLICK_STREAM_DATA',
+      //   payload: {
+      //     clickStreamData: []
+      //   }
+      // })
       analyticsDispatch({
-        type: 'SET_CLICK_STREAM_DATA',
+        type: 'SET_CLICK_STREAM_ANALYTICS_DATA',
         payload: {
-          clickStreamData: []
+          clickStreamAnalyticData: {
+            'click-stream': [
+              {
+                label: '',
+                'click-dimension': [],
+                'click-count': 0
+              }
+            ],
+            'top-click-areas': [
+              {
+                label: '',
+                type: '',
+                total_clicks: 0
+              }
+            ]
+          }
         }
       })
+
     }
   }
 
@@ -148,37 +208,36 @@ const useFetchAnalytics = () => {
     }
   }
 
-  async function fetchDropOffAnalysis() {
-    const response = await getDropOffAnalysis({
-      site_id: 2,
-      funnel_id: 183,
-      period: 'last 7 days',
-      device_type: 'desktop',
-      traffic_source: '',
-      user_segment: '',
-      kpi: ''
-    })
-    if (response !== null) {
-      analyticsDispatch({
-        type: 'SET_DROP_OFF_ANALYSIS_DATA',
-        payload: response
-      })
-    } else {
-      analyticsDispatch({
-        type: 'SET_DROP_OFF_ANALYSIS_DATA',
-        payload: []
-      })
-    }
-  }
+  // async function fetchDropOffAnalysis() {
+  //   const response = await getDropOffAnalysis({
+  //     site_id: 2,
+  //     funnel_id: 183,
+  //     period: 'last 7 days',
+  //     device_type: 'desktop',
+  //     traffic_source: '',
+  //     user_segment: '',
+  //     kpi: ''
+  //   })
+  //   if (response !== null) {
+  //     analyticsDispatch({
+  //       type: 'SET_DROP_OFF_ANALYSIS_DATA',
+  //       payload: response
+  //     })
+  //   } else {
+  //     analyticsDispatch({
+  //       type: 'SET_DROP_OFF_ANALYSIS_DATA',
+  //       payload: []
+  //     })
+  //   }
+  // }
 
   async function fetchPredictiveModeling() {
     // const data = await getPredictiveModeling()
     // console.log('predictive modeling', data)
     try {
-      console.log('Fetching predictive modeling data...')
       const response = await getPredictiveModeling({
         site_id: selectedLandingPage?.siteId || -1,
-        kpi: analytics.predictive_modeling.filters.kpi || 'nb_visits',
+        metric: analytics.predictive_modeling.filters.kpi || 'nb_visits',
         forecast_days:
           analytics.predictive_modeling.filters.forecast_days || 30,
         date_range:
@@ -193,8 +252,6 @@ const useFetchAnalytics = () => {
           analytics.predictive_modeling.filters.location_type || '',
         locations: analytics.predictive_modeling.filters.locations || []
       })
-
-      console.log('Predictive modeling response:', response) // Debug log
 
       if (response !== null) {
         analyticsDispatch({
@@ -227,7 +284,6 @@ const useFetchAnalytics = () => {
       site_id: selectedLandingPage?.siteId || -1,
       ...analytics.reginalMap.filters
     })
-    console.log('regional map data', data)
     if (data !== null) {
       analyticsDispatch({
         type: 'SET_REGIONAL_MAP_DATA',
@@ -244,7 +300,9 @@ const useFetchAnalytics = () => {
   async function fetchDropOffPercentage() {
     const response = await getDropOffPercentage({
       site_id: selectedLandingPage?.siteId || -1,
-      funnel_id: 346,
+      funnel_id:
+        analyticsState.analytics.dropOffPercentage.filters?.funnel_id
+          ?.funnelId || -1,
       period: analyticsState.analytics.dropOffPercentage.filters.period,
       device_type:
         analyticsState.analytics.dropOffPercentage.filters.device_type,
@@ -259,10 +317,18 @@ const useFetchAnalytics = () => {
         type: 'SET_DROP_OFF_PERCENTAGE_DATA',
         payload: response
       })
+      analyticsDispatch({
+        type: 'SET_DROP_OFF_ANALYSIS_DATA',
+        payload: response
+      })
     } else {
       analyticsDispatch({
         type: 'SET_DROP_OFF_PERCENTAGE_DATA',
         payload: null
+      })
+      analyticsDispatch({
+        type: 'SET_DROP_OFF_ANALYSIS_DATA',
+        payload: []
       })
     }
   }
@@ -272,7 +338,9 @@ const useFetchAnalytics = () => {
     if (selectedLandingPage) {
       const { heatmapViewUrl, iframe_url } = await fetchAnalytics(
         selectedLandingPage.siteId,
-        selectedLandingPage.siteHsrId
+        analyticsState.analytics.dropOffPercentage.filters?.funnel_id
+          ?.siteHsrId,
+        analyticsState.analytics.reginalMap.filters.period
       )
 
       analyticsDispatch({
@@ -285,7 +353,7 @@ const useFetchAnalytics = () => {
     }
 
     setIsFetching(false)
-  }, [selectedLandingPageId])
+  }, [selectedLandingPageId, analytics.reginalMap.filters])
 
   useEffect(() => {
     if (
@@ -296,11 +364,11 @@ const useFetchAnalytics = () => {
       fetchLandings()
   }, [fetchLandings])
 
-  useEffect(() => {
-    if (selectedLandingPageId) {
-      fetchAllAnalytics()
-    }
-  }, [fetchAllAnalytics])
+  // useEffect(() => {
+  //   if (selectedLandingPageId) {
+  //     fetchAllAnalytics()
+  //   }
+  // }, [fetchAllAnalytics])
 
   useEffect(() => {
     if (selectedLandingPageId) {
@@ -320,11 +388,11 @@ const useFetchAnalytics = () => {
     }
   }, [analytics.userBehaviourAnalysis.filters, selectedLandingPageId])
 
-  useEffect(() => {
-    if (selectedLandingPageId) {
-      fetchDropOffAnalysis()
-    }
-  }, [analytics.dropDownAnalysis.filters, selectedLandingPageId])
+  // useEffect(() => {
+  //   if (selectedLandingPageId) {
+  //     fetchDropOffAnalysis()
+  //   }
+  // }, [analytics.dropDownAnalysis.filters, selectedLandingPageId])
 
   useEffect(() => {
     if (selectedLandingPageId) {
@@ -335,6 +403,7 @@ const useFetchAnalytics = () => {
   useEffect(() => {
     if (selectedLandingPageId) {
       fetchRegionalMap()
+      fetchAllAnalytics()
     }
   }, [selectedLandingPageId, analytics.reginalMap.filters])
 
@@ -345,10 +414,14 @@ const useFetchAnalytics = () => {
   }, [selectedLandingPageId, analytics.predictive_modeling.filters])
 
   useEffect(() => {
-    if (selectedLandingPageId) {
+    if (
+      selectedLandingPageId &&
+      analyticsState.analytics.dropOffPercentage.filters?.funnel_id
+    ) {
       fetchDropOffPercentage()
+      fetchAllAnalytics()
     }
-  }, [analytics.dropOffPercentage.filters, selectedLandingPageId])
+  }, [analytics.dropOffPercentage.filters])
 
   return { isFetchingIframes: isFetching, handleSelectedlandingPageIdChange }
 }

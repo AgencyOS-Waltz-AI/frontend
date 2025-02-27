@@ -9,6 +9,7 @@ import {
   DropOffAnalysisResponse
 } from '@/context/analytics-context/types'
 import api from './matomo-axios'
+import { getStripeCustomerId, setStripeCustomerId } from './queries'
 
 interface ApiResponse {
   detail: Array<{
@@ -44,6 +45,93 @@ interface ResponseGetMatomoSite {
   creator_login: string
   timezone_name: string
   currency_name: string
+}
+
+export interface LocationData {
+  code: string
+  name: string
+}
+
+type Countries = LocationData
+type States = LocationData
+type Cities = LocationData
+
+export interface ResponseGetBillingInfo {
+  status: string
+  data: ResponseGetBillingInfoData
+}
+
+interface ResponseGetBillingInfoData {
+  first_name: string
+  last_name: string
+  zip_code: string
+  country: string
+  state: string
+  city: string
+  street_address: string
+  street_address_2: string
+}
+
+interface ResponseCreateStripeCustomer {
+  customerId: string
+}
+
+interface ResponseGetUserPlan {
+  status: string
+  data:
+    | ResponseGetUserPlanData
+    | {
+        has_subscription: boolean
+      }
+}
+
+interface ResponseGetPlanUpdate {
+  status: boolean
+  message: string
+  data: {
+    subscription_id: string
+    plan_type: string
+    period: string
+    current_period_end: string
+  }
+}
+
+interface ResponseGetUserInovicesData {
+  invoice_number: string
+  date: string
+  product_name: string
+  amount: number
+  pdf_url: string
+}
+
+interface ResponseGetUserInovicesPagination {
+  current_page: number
+  items_per_page: number
+  total_pages: number
+  has_more: boolean
+}
+
+interface ResponseGetUserInovices {
+  status: string
+  data: ResponseGetUserInovicesData[]
+  pagination: ResponseGetUserInovicesPagination
+}
+
+export interface ResponseGetUserPlanData {
+  plan: string
+  price: number
+  billing_frequency: string
+  next_charge: string
+  payment_method: {
+    brand: string
+    last4: string
+    exp_month: number
+    exp_year: number
+  }
+  status: string
+  auto_renews: boolean
+  cancel_at: string | number | null
+  hasSubscription: boolean
 }
 
 interface ResponseCreateHeatMap {
@@ -123,7 +211,7 @@ export interface PredictedData {
 
 export interface PredictiveModelingPayload {
   site_id: number
-  kpi: string
+  metric: string
   forecast_days: number
   date_range: string
   region: string
@@ -155,6 +243,17 @@ interface DropOffAnalysisPayload {
   kpi: string
 }
 
+interface saveFormPayload {
+  formData: {
+    [key: string]: string | number
+  }
+  landingPageId: string
+  pageId: string
+  sectionId: string
+  typeOf: string
+  userEmail: string
+}
+
 export interface ResponseGetHeatMap {
   heatmapViewUrl: string
 }
@@ -165,6 +264,22 @@ export interface ResponseGetCountriesIframe {
 
 export interface ResponseSpeedPerformance {
   countries: {
+    [key: string]: {
+      [pageName: string]: {
+        'cumulative-data': CumulativeData
+        'datewise-data': DatewiseData[]
+      }
+    }
+  }
+  states: {
+    [key: string]: {
+      [pageName: string]: {
+        'cumulative-data': CumulativeData
+        'datewise-data': DatewiseData[]
+      }
+    }
+  }
+  cities: {
     [key: string]: {
       [pageName: string]: {
         'cumulative-data': CumulativeData
@@ -359,6 +474,11 @@ interface DropOffPercentageStep {
   step_exited_rate: string
 }
 
+interface StripeSubscriptionResponse {
+  url: string
+  error?: string
+}
+
 export const getMatomoSite = async (
   idSite: number = 40
 ): Promise<ResponseGetMatomoSite | null> => {
@@ -370,6 +490,198 @@ export const getMatomoSite = async (
   } catch (error) {
     console.log(error)
     return null
+  }
+}
+
+export const createStripeCustomer = async (
+  userId: string,
+  userEmail: string
+): Promise<ResponseCreateStripeCustomer | null> => {
+  try {
+    const response = await api.post<ResponseCreateStripeCustomer>(
+      `/stripe/create-customer`,
+      {
+        user_id: userId,
+        user_email: userEmail
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log('error creating stripe customer', error)
+    throw new Error(`Error creating customer: ${error}`)
+  }
+}
+
+export const updatePaymentDetails = async (
+  userId: string,
+  paymentMethodId: string
+): Promise<ResponseCreateStripeCustomer | null> => {
+  try {
+    const response = await api.post<ResponseCreateStripeCustomer>(
+      `/stripe/update-payment-details/${userId}`,
+      {
+        payment_method_id: paymentMethodId
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Updating payment details error: ', error)
+    throw new Error(`Updating payment details error: ${error}`)
+  }
+}
+
+export const getUserPlan = async (userId: string) => {
+  try {
+    const response = await api.get<ResponseGetUserPlan>(
+      `/stripe/plan/${userId}`
+    )
+    return response.data
+  } catch (error) {
+    throw new Error(`Getting user plan error: ${error}`)
+  }
+}
+
+export const updateUserPlan = async (
+  userId: string,
+  planType: string,
+  period: string
+) => {
+  try {
+    const response = await api.get<ResponseGetPlanUpdate>(
+      `/stripe/update-plan/${userId}`,
+      {
+        params: {
+          plan_type: planType,
+          period
+        }
+      }
+    )
+    return response.data
+  } catch (error) {
+    throw new Error(`Update plan error: ${error}`)
+  }
+}
+
+export const getUserInvoices = async (
+  userId: string,
+  page: number = 1,
+  limit: number = 10
+) => {
+  try {
+    const response = await api.get<ResponseGetUserInovices>(
+      `/stripe/invoices/${userId}`,
+      {
+        params: { page, limit }
+      }
+    )
+    return response.data
+  } catch (error) {
+    throw new Error(`Getting user invoices error: ${error}`)
+  }
+}
+
+export const getBillingInfo = async (
+  userId: string,
+  email: string
+): Promise<ResponseGetBillingInfo | undefined | null> => {
+  try {
+    const getStripeCustomerIdResponse = await getStripeCustomerId()
+    if (!getStripeCustomerIdResponse.success) {
+      const stripeCustomerResponse = await createStripeCustomer(userId, email)
+
+      if (!stripeCustomerResponse) {
+        console.error("Couldn't create Stripe customer")
+        return null
+      }
+
+      const { customerId } = stripeCustomerResponse
+      const updateStripeCustomerIdResponse =
+        await setStripeCustomerId(customerId)
+
+      if (updateStripeCustomerIdResponse.success) {
+        const response = await api.get<ResponseGetBillingInfo>(
+          `/stripe/billing-info/${userId}`
+        )
+        return response.data
+      } else {
+        throw new Error(updateStripeCustomerIdResponse.error)
+      }
+    } else if (
+      getStripeCustomerIdResponse.success &&
+      getStripeCustomerIdResponse.stripeCustomerId
+    ) {
+      const response = await api.get<ResponseGetBillingInfo>(
+        `/stripe/billing-info/${userId}`
+      )
+      return response.data
+    } else {
+      throw new Error(
+        getStripeCustomerIdResponse?.error || 'Something went wrong'
+      )
+    }
+  } catch (error) {
+    console.log('Getting billing info error:', error)
+    return null
+  }
+}
+
+export const updateBillingInfo = async (
+  userId: string,
+  {
+    first_name,
+    last_name,
+    zip_code,
+    country,
+    state,
+    city,
+    street_address,
+    street_address_2
+  }: ResponseGetBillingInfoData
+): Promise<ResponseGetBillingInfo | null> => {
+  try {
+    const response = await api.post<ResponseGetBillingInfo>(
+      `/stripe/update-billing-info/${userId}`,
+      {
+        first_name,
+        last_name,
+        zip_code,
+        country,
+        state,
+        city,
+        street_address,
+        street_address_2
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.log('Getting billing info error:', error)
+    return null
+  }
+}
+
+export const subscribeToPlan = async (
+  planName: string,
+  userId: string,
+  agencyId: string
+): Promise<StripeSubscriptionResponse> => {
+  try {
+    const response = await api.get(
+      `/stripe/subscribe?plan=${planName.toLowerCase()}&user_id=${userId}&agency_id=${agencyId}`
+    )
+    return response.data
+  } catch (error) {
+    return {
+      url: '',
+      error:
+        (
+          error as {
+            response?: { data?: { error?: string } }
+            message?: string
+          }
+        ).response?.data?.error ||
+        (error as Error).message ||
+        'Failed to subscribe to plan'
+    }
   }
 }
 
@@ -441,10 +753,15 @@ export const getRegionalMapTopFiveCountries = async ({
 
 export const getRegionalMapCountriesIframe = async (
   site_id: string | number,
-  period: string = 'year',
+  period: string,
   date: string = 'today'
 ): Promise<ResponseGetCountriesIframe | null> => {
   try {
+    // console.log('getRegionalMapCountriesIframe params:', {
+    //   site_id,
+    //   period,
+    //   date
+    // })
     const response = await api.post<ResponseGetCountriesIframe>(
       'regional-map/countries-iframe',
       {
@@ -453,6 +770,7 @@ export const getRegionalMapCountriesIframe = async (
         date
       }
     )
+    // console.log('response', response.data)
     return response.data
   } catch (error) {
     console.log(error)
@@ -470,7 +788,7 @@ export const getHeatMap = async (
       site_id: idSite,
       id_site_hsr: idSiteHsr
     })
-    // console.log(response.data)
+    console.log('get Heat map', response.data)
     return response.data
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
@@ -482,7 +800,8 @@ export const getHeatMap = async (
 export const createHeatMap = async (
   idSite: string | number,
   name: string,
-  url: string
+  url: string,
+  pageId: string
 ): Promise<ResponseCreateHeatMap | null> => {
   try {
     const response = await api.post<ResponseCreateHeatMap>(
@@ -490,7 +809,8 @@ export const createHeatMap = async (
       {
         site_id: idSite,
         name,
-        url
+        url,
+        page_id: pageId
       }
     )
     return response.data
@@ -506,9 +826,18 @@ export const getClickStreamVisitDetails = async ({
   filter_limit = -1,
   period = 'last month',
   site_id = -1,
-  type = 'page'
+  type = 'section'
 }: ClickStreamVisitDetailsPayload): Promise<ResponseClickStreams | null> => {
   try {
+    // const payload = {
+    //   site_id,
+    //   period,
+    //   date,
+    //   filter_limit,
+    //   expanded,
+    //   type
+    // }
+    // console.log('getClickStreamVisitDetails payload:', payload)
     const response = await api.post<ResponseClickStreams>(
       '/clickstream/visit-details',
       {
@@ -520,6 +849,7 @@ export const getClickStreamVisitDetails = async ({
         type
       }
     )
+    // console.log('getClickStreamVisitDetails payload:', response.data)
     return response.data
   } catch (error) {
     console.log(error)
@@ -547,6 +877,18 @@ export const getPageSpeedPerformance = async ({
         locations
       }
     )
+    // console.log(
+    //   {
+    //     site_id,
+    //     period,
+    //     device_type,
+    //     traffic_source,
+    //     location_type,
+    //     locations
+    //   },
+    //   'speed_performance',
+    //   response?.data
+    // )
     return response.data
   } catch (error) {
     console.log(error)
@@ -699,15 +1041,15 @@ export const getRegionalMapData = async ({
   traffic_source = 'direct'
 }: RegionalMapPayload): Promise<ResponseRegionalMapData[] | null> => {
   try {
-    console.log('getRegionalMapData payload', {
-      site_id,
-      period,
-      device_type,
-      location_type,
-      location,
-      user_segment,
-      traffic_source
-    })
+    // console.log('getRegionalMapData payload', {
+    //   site_id,
+    //   period,
+    //   device_type,
+    //   location_type,
+    //   location,
+    //   user_segment,
+    //   traffic_source
+    // })
 
     const payload = {
       site_id,
@@ -722,6 +1064,7 @@ export const getRegionalMapData = async ({
       '/regional-map/regional-map-data',
       payload
     )
+    // console.log('response', response)
     return response.data
   } catch (error) {
     console.log(error)
@@ -770,6 +1113,10 @@ export const getPredictiveModeling = async ({
   ...filters
 }: PredictiveModelingPayload): Promise<PredictiveModelingResponse | null> => {
   try {
+    // console.log('Predictive Modeling Request Payload:', {
+    //   site_id,
+    //   filters
+    // })
     const response = await api.post<PredictiveModelingResponse>(
       `/matomo/dropoff-ai/predict/nb_visits/${site_id}`,
       filters
@@ -792,6 +1139,7 @@ export const getPredictiveModeling = async ({
     // }
 
     // return null
+    // console.log('predictivess modelling response', response.data)
     return response.data
   } catch (error) {
     console.error(error)
@@ -805,14 +1153,15 @@ export const getUserBehaviourScrollDepth = async ({
   user_segment = 'new',
   location_type = '',
   locations = [],
-  traffic_source = ''
+  traffic_source = '',
+  funnel_id = -1
 }: ScrollDepthPayload): Promise<ResponseUserBehaviourScrollDepth | null> => {
   try {
     const payload = {
       site_id,
       period,
-      funnel_id: 346,
       ...(location_type && { location_type }),
+      ...(funnel_id && { funnel_id }),
       ...(locations?.length > 0 && { locations }),
       ...(user_segment && { user_segment }),
       ...(traffic_source && { traffic_source })
@@ -900,7 +1249,7 @@ export const getUserBehaviourTimeOnPage = async ({
   traffic_source = '',
   location_type = '',
   locations = [],
-  user_segment = 'new'
+  user_segment = ''
 }: UserBehaviourTimeOnPagePayload): Promise<ResponseUserBehaviourTimeOnPage | null> => {
   try {
     const payload = {
@@ -995,7 +1344,7 @@ export const getDropOffOverTime = async ({
 
 export const getDropOffPercentage = async ({
   site_id = 267,
-  funnel_id = 346,
+  funnel_id = -1,
   period = 'last month',
   device_type = 'desktop',
   traffic_source = 'direct',
@@ -1007,11 +1356,12 @@ export const getDropOffPercentage = async ({
       site_id,
       period,
       device_type,
-      ...(funnel_id && { funnel_id: funnel_id || 346 }),
+      ...(funnel_id && { funnel_id: funnel_id }),
       ...(user_segment && { user_segment }),
       ...(traffic_source && { traffic_source }),
       ...(kpi && { kpi })
     }
+    console.log('payload in drop off percent', payload)
     const response = await api.post<DropOffPercentageStep[]>(
       'drop-off-analysis/drop-off-percentage',
       payload
@@ -1019,6 +1369,46 @@ export const getDropOffPercentage = async ({
     return response.data
   } catch (error) {
     console.error('Error fetching drop-off percentage:', error)
+    return null
+  }
+}
+
+export const SaveFormData = async (payload: saveFormPayload) => {
+  try {
+    await api.post('form/submit', {
+      ...payload
+    })
+  } catch (error) {
+    console.log(error)
+  }
+}
+
+export const getAllCountries = async (): Promise<Countries[] | null> => {
+  try {
+    const response = await api.get<Countries[]>(`/filter/countries`)
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getAllStates = async (): Promise<States[] | null> => {
+  try {
+    const response = await api.get<States[]>(`/filter/states`)
+    return response.data
+  } catch (error) {
+    console.log(error)
+    return null
+  }
+}
+
+export const getAllCities = async (): Promise<Cities[] | null> => {
+  try {
+    const response = await api.get<Cities[]>(`/filter/cities`)
+    return response.data
+  } catch (error) {
+    console.log(error)
     return null
   }
 }

@@ -19,6 +19,29 @@ const buttonStyles = cva([''], {
         'ease-in-out',
         'hover:text-ui-black'
       ],
+      plain: [
+        'text-center text-base text-neutral-700 font-medium border border-gray-200 transition ease-in-out hover:border-ui-plainBlue hover:text-ui-plainBlue disabled:opacity-50 disabled:cursor-not-allowed'
+      ],
+      plainBlue: [
+        'text-center text-base text-white font-medium bg-ui-plainBlue border border-ui-plainBlue transition ease-in-out hover:bg-transparent hover:text-ui-plainBlue disabled:opacity-50 disabled:cursor-not-allowed'
+      ],
+      danger: [
+        'text-center text-base text-ui-cinnabar font-medium bg-transparent border border-ui-cinnabar transition ease-in-out hover:bg-ui-cinnabar hover:text-white disabled:opacity-50 disabled:cursor-not-allowed'
+      ],
+      primary: [
+        'border-gray-300 focus:border-[#2E6CFF] focus:ring-1 focus:ring-[#2E6CFF] bg-[#2E6CFF] text-white border rounded-[40px]'
+      ],
+      secondary: [
+        'border-[#EDEDED]',
+        'focus:border-[#EDEDED]',
+        'focus:ring-1',
+        'focus:ring-[#EDEDED]',
+        'bg-[#ffffff]',
+        'text-gray-500',
+        'border',
+        'rounded-[40px]'
+      ],
+
       clear: ['']
     },
     size: {
@@ -34,6 +57,10 @@ const buttonStyles = cva([''], {
       ],
       cta: ['px-[25.5px]', 'py-[14px]', 'rounded-[32px]'],
       black: ['px-6', 'py-4', 'rounded-lg'],
+      plain: ['py-3 px-5 rounded-[40px]'],
+      primary: ['px-6', 'py-4'],
+      secondary: ['px-6', 'py-4', 'rounded-[40px]'],
+
       clear: ['']
     }
   },

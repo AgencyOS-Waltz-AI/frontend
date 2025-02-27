@@ -3,7 +3,7 @@ import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchImpactOnEngagement from '@/hooks/business-logic-hooks/useFetchImpactOnEngagement'
 import { Loader } from 'lucide-react'
 import dynamic from 'next/dynamic'
-import React from 'react'
+import React, { useEffect, useMemo } from 'react'
 import {
   formatImpactOnEngagementData,
   device_type
@@ -26,6 +26,7 @@ const ImpactOnEngagementGraph = ({
 
   const showNoDataMessage =
     !impact_on_user_engagement.isFetching &&
+    impact_on_user_engagement.continents?.length === 0 &&
     (!impact_on_user_engagement.data ||
       !Array.isArray(impact_on_user_engagement.data) ||
       impact_on_user_engagement.data.length === 0)
@@ -40,18 +41,37 @@ const ImpactOnEngagementGraph = ({
     })
   }
 
-  const { series, options } = formatImpactOnEngagementData(
-    impact_on_user_engagement
+  const { series, options } = useMemo(
+    () => formatImpactOnEngagementData(impact_on_user_engagement),
+    [impact_on_user_engagement]
   )
-  //  const { series, options, legendData } = formatImpactOnEngagementData(impact_on_user_engagement)
+
+  useEffect(() => {
+    if (series.length > 0) {
+      analyticsDispatch({
+        type: 'SET_EXPORTABLE_CHARTS_DATA',
+        payload: {
+          title,
+          options,
+          series
+        }
+      })
+    }
+  }, [series, options, analyticsDispatch, title])
 
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
-      <h3 className='mb-8 font-semibold text-slate-700'>{title}</h3>
+      <h3 className='mb-4 border-b border-slate-200 pb-4 font-semibold text-slate-700'>
+        {title}
+      </h3>
       <HeaderWithToggleGroup
-        deviceType={impact_on_user_engagement.filters.device_type as device_type}
+        deviceType={
+          impact_on_user_engagement.filters.device_type as device_type
+        }
         onDeviceChange={handleFilterChange}
-        isLoading={impact_on_user_engagement.isFetching || speed_performance.isFetching}
+        isLoading={
+          impact_on_user_engagement.isFetching || speed_performance.isFetching
+        }
       />
       <div className='h-[400px] w-full'>
         {impact_on_user_engagement.isFetching ||

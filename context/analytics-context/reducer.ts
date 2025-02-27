@@ -79,6 +79,22 @@ export const analyticsReducer = (
           top5ReginalMapCountryData: {
             ...state.analytics.top5ReginalMapCountryData,
             isFetching: true
+          },
+          dropOffByTrafficType: {
+            ...state.analytics.dropOffByTrafficType,
+            isFetching: true
+          },
+          dropOffByVisitorType: {
+            ...state.analytics.dropOffByVisitorType,
+            isFetching: true
+          },
+          dropOffOverTime: {
+            ...state.analytics.dropOffOverTime,
+            isFetching: true
+          },
+          dropOffPercentage: {
+            ...state.analytics.dropOffPercentage,
+            isFetching: true
           }
         }
       }
@@ -109,6 +125,45 @@ export const analyticsReducer = (
           }
         }
       }
+    case 'UPDATE_FUNNEL_ID_FILTER':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          dropOffPercentage: {
+            ...state.analytics.dropOffPercentage,
+            isFetching: true,
+            filters: {
+              ...state.analytics.dropOffPercentage.filters,
+              funnel_id: action.payload.funnel_id
+            }
+          },
+          userBehaviourAnalysisHoverEngagement: {
+            ...state.analytics.userBehaviourAnalysisHoverEngagement,
+            isFetching: true,
+            filters: {
+              ...state.analytics.userBehaviourAnalysisHoverEngagement.filters,
+              funnel_id: action.payload.funnel_id
+            }
+          },
+          userBehaviourAnalysisHeatmap: {
+            ...state.analytics.userBehaviourAnalysisHeatmap,
+            isFetching: true,
+            filters: {
+              ...state.analytics.userBehaviourAnalysisHeatmap.filters,
+              funnel_id: action.payload.funnel_id
+            }
+          },
+          userBehaviourAnalysisScrollDepth: {
+            ...state.analytics.userBehaviourAnalysisScrollDepth,
+            isFetching: true,
+            filters: {
+              ...state.analytics.userBehaviourAnalysisScrollDepth.filters,
+              funnel_id: action.payload.funnel_id
+            }
+          }
+        }
+      }
     case 'SET_SPEED_PERFORMACE_DATA':
       return {
         ...state,
@@ -116,8 +171,9 @@ export const analyticsReducer = (
           ...state.analytics,
           speed_performance: {
             ...state.analytics.speed_performance,
-            cumulativeData: action.payload.cumulativeData,
-            datewiseData: action.payload.datewiseData,
+            continents: action?.payload?.continents || [],
+            cumulativeData: action.payload?.cumulativeData || null,
+            datewiseData: action.payload?.datewiseData || [],
             isFetching: false
           }
         }
@@ -231,6 +287,34 @@ export const analyticsReducer = (
           }
         }
       }
+
+    case 'SET_REGIONAL_MAP_IFRAMES':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          iframe_urls: {
+            ...state.analytics.iframe_urls,
+            countries_regional_map: action.payload.iframe_url
+          },
+          reginalMap: {
+            ...state.analytics.reginalMap
+          }
+        }
+      }
+
+    case 'SET_REGIONAL_MAP_LOADING':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          reginalMap: {
+            ...state.analytics.reginalMap,
+            isFetching: true
+          }
+        }
+      }
+
     case 'SET_USER_ENGAGEMENT_IMPACT':
       return {
         ...state,
@@ -275,6 +359,7 @@ export const analyticsReducer = (
             ...state.analytics.impact_on_user_engagement,
             cumulativeData: action.payload.cumulativeData,
             data: action.payload.graph,
+            continents: action.payload.continents || [],
             isFetching: false
           }
         }
@@ -533,6 +618,28 @@ export const analyticsReducer = (
           }
         }
       }
+    case 'SET_EXPORTABLE_CHARTS_DATA':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          charts: {
+            ...state.analytics.charts,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            data: state.analytics.charts.data.some(
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              (chart: any) => chart.title === action.payload.title
+            )
+              ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                state.analytics.charts.data.map((chart: any) =>
+                  chart.title === action.payload.title ? action.payload : chart
+                )
+              : [...state.analytics.charts.data, action.payload], // Append if not found
+            isFetching: false
+          }
+        }
+      }
+
     default:
       return state
   }

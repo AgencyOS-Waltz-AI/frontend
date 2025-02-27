@@ -5,7 +5,7 @@ import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInter
 import AnalyticsMap from '@/components/analytics/AnalyticsMap'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchRegionalMaps from '@/hooks/business-logic-hooks/useFetchRegionalmaps'
-import { speedPerformancePredictionData } from '@/utils/constants'
+// import { speedPerformancePredictionData } from '@/utils/constants'
 import { Loader } from 'lucide-react'
 import React from 'react'
 
@@ -43,6 +43,7 @@ const AnalyticsHeatMapsDetailPage = () => {
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
         landingPages={landingPages.pages}
         showFilterButton={true}
+        showSubPageDropdown={true}
       />
 
       {landingPages.isFetching ? (
@@ -51,7 +52,7 @@ const AnalyticsHeatMapsDetailPage = () => {
           <Loader className='mx-auto animate-spin' />
         </div>
       ) : (
-        <div className='p-4 px-8'>
+        <div className='flex flex-col gap-6 p-4 px-8'>
           <AnalyticsMap
             identifier='heat_map'
             isFetching={isFetching}
@@ -61,9 +62,11 @@ const AnalyticsHeatMapsDetailPage = () => {
             path='/heat-maps'
             showExploreButton={false}
           />
+          <div className=''>
+            <AiPrediction />
+          </div>
         </div>
       )}
-      <AiPrediction data={speedPerformancePredictionData} />
     </div>
   )
 }

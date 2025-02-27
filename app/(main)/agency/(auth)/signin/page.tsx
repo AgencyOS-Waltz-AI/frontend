@@ -6,6 +6,7 @@ import Title from '@/components/ui/Title'
 // import Link from 'next/link'
 import { useState } from 'react'
 
+
 export default function Signin() {
   const [isOTPScreen, setOTPScreen] = useState<boolean>(false)
 
@@ -14,11 +15,12 @@ export default function Signin() {
   }
 
   return (
-    <div className='w-full max-w-[410px]'>
+
+    <div className='w-full px-[26px] sm:px-0 sm:max-w-[47%]'>
       <Title
         tag='h3'
-        text='Sign in'
-        className='mb-3 text-center !text-[28px] font-semibold !leading-[34px]'
+        text='Sign In'
+        className='-mb-6 text-left !text-[28px] font-semibold !leading-[34px]'
       />
       {/* <div className='flex items-center justify-center gap-2 text-center'>
         <p className='text-gray-500'>Don&apos;t have an account ?</p>

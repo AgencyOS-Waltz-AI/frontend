@@ -4,7 +4,7 @@ import { Info, Loader, } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import React from 'react'
+import React, { useEffect, useMemo } from 'react'
 import Image from 'next/image'
 import {
   device_type,
@@ -46,18 +46,33 @@ const SpeedPerformanceBarGraph = ({
   }
 
   const { analyticsState, analyticsDispatch } = useAnalytics()
-  const { isFetching, filters, cumulativeData } =
+  const { isFetching, filters, cumulativeData , continents } =
     analyticsState.analytics.speed_performance
 
-  // Get formatted data using our helper function
-  const { series, options } = formatSpeedperformanceData(
-    analyticsState.analytics.speed_performance,
-    avg_page_load,
-    avg_server_respnse
-  )
+  const { series, options } = useMemo(() => 
+    formatSpeedperformanceData(
+      analyticsState.analytics.speed_performance,
+      avg_page_load,
+      avg_server_respnse
+    ),
+    [analyticsState.analytics.speed_performance, avg_page_load, avg_server_respnse]
+  );
+  
+  useEffect(() => {
+    if (series.length > 0) {
+      analyticsDispatch({
+        type: 'SET_EXPORTABLE_CHARTS_DATA',
+        payload: {
+          title,
+          options,
+          series,
+        }
+      });
+    }
+  }, [series, options, analyticsDispatch , title]); 
 
   const showNoDataMessage =
-    !isFetching && (!cumulativeData || series.length === 0)
+  !isFetching && (continents.length === 0 ? !cumulativeData || series.length === 0 : series.length === 0);
 
   const handleFilterChange = (device_type: device_type) => {
     analyticsDispatch({
@@ -71,7 +86,7 @@ const SpeedPerformanceBarGraph = ({
 
   return (
     <div className={className}>
-      <div className={headerClassName}>
+      <div className={`${headerClassName} mb-4`}>
         <div className='flex w-full items-center justify-between'>
           <div className='flex items-center'>
             {showImage && (

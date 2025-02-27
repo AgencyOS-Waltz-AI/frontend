@@ -27,6 +27,7 @@ interface IAnalyticsHeader {
   showDateFilter?: boolean
   isClickStreamFilter?: boolean
   isExport?: boolean | false
+  showSubPageDropdown?: boolean
 }
 
 export default function AnalyticsHeader({
@@ -39,7 +40,8 @@ export default function AnalyticsHeader({
   isFetching,
   showDateFilter = false,
   isClickStreamFilter = false,
-  isExport = false
+  isExport = false,
+  showSubPageDropdown
 }: IAnalyticsHeader) {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
@@ -91,6 +93,7 @@ export default function AnalyticsHeader({
           isFetching={isFetching}
           landingPages={landingPages}
           selectedLandingPageId={selectedLandingPageId}
+          showSubPageDropdown={showSubPageDropdown}
         />
 
         {showDateFilter && (

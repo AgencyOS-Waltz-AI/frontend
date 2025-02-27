@@ -1,5 +1,6 @@
 import { createClient } from '@/utils/supabase/client'
 import axios, { AxiosInstance } from 'axios'
+import { getPageContentAfterAIGeneration } from './queries'
 
 // Create API instances for different services
 const matomoApi = axios.create({
@@ -76,6 +77,7 @@ setupAuthInterceptor(publishApi)
 // Types
 interface GenerateAIParams {
   landing_page_id: string
+  page_id: string
   fetch_already_generated: boolean
   prompt: string
 }
@@ -84,6 +86,7 @@ interface PublishTemplateParams {
   landingPageId: string
   subdomain: string
   siteId: number | string
+  pageId: string
   funnelName?: string
   pagePath?: string
   customDomain: true | false
@@ -100,11 +103,74 @@ interface PublishResponse {
   utmUrl?: string
 }
 
+interface CreateInfrastructureParams {
+  landing_page_id: string
+  client_name: string
+  custom_domain: string
+}
+
+interface PublishSiteParams {
+  subdomain: string
+  landingPageId: string
+  siteId: number
+  pagePath: string
+  customDomain: boolean
+}
+
+interface UpdateCertificateParams {
+  landing_page_id: string
+}
+
+interface PurifyParams {
+  page_id: string
+  purificationType: string
+}
+
+interface EnhanceSectionParams {
+  page_id: string
+}
+
+interface EnhanceSectionResponse {
+  performance_predictions: PredictionItem[]
+  content_predictions: PredictionItem[]
+}
+
+interface PredictionItem {
+  title: string
+  prediction: string
+  recommendation: string
+  impact_value: string
+  impact_type: 'positive' | 'negative' | 'neutral'
+}
+
 // Service with both APIs
 const landingPageService = {
   generateAIContent: async (params: GenerateAIParams) => {
-    const { data } = await matomoApi.post('/landing-page/generate', params)
-    return data
+    // Make the API call
+    const { data, status } = await matomoApi.post(
+      '/landing-page/generate',
+      params
+    )
+
+    // Only fetch from Supabase if the API call was successful (status 200)
+    if (status === 200) {
+      try {
+        const updatedContent = await getPageContentAfterAIGeneration(
+          params.page_id,
+          params.landing_page_id
+        )
+
+        return {
+          ...data,
+          ...updatedContent // This will include contentJson, aiContentJson, and aiEnhanced
+        }
+      } catch (error) {
+        console.error('Error fetching updated content from Supabase:', error)
+        throw error
+      }
+    }
+
+    throw new Error('Failed to generate AI content')
   },
 
   publishTemplate: async (
@@ -121,6 +187,34 @@ const landingPageService = {
     const { data } = await publishApi.post('/template/preview-template', {
       content
     })
+    return data
+  },
+
+  createInfrastructure: async (params: CreateInfrastructureParams) => {
+    const { data } = await matomoApi.post('/infrastructure/create', params)
+    return data
+  },
+
+  // New function for publishing site
+  publishSite: async (params: PublishSiteParams) => {
+    const { data } = await publishApi.post('/template/publish-template', params)
+    return data
+  },
+
+  updateCertificate: async (params: UpdateCertificateParams) => {
+    const { data } = await matomoApi.post('/certificate/update', params)
+    return data
+  },
+
+  purifySection: async (params: PurifyParams) => {
+    const { data } = await matomoApi.post('/llama/purify-section', params)
+    return data
+  },
+
+  enhanceSection: async (
+    params: EnhanceSectionParams
+  ): Promise<EnhanceSectionResponse> => {
+    const { data } = await matomoApi.post('/llama/enhance-section', params)
     return data
   }
 }

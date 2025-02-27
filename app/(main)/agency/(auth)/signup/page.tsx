@@ -3,63 +3,71 @@
 import OTPForm from '@/components/pages/auth/OTPForm'
 import SignupFormFirst from '@/components/pages/auth/signup/SignupFormFirst'
 import SignupFormSecond from '@/components/pages/auth/signup/SignupFormSecond'
-import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
+// import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
 import Title from '@/components/ui/Title'
-import { cn } from '@/lib/classMerge'
-import Link from 'next/link'
+// import { cn } from '@/lib/classMerge'
+// import Link from 'next/link'
 import { useState } from 'react'
 import { FieldValues } from 'react-hook-form'
+import { useRouter } from 'next/navigation'
 
 export default function Signup() {
   const [step, setStep] = useState<number>(1)
   const [firstStepData, setFirstStepData] = useState<FieldValues>({})
+  const router = useRouter()
 
   const handleFirstStepSubmit = async (data: FieldValues) => {
     setFirstStepData(data)
-    setStep(2)
+    if (data?.isInvitedUser) {
+      router.push('/agency/signup?step=otp')
+      setStep(3)
+    } else {
+      setStep(2)
+    }
   }
 
-  const handleSecondStepSubmit = () => {
+  const handleSecondStepSubmit = (data: FieldValues) => {
+    setFirstStepData(prev => ({ ...prev, ...data }))
+    if (data.showCompanyForm) {
+      return
+    }
+
+    router.push('/agency/signup?step=otp')
     setStep(3)
   }
 
   return (
-    <div className='w-full max-w-[410px]'>
+    <div
+      className={`mt-20 w-full px-[26px] sm:mt-0 sm:px-0 ${
+        step === 3
+          ? 'flex h-full flex-col justify-center sm:max-w-[410px]'
+          : 'sm:max-w-[47%]'
+      }`}
+    >
       <Title
         tag='h3'
-        text={step < 3 ? 'Sign up' : 'Verify Email'}
-        className='mb-3 text-center !text-[28px] font-semibold !leading-[34px]'
+        text={
+          firstStepData?.isInvitedUser
+            ? 'Verify Email'
+            : step === 1
+              ? 'Sign Up Today'
+              : step === 2 && firstStepData?.showCompanyForm
+                ? 'Tell us about your business'
+                : step === 2
+                  ? 'Tell us about yourself'
+                  : 'Verify Email'
+        }
+        className={`mb-6 !text-[28px] font-semibold !leading-[34px] ${
+          step === 3 ? 'mb-3 text-center' : 'text-left'
+        }`}
       />
-      <div className='flex items-center justify-center gap-2 text-center'>
-        <p className='text-gray-500'>
-          {step < 3
-            ? 'Already have an account?'
-            : 'Enter code sent to your email address to verify email.'}
+
+      {(step === 3 || firstStepData?.isInvitedUser) && (
+        <p className='mb-4 text-center text-[#212121]'>
+          Enter code sent to your email address to verify email.
         </p>
-        {step < 3 && (
-          <Link
-            href='/agency/signin'
-            className='text-sm font-medium text-ui-black underline'
-          >
-            Log in
-          </Link>
-        )}
-      </div>
-      {step < 3 && (
-        <>
-          <div className='relative mb-4 mt-6 h-2 w-full rounded bg-ui-semiGray'>
-            <div
-              className={cn(
-                'absolute left-0 top-0 h-full rounded bg-ui-black',
-                step === 1 ? 'w-1/2' : 'w-full'
-              )}
-            ></div>
-          </div>
-          <p className='mb-6 text-sm font-medium'>
-            Step {step}/2 fill in your information correctly
-          </p>
-        </>
       )}
+
       {step === 1 ? (
         <SignupFormFirst moveToSecondStep={handleFirstStepSubmit} />
       ) : step === 2 ? (
@@ -68,9 +76,13 @@ export default function Signup() {
           moveToThirdStep={handleSecondStepSubmit}
         />
       ) : (
-        <OTPForm firstStepData={firstStepData} type={'signup'} />
+        <OTPForm
+          firstStepData={firstStepData}
+          type={'signup'}
+          isInvitedUser={firstStepData.isInvitedUser}
+          invitationData={firstStepData.invitationData}
+        />
       )}
-      {step === 1 && <AuthButtonsList />}
     </div>
   )
 }

@@ -1,5 +1,8 @@
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { Graph } from '@/context/analytics-context/types'
+import {
+  ContinentUserImpatchOnEngagementData,
+  Graph
+} from '@/context/analytics-context/types'
 import { ImpactOnUserEngagementCumulativeData } from '@/context/analytics-context/types'
 // import { Graph } from '@/context/analytics-context/types'
 import { getAllLandings } from '@/lib/queries'
@@ -72,14 +75,101 @@ const useFetchImpactOnEngagement = () => {
   //     })
   //   }
   // }
+
+  const countryToContinentMap: Record<string, string> = {
+    India: 'Asia',
+    Pakistan: 'Asia',
+    China: 'Asia',
+    Canada: 'North America',
+    USA: 'North America',
+    Mexico: 'North America',
+    Brazil: 'South America',
+    Argentina: 'South America',
+    Germany: 'Europe',
+    France: 'Europe',
+    Australia: 'Australia',
+    'South Africa': 'Africa',
+    Nigeria: 'Africa'
+    // Add more countries as needed
+  }
+
+  const processedfetchImpactOnEngagementData = (
+    response: any,
+    locationType: 'country' | 'state' | 'city' | 'continent' | ''
+  ) => {
+    const locationKey =
+      locationType === 'country' || 'continent'
+        ? 'countries'
+        : locationType === 'state'
+          ? 'states'
+          : locationType === 'city'
+            ? 'cities'
+            : null
+
+    if (
+      !locationKey ||
+      !response?.[locationKey] ||
+      Object.keys(response[locationKey]).length === 0
+    ) {
+      return []
+    }
+    const locationData = {} as any
+
+    for (const location in response[locationKey]) {
+      const locationName =
+        locationType === 'continent'
+          ? countryToContinentMap[location] || 'Other'
+          : location // Default to "Other"
+
+      if (!locationData[locationName]) {
+        locationData[locationName] = {
+          cumulative_data: null,
+          graph: []
+        }
+      }
+
+      const pages = response.countries[location]
+
+      for (const page in pages) {
+        const pageData = pages[page]
+
+        if (
+          pageData.cumulative_data &&
+          !locationData[locationName].cumulative_data
+        ) {
+          locationData[locationName].cumulative_data = pageData.cumulative_data
+        }
+
+        if (pageData.graph) {
+          locationData[locationName].graph.push(...pageData.graph)
+        }
+      }
+    }
+    return {
+      continents: Object.keys(locationData).map(continent => ({
+        [continent]: locationData[continent]
+      }))
+    }
+  }
+
   async function fetchImpactOnEngagement() {
     try {
       const response = await getPageImpactOnUserEngagement({
         site_id: selectedLandingPage?.siteId || -1,
-        ...analytics.impact_on_user_engagement.filters
+        ...analytics.impact_on_user_engagement.filters,
+        location_type:
+          analytics.impact_on_user_engagement.filters.location_type ===
+          'continent'
+            ? 'country'
+            : analytics.impact_on_user_engagement.filters.location_type
       })
 
-      if (response?.countries?.world_wide) {
+      let processedData
+
+      if (
+        response?.countries?.world_wide &&
+        Object.keys(response.countries.world_wide).length > 0
+      ) {
         const pageKey = Object.keys(response.countries.world_wide)[0]
         const data = response.countries.world_wide[pageKey] as {
           label: string
@@ -95,14 +185,50 @@ const useFetchImpactOnEngagement = () => {
           }
         })
       } else {
+        processedData =
+          (processedfetchImpactOnEngagementData(
+            response,
+            analytics?.impact_on_user_engagement?.filters?.location_type as
+              | 'country'
+              | 'state'
+              | 'city'
+              | 'continent'
+              | ''
+          ) as { continents: ContinentUserImpatchOnEngagementData[] }) || []
         analyticsDispatch({
           type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA',
           payload: {
             graph: [],
-            cumulativeData: null
+            cumulativeData: null,
+            continents: processedData.continents
           }
         })
       }
+
+      // if (response?.countries?.world_wide) {
+      //   const pageKey = Object.keys(response.countries.world_wide)[0]
+      //   const data = response.countries.world_wide[pageKey] as {
+      //     label: string
+      //     cumulative_data: ImpactOnUserEngagementCumulativeData
+      //     graph: Graph[]
+      //   }
+
+      //   analyticsDispatch({
+      //     type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA',
+      //     payload: {
+      //       graph: data.graph || [],
+      //       cumulativeData: data.cumulative_data || null
+      //     }
+      //   })
+      // } else {
+      //   analyticsDispatch({
+      //     type: 'SET_IMPACT_ON_USER_ENGAGEMENT_DATA',
+      //     payload: {
+      //       graph: [],
+      //       cumulativeData: null
+      //     }
+      //   })
+      // }
     } catch (error) {
       console.error('Error fetching impact on engagement:', error)
       analyticsDispatch({

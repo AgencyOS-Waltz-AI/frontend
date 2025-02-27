@@ -12,7 +12,7 @@ const authToken = cookie.find(c => c.name.includes('auth-token'))
 const api = axios.create({
   // baseURL: 'https://dev.matomo-wrapper.waltz-ai.com',
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
-  timeout: 10000,
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json'

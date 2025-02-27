@@ -35,25 +35,31 @@ const DropOffRateChart = ({
     })
   }
   const transformedData = {
-    // dates: data.datewise_data.map(item => item?.day?.slice(0, 3)),
-    dates: formatDateWiseData(data.datewise_data, filters.period),
+    dates: formatDateWiseData(data.datewise_data, filters.period)?.reverse(),
     values: [
-      data.datewise_data.map(item =>
-        parseFloat(
-          item.devices.find(d => d.device_type === 'desktop')?.exit_rate || '0'
+      data.datewise_data
+        .map(item =>
+          parseFloat(
+            item.devices.find(d => d.device_type === 'smartphone')?.exit_rate ||
+              '0'
+          )
         )
-      ),
-      data.datewise_data.map(item =>
-        parseFloat(
-          item.devices.find(d => d.device_type === 'smartphone')?.exit_rate ||
-            '0'
+        ?.reverse(),
+      data.datewise_data
+        .map(item =>
+          parseFloat(
+            item.devices.find(d => d.device_type === 'tablet')?.exit_rate || '0'
+          )
         )
-      ),
-      data.datewise_data.map(item =>
-        parseFloat(
-          item.devices.find(d => d.device_type === 'tablet')?.exit_rate || '0'
+        ?.reverse(),
+      data.datewise_data
+        .map(item =>
+          parseFloat(
+            item.devices.find(d => d.device_type === 'desktop')?.exit_rate ||
+              '0'
+          )
         )
-      )
+        ?.reverse()
     ]
   }
 
@@ -71,7 +77,7 @@ const DropOffRateChart = ({
     plotOptions: {
       bar: {
         horizontal: false,
-        columnWidth: '55%'
+        columnWidth: '40%'
       }
     },
     xaxis: {
@@ -86,11 +92,11 @@ const DropOffRateChart = ({
     yaxis: {
       labels: {
         formatter: function (value: number) {
-          return `$ ${value}k`
+          return `$ ${value.toFixed(2)}k`
         }
       }
     },
-    colors: ['#D6E9FF', '#9FBBFF', '#5889FF', '#2A62E8', '#193B8C'],
+    colors: ['#EAF0FF', '#9FBBFF', '#2E6CFF', '#193B8C'],
 
     dataLabels: {
       enabled: false
@@ -124,9 +130,9 @@ const DropOffRateChart = ({
                 <Chart
                   options={options}
                   series={[
-                    { name: 'Desktop', data: transformedData.values[0] },
-                    { name: 'Mobile', data: transformedData.values[1] },
-                    { name: 'Tablet', data: transformedData.values[2] }
+                    { name: 'Mobile', data: transformedData.values[0] },
+                    { name: 'Tablet', data: transformedData.values[1] },
+                    { name: 'Desktop', data: transformedData.values[2] }
                   ]}
                   type='bar'
                   height={350}
@@ -134,21 +140,7 @@ const DropOffRateChart = ({
               </div>
               <div className='mt-4 flex items-center justify-center gap-6'>
                 <div className='flex items-center gap-2'>
-                  <div className='h-2.5 w-2.5 rounded-full bg-[#D6E9FF]' />
-                  <span className='text-sm font-medium text-gray-700'>
-                    Desktop
-                  </span>
-                  <span className='ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-sm text-blue-600'>
-                    {
-                      data.drop_off_by_devices.find(
-                        d => d.device_type === 'desktop'
-                      )?.data.exit_rate
-                    }
-                  </span>
-                </div>
-
-                <div className='flex items-center gap-2'>
-                  <div className='h-2.5 w-2.5 rounded-full bg-[#9FBBFF]' />
+                  <div className='h-2.5 w-2.5 rounded-full bg-[#EAF0FF]' />
                   <span className='text-sm font-medium text-gray-700'>
                     Mobile
                   </span>
@@ -162,7 +154,7 @@ const DropOffRateChart = ({
                 </div>
 
                 <div className='flex items-center gap-2'>
-                  <div className='h-2.5 w-2.5 rounded-full bg-[#5889FF]' />
+                  <div className='h-2.5 w-2.5 rounded-full bg-[#9FBBFF]' />
                   <span className='text-sm font-medium text-gray-700'>
                     Tablet
                   </span>
@@ -170,6 +162,21 @@ const DropOffRateChart = ({
                     {
                       data.drop_off_by_devices.find(
                         d => d.device_type === 'tablet'
+                      )?.data.exit_rate
+                    }
+                  </span>
+                </div>
+
+                <div className='flex items-center gap-2'>
+                  <div className='h-2.5 w-2.5 rounded-full bg-[#2E6CFF]' />
+                  <span className='text-sm font-medium text-gray-700'>
+                    Desktop
+                  </span>
+
+                  <span className='ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-sm text-blue-600'>
+                    {
+                      data.drop_off_by_devices.find(
+                        d => d.device_type === 'desktop'
                       )?.data.exit_rate
                     }
                   </span>

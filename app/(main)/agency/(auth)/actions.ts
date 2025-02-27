@@ -4,10 +4,19 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { createClient } from '@/utils/supabase/server'
+import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+
 import prisma from '@/prisma/prisma-client'
 import { Provider } from '@supabase/supabase-js'
 import { DEFAULT_AGENCY_ID } from '@/utils/constants'
 import { v4 } from 'uuid'
+import { createStripeCustomer } from '@/lib/services'
+
+interface PasswordUpdateBody {
+  password: string
+  accessToken: string
+  refreshToken: string
+}
 
 export async function emailLogin(formData: FormData, withOtp: boolean = false) {
   const supabase = createClient()
@@ -40,13 +49,12 @@ export async function signup(formData: FormData) {
   const supabase = createClient()
 
   //Passing data from our signup form directly to Supabase for authentication
-  const formattedData = {
-    email: formData.get('email') as string,
-    password: formData.get('password') as string // Only for signup, not saved to Prisma
-  }
 
-  const { error, data } = await supabase.auth.signUp(formattedData)
+  const isInvitedUser = formData.get('isInvitedUser') === 'true'
+  const email = formData.get('email') as string
+  const password = formData.get('password') as string
 
+  const { error, data } = await supabase.auth.signUp({ email, password })
   if (error) {
     return { success: false, error: error.message }
   }
@@ -61,45 +69,86 @@ export async function signup(formData: FormData) {
 
   // Save user-specific data to Prisma
   try {
-    await prisma.user.create({
-      data: {
-        email: formData.get('email') as string,
-        agreeToTerms: formData.get('agreeToTerms') === 'true', // Explicitly store consent in case if the frontend validation is bypassed (e.g., via malicious actors), users still need to agree to the terms
-        companyName: formData.get('companyName') as string,
-        industry: formData.get('industry') as string,
-        numOfEmployees: formData.get('employees') as string,
-        Agency: {
-          create: {
-            address: '',
-            city: '',
-            companyEmail: '',
-            companyPhone: '',
-            id: v4(),
-            agencyLogo: '',
-            country: '',
-            name: 'Agnecy',
-            state: '',
-            zipCode: '',
+    if (isInvitedUser) {
+      await prisma.$transaction(async tx => {
+        // First create the user
+        const createdUser = await tx.user.create({
+          data: {
+            email,
+            userId: data?.user?.id,
+            agencyId: formData.get('agencyId') as string,
+            agreeToTerms: formData.get('agreeToTerms') === 'true',
+            companyName: formData.get('companyName') as string,
+            industry: formData.get('industry') as string,
+            numOfEmployees: formData.get('employees') as string
+          }
+        })
 
-            SubAccount: {
-              create: {
-                address: '',
-                city: '',
-                companyEmail: '',
-                companyPhone: '',
-                id: v4(),
-                country: '',
-                name: 'Sub account',
-                state: '',
-                subAccountLogo: '',
-                zipCode: ''
+        if (!createdUser) {
+          throw new Error('Failed to create user')
+        }
+
+        // If user creation successful, update invitation status
+        const updatedInvitation = await tx.invitation.update({
+          where: { email },
+          data: { status: 'ACCEPTED' }
+        })
+
+        if (!updatedInvitation) {
+          throw new Error('Failed to update invitation status')
+        }
+
+        // return { user: createdUser, invitation: updatedInvitation };
+      })
+    } else {
+      console.log('out of invited user check', isInvitedUser)
+      await prisma.user.create({
+        data: {
+          email: formData.get('email') as string,
+          agreeToTerms: formData.get('agreeToTerms') === 'true', // Explicitly store consent in case if the frontend validation is bypassed (e.g., via malicious actors), users still need to agree to the terms
+          companyName: formData.get('companyName') as string,
+          industry: formData.get('industry') as string,
+          numOfEmployees: formData.get('employees') as string,
+          aiUsageIntent: (formData.getAll('aiUsageIntent') as string[]) || [],
+          businessRole: formData.get('businessRole') as string,
+
+          Agency: {
+            create: {
+              address: '',
+              city: '',
+              companyEmail: '',
+              companyPhone: '',
+              id: v4(),
+              agencyLogo: '',
+              country: '',
+              name: 'Agnecy',
+              state: '',
+              zipCode: '',
+
+              SubAccount: {
+                create: {
+                  address: '',
+                  city: '',
+                  companyEmail: '',
+                  companyPhone: '',
+                  id: v4(),
+                  country: '',
+                  name: 'Sub account',
+                  state: '',
+                  subAccountLogo: '',
+                  zipCode: ''
+                }
               }
             }
           }
         }
-      }
-    })
-    return { success: true }
+      })
+    }
+    // return { success: true }
+    return {
+      success: true,
+      agencyId: isInvitedUser ? formData.get('agencyId') : undefined
+    }
   } catch (error) {
     console.error(error)
     return { success: false, error: error }
@@ -135,6 +184,7 @@ export async function checkEmail(formData: FormData) {
 
 export async function verifySignUpOTP(email: string, token: string) {
   const supabase = createClient()
+  try{
   console.log('Verifying OTP for email:', email)
 
   const result = await supabase.auth.verifyOtp({
@@ -158,9 +208,23 @@ export async function verifySignUpOTP(email: string, token: string) {
   }
 
   console.log('OTP verified, fetching user details...')
+
+  // Set the session
+  const { error: sessionError } = await supabase.auth.setSession({
+    access_token: result.data.session.access_token,
+    refresh_token: result.data.session.refresh_token
+  })
+
+  if (sessionError) {
+    return { success: false, error: sessionError.message }
+  }
+
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { agencyId: true }
+    select: {
+      agencyId: true,
+      userId: true
+    }
   })
 
   if (!user) {
@@ -171,17 +235,41 @@ export async function verifySignUpOTP(email: string, token: string) {
     }
   }
 
+  const stripeCustomer = await createStripeCustomer(user?.userId, email)
+  if (!stripeCustomer) {
+    throw new Error('Failed to create Stripe customer')
+  }
+
   console.log('User found, redirecting to dashboard...')
   const agencyId = user.agencyId || DEFAULT_AGENCY_ID
   revalidatePath('/')
-  redirect(`/agency/${agencyId}/dashboard`)
-  return { success: true }
+  // redirect(`/agency/${agencyId}/dashboard`)
+  // return { success: true }
+  return {
+    success: true,
+    agencyId,
+    session: {
+      access_token: result.data.session.access_token,
+      refresh_token: result.data.session.refresh_token
+    }
+  }
+  }catch (error) {
+    console.error('Error in verifySignUpOTP:', error)
+    return { 
+      success: false, 
+      error: error instanceof Error ? error.message : 'An unexpected error occurred during OTP verification'
+    }
+  }
 }
 // Assuming the type definitions for the session and user are not properly inferred, you can define them explicitly
 interface UserSession {
   user?: {
     email: string
   }
+}
+
+interface InviteMemberData {
+  emails: { id: number; email: string }[]
 }
 
 export async function signInWithPlatform(platform: Provider) {
@@ -214,148 +302,359 @@ export async function signInWithPlatform(platform: Provider) {
   }
 }
 
-// 'use server'
+export const sendResetPasswordEmail = async (email: string) => {
+  try {
+    const supabase = createSupabaseClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    )
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { userId: true }
+    })
 
-// import { revalidatePath } from 'next/cache'
-// import { redirect } from 'next/navigation'
+    if (!user) {
+      return { success: false, message: 'User not found.' }
+    }
 
-// import { createClient } from '@/utils/supabase/server'
-// import prisma from '@/prisma/prisma-client'
-// import { Provider } from '@supabase/supabase-js'
+    // const resetPasswordCode = Math.floor(100000 + Math.random() * 900000).toString();
+    // await prisma.user.update({
+    //   where: { email },
+    //   data: {
+    //     resetPasswordCode: Math.floor(100000 + Math.random() * 900000).toString(),
+    //     isResetPasswordCodeExpired: false
+    //   }
+    // });
 
-// export async function emailLogin(formData: FormData, withOtp: boolean = false) {
-//   const supabase = createClient()
+    const redirectTo = `${process.env.NEXT_PUBLIC_DOMAIN}/agency/reset-password`
+    const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo
+    })
+    console.log('resetPasswordForEmail data', data)
 
-//   //Passing data from our login form directly to Supabase for authentication
-//   const email = formData.get('email') as string
-//   const data = {
-//     email: email,
-//     password: formData.get('password') as string // Only for email login, not saved to Prisma
-//   }
+    if (error) {
+      return { success: false, message: error.message }
+    }
 
-//   const { error } = withOtp
-//     ? await supabase.auth.signInWithOtp({ email })
-//     : await supabase.auth.signInWithPassword(data)
+    return {
+      success: true,
+      message: 'Reset password link sent to your email successfully!'
+    }
+  } catch (err) {
+    console.error('Unexpected error:', err)
+    return { success: false, message: 'An unexpected error occurred.' }
+  }
+}
 
-//   if (error) {
-//     return { success: false, error: error.message }
-//   }
+export const updatePassword = async (body: PasswordUpdateBody) => {
+  const supabase = createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  )
 
-//   if (!withOtp) {
-//     revalidatePath('/')
-//     redirect('/agency')
-//   }
-// }
+  const { password, accessToken, refreshToken } = body
 
-// export async function signup(formData: FormData) {
-//   const supabase = createClient()
+  try {
+    // Ensure the user is authenticated by setting the session
+    const { error: sessionError } = await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken
+    })
 
-//   //Passing data from our signup form directly to Supabase for authentication
-//   const formattedData = {
-//     email: formData.get('email') as string,
-//     password: formData.get('password') as string // Only for signup, not saved to Prisma
-//   }
+    if (sessionError) {
+      console.error({ sessionError })
+      return { success: false, message: sessionError.message }
+    }
 
-//   const { error, data } = await supabase.auth.signUp(formattedData)
+    // Update the user's password
+    const { error: updateError } = await supabase.auth.updateUser({
+      password
+    })
 
-//   if (error) {
-//     return { success: false, error: error.message }
-//   }
+    if (updateError) {
+      console.error({ updateError })
+      return { success: false, message: updateError.message }
+    }
 
-//   if (!data.user) {
-//     return {
-//       success: false,
-//       error:
-//         'An unexpected error occurred while creating a user. Please try again later.'
-//     }
-//   }
+    // Return success response if the password is updated successfully
+    return { success: true, message: 'Password updated successfully' }
+  } catch (error) {
+    // Handle any unexpected errors
+    console.error({ error })
+    return {
+      success: false,
+      message:
+        error instanceof Error ? error.message : 'An unknown error occurred'
+    }
+  }
+}
 
-//   // Save user-specific data to Prisma
-//   try {
-//     await prisma.user.create({
-//       data: {
-//         email: formData.get('email') as string,
-//         agreeToTerms: formData.get('agreeToTerms') === 'true', // Explicitly store consent in case if the frontend validation is bypassed (e.g., via malicious actors), users still need to agree to the terms
-//         companyName: formData.get('companyName') as string,
-//         industry: formData.get('industry') as string,
-//         numOfEmployees: formData.get('employees') as string
-//       }
-//     })
-//     return { success: true }
-//   } catch (error) {
-//     console.error(error)
-//     return { success: false, error: error }
-//   }
-// }
+export async function getUser(email: string) {
+  const supabase = createClient()
 
-// export async function signOut() {
-//   const supabase = createClient()
-//   await supabase.auth.signOut()
-//   redirect('/agency/signin')
-// }
+  try {
+    const {
+      data: { user: authUser }
+    } = await supabase.auth.getUser()
 
-// export async function checkEmail(formData: FormData) {
-//   const data = {
-//     email: formData.get('email') as string
-//   }
+    if (!authUser) {
+      return { success: false, message: 'Not authenticated' }
+    }
 
-//   const user = await prisma.user.findUnique({
-//     where: {
-//       email: data.email
-//     }
-//   })
+    const user = await prisma.user.findUnique({
+      where: { email }
+    })
 
-//   if (user) {
-//     return {
-//       success: false,
-//       error: 'Email is already associated with an existing account'
-//     }
-//   }
+    if (!user) {
+      return { success: false, message: 'User not found' }
+    }
 
-//   return { success: true }
-// }
+    return { success: true, data: user }
+  } catch (error) {
+    console.error('Error fetching user:', error)
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : 'Failed to fetch user'
+    }
+  }
+}
 
-// export async function verifySignUpOTP(email: string, token: string) {
-//   const supabase = createClient()
+export async function resendOTP(email: string) {
+  const supabase = createClient()
 
-//   const {
-//     data: { session },
-//     error
-//   } = await supabase.auth.verifyOtp({
-//     email,
-//     token,
-//     type: 'email'
-//   })
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: {
+      shouldCreateUser: false // This prevents creating a new user
+    }
+  })
 
-//   if (error) {
-//     return { success: false, error: error.message }
-//   }
+  if (error) {
+    return { success: false, error: error.message }
+  }
 
-//   if (!session) {
-//     return {
-//       success: false,
-//       error:
-//         'An unexpected error occurred while creating a user. Please try again later.'
-//     }
-//   }
+  return { success: true, message: 'OTP sent successfully' }
+}
 
-//   revalidatePath('/')
-//   redirect('/agency')
-// }
+export async function inviteTeamMembers(
+  data: InviteMemberData,
+  agencyId: string
+) {
+  try {
+    const supabase = createSupabaseClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SECRET_KEY!
+    )
 
-// export async function signInWithPlatform(platform: Provider) {
-//   const supabase = createClient()
-//   const { data, error } = await supabase.auth.signInWithOAuth({
-//     provider: platform,
-//     options: {
-//       redirectTo: process.env.NEXT_OAUTH_REDIRECT_URL
-//     }
-//   })
-//   if (error) {
-//     console.error(error)
-//     return
-//   }
-//   if (data?.url) {
-//     return redirect(data.url)
-//   }
-// }
+    const user = await prisma.user.findFirst({
+      where: { agencyId },
+      select: { agencyId: true }
+    })
+
+    if (!user) {
+      return { success: false, error: 'Not authenticated' }
+    }
+
+    if (!user?.agencyId) {
+      return { success: false, error: 'Agency ID not found' }
+    }
+
+    const existingInvitations = await prisma.invitation.findMany({
+      where: {
+        email: {
+          in: data.emails.map(e => e.email)
+        }
+      }
+    })
+
+    if (existingInvitations.length > 0) {
+      return {
+        success: false,
+        error: 'Some users have already been invited',
+        failedInvites: existingInvitations.map(inv => ({
+          success: false,
+          email: inv.email,
+          error: 'User has already been invited'
+        }))
+      }
+    }
+
+    const existingUsers = await prisma.user.findMany({
+      where: {
+        email: {
+          in: data.emails.map(e => e.email)
+        }
+      }
+    })
+
+    if (existingUsers.length > 0) {
+      return {
+        success: false,
+        error: 'Some users already exist in the system',
+        failedInvites: existingUsers.map(u => ({
+          success: false,
+          email: u.email,
+          error: 'User already exists in the system'
+        }))
+      }
+    }
+
+    const invitations = await Promise.all(
+      data.emails.map(async ({ email }) => {
+        try {
+          await prisma.$transaction(
+            async tx => {
+              return await tx.invitation.create({
+                data: {
+                  email,
+                  agencyId: user.agencyId as string,
+                  status: 'PENDING',
+                  roleName: 'SUBACCOUNT_USER'
+                }
+              })
+            },
+            {
+              timeout: 10000,
+              maxWait: 5000
+            }
+          )
+
+          // Then send Supabase invite
+          const redirectTo = `${process.env.NEXT_PUBLIC_DOMAIN}/agency/signup`
+          const { error: inviteError } =
+            await supabase.auth.admin.inviteUserByEmail(email, {
+              redirectTo
+            })
+
+          if (inviteError) {
+            return {
+              success: false,
+              email,
+              error: inviteError.message
+            }
+          }
+
+          return { success: true, email }
+        } catch (error) {
+          console.error(`Error inviting ${email}:`, error)
+          return { success: false, email, error }
+        }
+      })
+    )
+
+    const failedInvites = invitations.filter(invite => !invite.success)
+    if (failedInvites.length > 0) {
+      return {
+        success: false,
+        error: 'Some invitations failed to send',
+        failedInvites
+      }
+    }
+
+    return { success: true, agencyId: user.agencyId }
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error ? error.message : 'Failed to send invitations'
+    }
+  }
+}
+
+export async function checkInvitation(email: string) {
+  try {
+    const invitation = await prisma.invitation.findUnique({
+      where: { email }
+    })
+
+    if (!invitation) {
+      return { success: false }
+    }
+
+    const userAgency = await prisma.user.findFirst({
+      where: { agencyId: invitation.agencyId }
+    })
+
+    if (!userAgency) {
+      return { success: false, error: 'Not authenticated' }
+    }
+
+    if (!userAgency?.agencyId) {
+      return { success: false, error: 'Agency ID not found' }
+    }
+
+    return {
+      success: true,
+      data: {
+        agencyId: userAgency.agencyId,
+        companyName: userAgency.companyName,
+        industry: userAgency.industry,
+        employees: userAgency.numOfEmployees
+      }
+    }
+  } catch (error) {
+    console.error('Error checking invitation:', error)
+    return { success: false }
+  }
+}
+
+export async function getCurrentUser() {
+  try {
+    const supabase = createClient()
+
+    // Get current session user
+    const {
+      data: { user: authUser },
+      error: authError
+    } = await supabase.auth.getUser()
+
+    if (authError || !authUser) {
+      return {
+        success: false,
+        error: authError?.message || 'Not authenticated'
+      }
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        email: authUser.email
+      },
+      include: {
+        Agency: {
+          select: {
+            id: true,
+            name: true
+          }
+        }
+      }
+    })
+
+    if (!user) {
+      return {
+        success: false,
+        error: 'User not found in database'
+      }
+    }
+
+    const data = {
+      ...user,
+      authUser // Include Supabase auth data if needed
+    }
+
+    console.log('current user data', data)
+
+    return {
+      success: true,
+      data: {
+        ...user,
+        authUser // Include Supabase auth data if needed
+      }
+    }
+  } catch (error) {
+    console.error('Error getting current user:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to get user data'
+    }
+  }
+}

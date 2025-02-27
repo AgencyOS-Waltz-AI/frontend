@@ -3,6 +3,7 @@ import prisma from '@/prisma/prisma-client'
 // import BuilderProvider from '@/providers/builder/builder-provider'
 import { redirect } from 'next/navigation'
 import dynamic from 'next/dynamic'
+import { landingPageWithPages } from './_actions/types'
 
 // Dynamically import GrapesEditor with no SSR
 const GrapesEditor = dynamic(() => import('./GrapesEditor'), {
@@ -18,14 +19,16 @@ type Props = {
 }
 
 export default async function BuilderPage({ params }: Props) {
-  const landingPageDetails = await prisma.landingPage.findUnique({
-    where: {
-      landingPageId: params.landingPageId
-    },
-    include: {
-      Landing: true
-    }
-  })
+  const landingPageDetails: landingPageWithPages | null =
+    await prisma.landingPage.findUnique({
+      where: {
+        landingPageId: params.landingPageId
+      },
+      include: {
+        Landing: true,
+        Page: true
+      }
+    })
 
   if (!landingPageDetails) {
     return redirect(

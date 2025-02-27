@@ -1,107 +1,66 @@
-import { createServerClient } from '@supabase/ssr'
-import { NextRequest, NextResponse } from 'next/server'
-import { DEFAULT_AGENCY_ID } from '../constants'
+import { createServerClient } from '@supabase/ssr';
+import { NextRequest, NextResponse } from 'next/server';
+import { DEFAULT_AGENCY_ID } from '../constants';
 
+//Public routes that don't require authentication
 const publicUrls = [
   '/agency/signin',
-  //'/agency/signup',
+  '/agency/signup',
+  '/agency/reset-password',
   '/agency/password-recovery',
-  '/auth/callback'
-]
+  '/auth/callback',
+  '/health'
+];
 export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request })
+  const supabaseResponse = NextResponse.next();
 
+  // Ensure Supabase credentials exist
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    console.error('Missing Supabase environment variables!');
+    return supabaseResponse;
+  }
+
+  //Initialize Supabase Server Client
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
         getAll: () => request.cookies.getAll(),
-        setAll: cookiesToSet => {
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        setAll: (cookiesToSet) => {
           cookiesToSet.forEach(({ name, value, options }) => {
-            request.cookies.set(name, value)
-          })
-          supabaseResponse = NextResponse.next({ request })
-          cookiesToSet.forEach(({ name, value, options }) => {
-            supabaseResponse.cookies.set(name, value, options)
-          })
-        }
-      }
+            supabaseResponse.cookies.set(name, value, { ...options });
+          });
+        },
+      },
     }
-  )
+  );
 
-  // Fetch the user from Supabase
-  const {
-    data: { user }
-  } = await supabase.auth.getUser()
+  //Fetch the user from Supabase
+  const { data: { user }, error } = await supabase.auth.getUser();
 
-  // Check if the user is not authenticated and not in a public route
-  if (!user && !publicUrls.includes(request.nextUrl.pathname)) {
-    const url = request.nextUrl.clone()
-    //url.pathname = '/agency/signup' // Redirect to signup page if not authenticated
-    url.pathname = '/agency/signin'
-    return NextResponse.redirect(url)
-  } else if (user && publicUrls.includes(request.nextUrl.pathname)) {
-    const agencyId = user.user_metadata.agencyId || DEFAULT_AGENCY_ID
-    const url = request.nextUrl.clone()
-    // url.pathname = '/agency' // Redirect to signup page if not authenticated
-    url.pathname = `/agency/${agencyId}/dashboard`
-    return NextResponse.redirect(url)
+  if (error) {
+    console.error('Supabase Session Error:', error.message);
   }
 
-  // Return the supabaseResponse, ensuring cookies are synced
-  return supabaseResponse
+  console.log("User Authentication Status:", user ? "Authenticated" : "Not Authenticated");
+
+  const currentPath = request.nextUrl.pathname;
+
+
+  //Redirect unauthenticated users away from protected pages
+  if (!user && !publicUrls.includes(currentPath)) {
+    console.log("No user session. Redirecting to '/agency/signin'...");
+    return NextResponse.redirect(new URL('/agency/signin', request.url));
+  }
+
+  // Redirect authenticated users away from public pages
+  if (user && publicUrls.includes(currentPath)) {
+    const agencyId = user.user_metadata?.agencyId || DEFAULT_AGENCY_ID;
+    console.log(`Authenticated user detected. Redirecting to '/agency/${agencyId}/dashboard'...`);
+    return NextResponse.redirect(new URL(`/agency/${agencyId}/dashboard`, request.url));
+  }
+
+  // Ensure cookies sync properly
+  return supabaseResponse;
 }
-
-// import { createServerClient } from '@supabase/ssr'
-// import { NextRequest, NextResponse } from 'next/server'
-
-// const publicUrls = [
-//   '/agency/signin',
-//   '/agency/signup',
-//   '/agency/password-recovery',
-//   '/auth/callback'
-// ]
-// export async function updateSession(request: NextRequest) {
-//   let supabaseResponse = NextResponse.next({ request })
-
-//   const supabase = createServerClient(
-//     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-//     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-//     {
-//       cookies: {
-//         getAll: () => request.cookies.getAll(),
-//         setAll: cookiesToSet => {
-//           // eslint-disable-next-line @typescript-eslint/no-unused-vars
-//           cookiesToSet.forEach(({ name, value, options }) => {
-//             request.cookies.set(name, value)
-//           })
-//           supabaseResponse = NextResponse.next({ request })
-//           cookiesToSet.forEach(({ name, value, options }) => {
-//             supabaseResponse.cookies.set(name, value, options)
-//           })
-//         }
-//       }
-//     }
-//   )
-
-//   // Fetch the user from Supabase
-//   const {
-//     data: { user }
-//   } = await supabase.auth.getUser()
-
-//   // Check if the user is not authenticated and not in a public route
-//   if (!user && !publicUrls.includes(request.nextUrl.pathname)) {
-//     const url = request.nextUrl.clone()
-//     url.pathname = '/agency/signup' // Redirect to signup page if not authenticated
-//     return NextResponse.redirect(url)
-//   } else if (user && publicUrls.includes(request.nextUrl.pathname)) {
-//     const url = request.nextUrl.clone()
-//     url.pathname = '/agency' // Redirect to signup page if not authenticated
-//     return NextResponse.redirect(url)
-//   }
-
-//   // Return the supabaseResponse, ensuring cookies are synced
-//   return supabaseResponse
-// }

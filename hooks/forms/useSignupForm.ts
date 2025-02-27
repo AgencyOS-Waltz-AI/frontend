@@ -1,8 +1,4 @@
-import {
-  checkEmail,
-  signup
-  // signup
-} from '@/app/(main)/agency/(auth)/actions'
+import { checkEmail, signup } from '@/app/(main)/agency/(auth)/actions'
 import { employeesOptions, industriesOptions } from '@/utils/constants'
 import { convertToFormData } from '@/utils/formDataConverter'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -30,28 +26,34 @@ export const passwordSchema = z
     message: 'Password must contain at least one special character'
   })
 
-export const signupFormSchemaFirstStep = z.object({
-  email: z.string().email({ message: 'Enter a valid email' }),
-  password: passwordSchema,
-  agreeToTerms: z.boolean().refine(val => val === true, {
-    message:
-      'You must agree to the Waltz-AI Terms and conditions and Privacy Notice.'
+export const signupFormSchemaFirstStep = z
+  .object({
+    email: z.string().email({ message: 'Enter a valid email' }),
+    password: passwordSchema,
+    confirmPassword: z.string(),
+    agreeToTerms: z.boolean().refine(val => val === true, {
+      message:
+        'You must agree to the Waltz- AI Terms and conditions and Privacy Notice.'
+    })
   })
-})
+  .refine(data => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ['confirmPassword']
+  })
 export type SignupFormFirstStepValues = z.infer<
   typeof signupFormSchemaFirstStep
 >
 
-const industryValues = industriesOptions.map(industry => industry.value) as [
-  string,
-  ...string[]
-]
-const employeeValues = employeesOptions.map(option => option.value) as [
+export const industryValues = industriesOptions.map(
+  industry => industry.value
+) as [string, ...string[]]
+
+export const employeeValues = employeesOptions.map(option => option.value) as [
   string,
   ...string[]
 ]
 
-export const signupFormSchemaSecondStep = z.object({
+export const signupFormSchemaThirdStep = z.object({
   companyName: z
     .string()
     .min(1, { message: 'Company name is required' })
@@ -63,10 +65,26 @@ export const signupFormSchemaSecondStep = z.object({
   }),
   employees: z.enum(employeeValues, {
     errorMap: () => ({ message: 'Please select a valid number of employees' })
-  })
-  // employees: z.string().refine(value => employeeValues.includes(value), {
-  //   message: 'Please select a valid number of employees'
-  // })
+  }),
+  aiUsageIntent: z
+    .array(z.string())
+    .min(1, { message: 'Please select at least one option' }),
+  businessRole: z.string().min(1, { message: 'Please select your role' })
+})
+
+export type SignupFormThirdStepValues = z.infer<
+  typeof signupFormSchemaThirdStep
+>
+
+export const signupFormSchemaSecondStep = z.object({
+  firstName: z
+    .string()
+    .min(1, { message: 'First name is required' })
+    .max(50, { message: 'First name cannot exceed 50 characters' }),
+  lastName: z
+    .string()
+    .min(1, { message: 'Last name is required' })
+    .max(50, { message: 'Last name cannot exceed 50 characters' })
 })
 
 export type SignupFormSecondStepValues = z.infer<
@@ -80,7 +98,8 @@ export const useSignupFormFirstStep = () => {
     register,
     formState: { errors },
     handleSubmit,
-    setError
+    setError,
+    watch
   } = useForm({
     resolver: zodResolver(signupFormSchemaFirstStep)
   })
@@ -112,10 +131,29 @@ export const useSignupFormFirstStep = () => {
     return { success: true }
   }
 
-  return { register, errors, isLoading, onSubmit, checkEmailExistence }
+  return {
+    register,
+    errors,
+    isLoading,
+    onSubmit,
+    checkEmailExistence,
+    watch,
+    setError,
+    handleSubmit
+  }
+  return {
+    register,
+    errors,
+    isLoading,
+    onSubmit,
+    checkEmailExistence,
+    watch,
+    setError,
+    handleSubmit
+  }
 }
 
-export const useSignupFormSecondStep = () => {
+export const useSignupFormThirdStep = () => {
   const [isLoading, setIsLoading] = useState(false)
 
   const {
@@ -123,9 +161,10 @@ export const useSignupFormSecondStep = () => {
     formState: { errors },
     handleSubmit,
     setError,
-    control
+    control,
+    reset
   } = useForm({
-    resolver: zodResolver(signupFormSchemaSecondStep)
+    resolver: zodResolver(signupFormSchemaThirdStep)
   })
 
   const onSubmit = async (
@@ -153,7 +192,56 @@ export const useSignupFormSecondStep = () => {
 
     setIsLoading(false)
     return response
+    // return {success: true}
   }
 
-  return { register, control, handleSubmit, onSubmit, isLoading, errors }
+  return { register, control, handleSubmit, onSubmit, isLoading, errors, reset }
+}
+
+export const useSignupFormSecondStep = () => {
+  const [isLoading, setIsLoading] = useState(false)
+
+  const {
+    register,
+    formState: { errors },
+    handleSubmit,
+    watch,
+    setError
+  } = useForm({
+    resolver: zodResolver(signupFormSchemaSecondStep)
+  })
+
+  const onSubmit = async (
+    previousStepData: FieldValues,
+    inputData: FieldValues
+  ) => {
+    setIsLoading(true)
+
+    const combinedData = { ...previousStepData, ...inputData }
+    const formData = convertToFormData(combinedData)
+
+    console.log('formdata', formData)
+
+    setIsLoading(false)
+    return { success: true }
+  }
+
+  return {
+    register,
+    errors,
+    handleSubmit,
+    onSubmit,
+    isLoading,
+    watch,
+    setError
+  }
+  return {
+    register,
+    errors,
+    handleSubmit,
+    onSubmit,
+    isLoading,
+    watch,
+    setError
+  }
 }

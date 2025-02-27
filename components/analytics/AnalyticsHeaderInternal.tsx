@@ -3,12 +3,14 @@ import { Separator } from '../ui/separator'
 import AnalyticsFIlters from './AnalyticsFIlters'
 import { analyticsType } from '@/context/analytics-context/types'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import AnalyticsFilterModal, {
   IDialogFilterState
 } from './AnalyticsFilterModal'
 import AnalyticsFilterButton from './AnalyticsFilterButton'
 import SelectedFilters from './SelectedFilters'
+import Button from '../ui/Button'
+import { Upload } from 'lucide-react'
 
 interface IAnalyticsHeaderInternal {
   hideFilters?: boolean
@@ -22,9 +24,22 @@ interface IAnalyticsHeaderInternal {
   showFilterButton?: boolean
   isSpeedPerformanceFilter?: boolean
   isDropOffAnalysisFilter?: boolean
+  showSubPageDropdown?: boolean
+  onExportCsv?: () => void
+  showExportButton?: boolean
+  locationData?: {
+    loading: boolean
+    states: ILocation[]
+    cities: ILocation[]
+    countries: ILocation[]
+  }
+}
+interface ILocation {
+  name: string
+  code: string
 }
 
-export default function AnalyticsHeaderInternal({
+const AnalyticsHeaderInternal = ({
   analyticsType,
   hideFilters = false,
   heading,
@@ -35,8 +50,12 @@ export default function AnalyticsHeaderInternal({
   isUserBehaviourFilter,
   showFilterButton,
   isSpeedPerformanceFilter,
-  isDropOffAnalysisFilter
-}: IAnalyticsHeaderInternal) {
+  isDropOffAnalysisFilter,
+  showSubPageDropdown,
+  onExportCsv,
+  showExportButton,
+  locationData
+}: IAnalyticsHeaderInternal) => {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
   const handleFilterClick = () => {
@@ -65,18 +84,34 @@ export default function AnalyticsHeaderInternal({
   }
   return (
     <div>
-      <div className='flex items-center justify-between'>
+      <div className='mb-5 flex items-center justify-between'>
         <h1 className='mb-6 text-4xl font-semibold text-gray-900'>{heading}</h1>
+        <div>
+          {showExportButton && (
+            <Button
+              variant='cta'
+              size='cta'
+              className='flex items-center gap-2 border border-input bg-blue-500 text-white hover:bg-gray-100 hover:text-gray-500'
+              onClick={onExportCsv}
+              disabled={isFetching}
+            >
+              <Upload className='h-5 w-5' />
+              Export
+            </Button>
+          )}
+        </div>
       </div>
       <Separator />
       <div className='item-center flex gap-4' style={{ alignItems: 'center' }}>
         <AnalyticsFIlters
+          heading={heading}
           analyticsType={analyticsType}
           hideFilters={hideFilters}
           handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
           isFetching={isFetching}
           landingPages={landingPages}
           selectedLandingPageId={selectedLandingPageId}
+          showSubPageDropdown={showSubPageDropdown}
         />
         {showFilterButton && (
           <>
@@ -98,6 +133,7 @@ export default function AnalyticsHeaderInternal({
         isSpeedPerformanceFilter={isSpeedPerformanceFilter}
         analyticsType={analyticsType}
         isDropOffAnalysisFilter={isDropOffAnalysisFilter}
+        locationData={locationData}
       />
 
       {/* <Button
@@ -115,3 +151,5 @@ export default function AnalyticsHeaderInternal({
     </div>
   )
 }
+
+export default memo(AnalyticsHeaderInternal)

@@ -7,9 +7,18 @@ import prisma from '@/prisma/prisma-client'
 
 import HeaderGuestControls from './HeaderGuestControls'
 import HeaderAuthControls from './HeaderAuthControls'
+// import { usePathname } from 'next/navigation'
 
 export default async function BuilderHeader() {
   const supabase = createClient()
+  // const pathname = usePathname()
+
+//   const hiddenPaths = ['/signin', '/signup', '/forgotpassword', '/verifyemail'];
+//   console.log("pathname",pathname)
+
+//   const showHeader = hiddenPaths.some(path => pathname.includes(path));
+//   console.log("showHeader", showHeader)
+// if (showHeader) return
   const {
     data: { user: authUser }
   } = await supabase.auth.getUser()

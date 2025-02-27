@@ -55,6 +55,10 @@ export function AppSidebar() {
         return `/subaccount/${params.subAccountId || defaultSubAccountId}/landings/${params.landingId || defaultLandingId}/landings`
       }
 
+      if (link.path === 'settings') {
+        return `/settings`
+      }
+
       return `/${link.path}`
     },
     [params]

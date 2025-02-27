@@ -25,17 +25,54 @@ const useFetchUserBehaviourAnalytics = () => {
       type: 'SELECT_LANDING_PAGE',
       payload: { selectedLandingpageId: selectedLandingPageId }
     })
+    const selectedLandingPage =
+      landingPages?.pages?.length > 0
+        ? landingPages?.pages?.find(
+            page => page.landingPageId === selectedLandingPageId
+          )
+        : null
+    const SubPages =
+      selectedLandingPage && selectedLandingPage.Page
+        ? selectedLandingPage.Page.map(page => {
+            return page
+          })
+        : []
+    if (SubPages?.length > 0) {
+      analyticsDispatch({
+        type: 'UPDATE_FUNNEL_ID_FILTER',
+        payload: {
+          funnel_id: SubPages[0]
+        }
+      })
+    }
   }
 
   const fetchLandings = useCallback(async () => {
     const { data: user } = await supabase.auth.getUser()
     const landings = await getAllLandings(user.user?.email || '')
-    if (landings.length > 0)
+    if (landings.length > 0) {
       analyticsDispatch({
         type: 'SELECT_LANDING_PAGE',
         payload: { selectedLandingpageId: landings[0].landingPageId }
       })
-    analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
+      analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
+      if (
+        !analytics.dropOffPercentage.filters?.funnel_id?.pageId &&
+        landings[0]?.Page &&
+        Array.isArray(landings[0]?.Page) &&
+        landings[0]?.Page?.length > 0
+      ) {
+        analyticsDispatch({
+          type: 'UPDATE_FUNNEL_ID_FILTER',
+          payload: {
+            funnel_id: {
+              ...landings[0]?.Page[0],
+              aiEnhanced: landings[0]?.Page[0]?.aiEnhanced || false
+            }
+          }
+        })
+      }
+    }
   }, [supabase.auth])
 
   async function fetchUserBehaviourAnalysis() {
@@ -118,9 +155,16 @@ const useFetchUserBehaviourAnalytics = () => {
   }
 
   async function fetchUserBehaviourScrollDepth() {
+    const funnelId =
+      analyticsState.analytics.userBehaviourAnalysisScrollDepth.filters
+        ?.funnel_id?.funnelId || -1
+    const { funnel_id, ...remainingFilters } =
+      analytics.userBehaviourAnalysisScrollDepth.filters
+    console.log(funnel_id)
     const response = await getUserBehaviourScrollDepth({
       site_id: selectedLandingPage?.siteId || -1,
-      ...analytics.userBehaviourAnalysisScrollDepth.filters
+      funnel_id: funnelId,
+      ...remainingFilters
     })
     if (response) {
       analyticsDispatch({
@@ -138,7 +182,8 @@ const useFetchUserBehaviourAnalytics = () => {
     if (selectedLandingPage) {
       const { heatmapViewUrl, iframe_url } = await fetchAnalytics(
         selectedLandingPage.siteId,
-        selectedLandingPage.siteHsrId
+        analyticsState.analytics.dropOffPercentage.filters?.funnel_id
+          ?.siteHsrId || -1
       )
       analyticsDispatch({
         type: 'SET_IFRAMES',
@@ -163,20 +208,23 @@ const useFetchUserBehaviourAnalytics = () => {
   }, [analytics.userBehaviourAnalysis.filters, selectedLandingPageId])
 
   useEffect(() => {
-    if (selectedLandingPageId) {
+    if (
+      selectedLandingPageId &&
+      analytics.userBehaviourAnalysisHoverEngagement.filters?.funnel_id?.pageId
+    ) {
       fetchUserBehaviourHoverEngagement()
       fetchAllAnalytics()
     }
-  }, [
-    analytics.userBehaviourAnalysisHoverEngagement.filters,
-    selectedLandingPageId
-  ])
+  }, [analytics.userBehaviourAnalysisHoverEngagement.filters])
 
   useEffect(() => {
-    if (selectedLandingPageId) {
+    if (
+      selectedLandingPageId &&
+      analytics.userBehaviourAnalysisHeatmap.filters?.funnel_id?.pageId
+    ) {
       fetchUserBehaviourHeatmap()
     }
-  }, [analytics.userBehaviourAnalysisHeatmap.filters, selectedLandingPageId])
+  }, [analytics.userBehaviourAnalysisHeatmap.filters])
 
   useEffect(() => {
     if (selectedLandingPageId) {
@@ -185,13 +233,13 @@ const useFetchUserBehaviourAnalytics = () => {
   }, [analytics.userBehaviourAnalysisTimeOnPage.filters, selectedLandingPageId])
 
   useEffect(() => {
-    if (selectedLandingPageId) {
+    if (
+      selectedLandingPageId &&
+      analytics.userBehaviourAnalysisHeatmap.filters?.funnel_id?.pageId
+    ) {
       fetchUserBehaviourScrollDepth()
     }
-  }, [
-    analytics.userBehaviourAnalysisScrollDepth.filters,
-    selectedLandingPageId
-  ])
+  }, [analytics.userBehaviourAnalysisScrollDepth.filters])
 
   return { handleSelectedlandingPageIdChange }
 }

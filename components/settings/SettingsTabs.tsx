@@ -1,0 +1,92 @@
+'use client'
+
+import { useState } from 'react'
+import AccountSettings from './AccountSettings'
+import PlansAndBillings from './PlansAndBillings'
+import UpgradePlan from './UpgradePlan'
+import { useUpdateEmailSuccessToast } from '@/hooks/auth/useUpdateEmailSuccessToast'
+import { Plan } from '@prisma/client'
+import { useSettings } from '@/context/settings-context/SettingsContext'
+
+export type TabValue =
+  | 'account_settings'
+  | 'plans_and_billings'
+  | 'upgrade_plan'
+
+interface Tab {
+  label: string
+  value: TabValue
+}
+
+const tabs: Tab[] = [
+  {
+    label: 'Account Settings',
+    value: 'account_settings'
+  },
+  {
+    label: 'Plans & Billings',
+    value: 'plans_and_billings'
+  },
+  {
+    label: 'Upgrade Plan',
+    value: 'upgrade_plan'
+  }
+]
+
+interface ISettingsTabsProps {
+  handleOpenUpdatePlanPage: (selectedPlan: Plan) => void
+}
+
+const SettingsTabs: React.FC<ISettingsTabsProps> = ({
+  handleOpenUpdatePlanPage
+}: ISettingsTabsProps) => {
+  useUpdateEmailSuccessToast()
+  const { settingsState } = useSettings()
+  const { user } = settingsState
+
+  const [activeTab, setActiveTab] = useState<TabValue>('account_settings')
+
+  const handleTabChange = (tabValue: TabValue) => {
+    setActiveTab(tabValue)
+  }
+
+  const renderTabContent = () => {
+    const tabContent = {
+      account_settings: <AccountSettings />,
+      plans_and_billings: (
+        <PlansAndBillings handleTabChange={handleTabChange} />
+      ),
+      upgrade_plan: (
+        <UpgradePlan handleOpenUpdatePlanPage={handleOpenUpdatePlanPage} />
+      )
+    }
+
+    return <div className='mt-6'>{tabContent[activeTab]}</div>
+  }
+
+  const filteredTabs =
+    user.data.roleName === 'AGENCY_OWNER' ? tabs : tabs.slice(0, 1)
+
+  return (
+    <div>
+      <div className='mt-4'>
+        <div className='flex items-center border-b border-gray-200'>
+          {filteredTabs.map(tab => (
+            <div
+              key={tab.value}
+              onClick={() => handleTabChange(tab.value)}
+              className='relative top-[1px] cursor-pointer p-4 text-sm font-medium transition-colors hover:text-ui-marine data-[state=active]:border-b data-[state=active]:border-ui-marine data-[state=active]:text-ui-marine'
+              data-state={activeTab === tab.value ? 'active' : 'inactive'}
+            >
+              {tab.label}
+            </div>
+          ))}
+        </div>
+
+        <div className='pt-3'>{renderTabContent()}</div>
+      </div>
+    </div>
+  )
+}
+
+export default SettingsTabs

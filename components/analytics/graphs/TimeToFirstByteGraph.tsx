@@ -1,7 +1,7 @@
 'use client'
 import { Loader } from 'lucide-react'
 import dynamic from 'next/dynamic'
-import React from 'react'
+import React, { useEffect, useMemo } from 'react'
 import {
   DatewiseData,
   device_type,
@@ -25,10 +25,12 @@ const TimeToFirstByteGraph = ({
   isFetching = false
 }: TimeToFirstByteGraphProps) => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
-  const { filters } = analyticsState.analytics.speed_performance
+  const { filters, continents } = analyticsState.analytics.speed_performance
 
   const showNoDataMessage =
-    !isFetching && (!datewiseData || datewiseData.length === 0)
+    !isFetching &&
+    continents.length === 0 &&
+    (!datewiseData || datewiseData.length === 0)
 
   const handleFilterChange = (device_type: device_type) => {
     analyticsDispatch({
@@ -40,10 +42,23 @@ const TimeToFirstByteGraph = ({
     })
   }
 
-  const { series, options } = formatTimeToFirstByteData(
-    datewiseData,
-    filters.period
+  const { series, options } = useMemo(
+    () => formatTimeToFirstByteData(datewiseData, filters.period, continents),
+    [datewiseData, filters.period, continents]
   )
+
+  useEffect(() => {
+    if (series.length > 0) {
+      analyticsDispatch({
+        type: 'SET_EXPORTABLE_CHARTS_DATA',
+        payload: {
+          title,
+          options,
+          series
+        }
+      })
+    }
+  }, [series, options, analyticsDispatch, title])
 
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
@@ -52,9 +67,11 @@ const TimeToFirstByteGraph = ({
         <div className='flex items-center'>
           <div className='mr-2 flex items-center gap-2'></div> */}
 
-      <h3 className='mb-8 font-semibold text-slate-700'>{title}</h3>
+      <h3 className='mb-4 border-b border-slate-200 pb-4 font-semibold text-slate-700'>
+        {title}
+      </h3>
 
-      <HeaderWithToggleGroup  
+      <HeaderWithToggleGroup
         // title={title}
         deviceType={filters.device_type as device_type}
         onDeviceChange={handleFilterChange}

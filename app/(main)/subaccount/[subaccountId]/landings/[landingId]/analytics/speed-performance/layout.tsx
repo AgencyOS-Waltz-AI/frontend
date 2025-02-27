@@ -5,7 +5,9 @@ import useFetchSpeedPerformance from '@/hooks/business-logic-hooks/useFetchSpeed
 import { Loader } from 'lucide-react'
 import React from 'react'
 import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
-import { speedPerformancePredictionData } from '@/utils/constants'
+import { exportCSV } from '@/lib/exportChart'
+import useFetchLocationData from '@/hooks/business-logic-hooks/useFetchLocationData'
+// import { speedPerformancePredictionData } from '@/utils/constants'
 
 interface SpeedPerformanceLayoutProps {
   children: React.ReactNode
@@ -13,8 +15,10 @@ interface SpeedPerformanceLayoutProps {
 
 const SpeedPerformanceLayout = ({ children }: SpeedPerformanceLayoutProps) => {
   const { analyticsState } = useAnalytics()
-  const { landingPages, selectedLandingPageId } = analyticsState
-  const { handleSelectedlandingPageIdChange } = useFetchSpeedPerformance()
+  const { landingPages, selectedLandingPageId, analytics } = analyticsState
+  const { isFetching, handleSelectedlandingPageIdChange } =
+    useFetchSpeedPerformance()
+  const { loading, states, countries, cities } = useFetchLocationData(true)
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
@@ -34,27 +38,34 @@ const SpeedPerformanceLayout = ({ children }: SpeedPerformanceLayoutProps) => {
     )
   }
 
+  const onExportButtonClick = () => {
+    exportCSV(analytics?.charts?.data)
+  }
+
   return (
     <div className='flex-1 px-8 py-6'>
       <AnalyticsHeaderInternal
         analyticsType='speed_performance'
         heading='Speed Performance'
-        isFetching={landingPages.isFetching}
+        isFetching={isFetching}
         selectedLandingPageId={selectedLandingPageId}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
         landingPages={landingPages.pages}
         showFilterButton={true}
         isSpeedPerformanceFilter={true}
+        onExportCsv={onExportButtonClick}
+        showExportButton={true}
+        locationData={{ loading, states, cities, countries }}
       />
 
       {landingPages.isFetching ? (
-        <div className='my-8 text-center'>
+        <div className='my-8 w-full text-center'>
           <Loader className='mx-auto animate-spin' />
         </div>
       ) : (
-        <div className='flex flex-col gap-8'>
+        <div className='flex w-full flex-col gap-8'>
           {children}
-          <AiPrediction data={speedPerformancePredictionData} />
+          <AiPrediction />
         </div>
       )}
     </div>

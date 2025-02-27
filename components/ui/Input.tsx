@@ -13,7 +13,44 @@ export const inputStyles = cva('', {
       ],
       black: [
         'rounded-md bg-transparent px-4 py-[15px] text-base font-medium outline-none border border-gray-300 focus:border-ui-black'
+      ],
+      plain: [
+        'rounded-lg bg-transparent px-4 py-3 text-sm font-medium outline-none border border-gray-200 focus:border-ui-black placeholder:text-neutral-500 placeholder:disabled:text-neutral-400'
+      ],
+        primary: [
+        'w-[480px]',
+        'rounded-md',
+        'border', 
+        'border-[#2E6CFF]',
+        'bg-white', 
+        'px-4',
+        'py-[12px]',
+        'text-base', 
+        'font-medium',
+        'outline-none',
+        'focus:ring-2',
+        'focus:ring-blue-500',
+        'focus:border-blue-500',
+        '!bg-white'
+      ],
+      secondary: [
+        'w-full', 
+        'rounded-md',
+        'border', 
+        'border-gray-200',
+        'bg-white', 
+        'px-4',
+        'py-[12px]',
+        'text-base', 
+        'font-medium',
+        'outline-none',
+        'focus:ring-2',
+        'focus:ring-gray-200', 
+        'focus:border-gray-200', 
+        'placeholder:text-gray-400',
+        '!bg-white'
       ]
+      
     }
   },
   defaultVariants: {

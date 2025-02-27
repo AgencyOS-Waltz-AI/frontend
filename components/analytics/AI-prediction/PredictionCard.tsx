@@ -8,6 +8,7 @@ export interface IPredictionCard {
   percentage: string
   bgColor: string
   iconBgColor?: string
+  impactType?: 'positive' | 'negative' | 'neutral'
 }
 
 const PredictionCard: React.FC<IPredictionCard> = ({
@@ -16,8 +17,20 @@ const PredictionCard: React.FC<IPredictionCard> = ({
   iconBgColor = '#FF8A65', // Default color if not provided
   heading,
   percentage,
-  recommendation
+  recommendation,
+  impactType = 'neutral'
 }) => {
+  const getChartIcon = () => {
+    switch (impactType) {
+      case 'positive':
+        return '/images/AIChartUp.svg'
+      case 'negative':
+        return '/images/AIChartDown.svg'
+      default:
+        return '/images/AIChartNeutral.svg'
+    }
+  }
+
   return (
     <div
       style={{ backgroundColor: bgColor }}
@@ -40,8 +53,8 @@ const PredictionCard: React.FC<IPredictionCard> = ({
         <div className='flex items-center gap-2'>
           <p className='text-4xl font-semibold text-[#010101]'>{percentage}</p>
           <Image
-            src='/images/AIChartUp.svg'
-            alt='AI Chart Up Icon'
+            src={getChartIcon()}
+            alt={`AI Chart ${impactType} Icon`}
             width={24}
             height={24}
           />

@@ -145,7 +145,9 @@ const TopClickedAreasGraph = ({
 
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
-      <h3 className='mb-8 font-semibold text-slate-700'>{title}</h3>
+      <h3 className='mb-4 border-b border-slate-200 pb-4 font-semibold text-slate-700'>
+        {title}
+      </h3>
       <HeaderWithToggleGroup
         deviceType={filters.device_type as device_type}
         onDeviceChange={handleFilterChange}

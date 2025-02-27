@@ -2,6 +2,7 @@ import { Info, Loader } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import Image from 'next/image'
+import { useState, useEffect, useRef } from 'react'
 
 const AnalyticsMap = ({
   type,
@@ -22,13 +23,56 @@ const AnalyticsMap = ({
 }) => {
   const params = useParams()
 
+  const iframeContainerRef = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(1)
+  const defaultHeatmapWidth = 1350
+  const isHeatmap = identifier === 'heat_map'
+
+  useEffect(() => {
+    if (isHeatmap && iframeContainerRef.current) {
+      const containerWidth = iframeContainerRef.current.clientWidth
+      setScale(containerWidth / defaultHeatmapWidth)
+    }
+  }, [isHeatmap])
+
+  const getIframeUrl = (url: string) => {
+    if (!url) return ''
+    const urlObj = new URL(url)
+    // Only add widget parameter for heatmaps
+    if (isHeatmap) {
+      urlObj.searchParams.set('widget', '1')
+    }
+    return urlObj.toString()
+  }
+
+  const getIframeStyles = () => {
+    if (isHeatmap) {
+      return {
+        width: `${defaultHeatmapWidth}px`,
+        height: '100vh',
+        border: 'none',
+        transform: `scale(${scale})`,
+        transformOrigin: 'top left'
+      }
+    }
+
+    return {
+      width: '100%',
+      height: '100%',
+      border: 'none'
+    }
+  }
+
   const getExploreLink = () => {
     const basePath = `/subaccount/${params.subaccountId}/landings/${params.landingId}/analytics`
     return `${basePath}/${path}`
   }
 
   return (
-    <div className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'>
+    <div
+      ref={isHeatmap ? iframeContainerRef : null}
+      className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'
+    >
       <div className='border-slate-250 -mx-4 mb-4 flex items-center gap-2 border-b px-4 pb-4'>
         <div className='flex w-full items-center justify-between'>
           <div className='flex items-center'>
@@ -62,15 +106,18 @@ const AnalyticsMap = ({
           <div className='flex h-[100%] w-[100%] items-center justify-center'>
             <Loader className='animate-spin' />
           </div>
-        ) : (
+        ) : iframes[identifier] ? (
           <iframe
-            src={iframes[identifier]}
-            width='100%'
-            height='100%'
-            style={{ border: 0 }}
+            id='widgetIframe'
+            src={getIframeUrl(iframes[identifier])}
+            style={getIframeStyles()}
             allowFullScreen
             loading='lazy'
           ></iframe>
+        ) : (
+          <div className='flex h-full items-center justify-center'>
+            <p className='text-center text-gray-500'>No data available</p>
+          </div>
         )}
       </div>
     </div>

@@ -9,7 +9,7 @@ import TimeOnPageGraph from '@/components/analytics/user-behaviour/TimeOnPageGra
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { formatDateWiseData } from '@/context/analytics-context/types'
 import useFetchUserBehaviourAnalytics from '@/hooks/business-logic-hooks/useFetchUserBehaviourAnalytics'
-import { userBehaviourPredictionData } from '@/utils/constants'
+// import { userBehaviourPredictionData } from '@/utils/constants'
 import { ApexOptions } from 'apexcharts'
 import { Loader } from 'lucide-react'
 import React from 'react'
@@ -112,8 +112,12 @@ const AnalyticsUserBehaviourDetailPage = () => {
         categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
       },
       yaxis: {
-        min: 0,
-        max: 2.5
+        min: 0.5,
+        max: 2.5,
+        stepSize: 0.5,
+        labels: {
+          formatter: value => `${value.toFixed(1)}s`
+        }
       },
       legend: {
         position: 'bottom',
@@ -151,6 +155,7 @@ const AnalyticsUserBehaviourDetailPage = () => {
           landingPages={landingPages.pages}
           isUserBehaviourFilter={true}
           showFilterButton={true}
+          showSubPageDropdown={true}
         />
       </div>
 
@@ -195,10 +200,7 @@ const AnalyticsUserBehaviourDetailPage = () => {
             />
           </div>
           <div className='my-8'>
-            <AiPrediction
-              data={userBehaviourPredictionData}
-              isClickStream={true}
-            />
+            <AiPrediction isClickStream={true} />
             <ScrollDepthGraph
               IsAiPredictionPart={true}
               apexChartData={apexChartData}

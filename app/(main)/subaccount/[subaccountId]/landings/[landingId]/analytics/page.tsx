@@ -19,12 +19,12 @@ import {
   ScatterController,
   ArcElement
 } from 'chart.js'
-// import ClickStreamGraph from '@/components/analytics/graphs/ClickStreamGraph'
 import UserBehaviourAnalysisGraph from '@/components/analytics/graphs/UserbehaviourGraph'
 import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 import PredictiveModelingGraph from '@/components/analytics/graphs/PredictiveModelingGraph'
 import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
-// import DropOffAnalysisPercentage from '@/components/analytics/drop-off/DropOffPercentage'
+import DropOffAnalysisPercentage from '@/components/analytics/drop-off/DropOffPercentage'
+import ClickStreamDataDetailsGraph from '@/components/analytics/graphs/ClickStreamDataDetailsGraph'
 
 ChartJS.register(
   ScatterController,
@@ -42,8 +42,8 @@ ChartJS.register(
 const Analytics = () => {
   const { analyticsState } = useAnalytics()
   const { analytics, landingPages, selectedLandingPageId } = analyticsState
-  // const { dropOffPercentage } = analytics
-
+  const { dropOffPercentage } = analytics
+  const { clickStreamAnalyticData, isFetching } = analytics.clickStream
   const { isFetchingIframes, handleSelectedlandingPageIdChange } =
     useFetchAnalytics()
 
@@ -63,6 +63,7 @@ const Analytics = () => {
       </div>
     )
   }
+
   return (
     <div className='flex-1'>
       <AnalyticsHeaderInternal
@@ -74,6 +75,7 @@ const Analytics = () => {
         landingPages={landingPages.pages}
         showFilterButton={true}
         isDropOffAnalysisFilter={true}
+        showSubPageDropdown={true}
       />
 
       {landingPages.isFetching ? (
@@ -83,7 +85,7 @@ const Analytics = () => {
         </div>
       ) : (
         <div className='grid grid-cols-2 gap-4 p-4'>
-          {/* <DropOffAnalysisPercentage
+          <DropOffAnalysisPercentage
             analyticsType='dropOffPercentage'
             data={dropOffPercentage.data}
             title='Drop Off Analysis'
@@ -94,7 +96,7 @@ const Analytics = () => {
             showClass={true}
             isTruncateLabel={true}
             className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'
-          /> */}
+          />
           {analyticsMapsTypes?.map(e => {
             return (
               <AnalyticsMap
@@ -114,7 +116,13 @@ const Analytics = () => {
             avg_server_respnse={false}
           />
           <UserBehaviourAnalysisGraph />
-          {/* <ClickStreamGraph /> */}
+          <ClickStreamDataDetailsGraph
+            data={clickStreamAnalyticData}
+            title='Clickstream Data'
+            isFetching={isFetching}
+            pageName='Analytics'
+          />
+
           <PredictiveModelingGraph title='Predictive Modeling' />
         </div>
       )}

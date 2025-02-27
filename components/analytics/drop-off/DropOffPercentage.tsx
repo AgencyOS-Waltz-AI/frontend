@@ -117,8 +117,8 @@ const DropOffAnalysisPercentage = ({
       name: 'Progression Rate',
       data:
         data?.map((item, index) => ({
-          x: item.label,
-          y: parseFloat(item.step_proceeded_rate.replace('%', '')),
+          x: item?.label,
+          y: parseFloat(item?.step_proceeded_rate?.replace('%', '')),
           fillColor: chartColors[index]
         })) ?? []
     }
@@ -126,7 +126,7 @@ const DropOffAnalysisPercentage = ({
 
   return (
     <div className={className}>
-      <div className={headerClassName}>
+      <div className={`${headerClassName} mb-4`}>
         <div className='flex w-full items-center justify-between'>
           <div className='flex items-center'>
             {showImage && (
@@ -168,19 +168,22 @@ const DropOffAnalysisPercentage = ({
 
       <div className='relative'>
         <div className='flex justify-between px-4'>
-          {data?.map((item, index) => (
-            <div
-              key={index}
-              className={`mb-2 flex flex-col items-center gap-2 ${showClass ? 'px-1' : ''}`}
-            >
-              <span className='text-xl font-bold text-gray-800'>
-                {item.step_proceeded_rate}
-              </span>
-              <span className='text-sm font-medium text-gray-600'>
-                {isTruncateLabel ? truncateLabel(item.label) : item.label}
-              </span>
-            </div>
-          ))}
+          {data &&
+            data?.length > 0 &&
+            data.some(item => item?.step_proceeded_rate !== '0%') &&
+            data?.map((item, index) => (
+              <div
+                key={index}
+                className={`mb-2 flex flex-col items-center gap-2 ${showClass ? 'px-1' : ''}`}
+              >
+                <span className='text-xl font-bold text-gray-800'>
+                  {item.step_proceeded_rate}
+                </span>
+                <span className='text-sm font-medium text-gray-600'>
+                  {isTruncateLabel ? truncateLabel(item.label) : item.label}
+                </span>
+              </div>
+            ))}
         </div>
 
         <div className='h-[350px]'>
@@ -195,7 +198,9 @@ const DropOffAnalysisPercentage = ({
             <div className='flex h-full items-center justify-center'>
               <Loader className='animate-spin' />
             </div>
-          ) : !data?.length ? (
+          ) : !data ||
+            !data?.length ||
+            !data.some(item => item?.step_proceeded_rate !== '0%') ? (
             <div className='flex h-full items-center justify-center'>
               <p className='text-center text-gray-500'>No data available</p>
             </div>

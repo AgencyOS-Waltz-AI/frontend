@@ -1,0 +1,76 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { FieldValues, useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { employeeValues } from './useSignupForm'
+import { useState } from 'react'
+
+const phoneRegex = /^\+?[1-9]\d{0,14}$/
+
+export const ContactUsFormSchema = z.object({
+  email: z.string().email({ message: 'Enter a valid email' }),
+  firstName: z
+    .string()
+    .min(1, { message: 'First name is required' })
+    .max(50, { message: 'First name cannot exceed 50 characters' }),
+  lastName: z
+    .string()
+    .min(1, { message: 'Last name is required' })
+    .max(50, { message: 'Last name cannot exceed 50 characters' }),
+  phoneNumber: z
+    .string()
+    .min(6, { message: 'Phone number is required' })
+    .regex(phoneRegex, { message: 'Invalid phone number format' }),
+  companyName: z
+    .string()
+    .min(1, { message: 'Company name is required' })
+    .max(100, {
+      message: 'Company name cannot exceed more than 100 characters'
+    }),
+  employees: z.enum(employeeValues, {
+    errorMap: () => ({ message: 'Please select a valid number of employees' })
+  }),
+  country: z.string().min(1, { message: 'Select a country' }),
+  roleInCompany: z.string().min(1, { message: 'Role is required' }).max(100, {
+    message: 'Role cannot exceed more than 100 characters'
+  })
+})
+
+export const useContactUsForm = (
+  successCb: () => void,
+  errorCb: (error: string) => void
+) => {
+  const {
+    register,
+    control,
+    formState: { errors, isSubmitting },
+    handleSubmit
+  } = useForm({
+    resolver: zodResolver(ContactUsFormSchema)
+  })
+
+  const [isLoading, setIsLoading] = useState<boolean>(false)
+
+  const onSubmit = async (data: FieldValues) => {
+    try {
+      setIsLoading(true)
+      console.log(data)
+      // change it to a request when endpoint is provided
+      successCb()
+    } catch (error) {
+      console.log(error)
+      errorCb(error as string)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return {
+    register,
+    control,
+    errors,
+    isSubmitting,
+    handleSubmit,
+    onSubmit,
+    isLoading
+  }
+}

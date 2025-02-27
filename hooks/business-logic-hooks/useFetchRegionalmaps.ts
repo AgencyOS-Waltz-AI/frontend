@@ -3,7 +3,8 @@ import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { fetchAnalytics, getAllLandings } from '@/lib/queries'
 import {
   getRegionalMapData,
-  getRegionalMapTopFiveCountries
+  getRegionalMapTopFiveCountries,
+  getRegionalMapCountriesIframe
 } from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
 import { useCallback, useEffect, useState } from 'react'
@@ -23,17 +24,53 @@ const useFetchRegionalMaps = () => {
       type: 'SELECT_LANDING_PAGE',
       payload: { selectedLandingpageId: selectedLandingPageId }
     })
+    const selectedLandingPage =
+      landingPages?.pages?.length > 0
+        ? landingPages?.pages?.find(
+            page => page.landingPageId === selectedLandingPageId
+          )
+        : null
+    const SubPages =
+      selectedLandingPage && selectedLandingPage.Page
+        ? selectedLandingPage.Page.map(page => {
+            return page
+          })
+        : []
+    if (SubPages?.length > 0) {
+      analyticsDispatch({
+        type: 'UPDATE_FUNNEL_ID_FILTER',
+        payload: {
+          funnel_id: SubPages[0]
+        }
+      })
+    }
   }
 
   const fetchLandings = useCallback(async () => {
     const { data: user } = await supabase.auth.getUser()
     const landings = await getAllLandings(user.user?.email || '')
-    if (landings.length > 0)
+    if (landings.length > 0) {
       analyticsDispatch({
         type: 'SELECT_LANDING_PAGE',
         payload: { selectedLandingpageId: landings[0].landingPageId }
       })
-    analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
+      analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
+      if (
+        !analytics.dropOffPercentage.filters?.funnel_id?.pageId &&
+        Array.isArray(landings[0]?.Page) &&
+        landings[0]?.Page?.length > 0
+      ) {
+        analyticsDispatch({
+          type: 'UPDATE_FUNNEL_ID_FILTER',
+          payload: {
+            funnel_id: {
+              ...landings[0]?.Page[0],
+              aiEnhanced: landings[0]?.Page[0]?.aiEnhanced || false
+            }
+          }
+        })
+      }
+    }
   }, [supabase.auth])
 
   const fetchAllAnalytics = useCallback(async () => {
@@ -41,7 +78,7 @@ const useFetchRegionalMaps = () => {
     if (selectedLandingPage) {
       const { heatmapViewUrl, iframe_url } = await fetchAnalytics(
         selectedLandingPage.siteId,
-        selectedLandingPage.siteHsrId
+        analytics.dropOffPercentage.filters?.funnel_id?.siteHsrId || -1
       )
 
       analyticsDispatch({
@@ -61,7 +98,6 @@ const useFetchRegionalMaps = () => {
       site_id: selectedLandingPage?.siteId || -1,
       ...analytics.reginalMap.filters
     })
-    console.log('regional map data', data)
     if (data !== null) {
       analyticsDispatch({
         type: 'SET_REGIONAL_MAP_DATA',
@@ -86,11 +122,43 @@ const useFetchRegionalMaps = () => {
       traffic_source,
       user_segment
     })
-    if (response.length >= 0) {
+    if (response?.length >= 0) {
       analyticsDispatch({
         type: 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA',
         payload: response
       })
+    }
+  }
+
+  const fetchRegionalIframesForFilters = async () => {
+    const { period } = analytics.reginalMap.filters
+
+    try {
+      setIsFetching(true)
+
+      const response = await getRegionalMapCountriesIframe(
+        selectedLandingPage?.siteId || -1,
+        period
+      )
+
+      if (response && response.iframe_url) {
+        analyticsDispatch({
+          type: 'SET_REGIONAL_MAP_IFRAMES',
+          payload: {
+            iframe_url: response.iframe_url
+          }
+        })
+      }
+    } catch (error) {
+      console.error('Error fetching regional iframes:', error)
+      analyticsDispatch({
+        type: 'SET_REGIONAL_MAP_IFRAMES',
+        payload: {
+          iframe_url: ''
+        }
+      })
+    } finally {
+      setIsFetching(false)
     }
   }
 
@@ -101,17 +169,25 @@ const useFetchRegionalMaps = () => {
   }, [fetchLandings])
 
   useEffect(() => {
+    console.log('useEffect triggered')
+    console.log('selectedLandingPageId:', selectedLandingPageId)
+    console.log('filters:', analytics.reginalMap.filters)
     if (selectedLandingPageId) {
+      console.log('Calling fetch functions')
       fetchRegionalMap()
       fetchRegioanlMapTop5CountriesAnalytics()
+      fetchRegionalIframesForFilters()
     }
   }, [selectedLandingPageId, analytics.reginalMap.filters])
 
   useEffect(() => {
-    if (selectedLandingPageId) {
+    if (
+      selectedLandingPageId &&
+      analytics.dropOffPercentage.filters?.funnel_id?.pageId
+    ) {
       fetchAllAnalytics()
     }
-  }, [selectedLandingPageId])
+  }, [analytics.dropOffPercentage.filters])
 
   return { isFetching, handleSelectedlandingPageIdChange }
 }

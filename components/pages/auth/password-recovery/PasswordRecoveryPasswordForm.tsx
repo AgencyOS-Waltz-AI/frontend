@@ -17,9 +17,9 @@ const PasswordRecoveryPasswordForm = () =>
       <form onSubmit={handleSubmit(onSubmit)} className='mt-12'>
         <FormInput
           type='password'
-          variant='black'
-          placeholder='Enter Password'
-          label='PASSWORD'
+          variant='primary'
+          placeholder='Enter your password'
+          label='Enter password'
           id='passwordRecovery-form-newPassword'
           labelClassName='text-ui-black'
           icon={EyeOff}
@@ -29,9 +29,9 @@ const PasswordRecoveryPasswordForm = () =>
         />
         <FormInput
           type='password'
-          variant='black'
-          placeholder='Enter Password'
-          label='CONFIRM NEW PASSWORD'
+          variant='primary'
+          placeholder='Confirm your password'
+          label='Confirm Password'
           id='passwordRecovery-form-confirmNewPassword'
           labelClassName='text-ui-black'
           wrapperClassName='mt-5'
@@ -51,7 +51,7 @@ const PasswordRecoveryPasswordForm = () =>
           className='mt-10 w-full'
           disabled={isLoading}
         >
-          Reset Password
+          Reset
         </Button>
       </form>
     )

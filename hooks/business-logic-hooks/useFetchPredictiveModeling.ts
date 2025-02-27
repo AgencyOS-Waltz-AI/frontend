@@ -18,6 +18,26 @@ const useFetchPredictiveModeling = () => {
       type: 'SELECT_LANDING_PAGE',
       payload: { selectedLandingpageId: selectedLandingPageId }
     })
+    const selectedLandingPage =
+      landingPages?.pages?.length > 0
+        ? landingPages?.pages?.find(
+            page => page.landingPageId === selectedLandingPageId
+          )
+        : null
+    const SubPages =
+      selectedLandingPage && selectedLandingPage.Page
+        ? selectedLandingPage.Page.map(page => {
+            return page
+          })
+        : []
+    if (SubPages?.length > 0) {
+      analyticsDispatch({
+        type: 'UPDATE_FUNNEL_ID_FILTER',
+        payload: {
+          funnel_id: SubPages[0]
+        }
+      })
+    }
   }
 
   const fetchLandings = useCallback(async () => {
@@ -28,9 +48,25 @@ const useFetchPredictiveModeling = () => {
         type: 'SELECT_LANDING_PAGE',
         payload: { selectedLandingpageId: landings[0].landingPageId }
       })
+      analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
+      if (
+        !analytics.dropOffPercentage.filters?.funnel_id?.pageId &&
+        landings[0]?.Page &&
+        Array.isArray(landings[0]?.Page) &&
+        landings[0]?.Page?.length > 0
+      ) {
+        analyticsDispatch({
+          type: 'UPDATE_FUNNEL_ID_FILTER',
+          payload: {
+            funnel_id: {
+              ...landings[0]?.Page?.[0],
+              aiEnhanced: landings[0]?.Page?.[0]?.aiEnhanced || false
+            }
+          }
+        })
+      }
     }
-    analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
-  }, [analyticsDispatch, supabase.auth])
+  }, [supabase.auth])
 
   async function fetchPredictiveModeling() {
     // const getPeriodDays = (period: string) => {
@@ -54,9 +90,9 @@ const useFetchPredictiveModeling = () => {
       // date_range: days,
       // forecast_days: days
       site_id: selectedLandingPage?.siteId || -1,
-      kpi: analytics.predictive_modeling.filters.kpi || 'nb_visits',
-      forecast_days: 30,
-      date_range: 'last30',
+      metric: analytics.predictive_modeling.filters.kpi || 'nb_visits',
+      forecast_days: 15,
+      date_range: 'last15',
       region: '',
       device_type:
         analytics.predictive_modeling.filters.device_type || 'desktop',
