@@ -8,51 +8,81 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-model User {
-  userId             String               @id @default(uuid())
-  agreeToTerms       Boolean?             @default(false)
-  industry           String
-  numOfEmployees     String
-  firstName          String?
-  lastName           String?
-  email              String               @unique
-  phone              String?
-  subscriptionId     String?
-  companyName        String
-  address            String?
-  city               String?
-  state              String?
-  country            String?
-  cardHolderName     String?
-  cardNumber         String?
-  cardCvc            String?
-  validUpTo          DateTime?
-  status             Boolean?
+model AgencyUser {
+  id                 String               @id @default(uuid())
+  userId             String               @unique
+  agencyId           String
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @updatedAt
-  deletedAt          DateTime?
-  agencyId           String?
-  avatarUrl          String?
-  roleName           RoleName?            @default(SUBACCOUNT_USER)
+  roleName           RoleName
+  agency             Agency               @relation(fields: [agencyId], references: [id])
+  role               Role                 @relation(fields: [roleName], references: [roleName])
+  user               User                 @relation(fields: [userId], references: [userId])
+  Landing            Landing[]
   Notification       Notification[]
   PaymentTransaction PaymentTransaction[]
   Permissions        Permissions[]
   SystemLog          SystemLog[]
   Ticket             Ticket[]
-  Agency             Agency?              @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  role               Role?                @relation("UserRole", fields: [roleName], references: [roleName])
-  SubscriptionPlan   SubscriptionPlan?    @relation(fields: [subscriptionId], references: [subscriptionId])
+
+  @@index([userId])
+}
+
+model User {
+  userId                     String               @id @default(uuid())
+  agreeToTerms               Boolean?             @default(false)
+  industry                   String
+  numOfEmployees             String
+  firstName                  String?
+  lastName                   String?
+  email                      String               @unique
+  phone                      String?
+  subscriptionId             String?
+  companyName                String
+  address                    String?
+  city                       String?
+  state                      String?
+  country                    String?
+  cardHolderName             String?
+  cardNumber                 String?
+  cardCvc                    String?
+  validUpTo                  DateTime?
+  status                     Boolean?
+  createdAt                  DateTime             @default(now())
+  updatedAt                  DateTime             @updatedAt
+  deletedAt                  DateTime?
+  agencyId                   String?
+  avatarUrl                  String?
+  roleName                   RoleName?            @default(SUBACCOUNT_USER)
+  isResetPasswordCodeExpired Boolean?
+  resetPasswordCode          Int?                 @db.SmallInt
+  stripeCustomerId           String?
+  subscriptionStatus         SubscriptionStatus?
+  aiUsageIntent              String[]
+  businessRole               String?
+  AgencyUser                 AgencyUser?
+  Landing                    Landing[]
+  Notification               Notification[]
+  PaymentTransaction         PaymentTransaction[]
+  Permissions                Permissions[]
+  SystemLog                  SystemLog[]
+  Ticket                     Ticket[]
+  Agency                     Agency?              @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  role                       Role?                @relation("UserRole", fields: [roleName], references: [roleName])
+  SubscriptionPlan           SubscriptionPlan?    @relation(fields: [subscriptionId], references: [subscriptionId])
 
   @@index([agencyId])
 }
 
 model Permissions {
-  id           String     @id @default(uuid())
+  id           String      @id @default(uuid())
   email        String
   subAccountId String
   access       Boolean
-  User         User       @relation(fields: [email], references: [email], onDelete: Cascade)
-  SubAccount   SubAccount @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
+  agencyUserId String?
+  AgencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  User         User        @relation(fields: [email], references: [email], onDelete: Cascade)
+  SubAccount   SubAccount  @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
 
   @@index([subAccountId])
   @@index([email])
@@ -75,8 +105,8 @@ model Agency {
   goal             Int                   @default(5)
   createdAt        DateTime              @default(now())
   updatedAt        DateTime              @updatedAt
-  AddOns           AddOns[]
   SidebarOption    AgencySidebarOption[]
+  AgencyUser       AgencyUser[]
   Invitation       Invitation[]
   Notification     Notification[]
   SubAccount       SubAccount[]
@@ -123,6 +153,7 @@ model Tag {
   updatedAt    DateTime   @updatedAt
   subAccountId String
   SubAccount   SubAccount @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
+  Ticket       Ticket[]   @relation("TagToTicket")
 
   @@index([subAccountId])
 }
@@ -153,19 +184,22 @@ model Lane {
 }
 
 model Ticket {
-  id             String   @id @default(uuid())
-  name           String
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  laneId         String
-  order          Int      @default(0)
-  value          Decimal?
-  description    String?
-  customerId     String?
-  assignedUserId String?
-  Assigned       User?    @relation(fields: [assignedUserId], references: [userId])
-  Customer       Contact? @relation(fields: [customerId], references: [id])
-  Lane           Lane     @relation(fields: [laneId], references: [id], onDelete: Cascade)
+  id                   String      @id @default(uuid())
+  name                 String
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+  laneId               String
+  order                Int         @default(0)
+  value                Decimal?
+  description          String?
+  customerId           String?
+  assignedUserId       String?
+  assignedAgencyUserId String?
+  assignedAgencyUser   AgencyUser? @relation(fields: [assignedAgencyUserId], references: [id], onDelete: Cascade)
+  Assigned             User?       @relation(fields: [assignedUserId], references: [userId])
+  Customer             Contact?    @relation(fields: [customerId], references: [id])
+  Lane                 Lane        @relation(fields: [laneId], references: [id], onDelete: Cascade)
+  Tag                  Tag[]       @relation("TagToTicket")
 
   @@index([laneId])
   @@index([customerId])
@@ -256,22 +290,41 @@ model SubscriptionPlan {
   customerId           String
   priceId              String
   subscritiptionId     String               @unique
+  planId               String?
   PaymentTransaction   PaymentTransaction[]
   Agency               Agency?              @relation(fields: [agencyId], references: [id])
+  plan                 Plan?                @relation(fields: [planId], references: [id])
   User                 User[]
 
   @@index([customerId])
 }
 
+model Plan {
+  id              String             @id @default(uuid())
+  name            String
+  features        Json
+  basePrice       String
+  stripeProductId String             @unique
+  active          Boolean            @default(true)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  annualCost      Float              @default(-1)
+  description     String             @default("")
+  monthlyCost     Float              @default(-1)
+  subscriptions   SubscriptionPlan[]
+}
+
 model AddOns {
-  id        String   @id @default(uuid())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  name      String
-  active    Boolean  @default(false)
-  priceId   String   @unique
-  agencyId  String?
-  Agency    Agency?  @relation(fields: [agencyId], references: [id])
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  name        String
+  active      Boolean   @default(false)
+  agencyId    String?
+  description String
+  features    Json?
+  price       String
+  type        AddOnType
 
   @@index([agencyId])
 }
@@ -286,29 +339,37 @@ model PaymentTransaction {
   updatedAt        DateTime?
   deletedAt        DateTime?
   userId           String
+  agencyUserId     String?
+  AgencyUser       AgencyUser?      @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
   SubscriptionPlan SubscriptionPlan @relation(fields: [subscriptionId], references: [subscriptionId])
   User             User             @relation(fields: [userId], references: [userId])
 }
 
 model LandingPage {
-  landingPageId    String   @id @default("fe057e4a-0956-48b4-9f30-953595f5f9bb")
-  name             String   @default("whoop")
-  url              String   @default("")
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-  landingId        String
-  order            Int
-  previewImage     String?
-  visits           Int      @default(0)
-  aiContentJson    Json?    @default("{}")
-  aiEnhanced       Boolean? @default(false)
-  siteId           Int
-  utmParams        String?
-  content          Json?
-  siteHsrId        Int      @default(-1)
-  createdResources Json?
-  Landing          Landing  @relation(fields: [landingId], references: [id], onDelete: Cascade)
-  Page             Page[]
+  landingPageId              String           @id @default("fe057e4a-0956-48b4-9f30-953595f5f9bb")
+  name                       String           @default("whoop")
+  url                        String           @default("")
+  createdAt                  DateTime         @default(now())
+  updatedAt                  DateTime         @updatedAt
+  landingId                  String
+  order                      Int
+  previewImage               String?
+  visits                     Int              @default(0)
+  aiContentJson              Json?            @default("{}")
+  aiEnhanced                 Boolean?         @default(false)
+  siteId                     Int
+  utmParams                  String?
+  content                    Json?
+  siteHsrId                  Int              @default(-1)
+  createdResources           Json?
+  userDomain                 String?
+  certAttached               Boolean          @default(false)
+  allocatedDomain            String?
+  allocatedDomainPublishedAt DateTime?
+  userDomainPublishedAt      DateTime?
+  FormSubmission             FormSubmission[]
+  Landing                    Landing          @relation(fields: [landingId], references: [id], onDelete: Cascade)
+  Page                       Page[]
 
   @@index([landingId])
 }
@@ -325,11 +386,17 @@ model Landing {
   subAccountId  String
   liveProducts  String?       @default("[]")
   domain        String?
+  userId        String?
+  agencyUserId  String?
   ClassName     ClassName[]
+  AgencyUser    AgencyUser?   @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
   SubAccount    SubAccount    @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
+  User          User?         @relation(fields: [userId], references: [userId], onDelete: Cascade)
   LandingPages  LandingPage[]
 
   @@index([subAccountId])
+  @@index([agencyUserId])
+  @@index([userId])
 }
 
 model ClassName {
@@ -375,7 +442,7 @@ model Page {
   pageId          String           @id @default(uuid())
   pageName        String
   pageDescription String
-  contentJson     Json
+  contentJson     Json?
   status          Boolean
   createdAt       DateTime         @default(now())
   updatedAt       DateTime?
@@ -383,6 +450,11 @@ model Page {
   funnelId        Int?
   landingPageId   String
   conversionGoal  Int
+  aiContentJson   Json?            @default("{}")
+  aiEnhanced      Boolean?         @default(false)
+  siteHsrId       Int              @default(-1)
+  pagePath        String?
+  tagName         String?
   FormSubmission  FormSubmission[]
   LandingPage     LandingPage      @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
   Section         Section[]
@@ -401,23 +473,28 @@ model Section {
   order               Int              @default(-1)
   purifiedContentJson Json?
   purifiedContextJson Json?
+  matomoData          Json?
+  tagName             String?
   FormSubmission      FormSubmission[] @relation("SectionToFormSubmission")
   Page                Page             @relation(fields: [pageId], references: [pageId])
 }
 
 model FormSubmission {
-  formSubmissionId     String    @id @default(uuid())
-  landingPageVariantId String
-  pageId               String
-  sectionId            String
-  userEmail            String
-  formData             Json
-  submittedAt          DateTime  @default(now())
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime?
-  deletedAt            DateTime?
-  Page                 Page      @relation(fields: [pageId], references: [pageId])
-  Section              Section   @relation("SectionToFormSubmission", fields: [sectionId], references: [sectionId])
+  formSubmissionId String      @id @default(uuid())
+  pageId           String
+  sectionId        String
+  userEmail        String
+  formData         Json
+  submittedAt      DateTime    @default(now())
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime?
+  deletedAt        DateTime?
+  landingPageId    String
+  typeOf           FormType    @default(Contact_Us)
+  formName         String?
+  LandingPage      LandingPage @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
+  Page             Page        @relation(fields: [pageId], references: [pageId], onDelete: Cascade)
+  Section          Section     @relation("SectionToFormSubmission", fields: [sectionId], references: [sectionId], onDelete: Cascade)
 }
 
 model Campaign {
@@ -471,7 +548,9 @@ model Notification {
   userId       String
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
+  agencyUserId String?
   Agency       Agency      @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  AgencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
   SubAccount   SubAccount? @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
   User         User        @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
@@ -481,15 +560,17 @@ model Notification {
 }
 
 model SystemLog {
-  logId       String    @id @default(uuid())
-  action      String
-  description String
-  ipAddress   String
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime?
-  deletedAt   DateTime?
-  userId      String
-  User        User      @relation(fields: [userId], references: [userId])
+  logId        String      @id @default(uuid())
+  action       String
+  description  String
+  ipAddress    String
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime?
+  deletedAt    DateTime?
+  userId       String
+  agencyUserId String?
+  AgencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  User         User        @relation(fields: [userId], references: [userId])
 }
 
 model Admin {
@@ -514,7 +595,9 @@ model Role {
   updatedAt   DateTime?
   deletedAt   DateTime?
   roleName    RoleName     @unique
+  features    Json?        @default("{}")
   Admins      Admin[]      @relation("AdminRole")
+  AgencyUser  AgencyUser[]
   Invitations Invitation[] @relation("InvitationRole")
   Users       User[]       @relation("UserRole")
 }
@@ -590,4 +673,25 @@ enum CampaignType {
   Social_Media
   PPC
   SEO
+}
+
+enum FormType {
+  Contact_Us
+  Other
+  Contact
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  INCOMPLETE
+  INCOMPLETE_EXPIRED
+  PAST_DUE
+  TRIALING
+  UNPAID
+}
+
+enum AddOnType {
+  SELF_SERVICE
+  MANAGED_SERVICE
 }
