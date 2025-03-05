@@ -243,16 +243,24 @@ jobs:
           # Construct the desired lane based on the branch name
           if [[ $GITHUB_REF_NAME == "main" ]]; then
               LANE="Prod Deployed"
+              ENVIRONMENT="Production"
               echo "LANE=Prod Deployed" >> $GITHUB_ENV
+              echo "ENVIRONMENT=Production" >> $GITHUB_ENV
           elif [[ $GITHUB_REF_NAME == "staging" ]]; then
               LANE="Staging Deployed"
+              ENVIRONMENT="Testing"
               echo "LANE=Staging Deployed" >> $GITHUB_ENV
+              echo "ENVIRONMENT=Testing" >> $GITHUB_ENV
           elif [[ $GITHUB_REF_NAME == "pre-prod" ]]; then
               LANE="Pre-prod Deployed"
+              ENVIRONMENT="PreProd"
               echo "LANE=Pre-prod Deployed" >> $GITHUB_ENV
+              echo "ENVIRONMENT=PreProd" >> $GITHUB_ENV
           elif [[ $GITHUB_REF_NAME == "develop" ]]; then
               LANE="Dev Deployed"
+              ENVIRONMENT="Development"
               echo "LANE=Dev Deployed" >> $GITHUB_ENV
+              echo "ENVIRONMENT=Development" >> $GITHUB_ENV
           fi
 
           # Fetch the current status of the ticket
@@ -274,6 +282,26 @@ jobs:
                   --data '{
                       "body": "'"$COMMENT_BODY"'"
                   }'
+
+              # Send message to Slack
+              echo "Sending Message to Slack"
+
+              echo "Environment: $ENVIRONMENT"
+
+              response=$(curl -s -o response.txt -w "%{http_code}" -X POST --data-urlencode "payload={\"username\": \"webhookbot\", \"text\": \"Changes related to the ${JIRA_TICKET_ID} is Deployed to $ENVIRONMENT environment.\", \"icon_emoji\": \":loudspeaker:\"}" "${{ vars.SLACK_WEBHOOK_URL }}")
+
+              # Read response
+              if [[ "$response" -ne 200 ]]; then
+                echo "Error: Failed to send message to Slack. HTTP Status: $response"
+                cat response.txt
+                exit 1
+              else
+                echo "Success: Message sent to Slack."
+              fi
+
+              # Clean up
+              rm -f response.txt
+
               exit 0
           fi
 
@@ -338,6 +366,23 @@ jobs:
                   --data '{
                       "body": "'"$LANE"' Succeeded. Transitioning card to '"$LANE"' lane."
                   }'
+
+              # Send message to Slack
+              echo "Sending Message to Slack"
+
+              response=$(curl -s -o response.txt -w "%{http_code}" -X POST --data-urlencode "payload={\"username\": \"webhookbot\", \"text\": \"Changes related to the ${JIRA_TICKET_ID} is Deployed to ${ENVIRONMENT} environment.\", \"icon_emoji\": \":loudspeaker:\"}" "${{ vars.SLACK_WEBHOOK_URL }}")
+
+              # Read response
+              if [[ "$response" -ne 200 ]]; then
+                echo "Error: Failed to send message to Slack. HTTP Status: $response"
+                cat response.txt
+                exit 1
+              else
+                echo "Success: Message sent to Slack."
+              fi
+
+              # Clean up
+              rm -f response.txt
           fi
 
           if [[ "$JIRA_UPDATE_SUCCESS" == "false" ]]; then
@@ -349,6 +394,22 @@ jobs:
                   --data '{
                       "body": "Ticket transition failed. Transition card to '"$LANE"' lane. Inform DevOps Team about this."
                   }'
+
+              # Send message to Slack
+
+              response=$(curl -s -o response.txt -w "%{http_code}" -X POST --data-urlencode "payload={\"username\": \"webhookbot\", \"text\": \"Changes related to the ${JIRA_TICKET_ID} is Deployed to ${ENVIRONMENT} environment. But the Jira Update Failed. Please move the card manually. Thanks\", \"icon_emoji\": \":loudspeaker:\"}" "${{ vars.SLACK_WEBHOOK_URL }}")
+
+              # Read response
+              if [[ "$response" -ne 200 ]]; then
+                echo "Error: Failed to send message to Slack. HTTP Status: $response"
+                cat response.txt
+                exit 1
+              else
+                echo "Success: Message sent to Slack."
+              fi
+
+              # Clean up
+              rm -f response.txt
           fi
 
 
@@ -365,3 +426,19 @@ jobs:
                   --data '{
                       "body": "Deployment Failed. Please check the error. Thanks!"
                   }'
+
+          # Send message to Slack
+
+              response=$(curl -s -o response.txt -w "%{http_code}" -X POST --data-urlencode "payload={\"username\": \"webhookbot\", \"text\": \"Deployment related to the ${JIRA_TICKET_ID} failed in ${ENVIRONMENT} environment. Please check the Github Action Logs\", \"icon_emoji\": \":loudspeaker:\"}" "${{ vars.SLACK_WEBHOOK_URL }}")
+
+              # Read response
+              if [[ "$response" -ne 200 ]]; then
+                echo "Error: Failed to send message to Slack. HTTP Status: $response"
+                cat response.txt
+                exit 1
+              else
+                echo "Success: Message sent to Slack."
+              fi
+
+              # Clean up
+              rm -f response.txt
