@@ -13,22 +13,17 @@ import {
 import FormInput from '../ui/Forms/FormInput'
 import { cn } from '@/lib/classMerge'
 import { formatDate } from '@/utils/formatDate'
-import {
-  linkUserProvider,
-  unlinkUserProvider,
-  updateCompanyProfileInfo,
-  updateUserPersonalInfo
-} from '@/lib/queries'
-import { uploadAvatar } from '@/lib/avatarUpload'
 import { useSettings } from '@/context/settings-context/SettingsContext'
 import FormSelect from '../ui/Forms/FormSelect'
 import { employeesOptions, industriesOptions } from '@/utils/constants'
 import { Control, FieldValues } from 'react-hook-form'
 import { LoginProviders, prettyLoginProviders } from '@/types/projectTypes'
 import { useToast } from '@/hooks/use-toast'
+import { useSettingsActions } from '@/context/settings-context/actions'
+import ModalDeleteAccount from './modals/ModalDeleteAccount'
 
 const AccountSettingsForm: React.FC = () => {
-  const { settingsState, settingsDispatch } = useSettings()
+  const { settingsState } = useSettings()
   const { userProviders } = settingsState
 
   const [isEditingNames, setIsEditingNames] = useState<boolean>(false)
@@ -36,6 +31,14 @@ const AccountSettingsForm: React.FC = () => {
   const [isEditingPassword, setIsEditingPassword] = useState<boolean>(false)
   const [isEditingCompanyProfile, setIsEditingCompanyProfile] =
     useState<boolean>(false)
+  const [isDeletingAccount, setIsDeletingAccount] = useState<boolean>(false)
+
+  const {
+    connectUserProvider,
+    disconnectUserProvider,
+    updateCompanyProfile,
+    updateUserProfile
+  } = useSettingsActions()
 
   const [avatarPreview, setAvatarPreview] = useState<string>(
     `${settingsState.user.data.avatarUrl || '/images/defaultAvatar.png'}?t=${Date.now()}`
@@ -66,75 +69,35 @@ const AccountSettingsForm: React.FC = () => {
   })
 
   const handleUserSubmit = userOnSubmit(async data => {
-    settingsDispatch({ type: 'UPDATE_NAMES_START' })
+    const avatarFile = data.avatar ? data.avatar : null
 
-    let avatarUrl = null
-    if (data.avatar) {
-      const uploadedUrl = await uploadAvatar(
-        settingsState.user.data.userId,
-        data.avatar
-      )
-      if (uploadedUrl) {
-        avatarUrl = uploadedUrl
-      }
-    }
+    const result = await updateUserProfile(settingsState.user.data.userId, {
+      firstName: data.firstName,
+      lastName: data.lastName,
+      avatar: avatarFile
+    })
 
-    const response = await updateUserPersonalInfo(
-      data.firstName,
-      data.lastName,
-      avatarUrl
-    )
-
-    if (response.success) {
-      settingsDispatch({
-        type: 'UPDATE_NAMES_SUCCESS',
-        payload: {
-          firstName: data.firstName,
-          lastName: data.lastName,
-          avatarUrl
-        }
-      })
+    if (result.success) {
       setIsEditingNames(false)
-      setAvatarPreview(
-        `${avatarUrl !== null ? avatarUrl : settingsState.user.data.avatarUrl || '/images/defaultAvatar.png'}?t=${Date.now()}`
-      )
+      const finalAvatarUrl = result.avatarUrl || '/images/defaultAvatar.png'
+      setAvatarPreview(`${finalAvatarUrl}?t=${Date.now()}`)
     } else {
-      settingsDispatch({ type: 'UPDATE_NAMES_ERROR', error: response.error })
       toast({
         variant: 'destructive',
-        description: response.error || 'Something went wrong',
+        description: result.error || 'Something went wrong',
         duration: 5000
       })
     }
   })
 
   const handleCompanyProfileSubmit = companyOnSubmit(async data => {
-    settingsDispatch({ type: 'UPDATE_COMPANY_PROFILE_START' })
-
-    const response = await updateCompanyProfileInfo(
-      data.companyName,
-      data.industry,
-      data.employees
-    )
-
-    if (response.success) {
-      settingsDispatch({
-        type: 'UPDATE_COMPANY_PROFILE_SUCCESS',
-        payload: {
-          companyName: data.companyName,
-          industry: data.industry,
-          employees: data.employees
-        }
-      })
+    const result = await updateCompanyProfile(data)
+    if (result.success) {
       setIsEditingCompanyProfile(false)
     } else {
-      settingsDispatch({
-        type: 'UPDATE_COMPANY_PROFILE_ERROR',
-        error: response.error
-      })
       toast({
         variant: 'destructive',
-        description: response.error || 'Something went wrong',
+        description: result.error || 'Something went wrong',
         duration: 5000
       })
     }
@@ -181,20 +144,12 @@ const AccountSettingsForm: React.FC = () => {
     setAvatarPreview(previewUrl)
   }
   const handleConnect = async (provider: LoginProviders) => {
-    settingsDispatch({ type: 'TOGGLE_USER_PROVIDER_START', payload: provider })
-
-    const { data, error } = await linkUserProvider(provider)
+    const { data, error } = await connectUserProvider(provider)
 
     if (data && data.url) {
       window.location.href = data.url
-    }
-
-    if (error || !data.url) {
+    } else {
       console.error(`Connect error for ${provider}:`, error)
-      settingsDispatch({
-        type: 'TOGGLE_USER_PROVIDER_ERROR',
-        error: `Connect error for ${provider}: ${error}`
-      })
       toast({
         variant: 'destructive',
         description: `Connect error for ${provider}: ${error}`,
@@ -213,53 +168,27 @@ const AccountSettingsForm: React.FC = () => {
       return
     }
 
-    settingsDispatch({ type: 'TOGGLE_USER_PROVIDER_START', payload: provider })
-
-    const identity = userProviders.data.find(
-      identity => identity.provider === provider
-    )
-
-    if (!identity) {
-      settingsDispatch({
-        type: 'TOGGLE_USER_PROVIDER_ERROR',
-        error: `There's no attached identity for ${prettyLoginProviders[provider]}`
-      })
-      toast({
-        variant: 'destructive',
-        description: `There's no attached identity for ${prettyLoginProviders[provider]}`,
-        duration: 5000
-      })
-      return
-    }
-
-    const { unlinkError } = await unlinkUserProvider(identity)
-    if (unlinkError) {
+    const result = await disconnectUserProvider(provider, userProviders.data)
+    if (!result.success) {
       console.error(
         `Disconnect error for ${prettyLoginProviders[provider]}:`,
-        unlinkError.message
+        result.error
       )
-      settingsDispatch({
-        type: 'TOGGLE_USER_PROVIDER_ERROR',
-        error: `Disconnect error for ${prettyLoginProviders[provider]}: ${unlinkError.message}`
-      })
       toast({
         variant: 'destructive',
-        description: `Disconnect error for ${prettyLoginProviders[provider]}: ${unlinkError.message}`,
+        description: `Disconnect error for ${prettyLoginProviders[provider]}: ${result.error}`,
         duration: 5000
       })
     } else {
-      settingsDispatch({
-        type: 'TOGGLE_USER_PROVIDER_SUCCESS',
-        payload: userProviders.data.filter(
-          identity => identity.provider !== provider
-        )
-      })
       toast({
         variant: 'default',
         description: `${prettyLoginProviders[provider]} successfully disconnected.`,
         duration: 5000
       })
     }
+  }
+  const handleDeleteAccount = () => {
+    setIsDeletingAccount(!isDeletingAccount)
   }
 
   const isGoogleConnected = userProviders.data?.some(
@@ -639,11 +568,25 @@ const AccountSettingsForm: React.FC = () => {
         </div>
       </FormWrapper>
 
+      <FormWrapper title='Delete your account'>
+        <Button
+          onClick={handleDeleteAccount}
+          variant='danger'
+          size='plain'
+          disabled={isDeletingAccount}
+        >
+          Delete Account
+        </Button>
+      </FormWrapper>
+
       {isEditingPassword && (
         <ModalChangePassword onClose={() => setIsEditingPassword(false)} />
       )}
       {isEditingEmail && (
         <ModalChangeEmail onClose={() => setIsEditingEmail(false)} />
+      )}
+      {isDeletingAccount && (
+        <ModalDeleteAccount onClose={() => setIsDeletingAccount(false)} />
       )}
     </div>
   )

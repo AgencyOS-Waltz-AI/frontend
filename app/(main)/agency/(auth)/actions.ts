@@ -11,6 +11,7 @@ import { Provider } from '@supabase/supabase-js'
 import { DEFAULT_AGENCY_ID } from '@/utils/constants'
 import { v4 } from 'uuid'
 import { createStripeCustomer } from '@/lib/services'
+import { RoleName } from '@prisma/client'
 
 interface PasswordUpdateBody {
   password: string
@@ -80,7 +81,8 @@ export async function signup(formData: FormData) {
             agreeToTerms: formData.get('agreeToTerms') === 'true',
             companyName: formData.get('companyName') as string,
             industry: formData.get('industry') as string,
-            numOfEmployees: formData.get('employees') as string
+            numOfEmployees: formData.get('employees') as string,
+            roleName: 'SUBACCOUT_USER' as RoleName
           }
         })
 
@@ -102,46 +104,51 @@ export async function signup(formData: FormData) {
       })
     } else {
       console.log('out of invited user check', isInvitedUser)
-      await prisma.user.create({
-        data: {
-          email: formData.get('email') as string,
-          agreeToTerms: formData.get('agreeToTerms') === 'true', // Explicitly store consent in case if the frontend validation is bypassed (e.g., via malicious actors), users still need to agree to the terms
-          companyName: formData.get('companyName') as string,
-          industry: formData.get('industry') as string,
-          numOfEmployees: formData.get('employees') as string,
-          aiUsageIntent: (formData.getAll('aiUsageIntent') as string[]) || [],
-          businessRole: formData.get('businessRole') as string,
-
-          Agency: {
-            create: {
-              address: '',
-              city: '',
-              companyEmail: '',
-              companyPhone: '',
-              id: v4(),
-              agencyLogo: '',
-              country: '',
-              name: 'Agnecy',
-              state: '',
-              zipCode: '',
-
-              SubAccount: {
-                create: {
-                  address: '',
-                  city: '',
-                  companyEmail: '',
-                  companyPhone: '',
-                  id: v4(),
-                  country: '',
-                  name: 'Sub account',
-                  state: '',
-                  subAccountLogo: '',
-                  zipCode: ''
-                }
+      const agencyId = v4()
+      await prisma.$transaction(async tx => {
+        await tx.agency.create({
+          data: {
+            id: agencyId,
+            address: '',
+            city: '',
+            companyEmail: '',
+            companyPhone: '',
+            agencyLogo: '',
+            country: '',
+            name: 'Agency',
+            state: '',
+            zipCode: '',
+            SubAccount: {
+              create: {
+                address: '',
+                city: '',
+                companyEmail: '',
+                companyPhone: '',
+                id: v4(),
+                country: '',
+                name: 'Sub account',
+                state: '',
+                subAccountLogo: '',
+                zipCode: ''
               }
             }
           }
-        }
+        })
+        await tx.user.create({
+          data: {
+            email: formData.get('email') as string,
+            agencyId,
+            agreeToTerms: formData.get('agreeToTerms') === 'true',
+            companyName: formData.get('companyName') as string,
+            industry: formData.get('industry') as string,
+            numOfEmployees: formData.get('employees') as string,
+            aiUsageIntent: (formData.getAll('aiUsageIntent') as string[]) || [],
+            businessRole: formData.get('businessRole') as string,
+            firstName: formData.get('firstName') as string,
+            lastName: formData.get('lastName') as string,
+            roleName: 'AGENCY_OWNER' as RoleName
+          }
+        })
       })
     }
     // return { success: true }
@@ -184,80 +191,83 @@ export async function checkEmail(formData: FormData) {
 
 export async function verifySignUpOTP(email: string, token: string) {
   const supabase = createClient()
-  try{
-  console.log('Verifying OTP for email:', email)
+  try {
+    console.log('Verifying OTP for email:', email)
 
-  const result = await supabase.auth.verifyOtp({
-    email,
-    token,
-    type: 'email'
-  })
+    const result = await supabase.auth.verifyOtp({
+      email,
+      token,
+      type: 'email'
+    })
 
-  if (result.error) {
-    console.error('OTP Verification Error:', result.error.message)
-    return { success: false, error: result.error.message }
-  }
-
-  // Correctly accessing the session from the data object
-  if (!result.data.session) {
-    console.error('No session returned after OTP verification')
-    return {
-      success: false,
-      error: 'No session was created. OTP verification failed.'
+    if (result.error) {
+      console.error('OTP Verification Error:', result.error.message)
+      return { success: false, error: result.error.message }
     }
-  }
 
-  console.log('OTP verified, fetching user details...')
-
-  // Set the session
-  const { error: sessionError } = await supabase.auth.setSession({
-    access_token: result.data.session.access_token,
-    refresh_token: result.data.session.refresh_token
-  })
-
-  if (sessionError) {
-    return { success: false, error: sessionError.message }
-  }
-
-  const user = await prisma.user.findUnique({
-    where: { email },
-    select: {
-      agencyId: true,
-      userId: true
+    // Correctly accessing the session from the data object
+    if (!result.data.session) {
+      console.error('No session returned after OTP verification')
+      return {
+        success: false,
+        error: 'No session was created. OTP verification failed.'
+      }
     }
-  })
 
-  if (!user) {
-    console.error('User not found after successful OTP verification')
-    return {
-      success: false,
-      error: 'User not found. Please sign up.'
-    }
-  }
+    console.log('OTP verified, fetching user details...')
 
-  const stripeCustomer = await createStripeCustomer(user?.userId, email)
-  if (!stripeCustomer) {
-    throw new Error('Failed to create Stripe customer')
-  }
-
-  console.log('User found, redirecting to dashboard...')
-  const agencyId = user.agencyId || DEFAULT_AGENCY_ID
-  revalidatePath('/')
-  // redirect(`/agency/${agencyId}/dashboard`)
-  // return { success: true }
-  return {
-    success: true,
-    agencyId,
-    session: {
+    // Set the session
+    const { error: sessionError } = await supabase.auth.setSession({
       access_token: result.data.session.access_token,
       refresh_token: result.data.session.refresh_token
+    })
+
+    if (sessionError) {
+      return { success: false, error: sessionError.message }
     }
-  }
-  }catch (error) {
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: {
+        agencyId: true,
+        userId: true
+      }
+    })
+
+    if (!user) {
+      console.error('User not found after successful OTP verification')
+      return {
+        success: false,
+        error: 'User not found. Please sign up.'
+      }
+    }
+
+    const stripeCustomer = await createStripeCustomer(user?.userId, email)
+    if (!stripeCustomer) {
+      throw new Error('Failed to create Stripe customer')
+    }
+
+    console.log('User found, redirecting to dashboard...')
+    const agencyId = user.agencyId || DEFAULT_AGENCY_ID
+    revalidatePath('/')
+    // redirect(`/agency/${agencyId}/dashboard`)
+    // return { success: true }
+    return {
+      success: true,
+      agencyId,
+      session: {
+        access_token: result.data.session.access_token,
+        refresh_token: result.data.session.refresh_token
+      }
+    }
+  } catch (error) {
     console.error('Error in verifySignUpOTP:', error)
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'An unexpected error occurred during OTP verification'
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : 'An unexpected error occurred during OTP verification'
     }
   }
 }
@@ -655,6 +665,126 @@ export async function getCurrentUser() {
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Failed to get user data'
+    }
+  }
+}
+
+export async function deleteUser(email: string, deletionReason: string) {
+  try {
+    console.log(`Attempting to delete user with email: ${email}`)
+    const supabase = createClient()
+    let userToDelete
+    if (email) {
+      userToDelete = await prisma.user.findUnique({
+        where: { email }
+      })
+      if (!userToDelete) {
+        console.log(`User with email ${email} not found.`)
+        return { success: false, message: 'User not found' }
+      }
+      console.log(`User found with email: ${email}`)
+    } else {
+      const {
+        data: { user: authUser }
+      } = await supabase.auth.getUser()
+      if (!authUser) {
+        console.log('Not authenticated')
+        return { success: false, message: 'Not authenticated' }
+      }
+      userToDelete = await prisma.user.findUnique({
+        where: { userId: authUser.id }
+      })
+      if (!userToDelete) {
+        console.log(`User with userId ${authUser.id} not found.`)
+        return { success: false, message: 'User not found' }
+      }
+      console.log(`User found with userId: ${authUser.id}`)
+    }
+
+    await prisma.accountDeletionLog.create({
+      data: {
+        userEmail: email,
+        reason: deletionReason
+      }
+    })
+    console.log(`Deletion reason logged for user ${email}`)
+
+    const landings = await prisma.landing.findMany({
+      where: { userId: userToDelete.userId },
+      select: { id: true }
+    })
+    const landingIds = landings.map(l => l.id)
+    console.log(`Found ${landingIds.length} Landings for the user.`)
+
+    const landingPages = await prisma.landingPage.findMany({
+      where: { landingId: { in: landingIds } },
+      select: { landingPageId: true }
+    })
+    const landingPageIds = landingPages.map(lp => lp.landingPageId)
+    console.log(
+      `Found ${landingPageIds.length} LandingPages for those Landings.`
+    )
+
+    const pages = await prisma.page.findMany({
+      where: { landingPageId: { in: landingPageIds } },
+      select: { pageId: true }
+    })
+    const pageIds = pages.map(p => p.pageId)
+    console.log(`Found ${pageIds.length} Pages for those LandingPages.`)
+
+    // Perform all deletions in a transaction.
+    await prisma.$transaction(async tx => {
+      console.log('Deleting AgencyUser records...')
+      await tx.agencyUser.deleteMany({
+        where: { userId: userToDelete.userId }
+      })
+      console.log('AgencyUser records deleted.')
+
+      console.log('Deleting PaymentTransaction records...')
+      await tx.paymentTransaction.deleteMany({
+        where: { userId: userToDelete.userId }
+      })
+      console.log('PaymentTransaction records deleted.')
+
+      console.log('Deleting SystemLog records...')
+      await tx.systemLog.deleteMany({
+        where: { userId: userToDelete.userId }
+      })
+      console.log('SystemLog records deleted.')
+
+      console.log('Deleting Ticket records where user is assigned...')
+      await tx.ticket.deleteMany({
+        where: { assignedUserId: userToDelete.userId }
+      })
+      console.log('Ticket records deleted.')
+
+      if (pageIds.length > 0) {
+        console.log("Deleting Section records for user's Pages...")
+        await tx.section.deleteMany({
+          where: { pageId: { in: pageIds } }
+        })
+        console.log('Section records deleted.')
+      } else {
+        console.log('No related Pages found, skipping Section deletion.')
+      }
+
+      console.log('Deleting the user record...')
+      await tx.user.deleteMany({
+        where: { email }
+      })
+      console.log('User record deleted.')
+    })
+
+    console.log(`User deletion process for ${email} completed successfully.`)
+    return {
+      success: true,
+      message: 'User and related records deleted successfully'
+    }
+  } catch (error) {
+    console.error('Error deleting user:', error)
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : 'Failed to delete user'
     }
   }
 }

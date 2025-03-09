@@ -8,10 +8,9 @@ import Image from 'next/image'
 import ModalPaymentDetails from './modals/ModalPaymentDetails'
 import Button from '../ui/Button'
 import { useSettings } from '@/context/settings-context/SettingsContext'
-import { getUserPlan, updateUserPlan } from '@/lib/services'
-import { Plan } from '@prisma/client'
 import { useToast } from '@/hooks/use-toast'
-import { userPlanDataInitialState } from '@/context/settings-context/types'
+import { useSettingsActions } from '@/context/settings-context/actions'
+import { Plan } from '@/context/settings-context/types'
 
 interface IPlanUpdateProps {
   onReturn: () => void
@@ -42,7 +41,7 @@ const PlanUpdate: React.FC<IPlanUpdateProps> = ({
 }: IPlanUpdateProps) => {
   const [isEditingPaymentMethod, setIsEditingPaymentMethod] = useState(false)
 
-  const { settingsState, settingsDispatch } = useSettings()
+  const { settingsState } = useSettings()
   const {
     selectedSubscriptionPlan,
     userPlan,
@@ -53,6 +52,12 @@ const PlanUpdate: React.FC<IPlanUpdateProps> = ({
   } = settingsState
 
   const { toast } = useToast()
+  const {
+    selectSubscriptionPlan,
+    selectAnnualPayment,
+    selectMonthlyPayment,
+    updatePlanAction
+  } = useSettingsActions()
 
   const basePlanName = getBasePlanName(selectedSubscriptionPlan?.name)
   const planName = selectedSubscriptionPlan?.name
@@ -65,81 +70,39 @@ const PlanUpdate: React.FC<IPlanUpdateProps> = ({
     const newSelectedPlan = findPlan(plans.data, basePlanName, newPaymentPeriod)
 
     if (newSelectedPlan) {
-      settingsDispatch({
-        type: 'SELECT_SUBSCRIPTION_PLAN',
-        payload: newSelectedPlan
-      })
+      selectSubscriptionPlan(newSelectedPlan)
     }
 
-    settingsDispatch({
-      type: isMonthlyPayment
-        ? 'SELECT_ANNUAL_PAYMENT'
-        : 'SELECT_MONTHLY_PAYMENT'
-    })
+    if (isMonthlyPayment) {
+      selectAnnualPayment()
+    } else {
+      selectMonthlyPayment()
+    }
   }
 
   const handleUpdatePlan = async () => {
-    const plan = basePlanName
     const period = isMonthlyPayment ? 'monthly' : 'yearly'
-    const selectedPlanType = plan ? `${plan}_${period}` : 'starter_monthly'
+    const selectedPlanType = basePlanName
+      ? `${basePlanName}_${period}`
+      : 'starter_monthly'
 
-    settingsDispatch({ type: 'FETCH_PLAN_UPDATE_START' })
+    const result = await updatePlanAction(
+      user.data.userId,
+      selectedPlanType,
+      period
+    )
 
-    try {
-      const updateUserPlanResponse = await updateUserPlan(
-        user.data.userId,
-        selectedPlanType,
-        period
-      )
-
-      if (!updateUserPlanResponse || !updateUserPlanResponse.status) {
-        throw new Error('An error occured during plan update')
-      }
-
-      const getUserPlanResponse = await getUserPlan(user.data.userId)
-
-      if (updateUserPlanResponse && getUserPlanResponse) {
-        if ('has_subscription' in getUserPlanResponse.data) {
-          settingsDispatch({
-            type: 'UPDATE_USER_PLAN_SUCCESS',
-            payload: userPlanDataInitialState
-          })
-        } else {
-          settingsDispatch({
-            type: 'UPDATE_USER_PLAN_SUCCESS',
-            payload: {
-              plan: getUserPlanResponse.data.plan,
-              price: getUserPlanResponse.data.price,
-              billingFrequency: getUserPlanResponse.data.billing_frequency,
-              nextCharge: getUserPlanResponse.data.next_charge,
-              paymentMethod: {
-                brand: getUserPlanResponse.data.payment_method.brand,
-                last4: getUserPlanResponse.data.payment_method.last4,
-                expMonth: getUserPlanResponse.data.payment_method.exp_month,
-                expYear: getUserPlanResponse.data.payment_method.exp_year
-              },
-              status: getUserPlanResponse.data.status,
-              autoRenews: getUserPlanResponse.data.auto_renews,
-              cancelAt: getUserPlanResponse.data.cancel_at,
-              hasSubscription: true
-            }
-          })
-        }
-        settingsDispatch({
-          type: 'FETCH_PLAN_UPDATE_SUCCESS',
-          payload: updateUserPlanResponse.data
-        })
-
-        toast({
-          description: updateUserPlanResponse.message,
-          duration: 5000
-        })
-        onReturn()
-      }
-    } catch (error) {
-      settingsDispatch({
-        type: 'FETCH_PLAN_UPDATE_ERROR',
-        error: String(error)
+    if (result.success) {
+      toast({
+        description: result.message,
+        duration: 5000
+      })
+      onReturn()
+    } else {
+      toast({
+        variant: 'destructive',
+        description: result.error || 'An error occurred during plan update',
+        duration: 5000
       })
     }
   }

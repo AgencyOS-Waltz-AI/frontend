@@ -4,6 +4,7 @@ import { Loader } from 'lucide-react'
 import { ApexOptions } from 'apexcharts'
 import { device_type } from '@/context/analytics-context/types'
 import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
+import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 
 interface ScrollDepthGraphProps {
   isFetching?: boolean
@@ -31,6 +32,22 @@ const ScrollDepthGraph: React.FC<ScrollDepthGraphProps> = ({
   const hasData = apexChartData.series.some(series =>
     series.data.some(value => value > 0)
   )
+
+  const { analyticsState  , analyticsDispatch} = useAnalytics()
+
+  const { analytics  } = analyticsState
+  const {
+    userBehaviourAnalysisScrollDepth,
+  } = analytics
+
+  const { filters } = userBehaviourAnalysisScrollDepth
+
+  const handleFilterChange = (device_type: device_type) => {
+    analyticsDispatch({
+      type: 'UPDATE_FILTERS',
+      payload: { graphType: 'userBehaviourAnalysisScrollDepth', filters: { device_type } }
+    })
+  }
   return (
     <div
       className={`${IsAiPredictionPart ? 'rounded-b-md' : 'rounded-md'} border border-slate-200 bg-white p-4 shadow-sm`}
@@ -51,9 +68,9 @@ const ScrollDepthGraph: React.FC<ScrollDepthGraphProps> = ({
 
       {/* Toggle Group Section */}
       <HeaderWithToggleGroup
-        deviceType={device_type.desktop}
-        onDeviceChange={() => {}}
-        isLoading={true}
+        deviceType={filters.device_type as device_type}
+        onDeviceChange={handleFilterChange}
+        isLoading={isFetching}
       />
 
       {/* Chart Section */}

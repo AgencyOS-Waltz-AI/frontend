@@ -42,14 +42,8 @@ const SelectedFilters: React.FC<SelectedFiltersProps> = ({ analyticsType }) => {
           key={`${key}-${value}`}
           className='flex items-center gap-2 rounded-[24px] border border-[#EDEDED] p-2 text-[#646363]'
         >
-          <span>
-            {key === 'locations'
-              ? value?.length > 1
-                ? value?.join(', ')
-                : value
-              : value}
-          </span>
-          <button
+          <span>{key === 'locations' ? value?.length > 1 ? value?.join(', ') : value : value}</span>
+          <button 
             onClick={() => handleRemoveFilter(key)}
             className='ml-1 cursor-pointer text-xl hover:text-blue-800'
           >

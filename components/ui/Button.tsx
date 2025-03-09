@@ -25,8 +25,14 @@ const buttonStyles = cva([''], {
       plainBlue: [
         'text-center text-base text-white font-medium bg-ui-plainBlue border border-ui-plainBlue transition ease-in-out hover:bg-transparent hover:text-ui-plainBlue disabled:opacity-50 disabled:cursor-not-allowed'
       ],
+      plainBlueOpposite: [
+        'text-center text-base text-ui-plainBlue font-medium bg-transparent border border-ui-plainBlue transition ease-in-out hover:bg-ui-plainBlue hover:text-white disabled:opacity-50 disabled:cursor-not-allowed'
+      ],
       danger: [
         'text-center text-base text-ui-cinnabar font-medium bg-transparent border border-ui-cinnabar transition ease-in-out hover:bg-ui-cinnabar hover:text-white disabled:opacity-50 disabled:cursor-not-allowed'
+      ],
+      oppositeDanger: [
+        'text-center text-base text-white font-medium bg-ui-cinnabar border border-ui-cinnabar transition ease-in-out hover:bg-white hover:text-ui-cinnabar disabled:opacity-50 disabled:cursor-not-allowed'
       ],
       primary: [
         'border-gray-300 focus:border-[#2E6CFF] focus:ring-1 focus:ring-[#2E6CFF] bg-[#2E6CFF] text-white border rounded-[40px]'

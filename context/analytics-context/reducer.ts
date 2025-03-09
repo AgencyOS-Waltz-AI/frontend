@@ -27,7 +27,21 @@ export const analyticsReducer = (
         landingPages: {
           pages: action.payload.pages,
           isFetching: false,
-          isFetched: true
+          isFetched: true,
+          pageNumber: action.payload.pageNumber,
+          totalLandings: action.payload.totalLandings
+        }
+      }
+
+    case 'APPEND_LANDINGS':
+      return {
+        ...state,
+        landingPages: {
+          pages: action.payload.pages,
+          isFetching: false,
+          isFetched: true,
+          pageNumber: action.payload.pageNumber,
+          totalLandings: action.payload.totalLandings
         }
       }
     case 'SELECT_LANDING_PAGE':
@@ -525,7 +539,10 @@ export const analyticsReducer = (
           userBehaviourAnalysisScrollDepth: {
             ...state.analytics.userBehaviourAnalysisScrollDepth,
             isFetching: true,
-            filters: userBehaviorFilterInitialState
+            filters: {
+              ...userBehaviorFilterInitialState,
+              funnel_id:state.analytics.userBehaviourAnalysisScrollDepth.filters.funnel_id,
+            }
           },
 
           clickStream: {
@@ -566,7 +583,10 @@ export const analyticsReducer = (
           dropOffPercentage: {
             ...state.analytics.dropOffPercentage,
             isFetching: true,
-            filters: dropOffPercentageInitialState
+            filters: { 
+             ...dropOffPercentageInitialState,
+              funnel_id:state.analytics.dropOffPercentage.filters.funnel_id,
+            }
           }
         }
       }

@@ -11,6 +11,8 @@ import { analyticsType } from '@/context/analytics-context/types'
 import { analyticsPeriodFilterStates } from '@/utils/constants'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { LandingPage } from '@prisma/client'
+import Button from '@/components/ui/Button'
+
 // import { SlidersHorizontal } from 'lucide-react'
 export interface LandingSubPageData {
   pageId: string
@@ -44,6 +46,9 @@ interface IAnalyticsFilters {
   handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
   isFetching: boolean
   showSubPageDropdown?: boolean
+  fetchMoreLandings: () => Promise<void>
+  isFetchingLandingPages?: boolean
+  totalLandings?: number
 }
 
 const AnalyticsFIlters = ({
@@ -54,7 +59,10 @@ const AnalyticsFIlters = ({
   isFetching,
   landingPages,
   selectedLandingPageId,
-  showSubPageDropdown = true
+  showSubPageDropdown = true,
+  fetchMoreLandings,
+  isFetchingLandingPages,
+  totalLandings
 }: IAnalyticsFilters) => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
 
@@ -158,6 +166,14 @@ const AnalyticsFIlters = ({
             filters: { period: value }
           }
         })
+
+        analyticsDispatch({
+          type: 'UPDATE_FILTERS',
+          payload: {
+            graphType: 'clickStream',
+            filters: { period: value }
+          }
+        })
       }
 
       payload = {
@@ -221,9 +237,15 @@ const AnalyticsFIlters = ({
     <div className='flex items-center gap-2 py-4'>
       <Select
         defaultValue=''
-        onValueChange={value => handleSelectedlandingPageIdChange(value)}
+        onValueChange={value => {
+          if (!isFetching && !isFetchingLandingPages) {
+            handleSelectedlandingPageIdChange(value)
+          }
+        }}
         value={selectedLandingPageId}
-        disabled={isFetching || landingPages.length <= 0}
+        disabled={
+          isFetching || landingPages.length <= 0 || isFetchingLandingPages
+        }
       >
         <SelectTrigger className='w-[240px]'>
           <SelectValue placeholder='Landing name' />
@@ -237,6 +259,20 @@ const AnalyticsFIlters = ({
               {landingPage.name}
             </SelectItem>
           ))}
+          {totalLandings !== undefined && totalLandings > 0 && (
+            <Button
+              variant='ghost'
+              onClick={e => {
+                e.preventDefault()
+                fetchMoreLandings()
+              }}
+              style={{ width: '100%' }}
+              className='mt-2 w-full text-sm'
+              disabled={isFetchingLandingPages}
+            >
+              {isFetchingLandingPages ? 'Loading...' : 'Load More'}
+            </Button>
+          )}
         </SelectContent>
       </Select>
       {showSubPageDropdown && (

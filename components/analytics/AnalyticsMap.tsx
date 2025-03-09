@@ -3,6 +3,13 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import Image from 'next/image'
 import { useState, useEffect, useRef } from 'react'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 const AnalyticsMap = ({
   type,
@@ -22,6 +29,7 @@ const AnalyticsMap = ({
   showExploreButton?: boolean
 }) => {
   const params = useParams()
+  const isMobile = useIsMobile()
 
   const iframeContainerRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
@@ -88,7 +96,56 @@ const AnalyticsMap = ({
                 {name}
               </h3>
             </div>
-            <Info />
+            {/* <Info /> */}
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div
+                    role='button'
+                    tabIndex={0}
+                    onClick={e => {
+                      if (isMobile) {
+                        e.preventDefault()
+                        const tooltip =
+                          e.currentTarget.parentElement?.querySelector(
+                            '[role="tooltip"]'
+                          )
+                        if (tooltip) {
+                          const currentState =
+                            tooltip.getAttribute('data-state')
+                          tooltip.setAttribute(
+                            'data-state',
+                            currentState === 'open' ? 'closed' : 'open'
+                          )
+                        }
+                      }
+                    }}
+                    className='cursor-pointer'
+                  >
+                    <Info />
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent
+                  side='bottom'
+                  align='center'
+                  variant='custom'
+                  onPointerDown={e => isMobile && e.preventDefault()}
+                  onPointerDownOutside={e => {
+                    if (isMobile) {
+                      e.preventDefault()
+                      const tooltip = e.target as HTMLElement
+                      tooltip.setAttribute('data-state', 'closed')
+                    }
+                  }}
+                >
+                  <p>
+                    {name === 'Heatmaps'
+                      ? 'See where users click, scroll, and engage the most to improve page usability and layout.'
+                      : 'Analyze user traffic by region to tailor content and marketing strategies for different audiences.'}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
 
           {showExploreButton && path && (

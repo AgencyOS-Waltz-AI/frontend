@@ -9,12 +9,14 @@ import {
 } from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
 // import { elements } from 'chart.js'
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 const useFetchUserBehaviourAnalytics = () => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { selectedLandingPageId, landingPages, analytics } = analyticsState
   const supabase = createClient()
+  const [hasMore, setHasMore] = useState(true)
+  const [isloadMore, setIsloadMore] = useState(false)
 
   const selectedLandingPage = landingPages.pages.find(
     landingpage => landingpage.landingPageId === selectedLandingPageId
@@ -47,18 +49,75 @@ const useFetchUserBehaviourAnalytics = () => {
     }
   }
 
+  const fetchMoreLandings = useCallback(async () => {
+    if (!hasMore || isloadMore) {
+      // console.log(
+      //   'Skipping fetch - hasMore:',
+      //   hasMore,
+      //   'isFetching:',
+      //   isFetching
+      // )
+      return
+    }
+
+    try {
+      setIsloadMore(true)
+      const { data: user } = await supabase.auth.getUser()
+
+      const { landings, totalCount } = await getAllLandings(
+        user.user?.email || '',
+        true,
+        landingPages.pageNumber,
+        5
+      )
+      if (landings.length === 0) {
+        setHasMore(false)
+        analyticsDispatch({
+          type: 'APPEND_LANDINGS',
+          payload: {
+            pages: landingPages.pages,
+            pageNumber: landingPages.pageNumber,
+            totalLandings: 0
+          }
+        })
+      } else {
+        analyticsDispatch({
+          type: 'APPEND_LANDINGS',
+          payload: {
+            pages: [...landingPages.pages, ...landings],
+            pageNumber: landingPages.pageNumber + 1,
+            totalLandings: totalCount
+          }
+        })
+        // setPage(prev => prev + 1)
+      }
+    } catch (error) {
+      console.error('Error fetching more landings:', error)
+    } finally {
+      setIsloadMore(false)
+    }
+  }, [landingPages.pageNumber, hasMore, landingPages.pages])
+
   const fetchLandings = useCallback(async () => {
     const { data: user } = await supabase.auth.getUser()
-    const landings = await getAllLandings(user.user?.email || '')
+    const { landings, totalCount } = await getAllLandings(
+      user.user?.email || '',
+      true,
+      1,
+      5
+    )
+
     if (landings.length > 0) {
       analyticsDispatch({
         type: 'SELECT_LANDING_PAGE',
         payload: { selectedLandingpageId: landings[0].landingPageId }
       })
-      analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
+      analyticsDispatch({
+        type: 'SAVE_LANDINGS',
+        payload: { pages: landings, pageNumber: 2, totalLandings: totalCount }
+      })
       if (
         !analytics.dropOffPercentage.filters?.funnel_id?.pageId &&
-        landings[0]?.Page &&
         Array.isArray(landings[0]?.Page) &&
         landings[0]?.Page?.length > 0
       ) {
@@ -72,6 +131,11 @@ const useFetchUserBehaviourAnalytics = () => {
           }
         })
       }
+    } else {
+      analyticsDispatch({
+        type: 'SAVE_LANDINGS',
+        payload: { pages: [], pageNumber: 1, totalLandings: totalCount }
+      })
     }
   }, [supabase.auth])
 
@@ -241,7 +305,12 @@ const useFetchUserBehaviourAnalytics = () => {
     }
   }, [analytics.userBehaviourAnalysisScrollDepth.filters])
 
-  return { handleSelectedlandingPageIdChange }
+  return {
+    handleSelectedlandingPageIdChange,
+    fetchMoreLandings,
+    totalLandings: landingPages.totalLandings,
+    isFetchingLandingPages: isloadMore
+  }
 }
 
 export default useFetchUserBehaviourAnalytics

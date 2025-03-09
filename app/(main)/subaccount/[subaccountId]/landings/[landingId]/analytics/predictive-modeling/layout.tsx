@@ -5,6 +5,7 @@ import useFetchPredictiveModeling from '@/hooks/business-logic-hooks/useFetchPre
 import { Loader } from 'lucide-react'
 import React from 'react'
 import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
+// import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 // import { predictiveModelPredictionData } from '@/utils/constants'
 
 interface SpeedPerformanceLayoutProps {
@@ -16,18 +17,26 @@ const PredictiveModelingLayout = ({
 }: SpeedPerformanceLayoutProps) => {
   const { analyticsState } = useAnalytics()
   const { landingPages, selectedLandingPageId } = analyticsState
-  const { handleSelectedlandingPageIdChange } = useFetchPredictiveModeling()
+  const {
+    handleSelectedlandingPageIdChange,
+    fetchMoreLandings,
+    totalLandings,
+    isFetchingLandingPages
+  } = useFetchPredictiveModeling()
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
       <div>
         <AnalyticsHeaderInternal
+          fetchMoreLandings={fetchMoreLandings}
           analyticsType='predictive_modeling'
           heading='Predictive/Historical analysis'
           isFetching={landingPages.isFetching}
           selectedLandingPageId={selectedLandingPageId}
           handleSelectedlandingPageIdChange={() => {}}
           landingPages={landingPages.pages}
+          totalLandings={totalLandings}
+          isFetchingLandingPages={isFetchingLandingPages}
         />
         <h1 className='my-3 text-center text-lg font-bold'>
           No Landing pages Available for tracking Analytics
@@ -39,13 +48,17 @@ const PredictiveModelingLayout = ({
   return (
     <div className='flex-1 px-8 py-6'>
       <AnalyticsHeaderInternal
+        fetchMoreLandings={fetchMoreLandings}
         analyticsType='predictive_modeling'
         heading='Predictive/Historical analysis'
         isFetching={landingPages.isFetching}
         selectedLandingPageId={selectedLandingPageId}
+        isPredictiveModellingFilter={true}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
         landingPages={landingPages.pages}
         showFilterButton={true}
+        totalLandings={totalLandings}
+        isFetchingLandingPages={isFetchingLandingPages}
       />
 
       {landingPages.isFetching ? (

@@ -6,14 +6,21 @@ import AnalyticsMap from '@/components/analytics/AnalyticsMap'
 import AnalyticsTop5CountriesTable from '@/components/analytics/tables/AnalyticsTop5CountriesTable'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchRegionalMaps from '@/hooks/business-logic-hooks/useFetchRegionalmaps'
+// import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
+
 // import { speedPerformancePredictionData } from '@/utils/constants'
 import { Loader } from 'lucide-react'
 import React from 'react'
 
 const AnalyticsRegionalMapDetailPage = () => {
   const { analyticsState } = useAnalytics()
-  const { handleSelectedlandingPageIdChange, isFetching } =
-    useFetchRegionalMaps()
+  const {
+    handleSelectedlandingPageIdChange,
+    isFetching,
+    fetchMoreLandings,
+    totalLandings,
+    isFetchingLandingPages
+  } = useFetchRegionalMaps()
 
   const { landingPages, selectedLandingPageId, analytics } = analyticsState
 
@@ -22,10 +29,13 @@ const AnalyticsRegionalMapDetailPage = () => {
       <div>
         <AnalyticsHeader
           heading='Regional Maps'
+          fetchMoreLandings={fetchMoreLandings}
           isFetching={landingPages.isFetching}
           selectedLandingPageId={selectedLandingPageId}
           handleSelectedlandingPageIdChange={() => {}}
           landingPages={landingPages.pages}
+          totalLandings={totalLandings}
+          isFetchingLandingPages={isFetchingLandingPages}
         />
         <h1 className='my-3 text-center text-lg font-bold'>
           No Landing pages Avalaible for tracking Analytics
@@ -38,12 +48,15 @@ const AnalyticsRegionalMapDetailPage = () => {
     <div className='flex-1'>
       <AnalyticsHeaderInternal
         analyticsType='reginalMap'
+        fetchMoreLandings={fetchMoreLandings}
         heading='Regional Mapping'
         isFetching={landingPages.isFetching}
         selectedLandingPageId={selectedLandingPageId}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
         landingPages={landingPages.pages}
         showFilterButton={true}
+        totalLandings={totalLandings}
+        isFetchingLandingPages={isFetchingLandingPages}
       />
 
       {landingPages.isFetching ? (

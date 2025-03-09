@@ -325,7 +325,20 @@ export const getSubscriptionPlans = async () => {
       return null
     }
 
-    return allPlans
+    // we have to parse prices because next js doesn't support Decimal type
+    return allPlans.map(plan => ({
+      id: plan.id,
+      name: plan.name,
+      features: plan.features,
+      basePrice: plan.basePrice,
+      stripeProductId: plan.stripeProductId,
+      active: plan.active,
+      annualCost: plan.annualCost ? plan.annualCost.toString() : null,
+      monthlyCost: plan.monthlyCost ? plan.monthlyCost.toString() : null,
+      description: plan.description ?? '',
+      createdAt: plan.createdAt ?? null,
+      updatedAt: plan.updatedAt ?? null
+    }))
   } catch (error) {
     console.log('Getting user personal info error:', error)
     throw new Error('Getting user personal info error:', error as Error)
@@ -552,9 +565,17 @@ type ExtendedLandingPage = Prisma.LandingPageGetPayload<{
 }> & { email: string; subAccountId: string }
 
 export const getAllLandings = async (
-  email: string
-): Promise<ExtendedLandingPage[]> => {
+  email: string,
+  isRequiredPagination?: boolean,
+  page: number = 1,
+  pageSize: number = 5
+  // fetchTotalCount?: boolean
+): Promise<{ landings: ExtendedLandingPage[]; totalCount?: number }> => {
+  // console.log('getAllLandings called with page:', page)
   try {
+    const skip = isRequiredPagination ? (page - 1) * pageSize : undefined
+    const take = isRequiredPagination ? pageSize : undefined
+
     const userLandings = await prisma.user.findUnique({
       where: {
         email
@@ -573,6 +594,8 @@ export const getAllLandings = async (
         Landing: {
           include: {
             LandingPages: {
+              skip: isRequiredPagination ? skip : undefined,
+              take: isRequiredPagination ? take : undefined,
               include: {
                 Page: true // This already includes all Page fields
               }
@@ -581,6 +604,20 @@ export const getAllLandings = async (
         }
       }
     })
+
+    // let totalCount: number | undefined = undefined
+    // if (fetchTotalCount) {
+    //   totalCount = await prisma.landingPage.count({
+    //     where: {
+    //       Landing: {
+    //         User: {
+    //           email: email
+    //         }
+    //       }
+    //     }
+    //   });
+    // }
+
     const landingPages: ExtendedLandingPage[] = []
     if (userLandings?.Landing && userLandings.Landing.length > 0) {
       userLandings.Landing.forEach(landing => {
@@ -593,10 +630,11 @@ export const getAllLandings = async (
         })
       })
     }
-    return landingPages
+    // console.log('Returning landings:', landingPages.length)
+    return { landings: landingPages, totalCount: landingPages.length }
   } catch (error) {
     console.log(error)
-    return []
+    return { landings: [], totalCount: 0 }
   }
 }
 

@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { FieldValues, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { employeeValues } from './useSignupForm'
 import { useState } from 'react'
+import { sendContactUsData } from '@/lib/services'
 
 const phoneRegex = /^\+?[1-9]\d{0,14}$/
 
@@ -35,6 +36,8 @@ export const ContactUsFormSchema = z.object({
   })
 })
 
+export type IContactUsFormData = z.infer<typeof ContactUsFormSchema>
+
 export const useContactUsForm = (
   successCb: () => void,
   errorCb: (error: string) => void
@@ -44,17 +47,16 @@ export const useContactUsForm = (
     control,
     formState: { errors, isSubmitting },
     handleSubmit
-  } = useForm({
+  } = useForm<IContactUsFormData>({
     resolver: zodResolver(ContactUsFormSchema)
   })
 
   const [isLoading, setIsLoading] = useState<boolean>(false)
 
-  const onSubmit = async (data: FieldValues) => {
+  const onSubmit = async (data: IContactUsFormData) => {
     try {
       setIsLoading(true)
-      console.log(data)
-      // change it to a request when endpoint is provided
+      await sendContactUsData(data)
       successCb()
     } catch (error) {
       console.log(error)

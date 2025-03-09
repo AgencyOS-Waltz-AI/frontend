@@ -44,14 +44,20 @@ const Analytics = () => {
   const { analytics, landingPages, selectedLandingPageId } = analyticsState
   const { dropOffPercentage } = analytics
   const { clickStreamAnalyticData, isFetching } = analytics.clickStream
-  const { isFetchingIframes, handleSelectedlandingPageIdChange } =
-    useFetchAnalytics()
+  const {
+    isFetchingIframes,
+    handleSelectedlandingPageIdChange,
+    fetchMoreLandings,
+    isFetchingLandingPages,
+    totalLandings,
+  } = useFetchAnalytics()
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
       <div>
         <AnalyticsHeader
           heading='Analytics'
+          fetchMoreLandings={fetchMoreLandings}
           isFetching={landingPages.isFetching}
           selectedLandingPageId={selectedLandingPageId}
           handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
@@ -71,11 +77,14 @@ const Analytics = () => {
         heading='Analytics'
         isFetching={landingPages.isFetching}
         selectedLandingPageId={selectedLandingPageId}
+        fetchMoreLandings={fetchMoreLandings}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
         landingPages={landingPages.pages}
         showFilterButton={true}
         isDropOffAnalysisFilter={true}
         showSubPageDropdown={true}
+        totalLandings={totalLandings}
+        isFetchingLandingPages={isFetchingLandingPages}
       />
 
       {landingPages.isFetching ? (
@@ -96,6 +105,7 @@ const Analytics = () => {
             showClass={true}
             isTruncateLabel={true}
             className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'
+            isMainPage={true} 
           />
           {analyticsMapsTypes?.map(e => {
             return (

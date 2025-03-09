@@ -72,7 +72,7 @@ const OTPForm = ({ firstStepData, type }: IOTPFormProps) => {
         errors.otp?.message.toString().includes('expired') && (
           <IncorrectOTP className='mt-5' />
         )} */}
-      <form onSubmit={handleSubmit(submitOTP)} className='mt-5'>
+      <form onSubmit={handleSubmit(submitOTP)}>
         <FormInput
           type='text'
           variant='primary'

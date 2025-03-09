@@ -16,6 +16,7 @@ import { Loader } from 'lucide-react'
 import React from 'react'
 import DropOffRateChart from '@/components/analytics/drop-off/DropOffRateChart'
 import DropOffAnalysisPercentage from '@/components/analytics/drop-off/DropOffPercentage'
+// import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 // import TopClickedAreasGraph from '@/components/analytics/graphs/ClickStreamTopClickedAreasGraph'
 
 const AnalyticsDropOffDetailPage = () => {
@@ -31,7 +32,12 @@ const AnalyticsDropOffDetailPage = () => {
   } = analytics
   // const { clickStreamAnalyticData, isFetching } = analytics.clickStream
 
-  const { handleSelectedlandingPageIdChange } = useFetchDropOffAnalytics()
+  const {
+    handleSelectedlandingPageIdChange,
+    fetchMoreLandings,
+    totalLandings,
+    isFetchingLandingPages
+  } = useFetchDropOffAnalytics()
 
   const mapTrafficSourcesToResponse = (data: ResponseDropOffByTrafficType) => {
     return data?.traffic_sources?.map(source => ({
@@ -49,11 +55,14 @@ const AnalyticsDropOffDetailPage = () => {
     return (
       <div>
         <AnalyticsHeader
+          fetchMoreLandings={fetchMoreLandings}
           heading='Drop Off Analysis'
           isFetching={landingPages.isFetching}
           selectedLandingPageId={selectedLandingPageId}
           handleSelectedlandingPageIdChange={() => {}}
           landingPages={landingPages.pages}
+          totalLandings={totalLandings}
+          isFetchingLandingPages={isFetchingLandingPages}
         />
         <h1 className='my-3 text-center text-lg font-bold'>
           No Landing pages Avalaible for tracking Analytics
@@ -67,6 +76,7 @@ const AnalyticsDropOffDetailPage = () => {
       <AnalyticsHeaderInternal
         analyticsType='dropDownAnalysis'
         heading='Drop Off Analysis'
+        fetchMoreLandings={fetchMoreLandings}
         isFetching={landingPages.isFetching}
         selectedLandingPageId={selectedLandingPageId}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
@@ -74,6 +84,8 @@ const AnalyticsDropOffDetailPage = () => {
         showFilterButton={true}
         isDropOffAnalysisFilter={true}
         showSubPageDropdown={true}
+        totalLandings={totalLandings}
+        isFetchingLandingPages={isFetchingLandingPages}
       />
 
       {landingPages.isFetching ? (
@@ -92,6 +104,7 @@ const AnalyticsDropOffDetailPage = () => {
             showExploreButton={false}
             className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'
             headerClassName='border-b border-slate-200 flex items-center gap-2 pb-4'
+            isMainPage={false}
           />
           <div>
             <DropOffRateChart

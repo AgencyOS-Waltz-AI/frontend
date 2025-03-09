@@ -5,8 +5,8 @@ import AccountSettings from './AccountSettings'
 import PlansAndBillings from './PlansAndBillings'
 import UpgradePlan from './UpgradePlan'
 import { useUpdateEmailSuccessToast } from '@/hooks/auth/useUpdateEmailSuccessToast'
-import { Plan } from '@prisma/client'
 import { useSettings } from '@/context/settings-context/SettingsContext'
+import { Plan } from '@/context/settings-context/types'
 
 export type TabValue =
   | 'account_settings'

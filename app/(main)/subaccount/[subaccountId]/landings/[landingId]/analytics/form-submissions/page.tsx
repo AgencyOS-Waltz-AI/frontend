@@ -8,6 +8,7 @@ import { getFormSubmissions } from '@/lib/queries'
 import { FormSubmission } from '@prisma/client'
 import { Loader } from 'lucide-react'
 import { useEffect, useState } from 'react'
+// import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 import FormSubmissionTable from './_components/formSubmissiontable'
 
 const FormSubmissions = () => {
@@ -40,7 +41,12 @@ const FormSubmissions = () => {
     handleFormSubmissions()
   }, [selectedLandingPageId])
 
-  const { handleSelectedlandingPageIdChange } = useFetchlandings()
+  const {
+    handleSelectedlandingPageIdChange,
+    fetchMoreLandings,
+    totalLandings,
+    isFetchingLandingPages
+  } = useFetchlandings()
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
@@ -48,10 +54,13 @@ const FormSubmissions = () => {
         <AnalyticsHeader
           showDateFilter={false}
           heading='Form Submissions'
+          fetchMoreLandings={fetchMoreLandings}
           isFetching={landingPages.isFetching}
           selectedLandingPageId={selectedLandingPageId}
           handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
           landingPages={landingPages.pages}
+          totalLandings={totalLandings}
+          isFetchingLandingPages={isFetchingLandingPages}
         />
         <h1 className='my-3 text-center text-lg font-bold'>
           No Landing pages Avalaible for tracking Form Submissions
@@ -63,12 +72,15 @@ const FormSubmissions = () => {
     <div className='flex-1 pl-3'>
       <AnalyticsHeaderInternal
         heading='Form Submissions'
+        fetchMoreLandings={fetchMoreLandings}
         isFetching={landingPages.isFetching}
         selectedLandingPageId={selectedLandingPageId}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
         landingPages={landingPages.pages}
         showFilterButton={false}
         isDropOffAnalysisFilter={true}
+        totalLandings={totalLandings}
+        isFetchingLandingPages={isFetchingLandingPages}
       />
 
       {landingPages.isFetching || isFetching ? (

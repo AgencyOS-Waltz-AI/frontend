@@ -46,17 +46,18 @@ export default function PasswordRecovery() {
   // const currentStep: Steps[number] = steps[step]
 
   return (
-    <div className='w-full px-[26px] -mt-[350px] sm:mt-0 sm:px-0 sm:max-w-[410px]'>
-      <Title
-        tag='h3'
-        text='Forgot Password'
-        className='mb-3 text-left sm:text-center !text-[28px] font-semibold !leading-[34px]'
-      />
-      <div className='flex items-start -mb-6 sm:items-center justify-start sm:justify-center text-left sm:text-center'>
-        <p className='text-[#212121]'>Enter your credentials to recover password</p>
+    <div className='flex h-full w-full items-start sm:items-center px-[26px] sm:mt-0 sm:px-0 sm:max-w-[410px]'>
+      <div className='w-full'>
+        <Title
+          tag='h3'
+          text='Forgot Password'
+          className='mb-3 text-left sm:text-center !text-[28px] font-semibold !leading-[34px]'
+        />
+        <div className='flex items-start -mb-6 sm:items-center justify-start sm:justify-center text-left sm:text-center'>
+          <p className='text-[#212121]'>Enter your credentials to recover password</p>
+        </div>
+        <PasswordRecoveryEmailForm handleGoToOTP={handleGoToOTP} />
       </div>
-      {/* {currentStep?.form} */}
-      <PasswordRecoveryEmailForm handleGoToOTP={handleGoToOTP} />
     </div>
   )
 }

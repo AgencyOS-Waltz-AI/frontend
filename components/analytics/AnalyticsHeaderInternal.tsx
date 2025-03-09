@@ -23,10 +23,14 @@ interface IAnalyticsHeaderInternal {
   isUserBehaviourFilter?: boolean
   showFilterButton?: boolean
   isSpeedPerformanceFilter?: boolean
+  isPredictiveModellingFilter?: boolean
   isDropOffAnalysisFilter?: boolean
   showSubPageDropdown?: boolean
   onExportCsv?: () => void
   showExportButton?: boolean
+  fetchMoreLandings: () => Promise<void>
+  isFetchingLandingPages?: boolean
+  totalLandings?: number
   locationData?: {
     loading: boolean
     states: ILocation[]
@@ -34,6 +38,7 @@ interface IAnalyticsHeaderInternal {
     countries: ILocation[]
   }
 }
+
 interface ILocation {
   name: string
   code: string
@@ -48,13 +53,17 @@ const AnalyticsHeaderInternal = ({
   handleSelectedlandingPageIdChange,
   isFetching,
   isUserBehaviourFilter,
+  isPredictiveModellingFilter,
   showFilterButton,
   isSpeedPerformanceFilter,
   isDropOffAnalysisFilter,
   showSubPageDropdown,
   onExportCsv,
   showExportButton,
-  locationData
+  locationData,
+  fetchMoreLandings,
+  isFetchingLandingPages,
+  totalLandings
 }: IAnalyticsHeaderInternal) => {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
@@ -105,6 +114,7 @@ const AnalyticsHeaderInternal = ({
       <div className='item-center flex gap-4' style={{ alignItems: 'center' }}>
         <AnalyticsFIlters
           heading={heading}
+          fetchMoreLandings={fetchMoreLandings}
           analyticsType={analyticsType}
           hideFilters={hideFilters}
           handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
@@ -112,6 +122,8 @@ const AnalyticsHeaderInternal = ({
           landingPages={landingPages}
           selectedLandingPageId={selectedLandingPageId}
           showSubPageDropdown={showSubPageDropdown}
+          isFetchingLandingPages={isFetchingLandingPages}
+          totalLandings={totalLandings}
         />
         {showFilterButton && (
           <>
@@ -130,6 +142,7 @@ const AnalyticsHeaderInternal = ({
         onApply={handleApplyFilters}
         onClear={handleClearFilters}
         isUserBehaviourFilter={isUserBehaviourFilter}
+        isPredictiveModellingFilter={isPredictiveModellingFilter}
         isSpeedPerformanceFilter={isSpeedPerformanceFilter}
         analyticsType={analyticsType}
         isDropOffAnalysisFilter={isDropOffAnalysisFilter}

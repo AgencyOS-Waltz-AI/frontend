@@ -16,15 +16,14 @@ import {
   CardExpiryElement,
   CardCvcElement
 } from '@stripe/react-stripe-js'
-import { getUserPlan, updatePaymentDetails } from '@/lib/services'
 import { useSettings } from '@/context/settings-context/SettingsContext'
-import { userPlanDataInitialState } from '@/context/settings-context/types'
 import { Control, FieldValues } from 'react-hook-form'
 import {
   StripeCardCvcElementChangeEvent,
   StripeCardExpiryElementChangeEvent,
   StripeCardNumberElementChangeEvent
 } from '@stripe/stripe-js'
+import { useSettingsActions } from '@/context/settings-context/actions'
 
 interface ModalPaymentDetailsProps {
   onClose: () => void
@@ -37,7 +36,8 @@ const ModalPaymentDetails = ({ onClose }: ModalPaymentDetailsProps) => {
   const stripe = useStripe()
   const elements = useElements()
   const { toast } = useToast()
-  const { settingsState, settingsDispatch } = useSettings()
+  const { settingsState } = useSettings()
+  const { setPaymentMethod } = useSettingsActions()
 
   const { userPlan, user } = settingsState
   const { updateUserPlan } = userPlan
@@ -71,102 +71,24 @@ const ModalPaymentDetails = ({ onClose }: ModalPaymentDetailsProps) => {
   }
 
   const handleSubmit = onSubmit(async data => {
-    if (!stripe || !elements) {
-      toast({
-        variant: 'destructive',
-        description: 'Stripe has not been initialized. Please try again later.',
-        duration: 5000
-      })
-      return
-    }
-
-    const cardElement = elements.getElement(CardNumberElement)
-    if (!cardElement) {
-      toast({
-        variant: 'destructive',
-        description: 'Could not retrieve card details.',
-        duration: 5000
-      })
-      return
-    }
-
     try {
-      settingsDispatch({ type: 'UPDATE_USER_PLAN_START' })
-
-      const result = await stripe.createPaymentMethod({
-        type: 'card',
-        card: cardElement,
-        billing_details: {
-          email: data.email,
-          name: data.cardholderName,
-          address: { country: data.country }
-        }
+      const successMessage = await setPaymentMethod({
+        stripe,
+        elements,
+        data,
+        userId: user.data.userId,
+        onClose
       })
-
-      if (result.error) {
-        settingsDispatch({
-          type: 'UPDATE_USER_PLAN_ERROR',
-          error: result.error.message || 'Error saving card details'
-        })
-        toast({
-          variant: 'destructive',
-          description: result.error.message || 'Error saving card details',
-          duration: 5000
-        })
-        return
-      }
-
-      const paymentMethod = result.paymentMethod
-      const response = await updatePaymentDetails(
-        user.data.userId,
-        paymentMethod.id
-      )
-      const userPlanResponse = await getUserPlan(user.data.userId)
-
-      if (response && userPlanResponse) {
-        if ('has_subscription' in userPlanResponse.data) {
-          settingsDispatch({
-            type: 'UPDATE_USER_PLAN_SUCCESS',
-            payload: userPlanDataInitialState
-          })
-        } else {
-          settingsDispatch({
-            type: 'UPDATE_USER_PLAN_SUCCESS',
-            payload: {
-              plan: userPlanResponse.data.plan,
-              price: userPlanResponse.data.price,
-              billingFrequency: userPlanResponse.data.billing_frequency,
-              nextCharge: userPlanResponse.data.next_charge,
-              paymentMethod: {
-                brand: userPlanResponse.data.payment_method.brand,
-                last4: userPlanResponse.data.payment_method.last4,
-                expMonth: userPlanResponse.data.payment_method.exp_month,
-                expYear: userPlanResponse.data.payment_method.exp_year
-              },
-              status: userPlanResponse.data.status,
-              autoRenews: userPlanResponse.data.auto_renews,
-              cancelAt: userPlanResponse.data.cancel_at,
-              hasSubscription: true
-            }
-          })
-        }
-        toast({
-          variant: 'default',
-          description: 'Payment details saved successfully',
-          duration: 5000
-        })
-      }
-
-      onClose()
+      toast({
+        variant: 'default',
+        description: successMessage,
+        duration: 5000
+      })
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
-      settingsDispatch({
-        type: 'UPDATE_USER_PLAN_ERROR',
-        error: error.message || 'Error processing payment on server'
-      })
       toast({
         variant: 'destructive',
-        description: error.message || 'Error processing payment on server',
+        description: error.message || 'Error processing payment',
         duration: 5000
       })
     }

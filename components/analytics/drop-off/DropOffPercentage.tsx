@@ -13,6 +13,13 @@ import {
 } from '@/context/analytics-context/types'
 import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
 import { truncateLabel } from '@/utils/formatLabel'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 interface DropOffAnalysisPercentageProps {
   analyticsType: 'dropOffPercentage'
@@ -26,6 +33,7 @@ interface DropOffAnalysisPercentageProps {
   imageUrl?: string
   showClass?: boolean
   isTruncateLabel?: boolean
+  isMainPage?: boolean
 }
 
 const DropOffAnalysisPercentage = ({
@@ -39,11 +47,13 @@ const DropOffAnalysisPercentage = ({
   showImage = true,
   showInfo = true,
   isTruncateLabel = false,
-  className = 'rounded-lg border border-slate-200 bg-white p-4 shadow-sm'
+  className = 'rounded-lg border border-slate-200 bg-white p-4 shadow-sm',
+  isMainPage
 }: DropOffAnalysisPercentageProps) => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { filters, isFetching } = analyticsState.analytics[analyticsType]
   const params = useParams()
+  const isMobile = useIsMobile()
 
   const handleFilterChange = (value: device_type) => {
     analyticsDispatch({
@@ -148,7 +158,56 @@ const DropOffAnalysisPercentage = ({
                 {title}
               </h3>
             )}
-            {showInfo && <Info />}
+            {showInfo && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div
+                      role='button'
+                      tabIndex={0}
+                      onClick={e => {
+                        if (isMobile) {
+                          e.preventDefault()
+                          const tooltip =
+                            e.currentTarget.parentElement?.querySelector(
+                              '[role="tooltip"]'
+                            )
+                          if (tooltip) {
+                            const currentState =
+                              tooltip.getAttribute('data-state')
+                            tooltip.setAttribute(
+                              'data-state',
+                              currentState === 'open' ? 'closed' : 'open'
+                            )
+                          }
+                        }
+                      }}
+                      className='cursor-pointer'
+                    >
+                      <Info />
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side='bottom'
+                    align='center'
+                    variant='custom'
+                    onPointerDown={e => isMobile && e.preventDefault()}
+                    onPointerDownOutside={e => {
+                      if (isMobile) {
+                        e.preventDefault()
+                        const tooltip = e.target as HTMLElement
+                        tooltip.setAttribute('data-state', 'closed')
+                      }
+                    }}
+                  >
+                    <p>
+                      Understand where users abandon their journey and optimize
+                      key drop-off points for better engagement.
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
           </div>
           {showExploreButton && (
             <Link
@@ -167,46 +226,113 @@ const DropOffAnalysisPercentage = ({
       />
 
       <div className='relative'>
-        <div className='flex justify-between px-4'>
-          {data &&
-            data?.length > 0 &&
-            data.some(item => item?.step_proceeded_rate !== '0%') &&
-            data?.map((item, index) => (
-              <div
-                key={index}
-                className={`mb-2 flex flex-col items-center gap-2 ${showClass ? 'px-1' : ''}`}
-              >
-                <span className='text-xl font-bold text-gray-800'>
-                  {item.step_proceeded_rate}
-                </span>
-                <span className='text-sm font-medium text-gray-600'>
-                  {isTruncateLabel ? truncateLabel(item.label) : item.label}
-                </span>
-              </div>
-            ))}
-        </div>
+        <div
+          className={`${isMainPage ? 'overflow-x-auto' : 'overflow-x-hidden'} overflow-y-hidden`}
+        >
+          <div
+            className={` ${isMainPage && data && data.length > 6 ? 'w-[800px]' : 'w-full'} `}
+          >
+            <div className='flex justify-between px-4'>
+              {data &&
+                data.length > 0 &&
+                data.some(item => item?.step_proceeded_rate !== '0%') &&
+                data.map((item, index) => (
+                  <TooltipProvider key={index}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div
+                          className={`flex cursor-pointer flex-col items-center ${showClass ? 'px-1' : ''} ${
+                            data.length <= 6
+                              ? 'min-w-[80px] gap-2'
+                              : data.length <= 8
+                                ? 'min-w-[60px] gap-1.5'
+                                : 'min-w-[50px] gap-1'
+                          } `}
+                        >
+                          <span
+                            className={`w-full truncate text-center ${
+                              data.length <= 6
+                                ? 'px-2 text-xl font-bold'
+                                : data.length <= 8
+                                  ? 'px-1.5 text-lg font-semibold'
+                                  : 'px-1 text-base font-medium'
+                            } text-gray-800`}
+                          >
+                            {item.step_proceeded_rate}
+                          </span>
+                          <span
+                            className={`w-full truncate text-center ${
+                              data.length <= 6
+                                ? 'px-2 text-sm font-medium'
+                                : data.length <= 8
+                                  ? 'px-1.5 text-xs font-normal'
+                                  : 'px-1 text-xs font-light'
+                            } text-gray-600`}
+                          >
+                            {isTruncateLabel
+                              ? truncateLabel(item.label)
+                              : item.label}
+                          </span>
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent
+                        className='border border-gray-200 bg-white p-0 shadow-lg'
+                        sideOffset={5}
+                      >
+                        <div className='flex flex-col'>
+                          <div className='w-full bg-gray-100 p-1.5'>
+                            <div className='flex h-full w-full items-center justify-start'>
+                              <span className="block w-full font-['Helvetica'] text-[12px] text-black">
+                                {item.label}
+                              </span>
+                            </div>
+                          </div>
+                          <div className='p-2 text-xs text-gray-600'>
+                            <div className='flex items-center gap-2'>
+                              <div className='h-2 w-2 rounded bg-gray-400'></div>
+                              <span className="font-['Helvetica'] text-[12px] text-black">
+                                Progression Rate:{' '}
+                              </span>
+                              <span className='font-bold text-black'>
+                                {item.step_proceeded_rate?.replace('%', '')}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                ))}
+            </div>
 
-        <div className='h-[350px]'>
-          <style>{
-            /* css */ `
+            <div className='h-[350px]'>
+              <style>{
+                /* css */ `
             :global(.apexcharts-bar-series) {
               clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);
             }
           `
-          }</style>
-          {isFetching ? (
-            <div className='flex h-full items-center justify-center'>
-              <Loader className='animate-spin' />
+              }</style>
+              {isFetching ? (
+                <div className='flex h-full items-center justify-center'>
+                  <Loader className='animate-spin' />
+                </div>
+              ) : !data ||
+                !data?.length ||
+                !data.some(item => item?.step_proceeded_rate !== '0%') ? (
+                <div className='flex h-full items-center justify-center'>
+                  <p className='text-center text-gray-500'>No data available</p>
+                </div>
+              ) : (
+                <Chart
+                  options={options}
+                  series={series}
+                  type='bar'
+                  height={350}
+                />
+              )}
             </div>
-          ) : !data ||
-            !data?.length ||
-            !data.some(item => item?.step_proceeded_rate !== '0%') ? (
-            <div className='flex h-full items-center justify-center'>
-              <p className='text-center text-gray-500'>No data available</p>
-            </div>
-          ) : (
-            <Chart options={options} series={series} type='bar' height={350} />
-          )}
+          </div>
         </div>
       </div>
     </div>

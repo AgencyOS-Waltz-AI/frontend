@@ -44,7 +44,7 @@ const PasswordResetForm = () => {
       }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className='mt-12'>
+    <form onSubmit={handleSubmit(onSubmit)} className='mt-6'>
       <FormInput
         type='password'
         variant='primary'

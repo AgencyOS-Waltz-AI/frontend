@@ -2,64 +2,27 @@ import React from 'react'
 import { FileText } from 'lucide-react'
 import FormWrapper from './FormWrapper'
 import Pagination from '../ui/pagination'
-import { getUserInvoices } from '@/lib/services'
 import { useSettings } from '@/context/settings-context/SettingsContext'
 import PaginationDropdown from './PaginationDropdown'
 import Loader from '../ui/loader'
+import { useSettingsActions } from '@/context/settings-context/actions'
 
 const Invoices: React.FC = () => {
-  const { settingsState, settingsDispatch } = useSettings()
+  const { settingsState } = useSettings()
   const { user, userInvoices } = settingsState
-
-  const fetchInvoices = async (page: number, limit: number) => {
-    settingsDispatch({ type: 'FETCH_USER_INVOICES_NEW_PAGE_START' })
-    try {
-      const userInvoicesResponse = await getUserInvoices(
-        user.data.userId,
-        page,
-        limit
-      )
-      if (userInvoicesResponse.data) {
-        settingsDispatch({
-          type: 'FETCH_USER_INVOICES_SUCCESS',
-          payload: {
-            data: userInvoicesResponse.data.map(invoice => ({
-              invoiceNumber: invoice.invoice_number,
-              date: invoice.date,
-              productName: invoice.product_name,
-              amount: invoice.amount,
-              pdfUrl: invoice.pdf_url
-            })),
-            pagination: {
-              currentPage: userInvoicesResponse.pagination.current_page,
-              itemsPerPage: userInvoicesResponse.pagination.items_per_page,
-              totalPages: userInvoicesResponse.pagination.total_pages,
-              hasMore: userInvoicesResponse.pagination.has_more
-            }
-          }
-        })
-      } else {
-        settingsDispatch({
-          type: 'FETCH_USER_INVOICES_ERROR',
-          error: 'User invoices not found'
-        })
-      }
-    } catch (error) {
-      console.error('Error fetching invoices:', error)
-      settingsDispatch({
-        type: 'FETCH_USER_INVOICES_ERROR',
-        error: `Error fetching invoices: ${error}`
-      })
-    }
-  }
+  const { fetchInvoicesNewPage } = useSettingsActions()
 
   const handlePageChange = async (page: number) => {
     if (userInvoices.isFetchingNewPage) return
-    await fetchInvoices(page, userInvoices.pagination.itemsPerPage)
+    await fetchInvoicesNewPage(
+      user.data.userId,
+      page,
+      userInvoices.pagination.itemsPerPage
+    )
   }
 
   const handleItemsPerPageChange = async (newLimit: number) => {
-    await fetchInvoices(1, newLimit)
+    await fetchInvoicesNewPage(user.data.userId, 1, newLimit)
   }
 
   const renderEmptyTable = () => (

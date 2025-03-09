@@ -1,22 +1,18 @@
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { fetchAnalytics, getAllLandings } from '@/lib/queries'
-import {
-  getClickStreamVisitDetails,
-  // getDropOffAnalysis,
-  getDropOffPercentage,
-  getPageSpeedPerformance,
-  getPredictiveModeling,
-  getRegionalMapData,
-  getUserBehaviourAnalysis
-} from '@/lib/services'
+import { device_type } from '@/context/analytics-context/types'
 import { createClient } from '@/utils/supabase/client'
 import { useCallback, useEffect, useState } from 'react'
+import { getClickStreamVisitDetails, getDropOffPercentage, getPageSpeedPerformance, getPredictiveModeling, getRegionalMapData, getUserBehaviourAnalysis } from '@/lib/client-services'
 
 const useFetchAnalytics = () => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { selectedLandingPageId, landingPages, analytics } = analyticsState
+  // const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(true)
   const supabase = createClient()
   const [isFetching, setIsFetching] = useState<boolean>(true)
+  const [isloadMore, setIsloadMore] = useState(false)
 
   const selectedLandingPage = landingPages.pages.find(
     landingpage => landingpage.landingPageId === selectedLandingPageId
@@ -49,15 +45,73 @@ const useFetchAnalytics = () => {
     }
   }
 
+  const fetchMoreLandings = useCallback(async () => {
+    if (!hasMore || isloadMore) {
+      // console.log(
+      //   'Skipping fetch - hasMore:',
+      //   hasMore,
+      //   'isFetching:',
+      //   isFetching
+      // )
+      return
+    }
+
+    try {
+      setIsloadMore(true)
+      const { data: user } = await supabase.auth.getUser()
+
+      const { landings, totalCount } = await getAllLandings(
+        user.user?.email || '',
+        true,
+        landingPages.pageNumber,
+        5
+      )
+      if (landings.length === 0) {
+        setHasMore(false)
+        analyticsDispatch({
+          type: 'APPEND_LANDINGS',
+          payload: {
+            pages: landingPages.pages,
+            pageNumber: landingPages.pageNumber,
+            totalLandings: 0
+          }
+        })
+      } else {
+        analyticsDispatch({
+          type: 'APPEND_LANDINGS',
+          payload: {
+            pages: [...landingPages.pages, ...landings],
+            pageNumber: landingPages.pageNumber + 1,
+            totalLandings: totalCount
+          }
+        })
+        // setPage(prev => prev + 1)
+      }
+    } catch (error) {
+      console.error('Error fetching more landings:', error)
+    } finally {
+      setIsloadMore(false)
+    }
+  }, [landingPages.pageNumber, hasMore, landingPages.pages])
+
   const fetchLandings = useCallback(async () => {
     const { data: user } = await supabase.auth.getUser()
-    const landings = await getAllLandings(user.user?.email || '')
+    const { landings, totalCount } = await getAllLandings(
+      user.user?.email || '',
+      true,
+      1,
+      5
+    )
+
     if (landings.length > 0) {
       analyticsDispatch({
         type: 'SELECT_LANDING_PAGE',
         payload: { selectedLandingpageId: landings[0].landingPageId }
       })
-      analyticsDispatch({ type: 'SAVE_LANDINGS', payload: { pages: landings } })
+      analyticsDispatch({
+        type: 'SAVE_LANDINGS',
+        payload: { pages: landings, pageNumber: 2, totalLandings: totalCount }
+      })
       if (!analytics.dropOffPercentage.filters?.funnel_id?.pageId) {
         analyticsDispatch({
           type: 'UPDATE_FUNNEL_ID_FILTER',
@@ -69,6 +123,11 @@ const useFetchAnalytics = () => {
           }
         })
       }
+    } else {
+      analyticsDispatch({
+        type: 'SAVE_LANDINGS',
+        payload: { pages: [], pageNumber: 1, totalLandings: totalCount }
+      })
     }
   }, [supabase.auth])
 
@@ -186,7 +245,6 @@ const useFetchAnalytics = () => {
           }
         }
       })
-
     }
   }
 
@@ -235,6 +293,11 @@ const useFetchAnalytics = () => {
     // const data = await getPredictiveModeling()
     // console.log('predictive modeling', data)
     try {
+      const deviceTypeMapping = {
+        [device_type.mobile]: 'smartphone',
+        [device_type.desktop]: 'desktop',
+        [device_type.tab]: 'tablet'
+      }
       const response = await getPredictiveModeling({
         site_id: selectedLandingPage?.siteId || -1,
         metric: analytics.predictive_modeling.filters.kpi || 'nb_visits',
@@ -245,9 +308,11 @@ const useFetchAnalytics = () => {
         region: analytics.predictive_modeling.filters.region || '',
         period: analytics.predictive_modeling.filters.period || 'last month',
         device_type:
-          analytics.predictive_modeling.filters.device_type || 'desktop',
+          deviceTypeMapping[
+            analytics.predictive_modeling.filters.device_type as device_type
+          ] || 'all',
         traffic_source:
-          analytics.predictive_modeling.filters.traffic_source || 'direct',
+          analytics.predictive_modeling.filters.traffic_source || 'all',
         location_type:
           analytics.predictive_modeling.filters.location_type || '',
         locations: analytics.predictive_modeling.filters.locations || []
@@ -397,12 +462,6 @@ const useFetchAnalytics = () => {
   useEffect(() => {
     if (selectedLandingPageId) {
       fetchRegionalMap()
-    }
-  }, [selectedLandingPageId, analytics.reginalMap.filters])
-
-  useEffect(() => {
-    if (selectedLandingPageId) {
-      fetchRegionalMap()
       fetchAllAnalytics()
     }
   }, [selectedLandingPageId, analytics.reginalMap.filters])
@@ -423,7 +482,13 @@ const useFetchAnalytics = () => {
     }
   }, [analytics.dropOffPercentage.filters])
 
-  return { isFetchingIframes: isFetching, handleSelectedlandingPageIdChange }
+  return {
+    isFetchingIframes: isFetching,
+    handleSelectedlandingPageIdChange,
+    fetchMoreLandings,
+    totalLandings: landingPages.totalLandings,
+    isFetchingLandingPages: isloadMore
+  }
 }
 
 export default useFetchAnalytics

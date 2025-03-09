@@ -8,7 +8,7 @@ import { useContactUsForm } from '@/hooks/forms/useContactUsForm'
 import { useToast } from '@/hooks/use-toast'
 import { countriesList, employeesOptions } from '@/utils/constants'
 import { Mail } from 'lucide-react'
-import { Controller } from 'react-hook-form'
+import { Control, Controller, FieldValues } from 'react-hook-form'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 
@@ -144,7 +144,7 @@ const ModalContactUs = ({ planName, onClose }: IModalContactUs) => {
             id='modal-contactUs-employees-select'
             options={employeesOptions}
             label='Number of employees'
-            control={control}
+            control={control as unknown as Control<FieldValues>}
             name='employees'
             error={errors['employees']?.message}
             labelClassName='text-ui-grey-900 font-normal'
@@ -159,7 +159,7 @@ const ModalContactUs = ({ planName, onClose }: IModalContactUs) => {
             id='modal-contactUs-country-select'
             options={countryOptions}
             label='Contry or region'
-            control={control}
+            control={control as unknown as Control<FieldValues>}
             name='country'
             error={errors['country']?.message}
             labelClassName='text-ui-grey-900 font-normal'
@@ -193,7 +193,7 @@ const ModalContactUs = ({ planName, onClose }: IModalContactUs) => {
             size='plain'
             disabled={Object.keys(errors).length > 0 || isLoading}
           >
-            Contact Sales
+            {isLoading ? 'Sending...' : 'Contact Sales'}
           </Button>
         </div>
       </form>

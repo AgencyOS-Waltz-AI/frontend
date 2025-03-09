@@ -10,9 +10,17 @@ import { Info, Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
 import React from 'react'
 import { Doughnut } from 'react-chartjs-2'
 import Image from 'next/image'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 const UserBehaviourAnalysisGraph = () => {
   const params = useParams()
+  const isMobile = useIsMobile()
 
   const getExploreLink = () => {
     return `/subaccount/${params.subaccountId}/landings/${params.landingId}/analytics/user-behaviour`
@@ -55,7 +63,54 @@ const UserBehaviourAnalysisGraph = () => {
                 User Behaviour Analysis
               </h3>
             </div>
-            <Info />
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div
+                    role='button'
+                    tabIndex={0}
+                    onClick={e => {
+                      if (isMobile) {
+                        e.preventDefault()
+                        const tooltip =
+                          e.currentTarget.parentElement?.querySelector(
+                            '[role="tooltip"]'
+                          )
+                        if (tooltip) {
+                          const currentState =
+                            tooltip.getAttribute('data-state')
+                          tooltip.setAttribute(
+                            'data-state',
+                            currentState === 'open' ? 'closed' : 'open'
+                          )
+                        }
+                      }
+                    }}
+                    className='cursor-pointer'
+                  >
+                    <Info />
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent
+                  side='bottom'
+                  align='center'
+                  variant='custom'
+                  onPointerDown={e => isMobile && e.preventDefault()}
+                  onPointerDownOutside={e => {
+                    if (isMobile) {
+                      e.preventDefault()
+                      const tooltip = e.target as HTMLElement
+                      tooltip.setAttribute('data-state', 'closed')
+                    }
+                  }}
+                >
+                  <p>
+                    Track user navigation paths to identify trends and friction
+                    points in their journey.
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </div>
 
           <Link

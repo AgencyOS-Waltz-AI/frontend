@@ -1,6 +1,6 @@
 'use client'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { Info, Loader, } from 'lucide-react'
+import { Info, Loader } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -11,6 +11,13 @@ import {
   formatSpeedperformanceData
 } from '@/context/analytics-context/types'
 import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 // Dynamically import ApexCharts to avoid SSR issues
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
@@ -40,24 +47,30 @@ const SpeedPerformanceBarGraph = ({
   imageUrl = '/images/speedperformancelogo.svg'
 }: SpeedPerformanceProps) => {
   const params = useParams()
+  const isMobile = useIsMobile()
 
   const getExploreLink = () => {
     return `/subaccount/${params.subaccountId}/landings/${params.landingId}/analytics/speed-performance`
   }
 
   const { analyticsState, analyticsDispatch } = useAnalytics()
-  const { isFetching, filters, cumulativeData , continents } =
+  const { isFetching, filters, cumulativeData, continents } =
     analyticsState.analytics.speed_performance
 
-  const { series, options } = useMemo(() => 
-    formatSpeedperformanceData(
+  const { series, options } = useMemo(
+    () =>
+      formatSpeedperformanceData(
+        analyticsState.analytics.speed_performance,
+        avg_page_load,
+        avg_server_respnse
+      ),
+    [
       analyticsState.analytics.speed_performance,
       avg_page_load,
       avg_server_respnse
-    ),
-    [analyticsState.analytics.speed_performance, avg_page_load, avg_server_respnse]
-  );
-  
+    ]
+  )
+
   useEffect(() => {
     if (series.length > 0) {
       analyticsDispatch({
@@ -65,14 +78,17 @@ const SpeedPerformanceBarGraph = ({
         payload: {
           title,
           options,
-          series,
+          series
         }
-      });
+      })
     }
-  }, [series, options, analyticsDispatch , title]); 
+  }, [series, options, analyticsDispatch, title])
 
   const showNoDataMessage =
-  !isFetching && (continents.length === 0 ? !cumulativeData || series.length === 0 : series.length === 0);
+    !isFetching &&
+    (continents.length === 0
+      ? !cumulativeData || series.length === 0
+      : series.length === 0)
 
   const handleFilterChange = (device_type: device_type) => {
     analyticsDispatch({
@@ -108,7 +124,56 @@ const SpeedPerformanceBarGraph = ({
                 {title}
               </h3>
             )}
-            {showInfo && <Info />}
+            {showInfo && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div
+                      role='button'
+                      tabIndex={0}
+                      onClick={e => {
+                        if (isMobile) {
+                          e.preventDefault()
+                          const tooltip =
+                            e.currentTarget.parentElement?.querySelector(
+                              '[role="tooltip"]'
+                            )
+                          if (tooltip) {
+                            const currentState =
+                              tooltip.getAttribute('data-state')
+                            tooltip.setAttribute(
+                              'data-state',
+                              currentState === 'open' ? 'closed' : 'open'
+                            )
+                          }
+                        }
+                      }}
+                      className='cursor-pointer'
+                    >
+                      <Info />
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side='bottom'
+                    align='center'
+                    variant='custom'
+                    onPointerDown={e => isMobile && e.preventDefault()}
+                    onPointerDownOutside={e => {
+                      if (isMobile) {
+                        e.preventDefault()
+                        const tooltip = e.target as HTMLElement
+                        tooltip.setAttribute('data-state', 'closed')
+                      }
+                    }}
+                  >
+                    <p>
+                      Measure page load times and responsiveness to enhance user
+                      experience and retention.
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
           </div>
           {showExploreButton && (
             <Link

@@ -1,14 +1,10 @@
-import {
-  emailLogin,
-  resendOTP,
-  verifySignUpOTP
-} from '@/app/(main)/agency/(auth)/actions'
+import { emailLogin, resendOTP, verifySignUpOTP } from '@/app/(main)/agency/(auth)/actions'
 import { convertToFormData } from '@/utils/formDataConverter'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { FieldValues, useForm } from 'react-hook-form'
 import { z } from 'zod'
-import { useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation';
 
 export const OTPFormSchema = z.object({
   otp: z.string().length(6, { message: 'OTP must be exactly 6 characters' })
@@ -19,7 +15,7 @@ export type OTPFormValues = z.infer<typeof OTPFormSchema>
 export const useOTPForm = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [successMessage, setSuccessMessage] = useState<string>('')
-  const router = useRouter()
+  const router = useRouter();
 
   const {
     register,
@@ -31,11 +27,7 @@ export const useOTPForm = () => {
     resolver: zodResolver(OTPFormSchema)
   })
 
-  const onSubmitVerifySignUpOTP = async (
-    email: string,
-    token: string,
-    firstStepData: FieldValues
-  ) => {
+  const onSubmitVerifySignUpOTP = async (email: string, token: string, firstStepData: FieldValues) => {
     setIsLoading(true)
 
     const response = await verifySignUpOTP(email, token)
@@ -62,20 +54,20 @@ export const useOTPForm = () => {
   const resendSignupOTP = async (email: string) => {
     setIsLoading(true)
 
-    setSuccessMessage('')
+    setSuccessMessage('');
     const formData = convertToFormData({ email })
     const response = await resendOTP(email)
 
     // const response = await emailLogin(formData, true)
-    console.log('response from resendSignupOTP', response)
+    console.log("response from resendSignupOTP", response)
 
     if (response?.error) {
-      setSuccessMessage('')
+      setSuccessMessage('');
       emailLogin(formData)
       setError('otp', { type: 'custom', message: response.error })
     }
 
-    if (response?.success) {
+    if(response?.success){
       setSuccessMessage('OTP sent successfully')
     }
 

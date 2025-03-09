@@ -11,6 +11,13 @@ import {
   formatPredictiveModelingData
 } from '@/context/analytics-context/types'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
+import { useIsMobile } from '@/hooks/use-mobile'
 // import useFetchPredictiveModeling from '@/hooks/business-logic-hooks/useFetchPredictiveModeling'
 
 // Dynamically import ApexCharts to avoid SSR issues
@@ -38,6 +45,7 @@ const PredictiveModelingGraph = ({
   imageUrl = '/images/predictiveModelingLogo.svg'
 }: PredictiveModelingGraphProps) => {
   const params = useParams()
+  const isMobile = useIsMobile()
 
   const getExploreLink = () => {
     return `/subaccount/${params.subaccountId}/landings/${params.landingId}/analytics/predictive-modeling`
@@ -47,6 +55,8 @@ const PredictiveModelingGraph = ({
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { isFetching, filters, data } =
     analyticsState.analytics.predictive_modeling
+
+  console.log('data', data)
   // const { selectedLandingPageId, landingPages } = analyticsState
 
   // console.log('Predictive Modeling Data:', {
@@ -159,7 +169,57 @@ const PredictiveModelingGraph = ({
                 {title}
               </h3>
             )}
-            {showInfo && <Info />}
+            {/* {showInfo && <Info />} */}
+            {showInfo && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div
+                      role='button'
+                      tabIndex={0}
+                      onClick={e => {
+                        if (isMobile) {
+                          e.preventDefault()
+                          const tooltip =
+                            e.currentTarget.parentElement?.querySelector(
+                              '[role="tooltip"]'
+                            )
+                          if (tooltip) {
+                            const currentState =
+                              tooltip.getAttribute('data-state')
+                            tooltip.setAttribute(
+                              'data-state',
+                              currentState === 'open' ? 'closed' : 'open'
+                            )
+                          }
+                        }
+                      }}
+                      className='cursor-pointer'
+                    >
+                      <Info />
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side='bottom'
+                    align='center'
+                    variant='custom'
+                    onPointerDown={e => isMobile && e.preventDefault()}
+                    onPointerDownOutside={e => {
+                      if (isMobile) {
+                        e.preventDefault()
+                        const tooltip = e.target as HTMLElement
+                        tooltip.setAttribute('data-state', 'closed')
+                      }
+                    }}
+                  >
+                    <p>
+                      Leverage machine learning to forecast user actions and
+                      personalize experiences in real-time.
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
           </div>
           {showExploreButton && (
             <Link

@@ -16,7 +16,9 @@ export async function GET(request: Request) {
 
   if (error || !data?.session?.user) {
     console.error('Error exchanging code for session:', error)
-    return NextResponse.redirect(`${process.env.NEXT_PUBLIC_DOMAIN}/signin`)
+    return NextResponse.redirect(
+      `${process.env.NEXT_PUBLIC_DOMAIN}/agency/signin`
+    )
   }
 
   const { email } = data.session.user

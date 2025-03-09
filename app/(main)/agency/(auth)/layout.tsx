@@ -38,8 +38,6 @@ export default function AuthLayout({
   return (
     <div className='flex min-h-screen flex-col'>
       <div className='flex min-h-screen w-full'>
-        {/* <div> */}
-        {/* <div className='mb-6 flex items-center justify-start gap-2 fixed mt-6 ml-16'> */}
         <div className='fixed mb-6 ml-[31px] mt-6 flex items-center justify-start gap-2 sm:ml-16'>
           <Image
             src='/images/header-logo.png'
@@ -55,9 +53,8 @@ export default function AuthLayout({
         }`}>
           {children}
         </div>
-        {/* </div> */}
-        {showRightPanel &&(
-          <div className='relative h-screen w-[40%]'>
+        {showRightPanel && (
+          <div className='relative hidden h-screen w-[40%] sm:block'>
             <Image
               src={isSignup ? signupImage.src : signinImage.src}
               alt='Experience the Future of marketing with Waltz-AI'

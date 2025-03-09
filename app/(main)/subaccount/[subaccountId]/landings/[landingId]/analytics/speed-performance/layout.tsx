@@ -7,6 +7,7 @@ import React from 'react'
 import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import { exportCSV } from '@/lib/exportChart'
 import useFetchLocationData from '@/hooks/business-logic-hooks/useFetchLocationData'
+// import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 // import { speedPerformancePredictionData } from '@/utils/constants'
 
 interface SpeedPerformanceLayoutProps {
@@ -16,8 +17,13 @@ interface SpeedPerformanceLayoutProps {
 const SpeedPerformanceLayout = ({ children }: SpeedPerformanceLayoutProps) => {
   const { analyticsState } = useAnalytics()
   const { landingPages, selectedLandingPageId, analytics } = analyticsState
-  const { isFetching, handleSelectedlandingPageIdChange } =
-    useFetchSpeedPerformance()
+  const {
+    isFetching,
+    handleSelectedlandingPageIdChange,
+    fetchMoreLandings,
+    totalLandings,
+    isFetchingLandingPages
+  } = useFetchSpeedPerformance()
   const { loading, states, countries, cities } = useFetchLocationData(true)
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
@@ -25,11 +31,14 @@ const SpeedPerformanceLayout = ({ children }: SpeedPerformanceLayoutProps) => {
       <div>
         <AnalyticsHeaderInternal
           analyticsType='speed_performance'
+          fetchMoreLandings={fetchMoreLandings}
           heading='Speed Performance'
           isFetching={landingPages.isFetching}
           selectedLandingPageId={selectedLandingPageId}
           handleSelectedlandingPageIdChange={() => {}}
           landingPages={landingPages.pages}
+          totalLandings={totalLandings}
+          isFetchingLandingPages={isFetchingLandingPages}
         />
         <h1 className='my-3 text-center text-lg font-bold'>
           No Landing pages Available for tracking Analytics
@@ -47,6 +56,7 @@ const SpeedPerformanceLayout = ({ children }: SpeedPerformanceLayoutProps) => {
       <AnalyticsHeaderInternal
         analyticsType='speed_performance'
         heading='Speed Performance'
+        fetchMoreLandings={fetchMoreLandings}
         isFetching={isFetching}
         selectedLandingPageId={selectedLandingPageId}
         handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
@@ -56,6 +66,8 @@ const SpeedPerformanceLayout = ({ children }: SpeedPerformanceLayoutProps) => {
         onExportCsv={onExportButtonClick}
         showExportButton={true}
         locationData={{ loading, states, cities, countries }}
+        totalLandings={totalLandings}
+        isFetchingLandingPages={isFetchingLandingPages}
       />
 
       {landingPages.isFetching ? (

@@ -38,9 +38,9 @@ export default function Signup() {
 
   return (
     <div
-      className={`mt-20 w-full px-[26px] sm:mt-0 sm:px-0 ${
+      className={`w-full px-[26px] sm:mt-0 sm:px-0 ${
         step === 3
-          ? 'flex h-full flex-col justify-center sm:max-w-[410px]'
+          ? 'flex h-full flex-col  sm:justify-center sm:max-w-[410px]'
           : 'sm:max-w-[47%]'
       }`}
     >
@@ -58,12 +58,12 @@ export default function Signup() {
                   : 'Verify Email'
         }
         className={`mb-6 !text-[28px] font-semibold !leading-[34px] ${
-          step === 3 ? 'mb-3 text-center' : 'text-left'
+          step === 3 ? 'mb-3 sm:text-center text-left' : 'text-left'
         }`}
       />
 
       {(step === 3 || firstStepData?.isInvitedUser) && (
-        <p className='mb-4 text-center text-[#212121]'>
+        <p className='mb-4 sm:text-center text-left text-[#212121]'>
           Enter code sent to your email address to verify email.
         </p>
       )}

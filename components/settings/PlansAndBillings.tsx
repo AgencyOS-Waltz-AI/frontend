@@ -1,37 +1,31 @@
 'use client'
 
 import Image from 'next/image'
-
 import Button from '../ui/Button'
 import FormWrapper from './FormWrapper'
-import { Pen } from 'lucide-react'
+import { Pen, X } from 'lucide-react'
 import FormInput from '../ui/Forms/FormInput'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useBillingInfoForm } from '@/hooks/forms/useBillingInfoForm'
 import ModalPaymentDetails from './modals/ModalPaymentDetails'
 import { TabValue } from './SettingsTabs'
-import {
-  // getBillingInfo,
-  // getUserPlan,
-  updateBillingInfo
-} from '@/lib/services'
-// import { useToast } from '@/hooks/use-toast'
 import { useSettings } from '@/context/settings-context/SettingsContext'
 import { useToast } from '@/hooks/use-toast'
 import Invoices from './Invoices'
+import ModalCancelSubscription from './modals/ModalCancelSubscription'
+import { useSettingsActions } from '@/context/settings-context/actions'
 
 interface IPlansAndBillingsProps {
   handleTabChange: (tabValue: TabValue) => void
 }
 
 const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
-  const { settingsState, settingsDispatch } = useSettings()
+  const { settingsState } = useSettings()
   const { toast } = useToast()
+  const { updateBillingInfoAction } = useSettingsActions()
 
-  const {
-    isFetching: isUpdatingBillingInfo
-    // error: billingInfoError
-  } = settingsState.billingInfo.updateBillingInfo
+  const { isFetching: isUpdatingBillingInfo } =
+    settingsState.billingInfo.updateBillingInfo
   const {
     firstName,
     lastName,
@@ -43,15 +37,17 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
     city
   } = settingsState.billingInfo.data
 
-  // const { isFetching: isUpdatingUserPlan, error: userPlanError } =
-  //   settingsState.userPlan
-
-  const { plan, price, nextCharge, paymentMethod } = settingsState.userPlan.data
+  const { plan, price, nextCharge, paymentMethod, cancelAt, autoRenews } =
+    settingsState.userPlan.data
+  const { email: userEmail, userId } = settingsState.user.data
 
   const [isEditingInfo, setIsEditingInfo] = useState(false)
   const [isEditingPaymentDetails, setIsEditingPaymentDetails] = useState(false)
-
-  // const { toast } = useToast()
+  const [isCancelingSubscription, setIsCancelingSubscription] = useState(false)
+  const [
+    isRenewSubscriptionReminderVisible,
+    setIsRenewSubscriptionReminderVisible
+  ] = useState(!autoRenews && !!cancelAt && !nextCharge)
 
   const { register, errors, onSubmit } = useBillingInfoForm({
     firstName: firstName,
@@ -66,6 +62,10 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
 
   const handleUpdatePlan = () => {
     handleTabChange('upgrade_plan')
+  }
+
+  const handleCancelSubscription = () => {
+    setIsCancelingSubscription(!isCancelingSubscription)
   }
 
   const handleEditInfo = (e: React.FormEvent<HTMLFormElement>) => {
@@ -83,46 +83,21 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
           city: data.city
         }
         try {
-          settingsDispatch({ type: 'UPDATE_BILLING_INFO_START' })
-          const response = await updateBillingInfo(
-            settingsState.user.data.userId,
-            newBillingInfo
-          )
-          if (response?.status === 'success') {
-            settingsDispatch({
-              type: 'UPDATE_BILLING_INFO_SUCCESS',
-              payload: {
-                firstName: data.firstName,
-                lastName: data.lastName,
-                zip: data.zip,
-                country: data.country,
-                streetAddress: data.streetAddress,
-                streetAddress2: data.streetAddress2,
-                state: data.state,
-                city: data.city
-              }
-            })
+          const result = await updateBillingInfoAction(userId, newBillingInfo)
+          if (result.success) {
             setIsEditingInfo(false)
           } else {
-            settingsDispatch({
-              type: 'UPDATE_BILLING_INFO_ERROR',
-              error: 'Something went wrong'
-            })
             toast({
               variant: 'destructive',
-              description: 'Something went wrong',
+              description: result.error || 'Something went wrong',
               duration: 5000
             })
           }
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } catch (error: any) {
-          settingsDispatch({
-            type: 'UPDATE_BILLING_INFO_ERROR',
-            error: error
-          })
           toast({
             variant: 'destructive',
-            description: error || 'Something went wrong',
+            description: error.message || 'Something went wrong',
             duration: 5000
           })
         }
@@ -132,8 +107,70 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
     }
   }
 
+  const hideReminder = () => {
+    setIsRenewSubscriptionReminderVisible(false)
+  }
+
+  const handleRenewSubscription = () => {
+    console.log('Renew subscription')
+  }
+
+  const renderRenewSubscriptionReminder = () => (
+    <div className='flex items-center justify-between rounded-md bg-[#EAF0FF] px-6 py-3'>
+      <div className='flex items-center gap-1 text-base'>
+        <Image src={`/images/infoIcon.svg`} alt='Info' width={20} height={20} />
+        <p className='font-medium text-neutral-700'>
+          At your request, your subscription will be cancelled on {cancelAt}.
+        </p>
+        <button
+          onClick={handleRenewSubscription}
+          className='font-medium text-ui-plainBlue'
+        >
+          Renew subscription
+        </button>
+      </div>
+      <button onClick={hideReminder}>
+        <X size={20} className='text-neutral-500' />
+      </button>
+    </div>
+  )
+
+  const renderSubscriptionButton = () =>
+    !autoRenews && !!cancelAt && !nextCharge ? (
+      <Button
+        variant={'plainBlueOpposite'}
+        size='plain'
+        onClick={handleRenewSubscription}
+        className='w-full max-w-[200px]'
+      >
+        Renew Subscription
+      </Button>
+    ) : (
+      <Button
+        variant={'danger'}
+        size='plain'
+        onClick={handleCancelSubscription}
+        className='w-full max-w-[200px]'
+      >
+        Cancel Subscription
+      </Button>
+    )
+
+  const isReminderVisible =
+    !autoRenews &&
+    !!cancelAt &&
+    !nextCharge &&
+    isRenewSubscriptionReminderVisible
+
+  useEffect(() => {
+    if (!autoRenews && !!cancelAt && !nextCharge) {
+      setIsRenewSubscriptionReminderVisible(true)
+    }
+  }, [autoRenews, cancelAt, nextCharge])
+
   return (
     <div className='flex flex-col gap-6'>
+      {isReminderVisible && renderRenewSubscriptionReminder()}
       <FormWrapper title='Subscription Summary'>
         <div className='flex items-start justify-between gap-6'>
           <div className='w-full max-w-[530px]'>
@@ -220,6 +257,7 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
           </div>
         </div>
         <div className='mt-8 flex items-center justify-end gap-4'>
+          {renderSubscriptionButton()}
           <Button
             variant={'plainBlue'}
             size='plain'
@@ -357,6 +395,16 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
         <ModalPaymentDetails
           onClose={() => {
             setIsEditingPaymentDetails(false)
+          }}
+        />
+      )}
+      {isCancelingSubscription && (
+        <ModalCancelSubscription
+          nextChargeDate={nextCharge}
+          userId={userId}
+          userEmail={userEmail}
+          onClose={() => {
+            setIsCancelingSubscription(false)
           }}
         />
       )}

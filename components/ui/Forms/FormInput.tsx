@@ -19,6 +19,7 @@ export interface IFormInputProps extends VariantProps<typeof inputStyles> {
   iconClassName?: string
   error?: string | FieldErrors<FormData>
   disabled?: boolean
+  autoComplete?: boolean
   errorWrapperClassName?: string
   isDummy?: boolean
 }
@@ -37,6 +38,7 @@ const FormInput = React.forwardRef<HTMLInputElement, IFormInputProps>(
       iconClassName,
       error,
       disabled = false,
+      autoComplete = true,
       errorWrapperClassName,
       isDummy = false,
       ...props
@@ -65,8 +67,10 @@ const FormInput = React.forwardRef<HTMLInputElement, IFormInputProps>(
               inputStyles({ variant }),
               'w-full',
               className,
-              disabled && 'cursor-not-allowed opacity-50'
+              disabled && 'cursor-not-allowed opacity-50',
+              !!Icon && 'pr-12'
             )}
+            autoComplete={autoComplete ? 'on' : 'off'}
             disabled={disabled}
             {...props}
             type={

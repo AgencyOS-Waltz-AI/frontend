@@ -28,17 +28,15 @@ jobs:
         uses: actions/checkout@v3
 
       # Get the Jira issue key from the commit messages
-      - name: Extract Jira Issue Key from Commit Message
+      - name: Extract Jira Issue Key from Commit Messages
         id: extract_jira_key
         run: |
           # Extract Jira issue key (e.g., WAF-123) from the commit message
-          # Get the latest commit messages
+          # Get the latest commit message
           COMMIT_MESSAGE=$(git log -1 --pretty=%B)
-          echo "Commit Message:$COMMIT_MESSAGE"
 
           # Extract the Jira ticket ID (e.g., WAF-123) from the commit message
           JIRA_TICKET_ID=$(echo "$COMMIT_MESSAGE" | grep -o 'WAF-[0-9]\+' | head -n 1 | tr -d '[:space:]')
-          echo "Jira Ticket ID: $JIRA_TICKET_ID"
 
           # Construct the Jira URL
           JIRA_URL="https://waltz-ai.atlassian.net"
@@ -175,7 +173,7 @@ jobs:
           DEPLOYMENT_ID=$(echo $DEPLOYMENT_RESPONSE | jq -r '.service.deployments[0].id')
           echo "DEPLOYMENT_ID=$DEPLOYMENT_ID" >> $GITHUB_ENV
 
-      - name: check_ecs_deployment_status
+      - name: Check ECS Deployment Status
         run: |
           echo "Deployment triggered. Deployment ID: $DEPLOYMENT_ID"
 
@@ -194,19 +192,17 @@ jobs:
             # Handle failure and rollback
             if [[ "$DEPLOYMENT_STATUS" == "FAILED" || "$ROLLOUT_STATE" == "ROLLBACK" ]]; then
               echo "Deployment failed or rolled back. Exiting pipeline..."
-              DEPLOYMENT_SUCCESS="false"
-              echo "DEPLOYMENT_SUCCESS=false" >> "$GITHUB_ENV"
+              echo "DEPLOYMENT_SUCCESS=false" >> $GITHUB_ENV
               exit 1
             fi
 
             # Check if the deployment has completed successfully
             if [[ "$DEPLOYMENT_STATUS" == "PRIMARY" && "$ROLLOUT_STATE" == "COMPLETED" ]]; then
               echo "Deployment completed successfully with task definition $NEW_TASK_DEF_ARN."
-              DEPLOYMENT_SUCCESS="true"
-              echo "DEPLOYMENT_SUCCESS=true" >> "$GITHUB_ENV"
+              echo "DEPLOYMENT_SUCCESS=true" >> $GITHUB_ENV
               break
             else
-              echo "Deployment is still in progress or not in a completed state yet. Waiting for completion.."
+              echo "Deployment is still in progress or not in a completed state yet. Waiting for completion..."
             fi
 
             # Optional: Check if the new task is running
@@ -232,7 +228,18 @@ jobs:
           done
 
           echo "Deployment process completed!"
-          echo "Deployment Status: $DEPLOYMENT_SUCCESS"
+      
+  update-jira:
+    needs: build-and-deploy
+    runs-on: ubuntu-latest
+
+    environment:
+      name:
+        ${{ github.ref_name == 'main' && 'NextJs-Production' || github.ref_name
+        == 'pre-prod' && 'NextJs-PreProd' || github.ref_name == 'staging' &&
+        'NextJs-Testing' || 'NextJs-Development' }}
+
+    steps:
 
       # Update Jira Ticket
       - name: Update Jira Ticket on Success
@@ -243,24 +250,16 @@ jobs:
           # Construct the desired lane based on the branch name
           if [[ $GITHUB_REF_NAME == "main" ]]; then
               LANE="Prod Deployed"
-              ENVIRONMENT="Production"
               echo "LANE=Prod Deployed" >> $GITHUB_ENV
-              echo "ENVIRONMENT=Production" >> $GITHUB_ENV
           elif [[ $GITHUB_REF_NAME == "staging" ]]; then
               LANE="Staging Deployed"
-              ENVIRONMENT="Testing"
               echo "LANE=Staging Deployed" >> $GITHUB_ENV
-              echo "ENVIRONMENT=Testing" >> $GITHUB_ENV
           elif [[ $GITHUB_REF_NAME == "pre-prod" ]]; then
               LANE="Pre-prod Deployed"
-              ENVIRONMENT="PreProd"
               echo "LANE=Pre-prod Deployed" >> $GITHUB_ENV
-              echo "ENVIRONMENT=PreProd" >> $GITHUB_ENV
           elif [[ $GITHUB_REF_NAME == "develop" ]]; then
               LANE="Dev Deployed"
-              ENVIRONMENT="Development"
               echo "LANE=Dev Deployed" >> $GITHUB_ENV
-              echo "ENVIRONMENT=Development" >> $GITHUB_ENV
           fi
 
           # Fetch the current status of the ticket
@@ -282,26 +281,6 @@ jobs:
                   --data '{
                       "body": "'"$COMMENT_BODY"'"
                   }'
-
-              # Send message to Slack
-              echo "Sending Message to Slack"
-
-              echo "Environment: $ENVIRONMENT"
-
-              response=$(curl -s -o response.txt -w "%{http_code}" -X POST --data-urlencode "payload={\"username\": \"webhookbot\", \"text\": \"Changes related to the ${JIRA_TICKET_ID} is Deployed to $ENVIRONMENT environment.\", \"icon_emoji\": \":loudspeaker:\"}" "${{ vars.SLACK_WEBHOOK_URL }}")
-
-              # Read response
-              if [[ "$response" -ne 200 ]]; then
-                echo "Error: Failed to send message to Slack. HTTP Status: $response"
-                cat response.txt
-                exit 1
-              else
-                echo "Success: Message sent to Slack."
-              fi
-
-              # Clean up
-              rm -f response.txt
-
               exit 0
           fi
 
@@ -337,81 +316,30 @@ jobs:
 
           if [[ -z "$transition_id" ]]; then
               echo "No valid transition found for lane $LANE"
-              echo "JIRA_UPDATE_SUCCESS=false" >> "$GITHUB_ENV"
-              JIRA_UPDATE_SUCCESS="false"
-          else
-              echo "Valid transition found: $transition_id"
-              echo "JIRA_UPDATE_SUCCESS=true" >> "$GITHUB_ENV"
-              JIRA_UPDATE_SUCCESS="true"
+              exit 1
           fi
 
-          if [[ "$JIRA_UPDATE_SUCCESS" == "true" ]]; then
-              echo "Performing transition for $LANE with ID $transition_id..."
+          # Execute the transition
+          echo "Performing transition for $LANE with ID $transition_id..."
 
-              curl -X POST --url "$JIRA_URL/rest/api/3/issue/${JIRA_TICKET_ID}/transitions" \
-                  --user "${{ secrets.JIRA_USER_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
-                  --header "Accept: application/json" \
-                  --header "Content-Type: application/json" \
-                  --data '{
-                      "transition": {
-                          "id": "'"$transition_id"'"
-                      }
-                  }'
+          curl -X POST --url "$JIRA_URL/rest/api/3/issue/${JIRA_TICKET_ID}/transitions" \
+              --user "${{ secrets.JIRA_USER_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
+              --header "Accept: application/json" \
+              --header "Content-Type: application/json" \
+              --data '{
+                  "transition": {
+                      "id": "'"$transition_id"'"
+                  }
+              }'
 
-              curl --request POST \
+          curl --request POST \
                   --url "$JIRA_URL/rest/api/2/issue/${JIRA_TICKET_ID}/comment" \
                   --user "${{ secrets.JIRA_USER_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
                   --header 'Accept: application/json' \
                   --header 'Content-Type: application/json' \
                   --data '{
-                      "body": "'"$LANE"' Succeeded. Transitioning card to '"$LANE"' lane."
+                      "body": "Deployment Succeeded. Transitioning card to '"$LANE"' lane."
                   }'
-
-              # Send message to Slack
-              echo "Sending Message to Slack"
-
-              response=$(curl -s -o response.txt -w "%{http_code}" -X POST --data-urlencode "payload={\"username\": \"webhookbot\", \"text\": \"Changes related to the ${JIRA_TICKET_ID} is Deployed to ${ENVIRONMENT} environment.\", \"icon_emoji\": \":loudspeaker:\"}" "${{ vars.SLACK_WEBHOOK_URL }}")
-
-              # Read response
-              if [[ "$response" -ne 200 ]]; then
-                echo "Error: Failed to send message to Slack. HTTP Status: $response"
-                cat response.txt
-                exit 1
-              else
-                echo "Success: Message sent to Slack."
-              fi
-
-              # Clean up
-              rm -f response.txt
-          fi
-
-          if [[ "$JIRA_UPDATE_SUCCESS" == "false" ]]; then
-              curl --request POST \
-                  --url "$JIRA_URL/rest/api/2/issue/${JIRA_TICKET_ID}/comment" \
-                  --user "${{ secrets.JIRA_USER_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
-                  --header 'Accept: application/json' \
-                  --header 'Content-Type: application/json' \
-                  --data '{
-                      "body": "Ticket transition failed. Transition card to '"$LANE"' lane. Inform DevOps Team about this."
-                  }'
-
-              # Send message to Slack
-
-              response=$(curl -s -o response.txt -w "%{http_code}" -X POST --data-urlencode "payload={\"username\": \"webhookbot\", \"text\": \"Changes related to the ${JIRA_TICKET_ID} is Deployed to ${ENVIRONMENT} environment. But the Jira Update Failed. Please move the card manually. Thanks\", \"icon_emoji\": \":loudspeaker:\"}" "${{ vars.SLACK_WEBHOOK_URL }}")
-
-              # Read response
-              if [[ "$response" -ne 200 ]]; then
-                echo "Error: Failed to send message to Slack. HTTP Status: $response"
-                cat response.txt
-                exit 1
-              else
-                echo "Success: Message sent to Slack."
-              fi
-
-              # Clean up
-              rm -f response.txt
-          fi
-
 
       - name: Update Jira Ticket on Failure
         if: env.DEPLOYMENT_SUCCESS == 'false'
@@ -426,19 +354,3 @@ jobs:
                   --data '{
                       "body": "Deployment Failed. Please check the error. Thanks!"
                   }'
-
-          # Send message to Slack
-
-              response=$(curl -s -o response.txt -w "%{http_code}" -X POST --data-urlencode "payload={\"username\": \"webhookbot\", \"text\": \"Deployment related to the ${JIRA_TICKET_ID} failed in ${ENVIRONMENT} environment. Please check the Github Action Logs\", \"icon_emoji\": \":loudspeaker:\"}" "${{ vars.SLACK_WEBHOOK_URL }}")
-
-              # Read response
-              if [[ "$response" -ne 200 ]]; then
-                echo "Error: Failed to send message to Slack. HTTP Status: $response"
-                cat response.txt
-                exit 1
-              else
-                echo "Success: Message sent to Slack."
-              fi
-
-              # Clean up
-              rm -f response.txt

@@ -4,9 +4,10 @@ import { CheckIcon } from 'lucide-react'
 import Button from '../ui/Button'
 import ToggleSwitch from '../ui/ToggleSwitch'
 import { useSettings } from '@/context/settings-context/SettingsContext'
-import { Plan } from '@prisma/client'
 import { useMemo, useState } from 'react'
 import ModalContactUs from './modals/ModalContactUs'
+import { Plan } from '@/context/settings-context/types'
+import { useSettingsActions } from '@/context/settings-context/actions'
 
 interface IUpgradePlanProps {
   handleOpenUpdatePlanPage: (selectedPlan: Plan) => void
@@ -40,8 +41,9 @@ const tabs: Tab[] = [
 ]
 
 const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
-  const { settingsState, settingsDispatch } = useSettings()
+  const { settingsState } = useSettings()
   const { plans, isMonthlyPayment } = settingsState
+  const { selectAnnualPayment, selectMonthlyPayment } = useSettingsActions()
 
   const [activeTab, setActiveTab] = useState<Tab['value']>('self')
   const [isContactUsFormVisible, setContactUsFormVisible] =
@@ -52,7 +54,9 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
   const selfPlans = useMemo(() => {
     return plans.data
       .filter(plan =>
-        isMonthlyPayment ? plan.monthlyCost > 0 : plan.annualCost > 0
+        isMonthlyPayment
+          ? (plan.monthlyCost ?? 0) > 0
+          : (plan.annualCost ?? 0) > 0
       )
       .filter(plan =>
         isMonthlyPayment
@@ -61,24 +65,24 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
       )
       .sort((a, b) =>
         isMonthlyPayment
-          ? a.monthlyCost - b.monthlyCost
-          : a.annualCost - b.annualCost
+          ? (a.monthlyCost ?? 0) - (b.monthlyCost ?? 0)
+          : (a.annualCost ?? 0) - (b.annualCost ?? 0)
       )
   }, [isMonthlyPayment, plans])
 
   const managedPlans = plans.data.filter(
-    plan => plan.monthlyCost < 0 && plan.annualCost < 0
+    plan =>
+      !!plan.monthlyCost &&
+      !!plan.annualCost &&
+      plan.monthlyCost < 0 &&
+      plan.annualCost < 0
   )
 
   const handleChangePaymentFrequency = () => {
     if (isMonthlyPayment) {
-      settingsDispatch({
-        type: 'SELECT_ANNUAL_PAYMENT'
-      })
+      selectAnnualPayment()
     } else {
-      settingsDispatch({
-        type: 'SELECT_MONTHLY_PAYMENT'
-      })
+      selectMonthlyPayment()
     }
   }
 
@@ -135,13 +139,19 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
             </p>
             <div className='my-4 flex items-end gap-1'>
               <h3 className='text-4xl font-semibold'>
-                {(isMonthlyPayment && plan.monthlyCost > 0) ||
-                (!isMonthlyPayment && plan.annualCost > 0)
+                {(isMonthlyPayment &&
+                  plan.monthlyCost &&
+                  plan.monthlyCost > 0) ||
+                (!isMonthlyPayment && !!plan.annualCost && plan.annualCost > 0)
                   ? `$${isMonthlyPayment ? plan.monthlyCost : plan.annualCost}`
                   : 'Contact Us'}
               </h3>
-              {((isMonthlyPayment && plan.monthlyCost > 0) ||
-                (!isMonthlyPayment && plan.annualCost > 0)) && (
+              {((isMonthlyPayment &&
+                !!plan.monthlyCost &&
+                plan.monthlyCost > 0) ||
+                (!isMonthlyPayment &&
+                  !!plan.annualCost &&
+                  plan.annualCost > 0)) && (
                 <p className='text-sm'>
                   {isMonthlyPayment ? '/month' : '/year'}
                 </p>

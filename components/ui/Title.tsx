@@ -6,7 +6,11 @@ interface ITitleProps {
   className?: string
 }
 
-const Title: React.FC<ITitleProps> = ({ tag: Tag, text, className }) => {
+const Title: React.FC<ITitleProps> = ({
+  tag: Tag,
+  text,
+  className
+}: ITitleProps) => {
   return (
     <Tag
       className={cn(

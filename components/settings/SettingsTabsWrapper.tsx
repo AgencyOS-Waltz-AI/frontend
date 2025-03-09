@@ -4,26 +4,22 @@ import SettingsTabs from './SettingsTabs'
 import Title from '../ui/Title'
 import PlanUpdate from './PlanUpdate'
 import { useState } from 'react'
-import { useSettings } from '@/context/settings-context/SettingsContext'
-import { Plan } from '@prisma/client'
+import { Plan } from '@/context/settings-context/types'
+import { useSettingsActions } from '@/context/settings-context/actions'
 
 const SettingsTabsWrapper: React.FC = () => {
-  const { settingsDispatch } = useSettings()
+  const { selectSubscriptionPlan, clearSelectedSubscriptionPlan } =
+    useSettingsActions()
   const [isUpdatePlanPage, setIsUpdatePlanPage] = useState<boolean>(false)
 
   const handleReturn = () => {
     setIsUpdatePlanPage(false)
-    settingsDispatch({
-      type: 'CLEAR_SUBSCRIPTION_PLAN'
-    })
+    clearSelectedSubscriptionPlan()
   }
 
   const handleOpenUpdatePlanPage = (selectedPlan: Plan) => {
     setIsUpdatePlanPage(true)
-    settingsDispatch({
-      type: 'SELECT_SUBSCRIPTION_PLAN',
-      payload: selectedPlan
-    })
+    selectSubscriptionPlan(selectedPlan)
   }
 
   return !isUpdatePlanPage ? (

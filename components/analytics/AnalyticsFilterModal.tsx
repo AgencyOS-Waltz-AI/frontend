@@ -35,6 +35,7 @@ interface IAnalyticsFilterModal {
   isClickStreamFilter?: boolean
   isUserBehaviourFilter?: boolean
   isSpeedPerformanceFilter?: boolean
+  isPredictiveModellingFilter?: boolean
   analyticsType?: string
   isDropOffAnalysisFilter?: boolean
   locationData?: {
@@ -58,6 +59,7 @@ const AnalyticsFilterModal = ({
   isClickStreamFilter,
   isUserBehaviourFilter,
   isSpeedPerformanceFilter,
+  isPredictiveModellingFilter,
   analyticsType,
   isDropOffAnalysisFilter,
   locationData
@@ -105,7 +107,10 @@ const AnalyticsFilterModal = ({
     desktopFields,
     userSegmentsFields,
     trafficSourcesFields,
-    ...(isClickStreamFilter || isUserBehaviourFilter || isSpeedPerformanceFilter
+    ...(isClickStreamFilter ||
+    isUserBehaviourFilter ||
+    isSpeedPerformanceFilter ||
+    isPredictiveModellingFilter
       ? []
       : [kpisFields])
   ].filter(item =>
@@ -267,7 +272,8 @@ const AnalyticsFilterModal = ({
 
           {!isClickStreamFilter &&
             !isDropOffAnalysisFilter &&
-            !isSpeedPerformanceFilter && (
+            !isSpeedPerformanceFilter &&
+            !isPredictiveModellingFilter && (
               <>
                 <div className='mb-4 space-y-2'>
                   <label className='text-sm text-gray-600'>

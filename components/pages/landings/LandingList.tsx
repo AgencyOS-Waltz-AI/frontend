@@ -76,7 +76,7 @@ export default function LandingList({
     const user = await getUser()
     try {
       if (user !== null) {
-        const landings = await getAllLandings(user.email || '')
+        const { landings } = await getAllLandings(user.email || '', false, 0, 0)
         setlandings(landings)
       } else {
         setlandings([])

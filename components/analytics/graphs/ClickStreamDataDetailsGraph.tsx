@@ -1,9 +1,19 @@
 import dynamic from 'next/dynamic'
 import { device_type } from '@/context/analytics-context/types'
 import { ApexOptions } from 'apexcharts'
-import { Loader } from 'lucide-react'
+import { Info, Loader } from 'lucide-react'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
+import Link from 'next/link'
+import Image from 'next/image'
+import { useParams } from 'next/navigation'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 const ApexCharts = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -29,6 +39,8 @@ const ClickStreamDataDetailsGraph = ({
   isFetching,
   pageName
 }: ClickStreamProps) => {
+  const params = useParams()
+  const isMobile = useIsMobile()
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { filters } = analyticsState.analytics.clickStream
   const hasData = data['click-stream']?.some(
@@ -130,11 +142,92 @@ const ClickStreamDataDetailsGraph = ({
     })
   }
 
+  const getExploreLink = () => {
+    return `/subaccount/${params.subaccountId}/landings/${params.landingId}/analytics/click-stream`
+  }
+
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
-      <h3 className='mb-4 border-b border-slate-200 pb-4 font-semibold text-slate-700'>
-        {title}
-      </h3>
+      {pageName === 'Analytics' ? (
+        <div className='border-slate-250 mb-4 flex items-center gap-2 border-b pb-4'>
+          <div className='flex w-full items-center justify-between'>
+            <div className='flex items-center'>
+              <div className='mr-2 flex items-center gap-2'>
+                <Image
+                  src='/images/clickstreamlogo.svg'
+                  alt='Regional Map Icon'
+                  width={48}
+                  height={48}
+                  className='text-slate-600'
+                />
+                <h3 className='font-semibold capitalize text-slate-700'>
+                  Clickstream Analytics
+                </h3>
+              </div>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div
+                      role='button'
+                      tabIndex={0}
+                      onClick={e => {
+                        if (isMobile) {
+                          e.preventDefault()
+                          const tooltip =
+                            e.currentTarget.parentElement?.querySelector(
+                              '[role="tooltip"]'
+                            )
+                          if (tooltip) {
+                            const currentState =
+                              tooltip.getAttribute('data-state')
+                            tooltip.setAttribute(
+                              'data-state',
+                              currentState === 'open' ? 'closed' : 'open'
+                            )
+                          }
+                        }
+                      }}
+                      className='cursor-pointer'
+                    >
+                      <Info />
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side='bottom'
+                    align='center'
+                    variant='custom'
+                    onPointerDown={e => isMobile && e.preventDefault()}
+                    onPointerDownOutside={e => {
+                      if (isMobile) {
+                        e.preventDefault()
+                        const tooltip = e.target as HTMLElement
+                        tooltip.setAttribute('data-state', 'closed')
+                      }
+                    }}
+                  >
+                    <p>
+                      Monitor click patterns to optimize CTAs, interactions, and
+                      overall site engagement.
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+            <div>
+              <Link
+                href={getExploreLink()}
+                className='rounded-md px-4 py-2 text-blue-600 hover:bg-blue-50'
+              >
+                Explore
+              </Link>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <h3 className='mb-4 border-b border-slate-200 pb-4 font-semibold text-slate-700'>
+          {title}
+        </h3>
+      )}
 
       <HeaderWithToggleGroup
         deviceType={filters.device_type as device_type}

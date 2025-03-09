@@ -147,18 +147,18 @@ export const userInvoicesPaginationDataInitialState = {
   hasMore: false
 }
 
-export interface SubscriptionPlan {
+export interface Plan {
   id: string
   name: string
   features: JsonValue
   basePrice: string
   stripeProductId: string
-  active: boolean
-  annualCost: number
-  monthlyCost: number
+  active: boolean | null
+  annualCost: number | null
+  monthlyCost: number | null
   description: string
-  createdAt: Date
-  updatedAt: Date
+  createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export interface UserInvoicesData {
@@ -213,7 +213,7 @@ export interface SettingsState {
     }
   }
   plans: {
-    data: SubscriptionPlan[]
+    data: Plan[]
     isFetching: boolean
     error: string | null
   }
@@ -244,7 +244,7 @@ export interface SettingsState {
     isFetchingNewPage: boolean
     error: string | null
   }
-  selectedSubscriptionPlan: SubscriptionPlan | null
+  selectedSubscriptionPlan: Plan | null
   isMonthlyPayment: boolean
 }
 

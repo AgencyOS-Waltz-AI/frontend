@@ -69,6 +69,8 @@ export interface AnalyticsState {
     isFetching: boolean
     pages: (ExtendedLandingPage & { subAccountId: string })[]
     isFetched: boolean
+    pageNumber: number
+    totalLandings?: number
   }
   selectedLandingPageId: string
   analytics: {
@@ -493,7 +495,7 @@ export const predictiveModelingInitialState: PredictiveModelingState = {
     date_range: 'last30',
     region: '',
     device_type: device_type.desktop,
-    traffic_source: 'direct',
+    traffic_source: 'all',
     location_type: '',
     locations: [],
     modeling_data_type: 'predictive, historical'
@@ -548,7 +550,9 @@ export const initialAnalyticsState: AnalyticsState = {
   landingPages: {
     isFetching: true,
     pages: [],
-    isFetched: false
+    isFetched: false,
+    pageNumber: 1,
+    totalLandings: 0
   },
   selectedLandingPageId: '',
   analytics: {
@@ -677,7 +681,19 @@ export const initialAnalyticsState: AnalyticsState = {
 export type AnalyticsAction =
   | {
       type: 'SAVE_LANDINGS'
-      payload: { pages: (LandingPage & { subAccountId: string })[] }
+      payload: {
+        pages: (LandingPage & { subAccountId: string })[]
+        pageNumber: number
+        totalLandings?: number
+      }
+    }
+  | {
+      type: 'APPEND_LANDINGS'
+      payload: {
+        pages: (LandingPage & { subAccountId: string })[]
+        pageNumber: number
+        totalLandings?: number
+      }
     }
   | {
       type: 'SELECT_LANDING_PAGE'
@@ -1077,6 +1093,8 @@ export const formatSpeedperformanceData = (
           label: {
             text: 'Good',
             borderColor: 'none',
+            position: 'right',
+            offsetY: 0,
             style: {
               // color: '#54AA19',
               background: 'transparent'
@@ -1090,8 +1108,9 @@ export const formatSpeedperformanceData = (
           label: {
             text: 'Average',
             borderColor: 'none',
+            position: 'right',
+            offsetX: -50,
             style: {
-              // color: '#FAD801',
               background: 'transparent'
             }
           },
@@ -1103,6 +1122,8 @@ export const formatSpeedperformanceData = (
           label: {
             text: 'Bad',
             borderColor: 'none',
+            position: 'right',
+            offsetX: -120,
             style: {
               // color: '#FF5C39',
               background: 'transparent'
@@ -1655,13 +1676,6 @@ export const formatPredictiveModelingData = (
   period: string,
   modelingType: string
 ) => {
-  // console.log('Initial Data:', {
-  //   data,
-  //   period,
-  //   modelingType,
-  //   historicalLength: data?.historical_data?.length,
-  //   predictedLength: data?.predicted_data?.length
-  // })
   if (
     !data ||
     (!data.historical_data?.length && !data.predicted_data?.length)
@@ -1669,56 +1683,35 @@ export const formatPredictiveModelingData = (
     return { series: [], options: {} }
   }
 
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  // const todayTimestamp = today.getTime()
+  const series = []
+  const commonColor = '#7161D2'
 
-  const getDataPoints = () => {
-    switch (modelingType) {
-      case 'historical':
-        return (
-          data.historical_data?.map(point => ({
-            x: new Date(point.date).getTime(),
-            y: point.value,
-            isHistorical: true
-          })) ?? []
-        )
-      case 'predictive':
-        return (
-          data.predicted_data?.map(point => ({
-            x: new Date(point.date).getTime(),
-            y: point.value,
-            isHistorical: false
-          })) ?? []
-        )
-      default: // both
-        return [
-          ...(data.historical_data?.map(point => ({
-            x: new Date(point.date).getTime(),
-            y: point.value,
-            isHistorical: true
-          })) ?? []),
-          ...(data.predicted_data?.map(point => ({
-            x: new Date(point.date).getTime(),
-            y: point.value,
-            isHistorical: false
-          })) ?? [])
-        ]
-    }
+  // Add historical data series if available and requested
+  if (modelingType.includes('historical') && data.historical_data?.length) {
+    series.push({
+      name: 'Historical Visits',
+      type: 'area',
+      data: data.historical_data.map(point => ({
+        x: new Date(point.date).getTime(),
+        y: point.value,
+        isHistorical: true
+      }))
+    })
   }
 
-  const series = [
-    {
-      name:
-        modelingType === 'historical'
-          ? 'Historical Visits'
-          : 'Predicted Visits',
+  // Add predicted data series if available and requested
+  if (modelingType.includes('predictive') && data.predicted_data?.length) {
+    series.push({
+      name: 'Predicted Visits',
       type: 'area',
-      data: getDataPoints()
-    }
-  ]
+      data: data.predicted_data.map(point => ({
+        x: new Date(point.date).getTime(),
+        y: point.value,
+        isHistorical: false
+      }))
+    })
+  }
 
-  // Rest of the options remain same
   const options: ApexOptions = {
     chart: {
       type: 'area',
@@ -1733,7 +1726,8 @@ export const formatPredictiveModelingData = (
     stroke: {
       curve: 'straight',
       width: 2,
-      colors: ['#7161D2'] // Purple color matching the gradient
+      colors: [commonColor, commonColor],
+      dashArray: [0, 5]
     },
     fill: {
       type: 'gradient',
@@ -1741,26 +1735,38 @@ export const formatPredictiveModelingData = (
         shade: 'dark',
         type: 'vertical',
         shadeIntensity: 0.6,
-        gradientToColors: ['rgba(113, 97, 210, 0)'], // Transparent purple
-        inverseColors: false,
         opacityFrom: 0.6,
         opacityTo: 0.0,
         stops: [-78.77, 95.98],
         colorStops: [
-          {
-            offset: 0,
-            color: 'rgba(113, 97, 210, 0.60)',
-            opacity: 0.6
-          },
-          {
-            offset: 100,
-            color: 'rgba(113, 97, 210, 0.00)',
-            opacity: 0
-          }
+          [
+            {
+              offset: 0,
+              color: 'rgba(113, 97, 210, 0.60)',
+              opacity: 0.6
+            },
+            {
+              offset: 100,
+              color: 'rgba(113, 97, 210, 0.00)',
+              opacity: 0
+            }
+          ],
+          [
+            {
+              offset: 0,
+              color: 'rgba(113, 97, 210, 0.60)',
+              opacity: 0.6
+            },
+            {
+              offset: 100,
+              color: 'rgba(113, 97, 210, 0.00)',
+              opacity: 0
+            }
+          ]
         ]
       }
     },
-    colors: ['#7161D2'], // Purple color for the line
+    colors: [commonColor, commonColor],
     xaxis: {
       type: 'datetime',
       labels: {
@@ -1793,26 +1799,18 @@ export const formatPredictiveModelingData = (
         format: 'dd MMM yyyy'
       },
       y: {
-        title: {
-          formatter: (seriesName, { dataPointIndex, w }) => {
-            const dataPoint = w.globals.initialSeries[0].data[dataPointIndex]
-            return dataPoint.isHistorical
-              ? 'Historical data Visits: '
-              : 'Predicted data Visits: '
-          }
-        },
         formatter: value => Math.round(value).toString()
       }
     },
     legend: {
       position: 'top',
-      horizontalAlign: 'right'
+      horizontalAlign: 'right',
+      show: modelingType.includes(',')
     }
   }
 
   return { series, options }
 }
-
 export const formatTimeToFirstByteData = (
   datewiseData: DatewiseData[],
   period: string,

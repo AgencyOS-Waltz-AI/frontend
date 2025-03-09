@@ -10,6 +10,7 @@ import {
 } from '@/context/analytics-context/types'
 import api from './matomo-axios'
 import { getStripeCustomerId, setStripeCustomerId } from './queries'
+import { IContactUsFormData } from '@/hooks/forms/useContactUsForm'
 
 interface ApiResponse {
   detail: Array<{
@@ -61,7 +62,22 @@ export interface ResponseGetBillingInfo {
   data: ResponseGetBillingInfoData
 }
 
-interface ResponseGetBillingInfoData {
+export interface ResponseCancelSubscription {
+  status: string
+  message: string
+  subscription_id: 'string'
+}
+
+export interface ResponseSendContactUsData {
+  message: string
+}
+
+export interface ResponseProvideSubscriptionCancellationReason {
+  status: string
+  message: string
+}
+
+export interface ResponseGetBillingInfoData {
   first_name: string
   last_name: string
   zip_code: string
@@ -619,9 +635,9 @@ export const getBillingInfo = async (
         getStripeCustomerIdResponse?.error || 'Something went wrong'
       )
     }
-  } catch (error) {
-    console.log('Getting billing info error:', error)
-    return null
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    throw new Error('Getting billing info error:', error)
   }
 }
 
@@ -653,9 +669,63 @@ export const updateBillingInfo = async (
       }
     )
     return response.data
-  } catch (error) {
-    console.log('Getting billing info error:', error)
-    return null
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    throw new Error('Updating billing info error:', error)
+  }
+}
+
+export const cancelSubscription = async (
+  userId: string
+): Promise<ResponseCancelSubscription | null> => {
+  try {
+    const response = await api.post<ResponseCancelSubscription>(
+      `/stripe/cancel-subscription/${userId}`
+    )
+    return response.data
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    throw new Error('Cancelling subscription error:', error)
+  }
+}
+
+export const sendContactUsData = async (
+  data: IContactUsFormData
+): Promise<ResponseSendContactUsData | null> => {
+  try {
+    const response = await api.post<ResponseSendContactUsData>(
+      `/settings/contact-us-form`,
+      {
+        email: data.email,
+        first_name: data.firstName,
+        last_name: data.lastName,
+        phone_number: data.phoneNumber,
+        company_name: data.companyName,
+        number_of_employees: data.employees,
+        country: data.country,
+        role: data.roleInCompany
+      }
+    )
+    return response.data
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    throw new Error('Sending contact us data error:', error)
+  }
+}
+
+export const provideSubscriptionCancellationReason = async (
+  subscriptionId: string,
+  reason: string
+): Promise<ResponseProvideSubscriptionCancellationReason | null> => {
+  try {
+    const response = await api.put<ResponseCancelSubscription>(
+      `/stripe/update-cancellation-reason/${subscriptionId}`,
+      { reason }
+    )
+    return response.data
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    throw new Error('Updating cancellation reason error:', error)
   }
 }
 
@@ -933,7 +1003,8 @@ export const getPageImpactOnUserEngagement = async ({
     return response.data
   } catch (error) {
     console.log(error)
-    return null
+    // return null
+    throw error
   }
 }
 
@@ -1113,10 +1184,10 @@ export const getPredictiveModeling = async ({
   ...filters
 }: PredictiveModelingPayload): Promise<PredictiveModelingResponse | null> => {
   try {
-    // console.log('Predictive Modeling Request Payload:', {
-    //   site_id,
-    //   filters
-    // })
+    console.log('Predictive Modeling Request Payload:', {
+      site_id,
+      filters
+    })
     const response = await api.post<PredictiveModelingResponse>(
       `/matomo/dropoff-ai/predict/nb_visits/${site_id}`,
       filters
@@ -1139,7 +1210,7 @@ export const getPredictiveModeling = async ({
     // }
 
     // return null
-    // console.log('predictivess modelling response', response.data)
+    console.log('predictivess modelling response', response.data)
     return response.data
   } catch (error) {
     console.error(error)
@@ -1150,7 +1221,7 @@ export const getPredictiveModeling = async ({
 export const getUserBehaviourScrollDepth = async ({
   site_id = -1,
   period = 'last month',
-  user_segment = 'new',
+  user_segment = '',
   location_type = '',
   locations = [],
   traffic_source = '',
@@ -1166,10 +1237,12 @@ export const getUserBehaviourScrollDepth = async ({
       ...(user_segment && { user_segment }),
       ...(traffic_source && { traffic_source })
     }
+    console.log('payload', payload)
     const response = await api.post<ResponseUserBehaviourScrollDepth>(
       '/user-behaviours-analysis/scroll-depth',
       payload
     )
+    console.log('response.data', response.data)
     return response.data
   } catch (error) {
     console.log(error)
@@ -1361,7 +1434,7 @@ export const getDropOffPercentage = async ({
       ...(traffic_source && { traffic_source }),
       ...(kpi && { kpi })
     }
-    console.log('payload in drop off percent', payload)
+    // console.log('payload in drop off percent', payload)
     const response = await api.post<DropOffPercentageStep[]>(
       'drop-off-analysis/drop-off-percentage',
       payload

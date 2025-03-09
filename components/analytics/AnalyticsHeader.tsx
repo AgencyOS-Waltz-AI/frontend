@@ -25,9 +25,12 @@ interface IAnalyticsHeader {
   handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
   isFetching: boolean
   showDateFilter?: boolean
+  fetchMoreLandings: () => Promise<void>
   isClickStreamFilter?: boolean
   isExport?: boolean | false
   showSubPageDropdown?: boolean
+  isFetchingLandingPages?: boolean
+  totalLandings?: number
 }
 
 export default function AnalyticsHeader({
@@ -41,7 +44,10 @@ export default function AnalyticsHeader({
   showDateFilter = false,
   isClickStreamFilter = false,
   isExport = false,
-  showSubPageDropdown
+  showSubPageDropdown,
+  fetchMoreLandings,
+  isFetchingLandingPages,
+  totalLandings
 }: IAnalyticsHeader) {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
@@ -92,8 +98,11 @@ export default function AnalyticsHeader({
           handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
           isFetching={isFetching}
           landingPages={landingPages}
+          fetchMoreLandings={fetchMoreLandings}
           selectedLandingPageId={selectedLandingPageId}
           showSubPageDropdown={showSubPageDropdown}
+          isFetchingLandingPages={isFetchingLandingPages}
+          totalLandings={totalLandings}
         />
 
         {showDateFilter && (

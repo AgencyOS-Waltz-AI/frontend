@@ -8,13 +8,17 @@ interface IModalProps {
   TitleIcon?: LucideIcon
   onClose: () => void
   children: React.ReactNode
+  className?: string
+  headerClassName?: string
 }
 
 export default function Modal({
   title,
   TitleIcon,
   onClose,
-  children
+  children,
+  className,
+  headerClassName
 }: IModalProps) {
   const modalRef = React.useRef<HTMLDivElement>(null)
 
@@ -44,10 +48,13 @@ export default function Modal({
 
   return (
     <div className='z-100 fixed left-0 top-0 flex h-screen w-screen items-center justify-center bg-black bg-opacity-50'>
-      <div ref={modalRef} className='min-w-[600px] rounded-2xl bg-white p-6'>
+      <div
+        ref={modalRef}
+        className={`min-w-[600px] rounded-2xl bg-white p-6 ${className}`}
+      >
         <div
           className={cn(
-            'mb-10 flex w-full items-center',
+            `mb-10 flex w-full items-center ${headerClassName}`,
             title ? 'justify-between' : 'justify-end'
           )}
         >

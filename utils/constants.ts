@@ -548,6 +548,35 @@ export const userBehaviourPredictionData: IPredictionCard[] = [
 //   }
 // ]
 
+export const reasonsOfDeletion: { value: string; text: string }[] = [
+  {
+    value: 'I no longer need a landing page builder or analytics tools.',
+    text: 'I no longer need a landing page builder or analytics tools.'
+  },
+  {
+    value: 'The features didn’t meet my expectations.',
+    text: 'The features didn’t meet my expectations.'
+  },
+  {
+    value: 'The pricing is too expensive for my needs.',
+    text: 'The pricing is too expensive for my needs.'
+  },
+  {
+    value: 'My company decided to use a different solution.',
+    text: 'My company decided to use a different solution.'
+  },
+  {
+    value: 'The learning curve was too steep or required too much effort',
+    text: 'The learning curve was too steep or required too much effort'
+  },
+  {
+    value:
+      'The platform was difficult to use or lacked essential integrations.',
+    text: 'The platform was difficult to use or lacked essential integrations.'
+  },
+  { value: 'Other', text: 'Other' }
+]
+
 export const countriesList: Record<string, string> = {
   AF: 'Afghanistan',
   AX: 'Aland Islands',
