@@ -1,4 +1,4 @@
-import type { Editor } from 'grapesjs'
+import type { Editor, Component } from 'grapesjs'
 import { ButtonsPluginOptions } from '.'
 
 export default function loadBlocks(
@@ -6,15 +6,301 @@ export default function loadBlocks(
   opts: Required<ButtonsPluginOptions>
 ) {
   const bm = editor.BlockManager
+  const domc = editor.DomComponents
+  const { category, stylePrefix } = opts
+
+  // Make all plugin classes private
+  const privateCls = [
+    `.${stylePrefix}link-button`,
+    `.${stylePrefix}image-button`,
+    `.${stylePrefix}button-icon`,
+    `.${stylePrefix}block`,
+    '.template-image'
+  ]
+
+  // Set all plugin selectors as private
+  editor.on('selector:add', selector => {
+    const fullName = selector.getFullName()
+    if (
+      privateCls.some((cls: string) => fullName.includes(cls.replace('.', '')))
+    ) {
+      selector.set('private', 1)
+    }
+  })
+
+  // Prevent selectors from being shown in the Style Manager
+  editor.on('component:selected', (component: Component) => {
+    if (!component) return
+
+    const classes = component.getClasses()
+    const isPluginComponent = classes.some((cls: string) =>
+      privateCls.some((privateCls: string) =>
+        cls.includes(privateCls.replace('.', ''))
+      )
+    )
+
+    if (isPluginComponent) {
+      component.set({
+        'style-signature': `${stylePrefix}button`, // Unique signature for our plugin styles
+        private: true,
+        'private-style': true
+      })
+    }
+  })
+
+  // Register Link Button Component
+  domc.addType('link-button', {
+    isComponent: el =>
+      el.tagName === 'A' && el.classList?.contains(`${stylePrefix}link-button`),
+    extend: 'link',
+    model: {
+      defaults: {
+        tagName: 'a',
+        attributes: {
+          class: `${stylePrefix}link-button`,
+          'data-gjs-type': 'link-button'
+        },
+        private: true,
+        components: {
+          type: 'text',
+          content: 'Click Me',
+          draggable: false,
+          removable: false,
+          highlightable: true,
+          attributes: {
+            'data-gjs-type': 'text'
+          }
+        },
+        traits: [
+          {
+            type: 'text',
+            name: 'title',
+            label: 'Title',
+            changeProp: true
+          },
+          {
+            type: 'text',
+            name: 'href',
+            label: 'Href'
+          },
+          {
+            type: 'select',
+            name: 'target',
+            label: 'Target',
+            options: [
+              { id: '_self', name: 'This Window' },
+              { id: '_blank', name: 'New Window' }
+            ]
+          }
+        ],
+        style: {
+          display: 'inline-block',
+          padding: '0.375rem 0.75rem',
+          margin: '10px',
+          'font-size': '1rem',
+          'font-weight': '400',
+          'line-height': '1.5',
+          'text-align': 'center',
+          'text-decoration': 'none',
+          'vertical-align': 'middle',
+          cursor: 'pointer',
+          'user-select': 'none',
+          border: '1px solid transparent',
+          'border-radius': '0.375rem',
+          color: '#fff',
+          'background-color': '#0d6efd',
+          'border-color': '#0d6efd',
+          transition:
+            'color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out',
+          ':hover': {
+            color: '#fff',
+            'background-color': '#0b5ed7',
+            'border-color': '#0a58ca'
+          }
+        }
+      },
+      init() {
+        this.on('change:title', this.onTitleChange)
+      },
+      onTitleChange() {
+        const title = this.get('title')
+        const textComp = this.components().first()
+        if (textComp) {
+          textComp.set('content', title)
+        }
+      }
+    }
+  })
+
+  // Register Image Button Component
+  domc.addType('image-button', {
+    isComponent: el =>
+      el.tagName === 'BUTTON' &&
+      el.classList?.contains(`${stylePrefix}image-button`),
+    extend: 'button',
+    model: {
+      defaults: {
+        tagName: 'button',
+        attributes: {
+          class: `${stylePrefix}image-button`,
+          'data-gjs-type': 'image-button',
+          'data-gjs-custom-type': 'button', // Custom type for identification
+          'data-gjs-selectable': 'true'
+        },
+        private: true,
+        'private-style': true,
+        traits: [
+          {
+            type: 'text',
+            name: 'title',
+            label: 'Title',
+            changeProp: true
+          },
+          {
+            type: 'text',
+            name: 'href',
+            label: 'Href'
+          },
+          {
+            type: 'select',
+            name: 'target',
+            label: 'Target',
+            options: [
+              { id: '_self', name: 'This Window' },
+              { id: '_blank', name: 'New Window' }
+            ]
+          },
+          {
+            type: 'select',
+            name: 'type',
+            options: [
+              { value: 'button' },
+              { value: 'submit' },
+              { value: 'reset' }
+            ]
+          },
+          {
+            type: 'text',
+            name: 'image-url',
+            label: 'Image URL'
+          },
+          {
+            type: 'text',
+            name: 'image-alt',
+            label: 'Image Alt'
+          }
+        ],
+        style: {
+          display: 'inline-flex',
+          'align-items': 'center',
+          gap: '0.5rem',
+          padding: '0.375rem 0.75rem',
+          margin: '10px',
+          'font-size': '1rem',
+          'font-weight': '400',
+          'line-height': '1.5',
+          'text-align': 'center',
+          'vertical-align': 'middle',
+          cursor: 'pointer',
+          'user-select': 'none',
+          border: '1px solid transparent',
+          'border-radius': '0.375rem',
+          color: '#fff',
+          'background-color': '#0d6efd',
+          'border-color': '#0d6efd',
+          transition:
+            'color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out',
+          ':hover': {
+            color: '#fff',
+            'background-color': '#0b5ed7',
+            'border-color': '#0a58ca'
+          }
+        },
+        components: [
+          {
+            tagName: 'img',
+            attributes: {
+              class: `${stylePrefix}button-icon template-image`,
+              src: '/images/homeIcon.svg',
+              alt: 'Button icon',
+              'data-gjs-type': 'image',
+              'data-gjs-selectable': 'false', // Prevent direct selection
+              'data-gjs-hoverable': 'false', // Prevent hover effects
+              'data-gjs-custom-type': 'button-image' // Custom type for identification
+            },
+            draggable: false,
+            removable: false,
+            selectable: false,
+            hoverable: false,
+            style: {
+              width: '1.25rem',
+              height: '1.25rem',
+              'vertical-align': 'middle'
+            }
+          },
+          {
+            type: 'text',
+            content: 'Click me',
+            draggable: false,
+            removable: false,
+            highlightable: true,
+            attributes: {
+              'data-gjs-type': 'text'
+            }
+          }
+        ]
+      },
+      init() {
+        this.on('change:title', this.onTitleChange)
+        this.on('change:attributes:image-url', this.updateImage)
+        this.on('change:attributes:image-alt', this.updateImage)
+      },
+      onTitleChange() {
+        const title = this.get('title')
+        const textComp = this.components().models[1]
+        if (textComp) {
+          textComp.set('content', title)
+        }
+      },
+      updateImage() {
+        const attributes = this.get('attributes')
+        if (!attributes) return
+
+        const url = attributes['image-url']
+        const alt = attributes['image-alt']
+
+        const components = this.components()
+        const imgComponent = components.find(
+          comp => comp.get('tagName') === 'img'
+        )
+
+        if (imgComponent) {
+          const currentAttrs = imgComponent.get('attributes') || {}
+          imgComponent.set('attributes', {
+            ...currentAttrs,
+            src: url || '/images/homeIcon.svg',
+            alt: alt || 'Button icon'
+          })
+        }
+      }
+    }
+  })
+
+  // Common block properties
+  const commonBlockProps = {
+    category,
+    select: true,
+    attributes: {
+      class: stylePrefix + 'block',
+      'data-gjs-custom-type': 'button-block'
+    }
+  }
 
   // Link Button Block
   bm.add('link-button', {
-    label: 'Link Button',
-    category: opts.category,
-    attributes: {
-      tagName: 'Link Button'
-    },
-    content: `<a class="link-button" data-gjs-type="link-button">
+    ...commonBlockProps,
+    label: opts.labelLinkButton || 'Link Button',
+    content: `<a class="${stylePrefix}link-button" data-gjs-type="link-button" data-is-section="true" data-section-name="Link Button Section" data-section-description="A clickable link styled as a button" data-section-type="button" data-block-id="link-button" data-gjs-custom-type="button">
       <span data-gjs-type="text">Click Me</span>
     </a>`,
     media: `<svg viewBox="0 0 24 24">
@@ -24,13 +310,10 @@ export default function loadBlocks(
 
   // Image Button Block
   bm.add('image-button', {
-    label: 'Image Button',
-    category: opts.category,
-    attributes: {
-      tagName: 'Image Button'
-    },
-    content: `<button class="image-button" data-gjs-type="image-button">
-      <img src="/images/homeIcon.svg" class="button-icon template-image" data-gjs-type="image" alt="Button icon">
+    ...commonBlockProps,
+    label: opts.labelImageButton || 'Image Button',
+    content: `<button class="${stylePrefix}image-button" data-gjs-type="image-button" data-is-section="true" data-section-name="Image Button Section" data-section-description="A button with an icon and text" data-section-type="button" data-block-id="image-button" data-gjs-custom-type="button">
+      <img src="/images/homeIcon.svg" class="${stylePrefix}button-icon template-image" data-gjs-type="image" alt="Button icon" data-gjs-custom-type="button-image">
       <span data-gjs-type="text">Click me</span>
     </button>`,
     media: `<svg viewBox="0 0 24 24">

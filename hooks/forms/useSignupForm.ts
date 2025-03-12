@@ -99,7 +99,8 @@ export const useSignupFormFirstStep = () => {
     formState: { errors },
     handleSubmit,
     setError,
-    watch
+    watch,
+    setValue
   } = useForm({
     resolver: zodResolver(signupFormSchemaFirstStep)
   })
@@ -139,17 +140,8 @@ export const useSignupFormFirstStep = () => {
     checkEmailExistence,
     watch,
     setError,
-    handleSubmit
-  }
-  return {
-    register,
-    errors,
-    isLoading,
-    onSubmit,
-    checkEmailExistence,
-    watch,
-    setError,
-    handleSubmit
+    handleSubmit,
+    setValue
   }
 }
 
@@ -226,15 +218,6 @@ export const useSignupFormSecondStep = () => {
     return { success: true }
   }
 
-  return {
-    register,
-    errors,
-    handleSubmit,
-    onSubmit,
-    isLoading,
-    watch,
-    setError
-  }
   return {
     register,
     errors,

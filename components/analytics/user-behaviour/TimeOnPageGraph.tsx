@@ -7,6 +7,8 @@ import { ApexOptions } from 'apexcharts'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { ResponseUserBehaviourTimeOnPage } from '@/lib/services'
 import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
+import { NotFound } from '@/components/ui/not-found'
+import { MainLoader } from '@/components/ui/loading_'
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), {
   ssr: false,
@@ -103,11 +105,18 @@ const TimeOnPageGraph = React.memo(
                   // show: Boolean(totalExitCount),
                   // showAlways: Boolean(totalExitCount),
                   show: true,
+                  showAlways: true,
                   label: 'Total',
                   fontSize: '14px',
                   fontWeight: 400,
                   color: '#646363',
-                  formatter: () => totalExitCount?.toLocaleString() || '0'
+                  formatter: function () {
+                    return (
+                      processedData
+                        .reduce((sum, item) => sum + item.value, 0)
+                        .toFixed(1) + '%'
+                    )
+                  }
                 }
               }
             }
@@ -143,22 +152,6 @@ const TimeOnPageGraph = React.memo(
     }
 
     const renderChart = () => {
-      if (isFetching) {
-        return (
-          <div className='flex h-full w-full items-center justify-center'>
-            <Loader className='animate-spin' />
-          </div>
-        )
-      }
-
-      if (processedData.length === 0) {
-        return (
-          <div className='flex h-full w-full items-center justify-center'>
-            <p className='text-center text-gray-500'>No data available</p>
-          </div>
-        )
-      }
-
       return (
         <ReactApexChart
           options={chartConfig.options}
@@ -229,15 +222,30 @@ const TimeOnPageGraph = React.memo(
           onDeviceChange={handleFilterChange}
           isLoading={isFetching}
         />
-
-        {/* ApexChart Section */}
-        <div className='flex flex-col items-center'>
-          <div className='relative h-[300px] w-full max-w-[300px]'>
-            {renderChart()}
+        {isFetching ? (
+          <div className='aspect-video w-full'>
+            <div className='flex h-full w-full items-center justify-center'>
+              <MainLoader />
+            </div>
           </div>
-        </div>
+        ) : processedData.length === 0 ? (
+          <div className='aspect-video w-full'>
+            <div className='flex aspect-video h-full w-full items-center justify-center'>
+              <NotFound />
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* ApexChart Section */}
+            <div className='flex flex-col items-center'>
+              <div className='relative h-[300px] w-full max-w-[300px]'>
+                {renderChart()}
+              </div>
+            </div>
 
-        {renderDistribution()}
+            {renderDistribution()}
+          </>
+        )}
       </div>
     )
   }

@@ -1,10 +1,11 @@
 import React from 'react'
 import ApexCharts from 'react-apexcharts'
-import { Loader } from 'lucide-react'
 import { ApexOptions } from 'apexcharts'
 import { device_type } from '@/context/analytics-context/types'
 import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import { MainLoader } from '@/components/ui/loading_'
+import { NotFound } from '@/components/ui/not-found'
 
 interface ScrollDepthGraphProps {
   isFetching?: boolean
@@ -77,11 +78,11 @@ const ScrollDepthGraph: React.FC<ScrollDepthGraphProps> = ({
       <div className='aspect-video w-full'>
         {isFetching ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <Loader className='animate-spin' />
+              <MainLoader/>
           </div>
         ) : !hasData ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <p className='text-center text-gray-500'>No data available</p>
+            <NotFound/>
           </div>
         ) : (
           <ApexCharts

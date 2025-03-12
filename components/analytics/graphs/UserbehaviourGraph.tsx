@@ -6,7 +6,7 @@ import {
   device_type,
   formatUserBehaviorAnalysis
 } from '@/context/analytics-context/types'
-import { Info, Loader, Monitor, Smartphone, Tablet } from 'lucide-react'
+import { Info, Monitor, Smartphone, Tablet } from 'lucide-react'
 import React from 'react'
 import { Doughnut } from 'react-chartjs-2'
 import Image from 'next/image'
@@ -17,6 +17,8 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { MainLoader } from '@/components/ui/loading_'
+import { NotFound } from '@/components/ui/not-found'
 
 const UserBehaviourAnalysisGraph = () => {
   const params = useParams()
@@ -29,6 +31,8 @@ const UserBehaviourAnalysisGraph = () => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { filters, isFetching, userBehaviourAnalysisData } =
     analyticsState.analytics.userBehaviourAnalysis
+
+  const hasData = userBehaviourAnalysisData?.length > 0
 
   const handleFilterChange = (device_type: device_type) => {
     analyticsDispatch({
@@ -181,10 +185,14 @@ const UserBehaviourAnalysisGraph = () => {
       <div className='h-[400px] w-full'>
         {isFetching ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <Loader className='animate-spin' />
+            <MainLoader />
           </div>
+        ) : hasData ? (
+            <Doughnut data={chartData} options={options} />
         ) : (
-          <Doughnut data={chartData} options={options} />
+          <div className='flex h-full w-full items-center justify-center'>
+            <NotFound />
+          </div>
         )}
       </div>
     </div>

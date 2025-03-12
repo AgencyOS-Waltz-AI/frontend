@@ -404,7 +404,7 @@ export interface DropOffAnalysisPayload {
 
 // Response interfaces
 export interface DeviceData {
-  device_type: 'desktop' | 'smartphone' | 'tablet'
+  device_type: 'desktop' | 'smartphone' | 'tablet' | 'mobile'
   exit_count: number
   exit_rate: string
 }
@@ -421,7 +421,7 @@ export interface DeviceDropOffData {
 }
 
 export interface DropOffByDevice {
-  device_type: 'desktop' | 'smartphone' | 'tablet'
+  device_type: 'desktop' | 'smartphone' | 'tablet' | 'mobile'
   data: DeviceDropOffData
 }
 
@@ -529,7 +529,7 @@ export const analyticsPeriodFilterStates = ['last 7 days', 'last month']
 export const regionalMapFilter: RegionalMapFilter = {
   device_type: device_type.desktop,
   location: '',
-  location_type: 'worldwide',
+  location_type: '',
   period: analyticsPeriodFilterStates[1],
   user_segment: '',
   traffic_source: ''
@@ -687,6 +687,7 @@ export type AnalyticsAction =
         totalLandings?: number
       }
     }
+  | { type: 'RESET_ALL_FETCHING_STATES' }
   | {
       type: 'APPEND_LANDINGS'
       payload: {
@@ -1430,36 +1431,51 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
   if (continents.length > 0) {
     continents.forEach((continent: ContinentUserImpatchOnEngagementData) => {
       Object.entries(continent).forEach(([continentName, data]) => {
-        const comulativeData = data['comulativeData'] || []
-        const continentGoodTime = comulativeData?.good_time || generalGoodTime
-        const continentBadTime = comulativeData?.bad_time || generalBadTime
-        console.log(continentName, 'continentName', data, 'data')
+        const pointData = data?.graph?.map((item: Graph) => ({
+          x: item?.avg_time_on_page,
+          originalSeconds: item?.avg_time_on_page,
+          y: item?.bounce_rate
+            ? parseFloat(item?.bounce_rate?.replace('%', ''))
+            : 0
+        }))
+
         series.push({
           name: `${continentName} Drop off rate`,
-          data: data?.graph?.map((item: Graph) => ({
-            x: item.avg_time_on_page / 60, // Convert to minutes
-            originalSeconds: item.avg_time_on_page,
-            y: item.bounce_rate
-              ? parseFloat(item.bounce_rate.replace('%', ''))
-              : 0
-          })),
-          goodTime: continentGoodTime,
-          badTime: continentBadTime
+          type: 'scatter',
+          data: pointData
+        })
+
+        series.push({
+          name: `${continentName} Trend Line`,
+          type: 'line',
+          data: pointData,
+          color: '#9B56FE',
+          dashArray: 5
         })
       })
     })
   } else {
+    const pointData = safeData.map(item => ({
+      x: item?.avg_time_on_page,
+      originalSeconds: item?.avg_time_on_page,
+      y: item?.bounce_rate ? parseFloat(item?.bounce_rate?.replace('%', '')) : 0
+    }))
+
     series.push({
       name: 'Drop off rate',
-      data: safeData.map(item => ({
-        x: item.avg_time_on_page / 60,
-        originalSeconds: item.avg_time_on_page,
-        y: item.bounce_rate ? parseFloat(item.bounce_rate.replace('%', '')) : 0
-      })),
-      goodTime: generalGoodTime,
-      badTime: generalBadTime
+      type: 'scatter',
+      data: pointData
+    })
+    series.push({
+      name: 'Trend Line',
+      type: 'line',
+      data: pointData,
+      color: '#9B56FE',
+      dashArray: 5
     })
   }
+
+  const maxTime = Math.max(...safeData.map(item => item?.avg_time_on_page))
 
   const options: ApexOptions = {
     chart: {
@@ -1469,32 +1485,36 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
       background: '#FFFFFF',
       fontFamily: 'Inter, sans-serif'
     },
+    legend: {
+      show: false
+    },
+    stroke: {
+      curve: 'smooth',
+      width: 2,
+      colors: ['transparent', '#9B56FE'],
+      dashArray: [0, 5]
+    },
     markers: {
       size: 6,
       colors: ['#9B56FE'],
       strokeWidth: 0
     },
     grid: {
-      padding: { top: 0, right: 20, bottom: 0, left: 20 },
+      show: true,
+      borderColor: '#E5E7EB',
       xaxis: { lines: { show: false } },
       yaxis: { lines: { show: true } }
     },
     xaxis: {
       min: 0,
-      max: Math.max(...series.map((s: DropOffRateData) => s.badTime)) / 60,
-      tickAmount:
-        Math.ceil(
-          Math.max(...series.map((s: DropOffRateData) => s.badTime)) / 60
-        ) *
-          2 +
-        1,
+      max: maxTime + 0.5,
+      tickAmount: 11,
       title: {
         text: 'Average Load Time',
         style: { fontSize: '14px', fontWeight: 400 }
       },
       labels: {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        formatter: (val: any): string => `${Number(val).toFixed(1)}m`
+        formatter: (val: string) => `${parseFloat(val).toFixed(1)}s`
       }
     },
     yaxis: {
@@ -1504,8 +1524,9 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
         text: 'Drop off rate',
         style: { fontSize: '14px', fontWeight: 400 }
       },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      labels: { formatter: (val: any): string => `${Number(val).toFixed(0)}%` }
+      labels: {
+        formatter: (val: number) => `${val.toFixed(0)}%`
+      }
     },
     tooltip: {
       shared: false,
@@ -1518,56 +1539,60 @@ export const formatImpactOnEngagementData = (impact_on_user_engagement: {
             : 'World Wide'
       },
       y: {
-        title: { formatter: () => 'Drop off rate:' },
-        formatter: (value, { seriesIndex, dataPointIndex, w }) => {
-          const data = w.globals.initialSeries[seriesIndex].data[dataPointIndex]
-          return `${value}% at ${data.originalSeconds}s`
-        }
+        formatter: value => `${value}% at ${value}s`
       }
     },
     annotations: {
-      xaxis: series.flatMap((s: DropOffRateData) => [
+      xaxis: [
         {
           x: 0,
-          x2: s.goodTime / 60,
+          x2: generalGoodTime,
           fillColor: 'rgba(29, 177, 24, 0.06)',
           opacity: 1,
+          borderColor: '#1DB118'
+        },
+        {
+          x: generalGoodTime,
+          x2: generalBadTime,
+          fillColor: 'rgba(255, 222, 46, 0.06)',
+          opacity: 1,
+          borderColor: '#FFDE2E'
+        },
+        {
+          x: generalBadTime,
+          x2: maxTime + 0.5,
+          fillColor: 'rgba(255, 84, 46, 0.06)',
+          opacity: 1,
+          borderColor: '#FF542E'
+        },
+        // Vertical dotted lines
+        {
+          x: generalGoodTime,
+          strokeDashArray: 3,
+
           borderColor: '#1DB118',
           label: {
-            text: `Drop off rate Good`,
+            // text: 'Good',
+            orientation: 'vertical',
             borderColor: 'none',
-            style: { background: 'transparent' }
+            style: {
+              background: 'transparent'
+            }
           }
         },
         {
-          x: s.goodTime / 60,
-          x2: s.badTime / 60,
-          fillColor: 'rgba(174, 177, 24, 0.06)',
-          opacity: 1,
-          borderColor: '#1DB118',
+          x: generalBadTime,
+          strokeDashArray: 3,
           label: {
-            text: `Drop off rate Average`,
+            // text: 'Average',
+            orientation: 'vertical',
             borderColor: 'none',
-            style: { background: 'transparent' }
-          }
-        },
-        {
-          x: s.badTime / 60,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          x2:
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            Math.max(...s?.data?.map((item: any) => item.avg_time_on_page)) /
-            60,
-          fillColor: 'rgba(255, 222, 215, 0.35)',
-          opacity: 1,
-          borderColor: '#1DB118',
-          label: {
-            text: `Drop off rate Bad`,
-            borderColor: 'none',
-            style: { background: 'transparent' }
+            style: {
+              background: 'transparent'
+            }
           }
         }
-      ])
+      ]
     }
   }
 
@@ -1676,6 +1701,13 @@ export const formatPredictiveModelingData = (
   period: string,
   modelingType: string
 ) => {
+  // console.log('Initial Data:', {
+  //   data,
+  //   period,
+  //   modelingType,
+  //   historicalLength: data?.historical_data?.length,
+  //   predictedLength: data?.predicted_data?.length
+  // })
   if (
     !data ||
     (!data.historical_data?.length && !data.predicted_data?.length)

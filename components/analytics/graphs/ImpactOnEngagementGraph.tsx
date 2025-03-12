@@ -1,7 +1,6 @@
 'use client'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchImpactOnEngagement from '@/hooks/business-logic-hooks/useFetchImpactOnEngagement'
-import { Loader } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import React, { useEffect, useMemo } from 'react'
 import {
@@ -9,6 +8,8 @@ import {
   device_type
 } from '@/context/analytics-context/types'
 import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
+import { MainLoader } from '@/components/ui/loading_'
+import { NotFound } from '@/components/ui/not-found'
 
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -19,7 +20,7 @@ interface ImpactOnEngagementGraphProps {
 const ImpactOnEngagementGraph = ({
   title = 'Impact on User Engagement'
 }: ImpactOnEngagementGraphProps) => {
-  useFetchImpactOnEngagement()
+  const {isFetching } = useFetchImpactOnEngagement()
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { impact_on_user_engagement, speed_performance } =
     analyticsState.analytics
@@ -68,14 +69,13 @@ const ImpactOnEngagementGraph = ({
         isLoading={impact_on_user_engagement.isFetching || speed_performance.isFetching}
       />
       <div className='h-[400px] w-full'>
-        {impact_on_user_engagement.isFetching ||
-        speed_performance.isFetching ? (
+        {isFetching ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <Loader className='animate-spin' />
+            <MainLoader/>
           </div>
         ) : showNoDataMessage ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <p className='text-slate-500'>No data available</p>
+            <NotFound/>
           </div>
         ) : (
           <Chart

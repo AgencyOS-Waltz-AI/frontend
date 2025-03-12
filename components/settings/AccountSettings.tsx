@@ -279,13 +279,13 @@ const AccountSettingsForm: React.FC = () => {
                 <div className='flex items-start gap-1 text-sm font-medium'>
                   <p className='font-sm text-neutral-500'>Plan:</p>
                   <p className='text-neutral-900'>
-                    {settingsState.userPlan.data.plan}
+                    {settingsState.userPlan.data.plan || '-'}
                   </p>
                 </div>
                 <div className='flex items-start gap-1 text-sm font-medium'>
                   <p className='font-sm text-neutral-500'>Created:</p>
                   <p className='text-neutral-900'>
-                    {formatDate(settingsState.user.data.createdAt)}
+                    {formatDate(settingsState.user.data.createdAt) || '-'}
                   </p>
                 </div>
               </div>
@@ -304,7 +304,7 @@ const AccountSettingsForm: React.FC = () => {
                 }
                 labelClassName='font-normal text-grey-900 mb-1'
                 error={userErrors.firstName?.message}
-                errorWrapperClassName='absolute -bottom-5'
+                errorWrapperClassName='absolute top-15'
               />
               <FormInput
                 placeholder='Doe'
@@ -319,7 +319,7 @@ const AccountSettingsForm: React.FC = () => {
                 }
                 labelClassName='font-normal text-grey-900 mb-1'
                 error={userErrors.lastName?.message}
-                errorWrapperClassName='absolute -bottom-5'
+                errorWrapperClassName='absolute top-15'
               />
             </div>
           </div>
@@ -431,7 +431,7 @@ const AccountSettingsForm: React.FC = () => {
             />
             <FormSelect
               id='settings-numOfEmployees-select'
-              label='Industry'
+              label='Number of employees'
               options={employeesOptions}
               control={companyControl as unknown as Control<FieldValues>}
               wrapperClassName='flex-1 max-w-[350px] min-w-[350px]'

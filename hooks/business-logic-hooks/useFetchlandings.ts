@@ -64,6 +64,9 @@ const useFetchlandings = () => {
       console.error('Error fetching more landings:', error)
     } finally {
       setIsloadMore(false)
+      analyticsDispatch({
+        type: 'RESET_ALL_FETCHING_STATES'
+      })
     }
   }, [landingPages.pageNumber, hasMore, landingPages.pages])
 
@@ -102,6 +105,9 @@ const useFetchlandings = () => {
         payload: { pages: [], pageNumber: 1, totalLandings: totalCount }
       })
     }
+    analyticsDispatch({
+      type: 'RESET_ALL_FETCHING_STATES'
+    })
   }, [supabase.auth])
 
   useEffect(() => {

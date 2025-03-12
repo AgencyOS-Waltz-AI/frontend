@@ -96,11 +96,6 @@ export const saveActivityLogsNotification = async ({
     await prisma.notification.create({
       data: {
         notification: `${userData.firstName} ${userData.lastName} | ${description}`,
-        User: {
-          connect: {
-            userId: userData.userId
-          }
-        },
         Agency: {
           connect: {
             id: foundAgencyId
@@ -109,10 +104,9 @@ export const saveActivityLogsNotification = async ({
         SubAccount: {
           connect: { id: subaccountId }
         },
-        // Add the required AgencyUser connection
         AgencyUser: {
           connect: {
-            id: agencyUser.id
+            userId: userData.userId
           }
         }
       }
@@ -121,20 +115,14 @@ export const saveActivityLogsNotification = async ({
     await prisma.notification.create({
       data: {
         notification: `${userData.firstName} ${userData.lastName} | ${description}`,
-        User: {
-          connect: {
-            userId: userData.userId
-          }
-        },
         Agency: {
           connect: {
             id: foundAgencyId
           }
         },
-        // Add the required AgencyUser connection
         AgencyUser: {
           connect: {
-            id: agencyUser.id
+            userId: userData.userId
           }
         }
       }
@@ -223,7 +211,7 @@ export const getLandingPageDetails = async (landingPageId: string) => {
           pageName: 'index.html'
         },
         select: {
-          contentJson: true, // Using Page model's contentJson
+          contentJson: true,
           aiContentJson: true,
           aiEnhanced: true,
           siteHsrId: true,
@@ -232,10 +220,14 @@ export const getLandingPageDetails = async (landingPageId: string) => {
       },
       Landing: {
         select: {
-          userId: true,
-          User: {
+          agencyUserId: true,
+          AgencyUser: {
             select: {
-              email: true
+              user: {
+                select: {
+                  email: true
+                }
+              }
             }
           }
         }
@@ -287,22 +279,24 @@ export const createLanding = async (
   return prisma.landing.create({
     data: {
       ...newLanding,
-      // Use connect instead of direct userId assignment
-      User: {
+      AgencyUser: {
         connect: {
           userId: user.userId
         }
       }
     },
     include: {
-      User: {
+      AgencyUser: {
         select: {
-          email: true,
-          userId: true
+          user: {
+            select: {
+              email: true,
+              userId: true
+            }
+          }
         }
       }
     }
-    // Use connect instead of direct userId assignment
   })
 }
 
@@ -569,35 +563,27 @@ export const getAllLandings = async (
   isRequiredPagination?: boolean,
   page: number = 1,
   pageSize: number = 5
-  // fetchTotalCount?: boolean
 ): Promise<{ landings: ExtendedLandingPage[]; totalCount?: number }> => {
-  // console.log('getAllLandings called with page:', page)
   try {
     const skip = isRequiredPagination ? (page - 1) * pageSize : undefined
     const take = isRequiredPagination ? pageSize : undefined
 
     const userLandings = await prisma.user.findUnique({
-      where: {
-        email
-      },
+      where: { email },
       select: {
         email: true,
-        Agency: {
-          select: {
-            SubAccount: {
-              select: {
-                id: true
-              }
-            }
-          }
-        },
-        Landing: {
+        AgencyUser: {
           include: {
-            LandingPages: {
-              skip: isRequiredPagination ? skip : undefined,
-              take: isRequiredPagination ? take : undefined,
+            Landing: {
               include: {
-                Page: true // This already includes all Page fields
+                SubAccount: true, // Include SubAccount details from Landing
+                LandingPages: {
+                  skip: isRequiredPagination ? skip : undefined,
+                  take: isRequiredPagination ? take : undefined,
+                  include: {
+                    Page: true // Include the full Page details
+                  }
+                }
               }
             }
           }
@@ -605,32 +591,18 @@ export const getAllLandings = async (
       }
     })
 
-    // let totalCount: number | undefined = undefined
-    // if (fetchTotalCount) {
-    //   totalCount = await prisma.landingPage.count({
-    //     where: {
-    //       Landing: {
-    //         User: {
-    //           email: email
-    //         }
-    //       }
-    //     }
-    //   });
-    // }
-
     const landingPages: ExtendedLandingPage[] = []
-    if (userLandings?.Landing && userLandings.Landing.length > 0) {
-      userLandings.Landing.forEach(landing => {
-        landing.LandingPages.filter(landingPage => {
-          landingPages.push({
-            ...landingPage,
-            email: userLandings.email,
-            subAccountId: landing.subAccountId
-          })
+    // Iterate through AgencyUser.Landing to collect landing pages.
+    userLandings?.AgencyUser?.Landing.forEach(landing => {
+      landing.LandingPages.forEach(landingPage => {
+        landingPages.push({
+          ...landingPage,
+          email: userLandings.email,
+          subAccountId: landing.SubAccount?.id || ''
         })
       })
-    }
-    // console.log('Returning landings:', landingPages.length)
+    })
+
     return { landings: landingPages, totalCount: landingPages.length }
   } catch (error) {
     console.log(error)
@@ -699,31 +671,34 @@ export const getSingleLandingPage = async (
   try {
     // Fetch the single landing page by its ID along with its related data
     const landingPage = await prisma.landingPage.findUnique({
-      where: {
-        landingPageId
-      },
+      where: { landingPageId },
       include: {
         Page: true,
         Landing: {
           include: {
-            User: {
+            AgencyUser: {
               select: {
-                email: true
+                user: {
+                  select: {
+                    email: true
+                  }
+                }
               }
             }
           }
         }
       }
     })
+
     if (!landingPage) {
       return null
     }
 
-    // Return extended landing page with email and subAccountId
+    // Return extended landing page with email and subAccountId.
     return {
       ...landingPage,
-      email: landingPage.Landing.User?.email || '',
-      subAccountId: landingPage.Landing?.subAccountId ?? '' // Fallback to empty string if subAccountId is not found
+      email: landingPage.Landing.AgencyUser?.user?.email || '',
+      subAccountId: landingPage.Landing?.subAccountId ?? ''
     }
   } catch (error) {
     console.log(error)
@@ -1024,8 +999,8 @@ export const createlandingPage = async (
                 }
               }
             },
-            // Properly connect the user
-            User: {
+            // Connect via the AgencyUser relation rather than directly to User
+            AgencyUser: {
               connect: {
                 userId: user.userId
               }

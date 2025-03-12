@@ -16,6 +16,7 @@ const useFetchSpeedPerformance = () => {
   const supabase = createClient()
   const [hasMore, setHasMore] = useState(true)
   const [isloadMore, setIsloadMore] = useState(false)
+  
 
   const selectedLandingPage = landingPages.pages.find(
     landingpage => landingpage.landingPageId === selectedLandingPageId
@@ -91,7 +92,7 @@ const useFetchSpeedPerformance = () => {
         // setPage(prev => prev + 1)
       }
     } catch (error) {
-      console.error('Error fetching more landings:', error)
+      console.error('Error fetching more landings data:', error)
     } finally {
       setIsloadMore(false)
     }
@@ -249,6 +250,9 @@ const useFetchSpeedPerformance = () => {
             continents: []
           }
         })
+        analyticsDispatch({
+          type: 'RESET_ALL_FETCHING_STATES'
+        })
         setIsFetching(false)
         return
       }
@@ -284,6 +288,9 @@ const useFetchSpeedPerformance = () => {
           }
         })
       }
+      analyticsDispatch({
+        type: 'RESET_ALL_FETCHING_STATES'
+      })
       setIsFetching(false)
     } catch (error) {
       console.error('Error fetching speed performance data:', error)
@@ -296,6 +303,9 @@ const useFetchSpeedPerformance = () => {
         }
       })
       setIsFetching(false)
+      analyticsDispatch({
+        type: 'RESET_ALL_FETCHING_STATES'
+      })
     }
   }
 
@@ -308,6 +318,9 @@ const useFetchSpeedPerformance = () => {
       type: 'SET_USER_ENGAGEMENT_IMPACT',
       payload: data
     })
+    analyticsDispatch({
+      type: 'RESET_ALL_FETCHING_STATES'
+    })
   }
 
   useEffect(() => {
@@ -319,7 +332,7 @@ const useFetchSpeedPerformance = () => {
   useEffect(() => {
     if (selectedLandingPageId) {
       fetchSpeedPerformanceAnalytics()
-      fetchUserEngagementImapact()
+      // fetchUserEngagementImapact()
     }
   }, [analytics.speed_performance.filters, selectedLandingPageId])
 

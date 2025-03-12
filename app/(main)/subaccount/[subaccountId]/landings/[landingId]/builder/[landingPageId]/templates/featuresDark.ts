@@ -3,11 +3,17 @@ export const simpleTemplateDark = {
   label: 'Business / Dark',
   category: 'Templates',
   content: `
-<div id="simple-template-dark" >
   
 
 
-<header class="py-4 px-8 bg-black relative">
+<body id="simple-template-dark">
+
+<header class="py-4 px-8 bg-black relative"
+              data-section-name="saas-header"
+              data-section-description="Header Section"
+              data-is-section="true"
+              data-section-type="saas"
+>
   <div class="max-w-screen-xl mx-auto flex justify-between items-center">
     <!-- Logo -->
     <div class="pr-8 w-[200px]">
@@ -117,7 +123,12 @@ export const simpleTemplateDark = {
      
 
 
-  <section class="py-24 px-8 bg-black">
+  <section class="py-24 px-8 bg-black"
+               data-section-name="saas-dark-hero"
+               data-section-description="Hero Section"
+               data-is-section="true"
+               data-section-type="saas"
+  >
   <div class="max-w-screen-xl mx-auto flex flex-wrap lg:flex-nowrap gap-16 items-center">
     <div class="w-full lg:w-1/2">
     
@@ -144,7 +155,12 @@ export const simpleTemplateDark = {
 
 
      
-  <section class="py-24 px-8 bg-gray-900">
+  <section class="py-24 px-8 bg-gray-900"
+               data-section-name="saas-dark-features"
+               data-section-description="Features Section"
+               data-is-section="true"
+               data-section-type="saas"
+  >
   <div class="max-w-screen-xl mx-auto">
     <h2 class="text-5xl font-bold text-white mb-16">Discover the key features</h2>
     
@@ -220,7 +236,12 @@ export const simpleTemplateDark = {
 
 
 
-<section class="py-24 px-8 bg-black">
+<section class="py-24 px-8 bg-black"
+               data-section-name="saas-dark-companies"
+               data-section-description="Companies Section"
+               data-is-section="true"
+               data-section-type="saas"
+>
   <div class="max-w-screen-xl mx-auto text-center">
     <!-- Heading - Made responsive -->
     <h2 class="text-4xl md:text-5xl font-bold text-white mb-4 max-w-[800px] mx-auto">
@@ -260,7 +281,12 @@ export const simpleTemplateDark = {
 
 
 
-<section class="cta flex flex-wrap justify-between text-white">
+<section class="cta flex flex-wrap justify-between text-white"
+              data-section-name="saas-dark-cta"
+               data-section-description="CTA Section"
+               data-is-section="true"
+               data-section-type="saas"
+>
   <!-- CTA Content -->
   <div class="cta-content bg-orange-500 p-16 flex-1 min-w-[500px]">
     <h2 class="cta-title text-4xl font-bold leading-tight mb-6">Get started with Waltz AI today.</h2>
@@ -283,7 +309,12 @@ export const simpleTemplateDark = {
 
 
 
-<section class="testimonials py-24 bg-black text-center relative">
+<section class="testimonials py-24 bg-black text-center relative"
+               data-section-name="saas-dark-testimonials"
+               data-section-description="Testimonials Section"
+               data-is-section="true"
+               data-section-type="saas"
+>
   <!-- Blockquote Icon -->
   <div class="mb-8">
     <svg width="42" height="30" viewBox="0 0 42 30" fill="none" xmlns="http://www.w3.org/2000/svg" class="mx-auto">
@@ -338,7 +369,12 @@ export const simpleTemplateDark = {
 
 
 
-<section class="py-24 px-8 bg-gray-900">
+<section class="py-24 px-8 bg-gray-900"
+               data-section-name="saas-dark-pricing-1"
+               data-section-description="Pricing Section 1"
+               data-is-section="true"
+               data-section-type="saas"
+>
   <div class="max-w-6xl mx-auto">
     <!-- Header -->
     <h2 class="text-4xl font-bold text-white mb-16">
@@ -501,7 +537,12 @@ export const simpleTemplateDark = {
 
 
 
-<section class="faq py-24 px-8 bg-black">
+<section class="faq py-24 px-8 bg-black"
+              data-section-name="saas-dark-faq"
+               data-section-description="FAQ Section"
+               data-is-section="true"
+               data-section-type="saas"
+>
   <div class="faq-header mb-12">
     <h2 class="faq-title text-4xl font-bold text-white mb-4">
       Frequently Asked Questions
@@ -571,7 +612,12 @@ export const simpleTemplateDark = {
 
 
 
-<section class="waitlist py-16 px-8 bg-gray-900">
+<section class="waitlist py-16 px-8 bg-gray-900"
+              data-section-name="saas-dark-waitlist"
+               data-section-description="Waitlist Section"
+               data-is-section="true"
+               data-section-type="saas"
+>
   <div class="waitlist-card bg-gradient-to-br from-orange-500 to-orange-400 rounded-xl py-16 pl-16 flex gap-16 items-center relative overflow-hidden justify-between">
     <div class="waitlist-content text-white">
       <h2 class="waitlist-title text-4xl lg:text-5xl font-bold mb-4 leading-snug">
@@ -591,13 +637,12 @@ export const simpleTemplateDark = {
   </div>
 </section>
 
-
-
-
-
-
-
-<footer class="bg-black text-white py-10 lg:py-15 md:py-16 sm:py-12 px-8">
+<footer class="bg-black text-white py-10 lg:py-15 md:py-16 sm:py-12 px-8"
+        data-section-name="saas-dark-footer"
+        data-section-description="Footer Section"
+        data-is-section="true"
+        data-section-type="saas"
+>
   <!-- Desktop Layout (lg screens) -->
   <div class="hidden lg:block max-w-7xl mx-auto">
     <!-- Main Footer Content -->
@@ -761,7 +806,7 @@ export const simpleTemplateDark = {
     
   </div>
 </footer>
-</div>
+</body>
 <script>
   // Make sure this script runs after the DOM is loaded
   document.addEventListener('DOMContentLoaded', function() {

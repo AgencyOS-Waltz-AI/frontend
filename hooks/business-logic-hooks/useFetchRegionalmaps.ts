@@ -156,6 +156,9 @@ const useFetchRegionalMaps = () => {
     }
 
     setIsFetching(false)
+    analyticsDispatch({
+      type: 'RESET_ALL_FETCHING_STATES'
+    })
   }, [selectedLandingPageId])
 
   async function fetchRegionalMap() {
@@ -174,6 +177,9 @@ const useFetchRegionalMaps = () => {
         payload: []
       })
     }
+    analyticsDispatch({
+      type: 'RESET_ALL_FETCHING_STATES'
+    })
   }
 
   const fetchRegioanlMapTop5CountriesAnalytics = async () => {
@@ -193,6 +199,9 @@ const useFetchRegionalMaps = () => {
         payload: response
       })
     }
+    analyticsDispatch({
+      type: 'RESET_ALL_FETCHING_STATES'
+    })
   }
 
   const fetchRegionalIframesForFilters = async () => {
@@ -224,6 +233,9 @@ const useFetchRegionalMaps = () => {
       })
     } finally {
       setIsFetching(false)
+      analyticsDispatch({
+        type: 'RESET_ALL_FETCHING_STATES'
+      })
     }
   }
 

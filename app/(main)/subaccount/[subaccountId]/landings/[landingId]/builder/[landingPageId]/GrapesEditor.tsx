@@ -14,10 +14,8 @@ import 'grapesjs/dist/css/grapes.min.css'
 // import gjsPresetWebpage from 'grapesjs-preset-webpage'
 // import gjsForms from 'grapesjs-plugin-forms'
 // import swiperComponent from './_components/swiper'
-import initializeFlexboxPlugin, {
-  FLEXBOX_PLUGIN_NAME
-} from './_components/FlexboxPlugin'
-import initializeStyles from './_components/FlexboxPlugin/styles'
+import flexboxPlugin, { FLEXBOX_PLUGIN_ID } from './_components/FlexboxPlugin'
+import { initializeStyleManager } from './_components/StyleManager'
 import swiperPlugin from './_components/swiper'
 import plugin from 'grapesjs-tailwind'
 import presetNewsletter from 'grapesjs-preset-newsletter'
@@ -51,8 +49,9 @@ import GrapejsDropers from './_components/GrapejsDropers'
 import useFetchUser from '@/hooks/useFetchUser'
 import { optimizeImage } from './utils/browserImageOptimizer'
 import { JsonValue } from '@prisma/client/runtime/library'
-import setupStyleManager from './_components/FlexboxPlugin/styles'
 import buttonsPlugin from './_components/ButtonsPlugin'
+import videoPlugin from './_components/VideoPlugin'
+// import rtePlugin from './_components/RTEPlugin'
 
 declare global {
   interface Window {
@@ -312,232 +311,6 @@ export default function GrapesEditor({
 
     fetchUser()
   }, [])
-
-  // const page = currentPage;
-  // console.log("updated page value", page)
-
-  // const createEnhancedContent = useCallback(
-  //   async (prompt: string, utmParams?: Record<string, string>) => {
-  //     try {
-  //       toast({
-  //         description: 'Generating content...',
-  //         duration: 3000
-  //       })
-
-  //       // const currentContent = editorRef.current?.getProjectData()
-  //       const currentContent =
-  //         editorRef.current && getCompleteProjectData(editorRef.current)
-
-  //       if (!currentContent) {
-  //         throw new Error('No editor content available')
-  //       }
-
-  //       // Convert UTM params to string and log for debugging
-  //       const utmParamsString = utmParams ? JSON.stringify(utmParams) : null
-  //       console.log('Starting AI generation with UTM params:', utmParamsString)
-
-  //       // Initial save with new UTM params
-  //       console.log("before save 1")
-  //       const initialSave = await saveLandingPage(
-  //         landingPageId,
-  //         page?.pageId || '',
-  //         currentContent,
-  //         utmParamsString
-  //       )
-  //       console.log('Initial save result:', initialSave)
-
-  //       // Create UTM-based prompt
-  //       const utmPrompt = utmParams
-  //         ? `Optimize the landing page for the following campaign parameters:
-  //            - Campaign Name: ${formatUtmValueForPrompt(utmParams.utm_campaign)}
-  //            - Content Type: ${formatUtmValueForPrompt(utmParams.utm_content)}
-  //            - Marketing Medium: ${formatUtmValueForPrompt(utmParams.utm_medium)}
-  //            - Traffic Source: ${formatUtmValueForPrompt(utmParams.utm_source)}
-  //            - Target Keywords: ${formatUtmValueForPrompt(utmParams.utm_term)}`
-  //         : ''
-
-  //       // Determine final prompt based on what user provided
-  //       // let finalPrompt: string
-  //       // if (prompt && utmPrompt) {
-  //       //   // Both prompts provided - combine them
-  //       //   finalPrompt = `${prompt.trim()}\n\nAdditionally, ${utmPrompt}`
-  //       // } else if (prompt) {
-  //       //   // Only textarea prompt
-  //       //   finalPrompt = prompt.trim()
-  //       // } else if (utmPrompt) {
-  //       //   // Only UTM parameters
-  //       //   finalPrompt = utmPrompt
-  //       // } else {
-  //       //throw new Error('Please provide either a prompt or UTM parameters')
-  //       //}
-
-  //       // Combine prompts if both exist
-  //       const finalPrompt =
-  //         prompt && utmPrompt
-  //           ? `${prompt.trim()}\n\nAdditionally, ${utmPrompt}`
-  //           : prompt
-  //             ? prompt.trim()
-  //             : utmPrompt
-  //               ? utmPrompt
-  //               : ''
-
-  //       if (!finalPrompt) {
-  //         throw new Error('Please provide either a prompt or UTM parameters')
-  //       }
-
-  //       // Send to AI generation endpoint
-  //       const aiData = await landingPageService.generateAIContent({
-  //         landing_page_id: landingPageDetails.landingPageId,
-  //         page_id: page?.pageId || '',
-  //         fetch_already_generated: false,
-  //         prompt: finalPrompt
-  //       })
-
-  //       if (!aiData?.aiContentJson) {
-  //         throw new Error('No AI content received')
-  //       }
-
-  //       // Update editor content
-  //       if (editorRef.current) {
-  //         try {
-  //           const aiContent =
-  //             typeof aiData.aiContentJson === 'string'
-  //               ? JSON.parse(aiData.aiContentJson)
-  //               : aiData.aiContentJson
-
-  //           // Extract the components from the pages structure
-  //           // const mainFrame = aiContent.pages[0].frames[0]
-  //           // const components = mainFrame.component.components || []
-  //           // Clear existing content first
-  //           // editorRef.current.Components.clear()
-  //           // Set new content
-  //           //editorRef.current.setComponents(components)
-  //           // Save the changes
-  //           // await saveLandingPage(landingPageId, editorRef.current.getProjectData(), utmParams ? JSON.stringify(utmParams) : undefined // Keep UTM params  when saving )
-
-  //           // Clear existing content first
-  //           editorRef.current.Components.clear()
-
-  //           // Set new content from AI response
-  //           if (aiContent.pages?.[0]?.frames?.[0]?.component?.components) {
-  //             editorRef.current.setComponents(
-  //               aiContent.pages[0].frames[0].component.components
-  //             )
-  //           }
-
-  //           // Save the final version with UTM params
-  //           const projectData =
-  //             editorRef.current && getCompleteProjectData(editorRef.current)
-  //           if (!projectData) {
-  //             throw new Error('Failed to get project data')
-  //           }
-
-  //           // Save the final version with UTM params
-  //           console.log("before save 2")
-  //           const finalSaveResult = await saveLandingPage(
-  //             landingPageId,
-  //             page?.pageId || '',
-  //             // editorRef.current.getProjectData(),
-  //             projectData,
-  //             utmParamsString // Keep the same UTM params
-  //           )
-  //           console.log('Final save result:', finalSaveResult)
-
-  //           // Update local state
-  //           if (utmParamsString) {
-  //             landingPageDetails.utmParams = utmParamsString
-  //           }
-
-  //           // Mark as AI enhanced
-  //           await markLandingPageAsEnhanced(landingPageId)
-
-  //           // Clear undo stack and mark as saved
-  //           editorRef.current.UndoManager.clear()
-  //           editorRef.current.StorageManager.store({
-  //             // data: editorRef.current.getProjectData(),
-  //             data: projectData,
-  //             options: { silent: true }
-  //           })
-
-  //           toast({
-  //             description: 'Content enhanced successfully!',
-  //             duration: 3000
-  //           })
-  //         } catch (error) {
-  //           console.error('Error setting editor content:', error)
-  //           throw error
-  //         }
-  //       }
-
-  //       // After successful AI generation, save again with the same UTM params
-  //       // if (editorRef.current) {
-  //       //   const updatedContent = editorRef.current.getProjectData()
-  //       //   await saveLandingPage(landingPageId, updatedContent, utmParamsString)
-
-  //       //   // Update local state
-  //       //   landingPageDetails.utmParams = utmParamsString
-
-  //       //   console.log('Updated landing page with new content and UTM params:', {
-  //       //     landingPageId,
-  //       //     utmParams: utmParamsString
-  //       //   })
-  //       // }
-
-  //       // toast({
-  //       //   description: 'Content generated and saved successfully!',
-  //       //   duration: 3000
-  //       // })
-  //     } catch (error) {
-  //       console.error('AI Generation Error:', error)
-  //       toast({
-  //         variant: 'destructive',
-  //         description:
-  //           error instanceof Error
-  //             ? error.message
-  //             : 'Failed to generate content',
-  //         duration: 5000
-  //       })
-  //     }
-  //   },
-  //   [landingPageId, landingPageDetails]
-  // )
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  // const handleFormSubmit = async (e: any) => {
-  //   e.preventDefault()
-  //   const action = e.srcElement.getAttribute('action') || ('' as string)
-  //   const storedLandingPageId =
-  //     e.srcElement.getAttribute('landing_page_id') || ('' as string)
-
-  //   console.log(action)
-  //   const message = e.srcElement.getAttribute('message')
-
-  //   const formData: Record<string, string> = {}
-  //   // eslint-disable-next-line no-unsafe-optional-chaining
-  //   ;[...e.target?.elements]?.forEach(e => {
-  //     if (formDataAttributes.includes(e?.tagName?.toLowerCase())) {
-  //       formData[e?.name] = e?.value
-  //     }
-  //   })
-  //   console.log(formData)
-  //   try {
-  //     const response = await StoreFomData(
-  //       JSON.stringify(formData),
-  //       storedLandingPageId,
-  //       ''
-  //     )
-  //     if (response && message) {
-  //       toast({
-  //         description: message,
-  //         duration: 3000
-  //       })
-  //     }
-  //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  //   } catch (error: any) {
-  //     console.error(error?.message)
-  //   }
-  // }
-  // Create a memoized navigation handler
 
   const createEnhancedContent = useCallback(
     async (prompt: string, utmParams?: Record<string, string>) => {
@@ -948,12 +721,39 @@ export default function GrapesEditor({
 
       const blockManager = editor.BlockManager
 
-      const targetTemplate =
-        currentMode === 'light'
-          ? componentId + '-dark'
-          : componentId?.split('-dark')[0]
+      // const targetTemplate =
+      //   currentMode === 'light'
+      //     ? componentId + '-dark'
+      //     : componentId?.split('-dark')[0]
 
-      const block = blockManager.get(targetTemplate)
+      // console.log("targetTemplate01", targetTemplate)
+
+      const blocks = editor.BlockManager.getAll()
+      const saasBlock = blocks.find(
+        b =>
+          b.get('id') === 'simple-saas-templates' ||
+          b.get('id') === 'simple-saas-templates-dark'
+      )
+
+      const simpleBlock = blocks.find(
+        b =>
+          b.get('id') === 'simple-template' ||
+          b.get('id') === 'simple-template-dark'
+      )
+
+      let targetTemplate
+
+      if (saasBlock) {
+        targetTemplate =
+          currentMode === 'light'
+            ? 'simple-saas-templates-dark'
+            : 'simple-saas-templates'
+      } else if (simpleBlock) {
+        targetTemplate =
+          currentMode === 'light' ? 'simple-template' : 'simple-template-dark'
+      }
+
+      const block = blockManager.get(targetTemplate as string);
       if (block) {
         console.log(`Adding ${targetTemplate} components...`)
         // Wrap in try-catch for better error handling
@@ -972,6 +772,7 @@ export default function GrapesEditor({
         }
       } else {
         console.warn(`Template block '${targetTemplate}' not found`)
+        setisLoadingNewTheme(false)
       }
 
       // Toggle mode after successful template change
@@ -1038,10 +839,10 @@ export default function GrapesEditor({
         panels: { defaults: [] }, // Avoid default panel
         plugins: [
           // Move flexboxPlugin to be first in the list
-          initializeFlexboxPlugin,
+          flexboxPlugin,
           buttonsPlugin,
-          // Add styleManager as a plugin
-          editor => initializeStyles(editor),
+          videoPlugin,
+          // rtePlugin,
           editor => {
             const wrappedPresetNewsletter = (editor: Editor) => {
               const category = 'Basic'
@@ -1052,12 +853,15 @@ export default function GrapesEditor({
 
               // Override add method to add blocks after flexbox blocks
               bm.add = (id: string, opts: BlockProperties) => {
+                // Determine if this is a basic block from the flexbox plugin
+                // const isBasicBlock = ['text', 'link', 'image', 'video', 'map'].includes(id)
                 return originalAdd(id, {
                   ...opts,
                   category,
                   // Add a sort order to ensure newsletter blocks come after flexbox
                   attributes: {
                     ...opts.attributes,
+                    // order: isBasicBlock ? 3 : 2  // Give basic blocks a higher order
                     order: 2
                   }
                 })
@@ -1110,8 +914,21 @@ export default function GrapesEditor({
           // [plugin]: {
           //   /* Tailwind plugin options */
           // }
-          [FLEXBOX_PLUGIN_NAME]: {
-            blocks: ['sect100', 'sect50', 'sect30', 'sect37']
+          // [rtePlugin as unknown as symbol]: {
+          //   stylePrefix: 'gjs-',
+          //   darkColorPicker: true
+          // },
+          [FLEXBOX_PLUGIN_ID]: {
+            flexGrid: true,
+            stylePrefix: 'flexbox-',
+            addBasicStyle: true,
+            category: 'Layout',
+            blocks: ['column1', 'column2', 'column3', 'column3-7'],
+            rowHeight: 75, // Explicitly set the row height
+            labelColumn1: '1 Column',
+            labelColumn2: '2 Columns',
+            labelColumn3: '3 Columns',
+            labelColumn37: '2 Columns 3/7'
           },
           swiperComponent: {
             slidesPerView: 1,
@@ -1176,14 +993,18 @@ export default function GrapesEditor({
           dropzone: true,
           dropzoneContent: 'Drop images here or click to upload'
         }
+        // Configure RTE
+        // richTextEditor: {
+        //   custom: true
+        // }
       })
 
       editorRef.current?.on('load', () => {
         // Add null check for editorRef.current
         if (!editorRef.current) return
 
-        // Setup StyleManager first
-        setupStyleManager(editorRef.current)
+        // Initialize style manager with new sectors
+        initializeStyleManager(editorRef.current)
 
         // Then handle pages panel setup after a short delay
         setTimeout(() => {
@@ -4993,9 +4814,15 @@ export default function GrapesEditor({
 
           const blocks = editorRef.current?.BlockManager.getAll() ?? []
 
-          const whoopgoBlocks = blocks.filter(
-            block => block?.get('id')?.startsWith('whoopgo-') ?? false
-          )
+          // Check for all template types
+          const whoopgoBlocks = blocks.filter(block => {
+            const blockId = block?.get('id') ?? ''
+            return (
+              blockId.startsWith('whoopgo-') ||
+              blockId.startsWith('simple-saas-') ||
+              blockId.startsWith('other-template-')
+            ) // Add more prefixes as needed
+          })
           // const otherthanwhoopgo = blocks.filter(
           //   block => block?.get('id')?.startsWith('simple-') ?? false
           // )
@@ -5003,8 +4830,9 @@ export default function GrapesEditor({
 
           if (whoopgoBlocks && whoopgoBlocks.length > 0) {
             const hasWhoopGoComponents =
-              wrapper.find('[data-section-name^="whoopgo-"]').length > 0
-
+              wrapper.find(
+                '[data-section-name^="whoopgo-"], [data-section-name^="saas-"], [data-section-name^="other-template-"]'
+              ).length > 0
             const topLevelComponents = wrapper
               .components()
               .filter((comp: Component) => {
@@ -5026,17 +4854,19 @@ export default function GrapesEditor({
                 const tagName = blockTypes[blockId]?.tagName || 'Section Block' // Get tagName from blockTypes
 
                 if (hasWhoopGoComponents) {
-                  if (sectionName && sectionName.startsWith('whoopgo-')) {
-                    const blockId =
-                      component.get('blockId') || component.get('type')
-
+                  if (
+                    sectionName &&
+                    /^(whoopgo-|saas- |simple-saas-|other-template-)/.test(
+                      sectionName
+                    )
+                  ) {
+                    const templateType = sectionName.split('-')[0]
                     component.addAttributes({
                       'data-section-position': (index + 1).toString(),
-                      'data-section-type': component.get('type'),
+                      'data-section-type': templateType,
                       'data-is-section': 'true',
                       'data-block-id': blockId,
-                      tagName: tagName
-                      // 'data-tag-name': tagName // Add tagName for WhoopGo components
+                      tagName: `${templateType.charAt(0).toUpperCase() + templateType.slice(1)} ${tagName}`
                     })
                   }
                 } else {
@@ -5086,13 +4916,19 @@ export default function GrapesEditor({
 
         const existingAttributes = component.getAttributes()
         const existingSectionName = existingAttributes['data-section-name']
-        if (existingSectionName?.startsWith('whoopgo-')) {
+
+        if (
+          existingSectionName?.startsWith('whoopgo-') ||
+          existingSectionName?.startsWith('saas-') ||
+          existingSectionName?.startsWith('simple-saas-')
+        ) {
+          const templateType = existingSectionName.split('-')[0]
           component.addAttributes({
             'data-section-id': uuid(),
             'data-is-section': 'true',
             'data-section-name': existingSectionName,
-            'data-section-type': 'whoopgo',
-            tagName: 'WhoopGo Section'
+            'data-section-type': templateType,
+            tagName: `${templateType.charAt(0).toUpperCase() + templateType.slice(1)} Section`
             // 'data-tag-name': 'WhoopGo Section' // Add tagName for WhoopGo sections
           })
 
@@ -5147,7 +4983,9 @@ export default function GrapesEditor({
             'column3',
             'column3-7',
             'video',
-            'map'
+            'map',
+            'link-button',
+            'image-button'
           ]
           const isBasicElement = basicTypes.includes(componentType)
           const isStandalone = !component.components().length // No child components
@@ -5268,11 +5106,12 @@ export default function GrapesEditor({
 
         topLevelComponents.forEach((comp: Component, index: number) => {
           const attrs = comp.getAttributes()
-          const isWhoopGoComponent =
-            attrs['data-section-name']?.startsWith('whoopgo-')
+          const sectionName = attrs['data-section-name']
+          const isTemplateSection = sectionName
+            ?.toLowerCase()
+            .match(/(whoopgo-|saas- |simple-saas- |other-future-prefix-)/)
 
-          if (isWhoopGoComponent) {
-            // Only update position for WhoopGo components, preserve other attributes
+          if (isTemplateSection) {
             comp.addAttributes({
               'data-section-position': (index + 1).toString()
             })
@@ -5461,7 +5300,9 @@ export default function GrapesEditor({
           'column3',
           'column3-7',
           'video',
-          'map'
+          'map',
+          'link-button',
+          'image-button'
         ]
         const isBasicElement =
           content &&

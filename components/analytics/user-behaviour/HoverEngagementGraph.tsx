@@ -1,8 +1,9 @@
 import React from 'react'
-import { Loader } from 'lucide-react'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { analyticsType } from '@/context/analytics-context/types'
 import { ResponseUserBehaviourHoverEngagement } from '@/lib/services'
+import { NotFound } from '@/components/ui/not-found'
+import { MainLoader } from '@/components/ui/loading_'
 
 const HoverEngagementGraph = ({
   identifier,
@@ -32,21 +33,25 @@ const HoverEngagementGraph = ({
 
       {isFetching ? (
         <div className='flex h-[400px] w-full items-center justify-center'>
-          <Loader className='animate-spin' />
+          <MainLoader />
         </div>
       ) : !data || Object.keys(data).length === 0 ? (
         <div className='flex h-[400px] w-full items-center justify-center'>
-          <p className='text-center text-gray-500'>No data available</p>
+          <NotFound />
         </div>
       ) : (
         <>
           {/* Heatmap Image Section */}
           <div className='mb-4 overflow-hidden rounded-lg border border-slate-200'>
-            <iframe
-              src={iframes[identifier]}
-              title='Heatmap'
-              className='h-[400px] w-full border-none'
-            />
+            {iframes[identifier] ? (
+              <iframe
+                src={iframes[identifier]}
+                title='Heatmap'
+                className='h-[400px] w-full border-none'
+              />
+            ) : (
+              <NotFound />
+            )}
           </div>
 
           {/* Statistics Section */}

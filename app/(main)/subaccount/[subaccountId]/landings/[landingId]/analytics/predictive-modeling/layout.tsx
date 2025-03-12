@@ -2,11 +2,11 @@
 import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchPredictiveModeling from '@/hooks/business-logic-hooks/useFetchPredictiveModeling'
-import { Loader } from 'lucide-react'
 import React from 'react'
 import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
-// import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
-// import { predictiveModelPredictionData } from '@/utils/constants'
+import { MainLoader } from '@/components/ui/loading_'
+import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
+import { EmptyLandingPage } from '@/components/ui/EmptyLandingPage'
 
 interface SpeedPerformanceLayoutProps {
   children: React.ReactNode
@@ -23,6 +23,7 @@ const PredictiveModelingLayout = ({
     totalLandings,
     isFetchingLandingPages
   } = useFetchPredictiveModeling()
+  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
@@ -38,9 +39,11 @@ const PredictiveModelingLayout = ({
           totalLandings={totalLandings}
           isFetchingLandingPages={isFetchingLandingPages}
         />
-        <h1 className='my-3 text-center text-lg font-bold'>
-          No Landing pages Available for tracking Analytics
-        </h1>
+        <EmptyLandingPage
+          isCreateLandingModalOpen={isCreateLandingModalOpen}
+          handleOpenModal={handleOpenModal}
+          handleCreateLandingPage={handleCreateLandingPage}
+        />
       </div>
     )
   }
@@ -63,7 +66,7 @@ const PredictiveModelingLayout = ({
 
       {landingPages.isFetching ? (
         <div className='my-8 text-center'>
-          <Loader className='mx-auto animate-spin' />
+          <MainLoader/>
         </div>
       ) : (
         <div className='flex flex-col gap-8'>

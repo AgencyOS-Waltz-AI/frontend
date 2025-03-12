@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import {
   Select,
   SelectContent,
@@ -67,6 +67,24 @@ const AnalyticsFIlters = ({
   const { analyticsState, analyticsDispatch } = useAnalytics()
 
   const { analytics } = analyticsState
+  const isAnyAnalyticsLoading = useMemo(() => {
+    return (
+      analytics.clickStream.isFetching ||
+      analytics.speed_performance.isFetching ||
+      analytics.userBehaviourAnalysis.isFetching ||
+      analytics.userBehaviourAnalysisHoverEngagement.isFetching ||
+      analytics.userBehaviourAnalysisHeatmap.isFetching ||
+      analytics.userBehaviourAnalysisTimeOnPage.isFetching ||
+      analytics.userBehaviourAnalysisScrollDepth.isFetching ||
+      analytics.dropDownAnalysis.isFetching ||
+      analytics.reginalMap.isFetching ||
+      analytics.predictive_modeling.isFetching ||
+      analytics.dropOffByTrafficType.isFetching ||
+      analytics.dropOffByVisitorType.isFetching ||
+      analytics.dropOffOverTime.isFetching ||
+      analytics.dropOffPercentage.isFetching
+    )
+  }, [analytics])
 
   const getPeriodFilterStates = () => {
     if (
@@ -158,6 +176,13 @@ const AnalyticsFIlters = ({
             filters: { period: value }
           }
         })
+        analyticsDispatch({
+          type: 'UPDATE_FILTERS',
+          payload: {
+            graphType: 'userBehaviourAnalysis',
+            filters: { period: value }
+          }
+        })
 
         analyticsDispatch({
           type: 'UPDATE_FILTERS',
@@ -238,13 +263,16 @@ const AnalyticsFIlters = ({
       <Select
         defaultValue=''
         onValueChange={value => {
-          if (!isFetching && !isFetchingLandingPages) {
+          if (!isAnyAnalyticsLoading && !isFetchingLandingPages) {
             handleSelectedlandingPageIdChange(value)
           }
         }}
         value={selectedLandingPageId}
         disabled={
-          isFetching || landingPages.length <= 0 || isFetchingLandingPages
+          isAnyAnalyticsLoading ||
+          isFetching ||
+          landingPages.length <= 0 ||
+          isFetchingLandingPages
         }
       >
         <SelectTrigger className='w-[240px]'>
@@ -255,6 +283,7 @@ const AnalyticsFIlters = ({
             <SelectItem
               key={landingPage.landingPageId}
               value={landingPage.landingPageId}
+              disabled={isAnyAnalyticsLoading}
             >
               {landingPage.name}
             </SelectItem>
@@ -268,7 +297,7 @@ const AnalyticsFIlters = ({
               }}
               style={{ width: '100%' }}
               className='mt-2 w-full text-sm'
-              disabled={isFetchingLandingPages}
+              disabled={isFetchingLandingPages || isAnyAnalyticsLoading}
             >
               {isFetchingLandingPages ? 'Loading...' : 'Load More'}
             </Button>
@@ -290,14 +319,20 @@ const AnalyticsFIlters = ({
             }
           }}
           value={analytics.dropOffPercentage?.filters?.funnel_id?.pageId || ''}
-          disabled={isFetching || SubPages?.length <= 0}
+          disabled={
+            isFetching || SubPages?.length <= 0 || isAnyAnalyticsLoading
+          }
         >
           <SelectTrigger className='w-[240px]'>
             <SelectValue placeholder='Select Page' />
           </SelectTrigger>
           <SelectContent>
             {SubPages?.map((page: LandingSubPageData) => (
-              <SelectItem key={page?.pageId} value={page?.pageId?.toString()}>
+              <SelectItem
+                key={page?.pageId}
+                value={page?.pageId?.toString()}
+                disabled={isAnyAnalyticsLoading}
+              >
                 {page?.pageName || 'Untitled Page'}
               </SelectItem>
             ))}
@@ -309,14 +344,20 @@ const AnalyticsFIlters = ({
           defaultValue={analyticsPeriodFilterStates[1]}
           onValueChange={handlePeriodChange}
           value={analytics[analyticsType].filters.period}
-          disabled={analytics[analyticsType].isFetching}
+          disabled={
+            analytics[analyticsType].isFetching || isAnyAnalyticsLoading
+          }
         >
           <SelectTrigger className='w-[240px]'>
             <SelectValue placeholder='Period' />
           </SelectTrigger>
           <SelectContent>
             {getPeriodFilterStates().map(value => (
-              <SelectItem key={value} value={value}>
+              <SelectItem
+                key={value}
+                value={value}
+                disabled={isAnyAnalyticsLoading}
+              >
                 {value}
               </SelectItem>
             ))}

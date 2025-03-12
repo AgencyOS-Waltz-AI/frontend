@@ -7,6 +7,6 @@ import { WhoopGoTemplate } from '../types'
 export const whoopgoTemplates: WhoopGoTemplate[] = [
   websiteTemplate,
   partnerTemplate,
-  howtoworkTemplate
+  howtoworkTemplate,
   // searchTemplate
 ]

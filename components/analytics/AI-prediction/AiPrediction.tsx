@@ -3,8 +3,8 @@ import React, { useEffect, useState } from 'react'
 import PredictionCard, { IPredictionCard } from './PredictionCard'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { predictionBgColors, predictionIconColors } from '@/utils/constants'
-import { Loader } from 'lucide-react'
 import { landingPageService } from '@/lib/ai-generation-axios'
+import { MainLoader } from '@/components/ui/loading_'
 
 const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
   const { analyticsState } = useAnalytics()
@@ -74,7 +74,7 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
       </h1>
       {isLoading ? (
         <div className='col-span-2 my-8 text-center'>
-          <Loader className='mx-auto animate-spin' />
+          <MainLoader/>
         </div>
       ) : predictions.length > 0 ? (
         <div className='grid grid-cols-2 gap-5'>

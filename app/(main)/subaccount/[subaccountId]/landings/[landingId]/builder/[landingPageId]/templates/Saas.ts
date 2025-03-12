@@ -9,7 +9,14 @@ export const SaasTemplate = {
 <div id="simple-saas-templates" >
 
 
-<header class="w-full bg-gray-100">
+<header class="w-full bg-gray-100"
+            data-section-name="saas-header" 
+            data-section-description="SaaS Header Section"
+            data-is-section="true"
+            data-section-type="saas"
+            
+            >
+
   <div class="container mx-auto px-4 h-16 flex items-center justify-between">
     <div class="flex items-center space-x-8">
       <div class="flex items-center space-x-2">
@@ -19,7 +26,12 @@ export const SaasTemplate = {
           class="h-8 template-image"
         />
       </div>
-      <nav class="hidden lg:flex space-x-6" aria-label="Main navigation">
+      <nav class="hidden lg:flex space-x-6" aria-label="Main navigation"
+        data-section-name="saas-nav" 
+         data-section-description="SaaS Navigation Section"
+         data-is-section="true"
+         data-section-type="saas"
+      >
         <a href="#features" class="text-sm text-gray-600" aria-label="View Features">Features</a>
         <a href="#pricing" class="text-sm text-gray-600" aria-label="View Pricing">Pricing</a>
         <a href="#careers" class="text-sm text-gray-600" aria-label="View Careers">Careers</a>
@@ -127,7 +139,12 @@ export const SaasTemplate = {
 
 
       
-<section class="relative pt-16 pb-32 px-4 overflow-hidden">
+<section class="relative pt-16 pb-32 px-4 overflow-hidden"
+      data-section-name="saas-hero" 
+             data-section-description="SaaS Hero Section"
+             data-is-section="true"
+             data-section-type="saas"
+>
   <!-- Background with clip-path -->
   <div class="absolute inset-0 bg-gray-100" style="clip-path: polygon(0 0, 100% 0, 100% 45%, 0 100%);"></div>
   
@@ -201,7 +218,12 @@ export const SaasTemplate = {
 
  
 
-<section class="py-10">
+<section class="py-10"
+            data-section-name="saas-partners" 
+            data-section-description="SaaS Partners Section"
+            data-is-section="true"
+            data-section-type="saas"
+>
   <div class="container mx-auto px-4">
   <div class="w-full h-[1px] bg-gray-200 mb-16"></div>
     <div class="flex flex-wrap justify-center items-center gap-10">
@@ -244,7 +266,12 @@ export const SaasTemplate = {
 
 
 
-<section class="py-20">
+<section class="py-20"
+            data-section-name="saas-features" 
+            data-section-description="SaaS Features Section"
+            data-is-section="true"
+            data-section-type="saas"
+>
   <div class="container mx-auto px-4">
     <div class="text-center mb-16">
       <h2 class="text-4xl font-bold mb-4">Tailor-made features</h2>
@@ -342,7 +369,12 @@ export const SaasTemplate = {
 
 
 
-<section class="py-20 bg-blue-50">
+<section class="py-20 bg-blue-50"
+            data-section-name="saas-testimonials" 
+            data-section-description="SaaS Testimonials Section"
+            data-is-section="true"
+            data-section-type="saas"
+>
   <div class="container mx-auto px-4">
     <!-- Section Header -->
     <div class="max-w-2xl mb-16">
@@ -419,7 +451,12 @@ export const SaasTemplate = {
 
 
 
-<section class="py-20">
+<section class="py-20"
+        data-section-name="saas-achievements" 
+         data-section-description="SaaS Achievements Section"
+         data-is-section="true"
+         data-section-type="saas"
+>
   <div class="container mx-auto px-4">
     <!-- Desktop Layout -->
     <div class="hidden lg:flex flex-row items-start justify-between">
@@ -524,7 +561,12 @@ export const SaasTemplate = {
 
 
 
-<section class="relative bg-gray-50">
+<section class="relative bg-gray-50"
+         data-section-name="saas-mobile-app" 
+         data-section-description="SaaS Mobile App Section"
+         data-is-section="true"
+         data-section-type="saas"
+>
   <div class="container mx-auto px-4">
     <div class="flex flex-col lg:flex-row items-center justify-between min-h-[600px]">
       <!-- Text Content -->
@@ -589,7 +631,11 @@ export const SaasTemplate = {
 
 
 
-<section class="py-20 bg-blue-600 text-white">
+<section class="py-20 bg-blue-600 text-white"
+         data-section-name="saas-integrations" 
+         data-section-description="SaaS Integrations Section"
+         data-is-section="true"
+         data-section-type="saas" >
   <div class="container mx-auto px-4">
     <div class="flex flex-col lg:flex-row items-center justify-between">
       <!-- Left Content -->
@@ -629,7 +675,12 @@ export const SaasTemplate = {
 
 
 
-<footer class="py-12 bg-white relative">
+<footer class="py-12 bg-white relative"
+        data-section-name="saas-footer" 
+        data-section-description="SaaS Footer Section"
+        data-is-section="true"
+        data-section-type="saas"
+ >
   <div class="container mx-auto px-4">
     <!-- Desktop/Tablet Layout -->
     <div class="hidden md:flex justify-between">
@@ -724,8 +775,7 @@ export const SaasTemplate = {
     </div>
   </div>
 </footer>
-
-</div>
+</body>
 
 
    

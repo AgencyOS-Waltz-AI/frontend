@@ -1,6 +1,6 @@
 'use client'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { Info, Loader } from 'lucide-react'
+import { Info } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -18,6 +18,8 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { MainLoader } from '@/components/ui/loading_'
+import { NotFound } from '@/components/ui/not-found'
 
 // Dynamically import ApexCharts to avoid SSR issues
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
@@ -194,11 +196,11 @@ const SpeedPerformanceBarGraph = ({
       <div className='aspect-video w-full'>
         {isFetching ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <Loader className='animate-spin' />
+            <MainLoader />
           </div>
         ) : showNoDataMessage ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <p className='text-slate-500'>No data available</p>
+            <NotFound/>
           </div>
         ) : (
           <div>

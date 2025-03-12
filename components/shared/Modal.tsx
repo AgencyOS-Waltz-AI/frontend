@@ -64,7 +64,7 @@ export default function Modal({
               <Title
                 tag='h3'
                 text={title}
-                className='text-darkGray !text-2xl'
+                className='text-darkGray mr-3 !text-2xl'
               />
             </div>
           )}

@@ -1,4 +1,4 @@
-import { Info, Loader } from 'lucide-react'
+import { Info } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import Image from 'next/image'
@@ -10,6 +10,8 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { MainLoader } from '../ui/loading_'
+import { NotFound } from '../ui/not-found'
 
 const AnalyticsMap = ({
   type,
@@ -158,22 +160,26 @@ const AnalyticsMap = ({
           )}
         </div>
       </div>
-      <div className='aspect-video w-full overflow-hidden rounded-md border border-slate-200 bg-slate-50'>
+      <div
+        className="w-full h-full"
+      >
         {isFetching ? (
-          <div className='flex h-[100%] w-[100%] items-center justify-center'>
-            <Loader className='animate-spin' />
+          <div className='flex h-full w-full items-center justify-center'>
+            <MainLoader />
           </div>
         ) : iframes[identifier] ? (
-          <iframe
-            id='widgetIframe'
-            src={getIframeUrl(iframes[identifier])}
-            style={getIframeStyles()}
-            allowFullScreen
-            loading='lazy'
-          ></iframe>
+          <div className='aspect-video w-full overflow-hidden rounded-md border border-slate-200 bg-slate-50'>
+            <iframe
+              id='widgetIframe'
+              src={getIframeUrl(iframes[identifier])}
+              style={getIframeStyles()}
+              allowFullScreen
+              loading='lazy'
+            ></iframe>{' '}
+          </div>
         ) : (
-          <div className='flex h-full items-center justify-center'>
-            <p className='text-center text-gray-500'>No data available</p>
+          <div className='flex h-full w-full items-center justify-center'>
+            <NotFound />
           </div>
         )}
       </div>

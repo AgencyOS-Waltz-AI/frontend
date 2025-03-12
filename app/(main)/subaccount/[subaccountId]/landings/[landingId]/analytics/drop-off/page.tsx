@@ -11,11 +11,12 @@ import {
   ResponseDropOffByVisitorType
 } from '@/lib/services'
 
-// import { speedPerformancePredictionData } from '@/utils/constants'
-import { Loader } from 'lucide-react'
 import React from 'react'
 import DropOffRateChart from '@/components/analytics/drop-off/DropOffRateChart'
 import DropOffAnalysisPercentage from '@/components/analytics/drop-off/DropOffPercentage'
+import { MainLoader } from '@/components/ui/loading_'
+import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
+import { EmptyLandingPage } from '@/components/ui/EmptyLandingPage'
 // import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 // import TopClickedAreasGraph from '@/components/analytics/graphs/ClickStreamTopClickedAreasGraph'
 
@@ -31,7 +32,7 @@ const AnalyticsDropOffDetailPage = () => {
     dropOffPercentage
   } = analytics
   // const { clickStreamAnalyticData, isFetching } = analytics.clickStream
-
+  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
   const {
     handleSelectedlandingPageIdChange,
     fetchMoreLandings,
@@ -64,9 +65,11 @@ const AnalyticsDropOffDetailPage = () => {
           totalLandings={totalLandings}
           isFetchingLandingPages={isFetchingLandingPages}
         />
-        <h1 className='my-3 text-center text-lg font-bold'>
-          No Landing pages Avalaible for tracking Analytics
-        </h1>
+        <EmptyLandingPage
+          isCreateLandingModalOpen={isCreateLandingModalOpen}
+          handleOpenModal={handleOpenModal}
+          handleCreateLandingPage={handleCreateLandingPage}
+        />
       </div>
     )
   }
@@ -90,8 +93,7 @@ const AnalyticsDropOffDetailPage = () => {
 
       {landingPages.isFetching ? (
         <div className='my-8 text-center'>
-          {' '}
-          <Loader className='mx-auto animate-spin' />
+          <MainLoader/>
         </div>
       ) : (
         <div className='mx-5 flex flex-col gap-4'>

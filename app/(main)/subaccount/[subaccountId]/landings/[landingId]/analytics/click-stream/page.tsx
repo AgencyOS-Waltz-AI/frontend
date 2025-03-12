@@ -4,18 +4,18 @@ import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 import ClickStreamDataDetailsGraph from '@/components/analytics/graphs/ClickStreamDataDetailsGraph'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchClickStreamAnalytics from '@/hooks/business-logic-hooks/useFetchClickStreamAnalytics'
-// import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
-// import { clickStramPredictionData } from '@/utils/constants'
-import { Loader } from 'lucide-react'
 import React from 'react'
 import TopClickedAreasGraph from '@/components/analytics/graphs/ClickStreamTopClickedAreasGraph'
+import { MainLoader } from '@/components/ui/loading_'
+import { EmptyLandingPage } from '@/components/ui/EmptyLandingPage'
+import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
 
 const AnalyticsClickStreamDetailPage = () => {
   const { analyticsState } = useAnalytics()
 
   const { landingPages, selectedLandingPageId, analytics } = analyticsState
   const { clickStreamAnalyticData, isFetching } = analytics.clickStream
-
+  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
   const {
     handleSelectedlandingPageIdChange,
     fetchMoreLandings,
@@ -38,9 +38,11 @@ const AnalyticsClickStreamDetailPage = () => {
           totalLandings={totalLandings}
           isFetchingLandingPages={isFetchingLandingPages}
         />
-        <h1 className='my-3 text-center text-lg font-bold'>
-          No Landing pages Avalaible for tracking Analytics
-        </h1>
+        <EmptyLandingPage
+          isCreateLandingModalOpen={isCreateLandingModalOpen}
+          handleOpenModal={handleOpenModal}
+          handleCreateLandingPage={handleCreateLandingPage}
+        />
       </div>
     )
   }
@@ -65,8 +67,7 @@ const AnalyticsClickStreamDetailPage = () => {
 
       {landingPages.isFetching ? (
         <div className='my-8 text-center'>
-          {' '}
-          <Loader className='mx-auto animate-spin' />
+          <MainLoader/>
         </div>
       ) : (
         <div className='flex flex-col gap-4 px-8 py-6'>

@@ -16,6 +16,7 @@ const useFetchImpactOnEngagement = () => {
   const supabase = createClient()
   const [hasMore, setHasMore] = useState(true)
   const [isloadMore, setIsloadMore] = useState(false)
+  const [isFetching, setIsFetching] = useState(false)
 
   const selectedLandingPage = landingPages.pages.find(
     landingpage => landingpage.landingPageId === selectedLandingPageId
@@ -232,6 +233,7 @@ const useFetchImpactOnEngagement = () => {
   }
 
   async function fetchImpactOnEngagement() {
+    setIsFetching(true)
     try {
       const response = await getPageImpactOnUserEngagement({
         site_id: selectedLandingPage?.siteId || -1,
@@ -283,6 +285,7 @@ const useFetchImpactOnEngagement = () => {
           }
         })
       }
+      setIsFetching(false)
 
       // if (response?.countries?.world_wide) {
       //   const pageKey = Object.keys(response.countries.world_wide)[0]
@@ -317,6 +320,7 @@ const useFetchImpactOnEngagement = () => {
           cumulativeData: null
         }
       })
+      setIsFetching(false)
     }
   }
 
@@ -330,9 +334,10 @@ const useFetchImpactOnEngagement = () => {
     if (selectedLandingPageId) {
       fetchImpactOnEngagement()
     }
-  }, [analytics.impact_on_user_engagement.filters, selectedLandingPageId])
+  }, [analytics.impact_on_user_engagement.filters,analytics.speed_performance.filters, selectedLandingPageId])
 
   return {
+    isFetching,
     handleSelectedlandingPageIdChange,
     fetchMoreLandings,
     totalLandings: landingPages.totalLandings,

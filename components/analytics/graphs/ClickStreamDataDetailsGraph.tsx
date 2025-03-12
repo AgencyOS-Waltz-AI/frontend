@@ -1,7 +1,7 @@
 import dynamic from 'next/dynamic'
 import { device_type } from '@/context/analytics-context/types'
 import { ApexOptions } from 'apexcharts'
-import { Info, Loader } from 'lucide-react'
+import { Info } from 'lucide-react'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
 import Link from 'next/link'
@@ -14,6 +14,8 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { MainLoader } from '@/components/ui/loading_'
+import { NotFound } from '@/components/ui/not-found'
 
 const ApexCharts = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -235,18 +237,18 @@ const ClickStreamDataDetailsGraph = ({
         isLoading={isFetching}
       />
 
-      <div className='h-[500px] w-full'>
+      <div className='h-[400px] w-full'>
         <div className='relative h-[calc(100%-4rem)]'>
           {isFetching ? (
             <div className='flex h-full w-full items-center justify-center'>
-              <Loader className='animate-spin' />
+              <MainLoader  />
             </div>
           ) : !data['click-stream']?.some(
               item =>
                 item['click-dimension']?.length > 0 && item['click-count'] > 0
             ) ? (
             <div className='flex h-full w-full items-center justify-center'>
-              <p className='text-center text-gray-500'>No data available</p>
+              <NotFound/>
             </div>
           ) : (
             <>

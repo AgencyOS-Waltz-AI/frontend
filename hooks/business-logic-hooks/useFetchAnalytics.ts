@@ -90,6 +90,9 @@ const useFetchAnalytics = () => {
     } catch (error) {
       console.error('Error fetching more landings:', error)
     } finally {
+      analyticsDispatch({
+        type: 'RESET_ALL_FETCHING_STATES'
+      })
       setIsloadMore(false)
     }
   }, [landingPages.pageNumber, hasMore, landingPages.pages])
@@ -249,7 +252,7 @@ const useFetchAnalytics = () => {
   }
 
   async function fetchUserBehaviourAnalysis() {
-    const response3 = await getUserBehaviourAnalysis({
+     const response3 = await getUserBehaviourAnalysis({
       site_id: selectedLandingPage?.siteId || -1,
       ...analytics.userBehaviourAnalysis.filters
     })
@@ -258,10 +261,16 @@ const useFetchAnalytics = () => {
         type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA',
         payload: response3
       })
+      analyticsDispatch({
+        type: 'RESET_ALL_FETCHING_STATES'
+      })
     } else {
       analyticsDispatch({
         type: 'SET_USER_BEHAVIOUR_ANALYSIS_DATA',
         payload: []
+      })
+      analyticsDispatch({
+        type: 'RESET_ALL_FETCHING_STATES'
       })
     }
   }
@@ -462,7 +471,7 @@ const useFetchAnalytics = () => {
   useEffect(() => {
     if (selectedLandingPageId) {
       fetchRegionalMap()
-      fetchAllAnalytics()
+      // fetchAllAnalytics()
     }
   }, [selectedLandingPageId, analytics.reginalMap.filters])
 

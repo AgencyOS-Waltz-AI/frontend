@@ -29,13 +29,13 @@ model AgencyUser {
 }
 
 model User {
-  userId                     String               @id @default(uuid())
-  agreeToTerms               Boolean?             @default(false)
+  userId                     String              @id @default(uuid())
+  agreeToTerms               Boolean?            @default(false)
   industry                   String
   numOfEmployees             String
   firstName                  String?
   lastName                   String?
-  email                      String               @unique
+  email                      String              @unique
   phone                      String?
   subscriptionId             String?
   companyName                String
@@ -48,28 +48,22 @@ model User {
   cardCvc                    String?
   validUpTo                  DateTime?
   status                     Boolean?
-  createdAt                  DateTime             @default(now())
-  updatedAt                  DateTime             @updatedAt
+  createdAt                  DateTime            @default(now())
+  updatedAt                  DateTime            @updatedAt
   deletedAt                  DateTime?
   agencyId                   String?
   avatarUrl                  String?
-  roleName                   RoleName?            @default(SUBACCOUNT_USER)
+  roleName                   RoleName?           @default(SUBACCOUNT_USER)
   isResetPasswordCodeExpired Boolean?
-  resetPasswordCode          Int?                 @db.SmallInt
+  resetPasswordCode          Int?                @db.SmallInt
   stripeCustomerId           String?
   subscriptionStatus         SubscriptionStatus?
   aiUsageIntent              String[]
   businessRole               String?
   AgencyUser                 AgencyUser?
-  Landing                    Landing[]
-  Notification               Notification[]
-  PaymentTransaction         PaymentTransaction[]
-  Permissions                Permissions[]
-  SystemLog                  SystemLog[]
-  Ticket                     Ticket[]
-  Agency                     Agency?              @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  role                       Role?                @relation("UserRole", fields: [roleName], references: [roleName])
-  SubscriptionPlan           SubscriptionPlan?    @relation(fields: [subscriptionId], references: [subscriptionId])
+  Agency                     Agency?             @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  role                       Role?               @relation("UserRole", fields: [roleName], references: [roleName])
+  SubscriptionPlan           SubscriptionPlan?   @relation(fields: [subscriptionId], references: [subscriptionId])
 
   @@index([agencyId])
 }
@@ -81,7 +75,6 @@ model Permissions {
   access       Boolean
   agencyUserId String?
   AgencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
-  User         User        @relation(fields: [email], references: [email], onDelete: Cascade)
   SubAccount   SubAccount  @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
 
   @@index([subAccountId])
@@ -193,17 +186,14 @@ model Ticket {
   value                Decimal?
   description          String?
   customerId           String?
-  assignedUserId       String?
   assignedAgencyUserId String?
-  assignedAgencyUser   AgencyUser? @relation(fields: [assignedAgencyUserId], references: [id], onDelete: Cascade)
-  Assigned             User?       @relation(fields: [assignedUserId], references: [userId])
+  assignedAgencyUser   AgencyUser? @relation(fields: [assignedAgencyUserId], references: [userId], onDelete: Cascade)
   Customer             Contact?    @relation(fields: [customerId], references: [id])
   Lane                 Lane        @relation(fields: [laneId], references: [id], onDelete: Cascade)
   Tag                  Tag[]       @relation("TagToTicket")
 
   @@index([laneId])
   @@index([customerId])
-  @@index([assignedUserId])
 }
 
 model Trigger {
@@ -294,12 +284,12 @@ model SubscriptionPlan {
   PaymentTransaction   PaymentTransaction[]
   Agency               Agency?              @relation(fields: [agencyId], references: [id])
   User                 User[]
-
+  Plan                 Plan?                @relation(fields: [planId], references: [id])
   @@index([customerId])
 }
 
 model Plan {
-  id              String    @id @default(uuid()) @db.Uuid
+  id              String    @id @default(uuid())
   name            String    @db.VarChar(255)
   features        Json
   basePrice       String    @db.VarChar(255)
@@ -310,6 +300,7 @@ model Plan {
   active          Boolean?  @default(true)
   createdAt       DateTime? @default(now()) @db.Timestamptz(6)
   updatedAt       DateTime? @default(now()) @updatedAt @db.Timestamptz(6)
+  subscriptions   SubscriptionPlan[]
 }
 
 model AddOns {
@@ -336,11 +327,9 @@ model PaymentTransaction {
   createdAt        DateTime         @default(now())
   updatedAt        DateTime?
   deletedAt        DateTime?
-  userId           String
-  agencyUserId     String?
-  AgencyUser       AgencyUser?      @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  agencyUserId     String
+  AgencyUser       AgencyUser       @relation(fields: [agencyUserId], references: [userId])
   SubscriptionPlan SubscriptionPlan @relation(fields: [subscriptionId], references: [subscriptionId])
-  User             User             @relation(fields: [userId], references: [userId])
 }
 
 model LandingPage {
@@ -384,17 +373,14 @@ model Landing {
   subAccountId  String
   liveProducts  String?       @default("[]")
   domain        String?
-  userId        String?
   agencyUserId  String?
   ClassName     ClassName[]
-  AgencyUser    AgencyUser?   @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  AgencyUser    AgencyUser?   @relation(fields: [agencyUserId], references: [userId], onDelete: Cascade)
   SubAccount    SubAccount    @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
-  User          User?         @relation(fields: [userId], references: [userId], onDelete: Cascade)
   LandingPages  LandingPage[]
 
   @@index([subAccountId])
   @@index([agencyUserId])
-  @@index([userId])
 }
 
 model ClassName {
@@ -541,20 +527,16 @@ model Invitation {
 model Notification {
   id           String      @id @default(uuid())
   notification String
-  agencyId     String
+  agencyId     String?
   subAccountId String?
-  userId       String
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
-  agencyUserId String?
-  Agency       Agency      @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  AgencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  agencyUserId String
+  Agency       Agency?     @relation(fields: [agencyId], references: [id])
+  AgencyUser   AgencyUser  @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
   SubAccount   SubAccount? @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
-  User         User        @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
-  @@index([agencyId])
   @@index([subAccountId])
-  @@index([userId])
 }
 
 model SystemLog {
@@ -565,10 +547,8 @@ model SystemLog {
   createdAt    DateTime    @default(now())
   updatedAt    DateTime?
   deletedAt    DateTime?
-  userId       String
   agencyUserId String?
-  AgencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
-  User         User        @relation(fields: [userId], references: [userId])
+  AgencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [userId], onDelete: Cascade)
 }
 
 model Admin {
@@ -600,18 +580,18 @@ model Role {
   Users       User[]       @relation("UserRole")
 }
 
-model AccountDeletionLog {
-  id        String   @id @default(uuid())
-  userEmail String
-  reason    String
-  createdAt DateTime @default(now())
-}
-
 enum RoleName {
   AGENCY_OWNER
   AGENCY_ADMIN
   SUBACCOUNT_USER
   SUBACCOUNT_GUEST
+}
+
+model AccountDeletionLog {
+  id        String   @id @default(uuid())
+  userEmail String
+  reason    String
+  createdAt DateTime @default(now())
 }
 
 enum ActionType {

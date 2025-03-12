@@ -1,5 +1,7 @@
 import { Editor } from 'grapesjs'
 import { whoopgoTemplates } from './templates'
+import { templates } from '../../templates'
+
 // import { whoopgoStyles } from './style'
 
 export class WhoopGoBlockManager {
@@ -29,6 +31,19 @@ export class WhoopGoBlockManager {
           <div class="template-block">
             <div class="template-label">${template.label}</div>
           
+          </div>
+        `,
+        category: template.category,
+        content: template.content,
+        attributes: template.attributes
+      })
+    })
+
+    templates.forEach(template => {
+      blockManager.add(template.id, {
+        label: `
+          <div class="template-block">
+            <div class="template-label">${template.label}</div>
           </div>
         `,
         category: template.category,

@@ -1,7 +1,7 @@
 import React from 'react'
 import Chart from 'react-apexcharts'
 import { ApexOptions } from 'apexcharts'
-import { Info, Loader } from 'lucide-react'
+import { Info } from 'lucide-react'
 import Link from 'next/link'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { useParams } from 'next/navigation'
@@ -20,6 +20,8 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { MainLoader } from '@/components/ui/loading_'
+import { NotFound } from '@/components/ui/not-found'
 
 interface DropOffAnalysisPercentageProps {
   analyticsType: 'dropOffPercentage'
@@ -232,6 +234,7 @@ const DropOffAnalysisPercentage = ({
           <div
             className={` ${isMainPage && data && data.length > 6 ? 'w-[800px]' : 'w-full'} `}
           >
+            {!isFetching &&             
             <div className='flex justify-between px-4'>
               {data &&
                 data.length > 0 &&
@@ -303,7 +306,7 @@ const DropOffAnalysisPercentage = ({
                     </Tooltip>
                   </TooltipProvider>
                 ))}
-            </div>
+            </div>}
 
             <div className='h-[350px]'>
               <style>{
@@ -315,14 +318,14 @@ const DropOffAnalysisPercentage = ({
               }</style>
               {isFetching ? (
                 <div className='flex h-full items-center justify-center'>
-                  <Loader className='animate-spin' />
+                  <MainLoader />
                 </div>
               ) : !data ||
                 !data?.length ||
                 !data.some(item => item?.step_proceeded_rate !== '0%') ? (
-                <div className='flex h-full items-center justify-center'>
-                  <p className='text-center text-gray-500'>No data available</p>
-                </div>
+                  <div className='flex h-full items-center justify-center'>
+                  <NotFound/>
+                  </div>
               ) : (
                 <Chart
                   options={options}

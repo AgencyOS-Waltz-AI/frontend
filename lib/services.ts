@@ -690,12 +690,14 @@ export const cancelSubscription = async (
 }
 
 export const sendContactUsData = async (
+  userId: string,
   data: IContactUsFormData
 ): Promise<ResponseSendContactUsData | null> => {
   try {
     const response = await api.post<ResponseSendContactUsData>(
       `/settings/contact-us-form`,
       {
+        user_id: userId,
         email: data.email,
         first_name: data.firstName,
         last_name: data.lastName,

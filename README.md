@@ -1,4 +1,4 @@
-# **Waltz AI Landing Pages** 
+# **Waltz AI Landing Pages**  
 
 Waltz AI Landing Pages is a powerful platform that leverages artificial
 intelligence to dynamically create, optimize, and personalize landing pages.

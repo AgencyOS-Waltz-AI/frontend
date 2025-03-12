@@ -2,16 +2,15 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-
 import { createClient } from '@/utils/supabase/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
-
 import prisma from '@/prisma/prisma-client'
 import { Provider } from '@supabase/supabase-js'
 import { DEFAULT_AGENCY_ID } from '@/utils/constants'
 import { v4 } from 'uuid'
 import { createStripeCustomer } from '@/lib/services'
 import { RoleName } from '@prisma/client'
+import { encryptEmail } from '@/utils/encryption'
 
 interface PasswordUpdateBody {
   password: string
@@ -49,8 +48,7 @@ export async function emailLogin(formData: FormData, withOtp: boolean = false) {
 export async function signup(formData: FormData) {
   const supabase = createClient()
 
-  //Passing data from our signup form directly to Supabase for authentication
-
+  // Passing data from our signup form directly to Supabase for authentication
   const isInvitedUser = formData.get('isInvitedUser') === 'true'
   const email = formData.get('email') as string
   const password = formData.get('password') as string
@@ -68,21 +66,21 @@ export async function signup(formData: FormData) {
     }
   }
 
-  // Save user-specific data to Prisma
   try {
+    const supabaseUserId = data.user.id
+
     if (isInvitedUser) {
       await prisma.$transaction(async tx => {
-        // First create the user
         const createdUser = await tx.user.create({
           data: {
             email,
-            userId: data?.user?.id,
+            userId: supabaseUserId,
             agencyId: formData.get('agencyId') as string,
             agreeToTerms: formData.get('agreeToTerms') === 'true',
             companyName: formData.get('companyName') as string,
             industry: formData.get('industry') as string,
             numOfEmployees: formData.get('employees') as string,
-            roleName: 'SUBACCOUT_USER' as RoleName
+            roleName: 'SUBACCOUNT_USER' as RoleName
           }
         })
 
@@ -90,7 +88,17 @@ export async function signup(formData: FormData) {
           throw new Error('Failed to create user')
         }
 
-        // If user creation successful, update invitation status
+        const createdAgencyUser = await tx.agencyUser.create({
+          data: {
+            userId: supabaseUserId,
+            agencyId: formData.get('agencyId') as string,
+            roleName: 'SUBACCOUNT_USER' as RoleName
+          }
+        })
+        if (!createdAgencyUser) {
+          throw new Error('Failed to create AgencyUser record')
+        }
+
         const updatedInvitation = await tx.invitation.update({
           where: { email },
           data: { status: 'ACCEPTED' }
@@ -99,8 +107,6 @@ export async function signup(formData: FormData) {
         if (!updatedInvitation) {
           throw new Error('Failed to update invitation status')
         }
-
-        // return { user: createdUser, invitation: updatedInvitation };
       })
     } else {
       console.log('out of invited user check', isInvitedUser)
@@ -134,9 +140,10 @@ export async function signup(formData: FormData) {
             }
           }
         })
-        await tx.user.create({
+        const createdUser = await tx.user.create({
           data: {
             email: formData.get('email') as string,
+            userId: supabaseUserId,
             agencyId,
             agreeToTerms: formData.get('agreeToTerms') === 'true',
             companyName: formData.get('companyName') as string,
@@ -149,16 +156,31 @@ export async function signup(formData: FormData) {
             roleName: 'AGENCY_OWNER' as RoleName
           }
         })
+
+        if (!createdUser) {
+          throw new Error('Failed to create user')
+        }
+
+        const createdAgencyUser = await tx.agencyUser.create({
+          data: {
+            userId: supabaseUserId,
+            agencyId,
+            roleName: 'AGENCY_OWNER' as RoleName
+          }
+        })
+
+        if (!createdAgencyUser) {
+          throw new Error('Failed to create AgencyUser record')
+        }
       })
     }
-    // return { success: true }
     return {
       success: true,
       agencyId: isInvitedUser ? formData.get('agencyId') : undefined
     }
   } catch (error) {
     console.error(error)
-    return { success: false, error: error }
+    return { success: false, error }
   }
 }
 
@@ -529,11 +551,17 @@ export async function inviteTeamMembers(
             }
           )
 
-          // Then send Supabase invite
-          const redirectTo = `${process.env.NEXT_PUBLIC_DOMAIN}/agency/signup`
+          const { iv, content } = encryptEmail(email)
+
+          const encryptedEmailParam = encodeURIComponent(
+            JSON.stringify({ iv, content })
+          )
+
           const { error: inviteError } =
             await supabase.auth.admin.inviteUserByEmail(email, {
-              redirectTo
+              data: {
+                email_hash: encryptedEmailParam
+              }
             })
 
           if (inviteError) {
@@ -669,9 +697,130 @@ export async function getCurrentUser() {
   }
 }
 
+//use this without agencyuser table
+// export async function deleteUser(email: string, deletionReason: string) {
+//   try {
+//     console.log(`Attempting to delete user with email: ${email}`)
+//     const supabase = createClient()
+//     let userToDelete
+//     if (email) {
+//       userToDelete = await prisma.user.findUnique({
+//         where: { email }
+//       })
+//       if (!userToDelete) {
+//         console.log(`User with email ${email} not found.`)
+//         return { success: false, message: 'User not found' }
+//       }
+//       console.log(`User found with email: ${email}`)
+//     } else {
+//       const {
+//         data: { user: authUser }
+//       } = await supabase.auth.getUser()
+//       if (!authUser) {
+//         console.log('Not authenticated')
+//         return { success: false, message: 'Not authenticated' }
+//       }
+//       userToDelete = await prisma.user.findUnique({
+//         where: { userId: authUser.id }
+//       })
+//       if (!userToDelete) {
+//         console.log(`User with userId ${authUser.id} not found.`)
+//         return { success: false, message: 'User not found' }
+//       }
+//       console.log(`User found with userId: ${authUser.id}`)
+//     }
+
+//     await prisma.accountDeletionLog.create({
+//       data: {
+//         userEmail: email,
+//         reason: deletionReason
+//       }
+//     })
+//     console.log(`Deletion reason logged for user ${email}`)
+
+//     const landings = await prisma.landing.findMany({
+//       where: { userId: userToDelete.userId },
+//       select: { id: true }
+//     })
+//     const landingIds = landings.map(l => l.id)
+//     console.log(`Found ${landingIds.length} Landings for the user.`)
+
+//     const landingPages = await prisma.landingPage.findMany({
+//       where: { landingId: { in: landingIds } },
+//       select: { landingPageId: true }
+//     })
+//     const landingPageIds = landingPages.map(lp => lp.landingPageId)
+//     console.log(
+//       `Found ${landingPageIds.length} LandingPages for those Landings.`
+//     )
+
+//     const pages = await prisma.page.findMany({
+//       where: { landingPageId: { in: landingPageIds } },
+//       select: { pageId: true }
+//     })
+//     const pageIds = pages.map(p => p.pageId)
+//     console.log(`Found ${pageIds.length} Pages for those LandingPages.`)
+
+//     // Perform all deletions in a transaction.
+//     await prisma.$transaction(async tx => {
+//       console.log('Deleting AgencyUser records...')
+//       await tx.agencyUser.deleteMany({
+//         where: { userId: userToDelete.userId }
+//       })
+//       console.log('AgencyUser records deleted.')
+
+//       console.log('Deleting PaymentTransaction records...')
+//       await tx.paymentTransaction.deleteMany({
+//         where: { userId: userToDelete.userId }
+//       })
+//       console.log('PaymentTransaction records deleted.')
+
+//       console.log('Deleting SystemLog records...')
+//       await tx.systemLog.deleteMany({
+//         where: { userId: userToDelete.userId }
+//       })
+//       console.log('SystemLog records deleted.')
+
+//       console.log('Deleting Ticket records where user is assigned...')
+//       await tx.ticket.deleteMany({
+//         where: { assignedUserId: userToDelete.userId }
+//       })
+//       console.log('Ticket records deleted.')
+
+//       if (pageIds.length > 0) {
+//         console.log("Deleting Section records for user's Pages...")
+//         await tx.section.deleteMany({
+//           where: { pageId: { in: pageIds } }
+//         })
+//         console.log('Section records deleted.')
+//       } else {
+//         console.log('No related Pages found, skipping Section deletion.')
+//       }
+
+//       console.log('Deleting the user record...')
+//       await tx.user.deleteMany({
+//         where: { email }
+//       })
+//       console.log('User record deleted.')
+//     })
+
+//     console.log(`User deletion process for ${email} completed successfully.`)
+//     return {
+//       success: true,
+//       message: 'User and related records deleted successfully'
+//     }
+//   } catch (error) {
+//     console.error('Error deleting user:', error)
+//     return {
+//       success: false,
+//       message: error instanceof Error ? error.message : 'Failed to delete user'
+//     }
+//   }
+// }
+
+// after enabling the agencyUser table
 export async function deleteUser(email: string, deletionReason: string) {
   try {
-    console.log(`Attempting to delete user with email: ${email}`)
     const supabase = createClient()
     let userToDelete
     if (email) {
@@ -679,109 +828,81 @@ export async function deleteUser(email: string, deletionReason: string) {
         where: { email }
       })
       if (!userToDelete) {
-        console.log(`User with email ${email} not found.`)
         return { success: false, message: 'User not found' }
       }
-      console.log(`User found with email: ${email}`)
     } else {
       const {
         data: { user: authUser }
       } = await supabase.auth.getUser()
       if (!authUser) {
-        console.log('Not authenticated')
         return { success: false, message: 'Not authenticated' }
       }
       userToDelete = await prisma.user.findUnique({
         where: { userId: authUser.id }
       })
       if (!userToDelete) {
-        console.log(`User with userId ${authUser.id} not found.`)
         return { success: false, message: 'User not found' }
       }
-      console.log(`User found with userId: ${authUser.id}`)
     }
-
     await prisma.accountDeletionLog.create({
       data: {
         userEmail: email,
         reason: deletionReason
       }
     })
-    console.log(`Deletion reason logged for user ${email}`)
-
     const landings = await prisma.landing.findMany({
-      where: { userId: userToDelete.userId },
+      where: { agencyUserId: userToDelete.userId },
       select: { id: true }
     })
     const landingIds = landings.map(l => l.id)
-    console.log(`Found ${landingIds.length} Landings for the user.`)
 
     const landingPages = await prisma.landingPage.findMany({
       where: { landingId: { in: landingIds } },
       select: { landingPageId: true }
     })
     const landingPageIds = landingPages.map(lp => lp.landingPageId)
-    console.log(
-      `Found ${landingPageIds.length} LandingPages for those Landings.`
-    )
 
     const pages = await prisma.page.findMany({
       where: { landingPageId: { in: landingPageIds } },
       select: { pageId: true }
     })
     const pageIds = pages.map(p => p.pageId)
-    console.log(`Found ${pageIds.length} Pages for those LandingPages.`)
 
     // Perform all deletions in a transaction.
     await prisma.$transaction(async tx => {
-      console.log('Deleting AgencyUser records...')
       await tx.agencyUser.deleteMany({
         where: { userId: userToDelete.userId }
       })
-      console.log('AgencyUser records deleted.')
 
-      console.log('Deleting PaymentTransaction records...')
       await tx.paymentTransaction.deleteMany({
-        where: { userId: userToDelete.userId }
+        where: { agencyUserId: userToDelete.userId }
       })
-      console.log('PaymentTransaction records deleted.')
-
-      console.log('Deleting SystemLog records...')
       await tx.systemLog.deleteMany({
-        where: { userId: userToDelete.userId }
+        where: { agencyUserId: userToDelete.userId }
       })
-      console.log('SystemLog records deleted.')
-
-      console.log('Deleting Ticket records where user is assigned...')
       await tx.ticket.deleteMany({
-        where: { assignedUserId: userToDelete.userId }
+        where: { assignedAgencyUserId: userToDelete.userId }
       })
-      console.log('Ticket records deleted.')
 
       if (pageIds.length > 0) {
-        console.log("Deleting Section records for user's Pages...")
         await tx.section.deleteMany({
           where: { pageId: { in: pageIds } }
         })
-        console.log('Section records deleted.')
       } else {
         console.log('No related Pages found, skipping Section deletion.')
       }
 
-      console.log('Deleting the user record...')
       await tx.user.deleteMany({
         where: { email }
       })
       console.log('User record deleted.')
     })
 
-    console.log(`User deletion process for ${email} completed successfully.`)
     return {
       success: true,
       message: 'User and related records deleted successfully'
     }
   } catch (error) {
-    console.error('Error deleting user:', error)
     return {
       success: false,
       message: error instanceof Error ? error.message : 'Failed to delete user'

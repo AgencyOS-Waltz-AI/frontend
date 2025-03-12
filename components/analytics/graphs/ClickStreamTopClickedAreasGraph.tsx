@@ -2,8 +2,9 @@ import dynamic from 'next/dynamic'
 import { device_type } from '@/context/analytics-context/types'
 import { ApexOptions } from 'apexcharts'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { Loader } from 'lucide-react'
 import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
+import { MainLoader } from '@/components/ui/loading_'
+import { NotFound } from '@/components/ui/not-found'
 const ApexCharts = dynamic(() => import('react-apexcharts'), { ssr: false })
 
 interface TopClickArea {
@@ -156,11 +157,11 @@ const TopClickedAreasGraph = ({
         <div className='relative h-[calc(100%-4rem)]'>
           {isFetching ? (
             <div className='flex h-full w-full items-center justify-center'>
-              <Loader className='animate-spin' />
+                <MainLoader/>
             </div>
           ) : !data['top-click-areas']?.some(item => item?.total_clicks > 0) ? (
             <div className='flex h-[400px] w-full items-center justify-center'>
-              <p className='text-center text-gray-500'>No data available</p>
+              <NotFound/>
             </div>
           ) : (
             <>

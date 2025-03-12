@@ -6,9 +6,9 @@ import {
   DropOffAnalysisResponse,
   formatDateWiseData
 } from '@/context/analytics-context/types'
-import { Loader } from 'lucide-react'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
+import { MainLoader } from '@/components/ui/loading_'
 
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -40,7 +40,7 @@ const DropOffRateChart = ({
       data.datewise_data
         .map(item =>
           parseFloat(
-            item.devices.find(d => d.device_type === 'smartphone')?.exit_rate ||
+            item.devices.find(d => d.device_type === 'mobile')?.exit_rate ||
               '0'
           )
         )
@@ -122,7 +122,7 @@ const DropOffRateChart = ({
         <div className='relative h-[calc(100%-4rem)]'>
           {isFetching ? (
             <div className='flex h-[350px] w-full items-center justify-center'>
-              <Loader className='animate-spin' />
+                <MainLoader/>
             </div>
           ) : (
             <>
@@ -147,7 +147,7 @@ const DropOffRateChart = ({
                   <span className='ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-sm text-blue-600'>
                     {
                       data.drop_off_by_devices.find(
-                        d => d.device_type === 'smartphone'
+                        d => d.device_type === 'mobile'
                       )?.data.exit_rate
                     }
                   </span>

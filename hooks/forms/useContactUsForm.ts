@@ -23,22 +23,31 @@ export const ContactUsFormSchema = z.object({
     .regex(phoneRegex, { message: 'Invalid phone number format' }),
   companyName: z
     .string()
-    .min(1, { message: 'Company name is required' })
     .max(100, {
       message: 'Company name cannot exceed more than 100 characters'
-    }),
-  employees: z.enum(employeeValues, {
-    errorMap: () => ({ message: 'Please select a valid number of employees' })
-  }),
-  country: z.string().min(1, { message: 'Select a country' }),
-  roleInCompany: z.string().min(1, { message: 'Role is required' }).max(100, {
-    message: 'Role cannot exceed more than 100 characters'
-  })
+    })
+    .optional(),
+  employees: z
+    .enum(employeeValues, {
+      errorMap: () => ({ message: 'Please select a valid number of employees' })
+    })
+    .optional(),
+  country: z.string().min(1, { message: 'Select a country' }).optional(),
+  roleInCompany: z
+    .string()
+    .max(100, {
+      message: 'Role cannot exceed more than 100 characters'
+    })
+    .optional(),
+  message: z
+    .string()
+    .max(1000, { message: 'Message cannot exceed more than 100 characters' })
 })
 
 export type IContactUsFormData = z.infer<typeof ContactUsFormSchema>
 
 export const useContactUsForm = (
+  userId: string,
   successCb: () => void,
   errorCb: (error: string) => void
 ) => {
@@ -56,7 +65,7 @@ export const useContactUsForm = (
   const onSubmit = async (data: IContactUsFormData) => {
     try {
       setIsLoading(true)
-      await sendContactUsData(data)
+      await sendContactUsData(userId, data)
       successCb()
     } catch (error) {
       console.log(error)

@@ -1,31 +1,85 @@
-import type { Plugin, Editor } from 'grapesjs'
+import type { Plugin, Component } from 'grapesjs'
 import loadBlocks from './blocks'
-import loadComponents from './components'
 
-export const BUTTONS_PLUGIN_NAME = 'buttons-plugin'
+export const BUTTONS_PLUGIN_ID = 'gjs-blocks-buttons'
 
 export interface ButtonsPluginOptions {
+  /**
+   * Which blocks to add.
+   * @default ['link-button', 'image-button']
+   */
   blocks?: string[]
+
+  /**
+   * Blocks category name
+   * @default 'Basic'
+   */
   category?: string
+
+  /**
+   * Classes prefix
+   * @default 'gjs-'
+   */
+  stylePrefix?: string
+
+  /**
+   * Link Button label
+   * @default 'Link Button'
+   */
+  labelLinkButton?: string
+
+  /**
+   * Image Button label
+   * @default 'Image Button'
+   */
+  labelImageButton?: string
 }
 
-const buttonsPlugin: Plugin<ButtonsPluginOptions> = (
-  editor: Editor,
-  opts = {}
-) => {
-  const options: Required<ButtonsPluginOptions> = {
+const plugin: Plugin<ButtonsPluginOptions> = (editor, opts = {}) => {
+  const config: Required<ButtonsPluginOptions> = {
     blocks: ['link-button', 'image-button'],
     category: 'Basic',
+    stylePrefix: 'gjs-',
+    labelLinkButton: 'Link Button',
+    labelImageButton: 'Image Button',
     ...opts
   }
 
-  // Load components
-  loadComponents(editor)
+  // Load blocks and register components
+  loadBlocks(editor, config)
 
-  // Load blocks
-  loadBlocks(editor, options)
+  // Handle block add event to ensure proper selection
+  editor.on('block:add', block => {
+    // Set select property to true for all blocks
+    block.set('select', true)
+  })
+
+  // Handle canvas drop event to ensure proper selection
+  editor.on('canvas:drop', () => {
+    // After a short delay, find the component at the drop position and select it
+    setTimeout(() => {
+      const wrapper = editor.getWrapper()
+      if (!wrapper) return
+
+      // Find the button component at the drop position
+      const component = wrapper
+        .find(`[data-gjs-type="link-button"], [data-gjs-type="image-button"]`)
+        .pop()
+      if (component) {
+        editor.select(component)
+      }
+    }, 100)
+  })
+
+  // Handle component copy/paste to ensure proper styling
+  editor.on('component:clone', (component: Component) => {
+    const type = component.get('type')
+    if (type === 'link-button' || type === 'image-button') {
+      // Ensure cloned button maintains its styling
+      const style = component.getStyle()
+      component.setStyle(style)
+    }
+  })
 }
 
-buttonsPlugin.prototype.name = BUTTONS_PLUGIN_NAME
-
-export default buttonsPlugin
+export default plugin

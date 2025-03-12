@@ -112,6 +112,73 @@ export const analyticsReducer = (
           }
         }
       }
+    case 'RESET_ALL_FETCHING_STATES':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          clickStream: {
+            ...state.analytics.clickStream,
+            isFetching: false
+          },
+          speed_performance: {
+            ...state.analytics.speed_performance,
+            isFetching: false
+          },
+          userBehaviourAnalysis: {
+            ...state.analytics.userBehaviourAnalysis,
+            isFetching: false
+          },
+          userBehaviourAnalysisHoverEngagement: {
+            ...state.analytics.userBehaviourAnalysisHoverEngagement,
+            isFetching: false
+          },
+          userBehaviourAnalysisHeatmap: {
+            ...state.analytics.userBehaviourAnalysisHeatmap,
+            isFetching: false
+          },
+          userBehaviourAnalysisTimeOnPage: {
+            ...state.analytics.userBehaviourAnalysisTimeOnPage,
+            isFetching: false
+          },
+          userBehaviourAnalysisScrollDepth: {
+            ...state.analytics.userBehaviourAnalysisScrollDepth,
+            isFetching: false
+          },
+          dropDownAnalysis: {
+            ...state.analytics.dropDownAnalysis,
+            isFetching: false
+          },
+          reginalMap: {
+            ...state.analytics.reginalMap,
+            isFetching: false
+          },
+          predictive_modeling: {
+            ...state.analytics.predictive_modeling,
+            isFetching: false
+          },
+          top5ReginalMapCountryData: {
+            ...state.analytics.top5ReginalMapCountryData,
+            isFetching: false
+          },
+          dropOffByTrafficType: {
+            ...state.analytics.dropOffByTrafficType,
+            isFetching: false
+          },
+          dropOffByVisitorType: {
+            ...state.analytics.dropOffByVisitorType,
+            isFetching: false
+          },
+          dropOffOverTime: {
+            ...state.analytics.dropOffOverTime,
+            isFetching: false
+          },
+          dropOffPercentage: {
+            ...state.analytics.dropOffPercentage,
+            isFetching: false
+          }
+        }
+      }
     case 'SET_IFRAMES':
       return {
         ...state,
@@ -120,7 +187,7 @@ export const analyticsReducer = (
           iframe_urls: {
             ...state.analytics.iframe_urls,
             heat_map: action.payload.heat_map,
-            countries_regional_map: action.payload.countries_regional_map
+            countries_regional_map: action.payload.countries_regional_map,
           }
         }
       }
@@ -144,12 +211,47 @@ export const analyticsReducer = (
         ...state,
         analytics: {
           ...state.analytics,
+          speed_performance: {
+            ...state.analytics.speed_performance,
+            isFetching: true,
+            filters: {
+              ...state.analytics.speed_performance.filters
+            }
+          },
           dropOffPercentage: {
             ...state.analytics.dropOffPercentage,
             isFetching: true,
             filters: {
               ...state.analytics.dropOffPercentage.filters,
               funnel_id: action.payload.funnel_id
+            }
+          },
+          dropOffOverTime: {
+            ...state.analytics.dropOffOverTime,
+            isFetching: true,
+            filters: {
+              ...state.analytics.dropOffOverTime.filters
+            }
+          },
+          clickStream: {
+            ...state.analytics.clickStream,
+            isFetching: true,
+            filters: {
+              ...state.analytics.clickStream.filters
+            }
+          },
+          dropOffByVisitorType: {
+            ...state.analytics.dropOffByVisitorType,
+            isFetching: true,
+            filters: {
+              ...state.analytics.dropOffByVisitorType.filters
+            }
+          },
+          dropOffByTrafficType: {
+            ...state.analytics.dropOffByTrafficType,
+            isFetching: true,
+            filters: {
+              ...state.analytics.dropOffByTrafficType.filters
             }
           },
           userBehaviourAnalysisHoverEngagement: {
@@ -174,6 +276,27 @@ export const analyticsReducer = (
             filters: {
               ...state.analytics.userBehaviourAnalysisScrollDepth.filters,
               funnel_id: action.payload.funnel_id
+            }
+          },
+          userBehaviourAnalysis: {
+            ...state.analytics.userBehaviourAnalysis,
+            isFetching: true,
+            filters: {
+              ...state.analytics.userBehaviourAnalysis.filters,
+            }
+          },
+          userBehaviourAnalysisTimeOnPage: {
+            ...state.analytics.userBehaviourAnalysisTimeOnPage,
+            isFetching: true,
+            filters: {
+              ...state.analytics.userBehaviourAnalysisTimeOnPage.filters,
+            }
+          },
+          impact_on_user_engagement: {
+            ...state.analytics.impact_on_user_engagement,
+            isFetching: true,
+            filters: {
+              ...state.analytics.impact_on_user_engagement.filters,
             }
           }
         }

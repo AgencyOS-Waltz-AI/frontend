@@ -1,5 +1,4 @@
 'use client'
-import { Loader } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import React, { useEffect, useMemo } from 'react'
 import {
@@ -9,6 +8,8 @@ import {
 } from '@/context/analytics-context/types'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
+import { MainLoader } from '@/components/ui/loading_'
+import { NotFound } from '@/components/ui/not-found'
 
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -78,11 +79,11 @@ const TimeToFirstByteGraph = ({
       <div className='h-[400px] w-full'>
         {isFetching ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <Loader className='animate-spin' />
+            <MainLoader/>
           </div>
         ) : showNoDataMessage ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <p className='text-slate-500'>No data available</p>
+            <NotFound/>
           </div>
         ) : (
           <Chart options={options} series={series} type='area' height='100%' />

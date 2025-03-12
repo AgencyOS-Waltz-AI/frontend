@@ -121,7 +121,12 @@ export const SaasTemplateDark = {
   
   
 
-  <section class="relative pt-16 pb-16 px-4 bg-gray-900">
+  <section class="relative pt-16 pb-16 px-4 bg-gray-900"
+            data-section-name="saas-dark-hero" 
+             data-section-description="SaaS Hero Section"
+             data-is-section="true"
+             data-section-type="saas"
+  >
     <div class="container mx-auto">
       <!-- Desktop Layout -->
       <div class="hidden lg:flex flex-row items-center justify-between">
@@ -195,7 +200,12 @@ export const SaasTemplateDark = {
   
     
   
-  <section class="py-10 bg-black">
+  <section class="py-10 bg-black"
+            data-section-name="saas-dark-partners" 
+            data-section-description="SaaS Partners Section"
+            data-is-section="true"
+            data-section-type="saas"
+  >
     <div class="container mx-auto px-4">
     <div class="w-full h-[1px] bg-gray-200 mb-16"></div>
       <div class="flex flex-wrap justify-center items-center gap-10">
@@ -238,7 +248,12 @@ export const SaasTemplateDark = {
   
  
   
-  <section class="py-20 bg-gray-900">
+  <section class="py-20 bg-gray-900"
+            data-section-name="saas-dark-features" 
+            data-section-description="SaaS Features Section"
+            data-is-section="true"
+            data-section-type="saas"
+  >
     <div class="container mx-auto px-4">
       <div class="text-center mb-16">
         <h2 class="text-4xl font-bold mb-4 text-white">Tailor-made features</h2>
@@ -333,7 +348,13 @@ export const SaasTemplateDark = {
 
 
 
-<section class="py-20 bg-blue-600">
+<section class="py-20 bg-blue-600"
+            data-section-name="saas-dark-testimonials" 
+            data-section-description="SaaS Testimonials Section"
+            data-is-section="true"
+            data-section-type="saas"
+
+>
   <div class="container mx-auto px-4">
     <!-- Section Header -->
     <div class="max-w-2xl mb-20">
@@ -411,7 +432,12 @@ export const SaasTemplateDark = {
   
 
   
-  <section class="py-20 bg-black">
+  <section class="py-20 bg-black"
+        data-section-name="saas-dark-achievements" 
+         data-section-description="SaaS Achievements Section"
+         data-is-section="true"
+         data-section-type="saas"
+  >
     <div class="container mx-auto px-4">
       <!-- Desktop Layout -->
       <div class="hidden lg:flex flex-row items-start justify-between">
@@ -518,7 +544,12 @@ export const SaasTemplateDark = {
   
 
 
-  <section class="relative bg-gray-900">
+  <section class="relative bg-gray-900"
+         data-section-name="saas-dark-mobile-app" 
+         data-section-description="SaaS Mobile App Section"
+         data-is-section="true"
+         data-section-type="saas"
+  >
     <div class="container mx-auto px-4">
       <div class="flex flex-col lg:flex-row items-center justify-between min-h-[600px]">
         <!-- Text Content -->
@@ -582,7 +613,12 @@ export const SaasTemplateDark = {
   
   
   
-  <section class="py-20 bg-blue-600 text-white">
+  <section class="py-20 bg-blue-600 text-white"
+         data-section-name="saas-dark-integrations" 
+         data-section-description="SaaS Integrations Section"
+         data-is-section="true"
+         data-section-type="saas" 
+  >
     <div class="container mx-auto px-4">
       <div class="flex flex-col lg:flex-row items-center justify-between">
         <!-- Left Content -->
@@ -622,7 +658,12 @@ export const SaasTemplateDark = {
   
   
   
-  <footer class="py-12 bg-black relative">
+  <footer class="py-12 bg-black relative"
+        data-section-name="saas-dark-footer" 
+        data-section-description="SaaS Footer Section"
+        data-is-section="true"
+        data-section-type="saas"
+  >
     <div class="container mx-auto px-4">
       <!-- Desktop/Tablet Layout -->
       <div class="hidden md:flex justify-between">
@@ -718,8 +759,7 @@ export const SaasTemplateDark = {
     </div>
   </footer>
 
-    </div>
-
+</body>
 
      
       `,

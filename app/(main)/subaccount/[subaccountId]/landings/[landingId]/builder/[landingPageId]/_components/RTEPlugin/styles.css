@@ -1,0 +1,116 @@
+.gjs-rte-color-picker {
+  position: absolute;
+  z-index: 10;
+  width: 200px;
+  padding: 5px;
+  border-radius: 4px;
+  background-color: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.gjs-rte-color-picker-dark {
+  background-color: #1e1e1e;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.gjs-rte-color-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+}
+
+.gjs-rte-color-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.gjs-rte-color-swatch:hover {
+  transform: scale(1.2);
+}
+
+.gjs-rte-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 5px;
+  min-width: 24px;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.gjs-rte-action:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.gjs-rte-action.active {
+  background-color: rgba(0, 0, 0, 0.15);
+}
+
+.gjs-rte-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 5px;
+  background-color: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.gjs-rte-toolbar-dark {
+  background-color: #2d2d2d;
+  border-color: #3d3d3d;
+}
+
+.gjs-rte-action-group {
+  display: flex;
+  gap: 2px;
+  padding: 0 5px;
+  border-right: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.gjs-rte-action-group:last-child {
+  border-right: none;
+}
+
+.gjs-rte-dropdown {
+  position: relative;
+}
+
+.gjs-rte-dropdown-content {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 120px;
+  padding: 5px 0;
+  margin-top: 2px;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+}
+
+.gjs-rte-dropdown-dark .gjs-rte-dropdown-content {
+  background-color: #2d2d2d;
+  border-color: #3d3d3d;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.gjs-rte-dropdown-item {
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.gjs-rte-dropdown-item:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.gjs-rte-dropdown-dark .gjs-rte-dropdown-item:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}

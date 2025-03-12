@@ -172,6 +172,8 @@ export async function saveLandingPage(
           // console.log('attributes', attributes)
           const isWhoopGoSection =
             attributes['data-section-name']?.startsWith('whoopgo-')
+            const isSaasGoSection =
+            attributes['data-section-name']?.startsWith('saas-') 
           const position = parseInt(
             attributes['data-section-position'] || '0',
             10
@@ -181,7 +183,7 @@ export async function saveLandingPage(
           const sectionId = attributes?.['data-section-id'] || uuid()
           let sectionName, sectionDescription, tagName
 
-          if (isWhoopGoSection) {
+          if (isWhoopGoSection || isSaasGoSection) {
             // Preserve WhoopGo section names and descriptions
             sectionName = attributes['data-section-name']
             sectionDescription =

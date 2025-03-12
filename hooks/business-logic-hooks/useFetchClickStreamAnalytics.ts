@@ -167,6 +167,9 @@ const useFetchClickStreamAnalytics = () => {
         }
       })
     }
+    analyticsDispatch({
+      type: 'RESET_ALL_FETCHING_STATES'
+    })
   }
 
   useEffect(() => {

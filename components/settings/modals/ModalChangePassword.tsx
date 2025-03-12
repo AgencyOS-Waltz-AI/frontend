@@ -16,7 +16,10 @@ const CHECK_MESSAGES = [
     key: 'isMinMaxLength',
     message: 'Must contain at least 8 characters'
   },
-  { key: 'hasUppercase', message: 'One uppercase letter and lowercase letter' },
+  {
+    key: 'hasUppercase',
+    message: 'One uppercase letter and lowercase letter'
+  },
   {
     key: 'hasSpecialChar',
     message: 'Including a number and a special character'
@@ -47,7 +50,6 @@ const inputFields = [
 const ModalChangePassword = ({ onClose }: IModalChangePassword) => {
   const { register, onSubmit, passwordChecks, errors } = useChangePasswordForm()
   const { toast } = useToast()
-
   const [isLoading, setIsLoading] = useState(false)
 
   const handleSubmit = onSubmit(async data => {
@@ -72,8 +74,9 @@ const ModalChangePassword = ({ onClose }: IModalChangePassword) => {
 
   const allChecksPass =
     Object.values(passwordChecks.newPassword1).every(Boolean) &&
-    Object.values(passwordChecks.newPassword2).every(Boolean) &&
-    passwordChecks.arePasswordsMatching
+    !errors.oldPassword &&
+    passwordChecks.arePasswordsMatching &&
+    Object.keys(errors).length === 0
 
   const PasswordCheckItem = ({
     condition,
@@ -110,9 +113,7 @@ const ModalChangePassword = ({ onClose }: IModalChangePassword) => {
               error={
                 name === 'oldPassword'
                   ? errors.oldPassword?.message
-                  : name === 'newPassword2' &&
-                      typeof errors.newPassword2?.message === 'string' &&
-                      errors.newPassword2?.message.includes('match')
+                  : name === 'newPassword2'
                     ? errors.newPassword2?.message
                     : ''
               }
@@ -128,9 +129,6 @@ const ModalChangePassword = ({ onClose }: IModalChangePassword) => {
               condition={
                 passwordChecks.newPassword1[
                   key as keyof typeof passwordChecks.newPassword1
-                ] &&
-                passwordChecks.newPassword2[
-                  key as keyof typeof passwordChecks.newPassword2
                 ]
               }
               message={message}
@@ -144,9 +142,7 @@ const ModalChangePassword = ({ onClose }: IModalChangePassword) => {
             variant='plainBlue'
             className='w-full max-w-[110px]'
             size='plain'
-            disabled={
-              Object.keys(errors).length > 0 || !allChecksPass || isLoading
-            }
+            disabled={!allChecksPass || isLoading}
           >
             Confirm
           </Button>

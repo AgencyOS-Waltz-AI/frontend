@@ -6,18 +6,18 @@ import HeatmapGraph from '@/components/analytics/user-behaviour/HeatmapGraph'
 import HoverEngagementGraph from '@/components/analytics/user-behaviour/HoverEngagementGraph'
 import ScrollDepthGraph from '@/components/analytics/user-behaviour/ScrollDepthGraph'
 import TimeOnPageGraph from '@/components/analytics/user-behaviour/TimeOnPageGraph'
+import { EmptyLandingPage } from '@/components/ui/EmptyLandingPage'
+import { MainLoader } from '@/components/ui/loading_'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { formatDateWiseData } from '@/context/analytics-context/types'
+import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
 import useFetchUserBehaviourAnalytics from '@/hooks/business-logic-hooks/useFetchUserBehaviourAnalytics'
-// import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
-// import { userBehaviourPredictionData } from '@/utils/constants'
 import { ApexOptions } from 'apexcharts'
-import { Loader } from 'lucide-react'
 import React from 'react'
 
 const AnalyticsUserBehaviourDetailPage = () => {
   const { analyticsState } = useAnalytics()
-
+  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
   const { landingPages, selectedLandingPageId, analytics } = analyticsState
   const {
     userBehaviourAnalysisScrollDepth,
@@ -30,7 +30,7 @@ const AnalyticsUserBehaviourDetailPage = () => {
     handleSelectedlandingPageIdChange,
     fetchMoreLandings,
     totalLandings,
-    isFetchingLandingPages
+    isFetchingLandingPages,
   } = useFetchUserBehaviourAnalytics()
   const scrollDepthChartData = {
     series: [
@@ -145,9 +145,11 @@ const AnalyticsUserBehaviourDetailPage = () => {
           totalLandings={totalLandings}
           isFetchingLandingPages={isFetchingLandingPages}
         />
-        <h1 className='my-3 text-center text-lg font-bold'>
-          No Landing pages Avalaible for tracking Analytics
-        </h1>
+        <EmptyLandingPage
+          isCreateLandingModalOpen={isCreateLandingModalOpen}
+          handleOpenModal={handleOpenModal}
+          handleCreateLandingPage={handleCreateLandingPage}
+        />
       </div>
     )
   }
@@ -173,8 +175,7 @@ const AnalyticsUserBehaviourDetailPage = () => {
 
       {landingPages.isFetching ? (
         <div className='my-8 text-center'>
-          {' '}
-          <Loader className='mx-auto animate-spin' />
+          <MainLoader/>
         </div>
       ) : (
         <div className='mx-5'>

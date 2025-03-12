@@ -12,9 +12,10 @@ import {
   getDropOffOverTime,
   getUserBehaviourHoverEngagement,
   getDropOffPercentage
-} from '@/lib/services'
+} from '@/lib/client-services'
 import { createClient } from '@/utils/supabase/client'
 import { useCallback, useEffect, useState } from 'react'
+import { device_type } from '@/context/analytics-context/types'
 
 const useFetchDropOffAnalytics = () => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
@@ -22,6 +23,14 @@ const useFetchDropOffAnalytics = () => {
   const supabase = createClient()
   const [hasMore, setHasMore] = useState(true)
   const [isloadMore, setIsloadMore] = useState(false)
+  const [apiCompletion, setApiCompletion] = useState({
+    trafficType: false,
+    visitorType: false,
+    dropOffOverTime: false,
+    hoverEngagement: false,
+    clickStream: false,
+    dropOffPercentage: false,
+  });
 
   const selectedLandingPage = landingPages.pages.find(
     landingpage => landingpage.landingPageId === selectedLandingPageId
@@ -189,6 +198,10 @@ const useFetchDropOffAnalytics = () => {
         }
       })
     }
+    setApiCompletion(prev => ({ ...prev, trafficType: true }));
+    // analyticsDispatch({
+    //   type: 'RESET_ALL_FETCHING_STATES'
+    // })
   }
   async function fetchDropOffAnalysisByVisitorType() {
     const response = await getDropOffAnalysisByVisitorType({
@@ -214,6 +227,10 @@ const useFetchDropOffAnalytics = () => {
         }
       })
     }
+    setApiCompletion(prev => ({ ...prev, visitorType: true }));
+    // analyticsDispatch({
+    //   type: 'RESET_ALL_FETCHING_STATES'
+    // })
   }
 
   async function fetchDropOffOverTime() {
@@ -221,8 +238,8 @@ const useFetchDropOffAnalytics = () => {
       site_id: selectedLandingPage?.siteId || -1,
       period: analyticsState.analytics.dropOffOverTime.filters.period,
       device_type:
-        analyticsState.analytics.dropOffOverTime.filters.device_type ||
-        'desktop',
+      (analyticsState.analytics.dropOffOverTime.filters.device_type ??
+        'desktop') as device_type,
       traffic_source:
         analyticsState.analytics.dropOffOverTime.filters.traffic_source,
       user_segment:
@@ -241,6 +258,10 @@ const useFetchDropOffAnalytics = () => {
         payload: null
       })
     }
+    setApiCompletion(prev => ({ ...prev, dropOffOverTime: true }));
+    // analyticsDispatch({
+    //   type: 'RESET_ALL_FETCHING_STATES'
+    // })
   }
   const fetchAllAnalytics = useCallback(async () => {
     if (selectedLandingPage) {
@@ -279,6 +300,10 @@ const useFetchDropOffAnalytics = () => {
         }
       })
     }
+    setApiCompletion(prev => ({ ...prev, hoverEngagement: true }));
+    // analyticsDispatch({
+    //   type: 'RESET_ALL_FETCHING_STATES'
+    // })
   }
 
   async function fetchClickStreamData() {
@@ -316,6 +341,10 @@ const useFetchDropOffAnalytics = () => {
         }
       })
     }
+    setApiCompletion(prev => ({ ...prev, clickStream: true }));
+    // analyticsDispatch({
+    //   type: 'RESET_ALL_FETCHING_STATES'
+    // })
   }
 
   async function fetchDropOffPercentage() {
@@ -352,6 +381,10 @@ const useFetchDropOffAnalytics = () => {
         payload: []
       })
     }
+    setApiCompletion(prev => ({ ...prev, dropOffPercentage: true }));
+    // analyticsDispatch({
+    //   type: 'RESET_ALL_FETCHING_STATES'
+    // })
   }
 
   useEffect(() => {
@@ -374,7 +407,7 @@ const useFetchDropOffAnalytics = () => {
     if (selectedLandingPageId) {
       fetchClickStreamData()
     }
-  }, [selectedLandingPageId])
+  }, [analytics.clickStream.filters, selectedLandingPageId])
 
   // useEffect(() => {
   //   if (selectedLandingPageId) {
@@ -408,6 +441,28 @@ const useFetchDropOffAnalytics = () => {
       fetchDropOffPercentage()
     }
   }, [analytics.dropOffPercentage.filters])
+
+  useEffect(() => {
+    if (
+      apiCompletion.dropOffOverTime &&
+      apiCompletion.dropOffPercentage &&
+      apiCompletion.visitorType &&
+      apiCompletion.trafficType &&
+      apiCompletion.hoverEngagement &&
+      apiCompletion.clickStream
+    ) {
+      analyticsDispatch({ type: 'RESET_ALL_FETCHING_STATES' });
+  
+      setApiCompletion({
+        trafficType: false,
+        visitorType: false,
+        dropOffOverTime: false,
+        hoverEngagement: false,
+        clickStream: false,
+        dropOffPercentage: false,
+      });
+    }
+  }, [apiCompletion]);
 
   return {
     handleSelectedlandingPageIdChange,

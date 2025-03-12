@@ -10,6 +10,8 @@ import { PasswordValidation } from '@/components/shared/PasswordValidation/Passw
 import React, { useEffect } from 'react'
 import { checkInvitation, signup } from '@/app/(main)/agency/(auth)/actions'
 import { convertToFormData } from '@/utils/formDataConverter'
+import { decryptEmail } from '@/utils/encryption'
+import { useSearchParams } from 'next/navigation'
 
 interface ISignupFormFirstProps {
   moveToSecondStep: (data: FieldValues) => void
@@ -18,7 +20,9 @@ interface ISignupFormFirstProps {
 export default function SignupFormFirst({
   moveToSecondStep
 }: ISignupFormFirstProps) {
-  const { isLoading, register, errors, checkEmailExistence, watch, setError } =
+  const searchParams = useSearchParams()
+  const encryptedEmailParam = searchParams.get('user')
+  const { isLoading, register, errors, checkEmailExistence, watch, setError, setValue } =
     useSignupFormFirstStep()
 
   const password = watch('password')
@@ -42,6 +46,22 @@ export default function SignupFormFirst({
       }
     }
   }, [password, confirmPassword, setError])
+
+  useEffect(() => {
+    if (encryptedEmailParam) {
+      try {
+        const encryptedData = JSON.parse(decodeURIComponent(encryptedEmailParam))
+        const decryptedEmail = decryptEmail(encryptedData)
+        // Set the email field and disable it
+        setValue('email', decryptedEmail, { 
+          shouldValidate: true,
+          shouldDirty: true 
+        })
+      } catch (error) {
+        console.error('Error decrypting email:', error)
+      }
+    }
+  }, [encryptedEmailParam, setValue])
 
   const validations = {
     minLength: password?.length >= 8,
@@ -108,7 +128,8 @@ export default function SignupFormFirst({
           icon={Mail}
           {...register('email')}
           error={errors.email?.message}
-          disabled={isLoading}
+          // disabled={isLoading}
+          disabled={isLoading || !!encryptedEmailParam}
         />
         <FormInput
           type='password'

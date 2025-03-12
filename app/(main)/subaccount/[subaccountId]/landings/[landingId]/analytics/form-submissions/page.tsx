@@ -6,13 +6,15 @@ import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchlandings from '@/hooks/business-logic-hooks/useFetchlandings'
 import { getFormSubmissions } from '@/lib/queries'
 import { FormSubmission } from '@prisma/client'
-import { Loader } from 'lucide-react'
 import { useEffect, useState } from 'react'
-// import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 import FormSubmissionTable from './_components/formSubmissiontable'
+import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
+import { EmptyLandingPage } from '@/components/ui/EmptyLandingPage'
+import { MainLoader } from '@/components/ui/loading_'
 
 const FormSubmissions = () => {
-  const { analyticsState } = useAnalytics()
+  const { analyticsState, analyticsDispatch } = useAnalytics()
+  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
   const { landingPages, selectedLandingPageId } = analyticsState
 
   const [isFetching, setIsFetching] = useState(true)
@@ -32,8 +34,14 @@ const FormSubmissions = () => {
         }
       })
       setSubmissons(formattedResponse)
+      analyticsDispatch({
+        type: 'RESET_ALL_FETCHING_STATES'
+      })
     }
     setIsFetching(false)
+    analyticsDispatch({
+      type: 'RESET_ALL_FETCHING_STATES'
+    })
   }
 
   useEffect(() => {
@@ -62,9 +70,11 @@ const FormSubmissions = () => {
           totalLandings={totalLandings}
           isFetchingLandingPages={isFetchingLandingPages}
         />
-        <h1 className='my-3 text-center text-lg font-bold'>
-          No Landing pages Avalaible for tracking Form Submissions
-        </h1>
+        <EmptyLandingPage
+          isCreateLandingModalOpen={isCreateLandingModalOpen}
+          handleOpenModal={handleOpenModal}
+          handleCreateLandingPage={handleCreateLandingPage}
+        />
       </div>
     )
   }
@@ -85,8 +95,7 @@ const FormSubmissions = () => {
 
       {landingPages.isFetching || isFetching ? (
         <div className='my-8 text-center'>
-          {' '}
-          <Loader className='mx-auto animate-spin' />
+          <MainLoader/>
         </div>
       ) : (
         <div className='my-4 max-w-max'>

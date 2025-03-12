@@ -3,11 +3,14 @@ import Button from '@/components/ui/Button'
 import FormError from '@/components/ui/Forms/FormError'
 import FormInput from '@/components/ui/Forms/FormInput'
 import FormSelect from '@/components/ui/Forms/FormSelect'
+import FormTextArea from '@/components/ui/Forms/FormTextArea'
 import Label from '@/components/ui/Label'
+import { useSettings } from '@/context/settings-context/SettingsContext'
 import { useContactUsForm } from '@/hooks/forms/useContactUsForm'
 import { useToast } from '@/hooks/use-toast'
 import { countriesList, employeesOptions } from '@/utils/constants'
 import { Mail } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { Control, Controller, FieldValues } from 'react-hook-form'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
@@ -20,10 +23,15 @@ interface IModalContactUs {
 const ModalContactUs = ({ planName, onClose }: IModalContactUs) => {
   const { toast } = useToast()
 
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
+
+  const { settingsState } = useSettings()
+  const { userId } = settingsState.user.data
+
   const onSuccess = () => {
     toast({
       variant: 'default',
-      description: 'Confirmation email sent to your email address.',
+      description: 'Thank you! We will get back to you soon.',
       duration: 5000
     })
     onClose()
@@ -38,17 +46,31 @@ const ModalContactUs = ({ planName, onClose }: IModalContactUs) => {
   }
 
   const { register, handleSubmit, onSubmit, control, errors, isLoading } =
-    useContactUsForm(onSuccess, onError)
+    useContactUsForm(userId, onSuccess, onError)
 
   const countryOptions = Object.entries(countriesList).map(([code, name]) => ({
     value: code,
     text: name
   }))
 
+  useEffect(() => {
+    const container = scrollContainerRef.current
+    if (container) {
+      if (container.scrollHeight > container.clientHeight) {
+        container.style.paddingRight = '16px'
+      } else {
+        container.style.paddingRight = '0'
+      }
+    }
+  }, [errors])
+
   return (
     <Modal onClose={onClose} title={`Contact us about Waltz AI ${planName}`}>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className='flex max-h-[70vh] flex-col gap-6 overflow-y-auto'>
+        <div
+          ref={scrollContainerRef}
+          className='modal-scrollbar flex max-h-[70vh] flex-col gap-6 overflow-y-auto'
+        >
           <FormInput
             placeholder={'johndoe@waltz-ai.com'}
             label={'Email'}
@@ -106,6 +128,7 @@ const ModalContactUs = ({ planName, onClose }: IModalContactUs) => {
                   country={'us'}
                   value={field.value}
                   inputClass='!w-full !border-none !py-[22px]  !rounded-lg'
+                  placeholder='000-00-00'
                   buttonClass='
                     !bg-transparent 
                     [&>div]:hover:bg-transparent
@@ -181,6 +204,18 @@ const ModalContactUs = ({ planName, onClose }: IModalContactUs) => {
             className='w-full'
             labelClassName='font-normal text-grey-900 mb-1'
             error={errors['roleInCompany']?.message}
+            disabled={isLoading}
+          />
+          <FormTextArea
+            placeholder='Message'
+            label='Your message'
+            {...register('message')}
+            id='modal-contactUs-message-textarea'
+            variant='plain'
+            className='h-[100px] resize-none'
+            labelClassName='font-normal text-grey-900 mb-1 text-left'
+            wrapperClassName='w-full'
+            error={errors.message?.message}
             disabled={isLoading}
           />
         </div>

@@ -3,11 +3,14 @@ import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
 import AnalyticsMap from '@/components/analytics/AnalyticsMap'
+import { EmptyLandingPage } from '@/components/ui/EmptyLandingPage'
+import { MainLoader } from '@/components/ui/loading_'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
+import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
 import useFetchRegionalMaps from '@/hooks/business-logic-hooks/useFetchRegionalmaps'
 // import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 // import { speedPerformancePredictionData } from '@/utils/constants'
-import { Loader } from 'lucide-react'
+
 import React from 'react'
 
 const AnalyticsHeatMapsDetailPage = () => {
@@ -19,7 +22,7 @@ const AnalyticsHeatMapsDetailPage = () => {
     totalLandings,
     isFetchingLandingPages
   } = useFetchRegionalMaps()
-
+  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
   const { landingPages, selectedLandingPageId, analytics } = analyticsState
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
@@ -35,9 +38,11 @@ const AnalyticsHeatMapsDetailPage = () => {
           totalLandings={totalLandings}
           isFetchingLandingPages={isFetchingLandingPages}
         />
-        <h1 className='my-3 text-center text-lg font-bold'>
-          No Landing pages Avalaible for tracking Analytics
-        </h1>
+        <EmptyLandingPage
+          isCreateLandingModalOpen={isCreateLandingModalOpen}
+          handleOpenModal={handleOpenModal}
+          handleCreateLandingPage={handleCreateLandingPage}
+        />
       </div>
     )
   }
@@ -60,8 +65,7 @@ const AnalyticsHeatMapsDetailPage = () => {
 
       {landingPages.isFetching ? (
         <div className='my-8 text-center'>
-          {' '}
-          <Loader className='mx-auto animate-spin' />
+          <MainLoader/>
         </div>
       ) : (
         <div className='flex flex-col gap-6 p-4 px-8'>

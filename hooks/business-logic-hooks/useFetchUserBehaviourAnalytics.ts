@@ -1,12 +1,13 @@
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { fetchAnalytics, getAllLandings } from '@/lib/queries'
+import { getAllLandings } from '@/lib/queries'
 import {
   getUserBehaviourAnalysis,
   getUserBehaviourHeatmap,
   getUserBehaviourHoverEngagement,
   getUserBehaviourTimeOnPage,
   getUserBehaviourScrollDepth
-} from '@/lib/services'
+} from '@/lib/client-services'
+import { fetchAnalytics  } from '@/lib/queries'
 import { createClient } from '@/utils/supabase/client'
 // import { elements } from 'chart.js'
 import { useCallback, useEffect, useState } from 'react'
@@ -17,6 +18,13 @@ const useFetchUserBehaviourAnalytics = () => {
   const supabase = createClient()
   const [hasMore, setHasMore] = useState(true)
   const [isloadMore, setIsloadMore] = useState(false)
+  const [apiCompletion, setApiCompletion] = useState({
+    analysis: false,
+    hoverEngagement: false,
+    heatmap: false,
+    timeOnPage: false,
+    scrollDepth: false
+  });
 
   const selectedLandingPage = landingPages.pages.find(
     landingpage => landingpage.landingPageId === selectedLandingPageId
@@ -155,6 +163,7 @@ const useFetchUserBehaviourAnalytics = () => {
         payload: []
       })
     }
+    setApiCompletion(prev => ({ ...prev, analysis: true }));
   }
 
   async function fetchUserBehaviourHoverEngagement() {
@@ -177,6 +186,7 @@ const useFetchUserBehaviourAnalytics = () => {
         }
       })
     }
+    setApiCompletion(prev => ({ ...prev, hoverEngagement: true }));
   }
 
   async function fetchUserBehaviourHeatmap() {
@@ -199,6 +209,7 @@ const useFetchUserBehaviourAnalytics = () => {
         }
       })
     }
+    setApiCompletion(prev => ({ ...prev, heatmap: true }));
   }
   async function fetchUserBehaviourTimeOnPage() {
     const response5 = await getUserBehaviourTimeOnPage({
@@ -216,6 +227,7 @@ const useFetchUserBehaviourAnalytics = () => {
         payload: []
       })
     }
+    setApiCompletion(prev => ({ ...prev, timeOnPage: true }));
   }
 
   async function fetchUserBehaviourScrollDepth() {
@@ -241,6 +253,7 @@ const useFetchUserBehaviourAnalytics = () => {
         payload: { cumulative_data: {}, daily_data: {} }
       })
     }
+    setApiCompletion(prev => ({ ...prev, scrollDepth: true }));
   }
   const fetchAllAnalytics = useCallback(async () => {
     if (selectedLandingPage) {
@@ -304,6 +317,26 @@ const useFetchUserBehaviourAnalytics = () => {
       fetchUserBehaviourScrollDepth()
     }
   }, [analytics.userBehaviourAnalysisScrollDepth.filters])
+
+  useEffect(() => {
+    if (
+      apiCompletion.analysis &&
+      apiCompletion.hoverEngagement &&
+      apiCompletion.heatmap &&
+      apiCompletion.timeOnPage &&
+      apiCompletion.scrollDepth
+    ) {
+      analyticsDispatch({ type: 'RESET_ALL_FETCHING_STATES' });
+  
+      setApiCompletion({
+        analysis: false,
+        hoverEngagement: false,
+        heatmap: false,
+        timeOnPage: false,
+        scrollDepth: false
+      });
+    }
+  }, [apiCompletion]);
 
   return {
     handleSelectedlandingPageIdChange,

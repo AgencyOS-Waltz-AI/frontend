@@ -4,12 +4,14 @@ export const simpleTemplate = {
   category: 'Templates',
   content: `
 
+     <body id="simple-template">
 
-
-   <div id="simple-template" >
-   
-
-    <header class="py-4 px-8 bg-white relative" >
+    <header class="py-4 px-8 bg-white relative" 
+              data-section-name="saas-header"
+              data-section-description="Header Section"
+              data-is-section="true"
+              data-section-type="saas"
+    >
   <div class="max-w-screen-xl mx-auto flex justify-between items-center">
     <!-- Logo -->
     <div class="pr-8 w-[200px]">
@@ -118,15 +120,12 @@ export const simpleTemplate = {
   </div>
 </header>
 
-
-
-
-
-
-            
-
-
-  <section class="py-24 px-8">
+  <section class="py-24 px-8"
+              data-section-name="saas-hero"
+               data-section-description="Hero Section"
+               data-is-section="true"
+               data-section-type="saas"
+  >
   <div class="max-w-screen-xl mx-auto flex flex-wrap lg:flex-nowrap gap-16 items-center">
     <div class="w-full lg:w-1/2">
     
@@ -156,7 +155,12 @@ export const simpleTemplate = {
 
 
      
-  <section class="py-24 px-8 bg-gray-100">
+  <section class="py-24 px-8 bg-gray-100"
+               data-section-name="saas-features"
+               data-section-description="Features Section"
+               data-is-section="true"
+               data-section-type="saas"
+  >
   <div class="max-w-screen-xl mx-auto">
     <h2 class="text-5xl font-bold text-[#1F2937] mb-16">Discover the key features</h2>
     
@@ -235,7 +239,12 @@ export const simpleTemplate = {
 
 
 
-<section class="py-24 px-8">
+<section class="py-24 px-8"
+               data-section-name="saas-companies"
+               data-section-description="Companies Section"
+               data-is-section="true"
+               data-section-type="saas"
+>
   <div class="max-w-screen-xl mx-auto text-center">
     <h2 class="text-4xl md:text-5xl font-bold text-[#1F2937] mb-4 max-w-[800px] mx-auto">
       Over 50,000 people & companies use Waltz AI
@@ -271,7 +280,12 @@ export const simpleTemplate = {
 
 
 
-<section class="cta flex flex-wrap justify-between text-white">
+<section class="cta flex flex-wrap justify-between text-white"
+               data-section-name="saas-cta"
+               data-section-description="CTA Section"
+               data-is-section="true"
+               data-section-type="saas"
+>
   <!-- CTA Content -->
   <div class="cta-content bg-orange-500 p-16 flex-1 min-w-[500px]">
     <h2 class="cta-title text-4xl font-bold leading-tight mb-6">Get started with Waltz AI today.</h2>
@@ -294,7 +308,12 @@ export const simpleTemplate = {
 
 
 
-<section class="testimonials py-24 bg-white text-center relative">
+<section class="testimonials py-24 bg-white text-center relative"
+              data-section-name="saas-testimonials"
+               data-section-description="Testimonials Section"
+               data-is-section="true"
+               data-section-type="saas"
+>
   <!-- Blockquote Icon -->
   <div class="mb-8">
     <svg width="42" height="30" viewBox="0 0 42 30" fill="none" xmlns="http://www.w3.org/2000/svg" class="mx-auto">
@@ -348,7 +367,12 @@ export const simpleTemplate = {
 
 
 
-<section class="py-24 px-8 bg-gray-100">
+<section class="py-24 px-8 bg-gray-100"
+               data-section-name="saas-pricing-1"
+               data-section-description="Pricing Section 1"
+               data-is-section="true"
+               data-section-type="saas"
+>
   <div class="max-w-6xl mx-auto">
     <!-- Header -->
     <h2 class="text-4xl font-bold text-gray-900 mb-16">
@@ -507,7 +531,12 @@ export const simpleTemplate = {
   </div>
 </section>
 
-<section class="faq py-24 px-8 max-w-6xl mx-auto">
+<section class="faq py-24 px-8 max-w-6xl mx-auto"
+               data-section-name="saas-faq"
+               data-section-description="FAQ Section"
+               data-is-section="true"
+               data-section-type="saas"
+>
   <div class="faq-header mb-12">
     <h2 class="faq-title text-4xl font-bold text-gray-900 mb-4">
       Frequently Asked Questions
@@ -576,7 +605,12 @@ export const simpleTemplate = {
 
 
 
-<section class="waitlist py-8 px-4 max-w-6xl mx-auto">
+<section class="waitlist py-8 px-4 max-w-6xl mx-auto"
+               data-section-name="saas-waitlist"
+               data-section-description="Waitlist Section"
+               data-is-section="true"
+               data-section-type="saas"
+>
   <div class="waitlist-card bg-orange-500 rounded-[32px] p-8 md:p-16 flex flex-col md:flex-row items-center relative overflow-hidden">
     <!-- Mobile Design (visible only on small screens) -->
     <div class="w-full md:hidden text-center text-white">
@@ -618,7 +652,12 @@ export const simpleTemplate = {
 
 
 
-<footer class="bg-black text-white py-10 lg:py-15 md:py-16 sm:py-12 px-8">
+<footer class="bg-black text-white py-10 lg:py-15 md:py-16 sm:py-12 px-8"
+        data-section-name="saas-footer"
+        data-section-description="Footer Section"
+        data-is-section="true"
+        data-section-type="saas"
+>
   <!-- Desktop Layout (lg screens) -->
   <div class="hidden lg:block max-w-7xl mx-auto">
     <!-- Main Footer Content -->
@@ -786,11 +825,10 @@ export const simpleTemplate = {
         </a>
       </div>
     </div>
-    
-    
   </div>
 </footer>
-</div>
+</body>
+
 <script>
 console.log('Script loaded');
 document.addEventListener('DOMContentLoaded', function() {
