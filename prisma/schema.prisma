@@ -24,6 +24,7 @@ model AgencyUser {
   Permissions        Permissions[]
   SystemLog          SystemLog[]
   Ticket             Ticket[]
+  Asset              Asset[]
 
   @@index([userId])
 }
@@ -85,6 +86,8 @@ model Agency {
   id               String                @id @default(uuid())
   connectAccountId String?               @default("")
   customerId       String                @default("")
+  s3BucketName     String                @default("")
+  cloudfrontUrl    String                @default("")
   name             String
   agencyLogo       String
   companyEmail     String
@@ -123,7 +126,6 @@ model SubAccount {
   state            String
   country          String
   agencyId         String
-  Asset            Asset[]
   Automation       Automation[]
   Contact          Contact[]
   Landings         Landing[]
@@ -498,18 +500,15 @@ model Campaign {
 
 model Asset {
   assetId           String     @id @default(uuid())
-  fileName          String
-  filePath          String     @unique
-  supbaseS3ProxyURL String?
-  status            Boolean
+  s3filePath        String     @unique
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
   deletedAt         DateTime?
-  subAccountId      String
+  agencyUserId      String
   mediaType         String?
-  Subaccount        SubAccount @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
+  agencyUser        AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
 
-  @@index([subAccountId])
+  @@index([agencyUserId])
 }
 
 model Invitation {
