@@ -24,6 +24,9 @@ model AgencyUser {
   Permissions        Permissions[]
   SystemLog          SystemLog[]
   Ticket             Ticket[]
+  EmailCampaignTags  EmailCampaignTag[]
+  EmailCampaigns     EmailCampaign[]
+  FormSubmissions    FormSubmission[]
   Asset              Asset[]
 
   @@index([userId])
@@ -134,23 +137,47 @@ model SubAccount {
   Pipeline         Pipeline[]
   Agency           Agency                    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
   SidebarOption    SubAccountSidebarOption[]
-  Tags             Tag[]
   Trigger          Trigger[]
 
   @@index([agencyId])
 }
 
-model Tag {
+model EmailCampaignTag {
   id           String     @id @default(uuid())
   name         String
   color        String
+  subject      String
+  content      String
+  ccEmail      String?
+  status       String     @default("draft")
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
-  subAccountId String
-  SubAccount   SubAccount @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
-  Ticket       Ticket[]   @relation("TagToTicket")
+  sent         Boolean
+  scheduled    Boolean
+  sentAt       DateTime?
+  scheduledFor DateTime?
+  agencyUserId String?
+  AgencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  Ticket       Ticket[]   @relation("EmailCampaignTagToTicket")
+  EmailCampaign   EmailCampaign[]
+  FormSubmissions FormSubmission[]
 
-  @@index([subAccountId])
+  @@index([agencyUserId])
+}
+
+model EmailCampaign {
+  id               String           @id @default(uuid())
+  name             String
+  description      String
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  agencyUserId     String
+  AgencyUser       AgencyUser       @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  EmailCampaignTag EmailCampaignTag @relation(fields: [emailCampaignTagId], references: [id])
+  emailCampaignTagId            String
+
+  @@index([agencyUserId])
+  @@index([emailCampaignTagId])
 }
 
 model Pipeline {
@@ -192,7 +219,7 @@ model Ticket {
   assignedAgencyUser   AgencyUser? @relation(fields: [assignedAgencyUserId], references: [userId], onDelete: Cascade)
   Customer             Contact?    @relation(fields: [customerId], references: [id])
   Lane                 Lane        @relation(fields: [laneId], references: [id], onDelete: Cascade)
-  Tag                  Tag[]       @relation("TagToTicket")
+  EmailCampaignTag     EmailCampaignTag[]       @relation("EmailCampaignTagToTicket")
 
   @@index([laneId])
   @@index([customerId])
@@ -465,6 +492,7 @@ model Section {
   Page                Page             @relation(fields: [pageId], references: [pageId])
 }
 
+// Each form submission is acting as a lead
 model FormSubmission {
   formSubmissionId String      @id @default(uuid())
   pageId           String
@@ -478,9 +506,20 @@ model FormSubmission {
   landingPageId    String
   typeOf           FormType    @default(Contact_Us)
   formName         String?
+  source           String?
+  converted        Boolean     @default(false)
+  completedNoConversion Boolean @default(false)
+  agencyUserId     String      // Added field
+  agencyUser       AgencyUser  @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
   LandingPage      LandingPage @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
   Page             Page        @relation(fields: [pageId], references: [pageId], onDelete: Cascade)
-  Section          Section     @relation("SectionToFormSubmission", fields: [sectionId], references: [sectionId], onDelete: Cascade)
+  Section          Section     @relation("SectionToFormSubmission", fields: [sectionId], references: [sectionId], onDelete: Cascade)   
+  emailCampaignTags EmailCampaignTag[] // Changed to array without relation name
+
+  @@index([agencyUserId])
+  @@index([landingPageId])
+  @@index([pageId])
+  @@index([sectionId])
 }
 
 model Campaign {
@@ -663,6 +702,7 @@ enum FormType {
   Contact_Us
   Other
   Contact
+  Lead
 }
 
 enum SubscriptionStatus {
