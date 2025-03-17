@@ -26,7 +26,8 @@ model AgencyUser {
   Ticket             Ticket[]
   EmailCampaignTags  EmailCampaignTag[]
   EmailCampaigns     EmailCampaign[]
-  FormSubmissions    FormSubmission[]
+  EmailTemplate      EmailTemplate[]      
+  Leads              Leads[]              @relation("AgencyUserToLeads")  
   Asset              Asset[]
 
   @@index([userId])
@@ -111,6 +112,7 @@ model Agency {
   SubAccount       SubAccount[]
   SubscriptionPlan SubscriptionPlan?
   users            User[]
+  EmailCampaignTags  EmailCampaignTag[]
 }
 
 model SubAccount {
@@ -143,39 +145,84 @@ model SubAccount {
 }
 
 model EmailCampaignTag {
-  id           String     @id @default(uuid())
-  name         String
-  color        String
-  subject      String
-  content      String
-  ccEmail      String?
-  status       String     @default("draft")
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  sent         Boolean
-  scheduled    Boolean
-  sentAt       DateTime?
-  scheduledFor DateTime?
-  agencyUserId String?
-  AgencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
-  Ticket       Ticket[]   @relation("EmailCampaignTagToTicket")
-  EmailCampaign   EmailCampaign[]
-  FormSubmissions FormSubmission[]
+  id              String           @id @default(uuid())
+  name            String
+  description     String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  Agency          Agency?     @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  EmailCampaigns  EmailCampaign[]
+  tagAndLeads     TagAndLeads[] @relation("EmailCampaignTagToTagAndLeads")  
+  agencyUserId    String?
+  agencyId        String?
+  AgencyUser      AgencyUser?     @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+
+  @@index([agencyUserId])
+  @@index([agencyId])
+}
+
+model TagAndLeads {
+  id               String @id @default(uuid())
+  sectionId        String
+  pageId           String
+  lpSource         String @default("")
+  formData         Json
+  variableValues   Json?
+  landingPageId    String
+  leadId           String
+  emailCampaignTagId String
+
+  emailCampaignTag EmailCampaignTag @relation("EmailCampaignTagToTagAndLeads", fields: [emailCampaignTagId], references: [id], onDelete: Cascade)  
+  lead             Leads            @relation("LeadToTagAndLeads", fields: [leadId], references: [LeadsId], onDelete: Cascade)
+  LandingPage      LandingPage      @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
+  Page             Page             @relation(fields: [pageId], references: [pageId], onDelete: Cascade)
+  Section          Section          @relation("SectionToTagAndLeads", fields: [sectionId], references: [sectionId], onDelete: Cascade)   
+
+  @@index([landingPageId])
+  @@index([pageId])
+  @@index([sectionId])
+  @@index([leadId])
+  @@index([emailCampaignTagId])
+}
+
+model EmailTemplate {
+  id          String         @id @default(uuid())
+  name        String
+  subject     String?
+  variables   Json?
+  content     Json
+  type        TemplateType   @default(SCRATCH)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  agencyUserId String
+  agencyUser  AgencyUser     @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
 
   @@index([agencyUserId])
 }
 
 model EmailCampaign {
-  id               String           @id @default(uuid())
-  name             String
-  description      String
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
-  agencyUserId     String
-  AgencyUser       AgencyUser       @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
-  EmailCampaignTag EmailCampaignTag @relation(fields: [emailCampaignTagId], references: [id])
-  emailCampaignTagId            String
+  id                 String           @id @default(uuid())
+  name               String
+  description        String?
+  subject            String
+  variables          Json?
+  content            Json 
+  campaignType       CampaignType
+  targetAudience     Json
+  status             CampaignStatus   @default(DRAFT)
+  numberOfEmailsWhenSending Int
+  sentAt             DateTime?
+  isSentAll          Boolean
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  agencyUserId       String
+  emailCampaignTagId String
+  startDate          DateTime
+  endDate            DateTime
 
+  AgencyUser         AgencyUser       @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  EmailCampaignTag   EmailCampaignTag @relation(fields: [emailCampaignTagId], references: [id])
+  
   @@index([agencyUserId])
   @@index([emailCampaignTagId])
 }
@@ -219,7 +266,6 @@ model Ticket {
   assignedAgencyUser   AgencyUser? @relation(fields: [assignedAgencyUserId], references: [userId], onDelete: Cascade)
   Customer             Contact?    @relation(fields: [customerId], references: [id])
   Lane                 Lane        @relation(fields: [laneId], references: [id], onDelete: Cascade)
-  EmailCampaignTag     EmailCampaignTag[]       @relation("EmailCampaignTagToTicket")
 
   @@index([laneId])
   @@index([customerId])
@@ -308,12 +354,13 @@ model SubscriptionPlan {
   currentPeriodEndDate DateTime
   customerId           String
   priceId              String
-  subscritiptionId     String               @unique
+  subscritiptionId     String               @unique  
   planId               String?
   PaymentTransaction   PaymentTransaction[]
   Agency               Agency?              @relation(fields: [agencyId], references: [id])
   User                 User[]
   Plan                 Plan?                @relation(fields: [planId], references: [id])
+  
   @@index([customerId])
 }
 
@@ -383,9 +430,9 @@ model LandingPage {
   allocatedDomain            String?
   allocatedDomainPublishedAt DateTime?
   userDomainPublishedAt      DateTime?
-  FormSubmission             FormSubmission[]
   Landing                    Landing          @relation(fields: [landingId], references: [id], onDelete: Cascade)
   Page                       Page[]
+  TagAndLeads        TagAndLeads[]   
 
   @@index([landingId])
 }
@@ -468,9 +515,9 @@ model Page {
   siteHsrId       Int              @default(-1)
   pagePath        String?
   tagName         String?
-  FormSubmission  FormSubmission[]
   LandingPage     LandingPage      @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
   Section         Section[]
+  TagAndLeads        TagAndLeads[] 
 }
 
 model Section {
@@ -488,38 +535,24 @@ model Section {
   purifiedContextJson Json?
   matomoData          Json?
   tagName             String?
-  FormSubmission      FormSubmission[] @relation("SectionToFormSubmission")
   Page                Page             @relation(fields: [pageId], references: [pageId])
+  TagAndLeads        TagAndLeads[]   @relation("SectionToTagAndLeads")
 }
 
 // Each form submission is acting as a lead
-model FormSubmission {
-  formSubmissionId String      @id @default(uuid())
-  pageId           String
-  sectionId        String
-  userEmail        String
-  formData         Json
-  submittedAt      DateTime    @default(now())
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime?
-  deletedAt        DateTime?
-  landingPageId    String
-  typeOf           FormType    @default(Contact_Us)
-  formName         String?
-  source           String?
-  converted        Boolean     @default(false)
-  completedNoConversion Boolean @default(false)
-  agencyUserId     String      // Added field
-  agencyUser       AgencyUser  @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
-  LandingPage      LandingPage @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
-  Page             Page        @relation(fields: [pageId], references: [pageId], onDelete: Cascade)
-  Section          Section     @relation("SectionToFormSubmission", fields: [sectionId], references: [sectionId], onDelete: Cascade)   
-  emailCampaignTags EmailCampaignTag[] // Changed to array without relation name
+model Leads {
+  LeadsId             String       @id @default(uuid())
+  userEmail           String       @unique
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime?
+  deletedAt           DateTime?
+  typeOf              FormType     @default(Lead)
+  formName            String?
+  converted           Boolean      @default(false)
+  completedNoConversion Boolean    @default(false)
+  agencyUsers        AgencyUser[]    @relation("AgencyUserToLeads")
 
-  @@index([agencyUserId])
-  @@index([landingPageId])
-  @@index([pageId])
-  @@index([sectionId])
+  leadToTag           TagAndLeads[] @relation("LeadToTagAndLeads")
 }
 
 model Campaign {
@@ -718,4 +751,16 @@ enum SubscriptionStatus {
 enum AddOnType {
   SELF_SERVICE
   MANAGED_SERVICE
+}
+
+enum TemplateType {
+  SCRATCH
+  AI_COPILOT
+  PRE_BUILT
+}
+
+enum CampaignStatus {
+  DRAFT
+  IN_PROGRESS
+  SENT
 }
