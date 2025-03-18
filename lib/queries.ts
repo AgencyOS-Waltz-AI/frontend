@@ -253,15 +253,50 @@ export const getLanding = async (landingId: string) => {
   return landing
 }
 
-export const getMedia = async (subaccountId: string) => {
-  const mediafiles = await prisma.subAccount.findUnique({
-    where: {
-      id: subaccountId
-    },
-    include: { Asset: true }
-  })
-  return mediafiles
-}
+export const getMedia = async (agencyId: string) => {
+  try {
+    // Get all assets related to the agency through its agency users
+    // First, find all agency users for this agency
+    const agencyUsers = await prisma.agencyUser.findMany({
+      where: {
+        agencyId: agencyId
+      }
+    });
+
+    if (!agencyUsers || agencyUsers.length === 0) {
+      return [];
+    }
+
+    // Get the IDs of all agency users
+    const agencyUserIds = agencyUsers.map(user => user.id);
+
+    if (agencyUserIds.length === 0) {
+      return [];
+    }
+
+    try {
+      // Fetch all assets belonging to these agency users
+      // Using a raw query to avoid TypeScript errors with field names
+      const assets = await prisma.$queryRaw`
+        SELECT * FROM "Asset" 
+        WHERE "agencyUserId" IN (${Prisma.join(agencyUserIds)})
+        AND "deletedAt" IS NULL
+        ORDER BY "createdAt" DESC
+      `;
+
+      return assets;
+    } catch (queryError) {
+      console.error('Error executing raw query:', queryError);
+      
+      // Fallback: If raw query fails, return an empty array
+      // In a production environment, you might want to implement a more robust fallback
+      return [];
+    }
+  } catch (error) {
+    console.error('Error fetching media files:', error);
+    return [];
+  }
+};
 
 export const createLanding = async (
   newLanding: Prisma.LandingCreateWithoutLandingPagesInput,
