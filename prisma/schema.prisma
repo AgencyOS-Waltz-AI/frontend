@@ -551,6 +551,9 @@ model Section {
 model Leads {
   LeadsId             String       @id @default(uuid())
   userEmail           String       @unique
+  firstName           String?
+  lastName            String?
+  phoneNumber         String?
   createdAt           DateTime     @default(now())
   updatedAt           DateTime?
   deletedAt           DateTime?
