@@ -714,6 +714,7 @@ enum DeviceType {
 
 enum VariantCategory {
   Test
+  Test123
   Production
   Archive
 }
