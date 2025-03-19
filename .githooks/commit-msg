@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# Define the expected commit message pattern (Modify as needed)
+PATTERN="^(WAF-[0-9]+): .+$"
+
+# Read the commit message
+COMMIT_MSG_FILE=$1
+COMMIT_MSG=$(cat "$COMMIT_MSG_FILE")
+
+# Check if the commit message matches the expected pattern
+if ! [[ "$COMMIT_MSG" =~ $PATTERN ]]; then
+    echo "❌ ERROR: Invalid commit message format!"
+    echo "✅ Expected format: 'WAF-123: Your commit message'"
+    echo "Example: 'WAF-456: Fixed bug in authentication flow'"
+    exit 1
+fi
+
+echo "✅ Commit message format is correct!"
+exit 0 

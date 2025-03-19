@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# Files to be ignored during commit
+BLOCKED_FILES=$(git diff --cached --name-only | grep -E "prisma/migrations/|prisma/schema.prisma")
+
+if [[ -n "$BLOCKED_FILES" ]]; then
+    echo "❌ Commit rejected: The following files should not be committed:"
+    echo "$BLOCKED_FILES"
+    echo "➡ Please unstage them before committing."
+    exit 1
+fi
+
+exit 0 
