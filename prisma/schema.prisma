@@ -14,6 +14,12 @@ model AgencyUser {
   agencyId           String
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @updatedAt
+  test_publish_key   String?
+  test_private_key   String?
+  live_publish_key   String?
+  live_private_key   String?
+  checkout_message   String?
+  stripe_mode        StripeMode           @default(TEST)
   roleName           RoleName
   agency             Agency               @relation(fields: [agencyId], references: [id])
   role               Role                 @relation(fields: [roleName], references: [roleName])
@@ -29,7 +35,7 @@ model AgencyUser {
   EmailTemplate      EmailTemplate[]      
   Leads              Leads[]              @relation("AgencyUserToLeads")  
   Asset              Asset[]
-  
+  Product            Product[]
 
   @@index([userId])
 }
@@ -344,6 +350,17 @@ model Contact {
   Ticket       Ticket[]
 
   @@index([subAccountId])
+}
+
+model Product {
+  id              String     @id @default(uuid())
+  stripeProductId String
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  agencyUserId    String
+  agencyUser      AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+
+  @@index([agencyUserId])
 }
 
 model SubscriptionPlan {
@@ -760,4 +777,9 @@ enum CampaignStatus {
   IN_PROGRESS
   SENT
   CREATED
+}
+
+enum StripeMode {
+  TEST
+  LIVE
 }
