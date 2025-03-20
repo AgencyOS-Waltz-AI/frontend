@@ -1,0 +1,84 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+export interface Message {
+  text: string
+  sender: 'user' | 'bot'
+  showVariants?: boolean
+}
+
+export interface Question {
+  // id: number;
+  q: string
+  a: string
+}
+
+export interface ChatbotConfig {
+  title?: string
+  initialOpen?: boolean
+  showNewMessage?: boolean
+  showHistory?: boolean
+}
+
+export interface ChatbotProps {
+  // userPrompt: string;
+  // questions: Question[];
+
+  generatedResponse?: any
+  setContent?: (content: string) => void
+  containerHeight?: number
+  config?: ChatbotConfig
+  // Add flow handler to props
+  flowHandler?: ChatFlowHandler
+}
+
+// Generic state type for flow handlers
+
+export type ChatFlowState = any
+
+// Interface for chat flow handlers
+export interface ChatFlowHandler {
+  // Get initial messages based on the initial data
+
+  getInitialMessages: (initialData: any) => Message[]
+
+  // Get initial state based on the initial data
+
+  getInitialState: (initialData: any) => ChatFlowState
+
+  // Initialize the chat flow
+  initialize: (
+    state: ChatFlowState,
+
+    sendMessage: (text: string, options?: any) => Promise<void>
+  ) => Promise<{ variants?: any } | void>
+
+  // Handle user input
+  handleUserInput: (
+    input: string,
+    state: ChatFlowState,
+
+    sendMessage: (text: string, options?: any) => Promise<void>
+  ) => Promise<{
+    newState: ChatFlowState
+    variants?: Array<{
+      id: number
+      description: string
+      html: string
+    }> | null
+  }>
+
+  // Handle variant selection
+  handleVariantSelection: (
+    variant: {
+      id: number
+      description: string
+      html: string
+    },
+    state: ChatFlowState,
+
+    sendMessage: (text: string, options?: any) => Promise<void>
+  ) => Promise<{
+    content?: string
+    closeChat?: boolean
+  }>
+}
