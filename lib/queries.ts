@@ -4,7 +4,7 @@ import prisma from '@/prisma/prisma-client'
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { LoginProviders, UpsertLandingPage } from '@/types/projectTypes'
-import { FormSubmission, Page, Prisma } from '@prisma/client'
+import { FormSubmission, Page, Prisma, StripeMode } from '@prisma/client'
 import { v4 } from 'uuid'
 import {
   // createHeatMap,
@@ -16,6 +16,7 @@ import {
   ResponseGetHeatMap
 } from './services'
 import { AuthError, UserIdentity } from '@supabase/supabase-js'
+import axios from 'axios'
 
 export const saveActivityLogsNotification = async ({
   agencyId,
@@ -1129,6 +1130,151 @@ export const fetchAnalytics = async (
   return {
     heatmapViewUrl: heatmap?.heatmapViewUrl || '',
     iframe_url: regionalmaps?.iframe_url || ''
+  }
+}
+
+export async function updateStripeKeys(
+  userId: string,
+  keys: {
+    test_publish_key?: string
+    test_private_key?: string
+    live_publish_key?: string
+    live_private_key?: string
+    stripe_mode?: StripeMode
+  }
+) {
+  try {
+    const updatedUser = await prisma.agencyUser.update({
+      where: { userId },
+      data: keys,
+      select: {
+        id: true,
+        test_publish_key: true,
+        test_private_key: true,
+        live_publish_key: true,
+        live_private_key: true,
+        stripe_mode: true
+      }
+    })
+
+    return { success: true, data: updatedUser }
+  } catch (error) {
+    console.error('Error updating Stripe keys:', error)
+    return { success: false, error }
+  }
+}
+
+export async function getStripeKeys(userId: string) {
+  try {
+    const agencyUser = await prisma.agencyUser.findUnique({
+      where: { userId },
+      select: {
+        id: true,
+        test_publish_key: true,
+        test_private_key: true,
+        live_publish_key: true,
+        live_private_key: true,
+        stripe_mode: true
+      }
+    })
+
+    if (!agencyUser) {
+      return { success: false, error: 'Agency user not found' }
+    }
+
+    return { success: true, data: agencyUser }
+  } catch (error) {
+    console.error('Error fetching Stripe keys:', error)
+    return { success: false, error }
+  }
+}
+
+export async function fetchStripeProduct(userId: string, productId: string) {
+  try {
+    const agencyUser = await prisma.agencyUser.findUnique({
+      where: { userId },
+      select: {
+        id: true,
+        test_private_key: true,
+        live_private_key: true,
+        stripe_mode: true,
+        Product: {
+          where: { stripeProductId: productId },
+          select: { id: true, stripeProductId: true }
+        }
+      }
+    });
+    
+    if (!agencyUser) {
+      return { success: false, error: 'Agency user not found' };
+    }
+    
+    const secretKey = agencyUser.stripe_mode === 'LIVE' 
+      ? agencyUser.live_private_key 
+      : agencyUser.test_private_key;
+      
+    if (!secretKey) {
+      return { success: false, error: 'Stripe secret key not configured' };
+    }
+    
+    const existingProduct = agencyUser.Product.find(p => p.stripeProductId === productId);
+    
+    const headers = {
+      'Authorization': `Bearer ${secretKey}`,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    };
+        
+    try {
+      const [productResp, priceResp] = await Promise.all([
+        axios.get(`https://api.stripe.com/v1/products/${productId}`, { headers }),
+        axios.get(`https://api.stripe.com/v1/prices?product=${productId}&active=true&limit=1`, { headers })
+      ]);
+      
+      const productData = productResp.data;
+      
+      if (priceResp.data?.data?.[0]?.id) {
+        const paymentLinksResp = await axios.get(`https://api.stripe.com/v1/payment_links?active=true`, { 
+          headers 
+        });
+        
+        const relevantLink = paymentLinksResp.data?.data?.find((link: any) => link.url);
+        if (relevantLink) {
+          productData.paymentLink = relevantLink.url;
+        }
+      }
+      
+      if (!existingProduct && productData?.id) {
+        await prisma.product.create({
+          data: {
+            id: v4(),
+            stripeProductId: productData.id,
+            agencyUserId: agencyUser.id
+          }
+        });
+      }
+      
+      return { 
+        success: true, 
+        data: productData,
+        isExistingProduct: !!existingProduct
+      };
+      
+    } catch (stripeError: any) {
+      console.error('Stripe API error:', stripeError.response?.data || stripeError.message);
+      return { 
+        success: false, 
+        error: 'Failed to fetch data from Stripe',
+        details: stripeError.response?.data?.error?.message || stripeError.message
+      };
+    }
+    
+  } catch (error) {
+    console.error('Error in fetchStripeProduct:', error);
+    return { 
+      success: false, 
+      error: 'Error processing request',
+      details: error instanceof Error ? error.message : String(error)
+    };
   }
 }
 
