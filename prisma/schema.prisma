@@ -172,7 +172,6 @@ model TagAndLeads {
   landingPageId    String
   leadId           String
   emailCampaignTagId String
-  tagName             String       @default("")
   formName            String?
 
   emailCampaignTag EmailCampaignTag @relation("EmailCampaignTagToTagAndLeads", fields: [emailCampaignTagId], references: [id], onDelete: Cascade)  
