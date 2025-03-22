@@ -179,7 +179,8 @@ model TagAndLeads {
   leadId           String
   emailCampaignTagId String
   formName            String?
-
+  converted           Boolean      @default(false)
+  
   emailCampaignTag EmailCampaignTag @relation("EmailCampaignTagToTagAndLeads", fields: [emailCampaignTagId], references: [id], onDelete: Cascade)  
   lead             Leads            @relation("LeadToTagAndLeads", fields: [leadId], references: [LeadsId], onDelete: Cascade)
   LandingPage      LandingPage      @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
@@ -575,8 +576,6 @@ model Leads {
   updatedAt           DateTime?
   deletedAt           DateTime?
   typeOf              FormType     @default(Lead)
-  converted           Boolean      @default(false)
-  completedNoConversion Boolean    @default(false)
   agencyUserId        String       
   agencyUsers          AgencyUser   @relation("AgencyUserToLeads", fields: [agencyUserId], references: [id])
 
