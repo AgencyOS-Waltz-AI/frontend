@@ -172,7 +172,7 @@ model TagAndLeads {
   id               String @id @default(uuid())
   sectionId        String?
   pageId           String?
-  lpSource         String @default("")
+  lpSource         String? @default("")
   formData         Json @default("{}")
   variableValues   Json?
   landingPageId    String?
@@ -219,7 +219,8 @@ model EmailCampaign {
   scheduledAt        DateTime?
   isSentAll          Boolean
   status             CampaignStatus   @default(DRAFT)
-  
+  trackClick         Boolean          @default(false)
+  trackOpen          Boolean          @default(false)
   numberOfEmailsOpened Int @default(0) // https://www.twilio.com/docs/sendgrid/ui/account-and-settings/tracking
   numberOfLeadsCame Int @default(0) // Cron job need to put a sum of leads came after the "sentAt" date
   numberOfEmailsWhenSending Int @default(0)
