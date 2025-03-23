@@ -224,6 +224,8 @@ model EmailCampaign {
   numberOfEmailsOpened Int @default(0) // https://www.twilio.com/docs/sendgrid/ui/account-and-settings/tracking
   numberOfLeadsCame Int @default(0) // Cron job need to put a sum of leads came after the "sentAt" date
   numberOfEmailsWhenSending Int @default(0)
+  senderEmail  String  @default("no-reply@email.wz.tc")
+  senderName   String  @default("")
 
   campaignType       CampaignType     @default(Email)
   targetAudience     Json
