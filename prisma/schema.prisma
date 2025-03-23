@@ -31,6 +31,7 @@ model AgencyUser {
   SystemLog          SystemLog[]
   Ticket             Ticket[]
   EmailCampaignTags  EmailCampaignTag[]
+  AudienceGrowth     AudienceGrowth[]
   EmailCampaigns     EmailCampaign[]
   EmailTemplate      EmailTemplate[]      
   Leads              Leads[]              @relation("AgencyUserToLeads")  
@@ -151,6 +152,17 @@ model SubAccount {
   @@index([agencyId])
 }
 
+model AudienceGrowth {
+  id           String      @id @default(uuid())
+  agencyUserId String
+  audienceCount Int        @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  agencyUser   AgencyUser  @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+
+  @@index([agencyUserId])
+}
+
 model EmailCampaignTag {
   id              String           @id @default(uuid())
   name            String
@@ -213,8 +225,8 @@ model EmailCampaign {
   description        String?
   subject            String
   variables          Json?
-  content            Json 
-
+  content            Json            @default("{}")
+  contentHtml        Json            @default("{}")
   scheduled          Boolean
   scheduledAt        DateTime?
   isSentAll          Boolean
