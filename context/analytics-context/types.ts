@@ -1701,13 +1701,6 @@ export const formatPredictiveModelingData = (
   period: string,
   modelingType: string
 ) => {
-  // console.log('Initial Data:', {
-  //   data,
-  //   period,
-  //   modelingType,
-  //   historicalLength: data?.historical_data?.length,
-  //   predictedLength: data?.predicted_data?.length
-  // })
   if (
     !data ||
     (!data.historical_data?.length && !data.predicted_data?.length)

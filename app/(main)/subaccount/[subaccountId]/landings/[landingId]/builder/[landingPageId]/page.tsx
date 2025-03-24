@@ -5,8 +5,7 @@ import { redirect } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { landingPageWithPages } from './_actions/types'
 
-// Dynamically import GrapesEditor with no SSR
-const GrapesEditor = dynamic(() => import('./GrapesEditor'), {
+const BuilderHandler = dynamic(() => import('./BuilderHandler'), {
   ssr: false
 })
 
@@ -43,7 +42,7 @@ export default async function BuilderPage({ params }: Props) {
         landingId={params.landingId}
         pageDetails={landingPageDetails}
       > */}
-      <GrapesEditor
+      {/* <GrapesEditor
         landingDomain={landingPageDetails.Landing.domain || ''}
         siteName={landingPageDetails.name}
         siteId={landingPageDetails.siteId}
@@ -51,6 +50,10 @@ export default async function BuilderPage({ params }: Props) {
         subaccountId={params.subaccountId}
         landingId={landingPageDetails.landingId}
         landingPageDetails={landingPageDetails}
+      /> */}
+      <BuilderHandler
+        landingPageDetails={landingPageDetails}
+        params={params}
       />
       {/* </BuilderProvider> */}
     </div>

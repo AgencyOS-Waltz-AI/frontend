@@ -9,7 +9,8 @@ const publicUrls = [
   '/agency/reset-password',
   '/agency/password-recovery',
   '/auth/callback',
-  '/health'
+  '/health',
+  '/builder'
 ];
 export async function updateSession(request: NextRequest) {
   const supabaseResponse = NextResponse.next();

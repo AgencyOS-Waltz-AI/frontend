@@ -7,10 +7,12 @@ import { ChatInput } from './components/ChatInput'
 import { TypingIndicator } from './components/TypingIndicator'
 import { useChatbot } from './hooks/useChatbox'
 import type { ChatbotProps } from './types'
+import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
 
 const Chatbot: React.FC<ChatbotProps> = ({ 
   generatedResponse = {}, 
   setContent = () => {},
+  setBlocksAnimationLoading,
   config = {
     title: "Walter AI",
     initialOpen: true,
@@ -23,6 +25,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
 }) => {
   const [isOpen, setIsOpen] = useState(config.initialOpen)
+  const [isMobile, setIsMobile] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const chatbotData = {
@@ -39,7 +42,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
     heroVariants,
     handleVariantSelect,
     selectedVariantId,
-  } = useChatbot(   chatbotData, setContent, setIsOpen, flowHandler)
+    isGeneratingContent,
+  } = useChatbot(   chatbotData, setContent, setIsOpen, flowHandler, setBlocksAnimationLoading)
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -54,6 +58,17 @@ const Chatbot: React.FC<ChatbotProps> = ({
       scrollToBottom()
     }
   }, [isOpen])
+
+  useEffect(() => {
+    const checkIfMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    
+    checkIfMobile()
+    window.addEventListener('resize', checkIfMobile)
+    
+    return () => window.removeEventListener('resize', checkIfMobile)
+  }, [])
 
   return (
     <div 
@@ -76,19 +91,23 @@ const Chatbot: React.FC<ChatbotProps> = ({
           />
           
           <div className="flex-1 overflow-y-auto bg-gray-50">
-            <div className="p-4 space-y-4">
-              {messages.map((message, index) => (
-                <ChatMessage 
-                  key={index} 
-                  message={message}
-                  heroVariants={message.showVariants ? heroVariants : null}
-                  onVariantSelect={handleVariantSelect}
-                  selectedVariantId={selectedVariantId}
-                />
-              ))}
-              {isTyping && <TypingIndicator />}
-              <div ref={messagesEndRef} />
-            </div>
+            {isMobile && isGeneratingContent ? (
+              <ChatLoadingAnimation isLoading={true} />
+            ) : (
+              <div className="p-4 space-y-4">
+                {messages.map((message, index) => (
+                  <ChatMessage 
+                    key={index} 
+                    message={message}
+                    heroVariants={message.showVariants ? heroVariants : null}
+                    onVariantSelect={handleVariantSelect}
+                    selectedVariantId={selectedVariantId}
+                  />
+                ))}
+                {isTyping && <TypingIndicator />}
+                <div ref={messagesEndRef} />
+              </div>
+            )}
           </div>
 
           <ChatInput 

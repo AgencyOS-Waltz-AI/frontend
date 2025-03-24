@@ -32,6 +32,7 @@ export interface ChatbotProps {
 
   generatedResponse?: any
   setContent?: (content: string) => void
+  setBlocksAnimationLoading?: (loading: boolean) => void
   containerHeight?: number
   config?: ChatbotConfig
   // Add flow handler to props
@@ -62,11 +63,23 @@ export interface ChatFlowHandler {
     sendMessage: (text: string, options?: any) => Promise<void>
   ) => Promise<{ variants?: any } | void>
 
+  analyzePrompt?: (
+    state: ChatFlowState,
+    sendMessage: (text: string, options?: any) => Promise<void>
+  ) => Promise<{ 
+    question?: string
+    choices?: Array<{
+      id: number
+      description: string
+      html: string
+    }>
+    appreciation?: string
+   }>
+
   // Handle user input
   handleUserInput: (
     input: string,
     state: ChatFlowState,
-
     sendMessage: (text: string, options?: any) => Promise<void>
   ) => Promise<{
     newState: ChatFlowState
@@ -76,6 +89,15 @@ export interface ChatFlowHandler {
       html: string
     }> | null
   }>
+
+  generateVariants?: (
+    state: ChatFlowState,
+    sendMessage: (text: string, options?: any) => Promise<void>
+  ) => Promise<{ variants?: Array<{
+    id: number
+    description: string
+    html: string
+  }> } | null>
 
   // Handle variant selection
   handleVariantSelection: (

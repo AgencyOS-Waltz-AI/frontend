@@ -92,6 +92,9 @@ importers:
       '@types/uuid':
         specifier: ^10.0.0
         version: 10.0.0
+      animejs:
+        specifier: ^3.2.2
+        version: 3.2.2
       apexcharts:
         specifier: ^4.2.0
         version: 4.5.0
@@ -122,6 +125,9 @@ importers:
       grapesjs-mjml:
         specifier: ^1.0.6
         version: 1.0.6
+      grapesjs-parser-postcss:
+        specifier: ^1.0.3
+        version: 1.0.3
       grapesjs-plugin-forms:
         specifier: ^2.0.6
         version: 2.0.6
@@ -195,6 +201,9 @@ importers:
       '@eslint/js':
         specifier: ^9.13.0
         version: 9.20.0
+      '@types/animejs':
+        specifier: ^3.1.13
+        version: 3.1.13
       '@types/node':
         specifier: ^20
         version: 20.17.19
@@ -1994,6 +2003,9 @@ packages:
   '@tsconfig/node16@1.0.4':
     resolution: {integrity: sha512-vxhUy4J8lyeyinH7Azl1pdd43GJhZH/tP2weN8TntQblOY+A0XbT8DJk1/oCPuOOyg/Ja757rG0CgHcWC8OfMA==}
 
+  '@types/animejs@3.1.13':
+    resolution: {integrity: sha512-yWg9l1z7CAv/TKpty4/vupEh24jDGUZXv4r26StRkpUPQm04ztJaftgpto8vwdFs8SiTq6XfaPKCSI+wjzNMvQ==}
+
   '@types/aws-lambda@8.10.147':
     resolution: {integrity: sha512-nD0Z9fNIZcxYX5Mai2CTmFD7wX7UldCkW2ezCF8D1T5hdiLsnTWDGRpfRYntU6VjTdLQjOvyszru7I1c1oCQew==}
 
@@ -2129,6 +2141,9 @@ packages:
 
   ajv@6.12.6:
     resolution: {integrity: sha512-j3fVLgvTo527anyYyJOGTYJbG+vnnQYvE0m5mmkc1TK+nxAppkCLMIL0aZ4dblVCNoGShhm+kzE4ZUykBoMg4g==}
+
+  animejs@3.2.2:
+    resolution: {integrity: sha512-Ao95qWLpDPXXM+WrmwcKbl6uNlC5tjnowlaRYtuVDHHoygjtIPfDUoK9NthrlZsQSKjZXlmji2TrBUAVbiH0LQ==}
 
   ansi-regex@5.0.1:
     resolution: {integrity: sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==}
@@ -2919,6 +2934,9 @@ packages:
 
   grapesjs-mjml@1.0.6:
     resolution: {integrity: sha512-0ao2LCbqqt1GQdMNaYB1V+U45NJvLAfUHFquSqXOGLigje4vXE2JvPqsk9Z5zv69Pk3RCDBjMJrb6yVZxA1R4A==}
+
+  grapesjs-parser-postcss@1.0.3:
+    resolution: {integrity: sha512-lfiNRDGdYQT259fUudYD0Z9EKB0DeS9GdCjVqGuJo28rv0WPAdGlpFnvlYgNGurX38ZjIi8qnbEuSSDl8AXFSw==}
 
   grapesjs-plugin-forms@2.0.6:
     resolution: {integrity: sha512-4rDob01NLiJWas5JW1FCpQc/4R4oS4wc/qr7pQwjGUiDzHNPKZLix10FqUKEv7hnzPmBaR2ejBL87sMwz11Tlw==}
@@ -6546,6 +6564,8 @@ snapshots:
 
   '@tsconfig/node16@1.0.4': {}
 
+  '@types/animejs@3.1.13': {}
+
   '@types/aws-lambda@8.10.147': {}
 
   '@types/backbone@1.4.22':
@@ -6703,6 +6723,8 @@ snapshots:
       fast-json-stable-stringify: 2.1.0
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
+
+  animejs@3.2.2: {}
 
   ansi-regex@5.0.1: {}
 
@@ -7705,6 +7727,8 @@ snapshots:
     dependencies:
       '@types/mjml': 4.7.4
       mjml-browser: 4.15.3
+
+  grapesjs-parser-postcss@1.0.3: {}
 
   grapesjs-plugin-forms@2.0.6: {}
 

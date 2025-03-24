@@ -1,5 +1,4 @@
 'use client'
-// import type { BlockProperties, Component, Editor } from 'grapesjs'
 import React, { useEffect, useRef, useCallback, useState } from 'react'
 
 import type {
@@ -76,13 +75,14 @@ interface Trait {
 }
 
 interface GrapesEditorProps {
-  landingDomain: string
-  landingPageId: string
-  subaccountId: string
-  landingPageDetails: landingPageWithPages
-  siteId: number
-  siteName: string
-  landingId: string
+  landingDomain?: string
+  landingPageId?: string
+  subaccountId?: string
+  landingPageDetails?: landingPageWithPages
+  siteId?: number
+  siteName?: string
+  landingId?: string,
+  html?: string
 }
 
 interface PageComponent {
@@ -104,11 +104,6 @@ interface Page {
   type: string
   frames: PageFrame[]
 }
-
-// interface StyleProp {
-//   attr: string
-//   styleProp: string
-// }
 
 interface StyleValues {
   width?: string
@@ -137,12 +132,6 @@ type ComputedStyleProperty = keyof Omit<
   | 'setProperty'
 >
 
-// interface ProjectData {
-//   pages?: Page[]
-//   components?: unknown[]
-//   styles?: unknown[]
-//   assets?: unknown[]
-// }
 type mode = 'dark' | 'light'
 let currentMode: mode = 'light'
 let componentId = ''
@@ -150,22 +139,6 @@ let componentId = ''
 // Add at the top of the file, outside the component
 let currentDraggedBlockId: string = ''
 
-// Add this at the top level of your file, outside the component
-// const currentDraggedBlock: {
-//   id: string
-//   label: string
-// } | null = null
-
-// interface Product {
-//   id: string
-//   name: string
-// }
-
-// interface Product {
-//   id: string
-//   name: string
-//   description: string
-// }
 
 declare global {
   interface Window {
@@ -198,15 +171,15 @@ const getCompleteProjectData = (editor: Editor): GrapesProjectData | null => {
 }
 
 export default function GrapesEditor({
-  // landingDomain,
   landingPageId,
   landingPageDetails,
   subaccountId,
-  landingId
-  // siteName
+  landingId,
+  html
 }: GrapesEditorProps) {
   const editorRef = useRef<Editor | null>(null)
   const [isLoadingNewTheme, setisLoadingNewTheme] = useState(false)
+  const [isHtmlEmpty, setIsHtmlEmpty] = useState(false)
   const { toast } = useToast()
   // Create a ref to store the URLs that can be accessed by event listeners
   const publishedUrlsRef = useRef<{
@@ -227,21 +200,12 @@ export default function GrapesEditor({
     agencyId: string
   }
 
-  // interface PageData {
-  //   landingPageId: string
-  //   createdAt: Date
-  //   updatedAt: Date | null
-  //   aiContentJson: JsonValue
-  //   aiEnhanced: boolean | null
-  //   siteHsrId: number
-  //   pageId: string
-  //   pageName: string
-  //   pagePath?: string | null;
-  //   pageDescription: string
-  //   contentJson: JsonValue
-  //   funnelId: number | null
-  //   conversionGoal: number
-  // }
+  useEffect(() => {
+    if (editorRef.current ) {
+      setIsHtmlEmpty(true)
+      editorRef.current.setComponents(html || '')
+    }
+  }, [html])
 
   interface PageData {
     landingPageId: string
@@ -269,15 +233,15 @@ export default function GrapesEditor({
   const userRef = useRef<User | null>(null)
   const [currentPage, setCurrentPage] = useState<PageData | null>(
     // landingPageDetails.Page[0]
-    landingPageDetails.Page[0]
+    landingPageDetails?.Page[0]
       ? {
           ...landingPageDetails.Page[0],
-          tagName: landingPageDetails.Page[0].tagName || null // Ensure proper null handling
+          tagName: landingPageDetails?.Page[0].tagName || null // Ensure proper null handling
         }
       : null
   )
   const currentPageRef = useRef<PageData | null>(
-    landingPageDetails.Page[0]
+    landingPageDetails?.Page[0]
       ? {
           ...landingPageDetails.Page[0],
           tagName: landingPageDetails.Page[0].tagName || null // Ensure proper null handling
@@ -294,12 +258,12 @@ export default function GrapesEditor({
   }, [lastAutosaveTime])
 
   useEffect(() => {
-    console.log('landingPageDetails.Page[0]', landingPageDetails.Page[0])
+    console.log('landingPageDetails.Page[0]', landingPageDetails?.Page[0])
     if (
-      Array.isArray(landingPageDetails.Page) &&
-      landingPageDetails.Page.length > 0
+      Array.isArray(landingPageDetails?.Page) &&
+        landingPageDetails?.Page.length > 0
     ) {
-      setCurrentPage(landingPageDetails.Page[0])
+      setCurrentPage(landingPageDetails?.Page[0])
     } else {
       setCurrentPage(null)
     }
@@ -363,7 +327,7 @@ export default function GrapesEditor({
 
         console.log('before save 1', currentPage.pageId)
         const initialSave = await saveLandingPage(
-          landingPageId,
+          landingPageId || '',
           currentPage.pageId, // Ensure latest page ID is used
           currentContent,
           utmParamsString
@@ -394,7 +358,7 @@ export default function GrapesEditor({
 
         // Send to AI generation endpoint
         const aiData = await landingPageService.generateAIContent({
-          landing_page_id: landingPageDetails.landingPageId,
+          landing_page_id: landingPageDetails?.landingPageId || '',
           page_id: currentPage.pageId, // Ensure latest page ID is used
           fetch_already_generated: false,
           prompt: finalPrompt
@@ -437,8 +401,8 @@ export default function GrapesEditor({
             )
             console.log('Final save result:', finalSaveResult)
 
-            if (utmParamsString) {
-              landingPageDetails.utmParams = utmParamsString
+            if (utmParamsString && landingPageDetails) {
+              landingPageDetails.utmParams = utmParamsString;
             }
 
             await markLandingPageAsEnhanced(landingPageId)
@@ -473,76 +437,6 @@ export default function GrapesEditor({
     [landingPageId, landingPageDetails]
   )
 
-  // const loadPageContent = useCallback(
-  //   async (pageId: string) => {
-  //     try {
-  //       // const page = pages.find(p => p.pageId === pageId);
-  //       // console.log("pages", pages)
-  //       if (!editorRef.current) return
-
-  //       //Always fetch the latest pages before loading content
-  //       const updatedPagesResult = await getAllPagesByLandingId(landingPageId)
-
-  //       const updatedPages = updatedPagesResult?.data
-  //       const page = updatedPages?.find(p => p.pageId === pageId)
-
-  //       if (!page) {
-  //         console.warn('Page not found in updated list:', pageId)
-  //         return
-  //       }
-
-  //       setCurrentPage(prevPage => {
-  //         if (prevPage?.pageId === page.pageId) return prevPage
-  //         console.log('Previous Page:', prevPage)
-  //         console.log('New Page:', page)
-  //         return page as unknown as PageData
-  //       })
-
-  //       setTimeout(() => {
-  //         if (!editorRef.current) return
-
-  //         const content =
-  //           typeof page.contentJson === 'string'
-  //             ? JSON.parse(page.contentJson)
-  //             : page.contentJson
-
-  //         console.log('Updated content json', content)
-
-  //         // Clear existing content before loading
-  //         editorRef.current.Components.clear()
-
-  //         if (content.pages) {
-  //           const mainPage = content?.pages?.find((p: Page) => p.type === 'main')
-  //           if (mainPage?.frames?.[0]?.component) {
-  //             editorRef.current.setComponents(
-  //               mainPage.frames[0].component.components || []
-  //             )
-  //           }
-  //         } else if (content.components) {
-  //           editorRef.current.setComponents(content.components)
-  //         }
-
-  //         if (content.styles) {
-  //           editorRef.current.setStyle(content.styles)
-  //         }
-
-  //         // toast({
-  //         //   description: 'Page template loaded successfully',
-  //         //   duration: 3000
-  //         // });
-  //       }, 0)
-  //     } catch (error) {
-  //       console.error('Error loading page content:', error)
-  //       toast({
-  //         variant: 'destructive',
-  //         description: 'Failed to load page content',
-  //         duration: 3000
-  //       })
-  //     }
-  //   },
-  //   [editorRef]
-  // )
-
   const latestRequest = { controller: new AbortController() }
 
   const loadPageContent = useCallback(
@@ -565,7 +459,7 @@ export default function GrapesEditor({
         if (!page) {
           console.log(`Fetching latest pages from server...`)
 
-          const updatedPagesResult = await getAllPagesByLandingId(landingPageId)
+          const updatedPagesResult = await getAllPagesByLandingId(landingPageId || '')
 
           if (signal.aborted) return // If user clicked another page, stop execution
 
@@ -580,12 +474,6 @@ export default function GrapesEditor({
           console.warn('Page not found:', pageId)
           return
         }
-
-        // setCurrentPage(prevPage =>
-        //   prevPage?.pageId === page?.data?.pageId
-        //     ? prevPage
-        //     : (page?.data as PageData) || null
-        // )
 
         // Set current page with tagName
         setCurrentPage(prevPage =>
@@ -666,7 +554,7 @@ export default function GrapesEditor({
       deletedPageElement?.remove()
 
       //  Fetch updated pages list after deletion
-      const updatedPagesResult = await getAllPagesByLandingId(landingPageId)
+      const updatedPagesResult = await getAllPagesByLandingId(landingPageId || '')
       if (!updatedPagesResult?.success)
         throw new Error('Failed to fetch updated pages')
 
@@ -1654,7 +1542,7 @@ export default function GrapesEditor({
                 </div>
               </div>
             `
-              getAllPagesByLandingId(landingPageId).then(pagesResult => {
+              getAllPagesByLandingId(landingPageId || '').then(pagesResult => {
                 const pages = pagesResult?.success ? pagesResult?.data : []
 
                 pagesPanel.innerHTML = `
@@ -1912,11 +1800,11 @@ export default function GrapesEditor({
                       }
 
                       const result = await saveCustomPage(
-                        landingPageDetails.landingPageId,
+                        landingPageDetails?.landingPageId || '',
                         // projectData,
                         defaultGrapesProjectData,
                         pageName,
-                        landingPageDetails.utmParams || null
+                        landingPageDetails?.utmParams || null
                       )
 
                       if (result?.success) {
@@ -2625,7 +2513,7 @@ export default function GrapesEditor({
             `
 
                 // Fetch landing page data
-                getLandingPageDataById(landingPageDetails.landingPageId)
+                getLandingPageDataById(landingPageDetails?.landingPageId || '')
                   .then(landingPageData => {
                     const data = landingPageData?.data
                     if (!data) return
@@ -2633,7 +2521,7 @@ export default function GrapesEditor({
                     const { userDomain, allocatedDomain, certAttached } = data
                     const hasCustomDomain = userDomain
                     const hasAllocatedDomain = allocatedDomain
-                    const placeholderText = `${formatClientName(userRef.current?.email)}-${formatPageName(landingPageDetails.name)}`
+                    const placeholderText = `${formatClientName(userRef.current?.email)}-${formatPageName(landingPageDetails?.name || '')}`
                     // const currentPagePath = currentPageRef.current?.pagePath || "";
                     // console.log("currentPagePath", currentPagePath)
 
@@ -2931,18 +2819,18 @@ export default function GrapesEditor({
 
                         console.log(
                           'payload saveCustomPage',
-                          landingPageDetails.landingPageId,
+                          landingPageDetails?.landingPageId || '',
                           projectData,
                           pageName,
-                          landingPageDetails.utmParams || null,
+                          landingPageDetails?.utmParams || null,
                           websiteURL
                         )
 
                         const result = await saveCustomPage(
-                          landingPageDetails.landingPageId,
+                          landingPageDetails?.landingPageId || '',
                           projectData,
                           pageName,
-                          landingPageDetails.utmParams || null,
+                          landingPageDetails?.utmParams || null,
                           websiteURL,
                           currentPageRef.current?.pageId
                         )
@@ -3210,7 +3098,7 @@ export default function GrapesEditor({
                       try {
                         const response =
                           await landingPageService.updateCertificate({
-                            landing_page_id: landingPageDetails.landingPageId
+                            landing_page_id: landingPageDetails?.landingPageId || ''
                           })
                         console.log('response updateCertificate==>>', response)
                         const certStatus = response?.results?.[0]
@@ -3289,12 +3177,12 @@ export default function GrapesEditor({
 
                       console.log('publishTemplate api payload', {
                         subdomain,
-                        landingPageId: landingPageDetails.landingPageId,
+                        landingPageId: landingPageDetails?.landingPageId || '',
                         // pageId: page?.pageId || '',
                         // funnelName: page?.pageName,
                         pageId: currentPageRef.current?.pageId || '',
                         funnelName: currentPageRef.current?.pageName,
-                        siteId: landingPageDetails.siteId,
+                        siteId: landingPageDetails?.siteId || 0,
                         pagePath: subPathInput.value.toLowerCase(),
                         customDomain: isCustomDomain
                       })
@@ -3309,12 +3197,12 @@ export default function GrapesEditor({
                           return landingPageService
                             .publishTemplate({
                               subdomain,
-                              landingPageId: landingPageDetails.landingPageId,
+                              landingPageId: landingPageDetails?.landingPageId || '',
                               // pageId: page?.pageId || '',
                               // funnelName: page?.pageName,
                               pageId: currentPageRef.current?.pageId || '',
                               funnelName: currentPageRef.current?.pageName,
-                              siteId: landingPageDetails.siteId,
+                              siteId: landingPageDetails?.siteId || 0,
                               pagePath: subPathInput.value.toLowerCase(),
                               customDomain: isCustomDomain
                             })
@@ -3347,10 +3235,10 @@ export default function GrapesEditor({
                                   if (subPath) {
                                     ;(async () => {
                                       await saveCustomPage(
-                                        landingPageDetails.landingPageId,
+                                        landingPageDetails?.landingPageId || '',
                                         projectData,
                                         subPath,
-                                        landingPageDetails.utmParams || null,
+                                        landingPageDetails?.utmParams || null,
                                         websiteURL,
                                         currentPageRef.current?.pageId
                                       )
@@ -3361,29 +3249,29 @@ export default function GrapesEditor({
                                     landingPageId,
                                     currentPageRef.current?.pageId || '',
                                     projectData,
-                                    landingPageDetails.utmParams || null,
+                                    landingPageDetails?.utmParams || null,
                                     response.url,
-                                    landingPageDetails.siteId,
-                                    landingPageDetails.name,
+                                    landingPageDetails?.siteId || 0,
+                                    landingPageDetails?.name || '',
                                     currentPageRef.current?.pageName
                                   )
                                   return Promise.all([
                                     saveLandingPage(
-                                      landingPageId,
+                                      landingPageDetails?.landingPageId || '',
                                       // page?.pageId || '',
                                       currentPageRef.current?.pageId || '',
                                       projectData,
-                                      landingPageDetails.utmParams || null,
+                                      landingPageDetails?.utmParams || null,
                                       response.url
                                     ),
                                     updateMotomoSite(
-                                      landingPageDetails.siteId,
-                                      landingPageDetails.name,
+                                      landingPageDetails?.siteId || 0,
+                                      landingPageDetails?.name || '',
                                       'UTC',
                                       response.url
                                     ),
                                     createHeatMap(
-                                      landingPageDetails.siteId,
+                                      landingPageDetails?.siteId || 0,
                                       // page?.pageName || '',
                                       currentPageRef.current?.pageName || '',
                                       response.url,
@@ -3558,7 +3446,7 @@ export default function GrapesEditor({
                             const response =
                               await landingPageService.updateCertificate({
                                 landing_page_id:
-                                  landingPageDetails.landingPageId
+                                  landingPageDetails?.landingPageId || ''
                               })
                             const certStatus = response?.results?.[0]
 
@@ -3891,7 +3779,7 @@ export default function GrapesEditor({
                     `
                       const response =
                         await landingPageService.createInfrastructure({
-                          landing_page_id: landingPageDetails.landingPageId,
+                          landing_page_id: landingPageDetails?.landingPageId || '',
                           client_name: formatClientName(userRef.current?.email),
                           custom_domain: savedDomainName
                         })
@@ -4178,7 +4066,7 @@ export default function GrapesEditor({
                     `
 
                     const response = await landingPageService.updateCertificate(
-                      { landing_page_id: landingPageDetails.landingPageId }
+                      { landing_page_id: landingPageDetails?.landingPageId || '' }
                     )
                     console.log('response22===>>', response)
                     const certStatus = response?.results?.[0]
@@ -4597,7 +4485,7 @@ export default function GrapesEditor({
             landingPageId,
             currentPageRef.current.pageId, //Ensure latest page ID is used
             enhancedProjectData,
-            landingPageDetails.utmParams
+            landingPageDetails?.utmParams || null
           )
         } catch (error) {
           console.error('Failed to serialize project data:', error)
@@ -4636,6 +4524,7 @@ export default function GrapesEditor({
       // Setup autosave to database
       const autoSave = debounce(async () => {
         if (!editorRef.current) return
+        if (isHtmlEmpty) return
         try {
           showLoader()
           console.log('Autosaving started...')
@@ -4673,7 +4562,7 @@ export default function GrapesEditor({
         'component:update component:add component:remove',
         () => {
           if (isPageSwitching.current) {
-            // console.log('Skipping autosave during page switch');
+            console.log('Skipping autosave during page switch');
             return
           }
           // console.log('Editor change detected:', {
@@ -5881,22 +5770,6 @@ export default function GrapesEditor({
     createEnhancedContent,
     handleBackNavigation
   ])
-
-  // useEffect(() => {
-
-  //   // if (!currentPage || latestRequest.pageId === currentPage.pageId) return; //  Prevent duplicate calls
-  //   // console.log('Current page updated, loading content:', currentPage);
-
-  //   // latestRequest.pageId = currentPage.pageId; // Track latest page
-
-  //   if (!currentPage) return
-  //   console.log('Current page updated, loading content:', currentPage)
-  //   //Ensure the latest page data is fetched inside loadPageContent
-  //   // loadPageContent(currentPage.pageId);
-  //   setTimeout(() => {
-  //     loadPageContent(currentPage?.pageId)
-  //   }, 100)
-  // }, [currentPage?.pageId])
 
   return (
     <>
