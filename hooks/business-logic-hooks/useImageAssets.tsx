@@ -7,7 +7,7 @@ import {
   // listFolderObjects,
   // moveFiles,
   // renameFolder,
-  saveImageToS3
+  // saveImageToS3
 } from '@/lib/services'
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { ListObjectsResponse } from '@/lib/services'
@@ -34,6 +34,17 @@ interface SaveImageParams {
   agency_user_id: string;
   type: 'base64' | 'url';
   data: string | File;
+}
+
+interface SaveImagePayload {
+  agency_id: string
+  agency_user_id: string
+  folder_name: string
+  images: Array<{
+    type: 'url' | 'base64' 
+    data: string
+    fileName?: string 
+  }>
 }
 
 export const useImageAssets = () => {
@@ -210,8 +221,7 @@ export const useImageAssets = () => {
     ): Promise<UploadResponse | undefined> => {
       if (!agencyId) return undefined
       try {
-        let base64: string;
-      
+        let base64: string;   
         // Check if input is File or base64 string
         if (fileOrBase64 instanceof File) {
           base64 = await fileToBase64(fileOrBase64);
@@ -221,6 +231,7 @@ export const useImageAssets = () => {
           ? fileOrBase64.replace(/^data:image\/[a-z]+;base64,/, '')
           : fileOrBase64;
         }    
+
         const response = (await saveImageToS3({
           agency_id: agencyId,
           agency_user_id,
@@ -476,6 +487,18 @@ export const useImageAssets = () => {
     },
     [agencyId, fetchFolders, selectedFolderName]
   );
+
+   const saveImageToS3 = async (
+    payload: SaveImagePayload
+  ): Promise<void> => {
+    try {
+      const response = await clientApi.post('/image-generation/save-image-to-s3', payload)
+      return response.data
+    } catch (error) {
+      console.error('Error saving image to S3:', error)
+      throw error
+    }
+  }
 
   return {
     folders,

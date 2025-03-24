@@ -25,7 +25,6 @@ import { useImageAssets } from '@/hooks/business-logic-hooks/useImageAssets'
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import MoveModel from '@/components/pages/image-assets/MoveModal'
 import { RoleName } from '@prisma/client'
-import { JsonValue } from '@prisma/client/runtime/library'
 import { useToast } from '@/hooks/use-toast'
 import Chatbot from '@/components/shared/chatbox/Chatbot'
 import { imageGenerationChatFlow } from '@/components/shared/chatbox/utils/imageGenerationChatFlow'
@@ -65,15 +64,7 @@ interface User {
       id: string
       userId: string
       agencyId: string
-      role: {
-        roleName: RoleName
-        roleId: string
-        description: string
-        features: JsonValue
-        createdAt: Date
-        updatedAt: Date | null
-        deletedAt: Date | null
-      }
+      roleName: RoleName;
     }[]
   }
 }
@@ -252,7 +243,6 @@ const Images = () => {
 
         {isDataLoaded && selectedFolderName && (
         <Chatbot
-        // key={selectedFolderName} // Add this key prop to force re-render when folder changes
         config={{
             title: "Walter",
             initialOpen: true,
@@ -434,12 +424,12 @@ const Images = () => {
               className={`flex items-center ${index === 0 && 'gap-3'} ${header.sortable ? 'cursor-pointer' : ''}`}
               onClick={() => header.sortable && toggleSort(header.key)}
             >
-              {index === 0 && (
+              {/* {index === 0 && (
                 <input
                   type='checkbox'
                   className='h-4 w-4 rounded border-gray-300 text-blue-600'
                 />
-              )}
+              )} */}
               <span>{header.label}</span>
               {header.sortable &&
                 (sortOrder[header.key] === 'asc' ? (
@@ -467,10 +457,10 @@ const Images = () => {
               className='grid grid-cols-[2fr_1fr_1fr_1fr_1fr_30px] items-center gap-4 border-b px-4 py-3 text-sm transition hover:bg-gray-50'
             >
               <div className='flex items-center gap-3'>
-                <input
+                {/* <input
                   type='checkbox'
                   className='h-4 w-4 rounded border-gray-300 text-blue-600'
-                />
+                /> */}
                 <div className='h-10 w-10 overflow-hidden rounded-md'>
                   <img
                     src={asset.url}

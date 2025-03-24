@@ -49,7 +49,7 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
     return {
       userPrompt: '',
       currentQuestion:
-        "That's clear! The more details you provide, the better I can design your image. What should it look like?",
+        "The more details you provide, the better I can design your image. What should it look like?",
       imageGenerated: false,
       selectedFolderName: initialData?.selectedFolderName || 'General',
       handleUploadImage: initialData?.handleUploadImage,

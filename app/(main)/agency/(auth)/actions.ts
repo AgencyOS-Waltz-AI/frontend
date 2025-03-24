@@ -11,6 +11,7 @@ import { v4 } from 'uuid'
 import { createAgencyFolder, createStripeCustomer } from '@/lib/services'
 import { RoleName } from '@prisma/client'
 import { encryptEmail } from '@/utils/encryption'
+import { v4 as uuidv4 } from 'uuid';
 
 interface PasswordUpdateBody {
   password: string
@@ -90,9 +91,12 @@ export async function signup(formData: FormData) {
 
         const createdAgencyUser = await tx.agencyUser.create({
           data: {
+            id: uuidv4(), 
             userId: supabaseUserId,
             agencyId: formData.get('agencyId') as string,
-            roleName: 'SUBACCOUNT_USER' as RoleName
+            roleName: 'SUBACCOUNT_USER' as RoleName,
+            updatedAt: new Date()
+
           }
         })
         if (!createdAgencyUser) {
@@ -165,9 +169,11 @@ export async function signup(formData: FormData) {
 
         const createdAgencyUser = await tx.agencyUser.create({
           data: {
+            id: uuidv4(),
             userId: supabaseUserId,
             agencyId,
-            roleName: 'AGENCY_OWNER' as RoleName
+            roleName: 'AGENCY_OWNER' as RoleName,
+            updatedAt: new Date() 
           }
         })
 
@@ -689,7 +695,7 @@ export async function getCurrentUser() {
                 id: true,
                 agencyId: true,
                 userId: true,
-                role: true
+                roleName: true
               }
             }
           }

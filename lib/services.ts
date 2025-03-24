@@ -505,17 +505,6 @@ interface FolderResponse {
   total_folders: number
 }
 
-interface SaveImagePayload {
-  agency_id: string
-  agency_user_id: string
-  folder_name: string
-  images: Array<{
-    type: 'url' | 'base64' 
-    data: string
-    fileName?: string 
-  }>
-}
-
 export interface ListObjectsResponse {
   bucket_name: string
   folder_name: string
@@ -1550,17 +1539,6 @@ export const getAllCities = async (): Promise<Cities[] | null> => {
   }
 }
 
-export const saveImageToS3 = async (
-  payload: SaveImagePayload
-): Promise<void> => {
-  try {
-    const response = await api.post('/image-generation/save-image-to-s3', payload)
-    return response.data
-  } catch (error) {
-    console.error('Error saving image to S3:', error)
-    throw error
-  }
-}
 
 export const createAgencyFolder = async (agency_id: string): Promise<void> => {
   try {

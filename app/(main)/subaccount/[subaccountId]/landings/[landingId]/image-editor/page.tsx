@@ -589,16 +589,31 @@ const handleSaveAndReturn = async () => {
 
     if (modifiedImage) {
       imageData = modifiedImage;
-    } else {
-      // For other canvas modifications (text, etc.)
+    }  else {
       if (!canvas) return;
-
-      // Convert current canvas state to base64
-      imageData = canvas.toDataURL({
-        format: 'png',
-        quality: 1,
-        multiplier: 1
-      }).split(',')[1];    }
+      
+      // Create a temporary canvas
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = canvas.width!;
+      tempCanvas.height = canvas.height!;
+      const ctx = tempCanvas.getContext('2d');
+      
+      // Draw background image
+      const bgImage = canvas.backgroundImage as fabric.Image;
+      if (bgImage) {
+        const img = document.createElement('img') as HTMLImageElement
+        img.crossOrigin = 'anonymous';
+        img.src = bgImage.getSrc();
+        await new Promise((resolve) => { img.onload = resolve; });
+        ctx?.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height);
+      }
+      
+      imageData = tempCanvas.toDataURL('image/png').split(',')[1];
+    }
+    console.log("image dataa", imageData)
+    console.log("asdfghjkl;", folderName,
+      imageData,
+      agencyUserId)
     // Upload the image
     const response = await handleUploadImage(
       folderName,
@@ -1431,6 +1446,7 @@ const handleSaveAndReturn = async () => {
             </span>
           </div>
           {/* Center section - Undo/Redo */}
+          
           <div className='absolute left-1/2 flex -translate-x-1/2 items-center gap-2'>
             <button
               className='rounded-md p-2 hover:bg-gray-100'
@@ -1444,7 +1460,7 @@ const handleSaveAndReturn = async () => {
               onClick={handleRedo}
               disabled={redoStack.length === 0}
             >
-              <Image src='/images/redo.svg' alt='Redo' width={24} height={24} />
+              <Image src='/images/Redo.svg' alt='Redo' width={24} height={24} />
             </button>
           </div>
         </div>

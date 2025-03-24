@@ -93,7 +93,7 @@ export const sidebarLinks: ISidebarLink[] = [
   },
 
   {
-    title: 'Images Assets',
+    title: 'Image Assets',
     path: 'image-assets',
     id: uuid(),
     icon: Image
