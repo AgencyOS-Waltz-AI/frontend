@@ -550,7 +550,7 @@ export class StripeButtonPlugin {
         events: {
           click: 'handleClick'
         },
-        handleClick(e) {
+        handleClick(e: Event) {
           // Prevent default to avoid editor selection
           e.stopPropagation();
           
