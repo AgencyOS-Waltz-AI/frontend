@@ -1453,7 +1453,7 @@ const handleSaveAndReturn = async () => {
               onClick={handleUndo}
               disabled={undoStack.length === 0}
             >
-              <Image src='/images/undo.svg' alt='Undo' width={24} height={24} />
+              <Image src='/images/Undo.svg' alt='Undo' width={24} height={24} />
             </button>
             <button
               className='rounded-md p-2 hover:bg-gray-100'
