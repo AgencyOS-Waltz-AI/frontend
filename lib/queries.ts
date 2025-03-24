@@ -4,7 +4,7 @@ import prisma from '@/prisma/prisma-client'
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { LoginProviders, UpsertLandingPage } from '@/types/projectTypes'
-import { FormSubmission, Page, Prisma, StripeMode } from '@prisma/client'
+import { Page, Prisma, StripeMode } from '@prisma/client'
 import { v4 } from 'uuid'
 import {
   // createHeatMap,
@@ -1237,7 +1237,7 @@ export async function fetchStripeProduct(userId: string, productId: string) {
           headers 
         });
         
-        const relevantLink = paymentLinksResp.data?.data?.find((link: any) => link.url);
+        const relevantLink = paymentLinksResp.data?.data?.find((link: { url: string }) => link.url);
         if (relevantLink) {
           productData.paymentLink = relevantLink.url;
         }
@@ -1259,6 +1259,7 @@ export async function fetchStripeProduct(userId: string, productId: string) {
         isExistingProduct: !!existingProduct
       };
       
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (stripeError: any) {
       console.error('Stripe API error:', stripeError.response?.data || stripeError.message);
       return { 
@@ -1278,33 +1279,33 @@ export async function fetchStripeProduct(userId: string, productId: string) {
   }
 }
 
-export const getFormSubmissions = async (landingPageId: string) => {
-  try {
-    const landingpage = await prisma.landingPage.findFirst({
-      where: {
-        landingPageId
-      },
-      select: {
-        Page: {
-          select: {
-            FormSubmission: true
-          }
-        }
-      }
-    })
-    const submissions: FormSubmission[] = []
-    landingpage?.Page.forEach(page => {
-      page.FormSubmission.forEach(submission => {
-        submissions.push(submission)
-      })
-    })
-    console.log(submissions)
-    return submissions.filter(submission => submission.typeOf === 'Contact_Us')
-  } catch (error) {
-    console.log(error)
-    return []
-  }
-}
+// export const getFormSubmissions = async (landingPageId: string) => {
+//   try {
+//     const landingpage = await prisma.landingPage.findFirst({
+//       where: {
+//         landingPageId
+//       },
+//       select: {
+//         Page: {
+//           select: {
+//             FormSubmission: true
+//           }
+//         }
+//       }
+//     })
+//     const submissions: FormSubmission[] = []
+//     landingpage?.Page.forEach(page => {
+//       page.FormSubmission.forEach(submission => {
+//         submissions.push(submission)
+//       })
+//     })
+//     console.log(submissions)
+//     return submissions.filter(submission => submission.typeOf === 'Contact_Us')
+//   } catch (error) {
+//     console.log(error)
+//     return []
+//   }
+// }
 
 export const getPageContentAfterAIGeneration = async (
   pageId: string,

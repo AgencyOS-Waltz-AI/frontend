@@ -4,49 +4,49 @@ import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchlandings from '@/hooks/business-logic-hooks/useFetchlandings'
-import { getFormSubmissions } from '@/lib/queries'
-import { FormSubmission } from '@prisma/client'
-import { useEffect, useState } from 'react'
-import FormSubmissionTable from './_components/formSubmissiontable'
+// import { getFormSubmissions } from '@/lib/queries'
+// import { FormSubmission } from '@prisma/client'
+import { useEffect } from 'react'
+// import FormSubmissionTable from './_components/formSubmissiontable'
 import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
 import { EmptyLandingPage } from '@/components/ui/EmptyLandingPage'
 import { MainLoader } from '@/components/ui/loading_'
 
 const FormSubmissions = () => {
-  const { analyticsState, analyticsDispatch } = useAnalytics()
+  // const { analyticsState, analyticsDispatch } = useAnalytics()
+  const { analyticsState } = useAnalytics()
   const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
   const { landingPages, selectedLandingPageId } = analyticsState
+  // const [isFetching, setIsFetching] = useState(true)
+  // const [submissions, setSubmissons] = useState<{
+  //   [key: string]: FormSubmission[]
+  // }>({})
 
-  const [isFetching, setIsFetching] = useState(true)
-  const [submissions, setSubmissons] = useState<{
-    [key: string]: FormSubmission[]
-  }>({})
-
-  const handleFormSubmissions = async () => {
-    if (selectedLandingPageId) {
-      const response = await getFormSubmissions(selectedLandingPageId)
-      const formattedResponse: { [key: string]: FormSubmission[] } = {}
-      response.forEach(item => {
-        if (formattedResponse[item.formName as string]) {
-          formattedResponse[item.formName as string].push(item)
-        } else {
-          formattedResponse[item.formName as string] = [item]
-        }
-      })
-      setSubmissons(formattedResponse)
-      analyticsDispatch({
-        type: 'RESET_ALL_FETCHING_STATES'
-      })
-    }
-    setIsFetching(false)
-    analyticsDispatch({
-      type: 'RESET_ALL_FETCHING_STATES'
-    })
-  }
+  // const handleFormSubmissions = async () => {
+  //   if (selectedLandingPageId) {
+  //     const response = await getFormSubmissions(selectedLandingPageId)
+  //     const formattedResponse: { [key: string]: FormSubmission[] } = {}
+  //     response.forEach(item => {
+  //       if (formattedResponse[item.formName as string]) {
+  //         formattedResponse[item.formName as string].push(item)
+  //       } else {
+  //         formattedResponse[item.formName as string] = [item]
+  //       }
+  //     })
+  //     setSubmissons(formattedResponse)
+  //     analyticsDispatch({
+  //       type: 'RESET_ALL_FETCHING_STATES'
+  //     })
+  //   }
+  //   setIsFetching(false)
+  //   analyticsDispatch({
+  //     type: 'RESET_ALL_FETCHING_STATES'
+  //   })
+  // }
 
   useEffect(() => {
-    setIsFetching(true)
-    handleFormSubmissions()
+    // setIsFetching(true)
+    // handleFormSubmissions()
   }, [selectedLandingPageId])
 
   const {
@@ -92,11 +92,11 @@ const FormSubmissions = () => {
         totalLandings={totalLandings}
         isFetchingLandingPages={isFetchingLandingPages}
       />
-
-      {landingPages.isFetching || isFetching ? (
         <div className='my-8 text-center'>
           <MainLoader/>
         </div>
+      {/*
+      {landingPages.isFetching || isFetching ? (
       ) : (
         <div className='my-4 max-w-max'>
           {Object.entries(submissions).map(([formName, item], index) => {
@@ -115,7 +115,8 @@ const FormSubmissions = () => {
             </h1>
           )}
         </div>
-      )}
+      )
+      */}
     </div>
   )
 }

@@ -1,12 +1,13 @@
 'use client'
 
-import { FormSubmission } from '@prisma/client'
+// import { FormSubmission } from '@prisma/client'
 import React from 'react'
 
 const FormSubmissionTable = ({
   submissions
 }: {
-  submissions: FormSubmission[]
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  submissions: any[]
 }) => {
   const parsedFormData = submissions.map(submission => ({
     id: submission.formSubmissionId,
