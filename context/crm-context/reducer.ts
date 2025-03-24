@@ -1,0 +1,273 @@
+import { CRMState, CRMAction, KeywordFilter, Tag } from './types'
+import { Lead } from '@/hooks/business-logic-hooks/useLeads'
+
+export const initialCRMState: CRMState = {
+  isAddingContact: false,
+  isAddingField: false,
+  customFields: [],
+  crm_columns_selected: [] as KeywordFilter[],
+  selected_columns: [],
+  temp_column_selected: {},
+  isCompaignTypeModal: false,
+  isSelectCompaignTemplateModal: false,
+  isCompaignCreateModal: false,
+  isStartCompaignModal: false,
+  isSuccessCompaignModal: false,
+  isDetailCompaignScreen: false,
+  fieldToEdit: null,
+  isAddingTagModal: false,
+  datePicker: {
+    dateRange: [
+      {
+        startDate: new Date(),
+        endDate: new Date(),
+        key: 'selection'
+      }
+    ],
+    timeFrom: '12:00 AM',
+    timeTo: '12:00 AM'
+  },
+  isIntitalDateFilter: false,
+  isContatProfileDetail: {} as Lead,
+  selectedTags: [] as Tag[],
+  isShowingCopilotSidebar: false,
+  exportData: false,
+  templateName: '',
+  isShowingTemplateNameModal: false,
+  isShowingCampaignTagModal: false,
+  isCampaTagTypeModal: 'SET_INCLUDED_CAMPAIGN_TAGS',
+  campaignIncludedTags: [] as Tag[],
+  campaignExcludedTags: [] as Tag[],
+  tags_list: [] as Tag[],
+  isShowingCampaignDeleteModal: false,
+  isShowingCampaignRenameModal: false,
+  isShowingTemplateDeleteModal: false,
+  isShowingTemplateRenameModal: false,
+  tempStoreRename:''
+}
+
+export function crmReducer(state: CRMState, action: CRMAction): CRMState {
+  switch (action.type) {
+    case 'SET_IS_ADDING_CONTACT':
+      return {
+        ...state,
+        isAddingContact: action.payload
+      }
+    case 'SET_IS_ADDING_FIELD':
+      return {
+        ...state,
+        isAddingField: action.payload
+      }
+    case 'ADD_CONTACT':
+      return {
+        ...state,
+        isAddingContact: false
+      }
+    case 'ADD_FIELD':
+      return {
+        ...state,
+        isAddingField: false,
+        customFields: [...state.customFields, action.payload]
+      }
+    case 'CRM_FILTERS':
+      return {
+        ...state,
+        crm_columns_selected: action?.payload.crm_columns_selected || [],
+        selected_columns: action?.payload?.selected_columns || []
+      }
+    case 'SET_COMPAIGN_TYPE_MODAL':
+      return {
+        ...state,
+        isCompaignTypeModal: action.payload
+      }
+    case 'SET_COMPAIGN_TEMPLATE_MODAL': {
+      return {
+        ...state,
+        isSelectCompaignTemplateModal: action.payload
+      }
+    }
+    case 'SET_IS_COMPAIGN_CREATE_MODAL':
+      return {
+        ...state,
+        isCompaignCreateModal: action.payload
+      }
+    case 'SET_START_COMPAIGN_MODAL': {
+      return {
+        ...state,
+        isStartCompaignModal: action.payload
+      }
+    }
+    case 'SET_SUCCESS_COMPAIGN_MODAL': {
+      return {
+        ...state,
+        isSuccessCompaignModal: action.payload
+      }
+    }
+    case 'SET_DETAIL_COMPAIGN_SCREEN': {
+      return {
+        ...state,
+        isDetailCompaignScreen: action.payload
+      }
+    }
+
+    case 'DELETE_FIELD':
+      return {
+        ...state,
+        customFields: state.customFields.filter(
+          field => field.fieldName !== action.payload
+        )
+      }
+
+    case 'UPDATE_FIELD':
+      return {
+        ...state,
+        customFields: state.customFields.map(field =>
+          field.fieldName === action.payload.oldFieldName
+            ? action.payload.updatedField
+            : field
+        ),
+        fieldToEdit: null,
+        isAddingField: false
+      }
+
+    case 'SET_FIELD_TO_EDIT':
+      return {
+        ...state,
+        fieldToEdit: action.payload
+      }
+
+    case 'SET_IS_ADDING_TAG_MODAL':
+      return {
+        ...state,
+        isAddingTagModal: action.payload
+      }
+    case 'TEMP_CRM_FILTERS':
+      return {
+        ...state,
+        temp_column_selected: action.payload.temp_column_selected || {}
+      }
+    case 'SET_DATE_RANGE':
+      return {
+        ...state,
+        datePicker: {
+          ...state.datePicker,
+          dateRange: [
+            {
+              startDate: action.payload.startDate,
+              endDate: action.payload.endDate,
+              key: 'selection'
+            }
+          ]
+        }
+      }
+
+    case 'SET_TIME_FROM':
+      return {
+        ...state,
+        datePicker: {
+          ...state.datePicker,
+          timeFrom: action.payload
+        }
+      }
+
+    case 'SET_TIME_TO':
+      return {
+        ...state,
+        datePicker: {
+          ...state.datePicker,
+          timeTo: action.payload
+        }
+      }
+    case 'CONTACT_PROFILE_DETAIL_SCREEN_DATA':
+      return {
+        ...state,
+        isContatProfileDetail:
+          action.payload.isContatProfileDetail || ({} as Lead)
+      }
+    case 'SET_SELECTED_TAGS':
+      return {
+        ...state,
+        selectedTags: action.payload.selectedTags || []
+      }
+    case 'SET_IS_SHOWING_COPILOT_SIDEBAR':
+      // eslint-disable-next-line no-case-declarations
+      const newState = { ...state, isShowingCopilotSidebar: action.payload }
+      localStorage.setItem('crmState', JSON.stringify(newState))
+      return newState
+    case 'SET_EXPORT_DATA_STATUS':
+      return {
+        ...state,
+        exportData: action.payload
+      }
+    case 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL':
+      return {
+        ...state,
+        isShowingTemplateNameModal: action.payload
+      }
+    case 'SET_IS_TEMPLATE_NAME':
+      // eslint-disable-next-line no-case-declarations
+      const newName = { ...state, templateName: action.payload }
+      localStorage.setItem('crmState', JSON.stringify(newName))
+      return newName
+
+    case 'SET_CAMPAIGN_TAG_MODAL': {
+      return {
+        ...state,
+        isShowingCampaignTagModal:
+          action.payload?.isShowingCampaignTagModal || false,
+        isCampaTagTypeModal: action.payload?.isCampaTagTypeModal || ''
+      }
+    }
+    case 'SET_CAMPAIGN_INCLUDED_TAGS': {
+      return {
+        ...state,
+        campaignIncludedTags: action.payload.campaignIncludedTags || []
+      }
+    }
+    case 'SET_CAMPAIGN_EXCLUDED_TAGS': {
+      return {
+        ...state,
+        campaignExcludedTags: action.payload.campaignExcludedTags || []
+      }
+    }
+    case 'SET_TAGS_LIST': {
+      return {
+        ...state,
+        tags_list: action.payload.tags_list || []
+      }
+    }
+    case 'SET_IS_SHOWING_CAMPAIGN_RENAME_MODAL':
+      return {
+        ...state,
+        isShowingCampaignRenameModal: action.payload
+      }
+    case 'SET_IS_SHOWING_CAMPAIGN_DELETE_MODAL':
+      return {
+        ...state,
+        isShowingCampaignDeleteModal: action.payload
+      }
+    case 'SET_IS_SHOWING_TEMPLATE_RENAME_MODAL':
+      return {
+        ...state,
+        isShowingTemplateRenameModal: action.payload
+      }
+    case 'SET_IS_SHOWING_TEMPLATE_DELETE_MODAL':
+      return {
+        ...state,
+        isShowingTemplateDeleteModal: action.payload
+      }
+    case 'SET_DATE_FILTER':
+      return {
+        ...state,
+        isIntitalDateFilter: action.payload
+      }
+    case 'SET_TEMP_RENAME':
+      return {
+        ...state,
+        tempStoreRename: action.payload
+      }
+
+    default:
+      return state
+  }
+}

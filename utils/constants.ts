@@ -27,7 +27,9 @@ import {
 } from 'lucide-react'
 import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
 import { device_type } from '@/context/analytics-context/types'
+import { AnalyticsIcon } from './crmicon'
 //Hiding some navbar items for production environment
+
 export const sidebarLinks: ISidebarLink[] = [
   // {
   //   title: 'Dashboard',
@@ -129,6 +131,29 @@ export const sidebarLinks: ISidebarLink[] = [
     path: 'settings',
     id: uuid(),
     icon: Settings
+  },
+  {
+    title: 'CRM',
+    path: 'crm/main',
+    id: uuid(),
+    icon: AnalyticsIcon,
+    subLinks: [
+      // {
+      //   title: 'Forms',
+      //   path: 'crm/forms',
+      //   id: uuid()
+      // },
+      {
+        title: 'Email Campaigns',
+        path: 'crm/email-campaigns',
+        id: uuid()
+      },
+      {
+        title: 'Tags',
+        path: 'crm/tags',
+        id: uuid()
+      }
+    ]
   }
 ]
 
@@ -908,4 +933,65 @@ export const managedServiceCards: Card[] = [
     ],
     isHighlighted: false
   }
+]
+
+export const fieldModalConfig = {
+  title: 'Add New Field',
+  description:
+    'Here, you can add new inputs that will be automatically synced between your CRM and Forms. Once you add an input, it will be reflected in the Leads table and the Forms section within the Landing Page Builder, ensuring seamless data integration across both platforms.',
+
+  fields: [
+    {
+      id: 'fieldType',
+      label: 'Field Type',
+      type: 'select',
+      placeholder: 'Select from list below',
+      helpText:
+        'Choose the type of input field you want to create, such as text, date, or number.',
+      options: [
+        { value: 'text', label: 'Text' },
+        { value: 'dateTime', label: 'Date & Time' },
+        { value: 'dateRange', label: 'Date Range' },
+        { value: 'number', label: 'Number' },
+        { value: 'location', label: 'Location' },
+        { value: 'link', label: 'Link' },
+        { value: 'image', label: 'Image' }
+      ]
+    },
+    {
+      id: 'fieldName',
+      label: 'Field Name',
+      type: 'text',
+      placeholder: 'ex. Date of Birth',
+      helpText:
+        "Give the field a name (e.g., 'Date of Birth') to identify it within your CRM and forms."
+    },
+    {
+      id: 'fieldLabel',
+      label: 'Field Label',
+      type: 'text',
+      placeholder: 'Provide your label text',
+      helpText:
+        "Enter the label text that will appear next to the field on the form (e.g., 'Your Date of Birth')."
+    },
+    {
+      id: 'fieldPlaceholder',
+      label: 'Field Placeholder',
+      type: 'text',
+      placeholder: 'Provide your placeholder text',
+      helpText:
+        "Provide a hint or example text that will appear inside the input field to guide users (e.g., 'MM/DD/YYYY')."
+    }
+  ]
+}
+
+export const filedFilterOptions = [
+  { type: 'EQUALS', label: 'Equal To' },
+  { type: 'NOT_EQUALS', label: 'Not Equal To' },
+  { type: 'CONTAINS', label: 'Contains' },
+  { type: 'NOT_CONTAIN', label: 'Not Contain' },
+  { type: 'STARTS_WITH', label: 'Starts With' },
+  { type: 'ENDS_WITH', label: 'Ends With' },
+  { type: 'IS_NULL', label: 'Is Blank' },
+  { type: 'IS_NOT_NULL', label: 'Is Not Blank' },
 ]

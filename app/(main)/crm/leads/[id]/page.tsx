@@ -1,0 +1,50 @@
+'use client'
+import { ContactProfileDetailPage } from '@/components/crm/ContactProfilePage'
+import { useParams } from 'next/navigation'
+import React, { useEffect, useState } from 'react'
+import { getSingleLead } from '@/lib/crm-services'
+import { useCRM } from '@/context/crm-context/CRMContext'
+import { Lead } from '@/hooks/business-logic-hooks/useLeads'
+
+const ContactProfile = () => {
+  const params = useParams()
+  const { crmDispatch } = useCRM()
+  const [isLoading, setIsLoading] = useState(true)
+  const [leadData, setLeadData] = useState<Lead | null>(null)
+  const id = Array.isArray(params.id) ? params.id[0] : params.id
+
+  useEffect(() => {
+    const fetchLeadData = async () => {
+      if (!id) return
+
+      try {
+        setIsLoading(true)
+        const response = await getSingleLead(id)
+
+        if (response) {
+          setLeadData(response)
+
+          crmDispatch({
+            type: 'CONTACT_PROFILE_DETAIL_SCREEN_DATA',
+            payload: {
+              isContatProfileDetail: response
+            }
+          })
+        }
+      } catch (error) {
+        console.error('Error fetching lead:', error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    fetchLeadData()
+  }, [id, crmDispatch])
+
+  if (isLoading) return <p>Loading...</p>
+  if (!leadData) return <p>Lead not found</p>
+
+  return <ContactProfileDetailPage id={id} leadData={leadData} />
+}
+
+export default ContactProfile

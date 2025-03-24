@@ -1,0 +1,107 @@
+'use client'
+
+import React from 'react'
+import { ColumnDef, SortingState } from '@tanstack/react-table'
+import { Pagination } from './pagination'
+import { TableHeader } from './theader'
+import { Tbody } from './tbody'
+import { BaseRecord } from '@refinedev/core'
+// import useTableLogic from '@/hooks/tables/useTableLogic'
+
+interface DataTableProps<T extends BaseRecord> {
+  filteredData: T[]
+  title: string
+  columns: ColumnDef<T, unknown>[]
+  hiddenColumns?: string[]
+  visibleColumns?: ColumnDef<T, unknown>[]
+  searchTerm?: string
+  setSearchTerm?: (term: string) => void
+  isPopoverOpen?: boolean
+  setIsPopoverOpen?: (isOpen: boolean) => void
+  filteredEmails?: string[]
+  selectedEmails?: string[]
+  selectedData: T[]
+  handleSelectAll?: (checked: boolean) => void
+  handleKeywordSelect?: (keyword: string) => void
+  handleEmailToggle?: (email: string) => void
+  toggleColumnVisibility?: (columnKey: string) => void
+  selectedKeywords?: string[]
+  removeKeyword?: (keyword: string) => void
+  pagination: {
+    pageSize: number
+    setPageSize: React.Dispatch<React.SetStateAction<number>>
+    totalPages: number
+    currentPage: number
+    setCurrentPage: React.Dispatch<React.SetStateAction<number>>
+  },
+  setSorting: React.Dispatch<React.SetStateAction<SortingState>>
+  sorting: SortingState
+  loading?: boolean
+}
+
+export default function DataTable<T extends BaseRecord>({
+  filteredData = [] as T[],
+  title,
+  columns = [] as ColumnDef<T, unknown>[],
+  visibleColumns = [] as ColumnDef<T, unknown>[],
+  hiddenColumns,
+  searchTerm,
+  setSearchTerm,
+  isPopoverOpen,
+  setIsPopoverOpen,
+  filteredEmails,
+  selectedData,
+  selectedEmails,
+  handleSelectAll,
+  handleKeywordSelect,
+  handleEmailToggle,
+  toggleColumnVisibility,
+  selectedKeywords,
+  removeKeyword,
+  pagination,
+  sorting,
+  setSorting,
+  loading = false,
+}: DataTableProps<T>) {
+  return (
+    <div className='mt-10'>
+      <TableHeader
+        selectedData={selectedData}
+        columns={columns}
+        toggleColumnVisibility={toggleColumnVisibility}
+        hiddenColumns={hiddenColumns}
+        selectedKeywords={selectedKeywords}
+        removeKeyword={removeKeyword}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        title={title}
+      />
+      <div className='rounded-lg border mt-5'>
+        <Tbody
+          visibleColumns={visibleColumns}
+          paginatedData={filteredData}
+          sorting={sorting}
+          setSorting={setSorting}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          isPopoverOpen={isPopoverOpen}
+          setIsPopoverOpen={setIsPopoverOpen}
+          filteredEmails={filteredEmails}
+          selectedEmails={selectedEmails}
+          handleSelectAll={handleSelectAll}
+          handleKeywordSelect={handleKeywordSelect}
+          handleEmailToggle={handleEmailToggle}
+          loading={loading}
+        />
+
+        <Pagination
+          pageSize={pagination?.pageSize}
+          setPageSize={pagination?.setPageSize}
+          totalPages={pagination?.totalPages}
+          currentPage={pagination?.currentPage}
+          setCurrentPage={pagination?.setCurrentPage}
+        />
+      </div>
+    </div>
+  )
+}

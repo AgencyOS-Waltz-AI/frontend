@@ -1,0 +1,210 @@
+'use client'
+import Button from '@/components/ui/Button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Search, Settings, X } from 'lucide-react'
+import Image from 'next/image'
+import React from 'react'
+import { ColumnDef } from '@tanstack/react-table'
+import { InputShadcnui } from '@/components/ui/InputShadcnui'
+import { CRMFilter } from '../CRMFilter'
+import { useCRM } from '@/context/crm-context/CRMContext'
+
+interface TableHeaderProps<T> {
+  selectedData: T[]
+  columns: ColumnDef<T, unknown>[]
+  toggleColumnVisibility?: (columnKey: string) => void
+  hiddenColumns?: string[]
+  selectedKeywords?: string[]
+  removeKeyword?: (keyword: string) => void
+  title: string
+  searchTerm?: string
+  setSearchTerm?: (term: string) => void
+}
+
+export const TableHeader = <T,>({
+  searchTerm,
+  setSearchTerm,
+  selectedData,
+  columns,
+  toggleColumnVisibility,
+  hiddenColumns,
+  selectedKeywords = [],
+  removeKeyword,
+  title
+}: TableHeaderProps<T>) => {
+  const { crmDispatch } = useCRM()
+  return (
+    <div>
+      {title === 'Campaigns' ? (
+        <div className='-mt-5'>
+          <CRMFilter title={title} />
+        </div>
+      ) : title === 'Tags' ? (
+        <div className='mb-5 flex items-center space-x-4'>
+          <div className='relative w-64'>
+            <Search className='absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400' />
+            <InputShadcnui
+              type='text'
+              name='search'
+              id='search-input'
+              placeholder='Search by tag'
+              value={searchTerm}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setSearchTerm?.(e.target.value)
+              }
+              className='h-10 rounded-3xl border-gray-200 pl-10 placeholder-gray-200 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
+            />
+          </div>
+          {selectedData?.length > 0 && (
+            <div className='flex items-center space-x-4 text-sm'>
+              <span className='text-sm font-medium text-[#646363]'>
+                {selectedData.length} Selected
+              </span>
+              <div className='flex cursor-pointer items-center space-x-2 text-[#FF5C39]'>
+                <Image
+                  src={'/images/trash-alt.svg'}
+                  alt='trash'
+                  width={20}
+                  height={20}
+                />
+                <div> Delete</div>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div>
+          <div className='flex items-center justify-between pb-5'>
+            <div className='flex items-center justify-between space-x-4'>
+              <span className='mb-0.5 text-2xl font-semibold text-black'>
+                {title}
+              </span>
+
+              {selectedData?.length > 0 && (
+                <div className='flex items-center space-x-4'>
+                  <span className='text-sm font-medium text-[#646363]'>
+                    {selectedData.length} Selected
+                  </span>
+
+                  <div className='flex gap-2'>
+                    <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
+                      <Image
+                        src={'/images/mail-time.svg'}
+                        alt='mail-time'
+                        width={20}
+                        height={20}
+                      />
+                      Send Email
+                    </Button>
+                    <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
+                      <Image
+                        src={'/images/user-group.svg'}
+                        alt='user-group'
+                        width={20}
+                        height={20}
+                      />
+                      Add to Group
+                    </Button>
+                    <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
+                      <Image
+                        src={'/images/inbox.svg'}
+                        alt='inbox'
+                        width={20}
+                        height={20}
+                      />
+                      Archive
+                    </Button>
+                    <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
+                      <Image
+                        src={'/images/hashtag.svg'}
+                        alt='hashtag'
+                        width={20}
+                        height={20}
+                      />
+                      Add Tags
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className='flex gap-2'>
+              <Button
+                className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'
+                onClick={() =>
+                  crmDispatch({
+                    type: 'SET_EXPORT_DATA_STATUS',
+                    payload: true
+                  })
+                }
+              >
+                <Image
+                  src={'/images/document-download.svg'}
+                  alt='download'
+                  width={20}
+                  height={20}
+                />
+                Export Leads
+              </Button>
+
+              <div className='group relative'>
+                <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
+                  <Settings className='h-4 w-4' />
+                  Manage Columns
+                </Button>
+                <div className='absolute right-0 mt-0 hidden rounded-md border bg-white p-2 shadow-lg group-hover:block'>
+                  {columns
+                    .filter(col => {
+                      const columnKey =
+                        'accessorKey' in col ? col.accessorKey : col.id
+                      return columnKey !== 'actions' && columnKey !== 'select' // Prevent hiding select and actions columns
+                    })
+                    .map(col => {
+                      const columnKey = (
+                        'accessorKey' in col ? col.accessorKey : col.id
+                      )?.toString()
+                      return (
+                        columnKey && (
+                          <label
+                            key={columnKey}
+                            className='flex cursor-pointer items-center gap-2 p-2 text-xs hover:bg-gray-100'
+                          >
+                            <Checkbox
+                              className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+                              checked={!hiddenColumns?.includes(columnKey)}
+                              onCheckedChange={() =>
+                                toggleColumnVisibility?.(columnKey)
+                              }
+                            />
+                            {typeof col.header === 'function'
+                              ? columnKey
+                              : col.header}
+                          </label>
+                        )
+                      )
+                    })}
+                </div>
+              </div>
+            </div>
+          </div>
+          {selectedKeywords?.length > 0 && (
+            <div className='flex flex-wrap gap-2 pb-4'>
+              {selectedKeywords.map(keyword => (
+                <div
+                  key={keyword}
+                  className='flex items-center gap-1 rounded-lg bg-[#EAF0FF] px-2 py-1 text-sm'
+                >
+                  email: {keyword}
+                  <X
+                    className='h-4 w-4 cursor-pointer text-blue-500'
+                    onClick={() => removeKeyword?.(keyword)}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

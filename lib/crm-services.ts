@@ -1,0 +1,546 @@
+'use client'
+
+import axios from 'axios'
+import { createClient } from '@/utils/supabase/client'
+import { EmailCampaignData } from '@/utils/interfaces'
+
+const api = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 60000
+})
+
+api.interceptors.request.use(async config => {
+  try {
+    const supabase = createClient()
+    const {
+      data: { session }
+    } = await supabase.auth.getSession()
+
+    if (session?.access_token) {
+      config.headers.Authorization = `Bearer ${session.access_token}`
+    }
+  } catch (error) {
+    console.error('Error setting Matomo API token:', error)
+  }
+
+  return config
+})
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const makeApiRequest = async (
+  endpoint: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  payload: any,
+  method: 'get' | 'post' | 'put' | 'delete'
+) => {
+  try {
+    let response
+
+    switch (method) {
+      case 'get':
+        response = await api.get(endpoint, { params: payload }) // Queries go in params
+        break
+      case 'post':
+        response = await api.post(endpoint, payload)
+        break
+      case 'put':
+        response = await api.put(endpoint, payload)
+        break
+      case 'delete':
+        response = await api.delete(endpoint, { data: payload }) // DELETE may need `data`
+        break
+      default:
+        throw new Error(`Unsupported method: ${method}`)
+    }
+
+    return response.data
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error fetching data: ${error.message}`)
+    return null
+  }
+}
+
+export const getFormLeads = async ({
+  agency_user_id,
+  page,
+  items_per_page,
+  sort_by,
+  sort_order,
+  tags,
+  export: exportData,
+  filter_field,
+  filter_type,
+  search,
+  start_date,
+  end_date
+}: {
+  agency_user_id: number | string
+  page?: number
+  items_per_page?: number
+  sort_by?: string
+  sort_order?: string
+  tags?: string[]
+  export?: boolean
+  filter_field?: string[]
+  filter_type?: string
+  search?: string[]
+  start_date?: string
+  end_date?: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+}): Promise<any | null> => {
+  // Create query params dynamically
+  const params = new URLSearchParams()
+
+  if (page !== undefined) params.append('page', String(page))
+  if (items_per_page !== undefined)
+    params.append('items_per_page', String(items_per_page))
+  // if (search !== undefined) params.append('search', search)
+  if (sort_by) params.append('sort_by', sort_by)
+  if (sort_order) params.append('sort_order', sort_order)
+  if (exportData !== undefined)
+    params.append('export', exportData ? 'true' : 'false')
+  if (tags && tags.length > 0) params.append('tags', tags.join(','))
+  if (filter_field && filter_field.length > 0) {
+    filter_field.forEach(field => params.append('filter_field', field))
+  }
+
+  if (filter_type) params.append('filter_type', filter_type)
+
+  if (search && search.length > 0) {
+    search.forEach(term => params.append('search', term))
+  }
+
+  if (start_date) params.append('start_date', start_date)
+  if (end_date) params.append('end_date', end_date)
+
+  const queryString = params.toString() ? `?${params.toString()}` : ''
+
+  return makeApiRequest(
+    `/form/leads/${agency_user_id}${queryString}`,
+    {},
+    'get'
+  )
+}
+
+export const getEmailCampaignTemplates = async ({
+  agency_user_id,
+  page,
+  items_per_page,
+  search,
+  sort_by,
+  sort_order,
+  tags
+}: {
+  agency_user_id: number | string // Required
+  page?: number
+  items_per_page?: number
+  search?: string
+  sort_by?: string
+  sort_order?: string
+  tags?: string[]
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+}): Promise<any | null> => {
+  // Create query params dynamically
+  const params = new URLSearchParams()
+
+  if (page !== undefined) params.append('page', String(page))
+  if (items_per_page !== undefined)
+    params.append('items_per_page', String(items_per_page))
+  if (search) params.append('search', search)
+  if (sort_by) params.append('sort_by', sort_by)
+  if (sort_order) params.append('sort_order', sort_order)
+  if (tags && tags.length > 0) params.append('tags', tags.join(','))
+
+  const queryString = params.toString() ? `?${params.toString()}` : ''
+
+  return makeApiRequest(
+    `/campaign-and-template/email-templates?agency_user_id=${agency_user_id}${queryString}`,
+    {},
+    'get'
+  )
+}
+
+export const getSingleEmailCampaignTemplates = async ({
+  id
+}: {
+  id: number | string // Required
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+}): Promise<any | null> => {
+  return makeApiRequest(
+    `/campaign-and-template/email-template/${id}`,
+    {},
+    'get'
+  )
+}
+
+export const getEmailCampaigns = async ({
+  agency_user_id,
+  page,
+  items_per_page,
+  search,
+  sort_by,
+  sort_order,
+  tags,
+  filter_field,
+  filter_type,
+  start_date,
+  end_date
+}: {
+  agency_user_id: number | string // Required
+  page?: number
+  items_per_page?: number
+  sort_by?: string
+  sort_order?: string
+  tags?: string[]
+  filter_field?: string[]
+  filter_type?: string
+  start_date?: string
+  end_date?: string
+  search?: string[]
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+}): Promise<any | null> => {
+  // Create query params dynamically
+  const params = new URLSearchParams()
+
+  if (page !== undefined) params.append('page', String(page))
+  if (items_per_page !== undefined)
+    params.append('items_per_page', String(items_per_page))
+  if (sort_by) params.append('sort_by', sort_by)
+  if (sort_order) params.append('sort_order', sort_order)
+  if (tags && tags.length > 0) params.append('tags', tags.join(','))
+  if (agency_user_id) params.append('agency_user_id', String(agency_user_id))
+  if (filter_field && filter_field.length > 0) {
+    filter_field.forEach(field => params.append('filter_field', field))
+  }
+
+  if (filter_type) params.append('filter_type', filter_type)
+
+  if (search && search?.length > 0) {
+    search?.forEach(term => params.append('search', term))
+  }
+
+  if (start_date) params.append('start_date', start_date)
+  if (end_date) params.append('end_date', end_date)
+
+  const queryString = params.toString() ? `?${params.toString()}` : ''
+  return makeApiRequest(
+    `/campaign-and-template/email-campaigns${queryString}`,
+    {},
+    'get'
+  )
+}
+
+interface TemplatePayload {
+  agencyUserId: string
+  name?: string
+  subject?: string
+  variables?: Record<string, unknown>
+  content?: string | Record<string, unknown>
+  type?: 'SCRATCH'
+}
+
+interface UpdateTemplatePayload {
+  agencyUserId: string
+  name?: string
+  subject?: string
+  variables?: Record<string, unknown>
+  content?: string | Record<string, unknown>
+  type?: 'SCRATCH'
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const createTemplate = async (
+  formData: TemplatePayload
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<any | null> => {
+  try {
+    return await makeApiRequest(
+      '/campaign-and-template/create-template',
+      formData,
+      'post'
+    )
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error submitting form: ${error.message}`)
+    return null
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const updateTemplate = async (
+  id: string | number,
+  formData: UpdateTemplatePayload
+  // eslint-disable-next-line  @typescript-eslint/no-explicit-any
+): Promise<any | null> => {
+  try {
+    return await makeApiRequest(
+      `/campaign-and-template/email-template/${id}`,
+      formData,
+      'put'
+    )
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error submitting form: ${error.message}`)
+    return null
+  }
+}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const createCampaignForm = async (
+  formData: EmailCampaignData
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<any | null> => {
+  try {
+    return await makeApiRequest(
+      '/campaign-and-template/create-campaign',
+      formData,
+      'post'
+    )
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error submitting form: ${error.message}`)
+    return null
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const sendBulkEmails = async (data: any): Promise<any | null> => {
+  try {
+    return await makeApiRequest(
+      '/campaign-and-template/send-bulk-email',
+      data,
+      'post'
+    )
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error submitting form: ${error.message}`)
+    return null
+  }
+}
+
+interface SendSingleEmail {
+  senderEmail: string
+  senderName: string
+  subject: string
+  toEmail: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  variables?: Record<string, any>
+  content: {
+    html: string
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const sendSingleEmails = async (
+  data: SendSingleEmail
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<any | null> => {
+  try {
+    return await makeApiRequest(
+      '/campaign-and-template/send-single-email',
+      data,
+      'post'
+    )
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error submitting form: ${error.message}`)
+    return null
+  }
+}
+
+interface LeadPayload {
+  agencyUserId: string
+  formData?: LeadFormData
+  formName?: string
+  landingPageId?: string
+  sectionId?: string
+  tagName?: string
+  typeOf?: string
+  userEmail?: string
+}
+
+interface LeadFormData {
+  firstName?: string
+  lastName?: string
+  phoneNumber?: string
+  email?: string
+  city?: string
+  companyName?: string
+  country?: string
+  state?: string
+  streetAddress?: string
+  zip?: string
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const createLeadForm = async (
+  formData: LeadPayload
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<any | null> => {
+  try {
+    return await makeApiRequest('/form/submit', formData, 'post')
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error submitting form: ${error.message}`)
+    return null
+  }
+}
+
+export const getAgencyTagsList = async ({
+  agency_user_id,
+  page,
+  items_per_page
+}: {
+  agency_user_id: number | string // Required
+  page?: number // Optional
+  items_per_page?: number
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+}): Promise<any | null> => {
+  return makeApiRequest(
+    `/email-campaign-tags/agency-user/${agency_user_id}?page=${page}&items_per_page=${items_per_page}`,
+    {},
+    'get'
+  )
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const updateEmailCampaign = async (
+  {
+    campaign_id,
+    formData
+  }: {
+    campaign_id: number | string | undefined
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    formData: any
+  }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<any | null> => {
+  try {
+    return await makeApiRequest(
+      `/campaign-and-template/email-campaign/${campaign_id}`,
+      formData,
+      'put'
+    )
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error submitting form: ${error.message}`)
+    return null
+  }
+}
+
+export const getSingleEmailCampaign = async ({
+  campaign_id
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+}: {
+  campaign_id: number | string
+  // eslint-disable-next-line  @typescript-eslint/no-explicit-any
+}): Promise<any | null> => {
+  try {
+    return await makeApiRequest(
+      `/campaign-and-template/email-campaign/${campaign_id}`,
+      {},
+      'get'
+    )
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error submitting form: ${error.message}`)
+    return null
+  }
+}
+
+export const getFormLeadsStats = async ({
+  agency_user_id,
+  filter_field,
+  filter_type,
+  search,
+  start_date,
+  end_date
+}: {
+  agency_user_id: string // Required
+  filter_field?: string[]
+  filter_type?: string
+  search?: string[]
+  start_date?: string
+  end_date?: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+}): Promise<any | null> => {
+  // Create query params dynamically
+  const params = new URLSearchParams()
+
+  console.log(filter_field, filter_type, search, start_date, end_date)
+
+  // Append multiple filter fields separately
+  if (filter_field && filter_field.length > 0) {
+    filter_field.forEach(field => params.append('filter_field', field)) // ✅ Changed to separate params
+  }
+
+  if (filter_type) params.append('filter_type', filter_type)
+
+  if (search && search.length > 0) {
+    search.forEach(term => params.append('search', term)) // ✅ Supports multiple search terms
+  }
+
+  if (start_date) params.append('start_date', start_date)
+  if (end_date) params.append('end_date', end_date)
+
+  const queryString = params.toString() ? `?${params.toString()}` : ''
+
+  return makeApiRequest(
+    `https://api-dev.waltz-ai.com/py/form/leads/stats/${agency_user_id}${queryString}`,
+    {},
+    'get'
+  )
+}
+
+export const deleteCampaign = async ({
+  campaign_id
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+}: {
+  campaign_id: number | string
+  // eslint-disable-next-line  @typescript-eslint/no-explicit-any
+}): Promise<any | null> => {
+  try {
+    return await makeApiRequest(
+      `/campaign-and-template/email-campaign/${campaign_id}`,
+      {},
+      'delete'
+    )
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error submitting form: ${error.message}`)
+    return null
+  }
+}
+
+export const deleteTemplate = async ({
+  template_id
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+}: {
+  template_id: number | string
+  // eslint-disable-next-line  @typescript-eslint/no-explicit-any
+}): Promise<any | null> => {
+  try {
+    return await makeApiRequest(
+      `/campaign-and-template/email-template/${template_id}`,
+      {},
+      'delete'
+    )
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error submitting form: ${error.message}`)
+    return null
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const getSingleLead = async (leadId: string): Promise<any | null> => {
+  try {
+    return await makeApiRequest(`/form/leads/id/${leadId}`, {}, 'get')
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error fetching lead: ${error.message}`)
+    return null
+  }
+}

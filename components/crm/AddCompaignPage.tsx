@@ -1,0 +1,584 @@
+'use client'
+
+import React, { useEffect, useMemo, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import Button from '@/components/ui/Button'
+import Link from 'next/link'
+import { CloudUpload, PenLine, X } from 'lucide-react'
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
+import { useCRM } from '@/context/crm-context/CRMContext'
+import { exportEmailHtml } from '@/utils/utils'
+import { AddCampaignFormData } from '@/app/(main)/crm/email-campaigns/campaign-form/[templateid]/page'
+
+interface AddCompaignFormDataProps {
+  onSubmit: (data: AddCampaignFormData) => Promise<void>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  templateDetail?: any
+  edit?: boolean
+}
+
+export function AddCompaignPage({
+  onSubmit,
+  edit,
+  templateDetail
+}: AddCompaignFormDataProps) {
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    // reset,
+    trigger,
+    formState: { errors },
+    watch
+  } = useForm<AddCampaignFormData>({
+    defaultValues: {
+      send_to_emails: templateDetail?.targetAudience?.emails || [],
+      dont_send_to_emails: templateDetail?.targetAudience?.exclude_emails || [],
+      senderEmail: templateDetail?.senderEmail || '',
+      senderName: templateDetail?.senderName || '',
+      subject: templateDetail?.subject || '',
+      name: templateDetail?.name || '',
+      description: templateDetail?.description || '',
+      scheduled: !templateDetail?.scheduled ? 'send-now' : 'schedule',
+      scheduledAt: templateDetail?.scheduledAt ? templateDetail?.scheduledAt.slice(0, 10) : new Date().toISOString().split('T')[0],
+      isSentAll: templateDetail?.isSentAll || false,
+      status: templateDetail?.status || 'CREATED',
+      numberOfEmailsOpened: templateDetail?.numberOfEmailsOpened || 0,
+      numberOfLeadsCame: templateDetail?.numberOfLeadsCame || 0,
+      numberOfEmailsWhenSending: templateDetail?.numberOfEmailsWhenSending || 0,
+      campaignType: 'Email',
+      targetAudience: templateDetail?.targetAudience || {
+        emails: [],
+        exclude_tags: [],
+        exclude_emails: [],
+        tags: []
+      },
+      sentAt: templateDetail?.sentAt || '',
+      emailCampaignTagId: templateDetail?.emailCampaignTagId || '',
+      startDate: templateDetail?.startDate || '',
+      agencyUserId: templateDetail?.agencyUserId || '',
+      template_id: templateDetail?.template_id || '',
+      trackClicks: templateDetail?.trackClick,
+      trackOpens: templateDetail?.trackOpen
+    },
+    mode: 'onChange'
+  })
+  const selectedTime = String(watch('scheduled'))
+
+  useEffect(() => {
+    console.log('Scheduled value:', watch('scheduled'))
+  }, [watch('scheduled')])
+
+  const [sendToEmails, setSendToEmails] = useState<string[]>(
+    templateDetail?.targetAudience?.emails || []
+  )
+  const [dontSendToEmails, setDontSendToEmails] = useState<string[]>(
+    templateDetail?.targetAudience?.exclude_emails || []
+  )
+  const [name, setName] = useState<string>(templateDetail?.name || '')
+  const [editName, setEditName] = useState(false)
+  const { crmState, crmDispatch } = useCRM()
+
+  const __html = useMemo(
+    () =>
+      (templateDetail?.contentHtml?.html &&
+        JSON.parse(templateDetail?.contentHtml?.html)) ||
+      (templateDetail?.content?.css &&
+        templateDetail?.content?.html &&
+        exportEmailHtml(
+          JSON.parse(templateDetail?.content?.html),
+          JSON.parse(templateDetail?.content?.css)
+        )) ||
+      
+      '',
+    [templateDetail]
+  )
+
+  const router = useRouter()
+  const isValidEmail = (email: string) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+
+  const handleAddEmail = (
+    e: React.KeyboardEvent<HTMLInputElement>,
+    type: 'send' | 'dontSend'
+  ) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      const input = e.currentTarget.value.trim()
+
+      if (!isValidEmail(input)) {
+        alert('Invalid email format')
+        return
+      }
+
+      if (type === 'send') {
+        if (!sendToEmails.includes(input)) {
+          const updatedEmails = [...sendToEmails, input]
+          setSendToEmails(updatedEmails)
+          setValue('send_to_emails', updatedEmails, { shouldValidate: true })
+          trigger('send_to_emails')
+        }
+      } else {
+        if (!dontSendToEmails.includes(input)) {
+          setDontSendToEmails([...dontSendToEmails, input])
+          setValue('dont_send_to_emails', [...dontSendToEmails, input])
+        }
+      }
+      e.currentTarget.value = ''
+    }
+  }
+
+  const handleRemoveEmail = (email: string, type: 'send' | 'dontSend') => {
+    if (type === 'send') {
+      const updated = sendToEmails.filter(e => e !== email)
+      setSendToEmails(updated)
+      setValue('send_to_emails', updated)
+      trigger('send_to_emails')
+    } else {
+      const updated = dontSendToEmails.filter(e => e !== email)
+      setDontSendToEmails(updated)
+      setValue('dont_send_to_emails', updated)
+    }
+  }
+  if (!edit) {
+    register('send_to_emails', {
+      validate: value =>
+        value?.length > 0 ? true : 'At least one email is required.'
+    })
+  }
+
+  const handleFormSubmit = (data: AddCampaignFormData) => {
+    const formData = {
+      ...data,
+      name: name
+    }
+    onSubmit(formData)
+  }
+
+  useEffect(() => {
+    trigger('scheduled')
+  }, [])
+
+  return (
+    <div className='p-6'>
+      <div className='mb-3 text-xs lg:text-sm'>
+        <Link href='/crm/main' className='text-[#646363]'>
+          CRM
+        </Link>{' '}
+        |{' '}
+        <Link href='/crm/email-campaigns' className='text-[#646363]'>
+          Email Campaign
+        </Link>{' '}
+        | <span className='text-[#2E6CFF]'>Send Email</span>
+      </div>
+      <div className='flex items-center justify-between'>
+        {editName ? (
+          <input
+            onChange={e => setName(e.target.value)}
+            value={name}
+            className='rounded-lg border-none p-3 text-[15px] outline-none placeholder:text-gray-400'
+            placeholder='Enter Campaign Name'
+          />
+        ) : (
+          <div className='text-2xl font-semibold'>{name || 'Campany Name'}</div>
+        )}
+
+        <div className='flex space-x-2'>
+          <Button
+            type='button'
+            onClick={() => setEditName(!editName)}
+            className='flex items-center space-x-2 rounded-[48px] border border-gray-200 bg-white px-4 py-2 text-[14px] text-sm font-medium text-gray-700 hover:bg-gray-50'
+          >
+            <PenLine size={18} />
+            <div>Edit name</div>
+          </Button>
+          <Button
+            onClick={() => {
+              crmDispatch({
+                type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
+                payload: false
+              })
+              localStorage.setItem(
+                'templateContent',
+                JSON.stringify(templateDetail?.content?.templateContent)
+              )
+              router.push(
+                edit
+                  ? `/crm/builder/${templateDetail.id}?campaign=true`
+                  : `/crm/builder/${templateDetail.id}`
+              )
+            }}
+            type='button'
+            className='flex items-center space-x-2 rounded-[48px] border border-gray-200 bg-white px-4 py-2 text-[14px] text-sm font-medium text-gray-700 hover:bg-gray-50'
+          >
+            <Image
+              src='/images/image-edit.svg'
+              alt='Waltz AI'
+              width={20}
+              height={20}
+              className=''
+            />
+            <div>Edit template</div>
+          </Button>
+        </div>
+      </div>
+
+      <hr className='border-0.5 my-4 border-gray-200' />
+
+      <div className='grid gap-4 lg:grid-cols-2 lg:gap-[50px]'>
+        <form
+          onSubmit={handleSubmit(handleFormSubmit)}
+          className='max-w-2xl space-y-6'
+        >
+          <div className='grid grid-cols-1 gap-4'>
+            <div>
+              <div className='text-xl font-semibold'>
+                Who are you sending this email to?
+              </div>
+              <div className='text-xs text-[#646363] lg:text-sm'>
+                Provide email addresses, which will be using for email marketing
+                campaign.
+              </div>
+            </div>
+
+            <div>
+              <label className='mb-2 block text-sm font-medium text-gray-700'>
+                Send To
+              </label>
+              <div className='flex min-h-[40px] flex-wrap gap-2 rounded-lg border p-2'>
+                {sendToEmails.map(email => (
+                  <div
+                    key={email}
+                    className='flex items-center rounded-md bg-[#E0F4FF] px-2 py-1 text-xs lg:text-sm'
+                  >
+                    {email}
+                    <button
+                      type='button'
+                      className='ml-2 text-blue-500'
+                      onClick={() => handleRemoveEmail(email, 'send')}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+                <input
+                  type='email'
+                  className='flex-1 border-none outline-none'
+                  placeholder='Type email and press Enter...'
+                  onKeyDown={e => handleAddEmail(e, 'send')}
+                />
+              </div>
+              <div
+                onClick={() => {
+                  crmDispatch({
+                    type: 'SET_CAMPAIGN_TAG_MODAL',
+                    payload: {
+                      isShowingCampaignTagModal: true,
+                      isCampaTagTypeModal: 'SET_CAMPAIGN_INCLUDED_TAGS'
+                    }
+                  })
+                }}
+                className='mt-3 flex cursor-pointer items-center space-x-2 text-xs text-[#646363] lg:text-sm'
+              >
+                <CloudUpload size={20} />
+                <div>Upload from tags</div>
+              </div>
+              <div className='my-2 flex flex-wrap gap-x-3 gap-y-3'>
+                {crmState?.campaignIncludedTags?.map((item, index) => (
+                  <button
+                    key={index}
+                    type='button'
+                    className='flex items-center space-x-2 rounded-xl bg-[#EAF0FF] px-3 py-1 text-sm text-blue-600 hover:text-blue-700'
+                  >
+                    <div>{item.name}</div>
+                    <X
+                      onClick={() => {
+                        crmDispatch({
+                          type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+                          payload: {
+                            campaignIncludedTags:
+                              crmState?.campaignIncludedTags.filter(
+                                tag => tag.name != item.name
+                              )
+                          }
+                        })
+                      }}
+                      className='h-3 w-3'
+                    />
+                  </button>
+                ))}
+              </div>
+
+              {errors.send_to_emails && (
+                <span className='mt-1 text-sm text-red-500'>
+                  At least one email is required.
+                </span>
+              )}
+            </div>
+
+            {/* Do Not Send To Emails */}
+            <div>
+              <label className='mb-2 block text-sm font-medium text-gray-700'>
+                Do Not Send To
+              </label>
+              <div className='flex min-h-[40px] flex-wrap gap-2 rounded-lg border p-2'>
+                {dontSendToEmails.map(email => (
+                  <div
+                    key={email}
+                    className='flex items-center rounded-md bg-[#E0F4FF] px-2 py-1 text-xs lg:text-sm'
+                  >
+                    {email}
+                    <button
+                      type='button'
+                      className='ml-2 text-blue-500'
+                      onClick={() => handleRemoveEmail(email, 'dontSend')}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+                <input
+                  type='email'
+                  className='flex-1 border-none outline-none focus:ring-0'
+                  placeholder='Type email and press Enter...'
+                  onKeyDown={e => handleAddEmail(e, 'dontSend')}
+                />
+              </div>
+              <div
+                onClick={() => {
+                  crmDispatch({
+                    type: 'SET_CAMPAIGN_TAG_MODAL',
+                    payload: {
+                      isShowingCampaignTagModal: true,
+                      isCampaTagTypeModal: 'SET_CAMPAIGN_EXCLUDED_TAGS'
+                    }
+                  })
+                }}
+                className='mt-3 flex cursor-pointer items-center space-x-2 text-xs text-[#646363] lg:text-sm'
+              >
+                <CloudUpload size={20} />
+                <div>Upload from tags</div>
+              </div>
+              <div className='my-2 flex flex-wrap gap-x-3 gap-y-3'>
+                {crmState?.campaignExcludedTags?.map((item, index) => (
+                  <button
+                    key={index}
+                    type='button'
+                    className='flex items-center space-x-2 rounded-xl bg-[#EAF0FF] px-3 py-1 text-sm text-blue-600 hover:text-blue-700'
+                  >
+                    <div>{item.name}</div>
+                    <X
+                      onClick={() => {
+                        crmDispatch({
+                          type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+                          payload: {
+                            campaignExcludedTags:
+                              crmState?.campaignExcludedTags.filter(
+                                tag => tag.name != item.name
+                              )
+                          }
+                        })
+                      }}
+                      className='h-3 w-3'
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className='mt-5'>
+              <div className='text-xl font-semibold'>
+                Who is sending this email?
+              </div>
+              <div className='text-xs text-[#646363] lg:text-sm'>
+                Provide information about the account that will be used to send
+                emails.
+              </div>
+            </div>
+
+            <div>
+              <label className='mb-2 block text-sm font-medium text-gray-700'>
+                Name
+              </label>
+              <input
+                {...register('senderName', {
+                  required: 'Sender name is required'
+                })}
+                className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+                placeholder='Enter name'
+              />
+              {/* {errors.senderName && (
+                <span className='mt-1 text-sm text-red-500'>
+                  {errors.senderName.message}
+                </span>
+              )} */}
+            </div>
+            <div>
+              <label className='mb-2 block text-sm font-medium text-gray-700'>
+                Email
+              </label>
+              <input
+                {...register('senderEmail', {
+                  required: 'Sender Email is required'
+                })}
+                className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+                placeholder='moyoroseibrahim@waltz.ai'
+                type='email'
+              />
+              {errors?.senderEmail && (
+                <span className='mt-1 text-sm text-red-500'>
+                  {errors?.senderEmail?.message}
+                </span>
+              )}
+            </div>
+            <div className='mt-5'>
+              <div className='text-xl font-semibold'>
+                What is the subject line for this email?
+              </div>
+            </div>
+            <div>
+              <label className='mb-2 block text-sm font-medium text-gray-700'>
+                Subject
+              </label>
+              <input
+                {...register('subject', { required: 'Subject is required' })}
+                className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+                placeholder='moyoroseibrahim@waltz.ai'
+              />
+              {errors.subject && (
+                <span className='mt-1 text-sm text-red-500'>
+                  {errors.subject.message}
+                </span>
+              )}
+            </div>
+            <div className='mt-5'>
+              <div className='text-xl font-semibold'>
+                When should you send this email
+              </div>
+            </div>
+            <div className='space-y-2'>
+              <div className='flex items-center space-x-2'>
+                <input
+                  {...register('scheduled')}
+                  className='h-4 min-h-4 w-4 min-w-4 rounded-lg border border-gray-200 text-[15px] placeholder:text-gray-400'
+                  placeholder=''
+                  type='radio'
+                  id='send-now'
+                  value='send-now'
+                />
+                <label
+                  htmlFor='send-now'
+                  className='block text-sm font-semibold text-gray-700'
+                >
+                  Send Now
+                </label>
+              </div>
+              <div className='flex items-center space-x-2'>
+                <input
+                  {...register('scheduled')}
+                  className='h-4 min-h-4 w-4 min-w-4 rounded-lg border border-gray-200 text-[15px] placeholder:text-gray-400'
+                  placeholder=''
+                  type='radio'
+                  id='schedule'
+                  value='schedule'
+                />
+                <label
+                  htmlFor='schedule'
+                  className='block text-sm font-semibold text-gray-700'
+                >
+                  Schedule
+                </label>
+              </div>
+              {selectedTime === 'schedule' && (
+                <div>
+                  <label className='my-2 block text-sm font-medium text-gray-700'>
+                    Delivery Date
+                  </label>
+                  <input
+                    {...register('scheduledAt')}
+                    type='date'
+                    className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+                    placeholder='moyoroseibrahim@waltz.ai'
+                  />
+                  {/* {errors.delivery_date && (
+                    <span className='mt-1 text-sm text-red-500'>
+                      {errors.delivery_date.message}
+                    </span>
+                  )} */}
+                </div>
+              )}
+            </div>
+            <div className='mt-5'>
+              <div className='text-xl font-semibold'>Settings & Tracking</div>
+            </div>
+            <div className='space-y-2'>
+              <div className='space-y-2'>
+                <div className='flex space-x-2'>
+                  <input
+                    {...register('trackClicks')}
+                    className='h-4 min-h-4 w-4 min-w-4 cursor-pointer items-start justify-start rounded-lg border border-gray-200 text-[15px] placeholder:text-gray-400'
+                    placeholder=''
+                    type='checkbox'
+                    id='track-clicks'
+                  />
+                  <div className='space-y-1 text-[#646363]'>
+                    <label
+                      htmlFor='track-clicks'
+                      className='block text-sm font-semibold text-gray-700'
+                    >
+                      Track clicks
+                    </label>
+                    <div className='text-xs lg:text-sm'>
+                      Discover which email links were clicked, how many times
+                      they were clicked, and who did the clicking.
+                    </div>
+                  </div>
+                </div>
+                <div className='flex space-x-2'>
+                  <input
+                    {...register('trackOpens')}
+                    className='h-4 min-h-4 w-4 min-w-4 cursor-pointer items-start justify-start rounded-lg border border-gray-200 text-[15px] placeholder:text-gray-400'
+                    placeholder=''
+                    type='checkbox'
+                    id='track-opens'
+                  />
+                  <div className='space-y-1 text-[#646363]'>
+                    <label
+                      htmlFor='track-opens'
+                      className='block text-sm font-semibold text-gray-700'
+                    >
+                      Track opens
+                    </label>
+                    <div className='text-xs lg:text-sm'>
+                      Discover who opens your emails by tracking the number of
+                      times an invisible web beacon embedded in the email is
+                      downloaded.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Action buttons */}
+          <div className='flex justify-start gap-3 pt-4'>
+            <Button
+              type='submit'
+              className='rounded-[48px] bg-[#2E6CFF] px-4 py-2.5 text-[15px] font-medium text-white hover:bg-[#2E6CFF]/90'
+            >
+              {edit ? 'Update' : 'Start Campaign'}
+            </Button>
+          </div>
+        </form>
+        <div className='pointer-events-none max-h-[600px] min-h-[500px] w-full select-none'>
+          <div
+            dangerouslySetInnerHTML={{
+              __html
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}

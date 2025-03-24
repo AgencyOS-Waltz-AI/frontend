@@ -39,7 +39,7 @@ import FormPlugin from './_components/FormsPlugin'
 import { templates } from './templates'
 import { landingPageService } from '@/lib/ai-generation-axios'
 import { createHeatMap, updateMotomoSite } from '@/lib/services'
-import { AddIdHsrToPage } from '@/lib/queries'
+import { AddIdHsrToPage, getAgencyUserForm } from '@/lib/queries'
 import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
 import { useRouter } from 'next/navigation'
 import Loading from '@/components/ui/loading'
@@ -52,6 +52,9 @@ import { JsonValue } from '@prisma/client/runtime/library'
 import buttonsPlugin from './_components/ButtonsPlugin'
 import customImagePlugin from './_components/CustomImagePlugIn/customImagePlugin'
 import videoPlugin from './_components/VideoPlugin'
+import SettingsPlugin from './_components/SettingsPlugin/SettingsPlugin'
+import useFetchTags from '@/hooks/business-logic-hooks/useFetchTags'
+
 import { StripeButtonPlugin } from './blocks/stripe'
 // import rtePlugin from './_components/RTEPlugin'
 
@@ -218,6 +221,11 @@ export default function GrapesEditor({
     id: string
     email: string
   }
+  interface AgencyUser {
+    id: string
+    userId: string
+    agencyId: string
+  }
 
   // interface PageData {
   //   landingPageId: string
@@ -255,6 +263,8 @@ export default function GrapesEditor({
 
   const router = useRouter()
   const { getUser } = useFetchUser()
+  const { tags } = useFetchTags()
+  const agencyUserRef = useRef<AgencyUser | null>(null)
   // const [user, setUser] = useState<User | null>(null)
   const userRef = useRef<User | null>(null)
   const [currentPage, setCurrentPage] = useState<PageData | null>(
@@ -312,6 +322,19 @@ export default function GrapesEditor({
     }
 
     fetchUser()
+  }, [])
+
+  useEffect(() => {
+    const fetchAgencyUser = async () => {
+      try {
+        const { agencyUser } = await getAgencyUserForm()
+        agencyUserRef.current = agencyUser as AgencyUser
+        console.log('agecyuserid =======>', agencyUser, agencyUserRef.current)
+      } catch (error) {
+        console.error('Error fetching user:', error)
+      }
+    }
+    fetchAgencyUser()
   }, [])
 
   const createEnhancedContent = useCallback(
@@ -755,7 +778,7 @@ export default function GrapesEditor({
           currentMode === 'light' ? 'simple-template' : 'simple-template-dark'
       }
 
-      const block = blockManager.get(targetTemplate as string);
+      const block = blockManager.get(targetTemplate as string)
       if (block) {
         console.log(`Adding ${targetTemplate} components...`)
         // Wrap in try-catch for better error handling
@@ -910,6 +933,28 @@ export default function GrapesEditor({
           // swiperComponent,
           // presetNewsletter,
           editor => AIPlugin(editor, { createEnhancedContent }),
+
+          editor =>
+            SettingsPlugin(editor, {
+              onSelectionChange: values => {
+                console.log('Selected values:', values)
+              },
+              fetchTags: async () => {
+                try {
+                  if (tags && tags.length > 0) {
+                    return tags.map((tag: { id: string; name: string }) => ({
+                      value: tag.name,
+                      label: tag.name
+                    }))
+                  }
+
+                  return []
+                } catch (error) {
+                  console.error('Error processing tags:', error)
+                  return []
+                }
+              }
+            }),
           (editor) => customImagePlugin(editor)
 
         ],
@@ -1063,10 +1108,21 @@ export default function GrapesEditor({
                 name: 'type',
                 type: 'select',
                 options: [
-                  { name: 'contact', value: 'Contact_Us' },
-                  { name: 'other', value: 'other' }
+                  { name: 'lead', value: 'Lead' },
+                  { name: 'customer', value: 'Customer' },
+                  { name: 'prospect', value: 'Prospect' }
                 ],
-                value: 'Contact_Us'
+                value: 'Lead'
+              },
+
+              {
+                type: 'text',
+                name: 'page_id',
+                label: 'Page Id',
+                value: currentPageRef.current?.pageId,
+                attributes: {
+                  disabled: true
+                }
               },
               {
                 label: 'Message',
@@ -1080,6 +1136,15 @@ export default function GrapesEditor({
                 value: landingPageId, // Default value
                 attributes: {
                   disabled: true // Make the field non-editable
+                }
+              },
+              {
+                type: 'text',
+                name: 'agency_user_id',
+                label: 'Agency User Id',
+                value: agencyUserRef.current?.id,
+                attributes: {
+                  disabled: true
                 }
               }
             ],
@@ -1190,6 +1255,20 @@ export default function GrapesEditor({
                     form.getAttribute('landing_page_id')
                   )
                   try {
+                    const request_body = {
+                      landingPageId: form.getAttribute('landing_page_id'),
+                      pageId: form.getAttribute('page_id'),
+                      typeOf: form.getAttribute('type'),
+                      userEmail: jsonData.email || '',
+                      emailCampaignTagId:
+                        form.getAttribute('emailCampaignTagId'),
+                      tagName: form.getAttribute('tagName') || '',
+                      formData: jsonData,
+                      agencyUserId: form.getAttribute('agency_user_id'),
+                      lpSource: form.getAttribute('lpSource') || 'notprovided',
+                      formName,
+                      sectionId
+                    }
                     fetch(
                       `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/form/submit`,
                       {
@@ -1197,14 +1276,7 @@ export default function GrapesEditor({
                         headers: {
                           'Content-Type': 'application/json'
                         },
-                        body: JSON.stringify({
-                          landingPageId: form.getAttribute('landing_page_id'),
-                          formName,
-                          formData: jsonData,
-                          userEmail: jsonData.email || '',
-                          sectionId,
-                          typeOf: form.getAttribute('type')
-                        })
+                        body: JSON.stringify(request_body)
                       }
                     )
                       .then(response => {
@@ -1240,9 +1312,7 @@ export default function GrapesEditor({
                     console.log(error)
                   }
                 }
-                const forms = document.querySelectorAll(
-                  'form[type="Contact_Us"]'
-                )
+                const forms = document.querySelectorAll('form[type="Lead"]')
                 forms.forEach(form => {
                   form.addEventListener('submit', handleFormSubmit)
                 })

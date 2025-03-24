@@ -673,6 +673,13 @@ export async function getCurrentUser() {
         email: authUser.email
       },
       include: {
+        AgencyUser: {
+          select: {
+            id: true,
+            userId: true,
+            agencyId: true
+          }
+        },
         Agency: {
           select: {
             id: true,
@@ -717,6 +724,38 @@ export async function getCurrentUser() {
       success: false,
       error: error instanceof Error ? error.message : 'Failed to get user data'
     }
+  }
+}
+
+export const getAgencyUser = async () => {
+  const supabase = createClient()
+
+  const {
+    data: { user },
+    error: authError
+  } = await supabase.auth.getUser()
+
+  if (authError || !user || !user.email) {
+    return { success: false, error: 'User not authenticated' }
+  }
+
+  const foundUser = await prisma.user.findUnique({
+    where: { email: user.email },
+    select: { userId: true }
+  })
+  if (!foundUser || !foundUser.userId) {
+    return { success: false, error: 'User not found' }
+  }
+
+  const agencyUser = await prisma.agencyUser.findUnique({
+    where: { userId: foundUser.userId },
+    select: { id: true, userId: true, agencyId: true }
+  })
+
+  return {
+    success: true,
+    agencyUserId: agencyUser,
+    error: ''
   }
 }
 

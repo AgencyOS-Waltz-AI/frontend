@@ -1,0 +1,130 @@
+/* Select dropdown styles */
+.select-container {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.tag-select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid rgba(218, 229, 230, 0.2);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #dae5e6;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+}
+
+.tag-select option {
+  background-color: #1a1a1a;
+  color: #dae5e6;
+}
+
+/* Selected tags display */
+.selected-tags {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 4px;
+}
+
+.selected-tag {
+  display: flex;
+  align-items: center;
+  background-color: rgba(46, 108, 255, 0.2);
+  border-radius: 16px;
+  padding: 4px 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: #dae5e6;
+}
+
+.remove-tag {
+  background: none;
+  border: none;
+  color: #dae5e6;
+  cursor: pointer;
+  font-size: 16px;
+  margin-left: 4px;
+  padding: 0 4px;
+}
+
+.remove-tag:hover {
+  color: #ff4d4f;
+}
+
+.no-tags {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: #646363;
+  font-style: italic;
+}
+
+/* Enhanced apply button */
+.apply-button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background-color: #2e6cff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.2s;
+  margin-top: 16px;
+}
+
+.apply-button:hover {
+  background-color: #1e54db;
+}
+
+.apply-button:active {
+  background-color: #1845b8;
+}
+
+/* Loading and error states */
+.settings-loading,
+.settings-error {
+  padding: 16px;
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+  color: #dae5e6;
+}
+
+.settings-error {
+  color: #ff4d4f;
+}
+
+/* Panel styling */
+.settings-panel-header {
+  padding: 10px;
+  border-bottom: 1px solid rgba(218, 229, 230, 0.1);
+}
+
+.settings-panel-header h2 {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  color: #dae5e6;
+}
+
+.settings-panel-content {
+  padding: 16px;
+}
+
+.settings-description {
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: #dae5e6;
+}

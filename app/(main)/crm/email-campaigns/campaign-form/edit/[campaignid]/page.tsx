@@ -1,0 +1,211 @@
+'use client'
+import * as React from 'react'
+import { AddCompaignPage } from '@/components/crm/AddCompaignPage'
+import { useCRM } from '@/context/crm-context/CRMContext'
+import {
+  getAgencyTagsList,
+  getSingleEmailCampaign,
+  updateEmailCampaign
+} from '@/lib/crm-services'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import ModalCompaignSelectedTags from '@/components/crm/modals/ModalCampaignSelectTags'
+import { Tag } from '@/context/crm-context/types'
+import { MainLoader } from '@/components/ui/loading_'
+import { toast } from '@/hooks/use-toast'
+import { AddCampaignFormData } from '../../[templateid]/page'
+import { useRouter } from 'next/navigation'
+
+
+interface TemplateDetail {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  content: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  variables: any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  contentHtml: any
+
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export default function TemplatesOverview({ params }: any) {
+  const { crmState, crmDispatch } = useCRM()
+  const navigate = useRouter()
+
+  const [templateDetail, setTemplateDetail] = React.useState<TemplateDetail>({
+    content: null,
+    variables: null,
+    contentHtml : null
+  })
+  const [isCampaginLoaded, setIsCampaginLoaded] = React.useState(false)
+  React.useEffect(() => {
+    onGetCampaignDetail()
+  }, [])
+
+  const onGetCampaignDetail = async () => {
+    try {
+      setIsCampaginLoaded(true)
+      const currentUser = await getAgencyUser()
+      if (!currentUser?.agencyUserId?.id) {
+        throw new Error('No agency user ID found')
+      }
+
+      const response = await getSingleEmailCampaign({
+        campaign_id: params.campaignid
+      })
+      if (response) {
+        setTemplateDetail(response)
+
+        const payload = {
+          agency_user_id:
+            currentUser?.agencyUserId?.id ,
+            page: 1,
+            items_per_page: 100
+        }
+        const response2 = await getAgencyTagsList(payload)
+        if (response2) {
+          crmDispatch({
+            type: 'SET_TAGS_LIST',
+            payload: {
+              tags_list: response2.tags
+            }
+          })
+
+          const selectedTags =
+            response2?.tags.filter((tag: { id: string; name: string }) =>
+              response?.targetAudience?.tags?.includes(tag.id)
+            ) || []
+          const excludeTags =
+            response2?.tags?.filter((tag: { id: string; name: string }) =>
+              response?.targetAudience?.exclude_tags?.includes(tag.id)
+            ) || []
+
+          crmDispatch({
+            type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+            payload: {
+              campaignIncludedTags: selectedTags
+            }
+          })
+          crmDispatch({
+            type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+            payload: {
+              campaignExcludedTags: excludeTags
+            }
+          })
+        }
+        setIsCampaginLoaded(false)
+      }
+    } catch (error) {
+      console.log(error, 'error')
+      setIsCampaginLoaded(false)
+    }
+  }
+
+  const handleCompaign = async (formData: AddCampaignFormData) => {
+    try {
+
+      if(crmState.campaignIncludedTags.length === 0)
+      {
+        toast({
+          title: 'Error',
+          description: 'Please select at least one tag',
+          duration: 2000,
+          className: 'border-green-500'
+        })
+        return
+      }
+
+      const currentUser = await getAgencyUser()
+      formData = {
+        name: formData?.name || 'Test Campaign',
+        description: 'This is a test email campaign',
+        subject: formData?.subject,
+        senderEmail: 'buland@email.wz.tc', //formData.senderEmail ||
+        senderName: formData.senderName,
+        variables: {},
+        content: templateDetail?.variables || {},
+        contentHtml: templateDetail?.variables || {},
+        scheduled: formData?.scheduled === 'send-now' ? false : true,
+        scheduledAt: formData.scheduledAt || new Date().toISOString(),
+        isSentAll: true,
+        status: formData.scheduled !== 'send-now' ? 'CREATED' : 'SENT',
+        numberOfEmailsOpened: 0,
+        numberOfLeadsCame: 0,
+        numberOfEmailsWhenSending: 0,
+        campaignType: 'Email',
+        targetAudience: {
+          emails: formData.send_to_emails || [],
+          exclude_tags:
+            crmState?.campaignExcludedTags.map((tag: Tag) => tag.id) || [],
+          tags: crmState?.campaignIncludedTags.map((tag: Tag) => tag.id) || [],
+          exclude_emails: formData.dont_send_to_emails || []
+        },
+        sentAt: Date.now().toString(),
+        emailCampaignTagId: crmState?.campaignIncludedTags?.[0]?.id,
+        startDate: formData.startDate || new Date().toISOString(),
+        trackClicks: formData.trackClicks || false,
+        trackOpens: formData.trackOpens || false,
+        agencyUserId:
+        currentUser?.agencyUserId?.id,
+        template_id: params.templateId 
+      }
+
+      const response = await updateEmailCampaign({
+        campaign_id: params.campaignid,
+        formData: formData
+      })
+      if(response)
+      {
+        toast({
+          title: 'Success',
+          description: 'Campaign updated successfully!',
+          duration: 4000,          
+          className: 'border-green-500'
+        })
+        navigate.push(`/crm/email-campaigns`)
+      }
+
+      console.log('formData', formData)
+    } catch (error) {
+      console.error('Error adding contact:', {
+        error,
+        formData,
+        timestamp: new Date().toISOString()
+      })
+    }
+  }
+
+  return (
+    <>
+      {isCampaginLoaded ? (
+        <div className='flex min-h-screen items-center justify-center'>
+          <MainLoader />
+        </div>
+      ) : (
+        <AddCompaignPage
+          templateDetail={templateDetail}
+          onSubmit={handleCompaign}
+          edit={true}
+        />
+      )}
+
+      {crmState.isShowingCampaignTagModal && (
+        <ModalCompaignSelectedTags
+          tagsType={
+            crmState.isCampaTagTypeModal as
+              | 'SET_CAMPAIGN_INCLUDED_TAGS'
+              | 'SET_CAMPAIGN_EXCLUDED_TAGS'
+          }
+          onClose={() => {
+            crmDispatch({
+              type: 'SET_CAMPAIGN_TAG_MODAL',
+              payload: {
+                isShowingCampaignTagModal: false,
+                isCampaTagTypeModal: 'SET_CAMPAIGN_EXCLUDED_TAGS'
+              }
+            })
+          }}
+        />
+      )}
+    </>
+  )
+}

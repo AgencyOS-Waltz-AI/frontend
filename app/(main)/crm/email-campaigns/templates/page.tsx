@@ -1,0 +1,256 @@
+'use client'
+import * as React from 'react'
+import Button from '@/components/ui/Button'
+import { useState } from 'react'
+import { Search, Sparkles } from 'lucide-react'
+import { InputShadcnui } from '@/components/ui/InputShadcnui'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
+import TemplateCard from '@/components/crm/cards/templates'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useCRM } from '@/context/crm-context/CRMContext'
+import { useEmailCampaignTemplates } from '@/hooks/business-logic-hooks/useEmailCampaignTemplate'
+import ModalGetTemplateName from '@/components/crm/modals/ModalGetTemplateName'
+import { MainLoader } from '@/components/ui/loading_'
+import ModalDelete from '@/components/crm/modals/ModalDelete'
+import ModalRename from '@/components/crm/modals/ModalRename'
+
+interface UpdateTemplatePayload {
+  agencyUserId: string
+  name?: string
+  subject?: string
+  variables?: Record<string, unknown>
+  content?: string | Record<string, unknown>
+  type?: 'SCRATCH'
+}
+
+export default function TemplatesOverview() {
+  const navigate = useRouter()
+  const { crmState, crmDispatch } = useCRM()
+
+  const [search, setSearch] = useState<string>('')
+  const [id, setId] = useState<string>('')
+  const [selectedTemplate, setSelectedTemplate] =
+    useState<UpdateTemplatePayload>()
+  const [templateCategory, setTemplateCategory] = useState<string>('')
+  const {
+    templates,
+    isTemplatesLoaded,
+    onDeleteTemplate,
+    onRenameTemplate
+  }: {
+    templates: Template[]
+    isTemplatesLoaded: boolean
+    onDeleteTemplate: (id: number | string | undefined) => Promise<void>
+    onRenameTemplate: (
+      id: number | string,
+      formData: {
+        agencyUserId: string
+        name?: string
+        subject?: string
+        variables?: Record<string, unknown>
+        content?: string | Record<string, unknown>
+        type?: 'SCRATCH'
+      }
+    ) => Promise<void>
+  } = useEmailCampaignTemplates()
+
+  const campaign_list = [
+    {
+      value: 'SCRATCH',
+      name: 'From Scratch'
+    },
+    {
+      value: 'AI_COPILOT',
+      name: 'AI Copilot'
+    },
+    {
+      value: 'PRE_BUILD',
+      name: 'Pre-built'
+    }
+  ]
+
+  interface Template {
+    id: string
+    name: string
+    subject: string
+    type: string
+    createdAt: string
+    updatedAt: string
+    agencyUserId?: string
+    content?: Record<string, unknown>
+    variables?: Record<string, unknown>
+    image?: string // Ensure image field exists or add a placeholder
+  }
+
+  const handleNavigateFromAI = () => {
+    crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: true })
+    console.log('crmState', crmState.isShowingCopilotSidebar)
+    navigate.push('/crm/builder')
+  }
+
+  return (
+    <>
+      {crmState.isShowingTemplateDeleteModal && (
+        <ModalDelete
+          onClose={() =>
+            crmDispatch({
+              type: 'SET_IS_SHOWING_TEMPLATE_DELETE_MODAL',
+              payload: false
+            })
+          }
+          handleSubmit={() => {
+            onDeleteTemplate(id)
+          }}
+          title='Template'
+        />
+      )}
+      {crmState.isShowingTemplateRenameModal && (
+        <ModalRename
+          onClose={() =>
+            crmDispatch({
+              type: 'SET_IS_SHOWING_TEMPLATE_RENAME_MODAL',
+              payload: false
+            })
+          }
+          handleSubmit={value => {
+            onRenameTemplate(id, {
+              agencyUserId: selectedTemplate?.agencyUserId || '',
+              content: selectedTemplate?.content,
+              variables: selectedTemplate?.variables,
+              type: selectedTemplate?.type,
+              name: value
+            })
+          }}
+          title='Template'
+          label='Template Name'
+          name={id}
+          placeholder='Template Name'
+        />
+      )}
+      <div className='w-full px-[30px] py-8'>
+        <div className='mb-3 text-xs lg:text-sm'>
+          <Link href='/crm/main' className='text-[#646363]'>
+            CRM
+          </Link>{' '}
+          | <span className='text-[#2E6CFF]'>Templates</span>
+        </div>
+        <div className='items-cetner flex justify-between border-b border-ui-semiGray pb-8'>
+          <div className='flex items-center space-x-2'>
+            <div className='text-2xl font-semibold'>Templates</div>
+            <div className='mt-0.5 rounded-md bg-[#EAF0FF] px-3 py-0.5 text-xs text-[#2E6CFF] lg:rounded-xl lg:text-sm'>
+              Welcome Email Marketing
+            </div>
+          </div>
+
+          <Button
+            onClick={handleNavigateFromAI}
+            className='flex items-center gap-2 rounded-full bg-[linear-gradient(90deg,#2E6CFF,#5A41E1,#C140D1)] px-6 py-2 font-medium text-white shadow-md transition hover:opacity-90'
+          >
+            <Sparkles className='h-4 w-4' />
+            AI Campaign
+          </Button>
+        </div>
+        <div>
+          {isTemplatesLoaded ? (
+            <div className='flex min-h-screen items-center justify-center'>
+              <MainLoader />
+            </div>
+          ) : (
+            <div>
+              <div className='mt-6 flex items-center gap-3'>
+                <div className='relative w-64 md:w-72'>
+                  <Search className='absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400' />
+                  <InputShadcnui
+                    type='text'
+                    name='search'
+                    id='search-input'
+                    placeholder='Search by template'
+                    value={search}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      setSearch?.(e.target.value)
+                    }
+                    className='h-10 rounded-3xl border-gray-200 pl-10 placeholder-[#646363] focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
+                  />
+                </div>
+                <Select
+                  defaultValue={campaign_list[0].value}
+                  onValueChange={value => {
+                    setTemplateCategory(value)
+                  }}
+                >
+                  <SelectTrigger className='w-[240px]'>
+                    <SelectValue placeholder='Select campaign type' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {campaign_list.map(value => (
+                      <SelectItem key={value.value} value={value.value}>
+                        {value.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className='mt-5 grid gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-5'>
+                <div
+                  onClick={() => {
+                    crmDispatch({
+                      type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
+                      payload: false
+                    })
+                    crmDispatch({
+                      type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
+                      payload: true
+                    })
+                  }}
+                  className='flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-lg border border-[#EDEDED] text-center'
+                >
+                  <img
+                    src='/images/add-circle.svg'
+                    alt='Waltz AI'
+                    className='h-9 w-9'
+                  />
+
+                  <div className='text-sm font-semibold text-[#646363] md:text-base xl:text-lg'>
+                    Start From Scratch
+                  </div>
+                </div>
+                {templates?.map(
+                  (item, index) =>
+                    item?.type?.includes(templateCategory) &&
+                    item?.name?.includes(search) && (
+                      <TemplateCard
+                        key={index}
+                        imageUrl={item?.image || ''}
+                        title={item?.name || ''}
+                        id={item.id}
+                        setId={setId}
+                        setSelectedTemplate={setSelectedTemplate}
+                        data={item}
+                      />
+                    )
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+      {crmState.isShowingTemplateNameModal && (
+        <ModalGetTemplateName
+          onClose={() => {
+            crmDispatch({
+              type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
+              payload: false
+            })
+          }}
+        />
+      )}
+    </>
+  )
+}

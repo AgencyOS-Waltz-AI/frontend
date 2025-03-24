@@ -1,0 +1,292 @@
+import React, { useState } from 'react'
+import { useTable } from '@refinedev/react-table'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger
+} from '@/components/ui/popover'
+import {
+  ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  getSortedRowModel,
+  SortingState
+} from '@tanstack/react-table'
+import Image from 'next/image'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Filter, Search } from 'lucide-react'
+import { InputShadcnui } from '@/components/ui/InputShadcnui'
+import { BaseRecord } from '@refinedev/core'
+import CalendarWithTime from '../DateTimePicker'
+import { saveAs } from 'file-saver'
+import { useCRM } from '@/context/crm-context/CRMContext'
+
+interface TbodyProps<T extends BaseRecord> {
+  visibleColumns: ColumnDef<T, unknown>[]
+  paginatedData: T[]
+  sorting: SortingState
+  setSorting: React.Dispatch<React.SetStateAction<SortingState>>
+  searchTerm?: string
+  setSearchTerm?: (term: string) => void
+  isPopoverOpen?: boolean
+  setIsPopoverOpen?: (isOpen: boolean) => void
+  filteredEmails?: string[]
+  selectedEmails?: string[]
+  handleSelectAll?: (checked: boolean) => void
+  handleKeywordSelect?: (keyword: string) => void
+  handleEmailToggle?: (email: string) => void
+  loading?: boolean
+}
+
+export const Tbody = <T extends BaseRecord>({
+  visibleColumns,
+  paginatedData,
+  sorting,
+  setSorting,
+  searchTerm,
+  setSearchTerm,
+  isPopoverOpen,
+  setIsPopoverOpen,
+  filteredEmails,
+  selectedEmails,
+  handleSelectAll,
+  // handleKeywordSelect,
+  handleEmailToggle,
+  loading
+}: TbodyProps<T>) => {
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState<boolean>(false)
+  const { getHeaderGroups, getRowModel } = useTable<T>({
+    columns: visibleColumns,
+    data: paginatedData,
+    state: { sorting },
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    initialState: {
+      sorting: [{ id: 'email', desc: true }]
+    }
+  })
+  const { crmState, crmDispatch } = useCRM()
+
+  if (crmState.exportData) {
+    crmDispatch({
+      type: 'SET_EXPORT_DATA_STATUS',
+      payload: false
+    })
+    const headers = visibleColumns
+      .map(col => (typeof col.header === 'string' ? col.header.trim() : ''))
+      .join('  ')
+
+    const rows = getRowModel().rows.map(row =>
+      visibleColumns
+        .map(col => {
+          if ('accessorKey' in col && typeof col.accessorKey === 'string') {
+            const value = row.getValue(col.accessorKey as string)
+
+            if (Array.isArray(value)) {
+              return value.join(' | ')
+            }
+
+            return typeof value === 'string' || typeof value === 'number'
+              ? value.toString().trim()
+              : ''
+          }
+          return ''
+        })
+        .join('  ')
+    )
+
+    const formattedData = [headers, ...rows].join('\n').replace(/^\s+/gm, '')
+
+    const blob = new Blob([formattedData], {
+      type: 'text/plain;charset=utf-8;'
+    })
+
+    saveAs(blob, 'table_data.csv')
+  }
+
+  return (
+    <table className='w-full border-collapse text-left'>
+      <thead className='bg-[#F6F6F6] text-[#646363]'>
+        {getHeaderGroups().map(headerGroup => (
+          <tr key={headerGroup.id}>
+            {headerGroup.headers.map(header => (
+              <th
+                key={header.id}
+                className={`${(header.id === 'userEmail' || header.id === 'select') && isPopoverOpen ? 'h-12 bg-blue-100 px-4 py-2 text-sm font-normal' : 'h-12 px-4 py-2 text-sm font-normal'}`}
+              >
+                <div className='flex items-center justify-between gap-2'>
+                  <span>
+                    {typeof header.column.columnDef.header === 'function'
+                      ? flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )
+                      : header.column.columnDef.header}
+                  </span>
+
+                  <div className='flex items-center space-x-2'>
+                    {header.column.id === 'userEmail' && (
+                      <Popover
+                        open={isPopoverOpen}
+                        onOpenChange={setIsPopoverOpen}
+                      >
+                        <PopoverTrigger asChild>
+                          <Filter
+                            className={`h-4 w-4 cursor-pointer ${isPopoverOpen ? 'fill-blue-500 text-blue-500' : 'text-gray-500 hover:text-black'}`}
+                          />
+                        </PopoverTrigger>
+                        <PopoverContent
+                          align='end'
+                          className='mt-2 w-[315px] translate-x-[45px] px-0 py-2'
+                          forceMount
+                        >
+                          <div className='relative w-full px-4'>
+                            <Search className='absolute left-8 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-300' />
+                            <InputShadcnui
+                              type='text'
+                              name='search'
+                              id='search-input'
+                              placeholder='Search'
+                              value={searchTerm}
+                              onChange={(
+                                e: React.ChangeEvent<HTMLInputElement>
+                              ) => setSearchTerm?.(e.target.value)}
+                              // onKeyDown={e => {
+                              //   if (e.key === 'Enter' && searchTerm?.trim()) {
+                              //     handleKeywordSelect?.(searchTerm?.trim())
+                              //   }
+                              // }}
+                              className='mb-2 h-9 rounded-3xl border-gray-200 pl-10 placeholder-gray-200 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
+                            />
+                          </div>
+
+                          {searchTerm && (
+                            <div>
+                              <hr className='mb-4 w-full border-gray-200' />
+                              <div className='max-h-40 space-y-2 overflow-y-auto px-4'>
+                                {(filteredEmails ?? []).length > 0 ? (
+                                  <div className='flex items-center space-x-2'>
+                                    <Checkbox
+                                      className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+                                      checked={filteredEmails?.every(email =>
+                                        selectedEmails?.includes(email)
+                                      )}
+                                      onCheckedChange={handleSelectAll}
+                                      aria-label='Select All'
+                                    />
+                                    <span className='text-sm'>Select All</span>
+                                  </div>
+                                ) : (
+                                  <div className='text-center text-sm'>
+                                    No result found
+                                  </div>
+                                )}
+
+                                {filteredEmails?.map(email => (
+                                  <div
+                                    key={email}
+                                    className='flex items-center space-x-2'
+                                  >
+                                    <Checkbox
+                                      className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+                                      checked={selectedEmails?.includes(email)}
+                                      onCheckedChange={() =>
+                                        handleEmailToggle?.(email)
+                                      }
+                                    />
+                                    <span className='text-sm'>{email}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </PopoverContent>
+                      </Popover>
+                    )}
+                    {header.column.id === 'createdDate' && (
+                      <div className='relative'>
+                        <div>
+                          {' '}
+                          <Filter
+                            onClick={() =>
+                              setIsDatePickerOpen(!isDatePickerOpen)
+                            }
+                            className={`h-4 w-4 cursor-pointer select-none ${isDatePickerOpen ? 'fill-blue-500 text-blue-500' : 'text-gray-500 hover:text-black'}`}
+                          />
+                        </div>
+                        {isDatePickerOpen && (
+                          <div className='absolute top-5 z-[100] -translate-x-[80%] transform'>
+                            <CalendarWithTime />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {header.column.getCanSort() && (
+                      <Image
+                        className='cursor-pointer'
+                        onClick={() => {
+                          const currentSort = header.column.getIsSorted()
+
+                          if (currentSort === 'asc') {
+                            header.column.toggleSorting(true)
+                          } else {
+                            header.column.toggleSorting(false)
+                          }
+                        }}
+                        src={
+                          header.column.getIsSorted() === 'desc'
+                            ? '/images/sort-descending.svg'
+                            : header.column.getIsSorted() === 'asc'
+                              ? '/images/sort-ascending.svg'
+                              : '/images/sort-descending.svg'
+                        }
+                        alt='Sort'
+                        width={20}
+                        height={20}
+                      />
+                    )}
+                  </div>
+                </div>
+              </th>
+            ))}
+          </tr>
+        ))}
+      </thead>
+      <tbody>
+        {loading ? (
+          <tr>
+            <td
+              colSpan={visibleColumns.length}
+              className='py-4 text-center text-gray-500'
+            >
+              Data is loading..
+            </td>
+          </tr>
+        ) : getRowModel().rows.length > 0 ? (
+          getRowModel().rows.map(row => (
+            <tr
+              key={row.id}
+              className='h-12 border-b border-t text-sm hover:bg-gray-100'
+            >
+              {row.getVisibleCells().map(cell => (
+                <td key={cell.id} className='px-4 py-2 text-[#212121]'>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </td>
+              ))}
+            </tr>
+          ))
+        ) : (
+          <tr>
+            <td
+              colSpan={visibleColumns.length}
+              className='py-4 text-center text-gray-500'
+            >
+              No data available
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  )
+}

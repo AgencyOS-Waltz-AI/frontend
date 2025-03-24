@@ -119,3 +119,100 @@ body {
 .modal-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 0, 0, 0.35);
 }
+
+
+.custom-time-picker .react-time-picker__wrapper {
+  @apply border-transparent py-1 flex items-center font-semibold;
+}
+
+.custom-time-picker .react-time-picker__inputGroup {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0 !important;
+  text-align: center !important;
+}
+
+.custom-time-picker .react-time-picker__inputGroup__input {
+  @apply flex items-center text-xs w-12 justify-center rounded-md px-2 py-1 focus:outline-none focus:ring-0;
+  border: 1px solid #f3f4f6 !important;
+  text-align: center !important;
+  min-width: 16px; 
+  width: 10px; 
+}
+
+.custom-time-picker .react-time-picker__inputGroup__hour {
+  min-width: 10px !important;   
+  text-align: center !important;
+  background-color: white;
+}
+.custom-time-picker .react-time-picker__inputGroup__minute {
+  min-width: 10px !important;   
+  text-align: center !important;
+  /* margin-top: -1px !important; */
+  width: 10px;
+  /* margin-left: 4px !important; */
+  /* background-color: white; */
+}
+
+.custom-time-picker-fixes .react-time-picker__inputGroup__minute {
+  min-width: 10px !important;   
+  text-align: center !important;
+  margin-top: -1px !important;
+  width: 10px;
+  /* margin-left: 4px !important; */
+  /* background-color: white; */
+}
+
+.custom-time-picker .react-time-picker__inputGroup__leadingZero {
+  display: inline-block !important;
+  font-size: 12px !important; 
+  /* margin-top: 1px !important; */
+  margin-left: 4px !important;
+  margin-right: -4px !important;
+  width: 10x !important;
+  gap: 0 !important;
+}
+
+.custom-time-picker .react-time-picker__inputGroup__amPm {
+  @apply flex items-center justify-center text-xs rounded-md px-2 py-1 ml-2 cursor-pointer;
+  border: 1px solid #f3f4f6 !important;
+  min-width: 50px;
+}
+
+.copilotKitWindow {
+  height: 94.7% !important;
+  max-height: none !important; /* Remove max-height constraint */
+  min-height: auto !important; /* Ensure min-height doesn’t interfere */
+}
+
+
+
+/* @layer components {
+  .custom-date-range .rdrStartEdge,
+  .custom-date-range .rdrEndEdge {
+    @apply bg-[#2E6CFF] text-white rounded-md !important;
+    color: white !important;
+  }
+
+  .custom-date-range .rdrInRange {
+    @apply bg-[#EAF0FF] text-black !important;
+    color: black !important;
+  }
+
+  .custom-date-range .rdrStartEdge span,
+  .custom-date-range .rdrEndEdge span {
+    @apply text-white font-bold !important;
+    color: black !important;
+  }
+
+  .custom-date-range .rdrInRange span {
+    @apply text-black !important;
+    color: black !important;
+  }
+
+  .custom-date-range .rdrDayNumber span {
+    @apply text-gray-900;
+    color: gray !important;
+  }
+} */
+

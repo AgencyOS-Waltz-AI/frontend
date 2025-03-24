@@ -1,0 +1,245 @@
+'use client'
+
+import React from 'react'
+import { useForm } from 'react-hook-form'
+
+import { useCRM } from '@/context/crm-context/CRMContext'
+import { AddFieldModal } from './AddFieldModal'
+
+import { ActionButtons } from './CrmActionsButton'
+import { CustomFieldsSection } from './CustomFieldsSection'
+import { TagsSection } from './TagsSection'
+import { CustomFieldsList } from './CustomFieldsList'
+import { X } from 'lucide-react'
+
+interface AddContactFormData {
+  email: string
+  firstName: string
+  lastName: string
+  phoneNumber: string
+  companyName: string
+  zip: string
+  country: string
+  state: string
+  city: string
+  streetAddress: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any
+}
+
+interface AddContactPageProps {
+  onSubmit: (data: AddContactFormData) => Promise<void>
+  onCancel: () => void
+}
+
+export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
+  const { crmState, crmDispatch } = useCRM()
+  const {
+    register,
+    handleSubmit,
+    formState: { errors }
+  } = useForm<AddContactFormData>()
+
+  const handleAddField = () => {
+    crmDispatch({ type: 'SET_IS_ADDING_FIELD', payload: true })
+  }
+
+  const handleFormSubmit = (data: AddContactFormData) => {
+    const formDataWithTags = {
+      ...data,
+      tags: crmState.selectedTags,
+      fields: crmState.customFields
+    }
+    onSubmit(formDataWithTags)
+  }
+
+  return (
+    <div className='p-6'>
+      <div className='mb-6 flex items-center gap-2'>
+        <div onClick={onCancel} className='cursor-pointer text-sm text-black'>
+          CRM
+        </div>
+        <span className='text-gray-500'>|</span>
+        <span className='text-[#2E6CFF]'>Add a new contact</span>
+      </div>
+
+      <h1 className='mb-6 text-[24px] font-semibold leading-[120%] tracking-[-0.02em]'>
+        Add a new contact
+      </h1>
+
+      <form
+        onSubmit={handleSubmit(handleFormSubmit)}
+        className='max-w-2xl space-y-6'
+      >
+        <div className='grid grid-cols-1 gap-4'>
+          <div>
+            <label className='mb-2 block text-sm font-medium text-gray-700'>
+              Email Address
+            </label>
+            <input
+              {...register('email', { required: 'Email is required' })}
+              className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+              placeholder='moyoroseibrahim@waltz.ai'
+            />
+            {errors.email && (
+              <span className='mt-1 text-sm text-red-500'>
+                {errors.email.message}
+              </span>
+            )}
+          </div>
+
+          <div>
+            <label className='mb-2 block text-sm font-medium text-gray-700'>
+              First Name
+            </label>
+            <input
+              {...register('firstName')}
+              className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+              placeholder='Name'
+            />
+            {errors.firstName && (
+              <span className='mt-1 text-sm text-red-500'>
+                {errors.firstName.message}
+              </span>
+            )}
+          </div>
+
+          <div>
+            <label className='mb-2 block text-sm font-medium text-gray-700'>
+              Last name
+            </label>
+            <input
+              {...register('lastName')}
+              className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+              placeholder='Name'
+            />
+          </div>
+
+          <div>
+            <label className='mb-2 block text-sm font-medium text-gray-700'>
+              Phone Number
+            </label>
+            <div className='flex overflow-hidden rounded-lg border border-gray-200'>
+              <div className='flex w-[72px] items-center justify-center border-r border-gray-200 bg-white p-3 text-[15px]'>
+                +1
+              </div>
+              <input
+                {...register('phoneNumber')}
+                className='w-full p-3 text-[15px] placeholder:text-gray-400 focus:outline-none'
+                placeholder='000-00-00'
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className='mb-2 block text-sm font-medium text-gray-700'>
+              Company Name
+            </label>
+            <input
+              {...register('companyName')}
+              className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+              placeholder='Company Name'
+            />
+          </div>
+
+          {/* Address section */}
+          <div className='grid grid-cols-2 gap-4'>
+            <div>
+              <label className='mb-2 block text-sm font-medium text-gray-700'>
+                Zip
+              </label>
+              <input
+                {...register('zip')}
+                className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+                placeholder='69003'
+              />
+            </div>
+
+            <div>
+              <label className='mb-2 block text-sm font-medium text-gray-700'>
+                Country
+              </label>
+              <input
+                {...register('country')}
+                className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+                placeholder='Ukraine'
+              />
+            </div>
+
+            <div>
+              <label className='mb-2 block text-sm font-medium text-gray-700'>
+                State
+              </label>
+              <input
+                {...register('state')}
+                className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+                placeholder='Zaporizhzhia'
+              />
+            </div>
+
+            <div>
+              <label className='mb-2 block text-sm font-medium text-gray-700'>
+                City
+              </label>
+              <input
+                {...register('city')}
+                className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+                placeholder='Zaporizhzhia'
+              />
+            </div>
+
+            <div className='col-span-2'>
+              <label className='mb-2 block text-sm font-medium text-gray-700'>
+                Street Address
+              </label>
+              <input
+                {...register('streetAddress')}
+                className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+                placeholder='Zhabotinskogo 8, 56'
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Tags and Custom Fields section */}
+        <TagsSection />
+        <div className='flex flex-wrap gap-x-3 gap-y-3'>
+          {crmState?.selectedTags?.map((item, index) => (
+            <button
+              key={index}
+              type='button'
+              className='flex items-center space-x-2 rounded-xl bg-[#EAF0FF] px-3 py-1 text-sm text-blue-600 hover:text-blue-700'
+            >
+              <div>{item.name}</div>
+              <X
+                onClick={() => {
+                  crmDispatch({
+                    type: 'SET_SELECTED_TAGS',
+                    payload: {
+                      selectedTags: crmState?.selectedTags.filter(
+                        tag => tag.name != item.name
+                      )
+                    }
+                  })
+                }}
+                className='h-3 w-3'
+              />
+            </button>
+          ))}
+        </div>
+        <CustomFieldsSection onAddField={handleAddField} />
+        {crmState.customFields.length > 0 && (
+          <CustomFieldsList
+            fields={crmState.customFields}
+            // register={register}
+          />
+        )}
+
+        {/* can and save button */}
+        <ActionButtons onCancel={onCancel} submitText='Add Contact' />
+      </form>
+
+      {crmState.isAddingField && <AddFieldModal />}
+    </div>
+  )
+}

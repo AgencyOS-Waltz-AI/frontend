@@ -1,0 +1,150 @@
+import { useMemo, useState } from 'react'
+import { Search, ChevronDown, X, Check, Minus } from 'lucide-react'
+
+interface Tag {
+  id: string
+  name: string
+}
+
+interface TagSelectorProps {
+  selectedTags: Tag[] // Now stores objects instead of just names
+  onTagSelect: (tags: Tag[]) => void
+  tagsList: Tag[]
+}
+
+export function TagSelector({
+  selectedTags,
+  onTagSelect,
+  tagsList = []
+}: TagSelectorProps) {
+  const [isOpen, setIsOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const filteredTags =  useMemo(() => tagsList?.filter(tag =>
+    tag?.name.toLowerCase().includes(searchQuery.toLowerCase())
+  ),[tagsList])
+
+  const handleTagSelect = (tag: Tag) => {
+    const isSelected = selectedTags.some(t => t.id === tag.id)
+
+    if (isSelected) {
+      onTagSelect(selectedTags.filter(t => t.id !== tag.id))
+    } else {
+      onTagSelect([...selectedTags, tag])
+    }
+  }
+
+  const handleSelectAll = () => {
+    if (selectedTags.length === tagsList?.length) {
+      onTagSelect([])
+    } else {
+      onTagSelect([...tagsList])
+    }
+  }
+
+  const removeTag = (tagToRemove: Tag) => {
+    onTagSelect(selectedTags.filter(tag => tag.id !== tagToRemove.id))
+  }
+
+  return (
+    <div className='relative'>
+      <button
+        type='button'
+        onClick={() => setIsOpen(!isOpen)}
+        className='flex min-h-[40px] w-full items-start justify-between rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none'
+      >
+        <div className='flex flex-wrap gap-2'>
+          {selectedTags.length === 0 ? (
+            <span className='text-gray-500'>Select tags from list</span>
+          ) : (
+            selectedTags.map(tag => (
+              <div
+                key={tag.id}
+                className='flex items-center gap-1 rounded-lg bg-blue-50 px-2 py-1'
+              >
+                <span className='text-xs font-medium text-blue-600'>
+                  {tag.name}
+                </span>
+                <button
+                  type='button'
+                  onClick={e => {
+                    e.stopPropagation()
+                    removeTag(tag)
+                  }}
+                  className='text-blue-600 hover:text-blue-700'
+                >
+                  <X className='h-3 w-3' />
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+        <ChevronDown className='mt-1 h-4 w-4 flex-shrink-0 text-gray-400' />
+      </button>
+
+      {isOpen && (
+        <div className='absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-white py-1 shadow-lg'>
+          <div className='px-3 py-2'>
+            <div className='relative'>
+              <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+              <input
+                type='text'
+                placeholder='Search by tag'
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className='w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none'
+              />
+            </div>
+          </div>
+
+          <div className='mt-1 max-h-48 overflow-auto'>
+            <button
+              type='button'
+              onClick={handleSelectAll}
+              className='flex w-full items-center px-3 py-2 hover:bg-gray-50'
+            >
+              <div
+                className={`mr-2 flex h-4 w-4 items-center justify-center rounded border ${
+                  selectedTags.length === tagsList.length
+                    ? 'border-blue-500 bg-blue-500'
+                    : 'border-gray-200'
+                }`}
+              >
+                {selectedTags.length === tagsList.length && (
+                  <div className='text-white'>
+                    <Minus size={14} />
+                  </div>
+                )}
+              </div>
+              <span className='text-sm text-gray-700'>Select All</span>
+            </button>
+
+            {filteredTags?.map(tag => (
+              <button
+                key={tag.id}
+                type='button'
+                onClick={() => handleTagSelect(tag)}
+                className='flex w-full items-center px-3 py-2 hover:bg-gray-50'
+              >
+                <div
+                  className={`mr-2 flex h-4 w-4 items-center justify-center rounded border ${
+                    selectedTags.some(t => t.id === tag.id)
+                      ? 'border-blue-500 bg-blue-500'
+                      : 'border-gray-200'
+                  }`}
+                >
+                  {selectedTags.some(t => t.id === tag.id) && (
+                    <div className='text-white'>
+                      <Check size={14} />
+                    </div>
+                  )}
+                </div>
+                <span className='text-sm text-gray-700'>{tag.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

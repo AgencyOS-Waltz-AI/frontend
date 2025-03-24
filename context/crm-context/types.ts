@@ -1,0 +1,171 @@
+import { Lead } from '@/hooks/business-logic-hooks/useLeads'
+
+export type FieldType =
+  | 'text'
+  | 'dateTime'
+  | 'dateRange'
+  | 'number'
+  | 'location'
+  | 'link'
+  | 'image'
+export interface AddFieldFormData {
+  fieldType: FieldType
+  fieldName: string
+  fieldLabel: string
+  fieldPlaceholder: string
+}
+
+export interface DatePickerState {
+  dateRange: {
+    startDate: Date
+    endDate: Date
+    key: string
+  }[]
+  timeFrom: string | null
+  timeTo: string | null
+}
+
+export interface Tag {
+  id: string
+  name: string
+}
+export interface CRMState {
+  isAddingContact: boolean
+  isAddingField: boolean
+  customFields: AddFieldFormData[]
+  crm_columns_selected: KeywordFilter[]
+  selected_columns: string[]
+  temp_column_selected: { [key: string]: KeywordFilter }
+  isCompaignTypeModal: boolean
+  isSelectCompaignTemplateModal: boolean
+  isCompaignCreateModal: boolean
+  isStartCompaignModal: boolean
+  isSuccessCompaignModal: boolean
+  isDetailCompaignScreen: boolean
+  fieldToEdit: AddFieldFormData | null
+  isAddingTagModal: boolean
+  datePicker: DatePickerState
+  isContatProfileDetail?: Lead
+  selectedTags: Tag[]
+  isShowingCopilotSidebar: boolean
+  exportData: boolean
+  isShowingTemplateNameModal: boolean
+  templateName: string
+  isShowingCampaignTagModal: boolean
+  isCampaTagTypeModal: string
+  campaignIncludedTags: Tag[]
+  campaignExcludedTags: Tag[]
+  tags_list: Tag[]
+  isShowingCampaignDeleteModal: boolean
+  isShowingCampaignRenameModal: boolean
+  isShowingTemplateDeleteModal: boolean
+  isShowingTemplateRenameModal: boolean
+  isIntitalDateFilter: boolean
+  tempStoreRename: string
+}
+
+export interface KeywordFilter {
+  column: string
+  key: string
+  value: string
+  filter: string
+}
+
+export type CRMAction =
+  | { type: 'SET_IS_ADDING_CONTACT'; payload: boolean }
+  | { type: 'SET_IS_ADDING_FIELD'; payload: boolean }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  | { type: 'ADD_CONTACT'; payload: any }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  | { type: 'ADD_FIELD'; payload: AddFieldFormData }
+  | {
+      type: 'CRM_FILTERS'
+      payload: {
+        crm_columns_selected: KeywordFilter[]
+        selected_columns: string[]
+      }
+    }
+  | { type: 'SET_COMPAIGN_TYPE_MODAL'; payload: boolean }
+  | { type: 'SET_IS_COMPAIGN_CREATE_MODAL'; payload: boolean }
+  | { type: 'SET_COMPAIGN_TEMPLATE_MODAL'; payload: boolean }
+  | { type: 'SET_START_COMPAIGN_MODAL'; payload: boolean }
+  | { type: 'SET_SUCCESS_COMPAIGN_MODAL'; payload: boolean }
+  | { type: 'SET_DETAIL_COMPAIGN_SCREEN'; payload: boolean }
+  | { type: 'DELETE_FIELD'; payload: string }
+  | {
+      type: 'UPDATE_FIELD'
+      payload: { oldFieldName: string; updatedField: AddFieldFormData }
+    }
+  | { type: 'SET_FIELD_TO_EDIT'; payload: AddFieldFormData | null }
+  | { type: 'SET_IS_ADDING_TAG_MODAL'; payload: boolean }
+  | {
+      type: 'TEMP_CRM_FILTERS'
+      payload: {
+        temp_column_selected: { [key: string]: KeywordFilter }
+      }
+    }
+  | {
+      type: 'SET_DATE_RANGE'
+      payload: {
+        startDate: Date
+        endDate: Date
+      }
+    }
+  | { type: 'SET_TIME_FROM'; payload: string | null }
+  | { type: 'SET_TIME_TO'; payload: string | null }
+  | {
+      type: 'CONTACT_PROFILE_DETAIL_SCREEN_DATA'
+      payload: {
+        isContatProfileDetail?: Lead
+      }
+    }
+  | {
+      type: 'SET_SELECTED_TAGS'
+      payload: {
+        selectedTags: Tag[]
+      }
+    }
+  | { type: 'SET_IS_SHOWING_COPILOT_SIDEBAR'; payload: boolean }
+  | {
+      type: 'SET_EXPORT_DATA_STATUS'
+      payload: boolean
+    }
+  | { type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL'; payload: boolean }
+  | { type: 'SET_IS_TEMPLATE_NAME'; payload: string }
+  | {
+      type: 'SET_CAMPAIGN_TAG_MODAL'
+      payload: {
+        isShowingCampaignTagModal: boolean
+        isCampaTagTypeModal: string
+      }
+    }
+  | {
+      type: 'SET_CAMPAIGN_INCLUDED_TAGS'
+      payload: {
+        campaignIncludedTags: Tag[]
+      }
+    }
+  | {
+      type: 'SET_CAMPAIGN_EXCLUDED_TAGS'
+      payload: {
+        campaignExcludedTags: Tag[]
+      }
+    }
+  | {
+      type: 'SET_TAGS_LIST'
+      payload: {
+        tags_list: Tag[]
+      }
+    }
+    | { type: 'SET_IS_SHOWING_CAMPAIGN_RENAME_MODAL'; payload: boolean }
+    | { type: 'SET_IS_SHOWING_CAMPAIGN_DELETE_MODAL'; payload: boolean }
+    | { type: 'SET_IS_SHOWING_TEMPLATE_RENAME_MODAL'; payload: boolean }
+    | { type: 'SET_IS_SHOWING_TEMPLATE_DELETE_MODAL'; payload: boolean }
+    | { type: 'SET_DATE_FILTER'; payload: boolean }
+    | { type: 'SET_TEMP_RENAME'; payload: string }
+
+
+export interface CRMContextProps {
+  crmState: CRMState
+  crmDispatch: React.Dispatch<CRMAction>
+}

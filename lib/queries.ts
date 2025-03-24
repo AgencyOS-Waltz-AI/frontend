@@ -4,7 +4,7 @@ import prisma from '@/prisma/prisma-client'
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { LoginProviders, UpsertLandingPage } from '@/types/projectTypes'
-import { Page, Prisma, StripeMode } from '@prisma/client'
+import { Page, Prisma, Product, StripeMode } from '@prisma/client'
 import { v4 } from 'uuid'
 import {
   // createHeatMap,
@@ -263,17 +263,17 @@ export const getMedia = async (agencyId: string) => {
       where: {
         agencyId: agencyId
       }
-    });
+    })
 
     if (!agencyUsers || agencyUsers.length === 0) {
-      return [];
+      return []
     }
 
     // Get the IDs of all agency users
-    const agencyUserIds = agencyUsers.map(user => user.id);
+    const agencyUserIds = agencyUsers.map(user => user.id)
 
     if (agencyUserIds.length === 0) {
-      return [];
+      return []
     }
 
     try {
@@ -284,21 +284,21 @@ export const getMedia = async (agencyId: string) => {
         WHERE "agencyUserId" IN (${Prisma.join(agencyUserIds)})
         AND "deletedAt" IS NULL
         ORDER BY "createdAt" DESC
-      `;
+      `
 
-      return assets;
+      return assets
     } catch (queryError) {
-      console.error('Error executing raw query:', queryError);
-      
+      console.error('Error executing raw query:', queryError)
+
       // Fallback: If raw query fails, return an empty array
       // In a production environment, you might want to implement a more robust fallback
-      return [];
+      return []
     }
   } catch (error) {
-    console.error('Error fetching media files:', error);
-    return [];
+    console.error('Error fetching media files:', error)
+    return []
   }
-};
+}
 
 export const createLanding = async (
   newLanding: Prisma.LandingCreateWithoutLandingPagesInput,
@@ -1229,35 +1229,43 @@ export async function fetchStripeProduct(email: string, productId: string) {
           select: { id: true, stripeProductId: true }
         }
       }
-    });
-    
+    })
+
     if (!agencyUser) {
-      return { success: false, error: 'Agency user not found' };
+      return { success: false, error: 'Agency user not found' }
     }
-    
-    const secretKey = agencyUser.stripe_mode === 'LIVE' 
-      ? agencyUser.live_private_key 
-      : agencyUser.test_private_key;
-      
+
+    const secretKey =
+      agencyUser.stripe_mode === 'LIVE'
+        ? agencyUser.live_private_key
+        : agencyUser.test_private_key
+
     if (!secretKey) {
-      return { success: false, error: 'Stripe secret key not configured' };
+      return { success: false, error: 'Stripe secret key not configured' }
     }
-    
-    const existingProduct = agencyUser.Product.find(p => p.stripeProductId === productId);
-    
+
+    const existingProduct = agencyUser.Product.find(
+      p => p.stripeProductId === productId
+    )
+
     const headers = {
-      'Authorization': `Bearer ${secretKey}`,
+      Authorization: `Bearer ${secretKey}`,
       'Content-Type': 'application/x-www-form-urlencoded'
-    };
-        
+    }
+
     try {
       const [productResp, priceResp] = await Promise.all([
-        axios.get(`https://api.stripe.com/v1/products/${productId}`, { headers }),
-        axios.get(`https://api.stripe.com/v1/prices?product=${productId}&active=true&limit=1`, { headers })
-      ]);
-      
-      const productData = productResp.data;
-      
+        axios.get(`https://api.stripe.com/v1/products/${productId}`, {
+          headers
+        }),
+        axios.get(
+          `https://api.stripe.com/v1/prices?product=${productId}&active=true&limit=1`,
+          { headers }
+        )
+      ])
+
+      const productData = productResp.data
+
       if (priceResp.data?.data?.[0]?.id) {
         const paymentLinksResp = await axios.get(`https://api.stripe.com/v1/payment_links?active=true`, { 
           headers 
@@ -1265,43 +1273,46 @@ export async function fetchStripeProduct(email: string, productId: string) {
         
         const relevantLink = paymentLinksResp.data?.data?.find((link: { url: string }) => link.url);
         if (relevantLink) {
-          productData.paymentLink = relevantLink.url;
+          productData.paymentLink = relevantLink.url
         }
       }
-      
+
       if (!existingProduct && productData?.id) {
         await prisma.product.create({
           data: {
             id: v4(),
             stripeProductId: productData.id,
             agencyUserId: agencyUser.id
-          }
-        });
+          } as Product
+        })
       }
-      
-      return { 
-        success: true, 
+
+      return {
+        success: true,
         data: productData,
         isExistingProduct: !!existingProduct
       };
       
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (stripeError: any) {
-      console.error('Stripe API error:', stripeError.response?.data || stripeError.message);
-      return { 
-        success: false, 
+      console.error(
+        'Stripe API error:',
+        stripeError.response?.data || stripeError.message
+      )
+      return {
+        success: false,
         error: 'Failed to fetch data from Stripe',
-        details: stripeError.response?.data?.error?.message || stripeError.message
-      };
+        details:
+          stripeError.response?.data?.error?.message || stripeError.message
+      }
     }
-    
   } catch (error) {
-    console.error('Error in fetchStripeProduct:', error);
-    return { 
-      success: false, 
+    console.error('Error in fetchStripeProduct:', error)
+    return {
+      success: false,
       error: 'Error processing request',
       details: error instanceof Error ? error.message : String(error)
-    };
+    }
   }
 }
 
@@ -1417,6 +1428,38 @@ export const getStripeCustomerId = async () => {
   return {
     success: true,
     stripeCustomerId: foundUser.stripeCustomerId,
+    error: ''
+  }
+}
+
+export const getAgencyUserForm = async () => {
+  const supabase = createClient()
+
+  const {
+    data: { user },
+    error: authError
+  } = await supabase.auth.getUser()
+
+  if (authError || !user || !user.email) {
+    return { success: false, error: 'User not authenticated' }
+  }
+
+  const foundUser = await prisma.user.findUnique({
+    where: { email: user.email },
+    select: { userId: true }
+  })
+  if (!foundUser || !foundUser.userId) {
+    return { success: false, error: 'User not found' }
+  }
+
+  const agencyUser = await prisma.agencyUser.findUnique({
+    where: { userId: foundUser.userId },
+    select: { id: true, userId: true, agencyId: true }
+  })
+
+  return {
+    success: true,
+    agencyUser,
     error: ''
   }
 }

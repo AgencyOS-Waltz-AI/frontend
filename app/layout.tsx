@@ -4,6 +4,8 @@ import './globals.css'
 import React from 'react'
 import { Toaster } from '@/components/ui/toaster'
 import UrlChecker from '@/components/shared/UrlChecker'
+import { QueryProvider } from '@/providers/query/query-provider'
+import { CopilotKit } from '@copilotkit/react-core'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -23,9 +25,13 @@ export default function RootLayout({
         <link rel='icon' href='/favicon.ico' sizes='any' />
       </head>
       <body className={`${inter.className} antialiased`}>
-        <main className='min-h-screen'>{children}</main>
-        <Toaster />
-        <UrlChecker />
+      <CopilotKit publicApiKey='qwertyui'>
+        <QueryProvider>
+          <main className='min-h-screen'>{children}</main>
+          <Toaster />
+          <UrlChecker />
+        </QueryProvider>
+        </CopilotKit>
       </body>
     </html>
   )
