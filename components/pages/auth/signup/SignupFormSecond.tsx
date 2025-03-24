@@ -49,7 +49,6 @@ export default function SignupFormSecond({
 
 
     }
-    console.log("combined data", combinedData)
     const response = await onSubmit(firstStepData,combinedData)
     if (response.success) {
       moveToThirdStep(combinedData)

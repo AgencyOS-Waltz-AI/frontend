@@ -44,6 +44,13 @@ export function AppSidebar() {
           : `${basePath}/${link.path.split('/')[1]}`
       }
 
+      if (link.path === 'image-assets' || link.path?.startsWith('image-assets/')) {
+        const basePath = `/subaccount/${params.subAccountId || defaultSubAccountId}/landings/${params.landingId || defaultLandingId}/image-assets`
+        return link.path === 'image-assets'
+          ? basePath
+          : `${basePath}/${link.path.split('/')[1]}`
+      }
+
       if (link.path === 'analytics' || link.path?.startsWith('analytics/')) {
         const basePath = `/subaccount/${params.subAccountId || defaultSubAccountId}/landings/${params.landingId || defaultLandingId}/analytics`
         return link.path === 'analytics'

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Message, ChatFlowHandler } from '../types';
 import { defaultChatFlow } from '../utils/defaultChatFlow';
+import { ImageGenerationState } from '../utils/imageGenerationChatFlow';
 
 export const useChatbot = (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -96,6 +97,16 @@ export const useChatbot = (
     }
   };
 
+  const handleImageSelect = async (imageUrl: string) => {
+    // Download the image
+    const link = document.createElement('a');
+    link.href = imageUrl;
+    link.download = 'generated-image.png';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   // Initialize the chat
   useEffect(() => {
     const initializeChat = async () => {
@@ -111,6 +122,15 @@ export const useChatbot = (
     initializeChat();
   }, []);
 
+  useEffect(() => {
+    if (initialData.selectedFolderName) {
+      setCurrentState((prev: ImageGenerationState) => ({
+        ...prev,
+        selectedFolderName: initialData.selectedFolderName
+      }));
+    }
+  }, [initialData.selectedFolderName]);
+
   return {
     isTyping,
     messages,
@@ -118,5 +138,6 @@ export const useChatbot = (
     heroVariants,
     handleVariantSelect,
     selectedVariantId,
+    handleImageSelect
   };
 };

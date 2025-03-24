@@ -8,7 +8,7 @@ import prisma from '@/prisma/prisma-client'
 import { Provider } from '@supabase/supabase-js'
 import { DEFAULT_AGENCY_ID } from '@/utils/constants'
 import { v4 } from 'uuid'
-import { createStripeCustomer } from '@/lib/services'
+import { createAgencyFolder, createStripeCustomer } from '@/lib/services'
 import { RoleName } from '@prisma/client'
 import { encryptEmail } from '@/utils/encryption'
 
@@ -99,6 +99,8 @@ export async function signup(formData: FormData) {
           throw new Error('Failed to create AgencyUser record')
         }
 
+
+        // If user creation successful, update invitation status
         const updatedInvitation = await tx.invitation.update({
           where: { email },
           data: { status: 'ACCEPTED' }
@@ -252,7 +254,11 @@ export async function verifySignUpOTP(email: string, token: string) {
       where: { email },
       select: {
         agencyId: true,
-        userId: true
+        userId: true,
+        roleName: true,
+        Agency: {
+          select: { id: true }
+        }
       }
     })
 
@@ -261,6 +267,15 @@ export async function verifySignUpOTP(email: string, token: string) {
       return {
         success: false,
         error: 'User not found. Please sign up.'
+      }
+    }
+
+    if (user.roleName === 'AGENCY_OWNER' && user.Agency?.id) {
+      try {
+        const createFolderResponse = await createAgencyFolder(user.Agency.id);
+        console.log("createFolderResponse==>", createFolderResponse);
+      } catch (folderError) {
+        console.error("Error creating folder:", folderError);
       }
     }
 
@@ -661,7 +676,15 @@ export async function getCurrentUser() {
         Agency: {
           select: {
             id: true,
-            name: true
+            name: true,
+            AgencyUser: {  
+              select: {
+                id: true,
+                agencyId: true,
+                userId: true,
+                role: true
+              }
+            }
           }
         }
       }

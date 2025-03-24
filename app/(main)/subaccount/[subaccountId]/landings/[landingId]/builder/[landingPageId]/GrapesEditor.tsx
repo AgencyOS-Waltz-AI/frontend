@@ -50,6 +50,7 @@ import useFetchUser from '@/hooks/useFetchUser'
 import { optimizeImage } from './utils/browserImageOptimizer'
 import { JsonValue } from '@prisma/client/runtime/library'
 import buttonsPlugin from './_components/ButtonsPlugin'
+import customImagePlugin from './_components/CustomImagePlugIn/customImagePlugin'
 import videoPlugin from './_components/VideoPlugin'
 // import rtePlugin from './_components/RTEPlugin'
 
@@ -907,7 +908,9 @@ export default function GrapesEditor({
           swiperPlugin,
           // swiperComponent,
           // presetNewsletter,
-          editor => AIPlugin(editor, { createEnhancedContent })
+          editor => AIPlugin(editor, { createEnhancedContent }),
+          (editor) => customImagePlugin(editor)
+
         ],
 
         pluginsOpts: {

@@ -3,6 +3,13 @@
 export interface Message {
   text: string
   sender: 'user' | 'bot'
+  images?: Array<{
+    url: string;
+    actionButton?: {
+      text: string;
+      onClick: () => void;
+    };
+  }>
   showVariants?: boolean
 }
 
@@ -29,6 +36,9 @@ export interface ChatbotProps {
   config?: ChatbotConfig
   // Add flow handler to props
   flowHandler?: ChatFlowHandler
+  initialData?: Record<string, any>;
+  selectedFolderName?: string
+
 }
 
 // Generic state type for flow handlers

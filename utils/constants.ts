@@ -22,7 +22,8 @@ import {
   Edit,
   FolderOpen,
   Share2,
-  Trash
+  Trash,
+  Image
 } from 'lucide-react'
 import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
 import { device_type } from '@/context/analytics-context/types'
@@ -87,6 +88,13 @@ export const sidebarLinks: ISidebarLink[] = [
         id: uuid()
       }
     ]
+  },
+
+  {
+    title: 'Images Assets',
+    path: 'image-assets',
+    id: uuid(),
+    icon: Image
   },
   // {
   //   title: 'Assets',

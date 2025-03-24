@@ -46,6 +46,7 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "cmdk": "1.0.0",
+    "fabric": "^6.6.1",
     "grapesjs": "0.21.2",
     "grapesjs-mjml": "^1.0.6",
     "grapesjs-plugin-forms": "^2.0.6",
@@ -89,9 +90,9 @@
     "supabase": "^2.1.1",
     "tailwindcss": "^3.4.1",
     "ts-node": "^10.9.2",
+    "tsx": "^4.7.1",
     "typescript": "^5",
-    "typescript-eslint": "^8.10.0",
-    "tsx": "^4.7.1"
+    "typescript-eslint": "^8.10.0"
   },
   "type": "module",
   "prisma": {

@@ -495,6 +495,68 @@ interface StripeSubscriptionResponse {
   error?: string
 }
 
+interface Folder {
+  folder_name: string
+  path: string
+}
+
+interface FolderResponse {
+  folders: Folder[]
+  total_folders: number
+}
+
+interface SaveImagePayload {
+  agency_id: string
+  agency_user_id: string
+  folder_name: string
+  images: Array<{
+    type: 'url' | 'base64' 
+    data: string
+    fileName?: string 
+  }>
+}
+
+export interface ListObjectsResponse {
+  bucket_name: string
+  folder_name: string
+  path: string
+  content: Array<{
+    total_files: number
+    files: Array<{
+      name: string
+      key: string
+      url: string
+      size: number
+      last_modified: string
+      type: string
+      extension: string
+    }>
+  }>
+}
+
+interface AllFilesResponse {
+  bucket_name: string
+  folders: {
+    folder_name: string
+    path: string
+  }[]
+  content: {
+    total_files: number
+    files: {
+      name: string
+      key: string
+      url: string
+      size: number
+      last_modified: string
+      type: string
+      extension: string
+    }[]
+  }[]
+  total_folders: number
+  total_objects: number
+}
+
+
 export const getMatomoSite = async (
   idSite: number = 40
 ): Promise<ResponseGetMatomoSite | null> => {
@@ -1487,3 +1549,77 @@ export const getAllCities = async (): Promise<Cities[] | null> => {
     return null
   }
 }
+
+export const saveImageToS3 = async (
+  payload: SaveImagePayload
+): Promise<void> => {
+  try {
+    const response = await api.post('/image-generation/save-image-to-s3', payload)
+    return response.data
+  } catch (error) {
+    console.error('Error saving image to S3:', error)
+    throw error
+  }
+}
+
+export const createAgencyFolder = async (agency_id: string): Promise<void> => {
+  try {
+    await api.post('/image-generation/create-agency-folder', {
+      agency_id
+    })
+  } catch (error) {
+    console.error('Error creating agency folder:', error)
+    throw error
+  }
+}
+
+export const createFolderInS3 = async (
+  agency_id: string,
+  folder_name: string
+): Promise<void> => {
+  console.log('agency_id createFolderInS3', agency_id)
+  try {
+    await api.post('/image-generation/create-folder-in-s3', {
+      agency_id,
+      folder_name
+    })
+  } catch (error) {
+    console.error('Error creating folder in S3:', error)
+    throw error
+  }
+}
+
+export const listAgencyFolders = async (
+  agency_id: string
+): Promise<FolderResponse | null> => {
+  try {
+    const response = await api.post<FolderResponse>(
+      '/image-generation/list-folders',
+      {
+        agency_id
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error listing folders:', error)
+    return null
+  }
+}
+
+
+export const listAllAgencyFiles = async (
+  agency_id: string
+): Promise<AllFilesResponse | null> => {
+  try {
+    const response = await api.post<AllFilesResponse>(
+      '/image-generation/list-all-files',
+      { agency_id }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error listing all files:', error)
+    return null
+  }
+}
+
+

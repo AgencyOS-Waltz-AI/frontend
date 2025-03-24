@@ -18,6 +18,7 @@ import {
 import { AuthError, UserIdentity } from '@supabase/supabase-js'
 import axios from 'axios'
 
+
 export const saveActivityLogsNotification = async ({
   agencyId,
   description,

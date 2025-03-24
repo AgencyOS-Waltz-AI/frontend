@@ -17,10 +17,21 @@ const Chatbot: React.FC<ChatbotProps> = ({
     showNewMessage: true,
     showHistory: true,
   },
-  flowHandler
+  flowHandler,
+  initialData = {},
+  selectedFolderName,
+
 }) => {
   const [isOpen, setIsOpen] = useState(config.initialOpen)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+
+  const chatbotData = {
+    ...generatedResponse,
+    ...initialData,
+    selectedFolderName,
+  };
+
+  
   const { 
     isTyping, 
     messages, 
@@ -28,7 +39,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
     heroVariants,
     handleVariantSelect,
     selectedVariantId,
-  } = useChatbot(generatedResponse, setContent, setIsOpen, flowHandler)
+  } = useChatbot(   chatbotData, setContent, setIsOpen, flowHandler)
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
