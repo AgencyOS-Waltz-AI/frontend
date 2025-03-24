@@ -52,6 +52,7 @@ import { JsonValue } from '@prisma/client/runtime/library'
 import buttonsPlugin from './_components/ButtonsPlugin'
 import customImagePlugin from './_components/CustomImagePlugIn/customImagePlugin'
 import videoPlugin from './_components/VideoPlugin'
+import { StripeButtonPlugin } from './blocks/stripe'
 // import rtePlugin from './_components/RTEPlugin'
 
 declare global {
@@ -1469,6 +1470,7 @@ export default function GrapesEditor({
         }
       })
 
+      new StripeButtonPlugin(editorRef.current)
       new WhoopGoBlockManager(editorRef.current)
 
       const blockManager = editorRef.current.BlockManager

@@ -1135,7 +1135,7 @@ export const fetchAnalytics = async (
 }
 
 export async function updateStripeKeys(
-  userId: string,
+  email: string,
   keys: {
     test_publish_key?: string
     test_private_key?: string
@@ -1145,8 +1145,17 @@ export async function updateStripeKeys(
   }
 ) {
   try {
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { userId: true }
+    });
+
+    if (!user) {
+      return { success: false, error: 'User not found' };
+    }
+
     const updatedUser = await prisma.agencyUser.update({
-      where: { userId },
+      where: { userId: user.userId },
       data: keys,
       select: {
         id: true,
@@ -1156,19 +1165,27 @@ export async function updateStripeKeys(
         live_private_key: true,
         stripe_mode: true
       }
-    })
+    });
 
-    return { success: true, data: updatedUser }
+    return { success: true, data: updatedUser };
   } catch (error) {
-    console.error('Error updating Stripe keys:', error)
-    return { success: false, error }
+    console.error('Error updating Stripe keys:', error);
+    return { success: false, error };
   }
 }
 
-export async function getStripeKeys(userId: string) {
+export async function getStripeKeys(email: string) {
   try {
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { userId: true }
+    });
+
+    if (!user) {
+      return { success: false, error: 'User not found' };
+    }
     const agencyUser = await prisma.agencyUser.findUnique({
-      where: { userId },
+      where: { userId: user.userId },
       select: {
         id: true,
         test_publish_key: true,
@@ -1190,10 +1207,18 @@ export async function getStripeKeys(userId: string) {
   }
 }
 
-export async function fetchStripeProduct(userId: string, productId: string) {
+export async function fetchStripeProduct(email: string, productId: string) {
   try {
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { userId: true }
+    });
+
+    if (!user) {
+      return { success: false, error: 'User not found' };
+    }
     const agencyUser = await prisma.agencyUser.findUnique({
-      where: { userId },
+      where: { userId: user.userId },
       select: {
         id: true,
         test_private_key: true,
