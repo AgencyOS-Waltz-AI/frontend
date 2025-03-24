@@ -88,7 +88,7 @@ export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
           <input
             type='text'
             readOnly
-            value={`${moment(dateRange[0].startDate).format('MM/DD/YYYY')} ${timeFrom} - ${moment(dateRange[0].endDate).format('MM/DD/YYYY')} ${timeTo}`}
+            value={` ${moment(dateRange?.[0]?.startDate?dateRange?.[0]?.startDate:new Date()).format('MM/DD/YYYY')} ${timeFrom} - ${moment(dateRange?.[0]?.endDate?dateRange?.[0]?.endDate:new Date()).format('MM/DD/YYYY')} ${timeTo}`}
             className='w-full cursor-pointer bg-transparent text-xs focus:outline-none'
           />
           <Image
@@ -135,7 +135,7 @@ export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
             <div className='flex w-full flex-col'>
               <label className='font-semibold'>From</label>
               <TimePicker
-                key={crmState.datePicker.timeFrom}
+                key={crmState?.datePicker?.timeFrom}
                 className={`${!title ? 'custom-time-picker custom-time-picker-fixes' : 'custom-time-picker'}`}
                 value={timeFrom ? moment(timeFrom, 'hh:mm A').toDate() : null}
                 onChange={value => handleTimeChange(value, true)}
@@ -148,7 +148,7 @@ export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
             <div className='flex w-full flex-col'>
               <label className='font-semibold'>To</label>
               <TimePicker
-                key={crmState.datePicker.timeTo}
+                key={crmState?.datePicker?.timeTo}
                 className={`${!title ? 'custom-time-picker custom-time-picker-fixes' : 'custom-time-picker'}`}
                 value={timeTo ? moment(timeTo, 'hh:mm A').toDate() : null}
                 onChange={value => handleTimeChange(value, false)}
