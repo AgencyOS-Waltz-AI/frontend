@@ -1282,7 +1282,8 @@ export async function fetchStripeProduct(email: string, productId: string) {
           data: {
             id: v4(),
             stripeProductId: productData.id,
-            agencyUserId: agencyUser.id
+            agencyUserId: agencyUser.id,
+            updatedAt: new Date(),
           } as Product
         })
       }
