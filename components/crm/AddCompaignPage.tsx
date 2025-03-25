@@ -33,7 +33,12 @@ export function AddCompaignPage({
     watch
   } = useForm<EmailCampaignData>({
     defaultValues: {
-      send_to_emails: templateDetail?.targetAudience?.emails || [],
+      send_to_emails:
+        templateDetail?.targetAudience?.emails ||
+        (localStorage.getItem('selectedEmails') !== null
+          ? JSON.parse(localStorage.getItem('selectedEmails')!)
+          : []) ||
+        [],
       dont_send_to_emails: templateDetail?.targetAudience?.exclude_emails || [],
       senderEmail: templateDetail?.senderEmail || '',
       senderName: templateDetail?.senderName || '',
@@ -41,7 +46,9 @@ export function AddCompaignPage({
       name: templateDetail?.name || '',
       description: templateDetail?.description || '',
       scheduled: !templateDetail?.scheduled ? 'send-now' : 'schedule',
-      scheduledAt: templateDetail?.scheduledAt ? templateDetail?.scheduledAt.slice(0, 10) : new Date().toISOString().split('T')[0],
+      scheduledAt: templateDetail?.scheduledAt
+        ? templateDetail?.scheduledAt.slice(0, 10)
+        : new Date().toISOString().split('T')[0],
       isSentAll: templateDetail?.isSentAll || false,
       status: templateDetail?.status || 'CREATED',
       numberOfEmailsOpened: templateDetail?.numberOfEmailsOpened || 0,
@@ -71,7 +78,11 @@ export function AddCompaignPage({
   }, [watch('scheduled')])
 
   const [sendToEmails, setSendToEmails] = useState<string[]>(
-    templateDetail?.targetAudience?.emails || []
+    templateDetail?.targetAudience?.emails ||
+      (localStorage.getItem('selectedEmails') !== null
+        ? JSON.parse(localStorage.getItem('selectedEmails')!)
+        : []) ||
+      []
   )
   const [dontSendToEmails, setDontSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.exclude_emails || []
@@ -90,7 +101,6 @@ export function AddCompaignPage({
           JSON.parse(templateDetail?.content?.html),
           JSON.parse(templateDetail?.content?.css)
         )) ||
-      
       '',
     [templateDetail]
   )
@@ -140,7 +150,18 @@ export function AddCompaignPage({
       setDontSendToEmails(updated)
       setValue('dont_send_to_emails', updated)
     }
+    const selectedEmails = localStorage.getItem('selectedEmails')
+    if (selectedEmails) {
+      const updatedSelectedEmails = JSON.parse(selectedEmails).filter(
+        (e: string) => e !== email
+      )
+      localStorage.setItem(
+        'selectedEmails',
+        JSON.stringify(updatedSelectedEmails)
+      )
+    }
   }
+
   if (!edit) {
     register('send_to_emails', {
       validate: value =>

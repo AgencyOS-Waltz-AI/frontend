@@ -14,6 +14,7 @@ import ModalCreateEmailCampaign from '@/components/crm/modals/ModalCreateEmailCa
 import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 import { createLeadForm } from '@/lib/crm-services'
 import ModalGetCampaignName from '@/components/crm/modals/ModalGetTemplateName'
+import { clearSelectedEmails } from '@/utils/utils'
 
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
@@ -87,10 +88,10 @@ export default function CRMPage() {
     return (
       <div className='p-6'>
         <CRMHeader
-          onSendEmail={() =>
-            // crmDispatch({ type: 'SET_COMPAIGN_TYPE_MODAL', payload: true })
+          onSendEmail={() => {
+            clearSelectedEmails()
             crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
-          }
+          }}
           onAddContact={() =>
             crmDispatch({ type: 'SET_IS_ADDING_CONTACT', payload: true })
           }
@@ -129,9 +130,10 @@ export default function CRMPage() {
   return (
     <div className='p-6'>
       <CRMHeader
-        onSendEmail={() =>
+        onSendEmail={() => {
+          clearSelectedEmails()
           crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
-        }
+        }}
         onAddContact={() =>
           crmDispatch({ type: 'SET_IS_ADDING_CONTACT', payload: true })
         }

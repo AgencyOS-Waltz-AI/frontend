@@ -6,6 +6,7 @@ import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
+import { clearSelectedEmails } from '@/utils/utils'
 
 interface TagRowProps {
   count: string
@@ -37,13 +38,17 @@ export function CRMTags() {
   const { crmState, crmDispatch } = useCRM()
   const [formattedDateRange, setFormattedDateRange] = useState('')
 
-    useEffect(() => {
-      if (crmState?.datePicker?.dateRange[0]) {
-        const startDate = moment(crmState?.datePicker?.dateRange[0]?.startDate).format('DD MMM HH:mm')
-        const endDate = moment(crmState?.datePicker?.dateRange[0]?.endDate).format('DD MMM HH:mm')
-        setFormattedDateRange(`${startDate} - ${endDate}`)
-      }
-    }, [crmState?.datePicker.dateRange])
+  useEffect(() => {
+    if (crmState?.datePicker?.dateRange[0]) {
+      const startDate = moment(
+        crmState?.datePicker?.dateRange[0]?.startDate
+      ).format('DD MMM HH:mm')
+      const endDate = moment(
+        crmState?.datePicker?.dateRange[0]?.endDate
+      ).format('DD MMM HH:mm')
+      setFormattedDateRange(`${startDate} - ${endDate}`)
+    }
+  }, [crmState?.datePicker.dateRange])
 
   return (
     <div className='mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
@@ -69,42 +74,45 @@ export function CRMTags() {
           <TagRow
             count='46'
             tag='Influencer'
-            onSendEmail={() =>
-              // crmDispatch({ type: 'SET_COMPAIGN_TYPE_MODAL', payload: true })
+            onSendEmail={() => {
+              clearSelectedEmails()
               crmDispatch({
                 type: 'SET_IS_COMPAIGN_CREATE_MODAL',
                 payload: true
               })
-            }
+            }}
           />
           <TagRow
             count='46'
             tag='2025'
-            onSendEmail={() =>
-              // crmDispatch({ type: 'SET_COMPAIGN_TYPE_MODAL', payload: true })
+            onSendEmail={() => {
+              clearSelectedEmails()
               crmDispatch({
                 type: 'SET_IS_COMPAIGN_CREATE_MODAL',
                 payload: true
               })
-            }
+            }}
           />
           <TagRow
             count='578'
             tag='New Commers'
             onSendEmail={() =>
-              // crmDispatch({ type: 'SET_COMPAIGN_TYPE_MODAL', payload: true })
-              crmDispatch({
-                type: 'SET_IS_COMPAIGN_CREATE_MODAL',
-                payload: true
-              })
+              {
+                clearSelectedEmails()
+                crmDispatch({
+                  type: 'SET_IS_COMPAIGN_CREATE_MODAL',
+                  payload: true
+                })
+              }
+
             }
           />
         </div>
       </div>
 
       {/* Audience Growth Section */}
-      <div className='rounded-xl border p-3 flex flex-col justify-between'>
-        <div className='flex  flex-col'>
+      <div className='flex flex-col justify-between rounded-xl border p-3'>
+        <div className='flex flex-col'>
           <h2 className='text-lg font-semibold 2xl:text-xl'>Audience growth</h2>
           <p className='mt-1 text-sm text-gray-500'>{formattedDateRange}</p>
 
@@ -126,20 +134,18 @@ export function CRMTags() {
 
       {/* Send Mass Emails Card */}
       <div className='rounded-xl bg-[#4169E1] p-4 text-white'>
-        <div className='h-28 md:h-32 flex items-start justify-start relative'>
+        <div className='relative flex h-28 items-start justify-start md:h-32'>
           <img
             src='/images/email-icon.svg'
             alt='Email Icon'
-            className='h-28 md:h-32 md:w-32 object-cover absolute -left-6 md:-left-6'
+            className='absolute -left-6 h-28 object-cover md:-left-6 md:h-32 md:w-32'
           />
         </div>
         <h2 className='mb-3 text-base font-semibold'>Send Mass Emails</h2>
         <p className='mb-3 text-sm text-white/90'>
           Just in one minut you can send your email over all leads
         </p>
-        <Button
-          className='bg-transparent p-0 text-lg text-white underline underline-offset-4 hover:bg-transparent hover:text-white/90'
-        >
+        <Button className='bg-transparent p-0 text-lg text-white underline underline-offset-4 hover:bg-transparent hover:text-white/90'>
           Send Now
         </Button>
       </div>

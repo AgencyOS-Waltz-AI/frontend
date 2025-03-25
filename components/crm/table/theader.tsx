@@ -33,6 +33,16 @@ export const TableHeader = <T,>({
   title
 }: TableHeaderProps<T>) => {
   const { crmDispatch } = useCRM()
+
+const data = (() => {
+  try {
+    return JSON.parse(localStorage.getItem('selectedEmails') || '[]')
+  } catch (e) {
+    console.error('Error parsing selected emails:', e)
+    return []
+  }
+})()
+
   return (
     <div>
       {title === 'Campaigns' ? (
@@ -80,14 +90,22 @@ export const TableHeader = <T,>({
                 {title}
               </span>
 
-              {selectedData?.length > 0 && (
+              {data?.length > 0 && (
                 <div className='flex items-center space-x-4'>
                   <span className='text-sm font-medium text-[#646363]'>
-                    {selectedData.length} Selected
+                    {data.length} Selected
                   </span>
 
                   <div className='flex gap-2'>
-                    <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
+                    <Button
+                      onClick={() => {
+                        crmDispatch({
+                          type: 'SET_IS_COMPAIGN_CREATE_MODAL',
+                          payload: true
+                        })
+                      }}
+                      className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'
+                    >
                       <Image
                         src={'/images/mail-time.svg'}
                         alt='mail-time'
