@@ -4755,15 +4755,16 @@ export default function GrapesEditor({
         }
       })
 
-      // Update the CSS to ensure proper image fitting, excluding template images and SVGs
       editor.Canvas.getDocument().head.insertAdjacentHTML(
         'beforeend',
         `
         <style>
-          img:not(.template-image):not([type*="svg"]):not([data-block-id="image"]):not(.swiper-slide img).object-contain {
-            object-fit: contain !important;
-            width: 100%;
-            height: 100%;
+          img:not(.template-image):not([type*="svg"]):not([data-block-id="image"]):not(.swiper-slide img).image-frame-fit {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: scale-down;
           }
         </style>
         `
