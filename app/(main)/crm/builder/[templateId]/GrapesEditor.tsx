@@ -958,11 +958,9 @@ export default function GrapesEditor({
                 contentHtml: {
                   html: (html && css)
                   ? 
-                      JSON.stringify(exportEmailHtml(
-                        JSON.stringify(html),
-                        JSON.stringify(css))
-                      
-                    )
+                  exportEmailHtml(
+                    html,
+                    css)                                         
                   : {}
                 }
               }

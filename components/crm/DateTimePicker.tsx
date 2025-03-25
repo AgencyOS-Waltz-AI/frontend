@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useMemo } from 'react'
 import { DateRange, RangeKeyDict } from 'react-date-range'
 import 'react-date-range/dist/styles.css'
 import 'react-date-range/dist/theme/default.css'
@@ -11,13 +11,20 @@ import { MoveLeft, MoveRight } from 'lucide-react'
 import moment from 'moment'
 import Image from 'next/image'
 import { useCRM } from '@/context/crm-context/CRMContext'
+import { enGB } from 'date-fns/locale'
 
 interface CalenderWithTImeProps {
   title?: string
 }
 export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
   const { crmDispatch, crmState } = useCRM()
-  const { dateRange, timeFrom, timeTo } = crmState.datePicker
+  const {
+    dateRange = [
+      { startDate: new Date(), endDate: new Date(), key: 'selection' }
+    ],
+    timeFrom,
+    timeTo
+  } = crmState.datePicker
 
   const handleSelect = (ranges: RangeKeyDict) => {
     const { selection } = ranges
@@ -80,6 +87,22 @@ export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
     }
   }
 
+  const formattedDateRange = useMemo(() => {
+    try {
+      return dateRange?.length > 0 &&
+        dateRange?.[0]?.startDate &&
+        dateRange?.[0]?.endDate
+        ? `${moment(dateRange?.[0]?.startDate).format('MM/DD/YYYY hh:mm A')} - ${moment(
+            dateRange?.[0]?.endDate
+          ).format('MM/DD/YYYY hh:mm A')}`
+        : `${moment(new Date()).format('MM/DD/YYYY hh:mm A')} - ${moment(
+            new Date()
+          ).format('MM/DD/YYYY hh:mm A')}`
+    } catch (error) {
+      console.log(error, 'error')
+    }
+  }, [dateRange])
+
   return (
     <div className='flex flex-col items-center gap-4 rounded-sm border border-gray-100 bg-white p-2 shadow-md shadow-gray-300'>
       <div className='relative top-2 w-full max-w-md'>
@@ -88,7 +111,7 @@ export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
           <input
             type='text'
             readOnly
-            value={` ${moment(dateRange?.[0]?.startDate?dateRange?.[0]?.startDate:new Date()).format('MM/DD/YYYY')} ${timeFrom} - ${moment(dateRange?.[0]?.endDate?dateRange?.[0]?.endDate:new Date()).format('MM/DD/YYYY')} ${timeTo}`}
+            value={formattedDateRange}
             className='w-full cursor-pointer bg-transparent text-xs focus:outline-none'
           />
           <Image
@@ -106,6 +129,7 @@ export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
           ranges={dateRange}
           showMonthAndYearPickers={false}
           showDateDisplay={false}
+          locale={enGB || undefined}
           // rangeColors={['transparent']}
           // className='custom-date-range'
         />
@@ -137,7 +161,11 @@ export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
               <TimePicker
                 key={crmState?.datePicker?.timeFrom}
                 className={`${!title ? 'custom-time-picker custom-time-picker-fixes' : 'custom-time-picker'}`}
-                value={timeFrom ? moment(timeFrom, 'hh:mm A').toDate() : null}
+                value={
+                  timeFrom && moment(timeFrom, 'hh:mm A').isValid()
+                    ? moment(timeFrom, 'hh:mm A').toDate()
+                    : null
+                }
                 onChange={value => handleTimeChange(value, true)}
                 format='hh:mm a'
                 disableClock={true}
@@ -150,7 +178,11 @@ export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
               <TimePicker
                 key={crmState?.datePicker?.timeTo}
                 className={`${!title ? 'custom-time-picker custom-time-picker-fixes' : 'custom-time-picker'}`}
-                value={timeTo ? moment(timeTo, 'hh:mm A').toDate() : null}
+                value={
+                  timeTo && moment(timeTo, 'hh:mm A').isValid()
+                    ? moment(timeTo, 'hh:mm A').toDate()
+                    : null
+                }
                 onChange={value => handleTimeChange(value, false)}
                 format='hh:mm a'
                 disableClock={true}

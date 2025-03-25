@@ -17,62 +17,14 @@ import { Tag } from '@/context/crm-context/types'
 import moment from 'moment'
 import { exportEmailHtml } from '@/utils/utils'
 import { toast } from '@/hooks/use-toast'
-// import { useCampaignAndTemplate } from '@/hooks/business-logic-hooks/useCampaignAndTemplate'
-
-export interface AddCampaignFormData {
-  // send_to_emails: string[]
-  // dont_send_to_emails: string[]
-  sender_email?: string
-
-  senderEmail?: string
-  // sender_name: string
-  subject?: string
-  // time: 'send-now' | 'schedule'
-  // delivery_date?: string
-  trackClicks?: boolean
-  trackOpens?: boolean
-  name: string | undefined
-  description: string
-  variables: JSON | null | object | string
-  content?: JSON | null | object | string
-  contentHtml: JSON | null | object | string
-  scheduled: boolean | string
-  scheduledAt: string // ISO 8601 date string
-  isSentAll: boolean
-  status: 'CREATED' | 'SENT' | 'FAILED' | 'CANCELLED' // Possible status values
-  numberOfEmailsOpened: number
-  numberOfLeadsCame: number
-  numberOfEmailsWhenSending: number
-  campaignType: 'Email'
-  targetAudience: {
-    emails: string[]
-    exclude_tags: string[]
-    exclude_emails: string[]
-    tags: string[]
-  }
-  sentAt: string // ISO 8601 date string
-  emailCampaignTagId?: string
-  startDate: string // ISO 8601 date string
-  agencyUserId?: string
-  template_id?: string
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any
-}
-
-interface TemplateDetail {
-  content: JSON | null | object | string
-  variables: JSON | null | object | string
-  contentHtml: JSON | null | object | string
-}
+import { EmailCampaignData, TemplateDetail } from '@/utils/interfaces'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function TemplatesOverview({ params }: any) {
   const { crmState, crmDispatch } = useCRM()
   const navigate = useRouter()
-  const [formData, setFormData] = React.useState<AddCampaignFormData>()
+  const [formData, setFormData] = React.useState<EmailCampaignData>()
   const [__html, setHtml] = React.useState('')
-  // const { sendEmailCampaign } = useCampaignAndTemplate()
-
   const [templateDetail, setTemplateDetail] = React.useState<TemplateDetail>({
     content: null,
     variables: null,
@@ -129,9 +81,18 @@ export default function TemplatesOverview({ params }: any) {
     setTemplateDetail(response)
   }
 
-  const handleCompaign = async (formData: AddCampaignFormData) => {
+  const handleCompaign = async (formData: EmailCampaignData) => {
     try {
-      if (crmState.campaignIncludedTags.length === 0) {
+      if (formData?.name === '') {
+        toast({
+          title: 'Error',
+          description: 'Please enter the campaign name.',
+          duration: 5000,
+          className: 'border-red-500'
+        })
+        return
+      }
+      if (crmState?.campaignIncludedTags?.length === 0) {
         toast({
           title: 'Error',
           description: 'Please select at least one tag',
@@ -157,18 +118,18 @@ export default function TemplatesOverview({ params }: any) {
         contentHtml: {
           html:
             content?.html && content?.css
-              ? JSON.stringify(
+              ? 
                   exportEmailHtml(
                     JSON.parse(content?.html),
                     JSON.parse(content?.css)
                   )
-                )
+                
               : {}
         },
         scheduled: formData?.scheduled === 'send-now' ? false : true,
         scheduledAt: formData.scheduledAt || new Date().toISOString(),
         isSentAll: true,
-        status: formData.scheduled !== 'send-now' ? 'CREATED' : 'SENT',
+        status: formData.scheduled !== 'send-now' ? 'IN_PROGRESS' : 'SENT',
         numberOfEmailsOpened: 0,
         numberOfLeadsCame: 0,
         numberOfEmailsWhenSending: 0,
@@ -183,8 +144,8 @@ export default function TemplatesOverview({ params }: any) {
         sentAt: Date.now().toString(),
         emailCampaignTagId: crmState?.tags_list?.[0]?.id || '',
         startDate: formData.startDate || new Date().toISOString(),
-        trackClicks: formData.trackClicks || false,
-        trackOpens: formData.trackOpens || false,
+        trackClick: formData.trackClick || false,
+        trackOpen: formData.trackOpen || false,
         agencyUserId: currentUser?.agencyUserId?.id,
         template_id: params?.templateid
       }

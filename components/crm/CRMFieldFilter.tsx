@@ -40,34 +40,46 @@ export const CRMFieldFilter = ({
 
   const toggleColumnVisibility = useCallback(
     (columnKey: { name: string; key: string }) => {
-      const updatedTempColumns = {
-        ...crmState.temp_column_selected,
-        [columnKey.name]: crmState.temp_column_selected[columnKey.name] || {
-          column: columnKey.name,
-          value: '',
-          filter: '',
-          key: columnKey.key
-        }
-      }
+      const { temp_column_selected, crm_columns_selected, selected_columns } =
+        crmState
+      const tempColumnExists = Object.hasOwn(
+        temp_column_selected,
+        columnKey.name
+      )
+
+      const updatedTempColumns = tempColumnExists
+        ? Object.fromEntries(
+            Object.entries(temp_column_selected).filter(
+              ([key]) => key !== columnKey.name
+            )
+          )
+        : {
+            ...temp_column_selected,
+            [columnKey.name]: {
+              column: columnKey.name,
+              value: '',
+              filter: '',
+              key: columnKey.key
+            }
+          }
 
       crmDispatch({
         type: 'TEMP_CRM_FILTERS',
         payload: { temp_column_selected: updatedTempColumns }
       })
 
+      if (!crm_columns_selected.some(item => item.column === columnKey.name))
+        return
+
       crmDispatch({
         type: 'CRM_FILTERS',
         payload: {
-          crm_columns_selected: crmState.crm_columns_selected.some(
-            item => item.column === columnKey.name
-          )
-            ? crmState.crm_columns_selected.filter(
-                item => item.column !== columnKey.name
-              )
-            : [...crmState.crm_columns_selected],
-          selected_columns: crmState?.selected_columns?.includes(columnKey.key)
-            ? crmState.selected_columns.filter(col => col !== columnKey.key)
-            : [...crmState.selected_columns, columnKey.key]
+          crm_columns_selected: crm_columns_selected.filter(
+            item => item.column !== columnKey.name
+          ),
+          selected_columns: selected_columns.includes(columnKey.key)
+            ? selected_columns.filter(col => col !== columnKey.key)
+            : [...selected_columns, columnKey.key]
         }
       })
     },
@@ -205,9 +217,10 @@ export const CRMFieldFilter = ({
                     <div className='flex select-none items-center space-x-2 text-[#010101]'>
                       <Checkbox
                         className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
-                        checked={crmState?.selected_columns?.includes(
-                          columnKey.key
-                        )}
+                        checked={
+                          crmState?.temp_column_selected?.[columnKey.name]
+                            ?.column?.length > 0
+                        }
                         onCheckedChange={() =>
                           toggleColumnVisibility?.(columnKey)
                         }
@@ -219,10 +232,13 @@ export const CRMFieldFilter = ({
                         {columnKey.name}
                       </span>
                     </div>
-                    {crmState?.selected_columns?.includes(columnKey.key) && (
+                    {crmState?.temp_column_selected?.[columnKey.name]?.column ==
+                      columnKey.name && (
                       <div className='space-y-2'>
                         <Select
-                          value={crmState.temp_column_selected[columnKey.name].filter}
+                          value={
+                            crmState.temp_column_selected[columnKey.name].filter
+                          }
                           onValueChange={value =>
                             handleFilterChange(columnKey.name, value)
                           }

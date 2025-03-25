@@ -9,10 +9,10 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { exportEmailHtml } from '@/utils/utils'
-import { AddCampaignFormData } from '@/app/(main)/crm/email-campaigns/campaign-form/[templateid]/page'
+import { EmailCampaignData } from '@/utils/interfaces'
 
 interface AddCompaignFormDataProps {
-  onSubmit: (data: AddCampaignFormData) => Promise<void>
+  onSubmit: (data: EmailCampaignData) => Promise<void>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   templateDetail?: any
   edit?: boolean
@@ -31,7 +31,7 @@ export function AddCompaignPage({
     trigger,
     formState: { errors },
     watch
-  } = useForm<AddCampaignFormData>({
+  } = useForm<EmailCampaignData>({
     defaultValues: {
       send_to_emails: templateDetail?.targetAudience?.emails || [],
       dont_send_to_emails: templateDetail?.targetAudience?.exclude_emails || [],
@@ -59,8 +59,8 @@ export function AddCompaignPage({
       startDate: templateDetail?.startDate || '',
       agencyUserId: templateDetail?.agencyUserId || '',
       template_id: templateDetail?.template_id || '',
-      trackClicks: templateDetail?.trackClick,
-      trackOpens: templateDetail?.trackOpen
+      trackClick: templateDetail?.trackClick,
+      trackOpen: templateDetail?.trackOpen
     },
     mode: 'onChange'
   })
@@ -83,7 +83,7 @@ export function AddCompaignPage({
   const __html = useMemo(
     () =>
       (templateDetail?.contentHtml?.html &&
-        JSON.parse(templateDetail?.contentHtml?.html)) ||
+        templateDetail?.contentHtml?.html) ||
       (templateDetail?.content?.css &&
         templateDetail?.content?.html &&
         exportEmailHtml(
@@ -148,7 +148,7 @@ export function AddCompaignPage({
     })
   }
 
-  const handleFormSubmit = (data: AddCampaignFormData) => {
+  const handleFormSubmit = (data: EmailCampaignData) => {
     const formData = {
       ...data,
       name: name
@@ -226,7 +226,7 @@ export function AddCompaignPage({
 
       <hr className='border-0.5 my-4 border-gray-200' />
 
-      <div className='grid gap-4 lg:grid-cols-2 lg:gap-[50px]'>
+      <div className='grid gap-4 lg:grid-cols-1 lg:gap-[50px]'>
         <form
           onSubmit={handleSubmit(handleFormSubmit)}
           className='max-w-2xl space-y-6'
@@ -516,7 +516,7 @@ export function AddCompaignPage({
               <div className='space-y-2'>
                 <div className='flex space-x-2'>
                   <input
-                    {...register('trackClicks')}
+                    {...register('trackClick')}
                     className='h-4 min-h-4 w-4 min-w-4 cursor-pointer items-start justify-start rounded-lg border border-gray-200 text-[15px] placeholder:text-gray-400'
                     placeholder=''
                     type='checkbox'
@@ -537,7 +537,7 @@ export function AddCompaignPage({
                 </div>
                 <div className='flex space-x-2'>
                   <input
-                    {...register('trackOpens')}
+                    {...register('trackOpen')}
                     className='h-4 min-h-4 w-4 min-w-4 cursor-pointer items-start justify-start rounded-lg border border-gray-200 text-[15px] placeholder:text-gray-400'
                     placeholder=''
                     type='checkbox'

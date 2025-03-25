@@ -12,19 +12,8 @@ import ModalCompaignSelectedTags from '@/components/crm/modals/ModalCampaignSele
 import { Tag } from '@/context/crm-context/types'
 import { MainLoader } from '@/components/ui/loading_'
 import { toast } from '@/hooks/use-toast'
-import { AddCampaignFormData } from '../../[templateid]/page'
 import { useRouter } from 'next/navigation'
-
-
-interface TemplateDetail {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  content: any
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  variables: any
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  contentHtml: any
-
-}
+import { EmailCampaignData, TemplateDetail } from '@/utils/interfaces'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function TemplatesOverview({ params }: any) {
@@ -34,7 +23,7 @@ export default function TemplatesOverview({ params }: any) {
   const [templateDetail, setTemplateDetail] = React.useState<TemplateDetail>({
     content: null,
     variables: null,
-    contentHtml : null
+    contentHtml: null
   })
   const [isCampaginLoaded, setIsCampaginLoaded] = React.useState(false)
   React.useEffect(() => {
@@ -56,10 +45,9 @@ export default function TemplatesOverview({ params }: any) {
         setTemplateDetail(response)
 
         const payload = {
-          agency_user_id:
-            currentUser?.agencyUserId?.id ,
-            page: 1,
-            items_per_page: 100
+          agency_user_id: currentUser?.agencyUserId?.id,
+          page: 1,
+          items_per_page: 100
         }
         const response2 = await getAgencyTagsList(payload)
         if (response2) {
@@ -100,11 +88,9 @@ export default function TemplatesOverview({ params }: any) {
     }
   }
 
-  const handleCompaign = async (formData: AddCampaignFormData) => {
+  const handleCompaign = async (formData: EmailCampaignData) => {
     try {
-
-      if(crmState.campaignIncludedTags.length === 0)
-      {
+      if (crmState.campaignIncludedTags.length === 0) {
         toast({
           title: 'Error',
           description: 'Please select at least one tag',
@@ -122,12 +108,12 @@ export default function TemplatesOverview({ params }: any) {
         senderEmail: 'buland@email.wz.tc', //formData.senderEmail ||
         senderName: formData.senderName,
         variables: {},
-        content: templateDetail?.variables || {},
-        contentHtml: templateDetail?.variables || {},
+        content: templateDetail?.content || {},
+        contentHtml: templateDetail?.contentHtml || {},
         scheduled: formData?.scheduled === 'send-now' ? false : true,
         scheduledAt: formData.scheduledAt || new Date().toISOString(),
         isSentAll: true,
-        status: formData.scheduled !== 'send-now' ? 'CREATED' : 'SENT',
+        status: formData.scheduled !== 'send-now' ? 'IN_PROGRESS' : 'SENT',
         numberOfEmailsOpened: 0,
         numberOfLeadsCame: 0,
         numberOfEmailsWhenSending: 0,
@@ -142,23 +128,21 @@ export default function TemplatesOverview({ params }: any) {
         sentAt: Date.now().toString(),
         emailCampaignTagId: crmState?.campaignIncludedTags?.[0]?.id,
         startDate: formData.startDate || new Date().toISOString(),
-        trackClicks: formData.trackClicks || false,
-        trackOpens: formData.trackOpens || false,
-        agencyUserId:
-        currentUser?.agencyUserId?.id,
-        template_id: params.templateId 
+        trackClick: formData.trackClick || false,
+        trackOpen: formData.trackOpens || false,
+        agencyUserId: currentUser?.agencyUserId?.id,
+        template_id: params.templateId
       }
 
       const response = await updateEmailCampaign({
         campaign_id: params.campaignid,
         formData: formData
       })
-      if(response)
-      {
+      if (response) {
         toast({
           title: 'Success',
           description: 'Campaign updated successfully!',
-          duration: 4000,          
+          duration: 4000,
           className: 'border-green-500'
         })
         navigate.push(`/crm/email-campaigns`)

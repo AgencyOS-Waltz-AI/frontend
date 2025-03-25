@@ -101,7 +101,8 @@ export default function CampaignsPage() {
           sent: 'bg-[#A4DE1B] text-gray-700',
           sending: 'bg-yellow-100 text-gray-700',
           scheduled: 'bg-[#9B56FE] text-white',
-          draft: 'bg-[#646363] text-black'
+          in_progress: 'bg-[#9B56FE] text-white',
+          draft: 'bg-gray-300 text-black'
         }
 
         return (
@@ -110,7 +111,7 @@ export default function CampaignsPage() {
               statusColors[status] || 'bg-gray-100 text-gray-700'
             }`}
           >
-            {status.charAt(0).toUpperCase() + status.slice(1)}
+            {status === 'in_progress' ? 'Scheduled' : status?.charAt(0).toUpperCase() + status?.slice(1)}
           </span>
         )
       }
@@ -199,7 +200,7 @@ export default function CampaignsPage() {
                   })
                   crmDispatch({
                     type: 'SET_TEMP_RENAME',
-                    payload: row?.original?.name
+                    payload: row?.original?.name || ''
                   })
                   setRenameField(row?.original)
                   setId(row?.original?.id)
@@ -240,7 +241,7 @@ export default function CampaignsPage() {
   const filteredData =
     searchTerm.length > 0
       ? emailCampaigns.filter(campaign =>
-          campaign?.name.toLowerCase().includes(searchTerm.toLowerCase())
+          campaign?.name?.toLowerCase().includes(searchTerm.toLowerCase())
         )
       : emailCampaigns
 
