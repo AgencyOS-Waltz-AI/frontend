@@ -13,10 +13,11 @@ export interface ImageGenerationState {
   selectedFolderName: string | null
   agencyUserId: string
   isGenerating: boolean
-  handleUploadImage?: (
+  handleSaveImage?: (
     folderName: string,
     imageData: string,
-    agencyUserId: string
+    agencyUserId: string,
+    type: string
   ) => Promise<UploadResponse>
   showToast?: (message: {
     title: string
@@ -28,16 +29,23 @@ export interface ImageGenerationState {
 interface InitialData {
   selectedFolderName?: string
   agencyUserId?: string
-  handleUploadImage?: (
+  handleSaveImage?: (
     folderName: string,
+    agencyUserId: string,
+    type: string,
     imageData: string,
-    agencyUserId: string
   ) => Promise<UploadResponse>
   showToast?: (message: {
     title: string
     description: string
     variant?: 'default' | 'destructive'
   }) => void
+}
+
+interface GenerateImageResponse {
+  message: string
+  image_urls: string[]
+  count: number
 }
 
 export const imageGenerationChatFlow: ChatFlowHandler = {
@@ -49,10 +57,10 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
     return {
       userPrompt: '',
       currentQuestion:
-        "The more details you provide, the better I can design your image. What should it look like?",
+        'The more details you provide, the better I can design your image. What should it look like?',
       imageGenerated: false,
       selectedFolderName: initialData?.selectedFolderName || 'General',
-      handleUploadImage: initialData?.handleUploadImage,
+      handleSaveImage: initialData?.handleSaveImage,
       showToast: initialData?.showToast,
       agencyUserId: initialData?.agencyUserId || ''
     } as ImageGenerationState
@@ -79,7 +87,7 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
         isGenerating: true // Pass loading state to message
       })
 
-      const response = await generateImage({
+      const response = (await generateImage({
         prompt: input,
         go_fast: true,
         megapixels: '1',
@@ -88,27 +96,31 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
         output_format: 'png',
         output_quality: 100,
         num_inference_steps: 4
-      })
+      })) as GenerateImageResponse
 
       newState.isGenerating = false
 
       await sendMessage(
         `Do these images fit your project? Use only the ones you need, save all images in the "${state.selectedFolderName}" folder, or generate a new image if you want to explore further.`,
         {
-          images: response.images.map((base64String: unknown) => ({
-            url: base64String as string,
+          images: response?.image_urls?.map((imageUrl: string) => ({
+            url: imageUrl,
             actionButton: {
               text: 'Use It',
               onClick: async () => {
                 try {
-                  if (!state.handleUploadImage) {
+                  if (!state.handleSaveImage) {
                     throw new Error('Upload function not available')
                   }
-                  const uploadResponse = await state.handleUploadImage(
+
+                  console.log("initial payload",  state.selectedFolderName,  state.agencyUserId, imageUrl)
+                  const uploadResponse = await state.handleSaveImage(
                     state.selectedFolderName || 'General',
-                    base64String as string,
-                    state.agencyUserId || ''
+                    state.agencyUserId || '',
+                    'url',
+                    imageUrl,
                   )
+                 
 
                   if (state.showToast && uploadResponse) {
                     state.showToast({
@@ -118,8 +130,7 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
                     })
                   }
                 } catch (error) {
-                  console.log('error in the saving the image', error)
-                  newState.isGenerating = false
+                  console.error('Error saving image:', error)
                   if (state.showToast) {
                     state.showToast({
                       title: 'Error',

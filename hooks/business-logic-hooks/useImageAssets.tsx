@@ -29,12 +29,6 @@ interface UploadResponse {
   destination_path: string[]
 }
 
-interface SaveImageParams {
-  folder_name: string;
-  agency_user_id: string;
-  type: 'base64' | 'url';
-  data: string | File;
-}
 
 interface SaveImagePayload {
   agency_id: string
@@ -338,8 +332,14 @@ export const useImageAssets = () => {
     }
   }
 
+
   const handleSaveImage = useCallback(
-    async ({ folder_name, agency_user_id, type, data }: SaveImageParams): Promise<UploadResponse | undefined> => {
+    async (
+      folder_name: string,
+      agency_user_id: string,
+      type: 'base64' | 'url',
+      data: string | File
+    ): Promise<UploadResponse | undefined> => {
       if (!agencyId) return undefined;
       try {
         let imageData: string;
@@ -348,18 +348,21 @@ export const useImageAssets = () => {
           if (data instanceof File) {
             imageData = await fileToBase64(data);
           } else {
-            imageData = data;
+            imageData = data as string;
           }
+        } else if (type === 'url') {
+          imageData = data as string;  // For URLs, use the data directly
         } else {
-          // For URL type, use the data directly
-          imageData = (data instanceof File) ? await fileToBase64(data) : data as string;        }
+          throw new Error('Invalid type specified');
+        }
 
-          const response = (await saveImageToS3({
-            agency_id: agencyId,
-            agency_user_id,
-            folder_name,
-            images: [{ type, data: imageData }]
-          }) as unknown) as UploadResponse;
+
+        const response = await saveImageToS3({
+          agency_id: agencyId,
+          agency_user_id,
+          folder_name,
+          images: [{ type, data: imageData }]
+        }) as unknown as UploadResponse
 
         await Promise.all([fetchFolders(), fetchFolderAssets(folder_name)]);
         return response;
@@ -369,7 +372,7 @@ export const useImageAssets = () => {
       }
     },
     [agencyId, fetchFolders, fetchFolderAssets]
-  );
+);
 
    const listFolderObjects = async (
     agency_id: string,

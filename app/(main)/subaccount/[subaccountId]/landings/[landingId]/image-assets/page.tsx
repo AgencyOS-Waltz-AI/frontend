@@ -92,6 +92,7 @@ const Images = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null)
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [deleteType, setDeleteType] = useState<'file' | 'folder'>('file');
+  const [isChatbotVisible, setIsChatbotVisible] = useState(false);  // Changed from isChatbotOpen
   
   const [search, setSearch] = useState('')
   const router = useRouter()
@@ -113,7 +114,8 @@ const Images = () => {
     handleUploadImage,
     handleRenameFolder,
     fetchFolderAssets,
-    handleDeleteFolder
+    handleDeleteFolder,
+    handleSaveImage
   } = useImageAssets()
 
   useEffect(() => {
@@ -245,15 +247,16 @@ const Images = () => {
         <Chatbot
         config={{
             title: "Walter",
-            initialOpen: true,
+            initialOpen: isChatbotVisible,
             showNewMessage: true,
             showHistory: true,
           }}
+          setIsOpenState={setIsChatbotVisible}  // Add this prop
           flowHandler={imageGenerationChatFlow}
           initialData={{
             selectedFolderName: selectedFolderName,
             agencyUserId: currentUser?.Agency?.AgencyUser[0]?.id,
-            handleUploadImage: handleUploadImage,
+            handleSaveImage: handleSaveImage,
             showToast: toast
           }}
           selectedFolderName={selectedFolderName}
@@ -274,7 +277,9 @@ const Images = () => {
           </button>
 
           {/* Generate Image Button */}
-          <button className='flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-500 to-pink-500 px-4 py-2 text-sm font-medium text-white transition hover:opacity-80'>
+          <button
+            onClick={() => setIsChatbotVisible(true)}
+           className='flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-500 to-pink-500 px-4 py-2 text-sm font-medium text-white transition hover:opacity-80'>
             <Sparkles size={16} />
             Generate Image
           </button>

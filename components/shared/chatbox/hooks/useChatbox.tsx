@@ -1,7 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { Message, ChatFlowHandler } from '../types'
 import { defaultChatFlow } from '../utils/defaultChatFlow'
-import { ImageGenerationState } from '../utils/imageGenerationChatFlow'
+import {
+  imageGenerationChatFlow,
+  ImageGenerationState
+} from '../utils/imageGenerationChatFlow'
 
 export const useChatbot = (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -182,13 +185,22 @@ export const useChatbot = (
   useEffect(() => {
     const initializeChat = async () => {
       if (initialized.current) return
-      if (!currentState.userPrompt) return // ❗ Wait for user to enter their prompt
+      // if (!currentState.userPrompt) return // ❗ Wait for user to enter their prompt
 
       initialized.current = true
-
-      setIsTyping(true)
-      await chatFlow.initialize(currentState, sendBotMessage)
-      setIsTyping(false)
+      // Check if the flowHandler is imageGenerationChatFlow
+      const isImageGeneration = flowHandler === imageGenerationChatFlow
+      if (isImageGeneration) {
+        setIsTyping(true)
+        await chatFlow.initialize(currentState, sendBotMessage)
+        setIsTyping(false)
+      } else {
+        // For other flows, wait for user prompt
+        if (!currentState.userPrompt) return
+        setIsTyping(true)
+        await chatFlow.initialize(currentState, sendBotMessage)
+        setIsTyping(false)
+      }
     }
 
     initializeChat()

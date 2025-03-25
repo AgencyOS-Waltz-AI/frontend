@@ -39,6 +39,8 @@ export interface ChatbotProps {
   flowHandler?: ChatFlowHandler
   initialData?: Record<string, any>;
   selectedFolderName?: string
+  setIsOpenState?: (isOpen: boolean) => void;
+
 
 }
 

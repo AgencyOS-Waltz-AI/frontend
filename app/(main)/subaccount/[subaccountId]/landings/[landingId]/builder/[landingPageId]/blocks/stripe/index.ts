@@ -2,6 +2,13 @@ import type { Editor } from 'grapesjs';
 import { updateStripeKeys, getStripeKeys, fetchStripeProduct } from '@/lib/queries';
 import { createClient } from '@/utils/supabase/client';
 
+interface StripeKeys {
+  test_publish_key?: string;
+  test_private_key?: string;
+  live_publish_key?: string;
+  live_private_key?: string;
+}
+
 export class StripeButtonPlugin {
   private editor: Editor;
 
@@ -144,7 +151,7 @@ export class StripeButtonPlugin {
             const result = await getStripeKeys(data.user.email);
             
             if (result.success && result.data) {
-              const keys = result.data;
+              const keys = result.data as StripeKeys;
               
               if (keys.test_publish_key) {
                 component.getTrait('test_publishable_key')?.set('value', keys.test_publish_key);
