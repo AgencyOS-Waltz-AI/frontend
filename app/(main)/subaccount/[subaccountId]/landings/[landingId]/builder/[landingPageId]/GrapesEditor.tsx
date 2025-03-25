@@ -56,6 +56,7 @@ import useFetchTags from '@/hooks/business-logic-hooks/useFetchTags'
 
 import { StripeButtonPlugin } from './blocks/stripe'
 // import rtePlugin from './_components/RTEPlugin'
+import rulersPlugin from './_components/RulersPlugin';
 
 declare global {
   interface Window {
@@ -750,6 +751,7 @@ export default function GrapesEditor({
         height: '100%',
         fromElement: false,
         panels: { defaults: [] }, // Avoid default panel
+        dragMode: 'translate', // 'translate', 'absolute'
         plugins: [
           // Move flexboxPlugin to be first in the list
           flexboxPlugin,
@@ -820,6 +822,7 @@ export default function GrapesEditor({
           swiperPlugin,
           // swiperComponent,
           // presetNewsletter,
+          rulersPlugin, 
           editor => AIPlugin(editor, { createEnhancedContent }),
 
           editor =>
@@ -942,6 +945,15 @@ export default function GrapesEditor({
 
         // Initialize style manager with new sectors
         initializeStyleManager(editorRef.current)
+
+        //For RulersPlugin to set drag mode to absolute when rulers are visible and translate when rulers are hidden
+        editorRef.current.on('run:ruler-visibility', () => {
+          editorRef.current?.setDragMode('absolute');
+        });
+
+        editorRef.current.on('stop:ruler-visibility', () => {
+          editorRef.current?.setDragMode('translate');
+        });
 
         // Then handle pages panel setup after a short delay
         setTimeout(() => {

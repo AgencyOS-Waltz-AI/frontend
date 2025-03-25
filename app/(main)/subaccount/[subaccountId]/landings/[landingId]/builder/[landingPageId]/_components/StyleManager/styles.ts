@@ -94,6 +94,17 @@ function initializeStyles(editor: Editor) {
     units: ['px', '%', 'em', 'rem', 'vh', 'vw']
   })
 
+  // Add z-index property
+  sm.addProperty('general', {
+    id: 'z-index',
+    name: 'Z-Index',
+    property: 'z-index',
+    type: 'number',
+    default: 'auto',
+    min: -10,
+    max: 1000
+  })
+
   // Add flex sector at position 1 (always visible)
   sm.addSector(
     'flex',

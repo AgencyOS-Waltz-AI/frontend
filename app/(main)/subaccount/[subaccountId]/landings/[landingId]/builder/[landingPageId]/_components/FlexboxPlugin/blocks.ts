@@ -141,9 +141,11 @@ export default function (editor: Editor, opts: Required<PluginOptions>) {
     cr: 1,
     bc: 0,
     currentUnit: 1,
-    minDim: 1,
+    // minDim: 1,
+    minDim: 50, // Minimum width of 50px
     step: 1,
-    keyWidth: 'flex-basis',
+    // keyWidth: 'flex-basis',
+    keyWidth: flexGrid ? 'flex-basis' : 'width', // Use width in absolute mode if needed
     onMove: () => {
       const selectedComponent = editor.getSelected()
       if (!selectedComponent) return
@@ -160,25 +162,43 @@ export default function (editor: Editor, opts: Required<PluginOptions>) {
 
       // Get the component's flex-basis percentage
       const style = selectedComponent.getStyle()
-      const flexBasis = style['flex-basis'] || ''
+      // const flexBasis = style['flex-basis'] || ''
 
-      if (flexBasis && flexBasis.endsWith('%')) {
-        const percentage = parseFloat(flexBasis)
-        if (!isNaN(percentage)) {
-          // Calculate the remaining percentage
-          const remainingPercentage = 100 - percentage
+      const flexBasis = style['flex-basis'] || style['width'] || '100%';
 
-          // Distribute evenly among siblings
-          const perSiblingPercentage = remainingPercentage / siblings.length
-          const roundedPercentage = Math.round(perSiblingPercentage * 100) / 100
+      // if (flexBasis && flexBasis.endsWith('%')) {
+      //   const percentage = parseFloat(flexBasis)
+      //   if (!isNaN(percentage)) {
+      //     // Calculate the remaining percentage
+      //     const remainingPercentage = 100 - percentage
 
-          siblings.forEach((sibling: Component) => {
-            sibling.setStyle({ 'flex-basis': `${roundedPercentage}%` })
-          })
-        }
+      //     // Distribute evenly among siblings
+      //     const perSiblingPercentage = remainingPercentage / siblings.length
+      //     const roundedPercentage = Math.round(perSiblingPercentage * 100) / 100
+
+      //     siblings.forEach((sibling: Component) => {
+      //       sibling.setStyle({ 'flex-basis': `${roundedPercentage}%` })
+      //     })
+      //   }
+      // }
+      const percentage = parseFloat(flexBasis);
+
+      // Check if we have a valid percentage
+      if (!isNaN(percentage)) {
+        // Calculate the remaining percentage
+        const remainingPercentage = 100 - percentage
+        // Distribute evenly among siblings
+        const perSiblingPercentage = remainingPercentage / siblings.length
+        const roundedPercentage = Math.round(perSiblingPercentage * 100) / 100
+        siblings.forEach((sibling: Component) => {
+          // sibling.setStyle({ 'flex-basis': `${roundedPercentage}%` })
+          sibling.setStyle({ 'flex-basis': `${roundedPercentage}%`, width: `${roundedPercentage}%` });
+        })
       }
     }
   }
+
+  
 
   // Flex elements do not react on width style change therefore I use
   // 'flex-basis' as keyWidth for the resizer on columns
@@ -264,7 +284,8 @@ export default function (editor: Editor, opts: Required<PluginOptions>) {
               'align-items': flexGrid ? 'stretch' : undefined,
               'flex-wrap': flexGrid ? 'nowrap' : undefined,
               padding: '10px',
-              width: flexGrid ? undefined : '100%'
+              width: flexGrid ? undefined : '100%',
+              'min-width': '100px' // Ensure a minimum width in absolute mode
             }
           : {}
       }
@@ -289,9 +310,12 @@ export default function (editor: Editor, opts: Required<PluginOptions>) {
               'min-height': flexGrid ? `inherit` : undefined,
               'flex-grow': flexGrid ? '1' : undefined,
               'flex-basis': flexGrid ? '100%' : undefined,
-              width: flexGrid ? undefined : '8%',
+              // width: flexGrid ? undefined : '8%',
+              width: flexGrid ? '100%' : '8%', // Fallback width for absolute 
               display: flexGrid ? undefined : 'table-cell',
-              height: flexGrid ? undefined : `${rowHeight}px`
+              // height: flexGrid ? undefined : `${rowHeight}px`
+              height: flexGrid ? undefined : `${rowHeight}px`,
+              'min-width': '50px' // Ensure a minimum width in absolute mode
             }
           : {}
       }
