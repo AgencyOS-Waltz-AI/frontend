@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
-import FormSelect from '@/components/ui/Forms/FormSelect'
+// import FormSelect from '@/components/ui/Forms/FormSelect'
 import { createTagWithLeads, getLeadsByAgencyUser } from '@/lib/crm-services'
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { Loader } from 'lucide-react'
@@ -34,9 +34,9 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
     name: 'tagName'
   })
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [leadOptions, setLeadOptions] = useState<{ value: string; text: string }[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [text, setText] = useState('')
 
   useEffect(() => {
     async function fetchLeads() {
@@ -47,10 +47,13 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
 
         const response = await getLeadsByAgencyUser(agencyUserId)
         if (response && response.leads) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const options = response.leads.map((lead: any) => ({
             value: lead.leadsId,
             text: lead.userEmail || lead.firstName || lead.leadsId
           }))
+
+          setLeadOptions(options)
         }
       } catch (error) {
         console.error('Error fetching leads:', error)
@@ -96,7 +99,7 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
           disabled={isSubmitting}
         />
 
-        <FormSelect
+        {/* <FormSelect
           id="assign-leads"
           label="Assign to leads"
           options={leadOptions}
@@ -106,7 +109,7 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
           isMulti={true}
           selectionStyle="checkbox"
           labelClassName="text-black text-normal"
-        />
+        /> */}
 
         <Button
           type="submit"

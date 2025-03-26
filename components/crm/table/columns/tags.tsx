@@ -21,7 +21,6 @@ interface TagsPageProps {
 
 export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
   const [selectedTags, setSelectedTags] = useState<ITag[]>([])
-  const [localSearchTerm, setLocalSearchTerm] = useState<string>('')
   const [tagToDelete, setTagToDelete] = useState<string | null>(null)
   const [tagToRename, setTagToRename] = useState<string>('')
 
@@ -153,11 +152,6 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
     }
   ]
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setLocalSearchTerm(e.target.value)
-    setSearchTerm(e.target.value)
-  }
-
   return (
     <div className="mt-10 relative">
       {/* Loader Overlay */}
@@ -181,7 +175,6 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
         title="Tags"
         selectedData={selectedTags}
         setSearchTerm={setSearchTerm}
-        searchTerm={localSearchTerm}
         pagination={{
           currentPage,
           setCurrentPage,

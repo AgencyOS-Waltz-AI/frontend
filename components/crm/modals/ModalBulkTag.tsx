@@ -8,11 +8,10 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useForm, useWatch } from 'react-hook-form'
 import { getTagsByAgencyUser } from '@/lib/crm-services'
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
-import FormSelect from '@/components/ui/Forms/FormSelect'
+// import FormSelect from '@/components/ui/Forms/FormSelect'
 import ModalLeadsTable from './ModalLeadsTable'
 import { bulkAssignTagsToLeads } from '@/lib/crm-services'
 import { useToast } from '@/hooks/use-toast'
-import { is } from 'date-fns/locale'
 
 interface IModalProps {
   onClose: () => void
@@ -36,6 +35,7 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
 
   const [selectedLeads, setSelectedLeads] = useState<SelectedLead[]>([])
   const [emailInput, setEmailInput] = useState('')
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [tagOptions, setTagOptions] = useState<{ value: string; text: string }[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -52,6 +52,7 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
           currentUser?.data?.AgencyUser?.id || '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
         const response = await getTagsByAgencyUser(agencyUserId)
         if (response && Array.isArray(response.tags)) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const mappedTags = response.tags.map((tag: any) => ({
             value: tag.id,
             text: tag.name
@@ -163,7 +164,7 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
 
           <div className="space-y-2 w-full">
             <label className="text-sm text-gray-900">Select Tag(s)</label>
-            <FormSelect
+            {/* <FormSelect
               id="bulk-tag-select"
               name="assignedTags"
               control={control}
@@ -172,7 +173,7 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
               isMulti={true}
               selectionStyle="chip"
               labelClassName="text-sm font-medium text-gray-900"
-            />
+            /> */}
           </div>
 
           <div className="flex flex-col gap-2">
