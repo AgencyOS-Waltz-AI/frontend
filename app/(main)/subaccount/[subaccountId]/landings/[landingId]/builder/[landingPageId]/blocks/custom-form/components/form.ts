@@ -110,7 +110,7 @@ export function registerFormComponent(
                             'Data has been submitted',
                           true
                         )
-                        formContainer.reset()
+                        this.reset()
 
                         const steps =
                           formContainer.querySelectorAll('.form-step')
