@@ -1,61 +1,123 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
 import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
-import Input from '@/components/ui/Input'
+import FormSelect from '@/components/ui/Forms/FormSelect'
+import { createTagWithLeads, getLeadsByAgencyUser } from '@/lib/crm-services'
+import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { Loader } from 'lucide-react'
 
-interface IModalProps {
-  onClose: () => void
-  handleSubmit: (name: string) => void | Promise<void>
+interface CreateTagForm {
+  tagName: string
+  agencyUserId: string
+  assignedLeads: string[]
+  
 }
 
-export default function ModalCreateTag({
-  onClose,
-  handleSubmit
-}: IModalProps) {
-  const [value, setValue] = useState<string>('')
+interface ModalCreateTagProps {
+  onClose: () => void
+  onCreated?: () => Promise<void>
+}
+
+export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagProps) {
+  const { control, handleSubmit, register } = useForm<CreateTagForm>({
+    defaultValues: {
+      tagName: '',
+      assignedLeads: []
+    }
+  })
+
+  const tagNameValue = useWatch({
+    control,
+    name: 'tagName'
+  })
+
+  const [leadOptions, setLeadOptions] = useState<{ value: string; text: string }[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [text, setText] = useState('')
 
-  const startSubmitting = () => setIsSubmitting(true)
+  useEffect(() => {
+    async function fetchLeads() {
+      try {
+        const currentUser = await getCurrentUser()
+        const agencyUserId = currentUser?.data?.AgencyUser?.id ||
+          '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
 
-  const endSubmitting = () => setIsSubmitting(false)
+        const response = await getLeadsByAgencyUser(agencyUserId)
+        if (response && response.leads) {
+          const options = response.leads.map((lead: any) => ({
+            value: lead.leadsId,
+            text: lead.userEmail || lead.firstName || lead.leadsId
+          }))
+        }
+      } catch (error) {
+        console.error('Error fetching leads:', error)
+      }
+    }
 
-  const handleSubmitAction = async () => {
-    startSubmitting()
-    await handleSubmit(value)
-    endSubmitting()
-    onClose()
+    fetchLeads()
+  }, [])
+
+  const onSubmit = async (data: CreateTagForm) => {
+    try {
+      setIsSubmitting(true)
+
+      const currentUser = await getCurrentUser()
+      const agencyUserId = currentUser?.data?.AgencyUser?.id ||
+        '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
+
+      const payload = {
+        name: data.tagName,
+        agencyUserId: agencyUserId,
+        lead_ids: data.assignedLeads
+      }
+
+      await createTagWithLeads(payload)
+      onCreated?.()
+      onClose()
+    } catch (error) {
+      console.error('Error creating tag with leads:', error)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
-    <Modal title='Create New Tag' onClose={onClose}>
-      <div>
-        <Input
-          id={'create-tag-modal-input'}
-          type={'text'}
-          value={value}
-          onChange={(value: string) => setValue(value)}
-          placeholder='Type tag here'
-          name={'create-tag'}
-          label='Tag name'
+    <Modal title="Create New Tag" onClose={onClose}>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <label className="block text-sm font-medium mb-2 text-black">Tag Name</label>
+        <input
+          type="text"
+          {...register('tagName', { required: true })}
+          placeholder="Type tag name here"
+          className="mb-4 w-full rounded border p-2 placeholder:text-neutral-500"
           disabled={isSubmitting}
         />
+
+        <FormSelect
+          id="assign-leads"
+          label="Assign to leads"
+          options={leadOptions}
+          placeholder="Pick leads to assign"
+          name="assignedLeads"
+          control={control}
+          isMulti={true}
+          selectionStyle="checkbox"
+          labelClassName="text-black text-normal"
+        />
+
         <Button
+          type="submit"
           variant={'cta'}
           size={'cta'}
-          className='float-end mt-6 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
-          onClick={handleSubmitAction}
-          disabled={isSubmitting || value.trim().length <= 0}
+          className="float-end mt-6 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white"
+          disabled={isSubmitting || !tagNameValue?.trim()}
         >
-          {isSubmitting ? (
-            <Loader className='animate-spin' />
-          ) : (
-            'Create'
-          )}
+          {isSubmitting ? <Loader className="animate-spin h-4 w-4" /> : 'Create'}
         </Button>
-      </div>
+      </form>
     </Modal>
   )
 }

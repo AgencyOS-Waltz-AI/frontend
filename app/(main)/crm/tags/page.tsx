@@ -6,10 +6,10 @@ import { TagsHeader } from '@/components/crm/TAGsHeader'
 
 export default function TagsPage() {
   const [activeModal, setActiveModal] = useState<
-    'create' | 'delete' | 'rename' | null
+    'create' | 'delete' | 'rename' | 'bulk' | null
   >(null)
 
-  const toggleModal = (modal: 'create' | 'delete' | 'rename' | null) => {
+  const toggleModal = (modal: 'create' | 'delete' | 'rename' | 'bulk' | null) => {
     setActiveModal(prev => (prev === modal ? null : modal)) // Close if already open
   }
 

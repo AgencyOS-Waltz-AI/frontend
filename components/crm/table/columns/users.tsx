@@ -9,8 +9,14 @@ import DataTable from '../table'
 import { useUserDetail } from '@/hooks/business-logic-hooks/useUserDetail'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { useRouter } from 'next/navigation'
+import { cn } from '@/lib/classMerge'
 
-export default function UsersPage() {
+interface UsersPageProps {
+  className?: string
+  tableClassName?: string
+}
+
+export default function UsersPage({ className, tableClassName }: UsersPageProps) {
   const { crmState, crmDispatch } = useCRM()
   const navigate = useRouter()
   const {
@@ -200,8 +206,12 @@ export default function UsersPage() {
   }
 
   return (
-    <div className='mt-10'>
-      <DataTable
+    <div  className={cn(
+        'mt-10',
+        className
+      )}
+    >
+    <DataTable
         columns={columns}
         visibleColumns={visibleColumns}
         filteredData={filteredData ?? []}
@@ -229,6 +239,7 @@ export default function UsersPage() {
         }}
         sorting={sortOrder}
         setSorting={setSortOrder}
+        className={tableClassName}
       />
     </div>
   )

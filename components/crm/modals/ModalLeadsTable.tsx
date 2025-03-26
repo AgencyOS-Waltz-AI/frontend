@@ -1,0 +1,95 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import Modal from '@/components/shared/Modal'
+import Button from '@/components/ui/Button'
+import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
+import LeadsTableCore from '../table/leadsTable'
+import { Loader } from 'lucide-react'
+import { SelectedLead } from './ModalBulkTag'
+
+interface ModalLeadsTableProps {
+  onClose: () => void
+  onApply: (selectedLeads: SelectedLead[]) => void
+  initialSelectedLeads?: SelectedLead[]
+}
+
+export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads = [] }: ModalLeadsTableProps) {
+  const {
+    leads,
+    isLoading,
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalPages,
+    setSortOrder,
+    sortOrder
+  } = useLeads()
+
+  const [selectedEmails, setSelectedEmails] = useState<string[]>([])
+
+  useEffect(() => {
+    const initialEmails = initialSelectedLeads.map(lead => lead.email)
+    setSelectedEmails(initialEmails)
+  }, [initialSelectedLeads])
+
+  const handleSelectionChange = (emails: string[]) => {
+    setSelectedEmails(emails)
+  }
+
+  const handleApply = () => {
+    const computedSelectedLeads = leads
+      .filter(lead => selectedEmails.includes(lead.userEmail))
+      .map(lead => ({ id: lead.leadsId, email: lead.userEmail }))
+    onApply(computedSelectedLeads)
+    onClose()
+  }
+
+  return (
+    <Modal
+      title="Select your Leads"
+      onClose={onClose}
+      headerClassName="mb-4"
+      className="max-w-[1100px]"
+    >
+      <div className="bg-white rounded-2xl flex flex-col gap-4 p-4">
+        <p className="text-[#646363] text-sm font-medium leading-tight mb-2">
+          You can select leads from the table below.
+        </p>
+
+        {isLoading ? (
+          <div className="flex items-center justify-center py-4">
+            <Loader className="animate-spin h-5 w-5 text-gray-500" />
+            <span className="ml-2 text-gray-500">Loading leads...</span>
+          </div>
+        ) : (
+          <LeadsTableCore
+            leads={leads}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            pageSize={pageSize}
+            setPageSize={setPageSize}
+            totalPages={totalPages}
+            sortOrder={sortOrder}
+            setSortOrder={setSortOrder}
+            onSelectionChange={handleSelectionChange}
+            className="mt-2"
+            tableClassName="mt-0"
+            initialSelectedEmails={initialSelectedLeads.map(lead => lead.email)}
+          />
+        )}
+
+        <Button
+          variant="cta"
+          size="cta"
+          className="mt-4 bg-[#2E6CFF] text-white ml-auto duration-100 ease-in-out hover:bg-ui-blue hover:text-white"
+          onClick={handleApply}
+          disabled={selectedEmails.length === 0}
+        >
+          {selectedEmails.length === 0 ? 'Apply' : `Apply (${selectedEmails.length})`}
+        </Button>
+      </div>
+    </Modal>
+  )
+}

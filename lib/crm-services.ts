@@ -54,7 +54,7 @@ const makeApiRequest = async (
         throw new Error(`Unsupported method: ${method}`)
     }
 
-    return response.data
+    return { status: response.status, ...response.data }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error(`Error fetching data: ${error.message}`)
@@ -543,4 +543,97 @@ export const getSingleLead = async (leadId: string): Promise<any | null> => {
     console.error(`Error fetching lead: ${error.message}`)
     return null
   }
+}
+interface GetPaginatedTagsParams {
+  agency_user_id: string
+  page: number
+  items_per_page: number
+  search?: string
+  sort_by?: string
+  sort_order?: string
+}
+
+export const getPaginatedTags = async (params: GetPaginatedTagsParams) => {
+  try {
+    const { agency_user_id, page, items_per_page, search, sort_by, sort_order } = params
+    const queryParams = new URLSearchParams()
+    queryParams.append('page', String(page))
+    queryParams.append('items_per_page', String(items_per_page))
+    if (search) queryParams.append('search', search)
+    if (sort_by) queryParams.append('sort_by', sort_by)
+    if (sort_order) queryParams.append('sort_order', sort_order)
+
+    const endpoint = `/email-campaign-tags/agency-user/${agency_user_id}?${queryParams.toString()}`
+    const response = await makeApiRequest(endpoint, {}, 'get')
+    return response
+  } catch (error) {
+    console.error('Error fetching paginated tags:', error)
+    throw error
+  }
+}
+
+interface CreateTagPayload {
+  name: string
+  description?: string
+  agencyUserId?: string
+  agencyId?: string
+  lead_ids?: string[]
+}
+
+export const createTagWithLeads = async (payload: CreateTagPayload) => {
+  try {
+    const response = await makeApiRequest('/email-campaign-tags', payload, 'post')
+    return response
+  } catch (error) {
+    console.error('Error creating tag with leads:', error)
+    throw error
+  }
+}
+
+export const getLeadsByAgencyUser = async (agency_user_id: string) => {
+  try {
+    const endpoint = `/form/leads/${agency_user_id}`
+    const response = await makeApiRequest(endpoint, {}, 'get')
+    return response
+  } catch (error) {
+    console.error('Error fetching leads:', error)
+    throw error
+  }
+}
+
+export const deleteTags = async (tagIds: string[]) => {
+  try {
+    return await makeApiRequest('/email-campaign-tags', { tag_ids: tagIds }, 'delete')
+  } catch (error) {
+    console.error('Error deleting tags:', error)
+    throw error
+  }
+}
+
+export const updateTag = async (tagId: string, data: { name: string }) => {
+  try {
+    return await makeApiRequest(`/email-campaign-tags/${tagId}`, data, 'put')
+  } catch (error) {
+    console.error('Error updating tag:', error)
+    throw error
+  }
+}
+
+export const getTagsByAgencyUser = async (agency_user_id: string) => {
+  try {
+    const endpoint = `/email-campaign-tags/agency-user/${agency_user_id}`
+    const response = await makeApiRequest(endpoint, {}, 'get')
+    return response
+  } catch (error) {
+    console.error('Error fetching tags:', error)
+    throw error
+  }
+}
+
+export async function bulkAssignTagsToLeads(payload: {
+  tag_ids: string[]
+  emails: string[]
+  action: 'include' | 'exclude'
+}): Promise<any> {
+  return makeApiRequest('/email-campaign-tags/bulk-assign-multiple', payload, 'post')
 }

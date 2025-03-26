@@ -6,7 +6,7 @@ import { Plus } from 'lucide-react'
 import Image from 'next/image'
 
 interface TagsPageProps {
-  toggleModal: (modal: 'create' | 'delete' | 'rename' | null) => void
+  toggleModal: (modal: 'create' | 'delete' | 'rename' | 'bulk' | null) => void
 }
 
 export function TagsHeader({ toggleModal }: TagsPageProps) {
@@ -23,6 +23,7 @@ export function TagsHeader({ toggleModal }: TagsPageProps) {
 
       <div className='flex items-center gap-3'>
         <Button
+          onClick={()=> toggleModal('bulk')}
           //   variant='outline'
           className='flex h-[40px] items-center justify-center gap-[8px] rounded-[999px] border border-solid border-neutral-100 bg-white px-4 py-3'
         >

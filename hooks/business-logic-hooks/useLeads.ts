@@ -67,6 +67,8 @@ export const useLeads = () => {
         throw new Error('No agency user ID found')
       }
       setAgencyUserId(currentUser.agencyUserId.id)
+      setIsLoading(true)
+
       const payload = {
         agency_user_id: currentUser?.agencyUserId?.id,
         page: currentPage,
@@ -89,7 +91,6 @@ export const useLeads = () => {
         filter_type: crmState?.crm_columns_selected[0]?.filter?.toLowerCase(),
         search: crmState?.crm_columns_selected.map(item => item.value)
       }
-      console.log(payload, 'payload')
       const response = await getFormLeads(payload)
       console.log(response, 'response')
       setLeads(response.leads || [])
