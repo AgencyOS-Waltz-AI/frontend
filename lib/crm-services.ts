@@ -634,6 +634,7 @@ export async function bulkAssignTagsToLeads(payload: {
   tag_ids: string[]
   emails: string[]
   action: 'include' | 'exclude'
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
 }): Promise<any> {
   return makeApiRequest('/email-campaign-tags/bulk-assign-multiple', payload, 'post')
 }
