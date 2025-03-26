@@ -36,7 +36,6 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
 
   const [leadOptions, setLeadOptions] = useState<{ value: string; text: string }[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [text, setText] = useState('')
 
   useEffect(() => {
     async function fetchLeads() {
@@ -47,10 +46,13 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
 
         const response = await getLeadsByAgencyUser(agencyUserId)
         if (response && response.leads) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const options = response.leads.map((lead: any) => ({
             value: lead.leadsId,
             text: lead.userEmail || lead.firstName || lead.leadsId
           }))
+
+          setLeadOptions(options)
         }
       } catch (error) {
         console.error('Error fetching leads:', error)

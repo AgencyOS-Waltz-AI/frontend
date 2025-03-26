@@ -12,7 +12,6 @@ import FormSelect from '@/components/ui/Forms/FormSelect'
 import ModalLeadsTable from './ModalLeadsTable'
 import { bulkAssignTagsToLeads } from '@/lib/crm-services'
 import { useToast } from '@/hooks/use-toast'
-import { is } from 'date-fns/locale'
 
 interface IModalProps {
   onClose: () => void
@@ -52,6 +51,7 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
           currentUser?.data?.AgencyUser?.id || '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
         const response = await getTagsByAgencyUser(agencyUserId)
         if (response && Array.isArray(response.tags)) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const mappedTags = response.tags.map((tag: any) => ({
             value: tag.id,
             text: tag.name

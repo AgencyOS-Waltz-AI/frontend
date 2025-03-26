@@ -8,7 +8,6 @@ import { ColumnDef } from '@tanstack/react-table'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
 import { CRMFilter } from '../CRMFilter'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { on } from 'events'
 
 interface TableHeaderProps<T> {
   selectedData: T[]
@@ -61,7 +60,7 @@ const data = (() => {
               name='search'
               id='search-input'
               placeholder='Search by tag'
-              // value={searchTerm ?? ''}
+              value={searchTerm ?? ''}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setSearchTerm?.(e.target.value)
               }

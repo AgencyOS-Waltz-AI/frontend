@@ -16,7 +16,9 @@ interface LeadsTableCoreProps {
   pageSize: number
   setPageSize: Dispatch<SetStateAction<number>>
   totalPages: number
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   sortOrder: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setSortOrder: (order: any) => void
   className?: string
   tableClassName?: string
@@ -42,8 +44,6 @@ export default function LeadsTableCore({
 }: LeadsTableCoreProps) {
   const {
     selectedEmails,
-    selectedUsers,
-    selectedKeywords,
     hiddenColumns,
     searchTerm,
     isPopoverOpen,
@@ -163,7 +163,7 @@ export default function LeadsTableCore({
     col => !hiddenColumns.includes(col.accessorKey || '')
   )
 
-  const filteredData = (filteredUsers ?? []).filter(user => true)
+  const filteredData = [...(filteredUsers ?? [])]
 
   return (
     <div className={cn('mt-10', className)}>
