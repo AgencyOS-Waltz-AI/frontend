@@ -846,7 +846,8 @@ export default function GrapesEditor({
                 }
               }
             }),
-          (editor) => customImagePlugin(editor)
+          (editor) => customImagePlugin(editor),
+          (editor) => new StripeButtonPlugin(editor)
 
         ],
 

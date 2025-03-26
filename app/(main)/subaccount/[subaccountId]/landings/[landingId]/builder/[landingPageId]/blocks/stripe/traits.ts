@@ -1,0 +1,538 @@
+import type { Editor } from 'grapesjs'
+import {
+  updateStripeKeys,
+  getStripeKeys,
+  fetchStripeProduct
+} from '@/lib/queries'
+import { createClient } from '@/utils/supabase/client'
+
+interface StripeKeys {
+  test_publish_key?: string
+  test_private_key?: string
+  live_publish_key?: string
+  live_private_key?: string
+}
+
+export const getStripeTraits = () => [
+  {
+    type: 'section-header',
+    name: 'stripe_test_keys_header',
+    label: 'Stripe Test Keys'
+  },
+  {
+    type: 'text',
+    name: 'test_publishable_key',
+    label: 'Test Publishable Key',
+    placeholder: 'pk_test_...'
+  },
+  {
+    type: 'text',
+    name: 'test_secret_key',
+    label: 'Test Secret Key',
+    placeholder: 'sk_test_...'
+  },
+  {
+    type: 'section-header',
+    name: 'stripe_live_keys_header',
+    label: 'Stripe Live Keys'
+  },
+  {
+    type: 'text',
+    name: 'live_publishable_key',
+    label: 'Live Publishable Key',
+    placeholder: 'pk_live_...'
+  },
+  {
+    type: 'text',
+    name: 'live_private_key',
+    label: 'Live Private Key',
+    placeholder: 'sk_live_...'
+  },
+  {
+    type: 'section-header',
+    name: 'company_info_header',
+    label: 'Company Info'
+  },
+  {
+    type: 'text',
+    name: 'product_id',
+    label: 'Product ID',
+    placeholder: 'prod_...'
+  },
+  {
+    type: 'fetch-product',
+    name: 'fetch_product_button'
+  }
+]
+
+export class StripeTraits {
+  private editor: Editor
+
+  constructor(editor: Editor) {
+    this.editor = editor
+  }
+
+  register() {
+    this.registerSectionHeaderTrait()
+    this.registerSaveKeysTrait()
+    this.registerFetchProductTrait()
+  }
+
+  private registerSectionHeaderTrait() {
+    this.editor.TraitManager.addType('section-header', {
+      createInput({ trait }) {
+        const el = document.createElement('div')
+        el.className = 'section-header'
+        el.innerHTML = `
+          <div class="stripe-header">
+            <div class="header-text">${trait.get('label')}</div>
+            <div class="info-icon">i</div>
+          </div>
+        `
+
+        // Add inline styling to fix the info icon appearance
+        const style = document.createElement('style')
+        style.textContent = `
+          .section-header {
+            margin: 15px 0;
+            width: 100%;
+          }
+          
+          .stripe-header {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            width: 100%;
+            font-weight: 400;
+            background-color: #373d49 !important;
+          }
+          
+          .header-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: #ffffff;
+          }
+          
+          .info-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: rgba(255, 255, 255, 0.8);
+            font-style: italic;
+            font-weight: normal;
+            background: transparent;
+            cursor: pointer;
+          }
+        `
+
+        el.appendChild(style)
+        return el
+      },
+      noLabel: true,
+      onUpdate() {
+        return ''
+      }
+    })
+  }
+
+  private registerSaveKeysTrait() {
+    this.editor.TraitManager.addType('save-stripe-keys', {
+      createInput() {
+        const el = document.createElement('div')
+        el.className = 'save-keys-container'
+
+        const saveBtn = document.createElement('button')
+        saveBtn.textContent = 'Save Keys'
+        saveBtn.className = 'save-keys-button'
+        el.appendChild(saveBtn)
+
+        // Add CSS style for the save button
+        const style = document.createElement('style')
+        style.textContent = `
+          .save-keys-container {
+            width: 100%;
+            margin: 20px 0 10px;
+            text-align: center;
+          }
+          
+          .save-keys-button {
+            background-color: #4361EE;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+          }
+          
+          .save-keys-button:hover {
+            background-color: #3651D8;
+          }
+          
+          .save-keys-button:disabled {
+            background-color: #6c7ae0;
+            cursor: not-allowed;
+          }
+        `
+
+        el.appendChild(style)
+
+        // Load keys when component is initialized
+        setTimeout(async () => {
+          try {
+            const component = this.model.target
+            if (!component) return
+
+            const supabase = createClient()
+            const { data, error } = await supabase.auth.getUser()
+
+            if (error || !data || !data.user || !data.user.email) return
+
+            const result = await getStripeKeys(data.user.email)
+            console.log('result', result)
+            if (result.success && result.data) {
+              const keys = result.data as StripeKeys
+
+              if (keys.test_publish_key) {
+                const input = document.querySelector(
+                  'input[placeholder="pk_test_..."]'
+                )
+                if (input) {
+                  ;(input as HTMLInputElement).value = keys.test_publish_key
+                }
+              }
+              if (keys.test_private_key) {
+                const input = document.querySelector(
+                  'input[placeholder="sk_test_..."]'
+                )
+                if (input) {
+                  ;(input as HTMLInputElement).value = keys.test_private_key
+                }
+              }
+              if (keys.live_publish_key) {
+                const input = document.querySelector(
+                  'input[placeholder="pk_live_..."]'
+                )
+                if (input) {
+                  ;(input as HTMLInputElement).value = keys.live_publish_key
+                }
+              }
+              if (keys.live_private_key) {
+                const input = document.querySelector(
+                  'input[placeholder="sk_live_..."]'
+                )
+                if (input) {
+                  ;(input as HTMLInputElement).value = keys.live_private_key
+                }
+              }
+            }
+          } catch (err) {
+            console.error('Error loading keys:', err)
+          }
+        }, 500)
+
+        saveBtn.addEventListener('click', async () => {
+          saveBtn.disabled = true
+          saveBtn.textContent = 'Saving...'
+
+          try {
+            const component = this.model.target
+            if (!component) return
+
+            const testPublishKey = component
+              .getTrait('test_publishable_key')
+              ?.getValue()
+            const testSecretKey = component
+              .getTrait('test_secret_key')
+              ?.getValue()
+            const livePublishKey = component
+              .getTrait('live_publishable_key')
+              ?.getValue()
+            const livePrivateKey = component
+              .getTrait('live_private_key')
+              ?.getValue()
+
+            const supabase = createClient()
+            const { data, error } = await supabase.auth.getUser()
+
+            if (error || !data || !data.user || !data.user.email) {
+              throw new Error('User not authenticated')
+            }
+
+            const result = await updateStripeKeys(data.user.email, {
+              test_publish_key: testPublishKey || '',
+              test_private_key: testSecretKey || '',
+              live_publish_key: livePublishKey || '',
+              live_private_key: livePrivateKey || ''
+            })
+
+            if (result.success) {
+              alert('Stripe keys saved successfully!')
+            } else {
+              alert('Failed to save Stripe keys')
+            }
+          } catch (err) {
+            console.error('Error saving keys:', err)
+            alert('An error occurred while saving keys')
+          } finally {
+            saveBtn.disabled = false
+            saveBtn.textContent = 'Save Keys'
+          }
+        })
+
+        return el
+      },
+      noLabel: true
+    })
+  }
+
+  private registerFetchProductTrait() {
+    this.editor.TraitManager.addType('fetch-product', {
+      createInput() {
+        const el = document.createElement('div')
+        el.className = 'fetch-product-container'
+
+        // Create a small info text
+        const infoText = document.createElement('div')
+        infoText.className = 'fetch-product-info'
+        infoText.textContent =
+          'Enter product ID above and click to fetch details'
+        el.appendChild(infoText)
+
+        // Create the fetch button
+        const fetchBtn = document.createElement('button')
+        fetchBtn.textContent = 'Fetch Product'
+        fetchBtn.className = 'fetch-product-button'
+        el.appendChild(fetchBtn)
+
+        // Create a status container
+        const statusContainer = document.createElement('div')
+        statusContainer.className = 'product-status-container'
+        el.appendChild(statusContainer)
+
+        // Add CSS styles
+        const style = document.createElement('style')
+        style.textContent = `
+          .fetch-product-container {
+            width: 100%;
+            margin: 5px 0 15px;
+            text-align: center;
+          }
+          
+          .fetch-product-info {
+            font-size: 12px;
+            color: #a0a0b0;
+            margin-bottom: 8px;
+            text-align: left;
+          }
+          
+          .fetch-product-button {
+            background-color: #4361EE;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 15px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+          }
+          
+          .fetch-product-button:hover {
+            background-color: #3651D8;
+          }
+          
+          .fetch-product-button:disabled {
+            background-color: #6c7ae0;
+            cursor: not-allowed;
+          }
+          
+          .product-status-container {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #e0e0e0;
+          }
+          
+          .product-details {
+            margin-top: 10px;
+            background-color: #2a2a33;
+            border-radius: 6px;
+            padding: 10px;
+            text-align: left;
+          }
+          
+          .product-detail-item {
+            margin-bottom: 5px;
+            font-size: 13px;
+          }
+          
+          .product-detail-label {
+            font-weight: 500;
+            color: #a0a0b0;
+          }
+          
+          .product-detail-value {
+            color: #e0e0e0;
+          }
+          
+          .product-link {
+            color: #4361EE;
+            text-decoration: underline;
+            cursor: pointer;
+          }
+        `
+
+        el.appendChild(style)
+
+        fetchBtn.addEventListener('click', async () => {
+          fetchBtn.disabled = true
+          fetchBtn.textContent = 'Fetching...'
+          statusContainer.innerHTML = ''
+
+          try {
+            const component = this.model.target
+            if (!component) return
+
+            const productId = component.getTrait('product_id')?.getValue()
+
+            if (!productId) {
+              statusContainer.innerHTML =
+                '<div style="color: #ff6b6b;">Please enter a Product ID first</div>'
+              return
+            }
+
+            const supabase = createClient()
+            const { data, error } = await supabase.auth.getUser()
+
+            if (error || !data || !data.user || !data.user.email) {
+              throw new Error('User not authenticated')
+            }
+
+            const result = await fetchStripeProduct(data.user.email, productId)
+
+            console.log('result', result)
+
+            if (result.success && result.data) {
+              const product = result.data
+
+              // Update button text with product name if available
+              if (product.name) {
+                try {
+                  // Direct DOM update as a fallback
+                  const el = component.getEl()
+                  if (el) {
+                    // First clear the button
+                    el.innerHTML = ''
+
+                    // Then add the new text
+                    const textNode = document.createElement('span')
+                    textNode.innerText = `Pay for ${product.name}`
+                    el.appendChild(textNode)
+                  }
+
+                  // Also try to update via GrapesJS API
+                  component.components().reset()
+                  component.append({
+                    type: 'text',
+                    content: `Pay for ${product.name}`,
+                    attributes: { 'data-gjs-type': 'text' },
+                    editable: true
+                  })
+                } catch (err) {
+                  console.error('Error updating button text:', err)
+                  // Ultimate fallback: just set the content directly
+                  component.set(
+                    'content',
+                    `<span data-gjs-type="text">Pay for ${product.name}</span>`
+                  )
+                }
+              }
+
+              // Store the product info in the component for later use
+              component.set('productInfo', product)
+
+              // Add payment link directly to the button if available
+              if (product.paymentLink) {
+                // Set href attribute for the button
+                component.addAttributes({
+                  'data-payment-link': product.paymentLink,
+                //   'onclick': `window.open('${product.paymentLink}', '_blank')`
+                })
+
+              }
+
+              // Show product details
+              const detailsEl = document.createElement('div')
+              detailsEl.className = 'product-details'
+
+              let detailsHtml = `
+                <div class="product-detail-item">
+                  <span class="product-detail-label">Name:</span> 
+                  <span class="product-detail-value">${product.name || 'N/A'}</span>
+                </div>
+              `
+
+              if (product.description) {
+                detailsHtml += `
+                  <div class="product-detail-item">
+                    <span class="product-detail-label">Description:</span> 
+                    <span class="product-detail-value">${product.description}</span>
+                  </div>
+                `
+              }
+
+              if (product.paymentLink) {
+                detailsHtml += `
+                  <div class="product-detail-item">
+                    <span class="product-detail-label">Payment Link:</span>
+                    <a href="${product.paymentLink}" class="product-link" onclick="window.open('${product.paymentLink}', '_blank')">${product.paymentLink}</a>
+                  </div>
+                `
+              }
+
+              detailsHtml += `
+                <div class="product-detail-item">
+                  <span class="product-detail-label">Status:</span> 
+                  <span class="product-detail-value">${product.active ? 'Active' : 'Inactive'}</span>
+                </div>
+              `
+
+              detailsEl.innerHTML = detailsHtml
+              statusContainer.innerHTML =
+                '<div style="color: #4ade80; margin-bottom: 10px;">✅ Product loaded successfully</div>'
+              statusContainer.appendChild(detailsEl)
+            } else {
+              statusContainer.innerHTML = `<div style="color: #ff6b6b;">⚠️ ${result.error || 'Failed to fetch product'}</div>`
+              if (result.details) {
+                const detailsEl = document.createElement('div')
+                detailsEl.style.fontSize = '12px'
+                detailsEl.style.marginTop = '5px'
+                detailsEl.style.color = '#ff9494'
+                detailsEl.textContent = result.details
+                statusContainer.appendChild(detailsEl)
+              }
+            }
+          } catch (err) {
+            console.error('Error fetching product:', err)
+            statusContainer.innerHTML =
+              '<div style="color: #ff6b6b;">An error occurred while fetching product</div>'
+          } finally {
+            fetchBtn.disabled = false
+            fetchBtn.textContent = 'Fetch Product'
+          }
+        })
+
+        return el
+      },
+      noLabel: true
+    })
+  }
+}
