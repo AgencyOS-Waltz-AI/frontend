@@ -2,35 +2,45 @@
 
 import React, { useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
-import { ColumnDef, Row, SortingState } from '@tanstack/react-table'
-import { Tag, tags } from '../data'
+import { ColumnDef, Row } from '@tanstack/react-table'
 import Image from 'next/image'
 import DataTable from '../table'
 import moment from 'moment'
 import { LogOut, Share2, Trash2 } from 'lucide-react'
 import ModalCreateTag from '../../modals/ModalCreateTag'
+import ModalBulkTag from '../../modals/ModalBulkTag'
 import ModalDeleteTag from '../../modals/ModalDeleteTag'
 import ModalRenameTag from '../../modals/ModalRenameTag'
+import { useTags, ITag } from '@/hooks/business-logic-hooks/useTags'
+import { deleteTags } from '@/lib/crm-services'
 
 interface TagsPageProps {
-  activeModal: 'create' | 'delete' | 'rename' | null
-  toggleModal: (modal: 'create' | 'delete' | 'rename' | null) => void
+  activeModal: 'create' | 'delete' | 'rename' | 'bulk' | null
+  toggleModal: (modal: 'create' | 'delete' | 'rename' | 'bulk' | null) => void
 }
 
 export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
-  const [searchTerm, setSearchTerm] = useState<string>('')
-  const [selectedTags, setSelectedTags] = useState<Tag[]>([])
-  const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
-  const [totalPages] = useState(1)
-  const [sortOrder, setSortOrder] = useState<SortingState>([
-    {
-      desc: true,
-      id: 'createdAt'
-    }
-  ])
+  const [selectedTags, setSelectedTags] = useState<ITag[]>([])
+  const [localSearchTerm, setLocalSearchTerm] = useState<string>('')
+  const [tagToDelete, setTagToDelete] = useState<string | null>(null)
+  const [tagToRename, setTagToRename] = useState<string>('')
 
-  const toggleSelect = (tag: Tag) => {
+  const {
+    tags,
+    isLoading,
+    error,
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalPages,
+    sortOrder,
+    setSortOrder,
+    setSearchTerm,
+    refetchTags // <-- We get refetch from the hook
+  } = useTags()
+
+  const toggleSelect = (tag: ITag) => {
     setSelectedTags(prev => {
       const exists = prev.some(selectedTag => selectedTag.id === tag.id)
       return exists ? prev.filter(t => t.id !== tag.id) : [...prev, tag]
@@ -45,21 +55,32 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
     }
   }
 
-  const isSelected = (id: number) => selectedTags.some(tag => tag.id === id)
+  const handleBulkDelete = async (selectedTags: ITag[]) => {
+    try {
+      const tagIds = selectedTags.map(tag => tag.id)
+      await deleteTags(tagIds)
+      // After deleting, refetch to reflect changes
+      refetchTags()
+    } catch (error) {
+      console.error('Error bulk deleting tags:', error)
+    }
+  }
 
-  const tagColumns: ColumnDef<Tag>[] = [
+  const isSelected = (id: string) => selectedTags.some(tag => tag.id === id)
+
+  const tagColumns: ColumnDef<ITag>[] = [
     {
       id: 'select',
       header: () => (
         <Checkbox
-          className='border-gray-400 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
-          checked={selectedTags.length === tags.length}
+          className="border-gray-400 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white"
+          checked={selectedTags.length === tags.length && tags.length > 0}
           onCheckedChange={handleSelectAll}
         />
       ),
-      cell: ({ row }: { row: Row<Tag> }) => (
+      cell: ({ row }: { row: Row<ITag> }) => (
         <Checkbox
-          className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+          className="border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white"
           checked={isSelected(row.original.id)}
           onCheckedChange={() => toggleSelect(row.original)}
         />
@@ -67,29 +88,29 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
       enableSorting: false
     },
     {
-      accessorKey: 'tagName',
+      accessorKey: 'name',
       header: 'Tag Name',
-      cell: ({ row }: { row: Row<Tag> }) => (
-        <span
-          key={row.original.tagName}
-          className='rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'
-        >
-          {row.original.tagName}
+      cell: ({ row }: { row: Row<ITag> }) => (
+        <span className="rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]">
+          {row.original.name}
         </span>
       ),
       enableSorting: true
     },
     {
-      accessorKey: 'associatedLeads',
+      accessorKey: 'leadsCount',
       header: 'Associated Leads',
+      cell: ({ row }: { row: Row<ITag> }) => <>{row.original.leadsCount}</>,
       enableSorting: true
     },
     {
       accessorKey: 'createdDate',
       header: 'Created Date',
-      cell: ({ row }: { row: Row<Tag> }) => (
-        <span key={row.original.createdDate} className='text-xs'>
-          {moment(row.original.createdDate).format('MMM D, YYYY hh:mm a')}
+      cell: ({ row }: { row: Row<ITag> }) => (
+        <span className="text-xs">
+          {row.original.createdAt
+            ? moment(row.original.createdAt).format('MMM D, YYYY hh:mm a')
+            : '-'}
         </span>
       ),
       enableSorting: true
@@ -97,27 +118,30 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
     {
       accessorKey: 'actions',
       header: '',
-      cell: () => (
-        <div className='group relative cursor-pointer text-[#646363]'>
-          <Image src={'/images/dots-v.svg'} alt='dots' width={20} height={20} />
-          <div className='absolute right-0 z-10 mt-0 hidden w-40 whitespace-nowrap rounded-md border bg-gray-100 py-2 text-xs shadow-lg group-hover:block 2xl:text-sm'>
+      cell: ({ row }) => (
+        <div className="group relative cursor-pointer text-[#646363]">
+          <Image src={'/images/dots-v.svg'} alt="dots" width={20} height={20} />
+          <div className="absolute right-0 z-10 mt-0 hidden w-40 whitespace-nowrap rounded-md border bg-gray-100 py-2 text-xs shadow-lg group-hover:block 2xl:text-sm">
             <div
-              onClick={() => toggleModal('rename')}
-              className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+              onClick={() => {
+                setTagToRename(row.original.id)
+                toggleModal('rename')
+              }}
+              className="flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10"
             >
               <LogOut size={20} />
               <div>Rename</div>
             </div>
-            <div
-              // onClick={() => toggleModal('rename')}
-              className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
-            >
+            <div className="flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10">
               <Share2 size={20} />
               <div>Send Email</div>
             </div>
             <div
-              onClick={() => toggleModal('delete')}
-              className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+              onClick={() => {
+                setTagToDelete(row.original.id)
+                toggleModal('delete')
+              }}
+              className="flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10"
             >
               <Trash2 size={20} />
               <div>Delete</div>
@@ -129,21 +153,35 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
     }
   ]
 
-  const filteredData =
-  searchTerm.length > 0
-    ? tags.filter(tag => tag?.tagName.toLowerCase().includes(searchTerm.toLowerCase()))
-    : tags;
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setLocalSearchTerm(e.target.value)
+    setSearchTerm(e.target.value)
+  }
 
   return (
-    <div className='mt-10'>
+    <div className="mt-10 relative">
+      {/* Loader Overlay */}
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center z-10 bg-white bg-opacity-50">
+          {/* You can replace this div with an animated spinner or any custom loader */}
+          <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+        </div>
+      )}
+
+      {error && (
+        <div className="mb-2 text-red-500">
+          Error: {error}
+        </div>
+      )}
+
       <DataTable
         columns={tagColumns}
         visibleColumns={tagColumns}
-        filteredData={filteredData ?? []}
-        title='Tags'
+        filteredData={tags}
+        title="Tags"
         selectedData={selectedTags}
         setSearchTerm={setSearchTerm}
-        searchTerm={searchTerm}
+        searchTerm={localSearchTerm}
         pagination={{
           currentPage,
           setCurrentPage,
@@ -153,27 +191,45 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
         }}
         sorting={sortOrder}
         setSorting={setSortOrder}
+        onBulkDelete={handleBulkDelete}
       />
+
+      {/* Modals */}
       {activeModal === 'create' && (
-        <ModalCreateTag
-          onClose={() => toggleModal(null)}
-          handleSubmit={() => {}}
+        <ModalCreateTag 
+          onClose={() => toggleModal(null)} 
+          // Example: after creation, refetch so the list updates
+          onCreated={() => refetchTags()} 
         />
       )}
 
-      {/* Delete Tag Modal */}
       {activeModal === 'delete' && (
-        <ModalDeleteTag
-          onClose={() => toggleModal(null)}
-          handleSubmit={() => {}}
+        <ModalDeleteTag 
+          onClose={() => {
+            toggleModal(null)
+            setTagToDelete(null)
+          }}
+          onDeleted={() => refetchTags()} 
+          tagId={tagToDelete}
         />
       )}
 
-      {/* Rename Tag Modal */}
       {activeModal === 'rename' && (
-        <ModalRenameTag
+        <ModalRenameTag 
+          onClose={() => {
+            toggleModal(null)
+            setTagToRename('')
+          }}
+          onRenamed={() => refetchTags()}
+          tagId={tagToRename}
+          initialValue={tags.find(t => t.id === tagToRename)?.name || ''}
+        />
+      )}
+
+      {activeModal === 'bulk' && (
+        <ModalBulkTag 
           onClose={() => toggleModal(null)}
-          handleSubmit={() => {}}
+          onBulkAction={() => refetchTags()}
         />
       )}
     </div>

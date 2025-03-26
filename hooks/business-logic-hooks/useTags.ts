@@ -1,0 +1,72 @@
+import { useState, useEffect, useCallback } from 'react'
+import { getPaginatedTags } from '@/lib/crm-services'
+import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
+
+export interface ITag {
+  id: string
+  name: string
+  leadsCount: number
+  createdAt: string
+}
+
+export const useTags = () => {
+  const [tags, setTags] = useState<ITag[]>([])
+  const [isLoading, setIsLoading] = useState<boolean>(false)
+  const [error, setError] = useState<string | null>(null)
+  const [currentPage, setCurrentPage] = useState<number>(1)
+  const [pageSize, setPageSize] = useState<number>(10)
+  const [totalPages, setTotalPages] = useState<number>(1)
+  const [searchTerm, setSearchTerm] = useState<string>('')
+  const [sortOrder, setSortOrder] = useState<{ id: string; desc: boolean }[]>([
+    { id: 'createdAt', desc: false }
+  ])
+
+  const fetchTags = useCallback(async () => {
+    try {
+      setIsLoading(true)
+      setError(null)
+      const currentUser = await getCurrentUser()
+      const agencyUserId =
+        currentUser?.data?.AgencyUser?.id || '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
+
+      console.log(currentUser, agencyUserId)
+      const sort_by = sortOrder[0]?.id || 'createdAt'
+      const adjustedSortBy = sort_by === 'createdDate' ? 'createdAt' : sort_by
+
+      const sort_order = sortOrder[0]?.desc ? 'desc' : 'asc'
+      const response = await getPaginatedTags({
+        agency_user_id: agencyUserId,
+        page: currentPage,
+        items_per_page: pageSize,
+        search: searchTerm,
+        sort_by: adjustedSortBy,
+        sort_order
+      })
+      setTags(response.tags)
+      setTotalPages(response.total_pages)
+    } catch (err: any) {
+      setError(err.message)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [currentPage, pageSize, searchTerm, sortOrder])
+
+  useEffect(() => {
+    fetchTags()
+  }, [fetchTags])
+
+  return {
+    tags,
+    isLoading,
+    error,
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalPages,
+    sortOrder,
+    setSortOrder,
+    setSearchTerm,
+    refetchTags: fetchTags
+  }
+}

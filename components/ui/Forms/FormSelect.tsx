@@ -4,7 +4,7 @@ import Label from '@/components/ui/Label'
 import FormError from '@/components/ui/Forms/FormError'
 import { FieldErrors, Controller, Control, FieldValues } from 'react-hook-form'
 import { cn } from '@/lib/classMerge'
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, X } from 'lucide-react'
 
 export interface IFormSelectProps {
   id: string
@@ -20,9 +20,8 @@ export interface IFormSelectProps {
   control: Control<FieldValues>
   name: string
   isMulti?: boolean
-  checkboxStyle?: boolean
   errorWrapperClassName?: string
-  selectionStyle?: 'default' | 'checkbox' | 'radio'
+  selectionStyle?: 'default' | 'checkbox' | 'radio' | 'chip'
 }
 
 const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
@@ -54,7 +53,7 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
       if (typeof ref === 'function') {
         ref(node)
       } else if (ref) {
-        ;(ref as React.MutableRefObject<HTMLDivElement | null>).current = node
+        (ref as React.MutableRefObject<HTMLDivElement | null>).current = node
       }
     }
 
@@ -76,25 +75,25 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
 
     const getDisplayValue = (
       value: string | string[],
-      options: { value: string; text: string }[]
+      opts: { value: string; text: string }[]
     ) => {
-      if (!value) return placeholder
+      if (!value || (Array.isArray(value) && value.length === 0)) {
+        return placeholder
+      }
       if (Array.isArray(value)) {
-        if (value.length === 0) return placeholder
-        const selectedOptions = options.filter(opt => value.includes(opt.value))
+        const selectedOptions = opts.filter(opt => value.includes(opt.value))
         return selectedOptions.map(opt => opt.text).join(', ')
       }
-      return options.find(opt => opt.value === value)?.text || placeholder
+      return opts.find(opt => opt.value === value)?.text || placeholder
     }
 
     const renderSelectionIndicator = (
       option: { value: string; text: string },
-      field: { value: string | string[] }
+      fieldValue: string | string[]
     ) => {
-      const isSelected = Array.isArray(field.value)
-        ? field.value.includes(option.value)
-        : field.value === option.value
-
+      const isSelected = Array.isArray(fieldValue)
+        ? fieldValue.includes(option.value)
+        : fieldValue === option.value
       if (selectionStyle === 'checkbox') {
         return (
           <div
@@ -105,14 +104,13 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
               isSelected && 'border-blue-500 bg-blue-500'
             )}
           >
-            {isSelected && <Check className='h-3 w-3 text-white' />}
+            {isSelected && <Check className="h-3 w-3 text-white" />}
           </div>
         )
       }
-
       if (selectionStyle === 'radio') {
         return (
-          <div className='flex h-4 w-4 items-center justify-center'>
+          <div className="flex h-4 w-4 items-center justify-center">
             <div
               className={cn(
                 'h-4 w-4 rounded-full border border-gray-300',
@@ -122,13 +120,12 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
               )}
             >
               {isSelected && (
-                <div className='m-[2px] h-2 w-2 rounded-full bg-blue-500' />
+                <div className="m-[2px] h-2 w-2 rounded-full bg-blue-500" />
               )}
             </div>
           </div>
         )
       }
-
       return null
     }
 
@@ -136,91 +133,139 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
       <Controller
         name={name}
         control={control}
-        render={({ field }) => (
-          <div className={cn('relative', wrapperClassName)} ref={setRefs}>
-            {label && <Label text={label} className={labelClassName} />}
-            <div
-              id={id}
-              className={cn(
-                'flex w-full cursor-pointer items-center justify-between rounded-md border border-gray-300 p-3',
-                disabled && 'cursor-not-allowed opacity-50',
-                isOpen ? '!border-ui-black' : '',
-                className
-              )}
-              onClick={() => !disabled && setIsOpen(!isOpen)}
-            >
-              <span
-                className={`truncate ${getDisplayValue(field.value, options) === placeholder && 'text-neutral-500'}`}
-              >
-                {getDisplayValue(field.value, options)}
-              </span>
-              <ChevronDown
-                className={cn(
-                  'h-4 w-4 transition-transform',
-                  isOpen && 'rotate-180'
-                )}
-              />
-            </div>
-            {isOpen && (
+        render={({ field }) => {
+          const { value, onChange } = field
+          const removeChip = (val: string) => {
+            if (Array.isArray(value)) {
+              onChange(value.filter(v => v !== val))
+            }
+          }
+          const toggleMultiValue = (optionValue: string) => {
+            const currentValue = Array.isArray(value) ? value : []
+            const newValue = currentValue.includes(optionValue)
+              ? currentValue.filter(v => v !== optionValue)
+              : [...currentValue, optionValue]
+            onChange(newValue)
+          }
+          const selectOption = (optionValue: string) => {
+            if (isMulti) {
+              toggleMultiValue(optionValue)
+            } else {
+              onChange(optionValue)
+              setIsOpen(false)
+            }
+          }
+          const isChipMode = isMulti && selectionStyle === 'chip'
+          const isPlaceholder =
+            (!value || (Array.isArray(value) && value.length === 0)) &&
+            !isChipMode
+          return (
+            <div className={cn('relative', wrapperClassName)} ref={setRefs}>
+              {label && <Label text={label} className={labelClassName} />}
               <div
+                id={id}
                 className={cn(
-                  'absolute z-10 mt-1 w-full rounded-md border border-gray-300 bg-white shadow-lg',
-                  dropdownClassName
+                  'flex w-full cursor-pointer items-center rounded-md border border-gray-300 p-3',
+                  disabled && 'cursor-not-allowed opacity-50',
+                  isOpen ? '!border-ui-black' : '',
+                  className
                 )}
+                onClick={() => !disabled && setIsOpen(!isOpen)}
               >
-                {options.map(option => (
-                  <div
-                    key={option.value}
-                    className={cn(
-                      'flex cursor-pointer items-center p-3 hover:bg-[#EAF0FF]',
-                      'gap-2',
-                      selectionStyle === 'default' &&
-                        field.value === option.value &&
-                        'bg-[#EAF0FF]'
+                {isChipMode ? (
+                  <div className="flex flex-wrap gap-2 items-center w-full">
+                    {Array.isArray(value) && value.length > 0 ? (
+                      value.map(val => {
+                        const foundOption = options.find(o => o.value === val)
+                        return (
+                          <span
+                            key={val}
+                            className="inline-flex items-center rounded-full bg-[#E0F4FF] px-3 py-1 text-xs font-semibold text-[#3762D0]"
+                          >
+                            {foundOption?.text || val}
+                            <X
+                              className="ml-2 h-3 w-3 text-[#3762D0] cursor-pointer"
+                              onClick={e => {
+                                e.stopPropagation()
+                                removeChip(val)
+                              }}
+                            />
+                          </span>
+                        )
+                      })
+                    ) : (
+                      <span className="text-neutral-500">{placeholder}</span>
                     )}
-                    onClick={() => {
-                      if (isMulti) {
-                        const currentValue = Array.isArray(field.value)
-                          ? field.value
-                          : []
-                        const newValue = currentValue.includes(option.value)
-                          ? currentValue.filter(v => v !== option.value)
-                          : [...currentValue, option.value]
-                        field.onChange(newValue)
-                      } else {
-                        field.onChange(option.value)
-                        setIsOpen(false)
-                      }
-                    }}
-                  >
-                    {renderSelectionIndicator(option, field)}
-                    <span
-                      className={cn(
-                        'pl-2',
-                        (Array.isArray(field.value)
-                          ? field.value.includes(option.value)
-                          : field.value === option.value) && 'text-[#2E6CFF]'
-                      )}
-                    >
-                      {option.text}
-                    </span>
                   </div>
-                ))}
+                ) : (
+                  <span
+                    className={cn(
+                      'truncate',
+                      isPlaceholder && 'text-neutral-500'
+                    )}
+                  >
+                    {getDisplayValue(value, options)}
+                  </span>
+                )}
+                <ChevronDown
+                  className={cn(
+                    'ml-auto h-4 w-4 transition-transform',
+                    isOpen && 'rotate-180'
+                  )}
+                />
               </div>
-            )}
-            {error && (
-              <FormError
-                wrapperClassName={`mt-2 ${errorWrapperClassName || ''}`}
-                text={error}
-              />
-            )}
-          </div>
-        )}
+              {isOpen && (
+                <div
+                  className={cn(
+                    'absolute z-10 mt-1 w-full rounded-md border border-gray-300 bg-white shadow-lg max-h-[200px] overflow-y-auto',
+                    dropdownClassName
+                  )}
+                >
+                  {options.map(option => {
+                    const isSelected = Array.isArray(value)
+                      ? value.includes(option.value)
+                      : value === option.value
+                    return (
+                      <div
+                        key={option.value}
+                        className={cn(
+                          'flex cursor-pointer items-center p-3 hover:bg-[#EAF0FF]',
+                          'gap-2',
+                          selectionStyle === 'default' &&
+                            value === option.value &&
+                            'bg-[#EAF0FF]'
+                        )}
+                        onClick={e => {
+                          e.stopPropagation()
+                          if (!disabled) {
+                            selectOption(option.value)
+                          }
+                        }}
+                      >
+                        {renderSelectionIndicator(option, value)}
+                        <span
+                          className={cn('pl-2', isSelected && 'text-[#2E6CFF]')}
+                        >
+                          {option.text}
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+              {error && (
+                <FormError
+                  wrapperClassName={`mt-2 ${errorWrapperClassName || ''}`}
+                  text={error}
+                />
+              )}
+            </div>
+          )
+        }}
       />
     )
   }
 )
 
 FormSelect.displayName = 'FormSelect'
-
 export default FormSelect

@@ -7,6 +7,7 @@ import { TableHeader } from './theader'
 import { Tbody } from './tbody'
 import { BaseRecord } from '@refinedev/core'
 // import useTableLogic from '@/hooks/tables/useTableLogic'
+import { cn } from '@/lib/classMerge'
 
 interface DataTableProps<T extends BaseRecord> {
   filteredData: T[]
@@ -37,6 +38,8 @@ interface DataTableProps<T extends BaseRecord> {
   setSorting: React.Dispatch<React.SetStateAction<SortingState>>
   sorting: SortingState
   loading?: boolean
+  className?: string
+  onBulkDelete?: (selectedData: T[]) => Promise<void>
 }
 
 export default function DataTable<T extends BaseRecord>({
@@ -62,9 +65,15 @@ export default function DataTable<T extends BaseRecord>({
   sorting,
   setSorting,
   loading = false,
+  className,
+  onBulkDelete
 }: DataTableProps<T>) {
   return (
-    <div className='mt-10'>
+    <div  className={cn(
+        'mt-10',
+        className
+      )}
+    >
       <TableHeader
         selectedData={selectedData}
         columns={columns}
@@ -75,6 +84,7 @@ export default function DataTable<T extends BaseRecord>({
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
         title={title}
+        onBulkDelete={onBulkDelete}
       />
       <div className='rounded-lg border mt-5'>
         <Tbody

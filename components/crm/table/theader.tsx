@@ -8,6 +8,7 @@ import { ColumnDef } from '@tanstack/react-table'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
 import { CRMFilter } from '../CRMFilter'
 import { useCRM } from '@/context/crm-context/CRMContext'
+import { on } from 'events'
 
 interface TableHeaderProps<T> {
   selectedData: T[]
@@ -19,6 +20,7 @@ interface TableHeaderProps<T> {
   title: string
   searchTerm?: string
   setSearchTerm?: (term: string) => void
+  onBulkDelete?: (selectedData: T[]) => Promise<void>
 }
 
 export const TableHeader = <T,>({
@@ -30,7 +32,8 @@ export const TableHeader = <T,>({
   hiddenColumns,
   selectedKeywords = [],
   removeKeyword,
-  title
+  title,
+  onBulkDelete
 }: TableHeaderProps<T>) => {
   const { crmDispatch } = useCRM()
   return (
@@ -48,7 +51,7 @@ export const TableHeader = <T,>({
               name='search'
               id='search-input'
               placeholder='Search by tag'
-              value={searchTerm}
+              // value={searchTerm ?? ''}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setSearchTerm?.(e.target.value)
               }
@@ -60,7 +63,10 @@ export const TableHeader = <T,>({
               <span className='text-sm font-medium text-[#646363]'>
                 {selectedData.length} Selected
               </span>
-              <div className='flex cursor-pointer items-center space-x-2 text-[#FF5C39]'>
+              <div 
+                className='flex cursor-pointer items-center space-x-2 text-[#FF5C39]'
+                onClick={async() =>  await onBulkDelete?.(selectedData)}
+              >
                 <Image
                   src={'/images/trash-alt.svg'}
                   alt='trash'

@@ -1,31 +1,37 @@
 'use client'
 
-import * as React from 'react'
+import React, { useState } from 'react'
 import Modal from '@/components/shared/Modal'
 import { Loader } from 'lucide-react'
 import Button from '@/components/ui/Button'
+import { deleteTags } from '@/lib/crm-services'
 
-interface IModalProps {
+interface ModalDeleteTagProps {
   onClose: () => void
-  handleSubmit: () => void | Promise<void>
+  tagId: string | null
+  onDeleted?: () => Promise<void>
 }
 
 export default function ModalDeleteTag({
   onClose,
-  handleSubmit = () => {}
-}: IModalProps) {
-  const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false)
-  const startLoading = () => {
-    setIsSubmitting(true)
+  tagId,
+  onDeleted
+}: ModalDeleteTagProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleDelete = async () => {
+    try {
+      setIsSubmitting(true)
+      await deleteTags([tagId as string])
+      onDeleted?.()
+      onClose()
+    } catch (error) {
+      console.error('Error deleting tag:', error)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
-  const endLoading = () => {
-    setIsSubmitting(false)
-  }
-  const handleSubmitAction = async () => {
-    startLoading()
-    await handleSubmit()
-    endLoading()
-  }
+
   return (
     <Modal onClose={onClose}>
       <div className='text-center'>
@@ -33,8 +39,7 @@ export default function ModalDeleteTag({
           Are you sure you want to delete tag?
         </p>
         <p className='text-sm font-medium text-[#646363]'>
-          Deleting a tag is not reversible. Are you sure you want to delete this
-          tag?
+          Deleting a tag is not reversible. Are you sure you want to delete this tag?
         </p>
       </div>
       <div className='flex items-center justify-center'>
@@ -43,7 +48,7 @@ export default function ModalDeleteTag({
           variant='cta'
           size='cta'
           disabled={isSubmitting}
-          onClick={handleSubmitAction}
+          onClick={handleDelete}
         >
           {isSubmitting ? <Loader className='animate-spin' /> : 'Delete tag'}
         </Button>
