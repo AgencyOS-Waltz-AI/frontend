@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
 import { clearSelectedEmails } from '@/utils/utils'
-
+import { useAudienceGrowth } from '@/hooks/business-logic-hooks/useAudienceGrowth'
 interface TagRowProps {
   count: string
   tag: string
@@ -37,6 +37,7 @@ export function CRMTags() {
   const navigate = useRouter()
   const { crmState, crmDispatch } = useCRM()
   const [formattedDateRange, setFormattedDateRange] = useState('')
+  const { audienceData, isLoading } = useAudienceGrowth()
 
   useEffect(() => {
     if (crmState?.datePicker?.dateRange[0]) {
@@ -96,16 +97,13 @@ export function CRMTags() {
           <TagRow
             count='578'
             tag='New Commers'
-            onSendEmail={() =>
-              {
-                clearSelectedEmails()
-                crmDispatch({
-                  type: 'SET_IS_COMPAIGN_CREATE_MODAL',
-                  payload: true
-                })
-              }
-
-            }
+            onSendEmail={() => {
+              clearSelectedEmails()
+              crmDispatch({
+                type: 'SET_IS_COMPAIGN_CREATE_MODAL',
+                payload: true
+              })
+            }}
           />
         </div>
       </div>
@@ -117,18 +115,32 @@ export function CRMTags() {
           <p className='mt-1 text-sm text-gray-500'>{formattedDateRange}</p>
 
           <div className='mt-6'>
-            <div className='flex items-baseline justify-between'>
-              <span className='text-2xl font-bold xl:text-4xl'>892</span>
-              <span className='text-lg text-green-500'>+12,5 %</span>
-            </div>
+            {isLoading ? (
+              <div className='flex h-[120px] items-center justify-center'>
+                <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-blue-500'></div>
+              </div>
+            ) : (
+              <div className='flex items-baseline justify-between'>
+                <span className='text-2xl font-bold xl:text-4xl'>
+                  {audienceData?.total_count || 0}
+                </span>
+                <span className='text-lg text-green-500'>
+                  {audienceData?.growth_percentage
+                    ? `+${audienceData.growth_percentage.toFixed(1)}%`
+                    : '+0%'}
+                </span>
+              </div>
+            )}
           </div>
         </div>
         <div className='relative mt-6 h-[120px]'>
-          <img
-            src='/images/growth-chart.png'
-            alt='Audience Growth Chart'
-            className='h-full w-full object-cover'
-          />
+          {!isLoading && (
+            <img
+              src='/images/growth-chart.png'
+              alt='Audience Growth Chart'
+              className='h-full w-full object-cover'
+            />
+          )}
         </div>
       </div>
 

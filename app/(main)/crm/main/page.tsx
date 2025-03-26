@@ -24,6 +24,7 @@ export default function CRMPage() {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleAddContact = async (formData: any) => {
+    console.log('formData', formData)
     try {
       const payload = {
         agencyUserId: agencyUserId,
@@ -37,6 +38,7 @@ export default function CRMPage() {
           country: formData.country || '',
           state: formData.state || '',
           streetAddress: formData.streetAddress || '',
+          customFields: formData.fields || [],
           zip: formData.zip || ''
         },
         formName: 'Manual Lead',

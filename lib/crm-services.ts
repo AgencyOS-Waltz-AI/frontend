@@ -555,7 +555,14 @@ interface GetPaginatedTagsParams {
 
 export const getPaginatedTags = async (params: GetPaginatedTagsParams) => {
   try {
-    const { agency_user_id, page, items_per_page, search, sort_by, sort_order } = params
+    const {
+      agency_user_id,
+      page,
+      items_per_page,
+      search,
+      sort_by,
+      sort_order
+    } = params
     const queryParams = new URLSearchParams()
     queryParams.append('page', String(page))
     queryParams.append('items_per_page', String(items_per_page))
@@ -582,7 +589,11 @@ interface CreateTagPayload {
 
 export const createTagWithLeads = async (payload: CreateTagPayload) => {
   try {
-    const response = await makeApiRequest('/email-campaign-tags', payload, 'post')
+    const response = await makeApiRequest(
+      '/email-campaign-tags',
+      payload,
+      'post'
+    )
     return response
   } catch (error) {
     console.error('Error creating tag with leads:', error)
@@ -603,7 +614,11 @@ export const getLeadsByAgencyUser = async (agency_user_id: string) => {
 
 export const deleteTags = async (tagIds: string[]) => {
   try {
-    return await makeApiRequest('/email-campaign-tags', { tag_ids: tagIds }, 'delete')
+    return await makeApiRequest(
+      '/email-campaign-tags',
+      { tag_ids: tagIds },
+      'delete'
+    )
   } catch (error) {
     console.error('Error deleting tags:', error)
     throw error
@@ -636,5 +651,35 @@ export async function bulkAssignTagsToLeads(payload: {
   action: 'include' | 'exclude'
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 }): Promise<any> {
-  return makeApiRequest('/email-campaign-tags/bulk-assign-multiple', payload, 'post')
+  return makeApiRequest(
+    '/email-campaign-tags/bulk-assign-multiple',
+    payload,
+    'post'
+  )
+}
+
+export const getAudienceGrowth = async ({
+  agency_user_id,
+  start_date,
+  end_date
+}: {
+  agency_user_id: string
+  start_date?: string
+  end_date?: string
+}) => {
+  try {
+    const params = new URLSearchParams()
+    if (start_date) params.append('start_date', start_date)
+    if (end_date) params.append('end_date', end_date)
+
+    const queryString = params.toString() ? `?${params.toString()}` : ''
+    return await makeApiRequest(
+      `/form/audience-growth/${agency_user_id}${queryString}`,
+      {},
+      'get'
+    )
+  } catch (error) {
+    console.error('Error fetching audience growth:', error)
+    throw error
+  }
 }
