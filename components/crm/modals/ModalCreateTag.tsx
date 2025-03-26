@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
-import FormSelect from '@/components/ui/Forms/FormSelect'
+// import FormSelect from '@/components/ui/Forms/FormSelect'
 import { createTagWithLeads, getLeadsByAgencyUser } from '@/lib/crm-services'
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { Loader } from 'lucide-react'
@@ -34,6 +34,7 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
     name: 'tagName'
   })
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [leadOptions, setLeadOptions] = useState<{ value: string; text: string }[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -98,7 +99,7 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
           disabled={isSubmitting}
         />
 
-        <FormSelect
+        {/* <FormSelect
           id="assign-leads"
           label="Assign to leads"
           options={leadOptions}
@@ -108,7 +109,7 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
           isMulti={true}
           selectionStyle="checkbox"
           labelClassName="text-black text-normal"
-        />
+        /> */}
 
         <Button
           type="submit"
