@@ -53,10 +53,11 @@ import customImagePlugin from './_components/CustomImagePlugIn/customImagePlugin
 import videoPlugin from './_components/VideoPlugin'
 import SettingsPlugin from './_components/SettingsPlugin/SettingsPlugin'
 import useFetchTags from '@/hooks/business-logic-hooks/useFetchTags'
-
 import { StripeButtonPlugin } from './blocks/stripe'
+import customFormPlugin from './blocks/custom-form'
+import { saveToLocalStorage } from '@/lib/local-storage'
 // import rtePlugin from './_components/RTEPlugin'
-import rulersPlugin from './_components/RulersPlugin';
+import rulersPlugin from './_components/RulersPlugin'
 
 declare global {
   interface Window {
@@ -82,7 +83,7 @@ interface GrapesEditorProps {
   landingPageDetails?: landingPageWithPages
   siteId?: number
   siteName?: string
-  landingId?: string,
+  landingId?: string
   html?: string
 }
 
@@ -140,7 +141,6 @@ let componentId = ''
 // Add at the top of the file, outside the component
 let currentDraggedBlockId: string = ''
 
-
 declare global {
   interface Window {
     copyToClipboard: (text: string) => void
@@ -195,6 +195,7 @@ export default function GrapesEditor({
     id: string
     email: string
   }
+
   interface AgencyUser {
     id: string
     userId: string
@@ -202,7 +203,7 @@ export default function GrapesEditor({
   }
 
   useEffect(() => {
-    if (editorRef.current ) {
+    if (editorRef.current) {
       setIsHtmlEmpty(true)
       editorRef.current.setComponents(html || '')
     }
@@ -262,7 +263,7 @@ export default function GrapesEditor({
     console.log('landingPageDetails.Page[0]', landingPageDetails?.Page[0])
     if (
       Array.isArray(landingPageDetails?.Page) &&
-        landingPageDetails?.Page.length > 0
+      landingPageDetails?.Page.length > 0
     ) {
       setCurrentPage(landingPageDetails?.Page[0])
     } else {
@@ -285,7 +286,6 @@ export default function GrapesEditor({
         console.error('Error fetching user:', error)
       }
     }
-
     fetchUser()
   }, [])
 
@@ -293,8 +293,8 @@ export default function GrapesEditor({
     const fetchAgencyUser = async () => {
       try {
         const { agencyUser } = await getAgencyUserForm()
+        saveToLocalStorage('agencyUserId', agencyUser?.id)
         agencyUserRef.current = agencyUser as AgencyUser
-        console.log('agecyuserid =======>', agencyUser, agencyUserRef.current)
       } catch (error) {
         console.error('Error fetching user:', error)
       }
@@ -403,7 +403,7 @@ export default function GrapesEditor({
             console.log('Final save result:', finalSaveResult)
 
             if (utmParamsString && landingPageDetails) {
-              landingPageDetails.utmParams = utmParamsString;
+              landingPageDetails.utmParams = utmParamsString
             }
 
             await markLandingPageAsEnhanced(landingPageId)
@@ -460,7 +460,9 @@ export default function GrapesEditor({
         if (!page) {
           console.log(`Fetching latest pages from server...`)
 
-          const updatedPagesResult = await getAllPagesByLandingId(landingPageId || '')
+          const updatedPagesResult = await getAllPagesByLandingId(
+            landingPageId || ''
+          )
 
           if (signal.aborted) return // If user clicked another page, stop execution
 
@@ -555,7 +557,9 @@ export default function GrapesEditor({
       deletedPageElement?.remove()
 
       //  Fetch updated pages list after deletion
-      const updatedPagesResult = await getAllPagesByLandingId(landingPageId || '')
+      const updatedPagesResult = await getAllPagesByLandingId(
+        landingPageId || ''
+      )
       if (!updatedPagesResult?.success)
         throw new Error('Failed to fetch updated pages')
 
@@ -746,6 +750,7 @@ export default function GrapesEditor({
 
       // clearLocalStorage()
       console.log('Creating new editor instance')
+
       editorRef.current = grapesjs.init({
         container: '#gjs',
         height: '100%',
@@ -757,6 +762,7 @@ export default function GrapesEditor({
           flexboxPlugin,
           buttonsPlugin,
           videoPlugin,
+          editor => customFormPlugin(editor),
           // rtePlugin,
           editor => {
             const wrappedPresetNewsletter = (editor: Editor) => {
@@ -822,9 +828,8 @@ export default function GrapesEditor({
           swiperPlugin,
           // swiperComponent,
           // presetNewsletter,
-          rulersPlugin, 
+          rulersPlugin,
           editor => AIPlugin(editor, { createEnhancedContent }),
-
           editor =>
             SettingsPlugin(editor, {
               onSelectionChange: values => {
@@ -846,9 +851,8 @@ export default function GrapesEditor({
                 }
               }
             }),
-          (editor) => customImagePlugin(editor),
-          (editor) => new StripeButtonPlugin(editor)
-
+          editor => customImagePlugin(editor),
+          editor => new StripeButtonPlugin(editor)
         ],
 
         pluginsOpts: {
@@ -943,18 +947,17 @@ export default function GrapesEditor({
       editorRef.current?.on('load', () => {
         // Add null check for editorRef.current
         if (!editorRef.current) return
-
         // Initialize style manager with new sectors
         initializeStyleManager(editorRef.current)
 
         //For RulersPlugin to set drag mode to absolute when rulers are visible and translate when rulers are hidden
         editorRef.current.on('run:ruler-visibility', () => {
-          editorRef.current?.setDragMode('absolute');
-        });
+          editorRef.current?.setDragMode('absolute')
+        })
 
         editorRef.current.on('stop:ruler-visibility', () => {
-          editorRef.current?.setDragMode('translate');
-        });
+          editorRef.current?.setDragMode('translate')
+        })
 
         // Then handle pages panel setup after a short delay
         setTimeout(() => {
@@ -1015,16 +1018,6 @@ export default function GrapesEditor({
                 ],
                 value: 'Lead'
               },
-
-              {
-                type: 'text',
-                name: 'page_id',
-                label: 'Page Id',
-                value: currentPageRef.current?.pageId,
-                attributes: {
-                  disabled: true
-                }
-              },
               {
                 label: 'Message',
                 name: 'message',
@@ -1041,6 +1034,15 @@ export default function GrapesEditor({
               },
               {
                 type: 'text',
+                name: 'page_id',
+                label: 'Page Id',
+                value: currentPageRef.current?.pageId,
+                attributes: {
+                  disabled: true
+                }
+              },
+              {
+                type: 'text',
                 name: 'agency_user_id',
                 label: 'Agency User Id',
                 value: agencyUserRef.current?.id,
@@ -1050,17 +1052,16 @@ export default function GrapesEditor({
               }
             ],
             attributes: {
-              'data-section-id': uuid(), // Add unique section ID
+              'data-section-id': uuid(),
               'data-is-section': 'true',
-              role: 'form', // Accessibility
-              'aria-label': 'Contact form', // Accessibility
+              role: 'form',
+              'aria-label': 'Lead form',
               tagName: 'Form Section'
               //  'data-tag-name': 'Form Section' // Add tagName for form components
             },
             script: function () {
               function onInit() {
                 function showToast(message: string, isSuccess: true | false) {
-                  // Create a toast container
                   const toast = document.createElement('div')
                   toast.textContent = message
                   toast.style.position = 'fixed'
@@ -1073,13 +1074,11 @@ export default function GrapesEditor({
                   toast.style.zIndex = '9999'
                   toast.style.backgroundColor = isSuccess
                     ? '#4CAF50'
-                    : '#f44336' // Green for success, red for error
+                    : '#f44336'
                   toast.style.fontSize = '14px'
 
-                  // Append to body
                   document.body.appendChild(toast)
 
-                  // Remove toast after 2 seconds
                   setTimeout(() => {
                     toast.remove()
                   }, 3000)
@@ -1159,7 +1158,7 @@ export default function GrapesEditor({
                     const request_body = {
                       landingPageId: form.getAttribute('landing_page_id'),
                       pageId: form.getAttribute('page_id'),
-                      typeOf: form.getAttribute('type'),
+                      typeOf: form.getAttribute('form_type') || 'Lead',
                       userEmail: jsonData.email || '',
                       emailCampaignTagId:
                         form.getAttribute('emailCampaignTagId'),
@@ -1442,6 +1441,7 @@ export default function GrapesEditor({
       })
 
       new StripeButtonPlugin(editorRef.current)
+
       new WhoopGoBlockManager(editorRef.current)
 
       const blockManager = editorRef.current.BlockManager
@@ -3111,7 +3111,8 @@ export default function GrapesEditor({
                       try {
                         const response =
                           await landingPageService.updateCertificate({
-                            landing_page_id: landingPageDetails?.landingPageId || ''
+                            landing_page_id:
+                              landingPageDetails?.landingPageId || ''
                           })
                         console.log('response updateCertificate==>>', response)
                         const certStatus = response?.results?.[0]
@@ -3210,7 +3211,8 @@ export default function GrapesEditor({
                           return landingPageService
                             .publishTemplate({
                               subdomain,
-                              landingPageId: landingPageDetails?.landingPageId || '',
+                              landingPageId:
+                                landingPageDetails?.landingPageId || '',
                               // pageId: page?.pageId || '',
                               // funnelName: page?.pageName,
                               pageId: currentPageRef.current?.pageId || '',
@@ -3792,7 +3794,8 @@ export default function GrapesEditor({
                     `
                       const response =
                         await landingPageService.createInfrastructure({
-                          landing_page_id: landingPageDetails?.landingPageId || '',
+                          landing_page_id:
+                            landingPageDetails?.landingPageId || '',
                           client_name: formatClientName(userRef.current?.email),
                           custom_domain: savedDomainName
                         })
@@ -4079,7 +4082,9 @@ export default function GrapesEditor({
                     `
 
                     const response = await landingPageService.updateCertificate(
-                      { landing_page_id: landingPageDetails?.landingPageId || '' }
+                      {
+                        landing_page_id: landingPageDetails?.landingPageId || ''
+                      }
                     )
                     console.log('response22===>>', response)
                     const certStatus = response?.results?.[0]
@@ -4575,7 +4580,7 @@ export default function GrapesEditor({
         'component:update component:add component:remove',
         () => {
           if (isPageSwitching.current) {
-            console.log('Skipping autosave during page switch');
+            console.log('Skipping autosave during page switch')
             return
           }
           // console.log('Editor change detected:', {
