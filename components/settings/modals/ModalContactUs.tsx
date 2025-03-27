@@ -20,7 +20,7 @@ interface IModalContactUs {
   onClose: () => void
 }
 
-const ModalContactUs = ({ planName, onClose }: IModalContactUs) => { //NEXT_PUBLIC_MATOMO_API_URL./settings/contact-us-form - is an API, no change to switch to ez.tc neede on the FE
+const ModalContactUs = ({ planName, onClose }: IModalContactUs) => {
   const { toast } = useToast()
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -72,8 +72,7 @@ const ModalContactUs = ({ planName, onClose }: IModalContactUs) => { //NEXT_PUBL
           className='modal-scrollbar flex max-h-[70vh] flex-col gap-6 overflow-y-auto'
         >
           <FormInput
-            // placeholder={'johndoe@waltz-ai.com'} ///Change to  wz.tc
-            placeholder={'johndoe@wz.tc'}
+            placeholder={'johndoe@waltz-ai.com'}
             label={'Email'}
             icon={Mail}
             type={'email'}

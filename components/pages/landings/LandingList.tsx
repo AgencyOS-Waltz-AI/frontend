@@ -23,8 +23,7 @@ import useFetchUser from '@/hooks/useFetchUser'
 const landingDialogs: {
   [key: string]: (
     handleClose: () => void,
-    handleSubmit: () => void | Promise<void>,
-    dialogInfo?: dialogInfo // Add fior the share modal
+    handleSubmit: () => void | Promise<void>
   ) => JSX.Element
 } = {
   'Move to folder': handleClose => <ModalMoveToFolder onClose={handleClose} />,
@@ -34,10 +33,7 @@ const landingDialogs: {
   Delete: (handleClose, handleSubmit) => (
     <ModalDeletelanding onClose={handleClose} handleSubmit={handleSubmit} />
   ),
-  //  Share: handleClose => <ModalSharelanding onClose={handleClose} />
-  Share: (handleClose, _, dialogInfo) => (
-    <ModalSharelanding onClose={handleClose} landingPageId={dialogInfo?.landingPageId || ''} />
-  )
+  Share: handleClose => <ModalSharelanding onClose={handleClose} />
 }
 
 interface ILandingList {
@@ -214,8 +210,7 @@ export default function LandingList({
       </div>
       {dialogInfo?.landingPageId &&
         landingDialogs[dialogInfo.type] &&
-        //landingDialogs[dialogInfo.type](closeDialog, actions[dialogInfo.type])}
-        landingDialogs[dialogInfo.type](closeDialog, actions[dialogInfo.type], dialogInfo)}
+        landingDialogs[dialogInfo.type](closeDialog, actions[dialogInfo.type])}
       {isCreateModalOpen && (
         <ModalCreateLanding
           handleSubmit={(name: string) => handleCreateLandingPage(name)}
