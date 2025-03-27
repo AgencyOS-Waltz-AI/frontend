@@ -2830,8 +2830,8 @@ export default function GrapesEditor({
                           (hasAllocatedDomain
                             ? allocatedDomain || domainInput.value
                             : domainInput.value || placeholderText
-                          ).replace('.waltz-ai.com', '') + '.waltz-ai.com'
-
+                          // ).replace('.waltz-ai.com', '') + '.waltz-ai.com' // Replace to wz.tc
+                            ).replace(`.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`, '') + `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
                         if (!pageName && !websiteURL) {
                           toast({
                             variant: 'destructive',
@@ -3280,8 +3280,10 @@ export default function GrapesEditor({
                                     (hasAllocatedDomain
                                       ? allocatedDomain || domainInput.value
                                       : domainInput.value || placeholderText
-                                    ).replace('.waltz-ai.com', '') +
-                                    '.waltz-ai.com'
+                                    // ).replace('.waltz-ai.com', '') + '.waltz-ai.com' // replace with wz.tx
+                                    ).replace(/\.waltz-ai\.com|\.wz\.tc|\.\${process\.env\.NEXT_PUBLIC_SHORT_DOMAIN}/g, '') 
+                                    + `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`;
+                                    
                                   if (subPath) {
                                     ;(async () => {
                                       await saveCustomPage(
@@ -5445,7 +5447,8 @@ export default function GrapesEditor({
               const fetchProducts = async () => {
                 try {
                   const response = await fetch(
-                    `https://api-dev.waltz-ai.com/nd/landing-page/whoopgo-products`
+                    // `https://api-dev.waltz-ai.com/nd/landing-page/whoopgo-products` //NEXT_PUBLIC_BACKEND_API_URL=https://api-dev.waltz-ai.com/nd
+                    `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/landing-page/whoopgo-products`
                   )
                   const products = await response.json()
                   cachedProducts = products
