@@ -634,7 +634,7 @@ interface CreateTagPayload {
 export const createTagWithLeads = async (payload: CreateTagPayload) => {
   try {
     const response = await makeApiRequest(
-      '/email-campaign-tags',
+      '/email-campaign-tags/',
       payload,
       'post'
     )
@@ -659,7 +659,7 @@ export const getLeadsByAgencyUser = async (agency_user_id: string) => {
 export const deleteTags = async (tagIds: string[]) => {
   try {
     return await makeApiRequest(
-      '/email-campaign-tags',
+      '/email-campaign-tags/',
       { tag_ids: tagIds },
       'delete'
     )
