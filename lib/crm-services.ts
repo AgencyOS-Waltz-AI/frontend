@@ -577,12 +577,16 @@ interface CreateTagPayload {
   description?: string
   agencyUserId?: string
   agencyId?: string
-  lead_ids?: string[]
+  emails?: string[]
 }
 
 export const createTagWithLeads = async (payload: CreateTagPayload) => {
   try {
-    const response = await makeApiRequest('/email-campaign-tags', payload, 'post')
+    const response = await makeApiRequest(
+      '/email-campaign-tags/',
+      payload,
+      'post'
+    )
     return response
   } catch (error) {
     console.error('Error creating tag with leads:', error)
@@ -603,7 +607,11 @@ export const getLeadsByAgencyUser = async (agency_user_id: string) => {
 
 export const deleteTags = async (tagIds: string[]) => {
   try {
-    return await makeApiRequest('/email-campaign-tags', { tag_ids: tagIds }, 'delete')
+    return await makeApiRequest(
+      '/email-campaign-tags/',
+      { tag_ids: tagIds },
+      'delete'
+    )
   } catch (error) {
     console.error('Error deleting tags:', error)
     throw error

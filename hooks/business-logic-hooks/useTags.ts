@@ -21,6 +21,9 @@ export const useTags = () => {
     { id: 'createdAt', desc: false }
   ])
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [formattedDateRange, setFormattedDateRange] = useState('')
+
   const fetchTags = useCallback(async () => {
     try {
       setIsLoading(true)
@@ -67,6 +70,7 @@ export const useTags = () => {
     sortOrder,
     setSortOrder,
     setSearchTerm,
-    refetchTags: fetchTags
+    refetchTags: fetchTags,
+    setFormattedDateRange
   }
 }

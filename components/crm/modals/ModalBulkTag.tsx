@@ -5,10 +5,10 @@ import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
 import { Loader, X } from 'lucide-react'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { useForm, useWatch } from 'react-hook-form'
+import { Control, FieldValues, useForm, useWatch } from 'react-hook-form'
 import { getTagsByAgencyUser } from '@/lib/crm-services'
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
-// import FormSelect from '@/components/ui/Forms/FormSelect'
+import FormSelect from '@/components/ui/Forms/FormSelect'
 import ModalLeadsTable from './ModalLeadsTable'
 import { bulkAssignTagsToLeads } from '@/lib/crm-services'
 import { useToast } from '@/hooks/use-toast'
@@ -35,7 +35,6 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
 
   const [selectedLeads, setSelectedLeads] = useState<SelectedLead[]>([])
   const [emailInput, setEmailInput] = useState('')
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [tagOptions, setTagOptions] = useState<{ value: string; text: string }[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -164,16 +163,16 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
 
           <div className="space-y-2 w-full">
             <label className="text-sm text-gray-900">Select Tag(s)</label>
-            {/* <FormSelect
+            <FormSelect
               id="bulk-tag-select"
               name="assignedTags"
-              control={control}
+              control={control as unknown as Control<FieldValues>}
               options={tagOptions}
               placeholder="Select from list below"
               isMulti={true}
               selectionStyle="chip"
               labelClassName="text-sm font-medium text-gray-900"
-            /> */}
+            />
           </div>
 
           <div className="flex flex-col gap-2">

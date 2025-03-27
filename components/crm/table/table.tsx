@@ -40,6 +40,7 @@ interface DataTableProps<T extends BaseRecord> {
   loading?: boolean
   className?: string
   onBulkDelete?: (selectedData: T[]) => Promise<void>
+  setFormattedDateRange?: (dateRange: string) => void
 }
 
 export default function DataTable<T extends BaseRecord>({
@@ -66,7 +67,8 @@ export default function DataTable<T extends BaseRecord>({
   setSorting,
   loading = false,
   className,
-  onBulkDelete
+  onBulkDelete,
+  setFormattedDateRange
 }: DataTableProps<T>) {
   return (
     <div  className={cn(
@@ -102,6 +104,7 @@ export default function DataTable<T extends BaseRecord>({
           handleKeywordSelect={handleKeywordSelect}
           handleEmailToggle={handleEmailToggle}
           loading={loading}
+          setFormattedDateRange={setFormattedDateRange}
         />
 
         <Pagination

@@ -36,7 +36,8 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
     sortOrder,
     setSortOrder,
     setSearchTerm,
-    refetchTags // <-- We get refetch from the hook
+    refetchTags, // <-- We get refetch from the hook
+    setFormattedDateRange
   } = useTags()
 
   const toggleSelect = (tag: ITag) => {
@@ -185,6 +186,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
         sorting={sortOrder}
         setSorting={setSortOrder}
         onBulkDelete={handleBulkDelete}
+        setFormattedDateRange={setFormattedDateRange}
       />
 
       {/* Modals */}
