@@ -55,7 +55,7 @@ import SettingsPlugin from './_components/SettingsPlugin/SettingsPlugin'
 import useFetchTags from '@/hooks/business-logic-hooks/useFetchTags'
 import { StripeButtonPlugin } from './blocks/stripe'
 import customFormPlugin from './blocks/custom-form'
-import { saveToLocalStorage } from '@/lib/local-storage'
+import { saveToLocalStorage, getFromLocalStorage } from '@/lib/local-storage'
 // import rtePlugin from './_components/RTEPlugin'
 import rulersPlugin from './_components/RulersPlugin'
 
@@ -229,7 +229,8 @@ export default function GrapesEditor({
 
   const router = useRouter()
   const { getUser } = useFetchUser()
-  const { tags } = useFetchTags()
+  const { tags, isLoading } = useFetchTags()
+
   const agencyUserRef = useRef<AgencyUser | null>(null)
   // const [user, setUser] = useState<User | null>(null)
   const userRef = useRef<User | null>(null)
@@ -301,6 +302,25 @@ export default function GrapesEditor({
     }
     fetchAgencyUser()
   }, [])
+
+  const fetchTagsCallback = useCallback(async () => {
+    console.log('fetchTagsCallback called with:', { tags, isLoading })
+    try {
+      if (tags && tags.length > 0) {
+        const transformedTags = tags.map(tag => ({
+          value: tag.id,
+          label: tag.name
+        }))
+        console.log('Transformed tags:', transformedTags)
+        return transformedTags
+      }
+      console.log('No tags available to transform')
+      return []
+    } catch (error) {
+      console.error('Error processing tags:', error)
+      return []
+    }
+  }, [tags, isLoading])
 
   const createEnhancedContent = useCallback(
     async (prompt: string, utmParams?: Record<string, string>) => {
@@ -734,6 +754,12 @@ export default function GrapesEditor({
         }
       }
     }
+    const transformedTags = async () => {
+      return tags.map(tag => ({
+        value: tag.id,
+        label: tag.name
+      }))
+    }
 
     if (!editorRef?.current) {
       // Clear localStorage only after we've retrieved the content
@@ -833,27 +859,17 @@ export default function GrapesEditor({
           editor =>
             SettingsPlugin(editor, {
               onSelectionChange: values => {
-                console.log('Selected values:', values)
-              },
-              fetchTags: async () => {
-                try {
-                  if (tags && tags.length > 0) {
-                    return tags.map((tag: { id: string; name: string }) => ({
-                      value: tag.name,
-                      label: tag.name
-                    }))
-                  }
-
-                  return []
-                } catch (error) {
-                  console.error('Error processing tags:', error)
-                  return []
+                if (values.length > 0) {
+                  const selectedTagId = values[0]
+                  // Handle the selected tag here
+                  console.log('Selected tag ID:', selectedTagId)
+                  saveToLocalStorage('emailCampaignTagId', selectedTagId)
                 }
-              }
+              },
+              fetchTags: transformedTags
             }),
-          (editor) => customImagePlugin(editor),
-          (editor) => new StripeButtonPlugin(editor)
-
+          editor => customImagePlugin(editor),
+          editor => new StripeButtonPlugin(editor)
         ],
 
         pluginsOpts: {
@@ -1057,7 +1073,8 @@ export default function GrapesEditor({
               'data-is-section': 'true',
               role: 'form',
               'aria-label': 'Lead form',
-              tagName: 'Form Section'
+              tagName: 'Form Section',
+              email_campaign_tag_id: getFromLocalStorage('emailCampaignTagId')
               //  'data-tag-name': 'Form Section' // Add tagName for form components
             },
             script: function () {
@@ -1161,8 +1178,9 @@ export default function GrapesEditor({
                       pageId: form.getAttribute('page_id'),
                       typeOf: form.getAttribute('form_type') || 'Lead',
                       userEmail: jsonData.email || '',
-                      emailCampaignTagId:
-                        form.getAttribute('emailCampaignTagId'),
+                      emailCampaignTagId: form.getAttribute(
+                        'email_campaign_tag_id'
+                      ),
                       tagName: form.getAttribute('tagName') || '',
                       formData: jsonData,
                       agencyUserId: form.getAttribute('agency_user_id'),
@@ -3170,10 +3188,26 @@ export default function GrapesEditor({
                     publishBtn?.addEventListener('click', () => {
                       const isCustomDomain = domainInput.value === userDomain
                       const subdomain = isCustomDomain
-                        ? domainInput.value.replace('.waltz-ai.com', '')
-                        : domainInput.value.endsWith('.waltz-ai.com')
-                          ? domainInput.value.replace('.waltz-ai.com', '')
-                          : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
+                        ? // ? domainInput.value.replace('.waltz-ai.com', '')
+                          // : domainInput.value.endsWith('.waltz-ai.com')
+                          //   ? domainInput.value.replace('.waltz-ai.com', '')
+                          //   : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
+                          domainInput.value.replace(
+                            `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`,
+                            ''
+                          )
+                        : domainInput.value.endsWith(
+                              `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
+                            )
+                          ? domainInput.value.replace(
+                              `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`,
+                              ''
+                            )
+                          : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace(`.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`, '')}`
+                            ? domainInput.value.replace('.waltz-ai.com', '')
+                            : domainInput.value.endsWith('.waltz-ai.com')
+                              ? domainInput.value.replace('.waltz-ai.com', '')
+                              : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
 
                       publishBtn.disabled = true
                       viewStagingBtn.disabled = true
@@ -5788,7 +5822,9 @@ export default function GrapesEditor({
     landingPageId,
     landingPageDetails,
     createEnhancedContent,
-    handleBackNavigation
+    handleBackNavigation,
+    fetchTagsCallback,
+    tags
   ])
 
   return (

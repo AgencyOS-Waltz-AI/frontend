@@ -82,8 +82,9 @@ export function registerFormComponent(
                   const request_body = {
                     typeOf: formContainer.getAttribute('form_type') || 'Lead',
                     userEmail: jsonData.email || '',
-                    emailCampaignTagId:
-                      formContainer.getAttribute('emailCampaignTagId'),
+                    emailCampaignTagId: formContainer.getAttribute(
+                      'email_campaign_tag_id'
+                    ),
                     tagName: formContainer.getAttribute('tagName') || '',
                     formData: jsonData,
                     agencyUserId: formContainer.getAttribute('agency_user_id'),
