@@ -12,7 +12,6 @@ import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import ModalLeadsTable from './ModalLeadsTable'
 import { bulkAssignTagsToLeads } from '@/lib/crm-services'
 import { useToast } from '@/hooks/use-toast'
-// import { is } from 'date-fns/locale'
 
 interface IModalProps {
   onClose: () => void
@@ -168,7 +167,7 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
             {/* <FormSelect
               id="bulk-tag-select"
               name="assignedTags"
-              control={control as unknown as Control<FieldValues>}
+              control={control}
               options={tagOptions}
               placeholder="Select from list below"
               isMulti={true}
