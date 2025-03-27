@@ -584,7 +584,7 @@ interface CreateTagPayload {
   description?: string
   agencyUserId?: string
   agencyId?: string
-  lead_ids?: string[]
+  emails?: string[]
 }
 
 export const createTagWithLeads = async (payload: CreateTagPayload) => {
