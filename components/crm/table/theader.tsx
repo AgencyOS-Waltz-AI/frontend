@@ -8,6 +8,7 @@ import { ColumnDef } from '@tanstack/react-table'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
 import { CRMFilter } from '../CRMFilter'
 import { useCRM } from '@/context/crm-context/CRMContext'
+import TooltipC from '../Tooltip'
 
 interface TableHeaderProps<T> {
   selectedData: T[]
@@ -36,14 +37,14 @@ export const TableHeader = <T,>({
 }: TableHeaderProps<T>) => {
   const { crmDispatch } = useCRM()
 
-const data = (() => {
-  try {
-    return JSON.parse(localStorage.getItem('selectedEmails') || '[]')
-  } catch (e) {
-    console.error('Error parsing selected emails:', e)
-    return []
-  }
-})()
+  const data = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('selectedEmails') || '[]')
+    } catch (e) {
+      console.error('Error parsing selected emails:', e)
+      return []
+    }
+  })()
 
   return (
     <div>
@@ -72,9 +73,9 @@ const data = (() => {
               <span className='text-sm font-medium text-[#646363]'>
                 {selectedData.length} Selected
               </span>
-              <div 
+              <div
                 className='flex cursor-pointer items-center space-x-2 text-[#FF5C39]'
-                onClick={async() =>  await onBulkDelete?.(selectedData)}
+                onClick={async () => await onBulkDelete?.(selectedData)}
               >
                 <Image
                   src={'/images/trash-alt.svg'}
@@ -132,15 +133,18 @@ const data = (() => {
                       />
                       Send Email
                     </Button>
-                    <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
-                      <Image
-                        src={'/images/user-group.svg'}
-                        alt='user-group'
-                        width={20}
-                        height={20}
-                      />
-                      Add to Group
-                    </Button>
+                    <TooltipC tooltipText='Coming soon..'>
+                      <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
+                        <Image
+                          src={'/images/user-group.svg'}
+                          alt='user-group'
+                          width={20}
+                          height={20}
+                        />
+                        Add to Group
+                      </Button>
+                    </TooltipC>
+                    <TooltipC tooltipText='Coming soon..'>
                     <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
                       <Image
                         src={'/images/inbox.svg'}
@@ -150,6 +154,8 @@ const data = (() => {
                       />
                       Archive
                     </Button>
+                    </TooltipC>
+                    <TooltipC tooltipText='Coming soon..'>
                     <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
                       <Image
                         src={'/images/hashtag.svg'}
@@ -159,6 +165,7 @@ const data = (() => {
                       />
                       Add Tags
                     </Button>
+                    </TooltipC>
                   </div>
                 </div>
               )}

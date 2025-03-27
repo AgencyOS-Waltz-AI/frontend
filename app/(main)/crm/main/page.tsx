@@ -22,6 +22,7 @@ export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
   const { leads, agencyUserId, isLoading } = useLeads()
   const [initialLoad, setInitialLoad] = React.useState(true)
+  const [statsLoading, setStatsLoading] = React.useState(false)
   const [stats, setStats] = React.useState({
     totalLeads: 0,
     convertedLeads: '0%',
@@ -71,22 +72,31 @@ export default function CRMPage() {
 
   useEffect(() => {
     const onGetStats = async () => {
-      const currentUser = await getAgencyUser()
-      const response = await getFormLeadsStats({
-        agency_user_id: currentUser?.agencyUserId?.id || '',
-        start_date: moment(
-          crmState?.datePicker?.dateRange[0]?.startDate
-        ).format('YYYY-MM-DDTHH:mm:ss'),
-        end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
-          'YYYY-MM-DDTHH:mm:ss'
-        ),
-        filter_field: crmState?.crm_columns_selected.map(item => item.key),
-        filter_type: crmState?.crm_columns_selected[0]?.filter?.toLowerCase(),
-        search: crmState?.crm_columns_selected.map(item => item.value)
-      })
-      if (response) {
-        console.log(response,"response stats")
-        setStats(response)
+      try {
+        setStatsLoading(true)
+        const currentUser = await getAgencyUser()
+        const response = await getFormLeadsStats({
+          agency_user_id: currentUser?.agencyUserId?.id || '',
+          start_date: moment(
+            crmState?.datePicker?.dateRange[0]?.startDate
+          ).format('YYYY-MM-DDTHH:mm:ss') ,
+          end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
+            'YYYY-MM-DDTHH:mm:ss'
+          ),
+          filter_field: crmState?.crm_columns_selected.map(item => item.key),
+          filter_type: crmState?.crm_columns_selected[0]?.filter?.toLowerCase(),
+          search: crmState?.crm_columns_selected.map(item => item.value)
+        })
+        if (response) {
+          setStatsLoading(false)
+          setStats(response)
+        }
+        else {
+          setStatsLoading(false)
+        }
+      } catch (error) {
+        console.log(error)
+        setStatsLoading(false)
       }
     }
     onGetStats()
@@ -203,6 +213,7 @@ export default function CRMPage() {
       </div>
       <CRMTags 
         tagStats={stats?.tagStats}
+        loading={statsLoading}
       />
       <UsersPage />
       {/* {crmState.isCompaignTypeModal &&

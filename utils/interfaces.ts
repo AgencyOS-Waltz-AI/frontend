@@ -41,3 +41,7 @@ export interface EmailCampaignData {
     isSentAll?: boolean
   }
   
+export interface TooltipProps {
+    tooltipText: string;
+    children: React.ReactNode;
+  }

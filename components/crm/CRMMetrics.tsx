@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/tooltip'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
+import TooltipC from './Tooltip'
 
 interface MetricCardProps {
   title: string
@@ -62,8 +63,8 @@ const MetricCard = ({
     </div>
   </div>
 )
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function CRMMetrics({stats}: any) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function CRMMetrics({ stats }: any) {
   const { crmState } = useCRM()
 
   const [formattedDateRange, setFormattedDateRange] = useState<string>('')
@@ -79,7 +80,6 @@ export function CRMMetrics({stats}: any) {
       setFormattedDateRange(`${startDate} - ${endDate}`)
     }
   }, [crmState?.datePicker.dateRange])
-
 
   const conversionRate = stats?.convertedLeads || 1
   const completedNotConvertedRate = stats?.completedNotConvertedLeads || 1
@@ -121,9 +121,11 @@ export function CRMMetrics({stats}: any) {
             purchased Plan A - offer him a discount on Plan B for expanded
             features.
           </p>
-          <button className='mt-2 text-sm font-medium text-blue-600 hover:text-blue-700'>
-            Explore
-          </button>
+          <TooltipC tooltipText='Coming soon'>
+            <button className='mt-2 text-sm font-medium text-blue-600 hover:text-blue-700'>
+              Explore
+            </button>
+          </TooltipC>
         </div>
       </div>
     </div>

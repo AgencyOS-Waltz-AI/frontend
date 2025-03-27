@@ -190,6 +190,18 @@ export default function TemplatesOverview({ params }: any) {
         error,
         timestamp: new Date().toISOString()
       })
+      crmDispatch({
+        type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+        payload: {
+          campaignIncludedTags: []
+        }
+      })
+      crmDispatch({
+        type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+        payload: {
+          campaignExcludedTags: []
+        }
+      })
     }
   }
 

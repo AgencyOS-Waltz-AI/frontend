@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger
 } from '../ui/dropdown-menu'
 import { ChevronDown, Plus } from 'lucide-react'
-import EmailCard from './cards/email-card'
+// import EmailCard from './cards/email-card'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import ModalCreateEmailCampaign from './modals/ModalCreateEmailCampaign'
 import { Lead } from '@/hooks/business-logic-hooks/useLeads'
@@ -143,10 +143,12 @@ export function ContactProfileDetailPage({
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-            <div className='mt-5 max-h-60 min-h-60 overflow-y-scroll'>
-              {[1, 2, 3, 4, 5].map((item, index) => (
+            <div className='mt-5 max-h-60 min-h-60 overflow-y-scroll px-5'>
+              {/* {[1, 2, 3, 4, 5].map((item, index) => (
                 <EmailCard key={index} name='' date={Date()} />
-              ))}
+              ))} */}
+                <div>No data available for this lead.</div>
+              
             </div>
           </div>
         </div>
@@ -177,7 +179,7 @@ export function ContactProfileDetailPage({
             value='0%'
             count=''
             countType=''
-            percentage='12,5 %'
+            percentage='0 %'
             isPositive={true}
             bgColor='bg-[#EAF0FF]'
             tooltipText='Percentage of emails opened - Shows how often this contact opens emails.'
@@ -185,7 +187,7 @@ export function ContactProfileDetailPage({
 
           <MetricCard
             title='Email Click Rate'
-            value='17%'
+            value='0%'
             count=''
             countType=''
             bgColor='bg-[#EEF7E8]'

@@ -15,7 +15,7 @@ interface TagRowProps {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function CRMTags({ tagStats }: any) {
+export function CRMTags({ tagStats, loading }: any) {
   const navigate = useRouter()
   const { crmState, crmDispatch } = useCRM()
   const [formattedDateRange, setFormattedDateRange] = useState('')
@@ -72,71 +72,38 @@ export function CRMTags({ tagStats }: any) {
         </div>
         <hr className='border-gray-200' />
 
-        <div className='p-4 max-h-52 overflow-y-scoll'>
-          {// eslint-disable-next-line @typescript-eslint/no-explicit-any
-          tagStats?.map((tag: any, index: number) => (
-            <TagRow
-              key={index}
-              count={tag?.totalLeads}
-              tag={tag?.tagName}
-              onSendEmail={() => {
-                clearSelectedEmails()
-                crmDispatch({
-                  type: 'SET_CAMPAIGN_INCLUDED_TAGS',
-                  payload: {
-                    campaignIncludedTags: [{ id: '123', name: 'test' }]
-                  }
-                })
-                localStorage.setItem('massEmail', 'false')
-                crmDispatch({
-                  type: 'SET_IS_COMPAIGN_CREATE_MODAL',
-                  payload: true
-                })
-              }}
-            />
-          ))}
-          <TagRow
-            count='46'
-            tag='Influencer'
-            onSendEmail={() => {
-              clearSelectedEmails()
-              crmDispatch({
-                type: 'SET_CAMPAIGN_INCLUDED_TAGS',
-                payload: {
-                  campaignIncludedTags: [{ id: '123', name: 'test' }]
-                }
-              })
-              localStorage.setItem('massEmail', 'false')
-              crmDispatch({
-                type: 'SET_IS_COMPAIGN_CREATE_MODAL',
-                payload: true
-              })
-            }}
-          />
-          <TagRow
-            count='46'
-            tag='2025'
-            onSendEmail={() => {
-              clearSelectedEmails()
-              localStorage.setItem('massEmail', 'false')
-              crmDispatch({
-                type: 'SET_IS_COMPAIGN_CREATE_MODAL',
-                payload: true
-              })
-            }}
-          />
-          <TagRow
-            count='578'
-            tag='New Commers'
-            onSendEmail={() => {
-              clearSelectedEmails()
-              localStorage.setItem('massEmail', 'false')
-              crmDispatch({
-                type: 'SET_IS_COMPAIGN_CREATE_MODAL',
-                payload: true
-              })
-            }}
-          />
+        <div className='overflow-y-scoll max-h-52 min-h-52 p-4'>
+          {loading ? (
+            <div className='flex h-full min-h-52 max-h-52 items-center justify-center'>
+              <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-blue-500'></div>
+            </div>
+          ) : tagStats && tagStats.length > 0 ? (
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            tagStats?.slice(0, 3)?.map((tag: any, index: number) => (
+              <TagRow
+                key={index}
+                count={tag?.totalLeads}
+                tag={tag?.tagName}
+                onSendEmail={() => {
+                  clearSelectedEmails()
+                  // crmDispatch({
+                  //   type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+                  //   payload: {
+                  //     campaignIncludedTags: [{ id: '123', name: 'test' }]
+                  //   }
+                  // })
+                  localStorage.setItem('massEmail', 'false')
+                  crmDispatch({
+                    type: 'SET_IS_COMPAIGN_CREATE_MODAL',
+                    payload: true
+                  })
+                }}
+              />
+            ))
+          ):  (
+            <div className='flex h-full min-h-52 max-h-52 items-center justify-center'>
+              <p className='text-gray-500'>No data available</p>
+            </div>)}
         </div>
       </div>
 
