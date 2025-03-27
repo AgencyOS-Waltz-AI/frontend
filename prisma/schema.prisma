@@ -33,8 +33,8 @@ model AgencyUser {
   EmailCampaignTags  EmailCampaignTag[]
   AudienceGrowth     AudienceGrowth[]
   EmailCampaigns     EmailCampaign[]
-  EmailTemplate      EmailTemplate[]
-  Leads              Leads[]              @relation("AgencyUserToLeads")
+  EmailTemplate      EmailTemplate[]      
+  Leads              Leads[]              @relation("AgencyUserToLeads")  
   Asset              Asset[]
   Product            Product[]
 
@@ -95,32 +95,32 @@ model Permissions {
 }
 
 model Agency {
-  id                String                @id @default(uuid())
-  connectAccountId  String?               @default("")
-  customerId        String                @default("")
-  s3BucketName      String                @default("")
-  cloudfrontUrl     String                @default("")
-  name              String
-  agencyLogo        String
-  companyEmail      String
-  companyPhone      String
-  whiteLabel        Boolean               @default(true)
-  address           String
-  city              String
-  zipCode           String
-  state             String
-  country           String
-  goal              Int                   @default(5)
-  createdAt         DateTime              @default(now())
-  updatedAt         DateTime              @updatedAt
-  SidebarOption     AgencySidebarOption[]
-  AgencyUser        AgencyUser[]
-  Invitation        Invitation[]
-  Notification      Notification[]
-  SubAccount        SubAccount[]
-  SubscriptionPlan  SubscriptionPlan?
-  users             User[]
-  EmailCampaignTags EmailCampaignTag[]
+  id               String                @id @default(uuid())
+  connectAccountId String?               @default("")
+  customerId       String                @default("")
+  s3BucketName     String                @default("")
+  cloudfrontUrl    String                @default("")
+  name             String
+  agencyLogo       String
+  companyEmail     String
+  companyPhone     String
+  whiteLabel       Boolean               @default(true)
+  address          String
+  city             String
+  zipCode          String
+  state            String
+  country          String
+  goal             Int                   @default(5)
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  SidebarOption    AgencySidebarOption[]
+  AgencyUser       AgencyUser[]
+  Invitation       Invitation[]
+  Notification     Notification[]
+  SubAccount       SubAccount[]
+  SubscriptionPlan SubscriptionPlan?
+  users            User[]
+  EmailCampaignTags  EmailCampaignTag[]
 }
 
 model SubAccount {
@@ -153,61 +153,61 @@ model SubAccount {
 }
 
 model AudienceGrowth {
-  id            String     @id @default(uuid())
-  agencyUserId  String
+  id           String      @id @default(uuid())
+  agencyUserId String
   audienceCount Int        @default(0)
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
-  agencyUser    AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  agencyUser   AgencyUser  @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
 
   @@index([agencyUserId])
 }
 
 model EmailCampaignTag {
-  id             String          @id @default(uuid())
-  name           String
-  description    String?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  Agency         Agency?         @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  EmailCampaigns EmailCampaign[]
-  tagAndLeads    TagAndLeads[]   @relation("EmailCampaignTagToTagAndLeads")
-  agencyUserId   String?
-  agencyId       String?
-  AgencyUser     AgencyUser?     @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  id              String           @id @default(uuid())
+  name            String
+  description     String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  Agency          Agency?     @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  EmailCampaigns  EmailCampaign[]
+  tagAndLeads     TagAndLeads[] @relation("EmailCampaignTagToTagAndLeads")  
+  agencyUserId    String?
+  agencyId        String?
+  AgencyUser      AgencyUser?     @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
 
   @@index([agencyUserId])
   @@index([agencyId])
 }
 
 model EmailEventLog {
-  id         String   @id @default(uuid())
-  campaignId String
-  eventType  String
-  email      String
-  createdAt  DateTime @default(now())
+  id           String   @id @default(uuid())
+  campaignId   String
+  eventType    String
+  email        String
+  createdAt    DateTime @default(now())
 
   @@unique([campaignId, email, eventType])
 }
 
 model TagAndLeads {
-  id                 String  @id @default(uuid())
-  sectionId          String?
-  pageId             String?
-  lpSource           String? @default("")
-  formData           Json    @default("{}")
-  variableValues     Json?
-  landingPageId      String?
-  leadId             String
+  id               String @id @default(uuid())
+  sectionId        String?
+  pageId           String?
+  lpSource         String? @default("")
+  formData         Json @default("{}")
+  variableValues   Json?
+  landingPageId    String?
+  leadId           String
   emailCampaignTagId String?
-  formName           String?
-  converted          Boolean @default(false)
-
-  emailCampaignTag EmailCampaignTag? @relation("EmailCampaignTagToTagAndLeads", fields: [emailCampaignTagId], references: [id], onDelete: Cascade)
-  lead             Leads             @relation("LeadToTagAndLeads", fields: [leadId], references: [LeadsId], onDelete: Cascade)
+  formName            String?
+  converted           Boolean      @default(false)
+  
+  emailCampaignTag EmailCampaignTag? @relation("EmailCampaignTagToTagAndLeads", fields: [emailCampaignTagId], references: [id], onDelete: Cascade)  
+  lead             Leads            @relation("LeadToTagAndLeads", fields: [leadId], references: [LeadsId], onDelete: Cascade)
   LandingPage      LandingPage?      @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
   Page             Page?             @relation(fields: [pageId], references: [pageId], onDelete: Cascade)
-  Section          Section?          @relation("SectionToTagAndLeads", fields: [sectionId], references: [sectionId], onDelete: Cascade)
+  Section          Section?          @relation("SectionToTagAndLeads", fields: [sectionId], references: [sectionId], onDelete: Cascade)   
 
   @@index([landingPageId])
   @@index([leadId])
@@ -215,53 +215,53 @@ model TagAndLeads {
 }
 
 model EmailTemplate {
-  id           String       @id @default(uuid())
-  name         String
-  subject      String?
-  variables    Json?
-  content      Json
-  type         TemplateType @default(SCRATCH)
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  id          String         @id @default(uuid())
+  name        String
+  subject     String?
+  variables   Json?
+  content     Json
+  type        TemplateType   @default(SCRATCH)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
   agencyUserId String
-  agencyUser   AgencyUser   @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  agencyUser  AgencyUser     @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
 
   @@index([agencyUserId])
 }
 
 model EmailCampaign {
-  id                        String         @id @default(uuid())
-  name                      String
-  description               String?
-  subject                   String
-  variables                 Json?
-  content                   Json           @default("{}")
-  contentHtml               Json           @default("{}")
-  scheduled                 Boolean
-  scheduledAt               DateTime?
-  isSentAll                 Boolean
-  status                    CampaignStatus @default(DRAFT)
-  trackClick                Boolean        @default(false)
-  trackOpen                 Boolean        @default(false)
-  numberOfEmailsOpened      Int            @default(0) // https://www.twilio.com/docs/sendgrid/ui/account-and-settings/tracking
-  numberOfLeadsCame         Int            @default(0) // Cron job need to put a sum of leads came after the "sentAt" date
-  numberOfEmailsWhenSending Int            @default(0)
-  senderEmail               String         @default("no-reply@email.wz.tc")
-  senderName                String         @default("")
+  id                 String           @id @default(uuid())
+  name               String
+  description        String?
+  subject            String
+  variables          Json?
+  content            Json            @default("{}")
+  contentHtml        Json            @default("{}")
+  scheduled          Boolean
+  scheduledAt        DateTime?
+  isSentAll          Boolean
+  status             CampaignStatus   @default(DRAFT)
+  trackClick         Boolean          @default(false)
+  trackOpen          Boolean          @default(false)
+  numberOfEmailsOpened Int @default(0) // https://www.twilio.com/docs/sendgrid/ui/account-and-settings/tracking
+  numberOfLeadsCame Int @default(0) // Cron job need to put a sum of leads came after the "sentAt" date
+  numberOfEmailsWhenSending Int @default(0)
+  senderEmail  String  @default("no-reply@email.wz.tc")
+  senderName   String  @default("")
 
-  campaignType       CampaignType @default(Email)
+  campaignType       CampaignType     @default(Email)
   targetAudience     Json
   sentAt             DateTime?
-  createdAt          DateTime     @default(now())
-  updatedAt          DateTime     @updatedAt
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
   agencyUserId       String
   emailCampaignTagId String
   startDate          DateTime
   endDate            DateTime?
 
-  AgencyUser       AgencyUser       @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
-  EmailCampaignTag EmailCampaignTag @relation(fields: [emailCampaignTagId], references: [id])
-
+  AgencyUser         AgencyUser       @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  EmailCampaignTag   EmailCampaignTag @relation(fields: [emailCampaignTagId], references: [id])
+  
   @@index([agencyUserId])
   @@index([emailCampaignTagId])
 }
@@ -404,28 +404,28 @@ model SubscriptionPlan {
   currentPeriodEndDate DateTime
   customerId           String
   priceId              String
-  subscritiptionId     String               @unique
+  subscritiptionId     String               @unique  
   planId               String?
   PaymentTransaction   PaymentTransaction[]
   Agency               Agency?              @relation(fields: [agencyId], references: [id])
   User                 User[]
   Plan                 Plan?                @relation(fields: [planId], references: [id])
-
+  
   @@index([customerId])
 }
 
 model Plan {
-  id              String             @id @default(uuid())
-  name            String             @db.VarChar(255)
+  id              String    @id @default(uuid())
+  name            String    @db.VarChar(255)
   features        Json
-  basePrice       String             @db.VarChar(255)
-  monthlyCost     Decimal?           @db.Decimal(10, 2)
-  annualCost      Decimal?           @db.Decimal(10, 2)
+  basePrice       String    @db.VarChar(255)
+  monthlyCost     Decimal?  @db.Decimal(10, 2)
+  annualCost      Decimal?  @db.Decimal(10, 2)
   description     String?
-  stripeProductId String             @db.VarChar(255)
-  active          Boolean?           @default(true)
-  createdAt       DateTime?          @default(now()) @db.Timestamptz(6)
-  updatedAt       DateTime?          @default(now()) @updatedAt @db.Timestamptz(6)
+  stripeProductId String    @db.VarChar(255)
+  active          Boolean?  @default(true)
+  createdAt       DateTime? @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime? @default(now()) @updatedAt @db.Timestamptz(6)
   subscriptions   SubscriptionPlan[]
 }
 
@@ -459,30 +459,30 @@ model PaymentTransaction {
 }
 
 model LandingPage {
-  landingPageId              String        @id @default("fe057e4a-0956-48b4-9f30-953595f5f9bb")
-  name                       String        @default("whoop")
-  url                        String        @default("")
-  createdAt                  DateTime      @default(now())
-  updatedAt                  DateTime      @updatedAt
+  landingPageId              String           @id @default("fe057e4a-0956-48b4-9f30-953595f5f9bb")
+  name                       String           @default("whoop")
+  url                        String           @default("")
+  createdAt                  DateTime         @default(now())
+  updatedAt                  DateTime         @updatedAt
   landingId                  String
   order                      Int
   previewImage               String?
-  visits                     Int           @default(0)
-  aiContentJson              Json?         @default("{}")
-  aiEnhanced                 Boolean?      @default(false)
+  visits                     Int              @default(0)
+  aiContentJson              Json?            @default("{}")
+  aiEnhanced                 Boolean?         @default(false)
   siteId                     Int
   utmParams                  String?
   content                    Json?
-  siteHsrId                  Int           @default(-1)
+  siteHsrId                  Int              @default(-1)
   createdResources           Json?
   userDomain                 String?
-  certAttached               Boolean       @default(false)
+  certAttached               Boolean          @default(false)
   allocatedDomain            String?
   allocatedDomainPublishedAt DateTime?
   userDomainPublishedAt      DateTime?
-  Landing                    Landing       @relation(fields: [landingId], references: [id], onDelete: Cascade)
+  Landing                    Landing          @relation(fields: [landingId], references: [id], onDelete: Cascade)
   Page                       Page[]
-  TagAndLeads                TagAndLeads[]
+  TagAndLeads        TagAndLeads[]   
 
   @@index([landingId])
 }
@@ -549,73 +549,75 @@ model SubAccountSidebarOption {
 }
 
 model Page {
-  pageId          String        @id @default(uuid())
+  pageId          String           @id @default(uuid())
   pageName        String
   pageDescription String
   contentJson     Json?
   status          Boolean
-  createdAt       DateTime      @default(now())
+  createdAt       DateTime         @default(now())
   updatedAt       DateTime?
   deletedAt       DateTime?
   funnelId        Int?
   landingPageId   String
   conversionGoal  Int
-  aiContentJson   Json?         @default("{}")
-  aiEnhanced      Boolean?      @default(false)
-  siteHsrId       Int           @default(-1)
+  aiContentJson   Json?            @default("{}")
+  aiEnhanced      Boolean?         @default(false)
+  siteHsrId       Int              @default(-1)
   pagePath        String?
   tagName         String?
-  multipleForm    Boolean       @default(false)
-  LandingPage     LandingPage   @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
+  multipleForm    Boolean          @default(false)
+  shortUrl        String?            
+  LandingPage     LandingPage      @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
   Section         Section[]
-  TagAndLeads     TagAndLeads[]
+  TagAndLeads        TagAndLeads[] 
 }
 
 model Section {
-  sectionId           String        @id @default(uuid())
+  sectionId           String           @id @default(uuid())
   pageId              String
   sectionName         String
   sectionDescription  String
   contentJson         Json
   status              Boolean
-  createdAt           DateTime      @default(now())
+  createdAt           DateTime         @default(now())
   updatedAt           DateTime?
   deletedAt           DateTime?
-  order               Int           @default(-1)
+  order               Int              @default(-1)
   purifiedContentJson Json?
   purifiedContextJson Json?
   matomoData          Json?
   tagName             String?
-  Page                Page          @relation(fields: [pageId], references: [pageId])
-  TagAndLeads         TagAndLeads[] @relation("SectionToTagAndLeads")
+  Page                Page             @relation(fields: [pageId], references: [pageId])
+  TagAndLeads        TagAndLeads[]   @relation("SectionToTagAndLeads")
 }
 
 // Each form submission is acting as a lead
 model Leads {
-  LeadsId      String     @id @default(uuid())
-  userEmail    String     @unique
-  firstName    String?
-  lastName     String?
-  phoneNumber  String?
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime?
-  deletedAt    DateTime?
-  typeOf       FormType   @default(Lead)
-  agencyUserId String
-  agencyUsers  AgencyUser @relation("AgencyUserToLeads", fields: [agencyUserId], references: [id])
+  LeadsId             String       @id @default(uuid())
+  userEmail           String       @unique
+  firstName           String?
+  lastName            String?
+  phoneNumber         String?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime?
+  deletedAt           DateTime?
+  typeOf              FormType     @default(Lead)
+  agencyUserId        String       
+  agencyUsers          AgencyUser   @relation("AgencyUserToLeads", fields: [agencyUserId], references: [id])
 
-  leadToTag TagAndLeads[] @relation("LeadToTagAndLeads")
+  leadToTag           TagAndLeads[] @relation("LeadToTagAndLeads")
 }
 
+
 model Asset {
-  assetId      String     @id @default(uuid())
-  s3filePath   String     @unique
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  deletedAt    DateTime?
-  agencyUserId String
-  mediaType    String?
-  agencyUser   AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  assetId           String     @id @default(uuid())
+  s3filePath        String     @unique
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  deletedAt         DateTime?
+  agencyUserId      String
+  mediaType         String?
+  agencyUser        AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
 
   @@index([agencyUserId])
 }
