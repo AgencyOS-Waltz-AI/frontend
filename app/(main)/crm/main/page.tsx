@@ -14,7 +14,6 @@ import ModalCreateEmailCampaign from '@/components/crm/modals/ModalCreateEmailCa
 import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 import { createLeadForm } from '@/lib/crm-services'
 import ModalGetCampaignName from '@/components/crm/modals/ModalGetTemplateName'
-import { clearSelectedEmails } from '@/utils/utils'
 
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
@@ -24,7 +23,6 @@ export default function CRMPage() {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleAddContact = async (formData: any) => {
-    console.log('formData', formData)
     try {
       const payload = {
         agencyUserId: agencyUserId,
@@ -38,7 +36,6 @@ export default function CRMPage() {
           country: formData.country || '',
           state: formData.state || '',
           streetAddress: formData.streetAddress || '',
-          customFields: formData.fields || [],
           zip: formData.zip || ''
         },
         formName: 'Manual Lead',
@@ -90,10 +87,10 @@ export default function CRMPage() {
     return (
       <div className='p-6'>
         <CRMHeader
-          onSendEmail={() => {
-            clearSelectedEmails()
+          onSendEmail={() =>
+            // crmDispatch({ type: 'SET_COMPAIGN_TYPE_MODAL', payload: true })
             crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
-          }}
+          }
           onAddContact={() =>
             crmDispatch({ type: 'SET_IS_ADDING_CONTACT', payload: true })
           }
@@ -132,10 +129,9 @@ export default function CRMPage() {
   return (
     <div className='p-6'>
       <CRMHeader
-        onSendEmail={() => {
-          clearSelectedEmails()
+        onSendEmail={() =>
           crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
-        }}
+        }
         onAddContact={() =>
           crmDispatch({ type: 'SET_IS_ADDING_CONTACT', payload: true })
         }

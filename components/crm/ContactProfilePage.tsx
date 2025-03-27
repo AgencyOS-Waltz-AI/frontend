@@ -38,13 +38,9 @@ export function ContactProfileDetailPage({
       <div className='flex items-center justify-between'>
         <div className='text-2xl font-semibold'>Contact Profile</div>
         <Button
-          onClick={() => {
-            localStorage.setItem(
-              'selectedEmails',
-              JSON.stringify([leadData?.userEmail])
-            )
+          onClick={() =>
             crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
-          }}
+          }
           className='flex items-center gap-2 rounded-full bg-[#2E6CFF] px-4 text-white hover:bg-[#4169E1]/90'
         >
           Send Message

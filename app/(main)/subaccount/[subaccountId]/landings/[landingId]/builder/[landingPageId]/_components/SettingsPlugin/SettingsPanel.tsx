@@ -1,32 +1,22 @@
 export const createSettingsPanel = (
   onSelectionChange: (values: string[]) => void,
   options: { value: string; label: string }[]
-): HTMLDivElement & {
-  updateOptions: (newOptions: { value: string; label: string }[]) => void
-} => {
-  const panel = document.createElement('div') as HTMLDivElement & {
-    updateOptions?: (newOptions: { value: string; label: string }[]) => void
-  }
+): HTMLDivElement => {
+  const panel: HTMLDivElement = document.createElement('div')
   panel.className = 'settings-panel'
 
-  const header = createPanelHeader()
-  const content = createPanelContent(onSelectionChange, options)
+  const header: HTMLDivElement = createPanelHeader()
+  const content: HTMLDivElement = createPanelContent(onSelectionChange, options)
 
   panel.append(header, content)
-
-  // ✅ Attach updateOptions from content to panel
-  panel.updateOptions = content.updateOptions
-
-  return panel as HTMLDivElement & {
-    updateOptions: (newOptions: { value: string; label: string }[]) => void
-  }
+  return panel
 }
 
 const createPanelHeader = (): HTMLDivElement => {
-  const header = document.createElement('div')
+  const header: HTMLDivElement = document.createElement('div')
   header.className = 'settings-panel-header'
 
-  const title = document.createElement('h3')
+  const title: HTMLHeadingElement = document.createElement('h3')
   title.textContent = 'Form Settings'
 
   header.appendChild(title)
@@ -36,61 +26,97 @@ const createPanelHeader = (): HTMLDivElement => {
 const createPanelContent = (
   onSelectionChange: (values: string[]) => void,
   options: { value: string; label: string }[]
-): HTMLDivElement & {
-  updateOptions: (newOptions: { value: string; label: string }[]) => void
-} => {
-  const content = document.createElement('div') as HTMLDivElement & {
-    updateOptions?: (newOptions: { value: string; label: string }[]) => void
-  }
+): HTMLDivElement => {
+  const content: HTMLDivElement = document.createElement('div')
   content.className = 'settings-panel-content'
 
-  const description = document.createElement('p')
+  const description: HTMLParagraphElement = document.createElement('p')
   description.className = 'settings-description'
-  description.textContent = 'Tag:'
+  description.textContent = 'Tags:'
 
+  // Replace checkboxes with dropdown
   const selectContainer = document.createElement('div')
   selectContainer.className = 'select-container'
 
   const select = document.createElement('select')
   select.className = 'tag-select'
 
-  const updateOptions = (newOptions: { value: string; label: string }[]) => {
-    console.log('Updating options with:', newOptions)
-    select.innerHTML = ''
-    const defaultOption = document.createElement('option')
-    defaultOption.value = ''
-    defaultOption.textContent = 'Select a tag'
-    select.appendChild(defaultOption)
-    select.disabled = false
+  // Add default option
+  const defaultOption = document.createElement('option')
+  defaultOption.value = ''
+  defaultOption.textContent = 'Select a tag'
+  select.appendChild(defaultOption)
 
-    newOptions.forEach(option => {
-      const optionEl = document.createElement('option')
-      optionEl.value = option.value
-      optionEl.textContent = option.label
-      select.appendChild(optionEl)
-    })
+  options.forEach(option => {
+    const optionEl = document.createElement('option')
+    optionEl.value = option.value
+    optionEl.textContent = option.label
+    select.appendChild(optionEl)
+  })
 
-    // Quick re-render hack to ensure UI updates properly
-    select.style.display = 'none'
-    setTimeout(() => {
-      select.style.display = ''
-    }, 0)
-  }
-
-  updateOptions(options)
+  const selectedValues: string[] = []
 
   select.addEventListener('change', () => {
-    if (select.value) {
-      onSelectionChange([select.value])
-    } else {
-      onSelectionChange([])
+    if (select.value && !selectedValues.includes(select.value)) {
+      selectedValues.push(select.value)
+      updateSelectedTagsDisplay(selectedTagsDisplay, selectedValues, options)
+      select.value = '' // Reset select to default option
     }
   })
 
   selectContainer.appendChild(select)
-  content.append(description, selectContainer)
 
-  return Object.assign(content, { updateOptions }) as HTMLDivElement & {
-    updateOptions: (newOptions: { value: string; label: string }[]) => void
+  const selectedTagsDisplay = document.createElement('div')
+  selectedTagsDisplay.className = 'selected-tags'
+
+  const updateSelectedTagsDisplay = (
+    display: HTMLDivElement,
+    values: string[],
+    allOptions: { value: string; label: string }[]
+  ) => {
+    display.innerHTML = ''
+
+    if (values.length === 0) {
+      display.innerHTML = '<span class="no-tags">No tags selected</span>'
+      return
+    }
+
+    values.forEach(value => {
+      const option = allOptions.find(opt => opt.value === value)
+      if (!option) return
+
+      const tag = document.createElement('div')
+      tag.className = 'selected-tag'
+
+      const tagText = document.createElement('span')
+      tagText.textContent = option.label
+
+      const removeButton = document.createElement('button')
+      removeButton.className = 'remove-tag'
+      removeButton.innerHTML = '&times;'
+      removeButton.addEventListener('click', () => {
+        const index = selectedValues.indexOf(value)
+        if (index !== -1) {
+          selectedValues.splice(index, 1)
+        }
+
+        updateSelectedTagsDisplay(display, selectedValues, allOptions)
+      })
+
+      tag.append(tagText, removeButton)
+      display.appendChild(tag)
+    })
   }
+
+  updateSelectedTagsDisplay(selectedTagsDisplay, selectedValues, options)
+
+  const applyButton = document.createElement('button')
+  applyButton.className = 'apply-button'
+  applyButton.textContent = 'Apply'
+  applyButton.addEventListener('click', () => {
+    onSelectionChange(selectedValues)
+  })
+
+  content.append(description, selectContainer, selectedTagsDisplay, applyButton)
+  return content
 }

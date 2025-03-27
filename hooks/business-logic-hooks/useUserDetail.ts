@@ -28,6 +28,8 @@ export function useUserDetail(leads: Lead[]) {
   //   [selectedKeywords]
   // )
 
+  console.log(selectedUsers,selectedKeywords,selectedEmails,"data")
+
   const filteredUsers = useMemo(() => {
     return selectedKeywords.length > 0
       ? leads?.filter(user =>
@@ -50,7 +52,6 @@ export function useUserDetail(leads: Lead[]) {
         const updatedEmails = prev.includes(email)
           ? prev.filter(e => e !== email)
           : [...prev, email]
-        localStorage.setItem('selectedEmails', JSON.stringify(updatedEmails))          
         const matchedUsers = leads.filter(user =>
           updatedEmails.includes(user.userEmail)
         )
@@ -121,10 +122,9 @@ export function useUserDetail(leads: Lead[]) {
     )
 
     if (isAllSelected) {
-      const updatedEmails = selectedEmails.filter(email => !filteredEmails.includes(email))
-      setSelectedEmails(updatedEmails)
-      localStorage.setItem('selectedEmails', JSON.stringify(updatedEmails))
-
+      setSelectedEmails(prev =>
+        prev.filter(email => !filteredEmails.includes(email))
+      )
       setSelectedUsers(prev =>
         prev.filter(user => !filteredEmails.includes(user.userEmail))
       )
@@ -134,10 +134,7 @@ export function useUserDetail(leads: Lead[]) {
         )
       )
     } else {
-      const updatedEmails = [...new Set([...selectedEmails, ...filteredEmails])]
-      setSelectedEmails(updatedEmails)
-      localStorage.setItem('selectedEmails', JSON.stringify(updatedEmails))  
-
+      setSelectedEmails(prev => [...new Set([...prev, ...filteredEmails])])
       const matchedUsers = leads.filter(user =>
         filteredEmails.includes(user.userEmail)
       )

@@ -545,33 +545,6 @@ interface AllFilesResponse {
   total_objects: number
 }
 
-interface Tag {
-  id: string
-  name: string
-  leadsCount: number
-  createdAt: string
-}
-
-interface TagsResponse {
-  tags: Tag[]
-  total: number
-  page: number
-  total_pages: number
-}
-
-export const getAgencyUserTags = async (
-  agencyUserId: string
-): Promise<TagsResponse | null> => {
-  try {
-    const response = await api.get<TagsResponse>(
-      `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/email-campaign-tags/agency-user/${agencyUserId}`
-    )
-    return response.data
-  } catch (error) {
-    console.error('Error fetching tags:', error)
-    return null
-  }
-}
 
 export const getMatomoSite = async (
   idSite: number = 40
@@ -1566,6 +1539,7 @@ export const getAllCities = async (): Promise<Cities[] | null> => {
   }
 }
 
+
 export const createAgencyFolder = async (agency_id: string): Promise<void> => {
   try {
     await api.post('/image-generation/create-agency-folder', {
@@ -1610,6 +1584,7 @@ export const listAgencyFolders = async (
   }
 }
 
+
 export const listAllAgencyFiles = async (
   agency_id: string
 ): Promise<AllFilesResponse | null> => {
@@ -1624,3 +1599,5 @@ export const listAllAgencyFiles = async (
     return null
   }
 }
+
+

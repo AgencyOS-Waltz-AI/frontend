@@ -1,23 +1,11 @@
 import { useState, useEffect } from 'react'
 import { getAgencyUserForm } from '@/lib/queries'
-import { getAgencyUserTags } from '@/lib/services'
-
-interface Tag {
-  id: string
-  name: string
-  leadsCount: number
-  createdAt: string
-}
 
 export default function useFetchTags() {
-  const [tags, setTags] = useState<Tag[]>([])
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [tags, setTags] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
-  const [metadata, setMetadata] = useState({
-    total: 0,
-    page: 0,
-    total_pages: 0
-  })
 
   const fetchTags = async () => {
     setIsLoading(true)
@@ -25,15 +13,14 @@ export default function useFetchTags() {
     try {
       const agencyUser = await getAgencyUserForm()
       if (agencyUser !== null && agencyUser.agencyUser) {
-        const response = await getAgencyUserTags(agencyUser.agencyUser.id)
-        if (response) {
-          setTags(response.tags)
-          setMetadata({
-            total: response.total,
-            page: response.page,
-            total_pages: response.total_pages
-          })
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/email-campaign-tags/agency-user/${agencyUser.agencyUser.id}`
+        )
+        if (!response.ok) {
+          throw new Error('Failed to fetch tags')
         }
+        const data = await response.json()
+        setTags(data)
       }
     } catch (error) {
       console.error('Error fetching tags:', error)
@@ -47,11 +34,5 @@ export default function useFetchTags() {
     fetchTags()
   }, [])
 
-  return {
-    tags,
-    isLoading,
-    error,
-    refetchTags: fetchTags,
-    metadata
-  }
+  return { tags, isLoading, error, refetchTags: fetchTags }
 }

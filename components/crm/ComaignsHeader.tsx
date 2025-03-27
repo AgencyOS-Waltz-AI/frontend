@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import ModalCreateEmailCampaign from './modals/ModalCreateEmailCampaign'
 import ModalGetCampaignName from './modals/ModalGetTemplateName'
-import { clearSelectedEmails } from '@/utils/utils'
 
 export function CampaignsHeader() {
   const navigate = useRouter()
@@ -41,7 +40,6 @@ export function CampaignsHeader() {
 
         <Button
           onClick={() => {
-            clearSelectedEmails()
             crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
           }}
           className='flex h-[40px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'

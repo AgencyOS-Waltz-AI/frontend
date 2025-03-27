@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useTable } from '@refinedev/react-table'
 import {
   Popover,
@@ -20,7 +20,6 @@ import { BaseRecord } from '@refinedev/core'
 import CalendarWithTime from '../DateTimePicker'
 import { saveAs } from 'file-saver'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import moment from 'moment'
 
 interface TbodyProps<T extends BaseRecord> {
   visibleColumns: ColumnDef<T, unknown>[]
@@ -31,7 +30,6 @@ interface TbodyProps<T extends BaseRecord> {
   setSearchTerm?: (term: string) => void
   isPopoverOpen?: boolean
   setIsPopoverOpen?: (isOpen: boolean) => void
-  setFormattedDateRange?: (dateRange: string) => void
   filteredEmails?: string[]
   selectedEmails?: string[]
   handleSelectAll?: (checked: boolean) => void
@@ -49,7 +47,6 @@ export const Tbody = <T extends BaseRecord>({
   setSearchTerm,
   isPopoverOpen,
   setIsPopoverOpen,
-  setFormattedDateRange,
   filteredEmails,
   selectedEmails,
   handleSelectAll,
@@ -58,7 +55,6 @@ export const Tbody = <T extends BaseRecord>({
   loading
 }: TbodyProps<T>) => {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState<boolean>(false)
-
   const { getHeaderGroups, getRowModel } = useTable<T>({
     columns: visibleColumns,
     data: paginatedData,
@@ -71,7 +67,6 @@ export const Tbody = <T extends BaseRecord>({
     }
   })
   const { crmState, crmDispatch } = useCRM()
-  const { dateRange } = crmState.datePicker
 
   if (crmState.exportData) {
     crmDispatch({
@@ -109,17 +104,6 @@ export const Tbody = <T extends BaseRecord>({
 
     saveAs(blob, 'table_data.csv')
   }
-
-  useEffect(() => {
-    let selectedRange = ''
-
-    if (dateRange?.[0]?.startDate && dateRange?.[0]?.endDate) {
-      selectedRange = `${moment(dateRange[0]?.startDate).format('MM/DD/YYYY hh:mm A')} - 
-        ${moment(dateRange[0]?.endDate).format('MM/DD/YYYY hh:mm A')}`
-    }
-
-    setFormattedDateRange?.(selectedRange)
-  }, [dateRange])
 
   return (
     <table className='w-full border-collapse text-left'>
@@ -232,12 +216,7 @@ export const Tbody = <T extends BaseRecord>({
                           />
                         </div>
                         {isDatePickerOpen && (
-                          <div 
-                            onMouseLeave={() => {
-                                setIsDatePickerOpen(!isDatePickerOpen)
-                            }}
-                            className='absolute top-5 z-[100] -translate-x-[80%] transform'
-                          >
+                          <div className='absolute top-5 z-[100] -translate-x-[80%] transform'>
                             <CalendarWithTime />
                           </div>
                         )}

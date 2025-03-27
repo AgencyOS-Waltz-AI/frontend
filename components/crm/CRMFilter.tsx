@@ -63,17 +63,13 @@ export function CRMFilter({ title }: CrmFilterProps) {
   }
 
   useEffect(() => {
-    if (dateRange?.[0]?.startDate && dateRange?.[0]?.endDate) {
+    if (dateRange?.[0]) {
       setFormattedDateRange(
-        `${moment(dateRange[0]?.startDate).format('MM/DD/YYYY hh:mm A')} - 
-         ${moment(dateRange[0]?.endDate).format('MM/DD/YYYY hh:mm A')}`
+        `${moment(dateRange[0]?.startDate).format('MM/DD/YYYY hh:mm A')} - ${moment(dateRange[0]?.endDate).format('MM/DD/YYYY hh:mm A')}`
       )
-    } else {
-      setFormattedDateRange('Select Date Range') // Handle empty case
     }
   }, [dateRange])
 
-  // console.log(crmState?.crm_columns_selected, 'crmState?.crm_columns_selected')
   return (
     <>
       <div className='flex items-start justify-between pb-2 pt-4'>
@@ -87,57 +83,57 @@ export function CRMFilter({ title }: CrmFilterProps) {
             filteredFields={
               title === 'Campaigns'
                 ? [
-                    {
-                      name: 'Campaign Name',
-                      key: 'campaignName'
-                    },
-                    {
-                      name: 'Tag Name',
-                      key: 'tagName'
-                    },
-                    {
-                      name: 'Status',
-                      key: 'status'
-                    },
-                    {
-                      name: 'Start date',
-                      key: 'startDate'
-                    },
-                    {
-                      name: 'Number of emails sending',
-                      key: 'numberOfEmailsWhenSending'
-                    },
-                    {
-                      name: 'Number of emails opened',
-                      key: 'numberOfEmailsOpened'
-                    }
-                  ]
+                  {
+                    name: 'Campaign Name',
+                    key: 'campaignName'
+                  },
+                  {
+                    name: 'Tag Name',
+                    key: 'tagName'
+                  },
+                  {
+                    name: 'Status',
+                    key: 'status'
+                  },
+                  {
+                    name: 'Start date',
+                    key: 'startDate'
+                  },
+                  {
+                    name: 'Number of emails sending',
+                    key: 'numberOfEmailsWhenSending'
+                  },
+                  {
+                    name: 'Number of emails opened',
+                    key: 'numberOfEmailsOpened'
+                  },
+                ]
                 : [
-                    {
-                      name: 'First Name',
-                      key: 'firstName'
-                    },
-                    {
-                      name: 'Last Name',
-                      key: 'lastName'
-                    },
-                    {
-                      name: 'Email',
-                      key: 'userEmail'
-                    },
-                    {
-                      name: 'Phone',
-                      key: 'phoneNumber'
-                    },
-                    {
-                      name: 'Name',
-                      key: 'name'
-                    },
-                    {
-                      name: 'Type',
-                      key: 'typeOf'
-                    }
-                  ]
+                  {
+                    name: 'First Name',
+                    key: 'firstName'
+                  },
+                  {
+                    name: 'Last Name',
+                    key: 'lastName'
+                  },
+                  {
+                    name: 'Email',
+                    key: 'userEmail'
+                  },
+                  {
+                    name: 'Phone',
+                    key: 'phoneNumber'
+                  },
+                  {
+                    name: 'Name',
+                    key: 'name'
+                  },
+                  {
+                    name: 'Type',
+                    key: 'typeOf'
+                  },
+                ]
             }
             filterElement={
               <button className='flex h-[40px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#4169E1]/90'>
@@ -249,67 +245,68 @@ export function CRMFilter({ title }: CrmFilterProps) {
       </div>
       {crmState?.crm_columns_selected?.length > 0 && (
         <div
-          className={`${crmState?.crm_columns_selected?.length >= 2 ? 'flex items-baseline space-x-4 lg:hidden' : 'flex items-center space-x-4'}`}
+          className={`${crmState?.crm_columns_selected?.length >= 2 ? 'flex items-baseline space-x-4  lg:hidden' : 'flex items-center space-x-4'}`}
         >
           {/* <div
               className={`${crmState.crm_columns_selected.length > 1 ? 'grid grid-cols-2 gap-2' : ''}`}
             > */}
           <div className='flex flex-wrap gap-2'>
-            {crmState?.crm_columns_selected?.length > 2
-              ? crmState.crm_columns_selected?.map((item, index) => (
-                  <div
-                    key={index}
-                    className='flex items-center justify-between rounded-md bg-[#EAF0FF] px-2 py-2 text-sm'
-                  >
-                    <div>
-                      {' '}
-                      {item?.column} :{' '}
-                      <span className='text-[#3762D0]'>{item?.value}</span>
-                    </div>
+            {crmState?.crm_columns_selected?.length > 2 ?
+            crmState.crm_columns_selected?.map((item, index) => (
+              <div
+                key={index}
+                className='flex items-center justify-between rounded-md bg-[#EAF0FF] px-2 py-2 text-sm'
+              >
+                <div>
+                  {' '}
+                  {item?.column} :{' '}
+                  <span className='text-[#3762D0]'>{item?.value}</span>
+                </div>
 
-                    <div
-                      onClick={() =>
-                        handleRemoveKeywordFilter(item.key, item.column)
-                      }
-                      className='cursor-pointer text-blue-500'
-                    >
-                      <X size={20} />
-                    </div>
-                  </div>
-                ))
-              : crmState.crm_columns_selected
-                  .slice(2, 0)
-                  ?.map((item, index) => (
-                    <div
-                      key={index}
-                      className='flex items-center justify-between rounded-md bg-[#EAF0FF] px-2 py-2 text-sm'
-                    >
-                      <div>
-                        {' '}
-                        {item?.column} :{' '}
-                        <span className='text-[#3762D0]'>{item?.value}</span>
-                      </div>
+                <div
+                  onClick={() =>
+                    handleRemoveKeywordFilter(item.key, item.column)
+                  }
+                  className='cursor-pointer text-blue-500'
+                >
+                  <X size={20} />
+                </div>
+              </div>
+            )):
+            crmState.crm_columns_selected.slice(2, 0)?.map((item, index) => (
+              <div
+                key={index}
+                className='flex items-center justify-between rounded-md bg-[#EAF0FF] px-2 py-2 text-sm'
+              >
+                <div>
+                  {' '}
+                  {item?.column} :{' '}
+                  <span className='text-[#3762D0]'>{item?.value}</span>
+                </div>
 
-                      <div
-                        onClick={() =>
-                          handleRemoveKeywordFilter(item.key, item.column)
-                        }
-                        className='cursor-pointer text-blue-500'
-                      >
-                        <X size={20} />
-                      </div>
-                    </div>
-                  ))}
+                <div
+                  onClick={() =>
+                    handleRemoveKeywordFilter(item.key, item.column)
+                  }
+                  className='cursor-pointer text-blue-500'
+                >
+                  <X size={20} />
+                </div>
+              </div>
+            ))
+          }
           </div>
-          {crmState?.crm_columns_selected?.length >= 2 && (
+         {
+          crmState?.crm_columns_selected?.length >= 2 && (
             <div
               onClick={handleRemoveAllKeyword}
-              className='flex cursor-pointer items-center space-x-1 whitespace-nowrap text-sm text-[#646363]'
+              className='flex cursor-pointer whitespace-nowrap items-center space-x-1 text-sm text-[#646363]'
             >
               <Trash2 size={18} />
               <div>Clear All</div>
             </div>
-          )}
+          )
+         } 
         </div>
       )}
     </>
