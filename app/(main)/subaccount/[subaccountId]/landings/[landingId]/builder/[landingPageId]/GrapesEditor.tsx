@@ -2811,7 +2811,8 @@ export default function GrapesEditor({
                           (hasAllocatedDomain
                             ? allocatedDomain || domainInput.value
                             : domainInput.value || placeholderText
-                          ).replace('.waltz-ai.com', '') + '.waltz-ai.com'
+                          // ).replace('.waltz-ai.com', '') + '.waltz-ai.com'  // Replace to wz.tc
+                            ).replace(`.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`, '') + `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
 
                         if (!pageName && !websiteURL) {
                           toast({
@@ -3169,10 +3170,14 @@ export default function GrapesEditor({
                     publishBtn?.addEventListener('click', () => {
                       const isCustomDomain = domainInput.value === userDomain
                       const subdomain = isCustomDomain
-                        ? domainInput.value.replace('.waltz-ai.com', '')
-                        : domainInput.value.endsWith('.waltz-ai.com')
-                          ? domainInput.value.replace('.waltz-ai.com', '')
-                          : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
+                        // ? domainInput.value.replace('.waltz-ai.com', '')
+                        // : domainInput.value.endsWith('.waltz-ai.com')
+                        //   ? domainInput.value.replace('.waltz-ai.com', '')
+                        //   : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
+                        ? domainInput.value.replace(`.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`, '')
+                        : domainInput.value.endsWith(`.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`)
+                          ? domainInput.value.replace(`.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`, '')
+                          : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace(`.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`, '')}`
 
                       publishBtn.disabled = true
                       viewStagingBtn.disabled = true
@@ -3246,7 +3251,7 @@ export default function GrapesEditor({
                                       ? allocatedDomain || domainInput.value
                                       : domainInput.value || placeholderText
                                     ).replace('.waltz-ai.com', '') +
-                                    '.waltz-ai.com'
+                                    '.waltz-ai.com' ///CHANGE
                                   if (subPath) {
                                     ;(async () => {
                                       await saveCustomPage(
@@ -5410,7 +5415,8 @@ export default function GrapesEditor({
               const fetchProducts = async () => {
                 try {
                   const response = await fetch(
-                    `https://api-dev.waltz-ai.com/nd/landing-page/whoopgo-products`
+                    // `https://api-dev.waltz-ai.com/nd/landing-page/whoopgo-products` // NEXT_PUBLIC_BACKEND_API_URL=https://api-dev.waltz-ai.com/nd
+                    `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/landing-page/whoopgo-products`
                   )
                   const products = await response.json()
                   cachedProducts = products
