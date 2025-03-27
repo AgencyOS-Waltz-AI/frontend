@@ -105,6 +105,19 @@ const data = (() => {
                     <Button
                       onClick={() => {
                         crmDispatch({
+                          type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+                          payload: {
+                            campaignIncludedTags: []
+                          }
+                        })
+                        crmDispatch({
+                          type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+                          payload: {
+                            campaignExcludedTags: []
+                          }
+                        })
+                        localStorage.setItem('massEmail', 'false')
+                        crmDispatch({
                           type: 'SET_IS_COMPAIGN_CREATE_MODAL',
                           payload: true
                         })

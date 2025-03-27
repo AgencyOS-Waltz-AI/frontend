@@ -103,14 +103,14 @@ export function CRMFilter({ title }: CrmFilterProps) {
                       name: 'Start date',
                       key: 'startDate'
                     },
-                    {
-                      name: 'Number of emails sending',
-                      key: 'numberOfEmailsWhenSending'
-                    },
-                    {
-                      name: 'Number of emails opened',
-                      key: 'numberOfEmailsOpened'
-                    }
+                    // {
+                    //   name: 'Number of emails sending',
+                    //   key: 'numberOfEmailsWhenSending'
+                    // },
+                    // {
+                    //   name: 'Number of emails opened',
+                    //   key: 'numberOfEmailsOpened'
+                    // }
                   ]
                 : [
                     {

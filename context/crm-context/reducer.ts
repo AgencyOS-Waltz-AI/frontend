@@ -43,7 +43,7 @@ export const initialCRMState: CRMState = {
   isShowingCampaignRenameModal: false,
   isShowingTemplateDeleteModal: false,
   isShowingTemplateRenameModal: false,
-  tempStoreRename:''
+  tempStoreRename: ''
 }
 
 export function crmReducer(state: CRMState, action: CRMAction): CRMState {
@@ -219,16 +219,20 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
       }
     }
     case 'SET_CAMPAIGN_INCLUDED_TAGS': {
-      return {
+      const newState = {
         ...state,
         campaignIncludedTags: action.payload.campaignIncludedTags || []
       }
+      localStorage.setItem('crmState', JSON.stringify(newState))
+      return newState
     }
     case 'SET_CAMPAIGN_EXCLUDED_TAGS': {
-      return {
+      const newState = {
         ...state,
         campaignExcludedTags: action.payload.campaignExcludedTags || []
       }
+      localStorage.setItem('crmState', JSON.stringify(newState))
+      return newState
     }
     case 'SET_TAGS_LIST': {
       return {

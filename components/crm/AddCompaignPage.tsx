@@ -4,24 +4,26 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import Button from '@/components/ui/Button'
 import Link from 'next/link'
-import { CloudUpload, PenLine, X } from 'lucide-react'
+import { CloudUpload, Loader, PenLine, X } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { exportEmailHtml } from '@/utils/utils'
+import { exportEmailHtml, getLocalStorage } from '@/utils/utils'
 import { EmailCampaignData } from '@/utils/interfaces'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   templateDetail?: any
-  edit?: boolean
+  edit?: boolean,
+  campaignStartModal?: boolean
 }
 
 export function AddCompaignPage({
   onSubmit,
   edit,
-  templateDetail
+  templateDetail,
+  campaignStartModal
 }: AddCompaignFormDataProps) {
   const {
     register,
@@ -35,8 +37,8 @@ export function AddCompaignPage({
     defaultValues: {
       send_to_emails:
         templateDetail?.targetAudience?.emails ||
-        (localStorage.getItem('selectedEmails') !== null
-          ? JSON.parse(localStorage.getItem('selectedEmails')!)
+        (getLocalStorage('selectedEmails') !== null
+          ? JSON.parse(getLocalStorage('selectedEmails')!)
           : []) ||
         [],
       dont_send_to_emails: templateDetail?.targetAudience?.exclude_emails || [],
@@ -79,8 +81,8 @@ export function AddCompaignPage({
 
   const [sendToEmails, setSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.emails ||
-      (localStorage.getItem('selectedEmails') !== null
-        ? JSON.parse(localStorage.getItem('selectedEmails')!)
+      (getLocalStorage('selectedEmails') !== null
+        ? JSON.parse(getLocalStorage('selectedEmails')!)
         : []) ||
       []
   )
@@ -247,7 +249,7 @@ export function AddCompaignPage({
 
       <hr className='border-0.5 my-4 border-gray-200' />
 
-      <div className='grid gap-4 lg:grid-cols-1 lg:gap-[50px]'>
+      <div className='grid gap-4 lg:grid-cols-2 lg:gap-[50px]'>
         <form
           onSubmit={handleSubmit(handleFormSubmit)}
           className='max-w-2xl space-y-6'
@@ -586,9 +588,10 @@ export function AddCompaignPage({
           <div className='flex justify-start gap-3 pt-4'>
             <Button
               type='submit'
-              className='rounded-[48px] bg-[#2E6CFF] px-4 py-2.5 text-[15px] font-medium text-white hover:bg-[#2E6CFF]/90'
+              
+              className='rounded-[48px] flex items-center justify-center min-w-40 bg-[#2E6CFF] px-4 py-2.5 text-[15px] font-medium text-white hover:bg-[#2E6CFF]/90'
             >
-              {edit ? 'Update' : 'Start Campaign'}
+              {!campaignStartModal ? edit ? 'Update' : 'Start Campaign' : <Loader className='animate-spin' /> }
             </Button>
           </div>
         </form>

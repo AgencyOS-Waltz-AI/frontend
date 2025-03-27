@@ -54,7 +54,7 @@ const makeApiRequest = async (
         throw new Error(`Unsupported method: ${method}`)
     }
 
-    return { status: response.status, ...response.data }
+    return response.data
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error(`Error fetching data: ${error.message}`)
@@ -450,6 +450,49 @@ export const getSingleEmailCampaign = async ({
   }
 }
 
+export const getSingleEmailCampaignStats = async ({
+  filter_field,
+  filter_type,
+  search,
+  start_date,
+  end_date,
+  campaign_id
+}: {
+  filter_field?: string[]
+  filter_type?: string
+  search?: string[]
+  start_date?: string
+  end_date?: string
+  campaign_id: string | number
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+}): Promise<any | null> => {
+  // Create query params dynamically
+  const params = new URLSearchParams()
+
+  console.log(filter_field, filter_type, search, start_date, end_date)
+
+  // Append multiple filter fields separately
+  if (filter_field && filter_field.length > 0) {
+    filter_field.forEach(field => params.append('filter_field', field)) // ✅ Changed to separate params
+  }
+
+  if (filter_type) params.append('filter_type', filter_type)
+
+  if (search && search.length > 0) {
+    search.forEach(term => params.append('search', term)) // ✅ Supports multiple search terms
+  }
+
+  if (start_date) params.append('start_date', start_date)
+  if (end_date) params.append('end_date', end_date)
+
+  const queryString = params.toString() ? `?${params.toString()}` : ''
+
+  return makeApiRequest(
+    `https://api-dev.waltz-ai.com/py/campaign-and-template/campaign-stats/${campaign_id}${queryString}`,
+    {},
+    'get'
+  )
+}
 export const getFormLeadsStats = async ({
   agency_user_id,
   filter_field,

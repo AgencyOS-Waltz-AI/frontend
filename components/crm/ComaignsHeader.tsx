@@ -42,6 +42,19 @@ export function CampaignsHeader() {
         <Button
           onClick={() => {
             clearSelectedEmails()
+            localStorage.setItem('massEmail', 'false')
+            crmDispatch({
+              type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+              payload: {
+                campaignIncludedTags: []
+              }
+            })
+            crmDispatch({
+              type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+              payload: {
+                campaignExcludedTags: []
+              }
+            })
             crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
           }}
           className='flex h-[40px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'

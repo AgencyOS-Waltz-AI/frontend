@@ -38,5 +38,6 @@ export interface EmailCampaignData {
     content: JSON | null | object | string
     variables: JSON | null | object | string
     contentHtml: JSON | null | object | string
+    isSentAll?: boolean
   }
   

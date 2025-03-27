@@ -43,6 +43,19 @@ export function ContactProfileDetailPage({
               'selectedEmails',
               JSON.stringify([leadData?.userEmail])
             )
+            crmDispatch({
+              type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+              payload: {
+                campaignIncludedTags: []
+              }
+            })
+            crmDispatch({
+              type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+              payload: {
+                campaignExcludedTags: []
+              }
+            })
+            localStorage.setItem('massEmail', 'false')
             crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
           }}
           className='flex items-center gap-2 rounded-full bg-[#2E6CFF] px-4 text-white hover:bg-[#4169E1]/90'
@@ -183,12 +196,13 @@ export function ContactProfileDetailPage({
 
       {crmState.isCompaignCreateModal && (
         <ModalCreateEmailCampaign
-          onClose={() =>
+          onClose={() => {
+            localStorage.setItem('massEmail', 'false')
             crmDispatch({
               type: 'SET_IS_COMPAIGN_CREATE_MODAL',
               payload: false
             })
-          }
+          }}
         />
       )}
     </div>

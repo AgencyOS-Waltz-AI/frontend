@@ -10,8 +10,6 @@ import {
 } from '@/components/ui/tooltip'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
-import { getFormLeadsStats } from '@/lib/crm-services'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 
 interface MetricCardProps {
   title: string
@@ -64,16 +62,12 @@ const MetricCard = ({
     </div>
   </div>
 )
-
-export function CRMMetrics() {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function CRMMetrics({stats}: any) {
   const { crmState } = useCRM()
 
   const [formattedDateRange, setFormattedDateRange] = useState<string>('')
-  const [stats, setStats] = useState({
-    totalLeads: 0,
-    convertedLeads: '0%',
-    completedNotConvertedLeads: '0%'
-  })
+
   useEffect(() => {
     if (crmState?.datePicker.dateRange[0]) {
       const startDate = moment(
@@ -86,27 +80,6 @@ export function CRMMetrics() {
     }
   }, [crmState?.datePicker.dateRange])
 
-  useEffect(() => {
-    const onGetStats = async () => {
-      const currentUser = await getAgencyUser()
-      const response = await getFormLeadsStats({
-        agency_user_id: currentUser?.agencyUserId?.id || '',
-        start_date: moment(
-          crmState?.datePicker?.dateRange[0]?.startDate
-        ).format('YYYY-MM-DDTHH:mm:ss'),
-        end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
-          'YYYY-MM-DDTHH:mm:ss'
-        ),
-        filter_field: crmState?.crm_columns_selected.map(item => item.key),
-        filter_type: crmState?.crm_columns_selected[0]?.filter?.toLowerCase(),
-        search: crmState?.crm_columns_selected.map(item => item.value)
-      })
-      if (response) {
-        setStats(response)
-      }
-    }
-    onGetStats()
-  }, [crmState?.datePicker.dateRange, crmState?.crm_columns_selected?.length])
 
   const conversionRate = stats?.convertedLeads || 1
   const completedNotConvertedRate = stats?.completedNotConvertedLeads || 1

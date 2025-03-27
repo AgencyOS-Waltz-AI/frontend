@@ -23,12 +23,14 @@ export default function TemplatesOverview({ params }: any) {
   const [templateDetail, setTemplateDetail] = React.useState<TemplateDetail>({
     content: null,
     variables: null,
-    contentHtml: null
+    contentHtml: null,
+    isSentAll: false
   })
   const [isCampaginLoaded, setIsCampaginLoaded] = React.useState(false)
   React.useEffect(() => {
     onGetCampaignDetail()
   }, [])
+  const [isCampaignStartModal, setIsCampaignStartModal] = React.useState(false)
 
   const onGetCampaignDetail = async () => {
     try {
@@ -99,7 +101,7 @@ export default function TemplatesOverview({ params }: any) {
         })
         return
       }
-
+      setIsCampaignStartModal(true)
       const currentUser = await getAgencyUser()
       formData = {
         name: formData?.name || 'Test Campaign',
@@ -112,7 +114,7 @@ export default function TemplatesOverview({ params }: any) {
         contentHtml: templateDetail?.contentHtml || {},
         scheduled: formData?.scheduled === 'send-now' ? false : true,
         scheduledAt: formData.scheduledAt || new Date().toISOString(),
-        isSentAll: true,
+        isSentAll: templateDetail?.isSentAll || false,
         status: formData.scheduled !== 'send-now' ? 'IN_PROGRESS' : 'SENT',
         numberOfEmailsOpened: 0,
         numberOfLeadsCame: 0,
@@ -129,7 +131,7 @@ export default function TemplatesOverview({ params }: any) {
         emailCampaignTagId: crmState?.campaignIncludedTags?.[0]?.id,
         startDate: formData.startDate || new Date().toISOString(),
         trackClick: formData.trackClick || false,
-        trackOpen: formData.trackOpens || false,
+        trackOpen: formData.trackOpen || false,
         agencyUserId: currentUser?.agencyUserId?.id,
         template_id: params.templateId
       }
@@ -138,6 +140,7 @@ export default function TemplatesOverview({ params }: any) {
         campaign_id: params.campaignid,
         formData: formData
       })
+      setIsCampaignStartModal(false)
       if (response) {
         toast({
           title: 'Success',
@@ -145,16 +148,30 @@ export default function TemplatesOverview({ params }: any) {
           duration: 4000,
           className: 'border-green-500'
         })
+        crmDispatch({
+          type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+          payload: {
+            campaignIncludedTags: []
+          }
+        })
+        crmDispatch({
+          type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+          payload: {
+            campaignExcludedTags: []
+          }
+        })
         navigate.push(`/crm/email-campaigns`)
       }
 
       console.log('formData', formData)
+      
     } catch (error) {
       console.error('Error adding contact:', {
         error,
         formData,
         timestamp: new Date().toISOString()
       })
+      setIsCampaignStartModal(false)
     }
   }
 
@@ -169,6 +186,7 @@ export default function TemplatesOverview({ params }: any) {
           templateDetail={templateDetail}
           onSubmit={handleCompaign}
           edit={true}
+          campaignStartModal={isCampaignStartModal}
         />
       )}
 

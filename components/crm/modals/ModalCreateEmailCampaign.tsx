@@ -18,12 +18,14 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
 
   const handleNavigate = () => {
     onClose()
+    localStorage.setItem('templateContent','')
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: false })
     router.push('/crm/email-campaigns/templates')
   }
 
   const handleNavigateFromAI = () => {
     onClose()
+    localStorage.setItem('templateContent','')
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: true })
     router.push('/crm/builder')
   }

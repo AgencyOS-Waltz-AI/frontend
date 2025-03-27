@@ -30,6 +30,7 @@ export default function TemplatesOverview({ params }: any) {
     variables: null,
     contentHtml: null
   })
+  const [isCampaignStartModal, setIsCampaignStartModal] = React.useState(false)
   React.useEffect(() => {
     onGetTemplateDetail()
     onGetTagsList()
@@ -80,7 +81,7 @@ export default function TemplatesOverview({ params }: any) {
     setHtml(html)
     setTemplateDetail(response)
   }
-
+  // console.log(localStorage.getItem('massEmail'),"massEmail")
   const handleCompaign = async (formData: EmailCampaignData) => {
     try {
       if (formData?.name === '') {
@@ -101,7 +102,7 @@ export default function TemplatesOverview({ params }: any) {
         })
         return
       }
-
+      setIsCampaignStartModal(true)
       const currentUser = await getAgencyUser()
       const content =
         templateDetail?.content === 'string'
@@ -118,17 +119,15 @@ export default function TemplatesOverview({ params }: any) {
         contentHtml: {
           html:
             content?.html && content?.css
-              ? 
-                  exportEmailHtml(
-                    JSON.parse(content?.html),
-                    JSON.parse(content?.css)
-                  )
-                
+              ? exportEmailHtml(
+                  JSON.parse(content?.html),
+                  JSON.parse(content?.css)
+                )
               : {}
         },
         scheduled: formData?.scheduled === 'send-now' ? false : true,
         scheduledAt: formData.scheduledAt || new Date().toISOString(),
-        isSentAll: true,
+        isSentAll: localStorage.getItem('massEmail') === 'true' ? true : false,
         status: formData.scheduled !== 'send-now' ? 'IN_PROGRESS' : 'SENT',
         numberOfEmailsOpened: 0,
         numberOfLeadsCame: 0,
@@ -151,9 +150,11 @@ export default function TemplatesOverview({ params }: any) {
       }
 
       setFormData(formData)
+      setIsCampaignStartModal(false)
       crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: true })
       console.log('formData', formData)
     } catch (error) {
+      setIsCampaignStartModal(false)
       console.error('Error adding contact:', {
         error,
         formData,
@@ -169,6 +170,19 @@ export default function TemplatesOverview({ params }: any) {
         crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
         crmDispatch({ type: 'SET_SUCCESS_COMPAIGN_MODAL', payload: true })
         clearSelectedEmails()
+        localStorage.setItem('massEmail', 'false')
+        crmDispatch({
+          type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+          payload: {
+            campaignIncludedTags: []
+          }
+        })
+        crmDispatch({
+          type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+          payload: {
+            campaignExcludedTags: []
+          }
+        })
       }
     } catch (error) {
       crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
@@ -228,12 +242,14 @@ export default function TemplatesOverview({ params }: any) {
           <Button
             variant={'cta'}
             size={'cta'}
-            onClick={() => {
-              crmDispatch({
-                type: 'SET_DETAIL_COMPAIGN_SCREEN',
-                payload: false
-              })
+            onClick={async () => {
               navigate.push('/crm/email-campaigns')
+              setTimeout(() => {
+                crmDispatch({
+                  type: 'SET_DETAIL_COMPAIGN_SCREEN',
+                  payload: false
+                })
+              }, 2000)
             }}
             className='mt-6 bg-[#2E6CFF] py-3 text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
           >
@@ -258,6 +274,7 @@ export default function TemplatesOverview({ params }: any) {
       <AddCompaignPage
         templateDetail={templateDetail}
         onSubmit={handleCompaign}
+        campaignStartModal={isCampaignStartModal}
       />
       {crmState.isShowingCampaignTagModal && (
         <ModalCompaignSelectedTags
@@ -292,11 +309,22 @@ export default function TemplatesOverview({ params }: any) {
       {crmState.isSuccessCompaignModal && (
         <ModalSuccessCompaign
           onClose={() => {
-            crmDispatch({ type: 'SET_SUCCESS_COMPAIGN_MODAL', payload: false })
+            navigate.push('/crm/email-campaigns')
+            setTimeout(() => {
+              crmDispatch({
+                type: 'SET_SUCCESS_COMPAIGN_MODAL',
+                payload: false
+              })
+            }, 2000)
           }}
           handleSubmit={() => {
-            crmDispatch({ type: 'SET_SUCCESS_COMPAIGN_MODAL', payload: false })
-            navigate.push('/crm/main')
+            navigate.push('/crm/email-campaigns')
+            setTimeout(() => {
+              crmDispatch({
+                type: 'SET_SUCCESS_COMPAIGN_MODAL',
+                payload: false
+              })
+            }, 2000)
           }}
         />
       )}

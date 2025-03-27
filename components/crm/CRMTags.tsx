@@ -14,26 +14,8 @@ interface TagRowProps {
   onSendEmail: () => void
 }
 
-const TagRow = ({ count, tag, onSendEmail }: TagRowProps) => (
-  <div className='flex items-center justify-between py-3'>
-    <div className='flex items-center gap-4'>
-      <span className='text-2xl font-medium'>{count}</span>
-      <span className='cursor-pointer rounded-xl bg-[#F6F6F6] px-3 py-0.5 text-sm font-medium text-blue-500 hover:underline'>
-        {tag}
-      </span>
-    </div>
-    <Button
-      variant='ghost'
-      onClick={onSendEmail}
-      className='flex items-center gap-2 text-gray-500 hover:bg-transparent'
-    >
-      <Send className='h-5 w-5' />
-      Send Email
-    </Button>
-  </div>
-)
-
-export function CRMTags() {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function CRMTags({ tagStats }: any) {
   const navigate = useRouter()
   const { crmState, crmDispatch } = useCRM()
   const [formattedDateRange, setFormattedDateRange] = useState('')
@@ -50,6 +32,25 @@ export function CRMTags() {
       setFormattedDateRange(`${startDate} - ${endDate}`)
     }
   }, [crmState?.datePicker.dateRange])
+
+  const TagRow = ({ count, tag, onSendEmail }: TagRowProps) => (
+    <div className='flex items-center justify-between py-3'>
+      <div className='flex items-center gap-4'>
+        <span className='text-2xl font-medium'>{count}</span>
+        <span className='cursor-pointer rounded-xl bg-[#F6F6F6] px-3 py-0.5 text-sm font-medium text-blue-500 hover:underline'>
+          {tag}
+        </span>
+      </div>
+      <Button
+        variant='ghost'
+        onClick={onSendEmail}
+        className='flex items-center gap-2 text-gray-500 hover:bg-transparent'
+      >
+        <Send className='h-5 w-5' />
+        Send Email
+      </Button>
+    </div>
+  )
 
   return (
     <div className='mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
@@ -71,12 +72,41 @@ export function CRMTags() {
         </div>
         <hr className='border-gray-200' />
 
-        <div className='p-4'>
+        <div className='p-4 max-h-52 overflow-y-scoll'>
+          {// eslint-disable-next-line @typescript-eslint/no-explicit-any
+          tagStats?.map((tag: any, index: number) => (
+            <TagRow
+              key={index}
+              count={tag?.totalLeads}
+              tag={tag?.tagName}
+              onSendEmail={() => {
+                clearSelectedEmails()
+                crmDispatch({
+                  type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+                  payload: {
+                    campaignIncludedTags: [{ id: '123', name: 'test' }]
+                  }
+                })
+                localStorage.setItem('massEmail', 'false')
+                crmDispatch({
+                  type: 'SET_IS_COMPAIGN_CREATE_MODAL',
+                  payload: true
+                })
+              }}
+            />
+          ))}
           <TagRow
             count='46'
             tag='Influencer'
             onSendEmail={() => {
               clearSelectedEmails()
+              crmDispatch({
+                type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+                payload: {
+                  campaignIncludedTags: [{ id: '123', name: 'test' }]
+                }
+              })
+              localStorage.setItem('massEmail', 'false')
               crmDispatch({
                 type: 'SET_IS_COMPAIGN_CREATE_MODAL',
                 payload: true
@@ -88,6 +118,7 @@ export function CRMTags() {
             tag='2025'
             onSendEmail={() => {
               clearSelectedEmails()
+              localStorage.setItem('massEmail', 'false')
               crmDispatch({
                 type: 'SET_IS_COMPAIGN_CREATE_MODAL',
                 payload: true
@@ -99,6 +130,7 @@ export function CRMTags() {
             tag='New Commers'
             onSendEmail={() => {
               clearSelectedEmails()
+              localStorage.setItem('massEmail', 'false')
               crmDispatch({
                 type: 'SET_IS_COMPAIGN_CREATE_MODAL',
                 payload: true
@@ -157,7 +189,16 @@ export function CRMTags() {
         <p className='mb-3 text-sm text-white/90'>
           Just in one minut you can send your email over all leads
         </p>
-        <Button className='bg-transparent p-0 text-lg text-white underline underline-offset-4 hover:bg-transparent hover:text-white/90'>
+        <Button
+          onClick={() => {
+            localStorage.setItem('massEmail', 'true')
+            crmDispatch({
+              type: 'SET_IS_COMPAIGN_CREATE_MODAL',
+              payload: true
+            })
+          }}
+          className='bg-transparent p-0 text-lg text-white underline underline-offset-4 hover:bg-transparent hover:text-white/90'
+        >
           Send Now
         </Button>
       </div>
