@@ -148,6 +148,7 @@ export class StripeTraits {
         const saveBtn = document.createElement('button')
         saveBtn.textContent = 'Save Keys'
         saveBtn.className = 'save-keys-button'
+        saveBtn.disabled = true // Start with button disabled
         el.appendChild(saveBtn)
 
         // Add CSS style for the save button
@@ -183,6 +184,42 @@ export class StripeTraits {
         `
 
         el.appendChild(style)
+
+        // Function to check if any input has value and enable/disable button
+        const checkInputsAndToggleButton = () => {
+          const inputs = [
+            document.querySelector('input[placeholder="pk_test_..."]'),
+            document.querySelector('input[placeholder="sk_test_..."]'),
+            document.querySelector('input[placeholder="pk_live_..."]'),
+            document.querySelector('input[placeholder="sk_live_..."]')
+          ]
+
+          // Enable button if any input has a value
+          const hasValue = inputs.some(
+            input => input && (input as HTMLInputElement).value.trim() !== ''
+          )
+
+          saveBtn.disabled = !hasValue
+        }
+
+        // Set up event listeners to check inputs when they change
+        setTimeout(() => {
+          const inputs = [
+            document.querySelector('input[placeholder="pk_test_..."]'),
+            document.querySelector('input[placeholder="sk_test_..."]'),
+            document.querySelector('input[placeholder="pk_live_..."]'),
+            document.querySelector('input[placeholder="sk_live_..."]')
+          ]
+
+          inputs.forEach(input => {
+            if (input) {
+              input.addEventListener('input', checkInputsAndToggleButton)
+            }
+          })
+
+          // Initial check in case inputs are prefilled
+          checkInputsAndToggleButton()
+        }, 600)
 
         // Load keys when component is initialized
         setTimeout(async () => {
@@ -232,6 +269,9 @@ export class StripeTraits {
                   ;(input as HTMLInputElement).value = keys.live_private_key
                 }
               }
+
+              // Check if any input has value after loading keys
+              checkInputsAndToggleButton()
             }
           } catch (err) {
             console.error('Error loading keys:', err)
@@ -282,7 +322,8 @@ export class StripeTraits {
             console.error('Error saving keys:', err)
             alert('An error occurred while saving keys')
           } finally {
-            saveBtn.disabled = false
+            // Re-check inputs after saving
+            checkInputsAndToggleButton()
             saveBtn.textContent = 'Save Keys'
           }
         })
@@ -310,6 +351,7 @@ export class StripeTraits {
         const fetchBtn = document.createElement('button')
         fetchBtn.textContent = 'Fetch Product'
         fetchBtn.className = 'fetch-product-button'
+        fetchBtn.disabled = true // Start with button disabled
         el.appendChild(fetchBtn)
 
         // Create a status container
@@ -392,8 +434,37 @@ export class StripeTraits {
 
         el.appendChild(style)
 
+        // Function to check if product ID is valid and enable/disable fetch button
+        const checkProductIdAndToggleButton = () => {
+          const productIdInput = document.querySelector(
+            'input[placeholder="prod_..."]'
+          )
+          fetchBtn.disabled =
+            !productIdInput ||
+            (productIdInput as HTMLInputElement).value.trim() === ''
+        }
+
+        // Set up event listener to check product ID when it changes
+        setTimeout(() => {
+          const productIdInput = document.querySelector(
+            'input[placeholder="prod_..."]'
+          )
+          if (productIdInput) {
+            productIdInput.addEventListener(
+              'input',
+              checkProductIdAndToggleButton
+            )
+          }
+          // Initial check in case product ID is prefilled
+          checkProductIdAndToggleButton() // Ensure the button state is checked initially
+        }, 600)
+
         fetchBtn.addEventListener('click', async () => {
-          fetchBtn.disabled = true
+          const saveBtn = document.querySelector(
+            '.save-keys-button'
+          ) as HTMLButtonElement
+          fetchBtn.disabled = true // Disable fetch button while fetching
+          saveBtn.disabled = true // Disable save button while fetching
           fetchBtn.textContent = 'Fetching...'
           statusContainer.innerHTML = ''
 
@@ -463,10 +534,8 @@ export class StripeTraits {
               if (product.paymentLink) {
                 // Set href attribute for the button
                 component.addAttributes({
-                  'data-payment-link': product.paymentLink,
-                //   'onclick': `window.open('${product.paymentLink}', '_blank')`
+                  'data-payment-link': product.paymentLink
                 })
-
               }
 
               // Show product details
@@ -525,7 +594,8 @@ export class StripeTraits {
             statusContainer.innerHTML =
               '<div style="color: #ff6b6b;">An error occurred while fetching product</div>'
           } finally {
-            fetchBtn.disabled = false
+            fetchBtn.disabled = false // Re-enable fetch button
+            saveBtn.disabled = false // Re-enable save button
             fetchBtn.textContent = 'Fetch Product'
           }
         })
