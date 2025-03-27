@@ -22,3 +22,7 @@ export const exportEmailHtml = (
       </html>
     `
 }
+
+export const clearSelectedEmails = () => {
+  localStorage.removeItem('selectedEmails')
+}

@@ -70,74 +70,74 @@ export function CRMMetrics() {
 
   const [formattedDateRange, setFormattedDateRange] = useState<string>('')
   const [stats, setStats] = useState({
-    "totalLeads": 0,
-    "convertedLeads": 0,
-    "completedNotConvertedLeads": 0
+    totalLeads: 0,
+    convertedLeads: '0%',
+    completedNotConvertedLeads: '0%'
   })
   useEffect(() => {
     if (crmState?.datePicker.dateRange[0]) {
-      const startDate = moment(crmState?.datePicker?.dateRange[0]?.startDate).format('DD MMM HH:mm')
-      const endDate = moment(crmState?.datePicker?.dateRange[0]?.endDate).format('DD MMM HH:mm')
+      const startDate = moment(
+        crmState?.datePicker?.dateRange[0]?.startDate
+      ).format('DD MMM HH:mm')
+      const endDate = moment(
+        crmState?.datePicker?.dateRange[0]?.endDate
+      ).format('DD MMM HH:mm')
       setFormattedDateRange(`${startDate} - ${endDate}`)
     }
   }, [crmState?.datePicker.dateRange])
 
   useEffect(() => {
-
     const onGetStats = async () => {
-
-    const currentUser = await getAgencyUser()
-    const response = await getFormLeadsStats({
-      agency_user_id: currentUser?.agencyUserId?.id || '',
-      start_date:moment(crmState?.datePicker?.dateRange[0]?.startDate).format("YYYY-MM-DDTHH:mm:ss"),
-      end_date:moment(crmState?.datePicker?.dateRange[0]?.endDate).format("YYYY-MM-DDTHH:mm:ss"),
-      filter_field:crmState?.crm_columns_selected.map((item)=>item.key),
-      filter_type:crmState?.crm_columns_selected[0]?.filter?.toLowerCase(),
-      search:crmState?.crm_columns_selected.map((item)=>item.value)
-    })
-    if(response)
-      {
+      const currentUser = await getAgencyUser()
+      const response = await getFormLeadsStats({
+        agency_user_id: currentUser?.agencyUserId?.id || '',
+        start_date: moment(
+          crmState?.datePicker?.dateRange[0]?.startDate
+        ).format('YYYY-MM-DDTHH:mm:ss'),
+        end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
+          'YYYY-MM-DDTHH:mm:ss'
+        ),
+        filter_field: crmState?.crm_columns_selected.map(item => item.key),
+        filter_type: crmState?.crm_columns_selected[0]?.filter?.toLowerCase(),
+        search: crmState?.crm_columns_selected.map(item => item.value)
+      })
+      if (response) {
         setStats(response)
-      }    
-  }
-  onGetStats()
-  }, [crmState?.datePicker.dateRange,crmState?.crm_columns_selected?.length])
+      }
+    }
+    onGetStats()
+  }, [crmState?.datePicker.dateRange, crmState?.crm_columns_selected?.length])
 
-  const totalLeads = stats?.totalLeads || 1; 
-  const conversionRate = ((stats?.convertedLeads / totalLeads) * 100).toFixed(2);
-  const completedNotConvertedRate = (
-    (stats.completedNotConvertedLeads / totalLeads) *
-    100
-  ).toFixed(2);
-  
+  const conversionRate = stats?.convertedLeads || 1
+  const completedNotConvertedRate = stats?.completedNotConvertedLeads || 1
   return (
     <div className='grid grid-cols-1 gap-4 border-b pb-4 md:grid-cols-2 lg:grid-cols-4'>
       <MetricCard
-        title="Total Leads"
+        title='Total Leads'
         value={stats.totalLeads}
         dateRange={formattedDateRange}
-        percentage={`${conversionRate}%`}
+        percentage={`${conversionRate}`}
         isPositive={true}
-        bgColor="bg-[#EAF0FF]"
-        tooltipText="Incoming Leads"
+        bgColor='bg-[#EAF0FF]'
+        tooltipText='Incoming Leads'
       />
 
       <MetricCard
-        title="Conversions"
-        value={`${conversionRate}%`}
+        title='Conversions'
+        value={`${conversionRate}`}
         dateRange={formattedDateRange}
-        bgColor="bg-[#EEF7E8]"
-        tooltipText="Completed Leads"
+        bgColor='bg-[#EEF7E8]'
+        tooltipText='Completed Leads'
       />
 
       <MetricCard
-        title="Completed, No Conversions"
-        value={`${completedNotConvertedRate}%`}
+        title='Completed, No Conversions'
+        value={`${completedNotConvertedRate}`}
         dateRange={formattedDateRange}
-        percentage={`${completedNotConvertedRate}%`}
+        percentage={`${completedNotConvertedRate}`}
         isPositive={false}
-        bgColor="bg-[#F5EEFF]"
-        tooltipText="Completed Purchase"
+        bgColor='bg-[#F5EEFF]'
+        tooltipText='Completed Purchase'
       />
 
       <div className='rounded-lg bg-[#FEF3E6] p-4'>

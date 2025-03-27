@@ -15,7 +15,7 @@ import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import ModalCompaignSelectedTags from '@/components/crm/modals/ModalCampaignSelectTags'
 import { Tag } from '@/context/crm-context/types'
 import moment from 'moment'
-import { exportEmailHtml } from '@/utils/utils'
+import { clearSelectedEmails, exportEmailHtml } from '@/utils/utils'
 import { toast } from '@/hooks/use-toast'
 import { EmailCampaignData, TemplateDetail } from '@/utils/interfaces'
 
@@ -168,6 +168,7 @@ export default function TemplatesOverview({ params }: any) {
       if (response) {
         crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
         crmDispatch({ type: 'SET_SUCCESS_COMPAIGN_MODAL', payload: true })
+        clearSelectedEmails()
       }
     } catch (error) {
       crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
