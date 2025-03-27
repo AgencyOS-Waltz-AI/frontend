@@ -49,27 +49,29 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
         
         {/* Images section */}
         {message?.images && message?.images.length > 0 && (
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {message.images.map((image, index) => (
-              <div key={index} className="relative">
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {message.images.map((image, index) => (
+            <div key={index} className="relative group">
+              <div className="relative w-full aspect-square">
                 <img
                   src={image.url}
                   alt={`Generated image ${index + 1}`}
-                  className="w-full h-auto rounded-lg"
+                  className="w-full h-full object-cover rounded-lg"
                 />
                 {image.actionButton && (
-                  <button
-                    onClick={image.actionButton.onClick}
-                    className="absolute bottom-2 right-2 bg-[#2E6CFF] text-white px-3 py-1 rounded-full text-sm hover:bg-blue-600 transition-colors"
-                  >
-                    {image.actionButton.text}
-                  </button>
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 bg-black/20 rounded-lg">
+                    <button
+                      onClick={image.actionButton.onClick}
+                      className="bg-white text-[#2E6CFF] w-[65px] h-[44px] rounded-[8px] p-[10px] flex items-center justify-center gap-[10px] shadow-md hover:bg-gray-100 transition-colors"
+                    >
+                      {image.actionButton.text}
+                    </button>
+                  </div>
                 )}
-                
-                                    
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
+        </div>
         )}
 
         {/* Existing hero variants section */}
