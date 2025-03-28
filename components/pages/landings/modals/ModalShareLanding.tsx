@@ -6,6 +6,7 @@ import { Copy, Share2 } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import { getLandingPageUrl } from '@/lib/queries'
 import { useState, useEffect } from 'react'
+
 interface IModalProps {
   onClose: () => void
   landingPageId: string

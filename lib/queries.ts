@@ -1481,9 +1481,9 @@ export const getLandingPageUrl = async (landingPageId: string) => {
   const landingPage = await prisma.landingPage.findUnique({
     where: { landingPageId },
     select: { url: true, siteId: true }
-  });
+  })
   if (landingPage && landingPage.siteId !== -1) {
-    return landingPage.url;
+    return landingPage.url
   }
-  return null;
+  return null
 }

@@ -73,9 +73,9 @@ export const TableHeader = <T,>({
               <span className='text-sm font-medium text-[#646363]'>
                 {selectedData.length} Selected
               </span>
-              <div 
+              <div
                 className='flex cursor-pointer items-center space-x-2 text-[#FF5C39]'
-                onClick={async() =>  await onBulkDelete?.(selectedData)}
+                onClick={async () => await onBulkDelete?.(selectedData)}
               >
                 <Image
                   src={'/images/trash-alt.svg'}

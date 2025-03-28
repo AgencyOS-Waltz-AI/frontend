@@ -55,7 +55,7 @@ const makeApiRequest = async (
         throw new Error(`Unsupported method: ${method}`)
     }
 
-    return { status: response.status, ...response.data }
+    return response.data
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error(`Error fetching data: ${error.message}`)
