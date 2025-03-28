@@ -41,11 +41,19 @@ export default function TemplatesOverview() {
   const [templateCategory, setTemplateCategory] = useState<string>('')
   const {
     templates,
+    currentPage,
+    setCurrentPage,
+    totalPages,
     isTemplatesLoaded,
     onDeleteTemplate,
     onRenameTemplate
   }: {
     templates: Template[]
+    currentPage: number
+    setCurrentPage: React.Dispatch<React.SetStateAction<number>>
+    pageSize: number
+    setPageSize: React.Dispatch<React.SetStateAction<number>>
+    totalPages: number
     isTemplatesLoaded: boolean
     onDeleteTemplate: (id: number | string | undefined) => Promise<void>
     onRenameTemplate: (
@@ -237,6 +245,18 @@ export default function TemplatesOverview() {
                     )
                 )}
               </div>
+              {totalPages > currentPage && (
+                <div className='mt-10 flex items-center justify-center'>
+                  <Button
+                    onClick={() => {
+                      setCurrentPage(currentPage + 1)
+                    }}
+                    className='flex h-[40px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'
+                  >
+                    Load More
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </div>

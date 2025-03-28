@@ -67,6 +67,7 @@ const createPanelContent = (
       const optionEl = document.createElement('option')
       optionEl.value = option.value
       optionEl.textContent = option.label
+      optionEl.dataset.name = option.label
       select.appendChild(optionEl)
     })
 
@@ -81,8 +82,24 @@ const createPanelContent = (
 
   select.addEventListener('change', () => {
     if (select.value) {
+      const selectedOption = select.options[select.selectedIndex]
+      const tagName =
+        selectedOption.dataset.name || selectedOption.textContent || ''
+
+      localStorage.setItem('emailCampaignTagId', select.value)
+      localStorage.setItem('selectedTagName', tagName)
+
+      const formattedTag = {
+        emailCampaignTagId: select.value,
+        tagName: tagName
+      }
+      localStorage.setItem('formattedTag', JSON.stringify(formattedTag))
+
       onSelectionChange([select.value])
     } else {
+      localStorage.removeItem('selectedTagId')
+      localStorage.removeItem('selectedTagName')
+      localStorage.removeItem('formattedTag')
       onSelectionChange([])
     }
   })

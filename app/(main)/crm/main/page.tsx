@@ -53,7 +53,12 @@ export default function CRMPage() {
         formName: 'Manual Lead',
         typeOf: 'Lead',
         userEmail: formData.email || '',
-        lpSource: 'manual-lead'
+        lpSource: 'manual-lead',
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        tag:formData?.tags?.map((tag: any) => ({
+          emailCampaignTagId: tag?.id,
+          tagName: tag?.name
+        })) || []
       }
       const response = await createLeadForm(payload)
 

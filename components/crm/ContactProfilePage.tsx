@@ -1,60 +1,82 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import Button from '@/components/ui/Button'
 import { MetricCard } from './cards/campaign-card'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger
-} from '../ui/dropdown-menu'
-import { ChevronDown, Plus } from 'lucide-react'
+} from '@/components/ui/dropdown-menu.tsx'
+import {
+  ChevronDown
+  // , Plus
+} from 'lucide-react'
 // import EmailCard from './cards/email-card'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import ModalCreateEmailCampaign from './modals/ModalCreateEmailCampaign'
 import { Lead } from '@/hooks/business-logic-hooks/useLeads'
+import EmailCard from './cards/email-card'
+import ModalGetCampaignName from './modals/ModalGetTemplateName'
 
 type ContactProfileProps = {
   id: string
   leadData: Lead
 }
 
-export function ContactProfileDetailPage({
-  id,
-  leadData
-}: ContactProfileProps) {
+export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
   const { crmState, crmDispatch } = useCRM()
-  const onGetUserDetails = () => {
-    console.log(id)
-  }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [emailCompaigns, setEmailCompaigns] = useState<any>([])
+  const [selectedTimeframe, setSelectedTimeframe] = useState('This week')
+  const timeframes = ['This week', 'This month']
+
+  // useEffect(() => {
+  //   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  //   const compaigns: any[] = []
+  //   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  //   leadData?.tagAndLeads?.forEach((tag: any) => {
+  //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  //     tag?.forEach((emailCompaign: any) => {
+  //       compaigns?.push(emailCompaign)
+  //     })
+  //   })
+
+  //   setEmailCompaigns([...compaigns])
+  // }, [leadData])
 
   useEffect(() => {
-    onGetUserDetails()
-    return () => {}
-  }, [])
-
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const campaigns: any[] = []
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    leadData?.tagAndLeads?.forEach((tag: any) => {
+      if (tag.emailCampaignTag && tag.emailCampaignTag.EmailCampaigns) {
+        campaigns.push(...tag.emailCampaignTag.EmailCampaigns)
+      }
+    })
+    setEmailCompaigns([...campaigns])
+  }, [leadData])
+  console.log(emailCompaigns, 'emailCompaigns')
+  console.log(leadData, 'leadData')
   return (
     <div className='p-6'>
       <div className='flex items-center justify-between'>
         <div className='text-2xl font-semibold'>Contact Profile</div>
         <Button
           onClick={() => {
-            localStorage.setItem(
-              'selectedEmails',
-              JSON.stringify([leadData?.userEmail])
-            )
-            crmDispatch({
-              type: 'SET_CAMPAIGN_INCLUDED_TAGS',
-              payload: {
-                campaignIncludedTags: []
-              }
-            })
-            crmDispatch({
-              type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
-              payload: {
-                campaignExcludedTags: []
-              }
-            })
+            if (leadData?.userEmail) {
+              localStorage.setItem(
+                'selectedEmails',
+                JSON.stringify([leadData?.userEmail])
+              )
+              crmDispatch({
+                type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+                payload: {
+                  campaignIncludedTags: []
+                }
+              })
+            }
             localStorage.setItem('massEmail', 'false')
             crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
           }}
@@ -81,11 +103,11 @@ export function ContactProfileDetailPage({
             </div>
             <div className='mt-1'>
               <div className='flex items-center text-xs text-[#646363] lg:text-sm'>
-                Originated from Admin Add on Mar 25, 2025 ET
+                Originated from Admin Add on Mar 25, 2025 ET
               </div>
               <div className='flex items-center text-xs lg:text-sm'>
                 <div className='text-[#646363]'>Opted In:</div>
-                <div className=''>on Mar 4, 2025 ET</div>
+                <div className=''>on Mar 4, 2025 ET</div>
               </div>
             </div>
             <div className='mt-5 text-base font-semibold'>
@@ -130,44 +152,57 @@ export function ContactProfileDetailPage({
           <div className='py-4 text-xs text-[#A7A5A5] md:text-sm lg:text-base'>
             <div className='px-5'>
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button className='flex h-[40px] min-w-[150px] items-center justify-between gap-[8px] rounded-lg border border-solid border-neutral-100 bg-[#EAF0FF] px-4 py-3 text-sm font-normal text-black'>
-                    <span>This week</span>
+                <DropdownMenuTrigger>
+                  <div className='flex h-[40px] min-w-[150px] items-center justify-between gap-[8px] rounded-lg border border-solid border-neutral-100 bg-[#EAF0FF] px-4 py-3 text-sm font-normal text-black outline-none'>
+                    <span>{selectedTimeframe}</span>
                     <ChevronDown className='h-5 w-5 text-blue-500' />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className='w-[300px] p-4'>
-                  <div className='space-y-2'>
-                    <div>Date Range Picker Content</div>
                   </div>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  {timeframes.map((timeframe, index) => (
+                    <DropdownMenuItem
+                      key={index}
+                      onClick={() => setSelectedTimeframe(timeframe)}
+                    >
+                      {timeframe}
+                    </DropdownMenuItem>
+                  ))}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
             <div className='mt-5 max-h-60 min-h-60 overflow-y-scroll px-5'>
-              {/* {[1, 2, 3, 4, 5].map((item, index) => (
-                <EmailCard key={index} name='' date={Date()} />
-              ))} */}
+              {emailCompaigns?.length > 0 ? (
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                emailCompaigns?.map((item: any, index: number) => (
+                  <EmailCard
+                    key={index}
+                    email={item?.subject}
+                    date={item?.scheduledAt}
+                  />
+                ))
+              ) : (
                 <div>No data available for this lead.</div>
-              
+              )}
             </div>
           </div>
         </div>
         <div className='rounded-lg border border-gray-200'>
           <div className='flex items-center justify-between border-b border-gray-200 px-5 py-3 text-base font-semibold'>
             <div>Tags</div>
-            <div className='flex items-center space-x-2 text-sm text-blue-600'>
+            {/* <div className='flex items-center space-x-2 text-sm text-blue-600'>
               <Plus size={18} />
               <div> Add new tag</div>
-            </div>
+            </div> */}
           </div>
           <div className='px-5 py-4 text-xs text-[#A7A5A5] md:text-sm lg:text-base'>
             <div className='flex flex-wrap gap-x-2 gap-y-2'>
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((item, index) => (
+              {// eslint-disable-next-line @typescript-eslint/no-explicit-any
+              leadData?.tagAndLeads?.map((item: any, index: number) => (
                 <span
                   key={index}
                   className='rounded-xl bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'
                 >
-                  Tag {item}
+                  {item?.emailCampaignTag?.name}
                 </span>
               ))}
             </div>
@@ -205,6 +240,16 @@ export function ContactProfileDetailPage({
               payload: false
             })
           }}
+        />
+      )}
+      {crmState.isShowingTemplateNameModal && (
+        <ModalGetCampaignName
+          onClose={() =>
+            crmDispatch({
+              type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
+              payload: false
+            })
+          }
         />
       )}
     </div>

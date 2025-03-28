@@ -86,12 +86,12 @@ export function CRMTags({ tagStats, loading }: any) {
                 tag={tag?.tagName}
                 onSendEmail={() => {
                   clearSelectedEmails()
-                  // crmDispatch({
-                  //   type: 'SET_CAMPAIGN_INCLUDED_TAGS',
-                  //   payload: {
-                  //     campaignIncludedTags: [{ id: '123', name: 'test' }]
-                  //   }
-                  // })
+                  crmDispatch({
+                    type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+                    payload: {
+                      campaignIncludedTags: [{ id: tag?.id , name: tag?.tagName }]
+                    }
+                  })
                   localStorage.setItem('massEmail', 'false')
                   crmDispatch({
                     type: 'SET_IS_COMPAIGN_CREATE_MODAL',
@@ -162,6 +162,18 @@ export function CRMTags({ tagStats, loading }: any) {
             crmDispatch({
               type: 'SET_IS_COMPAIGN_CREATE_MODAL',
               payload: true
+            })
+            crmDispatch({
+              type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+              payload: {
+                campaignIncludedTags: []
+              }
+            })
+            crmDispatch({
+              type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+              payload: {
+                campaignExcludedTags: []
+              }
             })
           }}
           className='bg-transparent p-0 text-lg text-white underline underline-offset-4 hover:bg-transparent hover:text-white/90'

@@ -18,7 +18,8 @@ export type Lead = {
   completedNoConversion: boolean
   createdAt: string
   updatedAt?: string | null
-  tagAndLeads: { tagName: string }[] // Assuming this is an array of objects with tag names
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  tagAndLeads: any // Assuming this is an array of objects with tag names
 }
 interface LeadFormData {
   firstName?: string

@@ -113,7 +113,7 @@ export default function TemplatesOverview({ params }: any) {
         name: formData?.name || 'Test Campaign',
         description: 'This is a test email campaign',
         subject: formData?.subject,
-        senderEmail: 'buland@email.wz.tc',
+        senderEmail: 'no-reply@email.wz.tc',
         senderName: formData.senderName || 'test',
         variables: {},
         contentHtml: {
@@ -136,8 +136,13 @@ export default function TemplatesOverview({ params }: any) {
         targetAudience: {
           emails: formData.send_to_emails || [],
           exclude_tags:
-            crmState?.campaignExcludedTags.map((tag: Tag) => tag.id) || [],
-          tags: crmState?.campaignIncludedTags.map((tag: Tag) => tag.id) || [],
+            crmState?.campaignExcludedTags
+              .map((tag: Tag) => tag?.id)
+              ?.filter(e => e) || [],
+          tags:
+            crmState?.campaignIncludedTags
+              .map((tag: Tag) => tag?.id)
+              ?.filter(e => e) || [],
           exclude_emails: formData.dont_send_to_emails || []
         },
         sentAt: Date.now().toString(),

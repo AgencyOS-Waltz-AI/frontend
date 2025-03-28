@@ -118,13 +118,14 @@ export default function UsersPage({ className, tableClassName }: UsersPageProps)
       enableSorting: true,
       header: 'Tags',
       cell: ({ row }: { row: Row<Lead> }) => (
-        <div className='flex gap-1'>
-          {row.original?.tagAndLeads.map((tag, index) => (
+        <div className='flex flex-wrap gap-1'>
+          {// eslint-disable-next-line @typescript-eslint/no-explicit-any
+          row?.original?.tagAndLeads.map((tag: any, index: number) => (
             <span
               key={index}
-              className='rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'
+              className='whitespace-nowrap rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'
             >
-              {tag.tagName|| 'N/A'}
+              {tag?.emailCampaignTag?.name || 'N/A'}
             </span>
           ))}
         </div>

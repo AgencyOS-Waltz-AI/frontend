@@ -27,6 +27,7 @@ api.interceptors.request.use(async config => {
   return config
 })
 
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const makeApiRequest = async (
   endpoint: string,
@@ -153,8 +154,8 @@ export const getEmailCampaignTemplates = async ({
   if (sort_order) params.append('sort_order', sort_order)
   if (tags && tags.length > 0) params.append('tags', tags.join(','))
 
-  const queryString = params.toString() ? `?${params.toString()}` : ''
-
+  const queryString = params.toString() ? `&${params.toString()}` : ''
+  console.log(queryString,'queryString',params)
   return makeApiRequest(
     `/campaign-and-template/email-templates?agency_user_id=${agency_user_id}${queryString}`,
     {},
@@ -695,11 +696,10 @@ export async function bulkAssignTagsToLeads(payload: {
   action: 'include' | 'exclude'
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 }): Promise<any> {
-  return makeApiRequest(
-    '/email-campaign-tags/bulk-assign-multiple',
-    payload,
-    'post'
-  )
+
+  const response = await api.post('/email-campaign-tags/bulk-assign-multiple', payload)
+
+  return {status:response?.status,...response?.data}
 }
 
 export const getAudienceGrowth = async ({

@@ -204,7 +204,7 @@ export function AddCompaignPage({
             placeholder='Enter Campaign Name'
           />
         ) : (
-          <div className='text-2xl font-semibold'>{name || 'Campany Name'}</div>
+          <div className='text-2xl font-semibold'>{name || 'Campaign Name'}</div>
         )}
 
         <div className='flex space-x-2'>

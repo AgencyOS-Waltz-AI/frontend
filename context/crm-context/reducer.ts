@@ -19,7 +19,7 @@ export const initialCRMState: CRMState = {
   datePicker: {
     dateRange: [
       {
-        startDate: new Date(),
+        startDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
         endDate: new Date(),
         key: 'selection'
       }
@@ -189,11 +189,17 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
         ...state,
         selectedTags: action.payload.selectedTags || []
       }
-    case 'SET_IS_SHOWING_COPILOT_SIDEBAR':
-      // eslint-disable-next-line no-case-declarations
-      const newState = { ...state, isShowingCopilotSidebar: action.payload }
+    case 'SET_IS_SHOWING_COPILOT_SIDEBAR': {
+      const newState = {
+        templateName: state?.templateName,
+        campaignIncludedTags: state?.campaignIncludedTags,
+        campaignExcludedTags: state?.campaignExcludedTags,
+        isShowingCopilotSidebar: action.payload
+      }
+      const finalState = { ...state, isShowingCopilotSidebar: action.payload }
       localStorage.setItem('crmState', JSON.stringify(newState))
-      return newState
+      return finalState
+    }
     case 'SET_EXPORT_DATA_STATUS':
       return {
         ...state,
@@ -204,12 +210,17 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
         ...state,
         isShowingTemplateNameModal: action.payload
       }
-    case 'SET_IS_TEMPLATE_NAME':
-      // eslint-disable-next-line no-case-declarations
-      const newName = { ...state, templateName: action.payload }
-      localStorage.setItem('crmState', JSON.stringify(newName))
-      return newName
-
+    case 'SET_IS_TEMPLATE_NAME': {
+      const newState = {
+        templateName: action.payload,
+        campaignIncludedTags: state?.campaignIncludedTags,
+        campaignExcludedTags: state?.campaignExcludedTags,
+        isShowingCopilotSidebar: state?.isShowingCopilotSidebar
+      }
+      const finalState = { ...state, templateName: action.payload }
+      localStorage.setItem('crmState', JSON.stringify(newState))
+      return finalState
+    }
     case 'SET_CAMPAIGN_TAG_MODAL': {
       return {
         ...state,
@@ -220,19 +231,32 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
     }
     case 'SET_CAMPAIGN_INCLUDED_TAGS': {
       const newState = {
+        templateName: state?.templateName,
+        campaignIncludedTags: action.payload.campaignIncludedTags || [],
+        campaignExcludedTags: state?.campaignExcludedTags,
+        isShowingCopilotSidebar: state?.isShowingCopilotSidebar
+      }
+      const finalState = {
         ...state,
         campaignIncludedTags: action.payload.campaignIncludedTags || []
       }
       localStorage.setItem('crmState', JSON.stringify(newState))
-      return newState
+      return finalState
     }
+
     case 'SET_CAMPAIGN_EXCLUDED_TAGS': {
       const newState = {
+        templateName: state?.templateName,
+        campaignExcludedTags: action.payload.campaignExcludedTags || [],
+        campaignIncludedTags: state?.campaignIncludedTags,
+        isShowingCopilotSidebar: state?.isShowingCopilotSidebar
+      }
+      const finalState = {
         ...state,
         campaignExcludedTags: action.payload.campaignExcludedTags || []
       }
       localStorage.setItem('crmState', JSON.stringify(newState))
-      return newState
+      return finalState
     }
     case 'SET_TAGS_LIST': {
       return {

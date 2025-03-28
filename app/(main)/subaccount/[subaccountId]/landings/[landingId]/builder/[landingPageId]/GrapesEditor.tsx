@@ -55,7 +55,7 @@ import SettingsPlugin from './_components/SettingsPlugin/SettingsPlugin'
 import useFetchTags from '@/hooks/business-logic-hooks/useFetchTags'
 import { StripeButtonPlugin } from './blocks/stripe'
 import customFormPlugin from './blocks/custom-form'
-import { saveToLocalStorage, getFromLocalStorage } from '@/lib/local-storage'
+import { saveToLocalStorage } from '@/lib/local-storage'
 // import rtePlugin from './_components/RTEPlugin'
 import rulersPlugin from './_components/RulersPlugin'
 import { deleteItem, getOneItem } from '@/lib/dexie'
@@ -1357,6 +1357,25 @@ export default function GrapesEditor({
                 attributes: {
                   disabled: true
                 }
+              },
+              {
+                type: 'text',
+                name: 'email_campaign_tag_id',
+                label: 'email campaign tag id',
+                value: localStorage.getItem('emailCampaignTagId') || '',
+                attributes: {
+                  disabled: true
+                }
+              },
+              {
+                type: 'text',
+                name: 'email_campaign_tag_name',
+                label: 'Email Campaign Tag Name',
+
+                value: localStorage.getItem('selectedTagName') || '',
+                attributes: {
+                  disabled: true
+                }
               }
             ],
             attributes: {
@@ -1365,7 +1384,7 @@ export default function GrapesEditor({
               role: 'form',
               'aria-label': 'Lead form',
               tagName: 'Form Section',
-              email_campaign_tag_id: getFromLocalStorage('emailCampaignTagId')
+              // email_campaign_tag_id: getFromLocalStorage('emailCampaignTagId')
               //  'data-tag-name': 'Form Section' // Add tagName for form components
             },
             script: function () {
@@ -1464,6 +1483,18 @@ export default function GrapesEditor({
                     form.getAttribute('landing_page_id')
                   )
                   try {
+
+                    const tagId = form.getAttribute('email_campaign_tag_id')
+                    const tagName = form.getAttribute('email_campaign_tag_name')
+
+                    const tags = tagId
+                      ? [
+                          {
+                            emailCampaignTagId: tagId,
+                            tagName: tagName || ''
+                          }
+                        ]
+                      : []
                     const request_body = {
                       landingPageId: form.getAttribute('landing_page_id'),
                       pageId: form.getAttribute('page_id'),
@@ -1477,7 +1508,8 @@ export default function GrapesEditor({
                       agencyUserId: form.getAttribute('agency_user_id'),
                       lpSource: form.getAttribute('lpSource') || 'notprovided',
                       formName,
-                      sectionId
+                      sectionId,
+                      tags: tags
                     }
                     fetch(
                       `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/form/submit`,

@@ -1,6 +1,4 @@
-import {
-  getAgencyUser,
-} from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import {
   deleteTemplate,
   getEmailCampaignTemplates,
@@ -15,7 +13,8 @@ export const useEmailCampaignTemplates = () => {
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(5)
   const [totalPages, setTotalPages] = useState<number>(1)
-  const [templates, setTemplates] = useState([])
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [templates, setTemplates] = useState<any[]>([])
   const [isTemplatesLoaded, setIsTemplatesLoaded] = useState(false)
   const { toast } = useToast()
   const { crmDispatch } = useCRM()
@@ -34,18 +33,18 @@ export const useEmailCampaignTemplates = () => {
       const payload = {
         agency_user_id:
           currentUser?.agencyUserId?.id ||
-          '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
-        // page: currentPage,
-        // items_per_page: pageSize,
-        // search: '',
-        // sort_by: sortOrder[0]?.id || '',
-        // sort_order: sortOrder[0]?.desc ? 'desc' : 'asc',
-        // tags: []
+          '3d0b971c-fcf9-49a1-b90a-66cf092ac189',
+        page: currentPage,
+        items_per_page: pageSize
       }
       const response = await getEmailCampaignTemplates(payload)
+      console.log('getEmailCampaignTemplates', response, 'response')
       setIsTemplatesLoaded(false)
-      setTemplates(response || [])
-      // setLeads(response.leads || [])
+      if (response?.templates?.length === 0) {
+        console.log('No more templates to load')
+      } else {
+        setTemplates([...templates, ...response.templates])
+      }
       setTotalPages(response?.total_pages || 1)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
