@@ -4,24 +4,26 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import Button from '@/components/ui/Button'
 import Link from 'next/link'
-import { CloudUpload, PenLine, X } from 'lucide-react'
+import { CloudUpload, Loader, PenLine, X } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { exportEmailHtml } from '@/utils/utils'
+import { exportEmailHtml, getLocalStorage } from '@/utils/utils'
 import { EmailCampaignData } from '@/utils/interfaces'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   templateDetail?: any
-  edit?: boolean
+  edit?: boolean,
+  campaignStartModal?: boolean
 }
 
 export function AddCompaignPage({
   onSubmit,
   edit,
-  templateDetail
+  templateDetail,
+  campaignStartModal
 }: AddCompaignFormDataProps) {
   const {
     register,
@@ -33,7 +35,12 @@ export function AddCompaignPage({
     watch
   } = useForm<EmailCampaignData>({
     defaultValues: {
-      send_to_emails: templateDetail?.targetAudience?.emails || [],
+      send_to_emails:
+        templateDetail?.targetAudience?.emails ||
+        (getLocalStorage('selectedEmails') !== null
+          ? JSON.parse(getLocalStorage('selectedEmails')!)
+          : []) ||
+        [],
       dont_send_to_emails: templateDetail?.targetAudience?.exclude_emails || [],
       senderEmail: templateDetail?.senderEmail || '',
       senderName: templateDetail?.senderName || '',
@@ -41,7 +48,9 @@ export function AddCompaignPage({
       name: templateDetail?.name || '',
       description: templateDetail?.description || '',
       scheduled: !templateDetail?.scheduled ? 'send-now' : 'schedule',
-      scheduledAt: templateDetail?.scheduledAt ? templateDetail?.scheduledAt.slice(0, 10) : new Date().toISOString().split('T')[0],
+      scheduledAt: templateDetail?.scheduledAt
+        ? templateDetail?.scheduledAt.slice(0, 10)
+        : new Date().toISOString().split('T')[0],
       isSentAll: templateDetail?.isSentAll || false,
       status: templateDetail?.status || 'CREATED',
       numberOfEmailsOpened: templateDetail?.numberOfEmailsOpened || 0,
@@ -71,7 +80,11 @@ export function AddCompaignPage({
   }, [watch('scheduled')])
 
   const [sendToEmails, setSendToEmails] = useState<string[]>(
-    templateDetail?.targetAudience?.emails || []
+    templateDetail?.targetAudience?.emails ||
+      (getLocalStorage('selectedEmails') !== null
+        ? JSON.parse(getLocalStorage('selectedEmails')!)
+        : []) ||
+      []
   )
   const [dontSendToEmails, setDontSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.exclude_emails || []
@@ -90,7 +103,6 @@ export function AddCompaignPage({
           JSON.parse(templateDetail?.content?.html),
           JSON.parse(templateDetail?.content?.css)
         )) ||
-      
       '',
     [templateDetail]
   )
@@ -140,7 +152,18 @@ export function AddCompaignPage({
       setDontSendToEmails(updated)
       setValue('dont_send_to_emails', updated)
     }
+    const selectedEmails = localStorage.getItem('selectedEmails')
+    if (selectedEmails) {
+      const updatedSelectedEmails = JSON.parse(selectedEmails).filter(
+        (e: string) => e !== email
+      )
+      localStorage.setItem(
+        'selectedEmails',
+        JSON.stringify(updatedSelectedEmails)
+      )
+    }
   }
+
   if (!edit) {
     register('send_to_emails', {
       validate: value =>
@@ -181,7 +204,7 @@ export function AddCompaignPage({
             placeholder='Enter Campaign Name'
           />
         ) : (
-          <div className='text-2xl font-semibold'>{name || 'Campany Name'}</div>
+          <div className='text-2xl font-semibold'>{name || 'Campaign Name'}</div>
         )}
 
         <div className='flex space-x-2'>
@@ -226,7 +249,7 @@ export function AddCompaignPage({
 
       <hr className='border-0.5 my-4 border-gray-200' />
 
-      <div className='grid gap-4 lg:grid-cols-1 lg:gap-[50px]'>
+      <div className='grid gap-4 lg:grid-cols-2 lg:gap-[50px]'>
         <form
           onSubmit={handleSubmit(handleFormSubmit)}
           className='max-w-2xl space-y-6'
@@ -565,9 +588,10 @@ export function AddCompaignPage({
           <div className='flex justify-start gap-3 pt-4'>
             <Button
               type='submit'
-              className='rounded-[48px] bg-[#2E6CFF] px-4 py-2.5 text-[15px] font-medium text-white hover:bg-[#2E6CFF]/90'
+              
+              className='rounded-[48px] flex items-center justify-center min-w-40 bg-[#2E6CFF] px-4 py-2.5 text-[15px] font-medium text-white hover:bg-[#2E6CFF]/90'
             >
-              {edit ? 'Update' : 'Start Campaign'}
+              {!campaignStartModal ? edit ? 'Update' : 'Start Campaign' : <Loader className='animate-spin' /> }
             </Button>
           </div>
         </form>

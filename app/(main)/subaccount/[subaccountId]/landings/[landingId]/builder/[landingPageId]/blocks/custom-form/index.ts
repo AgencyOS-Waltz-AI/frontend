@@ -1,0 +1,89 @@
+import { Editor } from 'grapesjs'
+import { registerFormComponent } from './components/form'
+import { registerStepComponent } from './components/step'
+import { registerFieldComponents } from './components/field'
+import { registerAddStepCommand } from './commands/add-step'
+import { registerRemoveStepCommand } from './commands/remove-step'
+import { addFormPanel } from './panels/form-panel'
+import { createDefaultForm } from './templates/default-form'
+import { formStyles } from './styles/form-style'
+import { FormStateManager } from './utils/state-manager'
+import {
+  initializeFormNavigation,
+  updateFormButtons
+} from './utils/form-handlers'
+
+export class CustomFormPlugin {
+  private editor: Editor
+  private stateManager: FormStateManager
+
+  constructor(editor: Editor) {
+    this.editor = editor
+    this.stateManager = new FormStateManager(editor)
+    this.init()
+  }
+
+  private init() {
+    this.addStyles()
+    registerFormComponent(this.editor, this.stateManager)
+    registerStepComponent(this.editor)
+    registerFieldComponents(this.editor)
+    registerAddStepCommand(this.editor)
+    registerRemoveStepCommand(this.editor, this.stateManager)
+    addFormPanel(this.editor)
+    initializeFormNavigation(this.editor)
+    updateFormButtons(this.editor)
+    this.registerBlockTemplate()
+    this.editor.Commands.add('component:edit', {
+      run: (editor, sender, options = {}) => {
+        const component = options.component || editor.getSelected()
+        if (
+          component &&
+          (component.get('type') === 'form-label' ||
+            component.get('type') === 'form-heading')
+        ) {
+          editor.runCommand('open-text-editor', { target: component })
+        }
+      }
+    })
+  }
+
+  private registerBlockTemplate() {
+    const blockManager = this.editor.BlockManager
+
+    blockManager.add('custom-form', {
+      label: `
+        <div class="template-block" style="text-align: center; padding: 10px;">
+          <i class="fa fa-wpforms" style="font-size: 70px; margin-bottom: 30px;"></i>
+          <div class="template-label">Multi Form</div>
+        </div>
+      `,
+      category: 'Forms',
+      content: {
+        ...createDefaultForm()
+      }
+      // attributes: {
+      //   class: 'fa fa-wpforms fa-4x'
+      // }
+    })
+  }
+
+  private addStyles() {
+    const styles = formStyles
+
+    const styleEl = document.createElement('style')
+    styleEl.innerHTML = styles
+    document.head.appendChild(styleEl)
+
+    this.editor.on('load', () => {
+      const frameHead = this.editor.Canvas.getDocument().head
+      const frameStyle = document.createElement('style')
+      frameStyle.innerHTML = styles
+      frameHead.appendChild(frameStyle)
+    })
+  }
+}
+
+export default (editor: Editor) => {
+  new CustomFormPlugin(editor)
+}

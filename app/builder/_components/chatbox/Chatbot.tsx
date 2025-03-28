@@ -20,7 +20,8 @@ const Chatbot: React.FC<ChatbotProps> = ({ generatedResponse, setContent, setBlo
     heroVariants,
     handleVariantSelect,
     selectedVariantId,
-    isGeneratingContent
+    isGeneratingContent,
+    isEditing
   } = useChatbot(generatedResponse, setContent, setIsOpen, setBlocksAnimationLoading)
 
   const scrollToBottom = () => {
@@ -49,6 +50,8 @@ const Chatbot: React.FC<ChatbotProps> = ({ generatedResponse, setContent, setBlo
     return () => window.removeEventListener('resize', checkIfMobile)
   }, [])
 
+  const chatTitle = isEditing ? "Editing Website" : "Walter AI";
+
   return (
     <div 
       className={`
@@ -64,6 +67,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ generatedResponse, setContent, setBlo
           <ChatHeader 
             onClose={() => setIsOpen(false)} 
             className="flex-none border-b"
+            title={chatTitle}
           />
           
           <div className="flex-1 overflow-y-auto bg-gray-50">
@@ -90,6 +94,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ generatedResponse, setContent, setBlo
             onSend={handleUserInput} 
             className="flex-none border-t bg-white"
             disabled={isGeneratingContent}
+            placeholder={isEditing ? "Describe your edits..." : "Type a message..."}
           />
         </div>
       ) : (

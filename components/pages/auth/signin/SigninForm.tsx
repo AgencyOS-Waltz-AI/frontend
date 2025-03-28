@@ -12,9 +12,11 @@ import AuthButtonsList from '../../../shared/AuthButtons/AuthButtonsList'
 interface ISigninFormProps {
   isOTPScreen: boolean
   handleGoToOTP: () => void
+  type?: 'page' | 'modal'
+  openSignupModal?: () => void
 }
 
-const SigninForm = ({ isOTPScreen, handleGoToOTP }: ISigninFormProps) => {
+const SigninForm = ({ isOTPScreen, handleGoToOTP, type, openSignupModal }: ISigninFormProps) => {
   const { register, onSubmit, handleSubmit, watch, errors, isLoading } =
     useSigninForm()
 
@@ -54,15 +56,15 @@ const SigninForm = ({ isOTPScreen, handleGoToOTP }: ISigninFormProps) => {
         error={errors.password?.message}
         disabled={isLoading}
       />
-  <div className='w-full text-right mt-2'>
-  <Link
-      href="/agency/password-recovery"
-      className="text-[#2E6CFF] text-sm font-medium underline decoration-solid decoration-skip-ink-none underline-offset-auto"
-      type="button"
-    >
-      Forgot Password?
-    </Link>
-  </div>
+      <div className='w-full text-right mt-2'>
+        <Link
+          href="/agency/password-recovery"
+          className="text-[#2E6CFF] text-sm font-medium underline decoration-solid decoration-skip-ink-none underline-offset-auto"
+          type="button"
+        >
+          Forgot Password?
+        </Link>
+      </div>
       <Button
         variant='primary'
         size='primary'
@@ -72,18 +74,28 @@ const SigninForm = ({ isOTPScreen, handleGoToOTP }: ISigninFormProps) => {
       >
         Continue
       </Button>
-      
-    <AuthButtonsList/>
 
-    <div className='mt-4 text-left'>
-    <span className='text-gray-500 text-sm'>Don&apos;t have an account </span>
-    <Link 
-        href="/agency/signup" 
-        className='text-[#2E6CFF] text-sm font-medium underline decoration-solid decoration-skip-ink-none underline-offset-auto'
-      >
-        Sign Up
-    </Link>
-    </div>
+      <AuthButtonsList />
+
+      <div className='mt-4 text-left'>
+        <span className='text-gray-500 text-sm'>Don&apos;t have an account </span>
+        {type === 'modal' ?
+          <Link
+            href="#"
+            onClick={openSignupModal}
+            className='text-[#2E6CFF] text-sm font-medium underline decoration-solid decoration-skip-ink-none underline-offset-auto'
+          >
+            Sign Up
+          </Link>
+          :
+          <Link
+            href="/agency/signup"
+            className='text-[#2E6CFF] text-sm font-medium underline decoration-solid decoration-skip-ink-none underline-offset-auto'
+          >
+            Sign Up
+          </Link>
+        }
+      </div>
     </form>
   )
 }

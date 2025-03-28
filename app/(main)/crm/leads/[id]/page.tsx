@@ -41,7 +41,9 @@ const ContactProfile = () => {
     fetchLeadData()
   }, [id, crmDispatch])
 
-  if (isLoading) return <p>Loading...</p>
+  if (isLoading) return <div className='flex h-full min-h-screen max-h-screen items-center justify-center'>
+  <div className='h-10 w-10 animate-spin rounded-full border-b-2 border-blue-500'></div>
+</div>
   if (!leadData) return <p>Lead not found</p>
 
   return <ContactProfileDetailPage id={id} leadData={leadData} />

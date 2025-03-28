@@ -4,11 +4,11 @@ import Image from 'next/image'
 import React from 'react'
 
 interface EmailCardProps {
-  name: string
+  email: string
   date: string
 }
 
-const EmailCard = ({ name, date }: EmailCardProps) => {
+const EmailCard = ({ email, date }: EmailCardProps) => {
   return (
     <div className='flex items-center space-x-3 border-t border-gray-100 px-5 py-4'>
       <Image
@@ -23,7 +23,7 @@ const EmailCard = ({ name, date }: EmailCardProps) => {
         <div className='text-xs font-semibold text-black md:text-sm lg:text-base'>
           Recieved an email{' '}
           <span className='text-blue-500 underline underline-offset-2'>
-            {name || 'Email Name'}
+            {email || 'Email Name'}
           </span>
         </div>
         <div className='#A7A5A5 text-xs lg:text-sm'>

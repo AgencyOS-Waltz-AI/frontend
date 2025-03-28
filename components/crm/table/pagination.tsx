@@ -38,7 +38,7 @@ export const Pagination = ({
               <SelectValue placeholder='Page size' />
             </SelectTrigger>
             <SelectContent>
-              {[5, 10, 15, 20, 25, 50, 100, 500].map(value => (
+              {[5, 10, 15, 20, 25, 50, 100].map(value => (
                 <SelectItem key={value} value={value.toString()}>
                   {value}
                 </SelectItem>

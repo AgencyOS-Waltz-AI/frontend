@@ -48,7 +48,7 @@ export default function ModalStartCompaign({
         <Button
           variant={'cta'}
           size={'cta'}
-          className='mt-6 w-48 bg-[#2E6CFF] py-3 text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+          className='mt-6 w-48 flex items-center justify-center bg-[#2E6CFF] py-3 text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
           onClick={handleSubmitAction}
           disabled={isSubmitting}
         >
@@ -56,7 +56,7 @@ export default function ModalStartCompaign({
         </Button>
 
         <Button
-          className='mt-6 w-48 py-3 bg-white border border-gray-200 text-[#646363]'
+          className='mt-6 w-48 flex items-center justify-center py-3 bg-white border border-gray-200 text-[#646363]'
           variant='cta'
           size='cta'
           disabled={isSubmitting}

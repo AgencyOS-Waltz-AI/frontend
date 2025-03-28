@@ -8,6 +8,7 @@ import { ColumnDef } from '@tanstack/react-table'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
 import { CRMFilter } from '../CRMFilter'
 import { useCRM } from '@/context/crm-context/CRMContext'
+import TooltipC from '../Tooltip'
 
 interface TableHeaderProps<T> {
   selectedData: T[]
@@ -35,6 +36,16 @@ export const TableHeader = <T,>({
   onBulkDelete
 }: TableHeaderProps<T>) => {
   const { crmDispatch } = useCRM()
+
+  const data = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('selectedEmails') || '[]')
+    } catch (e) {
+      console.error('Error parsing selected emails:', e)
+      return []
+    }
+  })()
+
   return (
     <div>
       {title === 'Campaigns' ? (
@@ -85,14 +96,35 @@ export const TableHeader = <T,>({
                 {title}
               </span>
 
-              {selectedData?.length > 0 && (
+              {data?.length > 0 && (
                 <div className='flex items-center space-x-4'>
                   <span className='text-sm font-medium text-[#646363]'>
-                    {selectedData.length} Selected
+                    {data.length} Selected
                   </span>
 
                   <div className='flex gap-2'>
-                    <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
+                    <Button
+                      onClick={() => {
+                        crmDispatch({
+                          type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+                          payload: {
+                            campaignIncludedTags: []
+                          }
+                        })
+                        crmDispatch({
+                          type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+                          payload: {
+                            campaignExcludedTags: []
+                          }
+                        })
+                        localStorage.setItem('massEmail', 'false')
+                        crmDispatch({
+                          type: 'SET_IS_COMPAIGN_CREATE_MODAL',
+                          payload: true
+                        })
+                      }}
+                      className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'
+                    >
                       <Image
                         src={'/images/mail-time.svg'}
                         alt='mail-time'
@@ -101,15 +133,18 @@ export const TableHeader = <T,>({
                       />
                       Send Email
                     </Button>
-                    <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
-                      <Image
-                        src={'/images/user-group.svg'}
-                        alt='user-group'
-                        width={20}
-                        height={20}
-                      />
-                      Add to Group
-                    </Button>
+                    <TooltipC tooltipText='Coming soon..'>
+                      <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
+                        <Image
+                          src={'/images/user-group.svg'}
+                          alt='user-group'
+                          width={20}
+                          height={20}
+                        />
+                        Add to Group
+                      </Button>
+                    </TooltipC>
+                    <TooltipC tooltipText='Coming soon..'>
                     <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
                       <Image
                         src={'/images/inbox.svg'}
@@ -119,6 +154,8 @@ export const TableHeader = <T,>({
                       />
                       Archive
                     </Button>
+                    </TooltipC>
+                    <TooltipC tooltipText='Coming soon..'>
                     <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
                       <Image
                         src={'/images/hashtag.svg'}
@@ -128,6 +165,7 @@ export const TableHeader = <T,>({
                       />
                       Add Tags
                     </Button>
+                    </TooltipC>
                   </div>
                 </div>
               )}

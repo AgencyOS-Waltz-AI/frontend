@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect } from 'react'
 import { CRMHeader } from '@/components/crm/CRMHeader'
 import { CRMFilter } from '@/components/crm/CRMFilter'
 import { CRMMetrics } from '@/components/crm/CRMMetrics'
@@ -12,17 +12,28 @@ import { AddContactPage } from '@/components/crm/AddContactPage'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import ModalCreateEmailCampaign from '@/components/crm/modals/ModalCreateEmailCampaign'
 import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
-import { createLeadForm } from '@/lib/crm-services'
+import { createLeadForm, getFormLeadsStats } from '@/lib/crm-services'
 import ModalGetCampaignName from '@/components/crm/modals/ModalGetTemplateName'
+import { clearSelectedEmails } from '@/utils/utils'
+import moment from 'moment'
+import { getAgencyUser } from '../../agency/(auth)/actions'
 
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
   const { leads, agencyUserId, isLoading } = useLeads()
   const [initialLoad, setInitialLoad] = React.useState(true)
+  const [statsLoading, setStatsLoading] = React.useState(false)
+  const [stats, setStats] = React.useState({
+    totalLeads: 0,
+    convertedLeads: '0%',
+    completedNotConvertedLeads: '0%',
+    tagStats: []
+  })
   const hasData = leads.length > 0
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleAddContact = async (formData: any) => {
+    console.log('formData', formData)
     try {
       const payload = {
         agencyUserId: agencyUserId,
@@ -36,12 +47,18 @@ export default function CRMPage() {
           country: formData.country || '',
           state: formData.state || '',
           streetAddress: formData.streetAddress || '',
+          customFields: formData.fields || [],
           zip: formData.zip || ''
         },
         formName: 'Manual Lead',
         typeOf: 'Lead',
         userEmail: formData.email || '',
-        lpSource: 'manual-lead'
+        lpSource: 'manual-lead',
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        tag:formData?.tags?.map((tag: any) => ({
+          emailCampaignTagId: tag?.id,
+          tagName: tag?.name
+        })) || []
       }
       const response = await createLeadForm(payload)
 
@@ -57,6 +74,38 @@ export default function CRMPage() {
       })
     }
   }
+
+  useEffect(() => {
+    const onGetStats = async () => {
+      try {
+        setStatsLoading(true)
+        const currentUser = await getAgencyUser()
+        const response = await getFormLeadsStats({
+          agency_user_id: currentUser?.agencyUserId?.id || '',
+          start_date: moment(
+            crmState?.datePicker?.dateRange[0]?.startDate
+          ).format('YYYY-MM-DDTHH:mm:ss') ,
+          end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
+            'YYYY-MM-DDTHH:mm:ss'
+          ),
+          filter_field: crmState?.crm_columns_selected.map(item => item.key),
+          filter_type: crmState?.crm_columns_selected[0]?.filter?.toLowerCase(),
+          search: crmState?.crm_columns_selected.map(item => item.value)
+        })
+        if (response) {
+          setStatsLoading(false)
+          setStats(response)
+        }
+        else {
+          setStatsLoading(false)
+        }
+      } catch (error) {
+        console.log(error)
+        setStatsLoading(false)
+      }
+    }
+    onGetStats()
+  }, [crmState?.datePicker.dateRange, crmState?.crm_columns_selected?.length])
 
   React.useEffect(() => {
     if (!isLoading) {
@@ -87,10 +136,23 @@ export default function CRMPage() {
     return (
       <div className='p-6'>
         <CRMHeader
-          onSendEmail={() =>
-            // crmDispatch({ type: 'SET_COMPAIGN_TYPE_MODAL', payload: true })
+          onSendEmail={() => {
+            clearSelectedEmails()
+            crmDispatch({
+              type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+              payload: {
+                campaignIncludedTags: []
+              }
+            })
+            crmDispatch({
+              type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+              payload: {
+                campaignExcludedTags: []
+              }
+            })
+            localStorage.setItem('massEmail', 'false')
             crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
-          }
+          }}
           onAddContact={() =>
             crmDispatch({ type: 'SET_IS_ADDING_CONTACT', payload: true })
           }
@@ -129,18 +191,35 @@ export default function CRMPage() {
   return (
     <div className='p-6'>
       <CRMHeader
-        onSendEmail={() =>
+        onSendEmail={() => {
+          clearSelectedEmails()
+          crmDispatch({
+            type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+            payload: {
+              campaignIncludedTags: []
+            }
+          })
+          crmDispatch({
+            type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+            payload: {
+              campaignExcludedTags: []
+            }
+          })
+          localStorage.setItem('massEmail', 'false')
           crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
-        }
+        }}
         onAddContact={() =>
           crmDispatch({ type: 'SET_IS_ADDING_CONTACT', payload: true })
         }
       />
       <CRMFilter title='CRM' />
       <div className='mt-6'>
-        <CRMMetrics />
+        <CRMMetrics stats={stats}/>
       </div>
-      <CRMTags />
+      <CRMTags 
+        tagStats={stats?.tagStats}
+        loading={statsLoading}
+      />
       <UsersPage />
       {/* {crmState.isCompaignTypeModal &&
         <ModalCompaignType

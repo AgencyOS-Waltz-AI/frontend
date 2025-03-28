@@ -15,7 +15,7 @@ import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import ModalCompaignSelectedTags from '@/components/crm/modals/ModalCampaignSelectTags'
 import { Tag } from '@/context/crm-context/types'
 import moment from 'moment'
-import { exportEmailHtml } from '@/utils/utils'
+import { clearSelectedEmails, exportEmailHtml } from '@/utils/utils'
 import { toast } from '@/hooks/use-toast'
 import { EmailCampaignData, TemplateDetail } from '@/utils/interfaces'
 
@@ -30,6 +30,7 @@ export default function TemplatesOverview({ params }: any) {
     variables: null,
     contentHtml: null
   })
+  const [isCampaignStartModal, setIsCampaignStartModal] = React.useState(false)
   React.useEffect(() => {
     onGetTemplateDetail()
     onGetTagsList()
@@ -80,7 +81,7 @@ export default function TemplatesOverview({ params }: any) {
     setHtml(html)
     setTemplateDetail(response)
   }
-
+  // console.log(localStorage.getItem('massEmail'),"massEmail")
   const handleCompaign = async (formData: EmailCampaignData) => {
     try {
       if (formData?.name === '') {
@@ -101,7 +102,7 @@ export default function TemplatesOverview({ params }: any) {
         })
         return
       }
-
+      setIsCampaignStartModal(true)
       const currentUser = await getAgencyUser()
       const content =
         templateDetail?.content === 'string'
@@ -112,23 +113,21 @@ export default function TemplatesOverview({ params }: any) {
         name: formData?.name || 'Test Campaign',
         description: 'This is a test email campaign',
         subject: formData?.subject,
-        senderEmail: 'buland@email.wz.tc',
+        senderEmail: 'no-reply@email.wz.tc',
         senderName: formData.senderName || 'test',
         variables: {},
         contentHtml: {
           html:
             content?.html && content?.css
-              ? 
-                  exportEmailHtml(
-                    JSON.parse(content?.html),
-                    JSON.parse(content?.css)
-                  )
-                
+              ? exportEmailHtml(
+                  JSON.parse(content?.html),
+                  JSON.parse(content?.css)
+                )
               : {}
         },
         scheduled: formData?.scheduled === 'send-now' ? false : true,
         scheduledAt: formData.scheduledAt || new Date().toISOString(),
-        isSentAll: true,
+        isSentAll: localStorage.getItem('massEmail') === 'true' ? true : false,
         status: formData.scheduled !== 'send-now' ? 'IN_PROGRESS' : 'SENT',
         numberOfEmailsOpened: 0,
         numberOfLeadsCame: 0,
@@ -137,8 +136,13 @@ export default function TemplatesOverview({ params }: any) {
         targetAudience: {
           emails: formData.send_to_emails || [],
           exclude_tags:
-            crmState?.campaignExcludedTags.map((tag: Tag) => tag.id) || [],
-          tags: crmState?.campaignIncludedTags.map((tag: Tag) => tag.id) || [],
+            crmState?.campaignExcludedTags
+              .map((tag: Tag) => tag?.id)
+              ?.filter(e => e) || [],
+          tags:
+            crmState?.campaignIncludedTags
+              .map((tag: Tag) => tag?.id)
+              ?.filter(e => e) || [],
           exclude_emails: formData.dont_send_to_emails || []
         },
         sentAt: Date.now().toString(),
@@ -151,9 +155,11 @@ export default function TemplatesOverview({ params }: any) {
       }
 
       setFormData(formData)
+      setIsCampaignStartModal(false)
       crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: true })
       console.log('formData', formData)
     } catch (error) {
+      setIsCampaignStartModal(false)
       console.error('Error adding contact:', {
         error,
         formData,
@@ -168,12 +174,38 @@ export default function TemplatesOverview({ params }: any) {
       if (response) {
         crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
         crmDispatch({ type: 'SET_SUCCESS_COMPAIGN_MODAL', payload: true })
+        clearSelectedEmails()
+        localStorage.setItem('massEmail', 'false')
+        crmDispatch({
+          type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+          payload: {
+            campaignIncludedTags: []
+          }
+        })
+        crmDispatch({
+          type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+          payload: {
+            campaignExcludedTags: []
+          }
+        })
       }
     } catch (error) {
       crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
       console.error('Error adding contact:', {
         error,
         timestamp: new Date().toISOString()
+      })
+      crmDispatch({
+        type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+        payload: {
+          campaignIncludedTags: []
+        }
+      })
+      crmDispatch({
+        type: 'SET_CAMPAIGN_EXCLUDED_TAGS',
+        payload: {
+          campaignExcludedTags: []
+        }
       })
     }
   }
@@ -227,12 +259,14 @@ export default function TemplatesOverview({ params }: any) {
           <Button
             variant={'cta'}
             size={'cta'}
-            onClick={() => {
-              crmDispatch({
-                type: 'SET_DETAIL_COMPAIGN_SCREEN',
-                payload: false
-              })
+            onClick={async () => {
               navigate.push('/crm/email-campaigns')
+              setTimeout(() => {
+                crmDispatch({
+                  type: 'SET_DETAIL_COMPAIGN_SCREEN',
+                  payload: false
+                })
+              }, 2000)
             }}
             className='mt-6 bg-[#2E6CFF] py-3 text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
           >
@@ -257,6 +291,7 @@ export default function TemplatesOverview({ params }: any) {
       <AddCompaignPage
         templateDetail={templateDetail}
         onSubmit={handleCompaign}
+        campaignStartModal={isCampaignStartModal}
       />
       {crmState.isShowingCampaignTagModal && (
         <ModalCompaignSelectedTags
@@ -291,11 +326,22 @@ export default function TemplatesOverview({ params }: any) {
       {crmState.isSuccessCompaignModal && (
         <ModalSuccessCompaign
           onClose={() => {
-            crmDispatch({ type: 'SET_SUCCESS_COMPAIGN_MODAL', payload: false })
+            navigate.push('/crm/email-campaigns')
+            setTimeout(() => {
+              crmDispatch({
+                type: 'SET_SUCCESS_COMPAIGN_MODAL',
+                payload: false
+              })
+            }, 2000)
           }}
           handleSubmit={() => {
-            crmDispatch({ type: 'SET_SUCCESS_COMPAIGN_MODAL', payload: false })
-            navigate.push('/crm/main')
+            navigate.push('/crm/email-campaigns')
+            setTimeout(() => {
+              crmDispatch({
+                type: 'SET_SUCCESS_COMPAIGN_MODAL',
+                payload: false
+              })
+            }, 2000)
           }}
         />
       )}

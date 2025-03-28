@@ -22,8 +22,14 @@ export default function ModalCompaignSelectedTags({
   onClose
 }: IModalProps) {
   const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false)
-  const [selectedTags, setSelectedTags] = React.useState<Tag[]>([])
+
   const { crmState, crmDispatch } = useCRM()
+  const [selectedTags, setSelectedTags] = React.useState<Tag[]>([])
+
+  React.useEffect(() => {    
+    setSelectedTags(crmState?.campaignIncludedTags || [])
+  }, [])
+  
   const startLoading = () => {
     setIsSubmitting(true)
   }

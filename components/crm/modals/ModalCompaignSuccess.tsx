@@ -58,7 +58,7 @@ export default function ModalSuccessCompaign({
         <Button
           variant={'cta'}
           size={'cta'}
-          className='mt-6 w-48 bg-[#2E6CFF] py-3 text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+          className='mt-6 w-48 flex items-center justify-center bg-[#2E6CFF] py-3 text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
           onClick={handleSubmitAction}
           disabled={isSubmitting}
         >

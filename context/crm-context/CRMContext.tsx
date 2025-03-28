@@ -14,7 +14,14 @@ export const CRMProvider = ({ children }: CRMProviderProps) => {
     // Restore state from localStorage when app loads
     if (typeof window !== "undefined") {
         const savedState = localStorage.getItem('crmState');
-        return savedState ? { ...initialCRMState, isShowingCopilotSidebar : JSON.parse(savedState).isShowingCopilotSidebar, templateName : JSON.parse(savedState).templateName } : initialCRMState;
+        return savedState ?
+         { ...initialCRMState,
+          isShowingCopilotSidebar : JSON.parse(savedState).isShowingCopilotSidebar, 
+          templateName : JSON.parse(savedState).templateName ,
+          campaignIncludedTags: JSON.parse(savedState)?.campaignIncludedTags || [],
+          campaignExcludedTags: JSON.parse(savedState)?.campaignExcludedTags || []
+        
+        } : initialCRMState;
     }
     return initialCRMState;
 });

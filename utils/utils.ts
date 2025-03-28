@@ -1,4 +1,5 @@
-import { twi } from "tw-to-css"
+import juice from 'juice'
+import { twi } from 'tw-to-css'
 
 const convertTailwindToInline = (html: string | undefined) => {
   return html?.replace(/class="([^"]*)"/g, (match, classNames) => {
@@ -12,13 +13,75 @@ export const exportEmailHtml = (
   css: string | undefined
 ) => {
   const inlineHTML = convertTailwindToInline(html)
+  let newInlineHTML = inlineHTML
+
+  newInlineHTML = newInlineHTML?.replace(/style="([^"]*)"/g, (match, style) => {
+    // console.log('Before replacement: ABC', newInlineHTML)
+
+    style = style.replace(/display:\s*flex/g, 'display: table') // fallback to table for flex
+    style = style.replace(/flex-direction:\s*row/g, 'display: table-row') // row = table-row
+    style = style.replace(/flex-direction:\s*column/g, 'display: table-cell') // column = table-cell
+    style = style.replace(
+      /justify-content:\s*center/g,
+      'text-align: center; margin: 0 auto'
+    ) // center justify
+    style = style.replace(/align-items:\s*center/g, 'vertical-align: middle') // vertical align
+    style = style.replace(/flex-shrink:\s*0/g, 'width: 100%') // handle shrink in most cases
+    style = style.replace(/flex-wrap:\s*wrap/g, 'display: block') // block instead of wrap
+    style = style.replace(/margin:\s*([^\s;]*)/g, 'margin: 0 auto;') // fix margin for centering
+    style = style.replace(/display:\s*block/g, 'display: inline-block')
+    style = style.replace(/width:\s*100%/g, 'max-width: 100%') // Email-safe max-width for images or elements
+    style +=
+      '; mso-table-lspace: 0pt; mso-table-rspace: 0pt; mso-line-height-rule: exactly; mso-padding-alt: 0pt 0pt 0pt 0pt'
+
+    console.log('After replacement: ABC', newInlineHTML)
+    return `style="${style}"`
+  })
 
   return `
       <html>
         <head>
           <style>${css}</style>
         </head>
-        <body>${inlineHTML}</body>
+        <body>${newInlineHTML}</body>
       </html>
     `
+}
+
+export const convertInternalCssToInline = (html:string, css: string) => {
+  // Convert internal CSS to inline styles
+  let inlinedHtml = juice.inlineContent(html, css, {
+    removeStyleTags: true, // Removes <style> tags after conversion
+    applyStyleTags: true,
+    preserveMediaQueries: true, // Keeps media queries
+    preserveImportant: true
+  });
+
+  // Fix unsupported styles for emails
+  const unsupportedStyles = [
+    { prop: "position: fixed", replacement: "" }, // Remove fixed positioning
+    { prop: "position: absolute", replacement: "position: relative; top: 0; left: 0" }, // Remove absolute positioning
+    { prop: "display: flex", replacement: "display: table; vertical-align: middle;" }, // Change flex to table
+    { prop: "justify-content: center", replacement: "text-align: center;" }, // Center align elements
+    { prop: "align-items: center", replacement: "vertical-align: middle;" }, // Adjust alignment
+    { prop: "background-image", replacement: "" }, // Remove background images (Gmail strips them)
+  ];
+
+  unsupportedStyles.forEach(({ prop, replacement }) => {
+    const regex = new RegExp(prop, "g");
+    inlinedHtml = inlinedHtml.replace(regex, replacement);
+  });
+
+  return inlinedHtml;
+};
+
+export const clearSelectedEmails = () => {
+  localStorage.removeItem('selectedEmails')
+}
+
+export const getLocalStorage = (key: string) => {
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem(key)
+  }
+  return null
 }

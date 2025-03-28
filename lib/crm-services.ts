@@ -27,6 +27,7 @@ api.interceptors.request.use(async config => {
   return config
 })
 
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const makeApiRequest = async (
   endpoint: string,
@@ -153,8 +154,8 @@ export const getEmailCampaignTemplates = async ({
   if (sort_order) params.append('sort_order', sort_order)
   if (tags && tags.length > 0) params.append('tags', tags.join(','))
 
-  const queryString = params.toString() ? `?${params.toString()}` : ''
-
+  const queryString = params.toString() ? `&${params.toString()}` : ''
+  console.log(queryString,'queryString',params)
   return makeApiRequest(
     `/campaign-and-template/email-templates?agency_user_id=${agency_user_id}${queryString}`,
     {},
@@ -450,6 +451,49 @@ export const getSingleEmailCampaign = async ({
   }
 }
 
+export const getSingleEmailCampaignStats = async ({
+  filter_field,
+  filter_type,
+  search,
+  start_date,
+  end_date,
+  campaign_id
+}: {
+  filter_field?: string[]
+  filter_type?: string
+  search?: string[]
+  start_date?: string
+  end_date?: string
+  campaign_id: string | number
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+}): Promise<any | null> => {
+  // Create query params dynamically
+  const params = new URLSearchParams()
+
+  console.log(filter_field, filter_type, search, start_date, end_date)
+
+  // Append multiple filter fields separately
+  if (filter_field && filter_field.length > 0) {
+    filter_field.forEach(field => params.append('filter_field', field)) // ✅ Changed to separate params
+  }
+
+  if (filter_type) params.append('filter_type', filter_type)
+
+  if (search && search.length > 0) {
+    search.forEach(term => params.append('search', term)) // ✅ Supports multiple search terms
+  }
+
+  if (start_date) params.append('start_date', start_date)
+  if (end_date) params.append('end_date', end_date)
+
+  const queryString = params.toString() ? `?${params.toString()}` : ''
+
+  return makeApiRequest(
+    `/campaign-and-template/campaign-stats/${campaign_id}${queryString}`,
+    {},
+    'get'
+  )
+}
 export const getFormLeadsStats = async ({
   agency_user_id,
   filter_field,
@@ -488,8 +532,7 @@ export const getFormLeadsStats = async ({
   const queryString = params.toString() ? `?${params.toString()}` : ''
 
   return makeApiRequest(
-    // `https://api-dev.waltz-ai.com/py/form/leads/stats/${agency_user_id}${queryString}`,  // NEXT_PUBLIC_MATOMO_API_URL=https://api-dev.waltz-ai.com/py
-    `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/form/leads/stats/${agency_user_id}${queryString}`,
+    `/form/leads/stats/${agency_user_id}${queryString}`,
     {},
     'get'
   )
@@ -556,7 +599,14 @@ interface GetPaginatedTagsParams {
 
 export const getPaginatedTags = async (params: GetPaginatedTagsParams) => {
   try {
-    const { agency_user_id, page, items_per_page, search, sort_by, sort_order } = params
+    const {
+      agency_user_id,
+      page,
+      items_per_page,
+      search,
+      sort_by,
+      sort_order
+    } = params
     const queryParams = new URLSearchParams()
     queryParams.append('page', String(page))
     queryParams.append('items_per_page', String(items_per_page))
@@ -645,5 +695,34 @@ export async function bulkAssignTagsToLeads(payload: {
   action: 'include' | 'exclude'
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 }): Promise<any> {
-  return makeApiRequest('/email-campaign-tags/bulk-assign-multiple', payload, 'post')
+
+  const response = await api.post('/email-campaign-tags/bulk-assign-multiple', payload)
+
+  return {status:response?.status,...response?.data}
+}
+
+export const getAudienceGrowth = async ({
+  agency_user_id,
+  start_date,
+  end_date
+}: {
+  agency_user_id: string
+  start_date?: string
+  end_date?: string
+}) => {
+  try {
+    const params = new URLSearchParams()
+    if (start_date) params.append('start_date', start_date)
+    if (end_date) params.append('end_date', end_date)
+
+    const queryString = params.toString() ? `?${params.toString()}` : ''
+    return await makeApiRequest(
+      `/form/audience-growth/${agency_user_id}${queryString}`,
+      {},
+      'get'
+    )
+  } catch (error) {
+    console.error('Error fetching audience growth:', error)
+    throw error
+  }
 }
