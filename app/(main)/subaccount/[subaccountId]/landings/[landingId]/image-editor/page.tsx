@@ -31,6 +31,13 @@ interface CanvasState {
   backgroundImage?: fabric.Image;
 }
 
+interface ImageDimensions {
+  original: { width: number; height: number };
+  scaled: { width: number; height: number };
+  scale: number;
+}
+
+
 const ImageEditor = () => {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [activeOption, setActiveOption] = useState<string | null>(null)
@@ -59,8 +66,7 @@ const ImageEditor = () => {
   const searchParams = useSearchParams();
   const { toast } = useToast();
   const imageUrl = searchParams.get('imageUrl')
-  const [imageDimensions, setImageDimensions] = useState<{ width: number; height: number } | null>(null);
-
+  const [imageDimensions, setImageDimensions] = useState<ImageDimensions | null>(null);
 
   const sidebarOptions = [
     {
@@ -86,6 +92,21 @@ const ImageEditor = () => {
   ]
 
   const { replaceTextInImage, removeObjectFromImage, handleUploadImage } = useImageAssets()
+
+  const calculateAspectRatioFit = (
+    srcWidth: number,
+    srcHeight: number,
+    maxWidth: number,
+    maxHeight: number
+  ) => {
+    const ratio = Math.min(maxWidth / srcWidth, maxHeight / srcHeight);
+    return {
+      width: srcWidth * ratio,
+      height: srcHeight * ratio,
+      scale: ratio
+    };
+  };
+  
 
   // When setting activeObject, use type assertion
   const setListStyle = (style: 'bullet' | 'number') => {
@@ -117,34 +138,53 @@ const ImageEditor = () => {
     canvas.renderAll()
   }
 
-  // Initialize canvas with background
   useEffect(() => {
     if (!canvasRef.current || !imageUrl) return;
   
     const initCanvas = async () => {
-      // Cleanup existing canvas
-      if (canvas) {
-        canvas.dispose();
-      }
+      try {
+        if (canvas) {
+          canvas.dispose();
+          setCanvas(null);
+        }
   
-      const dimensions = await getImageDimensions(imageUrl);
-      console.log(dimensions,"dimensions")
-      setImageDimensions(dimensions);
+        // Get original image dimensions
+        const dimensions = await getImageDimensions(imageUrl);
+        
+        // Calculate maximum available space (accounting for padding and sidebar)
+        const maxWidth = window.innerWidth - 160; // 120px sidebar + 40px padding
+        const maxHeight = window.innerHeight - 120; // navbar + padding
+        
+        // Calculate scaled dimensions while maintaining aspect ratio
+        const { width, height, scale } = calculateAspectRatioFit(
+          dimensions.width,
+          dimensions.height,
+          maxWidth,
+          maxHeight
+        );
   
+        // Store both original and scaled dimensions
+        setImageDimensions({
+          original: dimensions,
+          scaled: { width, height },
+          scale
+        });
+  
+        // Initialize main canvas with scaled dimensions
         const newCanvas = new fabric.Canvas(canvasRef.current!, {
-        width: dimensions.width,
-        height: dimensions.height,
-        backgroundColor: 'transparent'
-      });
+          width,
+          height,
+          backgroundColor: 'transparent'
+        });
   
-      const img = new window.Image() as HTMLImageElement;
+             const img = new window.Image() as HTMLImageElement;
       img.crossOrigin = 'anonymous';
       img.src = imageUrl;
   
       img.onload = () => {
         const fabricImage = new fabric.Image(img, {
-          // scaleX: scale,
-          // scaleY: scale,
+          scaleX: scale,
+          scaleY: scale,
           left: 0,
           top: 0,
           selectable: false,
@@ -158,17 +198,80 @@ const ImageEditor = () => {
         saveCanvasState();
       };
   
-      setCanvas(newCanvas);
+        setCanvas(newCanvas);
+        setIsCanvasLoading(false);
+      } catch (error) {
+        console.error('Error initializing canvas:', error);
+        setIsCanvasLoading(false);
+      }
     };
   
+    setIsCanvasLoading(true);
     initCanvas();
   
     return () => {
       if (canvas) {
         canvas.dispose();
+        setCanvas(null);
       }
     };
   }, [imageUrl]);
+
+
+  const setupMaskCanvas = () => {
+    if (!maskCanvasRef.current || !canvas || !backgroundImage || !imageDimensions) return;
+  
+    if (maskCanvas) {
+      maskCanvas.dispose();
+      setMaskCanvas(null);
+    }
+  
+    // Create mask canvas with original dimensions for accuracy
+    const newMaskCanvas = new fabric.Canvas(maskCanvasRef.current, {
+      width: imageDimensions.original.width,
+      height: imageDimensions.original.height,
+      isDrawingMode: true,
+      backgroundColor: 'black'
+    });
+  
+    // Setup brushes with proper scaling
+    const scaledBrushSize = brushSize / imageDimensions.scale;
+  
+    const maskBrush = new fabric.PencilBrush(newMaskCanvas);
+    maskBrush.color = 'white';
+    maskBrush.width = scaledBrushSize;
+    newMaskCanvas.freeDrawingBrush = maskBrush;
+  
+    // Setup main canvas brush
+    canvas.isDrawingMode = true;
+    const mainBrush = new fabric.PencilBrush(canvas);
+    mainBrush.color = '#D1050F80';
+    mainBrush.width = brushSize;
+    canvas.freeDrawingBrush = mainBrush;
+  
+    // Sync strokes between canvases with proper scaling
+    canvas.on('path:created', e => {
+      const path = e.path as fabric.Path;
+      if (path && newMaskCanvas) {
+        const maskPath = new fabric.Path(path.path, {
+          stroke: 'white',
+          strokeWidth: path.strokeWidth / imageDimensions.scale,
+          fill: undefined,
+          left: path.left! / imageDimensions.scale,
+          top: path.top! / imageDimensions.scale,
+          scaleX: path.scaleX! / imageDimensions.scale,
+          scaleY: path.scaleY! / imageDimensions.scale,
+          selectable: false,
+          evented: false
+        });
+  
+        newMaskCanvas.add(maskPath);
+        newMaskCanvas.renderAll();
+      }
+    });
+  
+    setMaskCanvas(newMaskCanvas);
+  };
   
   const saveCanvasState = () => {
     if (!canvas) return;
@@ -870,51 +973,66 @@ const handleSaveAndReturn = async () => {
       const croppedImg = document.createElement('img');
       croppedImg.crossOrigin = "anonymous";
       croppedImg.src = croppedDataUrl;
-  
+
       croppedImg.onload = () => {
-        // Update canvas dimensions to match crop
+        // Calculate new dimensions that maintain aspect ratio and fit the screen
+        const maxWidth = window.innerWidth - 160; // 120px sidebar + 40px padding
+        const maxHeight = window.innerHeight - 120; // navbar + padding
+        
+        const { width: scaledWidth, height: scaledHeight, scale } = calculateAspectRatioFit(
+          cropWidth,
+          cropHeight,
+          maxWidth,
+          maxHeight
+        );
+    
+        // Update canvas dimensions with scaled values
         canvas.setDimensions({
-          width: cropWidth,
-          height: cropHeight
+          width: scaledWidth,
+          height: scaledHeight
         });
-  
+    
         // Create new background image
         const newBg = new fabric.Image(croppedImg, {
           selectable: false,
           evented: false,
           left: 0,
           top: 0,
-          scaleX: 1,
-          scaleY: 1
+          scaleX: scale,
+          scaleY: scale
         });
-  
+    
         // Clear and set new background
         canvas.clear();
         canvas.set('backgroundImage', newBg);
-  
-        // Re-add objects with adjusted positions
+    
+        // Re-add objects with adjusted positions and scaling
         objects.forEach(obj => {
           obj.set({
-            left: obj.left! - cropRect.left!,
-            top: obj.top! - cropRect.top!,
+            left: (obj.left! - cropRect.left!) * (scale / cropRect.scaleX!),
+            top: (obj.top! - cropRect.top!) * (scale / cropRect.scaleY!),
             selectable: true,
             evented: true
           });
           canvas.add(obj);
         });
-  
+    
         canvas.renderAll();
         setBackgroundImage(newBg);
-        setImageDimensions({ width: cropWidth, height: cropHeight });
-  
+        setImageDimensions({
+          original: { width: cropWidth, height: cropHeight },
+          scaled: { width: scaledWidth, height: scaledHeight },
+          scale
+        });
+    
         // Exit crop mode
         setIsCropMode(false);
         setActiveOption(null);
         saveCanvasState();
-  
-        // Store the modified image
         setModifiedImage(croppedDataUrl);
       };
+
+
   
       croppedImg.onerror = (error) => {
         console.error('Error loading cropped image:', error);
@@ -1031,7 +1149,8 @@ const handleSaveAndReturn = async () => {
         originalImageUrl,
         resizedMaskData,
         agencyUserId,
-        folderName
+        // folderName
+        "object-removal-masks"
       );
 
       // console.log("removeObjectFromImage response", response)
@@ -1113,65 +1232,6 @@ const handleSaveAndReturn = async () => {
     setIsModalOpen(false);
   };
 
-
-  const setupMaskCanvas = () => {
-    if (!maskCanvasRef.current || !canvas || !backgroundImage || !imageDimensions) return;
-  
-    // Cleanup existing mask canvas
-    if (maskCanvas) {
-      maskCanvas.dispose();
-      setMaskCanvas(null);
-    }
-  
-    // Create new mask canvas with original image dimensions
-    const newMaskCanvas = new fabric.Canvas(maskCanvasRef.current, {
-      width: imageDimensions.width,
-      height: imageDimensions.height,
-      isDrawingMode: true,
-      backgroundColor: 'black'
-    });
-  
-    // Setup brushes with scaled sizes
-    const scaleFactor = canvas.width! / imageDimensions.width;
-    const scaledBrushSize = brushSize / scaleFactor;
-  
-    // Setup white brush for mask
-    const maskBrush = new fabric.PencilBrush(newMaskCanvas);
-    maskBrush.color = 'white';
-    maskBrush.width = scaledBrushSize;
-    newMaskCanvas.freeDrawingBrush = maskBrush;
-  
-    // Setup main canvas brush
-    canvas.isDrawingMode = true;
-    const mainBrush = new fabric.PencilBrush(canvas);
-    mainBrush.color = '#D1050F80';
-    mainBrush.width = brushSize;
-    canvas.freeDrawingBrush = mainBrush;
-  
-    // Sync strokes between canvases
-    canvas.on('path:created', e => {
-      const path = e.path as fabric.Path;
-      if (path && newMaskCanvas) {
-        // Scale the path coordinates to match original dimensions
-        const maskPath = new fabric.Path(path.path, {
-          stroke: 'white',
-          strokeWidth: path.strokeWidth / scaleFactor,
-          fill: undefined,
-          left: path.left! / scaleFactor,
-          top: path.top! / scaleFactor,
-          scaleX: path.scaleX! / scaleFactor,
-          scaleY: path.scaleY! / scaleFactor,
-          selectable: false,
-          evented: false
-        });
-  
-        newMaskCanvas.add(maskPath);
-        newMaskCanvas.renderAll();
-      }
-    });
-  
-    setMaskCanvas(newMaskCanvas);
-  };
 
   const setupMainCanvas = () => {
     if (!canvas) return;
@@ -1258,7 +1318,8 @@ const handleSaveAndReturn = async () => {
         resizedMaskData,
         replaceText,
         agencyUserId,
-        folderName
+        // folderName
+        "edit-text-masks"
       )
       
       // console.log("replaceTextInImage response", response)
@@ -1418,35 +1479,44 @@ const handleSaveAndReturn = async () => {
         {/* Main Canvas */}
 
         <div className='flex flex-1 items-center justify-center'>
+
           <div 
             className='relative' 
             style={{ 
-              width: imageDimensions?.width || 'auto',
-              height: imageDimensions?.height || 'auto',
-              aspectRatio: imageDimensions ? `${imageDimensions.width}/${imageDimensions.height}` : 'auto'
+              width: imageDimensions?.scaled.width || 'auto',
+              height: imageDimensions?.scaled.height || 'auto',
+              aspectRatio: imageDimensions ? 
+                `${imageDimensions.original.width}/${imageDimensions.original.height}` : 
+                'auto'
             }}
           >
             <canvas 
               ref={canvasRef} 
               className='absolute left-0 top-0 w-full h-full'
             />
-            <canvas
+          <canvas
               ref={maskCanvasRef}
-              className='absolute left-0 top-0 -z-10 hidden w-full h-full'
+              className='absolute left-0 top-0 opacity-0 pointer-events-none'
+              style={{
+                width: imageDimensions?.original.width || '100%',
+                height: imageDimensions?.original.height || '100%',
+                position: 'absolute',
+                visibility: 'hidden'
+              }}
             />
             {(isCanvasLoading || isGenerating) && (
               <div 
                 className="absolute inset-0 flex items-center justify-center bg-black/50 z-50"
                 style={{
-                  width: imageDimensions?.width || '100%',
-                  height: imageDimensions?.height || '100%'
+                  width: imageDimensions?.scaled.width || '100%',
+                  height: imageDimensions?.scaled.height || '100%'
                 }}
-      >
-        <Loader className="h-8 w-8 animate-spin text-white" />
-      </div>
-    )}
-  </div>
-</div>
+              >
+                <Loader className="h-8 w-8 animate-spin text-white" />
+              </div>
+            )}
+          </div>
+         </div>
 
         {isAIReplaceMode && (
           <div className='absolute left-[128px] top-[164px] h-[356px] w-[323px] rounded-[8px] bg-white px-4 pb-6 pt-3 shadow-lg'>
