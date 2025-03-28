@@ -6,12 +6,12 @@ import { createClient } from '@/utils/supabase/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import prisma from '@/prisma/prisma-client'
 import { Provider } from '@supabase/supabase-js'
-import { DEFAULT_AGENCY_ID } from '@/utils/constants'
+import { DEFAULT_AGENCY_ID, DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
 import { v4 } from 'uuid'
 import { createAgencyFolder, createStripeCustomer } from '@/lib/services'
 import { RoleName } from '@prisma/client'
 import { encryptEmail } from '@/utils/encryption'
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4 } from 'uuid'
 
 interface PasswordUpdateBody {
   password: string
@@ -22,7 +22,7 @@ interface PasswordUpdateBody {
 export async function emailLogin(formData: FormData, withOtp: boolean = false) {
   const supabase = createClient()
 
-  //Passing data from our login form directly to Supabase for authentication
+  // Passing data from our login form directly to Supabase for authentication
   const email = formData.get('email') as string
   const data = {
     email: email,
@@ -38,12 +38,59 @@ export async function emailLogin(formData: FormData, withOtp: boolean = false) {
 
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { agencyId: true }
+    include: {
+      AgencyUser: {
+        include: {
+          Permissions: true
+        }
+      }
+    }
   })
 
-  const agencyId = user?.agencyId || DEFAULT_AGENCY_ID
+  let subaccountId = DEFAULT_SUBACCOUNT_ID
+  let landingId = DEFAULT_LANDING_ID
+
+  // Safely check if user, AgencyUser, and Permissions exist and have data
+  if (user && user.AgencyUser && user.AgencyUser.Permissions && user.AgencyUser.Permissions.length > 0) {
+    subaccountId = user.AgencyUser.Permissions[0].subAccountId
+    const landing = await prisma.landing.findFirst({
+      where: { subAccountId: subaccountId }
+    })
+    if (landing) {
+      landingId = landing.id
+    }
+  }
+
+  const redirectUrl = `/subaccount/${subaccountId}/landings/${landingId}/landings`
+
   revalidatePath('/')
-  redirect(`/agency/${agencyId}/dashboard`)
+  redirect(redirectUrl)
+}
+
+export async function emailLoginTemp(email: string, password: string) {
+  const supabase = createClient()
+
+  const data = {
+    email: email,
+    password: password
+  }
+
+  const { error } = await supabase.auth.signInWithPassword(data)
+  if (error) {
+    return { success: false, error: error.message }
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: {
+      Agency: {
+        select: { SubAccount: true }
+      }
+    }
+  })
+
+  const subAccount = user?.Agency?.SubAccount
+  return subAccount
 }
 
 export async function signup(formData: FormData) {
@@ -91,18 +138,16 @@ export async function signup(formData: FormData) {
 
         const createdAgencyUser = await tx.agencyUser.create({
           data: {
-            id: uuidv4(), 
+            id: uuidv4(),
             userId: supabaseUserId,
             agencyId: formData.get('agencyId') as string,
             roleName: 'SUBACCOUNT_USER' as RoleName,
             updatedAt: new Date()
-
           }
         })
         if (!createdAgencyUser) {
           throw new Error('Failed to create AgencyUser record')
         }
-
 
         // If user creation successful, update invitation status
         const updatedInvitation = await tx.invitation.update({
@@ -173,7 +218,7 @@ export async function signup(formData: FormData) {
             userId: supabaseUserId,
             agencyId,
             roleName: 'AGENCY_OWNER' as RoleName,
-            updatedAt: new Date() 
+            updatedAt: new Date()
           }
         })
 
@@ -278,10 +323,10 @@ export async function verifySignUpOTP(email: string, token: string) {
 
     if (user.roleName === 'AGENCY_OWNER' && user.Agency?.id) {
       try {
-        const createFolderResponse = await createAgencyFolder(user.Agency.id);
-        console.log("createFolderResponse==>", createFolderResponse);
+        const createFolderResponse = await createAgencyFolder(user.Agency.id)
+        console.log('createFolderResponse==>', createFolderResponse)
       } catch (folderError) {
-        console.error("Error creating folder:", folderError);
+        console.error('Error creating folder:', folderError)
       }
     }
 
@@ -345,11 +390,31 @@ export async function signInWithPlatform(platform: Provider) {
     const email = data.session.user.email
     const user = await prisma.user.findUnique({
       where: { email },
-      select: { agencyId: true }
+      include: {
+        AgencyUser: {
+          include: {
+            Permissions: true
+          }
+        }
+      }
     })
 
-    const agencyId = user?.agencyId || DEFAULT_AGENCY_ID
-    redirect(`/agency/${agencyId}/dashboard`)
+    let subaccountId = DEFAULT_SUBACCOUNT_ID
+    let landingId = DEFAULT_LANDING_ID
+
+    // Safely check if user, AgencyUser, and Permissions exist and have data
+    if (user && user.AgencyUser && user.AgencyUser.Permissions && user.AgencyUser.Permissions.length > 0) {
+      subaccountId = user.AgencyUser.Permissions[0].subAccountId
+      const landing = await prisma.landing.findFirst({
+        where: { subAccountId: subaccountId }
+      })
+      if (landing) {
+        landingId = landing.id
+      }
+    }
+
+    const redirectUrl = `/subaccount/${subaccountId}/landings/${landingId}/landings`
+    redirect(redirectUrl)
   } else if (data?.url) {
     redirect(data.url) // Now TypeScript recognizes `url`
   }
@@ -690,7 +755,7 @@ export async function getCurrentUser() {
           select: {
             id: true,
             name: true,
-            AgencyUser: {  
+            AgencyUser: {
               select: {
                 id: true,
                 agencyId: true,

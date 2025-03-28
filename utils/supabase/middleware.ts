@@ -1,8 +1,9 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
-import { DEFAULT_AGENCY_ID } from '../constants';
+import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '../constants';
+import prisma from '@/prisma/prisma-client';
 
-//Public routes that don't require authentication
+// Public routes that don't require authentication
 const publicUrls = [
   '/agency/signin',
   '/agency/signup',
@@ -10,8 +11,9 @@ const publicUrls = [
   '/agency/password-recovery',
   '/auth/callback',
   '/health',
-  '/builder'
+  '/builder',
 ];
+
 export async function updateSession(request: NextRequest) {
   const supabaseResponse = NextResponse.next();
 
@@ -21,7 +23,7 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
-  //Initialize Supabase Server Client
+  // Initialize Supabase Server Client
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -37,19 +39,18 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  //Fetch the user from Supabase
+  // Fetch the user from Supabase
   const { data: { user }, error } = await supabase.auth.getUser();
 
   if (error) {
     console.error('Supabase Session Error:', error.message);
   }
 
-  console.log("User Authentication Status:", user ? "Authenticated" : "Not Authenticated");
+  console.log('User Authentication Status:', user ? 'Authenticated' : 'Not Authenticated');
 
   const currentPath = request.nextUrl.pathname;
 
-
-  //Redirect unauthenticated users away from protected pages
+  // Redirect unauthenticated users away from protected pages
   if (!user && !publicUrls.includes(currentPath)) {
     console.log("No user session. Redirecting to '/agency/signin'...");
     return NextResponse.redirect(new URL('/agency/signin', request.url));
@@ -57,9 +58,36 @@ export async function updateSession(request: NextRequest) {
 
   // Redirect authenticated users away from public pages
   if (user && publicUrls.includes(currentPath)) {
-    const agencyId = user.user_metadata?.agencyId || DEFAULT_AGENCY_ID;
-    console.log(`Authenticated user detected. Redirecting to '/agency/${agencyId}/dashboard'...`);
-    return NextResponse.redirect(new URL(`/agency/${agencyId}/dashboard`, request.url));
+    // Fetch user data with AgencyUser and Permissions
+    const userData = await prisma.user.findUnique({
+      where: { email: user.email },
+      include: {
+        AgencyUser: {
+          include: {
+            Permissions: true,
+          },
+        },
+      },
+    });
+
+    // Determine subaccountId
+    let subaccountId = DEFAULT_SUBACCOUNT_ID;
+    if (userData?.AgencyUser?.Permissions && userData.AgencyUser.Permissions.length > 0) {
+      subaccountId = userData.AgencyUser.Permissions[0].subAccountId;
+    }
+
+    // Fetch a landing associated with the subaccountId
+    let landingId = DEFAULT_LANDING_ID;
+    const landing = await prisma.landing.findFirst({
+      where: { subAccountId: subaccountId },
+    });
+
+    if (landing) {
+      landingId = landing.id;
+    }
+
+    console.log(`Authenticated user detected. Redirecting to '/subaccount/${subaccountId}/landings/${landingId}/landings'...`);
+    return NextResponse.redirect(new URL(`/subaccount/${subaccountId}/landings/${landingId}/landings`, request.url));
   }
 
   // Ensure cookies sync properly

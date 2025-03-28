@@ -7,7 +7,9 @@ import { z } from 'zod'
 import { inviteTeamMembers } from '@/app/(main)/agency/(auth)/actions'
 import { useRouter } from 'next/navigation'
 import { useParams } from 'next/navigation'
+import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
 
+// Define the schema for the form
 const inviteTeamSchema = z.object({
   emails: z.array(
     z.object({
@@ -18,6 +20,16 @@ const inviteTeamSchema = z.object({
 })
 
 type InviteTeamFormData = z.infer<typeof inviteTeamSchema>
+
+// Define the expected return type from inviteTeamMembers
+interface InviteTeamResponse {
+  success: boolean
+  error?: string
+  failedInvites?: { success: boolean; email: string; error?: string }[]
+  agencyId?: string
+  subaccountId?: string
+  landingId?: string
+}
 
 export const useInviteTeamForm = () => {
   const [isLoading, setIsLoading] = useState(false)
@@ -49,14 +61,13 @@ export const useInviteTeamForm = () => {
   const onSubmit = async (data: InviteTeamFormData) => {
     setIsLoading(true)
     try {
-      const result = await inviteTeamMembers(data, agencyId)
+      const result = (await inviteTeamMembers(data, agencyId)) as InviteTeamResponse
       if (!result.success) {
         setError('root', {
           type: 'manual',
           message: result.error || 'Failed to send invitations'
         })
 
-        // For specific email errors
         result.failedInvites?.forEach((invite, index) => {
           if ('error' in invite) {
             setError(`emails.${index}.email`, {
@@ -71,8 +82,12 @@ export const useInviteTeamForm = () => {
       setSuccessMessage('Invitations sent successfully!')
       setValue('emails', [{ id: 1, email: '' }])
 
+      // Use subaccountId and landingId from result, with fallbacks
+      const subaccountId = result.subaccountId || DEFAULT_SUBACCOUNT_ID
+      const landingId = result.landingId || DEFAULT_LANDING_ID
+
       setTimeout(() => {
-        router.push(`/agency/${result?.agencyId}/dashboard`)
+        router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
       }, 1000)
     } catch (error) {
       setError('root', {
