@@ -16,6 +16,13 @@ interface GenerateSectionPromptsPayload {
   selected_hero: string;
 }
 
+interface EditSectionPayload {
+  original_prompt: string;
+  edit_request: string;
+  previous_sections: string[];
+  questions: Question[];
+}
+
 export const generateHeroVariants = async (payload: GenerateHeroVariantsPayload) => {
   const response = await fetch(`${API_URL}/ui-builder/generate-hero-variants`, {
     method: 'POST',
@@ -81,6 +88,22 @@ export const sectionPrompts = async (payload: GenerateSectionPromptsPayload) => 
 
   if (!response.ok) {
     throw new Error('Failed to analyze questions');
+  }
+
+  return response.json();
+};
+
+export const editSection = async (payload: EditSectionPayload) => {
+  const response = await fetch(`${API_URL}/ui-builder/edit-section`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to process edit request');
   }
 
   return response.json();
