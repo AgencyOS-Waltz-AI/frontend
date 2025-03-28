@@ -18,7 +18,6 @@ import {
 import { AuthError, UserIdentity } from '@supabase/supabase-js'
 import axios from 'axios'
 
-
 export const saveActivityLogsNotification = async ({
   agencyId,
   description,
@@ -250,6 +249,14 @@ export const getLanding = async (landingId: string) => {
         }
       }
     }
+  })
+
+  return landing
+}
+
+export const getLandingOfUser = async (subaccountId: string) => {
+  const landing = await prisma.landing.findFirst({
+    where: { subAccountId: subaccountId }
   })
 
   return landing
@@ -1148,10 +1155,10 @@ export async function updateStripeKeys(
     const user = await prisma.user.findUnique({
       where: { email },
       select: { userId: true }
-    });
+    })
 
     if (!user) {
-      return { success: false, error: 'User not found' };
+      return { success: false, error: 'User not found' }
     }
 
     const updatedUser = await prisma.agencyUser.update({
@@ -1165,12 +1172,12 @@ export async function updateStripeKeys(
         live_private_key: true,
         stripe_mode: true
       }
-    });
+    })
 
-    return { success: true, data: updatedUser };
+    return { success: true, data: updatedUser }
   } catch (error) {
-    console.error('Error updating Stripe keys:', error);
-    return { success: false, error };
+    console.error('Error updating Stripe keys:', error)
+    return { success: false, error }
   }
 }
 
@@ -1179,10 +1186,10 @@ export async function getStripeKeys(email: string) {
     const user = await prisma.user.findUnique({
       where: { email },
       select: { userId: true }
-    });
+    })
 
     if (!user) {
-      return { success: false, error: 'User not found' };
+      return { success: false, error: 'User not found' }
     }
     const agencyUser = await prisma.agencyUser.findUnique({
       where: { userId: user.userId },
@@ -1212,10 +1219,10 @@ export async function fetchStripeProduct(email: string, productId: string) {
     const user = await prisma.user.findUnique({
       where: { email },
       select: { userId: true }
-    });
+    })
 
     if (!user) {
-      return { success: false, error: 'User not found' };
+      return { success: false, error: 'User not found' }
     }
     const agencyUser = await prisma.agencyUser.findUnique({
       where: { userId: user.userId },
@@ -1267,11 +1274,16 @@ export async function fetchStripeProduct(email: string, productId: string) {
       const productData = productResp.data
 
       if (priceResp.data?.data?.[0]?.id) {
-        const paymentLinksResp = await axios.get(`https://api.stripe.com/v1/payment_links?active=true`, { 
-          headers 
-        });
-        
-        const relevantLink = paymentLinksResp.data?.data?.find((link: { url: string }) => link.url);
+        const paymentLinksResp = await axios.get(
+          `https://api.stripe.com/v1/payment_links?active=true`,
+          {
+            headers
+          }
+        )
+
+        const relevantLink = paymentLinksResp.data?.data?.find(
+          (link: { url: string }) => link.url
+        )
         if (relevantLink) {
           productData.paymentLink = relevantLink.url
         }
@@ -1283,7 +1295,7 @@ export async function fetchStripeProduct(email: string, productId: string) {
             id: v4(),
             stripeProductId: productData.id,
             agencyUserId: agencyUser.id,
-            updatedAt: new Date(),
+            updatedAt: new Date()
           } as Product
         })
       }
@@ -1292,9 +1304,9 @@ export async function fetchStripeProduct(email: string, productId: string) {
         success: true,
         data: productData,
         isExistingProduct: !!existingProduct
-      };
-      
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (stripeError: any) {
       console.error(
         'Stripe API error:',
@@ -1469,9 +1481,9 @@ export const getLandingPageUrl = async (landingPageId: string) => {
   const landingPage = await prisma.landingPage.findUnique({
     where: { landingPageId },
     select: { url: true, siteId: true }
-  });
+  })
   if (landingPage && landingPage.siteId !== -1) {
-    return landingPage.url;
+    return landingPage.url
   }
-  return null;
+  return null
 }

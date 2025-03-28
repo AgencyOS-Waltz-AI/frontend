@@ -6,9 +6,9 @@ import GrapesEditor from './GrapesEditor'
 import BuildingBlocksAnimation from '@/app/builder/_components/BuildingBlocksAnimation'
 
 type Props = {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   landingPageDetails: any
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   params: any
 }
 
@@ -27,6 +27,9 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         landingId={landingPageDetails.landingId}
         landingPageDetails={landingPageDetails}
         html={content}
+        openSignupModal={function (): void {
+          throw new Error('Function not implemented.')
+        }}
       />
       {blocksAnimationLoading && !content && <BuildingBlocksAnimation />}
       <Chatbot

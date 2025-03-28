@@ -31,7 +31,7 @@ export default function Signin() {
           Sign up
         </Link>
       </div> */}
-      <SigninForm isOTPScreen={isOTPScreen} handleGoToOTP={handleGoToOTP} />
+      <SigninForm isOTPScreen={isOTPScreen} handleGoToOTP={handleGoToOTP} type={'page'} openSignupModal={() => { }} />
       {/* {!isOTPScreen && <AuthButtonsList />} */}
     </div>
   )

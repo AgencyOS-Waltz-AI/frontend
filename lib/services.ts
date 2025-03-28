@@ -847,6 +847,8 @@ export const motomoCreateSite = async (
         timezone
       }
     )
+    console.log('matomo response ===>', response.data)
+
     return response.data
   } catch (error) {
     console.log(error)

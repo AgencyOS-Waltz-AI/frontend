@@ -11,7 +11,7 @@ import { v4 } from 'uuid'
 import { createAgencyFolder, createStripeCustomer } from '@/lib/services'
 import { RoleName } from '@prisma/client'
 import { encryptEmail } from '@/utils/encryption'
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4 } from 'uuid'
 
 interface PasswordUpdateBody {
   password: string
@@ -44,6 +44,32 @@ export async function emailLogin(formData: FormData, withOtp: boolean = false) {
   const agencyId = user?.agencyId || DEFAULT_AGENCY_ID
   revalidatePath('/')
   redirect(`/agency/${agencyId}/dashboard`)
+}
+
+export async function emailLoginTemp(email: string, password: string) {
+  const supabase = createClient()
+
+  const data = {
+    email: email,
+    password: password
+  }
+
+  const { error } = await supabase.auth.signInWithPassword(data)
+  if (error) {
+    return { success: false, error: error.message }
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: {
+      Agency: {
+        select: { SubAccount: true }
+      }
+    }
+  })
+
+  const subAccount = user?.Agency?.SubAccount
+  return subAccount
 }
 
 export async function signup(formData: FormData) {
@@ -91,18 +117,16 @@ export async function signup(formData: FormData) {
 
         const createdAgencyUser = await tx.agencyUser.create({
           data: {
-            id: uuidv4(), 
+            id: uuidv4(),
             userId: supabaseUserId,
             agencyId: formData.get('agencyId') as string,
             roleName: 'SUBACCOUNT_USER' as RoleName,
             updatedAt: new Date()
-
           }
         })
         if (!createdAgencyUser) {
           throw new Error('Failed to create AgencyUser record')
         }
-
 
         // If user creation successful, update invitation status
         const updatedInvitation = await tx.invitation.update({
@@ -173,7 +197,7 @@ export async function signup(formData: FormData) {
             userId: supabaseUserId,
             agencyId,
             roleName: 'AGENCY_OWNER' as RoleName,
-            updatedAt: new Date() 
+            updatedAt: new Date()
           }
         })
 
@@ -278,10 +302,10 @@ export async function verifySignUpOTP(email: string, token: string) {
 
     if (user.roleName === 'AGENCY_OWNER' && user.Agency?.id) {
       try {
-        const createFolderResponse = await createAgencyFolder(user.Agency.id);
-        console.log("createFolderResponse==>", createFolderResponse);
+        const createFolderResponse = await createAgencyFolder(user.Agency.id)
+        console.log('createFolderResponse==>', createFolderResponse)
       } catch (folderError) {
-        console.error("Error creating folder:", folderError);
+        console.error('Error creating folder:', folderError)
       }
     }
 
@@ -690,7 +714,7 @@ export async function getCurrentUser() {
           select: {
             id: true,
             name: true,
-            AgencyUser: {  
+            AgencyUser: {
               select: {
                 id: true,
                 agencyId: true,

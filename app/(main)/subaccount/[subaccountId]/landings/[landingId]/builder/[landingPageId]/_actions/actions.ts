@@ -172,8 +172,8 @@ export async function saveLandingPage(
           // console.log('attributes', attributes)
           const isWhoopGoSection =
             attributes['data-section-name']?.startsWith('whoopgo-')
-            const isSaasGoSection =
-            attributes['data-section-name']?.startsWith('saas-') 
+          const isSaasGoSection =
+            attributes['data-section-name']?.startsWith('saas-')
           const position = parseInt(
             attributes['data-section-position'] || '0',
             10
@@ -258,6 +258,8 @@ export async function saveLandingPage(
         maxWait: 5000
       }
     )
+
+    console.log('after saving the updatedPage is ====>', result.updatedPage)
 
     return { success: true, data: result.updatedPage }
   } catch (error) {
