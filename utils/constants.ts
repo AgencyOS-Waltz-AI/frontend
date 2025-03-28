@@ -349,6 +349,8 @@ export const analyticsMapsTypes = [
 ]
 
 export const DEFAULT_AGENCY_ID = 'b496696e-b63e-4365-9ed3-ee9f47b81b01'
+export const DEFAULT_SUBACCOUNT_ID = '79baa551-5d1c-4637-a3ba-9ab274381a31'
+export const DEFAULT_LANDING_ID = 'e64ca8b5-9a28-4573-a5fa-77c661bc483f'
 
 export const NotFormData = ['button']
 

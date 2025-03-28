@@ -4,11 +4,14 @@ import FormInput from '@/components/ui/Forms/FormInput'
 import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import { useParams } from 'next/navigation'
+import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
 
 const InviteTeamMembers: React.FC = () => {
   const router = useRouter()
   const params = useParams()
-  const agencyId = params.agencyId as string
+  // const agencyId = params.agencyId as string
+  const subaccountId = (params.subaccountId as string) || DEFAULT_SUBACCOUNT_ID
+  const landingId = (params.landingId as string) || DEFAULT_LANDING_ID
 
   const {
     register,
@@ -22,7 +25,7 @@ const InviteTeamMembers: React.FC = () => {
   } = useInviteTeamForm()
 
   const handleSkip = () => {
-    router.push(`/agency/${agencyId}/dashboard`)
+    router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
   }
 
   return (
@@ -107,7 +110,7 @@ const InviteTeamMembers: React.FC = () => {
               variant='secondary'
               size='primary'
               className='mt-7 w-full'
-              type='submit'
+              type='button'
               disabled={isLoading}
               onClick={handleSkip}
             >

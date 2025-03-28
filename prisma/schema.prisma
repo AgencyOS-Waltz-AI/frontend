@@ -441,7 +441,6 @@ model Page {
   pagePath        String?
   tagName         String?
   multipleForm    Boolean       @default(false)
-  shortUrl        String?
   LandingPage     LandingPage   @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
   Section         Section[]
   TagAndLeads     TagAndLeads[]
@@ -679,16 +678,6 @@ model TagAndLeads {
   @@index([emailCampaignTagId])
   @@index([landingPageId])
   @@index([leadId])
-}
-
-model EmailEventLog {
-  id         String   @id
-  campaignId String
-  eventType  String
-  email      String
-  createdAt  DateTime @default(now())
-
-  @@unique([campaignId, email, eventType])
 }
 
 enum RoleName {
