@@ -58,7 +58,7 @@ import customFormPlugin from './blocks/custom-form'
 import { saveToLocalStorage, getFromLocalStorage } from '@/lib/local-storage'
 // import rtePlugin from './_components/RTEPlugin'
 import rulersPlugin from './_components/RulersPlugin'
-import { getOneItem } from '@/lib/dexie'
+import { deleteItem, getOneItem } from '@/lib/dexie'
 
 declare global {
   interface Window {
@@ -3121,8 +3121,12 @@ export default function GrapesEditor({
                           (hasAllocatedDomain
                             ? allocatedDomain || domainInput.value
                             : domainInput.value || placeholderText
-                          // ).replace('.waltz-ai.com', '') + '.waltz-ai.com' // Replace to wz.tc
-                            ).replace(`.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`, '') + `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
+                          )
+                            // ).replace('.waltz-ai.com', '') + '.waltz-ai.com' // Replace to wz.tc
+                            .replace(
+                              `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`,
+                              ''
+                            ) + `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
                         if (!pageName && !websiteURL) {
                           toast({
                             variant: 'destructive',
@@ -3571,10 +3575,14 @@ export default function GrapesEditor({
                                     (hasAllocatedDomain
                                       ? allocatedDomain || domainInput.value
                                       : domainInput.value || placeholderText
-                                    // ).replace('.waltz-ai.com', '') + '.waltz-ai.com' // replace with wz.tx
-                                    ).replace(/\.waltz-ai\.com|\.wz\.tc|\.\${process\.env\.NEXT_PUBLIC_SHORT_DOMAIN}/g, '') 
-                                    + `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`;
-                                    
+                                    )
+                                      // ).replace('.waltz-ai.com', '') + '.waltz-ai.com' // replace with wz.tx
+                                      .replace(
+                                        /\.waltz-ai\.com|\.wz\.tc|\.\${process\.env\.NEXT_PUBLIC_SHORT_DOMAIN}/g,
+                                        ''
+                                      ) +
+                                    `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
+
                                   if (subPath) {
                                     ;(async () => {
                                       await saveCustomPage(
@@ -4831,6 +4839,8 @@ export default function GrapesEditor({
             'calling the savelandingpage after componenttype',
             saveWithComponentTypes
           )
+
+          await deleteItem(1)
 
           return await saveLandingPage(
             landingPageId,

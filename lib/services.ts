@@ -812,11 +812,12 @@ export const provideSubscriptionCancellationReason = async (
 export const subscribeToPlan = async (
   planName: string,
   userId: string,
-  agencyId: string
+  agencyId: string,
+  isComingFromGrapes: boolean
 ): Promise<StripeSubscriptionResponse> => {
   try {
     const response = await api.get(
-      `/stripe/subscribe?plan=${planName.toLowerCase()}&user_id=${userId}&agency_id=${agencyId}`
+      `/stripe/subscribe?plan=${planName.toLowerCase()}&user_id=${userId}&agency_id=${agencyId}&isComingFromGrapes=${isComingFromGrapes}`
     )
     return response.data
   } catch (error) {

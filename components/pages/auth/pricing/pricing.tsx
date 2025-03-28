@@ -15,7 +15,7 @@ import { subscribeToPlan } from '@/lib/services'
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { useParams } from 'next/navigation'
 import ModalContactUs from '@/components/settings/modals/ModalContactUs'
-
+import { getOneItem } from '@/lib/dexie'
 
 export default function Pricing() {
   const [isYearly, setIsYearly] = useState(false)
@@ -61,10 +61,14 @@ export default function Pricing() {
 
       const planName = `${card.title.toLowerCase()}_${isYearly ? 'yearly' : 'monthly'}`
 
+      const savedData = await getOneItem(1)
+      const isComingFromGrapes = savedData?.data?.isComingFromGrapes
+
       const response = await subscribeToPlan(
         planName,
         currentUser?.data?.userId,
-        agencyId
+        agencyId,
+        isComingFromGrapes ? true : false
       )
       console.log('response==>', response)
       if (response?.url) {
