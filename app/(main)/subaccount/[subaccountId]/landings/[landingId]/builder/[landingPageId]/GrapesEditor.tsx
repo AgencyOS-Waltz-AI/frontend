@@ -1288,19 +1288,19 @@ export default function GrapesEditor({
       const styleTag = document.createElement('style')
       styleTag.innerHTML = `
         .gjs-pn-options {
-          right: 16% !important;
+          right: 18% !important;
         }
         .gjs-pn-views {
-          width: 16% !important;
+          width: 18% !important;
         }
         .gjs-pn-commands {
-          width: 84% !important;
+          width: 82% !important;
         }
         .gjs-pn-views-container {
-          width: 16% !important;
+          width: 18% !important;
         }
         .gjs-cv-canvas {
-          width: calc(100% - 16%); /* Adjust based on the panel width */
+          width: calc(100% - 18%); /* Adjust based on the panel width */
         }
       `
       document.head.appendChild(styleTag)
