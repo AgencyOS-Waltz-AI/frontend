@@ -23,7 +23,8 @@ import {
   FolderOpen,
   Share2,
   Trash,
-  Image
+  Image,
+  PencilLine
 } from 'lucide-react'
 import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
 import { device_type } from '@/context/analytics-context/types'
@@ -315,6 +316,7 @@ export const menuOptions = [
     disabled: true
   },
   { label: 'Edit', icon: Edit, action: () => {} },
+  { label: 'Rename', icon: PencilLine, action: () => {} },
   { label: 'Duplicate', icon: Copy, action: () => {} },
   {
     label: 'Move to folder',
@@ -589,8 +591,8 @@ export const reasonsOfDeletion: { value: string; text: string }[] = [
     text: 'I no longer need a landing page builder or analytics tools.'
   },
   {
-    value: 'The features didn’t meet my expectations.',
-    text: 'The features didn’t meet my expectations.'
+    value: 'The features didn&apos;t meet my expectations.',
+    text: 'The features didn&apos;t meet my expectations.'
   },
   {
     value: 'The pricing is too expensive for my needs.',
