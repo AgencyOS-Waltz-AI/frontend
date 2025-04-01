@@ -9,11 +9,13 @@ import ModalDeletelanding from './modals/ModalDeleteLanding'
 import ModalSharelanding from './modals/ModalShareLanding'
 import ModalDuplicateLanding from './modals/ModalDuplicateLanding'
 import ModalMoveToFolder from './modals/ModalMoveToFolder'
+import ModalRenameLanding from './modals/ModalRenameLanding'
 import {
   createlandingPage,
   DeleteLanding,
   DuplicateLanding,
-  getAllLandings
+  getAllLandings,
+  RenameLanding
 } from '@/lib/queries'
 import { LandingPage } from '@prisma/client'
 import ModalCreateLanding from './modals/ModalCreateLanding'
@@ -23,11 +25,22 @@ import useFetchUser from '@/hooks/useFetchUser'
 const landingDialogs: {
   [key: string]: (
     handleClose: () => void,
-    handleSubmit: () => void | Promise<void>,
-    dialogInfo?: dialogInfo // Add fior the share modal
+    handleSubmit: (name?: string) => void | Promise<void>,
+    dialogInfo?: dialogInfo,
+    currentLandings?: (LandingPage & { subAccountId: string })[]
   ) => JSX.Element
 } = {
   'Move to folder': handleClose => <ModalMoveToFolder onClose={handleClose} />,
+  Rename: (handleClose, handleSubmit, dialogInfo, currentLandings = []) => {
+    const landing = currentLandings.find(l => l.landingPageId === dialogInfo?.landingPageId);
+    return (
+      <ModalRenameLanding 
+        onClose={handleClose} 
+        handleSubmit={handleSubmit} 
+        currentName={landing?.name || ''}
+      />
+    );
+  },
   Duplicate: (handleClose, handleSubmit) => (
     <ModalDuplicateLanding onClose={handleClose} handleSubmit={handleSubmit} />
   ),
@@ -118,7 +131,7 @@ export default function LandingList({
     }
   }
 
-  const actions: { [key: string]: () => void | Promise<void> } = useMemo(
+  const actions: { [key: string]: (newName?: string) => void | Promise<void> } = useMemo(
     () => ({
       Delete: async () => {
         const defaultSubAccountId = '79baa551-5d1c-4637-a3ba-9ab274381a31'
@@ -142,6 +155,25 @@ export default function LandingList({
         if (duplicateLanding) {
           setlandings(landings => [{ ...duplicateLanding }, ...landings])
         }
+      },
+      Rename: async (newName?: string) => {
+        if (!newName) return;
+
+        const updatedLanding = await RenameLanding(
+          dialogInfo?.landingPageId || '',
+          newName
+        );
+
+        if (updatedLanding) {
+          setlandings(prevLandings => 
+            prevLandings.map(landing => 
+              landing.landingPageId === updatedLanding.landingPageId
+                ? { ...landing, name: updatedLanding.name }
+                : landing
+            )
+          );
+        }
+        closeDialog();
       }
     }),
     [landings, dialogInfo]
@@ -215,7 +247,7 @@ export default function LandingList({
       {dialogInfo?.landingPageId &&
         landingDialogs[dialogInfo.type] &&
         //landingDialogs[dialogInfo.type](closeDialog, actions[dialogInfo.type])}
-        landingDialogs[dialogInfo.type](closeDialog, actions[dialogInfo.type], dialogInfo)}
+        landingDialogs[dialogInfo.type](closeDialog, actions[dialogInfo.type], dialogInfo, landings)}
       {isCreateModalOpen && (
         <ModalCreateLanding
           handleSubmit={(name: string) => handleCreateLandingPage(name)}

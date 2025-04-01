@@ -4,7 +4,7 @@ import prisma from '@/prisma/prisma-client'
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { LoginProviders, UpsertLandingPage } from '@/types/projectTypes'
-import { Page, Prisma, Product, StripeMode } from '@prisma/client'
+import { Page, Prisma, Product, StripeMode, LandingPage } from '@prisma/client'
 import { v4 } from 'uuid'
 import {
   // createHeatMap,
@@ -1486,4 +1486,21 @@ export const getLandingPageUrl = async (landingPageId: string) => {
     return landingPage.url
   }
   return null
+}
+
+export const RenameLanding = async (
+  landingPageId: string, 
+  newName: string
+): Promise<LandingPage | null> => {
+  try {
+    const updatedLanding = await prisma.landingPage.update({
+      where: { landingPageId },
+      data: { name: newName }
+    });
+
+    return updatedLanding;
+  } catch (error) {
+    console.error('Error renaming landing page:', error);
+    return null;
+  }
 }
