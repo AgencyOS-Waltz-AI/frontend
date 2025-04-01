@@ -59,6 +59,7 @@ import { saveToLocalStorage } from '@/lib/local-storage'
 // import rtePlugin from './_components/RTEPlugin'
 import rulersPlugin from './_components/RulersPlugin'
 import { deleteItem, getOneItem } from '@/lib/dexie'
+import { addSafariCompatibilityStyles, fixSafariSVGIcons } from './utils/safariCompatibility'
 
 declare global {
   interface Window {
@@ -1256,6 +1257,10 @@ export default function GrapesEditor({
         if (!editorRef.current) return
         // Initialize style manager with new sectors
         initializeStyleManager(editorRef.current)
+
+        // Fix Panel icons visibility for Safari
+        addSafariCompatibilityStyles();
+        fixSafariSVGIcons();
 
         //For RulersPlugin to set drag mode to absolute when rulers are visible and translate when rulers are hidden
         editorRef.current.on('run:ruler-visibility', () => {
