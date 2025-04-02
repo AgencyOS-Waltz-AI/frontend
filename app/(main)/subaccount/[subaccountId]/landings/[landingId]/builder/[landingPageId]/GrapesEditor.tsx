@@ -60,6 +60,7 @@ import { saveToLocalStorage } from '@/lib/local-storage'
 import rulersPlugin from './_components/RulersPlugin'
 import { deleteItem, getOneItem } from '@/lib/dexie'
 import { addSafariCompatibilityStyles, fixSafariSVGIcons } from './utils/safariCompatibility'
+import SectionEditPlugin from './SectionEditPlugin'
 
 declare global {
   interface Window {
@@ -1078,6 +1079,7 @@ export default function GrapesEditor({
           // Move flexboxPlugin to be first in the list
           flexboxPlugin,
           buttonsPlugin,
+          SectionEditPlugin,
           videoPlugin,
           editor => customFormPlugin(editor),
           // rtePlugin,

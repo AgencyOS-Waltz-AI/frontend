@@ -4,14 +4,12 @@ interface ChatInputProps {
   onSend: (input: string) => Promise<void>;
   className?: string;
   disabled?: boolean;
-  placeholder?: string;
 }
 
 export const ChatInput: React.FC<ChatInputProps> = ({ 
   onSend, 
   className, 
   disabled = false,
-  placeholder = "Type a message..." 
 }) => {
   const [input, setInput] = useState('');
 
@@ -36,7 +34,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={handleKeyPress}
-          placeholder={disabled ? 'Please wait...' : placeholder}
+          placeholder={disabled ? 'Please wait...' : 'Type a message...'}
           className={`flex-1 rounded-lg border-none px-4 py-2 focus:outline-none placeholder-black ${disabled ? 'opacity-70' : ''}`}
           disabled={disabled}
         />

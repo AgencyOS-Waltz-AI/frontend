@@ -1,13 +1,12 @@
 interface ChatHeaderProps {
   onClose: () => void;
   className?: string;
-  title?: string;
 }
 
-export const ChatHeader: React.FC<ChatHeaderProps> = ({ onClose, className, title = 'Walter AI' }) => (
+export const ChatHeader: React.FC<ChatHeaderProps> = ({ onClose, className }) => (
   <div className={`bg-[#2E6CFF] flex items-center justify-between p-4 ${className || ''}`}>
     <div className='flex items-center gap-4'>
-      <h3 className='font-medium text-white'>{title}</h3>
+      <h3 className='font-medium text-white'>Walter AI</h3>
     </div>
     <div className='flex items-center gap-4'>
       <img 
