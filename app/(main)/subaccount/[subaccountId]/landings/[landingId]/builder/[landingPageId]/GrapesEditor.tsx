@@ -58,8 +58,11 @@ import customFormPlugin from './blocks/custom-form'
 import { saveToLocalStorage } from '@/lib/local-storage'
 // import rtePlugin from './_components/RTEPlugin'
 import rulersPlugin from './_components/RulersPlugin'
-import { deleteItem, getOneItem } from '@/lib/dexie'
-import { addSafariCompatibilityStyles, fixSafariSVGIcons } from './utils/safariCompatibility'
+import { addItem } from '@/lib/dexie'
+import {
+  addSafariCompatibilityStyles,
+  fixSafariSVGIcons
+} from './utils/safariCompatibility'
 import SectionEditPlugin from './SectionEditPlugin'
 
 declare global {
@@ -245,7 +248,6 @@ export default function GrapesEditor({
         }
       : null
   )
-  const [isEditorReady, setIsEditorReady] = useState(false)
 
   const currentPageRef = useRef<PageData | null>(
     landingPageDetails?.Page[0]
@@ -261,12 +263,20 @@ export default function GrapesEditor({
   const lastAutosaveTimeRef = useRef<Date | null>(null)
 
   useEffect(() => {
+    if (editorRef.current) {
+      setIsHtmlEmpty(true)
+      editorRef.current.setComponents(html || '')
+    }
+  }, [html])
+
+  useEffect(() => {
     const fetchUser = async () => {
       try {
         const userData = await getUser()
         if (userData) {
           setIsLoggedIn(true)
         }
+        userRef.current = userData as User
       } catch (error) {
         console.error('Error fetching user:', error)
       }
@@ -274,28 +284,35 @@ export default function GrapesEditor({
     fetchUser()
   }, [])
 
+  useEffect(() => {
+    const fetchAgencyUser = async () => {
+      try {
+        const { agencyUser } = await getAgencyUserForm()
+        saveToLocalStorage('agencyUserId', agencyUser?.id)
+        agencyUserRef.current = agencyUser as AgencyUser
+      } catch (error) {
+        console.error('Error fetching user:', error)
+      }
+    }
+    fetchAgencyUser()
+  }, [])
+
   const handleMeaningfulChange = useCallback(async () => {
     if (!editorInitialized) return
 
-    console.log('Meaningful change detected')
     const newCount = changeCount + 1
     setChangeCount(newCount)
 
     if (!isLoggedIn && newCount > 5) {
-      // if (editorRef.current) {
-      //   try {
-      //     const latestHTML = editorRef.current.getHtml()
-      //     console.log('latest html -=====>', latestHTML)
-
-      //     await addItem(1, { data: { html: latestHTML } })
-      //     console.log('Saved latest HTML to IndexedDB')
-      //   } catch (error) {
-      //     console.error('Failed to save HTML to IndexedDB:', error)
-      //   }
-      // }
+      if (editorRef.current) {
+        try {
+          const compeleteProjectData = getCompleteProjectData(editorRef.current)
+          await addItem('grapesEditor_content', compeleteProjectData)
+        } catch (error) {
+          console.error('Failed to save HTML to IndexedDB:', error)
+        }
+      }
       openSignupModal()
-
-      // If we need to undo the last action
       if (editorRef.current) {
         editorRef.current.UndoManager.undo()
       }
@@ -306,254 +323,242 @@ export default function GrapesEditor({
     if (!editorRef.current || !editorInitialized) return
 
     const editor = editorRef.current
-    console.log('Setting up change listeners')
+    console.log('Setting up change tracking system')
 
-    const meaningfulEvents = [
-      'component:add',
-      'component:remove',
-      'component:update:content',
-      'style:update',
-      'styleManager:change',
-      'block:drag:stop',
-      'component:drag:stop',
-      'canvas:drop',
-      'asset:add'
-    ]
+    const state = {
+      dragging: false,
+      styling: false,
+      editing: false,
+      lastActionTime: 0
+    }
+    const timers = {
+      content: null as NodeJS.Timeout | null,
+      style: null as NodeJS.Timeout | null
+    }
+    const DEBOUNCE_TIME = 500
 
-    meaningfulEvents.forEach(event => {
-      editor.on(event, handleMeaningfulChange)
+    const recordChange = () => {
+      const now = Date.now()
+      if (now - state.lastActionTime > DEBOUNCE_TIME) {
+        handleMeaningfulChange()
+        state.lastActionTime = now
+      }
+    }
+
+    const handlers = {
+      drag: {
+        start: () => {
+          state.dragging = true
+        },
+        stop: () => {
+          if (state.dragging) {
+            recordChange()
+            state.dragging = false
+          }
+        }
+      },
+
+      content: () => {
+        if (state.dragging) return
+        state.editing = true
+
+        if (timers.content) clearTimeout(timers.content)
+        timers.content = setTimeout(() => {
+          if (state.editing) {
+            recordChange()
+            state.editing = false
+          }
+        }, DEBOUNCE_TIME)
+      },
+
+      style: () => {
+        if (state.dragging) return
+        state.styling = true
+
+        if (timers.style) clearTimeout(timers.style)
+        timers.style = setTimeout(() => {
+          if (state.styling) {
+            recordChange()
+            state.styling = false
+          }
+        }, DEBOUNCE_TIME)
+      },
+
+      direct: () => {
+        if (!state.dragging) recordChange()
+      }
+    }
+
+    const eventMap = {
+      'block:drag:start': handlers.drag.start,
+      'component:drag:start': handlers.drag.start,
+      'component:drag': handlers.drag.start,
+      'block:drag:stop': handlers.drag.stop,
+      'component:drag:stop': handlers.drag.stop,
+      'component:drag:end': handlers.drag.stop,
+      'component:update:content': handlers.content,
+      'style:update': handlers.style,
+      'styleManager:change': handlers.style,
+      'component:styleUpdate': handlers.style,
+      'component:update:style': handlers.style,
+      'component:update:position': handlers.style,
+      'component:add': handlers.direct,
+      'component:remove': handlers.direct,
+      'component:move': handlers.direct,
+      'asset:add': handlers.direct,
+      'trait:update': handlers.direct
+    }
+
+    Object.entries(eventMap).forEach(([event, handler]) => {
+      editor.on(event, handler)
     })
-
-    console.log(
-      'Registered change listeners for',
-      meaningfulEvents.length,
-      'events'
-    )
 
     return () => {
       if (editor) {
-        meaningfulEvents.forEach(event => {
-          editor.off(event, handleMeaningfulChange)
+        Object.entries(eventMap).forEach(([event, handler]) => {
+          editor.off(event, handler)
         })
+
+        // Clear timers
+        if (timers.content) clearTimeout(timers.content)
+        if (timers.style) clearTimeout(timers.style)
       }
     }
   }, [editorRef.current, editorInitialized, handleMeaningfulChange])
 
+  // useEffect(() => {
+  //   if (!editorRef.current || !editorInitialized) return
+
+  //   const editor = editorRef.current
+  //   console.log('Setting up change tracking system')
+
+  //   const activeOperation = {
+  //     dragging: false,
+  //     styling: false,
+  //     editing: false,
+  //     lastActionTime: 0
+  //   }
+
+  //   const DEBOUNCE_TIME = 500
+  //   let contentEditTimer: NodeJS.Timeout | null = null
+  //   let styleUpdateTimer: NodeJS.Timeout | null = null
+
+  //   const handleDragStart = () => {
+  //     activeOperation.dragging = true
+  //   }
+
+  //   const handleDragStop = () => {
+  //     if (activeOperation.dragging) {
+  //       handleMeaningfulChange()
+  //       activeOperation.dragging = false
+  //     }
+  //   }
+
+  //   const handleContentUpdate = () => {
+  //     if (!activeOperation.dragging) {
+  //       activeOperation.editing = true
+
+  //       if (contentEditTimer) clearTimeout(contentEditTimer)
+
+  //       contentEditTimer = setTimeout(() => {
+  //         if (activeOperation.editing) {
+  //           handleMeaningfulChange()
+  //           activeOperation.editing = false
+  //         }
+  //       }, DEBOUNCE_TIME)
+  //     }
+  //   }
+
+  //   const handleStyleChange = () => {
+  //     if (!activeOperation.dragging) {
+  //       activeOperation.styling = true
+
+  //       if (styleUpdateTimer) clearTimeout(styleUpdateTimer)
+
+  //       styleUpdateTimer = setTimeout(() => {
+  //         if (activeOperation.styling) {
+  //           handleMeaningfulChange()
+  //           activeOperation.styling = false
+  //         }
+  //       }, DEBOUNCE_TIME)
+  //     }
+  //   }
+
+  //   const handleComponentAdd = () => {
+  //     if (!activeOperation.dragging) {
+  //       handleMeaningfulChange()
+  //     }
+  //   }
+
+  //   const handleComponentRemove = () => {
+  //     handleMeaningfulChange()
+  //   }
+
+  //   const handleAssetAdd = () => {
+  //     handleMeaningfulChange()
+  //   }
+
+  //   const handleTraitUpdate = () => {
+  //     handleMeaningfulChange()
+  //   }
+
+  //   editor.on('block:drag:start', handleDragStart)
+  //   editor.on('component:drag:start', handleDragStart)
+  //   editor.on('block:drag:stop', handleDragStop)
+  //   editor.on('component:drag:stop', handleDragStop)
+  //   editor.on('component:update:content', handleContentUpdate)
+  //   editor.on('component:styleUpdate', handleStyleChange)
+  //   editor.on('component:update:style', handleStyleChange)
+  //   editor.on('component:update:position', handleStyleChange)
+  //   editor.on('component:move', handleComponentAdd)
+  //   editor.on('component:drag', handleDragStart)
+  //   editor.on('component:drag:end', handleDragStop)
+  //   editor.on('style:update', handleStyleChange)
+  //   editor.on('styleManager:change', handleStyleChange)
+  //   editor.on('component:add', handleComponentAdd)
+  //   editor.on('component:remove', handleComponentRemove)
+  //   editor.on('asset:add', handleAssetAdd)
+  //   editor.on('trait:update', handleTraitUpdate)
+
+  //   return () => {
+  //     if (editor) {
+  //       editor.off('block:drag:start', handleDragStart)
+  //       editor.off('component:drag:start', handleDragStart)
+  //       editor.off('block:drag:stop', handleDragStop)
+  //       editor.off('component:drag:stop', handleDragStop)
+  //       editor.off('component:update:content', handleContentUpdate)
+  //       editor.off('component:styleUpdate', handleStyleChange)
+  //       editor.off('component:update:style', handleStyleChange)
+  //       editor.off('component:update:position', handleStyleChange)
+  //       editor.off('component:move', handleComponentAdd)
+  //       editor.off('component:drag', handleDragStart)
+  //       editor.off('component:drag:end', handleDragStop)
+  //       editor.off('style:update', handleStyleChange)
+  //       editor.off('styleManager:change', handleStyleChange)
+  //       editor.off('component:add', handleComponentAdd)
+  //       editor.off('component:remove', handleComponentRemove)
+  //       editor.off('asset:add', handleAssetAdd)
+  //       editor.off('trait:update', handleTraitUpdate)
+
+  //       if (contentEditTimer) clearTimeout(contentEditTimer)
+  //       if (styleUpdateTimer) clearTimeout(styleUpdateTimer)
+  //     }
+  //   }
+  // }, [editorRef.current, editorInitialized, handleMeaningfulChange])
+
   useEffect(() => {
-    if (editorRef.current && !editorInitialized) {
-      console.log('First-time editor setup')
-
-      setTimeout(() => {
-        setEditorInitialized(true)
-      }, 1000)
-    }
-  }, [editorRef.current])
-
-  useEffect(() => {
-    if (!isEditorReady) {
-      console.log('Editor not ready yet, waiting...')
-      return
-    }
-
-    console.log('Editor is ready, proceeding with initialization')
-
-    const initializeEditor = async () => {
-      console.log('initializeEditor function called')
-
-      setEditorInitialized(false)
-      setIsHtmlEmpty(true)
-
-      // Flag to track if we've loaded content from any source
-      let contentLoaded = false
-
-      // Priority 1: Check for HTML from props
-      if (html) {
-        editorRef.current?.setComponents(html)
-        console.log('Using HTML from props')
-        contentLoaded = true
-      }
-
-      // Priority 2: Check for HTML from IndexedDB if we haven't loaded content yet
-      if (!contentLoaded) {
-        console.log('HTML prop not available, checking IndexedDB')
-        try {
-          const savedData = await getOneItem(1)
-          console.log('IndexedDB result:', savedData)
-
-          if (savedData?.data?.html) {
-            editorRef.current?.setComponents(savedData.data.html)
-            console.log('Using HTML from IndexedDB')
-            contentLoaded = true
-          }
-        } catch (error) {
-          console.error('Error accessing IndexedDB:', error)
-        }
-      }
-
-      // Priority 3: Check for content from database/currentPageRef if we haven't loaded content yet
-      if (!contentLoaded && currentPageRef?.current?.contentJson) {
-        console.log('No HTML found, checking contentJson from database')
-        try {
-          const content =
-            typeof currentPageRef.current.contentJson === 'string'
-              ? JSON.parse(currentPageRef.current.contentJson)
-              : currentPageRef.current.contentJson
-
-          console.log('using Parsed content:', content)
-
-          if (content) {
-            if (content?.pages) {
-              console.log('Loading content from pages structure')
-              const mainPage = content.pages.find(
-                (p: Page) => p.type === 'main'
-              )
-              if (mainPage?.frames?.[0]?.component) {
-                console.log('Setting components from main page')
-                editorRef.current?.setComponents(
-                  mainPage.frames[0].component.components || []
-                )
-                contentLoaded = true
-              }
-            } else if (content?.components) {
-              console.log('Loading content from components directly')
-              editorRef.current?.setComponents(content.components)
-              contentLoaded = true
-            }
-
-            if (content?.styles) {
-              console.log('Setting styles')
-              editorRef.current?.setStyle(content.styles)
-            }
-          }
-        } catch (parseError) {
-          console.error('Error parsing or loading content:', parseError)
-        }
-      }
-
-      // Only set empty string if we couldn't load content from any source
-      if (!contentLoaded) {
-        console.log('No content found from any source, using empty string')
-        editorRef.current?.setComponents('')
-      }
-
-      setTimeout(() => {
-        console.log('Running timeout callback')
+    const timer = setTimeout(() => {
+      console.log('Running initialization callback')
+      if (!editorInitialized) {
         editorRef.current?.UndoManager.clear()
         setChangeCount(0)
         setEditorInitialized(true)
-        console.log('Editor initialized, ready to track changes')
-      }, 800)
-    }
+        console.log('Editor initialized, ready for auto-save to trigger')
+      }
+    }, 800)
 
-    initializeEditor().catch(error => {
-      console.error('Error during editor initialization:', error)
-    })
-  }, [isEditorReady, html, landingPageId, subaccountId, landingId])
-
-  // useEffect(() => {
-  //   if (!isEditorReady) {
-  //     console.log('Editor not ready yet, waiting...')
-  //     return
-  //   }
-
-  //   console.log('Editor is ready, proceeding with initialization')
-
-  //   const initializeEditor = async () => {
-  //     console.log('initializeEditor function called')
-
-  //     setEditorInitialized(false)
-  //     setIsHtmlEmpty(true)
-
-  //     let contentToSet = ''
-
-  //     if (html) {
-  //       // Priority 1: Use provided HTML prop
-  //       contentToSet = html
-  //       console.log('Using HTML from props')
-  //     } else {
-  //       console.log('HTML prop not available, checking IndexedDB')
-
-  //       try {
-  //         console.log('Before getOneItem call')
-  //         const savedData = await getOneItem(1)
-  //         console.log('After getOneItem call, result:', savedData)
-
-  //         if (savedData?.data?.html) {
-  //           contentToSet = savedData.data.html
-  //           console.log(
-  //             'Using HTML from IndexedDB, content length:',
-  //             contentToSet.length
-  //           )
-  //         } else {
-  //           console.log('No HTML found in IndexedDB, using empty string')
-  //         }
-  //       } catch (error) {
-  //         console.error('Error accessing IndexedDB:', error)
-  //       }
-  //     }
-
-  //     console.log(
-  //       'Setting components with content length:',
-  //       contentToSet.length
-  //     )
-  //     editorRef.current?.setComponents(contentToSet)
-
-  //     setTimeout(() => {
-  //       console.log('Running timeout callback')
-  //       editorRef.current?.UndoManager.clear()
-  //       setChangeCount(0)
-  //       setEditorInitialized(true)
-  //       console.log('Editor initialized, ready to track changes')
-  //     }, 800)
-  //   }
-
-  //   initializeEditor().catch(error => {
-  //     console.error('Error during editor initialization:', error)
-  //   })
-  // }, [isEditorReady, html, landingPageId, subaccountId, landingId])
-
-  // useEffect(() => {
-  //   const initializeEditor = async () => {
-  //     if (editorRef.current) {
-  //       setEditorInitialized(false)
-  //       setIsHtmlEmpty(true)
-
-  //       let contentToSet = ''
-
-  //       if (html) {
-  //         contentToSet = html
-  //       } else {
-  //         try {
-  //           const savedData = await getOneItem(1)
-  //           if (savedData?.data?.html) {
-  //             console.log('got here even deleted')
-
-  //             contentToSet = savedData.data.html
-  //           }
-  //         } catch (error) {
-  //           console.error('Error fetching data from IndexedDB:', error)
-  //         }
-  //       }
-
-  //       console.log('====================================')
-  //       console.log('sending this to set in components')
-  //       console.log('====================================')
-
-  //       editorRef.current.setComponents(contentToSet)
-
-  //       setTimeout(() => {
-  //         if (editorRef.current) {
-  //           editorRef.current.UndoManager.clear()
-  //           setChangeCount(0)
-  //           setEditorInitialized(true)
-  //           console.log('Editor initialized, ready to track changes')
-  //         }
-  //       }, 800)
-  //     }
-  //   }
-
-  //   initializeEditor()
-  // }, [html, editorRef.current])
+    return () => clearTimeout(timer)
+  }, [editorInitialized])
 
   useEffect(() => {
     lastAutosaveTimeRef.current = lastAutosaveTime
@@ -575,32 +580,6 @@ export default function GrapesEditor({
     console.log('currentPageRef useeffect func')
     currentPageRef.current = currentPage
   }, [currentPage])
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const userData = await getUser()
-        // setUser(userData as User)
-        userRef.current = userData as User
-      } catch (error) {
-        console.error('Error fetching user:', error)
-      }
-    }
-    fetchUser()
-  }, [])
-
-  useEffect(() => {
-    const fetchAgencyUser = async () => {
-      try {
-        const { agencyUser } = await getAgencyUserForm()
-        saveToLocalStorage('agencyUserId', agencyUser?.id)
-        agencyUserRef.current = agencyUser as AgencyUser
-      } catch (error) {
-        console.error('Error fetching user:', error)
-      }
-    }
-    fetchAgencyUser()
-  }, [])
 
   const fetchTagsCallback = useCallback(async () => {
     console.log('fetchTagsCallback called with:', { tags, isLoading })
@@ -1261,8 +1240,8 @@ export default function GrapesEditor({
         initializeStyleManager(editorRef.current)
 
         // Fix Panel icons visibility for Safari
-        addSafariCompatibilityStyles();
-        fixSafariSVGIcons();
+        addSafariCompatibilityStyles()
+        fixSafariSVGIcons()
 
         //For RulersPlugin to set drag mode to absolute when rulers are visible and translate when rulers are hidden
         editorRef.current.on('run:ruler-visibility', () => {
@@ -1281,9 +1260,8 @@ export default function GrapesEditor({
           )
           if (pagesButton) {
             pagesButton.set('active', true)
-            pagesButton.trigger('run', editorRef.current) // This opens the pages panel
+            pagesButton.trigger('run', editorRef.current)
           }
-          setIsEditorReady(true)
         }, 100)
       })
 
@@ -1390,7 +1368,7 @@ export default function GrapesEditor({
               'data-is-section': 'true',
               role: 'form',
               'aria-label': 'Lead form',
-              tagName: 'Form Section',
+              tagName: 'Form Section'
               // email_campaign_tag_id: getFromLocalStorage('emailCampaignTagId')
               //  'data-tag-name': 'Form Section' // Add tagName for form components
             },
@@ -1490,7 +1468,6 @@ export default function GrapesEditor({
                     form.getAttribute('landing_page_id')
                   )
                   try {
-
                     const tagId = form.getAttribute('email_campaign_tag_id')
                     const tagName = form.getAttribute('email_campaign_tag_name')
 
@@ -4814,7 +4791,6 @@ export default function GrapesEditor({
       //   }
       // }
 
-      // Setup autosave to database
       const saveWithComponentTypes = async () => {
         if (!editorRef.current || !currentPageRef.current) return
 
@@ -4878,8 +4854,6 @@ export default function GrapesEditor({
             'calling the savelandingpage after componenttype',
             saveWithComponentTypes
           )
-
-          await deleteItem(1)
 
           return await saveLandingPage(
             landingPageId,

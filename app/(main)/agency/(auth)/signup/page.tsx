@@ -22,13 +22,10 @@ export default function Signup() {
   }, [])
 
   const onGetSignUpData = async () => {
-    const res = await getOneItem(1)
-    console.log('response html', res?.data.html)
+    const res = await getOneItem('auth_data')
 
     if (!res) return
     setStep(res?.data.step)
-    delete res?.data.step
-    delete res?.data.html
     setFirstStepData(res?.data)
   }
 

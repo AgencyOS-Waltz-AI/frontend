@@ -61,7 +61,7 @@ export default function Pricing() {
 
       const planName = `${card.title.toLowerCase()}_${isYearly ? 'yearly' : 'monthly'}`
 
-      const savedData = await getOneItem(1)
+      const savedData = await getOneItem('auth_data')
       const isComingFromGrapes = savedData?.data?.isComingFromGrapes
 
       const response = await subscribeToPlan(
@@ -70,7 +70,6 @@ export default function Pricing() {
         agencyId,
         isComingFromGrapes ? true : false
       )
-      console.log('response==>', response)
       if (response?.url) {
         window.location.href = response.url
       } else {

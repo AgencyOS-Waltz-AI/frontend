@@ -8,17 +8,15 @@ import HeroSection from './_components/HeroSection'
 import Chatbot from './_components/chatbox/Chatbot'
 import BuildingBlocksAnimation from './_components/BuildingBlocksAnimation'
 import { FieldValues } from 'react-hook-form'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import ModalSignup from '@/components/crm/modals/ModalSignup'
 import SigninModal from '@/components/crm/modals/ModalSignIn'
-import { addItem, getOneItem } from '@/lib/dexie'
+import { addItem } from '@/lib/dexie'
 
 function BuilderPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [prompt, setPrompt] = useState('')
-  const searchParams = useSearchParams()
-  const shouldShowEditor = searchParams.has('editor') || false
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [generatedResponse, setGeneratedResponse] = useState<any>(null)
   const [content, setContent] = useState('')
@@ -28,19 +26,6 @@ function BuilderPage() {
   const [isSignupOpen, setIsSignupOpen] = useState(false)
   const [isSigninOpen, setIsSigninOpen] = useState(false)
   const router = useRouter()
-
-  const getEditorContentFromDB = async () => {
-    try {
-      const savedData = await getOneItem(1)
-      console.log('====================================')
-      console.log('saved data in db ======>', savedData)
-      console.log('====================================')
-      return savedData?.data.html || ''
-    } catch (error) {
-      console.error('Error retrieving content from IndexedDB:', error)
-      return ''
-    }
-  }
 
   useEffect(() => {
     setViewportHeight(window.innerHeight)
@@ -68,33 +53,9 @@ function BuilderPage() {
       window.visualViewport?.removeEventListener('resize', handleResize)
   }, [])
 
-  useEffect(() => {
-    if (shouldShowEditor && !generatedResponse) {
-      console.log('Initializing editor from URL parameter')
-
-      const loadContent = async () => {
-        const dbContent = await getEditorContentFromDB()
-        console.log('====================================')
-        console.log('db content =====>', dbContent)
-        console.log('====================================')
-
-        setContent(dbContent)
-        setTimeout(() => {
-          setGeneratedResponse({
-            user_prompt: 'Editor accessed via URL'
-          })
-          console.log('Response set successfully:', dbContent)
-        }, 100)
-      }
-
-      loadContent()
-    }
-  }, [shouldShowEditor])
-
   const handleSignup = async (data: FieldValues) => {
-    console.log('Signup clicked', data)
-    data = { ...data, step: 2, isComingFromGrapes: true, html: content }
-    await addItem(1, data)
+    data = { ...data, step: 2, isComingFromGrapes: true }
+    await addItem('auth_data', data)
 
     router.push('/agency/signup')
   }
@@ -131,8 +92,6 @@ function BuilderPage() {
     }
   }
 
-  const showEditor = shouldShowEditor || generatedResponse
-
   return (
     <div
       className='w-full overflow-y-auto'
@@ -140,9 +99,26 @@ function BuilderPage() {
         height: isKeyboardVisible ? `${viewportHeight}px` : '100vh'
       }}
     >
-      {showEditor ? (
+      {generatedResponse ? (
         <div className='relative h-full w-full'>
           <div className='h-full w-full'>
+            <div className='relative flex w-full flex-col items-center justify-between bg-[#2E6CFF] px-4 py-1 shadow-lg md:flex-row md:px-8'>
+              <div className='flex items-center space-x-3'>
+                <p className='text-md font-medium text-white md:text-lg'>
+                  Join Waltz AI to edit and publish. Start your crafted
+                  experience today
+                </p>
+              </div>
+
+              <div className='mt-2 flex items-center md:mt-0'>
+                <button
+                  onClick={() => setIsSignupOpen(true)}
+                  className='text-md font-medium text-white underline transition-colors hover:text-blue-300'
+                >
+                  Sign Up
+                </button>
+              </div>
+            </div>
             <GrapesEditor
               html={content}
               openSignupModal={() => {
