@@ -625,7 +625,25 @@ export const getAllLandings = async (
                   skip: isRequiredPagination ? skip : undefined,
                   take: isRequiredPagination ? take : undefined,
                   include: {
-                    Page: true // Include the full Page details
+                    Page: {
+                      select: {
+                        pageId: true,
+                        pageName: true,
+                        pageDescription: true,
+                        status: true,
+                        createdAt: true,
+                        updatedAt: true,
+                        deletedAt: true,
+                        funnelId: true,
+                        landingPageId: true,
+                        conversionGoal: true,
+                        aiEnhanced: true,
+                        siteHsrId: true,
+                        pagePath: true,
+                        tagName: true,
+                        multipleForm: true
+                      }
+                    }
                   }
                 }
               }
@@ -641,6 +659,11 @@ export const getAllLandings = async (
       landing.LandingPages.forEach(landingPage => {
         landingPages.push({
           ...landingPage,
+          Page: landingPage.Page.map(val => ({
+            ...val,
+            contentJson: {},
+            aiContentJson: {}
+          })),
           email: userLandings.email,
           subAccountId: landing.SubAccount?.id || ''
         })
