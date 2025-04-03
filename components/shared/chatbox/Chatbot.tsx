@@ -6,6 +6,7 @@ import { ChatMessage } from './components/ChatMessage'
 import { ChatInput } from './components/ChatInput'
 import { TypingIndicator } from './components/TypingIndicator'
 import { useChatbot } from './hooks/useChatbox'
+import { injectChatbotStyles } from './utils/styles'
 import type { ChatbotProps } from './types'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
 
@@ -56,6 +57,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
     setIsOpenProp?.(value); 
   };
 
+  // Inject styles directly without useEffect
+  injectChatbotStyles();
 
   useEffect(() => {
     setIsOpen(config.initialOpen)
@@ -87,7 +90,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
       className={`
         fixed z-50 max-h-[100vh]
         ${isOpen 
-          ? 'w-full md:w-1/3 right-0 top-[40px] h-[calc(100vh-40px)]' 
+          // ? : 'w-full md:w-1/3 right-0 top-[40px] h-[calc(100vh-40px)]' 
+          ? 'chatbot-responsive-width right-0 top-[40px] h-[calc(100vh-40px)] h-[calc(100svh-40px)]'
           : 'bottom-4 right-4'
         }
       `}
