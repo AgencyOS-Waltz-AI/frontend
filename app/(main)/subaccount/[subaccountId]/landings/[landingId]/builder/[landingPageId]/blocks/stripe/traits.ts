@@ -15,6 +15,12 @@ interface StripeKeys {
 
 export const getStripeTraits = () => [
   {
+    type: 'button',
+    name: 'custom_action_button',
+    text: 'Download Guide',
+    // label:'',
+  },
+  {
     type: 'section-header',
     name: 'stripe_test_keys_header',
     label: 'Stripe Test Keys'
@@ -62,7 +68,13 @@ export const getStripeTraits = () => [
   {
     type: 'fetch-product',
     name: 'fetch_product_button'
-  }
+  },
+  // {
+  //   type: 'button',
+  //   name: 'custom_action_button',
+  //   text: 'Download Guide',
+  //   label:'',
+  // }
 ]
 
 export class StripeTraits {
@@ -73,6 +85,7 @@ export class StripeTraits {
   }
 
   register() {
+    this.registerButtonTrait()
     this.registerSectionHeaderTrait()
     this.registerSaveKeysTrait()
     this.registerFetchProductTrait()
@@ -605,4 +618,62 @@ export class StripeTraits {
       noLabel: true
     })
   }
+  private registerButtonTrait() {
+    this.editor.TraitManager.addType('button', {
+      createInput({ trait }) {
+        const el = document.createElement('div');
+        el.className = 'button-trait-container';
+  
+        const button = document.createElement('button');
+        button.textContent = 'Download Guide';
+        button.className = 'button-trait';;
+        button.className = 'button-trait';
+        
+        // Make button take full width if specified
+        if (trait.get('full')) {
+          button.style.width = '100%';
+        }
+        
+        // Add CSS styles for the button
+        const style = document.createElement('style');
+        style.textContent = `
+          .button-trait-container {
+            text-align: center;
+          }
+          .button-trait {
+            color: #4361EE;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+          }
+        `;
+        
+        el.appendChild(style);
+        el.appendChild(button);
+        
+        // Add the click handler
+        button.addEventListener('click', () => {
+          const pdfUrl = '/pdf/stripeguide.pdf';
+          if (pdfUrl) {
+            // Create temporary link for download
+            const link = document.createElement('a');
+            link.href = pdfUrl;
+            link.setAttribute('download', ''); // Forces download instead of navigation
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }
+          else {
+            console.log("pdf not found")
+          }
+        });
+        
+        return el;
+      },
+      noLabel: true,
+    });
+  }
 }
+
