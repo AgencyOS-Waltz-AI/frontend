@@ -46,7 +46,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
     handleVariantSelect,
     selectedVariantId,
     isGeneratingContent,
-  } = useChatbot(   chatbotData, setContent, setIsOpen, flowHandler, setBlocksAnimationLoading)
+  } = useChatbot(chatbotData, setContent, setIsOpen, flowHandler, setBlocksAnimationLoading)
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -88,10 +88,10 @@ const Chatbot: React.FC<ChatbotProps> = ({
   return (
     <div 
       className={`
-        fixed z-50 max-h-[100vh]
+        fixed z-50 max-h-[100vh] max-h-[100svh]
         ${isOpen 
-          // ? : 'w-full md:w-1/3 right-0 top-[40px] h-[calc(100vh-40px)]' 
-          ? 'chatbot-responsive-width right-0 top-[40px] h-[calc(100vh-40px)] h-[calc(100svh-40px)]'
+           // ? : 'w-full md:w-1/3 right-0 top-[40px] h-[calc(100vh-40px)]'
+          ? 'chatbot-responsive-width right-0 top-[40px]' 
           : 'bottom-4 right-4'
         }
       `}
@@ -106,7 +106,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
             showHistory={config.showHistory ?? true}
           />
           
-          <div className="flex-1 overflow-y-auto bg-gray-50">
+          <div className="flex-1 overflow-y-auto bg-gray-50 max-h-[calc(100vh-95px)] max-h-[calc(100svh-95px)]">
             {isMobile && isGeneratingContent ? (
               <ChatLoadingAnimation isLoading={true} />
             ) : (
