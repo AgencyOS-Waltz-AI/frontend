@@ -6,7 +6,6 @@ import { CRMFieldFilter } from './CRMFieldFilter'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import CalendarWithTime from './DateTimePicker'
 import moment from 'moment'
-import { useRouter } from 'next/navigation'
 
 interface CrmFilterProps {
   title?: string
@@ -14,7 +13,6 @@ interface CrmFilterProps {
 export function CRMFilter({ title }: CrmFilterProps) {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
   const [formattedDateRange, setFormattedDateRange] = useState('')
-  const navigate = useRouter()
 
   const [isFilterPopoverOpen, setIsFilterPopoverOpen] =
     React.useState<boolean>(false)
@@ -45,7 +43,10 @@ export function CRMFilter({ title }: CrmFilterProps) {
 
   const handleNavigateFromAI = () => {
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: true })
-    navigate.push('/crm/builder')
+    crmDispatch({
+      type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
+      payload: true
+    })
   }
 
   const handleRemoveAllKeyword = () => {
