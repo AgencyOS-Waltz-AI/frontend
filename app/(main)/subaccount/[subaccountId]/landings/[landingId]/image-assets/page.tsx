@@ -118,6 +118,9 @@ const Images = () => {
     handleSaveImage
   } = useImageAssets()
 
+  const MAX_FOLDER_NAME_LENGTH = 30;
+  const MAX_FILE_SIZE_MB = 15;
+
   useEffect(() => {
     const initializeData = async () => {
       if (fetchFolders) {
@@ -239,6 +242,11 @@ const Images = () => {
     }
   }
 
+  const truncateFolderName = (name: string) => {
+    if (name.length <= MAX_FOLDER_NAME_LENGTH) return name;
+    return `${name.substring(0, MAX_FOLDER_NAME_LENGTH)}...`;
+  };
+
   return (
     <div className='container mx-auto flex flex-col gap-[24px] px-6 py-8'>
             {/* Only render Chatbot when data is loaded */}
@@ -339,8 +347,8 @@ const Images = () => {
                       <Folder size={20} className='text-blue-500' />
                     </div>
                     <div>
-                      <h3 className='text-sm font-medium'>
-                        {folder?.folder_name}
+                       <h3 className='text-sm font-medium truncate' title={folder?.folder_name}>
+                        {truncateFolderName(folder?.folder_name || '')}
                       </h3>
                       <p className='text-xs text-gray-500'>
                         {folder?.assets?.toLowerCase()}
@@ -560,7 +568,18 @@ const Images = () => {
           title='Add new folder'
           label='Folder Name'
           placeholder='Eg. brand asset'
-          onSubmit={handleCreateFolder}
+          onSubmit={(folderName) => {
+            if (folderName.length > MAX_FOLDER_NAME_LENGTH) {
+              toast({
+                title: 'Error',
+                description: `Folder name cannot exceed ${MAX_FOLDER_NAME_LENGTH} characters`,
+                variant: 'destructive',
+                duration: 3000
+              });
+              return;
+            }
+            handleCreateFolder(folderName);
+          }}
           submitLabel='Add folder'
           cancelLabel='Cancel'
         />
@@ -575,6 +594,15 @@ const Images = () => {
           label='Folder Name'
           placeholder='Eg. brand asset'
           onSubmit={async newName => {
+            if (newName.length > MAX_FOLDER_NAME_LENGTH) {
+              toast({
+                title: 'Error',
+                description: `Folder name cannot exceed ${MAX_FOLDER_NAME_LENGTH} characters`,
+                variant: 'destructive',
+                duration: 3000
+              });
+              return;
+            }
             if (folderToRename) {
               const success = await handleRenameFolder(folderToRename, newName)
               if (success) {
@@ -593,6 +621,17 @@ const Images = () => {
           onClose={() => setIsFileModalOpen(false)}
           onUpload={async (file, folderName) => {
             if (!currentUser?.Agency?.AgencyUser?.[0]?.id) return
+            // Check file size
+            const fileSizeInMB = file.size / (1024 * 1024);
+            if (fileSizeInMB > MAX_FILE_SIZE_MB) {
+              toast({
+                title: 'Error',
+                description: `File size must be less than ${MAX_FILE_SIZE_MB}MB`,
+                variant: 'destructive',
+                duration: 3000
+              });
+              return;
+            }
             try {
               const response = (await handleUploadImage(
                 folderName,
