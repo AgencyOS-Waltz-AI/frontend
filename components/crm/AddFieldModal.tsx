@@ -148,6 +148,15 @@ export function AddFieldModal() {
     const fieldConfig = getFieldConfig(selectedFieldType)
     const isFieldTypeField = field.id === 'fieldType'
     const isEditMode = Boolean(crmState.fieldToEdit)
+    let placeholder = field.placeholder
+    if (selectedFieldType && !isFieldTypeField) {
+      // Access the nested placeholder property correctly
+      const configForThisField =
+        fieldConfig[field.id as keyof typeof fieldConfig]
+      if (configForThisField && 'placeholder' in configForThisField) {
+        placeholder = configForThisField.placeholder
+      }
+    }
 
     return (
       <div key={field.id}>
@@ -175,7 +184,7 @@ export function AddFieldModal() {
                 required: true
               })}
               disabled={isEditMode && isFieldTypeField}
-              className='w-full h-full py-3 outline-none focus:outline-none'
+              className='h-full w-full py-3 outline-none focus:outline-none'
             >
               <option value=''>{field.placeholder}</option>
               {field.options?.map(option => (
@@ -191,11 +200,7 @@ export function AddFieldModal() {
               required: true
             })}
             className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
-            placeholder={
-              field.id !== 'fieldType'
-                ? fieldConfig[field.id as keyof typeof fieldConfig]?.placeholder
-                : field.placeholder
-            }
+            placeholder={placeholder}
           />
         )}
       </div>
