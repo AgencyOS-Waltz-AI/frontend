@@ -11,9 +11,9 @@ import type {
 } from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
-// import flexboxPlugin, {
-  // FLEXBOX_PLUGIN_ID
-// } from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/FlexboxPlugin'
+import flexboxPlugin, {
+  FLEXBOX_PLUGIN_ID
+} from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/FlexboxPlugin'
 // import { initializeStyleManager } from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/StyleManager'
 import swiperPlugin from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/swiper'
 import plugin from 'grapesjs-tailwind'
@@ -32,11 +32,11 @@ import {
   landingPageWithPages
 } from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/types'
 // import { WhoopGoBlockManager } from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/blocks/whoopgo'
-// import GrapejsDropers from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/GrapejsDropers'
+import GrapejsDropers from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/GrapejsDropers'
 import useFetchUser from '@/hooks/useFetchUser'
 import { optimizeImage } from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/utils/browserImageOptimizer'
 // import { JsonValue } from '@prisma/client/runtime/library'
-// import buttonsPlugin from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/ButtonsPlugin'
+import buttonsPlugin from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/ButtonsPlugin'
 import videoPlugin from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/VideoPlugin'
 // import { CopilotSidebar } from '@copilotkit/react-ui'
 // import {
@@ -85,7 +85,6 @@ interface GrapesEditorProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   templatesDetail?: any
   compaignEdit?: boolean
-  html: string
 }
 
 interface PageComponent {
@@ -108,36 +107,36 @@ interface Page {
   frames: PageFrame[]
 }
 
-// interface StyleValues {
-//   width?: string
-//   height?: string
-//   maxWidth?: string
-//   minHeight?: string
-//   'margin-top'?: string
-//   'margin-right'?: string
-//   'margin-bottom'?: string
-//   'margin-left'?: string
-//   'padding-top'?: string
-//   'padding-right'?: string
-//   'padding-bottom'?: string
-//   'padding-left'?: string
-//   [key: string]: string | undefined // Allow for additional string properties
-// }
+interface StyleValues {
+  width?: string
+  height?: string
+  maxWidth?: string
+  minHeight?: string
+  'margin-top'?: string
+  'margin-right'?: string
+  'margin-bottom'?: string
+  'margin-left'?: string
+  'padding-top'?: string
+  'padding-right'?: string
+  'padding-bottom'?: string
+  'padding-left'?: string
+  [key: string]: string | undefined // Allow for additional string properties
+}
 
-// type ComputedStyleProperty = keyof Omit<
-//   CSSStyleDeclaration,
-//   | 'length'
-//   | 'parentRule'
-//   | 'getPropertyPriority'
-//   | 'getPropertyValue'
-//   | 'item'
-//   | 'removeProperty'
-//   | 'setProperty'
-// >
+type ComputedStyleProperty = keyof Omit<
+  CSSStyleDeclaration,
+  | 'length'
+  | 'parentRule'
+  | 'getPropertyPriority'
+  | 'getPropertyValue'
+  | 'item'
+  | 'removeProperty'
+  | 'setProperty'
+>
 
 type mode = 'dark' | 'light'
 let currentMode: mode = 'light'
-// let componentId = ''
+let componentId = ''
 let currentDraggedBlockId: string = ''
 
 declare global {
@@ -155,14 +154,11 @@ export default function GrapesEditor({
   // isShowingCopilotSidebar,
   templatesDetail,
   templateFromScratch,
-  compaignEdit,
-  html
+  compaignEdit
   // siteName
 }: GrapesEditorProps) {
-  
   const editorRef = useRef<Editor | null>(null)
   const [isLoadingNewTheme, setisLoadingNewTheme] = useState(false)
-  
 
   const { toast } = useToast()
   const { crmState } = useCRM()
@@ -189,12 +185,6 @@ export default function GrapesEditor({
   //   conversionGoal?: number
   //   tagName?: string | null // Update to allow null
   // }
-
-  useEffect(() => {
-      if (editorRef.current ) {
-        editorRef.current.setComponents(html || '')
-      }
-    }, [html])
 
   const router = useRouter()
   const { getUser } = useFetchUser()
@@ -241,7 +231,7 @@ export default function GrapesEditor({
       editor.Components.clear()
       editor.Styles.clear()
 
-      // const blockManager = editor.BlockManager
+      const blockManager = editor.BlockManager
 
       // const targetTemplate =
       //   currentMode === 'light'
@@ -250,52 +240,52 @@ export default function GrapesEditor({
 
       // console.log("targetTemplate01", targetTemplate)
 
-      // const blocks = editor.BlockManager.getAll()
-      // const saasBlock = blocks.find(
-      //   b =>
-      //     b.get('id') === 'simple-saas-templates' ||
-      //     b.get('id') === 'simple-saas-templates-dark'
-      // )
+      const blocks = editor.BlockManager.getAll()
+      const saasBlock = blocks.find(
+        b =>
+          b.get('id') === 'simple-saas-templates' ||
+          b.get('id') === 'simple-saas-templates-dark'
+      )
 
-      // const simpleBlock = blocks.find(
-      //   b =>
-      //     b.get('id') === 'simple-template' ||
-      //     b.get('id') === 'simple-template-dark'
-      // )
+      const simpleBlock = blocks.find(
+        b =>
+          b.get('id') === 'simple-template' ||
+          b.get('id') === 'simple-template-dark'
+      )
 
-      // let targetTemplate
+      let targetTemplate
 
-      // if (saasBlock) {
-      //   targetTemplate =
-      //     currentMode === 'light'
-      //       ? 'simple-saas-templates-dark'
-      //       : 'simple-saas-templates'
-      // } else if (simpleBlock) {
-      //   targetTemplate =
-      //     currentMode === 'light' ? 'simple-template' : 'simple-template-dark'
-      // }
+      if (saasBlock) {
+        targetTemplate =
+          currentMode === 'light'
+            ? 'simple-saas-templates-dark'
+            : 'simple-saas-templates'
+      } else if (simpleBlock) {
+        targetTemplate =
+          currentMode === 'light' ? 'simple-template' : 'simple-template-dark'
+      }
 
-      // const block = blockManager.get(targetTemplate as string)
-      // if (block) {
-      //   console.log(`Adding ${targetTemplate} components...`)
-      //   // Wrap in try-catch for better error handling
-      //   try {
-      //     // Remove setTimeout to avoid potential timing issues
-      //     editor.addComponents(block.get('content'))
-      //     componentId = block.get('id') || componentId
-      //     console.log(`Successfully added ${targetTemplate} components`)
-      //     setisLoadingNewTheme(false)
-      //   } catch (error) {
-      //     setisLoadingNewTheme(false)
-      //     console.error(
-      //       `Error adding components from ${targetTemplate}:`,
-      //       error
-      //     )
-      //   }
-      // } else {
-      //   console.warn(`Template block '${targetTemplate}' not found`)
-      //   setisLoadingNewTheme(false)
-      // }
+      const block = blockManager.get(targetTemplate as string)
+      if (block) {
+        console.log(`Adding ${targetTemplate} components...`)
+        // Wrap in try-catch for better error handling
+        try {
+          // Remove setTimeout to avoid potential timing issues
+          editor.addComponents(block.get('content'))
+          componentId = block.get('id') || componentId
+          console.log(`Successfully added ${targetTemplate} components`)
+          setisLoadingNewTheme(false)
+        } catch (error) {
+          setisLoadingNewTheme(false)
+          console.error(
+            `Error adding components from ${targetTemplate}:`,
+            error
+          )
+        }
+      } else {
+        console.warn(`Template block '${targetTemplate}' not found`)
+        setisLoadingNewTheme(false)
+      }
 
       // Toggle mode after successful template change
       currentMode = currentMode === 'dark' ? 'light' : 'dark'
@@ -395,8 +385,8 @@ export default function GrapesEditor({
         panels: { defaults: [] }, // Avoid default panel
         plugins: [
           // Move flexboxPlugin to be first in the list
-          // flexboxPlugin,
-          // buttonsPlugin,
+          flexboxPlugin,
+          buttonsPlugin,
           videoPlugin,
           // rtePlugin,
           editor => {
@@ -431,10 +421,6 @@ export default function GrapesEditor({
                   // 'sect30',
                   // 'sect37',
                   // 'button',
-                  'table',
-                  'tr',
-                  'td',
-                  'a',
                   'divider',
                   'text',
                   'text-sect',
@@ -450,14 +436,14 @@ export default function GrapesEditor({
               })
 
               // Restore original add method
-              // const style = document.createElement('style')
-              // style.innerHTML = `
-              //   span.gjs-pn-btn[title="View code"],
-              //   span[title="View code"].gjs-pn-btn {
-              //     display: none !important;
-              //   }
-              // `
-              // document.head.appendChild(style)
+              const style = document.createElement('style')
+              style.innerHTML = `
+                span.gjs-pn-btn[title="View code"],
+                span[title="View code"].gjs-pn-btn {
+                  display: none !important;
+                }
+              `
+              document.head.appendChild(style)
               bm.add = originalAdd
             }
             return wrappedPresetNewsletter(editor)
@@ -475,18 +461,18 @@ export default function GrapesEditor({
           //   stylePrefix: 'gjs-',
           //   darkColorPicker: true
           // },
-          // [FLEXBOX_PLUGIN_ID]: {
-          //   flexGrid: true,
-          //   stylePrefix: 'flexbox-',
-          //   addBasicStyle: true,
-          //   category: 'Layout',
-          //   blocks: ['column1', 'column2', 'column3', 'column3-7'],
-          //   rowHeight: 75, // Explicitly set the row height
-          //   labelColumn1: '1 Column',
-          //   labelColumn2: '2 Columns',
-          //   labelColumn3: '3 Columns',
-          //   labelColumn37: '2 Columns 3/7'
-          // },
+          [FLEXBOX_PLUGIN_ID]: {
+            flexGrid: true,
+            stylePrefix: 'flexbox-',
+            addBasicStyle: true,
+            category: 'Layout',
+            blocks: ['column1', 'column2', 'column3', 'column3-7'],
+            rowHeight: 75, // Explicitly set the row height
+            labelColumn1: '1 Column',
+            labelColumn2: '2 Columns',
+            labelColumn3: '3 Columns',
+            labelColumn37: '2 Columns 3/7'
+          },
           swiperComponent: {
             slidesPerView: 1,
             spaceBetween: 30,
@@ -556,26 +542,26 @@ export default function GrapesEditor({
         // }
       })
 
-      // const styleTag = document.createElement('style')
-      // styleTag.innerHTML = `
-      //   .gjs-pn-options {
-      //     right: 16% !important;
-      //   }
-      //   .gjs-pn-views {
-      //     width: 16% !important;
-      //   }
-      //   .gjs-pn-commands {
-      //     width: 84% !important;
-      //   }
-      //   .gjs-pn-views-container {
-      //   width: 16% !important; 
-      //   display: block !important;
-      //   }
-      //   .gjs-cv-canvas {
-      //   width: calc(100% - 16%);
-      //   }
-      // `
-      // document.head.appendChild(styleTag)
+      const styleTag = document.createElement('style')
+      styleTag.innerHTML = `
+        .gjs-pn-options {
+          right: 16% !important;
+        }
+        .gjs-pn-views {
+          width: 16% !important;
+        }
+        .gjs-pn-commands {
+          width: 84% !important;
+        }
+        .gjs-pn-views-container {
+        width: 16% !important; 
+        display: block !important;
+        }
+        .gjs-cv-canvas {
+        width: calc(100% - 16%);
+        }
+      `
+      document.head.appendChild(styleTag)
 
       const form = editorRef.current.DomComponents.getType('form')
       const traits = form?.model.prototype.defaults.traits
@@ -787,7 +773,7 @@ export default function GrapesEditor({
         }
       })
 
-      // GrapejsDropers(editorRef)
+      GrapejsDropers(editorRef)
 
       editorRef.current.DomComponents.addType('theme-toggle-bussines', {
         isComponent: function (el) {
@@ -868,7 +854,7 @@ export default function GrapesEditor({
         model: {
           defaults: {
             traits: [],
-            // attributes: { style: 'display: none;' }
+            attributes: { style: 'display: none;' }
           }
         }
       })
@@ -893,10 +879,10 @@ export default function GrapesEditor({
       //   })
       // })
 
-      // editorRef.current.on('block:drag:stop', component => {
-      //   componentId = component?.ccid
-      //   currentMode = component?.ccid?.includes('-dark') ? 'dark' : 'light'
-      // })
+      editorRef.current.on('block:drag:stop', component => {
+        componentId = component?.ccid
+        currentMode = component?.ccid?.includes('-dark') ? 'dark' : 'light'
+      })
 
       // Setup autosave to database
       const saveWithComponentTypes = async () => {
@@ -1044,7 +1030,6 @@ export default function GrapesEditor({
       // Setup autosave to database
       // const autoSave = debounce(async () => {
       //   if (!editorRef.current) return
-      // if (isHtmlEmpty) return
       //   try {
       //     showLoader()
       //     console.log('Autosaving started...')
@@ -1283,18 +1268,18 @@ export default function GrapesEditor({
       })
 
       // Update the CSS to ensure proper image fitting, excluding template images and SVGs
-      // editor.Canvas.getDocument().head.insertAdjacentHTML(
-      //   'beforeend',
-      //   `
-      //   <style>
-      //     img:not(.template-image):not([type*="svg"]):not([data-block-id="image"]):not(.swiper-slide img).object-contain {
-      //       object-fit: contain !important;
-      //       width: 100%;
-      //       height: 100%;
-      //     }
-      //   </style>
-      //   `
-      // )
+      editor.Canvas.getDocument().head.insertAdjacentHTML(
+        'beforeend',
+        `
+        <style>
+          img:not(.template-image):not([type*="svg"]):not([data-block-id="image"]):not(.swiper-slide img).object-contain {
+            object-fit: contain !important;
+            width: 100%;
+            height: 100%;
+          }
+        </style>
+        `
+      )
 
       editorRef.current.on(
         'component:add component:remove component:move',
@@ -1534,111 +1519,111 @@ export default function GrapesEditor({
         })
       }
 
-      // function findParentTable(component: Component) {
-      //   let parent = component.parent()
-      //   while (parent) {
-      //     if (parent.get('tagName')?.toLowerCase() === 'table') {
-      //       return parent
-      //     }
-      //     parent = parent.parent()
-      //   }
-      //   return null
-      // }
+      function findParentTable(component: Component) {
+        let parent = component.parent()
+        while (parent) {
+          if (parent.get('tagName')?.toLowerCase() === 'table') {
+            return parent
+          }
+          parent = parent.parent()
+        }
+        return null
+      }
 
-      // editor.on('component:select', (component: Component) => {
-      //   if (component.get('tagName')?.toLowerCase() === 'td') {
-      //     if (component.get('type') !== 'table-cell') {
-      //       component.set('type', 'table-cell')
-      //     }
+      editor.on('component:select', (component: Component) => {
+        if (component.get('tagName')?.toLowerCase() === 'td') {
+          if (component.get('type') !== 'table-cell') {
+            component.set('type', 'table-cell')
+          }
 
-      //     const el = component.getEl()
-      //     if (el) {
-      //       const computedStyles = window.getComputedStyle(el)
+          const el = component.getEl()
+          if (el) {
+            const computedStyles = window.getComputedStyle(el)
 
-      //       const tableCellProperties = [
-      //         { attr: 'width', styleProp: 'width' },
-      //         { attr: 'height', styleProp: 'height' },
-      //         { attr: 'maxWidth', styleProp: 'maxWidth' },
-      //         { attr: 'minHeight', styleProp: 'minHeight' },
-      //         { attr: 'margin-top', styleProp: 'margin-top' },
-      //         { attr: 'margin-right', styleProp: 'margin-right' },
-      //         { attr: 'margin-bottom', styleProp: 'margin-bottom' },
-      //         { attr: 'margin-left', styleProp: 'margin-left' },
-      //         { attr: 'padding-top', styleProp: 'padding-top' },
-      //         { attr: 'padding-right', styleProp: 'padding-right' },
-      //         { attr: 'padding-bottom', styleProp: 'padding-bottom' },
-      //         { attr: 'padding-left', styleProp: 'padding-left' }
-      //       ]
+            const tableCellProperties = [
+              { attr: 'width', styleProp: 'width' },
+              { attr: 'height', styleProp: 'height' },
+              { attr: 'maxWidth', styleProp: 'maxWidth' },
+              { attr: 'minHeight', styleProp: 'minHeight' },
+              { attr: 'margin-top', styleProp: 'margin-top' },
+              { attr: 'margin-right', styleProp: 'margin-right' },
+              { attr: 'margin-bottom', styleProp: 'margin-bottom' },
+              { attr: 'margin-left', styleProp: 'margin-left' },
+              { attr: 'padding-top', styleProp: 'padding-top' },
+              { attr: 'padding-right', styleProp: 'padding-right' },
+              { attr: 'padding-bottom', styleProp: 'padding-bottom' },
+              { attr: 'padding-left', styleProp: 'padding-left' }
+            ]
 
-      //       const currentValues: StyleValues = {}
+            const currentValues: StyleValues = {}
 
-      //       tableCellProperties.forEach(({ attr, styleProp }) => {
-      //         const value = computedStyles[styleProp as ComputedStyleProperty]
-      //         let processedValue: string | undefined = undefined
+            tableCellProperties.forEach(({ attr, styleProp }) => {
+              const value = computedStyles[styleProp as ComputedStyleProperty]
+              let processedValue: string | undefined = undefined
 
-      //         if (typeof value === 'string') {
-      //           processedValue = value.endsWith('px')
-      //             ? value.replace('px', '')
-      //             : value
-      //         }
-      //         currentValues[attr] = processedValue
-      //       })
+              if (typeof value === 'string') {
+                processedValue = value.endsWith('px')
+                  ? value.replace('px', '')
+                  : value
+              }
+              currentValues[attr] = processedValue
+            })
 
-      //       component.setAttributes(currentValues)
-      //     }
+            component.setAttributes(currentValues)
+          }
 
-      //     ;[
-      //       'width',
-      //       'height',
-      //       'maxWidth',
-      //       'minHeight',
-      //       'margin-top',
-      //       'margin-right',
-      //       'margin-bottom',
-      //       'margin-left',
-      //       'padding-top',
-      //       'padding-right',
-      //       'padding-bottom',
-      //       'padding-left'
-      //     ].forEach(prop => {
-      //       component.off(`change:attributes:${prop}`)
-      //     })
+          ;[
+            'width',
+            'height',
+            'maxWidth',
+            'minHeight',
+            'margin-top',
+            'margin-right',
+            'margin-bottom',
+            'margin-left',
+            'padding-top',
+            'padding-right',
+            'padding-bottom',
+            'padding-left'
+          ].forEach(prop => {
+            component.off(`change:attributes:${prop}`)
+          })
 
-      //     const properties = [
-      //       { attr: 'width', styleProp: 'width' },
-      //       { attr: 'height', styleProp: 'height' },
-      //       { attr: 'maxWidth', styleProp: 'maxWidth' },
-      //       { attr: 'minHeight', styleProp: 'minHeight' },
-      //       { attr: 'margin-top', styleProp: 'margin-top' },
-      //       { attr: 'margin-right', styleProp: 'margin-right' },
-      //       { attr: 'margin-bottom', styleProp: 'margin-bottom' },
-      //       { attr: 'margin-left', styleProp: 'margin-left' },
-      //       { attr: 'padding-top', styleProp: 'padding-top' },
-      //       { attr: 'padding-right', styleProp: 'padding-right' },
-      //       { attr: 'padding-bottom', styleProp: 'padding-bottom' },
-      //       { attr: 'padding-left', styleProp: 'padding-left' }
-      //     ]
+          const properties = [
+            { attr: 'width', styleProp: 'width' },
+            { attr: 'height', styleProp: 'height' },
+            { attr: 'maxWidth', styleProp: 'maxWidth' },
+            { attr: 'minHeight', styleProp: 'minHeight' },
+            { attr: 'margin-top', styleProp: 'margin-top' },
+            { attr: 'margin-right', styleProp: 'margin-right' },
+            { attr: 'margin-bottom', styleProp: 'margin-bottom' },
+            { attr: 'margin-left', styleProp: 'margin-left' },
+            { attr: 'padding-top', styleProp: 'padding-top' },
+            { attr: 'padding-right', styleProp: 'padding-right' },
+            { attr: 'padding-bottom', styleProp: 'padding-bottom' },
+            { attr: 'padding-left', styleProp: 'padding-left' }
+          ]
 
-      //     properties.forEach(({ attr, styleProp }) => {
-      //       component.on(`change:attributes:${attr}`, (comp: Component) => {
-      //         const newValue = comp.getAttributes()[attr]
-      //         comp.setStyle({ [styleProp]: `${newValue}px` })
-      //       })
+          properties.forEach(({ attr, styleProp }) => {
+            component.on(`change:attributes:${attr}`, (comp: Component) => {
+              const newValue = comp.getAttributes()[attr]
+              comp.setStyle({ [styleProp]: `${newValue}px` })
+            })
 
-      //       const newValue = component.getAttributes()[attr]
-      //       if (newValue !== undefined) {
-      //         component.setStyle({ [styleProp]: `${newValue}px` })
-      //       }
-      //     })
+            const newValue = component.getAttributes()[attr]
+            if (newValue !== undefined) {
+              component.setStyle({ [styleProp]: `${newValue}px` })
+            }
+          })
 
-      //     const tableComponent = findParentTable(component)
-      //     if (tableComponent) {
-      //       tableComponent.setStyle({
-      //         tableLayout: 'fixed'
-      //       })
-      //     }
-      //   }
-      // })
+          const tableComponent = findParentTable(component)
+          if (tableComponent) {
+            tableComponent.setStyle({
+              tableLayout: 'fixed'
+            })
+          }
+        }
+      })
 
       // Track the currently dragged block ID
       editor.on('block:drag:start', (block: Block) => {
@@ -2082,10 +2067,10 @@ export default function GrapesEditor({
 
               let currentIndex = 0
 
-              // if (swiperWrapper) {
-              //   ;(swiperWrapper as HTMLElement).style.transition =
-              //     'transform 0.5s ease-in-out'
-              // }
+              if (swiperWrapper) {
+                ;(swiperWrapper as HTMLElement).style.transition =
+                  'transform 0.5s ease-in-out'
+              }
 
               // Function to update text
               const updateDynamicText = (index: number) => {
@@ -2154,24 +2139,24 @@ export default function GrapesEditor({
         extend: 'default',
         isComponent: el => el.classList?.contains('list-item'),
         model: {
-          // defaults: {
-          //   styles: `
-          //     .list-item {
-          //       margin-left: 20px;
-          //       position: relative;
-          //       list-style: none;
-          //     }
-          //     .list-item::before {
-          //       content: '•';
-          //       color: #000;
-          //       font-size: 20px;
-          //       position: absolute;
-          //       left: -20px;
-          //       top: 50%;
-          //       transform: translateY(-50%);
-          //     }
-          //   `
-          // }
+          defaults: {
+            styles: `
+              .list-item {
+                margin-left: 20px;
+                position: relative;
+                list-style: none;
+              }
+              .list-item::before {
+                content: '•';
+                color: #000;
+                font-size: 20px;
+                position: absolute;
+                left: -20px;
+                top: 50%;
+                transform: translateY(-50%);
+              }
+            `
+          }
         }
       })
 
