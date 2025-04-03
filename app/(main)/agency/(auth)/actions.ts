@@ -309,6 +309,11 @@ export async function verifySignUpOTP(email: string, token: string) {
         roleName: true,
         Agency: {
           select: { id: true }
+        },
+        AgencyUser: {
+          include: {
+            Permissions: true
+          }
         }
       }
     })
@@ -335,14 +340,31 @@ export async function verifySignUpOTP(email: string, token: string) {
       throw new Error('Failed to create Stripe customer')
     }
 
+    // Determine subaccountId and landingId
+    let subaccountId = DEFAULT_SUBACCOUNT_ID
+    if (user.AgencyUser && user.AgencyUser.Permissions && user.AgencyUser.Permissions.length > 0) {
+      subaccountId = user.AgencyUser.Permissions[0].subAccountId
+    }
+
+    // Get landing ID
+    let landingId = DEFAULT_LANDING_ID
+    const landing = await prisma.landing.findFirst({
+      where: { subAccountId: subaccountId },
+      select: { id: true }
+    })
+    if (landing) {
+      landingId = landing.id
+    }
+
     console.log('User found, redirecting to dashboard...')
     const agencyId = user.agencyId || DEFAULT_AGENCY_ID
     revalidatePath('/')
-    // redirect(`/agency/${agencyId}/dashboard`)
-    // return { success: true }
+    
     return {
       success: true,
       agencyId,
+      subaccountId,
+      landingId,
       session: {
         access_token: result.data.session.access_token,
         refresh_token: result.data.session.refresh_token
@@ -359,6 +381,7 @@ export async function verifySignUpOTP(email: string, token: string) {
     }
   }
 }
+
 // Assuming the type definitions for the session and user are not properly inferred, you can define them explicitly
 interface UserSession {
   user?: {
@@ -566,7 +589,14 @@ export async function inviteTeamMembers(
 
     const user = await prisma.user.findFirst({
       where: { agencyId },
-      select: { agencyId: true }
+      select: { 
+        agencyId: true,
+        AgencyUser: {
+          include: {
+            Permissions: true
+          }
+        }
+      }
     })
 
     if (!user) {
@@ -675,7 +705,28 @@ export async function inviteTeamMembers(
       }
     }
 
-    return { success: true, agencyId: user.agencyId }
+    // Determine subaccountId and landingId
+    let subaccountId = DEFAULT_SUBACCOUNT_ID
+    if (user.AgencyUser && user.AgencyUser.Permissions && user.AgencyUser.Permissions.length > 0) {
+      subaccountId = user.AgencyUser.Permissions[0].subAccountId
+    }
+
+    // Get landing ID
+    let landingId = DEFAULT_LANDING_ID
+    const landing = await prisma.landing.findFirst({
+      where: { subAccountId: subaccountId },
+      select: { id: true }
+    })
+    if (landing) {
+      landingId = landing.id
+    }
+
+    return { 
+      success: true, 
+      agencyId: user.agencyId,
+      subaccountId,
+      landingId
+    }
   } catch (error) {
     return {
       success: false,

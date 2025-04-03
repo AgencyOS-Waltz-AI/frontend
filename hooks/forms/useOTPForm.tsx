@@ -6,15 +6,25 @@ import { FieldValues, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useRouter } from 'next/navigation';
 import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
 
 export const OTPFormSchema = z.object({
   otp: z.string().length(6, { message: 'OTP must be exactly 6 characters' })
 })
 
 export type OTPFormValues = z.infer<typeof OTPFormSchema>
+
+// Define the expected response type from verifySignUpOTP
+interface VerifyOTPResponse {
+  success: boolean;
+  error?: string;
+  agencyId?: string;
+  subaccountId?: string;
+  landingId?: string;
+  session?: {
+    access_token: string;
+    refresh_token: string;
+  };
+}
 
 export const useOTPForm = () => {
   const [isLoading, setIsLoading] = useState(false)
@@ -34,7 +44,7 @@ export const useOTPForm = () => {
   const onSubmitVerifySignUpOTP = async (email: string, token: string, firstStepData: FieldValues) => {
     setIsLoading(true)
 
-    const response = await verifySignUpOTP(email, token)
+    const response = await verifySignUpOTP(email, token) as VerifyOTPResponse
     if (response?.error) {
       setError('otp', { type: 'custom', message: response.error })
       setIsLoading(false)
@@ -42,32 +52,9 @@ export const useOTPForm = () => {
     }
 
     if (response?.success) {
-      // Fetch user data with AgencyUser and Permissions
-      const user = await prisma.user.findUnique({
-        where: { email },
-        include: {
-          AgencyUser: {
-            include: {
-              Permissions: true
-            }
-          }
-        }
-      })
-
-      // Determine subaccountId with proper null/undefined checks
-      let subaccountId = DEFAULT_SUBACCOUNT_ID
-      if (user && user.AgencyUser && user.AgencyUser.Permissions && user.AgencyUser.Permissions.length > 0) {
-        subaccountId = user.AgencyUser.Permissions[0].subAccountId
-      }
-
-      // Determine landingId by fetching a landing page for the subaccount
-      let landingId = DEFAULT_LANDING_ID
-      const landing = await prisma.landing.findFirst({
-        where: { subAccountId: subaccountId }
-      })
-      if (landing) {
-        landingId = landing.id
-      }
+      // Use data directly from the response instead of querying Prisma on the client
+      const subaccountId = response.subaccountId || DEFAULT_SUBACCOUNT_ID
+      const landingId = response.landingId || DEFAULT_LANDING_ID
 
       if (firstStepData?.isInvitedUser && firstStepData?.agencyId) {
         // Invited users go to the subaccount landings path
