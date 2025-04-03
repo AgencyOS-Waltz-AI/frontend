@@ -168,19 +168,19 @@ export const responsiveStyles = `
 /* Medium screens */
 @media (max-width: 1180px) and (min-width: 1025px)  {
   .gjs-pn-options {
-    right: 24%;
+    right: 27%;
   }
   .gjs-pn-views {
-    width: 24%;  
+    width: 27%;   
   }
   .gjs-pn-commands {
-    width: 76%;
+    width: 73%;
   }
   .gjs-pn-views-container {
-    width: 24%;      
+    width: 27%;       
   }
   .gjs-cv-canvas {
-    width: calc(100% - 24%);
+    width: calc(100% - 27%);  
   }
   .gjs-pn-buttons {
     gap: 0;

@@ -1,6 +1,10 @@
 export const chatbotStyles = `
   .chatbot-responsive-width {
     width: 100%;
+    height: calc(100vh - 40px) !important;
+    height: calc(100svh - 40px) !important;
+    max-height: 100vh !important;
+    max-height: 100svh !important;
   }
   
   /* Default (large screens) */
@@ -55,7 +59,7 @@ export const chatbotStyles = `
   
   @media (max-width: 1180px) and (min-width: 1025px) {
     .chatbot-responsive-width {
-      width: 24%;
+      width: 27%;
     }
   }
   
