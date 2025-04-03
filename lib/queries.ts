@@ -606,7 +606,8 @@ export const getAllLandings = async (
   email: string,
   isRequiredPagination?: boolean,
   page: number = 1,
-  pageSize: number = 5
+  pageSize: number = 5,
+  searchTitle?: string
 ): Promise<{ landings: ExtendedLandingPage[]; totalCount?: number }> => {
   try {
     const skip = isRequiredPagination ? (page - 1) * pageSize : undefined
@@ -622,8 +623,14 @@ export const getAllLandings = async (
               include: {
                 SubAccount: true, // Include SubAccount details from Landing
                 LandingPages: {
-                  skip: isRequiredPagination ? skip : undefined,
-                  take: isRequiredPagination ? take : undefined,
+                  where: searchTitle
+                    ? {
+                        name: {
+                          contains: searchTitle, // Filter landing pages by name
+                          mode: 'insensitive' // Case-insensitive search
+                        }
+                      }
+                    : undefined,
                   include: {
                     Page: {
                       select: {
@@ -652,6 +659,10 @@ export const getAllLandings = async (
         }
       }
     })
+    if (!userLandings?.AgencyUser?.Landing) {
+      // console.log('No landing pages found.')
+      return { landings: [], totalCount: 0 }
+    }
 
     const landingPages: ExtendedLandingPage[] = []
     // Iterate through AgencyUser.Landing to collect landing pages.
@@ -671,7 +682,13 @@ export const getAllLandings = async (
       })
     })
 
-    return { landings: landingPages, totalCount: landingPages.length }
+    const totalCount = landingPages?.length
+    const paginatedLandingPages = landingPages?.slice(
+      skip,
+      (skip ?? 0) + (take ?? landingPages?.length)
+    )
+
+    return { landings: paginatedLandingPages, totalCount: totalCount }
   } catch (error) {
     console.log(error)
     return { landings: [], totalCount: 0 }
