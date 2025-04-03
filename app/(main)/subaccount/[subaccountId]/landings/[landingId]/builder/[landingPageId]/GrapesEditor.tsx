@@ -64,6 +64,7 @@ import {
   fixSafariSVGIcons
 } from './utils/safariCompatibility'
 import SectionEditPlugin from './SectionEditPlugin'
+import { injectResponsiveStyles } from './utils/responsiveStyles';
 
 declare global {
   interface Window {
@@ -1265,26 +1266,9 @@ export default function GrapesEditor({
         }, 100)
       })
 
-      const styleTag = document.createElement('style')
-      styleTag.innerHTML = `
-        .gjs-pn-options {
-          right: 18% !important;
-        }
-        .gjs-pn-views {
-          width: 18% !important;
-        }
-        .gjs-pn-commands {
-          width: 82% !important;
-        }
-        .gjs-pn-views-container {
-          width: 18% !important;
-        }
-        .gjs-cv-canvas {
-          width: calc(100% - 18%); /* Adjust based on the panel width */
-        }
-      `
-      document.head.appendChild(styleTag)
-
+      // Inject responsive styles when component mounts
+      injectResponsiveStyles();
+       
       const form = editorRef.current.DomComponents.getType('form')
       const traits = form?.model.prototype.defaults.traits
 
