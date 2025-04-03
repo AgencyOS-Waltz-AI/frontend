@@ -662,7 +662,8 @@ export const getAllLandings = async (
           Page: landingPage.Page.map(val => ({
             ...val,
             contentJson: {},
-            aiContentJson: {}
+            aiContentJson: {},
+            shortUrl: null
           })),
           email: userLandings.email,
           subAccountId: landing.SubAccount?.id || ''
@@ -1512,18 +1513,18 @@ export const getLandingPageUrl = async (landingPageId: string) => {
 }
 
 export const RenameLanding = async (
-  landingPageId: string, 
+  landingPageId: string,
   newName: string
 ): Promise<LandingPage | null> => {
   try {
     const updatedLanding = await prisma.landingPage.update({
       where: { landingPageId },
       data: { name: newName }
-    });
+    })
 
-    return updatedLanding;
+    return updatedLanding
   } catch (error) {
-    console.error('Error renaming landing page:', error);
-    return null;
+    console.error('Error renaming landing page:', error)
+    return null
   }
 }
