@@ -79,7 +79,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
             <input
               {...register('email', { required: 'Email is required' })}
               className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
-              placeholder='moyoroseibrahim@waltz.ai'
+              placeholder='example@example.com'
             />
             {errors.email && (
               <span className='mt-1 text-sm text-red-500'>
@@ -95,7 +95,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
             <input
               {...register('firstName')}
               className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
-              placeholder='Name'
+              placeholder='John'
             />
             {errors.firstName && (
               <span className='mt-1 text-sm text-red-500'>
@@ -111,7 +111,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
             <input
               {...register('lastName')}
               className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
-              placeholder='Name'
+              placeholder='Doe'
             />
           </div>
 
@@ -126,7 +126,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
               <input
                 {...register('phoneNumber')}
                 className='w-full p-3 text-[15px] placeholder:text-gray-400 focus:outline-none'
-                placeholder='000-00-00'
+                placeholder='(123) 456-7890'
               />
             </div>
           </div>
@@ -138,7 +138,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
             <input
               {...register('companyName')}
               className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
-              placeholder='Company Name'
+              placeholder='Acme Corporation'
             />
           </div>
 
@@ -151,7 +151,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
               <input
                 {...register('zip')}
                 className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
-                placeholder='69003'
+                placeholder='12345'
               />
             </div>
 
@@ -162,7 +162,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
               <input
                 {...register('country')}
                 className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
-                placeholder='Ukraine'
+                placeholder='United States'
               />
             </div>
 
@@ -173,7 +173,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
               <input
                 {...register('state')}
                 className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
-                placeholder='Zaporizhzhia'
+                placeholder='New York'
               />
             </div>
 
@@ -184,7 +184,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
               <input
                 {...register('city')}
                 className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
-                placeholder='Zaporizhzhia'
+                placeholder='New York City'
               />
             </div>
 
@@ -195,7 +195,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
               <input
                 {...register('streetAddress')}
                 className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
-                placeholder='Zhabotinskogo 8, 56'
+                placeholder='123 Main St'
               />
             </div>
           </div>
