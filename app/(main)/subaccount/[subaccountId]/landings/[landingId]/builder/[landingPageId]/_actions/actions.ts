@@ -259,8 +259,6 @@ export async function saveLandingPage(
       }
     )
 
-    console.log('after saving the updatedPage is ====>', result.updatedPage)
-
     return { success: true, data: result.updatedPage }
   } catch (error) {
     console.error('Error in saveLandingPage:', error)

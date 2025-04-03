@@ -1,9 +1,16 @@
-
-import { useSignupFormSecondStep, useSignupFormThirdStep } from '@/hooks/forms/useSignupForm'
+import {
+  useSignupFormSecondStep,
+  useSignupFormThirdStep
+} from '@/hooks/forms/useSignupForm'
 import Button from '@/components/ui/Button'
 import FormInput from '@/components/ui/Forms/FormInput'
 import FormSelect from '@/components/ui/Forms/FormSelect'
-import { employeesOptions, industriesOptions, waltzAIUseOptions, roleOptions } from '@/utils/constants'
+import {
+  employeesOptions,
+  industriesOptions,
+  waltzAIUseOptions,
+  roleOptions
+} from '@/utils/constants'
 import { FieldValues } from 'react-hook-form'
 import { useState } from 'react'
 
@@ -16,20 +23,31 @@ export default function SignupFormSecond({
   firstStepData,
   moveToThirdStep
 }: ISignupFormSecondProps) {
-  const [showCompanyForm, setShowCompanyForm] = useState(false);
+  const [showCompanyForm, setShowCompanyForm] = useState(false)
   const [nameData, setNameData] = useState<FieldValues>({})
-  const { register: registerName, handleSubmit: handleSubmitSecond, errors: errorsSecond, isLoading: isLoadingSecond } = useSignupFormSecondStep() 
-  const { register: registerCompany, control: controlThird , handleSubmit: handleSubmitThird, onSubmit, isLoading: isLoadingThird, errors: errorsThird, reset: resetCompany } = useSignupFormThirdStep()
-
+  const {
+    register: registerName,
+    handleSubmit: handleSubmitSecond,
+    errors: errorsSecond,
+    isLoading: isLoadingSecond
+  } = useSignupFormSecondStep()
+  const {
+    register: registerCompany,
+    control: controlThird,
+    handleSubmit: handleSubmitThird,
+    onSubmit,
+    isLoading: isLoadingThird,
+    errors: errorsThird,
+    reset: resetCompany
+  } = useSignupFormThirdStep()
 
   const handleNameSubmit = async (inputData: FieldValues) => {
-    console.log("name data input", inputData)
     setNameData(inputData)
     setShowCompanyForm(true)
-    moveToThirdStep({ 
-      ...firstStepData, 
+    moveToThirdStep({
+      ...firstStepData,
       ...inputData,
-      showCompanyForm: true 
+      showCompanyForm: true
     })
     resetCompany({
       companyName: '',
@@ -42,14 +60,12 @@ export default function SignupFormSecond({
 
   const handleCompanySubmit = async (companyData: FieldValues) => {
     const combinedData = {
-      ...firstStepData,  // Email and password data
-      ...nameData,       // First and last name
-      ...companyData ,    // Company details
-      showCompanyForm: false 
-
-
+      ...firstStepData, // Email and password data
+      ...nameData, // First and last name
+      ...companyData, // Company details
+      showCompanyForm: false
     }
-    const response = await onSubmit(firstStepData,combinedData)
+    const response = await onSubmit(firstStepData, combinedData)
     if (response.success) {
       moveToThirdStep(combinedData)
     }
@@ -98,7 +114,7 @@ export default function SignupFormSecond({
 
   return (
     <form onSubmit={handleSubmitThird(handleCompanySubmit)}>
-        <FormInput
+      <FormInput
         type='text'
         variant='primary'
         placeholder="Company's name"
@@ -136,8 +152,8 @@ export default function SignupFormSecond({
         placeholder='Select from list below'
         isMulti={false}
         selectionStyle='radio'
-        />
-        <FormSelect
+      />
+      <FormSelect
         id='signup-form-waltzuse'
         options={waltzAIUseOptions}
         label='What would you like to use Waltz-AI for?'
@@ -150,8 +166,8 @@ export default function SignupFormSecond({
         placeholder='Select from list below'
         isMulti={true}
         selectionStyle='checkbox'
-        />
-        <FormSelect
+      />
+      <FormSelect
         id='signup-form-role'
         options={roleOptions}
         label='What is your role in the company?'
