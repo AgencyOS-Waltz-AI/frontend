@@ -84,11 +84,6 @@ export const sidebarLinks: ISidebarLink[] = [
         title: 'Predictive Modeling',
         path: 'analytics/predictive-modeling',
         id: uuid()
-      },
-      {
-        title: 'Form Submissions',
-        path: 'analytics/form-submissions',
-        id: uuid()
       }
     ]
   },
@@ -997,5 +992,5 @@ export const filedFilterOptions = [
   { type: 'STARTS_WITH', label: 'Starts With' },
   { type: 'ENDS_WITH', label: 'Ends With' },
   { type: 'IS_NULL', label: 'Is Blank' },
-  { type: 'IS_NOT_NULL', label: 'Is Not Blank' },
+  { type: 'IS_NOT_NULL', label: 'Is Not Blank' }
 ]
