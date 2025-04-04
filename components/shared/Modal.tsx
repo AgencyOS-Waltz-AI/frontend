@@ -10,6 +10,7 @@ interface IModalProps {
   children: React.ReactNode
   className?: string
   headerClassName?: string
+  hideHeaderMargin?: boolean
 }
 
 export default function Modal({
@@ -18,7 +19,8 @@ export default function Modal({
   onClose,
   children,
   className,
-  headerClassName
+  headerClassName,
+  hideHeaderMargin = false
 }: IModalProps) {
   const modalRef = React.useRef<HTMLDivElement>(null)
 
@@ -54,8 +56,9 @@ export default function Modal({
       >
         <div
           className={cn(
-            `mb-10 flex w-full items-center ${headerClassName}`,
-            title ? 'justify-between' : 'justify-end'
+            `flex w-full items-center ${headerClassName}`,
+            title ? 'justify-between' : 'justify-end',
+            !hideHeaderMargin && 'mb-10'
           )}
         >
           {!!title && (

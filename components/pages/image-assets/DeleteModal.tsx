@@ -8,7 +8,8 @@ import { Loader } from 'lucide-react'
 interface DeleteModalProps {
   onClose: () => void
   onSubmit: () => void
-  type?: 'file' | 'folder';
+  type?: 'file' | 'folder'
+  assetCount?: number
   title?: string
   confirmLabel?: string
   cancelLabel?: string
@@ -18,10 +19,9 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
   onClose,
   onSubmit,
   type = 'file',
-  title = 'Delete',
-  confirmLabel = 'Yes, delete',
-  cancelLabel = 'Cancel'
+  assetCount = 0,
 }) => {
+  console.log("assetCount==>", assetCount)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleConfirm = async () => {
@@ -32,31 +32,45 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
   }
 
   return (
-    <Modal onClose={onClose} title={title}>
-      <p className='mt-2 text-sm text-gray-600'>
-        Are you sure you want to delete this {type}?
-      </p>
-      <p className='mt-2 text-sm text-gray-600'>
-        {' '}
-        Deleting this can’t be undone.
-      </p>
+    <Modal 
+      onClose={onClose} 
+      title=""
+      className="text-center"
+      hideHeaderMargin={true}
+    >
+      <div className='flex flex-col items-center text-center px-4'>
+        <h6 className={`text-[20px] font-semibold leading-6 text-[#363636]`}>
+          {type === 'folder' 
+            ? 'Are you sure you want to delete folder?' 
+            : 'Are you sure you want to delete an image?'
+          }
+        </h6>
+        
+        <p className={`mt-2 text-[14px] leading-5 text-[#646363]`}>
+          {type === 'folder' ? (
+            <>
+              Deleting a folder that contains {assetCount} assets is not reversible.
+              <br />
+              Are you sure you want to delete this folder?
+            </>
+          ) : (
+            'Deleting an image is not reversible. Are you sure you want to delete this image?'
+          )}
+        </p>
 
-      <div className='mt-6 flex justify-end gap-3'>
-        <Button
-          variant='ghost'
-          onClick={onClose}
-          className='w-[132px] rounded-full bg-[#EAF0FF] py-3 text-[#2E6CFF]'
-        >
-          {cancelLabel}
-        </Button>
-        <Button
-          variant='primary'
-          onClick={handleConfirm}
-          disabled={isSubmitting}
-          className='flex w-[132px] items-center justify-center rounded-full py-3'
-        >
-          {isSubmitting ? <Loader className='animate-spin' /> : confirmLabel}
-        </Button>
+        <div className='mt-6 flex justify-center'>
+          <Button
+            onClick={handleConfirm}
+            disabled={isSubmitting}
+            className='w-[132px] rounded-[40px] bg-[#EA4335] py-3 text-white hover:bg-[#EA4335]/90'
+          >
+            {isSubmitting ? (
+              <Loader className='animate-spin' />
+            ) : (
+              type === 'folder' ? 'Delete folder' : 'Delete image'
+            )}
+          </Button>
+        </div>
       </div>
     </Modal>
   )

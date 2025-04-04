@@ -247,6 +247,12 @@ const Images = () => {
     return `${name.substring(0, MAX_FOLDER_NAME_LENGTH)}...`;
   };
 
+  const getAssetCount = (assets: string | undefined): number => {
+    if (!assets) return 0;
+    const match = assets.match(/\d+/);
+    return match ? parseInt(match[0], 10) : 0;
+  };
+
   return (
     <div className='container mx-auto flex flex-col gap-[24px] px-6 py-8'>
             {/* Only render Chatbot when data is loaded */}
@@ -667,6 +673,10 @@ const Images = () => {
         <DeleteModal
           type={deleteType}
           onClose={() => setIsDeleteModalOpen(false)}
+          assetCount={deleteType === 'folder' ? 
+            getAssetCount(folders?.find(f => f.folder_name === folderName)?.assets) : 
+            undefined
+          }
           onSubmit={() => {
             if (deleteType === 'file' && selectedFolderName && fileToMove) {
               handleDeleteFiles(selectedFolderName, [fileToMove]);
