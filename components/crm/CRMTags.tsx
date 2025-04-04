@@ -31,7 +31,7 @@ export function CRMTags({ tagStats, loading }: any) {
       ).format('DD MMM HH:mm')
       setFormattedDateRange(`${startDate} - ${endDate}`)
     }
-  }, [crmState?.datePicker.dateRange])
+  }, [/*crmState?.datePicker.dateRange*/ crmState?.datePicker.isApplyFilter])
 
   const TagRow = ({ count, tag, onSendEmail }: TagRowProps) => (
     <div className='flex items-center justify-between py-3'>

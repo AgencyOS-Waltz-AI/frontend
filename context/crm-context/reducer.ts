@@ -25,7 +25,8 @@ export const initialCRMState: CRMState = {
       }
     ],
     timeFrom: '12:00 AM',
-    timeTo: '12:00 AM'
+    timeTo: '12:00 AM',
+    isApplyFilter: false,
   },
   isIntitalDateFilter: false,
   isContatProfileDetail: {} as Lead,
@@ -134,6 +135,15 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
       return {
         ...state,
         fieldToEdit: action.payload
+      }
+
+    case 'SET_IS_APPLY_FILTER':
+      return {
+        ...state,
+        datePicker: {
+          ...state.datePicker,
+          isApplyFilter: action.payload
+        }
       }
 
     case 'SET_IS_ADDING_TAG_MODAL':

@@ -106,7 +106,8 @@ export const useLeads = () => {
     pageSize,
     currentPage,
     sortOrder[0]?.desc,
-    crmState?.datePicker?.dateRange,
+    // crmState?.datePicker?.dateRange,
+    crmState?.datePicker.isApplyFilter,
     crmState?.crm_columns_selected
   ])
 
@@ -126,7 +127,8 @@ export const useLeads = () => {
     currentPage,
     pageSize,
     sortOrder[0]?.desc,
-    crmState?.datePicker?.dateRange,
+    // crmState?.datePicker?.dateRange,
+    crmState?.datePicker.isApplyFilter,
     crmState?.crm_columns_selected
   ])
 

@@ -77,7 +77,7 @@ export default function CRMPage() {
 
   useEffect(() => {
     const onGetStats = async () => {
-      try {
+    try {
         setStatsLoading(true)
         const currentUser = await getAgencyUser()
         const response = await getFormLeadsStats({
@@ -105,7 +105,7 @@ export default function CRMPage() {
       }
     }
     onGetStats()
-  }, [crmState?.datePicker.dateRange, crmState?.crm_columns_selected?.length])
+  }, [crmState?.datePicker.isApplyFilter, crmState?.crm_columns_selected?.length])
 
   React.useEffect(() => {
     if (!isLoading) {
@@ -113,7 +113,7 @@ export default function CRMPage() {
     }
   }, [isLoading])
 
-  if (initialLoad && isLoading) {
+  if (initialLoad) {
     return (
       <div className='flex h-screen items-center justify-center'>
         <div className='h-32 w-32 animate-spin rounded-full border-b-2 border-t-2 border-blue-500'></div>
@@ -132,7 +132,7 @@ export default function CRMPage() {
     )
   }
 
-  if (!hasData) {
+  if (!hasData && !isLoading && !statsLoading) {
     return (
       <div className='p-6'>
         <CRMHeader
