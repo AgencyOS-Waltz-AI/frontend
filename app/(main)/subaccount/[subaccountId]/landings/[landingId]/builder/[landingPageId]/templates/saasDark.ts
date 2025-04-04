@@ -5,9 +5,14 @@ export const SaasTemplateDark = {
   content: `
     
   
-    <div id="simple-saas-templates-dark" >
+    <body id="simple-saas-templates-dark" >
 
-  <header class="w-full bg-gray-900">
+  <header class="w-full bg-gray-900"
+    data-section-name="saas-header-dark"
+    data-section-description="SaaS Header Dark Section"
+    data-is-section="true"
+    data-section-type="saas"
+  >
     <div class="container mx-auto px-4 h-16 flex items-center justify-between">
       <div class="flex items-center space-x-8">
         <div class="flex items-center space-x-2">

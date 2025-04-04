@@ -266,6 +266,53 @@ export async function saveLandingPage(
   }
 }
 
+//alternative approach if we would use templates with div wrapper
+// export async function saveLandingPage(
+//   landingPageId: string,
+//   pageId: string,
+//   content: GrapesProjectData,
+//   utmParams?: string | null,
+//   url?: string
+// ) {
+//   try {
+//     const wrapper = content.pages?.[0]?.frames?.[0]?.component;
+//     let sectionsContainer = wrapper;
+
+//     // If the wrapper has only one child and it's a div, use that div as the sections container
+//     if (wrapper?.components?.length === 1 && wrapper.components[0].tagName === 'div') {
+//       sectionsContainer = wrapper.components[0];
+//     }
+
+//     const sections = (sectionsContainer?.components?.filter(comp => {
+//       const section = comp as Section;
+//       const attrs = section.attributes || {};
+//       return attrs['data-is-section'] === 'true';
+//     }) || []) as Section[];
+
+//     // Optional: Log the number of sections found for debugging
+//     console.log('Found sections:', sections.length);
+
+//     const newSectionIds = sections.map(
+//       section => section.attributes?.['data-section-id']
+//     );
+
+//     const result = await prisma.$transaction(
+//       async tx => {
+//         // ... (rest of the transaction logic remains unchanged)
+//       },
+//       {
+//         timeout: 60000,
+//         maxWait: 5000
+//       }
+//     );
+
+//     return { success: true, data: result.updatedPage };
+//   } catch (error) {
+//     console.error('Error in saveLandingPage:', error);
+//     return { success: false, error };
+//   }
+// }
+
 export async function markLandingPageAsEnhanced(landingPageId: string) {
   try {
     // Update aiEnhanced in Page model instead of LandingPage
