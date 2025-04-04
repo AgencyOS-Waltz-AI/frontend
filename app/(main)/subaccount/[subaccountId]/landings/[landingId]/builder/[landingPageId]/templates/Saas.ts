@@ -6,11 +6,11 @@ export const SaasTemplate = {
   
 
 
-<div id="simple-saas-templates" >
+<body id="simple-saas-templates" >
 
 
 <header class="w-full bg-gray-100"
-            data-section-name="saas-header" 
+            data-section-name="saas-header"
             data-section-description="SaaS Header Section"
             data-is-section="true"
             data-section-type="saas"
