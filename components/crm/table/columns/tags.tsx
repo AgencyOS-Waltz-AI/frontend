@@ -48,7 +48,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
   }
 
   const handleSelectAll = () => {
-    if (selectedTags.length === tags.length) {
+    if (selectedTags.length === tags?.length) {
       setSelectedTags([])
     } else {
       setSelectedTags(tags)
@@ -74,7 +74,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
       header: () => (
         <Checkbox
           className="border-gray-400 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white"
-          checked={selectedTags.length === tags.length && tags.length > 0}
+          checked={selectedTags.length === tags?.length && tags?.length > 0}
           onCheckedChange={handleSelectAll}
         />
       ),

@@ -41,6 +41,7 @@ interface DataTableProps<T extends BaseRecord> {
   className?: string
   onBulkDelete?: (selectedData: T[]) => Promise<void>
   setFormattedDateRange?: (dateRange: string) => void
+  showHeader?: boolean
 }
 
 export default function DataTable<T extends BaseRecord>({
@@ -68,7 +69,8 @@ export default function DataTable<T extends BaseRecord>({
   loading = false,
   className,
   onBulkDelete,
-  setFormattedDateRange
+  setFormattedDateRange,
+  showHeader = true
 }: DataTableProps<T>) {
   return (
     <div  className={cn(
@@ -76,18 +78,20 @@ export default function DataTable<T extends BaseRecord>({
         className
       )}
     >
-      <TableHeader
-        selectedData={selectedData}
-        columns={columns}
-        toggleColumnVisibility={toggleColumnVisibility}
-        hiddenColumns={hiddenColumns}
-        selectedKeywords={selectedKeywords}
-        removeKeyword={removeKeyword}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        title={title}
-        onBulkDelete={onBulkDelete}
-      />
+      {showHeader && (
+        <TableHeader
+          selectedData={selectedData}
+          columns={columns}
+          toggleColumnVisibility={toggleColumnVisibility}
+          hiddenColumns={hiddenColumns}
+          selectedKeywords={selectedKeywords}
+          removeKeyword={removeKeyword}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          title={title}
+          onBulkDelete={onBulkDelete}
+        />
+      )}
       <div className='rounded-lg border mt-5'>
         <Tbody
           visibleColumns={visibleColumns}
