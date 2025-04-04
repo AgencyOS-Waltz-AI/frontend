@@ -2,8 +2,8 @@ import { WhoopGoTemplate } from '../types'
 
 export const websiteTemplate: WhoopGoTemplate = {
   id: 'whoopgo-home',
-  label: 'WhoopGo Home Page',
-  category: 'WhoopGo',
+  label: 'Home Page',
+  category: 'Templates',
   metadata: {
     name: 'WhoopGo Complete Website',
     description: 'A full-featured website template with all necessary sections',

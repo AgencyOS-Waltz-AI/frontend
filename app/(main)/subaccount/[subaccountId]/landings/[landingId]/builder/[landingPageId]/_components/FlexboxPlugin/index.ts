@@ -134,6 +134,11 @@ const plugin: Plugin<PluginOptions> = (editor, opts = {}) => {
 
     // For flexbox components, we want to select the row (parent container)
     // instead of the individual cell that might be initially selected
+    if (typeof component.getClasses !== 'function') {
+      // Skip processing for components without getClasses method
+      return
+    }
+    
     const classes = component.getClasses()
     const isFlexCell =
       classes.includes(`${config.stylePrefix}cell`) ||
@@ -154,6 +159,11 @@ const plugin: Plugin<PluginOptions> = (editor, opts = {}) => {
 
   // Also handle component selection when added via the block manager
   editor.on('component:add', (component: Component) => {
+    // Skip processing for components without getClasses method
+    if (typeof component.getClasses !== 'function') {
+      return
+    }
+    
     // Check if this is a flex row or cell component
     const classes = component.getClasses()
     const isFlexRow = classes.includes(`${config.stylePrefix}row`)
@@ -284,6 +294,11 @@ const plugin: Plugin<PluginOptions> = (editor, opts = {}) => {
 
   // Add this to your plugin initialization
   editor.on('component:selected', component => {
+    // Skip processing for components without getClasses method
+    if (typeof component.getClasses !== 'function') {
+      return
+    }
+    
     // Check if it's one of our flexbox cells
     const classes = component.getClasses()
     const isFlexCell =
