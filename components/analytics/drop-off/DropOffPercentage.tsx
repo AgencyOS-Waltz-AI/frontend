@@ -1,5 +1,4 @@
 import React from 'react'
-import Chart from 'react-apexcharts'
 import { ApexOptions } from 'apexcharts'
 import { Info } from 'lucide-react'
 import Link from 'next/link'
@@ -22,6 +21,9 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile'
 import { MainLoader } from '@/components/ui/loading_'
 import { NotFound } from '@/components/ui/not-found'
+
+import dynamic from 'next/dynamic'
+const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
 interface DropOffAnalysisPercentageProps {
   analyticsType: 'dropOffPercentage'
@@ -224,7 +226,7 @@ const DropOffAnalysisPercentage = ({
       <HeaderWithToggleGroup
         deviceType={filters.device_type as device_type}
         onDeviceChange={handleFilterChange}
-        isLoading={isFetching}
+        // isLoading={isFetching}
       />
 
       <div className='relative'>
@@ -234,79 +236,80 @@ const DropOffAnalysisPercentage = ({
           <div
             className={` ${isMainPage && data && data.length > 6 ? 'w-[800px]' : 'w-full'} `}
           >
-            {!isFetching &&             
-            <div className='flex justify-between px-4'>
-              {data &&
-                data.length > 0 &&
-                data.some(item => item?.step_proceeded_rate !== '0%') &&
-                data.map((item, index) => (
-                  <TooltipProvider key={index}>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <div
-                          className={`flex cursor-pointer flex-col items-center ${showClass ? 'px-1' : ''} ${
-                            data.length <= 6
-                              ? 'min-w-[80px] gap-2'
-                              : data.length <= 8
-                                ? 'min-w-[60px] gap-1.5'
-                                : 'min-w-[50px] gap-1'
-                          } `}
+            {!isFetching && (
+              <div className='flex justify-between px-4'>
+                {data &&
+                  data.length > 0 &&
+                  data.some(item => item?.step_proceeded_rate !== '0%') &&
+                  data.map((item, index) => (
+                    <TooltipProvider key={index}>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div
+                            className={`flex cursor-pointer flex-col items-center ${showClass ? 'px-1' : ''} ${
+                              data.length <= 6
+                                ? 'min-w-[80px] gap-2'
+                                : data.length <= 8
+                                  ? 'min-w-[60px] gap-1.5'
+                                  : 'min-w-[50px] gap-1'
+                            } `}
+                          >
+                            <span
+                              className={`w-full truncate text-center ${
+                                data.length <= 6
+                                  ? 'px-2 text-xl font-bold'
+                                  : data.length <= 8
+                                    ? 'px-1.5 text-lg font-semibold'
+                                    : 'px-1 text-base font-medium'
+                              } text-gray-800`}
+                            >
+                              {item.step_proceeded_rate}
+                            </span>
+                            <span
+                              className={`w-full truncate text-center ${
+                                data.length <= 6
+                                  ? 'px-2 text-sm font-medium'
+                                  : data.length <= 8
+                                    ? 'px-1.5 text-xs font-normal'
+                                    : 'px-1 text-xs font-light'
+                              } text-gray-600`}
+                            >
+                              {isTruncateLabel
+                                ? truncateLabel(item.label)
+                                : item.label}
+                            </span>
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent
+                          className='border border-gray-200 bg-white p-0 shadow-lg'
+                          sideOffset={5}
                         >
-                          <span
-                            className={`w-full truncate text-center ${
-                              data.length <= 6
-                                ? 'px-2 text-xl font-bold'
-                                : data.length <= 8
-                                  ? 'px-1.5 text-lg font-semibold'
-                                  : 'px-1 text-base font-medium'
-                            } text-gray-800`}
-                          >
-                            {item.step_proceeded_rate}
-                          </span>
-                          <span
-                            className={`w-full truncate text-center ${
-                              data.length <= 6
-                                ? 'px-2 text-sm font-medium'
-                                : data.length <= 8
-                                  ? 'px-1.5 text-xs font-normal'
-                                  : 'px-1 text-xs font-light'
-                            } text-gray-600`}
-                          >
-                            {isTruncateLabel
-                              ? truncateLabel(item.label)
-                              : item.label}
-                          </span>
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent
-                        className='border border-gray-200 bg-white p-0 shadow-lg'
-                        sideOffset={5}
-                      >
-                        <div className='flex flex-col'>
-                          <div className='w-full bg-gray-100 p-1.5'>
-                            <div className='flex h-full w-full items-center justify-start'>
-                              <span className="block w-full font-['Helvetica'] text-[12px] text-black">
-                                {item.label}
-                              </span>
+                          <div className='flex flex-col'>
+                            <div className='w-full bg-gray-100 p-1.5'>
+                              <div className='flex h-full w-full items-center justify-start'>
+                                <span className="block w-full font-['Helvetica'] text-[12px] text-black">
+                                  {item.label}
+                                </span>
+                              </div>
+                            </div>
+                            <div className='p-2 text-xs text-gray-600'>
+                              <div className='flex items-center gap-2'>
+                                <div className='h-2 w-2 rounded bg-gray-400'></div>
+                                <span className="font-['Helvetica'] text-[12px] text-black">
+                                  Progression Rate:{' '}
+                                </span>
+                                <span className='font-bold text-black'>
+                                  {item.step_proceeded_rate?.replace('%', '')}
+                                </span>
+                              </div>
                             </div>
                           </div>
-                          <div className='p-2 text-xs text-gray-600'>
-                            <div className='flex items-center gap-2'>
-                              <div className='h-2 w-2 rounded bg-gray-400'></div>
-                              <span className="font-['Helvetica'] text-[12px] text-black">
-                                Progression Rate:{' '}
-                              </span>
-                              <span className='font-bold text-black'>
-                                {item.step_proceeded_rate?.replace('%', '')}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                ))}
-            </div>}
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  ))}
+              </div>
+            )}
 
             <div className='h-[350px]'>
               <style>{
@@ -323,9 +326,9 @@ const DropOffAnalysisPercentage = ({
               ) : !data ||
                 !data?.length ||
                 !data.some(item => item?.step_proceeded_rate !== '0%') ? (
-                  <div className='flex h-full items-center justify-center'>
-                  <NotFound/>
-                  </div>
+                <div className='flex h-full items-center justify-center'>
+                  <NotFound />
+                </div>
               ) : (
                 <Chart
                   options={options}

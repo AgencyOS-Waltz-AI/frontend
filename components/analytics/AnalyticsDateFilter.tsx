@@ -15,7 +15,8 @@ interface IAnalyticsDateFilter {
   disabled?: boolean
 }
 
-const AnalyticsDateFilter = ({ disabled = false }: IAnalyticsDateFilter) => {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const AnalyticsDateFilter = ({ disabled = true }: IAnalyticsDateFilter) => {
   const { analyticsDispatch } = useAnalytics()
 
   const handleValueChange = (value: string) => {
@@ -31,7 +32,6 @@ const AnalyticsDateFilter = ({ disabled = false }: IAnalyticsDateFilter) => {
       <Select
         defaultValue={analyticsPeriodFilterStates[0]}
         onValueChange={handleValueChange}
-        disabled={disabled}
       >
         <SelectTrigger className='w-[240px]'>
           <SelectValue placeholder='Period' />

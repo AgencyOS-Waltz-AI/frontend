@@ -34,19 +34,20 @@ const ScrollDepthGraph: React.FC<ScrollDepthGraphProps> = ({
     series.data.some(value => value > 0)
   )
 
-  const { analyticsState  , analyticsDispatch} = useAnalytics()
+  const { analyticsState, analyticsDispatch } = useAnalytics()
 
-  const { analytics  } = analyticsState
-  const {
-    userBehaviourAnalysisScrollDepth,
-  } = analytics
+  const { analytics } = analyticsState
+  const { userBehaviourAnalysisScrollDepth } = analytics
 
   const { filters } = userBehaviourAnalysisScrollDepth
 
   const handleFilterChange = (device_type: device_type) => {
     analyticsDispatch({
       type: 'UPDATE_FILTERS',
-      payload: { graphType: 'userBehaviourAnalysisScrollDepth', filters: { device_type } }
+      payload: {
+        graphType: 'userBehaviourAnalysisScrollDepth',
+        filters: { device_type }
+      }
     })
   }
   return (
@@ -65,24 +66,23 @@ const ScrollDepthGraph: React.FC<ScrollDepthGraphProps> = ({
           </div>
         </div>
       )}
-      
 
       {/* Toggle Group Section */}
       <HeaderWithToggleGroup
         deviceType={filters.device_type as device_type}
         onDeviceChange={handleFilterChange}
-        isLoading={isFetching}
+        // isLoading={isFetching}
       />
 
       {/* Chart Section */}
       <div className='aspect-video w-full'>
         {isFetching ? (
           <div className='flex h-full w-full items-center justify-center'>
-              <MainLoader/>
+            <MainLoader />
           </div>
         ) : !hasData ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <NotFound/>
+            <NotFound />
           </div>
         ) : (
           <ApexCharts

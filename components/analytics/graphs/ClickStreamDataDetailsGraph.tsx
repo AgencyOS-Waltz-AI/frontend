@@ -234,21 +234,21 @@ const ClickStreamDataDetailsGraph = ({
       <HeaderWithToggleGroup
         deviceType={filters.device_type as device_type}
         onDeviceChange={handleFilterChange}
-        isLoading={isFetching}
+        // isLoading={isFetching}
       />
 
       <div className='h-[400px] w-full'>
         <div className='relative h-[calc(100%-4rem)]'>
           {isFetching ? (
             <div className='flex h-full w-full items-center justify-center'>
-              <MainLoader  />
+              <MainLoader />
             </div>
           ) : !data['click-stream']?.some(
               item =>
                 item['click-dimension']?.length > 0 && item['click-count'] > 0
             ) ? (
             <div className='flex h-full w-full items-center justify-center'>
-              <NotFound/>
+              <NotFound />
             </div>
           ) : (
             <>

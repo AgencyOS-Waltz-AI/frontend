@@ -220,7 +220,7 @@ const TimeOnPageGraph = React.memo(
         <HeaderWithToggleGroup
           deviceType={filters.device_type as device_type}
           onDeviceChange={handleFilterChange}
-          isLoading={isFetching}
+          // isLoading={isFetching}
         />
         {isFetching ? (
           <div className='aspect-video w-full'>

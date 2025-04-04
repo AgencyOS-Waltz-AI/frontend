@@ -20,18 +20,17 @@ interface ImpactOnEngagementGraphProps {
 const ImpactOnEngagementGraph = ({
   title = 'Impact on User Engagement'
 }: ImpactOnEngagementGraphProps) => {
-  const {isFetching } = useFetchImpactOnEngagement()
+  const { isFetching } = useFetchImpactOnEngagement()
   const { analyticsState, analyticsDispatch } = useAnalytics()
-  const { impact_on_user_engagement, speed_performance } =
-    analyticsState.analytics
+  const { impact_on_user_engagement } = analyticsState.analytics
 
   const showNoDataMessage =
-  !impact_on_user_engagement.isFetching &&
-  impact_on_user_engagement.continents?.length === 0 &&
-  (!impact_on_user_engagement.data ||
-    !Array.isArray(impact_on_user_engagement.data) ||
-    impact_on_user_engagement.data.length === 0);
-  
+    !impact_on_user_engagement.isFetching &&
+    impact_on_user_engagement.continents?.length === 0 &&
+    (!impact_on_user_engagement.data ||
+      !Array.isArray(impact_on_user_engagement.data) ||
+      impact_on_user_engagement.data.length === 0)
+
   const handleFilterChange = (device_type: device_type) => {
     analyticsDispatch({
       type: 'UPDATE_FILTERS',
@@ -45,8 +44,8 @@ const ImpactOnEngagementGraph = ({
   const { series, options } = useMemo(
     () => formatImpactOnEngagementData(impact_on_user_engagement),
     [impact_on_user_engagement]
-  );
-  
+  )
+
   useEffect(() => {
     if (series.length > 0) {
       analyticsDispatch({
@@ -54,28 +53,32 @@ const ImpactOnEngagementGraph = ({
         payload: {
           title,
           options,
-          series,
-        },
-      });
+          series
+        }
+      })
     }
-  }, [series, options, analyticsDispatch , title]);
+  }, [series, options, analyticsDispatch, title])
 
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
-      <h3 className='border-b border-slate-200 pb-4 mb-4 font-semibold text-slate-700'>{title}</h3>
+      <h3 className='mb-4 border-b border-slate-200 pb-4 font-semibold text-slate-700'>
+        {title}
+      </h3>
       <HeaderWithToggleGroup
-        deviceType={impact_on_user_engagement.filters.device_type as device_type}
+        deviceType={
+          impact_on_user_engagement.filters.device_type as device_type
+        }
         onDeviceChange={handleFilterChange}
-        isLoading={impact_on_user_engagement.isFetching || speed_performance.isFetching}
+        // isLoading={impact_on_user_engagement.isFetching || speed_performance.isFetching}
       />
       <div className='h-[400px] w-full'>
         {isFetching ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <MainLoader/>
+            <MainLoader />
           </div>
         ) : showNoDataMessage ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <NotFound/>
+            <NotFound />
           </div>
         ) : (
           <Chart
