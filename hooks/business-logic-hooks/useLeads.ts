@@ -78,16 +78,12 @@ export const useLeads = () => {
         sort_order: sortOrder[0]?.desc ? 'desc' : 'asc',
         tags: [],
         export: false,
-        start_date: crmState.isIntitalDateFilter
-          ? moment(crmState?.datePicker?.dateRange[0]?.startDate).format(
-              'YYYY-MM-DDTHH:mm:ss'
-            )
-          : '',
-        end_date: crmState.isIntitalDateFilter
-          ? moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
-              'YYYY-MM-DDTHH:mm:ss'
-            )
-          : '',
+        start_date: moment(
+          crmState?.datePicker?.dateRange[0]?.startDate
+        ).format('YYYY-MM-DDTHH:mm:ss'),
+        end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
+          'YYYY-MM-DDTHH:mm:ss'
+        ),
         filter_field: crmState?.crm_columns_selected.map(item => item.key),
         filter_type: crmState?.crm_columns_selected[0]?.filter?.toLowerCase(),
         search: crmState?.crm_columns_selected.map(item => item.value)
