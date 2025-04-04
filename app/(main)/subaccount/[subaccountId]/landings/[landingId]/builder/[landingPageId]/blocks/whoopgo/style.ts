@@ -1,3 +1,7 @@
+// This file is no longer actively used since the WhoopGo templates were moved to the main Templates category
+// It's kept for reference and potential future use in case the styles are needed
+// This file can be safely deleted once the templates migration is fully tested
+
 export const whoopgoStyles = `
   .whoopgo-website {
     font-family: 'Inter', sans-serif;

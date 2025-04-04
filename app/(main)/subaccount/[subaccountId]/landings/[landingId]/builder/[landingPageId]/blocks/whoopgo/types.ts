@@ -1,7 +1,11 @@
+// This file is only kept for import compatibility with existing templates
+// The WhoopGoTemplate category has been changed from 'WhoopGo' to 'Templates'
+// Once the templates are fully migrated, this file can be safely deleted.
+
 export interface WhoopGoTemplate {
   id: string
   label: string
-  category: 'WhoopGo'
+  category: 'Templates'
   content: string
   thumbnail?: string
   head?: string

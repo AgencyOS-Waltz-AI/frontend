@@ -3,7 +3,7 @@ import { WhoopGoTemplate } from '../types'
 export const searchTemplate: WhoopGoTemplate = {
   id: 'whoopgo-search',
   label: 'WhoopGo Search Page',
-  category: 'WhoopGo',
+  category: 'Templates',
   metadata: {
     name: 'WhoopGo Search Page',
     description:
