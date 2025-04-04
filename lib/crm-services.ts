@@ -595,6 +595,8 @@ interface GetPaginatedTagsParams {
   search?: string
   sort_by?: string
   sort_order?: string
+  start_date?: string
+  end_date?: string
 }
 
 export const getPaginatedTags = async (params: GetPaginatedTagsParams) => {
@@ -605,7 +607,9 @@ export const getPaginatedTags = async (params: GetPaginatedTagsParams) => {
       items_per_page,
       search,
       sort_by,
-      sort_order
+      sort_order,
+      start_date,
+      end_date
     } = params
     const queryParams = new URLSearchParams()
     queryParams.append('page', String(page))
@@ -613,6 +617,8 @@ export const getPaginatedTags = async (params: GetPaginatedTagsParams) => {
     if (search) queryParams.append('search', search)
     if (sort_by) queryParams.append('sort_by', sort_by)
     if (sort_order) queryParams.append('sort_order', sort_order)
+    if (start_date) queryParams.append('start_date', start_date)
+    if (end_date) queryParams.append('end_date', end_date)
 
     const endpoint = `/email-campaign-tags/agency-user/${agency_user_id}?${queryParams.toString()}`
     const response = await makeApiRequest(endpoint, {}, 'get')
