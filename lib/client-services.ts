@@ -61,7 +61,7 @@ const makeApiRequest = async (
       axios.isCancel(error)
     ) {
       console.log(`Request to ${endpoint} was cancelled`)
-      throw error
+      return null
     }
 
     console.error(`Error fetching data from Matomo API: ${error.message}`)

@@ -11,7 +11,6 @@ import {
   getRegionalMapData,
   getUserBehaviourAnalysis
 } from '@/lib/client-services'
-import axios from 'axios'
 
 const useFetchAnalytics = () => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
@@ -42,6 +41,13 @@ const useFetchAnalytics = () => {
     dropOffPercentage: null
   })
 
+  const [lastSelectedLandingPage, setLastSelectedLandingPage] = useState<
+    string | null
+  >(null)
+  const requestTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const requestQueueRef = useRef<Array<() => Promise<void>>>([])
+  const processingRequestRef = useRef<boolean>(false)
+
   const cancelPreviousRequest = (type: string) => {
     if (abortControllersRef.current[type]) {
       abortControllersRef.current[type]?.abort()
@@ -49,41 +55,114 @@ const useFetchAnalytics = () => {
     }
   }
 
+  const cancelAllPendingRequests = () => {
+    Object.keys(abortControllersRef.current).forEach(type => {
+      cancelPreviousRequest(type)
+    })
+
+    // Clear the queue
+    requestQueueRef.current = []
+
+    // Clear any pending timeout
+    if (requestTimeoutRef.current) {
+      clearTimeout(requestTimeoutRef.current)
+      requestTimeoutRef.current = null
+    }
+  }
+
+  const processQueue = useCallback(async () => {
+    if (processingRequestRef.current || requestQueueRef.current.length === 0) {
+      return
+    }
+
+    processingRequestRef.current = true
+
+    try {
+      const nextRequest = requestQueueRef.current.shift()
+      if (nextRequest) {
+        await nextRequest()
+      }
+    } catch (error) {
+      console.error('Error processing queued request:', error)
+    } finally {
+      processingRequestRef.current = false
+      // Add a small delay between requests
+      setTimeout(() => {
+        processQueue()
+      }, 200)
+    }
+  }, [])
+
+  const queueRequest = useCallback(
+    (requestFn: () => Promise<void>) => {
+      requestQueueRef.current.push(requestFn)
+      processQueue()
+    },
+    [processQueue]
+  )
+
   const selectedLandingPage = landingPages.pages.find(
     landingpage => landingpage.landingPageId === selectedLandingPageId
   )
 
-  const handleSelectedlandingPageIdChange = (selectedLandingPageId: string) => {
-    analyticsDispatch({
-      type: 'SELECT_LANDING_PAGE',
-      payload: { selectedLandingpageId: selectedLandingPageId }
-    })
+  const handleSelectedlandingPageIdChange = useCallback(
+    (selectedLandingPageId: string) => {
+      if (requestTimeoutRef.current) {
+        clearTimeout(requestTimeoutRef.current)
+      }
 
-    const selectedLandingPage =
-      landingPages?.pages?.length > 0
-        ? landingPages?.pages?.find(
-            page => page.landingPageId === selectedLandingPageId
-          )
-        : null
-    const SubPages =
-      selectedLandingPage && selectedLandingPage.Page
-        ? selectedLandingPage.Page.map(page => {
-            return page
-          })
-        : []
-    if (SubPages?.length > 0) {
+      cancelAllPendingRequests()
+
       analyticsDispatch({
-        type: 'UPDATE_FUNNEL_ID_FILTER',
-        payload: {
-          funnel_id: SubPages[0]
-        }
+        type: 'SELECT_LANDING_PAGE',
+        payload: { selectedLandingpageId: selectedLandingPageId }
       })
-    }
 
-    Object.keys(requestCounterRef.current).forEach(key => {
-      requestCounterRef.current[key]++
-    })
-  }
+      const selectedLandingPage =
+        landingPages?.pages?.length > 0
+          ? landingPages?.pages?.find(
+              page => page.landingPageId === selectedLandingPageId
+            )
+          : null
+
+      const SubPages =
+        selectedLandingPage && selectedLandingPage.Page
+          ? selectedLandingPage.Page.map(page => {
+              return page
+            })
+          : []
+
+      if (SubPages?.length > 0) {
+        analyticsDispatch({
+          type: 'UPDATE_FUNNEL_ID_FILTER',
+          payload: {
+            funnel_id: SubPages[0]
+          }
+        })
+      }
+
+      Object.keys(requestCounterRef.current).forEach(key => {
+        requestCounterRef.current[key]++
+      })
+
+      setLastSelectedLandingPage(selectedLandingPageId)
+
+      requestTimeoutRef.current = setTimeout(() => {
+        if (lastSelectedLandingPage !== selectedLandingPageId) {
+          return
+        }
+
+        queueRequest(() => fetchSpeedPerformanceAnalytics())
+        queueRequest(() => fetchClickStreamData())
+        queueRequest(() => fetchUserBehaviourAnalysis())
+        queueRequest(() => fetchRegionalMap())
+        queueRequest(() => fetchPredictiveModeling())
+        queueRequest(() => fetchDropOffPercentage())
+        queueRequest(() => fetchAllAnalytics())
+      }, 300)
+    },
+    [landingPages?.pages, lastSelectedLandingPage, queueRequest]
+  )
 
   const fetchMoreLandings = useCallback(async () => {
     if (!hasMore || isloadMore) {
@@ -181,12 +260,6 @@ const useFetchAnalytics = () => {
     const controller = new AbortController()
     abortControllersRef.current.speedPerformance = controller
 
-    console.log(`Request ${currentRequestId} params:`, {
-      site_id: selectedLandingPage?.siteId,
-      landingPageId: selectedLandingPageId,
-      filters: analyticsState.analytics.speed_performance.filters
-    })
-
     try {
       const response = await getPageSpeedPerformance(
         {
@@ -204,11 +277,21 @@ const useFetchAnalytics = () => {
         controller.signal
       )
 
-      // Only process if this is still the latest request
+      if (
+        selectedLandingPageId !== lastSelectedLandingPage ||
+        currentRequestId !== requestCounterRef.current.speedPerformance
+      ) {
+        return
+      }
+
       if (currentRequestId === requestCounterRef.current.speedPerformance) {
-        // Check if response exists and has valid data
+        if (response === null) {
+          // Don't update state for aborted requests
+          return
+        }
+
         if (
-          !response?.countries?.world_wide ||
+          !response.countries?.world_wide ||
           Object.keys(response.countries.world_wide).length === 0
         ) {
           analyticsDispatch({
@@ -274,6 +357,13 @@ const useFetchAnalytics = () => {
         controller.signal
       )
 
+      if (
+        selectedLandingPageId !== lastSelectedLandingPage ||
+        currentRequestId !== requestCounterRef.current.clickStream
+      ) {
+        return
+      }
+
       // Only process if this is still the latest request
       if (currentRequestId === requestCounterRef.current.clickStream) {
         if (response !== null) {
@@ -329,7 +419,12 @@ const useFetchAnalytics = () => {
         },
         controller.signal
       )
-
+      if (
+        selectedLandingPageId !== lastSelectedLandingPage ||
+        currentRequestId !== requestCounterRef.current.userBehaviour
+      ) {
+        return
+      }
       if (currentRequestId === requestCounterRef.current.userBehaviour) {
         if (response !== null && response?.length > 0) {
           analyticsDispatch({
@@ -418,6 +513,13 @@ const useFetchAnalytics = () => {
         controller.signal
       )
 
+      if (
+        selectedLandingPageId !== lastSelectedLandingPage ||
+        currentRequestId !== requestCounterRef.current.predictiveModeling
+      ) {
+        return
+      }
+
       if (currentRequestId === requestCounterRef.current.predictiveModeling) {
         if (response !== null) {
           analyticsDispatch({
@@ -463,6 +565,13 @@ const useFetchAnalytics = () => {
         },
         controller.signal
       )
+
+      if (
+        selectedLandingPageId !== lastSelectedLandingPage ||
+        currentRequestId !== requestCounterRef.current.regionalMap
+      ) {
+        return
+      }
 
       if (currentRequestId === requestCounterRef.current.regionalMap) {
         if (data !== null) {
@@ -513,6 +622,13 @@ const useFetchAnalytics = () => {
         },
         controller.signal
       )
+
+      if (
+        selectedLandingPageId !== lastSelectedLandingPage ||
+        currentRequestId !== requestCounterRef.current.dropOffPercentage
+      ) {
+        return
+      }
 
       if (currentRequestId === requestCounterRef.current.dropOffPercentage) {
         if (response) {
@@ -571,6 +687,13 @@ const useFetchAnalytics = () => {
           // controller.signal  // If fetchAnalytics accepts signal
         )
 
+        if (
+          selectedLandingPageId !== lastSelectedLandingPage ||
+          currentRequestId !== requestCounterRef.current.analytics
+        ) {
+          return
+        }
+
         // Only update state if this is still the latest request
         if (currentRequestId !== requestCounterRef.current.analytics) {
           return // A newer request has been made, bail out
@@ -584,17 +707,7 @@ const useFetchAnalytics = () => {
           }
         })
       }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (error: any) {
-      if (
-        error.name === 'AbortError' ||
-        error.name === 'CanceledError' ||
-        axios.isCancel(error)
-      ) {
-        console.log('Analytics request was cancelled')
-        return
-      }
-
+    } catch (error) {
       if (currentRequestId === requestCounterRef.current.analytics) {
         console.error('Error fetching analytics:', error)
       }
@@ -621,22 +734,34 @@ const useFetchAnalytics = () => {
   // }, [fetchAllAnalytics])
 
   useEffect(() => {
-    if (selectedLandingPageId) {
+    if (selectedLandingPageId === lastSelectedLandingPage) {
       fetchClickStreamData()
     }
-  }, [analytics.clickStream.filters, selectedLandingPageId])
+  }, [
+    analytics.clickStream.filters,
+    selectedLandingPageId,
+    lastSelectedLandingPage
+  ])
 
   useEffect(() => {
-    if (selectedLandingPageId) {
+    if (selectedLandingPageId === lastSelectedLandingPage) {
       fetchSpeedPerformanceAnalytics()
     }
-  }, [analytics.speed_performance.filters, selectedLandingPageId])
+  }, [
+    analytics.speed_performance.filters,
+    selectedLandingPageId,
+    lastSelectedLandingPage
+  ])
 
   useEffect(() => {
-    if (selectedLandingPageId) {
+    if (selectedLandingPageId === lastSelectedLandingPage) {
       fetchUserBehaviourAnalysis()
     }
-  }, [analytics.userBehaviourAnalysis.filters, selectedLandingPageId])
+  }, [
+    analytics.userBehaviourAnalysis.filters,
+    selectedLandingPageId,
+    lastSelectedLandingPage
+  ])
 
   // useEffect(() => {
   //   if (selectedLandingPageId) {
@@ -645,27 +770,38 @@ const useFetchAnalytics = () => {
   // }, [analytics.dropDownAnalysis.filters, selectedLandingPageId])
 
   useEffect(() => {
-    if (selectedLandingPageId) {
+    if (selectedLandingPageId === lastSelectedLandingPage) {
       fetchRegionalMap()
-      // fetchAllAnalytics()
     }
-  }, [selectedLandingPageId, analytics.reginalMap.filters])
+  }, [
+    selectedLandingPageId,
+    analytics.reginalMap.filters,
+    lastSelectedLandingPage
+  ])
 
   useEffect(() => {
-    if (selectedLandingPageId) {
+    if (selectedLandingPageId === lastSelectedLandingPage) {
       fetchPredictiveModeling()
     }
-  }, [selectedLandingPageId, analytics.predictive_modeling.filters])
+  }, [
+    selectedLandingPageId,
+    analytics.predictive_modeling.filters,
+    lastSelectedLandingPage
+  ])
 
   useEffect(() => {
     if (
-      selectedLandingPageId &&
+      selectedLandingPageId === lastSelectedLandingPage &&
       analyticsState.analytics.dropOffPercentage.filters?.funnel_id
     ) {
       fetchDropOffPercentage()
       fetchAllAnalytics()
     }
-  }, [analytics.dropOffPercentage.filters])
+  }, [
+    analytics.dropOffPercentage.filters,
+    selectedLandingPageId,
+    lastSelectedLandingPage
+  ])
 
   return {
     isFetchingIframes: isFetching,
