@@ -16,7 +16,10 @@ interface UsersPageProps {
   tableClassName?: string
 }
 
-export default function UsersPage({ className, tableClassName }: UsersPageProps) {
+export default function UsersPage({
+  className,
+  tableClassName
+}: UsersPageProps) {
   const { crmState, crmDispatch } = useCRM()
   const navigate = useRouter()
   const {
@@ -207,16 +210,12 @@ export default function UsersPage({ className, tableClassName }: UsersPageProps)
   }
 
   return (
-    <div  className={cn(
-        'mt-10',
-        className
-      )}
-    >
-    <DataTable
+    <div className={cn('mt-10', className)}>
+      <DataTable
         columns={columns}
         visibleColumns={visibleColumns}
         filteredData={filteredData ?? []}
-        title='Leads'
+        title='Contacts'
         handleSelectAll={handleSelectAll}
         removeKeyword={removeKeyword}
         handleKeywordSelect={handleKeywordSelect}
