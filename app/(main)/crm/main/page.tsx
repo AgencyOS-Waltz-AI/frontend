@@ -54,11 +54,13 @@ export default function CRMPage() {
         typeOf: 'Lead',
         userEmail: formData.email || '',
         lpSource: 'manual-lead',
+
+        tag:
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        tag:formData?.tags?.map((tag: any) => ({
-          emailCampaignTagId: tag?.id,
-          tagName: tag?.name
-        })) || []
+          formData?.tags?.map((tag: any) => ({
+            emailCampaignTagId: tag?.id,
+            tagName: tag?.name
+          })) || []
       }
       const response = await createLeadForm(payload)
 
@@ -84,7 +86,7 @@ export default function CRMPage() {
           agency_user_id: currentUser?.agencyUserId?.id || '',
           start_date: moment(
             crmState?.datePicker?.dateRange[0]?.startDate
-          ).format('YYYY-MM-DDTHH:mm:ss') ,
+          ).format('YYYY-MM-DDTHH:mm:ss'),
           end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
             'YYYY-MM-DDTHH:mm:ss'
           ),
@@ -95,8 +97,7 @@ export default function CRMPage() {
         if (response) {
           setStatsLoading(false)
           setStats(response)
-        }
-        else {
+        } else {
           setStatsLoading(false)
         }
       } catch (error) {
@@ -105,7 +106,10 @@ export default function CRMPage() {
       }
     }
     onGetStats()
-  }, [crmState?.datePicker.dateRange, crmState?.crm_columns_selected?.length])
+  }, [
+    crmState?.datePicker.isApplyFilter,
+    crmState?.crm_columns_selected?.length
+  ])
 
   React.useEffect(() => {
     if (!isLoading) {
@@ -113,7 +117,7 @@ export default function CRMPage() {
     }
   }, [isLoading])
 
-  if (initialLoad && isLoading) {
+  if (initialLoad) {
     return (
       <div className='flex h-screen items-center justify-center'>
         <div className='h-32 w-32 animate-spin rounded-full border-b-2 border-t-2 border-blue-500'></div>
@@ -132,7 +136,7 @@ export default function CRMPage() {
     )
   }
 
-  if (!hasData) {
+  if (!hasData && !isLoading && !statsLoading) {
     return (
       <div className='p-6'>
         <CRMHeader
@@ -214,12 +218,9 @@ export default function CRMPage() {
       />
       <CRMFilter title='CRM' />
       <div className='mt-6'>
-        <CRMMetrics stats={stats}/>
+        <CRMMetrics stats={stats} />
       </div>
-      <CRMTags 
-        tagStats={stats?.tagStats}
-        loading={statsLoading}
-      />
+      <CRMTags tagStats={stats?.tagStats} loading={statsLoading} />
       <UsersPage />
       {/* {crmState.isCompaignTypeModal &&
         <ModalCompaignType

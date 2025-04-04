@@ -12,6 +12,7 @@ import moment from 'moment'
 import Image from 'next/image'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { enGB } from 'date-fns/locale'
+import Button from '@/components/ui/Button'
 
 interface CalenderWithTImeProps {
   title?: string
@@ -36,7 +37,7 @@ export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
       ? new Date(selection.endDate)
       : new Date()
 
-    const selectedStartTime = moment(timeFrom, 'hh:mm A')
+          const selectedStartTime = moment(timeFrom, 'hh:mm A')
     const selectedEndTime = moment(timeTo, 'hh:mm A')
 
     newStartDate.setHours(
@@ -192,6 +193,20 @@ export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
             </div>
           </div>
         </div>
+        <div>
+        <Button
+          onClick={() => {
+            crmDispatch({
+              type: 'SET_IS_APPLY_FILTER',
+              payload: !crmState.datePicker.isApplyFilter
+            })
+          }}
+          className="flex h-[40px] items-center justify-center gap-[8px] rounded-[999px] border border-solid border-neutral-100 bg-blue-500 text-white px-4 py-3 hover:bg-blue-500 hover:text-white"
+        >
+          Apply
+        </Button>
+        </div>
+       
       </div>
     </div>
   )

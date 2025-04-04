@@ -49,7 +49,7 @@ export const useAudienceGrowth = () => {
     } finally {
       setIsLoading(false)
     }
-  }, [crmState?.datePicker?.dateRange])
+  }, [/*crmState?.datePicker?.dateRange*/ crmState?.datePicker.isApplyFilter])
 
   useEffect(() => {
     fetchAudienceGrowth()

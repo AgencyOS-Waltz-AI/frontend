@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/select'
 import TemplateCard from '@/components/crm/cards/templates'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { useEmailCampaignTemplates } from '@/hooks/business-logic-hooks/useEmailCampaignTemplate'
 import ModalGetTemplateName from '@/components/crm/modals/ModalGetTemplateName'
@@ -31,7 +30,6 @@ interface UpdateTemplatePayload {
 }
 
 export default function TemplatesOverview() {
-  const navigate = useRouter()
   const { crmState, crmDispatch } = useCRM()
 
   const [search, setSearch] = useState<string>('')
@@ -98,9 +96,11 @@ export default function TemplatesOverview() {
   }
 
   const handleNavigateFromAI = () => {
+    crmDispatch({
+      type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
+      payload: true
+    })
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: true })
-    console.log('crmState', crmState.isShowingCopilotSidebar)
-    navigate.push('/crm/builder')
   }
 
   return (

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState , useRef } from 'react'
 import { Search, ChevronDown, X, Check, Minus } from 'lucide-react'
 
 interface Tag {
@@ -19,10 +19,11 @@ export function TagSelector({
 }: TagSelectorProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
   const filteredTags =  useMemo(() => tagsList?.filter(tag =>
     tag?.name.toLowerCase().includes(searchQuery.toLowerCase())
-  ),[tagsList])
+  ),[tagsList,searchQuery])
 
   const handleTagSelect = (tag: Tag) => {
     const isSelected = selectedTags.some(t => t.id === tag.id)
@@ -46,8 +47,21 @@ export function TagSelector({
     onTagSelect(selectedTags.filter(tag => tag.id !== tagToRemove.id))
   }
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [])
+
   return (
-    <div className='relative'>
+    <div className='relative' ref={dropdownRef}>
       <button
         type='button'
         onClick={() => setIsOpen(!isOpen)}
@@ -57,26 +71,33 @@ export function TagSelector({
           {selectedTags.length === 0 ? (
             <span className='text-gray-500'>Select tags from list</span>
           ) : (
-            selectedTags.map(tag => (
-              <div
-                key={tag.id}
-                className='flex items-center gap-1 rounded-lg bg-blue-50 px-2 py-1'
-              >
-                <span className='text-xs font-medium text-blue-600'>
-                  {tag.name}
-                </span>
-                <button
-                  type='button'
-                  onClick={e => {
-                    e.stopPropagation()
-                    removeTag(tag)
-                  }}
-                  className='text-blue-600 hover:text-blue-700'
+            <>
+              {selectedTags?.slice(0, 3)?.map(tag => (
+                <div
+                  key={tag.id}
+                  className='flex items-center gap-1 rounded-lg bg-blue-50 px-2 py-1 '
                 >
-                  <X className='h-3 w-3' />
-                </button>
-              </div>
-            ))
+                  <span className='text-xs font-medium text-blue-600 max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap' title={tag?.name}>
+                    {tag?.name}
+                  </span>
+                  <button
+                    type='button'
+                    onClick={e => {
+                      e.stopPropagation()
+                      removeTag(tag)
+                    }}
+                    className='text-blue-600 hover:text-blue-700'
+                  >
+                    <X className='h-3 w-3' />
+                  </button>
+                </div>
+              ))}
+              {selectedTags.length >= 3 && (
+                <div className='flex items-center gap-1 rounded-lg px-2 py-1'>
+                  <span className='text-xs font-medium text-blue-600'>...</span>
+                </div>
+              )}
+            </>
           )}
         </div>
         <ChevronDown className='mt-1 h-4 w-4 flex-shrink-0 text-gray-400' />

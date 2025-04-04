@@ -1,47 +1,64 @@
-import { Question } from "../types";
+import { Question } from '../types'
 
-const API_URL = process.env.NEXT_PUBLIC_MATOMO_API_URL;
+const API_URL = process.env.NEXT_PUBLIC_MATOMO_API_URL
 
 interface GenerateHeroVariantsPayload {
-  prompt: string;
+  prompt: string
 }
 
 interface AnalyzeQuestionsPayload {
-  user_prompt: string;
-  questions: Question[];
+  user_prompt: string
+  questions: Question[]
 }
 
 interface GenerateSectionPromptsPayload {
-  user_prompt: string;
-  selected_hero: string;
+  user_prompt: string
+  selected_hero: string
 }
 
 interface EditSectionPayload {
-  original_prompt: string;
-  edit_request: string;
-  previous_sections: string[];
-  questions: Question[];
+  original_prompt: string
+  edit_request: string
+  previous_sections: string[]
+  questions: Question[]
 }
 
-export const generateHeroVariants = async (payload: GenerateHeroVariantsPayload) => {
+// Update the interface to include the section_html field
+interface EditSectionResponse {
+  appreciation: string
+  next_question?: string | null
+  choices?: Array<{ id: string; text: string }> | null
+  enhanced_prompt?: string
+  section_identified?: string
+  complete: boolean
+  section_html?: {
+    html: string
+    styles: string
+    scripts: string
+  }
+}
+
+export const generateHeroVariants = async (
+  payload: GenerateHeroVariantsPayload
+) => {
   const response = await fetch(`${API_URL}/ui-builder/generate-hero-variants`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(payload)
-  });
+  })
 
   if (!response.ok) {
-    throw new Error('Failed to generate hero variants');
+    throw new Error('Failed to generate hero variants')
   }
 
-  return response.json();
-};
+  return response.json()
+}
 
 interface GenerateContentPayload {
-  prompts: Array<string>;
-  selected_hero: string;
+  prompts: Array<string>
+  selected_hero: string
 }
 
 export const generateContent = async (payload: GenerateContentPayload) => {
@@ -51,14 +68,14 @@ export const generateContent = async (payload: GenerateContentPayload) => {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(payload)
-  });
+  })
 
   if (!response.ok) {
-    throw new Error('Failed to generate content');
+    throw new Error('Failed to generate content')
   }
 
-  return response.text();
-};
+  return response.text()
+}
 
 export const analyzeQuestions = async (payload: AnalyzeQuestionsPayload) => {
   const response = await fetch(`${API_URL}/ui-builder/analyze`, {
@@ -67,44 +84,50 @@ export const analyzeQuestions = async (payload: AnalyzeQuestionsPayload) => {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(payload)
-  });
+  })
 
   if (!response.ok) {
-    throw new Error('Failed to analyze questions');
+    throw new Error('Failed to analyze questions')
   }
 
-  return response.json();
-};
+  return response.json()
+}
 
-
-export const sectionPrompts = async (payload: GenerateSectionPromptsPayload) => {
-  const response = await fetch(`${API_URL}/ui-builder/generate-section-prompts`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  });
+export const sectionPrompts = async (
+  payload: GenerateSectionPromptsPayload
+) => {
+  const response = await fetch(
+    `${API_URL}/ui-builder/generate-section-prompts`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    }
+  )
 
   if (!response.ok) {
-    throw new Error('Failed to analyze questions');
+    throw new Error('Failed to analyze questions')
   }
 
-  return response.json();
-};
+  return response.json()
+}
 
-export const editSection = async (payload: EditSectionPayload) => {
+export const editSection = async (
+  payload: EditSectionPayload
+): Promise<EditSectionResponse> => {
   const response = await fetch(`${API_URL}/ui-builder/edit-section`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(payload)
-  });
+  })
 
   if (!response.ok) {
-    throw new Error('Failed to process edit request');
+    throw new Error('Failed to process edit request')
   }
 
-  return response.json();
-};
+  return response.json()
+}

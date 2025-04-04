@@ -23,6 +23,7 @@ export interface DatePickerState {
   }[]
   timeFrom: string | null
   timeTo: string | null
+  isApplyFilter?: boolean
 }
 
 export interface Tag {
@@ -97,6 +98,7 @@ export type CRMAction =
       payload: { oldFieldName: string; updatedField: AddFieldFormData }
     }
   | { type: 'SET_FIELD_TO_EDIT'; payload: AddFieldFormData | null }
+  | { type: 'SET_IS_APPLY_FILTER'; payload: boolean }
   | { type: 'SET_IS_ADDING_TAG_MODAL'; payload: boolean }
   | {
       type: 'TEMP_CRM_FILTERS'

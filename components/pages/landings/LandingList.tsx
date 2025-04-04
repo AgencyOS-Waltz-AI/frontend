@@ -20,6 +20,7 @@ import {
 import { LandingPage } from '@prisma/client'
 import ModalCreateLanding from './modals/ModalCreateLanding'
 import useFetchUser from '@/hooks/useFetchUser'
+import { MainLoader } from '@/components/ui/loading_'
 // import axios from 'axios'
 
 const landingDialogs: {
@@ -32,14 +33,16 @@ const landingDialogs: {
 } = {
   'Move to folder': handleClose => <ModalMoveToFolder onClose={handleClose} />,
   Rename: (handleClose, handleSubmit, dialogInfo, currentLandings = []) => {
-    const landing = currentLandings.find(l => l.landingPageId === dialogInfo?.landingPageId);
+    const landing = currentLandings.find(
+      l => l.landingPageId === dialogInfo?.landingPageId
+    )
     return (
-      <ModalRenameLanding 
-        onClose={handleClose} 
-        handleSubmit={handleSubmit} 
+      <ModalRenameLanding
+        onClose={handleClose}
+        handleSubmit={handleSubmit}
         currentName={landing?.name || ''}
       />
-    );
+    )
   },
   Duplicate: (handleClose, handleSubmit) => (
     <ModalDuplicateLanding onClose={handleClose} handleSubmit={handleSubmit} />
@@ -49,7 +52,10 @@ const landingDialogs: {
   ),
   //  Share: handleClose => <ModalSharelanding onClose={handleClose} />
   Share: (handleClose, _, dialogInfo) => (
-    <ModalSharelanding onClose={handleClose} landingPageId={dialogInfo?.landingPageId || ''} />
+    <ModalSharelanding
+      onClose={handleClose}
+      landingPageId={dialogInfo?.landingPageId || ''}
+    />
   )
 }
 
@@ -75,7 +81,12 @@ export default function LandingList({
   const [selectedDropDownId, setSelectedDropDownId] = useState<string | null>(
     null
   )
-
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalCount, setTotalCount] = useState(0)
+  const [searchedList, setSearchedList] = useState<
+    (LandingPage & { subAccountId: string })[]
+  >([])
+  const [isSearchFetching, setIsSearchFetching] = useState<boolean>(false)
   const openDialog = (type: dialogInfo) => {
     setDialogInfo(type)
   }
@@ -93,8 +104,17 @@ export default function LandingList({
     const user = await getUser()
     try {
       if (user !== null) {
-        const { landings } = await getAllLandings(user.email || '', false, 0, 0)
-        setlandings(landings)
+        const response = await getAllLandings(
+          user.email || '',
+          true,
+          currentPage,
+          10
+        )
+        const allLanding = response?.landings
+        const totalCount = response?.totalCount
+        setlandings(prev => [...prev, ...allLanding])
+        console.log(totalCount, 'totalCount')
+        setTotalCount(totalCount || 0)
       } else {
         setlandings([])
         setIsFetching(false)
@@ -107,9 +127,50 @@ export default function LandingList({
     }
   }
 
+  const fetchLandingsWithSearchQuery = async () => {
+    if (searchQuery.length < 1) {
+      return
+    }
+    setIsSearchFetching(true)
+    const user = await getUser()
+    try {
+      if (user !== null) {
+        const response = await getAllLandings(
+          user.email || '',
+          true,
+          1, // Just fetch the first page for search
+          100,
+          searchQuery
+        )
+        const allLanding = response?.landings
+        setSearchedList(allLanding)
+      } else {
+        setSearchedList([])
+        setIsSearchFetching(false)
+      }
+    } catch (error) {
+      console.error('Error fetching landings:', error)
+      setSearchedList([])
+    } finally {
+      setIsSearchFetching(false)
+    }
+  }
+
   useEffect(() => {
+    if (searchQuery.length >= 1) return
     fetchLandings()
-  }, [])
+  }, [currentPage])
+
+  useEffect(() => {
+    if (searchQuery.length >= 1) {
+      fetchLandingsWithSearchQuery()
+    } else {
+      if (searchQuery === '') {
+        // setIsFetching(false)
+        setSearchedList([])
+      }
+    }
+  }, [searchQuery])
 
   const handleCreateLandingPage = async (name: string) => {
     try {
@@ -131,68 +192,59 @@ export default function LandingList({
     }
   }
 
-  const actions: { [key: string]: (newName?: string) => void | Promise<void> } = useMemo(
-    () => ({
-      Delete: async () => {
-        const defaultSubAccountId = '79baa551-5d1c-4637-a3ba-9ab274381a31'
-        const deletedlanidng = await DeleteLanding(
-          dialogInfo?.landingPageId || '',
-          landings[0]?.subAccountId || defaultSubAccountId
-        )
-        setlandings(landings =>
-          landings.filter(landing =>
-            deletedlanidng
-              ? landing.landingPageId !== deletedlanidng.landingPageId
-              : true
+  const actions: { [key: string]: (newName?: string) => void | Promise<void> } =
+    useMemo(
+      () => ({
+        Delete: async () => {
+          const defaultSubAccountId = '79baa551-5d1c-4637-a3ba-9ab274381a31'
+          const deletedlanidng = await DeleteLanding(
+            dialogInfo?.landingPageId || '',
+            landings[0]?.subAccountId || defaultSubAccountId
           )
-        )
-        closeDialog()
-      },
-      Duplicate: async () => {
-        const duplicateLanding = await DuplicateLanding(
-          dialogInfo?.landingPageId || ''
-        )
-        if (duplicateLanding) {
-          setlandings(landings => [{ ...duplicateLanding }, ...landings])
-        }
-      },
-      Rename: async (newName?: string) => {
-        if (!newName) return;
-
-        const updatedLanding = await RenameLanding(
-          dialogInfo?.landingPageId || '',
-          newName
-        );
-
-        if (updatedLanding) {
-          setlandings(prevLandings => 
-            prevLandings.map(landing => 
-              landing.landingPageId === updatedLanding.landingPageId
-                ? { ...landing, name: updatedLanding.name }
-                : landing
+          setlandings(landings =>
+            landings.filter(landing =>
+              deletedlanidng
+                ? landing.landingPageId !== deletedlanidng.landingPageId
+                : true
             )
-          );
+          )
+          closeDialog()
+        },
+        Duplicate: async () => {
+          const duplicateLanding = await DuplicateLanding(
+            dialogInfo?.landingPageId || ''
+          )
+          if (duplicateLanding) {
+            setlandings(landings => [{ ...duplicateLanding }, ...landings])
+          }
+        },
+        Rename: async (newName?: string) => {
+          if (!newName) return
+
+          const updatedLanding = await RenameLanding(
+            dialogInfo?.landingPageId || '',
+            newName
+          )
+
+          if (updatedLanding) {
+            setlandings(prevLandings =>
+              prevLandings.map(landing =>
+                landing.landingPageId === updatedLanding.landingPageId
+                  ? { ...landing, name: updatedLanding.name }
+                  : landing
+              )
+            )
+          }
+          closeDialog()
         }
-        closeDialog();
-      }
-    }),
-    [landings, dialogInfo]
-  )
+      }),
+      [landings, dialogInfo]
+    )
 
-  const getFilteredlandings = () => {
-    if (searchQuery) {
-      return landings.filter(landing =>
-        landing.name.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    } else {
-      return landings
-    }
-  }
-
-  if (isFetching) {
+  if (isFetching && landings.length <= 0) {
     return (
-      <div className='my-3 flex w-full items-center'>
-        <Loader className='mx-auto animate-spin' />
+      <div className='my-3 flex min-h-[400px] w-full items-center justify-center'>
+        <MainLoader />
       </div>
     )
   }
@@ -226,10 +278,31 @@ export default function LandingList({
         )}
       </div>
     )
+
+  const landingsToDisplay = searchQuery.length >= 1 ? searchedList : landings
+
   return (
     <div className='mx-auto mt-6'>
+      {searchQuery.length >= 1 && isSearchFetching && (
+        <div className='flex min-h-[10vh] w-full flex-col items-center justify-center'>
+          <MainLoader />
+        </div>
+      )}
+      {searchQuery.length >= 1 &&
+        searchedList?.length === 0 &&
+        !isSearchFetching && (
+          <div className='flex min-h-[50vh] w-full items-center justify-center'>
+            <div className='text-center'>
+              <Title
+                tag='h1'
+                text='Sorry, no results found'
+                className='my-5 text-2xl font-semibold text-[#010101]'
+              />{' '}
+            </div>
+          </div>
+        )}
       <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6 p-4'>
-        {getFilteredlandings().map(landing => (
+        {landingsToDisplay?.map(landing => (
           <LandingCard
             key={uuid()}
             title={landing.name}
@@ -244,10 +317,31 @@ export default function LandingList({
           />
         ))}
       </div>
+
+      {(searchQuery === '' || searchQuery.length < 1) &&
+        landings?.length < totalCount && (
+          <div className='mt-10 flex items-center justify-center'>
+            <Button
+              onClick={() => {
+                setCurrentPage(currentPage + 1)
+              }}
+              disabled={isFetching}
+              className='flex h-[40px] min-w-[150px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'
+            >
+              {!isFetching ? 'Load More' : <Loader className='animate-spin' />}
+            </Button>
+          </div>
+        )}
+
       {dialogInfo?.landingPageId &&
         landingDialogs[dialogInfo.type] &&
         //landingDialogs[dialogInfo.type](closeDialog, actions[dialogInfo.type])}
-        landingDialogs[dialogInfo.type](closeDialog, actions[dialogInfo.type], dialogInfo, landings)}
+        landingDialogs[dialogInfo.type](
+          closeDialog,
+          actions[dialogInfo.type],
+          dialogInfo,
+          landings
+        )}
       {isCreateModalOpen && (
         <ModalCreateLanding
           handleSubmit={(name: string) => handleCreateLandingPage(name)}

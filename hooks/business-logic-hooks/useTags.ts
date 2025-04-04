@@ -28,7 +28,7 @@ export const useTags = () => {
     if (!range) return { startDate: '', endDate: '' }
     const [start, end] = range.split(' - ')
     return {
-      startDate: start.trim(), 
+      startDate: start.trim(),
       endDate: end.trim()
     }
   }
@@ -39,7 +39,8 @@ export const useTags = () => {
       setError(null)
       const currentUser = await getCurrentUser()
       const agencyUserId =
-        currentUser?.data?.AgencyUser?.id || '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
+        currentUser?.data?.AgencyUser?.id ||
+        '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
 
       console.log(currentUser, agencyUserId)
       const sort_by = sortOrder[0]?.id || 'createdAt'
@@ -56,10 +57,12 @@ export const useTags = () => {
         sort_by: adjustedSortBy,
         sort_order,
         start_date: startDate,
-        end_date: endDate,
+        end_date: endDate
       })
       setTags(response.tags)
       setTotalPages(response.total_pages)
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       setError(err.message)
     } finally {

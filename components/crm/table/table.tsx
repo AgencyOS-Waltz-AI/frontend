@@ -34,7 +34,7 @@ interface DataTableProps<T extends BaseRecord> {
     totalPages: number
     currentPage: number
     setCurrentPage: React.Dispatch<React.SetStateAction<number>>
-  },
+  }
   setSorting: React.Dispatch<React.SetStateAction<SortingState>>
   sorting: SortingState
   loading?: boolean
@@ -73,11 +73,7 @@ export default function DataTable<T extends BaseRecord>({
   showHeader = true
 }: DataTableProps<T>) {
   return (
-    <div  className={cn(
-        'mt-10',
-        className
-      )}
-    >
+    <div className={cn('mt-10', className)}>
       {showHeader && (
         <TableHeader
           selectedData={selectedData}
@@ -92,7 +88,7 @@ export default function DataTable<T extends BaseRecord>({
           onBulkDelete={onBulkDelete}
         />
       )}
-      <div className='rounded-lg border mt-5'>
+      <div className='mt-5 rounded-lg border'>
         <Tbody
           visibleColumns={visibleColumns}
           paginatedData={filteredData}

@@ -1,9 +1,10 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import dynamic from 'next/dynamic'
-import "@copilotkit/react-ui/styles.css";
 import { useCRM } from '@/context/crm-context/CRMContext';
+import Chatbot from './chatbox/Chatbot';
+import { templateChatFlow } from './chatbox/utils/templateChatFlow';
 
 const GrapesEditor = dynamic(() => import('./[templateId]/GrapesEditor'), {
   ssr: false
@@ -11,12 +12,31 @@ const GrapesEditor = dynamic(() => import('./[templateId]/GrapesEditor'), {
 
 export default function BuilderPage() {
   const { crmState } = useCRM()
+  const [isChatbotVisible, setIsChatbotVisible] = useState(false);  // Changed from isChatbotOpen
+
+  const [content, setContent] = useState('')
 
   return (
     <div className='h-screen w-full'>
-      <GrapesEditor 
-      templateFromScratch={true}
-      isShowingCopilotSidebar={crmState.isShowingCopilotSidebar} />
+      <GrapesEditor
+        html={content}
+        templateFromScratch={true}
+        isShowingCopilotSidebar={crmState.isShowingCopilotSidebar} />
+      <Chatbot
+        config={{
+          title: "Walter AI",
+          initialOpen: isChatbotVisible,
+          showNewMessage: true,
+          showHistory: true,
+        }}
+        setIsOpenState={setIsChatbotVisible}  // Add this prop
+        flowHandler={templateChatFlow}
+        initialData={{
+        }}
+        setContent={setContent}
+      // selectedFolderName={selectedFolderName}
+
+      />
     </div>
   )
 }

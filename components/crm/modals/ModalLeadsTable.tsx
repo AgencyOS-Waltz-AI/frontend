@@ -14,7 +14,11 @@ interface ModalLeadsTableProps {
   initialSelectedLeads?: SelectedLead[]
 }
 
-export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads = [] }: ModalLeadsTableProps) {
+export default function ModalLeadsTable({
+  onClose,
+  onApply,
+  initialSelectedLeads = []
+}: ModalLeadsTableProps) {
   const {
     leads,
     isLoading,
@@ -48,20 +52,20 @@ export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads
 
   return (
     <Modal
-      title="Select your Leads"
+      title='Select your Leads'
       onClose={onClose}
-      headerClassName="mb-4"
-      className="max-w-[1100px]"
+      headerClassName='mb-4'
+      className='max-w-[1100px]'
     >
-      <div className="bg-white rounded-2xl flex flex-col">
-        <p className="text-[#646363] text-sm font-medium leading-tight mb-2">
+      <div className='flex flex-col rounded-2xl bg-white'>
+        <p className='mb-2 text-sm font-medium leading-tight text-[#646363]'>
           You can select leads from the table below.
         </p>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-4">
-            <Loader className="animate-spin h-5 w-5 text-gray-500" />
-            <span className="ml-2 text-gray-500">Loading leads...</span>
+          <div className='flex items-center justify-center py-4'>
+            <Loader className='h-5 w-5 animate-spin text-gray-500' />
+            <span className='ml-2 text-gray-500'>Loading leads...</span>
           </div>
         ) : (
           <LeadsTableCore
@@ -74,20 +78,22 @@ export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads
             sortOrder={sortOrder}
             setSortOrder={setSortOrder}
             onSelectionChange={handleSelectionChange}
-            className="mt-2"
-            tableClassName="mt-0"
+            className='mt-2'
+            tableClassName='mt-0'
             initialSelectedEmails={initialSelectedLeads.map(lead => lead.email)}
           />
         )}
 
         <Button
-          variant="cta"
-          size="cta"
-          className="mt-10 bg-[#2E6CFF] text-white ml-auto duration-100 ease-in-out hover:bg-ui-blue hover:text-white"
+          variant='cta'
+          size='cta'
+          className='ml-auto mt-10 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
           onClick={handleApply}
           disabled={selectedEmails.length === 0}
         >
-          {selectedEmails.length === 0 ? 'Apply' : `Apply (${selectedEmails.length})`}
+          {selectedEmails.length === 0
+            ? 'Apply'
+            : `Apply (${selectedEmails.length})`}
         </Button>
       </div>
     </Modal>

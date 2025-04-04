@@ -151,7 +151,7 @@ export default function LeadsTableCore({
       enableSorting: true,
       header: 'Tags',
       cell: ({ row }: { row: Row<Lead> }) => {
-        const tags = row?.original?.tagAndLeads || []    
+        const tags = row?.original?.tagAndLeads || []
         const tagsToShow = tags.slice(0, 3)
         const extraCount = tags.length - 3
         /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -162,12 +162,12 @@ export default function LeadsTableCore({
         /* eslint-enable @typescript-eslint/no-explicit-any */
 
         return (
-          <div className="flex flex-wrap gap-1">
+          <div className='flex flex-wrap gap-1'>
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
             {tagsToShow.map((tag: any, index: number) => (
               <span
                 key={index}
-                className="whitespace-nowrap rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]"
+                className='whitespace-nowrap rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'
               >
                 {tag?.emailCampaignTag?.name || 'N/A'}
               </span>
@@ -175,7 +175,7 @@ export default function LeadsTableCore({
 
             {tags.length > 3 && (
               <TooltipC tooltipText={hiddenTagsString}>
-                <span className="rounded-full bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0] cursor-pointer">
+                <span className='cursor-pointer rounded-full bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'>
                   +{extraCount}
                 </span>
               </TooltipC>
@@ -183,7 +183,7 @@ export default function LeadsTableCore({
           </div>
         )
       }
-    },    
+    },
     {
       accessorKey: 'actions',
       header: '',
@@ -265,7 +265,7 @@ export default function LeadsTableCore({
         columns={columns}
         visibleColumns={visibleColumns}
         filteredData={filteredData ?? []}
-        title=""
+        title=''
         handleSelectAll={handleSelectAll}
         removeKeyword={removeKeyword}
         handleKeywordSelect={handleKeywordSelect}
@@ -292,6 +292,6 @@ export default function LeadsTableCore({
         className={tableClassName}
         showHeader={false}
       />
-    </div>  
+    </div>
   )
 }

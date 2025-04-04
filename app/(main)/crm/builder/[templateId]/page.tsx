@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import {
   getSingleEmailCampaign,
@@ -7,6 +7,8 @@ import {
 } from '@/lib/crm-services'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { useSearchParams } from 'next/navigation'
+import Chatbot from '../chatbox/Chatbot'
+import { templateChatFlow } from '../chatbox/utils/templateChatFlow'
 
 const GrapesEditor = dynamic(() => import('./GrapesEditor'), {
   ssr: false
@@ -24,6 +26,9 @@ export default function BuilderPage({ params }: Props) {
   const campaign = searchParams.get('campaign')
   const [templateDetail, setTemplateDetail] = React.useState(null)
   const [compaignEdit, setCompaignEdit] = React.useState(false)
+  const [isChatbotVisible, setIsChatbotVisible] = useState(false);  // Changed from isChatbotOpen
+  
+    const [{},setContent] = useState('')
 
 
   useEffect(() => {
@@ -59,11 +64,27 @@ export default function BuilderPage({ params }: Props) {
   return (
     <div className='h-screen w-full'>
       <GrapesEditor
+      html=''
         // templatesDetail here is compaign detail
         templatesDetail={templateDetail}
         templateFromScratch={false}
         isShowingCopilotSidebar={crmState.isShowingCopilotSidebar}
         compaignEdit={compaignEdit}
+      />
+      <Chatbot
+        config={{
+          title: "Walter AI",
+          initialOpen: isChatbotVisible,
+          showNewMessage: true,
+          showHistory: true,
+        }}
+        setIsOpenState={setIsChatbotVisible}  // Add this prop
+        flowHandler={templateChatFlow}
+        initialData={{
+        }}
+        setContent={setContent}
+      // selectedFolderName={selectedFolderName}
+
       />
     </div>
   )

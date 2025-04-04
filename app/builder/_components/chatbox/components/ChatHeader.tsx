@@ -1,3 +1,5 @@
+import React from 'react';
+
 interface ChatHeaderProps {
   onClose: () => void;
   className?: string;

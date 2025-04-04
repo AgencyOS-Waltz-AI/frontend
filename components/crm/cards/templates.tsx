@@ -7,14 +7,20 @@ import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { PenLine, Trash2 } from 'lucide-react'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
 
 interface ITemplateCardProps {
   title?: string
   imageUrl?: string | null
   id: string
-  setId : (id: string) => void
+  setId: (id: string) => void
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  setSelectedTemplate: (template: any) => void,
+  setSelectedTemplate: (template: any) => void
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: any
 }
@@ -74,7 +80,10 @@ export default function TemplateCard({
                     type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
                     payload: false
                   })
-                  localStorage.setItem("templateContent", JSON.stringify(data?.content?.templateContent));
+                  localStorage.setItem(
+                    'templateContent',
+                    JSON.stringify(data?.content?.templateContent)
+                  )
                   navigate.push(`/crm/builder/${id}`)
                 }}
                 className='flex w-44 flex-grow items-center justify-center gap-2 bg-[#2E6CFF] px-4 py-2 text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
@@ -95,11 +104,22 @@ export default function TemplateCard({
           </div>
         )}
       </div>
-      <div className='my-2 flex items-center justify-between px-4 text-center'>
+      <div className='my-2 flex items-start justify-between px-4 text-center'>
         <div></div>
-        <div className='text-xs font-semibold text-[#646363] sm:text-sm md:text-base lg:text-lg'>
-          {title}
-        </div>
+        {title && (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger>
+                <div className='whitespace-wrap line-clamp-2 max-w-[150px] break-words text-xs font-semibold text-[#646363] sm:text-sm md:text-base lg:text-lg'>
+                  {title}
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{title}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        )}
         <div className='group relative cursor-pointer text-[#646363]'>
           <Image src={'/images/dots-v.svg'} alt='dots' width={20} height={20} />
           <div className='absolute right-0 z-10 mt-0 hidden w-40 whitespace-nowrap rounded-md border bg-gray-100 py-2 text-xs shadow-lg group-hover:block 2xl:text-sm'>

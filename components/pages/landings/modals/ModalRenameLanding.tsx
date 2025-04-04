@@ -28,7 +28,6 @@ export default function ModalRenameLanding({
       onClose()
       return
     }
-    
     startSubmitting()
     await handleSubmit(value)
     endSubmitting()
@@ -53,11 +52,15 @@ export default function ModalRenameLanding({
           size={'cta'}
           className='float-end mt-6 duration-100 ease-in-out hover:bg-ui-darkGray hover:text-white'
           onClick={handleSubmitAction}
-          disabled={isSubmitting || value.trim().length <= 0 || value.trim() === currentName.trim()}
+          disabled={
+            isSubmitting ||
+            value.trim().length <= 0 ||
+            value.trim() === currentName.trim()
+          }
         >
           {isSubmitting ? <Loader className='animate-spin' /> : 'Save'}
         </Button>
       </div>
     </Modal>
   )
-} 
+}

@@ -18,16 +18,9 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
 
   const handleNavigate = () => {
     onClose()
-    localStorage.setItem('templateContent','')
+    localStorage.setItem('templateContent', '')
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: false })
     router.push('/crm/email-campaigns/templates')
-  }
-
-  const handleNavigateFromAI = () => {
-    onClose()
-    localStorage.setItem('templateContent','')
-    crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: true })
-    router.push('/crm/builder')
   }
 
   return (
@@ -46,7 +39,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
           className='w-[200px] cursor-pointer rounded-2xl'
           onClick={() => {
             onClose()
-            localStorage.setItem("templateContent", '');
+            localStorage.setItem('templateContent', '')
             crmDispatch({
               type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
               payload: false
@@ -87,7 +80,18 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
         </button>
         <button
           className='w-[200px] cursor-pointer rounded-2xl'
-          onClick={handleNavigateFromAI}
+          onClick={() => {
+            onClose()
+            localStorage.setItem('templateContent', '')
+            crmDispatch({
+              type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
+              payload: false
+            })
+            crmDispatch({
+              type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
+              payload: true
+            })
+          }}
         >
           <div className='flex h-[120px] justify-center rounded-t-2xl bg-[#EAF0FF]'>
             {/* <Image src='/images/AI-Copilot.png' alt='Waltz AI' width={160} height={40} /> */}

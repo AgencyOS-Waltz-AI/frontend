@@ -3,20 +3,21 @@
 import React from 'react'
 import Button from '@/components/ui/Button'
 import { Plus, Sparkles } from 'lucide-react'
-import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import ModalCreateEmailCampaign from './modals/ModalCreateEmailCampaign'
 import ModalGetCampaignName from './modals/ModalGetTemplateName'
 import { clearSelectedEmails } from '@/utils/utils'
 
 export function CampaignsHeader() {
-  const navigate = useRouter()
+
   const { crmState, crmDispatch } = useCRM()
 
   const handleNavigateFromAI = () => {
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: true })
-    console.log('crmState', crmState.isShowingCopilotSidebar)
-    navigate.push('/crm/builder')
+    crmDispatch({
+      type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
+      payload: true
+    })
   }
 
   return (

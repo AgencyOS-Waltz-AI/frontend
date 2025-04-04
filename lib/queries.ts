@@ -606,7 +606,8 @@ export const getAllLandings = async (
   email: string,
   isRequiredPagination?: boolean,
   page: number = 1,
-  pageSize: number = 5
+  pageSize: number = 5,
+  searchTitle?: string
 ): Promise<{ landings: ExtendedLandingPage[]; totalCount?: number }> => {
   try {
     const skip = isRequiredPagination ? (page - 1) * pageSize : undefined
@@ -622,10 +623,34 @@ export const getAllLandings = async (
               include: {
                 SubAccount: true, // Include SubAccount details from Landing
                 LandingPages: {
-                  skip: isRequiredPagination ? skip : undefined,
-                  take: isRequiredPagination ? take : undefined,
+                  where: searchTitle
+                    ? {
+                        name: {
+                          contains: searchTitle, // Filter landing pages by name
+                          mode: 'insensitive' // Case-insensitive search
+                        }
+                      }
+                    : undefined,
                   include: {
-                    Page: true // Include the full Page details
+                    Page: {
+                      select: {
+                        pageId: true,
+                        pageName: true,
+                        pageDescription: true,
+                        status: true,
+                        createdAt: true,
+                        updatedAt: true,
+                        deletedAt: true,
+                        funnelId: true,
+                        landingPageId: true,
+                        conversionGoal: true,
+                        aiEnhanced: true,
+                        siteHsrId: true,
+                        pagePath: true,
+                        tagName: true,
+                        multipleForm: true
+                      }
+                    }
                   }
                 }
               }
@@ -634,6 +659,10 @@ export const getAllLandings = async (
         }
       }
     })
+    if (!userLandings?.AgencyUser?.Landing) {
+      // console.log('No landing pages found.')
+      return { landings: [], totalCount: 0 }
+    }
 
     const landingPages: ExtendedLandingPage[] = []
     // Iterate through AgencyUser.Landing to collect landing pages.
@@ -641,13 +670,25 @@ export const getAllLandings = async (
       landing.LandingPages.forEach(landingPage => {
         landingPages.push({
           ...landingPage,
+          Page: landingPage.Page.map(val => ({
+            ...val,
+            contentJson: {},
+            aiContentJson: {},
+            shortUrl: null
+          })),
           email: userLandings.email,
           subAccountId: landing.SubAccount?.id || ''
         })
       })
     })
 
-    return { landings: landingPages, totalCount: landingPages.length }
+    const totalCount = landingPages?.length
+    const paginatedLandingPages = landingPages?.slice(
+      skip,
+      (skip ?? 0) + (take ?? landingPages?.length)
+    )
+
+    return { landings: paginatedLandingPages, totalCount: totalCount }
   } catch (error) {
     console.log(error)
     return { landings: [], totalCount: 0 }
@@ -1489,18 +1530,18 @@ export const getLandingPageUrl = async (landingPageId: string) => {
 }
 
 export const RenameLanding = async (
-  landingPageId: string, 
+  landingPageId: string,
   newName: string
 ): Promise<LandingPage | null> => {
   try {
     const updatedLanding = await prisma.landingPage.update({
       where: { landingPageId },
       data: { name: newName }
-    });
+    })
 
-    return updatedLanding;
+    return updatedLanding
   } catch (error) {
-    console.error('Error renaming landing page:', error);
-    return null;
+    console.error('Error renaming landing page:', error)
+    return null
   }
 }

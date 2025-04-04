@@ -8,12 +8,66 @@ const convertTailwindToInline = (html: string | undefined) => {
   })
 }
 
+const extractStyles = (
+  css: string | undefined,
+  type: 'id' | 'class'
+): Record<string, string> => {
+  if (!css) return {}
+
+  const styles: Record<string, string> = {}
+
+  // Regular expression for extracting styles based on 'id' or 'class' selectors
+  const regex =
+    type === 'id'
+      ? /#([a-zA-Z0-9_-]+)\s*{([^}]*)}/g
+      : /\.([a-zA-Z0-9_-]+)\s*{([^}]*)}/g
+
+  let match
+  while ((match = regex.exec(css)) !== null) {
+    const name = match[1].trim()
+    const rules = match[2].trim().replace(/\n/g, '').replace(/\s+/g, ' ')
+    styles[name] = rules
+  }
+
+  return styles
+}
+
 export const exportEmailHtml = (
   html: string | undefined,
   css: string | undefined
 ) => {
-  const inlineHTML = convertTailwindToInline(html)
-  let newInlineHTML = inlineHTML
+  let newInlineHTML = convertTailwindToInline(html)
+  const idStyles = extractStyles(css, 'id')
+  const classStyles = extractStyles(html, 'class')
+
+  // Apply ID styles
+  newInlineHTML = newInlineHTML?.replace(
+    /(<[^>]+) id="([^"]*)"/g,
+    (match, tagStart, idValue) => {
+      const styles = idStyles[idValue]
+      if (styles) {
+        return `${tagStart} style="${styles}"`
+      }
+      return match
+    }
+  )
+
+  // Apply class styles
+  newInlineHTML = newInlineHTML?.replace(
+    /(<[^>]+) class="([^"]*)"/g,
+    (match, tagStart, classValue) => {
+      const styles = classValue
+        .split(/\s+/)
+        .map((cls: string) => classStyles[cls])
+        .filter(Boolean)
+        .join('; ')
+
+      if (styles) {
+        return `${tagStart} style="${styles}"`
+      }
+      return match
+    }
+  )
 
   newInlineHTML = newInlineHTML?.replace(/style="([^"]*)"/g, (match, style) => {
     // console.log('Before replacement: ABC', newInlineHTML)
@@ -40,40 +94,46 @@ export const exportEmailHtml = (
 
   return `
       <html>
-        <head>
-          <style>${css}</style>
-        </head>
+      <head>
+      <style>${css}</style>
+      </head>
         <body>${newInlineHTML}</body>
       </html>
     `
 }
 
-export const convertInternalCssToInline = (html:string, css: string) => {
+export const convertInternalCssToInline = (html: string, css: string) => {
   // Convert internal CSS to inline styles
   let inlinedHtml = juice.inlineContent(html, css, {
     removeStyleTags: true, // Removes <style> tags after conversion
     applyStyleTags: true,
     preserveMediaQueries: true, // Keeps media queries
     preserveImportant: true
-  });
+  })
 
   // Fix unsupported styles for emails
   const unsupportedStyles = [
-    { prop: "position: fixed", replacement: "" }, // Remove fixed positioning
-    { prop: "position: absolute", replacement: "position: relative; top: 0; left: 0" }, // Remove absolute positioning
-    { prop: "display: flex", replacement: "display: table; vertical-align: middle;" }, // Change flex to table
-    { prop: "justify-content: center", replacement: "text-align: center;" }, // Center align elements
-    { prop: "align-items: center", replacement: "vertical-align: middle;" }, // Adjust alignment
-    { prop: "background-image", replacement: "" }, // Remove background images (Gmail strips them)
-  ];
+    { prop: 'position: fixed', replacement: '' }, // Remove fixed positioning
+    {
+      prop: 'position: absolute',
+      replacement: 'position: relative; top: 0; left: 0'
+    }, // Remove absolute positioning
+    {
+      prop: 'display: flex',
+      replacement: 'display: table; vertical-align: middle;'
+    }, // Change flex to table
+    { prop: 'justify-content: center', replacement: 'text-align: center;' }, // Center align elements
+    { prop: 'align-items: center', replacement: 'vertical-align: middle;' }, // Adjust alignment
+    { prop: 'background-image', replacement: '' } // Remove background images (Gmail strips them)
+  ]
 
   unsupportedStyles.forEach(({ prop, replacement }) => {
-    const regex = new RegExp(prop, "g");
-    inlinedHtml = inlinedHtml.replace(regex, replacement);
-  });
+    const regex = new RegExp(prop, 'g')
+    inlinedHtml = inlinedHtml.replace(regex, replacement)
+  })
 
-  return inlinedHtml;
-};
+  return inlinedHtml
+}
 
 export const clearSelectedEmails = () => {
   localStorage.removeItem('selectedEmails')

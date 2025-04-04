@@ -31,7 +31,7 @@ export function CRMTags({ tagStats, loading }: any) {
       ).format('DD MMM HH:mm')
       setFormattedDateRange(`${startDate} - ${endDate}`)
     }
-  }, [crmState?.datePicker.dateRange])
+  }, [/*crmState?.datePicker.dateRange*/ crmState?.datePicker.isApplyFilter])
 
   const TagRow = ({ count, tag, onSendEmail }: TagRowProps) => (
     <div className='flex items-center justify-between py-3'>
@@ -74,7 +74,7 @@ export function CRMTags({ tagStats, loading }: any) {
 
         <div className='overflow-y-scoll max-h-52 min-h-52 p-4'>
           {loading ? (
-            <div className='flex h-full min-h-52 max-h-52 items-center justify-center'>
+            <div className='flex h-full max-h-52 min-h-52 items-center justify-center'>
               <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-blue-500'></div>
             </div>
           ) : tagStats && tagStats.length > 0 ? (
@@ -89,7 +89,9 @@ export function CRMTags({ tagStats, loading }: any) {
                   crmDispatch({
                     type: 'SET_CAMPAIGN_INCLUDED_TAGS',
                     payload: {
-                      campaignIncludedTags: [{ id: tag?.id , name: tag?.tagName }]
+                      campaignIncludedTags: [
+                        { id: tag?.id, name: tag?.tagName }
+                      ]
                     }
                   })
                   localStorage.setItem('massEmail', 'false')
@@ -100,10 +102,11 @@ export function CRMTags({ tagStats, loading }: any) {
                 }}
               />
             ))
-          ):  (
-            <div className='flex h-full min-h-52 max-h-52 items-center justify-center'>
+          ) : (
+            <div className='flex h-full max-h-52 min-h-52 items-center justify-center'>
               <p className='text-gray-500'>No data available</p>
-            </div>)}
+            </div>
+          )}
         </div>
       </div>
 
