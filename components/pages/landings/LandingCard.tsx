@@ -95,7 +95,9 @@ export default function LandingCard({
         )}
       </div>
       <div className='relative mb-1 flex justify-between'>
-        <div className='font-semibold'>{title}</div>
+        <div className='font-semibold max-w-[150px] truncate text-balance' title={title}>
+          {title.length > 25 ? `${title.substring(0, 25)}...` : title}
+        </div>
         <CustomMenu
           TriggerIcon={Ellipsis}
           menuOptions={menuOptions.map(option => {
@@ -124,7 +126,7 @@ export default function LandingCard({
       </div>
       <button
         onClick={handleViewLanding}
-        className='mt-2 block text-sm font-semibold text-ui-blue'
+        className='mt-2 block text-sm font-semibold text-ui-blue text-left'
       >
         View Landing
       </button>
