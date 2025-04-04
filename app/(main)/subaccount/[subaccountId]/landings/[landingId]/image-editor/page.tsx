@@ -67,6 +67,9 @@ const ImageEditor = () => {
   const { toast } = useToast();
   const imageUrl = searchParams.get('imageUrl')
   const [imageDimensions, setImageDimensions] = useState<ImageDimensions | null>(null);
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [imageName, setImageName] = useState('');
+  const [imageAltText, setImageAltText] = useState('');
 
   const sidebarOptions = [
     {
@@ -88,6 +91,11 @@ const ImageEditor = () => {
       id: 'add-text',
       label: 'Add Text',
       icon: '/images/AddText.svg'
+    },
+    {
+      id: 'settings',
+      label: 'Settings',
+      icon: '/images/Settings.svg'
     }
   ]
 
@@ -1449,6 +1457,7 @@ const handleSaveAndReturn = async () => {
               onClick={() => {
                 setIsModalOpen(true)
                 setActiveOption(option.id)
+                setIsSettingsModalOpen(false)
                 if (option.id === 'add-text') {
                   handleAddText()
                 } else if (option.id === 'crop') {
@@ -1457,6 +1466,8 @@ const handleSaveAndReturn = async () => {
                   handleAIBrushClick()
                 } else if (option.id === 'ai-replace') {
                   handleAIReplaceClick()
+                } else if (option.id === 'settings') { 
+                  setIsSettingsModalOpen(true)
                 }
               }}
             >
@@ -2277,6 +2288,81 @@ const handleSaveAndReturn = async () => {
               Cancel
             </button>
           </div>
+        )}
+
+        {isSettingsModalOpen && (
+        <div className='absolute left-[128px] top-[164px] h-[356px] w-[323px] rounded-[8px] bg-white px-4 pb-6 pt-3 shadow-lg'>
+          {/* Header with close button */}
+          <div className='flex justify-end'>
+            <button
+              onClick={() => setIsSettingsModalOpen(false)}
+              className='self-end'
+            >
+              <svg
+                width='14'
+                height='14'
+                viewBox='0 0 14 14'
+                fill='none'
+                xmlns='http://www.w3.org/2000/svg'
+              >
+                <path
+                  fillRule='evenodd'
+                  clipRule='evenodd'
+                  d='M0.46967 0.46967C0.762563 0.176777 1.23744 0.176777 1.53033 0.46967L7 5.93934L12.4697 0.46967C12.7626 0.176777 13.2374 0.176777 13.5303 0.46967C13.8232 0.762563 13.8232 1.23744 13.5303 1.53033L8.06066 7L13.5303 12.4697C13.8232 12.7626 13.8232 13.2374 13.5303 13.5303C13.2374 13.8232 12.7626 13.8232 12.4697 13.5303L7 8.06066L1.53033 13.5303C1.23744 13.8232 0.762563 13.8232 0.46967 13.5303C0.176777 13.2374 0.176777 12.7626 0.46967 12.4697L5.93934 7L0.46967 1.53033C0.176777 1.23744 0.176777 0.762563 0.46967 0.46967Z'
+                  fill='#363538'
+                />
+              </svg>
+            </button>
+          </div>
+
+          {/* Info Section */}
+          <div className='relative'>
+            <div className='my-4 flex h-[80px] w-[291px] items-center rounded-[16px] bg-[#F6F6F6]'>
+              <div className='h-[80px] w-[80px]'>
+                <Image
+                  src='/images/Settings-icon.png'
+                  alt='Settings'
+                  width={80}
+                  height={80}
+                  className='h-full w-full rounded-l-[16px] object-cover'
+                />
+              </div>
+              <div className='px-3'>
+                <h3 className='text-base font-semibold text-black'>
+                  Settings
+                </h3>
+              </div>
+            </div>
+          </div>
+
+          {/* Input Fields */}
+          <div className='w-full space-y-4'>
+            <div>
+              <label className='mb-2 block text-sm font-medium text-gray-700'>
+                Assign a clear, descriptive name to easily identify this image.
+              </label>
+              <input
+                type='text'
+                placeholder='Ex. My text...'
+                value={imageName}
+                onChange={(e) => setImageName(e.target.value)}
+                className='w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none'
+              />
+            </div>
+            <div>
+              <label className='mb-2 block text-sm font-medium text-gray-700'>
+                Provide alternative text describing the image for accessibility and SEO purposes.
+              </label>
+              <input
+                type='text'
+                placeholder='Ex. My text...'
+                value={imageAltText}
+                onChange={(e) => setImageAltText(e.target.value)}
+                className='w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none'
+              />
+            </div>
+          </div>
+        </div>
         )}
       </div>
     </div>
