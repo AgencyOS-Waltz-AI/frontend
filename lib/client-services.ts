@@ -44,14 +44,26 @@ api.interceptors.request.use(async config => {
   return config
 })
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const makeApiRequest = async (endpoint: string, payload: any) => {
+const makeApiRequest = async (
+  endpoint: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  payload: any,
+  signal?: AbortSignal
+) => {
   try {
-    const response = await api.post(endpoint, payload)
+    const response = await api.post(endpoint, payload, { signal })
     return response.data
-
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
+    if (
+      error.name === 'AbortError' ||
+      error.name === 'CanceledError' ||
+      axios.isCancel(error)
+    ) {
+      console.log(`Request to ${endpoint} was cancelled`)
+      throw error
+    }
+
     console.error(`Error fetching data from Matomo API: ${error.message}`)
     if (endpoint === '/user-behaviours-analysis/hover-engagement-data') {
       return {
@@ -67,45 +79,60 @@ const makeApiRequest = async (endpoint: string, payload: any) => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getClickStreamVisitDetails = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  payload: any
+  payload: any,
+  signal?: AbortSignal
 ): Promise<ResponseClickStreams | null> =>
-  makeApiRequest('/clickstream/visit-details', {
-    site_id: payload.site_id || -1,
-    period: payload.period || 'last month',
-    date: payload.date || 'today',
-    filter_limit: payload.filter_limit || -1,
-    expanded: payload.expanded || 1,
-    type: payload.type || 'section'
-  })
+  makeApiRequest(
+    '/clickstream/visit-details',
+    {
+      site_id: payload.site_id || -1,
+      period: payload.period || 'last month',
+      date: payload.date || 'today',
+      filter_limit: payload.filter_limit || -1,
+      expanded: payload.expanded || 1,
+      type: payload.type || 'section'
+    },
+    signal
+  )
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getPageSpeedPerformance = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  payload: any
+  payload: any,
+  signal?: AbortSignal
 ): Promise<ResponseSpeedPerformance | null> =>
-  makeApiRequest('/speed-performance/page-performance', {
-    site_id: payload.site_id || -1,
-    period: payload.period || 'last month',
-    device_type: payload.device_type || 'desktop',
-    traffic_source: payload.traffic_source || '',
-    location_type: payload.location_type || '',
-    locations: payload.locations || []
-  })
+  makeApiRequest(
+    '/speed-performance/page-performance',
+    {
+      site_id: payload.site_id || -1,
+      period: payload.period || 'last month',
+      device_type: payload.device_type || 'desktop',
+      traffic_source: payload.traffic_source || '',
+      location_type: payload.location_type || '',
+      locations: payload.locations || []
+    },
+    signal
+  )
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getUserBehaviourAnalysis = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  payload: any
+  payload: any,
+  signal?: AbortSignal
 ): Promise<ResponseUserBehaviourAnalysis[] | null> =>
-  makeApiRequest('/user-behaviours-analysis/users-per-time', {
-    site_id: payload.site_id || -1,
-    period: payload.period || 'last month',
-    device_type: payload.device_type || 'desktop',
-    ...(payload.location_type && { location_type: payload.location_type }),
-    ...(payload.locations?.length > 0 && { locations: payload.locations }),
-    ...(payload.user_segment && { user_segment: payload.user_segment }),
-    ...(payload.traffic_source && { traffic_source: payload.traffic_source })
-  })
+  makeApiRequest(
+    '/user-behaviours-analysis/users-per-time',
+    {
+      site_id: payload.site_id || -1,
+      period: payload.period || 'last month',
+      device_type: payload.device_type || 'desktop',
+      ...(payload.location_type && { location_type: payload.location_type }),
+      ...(payload.locations?.length > 0 && { locations: payload.locations }),
+      ...(payload.user_segment && { user_segment: payload.user_segment }),
+      ...(payload.traffic_source && { traffic_source: payload.traffic_source })
+    },
+    signal
+  )
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getDropOffAnalysis = async (
@@ -125,43 +152,55 @@ export const getDropOffAnalysis = async (
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getRegionalMapData = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  payload: any
+  payload: any,
+  signal?: AbortSignal
 ): Promise<ResponseRegionalMapData[] | null> =>
-  makeApiRequest('/regional-map/regional-map-data', {
-    site_id: payload.site_id || -1,
-    period: payload.period || 'last month',
-    device_type: payload.device_type || 'desktop',
-    location_type: payload.location_type || 'worldwide',
-    ...(payload.location && { location: payload.location }),
-    user_segment: payload.user_segment || 'new',
-    traffic_source: payload.traffic_source || 'direct'
-  })
+  makeApiRequest(
+    '/regional-map/regional-map-data',
+    {
+      site_id: payload.site_id || -1,
+      period: payload.period || 'last month',
+      device_type: payload.device_type || 'desktop',
+      location_type: payload.location_type || 'worldwide',
+      ...(payload.location && { location: payload.location }),
+      user_segment: payload.user_segment || 'new',
+      traffic_source: payload.traffic_source || 'direct'
+    },
+    signal
+  )
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getPredictiveModeling = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  payload: any
+  payload: any,
+  signal?: AbortSignal
 ): Promise<PredictiveModelingResponse | null> => {
   const { site_id = -1, ...filters } = payload
   return makeApiRequest(
     `/matomo/dropoff-ai/predict/nb_visits/${site_id}`,
-    filters
+    filters,
+    signal
   )
 }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getDropOffPercentage = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  payload: any
+  payload: any,
+  signal?: AbortSignal
 ): Promise<DropOffPercentageStep[] | null> =>
-  makeApiRequest('/drop-off-analysis/drop-off-percentage', {
-    site_id: payload.site_id ?? -1,
-    period: payload.period ?? 'last month',
-    device_type: payload.device_type ?? 'desktop',
-    funnel_id: payload.funnel_id ?? -1,
-    user_segment: payload.user_segment ?? 'direct',
-    traffic_source: payload.traffic_source ?? '',
-    kpi: payload.kpi ?? 'Traffic'
-  })
+  makeApiRequest(
+    '/drop-off-analysis/drop-off-percentage',
+    {
+      site_id: payload.site_id ?? -1,
+      period: payload.period ?? 'last month',
+      device_type: payload.device_type ?? 'desktop',
+      funnel_id: payload.funnel_id ?? -1,
+      user_segment: payload.user_segment ?? 'direct',
+      traffic_source: payload.traffic_source ?? '',
+      kpi: payload.kpi ?? 'Traffic'
+    },
+    signal
+  )
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getDropOffOverTime = async (

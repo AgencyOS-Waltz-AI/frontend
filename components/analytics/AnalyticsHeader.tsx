@@ -113,12 +113,11 @@ export default function AnalyticsHeader({
                 onValueChange={value => {
                   console.log(value)
                 }}
-                disabled={isFetching}
+                disabled={false}
               />
             )}
             <AnalyticsFilterButton
               onClick={handleFilterClick}
-              disabled={isFetching}
               analyticsType={analyticsType}
             />
             {analyticsType && <SelectedFilters analyticsType={analyticsType} />}
@@ -133,19 +132,6 @@ export default function AnalyticsHeader({
           isClickStreamFilter={isClickStreamFilter}
         />
       </div>
-
-      {/* <Button
-          variant='ghost'
-          className='flex items-center gap-2 border border-input text-gray-500 hover:bg-gray-100'
-        >
-          <SlidersHorizontal className='h-5 w-5' />
-          Filter
-        </Button>
-
-        <Button className='flex items-center gap-2 rounded-full bg-[#4F46E5] px-4 text-white hover:bg-[#4338CA]'>
-          <ExternalLink className='h-5 w-5' />
-          Export
-        </Button> */}
     </div>
   )
 }

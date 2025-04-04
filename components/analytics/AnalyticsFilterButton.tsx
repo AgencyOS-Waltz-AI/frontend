@@ -9,13 +9,11 @@ import {
 
 interface IAnalyticsFilterButton {
   onClick?: () => void
-  disabled?: boolean
   analyticsType?: analyticsType
 }
 
 const AnalyticsFilterButton = ({
   onClick,
-  disabled = false,
   analyticsType
 }: IAnalyticsFilterButton) => {
   const { analyticsState } = useAnalytics()
@@ -44,7 +42,6 @@ const AnalyticsFilterButton = ({
       <Button
         variant='default'
         onClick={onClick}
-        disabled={disabled}
         className={`flex h-10 items-center gap-2 rounded-[24px] border ${
           activeFiltersCount > 0
             ? 'border-[#2E6CFF] bg-[#EAF0FF] text-[#2E6CFF]'

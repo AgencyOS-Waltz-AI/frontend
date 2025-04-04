@@ -133,6 +133,7 @@ const UserBehaviourAnalysisGraph = () => {
           className='block w-fit rounded-none border *:rounded-none'
           type='single'
           disabled={isFetching}
+          // disabled={isFetching}
         >
           <ToggleGroupItem value={device_type.desktop}>
             <Monitor
@@ -188,7 +189,7 @@ const UserBehaviourAnalysisGraph = () => {
             <MainLoader />
           </div>
         ) : hasData ? (
-            <Doughnut data={chartData} options={options} />
+          <Doughnut data={chartData} options={options} />
         ) : (
           <div className='flex h-full w-full items-center justify-center'>
             <NotFound />

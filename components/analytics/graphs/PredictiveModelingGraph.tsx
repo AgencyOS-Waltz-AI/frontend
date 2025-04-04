@@ -1,6 +1,6 @@
 'use client'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { Info,  Monitor, Smartphone, Tablet } from 'lucide-react'
+import { Info, Monitor, Smartphone, Tablet } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -241,6 +241,7 @@ const PredictiveModelingGraph = ({
           className='block w-fit rounded-lg border *:rounded-none'
           type='single'
           disabled={isFetching}
+          // disabled={isFetching}
           variant='custom'
         >
           <ToggleGroupItem value={device_type.desktop}>
@@ -299,7 +300,7 @@ const PredictiveModelingGraph = ({
           </div>
         ) : showNoDataMessage ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <NotFound/>
+            <NotFound />
           </div>
         ) : (
           <Chart

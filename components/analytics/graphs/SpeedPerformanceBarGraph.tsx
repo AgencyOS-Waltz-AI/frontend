@@ -190,7 +190,7 @@ const SpeedPerformanceBarGraph = ({
       <HeaderWithToggleGroup
         deviceType={filters.device_type as device_type}
         onDeviceChange={handleFilterChange}
-        isLoading={isFetching}
+        // isLoading={isFetching}
       />
 
       <div className='aspect-video w-full'>
@@ -200,7 +200,7 @@ const SpeedPerformanceBarGraph = ({
           </div>
         ) : showNoDataMessage ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <NotFound/>
+            <NotFound />
           </div>
         ) : (
           <div>

@@ -26,10 +26,12 @@ const TimeToFirstByteGraph = ({
   isFetching = false
 }: TimeToFirstByteGraphProps) => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
-  const { filters , continents } = analyticsState.analytics.speed_performance
+  const { filters, continents } = analyticsState.analytics.speed_performance
 
   const showNoDataMessage =
-  !isFetching && continents.length === 0 && (!datewiseData || datewiseData.length === 0);
+    !isFetching &&
+    continents.length === 0 &&
+    (!datewiseData || datewiseData.length === 0)
 
   const handleFilterChange = (device_type: device_type) => {
     analyticsDispatch({
@@ -41,11 +43,11 @@ const TimeToFirstByteGraph = ({
     })
   }
 
-  const { series, options } = useMemo(() => 
-    formatTimeToFirstByteData(datewiseData, filters.period, continents),
+  const { series, options } = useMemo(
+    () => formatTimeToFirstByteData(datewiseData, filters.period, continents),
     [datewiseData, filters.period, continents]
-  );
-  
+  )
+
   useEffect(() => {
     if (series.length > 0) {
       analyticsDispatch({
@@ -53,12 +55,11 @@ const TimeToFirstByteGraph = ({
         payload: {
           title,
           options,
-          series,
+          series
         }
-      });
+      })
     }
-  }, [series, options, analyticsDispatch, title]);
-  
+  }, [series, options, analyticsDispatch, title])
 
   return (
     <div className='rounded-lg border border-slate-200 bg-white p-5 shadow-sm'>
@@ -67,23 +68,25 @@ const TimeToFirstByteGraph = ({
         <div className='flex items-center'>
           <div className='mr-2 flex items-center gap-2'></div> */}
 
-      <h3 className='border-b border-slate-200 pb-4 mb-4 font-semibold text-slate-700'>{title}</h3>
+      <h3 className='mb-4 border-b border-slate-200 pb-4 font-semibold text-slate-700'>
+        {title}
+      </h3>
 
-      <HeaderWithToggleGroup  
+      <HeaderWithToggleGroup
         // title={title}
         deviceType={filters.device_type as device_type}
         onDeviceChange={handleFilterChange}
-        isLoading={isFetching}
+        // isLoading={isFetching}
       />
       {/* <div className='aspect-video w-full'> */}
       <div className='h-[400px] w-full'>
         {isFetching ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <MainLoader/>
+            <MainLoader />
           </div>
         ) : showNoDataMessage ? (
           <div className='flex h-full w-full items-center justify-center'>
-            <NotFound/>
+            <NotFound />
           </div>
         ) : (
           <Chart options={options} series={series} type='area' height='100%' />

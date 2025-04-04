@@ -129,7 +129,7 @@ const AnalyticsHeaderInternal = ({
           <>
             <AnalyticsFilterButton
               onClick={handleFilterClick}
-              disabled={isFetching}
+              // disabled={isFetching}
               analyticsType={analyticsType}
             />
             {analyticsType && <SelectedFilters analyticsType={analyticsType} />}

@@ -82,6 +82,7 @@ const ClickStreamGraph = () => {
           className='block w-fit rounded-none border *:rounded-none'
           type='single'
           disabled={isFetching}
+          // disabled={isFetching}
         >
           <ToggleGroupItem value={device_type.desktop}>
             <Monitor

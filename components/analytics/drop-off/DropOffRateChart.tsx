@@ -40,8 +40,7 @@ const DropOffRateChart = ({
       data.datewise_data
         .map(item =>
           parseFloat(
-            item.devices.find(d => d.device_type === 'mobile')?.exit_rate ||
-              '0'
+            item.devices.find(d => d.device_type === 'mobile')?.exit_rate || '0'
           )
         )
         ?.reverse(),
@@ -115,14 +114,14 @@ const DropOffRateChart = ({
       <HeaderWithToggleGroup
         deviceType={filters.device_type as device_type}
         onDeviceChange={handleFilterChange}
-        isLoading={isFetching}
+        // isLoading={isFetching}
       />
 
       <div className='w-full'>
         <div className='relative h-[calc(100%-4rem)]'>
           {isFetching ? (
             <div className='flex h-[350px] w-full items-center justify-center'>
-                <MainLoader/>
+              <MainLoader />
             </div>
           ) : (
             <>
