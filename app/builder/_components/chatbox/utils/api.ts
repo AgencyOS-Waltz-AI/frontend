@@ -16,18 +16,26 @@ interface GenerateSectionPromptsPayload {
   selected_hero: string;
 }
 
-export interface EditSectionRequest {
+interface EditSectionPayload {
   original_prompt: string;
   edit_request: string;
-  section_html: string;
-  current_html: string;
+  previous_sections: string[];
+  questions: Question[];
 }
 
-export interface EditSectionResponse {
-  updated_section_html?: string;
-  updated_styles?: string;
-  updated_scripts?: string;
-  updated_html?: string;
+// Update the interface to include the section_html field
+interface EditSectionResponse {
+  appreciation: string;
+  next_question?: string | null;
+  choices?: Array<{id: string, text: string}> | null;
+  enhanced_prompt?: string;
+  section_identified?: string;
+  complete: boolean;
+  section_html?: {
+    html: string;
+    styles: string;
+    scripts: string;
+  };
 }
 
 export const generateHeroVariants = async (payload: GenerateHeroVariantsPayload) => {
@@ -100,22 +108,18 @@ export const sectionPrompts = async (payload: GenerateSectionPromptsPayload) => 
   return response.json();
 };
 
-export async function editSection(data: EditSectionRequest) {
-  try {
-    const apiUrl = process.env.NEXT_PUBLIC_MATOMO_API_URL || '';
-    const response = await fetch(`${apiUrl}/ui-builder/edit-section`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
+export const editSection = async (payload: EditSectionPayload): Promise<EditSectionResponse> => {
+  const response = await fetch(`${API_URL}/ui-builder/edit-section`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
 
-    if (!response.ok) {
-      throw new Error(`API error: ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Error in editSection:', error);
-    throw error;
+  if (!response.ok) {
+    throw new Error('Failed to process edit request');
   }
-}
+
+  return response.json();
+};
