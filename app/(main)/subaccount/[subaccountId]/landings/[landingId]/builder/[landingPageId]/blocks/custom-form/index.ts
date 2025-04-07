@@ -80,6 +80,18 @@ export class CustomFormPlugin {
       const frameStyle = document.createElement('style')
       frameStyle.innerHTML = styles
       frameHead.appendChild(frameStyle)
+
+      const currentCss = this.editor.getCss()
+      if (!currentCss?.includes(styles.substring(0, 50))) {
+        this.editor.setStyle(currentCss + styles)
+      }
+    })
+
+    this.editor.on('storage:start', () => {
+      const cssString = this.editor.getCss() || ''
+      if (!cssString.includes('custom-form-container')) {
+        this.editor.setStyle(cssString + '\n' + styles)
+      }
     })
   }
 }

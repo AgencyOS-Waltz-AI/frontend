@@ -56,6 +56,101 @@ export function registerFormComponent(
           // eslint-disable-next-line @typescript-eslint/no-this-alias
           const formContainer = this
 
+          const nextButtons = formContainer.querySelectorAll('.next-step-btn')
+          const prevButtons = formContainer.querySelectorAll('.prev-step-btn')
+
+          Array.from(nextButtons as NodeListOf<HTMLElement>).forEach(btn => {
+            btn.addEventListener(
+              'click',
+              (e: { preventDefault: () => void; currentTarget: any }) => {
+                e.preventDefault()
+
+                const clickedBtn = e.currentTarget
+                const currentStep = clickedBtn.closest('.form-step')
+                if (!currentStep) return
+
+                const stepNum = parseInt(
+                  currentStep.getAttribute('data-step') || '0'
+                )
+                const form = currentStep.closest('form')
+                if (!form) return
+
+                const formContainer = form.closest('.custom-form-container')
+                if (!formContainer) return
+
+                const nextStep = form.querySelector(
+                  `.form-step[data-step="${stepNum + 1}"]`
+                )
+
+                if (nextStep) {
+                  currentStep.classList.remove('active')
+                  nextStep.classList.add('active')
+
+                  const progressSteps = formContainer.querySelectorAll(
+                    '.form-progress .step'
+                  )
+
+                  Array.from(progressSteps as NodeListOf<HTMLElement>).forEach(
+                    step => {
+                      const progressStepNum = parseInt(
+                        step.getAttribute('data-step') || '0'
+                      )
+                      if (progressStepNum <= stepNum + 1) {
+                        step.classList.add('active')
+                      }
+                    }
+                  )
+                }
+              }
+            )
+          })
+
+          Array.from(prevButtons as NodeListOf<HTMLElement>).forEach(btn => {
+            btn.addEventListener(
+              'click',
+              (e: { preventDefault: () => void; currentTarget: any }) => {
+                e.preventDefault()
+
+                const clickedBtn = e.currentTarget
+                const currentStep = clickedBtn.closest('.form-step')
+                if (!currentStep) return
+
+                const stepNum = parseInt(
+                  currentStep.getAttribute('data-step') || '0'
+                )
+                const form = currentStep.closest('form')
+                if (!form) return
+
+                const formContainer = form.closest('.custom-form-container')
+                if (!formContainer) return
+
+                const prevStep = form.querySelector(
+                  `.form-step[data-step="${stepNum - 1}"]`
+                )
+
+                if (prevStep) {
+                  currentStep.classList.remove('active')
+                  prevStep.classList.add('active')
+
+                  const progressSteps = formContainer.querySelectorAll(
+                    '.form-progress .step'
+                  )
+
+                  Array.from(progressSteps as NodeListOf<HTMLElement>).forEach(
+                    step => {
+                      const progressStepNum = parseInt(
+                        step.getAttribute('data-step') || '0'
+                      )
+                      if (progressStepNum > stepNum - 1) {
+                        step.classList.remove('active')
+                      }
+                    }
+                  )
+                }
+              }
+            )
+          })
+
           if (formEl) {
             formEl.addEventListener(
               'submit',
