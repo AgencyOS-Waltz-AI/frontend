@@ -79,7 +79,7 @@ export default function CRMPage() {
 
   useEffect(() => {
     const onGetStats = async () => {
-      try {
+    try {
         setStatsLoading(true)
         const currentUser = await getAgencyUser()
         const response = await getFormLeadsStats({
