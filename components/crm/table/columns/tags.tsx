@@ -6,13 +6,16 @@ import { ColumnDef, Row } from '@tanstack/react-table'
 import Image from 'next/image'
 import DataTable from '../table'
 import moment from 'moment'
-import { LogOut, Share2, Trash2 } from 'lucide-react'
+import { Pencil, Mail, Trash2 } from 'lucide-react'
 import ModalCreateTag from '../../modals/ModalCreateTag'
 import ModalBulkTag from '../../modals/ModalBulkTag'
 import ModalDeleteTag from '../../modals/ModalDeleteTag'
 import ModalRenameTag from '../../modals/ModalRenameTag'
+import ModalCreateEmailCampaign from '@/components/crm/modals/ModalCreateEmailCampaign'
 import { useTags, ITag } from '@/hooks/business-logic-hooks/useTags'
 import { deleteTags } from '@/lib/crm-services'
+import { useCRM } from '@/context/crm-context/CRMContext'
+import { clearSelectedEmails } from '@/utils/utils'
 
 interface TagsPageProps {
   activeModal: 'create' | 'delete' | 'rename' | 'bulk' | null
@@ -20,6 +23,7 @@ interface TagsPageProps {
 }
 
 export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
+  const { crmState, crmDispatch } = useCRM()
   const [selectedTags, setSelectedTags] = useState<ITag[]>([])
   const [tagToDelete, setTagToDelete] = useState<string | null>(null)
   const [tagToRename, setTagToRename] = useState<string>('')
@@ -64,6 +68,21 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
     } catch (error) {
       console.error('Error bulk deleting tags:', error)
     }
+  }
+
+  const onSendEmailHandler = (tag: ITag) => {
+    clearSelectedEmails()
+    crmDispatch({
+      type: 'SET_CAMPAIGN_INCLUDED_TAGS',
+      payload: {
+        campaignIncludedTags: [{ id: tag?.id, name: tag?.name }]
+      }
+    })
+    localStorage.setItem('massEmail', 'false')
+    crmDispatch({
+      type: 'SET_IS_COMPAIGN_CREATE_MODAL',
+      payload: true
+    })
   }
 
   const isSelected = (id: string) => selectedTags.some(tag => tag.id === id)
@@ -129,11 +148,14 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
               }}
               className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
             >
-              <LogOut size={20} />
+              <Pencil size={20} />
               <div>Rename</div>
             </div>
-            <div className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'>
-              <Share2 size={20} />
+            <div
+              onClick={() => onSendEmailHandler(row.original)}
+              className="flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10"
+            >
+              <Mail size={20} />
               <div>Send Email</div>
             </div>
             <div
@@ -154,75 +176,87 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
   ]
 
   return (
-    <div className='relative mt-10'>
-      {/* Loader Overlay */}
-      {isLoading && (
-        <div className='absolute inset-0 z-10 flex items-center justify-center bg-white bg-opacity-50'>
-          {/* You can replace this div with an animated spinner or any custom loader */}
-          <div className='h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent' />
-        </div>
-      )}
+    <>
+    <div className="mt-10 relative">
+        {/* Loader Overlay */}
+        {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center z-10 bg-white bg-opacity-50">
+            {/* You can replace this div with an animated spinner or any custom loader */}
+          <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          </div>
+        )}
 
       {error && <div className='mb-2 text-red-500'>Error: {error}</div>}
 
-      <DataTable
-        columns={tagColumns}
-        visibleColumns={tagColumns}
-        filteredData={tags}
-        title='Tags'
-        selectedData={selectedTags}
-        setSearchTerm={setSearchTerm}
-        pagination={{
-          currentPage,
-          setCurrentPage,
-          totalPages,
-          pageSize,
-          setPageSize
-        }}
-        sorting={sortOrder}
-        setSorting={setSortOrder}
-        onBulkDelete={handleBulkDelete}
-        setFormattedDateRange={setFormattedDateRange}
-      />
-
-      {/* Modals */}
-      {activeModal === 'create' && (
-        <ModalCreateTag
-          onClose={() => toggleModal(null)}
-          // Example: after creation, refetch so the list updates
-          onCreated={() => refetchTags()}
-        />
-      )}
-
-      {activeModal === 'delete' && (
-        <ModalDeleteTag
-          onClose={() => {
-            toggleModal(null)
-            setTagToDelete(null)
+        <DataTable
+          columns={tagColumns}
+          visibleColumns={tagColumns}
+          filteredData={tags}
+          title="Tags"
+          selectedData={selectedTags}
+          setSearchTerm={setSearchTerm}
+          pagination={{
+            currentPage,
+            setCurrentPage,
+            totalPages,
+            pageSize,
+            setPageSize
           }}
-          onDeleted={() => refetchTags()}
-          tagId={tagToDelete}
+          sorting={sortOrder}
+          setSorting={setSortOrder}
+          onBulkDelete={handleBulkDelete}
+          setFormattedDateRange={setFormattedDateRange}
         />
-      )}
 
-      {activeModal === 'rename' && (
-        <ModalRenameTag
-          onClose={() => {
-            toggleModal(null)
-            setTagToRename('')
-          }}
-          onRenamed={() => refetchTags()}
-          tagId={tagToRename}
-          initialValue={tags.find(t => t.id === tagToRename)?.name || ''}
-        />
-      )}
+        {/* Modals */}
+        {activeModal === 'create' && (
+          <ModalCreateTag
+            onClose={() => toggleModal(null)}
+            // Example: after creation, refetch so the list updates
+            onCreated={() => refetchTags()}
+          />
+        )}
 
-      {activeModal === 'bulk' && (
-        <ModalBulkTag
-          onClose={() => toggleModal(null)}
-          onBulkAction={() => refetchTags()}
+        {activeModal === 'delete' && (
+          <ModalDeleteTag
+            onClose={() => {
+              toggleModal(null)
+              setTagToDelete(null)
+            }}
+            onDeleted={() => refetchTags()}
+            tagId={tagToDelete}
+          />
+        )}
+
+        {activeModal === 'rename' && (
+          <ModalRenameTag
+            onClose={() => {
+              toggleModal(null)
+              setTagToRename('')
+            }}
+            onRenamed={() => refetchTags()}
+            tagId={tagToRename}
+            initialValue={tags.find(t => t.id === tagToRename)?.name || ''}
+          />
+        )}
+
+        {activeModal === 'bulk' && (
+          <ModalBulkTag
+            onClose={() => toggleModal(null)}
+            onBulkAction={() => refetchTags()}
+          />
+        )}
+      </div>
+      {crmState.isCompaignCreateModal && (
+        <ModalCreateEmailCampaign
+          onClose={() =>
+            crmDispatch({
+              type: 'SET_IS_COMPAIGN_CREATE_MODAL',
+              payload: false
+            })
+          }
         />
       )}
-    </div>
+    </>
   )
 }
