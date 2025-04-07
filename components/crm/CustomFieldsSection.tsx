@@ -19,7 +19,7 @@ export function CustomFieldsSection({ onAddField }: CustomFieldsSectionProps) {
           onClick={onAddField}
           className='flex items-center gap-2 text-[15px] font-medium text-[#2E6CFF]'
         >
-          <span className='text-xl'>+</span> Add new field
+          <span className='text-xl'>+</span> Create new Field
         </button>
       </div>
     </div>

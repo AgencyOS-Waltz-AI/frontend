@@ -270,9 +270,10 @@ const AnalyticsFIlters = ({
         <SelectTrigger className='w-[240px]'>
           <SelectValue placeholder='Loading...' />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className='w-[240px]'>
           {landingPages.map(landingPage => (
             <SelectItem
+              className='truncate'
               key={landingPage.landingPageId}
               value={landingPage.landingPageId}
             >
@@ -315,9 +316,13 @@ const AnalyticsFIlters = ({
           <SelectTrigger className='w-[240px]'>
             <SelectValue placeholder='Loading..' />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className='w-[240px]'>
             {SubPages?.map((page: LandingSubPageData) => (
-              <SelectItem key={page?.pageId} value={page?.pageId?.toString()}>
+              <SelectItem
+                className='truncate'
+                key={page?.pageId}
+                value={page?.pageId?.toString()}
+              >
                 {page?.pageName || 'Untitled Page'}
               </SelectItem>
             ))}
