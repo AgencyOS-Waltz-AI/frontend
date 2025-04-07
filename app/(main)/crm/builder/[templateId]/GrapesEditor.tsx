@@ -12,7 +12,7 @@ import type {
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
 // import flexboxPlugin, {
-  // FLEXBOX_PLUGIN_ID
+// FLEXBOX_PLUGIN_ID
 // } from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/FlexboxPlugin'
 // import { initializeStyleManager } from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/StyleManager'
 import swiperPlugin from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/swiper'
@@ -86,6 +86,8 @@ interface GrapesEditorProps {
   templatesDetail?: any
   compaignEdit?: boolean
   html: string
+  setIsEditRequest: React.Dispatch<React.SetStateAction<boolean>>
+  setContent: React.Dispatch<React.SetStateAction<string>>
 }
 
 interface PageComponent {
@@ -156,13 +158,15 @@ export default function GrapesEditor({
   templatesDetail,
   templateFromScratch,
   compaignEdit,
-  html
+  html,
+  setIsEditRequest,
+  setContent
   // siteName
 }: GrapesEditorProps) {
-  
+
   const editorRef = useRef<Editor | null>(null)
   const [isLoadingNewTheme, setisLoadingNewTheme] = useState(false)
-  
+
 
   const { toast } = useToast()
   const { crmState } = useCRM()
@@ -190,11 +194,7 @@ export default function GrapesEditor({
   //   tagName?: string | null // Update to allow null
   // }
 
-  useEffect(() => {
-      if (editorRef.current ) {
-        editorRef.current.setComponents(html || '')
-      }
-    }, [html])
+
 
   const router = useRouter()
   const { getUser } = useFetchUser()
@@ -306,7 +306,7 @@ export default function GrapesEditor({
   const loadTemplateContent = useCallback(() => {
     const templateContent = localStorage.getItem('templateContent')
 
-    if (!editorRef.current || templateContent === 'undefined' ) {
+    if (!editorRef.current || templateContent === 'undefined') {
       console.warn('Editor not initialized or no template content available')
       return
     }
@@ -745,7 +745,7 @@ export default function GrapesEditor({
                         if (response.ok) {
                           showToast(
                             form.getAttribute('message') ||
-                              'Data has been submitted',
+                            'Data has been submitted',
                             true
                           )
                         } else {
@@ -920,10 +920,10 @@ export default function GrapesEditor({
                     typeof trait === 'string'
                       ? trait
                       : {
-                          type: trait.type,
-                          name: trait.name,
-                          options: trait.options
-                        }
+                        type: trait.type,
+                        name: trait.name,
+                        options: trait.options
+                      }
                   )
                 }),
                 ...(defaults.tagName && { tag: defaults.tagName }),
@@ -946,7 +946,6 @@ export default function GrapesEditor({
             ...projectData,
             componentTypes: JSON.parse(JSON.stringify(componentTypes))
           }
-          console.log(content, 'templateContent')
 
           // const templateContent =
           // const templateContent = inlineCSS(html, css)
@@ -955,9 +954,13 @@ export default function GrapesEditor({
           let html = editor.getHtml()
           let css = editor.getCss()
 
+
+
+
+
           if (compaignEdit) {
             // const contentHtml = exportEmailHtml(html, css)
-            
+
             // html = JSON.stringify(html)
             // css = JSON.stringify(css)
             return await updateEmailCampaign({
@@ -971,11 +974,11 @@ export default function GrapesEditor({
                 },
                 contentHtml: {
                   html: (html && css)
-                  ? 
-                  exportEmailHtml(
-                    html,
-                    css)                                         
-                  : {}
+                    ?
+                    exportEmailHtml(
+                      html,
+                      css)
+                    : {}
                 }
               }
             })
@@ -984,28 +987,28 @@ export default function GrapesEditor({
           css = JSON.stringify(css)
           return templateFromScratch
             ? await createTemplate({
-                agencyUserId: currentUser?.agencyUserId?.id || '',
-                name: crmState.templateName || '',
-                variables: {},
-                content: {
-                  templateContent,
-                  html,
-                  css
-                },
-                type: 'SCRATCH'
-              })
+              agencyUserId: currentUser?.agencyUserId?.id || '',
+              name: crmState.templateName || '',
+              variables: {},
+              content: {
+                templateContent,
+                html,
+                css
+              },
+              type: 'SCRATCH'
+            })
             : await updateTemplate(templatesDetail.id, {
-                agencyUserId: currentUser.agencyUserId?.id|| '',
-                name: templatesDetail.name || '',
-                subject: templatesDetail.subject || '',
-                variables: {},
-                content: {
-                  templateContent,
-                  html,
-                  css
-                },
-                type: 'SCRATCH'
-              })
+              agencyUserId: currentUser.agencyUserId?.id || '',
+              name: templatesDetail.name || '',
+              subject: templatesDetail.subject || '',
+              variables: {},
+              content: {
+                templateContent,
+                html,
+                css
+              },
+              type: 'SCRATCH'
+            })
         } catch (error) {
           console.error('Failed to serialize project data:', error)
           hideLoader()
@@ -1178,20 +1181,19 @@ export default function GrapesEditor({
               const saveResult = await saveWithComponentTypes()
 
               if (saveResult) {
-                localStorage.setItem('templateContent','')
+                localStorage.setItem('templateContent', '')
                 toast({
                   title: 'Success',
                   description: 'Templates saved successfully!',
                   duration: 2000,
                   className: 'border-green-500'
                 })
-                if(compaignEdit)
-                {
+                if (compaignEdit) {
                   router.push(
                     `/crm/email-campaigns/campaign-form/edit/${saveResult.id}`
                   )
                 }
-                else{
+                else {
                   router.push(
                     `/crm/email-campaigns/campaign-form/${saveResult.id}`
                   )
@@ -1331,8 +1333,8 @@ export default function GrapesEditor({
                 // console.log('parent', parent)
                 return Boolean(
                   parent &&
-                    (parent.get('tagName') === 'wrapper' ||
-                      parent.get('tagName') === 'body')
+                  (parent.get('tagName') === 'wrapper' ||
+                    parent.get('tagName') === 'body')
                 )
               })
 
@@ -1514,8 +1516,8 @@ export default function GrapesEditor({
             const parent = comp.parent()
             return Boolean(
               parent &&
-                (parent.get('tagName') === 'wrapper' ||
-                  parent.get('tagName') === 'body')
+              (parent.get('tagName') === 'wrapper' ||
+                parent.get('tagName') === 'body')
             )
           })
 
@@ -2097,7 +2099,7 @@ export default function GrapesEditor({
               // Function to update the slide
               const updateSlide = () => {
                 if (swiperWrapper) {
-                  ;(swiperWrapper as HTMLElement).style.transform =
+                  ; (swiperWrapper as HTMLElement).style.transform =
                     `translateX(-${currentIndex * 100}%)`
                 }
                 updateDynamicText(currentIndex)
@@ -2242,6 +2244,51 @@ export default function GrapesEditor({
       window.removeEventListener('message', windowEventListener)
     }
   }, [templatesDetail, handleBackNavigation])
+
+
+  useEffect(() => {
+    if (editorRef.current) {
+      const isCanvasEmpty = editorRef.current.getComponents().length === 0;
+
+      if (!isCanvasEmpty) {
+        const editorHtml = editorRef.current.getHtml()?.trim() || '';
+        const editorCss = editorRef.current.getCss()?.trim() || '';
+
+
+
+        console.log("HTML:", editorHtml);
+        console.log("CSS:", editorCss);
+
+        // Combine CSS and HTML into one string
+        const fullHtml = `
+      <style>
+        ${editorCss}
+      </style>
+      ${editorHtml}
+    `;
+
+        console.log("Full HTML + CSS:", fullHtml);
+
+        // Set combined content (you can replace this with your actual setter)
+        setContent(fullHtml);
+
+        // const responxe = exportEmailHtml(editorHtml, editorCss);
+
+
+        // setContent(responxe);
+        setIsEditRequest(true);
+      } else {
+        console.log("Canvas is empty, content not set.");
+      }
+    }
+  }, [editorRef.current]);
+
+
+  useEffect(() => {
+    if (editorRef.current) {
+      editorRef.current.setComponents(html || '')
+    }
+  }, [html])
 
   return (
     <>

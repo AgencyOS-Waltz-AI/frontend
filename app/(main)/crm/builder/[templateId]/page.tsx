@@ -27,12 +27,13 @@ export default function BuilderPage({ params }: Props) {
   const [templateDetail, setTemplateDetail] = React.useState(null)
   const [compaignEdit, setCompaignEdit] = React.useState(false)
   const [isChatbotVisible, setIsChatbotVisible] = useState(false);  // Changed from isChatbotOpen
-  
-    const [{},setContent] = useState('')
+
+  const [content, setContent] = useState('')
+  const [isEditRequest, setIsEditRequest] = useState(false)
 
 
   useEffect(() => {
-    if (campaign === 'true') {  
+    if (campaign === 'true') {
       onGetCampaignDetail()
       setCompaignEdit(true)
     } else {
@@ -45,7 +46,6 @@ export default function BuilderPage({ params }: Props) {
         campaign_id: params.templateId || ''
       })
       if (response) {
-        console.log(response, 'campaignDetail')
         setTemplateDetail(response)
       }
     } catch (error) {
@@ -57,14 +57,16 @@ export default function BuilderPage({ params }: Props) {
     const response = await getSingleEmailCampaignTemplates({
       id: params.templateId
     })
-    
+
     setTemplateDetail(response)
   }
 
   return (
     <div className='h-screen w-full'>
       <GrapesEditor
-      html=''
+        html={content}
+        setIsEditRequest={setIsEditRequest}
+        setContent={setContent}
         // templatesDetail here is compaign detail
         templatesDetail={templateDetail}
         templateFromScratch={false}
@@ -81,8 +83,10 @@ export default function BuilderPage({ params }: Props) {
         setIsOpenState={setIsChatbotVisible}  // Add this prop
         flowHandler={templateChatFlow}
         initialData={{
+          content
         }}
         setContent={setContent}
+        isEditRequest={isEditRequest}
       // selectedFolderName={selectedFolderName}
 
       />

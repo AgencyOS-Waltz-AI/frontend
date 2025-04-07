@@ -31,6 +31,7 @@ export interface ChatbotProps {
   // questions: Question[];
 
   generatedResponse?: any
+  isEditRequest?: boolean
   setContent?: (content: string) => void
   setBlocksAnimationLoading?: (loading: boolean) => void
   containerHeight?: number
@@ -68,7 +69,7 @@ export interface ChatFlowHandler {
   analyzePrompt?: (
     state: ChatFlowState,
     sendMessage: (text: string, options?: any) => Promise<void>
-  ) => Promise<{ 
+  ) => Promise<{
     question?: string
     choices?: Array<{
       id: number
@@ -76,7 +77,7 @@ export interface ChatFlowHandler {
       html: string
     }>
     appreciation?: string
-   }>
+  }>
 
   // Handle user input
   handleUserInput: (
@@ -96,11 +97,13 @@ export interface ChatFlowHandler {
   generateVariants?: (
     state: ChatFlowState,
     sendMessage: (text: string, options?: any) => Promise<void>
-  ) => Promise<{ variants?: Array<{
-    id: number
-    description: string
-    html: string
-  }> } | null>
+  ) => Promise<{
+    variants?: Array<{
+      id: number
+      description: string
+      html: string
+    }>
+  } | null>
 
   generateTemplate?: (
     state: ChatFlowState,
