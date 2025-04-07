@@ -92,7 +92,7 @@ export function TagSelector({
                   </button>
                 </div>
               ))}
-              {selectedTags.length >= 3 && (
+              {selectedTags.length > 3 && (
                 <div className='flex items-center gap-1 rounded-lg px-2 py-1'>
                   <span className='text-xs font-medium text-blue-600'>...</span>
                 </div>
