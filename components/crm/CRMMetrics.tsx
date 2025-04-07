@@ -86,7 +86,7 @@ export function CRMMetrics({ stats }: any) {
   return (
     <div className='grid grid-cols-1 gap-4 border-b pb-4 md:grid-cols-2 lg:grid-cols-4'>
       <MetricCard
-        title='Total Leads'
+        title='Contacts'
         value={stats.totalLeads}
         dateRange={formattedDateRange}
         percentage={`${conversionRate}`}
@@ -94,23 +94,21 @@ export function CRMMetrics({ stats }: any) {
         bgColor='bg-[#EAF0FF]'
         tooltipText='Incoming Leads'
       />
-
       <MetricCard
-        title='Conversions'
-        value={`${conversionRate}`}
-        dateRange={formattedDateRange}
-        bgColor='bg-[#EEF7E8]'
-        tooltipText='Completed Leads'
-      />
-
-      <MetricCard
-        title='Completed, No Conversions'
+        title='Leads'
         value={`${completedNotConvertedRate}`}
         dateRange={formattedDateRange}
         percentage={`${completedNotConvertedRate}`}
         isPositive={false}
         bgColor='bg-[#F5EEFF]'
-        tooltipText='Completed Purchase'
+        tooltipText='Completed Leads'
+      />
+      <MetricCard
+        title='Customers'
+        value={`${conversionRate}`}
+        dateRange={formattedDateRange}
+        bgColor='bg-[#EEF7E8]'
+        tooltipText='Completed Leads'
       />
 
       <div className='rounded-lg bg-[#FEF3E6] p-4'>
