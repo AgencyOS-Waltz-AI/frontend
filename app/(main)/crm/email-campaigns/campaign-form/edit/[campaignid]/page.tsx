@@ -161,6 +161,13 @@ export default function TemplatesOverview({ params }: any) {
           }
         })
         navigate.push(`/crm/email-campaigns`)
+      } else {
+        toast({
+          title: 'Error',
+          description: response?.message || 'Failed to update the campaign',
+          duration: 5000,
+          className: 'border-red-500'
+        })
       }
 
       console.log('formData', formData)

@@ -9,7 +9,7 @@ interface IModalProps {
   onEdit: () => void
   onClose: () => void
   handleSubmit: () => void | Promise<void>
-  total: number
+  total: number | string
 }
 
 export default function ModalStartCompaign({

@@ -27,7 +27,7 @@ export default function ModalCompaignSelectedTags({
   const [selectedTags, setSelectedTags] = React.useState<Tag[]>([])
 
   React.useEffect(() => {    
-    setSelectedTags(crmState?.campaignIncludedTags || [])
+    setSelectedTags(tagsType === 'SET_CAMPAIGN_INCLUDED_TAGS' ? crmState?.campaignIncludedTags || [] : crmState?.campaignExcludedTags || [])
   }, [])
   
   const startLoading = () => {
