@@ -124,11 +124,21 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
                 +1
               </div>
               <input
-                {...register('phoneNumber')}
+                {...register('phoneNumber', {
+                  pattern: {
+                    value: /^(\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}$/,
+                    message: 'Please enter a valid US phone number'
+                  }
+                })}
                 className='w-full p-3 text-[15px] placeholder:text-gray-400 focus:outline-none'
                 placeholder='(123) 456-7890'
               />
             </div>
+            {errors.phoneNumber && (
+              <span className='mt-1 text-sm text-red-500'>
+                {errors.phoneNumber.message}
+              </span>
+            )}
           </div>
 
           <div>
