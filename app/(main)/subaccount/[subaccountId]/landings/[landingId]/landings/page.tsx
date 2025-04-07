@@ -5,13 +5,24 @@ import Title from '@/components/ui/Title'
 import Button from '@/components/ui/Button'
 import SearchInput from '@/components/shared/SearchInput'
 import LandingList from '@/components/pages/landings/LandingList'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus } from 'lucide-react'
 import useDebounce from '@/hooks/useDebounce'
+import { getUserPlan } from '@/lib/services'
+import { getAllLandings } from '@/lib/queries'
+import useFetchUser from '@/hooks/useFetchUser'
+import { useToast } from '@/hooks/use-toast'
+
+
+
 
 export default function LandingsOverview() {
   const [isModalVisible, setModalVisibility] = useState<boolean>(false)
   const [search, setSearch] = useState<string>('')
+  const [userPlan, setUserPlan] = useState<'basic' | 'pro' | null>(null)
+  const [landingCount, setLandingCount] = useState(0)
+  const { toast } = useToast()
+  const { getUser } = useFetchUser()
 
   const searchQuery = useDebounce(search, 500)
 
@@ -25,6 +36,35 @@ export default function LandingsOverview() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearch(e.target.value)
   }
+
+  const LANDING_LIMITS: Record<string, number> = {
+    basic: 10,
+    pro: 15
+  }
+
+  useEffect(() => {
+    const fetchInfo = async () => {
+      const user = await getUser()
+      if (!user) return
+  
+      const landings = await getAllLandings(user.email || '', true, 1, 100)
+      setLandingCount(landings?.landings?.length || 0)
+  
+      const planRes = await getUserPlan(user.id)
+      if ('plan' in planRes.data) {
+        const planName = planRes.data.plan.toLowerCase()
+        if (planName.includes('pro')) setUserPlan('pro')
+        else if (planName.includes('basic')) setUserPlan('basic')
+      }
+  
+
+    }
+  
+    fetchInfo()
+  }, [])
+  const isLoadingPlan = userPlan === null
+  const limit = userPlan ? LANDING_LIMITS[userPlan] : 0
+  const hasReachedLimit = !isLoadingPlan && landingCount >= limit
 
   return (
     <>
@@ -46,7 +86,21 @@ export default function LandingsOverview() {
               variant={'cta'}
               size={'cta'}
               className='flex items-center gap-2 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
-              onClick={handleOpenModal}
+              onClick={() => {
+                if (isLoadingPlan) return
+                if (hasReachedLimit) {
+                  toast({
+                    title: 'Limit Reached',
+                    description: `You’ve reached the maximum landing pages limit for your current plan`,
+                    variant: 'destructive',
+                    duration: 3000
+                  })
+                  return
+                }
+              
+                handleOpenModal()
+              }}             
+
             >
               <Plus />
               Create Landing
