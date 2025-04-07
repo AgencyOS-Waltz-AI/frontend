@@ -2,7 +2,7 @@
 import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
-import HoverEngagementGraph from '@/components/analytics/user-behaviour/HoverEngagementGraph'
+// import HoverEngagementGraph from '@/components/analytics/user-behaviour/HoverEngagementGraph'
 import TimeOnPageGraph from '@/components/analytics/user-behaviour/TimeOnPageGraph'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import useFetchDropOffAnalytics from '@/hooks/business-logic-hooks/useFetchDropOffAnalytics'
@@ -27,7 +27,7 @@ const AnalyticsDropOffDetailPage = () => {
   const {
     dropOffByTrafficType,
     dropOffByVisitorType,
-    userBehaviourAnalysisHoverEngagement,
+    // userBehaviourAnalysisHoverEngagement,
     dropOffOverTime,
     dropOffPercentage
   } = analytics
@@ -141,7 +141,7 @@ const AnalyticsDropOffDetailPage = () => {
               title='Drop Off by Device Type'
             />
           </div>
-          <div className='mt-8 grid grid-cols-1 gap-8'>
+          {/* <div className='mt-8 grid grid-cols-1 gap-8'>
             <HoverEngagementGraph
               identifier='heat_map'
               iframes={analytics?.iframe_urls}
@@ -151,7 +151,7 @@ const AnalyticsDropOffDetailPage = () => {
               analyticsType='userBehaviourAnalysisHoverEngagement'
               title='Scroll Heatmap'
             />
-          </div>
+          </div> */}
           <div className='mb-6'>
             <AiPrediction />
           </div>
