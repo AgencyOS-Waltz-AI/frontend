@@ -28,6 +28,13 @@ export class StripeButtonPlugin {
     
     // Set up event listeners for preview mode
     this.setupPreviewModeListeners();
+
+    // Make "stripe-button" class private to hide from Style Manager
+    this.editor.on('selector:add', selector => {
+      if (selector.getFullName().includes('stripe-button')) {
+        selector.set('private', 1);
+      }
+    });
   }
 
   private setupPreviewModeListeners() {

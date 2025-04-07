@@ -59,6 +59,7 @@ export class StripeComponent {
               name: 'save_stripe_keys'
             }
           ],
+          private: true, // Optional: Aligns with custom button plugin
         },
         init() {
           // Store product info in the component
@@ -111,26 +112,29 @@ export class StripeComponent {
       view: {
         init() {
           this.listenTo(this.model, 'change:productInfo', this.updateView);
-          
-          // Apply the styles directly to ensure they're applied
-          const styles = this.model.get('style');
-          if (styles) {
-            Object.keys(styles).forEach(prop => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              (this.el.style as any)[prop] = styles[prop];
-            });
-          }
+          // Removed manual style application below
+
+          // // Apply the styles directly to ensure they're applied
+          // const styles = this.model.get('style');
+          // if (styles) {
+          //   Object.keys(styles).forEach(prop => {
+          //       // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          //     (this.el.style as any)[prop] = styles[prop];
+          //   });
+          // }
         },
         
         onRender() {
-          // Apply styles to ensure they appear
-          const styles = this.model.get('style');
-          if (styles) {
-            Object.keys(styles).forEach(prop => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              (this.el.style as any)[prop] = styles[prop];
-            });
-          }
+          // Removed manual style application below
+
+          // // Apply styles to ensure they appear
+          // const styles = this.model.get('style');
+          // if (styles) {
+          //   Object.keys(styles).forEach(prop => {
+          //       // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          //     (this.el.style as any)[prop] = styles[prop];
+          //   });
+          // }
           
           this.updateView();
         },
@@ -162,7 +166,7 @@ export class StripeComponent {
           if (productInfo && productInfo.paymentLink && isPreview) {
             e.preventDefault();
             window.open(productInfo.paymentLink, '_blank');
-            return;
+            // return;
           }
           
           // In editor mode (not preview), let the default behavior handle editing
