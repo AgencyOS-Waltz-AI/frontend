@@ -10,6 +10,7 @@ import { ActionButtons } from './CrmActionsButton'
 import { CustomFieldsSection } from './CustomFieldsSection'
 import { TagsSection } from './TagsSection'
 import { CustomFieldsList } from './CustomFieldsList'
+import { checkExistingLead } from '@/lib/queries'
 import { X } from 'lucide-react'
 
 interface AddContactFormData {
@@ -37,20 +38,44 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
   const {
     register,
     handleSubmit,
-    formState: { errors }
+    formState: { errors },
+    setError,
+    clearErrors
   } = useForm<AddContactFormData>()
 
   const handleAddField = () => {
     crmDispatch({ type: 'SET_IS_ADDING_FIELD', payload: true })
   }
 
-  const handleFormSubmit = (data: AddContactFormData) => {
-    const formDataWithTags = {
-      ...data,
-      tags: crmState.selectedTags,
-      fields: crmState.customFields
+  const checkEmail = async (email: string) => {
+    if (email) {
+      const existingLead = await checkExistingLead(email)
+      if (existingLead) {
+        setError('email', {
+          type: 'manual',
+          message:
+            'Email already exists. Please check existing leads or use a different email address.'
+        })
+        return true
+      } else {
+        clearErrors('email')
+        return false
+      }
     }
-    onSubmit(formDataWithTags)
+    return false
+  }
+
+  const handleFormSubmit = async (data: AddContactFormData) => {
+    const emailAlreadyExists = await checkEmail(data.email)
+
+    if (!emailAlreadyExists) {
+      const formDataWithTags = {
+        ...data,
+        tags: crmState.selectedTags,
+        fields: crmState.customFields
+      }
+      onSubmit(formDataWithTags)
+    }
   }
 
   return (
@@ -77,7 +102,10 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
               Email Address
             </label>
             <input
-              {...register('email', { required: 'Email is required' })}
+              {...register('email', {
+                required: 'Email is required',
+                onBlur: e => checkEmail(e.target.value)
+              })}
               className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
               placeholder='example@example.com'
             />

@@ -1545,3 +1545,15 @@ export const RenameLanding = async (
     return null
   }
 }
+
+export const checkExistingLead = async (email: string) => {
+  try {
+    const existingLead = await prisma.leads.findUnique({
+      where: { userEmail: email }
+    })
+    return existingLead
+  } catch (error) {
+    console.error('Error checking existing lead:', error)
+    return null
+  }
+}
