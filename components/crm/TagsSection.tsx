@@ -22,7 +22,7 @@ export function TagsSection() {
             onClick={handleAddTag}
             className='flex items-center gap-2 text-[15px] font-medium text-[#2E6CFF]'
           >
-            <span className='text-xl'>+</span> Add new tag
+            <span className='text-xl'>+</span> Add Tag
           </button>
         </div>
       </div>
