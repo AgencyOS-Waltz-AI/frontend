@@ -24,28 +24,11 @@ const featureLabels: { [key: string]: string } = {
   dynamicTrafficRouting: 'Dynamic Traffic Routing'
 }
 
-interface Tab {
-  label: string
-  value: 'self' | 'managed'
-}
-
-const tabs: Tab[] = [
-  {
-    label: 'Self service',
-    value: 'self'
-  },
-  {
-    label: 'Managed service',
-    value: 'managed'
-  }
-]
-
 const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
   const { settingsState } = useSettings()
   const { plans, isMonthlyPayment } = settingsState
   const { selectAnnualPayment, selectMonthlyPayment } = useSettingsActions()
 
-  const [activeTab, setActiveTab] = useState<Tab['value']>('self')
   const [isContactUsFormVisible, setContactUsFormVisible] =
     useState<boolean>(false)
   const [selectedCustomPlanName, setSelectedCustomPlanName] =
@@ -63,6 +46,7 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
           ? plan.name.toLowerCase().includes('monthly')
           : plan.name.toLowerCase().includes('yearly')
       )
+      .filter(plan => !plan.name.toLowerCase().includes('growth'))
       .sort((a, b) =>
         isMonthlyPayment
           ? (a.monthlyCost ?? 0) - (b.monthlyCost ?? 0)
@@ -70,13 +54,6 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
       )
   }, [isMonthlyPayment, plans])
 
-  const managedPlans = plans.data.filter(
-    plan =>
-      !!plan.monthlyCost &&
-      !!plan.annualCost &&
-      plan.monthlyCost < 0 &&
-      plan.annualCost < 0
-  )
 
   const handleChangePaymentFrequency = () => {
     if (isMonthlyPayment) {
@@ -84,11 +61,6 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
     } else {
       selectMonthlyPayment()
     }
-  }
-
-  const handleOpenContactUsModal = (planName: string) => {
-    setContactUsFormVisible(true)
-    setSelectedCustomPlanName(planName)
   }
 
   const handleCloseContactUsModal = () => {
@@ -113,20 +85,8 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
           value={isMonthlyPayment}
         />
       </div>
-      <div className='mb-6 flex items-center border-b border-gray-200'>
-        {tabs.map(tab => (
-          <div
-            key={tab.value}
-            onClick={() => setActiveTab(tab.value)}
-            className='relative top-[1px] cursor-pointer p-4 text-sm font-medium transition-colors hover:text-ui-marine data-[state=active]:border-b data-[state=active]:border-ui-marine data-[state=active]:text-ui-marine'
-            data-state={activeTab === tab.value ? 'active' : 'inactive'}
-          >
-            {tab.label}
-          </div>
-        ))}
-      </div>
       <div className='flex flex-wrap items-stretch gap-6'>
-        {(activeTab === 'self' ? selfPlans : managedPlans).map(plan => (
+        {selfPlans.map(plan => (
           <div
             key={plan.name}
             className='w-full max-w-[370px] rounded-lg bg-ui-solitude p-6'
@@ -158,11 +118,7 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
               )}
             </div>
             <Button
-              onClick={() =>
-                activeTab === 'self'
-                  ? handleOpenUpdatePlanPage(plan)
-                  : handleOpenContactUsModal(plan.name)
-              }
+              onClick={() => handleOpenUpdatePlanPage(plan)}
               variant='plainBlue'
               size='plain'
               className='mb-6 w-full'

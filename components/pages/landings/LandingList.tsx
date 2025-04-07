@@ -21,7 +21,10 @@ import { LandingPage } from '@prisma/client'
 import ModalCreateLanding from './modals/ModalCreateLanding'
 import useFetchUser from '@/hooks/useFetchUser'
 import { MainLoader } from '@/components/ui/loading_'
-// import axios from 'axios'
+import { getUserPlan } from '@/lib/services'
+import { useToast } from '@/hooks/use-toast'
+
+
 
 const landingDialogs: {
   [key: string]: (
@@ -82,6 +85,15 @@ export default function LandingList({
     (LandingPage & { subAccountId: string })[]
   >([])
   const [isSearchFetching, setIsSearchFetching] = useState<boolean>(false)
+  const [userPlan, setUserPlan] = useState<'basic' | 'pro' | null>(null)
+  const { toast } = useToast()
+
+
+  const LANDING_LIMITS: Record<string, number> = {
+    basic: 10,
+    pro: 15
+  }
+
   const openDialog = (type: dialogInfo) => {
     setDialogInfo(type)
   }
@@ -94,33 +106,78 @@ export default function LandingList({
     if (selectedDropDownId) setSelectedDropDownId(null)
     else setSelectedDropDownId(dropdownId)
   }
-  const fetchLandings = async () => {
+
+  const fetchUserPlanAndLandings = async () => {
     setIsFetching(true)
     const user = await getUser()
+    if (!user) return
+
     try {
       if (user !== null) {
-        const response = await getAllLandings(
-          user.email || '',
-          true,
-          currentPage,
-          10
-        )
-        const allLanding = response?.landings
-        const totalCount = response?.totalCount
-        setlandings(prev => [...prev, ...allLanding])
-        console.log(totalCount, 'totalCount')
-        setTotalCount(totalCount || 0)
-      } else {
-        setlandings([])
-        setIsFetching(false)
+      const response = await getAllLandings(user.email || '', true, currentPage, 10)
+      const allLanding = response?.landings
+      setlandings(prev => [...prev, ...allLanding])
+      setTotalCount(response?.totalCount || 0)
+
+      const planRes = await getUserPlan(user.id)
+      if ('plan' in planRes.data) {
+        const planName = planRes.data.plan.toLowerCase();
+        if (planName.includes('pro')) setUserPlan('pro');
+        else if (planName.includes('basic')) setUserPlan('basic');
       }
+    }else {
+      setlandings([])
+      setIsFetching(false)
+    }
     } catch (error) {
-      console.error('Error fetching landings:', error)
+      console.error('Error fetching user plan or landings:', error)
       setlandings([])
     } finally {
       setIsFetching(false)
     }
   }
+
+  const handleCreateLandingPage = async (name: string) => {
+    const user = await getUser()
+    if (!user) return
+
+    const limit = userPlan ? LANDING_LIMITS[userPlan] : 0
+    if (landings.length >= limit) {
+      toast({
+        title: 'Error',
+        description: `You’ve reached the maximum landing pages for your plan (${limit})`,
+        duration: 3000
+      });
+      return
+    }
+
+    try {
+      const newLanding = await createlandingPage(
+        name,
+        landings[0]?.landingId,
+        landings[0]?.subAccountId,
+        user.email as string
+      )
+      if (newLanding) {
+        setlandings(landings => [newLanding, ...landings])
+      }
+    } catch (err) {
+      console.log(err)
+    }
+  }
+
+  useEffect(() => {
+    if (searchQuery.length < 1) fetchUserPlanAndLandings()
+  }, [currentPage])
+
+  useEffect(() => {
+    if (searchQuery.length >= 1) {
+      fetchLandingsWithSearchQuery()
+    } else if (searchQuery === '') {
+      setSearchedList([])
+    }
+  }, [searchQuery])
+
 
   const fetchLandingsWithSearchQuery = async () => {
     if (searchQuery.length < 1) {
@@ -151,89 +208,37 @@ export default function LandingList({
     }
   }
 
-  useEffect(() => {
-    if (searchQuery.length >= 1) return
-    fetchLandings()
-  }, [currentPage])
+  const actions: { [key: string]: (newName?: string) => void | Promise<void> } = useMemo(() => ({
+    Delete: async () => {
+      const defaultSubAccountId = '79baa551-5d1c-4637-a3ba-9ab274381a31'
+      const deletedLanding = await DeleteLanding(dialogInfo?.landingPageId || '', landings[0]?.subAccountId || defaultSubAccountId)
+      setlandings(prev => prev.filter(l => l.landingPageId !== deletedLanding?.landingPageId))
+      closeDialog()
+    },
+    Duplicate: async () => {
+      const limit = userPlan ? LANDING_LIMITS[userPlan] : 0;
 
-  useEffect(() => {
-    if (searchQuery.length >= 1) {
-      fetchLandingsWithSearchQuery()
-    } else {
-      if (searchQuery === '') {
-        // setIsFetching(false)
-        setSearchedList([])
+      if (landings.length >= limit) {
+        toast({
+          title: 'Limit Reached',
+          description: `You’ve reached the maximum landing pages limit for your current plan`,
+          variant: 'destructive',
+          duration: 3000
+        })
+        return;
       }
+      const duplicateLanding = await DuplicateLanding(dialogInfo?.landingPageId || '')
+      if (duplicateLanding) setlandings(prev => [duplicateLanding, ...prev])
+    },
+    Rename: async (newName?: string) => {
+      if (!newName) return
+      const updated = await RenameLanding(dialogInfo?.landingPageId || '', newName)
+      if (updated) {
+        setlandings(prev => prev.map(l => l.landingPageId === updated.landingPageId ? { ...l, name: updated.name } : l))
+      }
+      closeDialog()
     }
-  }, [searchQuery])
-
-  const handleCreateLandingPage = async (name: string) => {
-    try {
-      const user = await getUser()
-      if (user !== null) {
-        const newLanding = await createlandingPage(
-          name,
-          landings[0]?.landingId,
-          landings[0]?.subAccountId,
-          user.email as string
-        )
-
-        if (newLanding) {
-          setlandings(landings => [newLanding, ...landings])
-        }
-      }
-    } catch (err) {
-      console.log(err)
-    }
-  }
-
-  const actions: { [key: string]: (newName?: string) => void | Promise<void> } = useMemo(
-    () => ({
-      Delete: async () => {
-        const defaultSubAccountId = '79baa551-5d1c-4637-a3ba-9ab274381a31'
-        const deletedlanidng = await DeleteLanding(
-          dialogInfo?.landingPageId || '',
-          landings[0]?.subAccountId || defaultSubAccountId
-        )
-        setlandings(landings =>
-          landings.filter(landing =>
-            deletedlanidng
-              ? landing.landingPageId !== deletedlanidng.landingPageId
-              : true
-          )
-        )
-        closeDialog()
-      },
-      Duplicate: async () => {
-        const duplicateLanding = await DuplicateLanding(
-          dialogInfo?.landingPageId || ''
-        )
-        if (duplicateLanding) {
-          setlandings(landings => [{ ...duplicateLanding }, ...landings])
-        }
-      },
-      Rename: async (newName?: string) => {
-        if (!newName) return;
-        
-        const updatedLanding = await RenameLanding(
-          dialogInfo?.landingPageId || '',
-          newName
-        );
-        
-        if (updatedLanding) {
-          setlandings(prevLandings => 
-            prevLandings.map(landing => 
-              landing.landingPageId === updatedLanding.landingPageId
-                ? { ...landing, name: updatedLanding.name }
-                : landing
-            )
-          );
-        }
-        closeDialog();
-      }
-    }),
-    [landings, dialogInfo]
-  )
+  }), [landings, dialogInfo])
 
   if (isFetching && landings.length <= 0) {
     return (
@@ -242,11 +247,13 @@ export default function LandingList({
       </div>
     )
   }
-  if (landings?.length <= 0)
+
+  if (landings?.length === 0) {
+ 
     return (
       <div className='flex min-h-[50vh] w-full items-center justify-center'>
         <div className='text-center'>
-          <Title
+        <Title
             tag='h1'
             text='Create Landing pages'
             className='my-5 text-2xl font-semibold text-[#010101]'
@@ -272,6 +279,7 @@ export default function LandingList({
         )}
       </div>
     )
+  }
 
   const landingsToDisplay = searchQuery.length >= 1 ? searchedList : landings
 
