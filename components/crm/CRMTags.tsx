@@ -123,11 +123,11 @@ export function CRMTags({ tagStats, loading }: any) {
                 <span className='text-2xl font-bold xl:text-4xl'>
                   {audienceData?.total_count || 0}
                 </span>
-                <span className='text-lg text-green-500'>
+                {/* <span className='text-lg text-green-500'>
                   {audienceData?.growth_percentage
                     ? `+${audienceData.growth_percentage.toFixed(1)}%`
                     : '+0%'}
-                </span>
+                </span> */}
               </div>
             )}
           </div>
