@@ -20,7 +20,7 @@ import {
 } from 'chart.js'
 import UserBehaviourAnalysisGraph from '@/components/analytics/graphs/UserbehaviourGraph'
 import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
-import PredictiveModelingGraph from '@/components/analytics/graphs/PredictiveModelingGraph'
+// import PredictiveModelingGraph from '@/components/analytics/graphs/PredictiveModelingGraph'
 import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
 import DropOffAnalysisPercentage from '@/components/analytics/drop-off/DropOffPercentage'
 import ClickStreamDataDetailsGraph from '@/components/analytics/graphs/ClickStreamDataDetailsGraph'
@@ -138,7 +138,7 @@ const Analytics = () => {
             pageName='Analytics'
           />
 
-          <PredictiveModelingGraph title='Predictive Modeling' />
+          {/* <PredictiveModelingGraph title='Predictive Modeling' /> */}
         </div>
       )}
     </div>
