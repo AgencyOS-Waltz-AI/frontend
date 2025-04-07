@@ -90,6 +90,8 @@ export interface ChatFlowHandler {
       description: string
       html: string
     }> | null
+    content?: string
+    sectionScripts?: string
   }>
 
   generateVariants?: (
@@ -114,5 +116,7 @@ export interface ChatFlowHandler {
   ) => Promise<{
     content?: string
     closeChat?: boolean
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    newState?: any
   }>
 }

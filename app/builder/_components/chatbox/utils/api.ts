@@ -21,6 +21,7 @@ interface EditSectionPayload {
   edit_request: string;
   previous_sections: string[];
   questions: Question[];
+  section_html?: string
 }
 
 // Update the interface to include the section_html field

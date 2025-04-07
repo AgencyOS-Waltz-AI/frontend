@@ -64,6 +64,7 @@ import {
   fixSafariSVGIcons
 } from './utils/safariCompatibility'
 import { injectResponsiveStyles } from './utils/responsiveStyles';
+import SectionEditPlugin from './SectionEditPlugin'
 
 declare global {
   interface Window {
@@ -1058,6 +1059,7 @@ export default function GrapesEditor({
           // Move flexboxPlugin to be first in the list
           flexboxPlugin,
           buttonsPlugin,
+          SectionEditPlugin,
           videoPlugin,
           editor => customFormPlugin(editor),
           // rtePlugin,

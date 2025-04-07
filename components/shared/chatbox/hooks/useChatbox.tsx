@@ -61,6 +61,10 @@ export const useChatbot = (
         sendBotMessage
       )
 
+      if (result.newState) {
+        setCurrentState(result.newState)
+      }
+
       if (result.content && onComplete) {
         onComplete(result.content)
       }
@@ -160,6 +164,24 @@ export const useChatbot = (
 
       if (result.variants) {
         setHeroVariants(result.variants)
+      }
+
+      // If content was updated, pass it to the parent component
+      if (result.content && onComplete) {
+        onComplete(result.content)
+        
+        // Execute any scripts after a small delay to ensure DOM is updated
+        if (result.sectionScripts) {
+          setTimeout(() => {
+            try {
+              // Create a function from the script content and execute it
+              const scriptFunc = new Function(result.sectionScripts ? result.sectionScripts : "");
+              scriptFunc();
+            } catch (error) {
+              console.error('Error executing section scripts:', error);
+            }
+          }, 300); // A bit longer delay to ensure DOM has updated
+        }
       }
 
       setIsTyping(false)
