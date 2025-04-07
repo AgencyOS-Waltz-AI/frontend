@@ -141,7 +141,7 @@ const AnalyticsDropOffDetailPage = () => {
               title='Drop Off by Device Type'
             />
           </div>
-          <div className='mt-8 grid grid-cols-1 gap-8'>
+          {/* <div className='mt-8 grid grid-cols-1 gap-8'>
             <HoverEngagementGraph
               identifier='heat_map'
               iframes={analytics?.iframe_urls}
@@ -151,7 +151,7 @@ const AnalyticsDropOffDetailPage = () => {
               analyticsType='userBehaviourAnalysisHoverEngagement'
               title='Scroll Heatmap'
             />
-          </div>
+          </div> */}
           <div className='mb-6'>
             <AiPrediction />
           </div>
