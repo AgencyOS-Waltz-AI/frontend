@@ -16,6 +16,7 @@ import { useTags, ITag } from '@/hooks/business-logic-hooks/useTags'
 import { deleteTags } from '@/lib/crm-services'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { clearSelectedEmails } from '@/utils/utils'
+import ModalGetCampaignName from '../../modals/ModalGetTemplateName'
 
 interface TagsPageProps {
   activeModal: 'create' | 'delete' | 'rename' | 'bulk' | null
@@ -252,6 +253,16 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
           onClose={() =>
             crmDispatch({
               type: 'SET_IS_COMPAIGN_CREATE_MODAL',
+              payload: false
+            })
+          }
+        />
+      )}
+      {crmState.isShowingTemplateNameModal && (
+        <ModalGetCampaignName
+          onClose={() =>
+            crmDispatch({
+              type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
               payload: false
             })
           }
