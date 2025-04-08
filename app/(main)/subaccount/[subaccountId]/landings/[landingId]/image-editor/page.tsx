@@ -764,6 +764,10 @@ const handleSaveAndReturn = async () => {
       folderName,
       finalImageData,
       agencyUserId,
+      {
+        image_name: imageName,
+        alt_text: imageAltText
+      }
     );
 
     if (response) {
