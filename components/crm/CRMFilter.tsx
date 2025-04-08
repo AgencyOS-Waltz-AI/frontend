@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { AlignLeft, ChevronDown, Sparkles, Trash2, X } from 'lucide-react'
+import { ChevronDown, Sparkles, Trash2, X } from 'lucide-react'
 import { CRMFieldFilter } from './CRMFieldFilter'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import CalendarWithTime from './DateTimePicker'
@@ -103,7 +103,7 @@ export function CRMFilter({ title }: CrmFilterProps) {
                     {
                       name: 'Start date',
                       key: 'startDate'
-                    },
+                    }
                     // {
                     //   name: 'Number of emails sending',
                     //   key: 'numberOfEmailsWhenSending'
@@ -140,12 +140,7 @@ export function CRMFilter({ title }: CrmFilterProps) {
                     }
                   ]
             }
-            filterElement={
-              <button className='flex h-[40px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#4169E1]/90'>
-                <AlignLeft className='h-4 w-4' />
-                Filter
-              </button>
-            }
+            filterElement={null}
           />
           <div
             className={`${isDatePickerOpen ? 'relative' : ''}`}
