@@ -31,6 +31,8 @@ const ImagesModal: React.FC<ImagesModalProps> = ({
 }) => {
   const [inputValue, setInputValue] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState('')
+
   useEffect(() => {
     if (value) {
       setInputValue(value)
@@ -46,6 +48,16 @@ const ImagesModal: React.FC<ImagesModalProps> = ({
     }
   }
 
+  const handleInputChange = (value: string) => {
+    setInputValue(value)
+    if (value.length > 30) {
+      setError('Folder name cannot exceed 30 characters.')
+    } else {
+      setError('')
+    }
+  }
+  
+
   return (
     <Modal onClose={onClose} title={title}>
       <Input
@@ -54,12 +66,12 @@ const ImagesModal: React.FC<ImagesModalProps> = ({
         type='text'
         placeholder={placeholder}
         value={inputValue}
-        onChange={(value: string) => setInputValue(value)}
+        onChange={handleInputChange}
         className='w-full'
         label={label}
         disabled={isSubmitting}
-      />
-
+        />
+        {error && <p className='mt-1 text-sm text-red-500'>{error}</p>}
       <div className='mt-6 flex justify-end gap-3'>
         {cancelBtn && (
           <Button
@@ -71,13 +83,13 @@ const ImagesModal: React.FC<ImagesModalProps> = ({
           </Button>
         )}
         <Button
-          variant='primary'
-          onClick={handleSubmit}
-          disabled={isSubmitting || !inputValue.trim()}
-          className='flex w-[132px] items-center justify-center rounded-full py-3'
-        >
-          {isSubmitting ? <Loader className='animate-spin' /> : submitLabel}
-        </Button>
+        variant='primary'
+        onClick={handleSubmit}
+        disabled={isSubmitting || !inputValue.trim() || !!error} // add `!!error` here
+        className='flex w-[132px] items-center justify-center rounded-full py-3'
+      >
+        {isSubmitting ? <Loader className='animate-spin' /> : submitLabel}
+      </Button>
       </div>
     </Modal>
   )

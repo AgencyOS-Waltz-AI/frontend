@@ -118,7 +118,6 @@ const Images = () => {
     handleSaveImage
   } = useImageAssets()
 
-  const MAX_FOLDER_NAME_LENGTH = 30;
   const MAX_FILE_SIZE_MB = 15;
 
   useEffect(() => {
@@ -242,10 +241,7 @@ const Images = () => {
     }
   }
 
-  const truncateFolderName = (name: string) => {
-    if (name.length <= MAX_FOLDER_NAME_LENGTH) return name;
-    return `${name.substring(0, MAX_FOLDER_NAME_LENGTH)}...`;
-  };
+
 
   const getAssetCount = (assets: string | undefined): number => {
     if (!assets) return 0;
@@ -353,9 +349,16 @@ const Images = () => {
                       <Folder size={20} className='text-blue-500' />
                     </div>
                     <div>
-                       <h3 className='text-sm font-medium truncate' title={folder?.folder_name}>
-                        {truncateFolderName(folder?.folder_name || '')}
+                      <h3
+                        className='text-sm font-medium max-w-[160px] overflow-hidden text-ellipsis whitespace-nowrap'
+                        title={folder?.folder_name}
+                      >
+                        {folder?.folder_name?.length > 25
+                          ? `${folder.folder_name.slice(0, 25)}...`
+                          : folder.folder_name}
                       </h3>
+
+
                       <p className='text-xs text-gray-500'>
                         {folder?.assets?.toLowerCase()}
                       </p>{' '}
@@ -575,15 +578,6 @@ const Images = () => {
           label='Folder Name'
           placeholder='Eg. brand asset'
           onSubmit={(folderName) => {
-            if (folderName.length > MAX_FOLDER_NAME_LENGTH) {
-              toast({
-                title: 'Error',
-                description: `Folder name cannot exceed ${MAX_FOLDER_NAME_LENGTH} characters`,
-                variant: 'destructive',
-                duration: 3000
-              });
-              return;
-            }
             handleCreateFolder(folderName);
           }}
           submitLabel='Add folder'
@@ -600,15 +594,6 @@ const Images = () => {
           label='Folder Name'
           placeholder='Eg. brand asset'
           onSubmit={async newName => {
-            if (newName.length > MAX_FOLDER_NAME_LENGTH) {
-              toast({
-                title: 'Error',
-                description: `Folder name cannot exceed ${MAX_FOLDER_NAME_LENGTH} characters`,
-                variant: 'destructive',
-                duration: 3000
-              });
-              return;
-            }
             if (folderToRename) {
               const success = await handleRenameFolder(folderToRename, newName)
               if (success) {

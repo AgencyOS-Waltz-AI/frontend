@@ -38,6 +38,8 @@ interface SaveImagePayload {
     type: 'url' | 'base64' 
     data: string
     fileName?: string 
+    image_name?: string
+    alt_text?: string
   }>
 }
 
@@ -211,6 +213,8 @@ export const useImageAssets = () => {
       folder_name: string,
       fileOrBase64: File | string,
       agency_user_id: string,
+      options?: { image_name?: string; alt_text?: string }
+
       // type: string
     ): Promise<UploadResponse | undefined> => {
       if (!agencyId) return undefined
@@ -230,7 +234,13 @@ export const useImageAssets = () => {
           agency_id: agencyId,
           agency_user_id,
           folder_name,
-          images: [{ type: 'base64', data: base64 }]
+          images: [{
+            type: "base64",
+            data: base64,
+            image_name: options?.image_name || '',
+            alt_text: options?.alt_text || ''
+          }]
+          
         })) as unknown as UploadResponse
 
         // Update both folders and assets after upload
