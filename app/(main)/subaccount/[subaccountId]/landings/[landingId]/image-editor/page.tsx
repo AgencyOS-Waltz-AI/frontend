@@ -1165,7 +1165,6 @@ const handleSaveAndReturn = async () => {
         "object-removal-masks"
       );
 
-      // console.log("removeObjectFromImage response", response)
   
       const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' });
       const url = URL.createObjectURL(modifiedImageBlob);    // Convert Blob to base64
