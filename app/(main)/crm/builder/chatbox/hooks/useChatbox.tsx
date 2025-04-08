@@ -1,24 +1,41 @@
 import { useState, useEffect, useRef } from 'react'
-import { Message, ChatFlowHandler } from '../types'
+import { Message, ChatFlowHandler, Question } from '../types'
 import { defaultChatFlow } from '../utils/defaultChatFlow'
 import {
   imageGenerationChatFlow,
   ImageGenerationState
 } from '../utils/imageGenerationChatFlow'
+import { editTemplateSection } from '../utils/api'
 
 export const useChatbot = (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   initialData: any,
   setContent: (content: string) => void,
   setIsOpen: (open: boolean) => void,
-  // onComplete?: (content: string) => void,
-  // onClose?: (open: boolean) => void,
   flowHandler?: ChatFlowHandler,
+  isEditRequest?: boolean
 ) => {
 
   const chatFlow = flowHandler || defaultChatFlow
 
   const [isTyping, setIsTyping] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
+  const [currentHtml, setCurrentHtml] = useState('')
+
+  const [editQuestions, setEditQuestions] = useState<Question[]>([]);
+  const [previousSections, setPreviousSections] = useState<string[]>([]);
+  const [originalPrompt, setOriginalPrompt] = useState('');
+  const [currentEditRequest, setCurrentEditRequest] = useState('');
+  const [currentContent, setCurrentContent] = useState<string>('');
+  const [isGeneratingContent, setIsGeneratingContent] = useState(false)
+  const [currentSectionId, setCurrentSectionId] = useState<string>('');
+  const [currentQuestions, setCurrentQuestions] = useState<{
+    question: string | null;
+    choices: string[] | null;
+  }>({
+    question: null,
+    choices: null
+  });
   const [messages, setMessages] = useState<Message[]>(
     chatFlow.getInitialMessages(initialData)
   )
@@ -30,7 +47,7 @@ export const useChatbot = (
   const [selectedVariantId] = useState<
     number | undefined
   >()
-  const [isGeneratingContent] = useState(false)
+  // const [isGeneratingContent] = useState(false)
   const [currentState, setCurrentState] = useState(
     chatFlow.getInitialState(initialData)
   )
@@ -44,46 +61,187 @@ export const useChatbot = (
     setMessages(prev => [...prev, { text, sender: 'bot', ...options }])
   }
 
-  // const handleVariantSelect = async (variant: {
-  //   id: number
-  //   description: string
-  //   html: string
-  // }) => {
-  //   setSelectedVariantId(variant.id)
+  const updateTableSectionById = (
+    fullHtml: string,
+    tableId: string,
+    newTableHtml: string
+  ): string => {
+    if (!fullHtml || !tableId || !newTableHtml) return fullHtml;
 
-  //   try {
-  //     setIsTyping(true)
-  //     setIsGeneratingContent(true)
-  //     setBlocksAnimationLoading?.(true)
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(fullHtml, 'text/html');
 
-  //     const result = await chatFlow.handleVariantSelection(
-  //       variant,
-  //       currentState,
-  //       sendBotMessage
-  //     )
+      const tableToReplace = doc.getElementById(tableId);
+      if (!tableToReplace || tableToReplace.tagName.toLowerCase() !== 'table') {
+        console.warn(`Table with ID "${tableId}" not found`);
+        return fullHtml;
+      }
 
-  //     if (result.content && onComplete) {
-  //       onComplete(result.content)
-  //     }
-  //     if (result.closeChat && onClose) {
-  //       onClose(false)
-  //     }
+      // Create a temporary container for new table HTML
+      const tempContainer = document.createElement('div');
+      tempContainer.innerHTML = newTableHtml.trim();
 
-  //     setIsTyping(false)
-  //   } catch (error) {
-  //     console.error('Error processing variant selection:', error)
-  //     setIsTyping(false)
-  //     setIsGeneratingContent(false)
-  //     setBlocksAnimationLoading?.(false)
-  //     await sendBotMessage(
-  //       'I apologize, but I encountered an error. Please try again.'
-  //     )
-  //   }
-  // }
+      const newTable = tempContainer.querySelector('table');
+      if (!newTable) {
+        console.warn('Replacement HTML does not contain a <table> element');
+        return fullHtml;
+      }
+
+      tableToReplace.parentNode?.replaceChild(newTable, tableToReplace);
+
+      return new XMLSerializer().serializeToString(doc);
+    } catch (error) {
+      console.error('Failed to update table section:', error);
+      return fullHtml;
+    }
+  };
+
+
+  const handleEditRequest = async (input: string, customHtml: string) => {
+
+    if (!input.trim()) return;
+
+
+
+
+    // Add user message to chat
+    setMessages(prev => [...prev, { text: input, sender: 'user' }]);
+
+    try {
+      setIsTyping(true);
+
+      if (!isEditing) {
+        setIsEditing(true);
+        setCurrentEditRequest(input);  // Set only if starting edit mode
+        setEditQuestions([]);
+      } else if (!currentEditRequest) {
+        setCurrentEditRequest(input);  // Set only once if somehow editing started before setting this
+      }
+
+
+      // Add the user's edit request to editQuestions
+      const currentEditQuestions = [...editQuestions];
+      if (isEditing && currentQuestions.question) {
+        currentEditQuestions.push({
+          q: currentQuestions.question,
+          a: input
+        });
+        setEditQuestions(currentEditQuestions);
+      }
+
+      const editResponse = await editTemplateSection({
+        current_html: currentHtml || customHtml,  // This will contain the HTML generated first
+        section_html: '',
+        section_id: currentSectionId, // ✅ Always send the stored section ID
+        original_prompt: originalPrompt || currentState.userPrompt,  // Store the original prompt
+        edit_request: currentEditRequest || input,  // Store the edit request here
+        previous_sections: [],
+        questions: currentEditQuestions
+      });
+
+
+
+      setIsTyping(false);
+
+      if (editResponse.message) {
+        await sendBotMessage(editResponse.message);
+        setIsTyping(false);
+      }
+
+      if (editResponse.complete && editResponse.section_id) {
+        setIsTyping(true);
+        setIsGeneratingContent(true);
+        setCurrentSectionId(editResponse.section_id); // ✅ Store the section ID
+
+
+        // Update the section prompt in our stored prompts
+        const updatedSectionPrompts = [...previousSections];
+        const sectionIndex = previousSections.findIndex(
+          section => section.toLowerCase().includes(editResponse.section_id?.toLowerCase() || '')
+        );
+
+        if (sectionIndex >= 0 && editResponse.enhanced_prompt) {
+          updatedSectionPrompts[sectionIndex] = editResponse.enhanced_prompt;
+        } else if (editResponse.enhanced_prompt) {
+          updatedSectionPrompts.push(editResponse.enhanced_prompt);
+        }
+
+        setPreviousSections(updatedSectionPrompts);
+
+        if (editResponse.updated_section_html) {
+
+
+          // Construct the complete section HTML from the components
+          const cleanHtml = editResponse.updated_section_html.replace(/^\s*[\r\n]/gm, '');
+
+          // Update only this section in the current content
+          const updatedContent = updateTableSectionById(
+            currentContent,
+            editResponse.section_id,
+            cleanHtml
+          );
+
+
+          setContent(updatedContent);
+
+        }
+        setIsGeneratingContent(false);
+
+        setIsEditing(false);
+        setCurrentEditRequest('');
+        setCurrentSectionId(''); // ✅ Clear it
+        setEditQuestions([]);
+        setCurrentQuestions({
+          question: null,
+          choices: null
+        });
+
+        await sendBotMessage("I've updated the content based on your edit request. You can now view the revised website!");
+      }
+      else if (editResponse.question) {
+        if (editResponse.section_id) {
+          setCurrentSectionId(editResponse.section_id); // ✅ Set if provided during follow-up
+        }
+        setCurrentQuestions({
+          question: editResponse.question || null,
+          choices: editResponse.choices?.map(choice => choice.text) || null
+        });
+
+        await sendBotMessage(editResponse.question);
+        setIsTyping(false);
+      }
+      setIsTyping(false);
+
+
+    } catch (error) {
+      console.error("Error processing edit request:", error);
+      setIsTyping(false);
+      await sendBotMessage("I apologize, but I encountered an error processing your edit request. Please try again.");
+    }
+  };
+
 
   const handleUserInput = async (input: string) => {
-
     if (!input.trim()) return
+
+
+    if (isEditRequest && initialData.content) {
+      // setCurrentHtml(initialData.content);
+      // return handleEditRequest(input);
+      return handleEditRequest(input, initialData.content); // pass content directly
+
+    }
+
+    if (previousSections.length > 0 && !isEditing) {
+      setCurrentEditRequest('');
+      setEditQuestions([]);
+      return handleEditRequest(input, '');
+    }
+
+    if (isEditing) {
+      return handleEditRequest(input, '');
+    }
 
     // Add user message to chat
     setMessages(prev => [...prev, { text: input, sender: 'user' }])
@@ -119,10 +277,6 @@ export const useChatbot = (
             // If no questions, move to generate variants
             newState.conversationComplete = true
 
-            // await sendBotMessage(
-            //   'I have generated some variants about your provided information. Please select the one you prefer:',
-            //   { showVariants: true }
-            // )
 
             if (chatFlow.generateTemplate) {
               const generatedContent = await chatFlow.generateTemplate(
@@ -130,7 +284,15 @@ export const useChatbot = (
                 sendBotMessage
               )
               if (generatedContent && generatedContent.template) {
+
                 setContent(generatedContent.template);
+                setCurrentContent(generatedContent.template);
+
+                // ✅ Set isEditing to true after the first template is generated
+                setIsEditing(true);  // Allow the user to start editing the generated template
+                setCurrentHtml(generatedContent.template);  // Store the generated HTML
+                setPreviousSections([generatedContent.template]);  // Save as the first section
+                setOriginalPrompt(newState.userPrompt);  // Store the first user prompt here
               } else {
                 console.error('No content generated');
               }
@@ -183,6 +345,14 @@ export const useChatbot = (
 
       if (result && result?.template) {
         setContent(result?.template);
+        setCurrentContent(result.template);
+        setCurrentHtml(result.template);  // Store the generated HTML
+
+        // ✅ Set isEditing to true after the first template is generated
+        setIsEditing(true);  // Allow the user to start editing the generated template
+
+        setPreviousSections([result.template]); // Save as the first section
+        setOriginalPrompt(currentState.userPrompt); // Save the first user prompt here
       } else {
         console.error('No content generated');
       }
@@ -253,6 +423,7 @@ export const useChatbot = (
     // handleVariantSelect,
     selectedVariantId,
     isGeneratingContent,
-    handleImageSelect
+    handleImageSelect,
+    isEditing
   }
 }

@@ -15,11 +15,15 @@ export default function BuilderPage() {
   const [isChatbotVisible, setIsChatbotVisible] = useState(false);  // Changed from isChatbotOpen
 
   const [content, setContent] = useState('')
+  const [isEditRequest, setIsEditRequest] = useState(false)
+
 
   return (
     <div className='h-screen w-full'>
       <GrapesEditor
         html={content}
+        setContent={setContent}
+        setIsEditRequest={setIsEditRequest}
         templateFromScratch={true}
         isShowingCopilotSidebar={crmState.isShowingCopilotSidebar} />
       <Chatbot
@@ -32,8 +36,10 @@ export default function BuilderPage() {
         setIsOpenState={setIsChatbotVisible}  // Add this prop
         flowHandler={templateChatFlow}
         initialData={{
+          content
         }}
         setContent={setContent}
+        isEditRequest={isEditRequest}
       // selectedFolderName={selectedFolderName}
 
       />

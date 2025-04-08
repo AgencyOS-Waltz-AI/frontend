@@ -9,9 +9,10 @@ import { useChatbot } from './hooks/useChatbox'
 import type { ChatbotProps } from './types'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
 
-const Chatbot: React.FC<ChatbotProps> = ({ 
-  generatedResponse = {}, 
-  setContent = () => {},
+const Chatbot: React.FC<ChatbotProps> = ({
+  generatedResponse = {},
+  setContent = () => { },
+  isEditRequest,
   config = {
     title: "Walter AI",
     initialOpen: true,
@@ -22,7 +23,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
   initialData = {},
   selectedFolderName,
   setIsOpenState: setIsOpenProp
-  
+
 
 }) => {
   const [isOpen, setIsOpen] = useState(config.initialOpen)
@@ -35,16 +36,17 @@ const Chatbot: React.FC<ChatbotProps> = ({
     selectedFolderName,
   };
 
-  
-  const { 
-    isTyping, 
-    messages, 
-    handleUserInput, 
+
+  const {
+    isTyping,
+    messages,
+    handleUserInput,
     heroVariants,
     // handleVariantSelect,
     selectedVariantId,
     isGeneratingContent,
-  } = useChatbot(   chatbotData, setContent, setIsOpen, flowHandler)
+    isEditing
+  } = useChatbot(chatbotData, setContent, setIsOpen, flowHandler, isEditRequest)
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -52,7 +54,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
   const handleSetIsOpen = (value: boolean) => {
     setIsOpen(value);
-    setIsOpenProp?.(value); 
+    setIsOpenProp?.(value);
   };
 
 
@@ -74,41 +76,45 @@ const Chatbot: React.FC<ChatbotProps> = ({
     const checkIfMobile = () => {
       setIsMobile(window.innerWidth < 768)
     }
-    
+
     checkIfMobile()
     window.addEventListener('resize', checkIfMobile)
-    
+
     return () => window.removeEventListener('resize', checkIfMobile)
   }, [])
 
+  const chatTitle = isEditing ? "Editing Website" : "Walter AI";
+
+
   return (
-    <div 
+    <div
       className={`
         fixed z-50 
-        ${isOpen 
-          ? 'inset-0 h-[100dvh] md:inset-auto md:right-0 md:bottom-0' 
+        ${isOpen
+          ? 'inset-0 h-[100dvh] md:inset-auto md:right-0 md:bottom-0'
           : 'bottom-4 right-4'
         }
       `}
     >
       {isOpen ? (
         <div className="flex h-[100dvh] w-full flex-col bg-white md:h-[calc(100vh-40px)] md:mt-[40px] md:w-[480px] md:rounded-lg md:shadow-lg">
-          <ChatHeader 
+          <ChatHeader
             onClose={() => handleSetIsOpen(false)}
             className="flex-none border-b"
-            title={config.title || "Default Title"}
+            // title={config.title || "Default Title"}
+            title={chatTitle}
             showNewMessage={config.showNewMessage ?? true}
             showHistory={config.showHistory ?? true}
           />
-          
+
           <div className="flex-1 overflow-y-auto bg-gray-50">
             {isMobile && isGeneratingContent ? (
               <ChatLoadingAnimation isLoading={true} />
             ) : (
               <div className="p-4 space-y-4">
                 {messages.map((message, index) => (
-                  <ChatMessage 
-                    key={index} 
+                  <ChatMessage
+                    key={index}
                     message={message}
                     heroVariants={message.showVariants ? heroVariants : null}
                     // onVariantSelect={handleVariantSelect}
@@ -121,9 +127,11 @@ const Chatbot: React.FC<ChatbotProps> = ({
             )}
           </div>
 
-          <ChatInput 
-            onSend={handleUserInput} 
+          <ChatInput
+            onSend={handleUserInput}
             className="flex-none border-t bg-white"
+            disabled={isGeneratingContent}
+            placeholder={isEditing ? "Describe your edits..." : "Type a message..."}
           />
         </div>
       ) : (
@@ -131,8 +139,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
           onClick={() => setIsOpen(true)}
           className="flex h-12 w-12 items-center justify-center rounded-full bg-[#2E6CFF] shadow-lg transition-colors hover:bg-blue-600"
         >
-          <img 
-            src="/images/AI.svg" 
+          <img
+            src="/images/AI.svg"
             alt="Chatbot"
             className="h-6 w-6"
           />

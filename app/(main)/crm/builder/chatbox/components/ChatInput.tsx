@@ -3,9 +3,12 @@ import React, { useState } from 'react';
 interface ChatInputProps {
   onSend: (input: string) => Promise<void>;
   className?: string;
+  disabled?: boolean;
+  placeholder?: string
 }
 
-export const ChatInput: React.FC<ChatInputProps> = ({ onSend, className }) => {
+export const ChatInput: React.FC<ChatInputProps> = ({ onSend, className, disabled, placeholder = "Type a message..."
+}) => {
   const [input, setInput] = useState('');
 
   const handleSend = () => {
@@ -29,15 +32,15 @@ export const ChatInput: React.FC<ChatInputProps> = ({ onSend, className }) => {
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={handleKeyPress}
-          placeholder='Type a message...'
+          placeholder={disabled ? 'Please wait...' : placeholder}
           className='flex-1 rounded-lg border-none px-4 py-2 focus:outline-none placeholder-black'
         />
         <button
           onClick={handleSend}
           className='flex items-center justify-center'
         >
-          <img 
-            src="/images/send-button.svg" 
+          <img
+            src="/images/send-button.svg"
             alt="Send"
             width={24}
             height={24}
