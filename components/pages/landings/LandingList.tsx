@@ -227,8 +227,18 @@ export default function LandingList({ searchQuery, handleCreateModalClose, handl
       onLandingCreatedOrDeleted?.()
     },
     Duplicate: async () => {
-      const limit = userPlan ? LANDING_LIMITS[userPlan] : 0
-      if (landings.length >= limit || hasPlanError) {
+      if (hasPlanError || !userPlan) {
+        toast({
+          title: 'Error',
+          description: 'Cannot create landing page without valid plan subscription',
+          variant: 'destructive',
+          duration: 3000
+        })
+        return
+      }
+    
+      const limit = LANDING_LIMITS[userPlan]
+      if (landings.length >= limit) {
         toast({
           title: 'Limit Reached',
           description: `You’ve reached the maximum landing pages limit for your current plan`,
@@ -237,11 +247,9 @@ export default function LandingList({ searchQuery, handleCreateModalClose, handl
         })
         return
       }
+    
       const duplicate = await DuplicateLanding(dialogInfo?.landingPageId || '')
-      if (duplicate) {
-        setlandings(prev => [duplicate, ...prev])
-        onLandingCreatedOrDeleted?.()
-      }
+      if (duplicate) setlandings(prev => [duplicate, ...prev])
     },
     Rename: async (newName?: string) => {
       if (!newName) return
