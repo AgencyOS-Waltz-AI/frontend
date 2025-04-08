@@ -29,7 +29,9 @@ const Chatbot: React.FC<ChatbotProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(config.initialOpen)
   const [isMobile, setIsMobile] = useState(false)
+  const [keyboardVisible, setKeyboardVisible] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const chatContainerRef = useRef<HTMLDivElement>(null)
 
   const chatbotData = {
     ...generatedResponse,
@@ -57,8 +59,26 @@ const Chatbot: React.FC<ChatbotProps> = ({
     setIsOpenProp?.(value); 
   };
 
-  // Inject styles directly without useEffect
-  injectChatbotStyles();
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.visualViewport) {
+        const isKeyboardVisible = window.visualViewport.height < window.innerHeight * 0.7
+        setKeyboardVisible(isKeyboardVisible)
+        
+        if (chatContainerRef.current && isKeyboardVisible) {
+          chatContainerRef.current.style.height = `${window.visualViewport.height}px`
+        }
+      }
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', handleResize)
+      return () => window.visualViewport?.removeEventListener('resize', handleResize)
+    }
+  }, [window?.visualViewport?.height])
+  
+  // Inject styles
+  injectChatbotStyles()
 
   useEffect(() => {
     setIsOpen(config.initialOpen)
@@ -87,17 +107,17 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
   return (
     <div 
+      // ref={chatContainerRef}
       className={`
-        fixed z-50 max-h-[100vh] max-h-[100svh]
+        fixed z-50
         ${isOpen 
-           // ? : 'w-full md:w-1/3 right-0 top-[40px] h-[calc(100vh-40px)]'
-          ? 'chatbot-responsive-width right-0 top-[40px]' 
+          ? 'chatbot-responsive-width right-0 top-0 lg:top-[40px]' 
           : 'bottom-4 right-4'
         }
       `}
     >
       {isOpen ? (
-        <div className="flex h-full w-full flex-col bg-white shadow-lg">
+        <div className={`flex w-full flex-col h-[100dvh] bg-white sm:h-[calc(100vh-40px)] md:rounded-lg md:shadow-lg ${keyboardVisible ? 'overflow-hidden' : ''}`}>
           <ChatHeader 
             onClose={() => handleSetIsOpen(false)}
             className="flex-none border-b"
@@ -106,7 +126,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
             showHistory={config.showHistory ?? true}
           />
           
-          <div className="flex-1 overflow-y-auto bg-gray-50 max-h-[calc(100vh-95px)] max-h-[calc(100svh-95px)]">
+          <div className={`flex-1 overflow-y-auto bg-white max-h-[calc(100vh-95px)] max-h-[calc(100svh-95px)]`}>
             {isMobile && isGeneratingContent ? (
               <ChatLoadingAnimation isLoading={true} />
             ) : (
@@ -139,7 +159,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
           <img 
             src="/images/AI.svg" 
             alt="Chatbot"
-            className="h-6 w-auto object-contain"
+            className="min-h-6 min-w-6"
           />
         </button>
       )}
