@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Bell, Search, ChevronDown } from 'lucide-react'
-import Link from 'next/link'
+// import Link from 'next/link'
 import { signOut } from '@/app/(main)/agency/(auth)/actions'
 
 import {
@@ -72,11 +72,11 @@ const HeaderAuthControls = ({ user }: { user: User }) => {
           >
             Sign out
           </DropdownMenuItem>
-          <DropdownMenuItem className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100'>
+          {/* <DropdownMenuItem className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100'>
             <Link href={'/profile'} className='flex w-max items-center gap-2'>
               Profile
             </Link>
-          </DropdownMenuItem>
+          </DropdownMenuItem> */}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
