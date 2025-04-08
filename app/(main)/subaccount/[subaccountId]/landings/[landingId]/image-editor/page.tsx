@@ -27,16 +27,15 @@ interface CustomIText extends fabric.IText {
 }
 
 interface CanvasState {
-  objects: TextObjectData[];
-  backgroundImage?: fabric.Image;
+  objects: TextObjectData[]
+  backgroundImage?: fabric.Image
 }
 
 interface ImageDimensions {
-  original: { width: number; height: number };
-  scaled: { width: number; height: number };
-  scale: number;
+  original: { width: number; height: number }
+  scaled: { width: number; height: number }
+  scale: number
 }
-
 
 const ImageEditor = () => {
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -56,20 +55,21 @@ const ImageEditor = () => {
   const [isAIBrushMode, setIsAIBrushMode] = useState(false)
   const [isAIReplaceMode, setIsAIReplaceMode] = useState(false)
   const [replaceText, setReplaceText] = useState('')
-  const [originalImageUrl, setOriginalImageUrl] = useState<string>('');
-  const [modifiedImage, setModifiedImage] = useState<string | null>(null);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [isCanvasLoading, setIsCanvasLoading] = useState(false);
+  const [originalImageUrl, setOriginalImageUrl] = useState<string>('')
+  const [modifiedImage, setModifiedImage] = useState<string | null>(null)
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [isCanvasLoading, setIsCanvasLoading] = useState(false)
   const maskCanvasRef = useRef<HTMLCanvasElement>(null)
-  const [isSaving, setIsSaving] = useState(false);
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const { toast } = useToast();
+  const [isSaving, setIsSaving] = useState(false)
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const { toast } = useToast()
   const imageUrl = searchParams.get('imageUrl')
-  const [imageDimensions, setImageDimensions] = useState<ImageDimensions | null>(null);
-  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-  const [imageName, setImageName] = useState('');
-  const [imageAltText, setImageAltText] = useState('');
+  const [imageDimensions, setImageDimensions] =
+    useState<ImageDimensions | null>(null)
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false)
+  const [imageName, setImageName] = useState('')
+  const [imageAltText, setImageAltText] = useState('')
 
   const sidebarOptions = [
     {
@@ -99,7 +99,8 @@ const ImageEditor = () => {
     }
   ]
 
-  const { replaceTextInImage, removeObjectFromImage, handleUploadImage } = useImageAssets()
+  const { replaceTextInImage, removeObjectFromImage, handleUploadImage } =
+    useImageAssets()
 
   const calculateAspectRatioFit = (
     srcWidth: number,
@@ -107,14 +108,13 @@ const ImageEditor = () => {
     maxWidth: number,
     maxHeight: number
   ) => {
-    const ratio = Math.min(maxWidth / srcWidth, maxHeight / srcHeight);
+    const ratio = Math.min(maxWidth / srcWidth, maxHeight / srcHeight)
     return {
       width: srcWidth * ratio,
       height: srcHeight * ratio,
       scale: ratio
-    };
-  };
-  
+    }
+  }
 
   // When setting activeObject, use type assertion
   const setListStyle = (style: 'bullet' | 'number') => {
@@ -147,119 +147,124 @@ const ImageEditor = () => {
   }
 
   useEffect(() => {
-    if (!canvasRef.current || !imageUrl) return;
-  
+    if (!canvasRef.current || !imageUrl) return
+
     const initCanvas = async () => {
       try {
         if (canvas) {
-          canvas.dispose();
-          setCanvas(null);
+          canvas.dispose()
+          setCanvas(null)
         }
-  
+
         // Get original image dimensions
-        const dimensions = await getImageDimensions(imageUrl);
-        
+        const dimensions = await getImageDimensions(imageUrl)
+
         // Calculate maximum available space (accounting for padding and sidebar)
-        const maxWidth = window.innerWidth - 160; // 120px sidebar + 40px padding
-        const maxHeight = window.innerHeight - 120; // navbar + padding
-        
+        const maxWidth = window.innerWidth - 160 // 120px sidebar + 40px padding
+        const maxHeight = window.innerHeight - 120 // navbar + padding
+
         // Calculate scaled dimensions while maintaining aspect ratio
         const { width, height, scale } = calculateAspectRatioFit(
           dimensions.width,
           dimensions.height,
           maxWidth,
           maxHeight
-        );
-  
+        )
+
         // Store both original and scaled dimensions
         setImageDimensions({
           original: dimensions,
           scaled: { width, height },
           scale
-        });
-  
+        })
+
         // Initialize main canvas with scaled dimensions
         const newCanvas = new fabric.Canvas(canvasRef.current!, {
           width,
           height,
           backgroundColor: 'transparent'
-        });
-  
-             const img = new window.Image() as HTMLImageElement;
-      img.crossOrigin = 'anonymous';
-      img.src = imageUrl;
-  
-      img.onload = () => {
-        const fabricImage = new fabric.Image(img, {
-          scaleX: scale,
-          scaleY: scale,
-          left: 0,
-          top: 0,
-          selectable: false,
-          evented: false
-        });
-  
-        newCanvas.set('backgroundImage', fabricImage);
-        newCanvas.renderAll();
-        setBackgroundImage(fabricImage);
-        setOriginalImageUrl(imageUrl);
-        saveCanvasState();
-      };
-  
-        setCanvas(newCanvas);
-        setIsCanvasLoading(false);
+        })
+
+        const img = new window.Image() as HTMLImageElement
+        img.crossOrigin = 'anonymous'
+        img.src = imageUrl
+
+        img.onload = () => {
+          const fabricImage = new fabric.Image(img, {
+            scaleX: scale,
+            scaleY: scale,
+            left: 0,
+            top: 0,
+            selectable: false,
+            evented: false
+          })
+
+          newCanvas.set('backgroundImage', fabricImage)
+          newCanvas.renderAll()
+          setBackgroundImage(fabricImage)
+          setOriginalImageUrl(imageUrl)
+          saveCanvasState()
+        }
+
+        setCanvas(newCanvas)
+        setIsCanvasLoading(false)
       } catch (error) {
-        console.error('Error initializing canvas:', error);
-        setIsCanvasLoading(false);
+        console.error('Error initializing canvas:', error)
+        setIsCanvasLoading(false)
       }
-    };
-  
-    setIsCanvasLoading(true);
-    initCanvas();
-  
+    }
+
+    setIsCanvasLoading(true)
+    initCanvas()
+
     return () => {
       if (canvas) {
-        canvas.dispose();
-        setCanvas(null);
+        canvas.dispose()
+        setCanvas(null)
       }
-    };
-  }, [imageUrl]);
-
+    }
+  }, [imageUrl])
 
   const setupMaskCanvas = () => {
-    if (!maskCanvasRef.current || !canvas || !backgroundImage || !imageDimensions) return;
-  
+    if (
+      !maskCanvasRef.current ||
+      !canvas ||
+      !backgroundImage ||
+      !imageDimensions
+    )
+      return
+
     if (maskCanvas) {
-      maskCanvas.dispose();
-      setMaskCanvas(null);
+      maskCanvas.dispose()
+      setMaskCanvas(null)
     }
-  
+
     // Create mask canvas with original dimensions for accuracy
     const newMaskCanvas = new fabric.Canvas(maskCanvasRef.current, {
       width: imageDimensions.original.width,
       height: imageDimensions.original.height,
       isDrawingMode: true,
       backgroundColor: 'black'
-    });
-  
+    })
+
     // Setup brushes with proper scaling
-    const scaledBrushSize = brushSize / imageDimensions.scale;
-  
-    const maskBrush = new fabric.PencilBrush(newMaskCanvas);
-    maskBrush.color = 'white';
-    maskBrush.width = scaledBrushSize;
-    newMaskCanvas.freeDrawingBrush = maskBrush;
-  
+    const scaledBrushSize = brushSize / imageDimensions.scale
+
+    const maskBrush = new fabric.PencilBrush(newMaskCanvas)
+    maskBrush.color = 'white'
+    maskBrush.width = scaledBrushSize
+    newMaskCanvas.freeDrawingBrush = maskBrush
+
     // Setup main canvas brush
-    canvas.isDrawingMode = true;
-    const mainBrush = new fabric.PencilBrush(canvas);
-    mainBrush.color = '#D1050F80';
-    mainBrush.width = brushSize;
-    canvas.freeDrawingBrush = mainBrush;
-  
+    canvas.isDrawingMode = true
+    const mainBrush = new fabric.PencilBrush(canvas)
+    mainBrush.color = '#D1050F80'
+    mainBrush.width = brushSize
+    canvas.freeDrawingBrush = mainBrush
+
     // Sync strokes between canvases with proper scaling
     canvas.on('path:created', e => {
-      const path = e.path as fabric.Path;
+      const path = e.path as fabric.Path
       if (path && newMaskCanvas) {
         const maskPath = new fabric.Path(path.path, {
           stroke: 'white',
@@ -271,26 +276,26 @@ const ImageEditor = () => {
           scaleY: path.scaleY! / imageDimensions.scale,
           selectable: false,
           evented: false
-        });
-  
-        newMaskCanvas.add(maskPath);
-        newMaskCanvas.renderAll();
+        })
+
+        newMaskCanvas.add(maskPath)
+        newMaskCanvas.renderAll()
       }
-    });
-  
-    setMaskCanvas(newMaskCanvas);
-  };
-  
+    })
+
+    setMaskCanvas(newMaskCanvas)
+  }
+
   const saveCanvasState = () => {
-    if (!canvas) return;
-    const objects = canvas.getObjects();
+    if (!canvas) return
+    const objects = canvas.getObjects()
     const state: CanvasState = {
       objects: objects.map(obj => obj.toJSON()),
       backgroundImage: canvas.backgroundImage as fabric.Image
-    };
-    setUndoStack(prev => [...prev, JSON.stringify(state)]);
-    setRedoStack([]);
-  };
+    }
+    setUndoStack(prev => [...prev, JSON.stringify(state)])
+    setRedoStack([])
+  }
 
   // const handleUndo = () => {
   //   if (!canvas || undoStack.length === 0) return
@@ -330,137 +335,139 @@ const ImageEditor = () => {
   //   canvas.renderAll()
   // }
 
-
-
-  
   const handleUndo = () => {
-  if (!canvas || undoStack.length === 0) return;
+    if (!canvas || undoStack.length === 0) return
 
-  try {
-    // Save current state for redo
-    const currentObjects = canvas.getObjects();
-    const currentState = {
-      objects: currentObjects.map(obj => obj.toJSON()),
-      backgroundImage: canvas.backgroundImage ? {
-        src: (canvas.backgroundImage as fabric.Image).getSrc(),
-        ...canvas.backgroundImage.toObject()
-      } : null
-    };
-    setRedoStack(prev => [...prev, JSON.stringify(currentState)]);
-
-    // Load previous state
-    const previousState = JSON.parse(undoStack[undoStack.length - 1]);
-    setUndoStack(prev => prev.slice(0, -1));
-
-    // Clear canvas and reload objects
-    canvas.remove(...canvas.getObjects());
-
-    if (previousState.backgroundImage && previousState.backgroundImage.src) {
-      const imgElement = document.createElement('img');
-      imgElement.crossOrigin = 'anonymous';
-      imgElement.src = previousState.backgroundImage.src;
-
-      imgElement.onload = () => {
-        const fabricImage = new fabric.Image(imgElement, {
-          ...previousState.backgroundImage,
-          selectable: false,
-          evented: false
-        });
-
-        canvas.set('backgroundImage', fabricImage);
-        setBackgroundImage(fabricImage);
-
-        // Restore text objects if they exist
-        if (previousState.objects && Array.isArray(previousState.objects)) {
-          previousState.objects.forEach((objData: TextObjectData) => {
-            if (objData.type === 'i-text' && objData.text) {
-              const text = new fabric.IText(objData.text, {
-                left: objData.left as number,
-                top: objData.top as number,
-                fontSize: objData.fontSize as number,
-                fontFamily: objData.fontFamily as string,
-                fill: objData.fill as string,
-                textAlign: objData.textAlign as string,
-                originX: objData.originX as 'center' | 'left' | 'right',
-                originY: objData.originY as 'center' | 'top' | 'bottom'
-              });
-              canvas.add(text);
+    try {
+      // Save current state for redo
+      const currentObjects = canvas.getObjects()
+      const currentState = {
+        objects: currentObjects.map(obj => obj.toJSON()),
+        backgroundImage: canvas.backgroundImage
+          ? {
+              src: (canvas.backgroundImage as fabric.Image).getSrc(),
+              ...canvas.backgroundImage.toObject()
             }
-          });
-        }
+          : null
+      }
+      setRedoStack(prev => [...prev, JSON.stringify(currentState)])
 
-        canvas.renderAll();
-        
-        // Update modified image data
-        const modifiedImageData = canvas.toDataURL({
-          format: 'png',
-          quality: 1,
-          multiplier: 1
-        });
-        setModifiedImage(modifiedImageData);
-      };
+      // Load previous state
+      const previousState = JSON.parse(undoStack[undoStack.length - 1])
+      setUndoStack(prev => prev.slice(0, -1))
+
+      // Clear canvas and reload objects
+      canvas.remove(...canvas.getObjects())
+
+      if (previousState.backgroundImage && previousState.backgroundImage.src) {
+        const imgElement = document.createElement('img')
+        imgElement.crossOrigin = 'anonymous'
+        imgElement.src = previousState.backgroundImage.src
+
+        imgElement.onload = () => {
+          const fabricImage = new fabric.Image(imgElement, {
+            ...previousState.backgroundImage,
+            selectable: false,
+            evented: false
+          })
+
+          canvas.set('backgroundImage', fabricImage)
+          setBackgroundImage(fabricImage)
+
+          // Restore text objects if they exist
+          if (previousState.objects && Array.isArray(previousState.objects)) {
+            previousState.objects.forEach((objData: TextObjectData) => {
+              if (objData.type === 'i-text' && objData.text) {
+                const text = new fabric.IText(objData.text, {
+                  left: objData.left as number,
+                  top: objData.top as number,
+                  fontSize: objData.fontSize as number,
+                  fontFamily: objData.fontFamily as string,
+                  fill: objData.fill as string,
+                  textAlign: objData.textAlign as string,
+                  originX: objData.originX as 'center' | 'left' | 'right',
+                  originY: objData.originY as 'center' | 'top' | 'bottom'
+                })
+                canvas.add(text)
+              }
+            })
+          }
+
+          canvas.renderAll()
+
+          // Update modified image data
+          const modifiedImageData = canvas.toDataURL({
+            format: 'png',
+            quality: 1,
+            multiplier: 1
+          })
+          setModifiedImage(modifiedImageData)
+        }
+      }
+    } catch (error) {
+      console.error('Error during undo:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to undo changes',
+        variant: 'destructive'
+      })
     }
-  } catch (error) {
-    console.error('Error during undo:', error);
-    toast({
-      title: 'Error',
-      description: 'Failed to undo changes',
-      variant: 'destructive'
-    });
   }
-  };
 
   const saveCanvasStateForUndo = () => {
-    if (!canvas) return;
+    if (!canvas) return
 
     try {
       const currentState = {
         objects: canvas.getObjects().map(obj => obj.toJSON()),
         backgroundImage: {
-          src: (canvas.backgroundImage as fabric.Image)?.getSrc() || originalImageUrl,
+          src:
+            (canvas.backgroundImage as fabric.Image)?.getSrc() ||
+            originalImageUrl,
           scaleX: (canvas.backgroundImage as fabric.Image)?.scaleX || 1,
           scaleY: (canvas.backgroundImage as fabric.Image)?.scaleY || 1,
           left: (canvas.backgroundImage as fabric.Image)?.left || 0,
           top: (canvas.backgroundImage as fabric.Image)?.top || 0,
           ...canvas.backgroundImage?.toObject()
         }
-      };
-      
-      setUndoStack(prev => [...prev, JSON.stringify(currentState)]);
-      setRedoStack([]); // Clear redo stack when new action is performed
-    } catch (error) {
-      console.error('Error saving canvas state:', error);
-    }
-  };
+      }
 
+      setUndoStack(prev => [...prev, JSON.stringify(currentState)])
+      setRedoStack([]) // Clear redo stack when new action is performed
+    } catch (error) {
+      console.error('Error saving canvas state:', error)
+    }
+  }
 
   const handleRedo = () => {
-    if (!canvas || redoStack.length === 0) return;
-  
+    if (!canvas || redoStack.length === 0) return
+
     try {
       // Save current state for undo
       const currentState = {
         objects: canvas.getObjects().map(obj => obj.toJSON()),
-        backgroundImage: canvas.backgroundImage ? {
-          src: (canvas.backgroundImage as fabric.Image).getSrc(),
-          ...canvas.backgroundImage.toObject()
-        } : null
-      };
-      setUndoStack(prev => [...prev, JSON.stringify(currentState)]);
-  
+        backgroundImage: canvas.backgroundImage
+          ? {
+              src: (canvas.backgroundImage as fabric.Image).getSrc(),
+              ...canvas.backgroundImage.toObject()
+            }
+          : null
+      }
+      setUndoStack(prev => [...prev, JSON.stringify(currentState)])
+
       // Get next state from redo stack
-      const nextState = JSON.parse(redoStack[redoStack.length - 1]);
-      setRedoStack(prev => prev.slice(0, -1));
-  
+      const nextState = JSON.parse(redoStack[redoStack.length - 1])
+      setRedoStack(prev => prev.slice(0, -1))
+
       // Clear canvas
-      canvas.remove(...canvas.getObjects());
-  
+      canvas.remove(...canvas.getObjects())
+
       // Restore background image if it exists in next state
       if (nextState.backgroundImage && nextState.backgroundImage.src) {
-        const imgElement = document.createElement('img');
-        imgElement.crossOrigin = 'anonymous';
-        imgElement.src = nextState.backgroundImage.src;
-  
+        const imgElement = document.createElement('img')
+        imgElement.crossOrigin = 'anonymous'
+        imgElement.src = nextState.backgroundImage.src
+
         imgElement.onload = () => {
           const fabricImage = new fabric.Image(imgElement, {
             scaleX: nextState.backgroundImage.scaleX,
@@ -469,25 +476,25 @@ const ImageEditor = () => {
             top: nextState.backgroundImage.top,
             selectable: false,
             evented: false
-          });
-  
-          canvas.set('backgroundImage', fabricImage);
-          setBackgroundImage(fabricImage);
-          setModifiedImage(nextState.backgroundImage.src);
-  
+          })
+
+          canvas.set('backgroundImage', fabricImage)
+          setBackgroundImage(fabricImage)
+          setModifiedImage(nextState.backgroundImage.src)
+
           // Add text objects after background is set
-          restoreTextObjects();
-        };
+          restoreTextObjects()
+        }
       } else {
         // If no background image in next state, use current background
         if (backgroundImage) {
-          canvas.set('backgroundImage', backgroundImage);
+          canvas.set('backgroundImage', backgroundImage)
         }
-        restoreTextObjects();
+        restoreTextObjects()
       }
-  
+
       function restoreTextObjects() {
-  if (!canvas) return;
+        if (!canvas) return
 
         // Restore text objects if they exist
         if (nextState.objects && Array.isArray(nextState.objects)) {
@@ -502,24 +509,22 @@ const ImageEditor = () => {
                 textAlign: objData.textAlign as string,
                 originX: objData.originX as 'center' | 'left' | 'right',
                 originY: objData.originY as 'center' | 'top' | 'bottom'
-              });
-              canvas.add(text);
+              })
+              canvas.add(text)
             }
-          });
+          })
         }
-        canvas.renderAll();
+        canvas.renderAll()
       }
-  
     } catch (error) {
-      console.error('Error during redo:', error);
+      console.error('Error during redo:', error)
       toast({
         title: 'Error',
         description: 'Failed to redo changes',
         variant: 'destructive'
-      });
+      })
     }
-  };
-
+  }
 
   // const handleRedo = () => {
   //   if (!canvas || redoStack.length === 0) return
@@ -562,32 +567,30 @@ const ImageEditor = () => {
   const cleanupPreviousOption = () => {
     // Clear AI brush mode
     if (isAIBrushMode) {
-      setIsAIBrushMode(false);
+      setIsAIBrushMode(false)
       if (canvas) {
-        canvas.isDrawingMode = false;
-        canvas.renderAll();
+        canvas.isDrawingMode = false
+        canvas.renderAll()
       }
     }
-  
+
     // Clear AI replace mode
     if (isAIReplaceMode) {
-      setIsAIReplaceMode(false);
+      setIsAIReplaceMode(false)
     }
-  
+
     // Clear crop mode
     if (isCropMode) {
-      setIsCropMode(false);
+      setIsCropMode(false)
     }
-  
+
     // Reset canvas cursor
     if (canvas) {
-      canvas.defaultCursor = 'default';
-      canvas.hoverCursor = 'move';
-      canvas.renderAll();
+      canvas.defaultCursor = 'default'
+      canvas.hoverCursor = 'move'
+      canvas.renderAll()
     }
-  };
-
- 
+  }
 
   useEffect(() => {
     if (!canvas) return
@@ -614,8 +617,8 @@ const ImageEditor = () => {
 
   const handleAddText = () => {
     if (!canvas) return
-    cleanupPreviousOption();
-    saveCanvasStateForUndo();
+    cleanupPreviousOption()
+    saveCanvasStateForUndo()
     const text = new fabric.IText('Your Text', {
       left: canvas.width! / 2,
       top: canvas.height! / 2,
@@ -633,163 +636,168 @@ const ImageEditor = () => {
     saveCanvasState() // Save state after adding text
   }
 
-// Utility function for URL to base64 conversion
-const urlToBase64 = async (url: string): Promise<string> => {
-  const response = await fetch(url);
-  const blob = await response.blob();
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
-};
+  // Utility function for URL to base64 conversion
+  const urlToBase64 = async (url: string): Promise<string> => {
+    const response = await fetch(url)
+    const blob = await response.blob()
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onloadend = () => resolve(reader.result as string)
+      reader.onerror = reject
+      reader.readAsDataURL(blob)
+    })
+  }
 
-const handleSaveAndReturn = async () => {
-  try {
-    setIsSaving(true);
+  const handleSaveAndReturn = async () => {
+    try {
+      setIsSaving(true)
 
-    const folderName = searchParams.get('folderName');
-    const agencyUserId = searchParams.get('agencyUserId');
+      const folderName = searchParams.get('folderName')
+      const agencyUserId = searchParams.get('agencyUserId')
 
-    if (!folderName || !agencyUserId || !canvas) {
-      toast({
-        title: 'Error',
-        description: 'Missing required parameters',
-        variant: 'destructive'
-      });
-      return;
-    }
-
-    let finalImageData: string;
-
-    if (modifiedImage) {
-      // For modified image (from AI operations) with potential text overlays
-      const tempCanvas = document.createElement('canvas');
-      tempCanvas.width = canvas.width!;
-      tempCanvas.height = canvas.height!;
-      const ctx = tempCanvas.getContext('2d')!;
-
-      // Draw modified background
-      const img = document.createElement('img');
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-        img.src = modifiedImage;
-      });
-      ctx.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height);
-
-      // Add text overlays if any exist
-      const objects = canvas.getObjects();
-      if (objects.length > 0) {
-        const objCanvas = new fabric.Canvas(document.createElement('canvas'), {
-          width: canvas.width,
-          height: canvas.height
-        });
-        
-        for (const obj of objects) {
-          const clonedObj = await obj.clone();
-          objCanvas.add(clonedObj);
-        }
-        
-        const objDataUrl = objCanvas.toDataURL();
-        const objImg = document.createElement('img');
-        await new Promise((resolve, reject) => {
-          objImg.onload = resolve;
-          objImg.onerror = reject;
-          objImg.src = objDataUrl;
-        });
-        ctx.drawImage(objImg, 0, 0);
-        
-        objCanvas.dispose();
+      if (!folderName || !agencyUserId || !canvas) {
+        toast({
+          title: 'Error',
+          description: 'Missing required parameters',
+          variant: 'destructive'
+        })
+        return
       }
 
-      finalImageData = tempCanvas.toDataURL('image/png');
-    } else {
-      // For original image with text overlays
-      const bgImage = canvas.backgroundImage as fabric.Image;
-      if (bgImage) {
-        // Convert background image URL to base64
-        const base64Background = await urlToBase64(bgImage.getSrc());
-        
-        // Create new canvas with base64 image
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = canvas.width!;
-        tempCanvas.height = canvas.height!;
-        const ctx = tempCanvas.getContext('2d')!;
+      let finalImageData: string
 
-        // Draw background
-        const img = document.createElement('img');
+      if (modifiedImage) {
+        // For modified image (from AI operations) with potential text overlays
+        const tempCanvas = document.createElement('canvas')
+        tempCanvas.width = canvas.width!
+        tempCanvas.height = canvas.height!
+        const ctx = tempCanvas.getContext('2d')!
+
+        // Draw modified background
+        const img = document.createElement('img')
         await new Promise((resolve, reject) => {
-          img.onload = resolve;
-          img.onerror = reject;
-          img.src = base64Background;
-        });
-        ctx.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height);
+          img.onload = resolve
+          img.onerror = reject
+          img.src = modifiedImage
+        })
+        ctx.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height)
 
         // Add text overlays if any exist
-        const objects = canvas.getObjects();
+        const objects = canvas.getObjects()
         if (objects.length > 0) {
-          const objCanvas = new fabric.Canvas(document.createElement('canvas'), {
-            width: canvas.width,
-            height: canvas.height
-          });
-          
+          const objCanvas = new fabric.Canvas(
+            document.createElement('canvas'),
+            {
+              width: canvas.width,
+              height: canvas.height
+            }
+          )
+
           for (const obj of objects) {
-            const clonedObj = await obj.clone();
-            objCanvas.add(clonedObj);
+            const clonedObj = await obj.clone()
+            objCanvas.add(clonedObj)
           }
-          
-          const objDataUrl = objCanvas.toDataURL();
-          const objImg = document.createElement('img');
+
+          const objDataUrl = objCanvas.toDataURL()
+          const objImg = document.createElement('img')
           await new Promise((resolve, reject) => {
-            objImg.onload = resolve;
-            objImg.onerror = reject;
-            objImg.src = objDataUrl;
-          });
-          ctx.drawImage(objImg, 0, 0);
-          
-          objCanvas.dispose();
+            objImg.onload = resolve
+            objImg.onerror = reject
+            objImg.src = objDataUrl
+          })
+          ctx.drawImage(objImg, 0, 0)
+
+          objCanvas.dispose()
         }
 
-        finalImageData = tempCanvas.toDataURL('image/png');
+        finalImageData = tempCanvas.toDataURL('image/png')
       } else {
-        throw new Error('No background image available');
+        // For original image with text overlays
+        const bgImage = canvas.backgroundImage as fabric.Image
+        if (bgImage) {
+          // Convert background image URL to base64
+          const base64Background = await urlToBase64(bgImage.getSrc())
+
+          // Create new canvas with base64 image
+          const tempCanvas = document.createElement('canvas')
+          tempCanvas.width = canvas.width!
+          tempCanvas.height = canvas.height!
+          const ctx = tempCanvas.getContext('2d')!
+
+          // Draw background
+          const img = document.createElement('img')
+          await new Promise((resolve, reject) => {
+            img.onload = resolve
+            img.onerror = reject
+            img.src = base64Background
+          })
+          ctx.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height)
+
+          // Add text overlays if any exist
+          const objects = canvas.getObjects()
+          if (objects.length > 0) {
+            const objCanvas = new fabric.Canvas(
+              document.createElement('canvas'),
+              {
+                width: canvas.width,
+                height: canvas.height
+              }
+            )
+
+            for (const obj of objects) {
+              const clonedObj = await obj.clone()
+              objCanvas.add(clonedObj)
+            }
+
+            const objDataUrl = objCanvas.toDataURL()
+            const objImg = document.createElement('img')
+            await new Promise((resolve, reject) => {
+              objImg.onload = resolve
+              objImg.onerror = reject
+              objImg.src = objDataUrl
+            })
+            ctx.drawImage(objImg, 0, 0)
+
+            objCanvas.dispose()
+          }
+
+          finalImageData = tempCanvas.toDataURL('image/png')
+        } else {
+          throw new Error('No background image available')
+        }
       }
-    }
 
-    setModifiedImage(finalImageData);
+      setModifiedImage(finalImageData)
 
-    const response = await handleUploadImage(
-      folderName,
-      finalImageData,
-      agencyUserId,
-      {
-        image_name: imageName,
-        alt_text: imageAltText
+      const response = await handleUploadImage(
+        folderName,
+        finalImageData,
+        agencyUserId,
+        {
+          image_name: imageName,
+          alt_text: imageAltText
+        }
+      )
+
+      if (response) {
+        toast({
+          title: 'Success',
+          description: 'Image saved successfully',
+          duration: 3000
+        })
+        router.back()
       }
-    );
-
-    if (response) {
+    } catch (error) {
+      console.error('Error saving:', error)
       toast({
-        title: 'Success',
-        description: 'Image saved successfully',
-        duration: 3000
-      });
-      router.back();
+        title: 'Error',
+        description: 'Failed to save image',
+        variant: 'destructive'
+      })
+    } finally {
+      setIsSaving(false)
     }
-
-  } catch (error) {
-    console.error('Error saving:', error);
-    toast({
-      title: 'Error',
-      description: 'Failed to save image',
-      variant: 'destructive'
-    });
-  } finally {
-    setIsSaving(false);
   }
-};
 
   const handleFontChange = (font: string) => {
     if (!canvas) return
@@ -932,38 +940,37 @@ const handleSaveAndReturn = async () => {
     }
   }
 
-
   const applyCrop = () => {
-    if (!canvas || !backgroundImage) return;
-  
+    if (!canvas || !backgroundImage) return
+
     const objects = canvas
       .getObjects()
-      .filter(obj => (obj as CropRect).data?.type !== 'cropRect');
-    const bg = canvas.backgroundImage as fabric.Image;
+      .filter(obj => (obj as CropRect).data?.type !== 'cropRect')
+    const bg = canvas.backgroundImage as fabric.Image
     const cropRect = canvas
       .getObjects()
-      .find(obj => (obj as CropRect).data?.type === 'cropRect') as fabric.Rect;
-  
-    if (!bg || !cropRect) return;
-  
-    const imgElement = bg.getElement() as HTMLImageElement;
-    const tempCanvas = document.createElement('canvas');
-    const ctx = tempCanvas.getContext('2d');
-    if (!ctx) return;
-  
+      .find(obj => (obj as CropRect).data?.type === 'cropRect') as fabric.Rect
+
+    if (!bg || !cropRect) return
+
+    const imgElement = bg.getElement() as HTMLImageElement
+    const tempCanvas = document.createElement('canvas')
+    const ctx = tempCanvas.getContext('2d')
+    if (!ctx) return
+
     // Calculate crop dimensions in original image coordinates
-    const scaleX = imgElement.naturalWidth / (bg.width! * (bg.scaleX || 1));
-    const scaleY = imgElement.naturalHeight / (bg.height! * (bg.scaleY || 1));
-  
-    const cropX = (cropRect.left! - (bg.left || 0)) * scaleX;
-    const cropY = (cropRect.top! - (bg.top || 0)) * scaleY;
-    const cropWidth = cropRect.width! * cropRect.scaleX! * scaleX;
-    const cropHeight = cropRect.height! * cropRect.scaleY! * scaleY;
-  
+    const scaleX = imgElement.naturalWidth / (bg.width! * (bg.scaleX || 1))
+    const scaleY = imgElement.naturalHeight / (bg.height! * (bg.scaleY || 1))
+
+    const cropX = (cropRect.left! - (bg.left || 0)) * scaleX
+    const cropY = (cropRect.top! - (bg.top || 0)) * scaleY
+    const cropWidth = cropRect.width! * cropRect.scaleX! * scaleX
+    const cropHeight = cropRect.height! * cropRect.scaleY! * scaleY
+
     // Set temp canvas to cropped dimensions
-    tempCanvas.width = cropWidth;
-    tempCanvas.height = cropHeight;
-  
+    tempCanvas.width = cropWidth
+    tempCanvas.height = cropHeight
+
     try {
       // Draw cropped portion
       ctx.drawImage(
@@ -976,34 +983,33 @@ const handleSaveAndReturn = async () => {
         0,
         cropWidth,
         cropHeight
-      );
-  
+      )
+
       // Get cropped data URL
-      const croppedDataUrl = tempCanvas.toDataURL('image/png');
-      
+      const croppedDataUrl = tempCanvas.toDataURL('image/png')
+
       // Create new image with cropped dimensions
-      const croppedImg = document.createElement('img');
-      croppedImg.crossOrigin = "anonymous";
-      croppedImg.src = croppedDataUrl;
+      const croppedImg = document.createElement('img')
+      croppedImg.crossOrigin = 'anonymous'
+      croppedImg.src = croppedDataUrl
 
       croppedImg.onload = () => {
         // Calculate new dimensions that maintain aspect ratio and fit the screen
-        const maxWidth = window.innerWidth - 160; // 120px sidebar + 40px padding
-        const maxHeight = window.innerHeight - 120; // navbar + padding
-        
-        const { width: scaledWidth, height: scaledHeight, scale } = calculateAspectRatioFit(
-          cropWidth,
-          cropHeight,
-          maxWidth,
-          maxHeight
-        );
-    
+        const maxWidth = window.innerWidth - 160 // 120px sidebar + 40px padding
+        const maxHeight = window.innerHeight - 120 // navbar + padding
+
+        const {
+          width: scaledWidth,
+          height: scaledHeight,
+          scale
+        } = calculateAspectRatioFit(cropWidth, cropHeight, maxWidth, maxHeight)
+
         // Update canvas dimensions with scaled values
         canvas.setDimensions({
           width: scaledWidth,
           height: scaledHeight
-        });
-    
+        })
+
         // Create new background image
         const newBg = new fabric.Image(croppedImg, {
           selectable: false,
@@ -1012,12 +1018,12 @@ const handleSaveAndReturn = async () => {
           top: 0,
           scaleX: scale,
           scaleY: scale
-        });
-    
+        })
+
         // Clear and set new background
-        canvas.clear();
-        canvas.set('backgroundImage', newBg);
-    
+        canvas.clear()
+        canvas.set('backgroundImage', newBg)
+
         // Re-add objects with adjusted positions and scaling
         objects.forEach(obj => {
           obj.set({
@@ -1025,46 +1031,42 @@ const handleSaveAndReturn = async () => {
             top: (obj.top! - cropRect.top!) * (scale / cropRect.scaleY!),
             selectable: true,
             evented: true
-          });
-          canvas.add(obj);
-        });
-    
-        canvas.renderAll();
-        setBackgroundImage(newBg);
+          })
+          canvas.add(obj)
+        })
+
+        canvas.renderAll()
+        setBackgroundImage(newBg)
         setImageDimensions({
           original: { width: cropWidth, height: cropHeight },
           scaled: { width: scaledWidth, height: scaledHeight },
           scale
-        });
-    
+        })
+
         // Exit crop mode
-        setIsCropMode(false);
-        setActiveOption(null);
-        saveCanvasState();
-        setModifiedImage(croppedDataUrl);
-      };
+        setIsCropMode(false)
+        setActiveOption(null)
+        saveCanvasState()
+        setModifiedImage(croppedDataUrl)
+      }
 
-
-  
-      croppedImg.onerror = (error) => {
-        console.error('Error loading cropped image:', error);
+      croppedImg.onerror = error => {
+        console.error('Error loading cropped image:', error)
         toast({
           title: 'Error',
           description: 'Failed to crop image. Please try again.',
           variant: 'destructive'
-        });
-      };
+        })
+      }
     } catch (error) {
-      console.error('Error during crop:', error);
+      console.error('Error during crop:', error)
       toast({
         title: 'Error',
         description: 'Failed to crop image. Please try again.',
         variant: 'destructive'
-      });
+      })
     }
-  };
-
-  
+  }
 
   const cancelCrop = () => {
     if (!canvas) return
@@ -1090,107 +1092,107 @@ const handleSaveAndReturn = async () => {
     canvas.renderAll()
   }
 
-  const resizeBase64Image = (base64Str: string, targetWidth: number, targetHeight: number): Promise<string> => {
+  const resizeBase64Image = (
+    base64Str: string,
+    targetWidth: number,
+    targetHeight: number
+  ): Promise<string> => {
     return new Promise((resolve, reject) => {
-      const img = new window.Image();
-      img.crossOrigin = 'anonymous';
-      img.src = base64Str;
-      
+      const img = new window.Image()
+      img.crossOrigin = 'anonymous'
+      img.src = base64Str
+
       img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = targetWidth;
-        canvas.height = targetHeight;
-        
-        const ctx = canvas.getContext('2d');
+        const canvas = document.createElement('canvas')
+        canvas.width = targetWidth
+        canvas.height = targetHeight
+
+        const ctx = canvas.getContext('2d')
         if (!ctx) {
-          reject(new Error('Failed to get canvas context'));
-          return;
+          reject(new Error('Failed to get canvas context'))
+          return
         }
-  
+
         // Clear canvas with black background
-        ctx.fillStyle = 'black';
-        ctx.fillRect(0, 0, targetWidth, targetHeight);
-        
+        ctx.fillStyle = 'black'
+        ctx.fillRect(0, 0, targetWidth, targetHeight)
+
         // Draw image maintaining aspect ratio
-        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-        
-        resolve(canvas.toDataURL('image/png', 1.0));
-      };
-      
-      img.onerror = () => reject(new Error('Failed to load image'));
-    });
-  };
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight)
+
+        resolve(canvas.toDataURL('image/png', 1.0))
+      }
+
+      img.onerror = () => reject(new Error('Failed to load image'))
+    })
+  }
 
   const applyAIBrush = async () => {
-    if (!canvas || !maskCanvas || !backgroundImage) return;
-  
+    if (!canvas || !maskCanvas || !backgroundImage) return
+
     try {
-      const folderName = searchParams.get('folderName');
-      const agencyUserId = searchParams.get('agencyUserId');
-  
+      const folderName = searchParams.get('folderName')
+      const agencyUserId = searchParams.get('agencyUserId')
+
       if (!folderName || !agencyUserId) {
         toast({
           title: 'Error',
           description: 'Missing required parameters',
           variant: 'destructive'
-        });
-        return;
+        })
+        return
       }
-  
+
       // Get mask image at original resolution
       const maskImageData = maskCanvas.toDataURL({
         format: 'png',
         quality: 1,
         multiplier: 1
-      });
-
-
+      })
 
       const getImgDimesions = await getImageDimensions(originalImageUrl)
 
-      setIsGenerating(true);
-      setIsCanvasLoading(true);
+      setIsGenerating(true)
+      setIsCanvasLoading(true)
 
       const resizedMaskData = await resizeBase64Image(
         maskImageData,
         getImgDimesions?.width,
         getImgDimesions?.height
-      );
+      )
 
       const response = await removeObjectFromImage(
         originalImageUrl,
         resizedMaskData,
         agencyUserId,
         // folderName
-        "object-removal-masks"
-      );
+        'object-removal-masks'
+      )
 
-      // console.log("removeObjectFromImage response", response)
-  
-      const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' });
-      const url = URL.createObjectURL(modifiedImageBlob);    // Convert Blob to base64
-      const base64Data = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.readAsDataURL(modifiedImageBlob);
-      });
+      const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' })
+      const url = URL.createObjectURL(modifiedImageBlob) // Convert Blob to base64
+      const base64Data = await new Promise(resolve => {
+        const reader = new FileReader()
+        reader.onloadend = () => resolve(reader.result)
+        reader.readAsDataURL(modifiedImageBlob)
+      })
 
-      console.log("modified base64", base64Data)
+      console.log('modified base64', base64Data)
       setModifiedImage(base64Data as string)
 
       // Create and load image
-      const img = document.createElement('img');
-      img.src = url;
-  
+      const img = document.createElement('img')
+      img.src = url
+
       img.onload = () => {
-              // Save current state before applying changes
-      const currentObjects = canvas.getObjects();
-      const currentState = {
-        objects: currentObjects.map(obj => obj.toJSON()),
-        backgroundImage: canvas.backgroundImage
-      };
-      setUndoStack(prev => [...prev, JSON.stringify(currentState)]);
-      setRedoStack([]);
+        // Save current state before applying changes
+        const currentObjects = canvas.getObjects()
+        const currentState = {
+          objects: currentObjects.map(obj => obj.toJSON()),
+          backgroundImage: canvas.backgroundImage
+        }
+        setUndoStack(prev => [...prev, JSON.stringify(currentState)])
+        setRedoStack([])
         const fabricImage = new fabric.Image(img, {
           scaleX: backgroundImage.scaleX,
           scaleY: backgroundImage.scaleY,
@@ -1199,101 +1201,101 @@ const handleSaveAndReturn = async () => {
           selectable: false,
           evented: false
         })
-  
-        canvas.set('backgroundImage', fabricImage);
-        canvas.renderAll();
-        setBackgroundImage(fabricImage);
+
+        canvas.set('backgroundImage', fabricImage)
+        canvas.renderAll()
+        setBackgroundImage(fabricImage)
         // Reset states
-        cleanupCanvas();
-      };
+        cleanupCanvas()
+      }
     } catch (error) {
-      console.error('Error applying AI brush:', error);
+      console.error('Error applying AI brush:', error)
       toast({
         title: 'Error',
         description: 'Failed to remove object from image',
         variant: 'destructive'
-      });
-    }finally {
-      setIsGenerating(false);
-      setIsCanvasLoading(false);
+      })
+    } finally {
+      setIsGenerating(false)
+      setIsCanvasLoading(false)
     }
-  };
- 
+  }
 
   const cleanupCanvas = () => {
     // Clean up main canvas
     if (canvas) {
-      canvas.off('path:created');
-      canvas.isDrawingMode = false;
-      const paths = canvas.getObjects().filter(obj => obj.type === 'path');
-      paths.forEach(path => canvas.remove(path));
-      canvas.renderAll();
+      canvas.off('path:created')
+      canvas.isDrawingMode = false
+      const paths = canvas.getObjects().filter(obj => obj.type === 'path')
+      paths.forEach(path => canvas.remove(path))
+      canvas.renderAll()
     }
-  
+
     // Clean up mask canvas
     if (maskCanvas) {
-      maskCanvas.dispose();
-      setMaskCanvas(null);
+      maskCanvas.dispose()
+      setMaskCanvas(null)
     }
-  
-    // Reset states
-    setIsAIBrushMode(false);
-    setIsAIReplaceMode(false);
-    setReplaceText('');
-    setActiveOption(null);
-    setIsModalOpen(false);
-  };
 
+    // Reset states
+    setIsAIBrushMode(false)
+    setIsAIReplaceMode(false)
+    setReplaceText('')
+    setActiveOption(null)
+    setIsModalOpen(false)
+  }
 
   const setupMainCanvas = () => {
-    if (!canvas) return;
-    
-    canvas.isDrawingMode = true;
-    const mainBrush = new fabric.PencilBrush(canvas);
-    mainBrush.color = '#D1050F80'; // Semi-transparent red
-    mainBrush.width = brushSize;
-    canvas.freeDrawingBrush = mainBrush;
-  };
-  
+    if (!canvas) return
+
+    canvas.isDrawingMode = true
+    const mainBrush = new fabric.PencilBrush(canvas)
+    mainBrush.color = '#D1050F80' // Semi-transparent red
+    mainBrush.width = brushSize
+    canvas.freeDrawingBrush = mainBrush
+  }
+
   const handleAIBrushClick = async () => {
     saveCanvasStateForUndo()
     cleanupPreviousOption()
-    await cleanupCanvas();
-    setIsAIBrushMode(true);
-    setActiveOption('ai-brush');
-    
-    setupMainCanvas();
-    setupMaskCanvas();
-  };
-  
+    await cleanupCanvas()
+    setIsAIBrushMode(true)
+    setActiveOption('ai-brush')
+
+    setupMainCanvas()
+    setupMaskCanvas()
+  }
+
   const handleAIReplaceClick = async () => {
-    await cleanupCanvas();
+    await cleanupCanvas()
     saveCanvasStateForUndo()
-    setIsAIReplaceMode(true);
-    setActiveOption('ai-replace');
-    
-    setupMainCanvas();
-    setupMaskCanvas();
-  };
+    setIsAIReplaceMode(true)
+    setActiveOption('ai-replace')
 
-  const getImageDimensions = (imageUrl: string): Promise<{ width: number, height: number }> => {
-  return new Promise((resolve, reject) => {
-    const img = document.createElement('img');
-    
-    img.onload = () => {
-      resolve({
-        width: img.width,
-        height: img.height
-      });
-    };
+    setupMainCanvas()
+    setupMaskCanvas()
+  }
 
-    img.onerror = () => {
-      reject("Failed to load image");
-    };
+  const getImageDimensions = (
+    imageUrl: string
+  ): Promise<{ width: number; height: number }> => {
+    return new Promise((resolve, reject) => {
+      const img = document.createElement('img')
 
-    img.src = imageUrl;
-  });
-  };
+      img.onload = () => {
+        resolve({
+          width: img.width,
+          height: img.height
+        })
+      }
+
+      img.onerror = () => {
+        reject('Failed to load image')
+      }
+
+      img.src = imageUrl
+    })
+  }
 
   const applyAIReplace = async () => {
     if (!canvas || !maskCanvas || !replaceText) return
@@ -1319,11 +1321,10 @@ const handleSaveAndReturn = async () => {
         maskImageData,
         getImgDimesions?.width,
         getImgDimesions?.height
-      );
+      )
 
-      setIsGenerating(true);
-      setIsCanvasLoading(true);
-  
+      setIsGenerating(true)
+      setIsCanvasLoading(true)
 
       const response = await replaceTextInImage(
         originalImageUrl,
@@ -1331,28 +1332,27 @@ const handleSaveAndReturn = async () => {
         replaceText,
         agencyUserId,
         // folderName
-        "edit-text-masks"
+        'edit-text-masks'
       )
-      
+
       // console.log("replaceTextInImage response", response)
-      const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' });
-      const url = URL.createObjectURL(modifiedImageBlob);    // Convert Blob to base64
-      const base64Data = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.readAsDataURL(modifiedImageBlob);
-      });
+      const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' })
+      const url = URL.createObjectURL(modifiedImageBlob) // Convert Blob to base64
+      const base64Data = await new Promise(resolve => {
+        const reader = new FileReader()
+        reader.onloadend = () => resolve(reader.result)
+        reader.readAsDataURL(modifiedImageBlob)
+      })
 
       // console.log("modified base64", base64Data)
-
 
       setModifiedImage(base64Data as string)
 
       // console.log("url==>>", url)
 
       // Create and load image
-      const img = document.createElement('img');
-      img.src = url;
+      const img = document.createElement('img')
+      img.src = url
 
       // Wait for image to load
       await new Promise((resolve, reject) => {
@@ -1364,24 +1364,24 @@ const handleSaveAndReturn = async () => {
             top: backgroundImage?.top || 0,
             selectable: false,
             evented: false
-          });
+          })
 
-          canvas.set('backgroundImage', fabricImage);
-          canvas.renderAll();
-          setBackgroundImage(fabricImage);
-          
+          canvas.set('backgroundImage', fabricImage)
+          canvas.renderAll()
+          setBackgroundImage(fabricImage)
+
           // Clean up
-          URL.revokeObjectURL(url);
-          cleanupCanvas();
-          resolve(null);
-        };
-        img.onerror = () => reject(new Error('Failed to load modified image'));
-      });
+          URL.revokeObjectURL(url)
+          cleanupCanvas()
+          resolve(null)
+        }
+        img.onerror = () => reject(new Error('Failed to load modified image'))
+      })
     } catch (error) {
       console.error('Error replacing text:', error)
-    }finally {
-      setIsGenerating(false);
-      setIsCanvasLoading(false);
+    } finally {
+      setIsGenerating(false)
+      setIsCanvasLoading(false)
     }
   }
 
@@ -1397,7 +1397,7 @@ const handleSaveAndReturn = async () => {
               alt='Waltz AI'
               width={108}
               height={40}
-              className="cursor-pointer"
+              className='cursor-pointer'
               onClick={() => router.back()}
             />
             <span className='mx-2 text-xl font-light text-[#A7A5A5]'>|</span>
@@ -1408,7 +1408,7 @@ const handleSaveAndReturn = async () => {
             </span>
           </div>
           {/* Center section - Undo/Redo */}
-          
+
           <div className='absolute left-1/2 flex -translate-x-1/2 items-center gap-2'>
             <button
               className='rounded-md p-2 hover:bg-gray-100'
@@ -1434,7 +1434,7 @@ const handleSaveAndReturn = async () => {
           className={`${inter.className} flex h-[40px] w-[152px] items-center justify-center gap-2 rounded-[48px] bg-[#2E6CFF] text-base font-medium leading-6 text-[#EDEDED] hover:bg-[#2E6CFF]/90 disabled:opacity-50`}
         >
           {isSaving ? (
-            <Loader className="h-5 w-5 animate-spin text-white" />
+            <Loader className='h-5 w-5 animate-spin text-white' />
           ) : (
             <Image
               src='/images/SaveImage.svg'
@@ -1470,7 +1470,7 @@ const handleSaveAndReturn = async () => {
                   handleAIBrushClick()
                 } else if (option.id === 'ai-replace') {
                   handleAIReplaceClick()
-                } else if (option.id === 'settings') { 
+                } else if (option.id === 'settings') {
                   setIsSettingsModalOpen(true)
                 }
               }}
@@ -1494,24 +1494,23 @@ const handleSaveAndReturn = async () => {
         {/* Main Canvas */}
 
         <div className='flex flex-1 items-center justify-center'>
-
-          <div 
-            className='relative' 
-            style={{ 
+          <div
+            className='relative'
+            style={{
               width: imageDimensions?.scaled.width || 'auto',
               height: imageDimensions?.scaled.height || 'auto',
-              aspectRatio: imageDimensions ? 
-                `${imageDimensions.original.width}/${imageDimensions.original.height}` : 
-                'auto'
+              aspectRatio: imageDimensions
+                ? `${imageDimensions.original.width}/${imageDimensions.original.height}`
+                : 'auto'
             }}
           >
-            <canvas 
-              ref={canvasRef} 
-              className='absolute left-0 top-0 w-full h-full'
+            <canvas
+              ref={canvasRef}
+              className='absolute left-0 top-0 h-full w-full'
             />
-          <canvas
+            <canvas
               ref={maskCanvasRef}
-              className='absolute left-0 top-0 opacity-0 pointer-events-none'
+              className='pointer-events-none absolute left-0 top-0 opacity-0'
               style={{
                 width: imageDimensions?.original.width || '100%',
                 height: imageDimensions?.original.height || '100%',
@@ -1520,18 +1519,18 @@ const handleSaveAndReturn = async () => {
               }}
             />
             {(isCanvasLoading || isGenerating) && (
-              <div 
-                className="absolute inset-0 flex items-center justify-center bg-black/50 z-50"
+              <div
+                className='absolute inset-0 z-50 flex items-center justify-center bg-black/50'
                 style={{
                   width: imageDimensions?.scaled.width || '100%',
                   height: imageDimensions?.scaled.height || '100%'
                 }}
               >
-                <Loader className="h-8 w-8 animate-spin text-white" />
+                <Loader className='h-8 w-8 animate-spin text-white' />
               </div>
             )}
           </div>
-         </div>
+        </div>
 
         {isAIReplaceMode && (
           <div className='absolute left-[128px] top-[164px] h-[356px] w-[323px] rounded-[8px] bg-white px-4 pb-6 pt-3 shadow-lg'>
@@ -1575,7 +1574,7 @@ const handleSaveAndReturn = async () => {
                 <div className='h-[80px] w-[80px]'>
                   <Image
                     src='/images/AIReplaceTextImage.png'
-                    alt='AI Replace Text'
+                    alt='Prompt Image Editor'
                     width={80}
                     height={80}
                     className='h-full w-full rounded-l-[16px] object-cover'
@@ -1583,10 +1582,10 @@ const handleSaveAndReturn = async () => {
                 </div>
                 <div className='px-3'>
                   <h3 className='text-base font-semibold text-black'>
-                    AI Replace text
+                    Prompt Image Editor
                   </h3>
                   <p className='text-sm text-gray-500'>
-                    You can easily swap out text on anything else.
+                    You can easily swap out text or anything else.
                   </p>
                 </div>
               </div>
@@ -1619,11 +1618,11 @@ const handleSaveAndReturn = async () => {
             {/* Text Input */}
             <div className='mb-4'>
               <label className='mb-2 block text-sm font-medium text-gray-700'>
-                Change text to
+                Change to
               </label>
               <input
                 type='text'
-                placeholder='Ex. My text...'
+                placeholder='Ex. Replace Cat'
                 value={replaceText}
                 onChange={e => setReplaceText(e.target.value)}
                 className='w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none'
@@ -1635,39 +1634,40 @@ const handleSaveAndReturn = async () => {
               onClick={applyAIReplace}
               disabled={isGenerating || !replaceText}
               className='flex h-[40px] w-full items-center justify-center gap-2 rounded-[40px] bg-[#2E6CFF] text-white hover:bg-[#2E6CFF]/90 disabled:bg-gray-300'
-            >  {isGenerating ? (
-              <>
-              <Loader className="h-4 w-4 animate-spin" />
-              <span>Generating...</span>
-              </>
-            ) : (
-              <>
-                <svg
-                width='20'
-                height='20'
-                viewBox='0 0 20 20'
-                fill='none'
-                xmlns='http://www.w3.org/2000/svg'
-              >
-                <path
-                  d='M10.8333 9.16667L17.6667 2.33333M17.6667 2.33333H12.5M17.6667 2.33333V7.5'
-                  stroke='white'
-                  strokeWidth='1.67'
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                />
-                <path
-                  d='M17.5 11.6667V16.6667C17.5 17.1087 17.3244 17.5326 17.0118 17.8452C16.6993 18.1577 16.2754 18.3333 15.8333 18.3333H3.33333C2.89131 18.3333 2.46738 18.1577 2.15482 17.8452C1.84226 17.5326 1.66667 17.1087 1.66667 16.6667V4.16667C1.66667 3.72464 1.84226 3.30072 2.15482 2.98816C2.46738 2.67559 2.89131 2.5 3.33333 2.5H8.33333'
-                  stroke='white'
-                  strokeWidth='1.67'
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                />
-              </svg>
-                <span>Generate</span>
-              </>
-            )}
-
+            >
+              {' '}
+              {isGenerating ? (
+                <>
+                  <Loader className='h-4 w-4 animate-spin' />
+                  <span>Generating...</span>
+                </>
+              ) : (
+                <>
+                  <svg
+                    width='20'
+                    height='20'
+                    viewBox='0 0 20 20'
+                    fill='none'
+                    xmlns='http://www.w3.org/2000/svg'
+                  >
+                    <path
+                      d='M10.8333 9.16667L17.6667 2.33333M17.6667 2.33333H12.5M17.6667 2.33333V7.5'
+                      stroke='white'
+                      strokeWidth='1.67'
+                      strokeLinecap='round'
+                      strokeLinejoin='round'
+                    />
+                    <path
+                      d='M17.5 11.6667V16.6667C17.5 17.1087 17.3244 17.5326 17.0118 17.8452C16.6993 18.1577 16.2754 18.3333 15.8333 18.3333H3.33333C2.89131 18.3333 2.46738 18.1577 2.15482 17.8452C1.84226 17.5326 1.66667 17.1087 1.66667 16.6667V4.16667C1.66667 3.72464 1.84226 3.30072 2.15482 2.98816C2.46738 2.67559 2.89131 2.5 3.33333 2.5H8.33333'
+                      stroke='white'
+                      strokeWidth='1.67'
+                      strokeLinecap='round'
+                      strokeLinejoin='round'
+                    />
+                  </svg>
+                  <span>Generate</span>
+                </>
+              )}
             </button>
           </div>
         )}
@@ -1760,55 +1760,52 @@ const handleSaveAndReturn = async () => {
               disabled={isGenerating}
               className='flex h-[40px] w-full items-center justify-center gap-2 rounded-[40px] bg-[#2E6CFF] text-white hover:bg-[#2E6CFF]/90 disabled:bg-gray-300'
             >
-
-            {isGenerating ? (
+              {isGenerating ? (
                 <>
-                  <Loader className="h-4 w-4 animate-spin" />
+                  <Loader className='h-4 w-4 animate-spin' />
                   <span>Erasing...</span>
                 </>
               ) : (
                 <>
-            <svg
-              width='25'
-              height='24'
-              viewBox='0 0 25 24'
-              fill='none'
-              xmlns='http://www.w3.org/2000/svg'
-            >
-              <g id='iconixto/linear/eraser'>
-                <g id='icon'>
-                  <path
-                    fillRule='evenodd'
-                    clipRule='evenodd'
-                    d='M7.19669 8.81776L15.682 17.3031L21.3388 11.6462C22.5104 10.4746 22.5104 8.57512 21.3388 7.40354L17.0962 3.16091C15.9246 1.98933 14.0251 1.98933 12.8536 3.16091L7.19669 8.81776ZM20.2782 10.5855L15.682 15.1817L9.31801 8.81776L13.9142 4.22157C14.5 3.63578 15.4497 3.63578 16.0355 4.22157L20.2782 8.4642C20.864 9.04999 20.864 9.99974 20.2782 10.5855Z'
-                    fill='#EDEDED'
-                  />
-                  <path
-                    fillRule='evenodd'
-                    clipRule='evenodd'
-                    d='M3.66115 12.3533L6.13603 9.87842L14.6213 18.3637L12.1464 20.8386C10.9749 22.0102 9.07537 22.0102 7.9038 20.8386L3.66115 16.5959C2.48958 15.4244 2.48958 13.5249 3.66115 12.3533ZM4.72182 13.414L6.13603 11.9997L12.5 18.3637L11.0858 19.7779C10.5 20.3637 9.55024 20.3637 8.96446 19.7779L4.72182 15.5353C4.13603 14.9495 4.13603 13.9997 4.72182 13.414Z'
-                    fill='#EDEDED'
-                  />
-                  <path
-                    fillRule='evenodd'
-                    clipRule='evenodd'
-                    d='M6.15742 3.12466C5.90526 2.4432 4.94141 2.4432 4.68925 3.12466L4.34019 4.06797C4.26091 4.28222 4.09199 4.45114 3.87775 4.53042L2.93443 4.87948C2.25297 5.13164 2.25297 6.09548 2.93443 6.34765L3.87775 6.6967C4.09199 6.77598 4.26091 6.94491 4.34019 7.15915L4.68925 8.10247C4.94141 8.78393 5.90526 8.78393 6.15742 8.10247L6.50648 7.15915C6.58576 6.94491 6.75468 6.77598 6.96893 6.6967L7.91224 6.34765C8.5937 6.09548 8.5937 5.13164 7.91224 4.87948L6.96893 4.53042C6.75468 4.45114 6.58576 4.28222 6.50648 4.06797L6.15742 3.12466ZM5.42334 5.17785C5.29846 5.34209 5.15186 5.48869 4.98763 5.61356C5.15186 5.73844 5.29846 5.88503 5.42334 6.04927C5.54821 5.88503 5.69481 5.73844 5.85905 5.61356C5.69481 5.48869 5.54821 5.34209 5.42334 5.17785Z'
-                    fill='#EDEDED'
-                  />
-                  <path
-                    fillRule='evenodd'
-                    clipRule='evenodd'
-                    d='M19.9868 16.2212C19.7346 15.5398 18.7708 15.5398 18.5186 16.2212L18.1696 17.1645C18.0903 17.3788 17.9214 17.5477 17.7071 17.627L16.7638 17.9761C16.0823 18.2282 16.0823 19.1921 16.7638 19.4442L17.7071 19.7933C17.9214 19.8726 18.0903 20.0415 18.1696 20.2557L18.5186 21.1991C18.7708 21.8805 19.7346 21.8805 19.9868 21.1991L20.3358 20.2557C20.4151 20.0415 20.584 19.8726 20.7983 19.7933L21.7416 19.4442C22.4231 19.1921 22.4231 18.2282 21.7416 17.9761L20.7983 17.627C20.584 17.5477 20.4151 17.3788 20.3358 17.1645L19.9868 16.2212ZM19.2527 18.2744C19.1278 18.4387 18.9812 18.5853 18.817 18.7102C18.9812 18.835 19.1278 18.9816 19.2527 19.1459C19.3776 18.9816 19.5242 18.835 19.6884 18.7102C19.5242 18.5853 19.3776 18.4387 19.2527 18.2744Z'
-                    fill='#EDEDED'
-                  />
-                </g>
-              </g>
-            </svg>
-            <span>Erase</span>
-      
-            </>
+                  <svg
+                    width='25'
+                    height='24'
+                    viewBox='0 0 25 24'
+                    fill='none'
+                    xmlns='http://www.w3.org/2000/svg'
+                  >
+                    <g id='iconixto/linear/eraser'>
+                      <g id='icon'>
+                        <path
+                          fillRule='evenodd'
+                          clipRule='evenodd'
+                          d='M7.19669 8.81776L15.682 17.3031L21.3388 11.6462C22.5104 10.4746 22.5104 8.57512 21.3388 7.40354L17.0962 3.16091C15.9246 1.98933 14.0251 1.98933 12.8536 3.16091L7.19669 8.81776ZM20.2782 10.5855L15.682 15.1817L9.31801 8.81776L13.9142 4.22157C14.5 3.63578 15.4497 3.63578 16.0355 4.22157L20.2782 8.4642C20.864 9.04999 20.864 9.99974 20.2782 10.5855Z'
+                          fill='#EDEDED'
+                        />
+                        <path
+                          fillRule='evenodd'
+                          clipRule='evenodd'
+                          d='M3.66115 12.3533L6.13603 9.87842L14.6213 18.3637L12.1464 20.8386C10.9749 22.0102 9.07537 22.0102 7.9038 20.8386L3.66115 16.5959C2.48958 15.4244 2.48958 13.5249 3.66115 12.3533ZM4.72182 13.414L6.13603 11.9997L12.5 18.3637L11.0858 19.7779C10.5 20.3637 9.55024 20.3637 8.96446 19.7779L4.72182 15.5353C4.13603 14.9495 4.13603 13.9997 4.72182 13.414Z'
+                          fill='#EDEDED'
+                        />
+                        <path
+                          fillRule='evenodd'
+                          clipRule='evenodd'
+                          d='M6.15742 3.12466C5.90526 2.4432 4.94141 2.4432 4.68925 3.12466L4.34019 4.06797C4.26091 4.28222 4.09199 4.45114 3.87775 4.53042L2.93443 4.87948C2.25297 5.13164 2.25297 6.09548 2.93443 6.34765L3.87775 6.6967C4.09199 6.77598 4.26091 6.94491 4.34019 7.15915L4.68925 8.10247C4.94141 8.78393 5.90526 8.78393 6.15742 8.10247L6.50648 7.15915C6.58576 6.94491 6.75468 6.77598 6.96893 6.6967L7.91224 6.34765C8.5937 6.09548 8.5937 5.13164 7.91224 4.87948L6.96893 4.53042C6.75468 4.45114 6.58576 4.28222 6.50648 4.06797L6.15742 3.12466ZM5.42334 5.17785C5.29846 5.34209 5.15186 5.48869 4.98763 5.61356C5.15186 5.73844 5.29846 5.88503 5.42334 6.04927C5.54821 5.88503 5.69481 5.73844 5.85905 5.61356C5.69481 5.48869 5.54821 5.34209 5.42334 5.17785Z'
+                          fill='#EDEDED'
+                        />
+                        <path
+                          fillRule='evenodd'
+                          clipRule='evenodd'
+                          d='M19.9868 16.2212C19.7346 15.5398 18.7708 15.5398 18.5186 16.2212L18.1696 17.1645C18.0903 17.3788 17.9214 17.5477 17.7071 17.627L16.7638 17.9761C16.0823 18.2282 16.0823 19.1921 16.7638 19.4442L17.7071 19.7933C17.9214 19.8726 18.0903 20.0415 18.1696 20.2557L18.5186 21.1991C18.7708 21.8805 19.7346 21.8805 19.9868 21.1991L20.3358 20.2557C20.4151 20.0415 20.584 19.8726 20.7983 19.7933L21.7416 19.4442C22.4231 19.1921 22.4231 18.2282 21.7416 17.9761L20.7983 17.627C20.584 17.5477 20.4151 17.3788 20.3358 17.1645L19.9868 16.2212ZM19.2527 18.2744C19.1278 18.4387 18.9812 18.5853 18.817 18.7102C18.9812 18.835 19.1278 18.9816 19.2527 19.1459C19.3776 18.9816 19.5242 18.835 19.6884 18.7102C19.5242 18.5853 19.3776 18.4387 19.2527 18.2744Z'
+                          fill='#EDEDED'
+                        />
+                      </g>
+                    </g>
+                  </svg>
+                  <span>Erase</span>
+                </>
               )}
-              
             </button>
           </div>
         )}
@@ -2295,78 +2292,80 @@ const handleSaveAndReturn = async () => {
         )}
 
         {isSettingsModalOpen && (
-        <div className='absolute left-[128px] top-[164px] h-[356px] w-[323px] rounded-[8px] bg-white px-4 pb-6 pt-3 shadow-lg'>
-          {/* Header with close button */}
-          <div className='flex justify-end'>
-            <button
-              onClick={() => setIsSettingsModalOpen(false)}
-              className='self-end'
-            >
-              <svg
-                width='14'
-                height='14'
-                viewBox='0 0 14 14'
-                fill='none'
-                xmlns='http://www.w3.org/2000/svg'
+          <div className='absolute left-[128px] top-[164px] h-[356px] w-[323px] rounded-[8px] bg-white px-4 pb-6 pt-3 shadow-lg'>
+            {/* Header with close button */}
+            <div className='flex justify-end'>
+              <button
+                onClick={() => setIsSettingsModalOpen(false)}
+                className='self-end'
               >
-                <path
-                  fillRule='evenodd'
-                  clipRule='evenodd'
-                  d='M0.46967 0.46967C0.762563 0.176777 1.23744 0.176777 1.53033 0.46967L7 5.93934L12.4697 0.46967C12.7626 0.176777 13.2374 0.176777 13.5303 0.46967C13.8232 0.762563 13.8232 1.23744 13.5303 1.53033L8.06066 7L13.5303 12.4697C13.8232 12.7626 13.8232 13.2374 13.5303 13.5303C13.2374 13.8232 12.7626 13.8232 12.4697 13.5303L7 8.06066L1.53033 13.5303C1.23744 13.8232 0.762563 13.8232 0.46967 13.5303C0.176777 13.2374 0.176777 12.7626 0.46967 12.4697L5.93934 7L0.46967 1.53033C0.176777 1.23744 0.176777 0.762563 0.46967 0.46967Z'
-                  fill='#363538'
-                />
-              </svg>
-            </button>
-          </div>
+                <svg
+                  width='14'
+                  height='14'
+                  viewBox='0 0 14 14'
+                  fill='none'
+                  xmlns='http://www.w3.org/2000/svg'
+                >
+                  <path
+                    fillRule='evenodd'
+                    clipRule='evenodd'
+                    d='M0.46967 0.46967C0.762563 0.176777 1.23744 0.176777 1.53033 0.46967L7 5.93934L12.4697 0.46967C12.7626 0.176777 13.2374 0.176777 13.5303 0.46967C13.8232 0.762563 13.8232 1.23744 13.5303 1.53033L8.06066 7L13.5303 12.4697C13.8232 12.7626 13.8232 13.2374 13.5303 13.5303C13.2374 13.8232 12.7626 13.8232 12.4697 13.5303L7 8.06066L1.53033 13.5303C1.23744 13.8232 0.762563 13.8232 0.46967 13.5303C0.176777 13.2374 0.176777 12.7626 0.46967 12.4697L5.93934 7L0.46967 1.53033C0.176777 1.23744 0.176777 0.762563 0.46967 0.46967Z'
+                    fill='#363538'
+                  />
+                </svg>
+              </button>
+            </div>
 
-          {/* Info Section */}
-          <div className='relative'>
-            <div className='my-4 flex h-[80px] w-[291px] items-center rounded-[16px] bg-[#F6F6F6]'>
-              <div className='h-[80px] w-[80px]'>
-                <Image
-                  src='/images/Settings-icon.png'
-                  alt='Settings'
-                  width={80}
-                  height={80}
-                  className='h-full w-full rounded-l-[16px] object-cover'
+            {/* Info Section */}
+            <div className='relative'>
+              <div className='my-4 flex h-[80px] w-[291px] items-center rounded-[16px] bg-[#F6F6F6]'>
+                <div className='h-[80px] w-[80px]'>
+                  <Image
+                    src='/images/Settings-icon.png'
+                    alt='Settings'
+                    width={80}
+                    height={80}
+                    className='h-full w-full rounded-l-[16px] object-cover'
+                  />
+                </div>
+                <div className='px-3'>
+                  <h3 className='text-base font-semibold text-black'>
+                    Settings
+                  </h3>
+                </div>
+              </div>
+            </div>
+
+            {/* Input Fields */}
+            <div className='w-full space-y-4'>
+              <div>
+                <label className='mb-2 block text-sm font-medium text-gray-700'>
+                  Assign a clear, descriptive name to easily identify this
+                  image.
+                </label>
+                <input
+                  type='text'
+                  placeholder='Ex. My text...'
+                  value={imageName}
+                  onChange={e => setImageName(e.target.value)}
+                  className='w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none'
                 />
               </div>
-              <div className='px-3'>
-                <h3 className='text-base font-semibold text-black'>
-                  Settings
-                </h3>
+              <div>
+                <label className='mb-2 block text-sm font-medium text-gray-700'>
+                  Provide alternative text describing the image for
+                  accessibility and SEO purposes.
+                </label>
+                <input
+                  type='text'
+                  placeholder='Ex. My text...'
+                  value={imageAltText}
+                  onChange={e => setImageAltText(e.target.value)}
+                  className='w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none'
+                />
               </div>
             </div>
           </div>
-
-          {/* Input Fields */}
-          <div className='w-full space-y-4'>
-            <div>
-              <label className='mb-2 block text-sm font-medium text-gray-700'>
-                Assign a clear, descriptive name to easily identify this image.
-              </label>
-              <input
-                type='text'
-                placeholder='Ex. My text...'
-                value={imageName}
-                onChange={(e) => setImageName(e.target.value)}
-                className='w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none'
-              />
-            </div>
-            <div>
-              <label className='mb-2 block text-sm font-medium text-gray-700'>
-                Provide alternative text describing the image for accessibility and SEO purposes.
-              </label>
-              <input
-                type='text'
-                placeholder='Ex. My text...'
-                value={imageAltText}
-                onChange={(e) => setImageAltText(e.target.value)}
-                className='w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none'
-              />
-            </div>
-          </div>
-        </div>
         )}
       </div>
     </div>
