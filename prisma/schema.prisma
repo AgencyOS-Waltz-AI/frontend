@@ -613,6 +613,7 @@ model Leads {
 model Asset {
   assetId           String     @id @default(uuid())
   s3filePath        String     @unique
+  altText           String?
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
   deletedAt         DateTime?
