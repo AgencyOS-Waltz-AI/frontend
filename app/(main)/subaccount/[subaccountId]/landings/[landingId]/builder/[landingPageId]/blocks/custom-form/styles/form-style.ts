@@ -40,6 +40,7 @@ export const formStyles = `
   position: relative;
   z-index: 2;
   transition: all 0.3s ease;
+  color: #555; /* Default color for step numbers */
 }
 
 .step span {
@@ -47,6 +48,7 @@ export const formStyles = `
   top: 45px;
   font-size: 14px;
   white-space: nowrap;
+  color: #333; /* Explicitly set color for step labels */
 }
 
 .step.active {
@@ -55,6 +57,10 @@ export const formStyles = `
   color: white;
 }
 
+/* Step labels should always be visible and have consistent color */
+.step.active span {
+  color: #333; /* Keep the span color consistent even when step is active */
+}
 
 .step-buttons {
   display: flex;
