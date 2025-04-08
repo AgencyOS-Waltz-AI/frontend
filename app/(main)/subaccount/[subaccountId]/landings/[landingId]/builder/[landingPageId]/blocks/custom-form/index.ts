@@ -75,24 +75,35 @@ export class CustomFormPlugin {
     styleEl.innerHTML = styles
     document.head.appendChild(styleEl)
 
+    let stylesAdded = false
+
+    const ensureStylesExist = () => {
+      if (stylesAdded) return
+
+      const cssString = this.editor.getCss() || ''
+      if (!cssString.includes('custom-form-container')) {
+        stylesAdded = true
+        this.editor.setStyle(cssString + '\n' + styles)
+        setTimeout(() => {
+          stylesAdded = false
+        }, 100)
+      }
+    }
+
     this.editor.on('load', () => {
       const frameHead = this.editor.Canvas.getDocument().head
       const frameStyle = document.createElement('style')
       frameStyle.innerHTML = styles
       frameHead.appendChild(frameStyle)
 
-      const currentCss = this.editor.getCss()
-      if (!currentCss?.includes(styles.substring(0, 50))) {
-        this.editor.setStyle(currentCss + styles)
-      }
+      ensureStylesExist()
     })
 
-    this.editor.on('storage:start', () => {
-      const cssString = this.editor.getCss() || ''
-      if (!cssString.includes('custom-form-container')) {
-        this.editor.setStyle(cssString + '\n' + styles)
-      }
-    })
+    this.editor.on('storage:start', ensureStylesExist)
+    this.editor.on('storage:load', ensureStylesExist)
+    this.editor.on('components:loaded', ensureStylesExist)
+    this.editor.on('component:update', ensureStylesExist)
+    this.editor.on('page:select', ensureStylesExist)
   }
 }
 
