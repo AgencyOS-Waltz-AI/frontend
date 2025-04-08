@@ -10,7 +10,6 @@ import {
 } from '@/components/ui/tooltip'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
-import TooltipC from './Tooltip'
 
 interface MetricCardProps {
   title: string
@@ -112,18 +111,14 @@ export function CRMMetrics({ stats }: any) {
       />
 
       <div className='rounded-lg bg-[#FEF3E6] p-4'>
-        <h3 className='text-sm font-semibold text-black'>Opportunities</h3>
+        <h3 className='text-sm font-semibold text-black'>
+          Coming soon: Smart Recommendations
+        </h3>
         <div className='mt-2'>
           <p className='text-sm text-gray-600'>
-            <span className='font-medium'>email@waltz.ai</span> recently
-            purchased Plan A - offer him a discount on Plan B for expanded
-            features.
+            This feature isn’t live yet, but it’ll be available shortly to help
+            you take quicker actions and optimize your workflow. Stay tuned!
           </p>
-          <TooltipC tooltipText='Coming soon'>
-            <button className='mt-2 text-sm font-medium text-blue-600 hover:text-blue-700'>
-              Explore
-            </button>
-          </TooltipC>
         </div>
       </div>
     </div>
