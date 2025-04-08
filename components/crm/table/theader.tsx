@@ -8,7 +8,6 @@ import { ColumnDef } from '@tanstack/react-table'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
 import { CRMFilter } from '../CRMFilter'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import TooltipC from '../Tooltip'
 
 interface TableHeaderProps<T> {
   selectedData: T[]
@@ -133,39 +132,6 @@ export const TableHeader = <T,>({
                       />
                       Send Email
                     </Button>
-                    <TooltipC tooltipText='Coming soon..'>
-                      <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
-                        <Image
-                          src={'/images/user-group.svg'}
-                          alt='user-group'
-                          width={20}
-                          height={20}
-                        />
-                        Add to Group
-                      </Button>
-                    </TooltipC>
-                    <TooltipC tooltipText='Coming soon..'>
-                    <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
-                      <Image
-                        src={'/images/inbox.svg'}
-                        alt='inbox'
-                        width={20}
-                        height={20}
-                      />
-                      Archive
-                    </Button>
-                    </TooltipC>
-                    <TooltipC tooltipText='Coming soon..'>
-                    <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
-                      <Image
-                        src={'/images/hashtag.svg'}
-                        alt='hashtag'
-                        width={20}
-                        height={20}
-                      />
-                      Add Tags
-                    </Button>
-                    </TooltipC>
                   </div>
                 </div>
               )}
