@@ -24,6 +24,7 @@ interface AddContactFormData {
   state: string
   city: string
   streetAddress: string
+  areaCode: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any
 }
@@ -69,8 +70,12 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
     const emailAlreadyExists = await checkEmail(data.email)
 
     if (!emailAlreadyExists) {
+      const areaCode = data?.areaCode?.startsWith('+')
+        ? data.areaCode
+        : `+${data.areaCode}`
       const formDataWithTags = {
         ...data,
+        phoneNumber: `${areaCode}-${data.phoneNumber}`,
         tags: crmState.selectedTags,
         fields: crmState.customFields
       }
@@ -99,7 +104,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
         <div className='grid grid-cols-1 gap-4'>
           <div>
             <label className='mb-2 block text-sm font-medium text-gray-700'>
-              Email Address
+              Email Address <span className='text-red-500'>*</span>
             </label>
             <input
               {...register('email', {
@@ -118,10 +123,12 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
 
           <div>
             <label className='mb-2 block text-sm font-medium text-gray-700'>
-              First Name
+              First Name <span className='text-red-500'>*</span>
             </label>
             <input
-              {...register('firstName')}
+              {...register('firstName', {
+                required: 'First name is required'
+              })}
               className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
               placeholder='John'
             />
@@ -134,50 +141,82 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
 
           <div>
             <label className='mb-2 block text-sm font-medium text-gray-700'>
-              Last name
+              Last name <span className='text-red-500'>*</span>
             </label>
             <input
-              {...register('lastName')}
+              {...register('lastName', {
+                required: 'Last name is required'
+              })}
               className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
               placeholder='Doe'
             />
-          </div>
-
-          <div>
-            <label className='mb-2 block text-sm font-medium text-gray-700'>
-              Phone Number
-            </label>
-            <div className='flex overflow-hidden rounded-lg border border-gray-200'>
-              <div className='flex w-[72px] items-center justify-center border-r border-gray-200 bg-white p-3 text-[15px]'>
-                +1
-              </div>
-              <input
-                {...register('phoneNumber', {
-                  pattern: {
-                    value: /^(\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}$/,
-                    message: 'Please enter a valid US phone number'
-                  }
-                })}
-                className='w-full p-3 text-[15px] placeholder:text-gray-400 focus:outline-none'
-                placeholder='(123) 456-7890'
-              />
-            </div>
-            {errors.phoneNumber && (
+            {errors.lastName && (
               <span className='mt-1 text-sm text-red-500'>
-                {errors.phoneNumber.message}
+                {errors.lastName.message}
               </span>
             )}
           </div>
 
           <div>
             <label className='mb-2 block text-sm font-medium text-gray-700'>
-              Company Name
+              Phone Number <span className='text-red-500'>*</span>
+            </label>
+            <div className='flex overflow-hidden rounded-lg border border-gray-200'>
+              {/* <div className='flex w-[72px] items-center justify-center border-r border-gray-200 bg-white p-3 text-[15px]'>
+                +1
+              </div> */}
+              <input
+                type='text'
+                {...register('areaCode', {
+                  pattern: /^\+?\d{1,3}$/,
+                  required: 'Area code is required'
+                })}
+                className='w-[72px] flex-1 items-center justify-center border-r border-gray-200 bg-white p-3 text-[15px] outline-none'
+                defaultValue='+1'
+                placeholder='+1'
+              />
+              <input
+                {...register('phoneNumber', {
+                  pattern: {
+                    value: /^\d{5,15}$/,
+                    message: 'Please enter a valid  phone number'
+                  },
+                  required: 'Phone number is required'
+                })}
+                className='w-full p-3 text-[15px] placeholder:text-gray-400 focus:outline-none'
+                placeholder='(123) 456-7890'
+              />
+            </div>
+            <div>
+              {errors.areaCode && (
+                <span className='mr-5 mt-1 text-sm text-red-500'>
+                  {errors.areaCode.message}
+                </span>
+              )}
+              {errors.phoneNumber && (
+                <span className='mt-1 text-sm text-red-500'>
+                  {errors.phoneNumber.message}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <label className='mb-2 block text-sm font-medium text-gray-700'>
+              Company Name <span className='text-red-500'>*</span>
             </label>
             <input
-              {...register('companyName')}
+              {...register('companyName', {
+                required: 'Company name is required'
+              })}
               className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
               placeholder='Acme Corporation'
             />
+            {errors.companyName && (
+              <span className='mt-1 text-sm text-red-500'>
+                {errors.companyName.message}
+              </span>
+            )}
           </div>
 
           {/* Address section */}
