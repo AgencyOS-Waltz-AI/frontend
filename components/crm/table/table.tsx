@@ -88,7 +88,7 @@ export default function DataTable<T extends BaseRecord>({
           onBulkDelete={onBulkDelete}
         />
       )}
-      <div className='mt-5 rounded-lg border'>
+      <div className='mt-0 rounded-lg border'>
         <Tbody
           visibleColumns={visibleColumns}
           paginatedData={filteredData}

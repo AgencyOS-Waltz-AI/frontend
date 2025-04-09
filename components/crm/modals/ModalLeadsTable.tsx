@@ -55,10 +55,11 @@ export default function ModalLeadsTable({
       title='Select your Leads'
       onClose={onClose}
       headerClassName='mb-4'
-      className='max-w-[1100px]'
+      className='max-w-[1100px] px-6 py-4'
+      hideHeaderMargin={true}
     >
       <div className='flex flex-col rounded-2xl bg-white'>
-        <p className='mb-2 text-sm font-medium leading-tight text-[#646363]'>
+        <p className='text-sm font-medium leading-tight text-[#646363]'>
           You can select leads from the table below.
         </p>
 
@@ -87,7 +88,7 @@ export default function ModalLeadsTable({
         <Button
           variant='cta'
           size='cta'
-          className='ml-auto mt-10 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+          className='ml-auto mt-4 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
           onClick={handleApply}
           disabled={selectedEmails.length === 0}
         >
