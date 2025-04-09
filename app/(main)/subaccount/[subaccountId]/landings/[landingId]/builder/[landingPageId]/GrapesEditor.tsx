@@ -65,6 +65,7 @@ import {
 } from './utils/safariCompatibility'
 import { injectResponsiveStyles } from './utils/responsiveStyles';
 import SectionEditPlugin from './SectionEditPlugin'
+import AIEditPlugin from '@/lib/ai-edit-plugin'
 
 declare global {
   interface Window {
@@ -1105,6 +1106,7 @@ export default function GrapesEditor({
           // Move flexboxPlugin to be first in the list
           flexboxPlugin,
           buttonsPlugin,
+          AIEditPlugin,
           SectionEditPlugin,
           videoPlugin,
           editor => customFormPlugin(editor),
