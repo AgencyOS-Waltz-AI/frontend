@@ -121,4 +121,5 @@ export type Card = {
   buttonText?: string
   monthlyPrice?: string
   yearlyPrice?: string
+  isEnterprise?: boolean
 }

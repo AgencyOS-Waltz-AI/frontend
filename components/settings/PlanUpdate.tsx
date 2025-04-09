@@ -19,7 +19,7 @@ interface IPlanUpdateProps {
 function getBasePlanName(planName?: string): string | undefined {
   if (!planName) return undefined
   const lowerName = planName.toLowerCase()
-  if (lowerName.includes('starter')) return 'starter'
+  if (lowerName.includes('basic')) return 'starter'
   if (lowerName.includes('growth')) return 'growth'
   if (lowerName.includes('pro')) return 'pro'
   return undefined
@@ -67,7 +67,9 @@ const PlanUpdate: React.FC<IPlanUpdateProps> = ({
   const togglePaymentFrequency = () => {
     if (!basePlanName || !plans) return
     const newPaymentPeriod = isMonthlyPayment ? 'yearly' : 'monthly'
-    const newSelectedPlan = findPlan(plans.data, basePlanName, newPaymentPeriod)
+    const normalizedBasePlanName = basePlanName === 'starter' ? 'basic' : basePlanName
+
+    const newSelectedPlan = findPlan(plans.data, normalizedBasePlanName , newPaymentPeriod)
 
     if (newSelectedPlan) {
       selectSubscriptionPlan(newSelectedPlan)
@@ -82,8 +84,9 @@ const PlanUpdate: React.FC<IPlanUpdateProps> = ({
 
   const handleUpdatePlan = async () => {
     const period = isMonthlyPayment ? 'monthly' : 'yearly'
+    const finalBasePlanName = basePlanName === 'basic' ? 'starter' : basePlanName
     const selectedPlanType = basePlanName
-      ? `${basePlanName}_${period}`
+      ? `${finalBasePlanName}_${period}`
       : 'starter_monthly'
 
     const result = await updatePlanAction(
@@ -187,8 +190,10 @@ const PlanUpdate: React.FC<IPlanUpdateProps> = ({
                 USD $
                 {isMonthlyPayment
                   ? selectedSubscriptionPlan?.monthlyCost
-                  : selectedSubscriptionPlan?.annualCost}
-                /{isMonthlyPayment ? 'Monthly' : 'Yearly'}
+                  : selectedSubscriptionPlan?.annualCost
+                    ? (selectedSubscriptionPlan.annualCost / 12).toFixed(2)
+                    : '0.00'}
+                /{isMonthlyPayment ? 'Monthly' : 'Monthly'}
               </p>
             </div>
           </div>
@@ -216,13 +221,15 @@ const PlanUpdate: React.FC<IPlanUpdateProps> = ({
               Best suited for growing businesses with expanding needs.
             </p>
             <div className='flex items-end gap-1'>
-              <p className='text-3xl font-semibold leading-none'>
+            <p className='text-3xl font-semibold leading-none'>
                 $
                 {isMonthlyPayment
                   ? selectedSubscriptionPlan?.monthlyCost
-                  : selectedSubscriptionPlan?.annualCost}
+                  : selectedSubscriptionPlan?.annualCost
+                    ? (selectedSubscriptionPlan.annualCost / 12).toFixed(2)
+                    : '0.00'}
               </p>
-              <p className='text-sm'>/{isMonthlyPayment ? 'month' : 'year'}</p>
+              <p className='text-sm'>/{isMonthlyPayment ? 'month' : 'month'}</p>
             </div>
           </div>
         </div>

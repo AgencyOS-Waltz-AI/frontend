@@ -860,25 +860,11 @@ export const countriesList: Record<string, string> = {
 
 export const selfServiceCards: Card[] = [
   {
-    title: 'Starter',
-    description: 'Best suited for growing businesses with expanding needs.',
-    monthlyPrice: '$100',
-    yearlyPrice: '$1200',
+    title: 'Basic',
+    description: 'For startups and organizations',
+    monthlyPrice: '$49.99',
+    yearlyPrice: '$41.66',
     isHighlighted: false,
-    features: [
-      'Up to 10 landing page/month',
-      'Access to standard templates',
-      'Basic AI A/b testing',
-      'Email support',
-      '24/7 Live Chat Support'
-    ]
-  },
-  {
-    title: 'Growth',
-    description: 'Best suited for growing businesses with expanding needs.',
-    monthlyPrice: '$250',
-    yearlyPrice: '$2400',
-    isHighlighted: true,
     features: [
       'Up to 10 landing page/month',
       'Access to standard templates',
@@ -889,10 +875,10 @@ export const selfServiceCards: Card[] = [
   },
   {
     title: 'Pro',
-    description: 'Best suited for growing businesses with expanding needs.',
-    monthlyPrice: '$500',
-    yearlyPrice: '$6000',
-    isHighlighted: false,
+    description: 'For large organizations',
+    monthlyPrice: '$99.99',
+    yearlyPrice: '$83.33',
+    isHighlighted: true,
     features: [
       'Up to 10 landing page/month',
       'Access to standard templates',
@@ -900,6 +886,19 @@ export const selfServiceCards: Card[] = [
       'Email support',
       '24/7 Live Chat Support'
     ]
+  },
+  {
+    title: 'Enterprise',
+    description: 'Custom solution to your needs',
+    isHighlighted: false,
+    features: [
+      'Up to 10 landing page/month',
+      'Access to standard templates',
+      'Basic AI A/b testing',
+      'Email support',
+      '24/7 Live Chat Support'
+    ],
+    isEnterprise: true
   }
 ]
 
