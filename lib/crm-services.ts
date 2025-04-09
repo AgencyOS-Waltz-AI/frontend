@@ -27,6 +27,32 @@ api.interceptors.request.use(async config => {
   return config
 })
 
+const showToast = (message: string, isSuccess: true | false) => {
+  // Create a toast container
+  const toast = document.createElement('div')
+  toast.textContent = message
+  toast.style.position = 'fixed'
+  toast.style.bottom = '20px'
+  toast.style.right = '20px'
+  toast.style.padding = '10px 20px'
+  toast.style.color = '#fff'
+  toast.style.borderRadius = '5px'
+  toast.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.3)'
+  toast.style.zIndex = '9999'
+  toast.style.backgroundColor = isSuccess
+    ? '#4CAF50'
+    : '#f44336' // Green for success, red for error
+  toast.style.fontSize = '14px'
+
+  // Append to body
+  document.body.appendChild(toast)
+
+  // Remove toast after 2 seconds
+  setTimeout(() => {
+    toast.remove()
+  }, 3000)
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const makeApiRequest = async (
   endpoint: string,
@@ -58,6 +84,8 @@ const makeApiRequest = async (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error(`Error fetching data: ${error.message}`)
+    showToast(error?.response?.data?.detail || 
+      error.message, false)
     return null
   }
 }
