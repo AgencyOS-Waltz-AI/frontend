@@ -36,6 +36,13 @@ interface ImageDimensions {
   scaled: { width: number; height: number }
   scale: number
 }
+interface CropRect extends fabric.Rect {
+  data?: { type: string }
+}
+
+const DELETE_ICON = document.createElement('img')
+DELETE_ICON.src =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='15' y1='9' x2='9' y2='15'%3E%3C/line%3E%3Cline x1='9' y1='9' x2='15' y2='15'%3E%3C/line%3E%3C/svg%3E"
 
 const ImageEditor = () => {
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -144,6 +151,59 @@ const ImageEditor = () => {
     }
 
     canvas.renderAll()
+  }
+
+  const renderDeleteIcon = (
+    ctx: CanvasRenderingContext2D,
+    left: number,
+    top: number
+  ): void => {
+    const size = 16
+    ctx.save()
+    ctx.translate(left, top)
+    ctx.shadowColor = 'rgba(0,0,0,0.3)'
+    ctx.shadowBlur = 4
+    ctx.shadowOffsetX = 1
+    ctx.shadowOffsetY = 1
+    ctx.beginPath()
+    ctx.fillStyle = '#F44336'
+    ctx.arc(0, 0, size / 2, 0, 2 * Math.PI)
+    ctx.fill()
+    ctx.drawImage(DELETE_ICON, -size / 2, -size / 2, size, size)
+
+    ctx.restore()
+  }
+
+  const addDeleteControl = (textObject: fabric.IText): fabric.IText => {
+    const typedTextObject = textObject as CustomIText
+
+    typedTextObject.controls = typedTextObject.controls || {}
+    typedTextObject.controls.deleteControl = new fabric.Control({
+      x: 0.5,
+      y: -0.5,
+      offsetY: -16,
+      offsetX: 16,
+      cursorStyle: 'pointer',
+      mouseUpHandler: function (eventData, transform) {
+        const canvas = transform.target.canvas
+        saveCanvasStateForUndo()
+        canvas?.remove(transform.target)
+        canvas?.requestRenderAll()
+        setIsModalOpen(false)
+        saveCanvasState()
+        return true
+      },
+      render: renderDeleteIcon
+    })
+
+    return typedTextObject as unknown as fabric.IText
+  }
+
+  const createTextWithDeleteControl = (
+    options: fabric.TOptions<fabric.IText>
+  ): fabric.IText => {
+    const text = new fabric.IText('Your Text', options)
+    return addDeleteControl(text)
   }
 
   useEffect(() => {
@@ -348,7 +408,8 @@ const ImageEditor = () => {
               src: (canvas.backgroundImage as fabric.Image).getSrc(),
               ...canvas.backgroundImage.toObject()
             }
-          : null
+          : null,
+        modifiedImage: modifiedImage // Store current modifiedImage
       }
       setRedoStack(prev => [...prev, JSON.stringify(currentState)])
 
@@ -360,10 +421,14 @@ const ImageEditor = () => {
       canvas.remove(...canvas.getObjects())
 
       if (previousState.backgroundImage && previousState.backgroundImage.src) {
+        let imgSrc = previousState.backgroundImage.src
+        if (imgSrc.startsWith('blob:')) {
+          imgSrc = previousState.modifiedImage || originalImageUrl
+        }
+
         const imgElement = document.createElement('img')
         imgElement.crossOrigin = 'anonymous'
-        imgElement.src = previousState.backgroundImage.src
-
+        imgElement.src = imgSrc
         imgElement.onload = () => {
           const fabricImage = new fabric.Image(imgElement, {
             ...previousState.backgroundImage,
@@ -395,13 +460,8 @@ const ImageEditor = () => {
 
           canvas.renderAll()
 
-          // Update modified image data
-          const modifiedImageData = canvas.toDataURL({
-            format: 'png',
-            quality: 1,
-            multiplier: 1
-          })
-          setModifiedImage(modifiedImageData)
+          // Restore the modifiedImage from the previous state
+          setModifiedImage(previousState.modifiedImage || null)
         }
       }
     } catch (error) {
@@ -429,7 +489,8 @@ const ImageEditor = () => {
           left: (canvas.backgroundImage as fabric.Image)?.left || 0,
           top: (canvas.backgroundImage as fabric.Image)?.top || 0,
           ...canvas.backgroundImage?.toObject()
-        }
+        },
+        modifiedImage: modifiedImage // Store the current modifiedImage state
       }
 
       setUndoStack(prev => [...prev, JSON.stringify(currentState)])
@@ -451,7 +512,8 @@ const ImageEditor = () => {
               src: (canvas.backgroundImage as fabric.Image).getSrc(),
               ...canvas.backgroundImage.toObject()
             }
-          : null
+          : null,
+        modifiedImage: modifiedImage // Store current modifiedImage
       }
       setUndoStack(prev => [...prev, JSON.stringify(currentState)])
 
@@ -462,11 +524,15 @@ const ImageEditor = () => {
       // Clear canvas
       canvas.remove(...canvas.getObjects())
 
-      // Restore background image if it exists in next state
       if (nextState.backgroundImage && nextState.backgroundImage.src) {
+        let imgSrc = nextState.backgroundImage.src
+        if (imgSrc.startsWith('blob:')) {
+          imgSrc = nextState.modifiedImage || originalImageUrl
+        }
+
         const imgElement = document.createElement('img')
         imgElement.crossOrigin = 'anonymous'
-        imgElement.src = nextState.backgroundImage.src
+        imgElement.src = imgSrc
 
         imgElement.onload = () => {
           const fabricImage = new fabric.Image(imgElement, {
@@ -480,9 +546,7 @@ const ImageEditor = () => {
 
           canvas.set('backgroundImage', fabricImage)
           setBackgroundImage(fabricImage)
-          setModifiedImage(nextState.backgroundImage.src)
-
-          // Add text objects after background is set
+          setModifiedImage(nextState.modifiedImage || null)
           restoreTextObjects()
         }
       } else {
@@ -590,20 +654,36 @@ const ImageEditor = () => {
       canvas.hoverCursor = 'move'
       canvas.renderAll()
     }
+
+    if (
+      canvas &&
+      canvas.getActiveObject() &&
+      canvas.getActiveObject()?.type === 'i-text'
+    ) {
+      canvas.discardActiveObject()
+      canvas.renderAll()
+    }
   }
 
   useEffect(() => {
     if (!canvas) return
 
     canvas.on('selection:created', () => {
-      const obj = canvas.getActiveObject() as fabric.IText
-      setActiveObject(obj && obj.isType('i-text') ? obj : null)
+      const obj = canvas.getActiveObject()
+      if (obj && obj.type === 'i-text') {
+        addDeleteControl(obj as fabric.IText)
+        setActiveObject(obj.isType('i-text') ? (obj as CustomIText) : null)
+        canvas.requestRenderAll()
+      }
     })
 
     canvas.on('selection:updated', () => {
-      const obj = canvas.getActiveObject() as fabric.IText
-      // setActiveObject(obj && obj.isType('i-text') ? obj : null);
-      setActiveObject(obj && obj.isType('i-text') ? (obj as CustomIText) : null)
+      const obj = canvas.getActiveObject()
+      if (obj && obj.type === 'i-text') {
+        addDeleteControl(obj as fabric.IText)
+        setActiveObject(obj.isType('i-text') ? (obj as CustomIText) : null)
+        canvas.requestRenderAll()
+      }
     })
 
     canvas.on('selection:cleared', () => setActiveObject(null))
@@ -615,11 +695,12 @@ const ImageEditor = () => {
     }
   }, [canvas])
 
-  const handleAddText = () => {
+  const handleAddText = (): void => {
     if (!canvas) return
     cleanupPreviousOption()
     saveCanvasStateForUndo()
-    const text = new fabric.IText('Your Text', {
+
+    const text = createTextWithDeleteControl({
       left: canvas.width! / 2,
       top: canvas.height! / 2,
       fontSize: 40,
@@ -1150,7 +1231,9 @@ const ImageEditor = () => {
         multiplier: 1
       })
 
-      const getImgDimesions = await getImageDimensions(originalImageUrl)
+      const sourceImageUrl = modifiedImage || originalImageUrl
+
+      const getImgDimesions = await getImageDimensions(sourceImageUrl)
 
       setIsGenerating(true)
       setIsCanvasLoading(true)
@@ -1162,7 +1245,7 @@ const ImageEditor = () => {
       )
 
       const response = await removeObjectFromImage(
-        originalImageUrl,
+        sourceImageUrl,
         resizedMaskData,
         agencyUserId,
         // folderName
@@ -1315,7 +1398,9 @@ const ImageEditor = () => {
 
       const maskImageData = maskCanvas.toDataURL()
 
-      const getImgDimesions = await getImageDimensions(originalImageUrl)
+      const sourceImageUrl = modifiedImage || originalImageUrl
+
+      const getImgDimesions = await getImageDimensions(sourceImageUrl)
 
       const resizedMaskData = await resizeBase64Image(
         maskImageData,
@@ -1327,7 +1412,7 @@ const ImageEditor = () => {
       setIsCanvasLoading(true)
 
       const response = await replaceTextInImage(
-        originalImageUrl,
+        sourceImageUrl,
         resizedMaskData,
         replaceText,
         agencyUserId,
@@ -2246,9 +2331,11 @@ const ImageEditor = () => {
             {/* Color Picker */}
             <div className='flex h-[40px] w-[294px] items-center justify-between rounded-[8px] border border-gray-200 px-1'>
               <div className='flex items-center gap-2 pl-[4px]'>
-                <div
-                  className='h-6 w-6 rounded-lg'
-                  style={{ backgroundColor: textColor }}
+                <input
+                  type='color'
+                  value={textColor}
+                  onChange={e => handleTextColor(e.target.value)}
+                  className='h-6 w-6 cursor-pointer rounded-lg'
                 />
                 <input
                   type='text'
