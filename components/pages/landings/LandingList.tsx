@@ -21,10 +21,7 @@ import { LandingPage } from '@prisma/client'
 import ModalCreateLanding from './modals/ModalCreateLanding'
 import useFetchUser from '@/hooks/useFetchUser'
 import { MainLoader } from '@/components/ui/loading_'
-import { getUserPlan } from '@/lib/services'
-import { useToast } from '@/hooks/use-toast'
-
-
+// import axios from 'axios'
 
 const landingDialogs: {
   [key: string]: (
@@ -62,10 +59,14 @@ interface ILandingList {
   isCreateModalOpen: boolean
   handleCreateModalClose: () => void
   handleOpenModal: () => void
-  onLandingCreatedOrDeleted?: () => void
 }
 
-export default function LandingList({ searchQuery, handleCreateModalClose, handleOpenModal, isCreateModalOpen, onLandingCreatedOrDeleted }: ILandingList) {
+export default function LandingList({
+  searchQuery,
+  handleCreateModalClose,
+  handleOpenModal,
+  isCreateModalOpen
+}: ILandingList) {
   const { getUser } = useFetchUser()
   const [landings, setlandings] = useState<
     (LandingPage & { subAccountId: string })[]
@@ -81,28 +82,7 @@ export default function LandingList({ searchQuery, handleCreateModalClose, handl
     (LandingPage & { subAccountId: string })[]
   >([])
   const [isSearchFetching, setIsSearchFetching] = useState<boolean>(false)
-  const [userPlan, setUserPlan] = useState<'basic' | 'pro' | null>(null)
-  const [hasPlanError, setHasPlanError] = useState(false)
-  const { toast } = useToast()
-
-  const LANDING_LIMITS: Record<string, number> = {
-    basic: 10,
-    pro: 15
-  }
-
   const openDialog = (type: dialogInfo) => {
-    if (type.type === 'Duplicate') {
-      const limit = userPlan ? LANDING_LIMITS[userPlan] : 0
-      if (landings.length >= limit || hasPlanError) {
-        toast({
-          title: 'Limit Reached',
-          description: `You’ve reached the maximum landing pages limit for your current plan`,
-          variant: 'destructive',
-          duration: 3000
-        })
-        return
-      }
-    }
     setDialogInfo(type)
   }
 
@@ -114,7 +94,6 @@ export default function LandingList({ searchQuery, handleCreateModalClose, handl
     if (selectedDropDownId) setSelectedDropDownId(null)
     else setSelectedDropDownId(dropdownId)
   }
-
   const fetchLandings = async () => {
     setIsFetching(true)
     const user = await getUser()
@@ -142,75 +121,27 @@ export default function LandingList({ searchQuery, handleCreateModalClose, handl
     }
   }
 
-  const fetchUserPlan = async () => {
-    try {
-      const user = await getUser()
-      if (!user) return
-      const planRes = await getUserPlan(user.id)
-      if ('plan' in planRes.data) {
-        const planName = planRes.data.plan.toLowerCase()
-        if (planName.includes('pro')) setUserPlan('pro')
-        else if (planName.includes('basic')) setUserPlan('basic')
-        else setUserPlan(null)
-      } else {
-        setHasPlanError(true)
-        toast({ title: 'Error', description: 'No plan found for user', variant: 'destructive' })
-      }
-    } catch (error) {
-      console.log("Error fetching the user plan", error)
-      setHasPlanError(true)
-    }
-  }
-
-  const handleCreateLandingPage = async (name: string) => {
-    const limit = userPlan ? LANDING_LIMITS[userPlan] : 0
-    if (landings.length >= limit || hasPlanError) {
-      toast({
-        title: 'Limit Reached',
-        description: `You’ve reached the maximum landing pages limit for your current plan`,
-        variant: 'destructive',
-        duration: 3000
-      })
+  const fetchLandingsWithSearchQuery = async () => {
+    if (searchQuery.length < 1) {
       return
     }
-    try {
-      const user = await getUser()
-      if (!user) return
-      const newLanding = await createlandingPage(
-        name,
-        landings[0]?.landingId,
-        landings[0]?.subAccountId,
-        user.email as string
-      )
-      if (newLanding) {
-        setlandings(prev => [newLanding, ...prev])
-        onLandingCreatedOrDeleted?.()
-      }
-    } catch (err) {
-      console.error(err)
-    }
-  }
-
-  useEffect(() => {
-    if (searchQuery.length < 1) {
-      fetchUserPlan()
-      fetchLandings()
-    }
-  }, [currentPage])
-
-  useEffect(() => {
-    if (searchQuery.length >= 1) fetchLandingsWithSearchQuery()
-    else setSearchedList([])
-  }, [searchQuery])
-
-  const fetchLandingsWithSearchQuery = async () => {
-    if (searchQuery.length < 1) return
     setIsSearchFetching(true)
+    const user = await getUser()
     try {
-      const user = await getUser()
-      if (!user) return
-      const response = await getAllLandings(user.email || '', true, 1, 100, searchQuery)
-      setSearchedList(response?.landings || [])
+      if (user !== null) {
+        const response = await getAllLandings(
+          user.email || '',
+          true,
+          1, // Just fetch the first page for search
+          100,
+          searchQuery
+        )
+        const allLanding = response?.landings
+        setSearchedList(allLanding)
+      } else {
+        setSearchedList([])
+        setIsSearchFetching(false)
+      }
     } catch (error) {
       console.error('Error fetching landings:', error)
       setSearchedList([])
@@ -219,78 +150,145 @@ export default function LandingList({ searchQuery, handleCreateModalClose, handl
     }
   }
 
-  const actions: { [key: string]: (newName?: string) => void | Promise<void> } = useMemo(() => ({
-    Delete: async () => {
-      const deleted = await DeleteLanding(dialogInfo?.landingPageId || '', landings[0]?.subAccountId || '')
-      setlandings(prev => prev.filter(l => l.landingPageId !== deleted?.landingPageId))
-      closeDialog()
-      onLandingCreatedOrDeleted?.()
-    },
-    Duplicate: async () => {
-      if (hasPlanError || !userPlan) {
-        toast({
-          title: 'Error',
-          description: 'Cannot create landing page without valid plan subscription',
-          variant: 'destructive',
-          duration: 3000
-        })
-        return
-      }
-    
-      const limit = LANDING_LIMITS[userPlan]
-      if (landings.length >= limit) {
-        toast({
-          title: 'Limit Reached',
-          description: `You’ve reached the maximum landing pages limit for your current plan`,
-          variant: 'destructive',
-          duration: 3000
-        })
-        return
-      }
-    
-      const duplicate = await DuplicateLanding(dialogInfo?.landingPageId || '')
-      if (duplicate) setlandings(prev => [duplicate, ...prev])
-    },
-    Rename: async (newName?: string) => {
-      if (!newName) return
-      const updated = await RenameLanding(dialogInfo?.landingPageId || '', newName)
-      if (updated) {
-        setlandings(prev => prev.map(l => l.landingPageId === updated.landingPageId ? { ...l, name: updated.name } : l))
-      }
-      closeDialog()
-    }
-  }), [landings, dialogInfo, userPlan, hasPlanError])
+  useEffect(() => {
+    if (searchQuery.length >= 1) return
+    fetchLandings()
+  }, [currentPage])
 
-  if (isFetching && landings.length <= 0) {
-    return <div className='my-3 flex min-h-[400px] w-full items-center justify-center'><MainLoader /></div>
+  useEffect(() => {
+    if (searchQuery.length >= 1) {
+      fetchLandingsWithSearchQuery()
+    } else {
+      if (searchQuery === '') {
+        // setIsFetching(false)
+        setSearchedList([])
+      }
+    }
+  }, [searchQuery])
+
+  const handleCreateLandingPage = async (name: string) => {
+    try {
+      const user = await getUser()
+      if (user !== null) {
+        const newLanding = await createlandingPage(
+          name,
+          landings[0]?.landingId,
+          landings[0]?.subAccountId,
+          user.email as string
+        )
+
+        if (newLanding) {
+          setlandings(landings => [newLanding, ...landings])
+        }
+      }
+    } catch (err) {
+      console.log(err)
+    }
   }
 
-  if (landings.length === 0) {
+  const actions: { [key: string]: (newName?: string) => void | Promise<void> } = useMemo(
+    () => ({
+      Delete: async () => {
+        const defaultSubAccountId = '79baa551-5d1c-4637-a3ba-9ab274381a31'
+        const deletedlanidng = await DeleteLanding(
+          dialogInfo?.landingPageId || '',
+          landings[0]?.subAccountId || defaultSubAccountId
+        )
+        setlandings(landings =>
+          landings.filter(landing =>
+            deletedlanidng
+              ? landing.landingPageId !== deletedlanidng.landingPageId
+              : true
+          )
+        )
+        closeDialog()
+      },
+      Duplicate: async () => {
+        const duplicateLanding = await DuplicateLanding(
+          dialogInfo?.landingPageId || ''
+        )
+        if (duplicateLanding) {
+          setlandings(landings => [{ ...duplicateLanding }, ...landings])
+        }
+      },
+      Rename: async (newName?: string) => {
+        if (!newName) return;
+        
+        const updatedLanding = await RenameLanding(
+          dialogInfo?.landingPageId || '',
+          newName
+        );
+        
+        if (updatedLanding) {
+          setlandings(prevLandings => 
+            prevLandings.map(landing => 
+              landing.landingPageId === updatedLanding.landingPageId
+                ? { ...landing, name: updatedLanding.name }
+                : landing
+            )
+          );
+        }
+        closeDialog();
+      }
+    }),
+    [landings, dialogInfo]
+  )
+
+  if (isFetching && landings.length <= 0) {
     return (
-      <div className='flex min-h-[50vh] w-full items-center justify-center'>
-        <div className='text-center'>
-          <Title tag='h1' text='Create Landing pages' className='my-5 text-2xl font-semibold text-[#010101]' />
-          <p className='max-w-[450px] text-[16px] text-[#646363]'>No Landing pages</p>
-          <Button onClick={handleOpenModal} variant='cta' size='cta' className='mx-auto my-6 flex items-center gap-2 bg-[#2E6CFF] text-white'>
-            <Plus /> Add First landing
-          </Button>
-        </div>
-        {isCreateModalOpen && <ModalCreateLanding handleSubmit={handleCreateLandingPage} onClose={handleCreateModalClose} />}
+      <div className='my-3 flex min-h-[400px] w-full items-center justify-center'>
+        <MainLoader />
       </div>
     )
   }
+  if (landings?.length <= 0)
+    return (
+      <div className='flex min-h-[50vh] w-full items-center justify-center'>
+        <div className='text-center'>
+          <Title
+            tag='h1'
+            text='Create Landing pages'
+            className='my-5 text-2xl font-semibold text-[#010101]'
+          />
+          <p className='max-w-[450px] text-[16px] text-[#646363]'>
+            No Landing pages
+          </p>
+          <Button
+            onClick={handleOpenModal}
+            variant={'cta'}
+            size={'cta'}
+            className='mx-auto my-6 flex items-center gap-2 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+          >
+            <Plus />
+            Add First landing
+          </Button>
+        </div>
+        {isCreateModalOpen && (
+          <ModalCreateLanding
+            handleSubmit={(name: string) => handleCreateLandingPage(name)}
+            onClose={handleCreateModalClose}
+          />
+        )}
+      </div>
+    )
 
   const landingsToDisplay = searchQuery.length >= 1 ? searchedList : landings
 
   return (
     <div className='mx-auto mt-6'>
       {searchQuery.length >= 1 && isSearchFetching && (
-        <div className='flex min-h-[10vh] w-full flex-col items-center justify-center'><MainLoader /></div>
+        <div className='flex min-h-[10vh] w-full flex-col items-center justify-center'>
+          <MainLoader />
+        </div>
       )}
-      {searchQuery.length >= 1 && searchedList.length === 0 && !isSearchFetching && (
+      {searchQuery.length >= 1 && searchedList?.length === 0 && !isSearchFetching && (
         <div className='flex min-h-[50vh] w-full items-center justify-center'>
           <div className='text-center'>
-            <Title tag='h1' text='Sorry, no results found' className='my-5 text-2xl font-semibold text-[#010101]' />
+            <Title
+              tag='h1'
+              text='Sorry, no results found'
+              className='my-5 text-2xl font-semibold text-[#010101]'
+            />{' '}
           </div>
         </div>
       )}
@@ -311,22 +309,31 @@ export default function LandingList({ searchQuery, handleCreateModalClose, handl
         ))}
       </div>
 
-      {(searchQuery === '' || searchQuery.length < 1) && landings.length < totalCount && (
-        <div className='mt-10 flex items-center justify-center'>
-          <Button
-            onClick={() => setCurrentPage(currentPage + 1)}
-            disabled={isFetching}
-            className='flex h-[40px] min-w-[150px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'
-          >
-            {!isFetching ? 'Load More' : <Loader className='animate-spin' />}
-          </Button>
-        </div>
-      )}
+      {(searchQuery === '' || searchQuery.length < 1) &&
+        landings?.length < totalCount && (
+          <div className='mt-10 flex items-center justify-center'>
+            <Button
+              onClick={() => {
+                setCurrentPage(currentPage + 1)
+              }}
+              disabled={isFetching}
+              className='flex h-[40px] min-w-[150px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'
+            >
+              {!isFetching ? 'Load More' : <Loader className='animate-spin' />}
+            </Button>
+          </div>
+        )}
 
-      {dialogInfo?.landingPageId && landingDialogs[dialogInfo.type] &&
+      {dialogInfo?.landingPageId &&
+        landingDialogs[dialogInfo.type] &&
+        //landingDialogs[dialogInfo.type](closeDialog, actions[dialogInfo.type])}
         landingDialogs[dialogInfo.type](closeDialog, actions[dialogInfo.type], dialogInfo, landings)}
-
-      {isCreateModalOpen && <ModalCreateLanding handleSubmit={handleCreateLandingPage} onClose={handleCreateModalClose} />}
+      {isCreateModalOpen && (
+        <ModalCreateLanding
+          handleSubmit={(name: string) => handleCreateLandingPage(name)}
+          onClose={handleCreateModalClose}
+        />
+      )}
     </div>
   )
 }
