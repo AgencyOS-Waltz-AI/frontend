@@ -67,7 +67,9 @@ const PlanUpdate: React.FC<IPlanUpdateProps> = ({
   const togglePaymentFrequency = () => {
     if (!basePlanName || !plans) return
     const newPaymentPeriod = isMonthlyPayment ? 'yearly' : 'monthly'
-    const newSelectedPlan = findPlan(plans.data, basePlanName, newPaymentPeriod)
+    const normalizedBasePlanName = basePlanName === 'starter' ? 'basic' : basePlanName
+
+    const newSelectedPlan = findPlan(plans.data, normalizedBasePlanName , newPaymentPeriod)
 
     if (newSelectedPlan) {
       selectSubscriptionPlan(newSelectedPlan)
@@ -82,8 +84,9 @@ const PlanUpdate: React.FC<IPlanUpdateProps> = ({
 
   const handleUpdatePlan = async () => {
     const period = isMonthlyPayment ? 'monthly' : 'yearly'
+    const finalBasePlanName = basePlanName === 'basic' ? 'starter' : basePlanName
     const selectedPlanType = basePlanName
-      ? `${basePlanName}_${period}`
+      ? `${finalBasePlanName}_${period}`
       : 'starter_monthly'
 
     const result = await updatePlanAction(
