@@ -19,7 +19,7 @@ interface IPlanUpdateProps {
 function getBasePlanName(planName?: string): string | undefined {
   if (!planName) return undefined
   const lowerName = planName.toLowerCase()
-  if (lowerName.includes('basic')) return 'basic'
+  if (lowerName.includes('basic')) return 'starter'
   if (lowerName.includes('growth')) return 'growth'
   if (lowerName.includes('pro')) return 'pro'
   return undefined
