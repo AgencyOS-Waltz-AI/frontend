@@ -66,6 +66,7 @@ import {
 import { injectResponsiveStyles } from './utils/responsiveStyles';
 import SectionEditPlugin from './SectionEditPlugin'
 import AIEditPlugin from '@/lib/ai-edit-plugin'
+import { applyAllTooltips, createTooltip } from './utils/tooltips';
 
 declare global {
   interface Window {
@@ -1292,6 +1293,9 @@ export default function GrapesEditor({
         addSafariCompatibilityStyles()
         fixSafariSVGIcons()
 
+        // Apply tooltips after the editor is fully loaded
+        applyAllTooltips(editorRef.current);
+
         //For RulersPlugin to set drag mode to absolute when rulers are visible and translate when rulers are hidden
         editorRef.current.on('run:ruler-visibility', () => {
           editorRef.current?.setDragMode('absolute')
@@ -1879,12 +1883,17 @@ export default function GrapesEditor({
             pagesPanel.className = 'gjs-block-category gjs-open'
 
             const showPagesPanel = () => {
+              // Loading state
               pagesPanel.innerHTML = `
               <div class="w-full bg-[#383D48]">
                 <div class="border-b border-[#363d52]">
                   <div class="flex items-center justify-between p-2">
                     <span class="text-white font-inter text-base font-bold">Pages</span>
-                    <button id="add-page-btn" class="text-white hover:text-[#1E90FF] text-lg font-medium px-2 opacity-50 cursor-not-allowed" disabled>+</button>
+                    ${createTooltip(
+                      `<button id="add-page-btn" class="text-white hover:text-[#1E90FF] text-lg font-medium px-2 opacity-50 cursor-not-allowed" disabled>+</button>`,
+                      'Add new Page',
+                      'right'
+                    )}
                   </div>
                 </div>
                 
@@ -1903,11 +1912,15 @@ export default function GrapesEditor({
                   <div class="group flex items-center justify-between p-2 border-b border-[1px] border-[#4C515C]">
                     <span class="text-white font-inter text-[14px] font-medium">Loading pages....</span>
                     <div class="modal-btn">
-                      <button class="options-btn text-gray-400 p-1 cursor-not-allowed" disabled>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                        </svg>
-                      </button>
+                      ${createTooltip(
+                        `<button class="options-btn text-gray-400 p-1   cursor-not-allowed" disabled>
+                          <svg width="16" height="16" viewBox="0 0 24 24"   fill="currentColor">
+                            <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                          </svg>
+                        </button>`,
+                        'Actions',
+                        'right'
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1916,12 +1929,17 @@ export default function GrapesEditor({
               getAllPagesByLandingId(landingPageId || '').then(pagesResult => {
                 const pages = pagesResult?.success ? pagesResult?.data : []
 
-                pagesPanel.innerHTML = `
+              // Loaded state
+              pagesPanel.innerHTML = `
               <div class="w-full bg-[#383D48]">
                 <div class="border-b border-[#363d52]">
                   <div class="flex items-center justify-between p-2">
                     <span class="text-white font-inter text-base font-bold">Pages</span>
-                    <button id="add-page-btn" class="text-white hover:text-[#1E90FF] text-lg font-medium px-2">+</button>
+                    ${createTooltip(
+                      `<button id="add-page-btn" class="text-white hover:text-[#1E90FF] text-lg font-medium px-2">+</button>`,
+                      'Add new Page',
+                      'right'
+                    )}
                   </div>
                 </div>
                 
@@ -1934,22 +1952,26 @@ export default function GrapesEditor({
                 </div>
           
                   <div id="pages-list">
-                    ${(Array.isArray(pages) ? pages : [])
-                      .map(
-                        page => `
-                    <div class="group flex items-center justify-between p-2 hover:bg-[#4C515C] cursor-pointer border-b border-[1px] border-[#4C515C]" data-page-id="${page.pageId}">
-                    <span class="page-name text-white font-inter text-[14px] font-medium pl-1 flex items-center">${page?.pageName}</span>
-                    <div class="modal-btn transition-opacity">
-                      <button class="options-btn text-gray-400 hover:text-white p-1" data-page-id="${page?.pageId}">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                `
-                      )
-                      .join('')}
+                  ${(Array.isArray(pages) ? pages : [])
+                    .map(
+                      page => `
+                        <div class="group flex items-center justify-between p-2 hover:bg-[#4C515C] cursor-pointer border-b border-[1px] border-[#4C515C]" data-page-id="${page.pageId}">
+                          <span class="page-name text-white font-inter text-[14px] font-medium pl-1 flex items-center">${page?.pageName}</span>
+                          <div class="modal-btn transition-opacity">
+                            ${createTooltip(
+                              `<button class="options-btn text-gray-400 hover:text-white p-1" data-page-id="${page?.pageId}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                  <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                                </svg>
+                              </button>`,
+                              'Actions',
+                              'right'
+                            )}
+                          </div>
+                        </div>
+                      `
+                    )
+                    .join('')}
               </div>
               </div>
             `
