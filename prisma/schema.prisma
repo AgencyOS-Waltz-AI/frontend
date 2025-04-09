@@ -213,7 +213,9 @@ model TagAndLeads {
   emailCampaignTagId String?
   formName            String?
   converted           Boolean      @default(false)
-  
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @default(now())  @updatedAt
+
   emailCampaignTag EmailCampaignTag? @relation("EmailCampaignTagToTagAndLeads", fields: [emailCampaignTagId], references: [id], onDelete: Cascade)  
   lead             Leads            @relation("LeadToTagAndLeads", fields: [leadId], references: [LeadsId], onDelete: Cascade)
   LandingPage      LandingPage?      @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
