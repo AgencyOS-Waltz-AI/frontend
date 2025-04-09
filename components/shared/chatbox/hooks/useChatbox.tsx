@@ -39,8 +39,15 @@ export const useChatbot = (
 
   const initialized = useRef(false)
 
-  const sendBotMessage = async (text: string, options = {}) => {
-    console.log('text', text)
+  const handleChoiceSelect = async (choice: { id: number; text: string }) => {
+    // Add the selected choice as a user message
+    // setMessages(prev => [...prev, { text: choice.text, sender: 'user' }]);
+    
+    // Process the choice as user input
+    await handleUserInput(choice.text);
+  };
+
+  const sendBotMessage = async (text: string, options: { choices?: Array<{ id: number; text: string }> } = {}) => {
     setIsTyping(true)
     await new Promise(resolve => setTimeout(resolve, 1500))
     setIsTyping(false)
@@ -155,66 +162,66 @@ export const useChatbot = (
       }
 
       // New flow: If there's no userPrompt, treat this as the first user input and kick off analyzeQuestions
-      if (!currentState.userPrompt) {
-        initialized.current = true
-        const newState = { ...currentState, userPrompt: input }
+      // if (!currentState.userPrompt) {
+      //   initialized.current = true
+      //   const newState = { ...currentState, userPrompt: input }
 
-        if (chatFlow.analyzePrompt) {
-          // Analyze with the new user prompt
-          const analyzedData = await chatFlow.analyzePrompt(
-            newState,
-            sendBotMessage
-          )
-          // Update the current state with the analysis result
-          newState.analyzedData = analyzedData
-          newState.currentQuestion = analyzedData.question || null
-          newState.currentChoices = analyzedData.choices || null
+      //   if (chatFlow.analyzePrompt) {
+      //     // Analyze with the new user prompt
+      //     const analyzedData = await chatFlow.analyzePrompt(
+      //       newState,
+      //       sendBotMessage
+      //     )
+      //     // Update the current state with the analysis result
+      //     newState.analyzedData = analyzedData
+      //     newState.currentQuestion = analyzedData.question || null
+      //     newState.currentChoices = analyzedData.choices || null
 
-          // Show appreciation message
-          if (analyzedData.appreciation) {
-            await sendBotMessage(analyzedData.appreciation)
-          }
+      //     // Show appreciation message
+      //     if (analyzedData.appreciation) {
+      //       await sendBotMessage(analyzedData.appreciation)
+      //     }
 
-          // Ask the first question if any
-          if (analyzedData.question) {
-            await sendBotMessage(analyzedData.question)
-          } else {
-            // If no questions, move to generate variants
-            newState.conversationComplete = true
+      //     // Ask the first question if any
+      //     if (analyzedData.question) {
+      //       await sendBotMessage(analyzedData.question)
+      //     } else {
+      //       // If no questions, move to generate variants
+      //       newState.conversationComplete = true
 
-            await sendBotMessage(
-              'Generating Some Variants about your provided information...'
-            )
-            if (chatFlow.generateVariants) {
-              const result = await chatFlow.generateVariants(
-                newState,
-                sendBotMessage
-              )
+      //       await sendBotMessage(
+      //         'Generating Some Variants about your provided information...'
+      //       )
+      //       if (chatFlow.generateVariants) {
+      //         const result = await chatFlow.generateVariants(
+      //           newState,
+      //           sendBotMessage
+      //         )
 
-              // Check if result is not null and has variants
-              if (result && result.variants) {
-                const { variants } = result // Now you can safely destructure variants
-                await sendBotMessage(
-                  "I've generated 4 variants. Please select the one you prefer:",
-                  { showVariants: true }
-                )
-                setHeroVariants(variants) // Assuming you want to set the variants here
-              } else {
-                await sendBotMessage('No variants were generated.')
-              }
-            } else {
-              console.error('generateVariants is not defined')
-            }
-          }
+      //         // Check if result is not null and has variants
+      //         if (result && result.variants) {
+      //           const { variants } = result // Now you can safely destructure variants
+      //           await sendBotMessage(
+      //             "I've generated 4 variants. Please select the one you prefer:",
+      //             { showVariants: true }
+      //           )
+      //           setHeroVariants(variants) // Assuming you want to set the variants here
+      //         } else {
+      //           await sendBotMessage('No variants were generated.')
+      //         }
+      //       } else {
+      //         console.error('generateVariants is not defined')
+      //       }
+      //     }
 
-          setCurrentState(newState)
-          setIsTyping(false)
-          return
-        } else {
-          console.error('analyzePrompt is not defined')
-          // Handle the case where analyzePrompt is not available
-        }
-      }
+      //     setCurrentState(newState)
+      //     setIsTyping(false)
+      //     return
+      //   } else {
+      //     console.error('analyzePrompt is not defined')
+      //     // Handle the case where analyzePrompt is not available
+      //   }
+      // }
       // Regular flow (after initial prompt is set)
       const result = await chatFlow.handleUserInput(
         input,
@@ -306,6 +313,7 @@ export const useChatbot = (
     isTyping,
     messages,
     handleUserInput,
+    handleChoiceSelect,
     heroVariants,
     handleVariantSelect,
     selectedVariantId,

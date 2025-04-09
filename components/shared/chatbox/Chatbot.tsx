@@ -47,7 +47,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const { 
     isTyping, 
     messages, 
-    handleUserInput, 
+    handleUserInput,
+    handleChoiceSelect,
     heroVariants,
     handleVariantSelect,
     selectedVariantId,
@@ -173,6 +174,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
                     heroVariants={message.showVariants ? heroVariants : null}
                     onVariantSelect={handleVariantSelect}
                     selectedVariantId={selectedVariantId}
+                    onChoiceSelect={handleChoiceSelect}
                   />
                 ))}
                 {isTyping && <TypingIndicator />}

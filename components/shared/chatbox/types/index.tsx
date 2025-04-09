@@ -3,6 +3,10 @@
 export interface Message {
   text: string
   sender: 'user' | 'bot'
+  choices?: Array<{
+    id: number
+    text: string
+  }>
   images?: Array<{
     url: string;
     actionButton?: {

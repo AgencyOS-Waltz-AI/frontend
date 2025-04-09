@@ -27,6 +27,8 @@ interface UIBuilderState {
   currentEditRequest: string | null
   currentContent: string | null
   originalPrompt: string | null
+  // Add website type
+  websiteType: 'single' | 'multi' | null
 }
 
 // Helper function to update section in content
@@ -102,12 +104,23 @@ const updateSectionInContent = (fullContent: string, sectionId: string, sectionD
 
 export const defaultChatFlow: ChatFlowHandler = {
   getInitialMessages: initialData => {
-    return initialData?.user_prompt
-      ? [
-          { text: initialData.user_prompt, sender: 'user' },
-          { text: initialData.appreciation, sender: 'bot' }
-        ]
-      : []
+    // If there's already a user prompt, return those messages
+    if (initialData?.user_prompt) {
+      return [
+        { text: initialData.user_prompt, sender: 'user' },
+        { text: initialData.appreciation, sender: 'bot' }
+      ]
+    }
+    
+    // Otherwise, return the initial website type selection message
+    return [{
+      text: 'Would you like to create a single-page or multi-page website?',
+      sender: 'bot',
+      choices: [
+        { id: 1, text: 'Single Page' },
+        { id: 2, text: 'Multi Page' }
+      ]
+    }]
   },
 
   getInitialState: initialData => {
@@ -130,11 +143,19 @@ export const defaultChatFlow: ChatFlowHandler = {
       currentEditRequest:  null,
       currentContent: null,
       originalPrompt: null,
+      websiteType: null
     } as UIBuilderState;
   },
 
   initialize: async (state: UIBuilderState, sendMessage) => {
-    if (state.currentQuestion) {
+    if (!state.websiteType) {
+      await sendMessage('Would you like to create a single-page or multi-page website?', {
+        choices: [
+          { id: 1, text: 'Single Page' },
+          { id: 2, text: 'Multi Page' }
+        ]
+      })
+    } else if (state.currentQuestion) {
       await sendMessage(state.currentQuestion)
     }
   },
@@ -151,6 +172,31 @@ export const defaultChatFlow: ChatFlowHandler = {
 
   handleUserInput: async (input, state: UIBuilderState, sendMessage) => {
     const newState = { ...state }
+
+    console.log("INPUT------->", input)
+    if (!newState.websiteType) {
+      const lowerInput = input.toLowerCase().trim()
+      if (lowerInput.includes('single') || lowerInput === '1') {
+        newState.websiteType = 'single'
+        newState.availablePages = [] // Ensure no additional pages are available
+        // Send hardcoded appreciation and question
+        await sendMessage("Great choice! A single-page website can be very effective for focused content presentation.")
+        await sendMessage("Tell me about your business or website. What would you like to create?")
+      } else if (lowerInput.includes('multi') || lowerInput === '2') {
+        newState.websiteType = 'multi'
+        // Send hardcoded appreciation and question
+        await sendMessage("Excellent! A multi-page website will give you more space to organize different aspects of your content.")
+        await sendMessage("Tell me about your business or website. I will generate Home page first for your website.")
+      } else {
+        await sendMessage('Please select either "Single Page" or "Multi Page" to continue.')
+      }
+      return { newState }
+    }
+
+     // Handle the business description (second input)
+  if (!newState.userPrompt) {
+    newState.userPrompt = input
+  }
   
     // If in edit mode, handle edit flow
     if (newState.isEditMode) {
@@ -238,7 +284,9 @@ export const defaultChatFlow: ChatFlowHandler = {
     }
   
     // Check for page generation request
-    if (newState.conversationComplete && newState.availablePages.length > 0) {
+    if (newState.conversationComplete && 
+      newState.websiteType === 'multi' && 
+      newState.availablePages.length > 0) {
       const lowerInput = input.toLowerCase().trim()
       
       const matchedPage = newState.availablePages.find(page => 
@@ -282,15 +330,16 @@ export const defaultChatFlow: ChatFlowHandler = {
   
     if (analyzedData.appreciation) {
       await sendMessage(analyzedData.appreciation)
-      await sendMessage(analyzedData.appreciation)
+      // await sendMessage(analyzedData.appreciation)
     }
   
     newState.currentQuestion = analyzedData.question || null
     newState.currentChoices = analyzedData.choices || null
   
     if (analyzedData.question) {
-      await sendMessage(analyzedData.question)
-      await sendMessage(analyzedData.question)
+      await sendMessage(analyzedData.question, {
+        choices: analyzedData.choices // Pass the choices to the message
+      });
     } else {
       newState.conversationComplete = true
   
@@ -329,9 +378,14 @@ export const defaultChatFlow: ChatFlowHandler = {
       selected_hero: variant.html,
       page_name: 'home'
     })
+
+     // Only save available pages if it's a multi-page website
+  newState.availablePages = newState.websiteType === 'multi' 
+  ? (sectionPromptsResponse.available_pages || [])
+  : []
   
     // Save available pages for further generation
-    newState.availablePages = sectionPromptsResponse.available_pages || []
+    // newState.availablePages = sectionPromptsResponse.available_pages || []
     newState.previousSections = sectionPromptsResponse.prompts
   
     // Generate the home page content
@@ -350,12 +404,13 @@ export const defaultChatFlow: ChatFlowHandler = {
     // Inform user about what's been generated and what can be generated next
     await sendMessage("I've generated the home page for your website!")
     
-    if (newState.availablePages.length > 0) {
-      await sendMessage(
-        `I can also create these additional pages for your website: ${newState.availablePages.join(', ')}. ` +
-        `Just ask me to "generate the [page name] page" whenever you're ready.`
-      )
-    }
+    // Only show additional pages message for multi-page websites
+  if (newState.websiteType === 'multi' && newState.availablePages.length > 0) {
+    await sendMessage(
+      `I can also create these additional pages for your website: ${newState.availablePages.join(', ')}. ` +
+      `Just ask me to "generate the [page name] page" whenever you're ready.`
+    )
+  }
   
     return {
       content: homeContent,
