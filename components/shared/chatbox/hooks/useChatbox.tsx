@@ -9,7 +9,7 @@ import {
 export const useChatbot = (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   initialData: any,
-  onComplete?: (content: string) => void,
+  onComplete?: (content: string, pageName?: string) => void,
   onClose?: (open: boolean) => void,
   flowHandler?: ChatFlowHandler,
   setBlocksAnimationLoading?: (loading: boolean) => void
@@ -32,6 +32,10 @@ export const useChatbot = (
   const [currentState, setCurrentState] = useState(
     chatFlow.getInitialState(initialData)
   )
+  // Track when a new page is being generated
+  const [isGeneratingPage, setIsGeneratingPage] = useState(false)
+  // Track available pages for the website
+  const [availablePages, setAvailablePages] = useState<string[]>([])
 
   const initialized = useRef(false)
 
@@ -65,14 +69,26 @@ export const useChatbot = (
         setCurrentState(result.newState)
       }
 
-      if (result.content && onComplete) {
-        onComplete(result.content)
+      // Update available pages based on the API response
+      if (result.newState?.availablePages) {
+        setAvailablePages(result.newState.availablePages)
       }
+
+      if (result.content && onComplete) {
+        // Pass the home page content to parent component
+        onComplete(result.content, 'home')
+      }
+      
+      // Update the current state with the new one that includes generated pages
+      setCurrentState(result.newState || currentState)
+      
       if (result.closeChat && onClose) {
         onClose(false)
       }
 
       setIsTyping(false)
+      setIsGeneratingContent(false)
+      setBlocksAnimationLoading?.(false)
     } catch (error) {
       console.error('Error processing variant selection:', error)
       setIsTyping(false)
@@ -92,6 +108,51 @@ export const useChatbot = (
 
     try {
       setIsTyping(true)
+
+      // Check if this is a request to generate an additional page
+      const lowerInput = input.toLowerCase().trim()
+      const isPossiblePageRequest = currentState.conversationComplete && 
+                                    availablePages.length > 0
+      
+      if (isPossiblePageRequest) {
+        // Check if the user is requesting to generate a specific page
+        const requestedPage = availablePages.find(page => 
+          lowerInput === page.toLowerCase() || 
+          lowerInput === `generate ${page} page`.toLowerCase() ||
+          lowerInput === `create ${page} page`.toLowerCase()
+        )
+        
+        if (requestedPage && chatFlow.generateAdditionalPage) {
+          setIsGeneratingPage(true)
+          setBlocksAnimationLoading?.(true)
+          
+          const result = await chatFlow.generateAdditionalPage(
+            requestedPage,
+            currentState,
+            sendBotMessage
+          )
+          
+          // Update state with the new content
+          if (result.content && onComplete) {
+            onComplete(result.content, requestedPage)
+          }
+          
+          // Update current state
+          if (result.newState) {
+            setCurrentState(result.newState)
+            
+            // Update available pages
+            if (result.newState.availablePages) {
+              setAvailablePages(result.newState.availablePages)
+            }
+          }
+          
+          setIsGeneratingPage(false)
+          setBlocksAnimationLoading?.(false)
+          setIsTyping(false)
+          return
+        }
+      }
 
       // New flow: If there's no userPrompt, treat this as the first user input and kick off analyzeQuestions
       if (!currentState.userPrompt) {
@@ -166,7 +227,11 @@ export const useChatbot = (
         setHeroVariants(result.variants)
       }
 
-      // If content was updated, pass it to the parent component
+      // Check for available pages in the response
+      if (result.newState?.availablePages) {
+        setAvailablePages(result.newState.availablePages)
+      }
+
       if (result.content && onComplete) {
         onComplete(result.content)
         
@@ -245,6 +310,9 @@ export const useChatbot = (
     handleVariantSelect,
     selectedVariantId,
     isGeneratingContent,
-    handleImageSelect
+    handleImageSelect,
+    isGeneratingPage,
+    availablePages,
+    currentState
   }
 }

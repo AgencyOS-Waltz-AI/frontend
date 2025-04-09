@@ -1,4 +1,4 @@
-import { editSection } from '@/app/builder/_components/chatbox/utils/api'
+import { editSection } from '@/components/shared/chatbox/utils/api'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default (editor: any) => {
@@ -159,9 +159,9 @@ export default (editor: any) => {
 
         try {
           const response = await editSection({
-            original_prompt: 'Create a professional website',
+            // original_prompt: 'Create a professional website',
             edit_request: `${state.currentEditRequest} in ${state.sectionId} section.`,
-            previous_sections: [],
+            // previous_sections: [],
             questions: state.questions,
             section_html: state.sectionHtml
           })
@@ -304,14 +304,74 @@ export default (editor: any) => {
           try {
             // If this is the first submission, get the section details
             if (!state.sectionHtml) {
-              const selectedComponent = editor.getSelected()
-              if (!selectedComponent) throw new Error('No section selected')
-
-              const sectionHtml = selectedComponent.toHTML()
+              const selectedComponent = editor.getSelected();
+              if (!selectedComponent) throw new Error('No section selected');
+            
+              // Get the HTML content
+              const sectionHtml = selectedComponent.toHTML();
+              
+              // Extract section ID
               const sectionIdMatch = sectionHtml.match(/id=['"](.*?)['"]/)
-              state.sectionId = sectionIdMatch ? sectionIdMatch[1] : ''
-              //   console.log(state.sectionId)
-              state.sectionHtml = sectionHtml
+              state.sectionId = sectionIdMatch ? sectionIdMatch[1] : '';
+            
+              // Get CSS rules
+              const cssRules = [];
+              
+              // Function to get component CSS rules
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              const getComponentCSSRules = (component: any) => {
+                // Get component styles
+                const styles = component.getStyle();
+                const classes = component.getClasses();
+                const id = component.getId();
+                
+                // Add styles for classes
+                if (classes.length && Object.keys(styles).length) {
+                  const selector = `.${classes.join('.')}`;
+                  const styleStr = Object.entries(styles)
+                    .map(([prop, value]) => `${prop}: ${value};`)
+                    .join(' ');
+                  cssRules.push(`${selector} { ${styleStr} }`);
+                }
+            
+                // Add styles for custom ID
+                if (id && Object.keys(styles).length) {
+                  const styleStr = Object.entries(styles)
+                    .map(([prop, value]) => `${prop}: ${value};`)
+                    .join(' ');
+                  cssRules.push(`#${id} { ${styleStr} }`);
+                }
+            
+                // Get CSS rules from the component's CSS property
+                const css = component.get('css');
+                if (css) {
+                  cssRules.push(css);
+                }
+            
+                // Process child components recursively
+                const children = component.components();
+                if (children && children.length) {
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  children.forEach((child: any) => getComponentCSSRules(child));
+                }
+              };
+            
+              // Get CSS rules for the selected component and its children
+              getComponentCSSRules(selectedComponent);
+            
+              // Get any additional styles from the editor's CSS rules
+              const styles = editor.getCss();
+              if (styles) {
+                cssRules.push(styles);
+              }
+            
+              // Combine HTML and CSS
+              state.sectionHtml = `
+                <style>
+                  ${cssRules.join('\n')}
+                </style>
+                ${sectionHtml}
+              `;
             }
 
             // Handle question flow

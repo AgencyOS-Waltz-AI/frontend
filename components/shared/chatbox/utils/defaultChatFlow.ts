@@ -5,7 +5,7 @@ import {
   analyzeQuestions,
   sectionPrompts,
   editSection
-} from './api'
+} from './api';
 
 interface UIBuilderState {
   userPrompt: string
@@ -14,12 +14,17 @@ interface UIBuilderState {
   currentChoices: string[] | null
   conversationComplete: boolean
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  analyzedData: any
-  isEditMode?: boolean
+  analyzedData: any;
+  // Multi-page website support
+  currentPage: string;
+  availablePages: string[];
+  generatedPages: Record<string, string>; // Map of page_name -> HTML content
+  selectedHero: string | null;
+  // Edit mode support
+  isEditMode: boolean
   previousSections: string[]
   editQuestions: Question[]
   currentEditRequest: string | null
-  variant: string | null
   currentContent: string | null
   originalPrompt: string | null
 }
@@ -95,22 +100,6 @@ const updateSectionInContent = (fullContent: string, sectionId: string, sectionD
   }
 };
 
-// Helper function to apply section updates and execute scripts
-// const executeScripts = (scripts: string): void => {
-//   // Execute scripts after a small delay to ensure DOM is updated
-//   if (scripts && scripts.trim()) {
-//     setTimeout(() => {
-//       try {
-//         // Create a function from the script content and execute it
-//         const scriptFunc = new Function(scripts);
-//         scriptFunc();
-//       } catch (error) {
-//         console.error('Error executing section scripts:', error);
-//       }
-//     }, 100);
-//   }
-// };
-
 export const defaultChatFlow: ChatFlowHandler = {
   getInitialMessages: initialData => {
     return initialData?.user_prompt
@@ -129,13 +118,19 @@ export const defaultChatFlow: ChatFlowHandler = {
       currentChoices: initialData?.choices || null,
       conversationComplete: !initialData?.question || false,
       analyzedData: initialData || {},
+      // Multi-page website support
+      currentPage: 'home',
+      availablePages: [],
+      generatedPages: {},
+      selectedHero: null,
+      // Edit mode support
+      isEditMode: false,
       previousSections: [],
       editQuestions: [],
-      currentEditRequest: null,
-      variant: null,
+      currentEditRequest:  null,
       currentContent: null,
-      originalPrompt: null
-    } as UIBuilderState
+      originalPrompt: null,
+    } as UIBuilderState;
   },
 
   initialize: async (state: UIBuilderState, sendMessage) => {
@@ -156,14 +151,13 @@ export const defaultChatFlow: ChatFlowHandler = {
 
   handleUserInput: async (input, state: UIBuilderState, sendMessage) => {
     const newState = { ...state }
-
+  
+    // If in edit mode, handle edit flow
     if (newState.isEditMode) {
-      // Handle edit mode input
       if (!newState.currentEditRequest) {
         newState.currentEditRequest = input
         await sendMessage(`I'll help you with your edit request.`)
       } else if (newState.currentQuestion) {
-        // Save the current question and answer
         newState.editQuestions.push({
           q: newState.currentQuestion,
           a: input
@@ -176,11 +170,11 @@ export const defaultChatFlow: ChatFlowHandler = {
         previous_sections: newState.previousSections,
         questions: newState.editQuestions
       })
-
+  
       if (response.appreciation) {
         await sendMessage(response.appreciation)
       }
-
+  
       if (response.complete && response.section_identified) {
         await sendMessage('Processing your edit request...')
         
@@ -200,12 +194,9 @@ export const defaultChatFlow: ChatFlowHandler = {
         
         let updatedContent = newState.currentContent || ''
         
-        // Check if we received the section HTML directly from the backend
         if (response.section_html && response.section_identified) {
-          // Construct the complete section HTML from the components
           const cleanHtml = response.section_html.html.replace(/^\s*[\r\n]/gm, '')
           
-          // Update only this section in the current content
           updatedContent = updateSectionInContent(
             newState.currentContent || '', 
             response.section_identified,
@@ -215,22 +206,19 @@ export const defaultChatFlow: ChatFlowHandler = {
               scripts: response.section_html.scripts || ''
             }
           )
-          
-          // Execute any scripts after DOM update
-          // executeScripts(response.section_html.scripts || '')
         } else {
-          // Fallback to regenerating the entire content if no section_html provided
           updatedContent = await generateContent({
             prompts: updatedSectionPrompts,
-            selected_hero: newState.variant || ''
+            selected_hero: newState.selectedHero || '',
+            page_name: newState.currentPage
           })
         }
         
-        // Reset edit state
         newState.currentQuestion = null
         newState.currentEditRequest = null
         newState.editQuestions = []
         newState.currentContent = updatedContent
+        newState.generatedPages[newState.currentPage] = updatedContent
         
         await sendMessage("I've updated the content based on your edit request. You can now view the revised website!")
         
@@ -248,52 +236,75 @@ export const defaultChatFlow: ChatFlowHandler = {
       
       return { newState }
     }
-    
-    // Handle normal question flow
+  
+    // Check for page generation request
+    if (newState.conversationComplete && newState.availablePages.length > 0) {
+      const lowerInput = input.toLowerCase().trim()
+      
+      const matchedPage = newState.availablePages.find(page => 
+        page.toLowerCase() === lowerInput || 
+        `generate ${page} page`.toLowerCase() === lowerInput ||
+        `create ${page} page`.toLowerCase() === lowerInput
+      )
+      
+      if (matchedPage && !newState.generatedPages[matchedPage] && defaultChatFlow.generateAdditionalPage) {
+        await sendMessage(`I'll generate the ${matchedPage} page for you. Please wait...`)
+        const result = await defaultChatFlow.generateAdditionalPage(matchedPage, newState, sendMessage)
+        
+        if (result.content) {
+          newState.currentContent = result.content
+          newState.currentPage = matchedPage
+          newState.isEditMode = true // Enable edit mode after generating new page
+        }
+        
+        return {
+          newState: result.newState || newState,
+          content: result.content,
+          variants: null
+        }
+      }
+    }
+  
+    // Normal question-answer flow
     if (newState.currentQuestion) {
       newState.questionsHistory = [
         ...newState.questionsHistory,
         { q: newState.currentQuestion, a: input }
       ]
     }
-
+  
     const analyzedData = await analyzeQuestions({
       user_prompt: newState.userPrompt,
       questions: newState.questionsHistory
     })
-
+  
     newState.analyzedData = analyzedData
-
+  
     if (analyzedData.appreciation) {
       await sendMessage(analyzedData.appreciation)
+      await sendMessage(analyzedData.appreciation)
     }
-
+  
     newState.currentQuestion = analyzedData.question || null
     newState.currentChoices = analyzedData.choices || null
-
+  
     if (analyzedData.question) {
+      await sendMessage(analyzedData.question)
       await sendMessage(analyzedData.question)
     } else {
       newState.conversationComplete = true
-
-      await sendMessage(
-        'Generating some variants based on your provided information...'
-      )
-      const { variants } = await generateHeroVariants({
-        prompt: analyzedData.user_prompt
-      })
-
-      await sendMessage(
-        "I've generated 4 variants. Please select the one you prefer:",
-        { showVariants: true }
-      )
-
+  
+      await sendMessage('Generating Some Variants about your provided information...')
+      const { variants } = await generateHeroVariants({ prompt: analyzedData.user_prompt })
+  
+      await sendMessage("I've generated 4 variants. Please select the one you prefer:", { showVariants: true })
+  
       return {
         newState,
         variants
       }
-    }
-
+      }
+  
     return { newState }
   },
 
@@ -304,45 +315,102 @@ export const defaultChatFlow: ChatFlowHandler = {
     return { variants }
   },
 
-  handleVariantSelection: async (
-    variant,
-    state: UIBuilderState,
-    sendMessage
-  ) => {
+  handleVariantSelection: async (variant, state: UIBuilderState, sendMessage) => {
     const newState = { ...state }
-    
-    await sendMessage(
-      `You've selected variant ${variant.id}: ${variant.description}`
-    )
-    await sendMessage('Generating sections for your website...')
-    
-    newState.variant = variant.html
+    newState.selectedHero = variant.html
     newState.originalPrompt = newState.analyzedData.user_prompt
     
+    await sendMessage(`You've selected variant ${variant.id}: ${variant.description}`)
+    await sendMessage('Generating the home page for your website...')
+  
+    // Generate home page first
     const sectionPromptsResponse = await sectionPrompts({
       user_prompt: newState.analyzedData.user_prompt,
-      selected_hero: variant.html
+      selected_hero: variant.html,
+      page_name: 'home'
     })
-
+  
+    // Save available pages for further generation
+    newState.availablePages = sectionPromptsResponse.available_pages || []
     newState.previousSections = sectionPromptsResponse.prompts
-    await sendMessage('Generating content for your website...')
-
-    const content = await generateContent({
+  
+    // Generate the home page content
+    const homeContent = await generateContent({
       prompts: sectionPromptsResponse.prompts,
-      selected_hero: variant.html
+      selected_hero: variant.html,
+      page_name: 'home'
     })
-
-    newState.currentContent = content
-    newState.isEditMode = true
+  
+    // Save the generated home page
+    newState.generatedPages['home'] = homeContent
+    newState.currentContent = homeContent
+    newState.currentPage = 'home'
+    newState.isEditMode = true // Enable edit mode after generating home page
+  
+    // Inform user about what's been generated and what can be generated next
+    await sendMessage("I've generated the home page for your website!")
     
-    await sendMessage(
-      "I've generated the complete content based on your selected variant. You can now view the full website!"
-    )
-
+    if (newState.availablePages.length > 0) {
+      await sendMessage(
+        `I can also create these additional pages for your website: ${newState.availablePages.join(', ')}. ` +
+        `Just ask me to "generate the [page name] page" whenever you're ready.`
+      )
+    }
+  
     return {
+      content: homeContent,
       newState,
-      content,
-      closeChat: true
+      closeChat: false
+    }
+  },
+
+  generateAdditionalPage: async (pageName: string, state: UIBuilderState, sendMessage) => {
+    const newState = { ...state }
+    
+    try {
+      // Generate the specific page content
+      const pagePromptsResponse = await sectionPrompts({
+        user_prompt: newState.analyzedData.user_prompt,
+        selected_hero: newState.selectedHero || '',
+        page_name: pageName
+      })
+  
+      const pageContent = await generateContent({
+        prompts: pagePromptsResponse.prompts,
+        selected_hero: newState.selectedHero || '',
+        page_name: pageName
+      })
+  
+      // Save the generated page
+      newState.generatedPages[pageName] = pageContent
+      newState.currentPage = pageName
+      newState.currentContent = pageContent
+      newState.previousSections = pagePromptsResponse.prompts
+      newState.isEditMode = true // Enable edit mode for the new page
+  
+      // Remove from available pages
+      newState.availablePages = newState.availablePages.filter(p => p !== pageName)
+  
+      await sendMessage(`I've generated the ${pageName} page for your website!`)
+      
+      if (newState.availablePages.length > 0) {
+        await sendMessage(
+          `I can still create these additional pages: ${newState.availablePages.join(', ')}. ` +
+          `Just let me know which one you'd like next.`
+        )
+      } else {
+        await sendMessage("That completes all the pages for your website!")
+      }
+  
+      return {
+        content: pageContent,
+        newState,
+        closeChat: false
+      }
+    } catch (error) {
+      console.error(`Error generating ${pageName} page:`, error)
+      await sendMessage(`I encountered an error while generating the ${pageName} page. Please try again.`)
+      return { newState }
     }
   }
-}
+};

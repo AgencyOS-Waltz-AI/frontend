@@ -31,7 +31,7 @@ export interface ChatbotProps {
   // questions: Question[];
 
   generatedResponse?: any
-  setContent?: (content: string) => void
+  setContent?: (content: string, pageName?: string) => void
   setBlocksAnimationLoading?: (loading: boolean) => void
   containerHeight?: number
   config?: ChatbotConfig
@@ -119,4 +119,14 @@ export interface ChatFlowHandler {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     newState?: any
   }>
+
+  generateAdditionalPage?: (
+    pageName: string,
+    state: ChatFlowState,
+    sendMessage: (text: string, options?: any) => Promise<void>
+  ) => Promise<{
+    content?: string,
+    newState?: ChatFlowState,
+    closeChat?: boolean
+  }>;
 }
