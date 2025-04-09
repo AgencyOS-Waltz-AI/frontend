@@ -442,9 +442,9 @@ export function AddCompaignPage({
                 Email
               </label>
               <input
-                {...register('senderEmail', {
-                  required: 'Sender Email is required'
-                })}
+                {...register('senderEmail')}
+                value={'no-reply@email.wz.tc'}
+                disabled
                 className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
                 placeholder='moyoroseibrahim@waltz.ai'
                 type='email'
