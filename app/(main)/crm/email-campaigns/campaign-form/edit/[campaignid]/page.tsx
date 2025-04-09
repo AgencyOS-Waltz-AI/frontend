@@ -123,8 +123,13 @@ export default function TemplatesOverview({ params }: any) {
         targetAudience: {
           emails: formData.send_to_emails || [],
           exclude_tags:
-            crmState?.campaignExcludedTags.map((tag: Tag) => tag?.id)?.filter(e=>e) || [],
-          tags: crmState?.campaignIncludedTags.map((tag: Tag) => tag?.id)?.filter(e=>e) || [],
+            crmState?.campaignExcludedTags
+              .map((tag: Tag) => tag?.id)
+              ?.filter(e => e) || [],
+          tags:
+            crmState?.campaignIncludedTags
+              .map((tag: Tag) => tag?.id)
+              ?.filter(e => e) || [],
           exclude_emails: formData.dont_send_to_emails || []
         },
         sentAt: Date.now().toString(),
@@ -161,10 +166,16 @@ export default function TemplatesOverview({ params }: any) {
           }
         })
         navigate.push(`/crm/email-campaigns`)
+      } else {
+        toast({
+          title: 'Error',
+          description: response?.message || 'Failed to update the campaign',
+          duration: 5000,
+          className: 'border-red-500'
+        })
       }
 
       console.log('formData', formData)
-      
     } catch (error) {
       console.error('Error adding contact:', {
         error,

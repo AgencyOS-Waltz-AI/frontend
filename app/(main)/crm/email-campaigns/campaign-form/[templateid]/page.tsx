@@ -102,6 +102,46 @@ export default function TemplatesOverview({ params }: any) {
         })
         return
       }
+
+      const areListsIdentical =
+        formData?.send_to_emails?.length ===
+          formData?.dont_send_to_emails?.length &&
+        formData?.send_to_emails?.every((email: string) =>
+          formData?.dont_send_to_emails?.includes(email)
+        )
+
+      if (areListsIdentical) {
+        toast({
+          title: 'Error',
+          description:
+            'Conflict: The "Send to" and "Do not send to" lists are identical!',
+          duration: 5000,
+          className: 'border-red-500'
+        })
+        return
+      }
+
+      const identicalTags =
+        crmState?.campaignIncludedTags?.length ===
+          crmState?.campaignExcludedTags?.length &&
+        crmState?.campaignIncludedTags?.length > 0 &&
+        crmState?.campaignIncludedTags?.every((includedTag: Tag) =>
+          crmState?.campaignExcludedTags?.some(
+            (excludedTag: Tag) => excludedTag?.name === includedTag?.name
+          )
+        )
+
+      if (identicalTags) {
+        toast({
+          title: 'Invalid Tag Selection',
+          description:
+            'The included and excluded tags lists cannot be identical',
+          duration: 5000,
+          className: 'border-red-500',
+          variant: 'destructive' // If using shadcn/ui
+        })
+        return
+      }
       setIsCampaignStartModal(true)
       const currentUser = await getAgencyUser()
       const content =
@@ -171,7 +211,7 @@ export default function TemplatesOverview({ params }: any) {
   const ConfirmhandleCompaign = async () => {
     try {
       const response = await sendBulkEmails(formData)
-      if (response) {
+      if (response?.status_code === 202) {
         crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
         crmDispatch({ type: 'SET_SUCCESS_COMPAIGN_MODAL', payload: true })
         clearSelectedEmails()
@@ -188,6 +228,18 @@ export default function TemplatesOverview({ params }: any) {
             campaignExcludedTags: []
           }
         })
+      } else {
+        toast({
+          title: 'Error',
+          description:
+            response?.message ===
+            'No recipients found after processing target audience'
+              ? 'No recipients remain after exclusions. Please modify your "Do Not Send" emails/tags list.'
+              : 'Failed to start campaign',
+          duration: 5000,
+          className: 'border-red-500'
+        })
+        crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
       }
     } catch (error) {
       crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
@@ -319,7 +371,14 @@ export default function TemplatesOverview({ params }: any) {
           onEdit={() =>
             crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
           }
-          total={formData?.targetAudience?.emails?.length || 0}
+          total={
+            localStorage.getItem('massEmail') === 'true'
+              ? 'all'
+              : formData?.targetAudience?.emails?.filter(
+                  email =>
+                    !formData?.targetAudience?.exclude_emails?.includes(email)
+                )?.length || 0
+          }
           handleSubmit={ConfirmhandleCompaign}
         />
       )}

@@ -26,10 +26,14 @@ export default function ModalCompaignSelectedTags({
   const { crmState, crmDispatch } = useCRM()
   const [selectedTags, setSelectedTags] = React.useState<Tag[]>([])
 
-  React.useEffect(() => {    
-    setSelectedTags(crmState?.campaignIncludedTags || [])
+  React.useEffect(() => {
+    setSelectedTags(
+      tagsType === 'SET_CAMPAIGN_INCLUDED_TAGS'
+        ? crmState?.campaignIncludedTags || []
+        : crmState?.campaignExcludedTags || []
+    )
   }, [])
-  
+
   const startLoading = () => {
     setIsSubmitting(true)
   }
@@ -37,7 +41,7 @@ export default function ModalCompaignSelectedTags({
     setIsSubmitting(false)
   }
 
-  const handleSubmitAction =  () => {
+  const handleSubmitAction = () => {
     startLoading()
     handleSubmit()
     endLoading()
