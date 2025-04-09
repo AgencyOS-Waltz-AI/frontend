@@ -100,12 +100,12 @@ export default function UsersPage({
       )
     },
     {
-      accessorKey: 'source',
+      accessorKey: 'lpSource',
       header: 'Source',
       enableSorting: true,
       cell: ({ row }: { row: Row<Lead> }) => (
-        // <div className='text-[#2E6CFF]'>{row?.original?.source || '-'}</div>
-        <div className='text-[#2E6CFF]'>{row?.original?.formName || '-'}</div>
+        <div className='text-[#2E6CFF]'>{row?.original?.tagAndLeads?.[0]?.lpSource || '-'}
+        </div>
       )
     },
     {
