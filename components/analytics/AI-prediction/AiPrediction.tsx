@@ -26,6 +26,7 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
       setIsLoading(true)
       if (userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId) {
         try {
+           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           let allPredictions: any = []
 
           if (
@@ -35,15 +36,15 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
               dateRange: analytics.speed_performance.filters.period,
               'Speed performance': {
                 'Page Load Time': analytics.speed_performance.datewiseData.map(
-                  ({ label, ...rest }) => rest
+                  ({  ...rest }) => rest
                 ),
                 'Server Response Time':
                   analytics.speed_performance.datewiseData.map(
-                    ({ label, ...rest }) => rest
+                    ({  ...rest }) => rest
                   ),
                 'Time to First Byte (TTFB)':
                   analytics.speed_performance.datewiseData.map(
-                    ({ label, ...rest }) => rest
+                    ({  ...rest }) => rest
                   ),
                 'Impact on User Engagement':
                   analytics.impact_on_user_engagement.data

@@ -132,6 +132,7 @@ interface EnhanceSectionParams {
 
 interface PredictAnalyticsParams {
   dateRange: string
+   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any
 }
 
@@ -225,6 +226,7 @@ const landingPageService = {
 
   predictAnalytics: async (
     params: PredictAnalyticsParams
+     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ): Promise<any> => {
     const { data } = await matomoApi.post('/llama/predict-analytics', params)
     return data
