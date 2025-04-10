@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { useCRM } from '@/context/crm-context/CRMContext'
@@ -10,7 +10,7 @@ import { ActionButtons } from './CrmActionsButton'
 import { CustomFieldsSection } from './CustomFieldsSection'
 import { TagsSection } from './TagsSection'
 import { CustomFieldsList } from './CustomFieldsList'
-import { checkExistingLead } from '@/lib/queries'
+import { checkExistingLead, getAgencyUserForm } from '@/lib/queries'
 import { X } from 'lucide-react'
 
 interface AddContactFormData {
@@ -36,6 +36,7 @@ interface AddContactPageProps {
 
 export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
   const { crmState, crmDispatch } = useCRM()
+  const [agencyUserId, setAgencyUserId] = useState<string>('')
   const {
     register,
     handleSubmit,
@@ -44,13 +45,23 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
     clearErrors
   } = useForm<AddContactFormData>()
 
+  useEffect(() => {
+    const fetchAgencyUser = async () => {
+      const response = await getAgencyUserForm()
+      if (response.success && response.agencyUser?.id) {
+        setAgencyUserId(response.agencyUser.id)
+      }
+    }
+    fetchAgencyUser()
+  }, [])
+
   const handleAddField = () => {
     crmDispatch({ type: 'SET_IS_ADDING_FIELD', payload: true })
   }
 
   const checkEmail = async (email: string) => {
     if (email) {
-      const existingLead = await checkExistingLead(email)
+      const existingLead = await checkExistingLead(email, agencyUserId)
       if (existingLead) {
         setError('email', {
           type: 'manual',

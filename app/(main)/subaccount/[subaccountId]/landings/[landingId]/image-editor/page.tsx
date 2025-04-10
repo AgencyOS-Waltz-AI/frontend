@@ -1268,7 +1268,33 @@ const ImageEditor = () => {
       img.src = url
 
       img.onload = () => {
-        // Save current state before applying changes
+        const newImgWidth = img.naturalWidth
+        const newImgHeight = img.naturalHeight
+        const maxWidth = window.innerWidth - 160
+        const maxHeight = window.innerHeight - 120
+
+        const {
+          width: scaledWidth,
+          height: scaledHeight,
+          scale
+        } = calculateAspectRatioFit(
+          newImgWidth,
+          newImgHeight,
+          maxWidth,
+          maxHeight
+        )
+
+        canvas.setDimensions({
+          width: scaledWidth,
+          height: scaledHeight
+        })
+
+        setImageDimensions({
+          original: { width: newImgWidth, height: newImgHeight },
+          scaled: { width: scaledWidth, height: scaledHeight },
+          scale
+        })
+
         const currentObjects = canvas.getObjects()
         const currentState = {
           objects: currentObjects.map(obj => obj.toJSON()),
@@ -1276,11 +1302,12 @@ const ImageEditor = () => {
         }
         setUndoStack(prev => [...prev, JSON.stringify(currentState)])
         setRedoStack([])
+
         const fabricImage = new fabric.Image(img, {
-          scaleX: backgroundImage.scaleX,
-          scaleY: backgroundImage.scaleY,
-          left: backgroundImage.left,
-          top: backgroundImage.top,
+          scaleX: scale,
+          scaleY: scale,
+          left: 0,
+          top: 0,
           selectable: false,
           evented: false
         })
@@ -1288,6 +1315,7 @@ const ImageEditor = () => {
         canvas.set('backgroundImage', fabricImage)
         canvas.renderAll()
         setBackgroundImage(fabricImage)
+
         // Reset states
         cleanupCanvas()
       }
@@ -1442,11 +1470,39 @@ const ImageEditor = () => {
       // Wait for image to load
       await new Promise((resolve, reject) => {
         img.onload = () => {
+          const newImgWidth = img.naturalWidth
+          const newImgHeight = img.naturalHeight
+
+          const maxWidth = window.innerWidth - 160
+          const maxHeight = window.innerHeight - 120
+
+          const {
+            width: scaledWidth,
+            height: scaledHeight,
+            scale
+          } = calculateAspectRatioFit(
+            newImgWidth,
+            newImgHeight,
+            maxWidth,
+            maxHeight
+          )
+
+          canvas.setDimensions({
+            width: scaledWidth,
+            height: scaledHeight
+          })
+
+          setImageDimensions({
+            original: { width: newImgWidth, height: newImgHeight },
+            scaled: { width: scaledWidth, height: scaledHeight },
+            scale
+          })
+
           const fabricImage = new fabric.Image(img, {
-            scaleX: backgroundImage?.scaleX || 1,
-            scaleY: backgroundImage?.scaleY || 1,
-            left: backgroundImage?.left || 0,
-            top: backgroundImage?.top || 0,
+            scaleX: scale,
+            scaleY: scale,
+            left: 0,
+            top: 0,
             selectable: false,
             evented: false
           })
