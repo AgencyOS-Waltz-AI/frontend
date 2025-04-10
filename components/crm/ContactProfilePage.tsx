@@ -19,6 +19,7 @@ import ModalCreateEmailCampaign from './modals/ModalCreateEmailCampaign'
 import { Lead } from '@/hooks/business-logic-hooks/useLeads'
 import EmailCard from './cards/email-card'
 import ModalGetCampaignName from './modals/ModalGetTemplateName'
+import DynamicFormPaginator from './DynamicFormPaginator'
 
 type ContactProfileProps = {
   id: string
@@ -86,7 +87,7 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
         </Button>
       </div>
       <hr className='border-0.5 my-4 border-gray-200' />
-      <div className='grid grid-cols-2 gap-4'>
+      <div className='grid lg:grid-cols-2 gap-4'>
         <div className='mt-5 rounded-lg border border-gray-200'>
           <div className='border-b border-gray-200 px-5 py-3 text-base font-semibold'>
             General Information
@@ -114,36 +115,7 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
               Contact Information
             </div>
           </div>
-          <div className='px-5 pb-2 pt-4 text-xs md:text-sm lg:text-sm'>
-            <div className='flex items-center justify-between border-b border-gray-200 py-3'>
-              <div className='text-[#A7A5A5]'>First Name</div>
-              <div className='text-[#A7A5A5]'>
-                {leadData?.firstName || 'N/A'}
-              </div>
-              <div>0/10</div>
-            </div>
-            <div className='flex items-center justify-between border-b border-gray-200 py-3'>
-              <div className='text-[#A7A5A5]'>Last Name</div>
-              <div className='text-[#A7A5A5]'>
-                {leadData?.lastName || 'N/A'}
-              </div>
-              <div>0/10</div>
-            </div>
-            <div className='flex items-center justify-between border-b border-gray-200 py-3'>
-              <div className='text-[#A7A5A5]'>Email</div>
-              <div className='text-[#A7A5A5]'>
-                {leadData?.userEmail || 'N/A'}
-              </div>
-              <div>1/1</div>
-            </div>
-            <div className='flex items-center justify-between py-3'>
-              <div className='text-[#A7A5A5]'>Phone Number</div>
-              <div className='text-[#A7A5A5]'>
-                {leadData?.phoneNumber || 'N/A'}
-              </div>
-              <div>0/2</div>
-            </div>
-          </div>
+          <DynamicFormPaginator tagAndLeads={leadData.tagAndLeads}/>
         </div>
         <div className='mt-5 rounded-lg border border-gray-200'>
           <div className='border-b border-gray-200 px-5 py-3 text-base font-semibold'>
@@ -202,7 +174,7 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
                   key={index}
                   className='rounded-xl bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'
                 >
-                  {item?.emailCampaignTag?.name}
+                  {item?.emailCampaignTag?.name || 'N/A'}
                 </span>
               ))}
             </div>

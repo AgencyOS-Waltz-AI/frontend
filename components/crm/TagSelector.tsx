@@ -10,12 +10,14 @@ interface TagSelectorProps {
   selectedTags: Tag[] // Now stores objects instead of just names
   onTagSelect: (tags: Tag[]) => void
   tagsList: Tag[]
+  isLoading?: boolean
 }
 
 export function TagSelector({
   selectedTags,
   onTagSelect,
-  tagsList = []
+  tagsList = [],
+  isLoading = false
 }: TagSelectorProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -102,8 +104,16 @@ export function TagSelector({
         </div>
         <ChevronDown className='mt-1 h-4 w-4 flex-shrink-0 text-gray-400' />
       </button>
-
-      {isOpen && (
+      {isOpen && isLoading && (
+        <div className='absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-white py-1 shadow-lg'>
+          <div className='px-3 py-2'>
+            <div className='w-full text-center text-sm text-gray-500'>
+              Loading...
+            </div>
+          </div>
+        </div>
+      )}
+      {isOpen && !isLoading && (
         <div className='absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-white py-1 shadow-lg'>
           <div className='px-3 py-2'>
             <div className='relative'>
