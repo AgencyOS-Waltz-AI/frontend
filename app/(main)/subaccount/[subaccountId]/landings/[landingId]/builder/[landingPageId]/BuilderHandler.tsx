@@ -83,7 +83,7 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         setContent={handleSetContent}
         setBlocksAnimationLoading={setBlocksAnimationLoading}
         config={{
-          title: `Walter AI${activePage !== 'home' ? ` - ${activePage.charAt(0).toUpperCase() + activePage.slice(1)} Page` : ''}`,
+          title: `Walter AI`,
           initialOpen: true,
           showNewMessage: true,
           showHistory: true,
