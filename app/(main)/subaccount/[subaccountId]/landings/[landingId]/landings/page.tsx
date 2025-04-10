@@ -30,21 +30,30 @@ export default function LandingsOverview() {
     <>
       <div className='w-full px-[30px] py-8'>
         <div className='items-cetner flex justify-between border-b border-ui-semiGray pb-8'>
-          <Title tag='h1' text='Landing Pages' />
+          <Title tag='h1' text='Landing Pages'   className='text-xl sm:text-2xl md:text-3xl font-semibold'/>
+          {/* <Title tag='h1' text='Landing Pages'/> */}
 
           <div className='flex items-center gap-3'>
             <Button
               variant={'cta'}
               size={'cta'}
-              className='flex items-center gap-2 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+              className={cn(
+                'flex items-center gap-2 bg-[#2E6CFF] text-white',
+                'text-sm px-3 py-2',         // mobile size
+                'sm:text-base sm:px-4 sm:py-2.5', // tablet and up
+                'hover:bg-ui-blue hover:text-white transition duration-100 ease-in-out'
+              )}
+              // className='flex items-center gap-2 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
               onClick={handleOpenModal}
             >
-              <Plus />
+              {/* <Plus /> */}
+              <Plus className='w-4 h-4 sm:w-5 sm:h-5' />
               Create Landing
             </Button>
           </div>
         </div>
-        <div className='mt-6 flex items-center gap-3'>
+        {/* <div className='mt-6 flex items-center gap-3'> */}
+        <div className='mt-6 flex flex-col items-center gap-3 sm:flex-row sm:items-start'>
           <div className=''>
             <p className='my-1 text-sm font-medium text-[#646363]'>
               Search by:

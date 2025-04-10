@@ -258,18 +258,18 @@ export default function GrapesEditor({
     // landingPageDetails.Page[0]
     landingPageDetails?.Page[0]
       ? {
-          ...landingPageDetails.Page[0],
-          tagName: landingPageDetails?.Page[0].tagName || null // Ensure proper null handling
-        }
+        ...landingPageDetails.Page[0],
+        tagName: landingPageDetails?.Page[0].tagName || null // Ensure proper null handling
+      }
       : null
   )
 
   const currentPageRef = useRef<PageData | null>(
     landingPageDetails?.Page[0]
       ? {
-          ...landingPageDetails.Page[0],
-          tagName: landingPageDetails.Page[0].tagName || null // Ensure proper null handling
-        }
+        ...landingPageDetails.Page[0],
+        tagName: landingPageDetails.Page[0].tagName || null // Ensure proper null handling
+      }
       : null
   )
   // const currentPageRef = useRef<PageData | null>(landingPageDetails.Page[0])
@@ -302,7 +302,7 @@ export default function GrapesEditor({
   useEffect(() => {
     // Check if editor is ready and we have content to save
     if (!editorRef.current || !html) return;
-    
+
     const autoSave = async () => {
       try {
         // If not logged in, prompt signup
@@ -310,7 +310,7 @@ export default function GrapesEditor({
           openSignupModal();
           return;
         }
-        
+
         const projectData = getCompleteProjectData(editorRef.current as Editor);
         let pageIdToUse = landingPageId;
         const allPages = await getAllPagesByLandingId(landingPageId || '');
@@ -329,7 +329,7 @@ export default function GrapesEditor({
           // "",
           existingHomePage ? pageIdToUse : undefined,
         );
-        
+
         if (response.success) {
           console.log('Landing page saved automatically---------------------');
         } else {
@@ -834,9 +834,9 @@ export default function GrapesEditor({
           prevPage?.pageId === page?.data?.pageId
             ? prevPage
             : {
-                ...(page?.data as PageData),
-                tagName: page?.data?.tagName || null
-              }
+              ...(page?.data as PageData),
+              tagName: page?.data?.tagName || null
+            }
         )
 
         requestIdleCallback(() => {
@@ -1330,7 +1330,7 @@ export default function GrapesEditor({
 
       // Inject responsive styles when component mounts
       injectResponsiveStyles();
-       
+
       const form = editorRef.current.DomComponents.getType('form')
       const traits = form?.model.prototype.defaults.traits
 
@@ -1519,11 +1519,11 @@ export default function GrapesEditor({
 
                     const tags = tagId
                       ? [
-                          {
-                            emailCampaignTagId: tagId,
-                            tagName: tagName || ''
-                          }
-                        ]
+                        {
+                          emailCampaignTagId: tagId,
+                          tagName: tagName || ''
+                        }
+                      ]
                       : []
                     const request_body = {
                       landingPageId: form.getAttribute('landing_page_id'),
@@ -1555,7 +1555,7 @@ export default function GrapesEditor({
                         if (response.ok) {
                           showToast(
                             form.getAttribute('message') ||
-                              'Data has been submitted',
+                            'Data has been submitted',
                             true
                           )
                         } else {
@@ -1759,30 +1759,30 @@ export default function GrapesEditor({
 
       window.addEventListener('message', windowEventListener)
 
-      editorRef.current.DomComponents.addType('toggle-menu', {
-        isComponent: function (el) {
-          if (el && typeof el === 'object' && 'getAttribute' in el) {
-            return el.getAttribute('data-gjs-type') === 'toggle-menu'
-          }
-          return false
-        },
-        model: {
-          defaults: {
-            traits: [],
-            script: function () {
-              const toggleMenu = function () {
-                const mobileMenu = document.getElementById('mobile-menu')
-                if (mobileMenu) {
-                  mobileMenu.classList.toggle('hidden')
-                }
-              }
+      // editorRef.current.DomComponents.addType('toggle-menu', {
+      //   isComponent: function (el) {
+      //     if (el && typeof el === 'object' && 'getAttribute' in el) {
+      //       return el.getAttribute('data-gjs-type') === 'toggle-menu'
+      //     }
+      //     return false
+      //   },
+      //   model: {
+      //     defaults: {
+      //       traits: [],
+      //       script: function () {
+      //         const toggleMenu = function () {
+      //           const mobileMenu = document.getElementById('mobile-menu')
+      //           if (mobileMenu) {
+      //             mobileMenu.classList.toggle('hidden')
+      //           }
+      //         }
 
-              const el = this as unknown as HTMLElement
-              el.addEventListener('click', toggleMenu)
-            }
-          }
-        }
-      })
+      //         const el = this as unknown as HTMLElement
+      //         el.addEventListener('click', toggleMenu)
+      //       }
+      //     }
+      //   }
+      // })
 
       // Assign unique class names to new components
       editorRef.current.on('component:add', component => {
@@ -1874,7 +1874,7 @@ export default function GrapesEditor({
       const publishContent =
         publishPanelContainer.querySelector('.gjs-blocks-c')
       if (publishContent) {
-        ;(publishContent as HTMLElement).style.display = 'none'
+        ; (publishContent as HTMLElement).style.display = 'none'
       }
 
       editorRef.current.Panels.addButton('views', {
@@ -1896,7 +1896,7 @@ export default function GrapesEditor({
 
             const existingPanel = viewsContainer.querySelector('#pages-panel')
             if (existingPanel) {
-              ;(existingPanel as HTMLElement).style.display = 'block'
+              ; (existingPanel as HTMLElement).style.display = 'block'
               return
             }
 
@@ -2045,7 +2045,7 @@ export default function GrapesEditor({
                     // Keep options buttons clickable
                     document.querySelectorAll('.options-btn').forEach(btn => {
                       btn.classList.remove('cursor-not-allowed')
-                      ;(btn as HTMLElement).style.pointerEvents = 'auto'
+                        ; (btn as HTMLElement).style.pointerEvents = 'auto'
                     })
 
                     // Disable Add Page Input & Button
@@ -2121,7 +2121,7 @@ export default function GrapesEditor({
                           .querySelectorAll('.options-btn')
                           .forEach(btn => {
                             btn.classList.remove('cursor-not-allowed')
-                            ;(btn as HTMLElement).style.pointerEvents = 'auto'
+                              ; (btn as HTMLElement).style.pointerEvents = 'auto'
                           })
 
                         // Re-enable Add Page Button & Input
@@ -2350,7 +2350,7 @@ export default function GrapesEditor({
                   // Keep options buttons clickable
                   document.querySelectorAll('.options-btn').forEach(btn => {
                     btn.classList.remove('cursor-not-allowed')
-                    ;(btn as HTMLElement).style.pointerEvents = 'auto'
+                      ; (btn as HTMLElement).style.pointerEvents = 'auto'
                   })
 
                   // Disable Add Page Input & Button
@@ -2588,10 +2588,10 @@ export default function GrapesEditor({
                       deleteBtn.disabled = true
                       duplicateBtn.disabled = true
 
-                      // Add disabled styles
-                      ;[renameBtn, deleteBtn, duplicateBtn].forEach(btn => {
-                        btn.classList.add('opacity-50', 'cursor-not-allowed')
-                      })
+                        // Add disabled styles
+                        ;[renameBtn, deleteBtn, duplicateBtn].forEach(btn => {
+                          btn.classList.add('opacity-50', 'cursor-not-allowed')
+                        })
                       // Find the original page element to get the current name
                       const pageElement = document.querySelector(
                         `[data-page-id="${pageId}"] .page-name`
@@ -2717,7 +2717,7 @@ export default function GrapesEditor({
                     // Delete confirmation handler
                     confirmBtn?.addEventListener('click', async () => {
                       try {
-                        ;(confirmBtn as HTMLButtonElement).disabled = true
+                        ; (confirmBtn as HTMLButtonElement).disabled = true
                         if (deleteButtonText)
                           deleteButtonText.textContent = 'Deleting...'
                         if (spinner) spinner.classList.remove('hidden')
@@ -2738,7 +2738,7 @@ export default function GrapesEditor({
                               : 'Failed to delete page',
                           duration: 3000
                         })
-                        ;(confirmBtn as HTMLButtonElement).disabled = false
+                          ; (confirmBtn as HTMLButtonElement).disabled = false
                         if (deleteButtonText)
                           deleteButtonText.textContent = 'Delete Page'
                         if (spinner) spinner.classList.add('hidden')
@@ -2779,7 +2779,7 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#pages-panel')
             if (pagesPanel) {
-              ;(pagesPanel as HTMLElement).style.display = 'none'
+              ; (pagesPanel as HTMLElement).style.display = 'none'
             }
           }
         },
@@ -2966,9 +2966,9 @@ export default function GrapesEditor({
                           <label class="block text-sm font-medium mb-2 text-left text-white">Website URL</label>
                           <div class="relative w-full" id="domain-input-container">
                             ${
-                              // Case 2: Only allocated domain exists
-                              hasAllocatedDomain && !userDomain
-                                ? `
+                      // Case 2: Only allocated domain exists
+                      hasAllocatedDomain && !userDomain
+                        ? `
                                 <select 
                                   id="domain-type"
                                   class="w-full h-10 rounded-md border border-gray-600 bg-[#373d49] text-white px-3 py-2 text-sm outline-none appearance-auto cursor-pointer pr-10 truncate bg-[url('data:image/svg+xml;charset=US-ASCII,<svg_width="20"_height="20"_viewBox="0_0_20_20"_fill="none"_xmlns="http://www.w3.org/2000/svg"><path_d="M5_7.5L10_12.5L15_7.5"_stroke="%23fff"_stroke-width="1.66667"_stroke-linecap="round"_stroke-linejoin="round"/></svg>')] bg-no-repeat bg-[right_8px_center]"
@@ -2976,9 +2976,9 @@ export default function GrapesEditor({
                                   ${allocatedDomain ? `<option value="${allocatedDomain}">${allocatedDomain}</option>` : ''}
                                 </select>
                               `
-                                : // Case 3: Both domains exist
-                                  hasAllocatedDomain && userDomain
-                                  ? `
+                        : // Case 3: Both domains exist
+                        hasAllocatedDomain && userDomain
+                          ? `
                                 <select 
                                   id="domain-type"
                                   class="w-full h-10 rounded-md border border-gray-600 bg-[#373d49] text-white px-3 py-2 text-sm outline-none appearance-auto cursor-pointer pr-10 truncate bg-[url('data:image/svg+xml;charset=US-ASCII,<svg_width="20"_height="20"_viewBox="0_0_20_20"_fill="none"_xmlns="http://www.w3.org/2000/svg"><path_d="M5_7.5L10_12.5L15_7.5"_stroke="%23fff"_stroke-width="1.66667"_stroke-linecap="round"_stroke-linejoin="round"/></svg>')] bg-no-repeat bg-[right_8px_center]"
@@ -2987,9 +2987,9 @@ export default function GrapesEditor({
                                   ${userDomain ? `<option value="${userDomain}">${userDomain} ${certAttached ? '' : '⏳'}</option>` : ''}
                                 </select>
                               `
-                                  : // Case 4: Only custom domain exists
-                                    userDomain
-                                    ? `
+                          : // Case 4: Only custom domain exists
+                          userDomain
+                            ? `
                                 <div class="relative">
                                   <input 
                                     type="text" 
@@ -3025,8 +3025,8 @@ export default function GrapesEditor({
                                   </div>
                                 </div>
                               `
-                                    : // Case 1: No domains exist
-                                      `
+                            : // Case 1: No domains exist
+                            `
                                 <input 
                                   type="text" 
                                   id="domain-type"
@@ -3036,7 +3036,7 @@ export default function GrapesEditor({
                                   oninput="this.value = this.value.replace(/[^a-zA-Z0-9-]/g, '')"
                                 />
                               `
-                            }
+                      }
                           </div>
                         </div>
 
@@ -3063,9 +3063,8 @@ export default function GrapesEditor({
                         </p>
                         </div>
 
-                        ${
-                          !hasCustomDomain
-                            ? `
+                        ${!hasCustomDomain
+                        ? `
                               <div class="mb-6">
                                 <button id="add-domain-btn" class="flex items-center gap-2 text-sm text-white hover:text-blue-400">
                                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -3075,8 +3074,8 @@ export default function GrapesEditor({
                                 </button>
                               </div>
                             `
-                            : ''
-                        }
+                        : ''
+                      }
 
                         <button
                           id="publish-staging-btn"
@@ -3439,7 +3438,7 @@ export default function GrapesEditor({
                       '#domain-dropdown'
                     ) as HTMLElement
                     dropdownBtn?.addEventListener('click', (e: Event) => {
-                      ;(e as MouseEvent).stopPropagation()
+                      ; (e as MouseEvent).stopPropagation()
                       handleDropdownToggle(dropdown)
                     })
                     // Handle dropdown functionality based on domain availability
@@ -3489,7 +3488,7 @@ export default function GrapesEditor({
                         ?.querySelector('button')
                         ?.addEventListener('click', () => {
                           handleCustomDomainSelection()
-                          ;(dropdown as HTMLElement).style.display = 'none'
+                            ; (dropdown as HTMLElement).style.display = 'none'
                         })
 
                       // Close dropdown when clicking outside
@@ -3499,7 +3498,7 @@ export default function GrapesEditor({
                           !dropdown?.contains(e.target as Node)
                         ) {
                           dropdown?.classList.add('hidden')
-                          ;(dropdown as HTMLElement).style.display = 'none'
+                            ; (dropdown as HTMLElement).style.display = 'none'
                         }
                       })
                     }
@@ -3575,20 +3574,20 @@ export default function GrapesEditor({
                       const isCustomDomain = domainInput.value === userDomain
                       const subdomain = isCustomDomain
                         ? // ? domainInput.value.replace('.waltz-ai.com', '')
-                          // : domainInput.value.endsWith('.waltz-ai.com')
-                          //   ? domainInput.value.replace('.waltz-ai.com', '')
-                          //   : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
-                          domainInput.value.replace(
+                        // : domainInput.value.endsWith('.waltz-ai.com')
+                        //   ? domainInput.value.replace('.waltz-ai.com', '')
+                        //   : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
+                        domainInput.value.replace(
+                          `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`,
+                          ''
+                        )
+                        : domainInput.value.endsWith(
+                          `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
+                        )
+                          ? domainInput.value.replace(
                             `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`,
                             ''
                           )
-                        : domainInput.value.endsWith(
-                              `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
-                            )
-                          ? domainInput.value.replace(
-                              `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`,
-                              ''
-                            )
                           : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace(`.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`, '')}`
                             ? domainInput.value.replace('.waltz-ai.com', '')
                             : domainInput.value.endsWith('.waltz-ai.com')
@@ -3675,7 +3674,7 @@ export default function GrapesEditor({
                                     `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
 
                                   if (subPath) {
-                                    ;(async () => {
+                                    ; (async () => {
                                       await saveCustomPage(
                                         landingPageDetails?.landingPageId || '',
                                         projectData,
@@ -4795,7 +4794,7 @@ export default function GrapesEditor({
               .getContainer()
               ?.querySelector('#publish-panel')
             if (publishPanel) {
-              ;(publishPanel as HTMLElement).style.display = 'none'
+              ; (publishPanel as HTMLElement).style.display = 'none'
             }
           }
         },
@@ -4887,10 +4886,10 @@ export default function GrapesEditor({
                     typeof trait === 'string'
                       ? trait
                       : {
-                          type: trait.type,
-                          name: trait.name,
-                          options: trait.options
-                        }
+                        type: trait.type,
+                        name: trait.name,
+                        options: trait.options
+                      }
                   )
                 }),
                 ...(defaults.tagName && { tag: defaults.tagName }),
@@ -5204,6 +5203,197 @@ export default function GrapesEditor({
           }
         }
       })
+      editor.on('load', () => {
+        // Force canvas to take full available space
+        const canvas = editor.Canvas.getElement();
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+      });
+
+
+      // Function to hide panels and views container on mobile
+      // Resize the Sidebar Panels
+      // function handleResize() {
+      //   console.log("Window width:", window.innerWidth);
+
+      //   if (window.innerWidth < 768) {
+      //     // Hide panels
+      //     editor.Panels.getPanels().forEach(panel => {
+      //       panel.set('visible', false);
+      //     });
+
+      //     // Query for views container and hide it
+      //     const viewsContainer = editor
+      //       .getContainer()
+      //       ?.querySelector('.gjs-pn-views-container') as HTMLElement;
+
+      //     if (viewsContainer) {
+      //       viewsContainer.style.display = 'none';
+      //     }
+
+      //     // Optional: Hide other panels like commands and options
+      //     const topPanels = editor.getContainer()?.querySelectorAll('.gjs-pn-panel');
+      //     topPanels?.forEach(p => {
+      //       (p as HTMLElement).style.display = 'none';
+      //     });
+      //   } else {
+      //     // If the screen is wider than 768px, show panels
+      //     editor.Panels.getPanels().forEach(panel => {
+      //       panel.set('visible', true);
+      //     });
+
+      //     // Show the views container again
+      //     const viewsContainer = editor
+      //       .getContainer()
+      //       ?.querySelector('.gjs-pn-views-container') as HTMLElement;
+
+      //     if (viewsContainer) {
+      //       viewsContainer.style.display = '';
+      //     }
+
+      //     // Show other panels like commands and options
+      //     const topPanels = editor.getContainer()?.querySelectorAll('.gjs-pn-panel');
+      //     topPanels?.forEach(p => {
+      //       (p as HTMLElement).style.display = '';
+      //     });
+      //   }
+      // }
+
+      // // Run once on load
+      // editor.on('load', () => {
+      //   handleResize();  // Initial check when editor loads
+
+      //   // Listen for window resize events
+      //   window.addEventListener('resize', handleResize);
+      // });
+
+
+
+
+
+      // Run once when the editor loads
+      // editor.on('load', () => {
+      //   handleMobileUI();  // Apply responsive layout and toggle button functionality
+      // });
+      
+      // // Function to handle the responsiveness and toggle button
+      // function handleMobileUI() {
+      //   // Add the CSS for responsiveness
+      //   const style = document.createElement('style');
+      //   style.innerHTML = `
+      //     /* For mobile screens */
+      //     @media screen and (max-width: 768px) {
+      //       .gjs-pn-panels {
+      //         position: fixed;
+      //         bottom: 0;
+      //         left: 0;
+      //         right: 0;
+      //         width: 100%;
+      //         z-index: 1000; /* Ensure it sits on top */
+      //       }
+      
+      //       /* Adjust the panel size for mobile */
+      //       .gjs-pn-panel {
+      //         width: 100% !important;
+      //         height: 50px !important; /* Adjust the height to make the panel compact */
+      //         overflow: hidden; /* Prevent overflow */
+      //       }
+      
+      //       .gjs-pn-views-container {
+      //         width: 100%;
+      //         height: auto;
+      //         display: none; /* Initially hide views container */
+      //       }
+      
+      //       .gjs-pn-views-container.active {
+      //         display: block; /* Show it when toggled */
+      //       }
+      //     }
+      //   `;
+      //   // Append the style tag to the head of the document
+      //   document.head.appendChild(style);
+      
+      //   // Add toggle button for the views container on mobile
+      //   const toggleButton = document.createElement('button');
+      //   toggleButton.innerText = 'Toggle Views';
+      //   toggleButton.style.position = 'fixed';
+      //   toggleButton.style.bottom = '20px';
+      //   toggleButton.style.right = '20px';
+      //   toggleButton.style.zIndex = '1000';
+      //   toggleButton.style.padding = '10px 20px';
+      //   toggleButton.style.backgroundColor = '#1E90FF';
+      //   toggleButton.style.color = '#fff';
+      //   toggleButton.style.border = 'none';
+      //   toggleButton.style.borderRadius = '5px';
+      //   toggleButton.style.cursor = 'pointer';
+      
+      //   // Append the button to the body
+      //   document.body.appendChild(toggleButton);
+      
+      //   // Toggle visibility of the views container when clicked
+      //   toggleButton.addEventListener('click', () => {
+      //     const viewsContainer = editor
+      //       .getContainer()
+      //       ?.querySelector('.gjs-pn-views-container') as HTMLElement;
+      
+      //     if (viewsContainer) {
+      //       viewsContainer.classList.toggle('active'); // Toggle the 'active' class to show/hide the views container
+      //     }
+      //   });
+      
+      //   // Listen for window resize to adjust mobile UI dynamically
+      //   window.addEventListener('resize', () => {
+      //     if (window.innerWidth < 768) {
+      //       // Adjust the views container position for mobile
+      //       const viewsContainer = editor
+      //         .getContainer()
+      //         ?.querySelector('.gjs-pn-views-container') as HTMLElement;
+      
+      //       if (viewsContainer) {
+      //         viewsContainer.style.position = 'fixed';
+      //         viewsContainer.style.bottom = '0';
+      //         viewsContainer.style.left = '0';
+      //         viewsContainer.style.width = '100%';
+      //         viewsContainer.style.display = 'none'; // Initially hidden
+      //       }
+      
+      //       // Adjust the panel layout for mobile without hiding them
+      //       const panels = editor.Panels.getPanels();
+      //       panels.forEach(panel => {
+      //         // For mobile, shrink the panel width and height, or reposition as needed
+      //         panel.set('style', 'width: 100% !important; height: 50px !important; overflow: hidden !important;');
+      //       });
+      //     } else {
+      //       // Restore panel layout for larger screens
+      //       const viewsContainer = editor
+      //         .getContainer()
+      //         ?.querySelector('.gjs-pn-views-container') as HTMLElement;
+      
+      //       if (viewsContainer) {
+      //         viewsContainer.style.position = '';
+      //         viewsContainer.style.bottom = '';
+      //         viewsContainer.style.left = '';
+      //         viewsContainer.style.width = '';
+      //         viewsContainer.style.display = ''; // Show it on larger screens
+      //       }
+      
+      //       // Restore original panel layout for larger screens
+      //       const panels = editor.Panels.getPanels();
+      //       panels.forEach(panel => {
+      //         panel.set('style', 'width: auto; height: auto; overflow: visible;');
+      //       });
+      //     }
+      //   });
+      // }
+      
+      
+      
+      
+      
+
+
+
+
 
       editor.Canvas.getDocument().head.insertAdjacentHTML(
         'beforeend',
@@ -5255,8 +5445,8 @@ export default function GrapesEditor({
                 // console.log('parent', parent)
                 return Boolean(
                   parent &&
-                    (parent.get('tagName') === 'wrapper' ||
-                      parent.get('tagName') === 'body')
+                  (parent.get('tagName') === 'wrapper' ||
+                    parent.get('tagName') === 'body')
                 )
               })
 
@@ -5515,8 +5705,8 @@ export default function GrapesEditor({
             const parent = comp.parent()
             return Boolean(
               parent &&
-                (parent.get('tagName') === 'wrapper' ||
-                  parent.get('tagName') === 'body')
+              (parent.get('tagName') === 'wrapper' ||
+                parent.get('tagName') === 'body')
             )
           })
 
@@ -6084,7 +6274,7 @@ export default function GrapesEditor({
               let currentIndex = 0
 
               if (swiperWrapper) {
-                ;(swiperWrapper as HTMLElement).style.transition =
+                ; (swiperWrapper as HTMLElement).style.transition =
                   'transform 0.5s ease-in-out'
               }
 
@@ -6098,7 +6288,7 @@ export default function GrapesEditor({
               // Function to update the slide
               const updateSlide = () => {
                 if (swiperWrapper) {
-                  ;(swiperWrapper as HTMLElement).style.transform =
+                  ; (swiperWrapper as HTMLElement).style.transform =
                     `translateX(-${currentIndex * 100}%)`
                 }
                 updateDynamicText(currentIndex)

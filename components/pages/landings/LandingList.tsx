@@ -292,7 +292,27 @@ export default function LandingList({
           </div>
         </div>
       )}
-      <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6 p-4'>
+      {/* Wrapper that centers only on mobile */}
+<div className='flex justify-center sm:block'>
+  <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6 p-4'>
+    {landingsToDisplay?.map(landing => (
+      <LandingCard
+        key={uuid()}
+        title={landing.name}
+        updateDate={landing.updatedAt}
+        imageUrl={landing.previewImage}
+        subaccountId={landing.subAccountId}
+        landingId={landing.landingId}
+        landingPageId={landing.landingPageId}
+        selectedDropDownId={selectedDropDownId}
+        handleSelectedDropDown={handleSelectedDropDown}
+        openDialog={openDialog}
+      />
+    ))}
+  </div>
+</div>
+
+      {/* <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6 p-4'>
         {landingsToDisplay?.map(landing => (
           <LandingCard
             key={uuid()}
@@ -307,7 +327,7 @@ export default function LandingList({
             openDialog={openDialog}
           />
         ))}
-      </div>
+      </div> */}
 
       {(searchQuery === '' || searchQuery.length < 1) &&
         landings?.length < totalCount && (
