@@ -110,7 +110,7 @@ export const useLeads = () => {
   const createLead = useCallback(async (leadPayload: LeadPayload) => {
     try {
       const response = await createLeadForm(leadPayload)
-      console.log(response, 'response')
+      
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error(`Error creating lead: ${error.message}`)
