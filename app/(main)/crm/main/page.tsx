@@ -55,7 +55,7 @@ export default function CRMPage() {
         userEmail: formData.email || '',
         lpSource: 'manual-lead',
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        tag:formData?.tags?.map((tag: any) => ({
+        tags:formData?.tags?.map((tag: any) => ({
           emailCampaignTagId: tag?.id,
           tagName: tag?.name
         })) || []
