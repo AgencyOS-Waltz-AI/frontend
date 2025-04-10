@@ -3,6 +3,7 @@ export function createDefaultForm() {
     type: 'custom-form',
     attributes: {
       'data-gjs-type': 'custom-form',
+      'data-section-name': 'Custom Form',
       class: 'custom-form-container'
     },
     components: [

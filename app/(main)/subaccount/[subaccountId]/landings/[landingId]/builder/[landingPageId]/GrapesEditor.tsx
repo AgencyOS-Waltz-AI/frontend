@@ -145,6 +145,16 @@ type ComputedStyleProperty = keyof Omit<
   | 'setProperty'
 >
 
+interface SectionAttributes {
+  'data-section-position'?: string;
+  'data-section-type'?: string;
+  'data-is-section'?: string;
+  'data-block-id'?: string;
+  'data-section-name'?: string;
+  tagName: string;
+  [key: string]: string | undefined;
+}
+
 type mode = 'dark' | 'light'
 let currentMode: mode = 'light'
 let componentId = ''
@@ -1780,10 +1790,21 @@ export default function GrapesEditor({
         const blockId = component.get('type')
         const tagName = blockTypes[blockId]?.tagName || 'Section Block'
         component.addClass(uniqueClass)
-        component.addAttributes({
-          tagName: tagName
-          //'data-tag-name': tagName // Add tagName attribute
-        })
+
+        const currentAttributes = component.getAttributes()
+        // Only add data-section-name if it doesn't already exist
+        const attributes: SectionAttributes = {
+          tagName: tagName,
+        }
+        
+        // Only set data-section-name if it's not already set
+        if (!currentAttributes['data-section-name']) {
+          attributes['data-section-name'] = tagName
+        }
+        
+        component.addClass(uniqueClass)
+        component.addAttributes(attributes)
+
       })
 
       // Add hidden functionality component type
@@ -1818,7 +1839,8 @@ export default function GrapesEditor({
           // attributes: template.attributes
           attributes: {
             ...template.attributes,
-            tagName: tagName
+            tagName: tagName,
+            'data-section-name': tagName
             // 'data-tag-name': tagName // Add tagName to the template attributes
           }
         })
@@ -5238,48 +5260,49 @@ export default function GrapesEditor({
                 )
               })
 
-            topLevelComponents.forEach(
-              (component: Component, index: number) => {
-                const attributes = component.getAttributes()
-                const sectionName = attributes['data-section-name']
-                const blockId =
-                  component.get('blockId') || component.get('type')
-                const tagName = blockTypes[blockId]?.tagName || 'Section Block' // Get tagName from blockTypes
-
-                if (hasWhoopGoComponents) {
-                  if (
-                    sectionName &&
-                    /^(whoopgo-|saas- |simple-saas-|other-template-)/.test(
-                      sectionName
-                    )
-                  ) {
-                    const templateType = sectionName.split('-')[0]
-                    component.addAttributes({
-                      'data-section-position': (index + 1).toString(),
-                      'data-section-type': templateType,
-                      'data-is-section': 'true',
-                      'data-block-id': blockId,
-                      tagName: `${templateType.charAt(0).toUpperCase() + templateType.slice(1)} ${tagName}`
-                    })
+            topLevelComponents.forEach((component: Component, index: number) => {
+              const attributes = component.getAttributes()
+              const sectionName = attributes['data-section-name']
+              console.log("sectionName==> 5248",sectionName)
+              const blockId = component.get('blockId') || component.get('type')
+              const tagName = blockTypes[blockId]?.tagName || 'Section Block'
+            
+              if (hasWhoopGoComponents) {
+                if (
+                  sectionName &&
+                  /^(whoopgo-|saas- |simple-saas-|other-template-)/.test(sectionName)
+                ) {
+                  const templateType = sectionName.split('-')[0]
+                  const newAttributes: SectionAttributes = {
+                    'data-section-position': (index + 1).toString(),
+                    'data-section-type': templateType,
+                    'data-is-section': 'true',
+                    'data-block-id': blockId,
+                    tagName: `${templateType.charAt(0).toUpperCase() + templateType.slice(1)} ${tagName}`,
                   }
-                } else {
-                  const attributes = component.getAttributes()
-
-                  if (attributes['attribute-for-section'] !== 'true') {
-                    const blockId =
-                      component.get('blockId') || component.get('type')
-                    component.addAttributes({
-                      'data-section-position': (index + 1).toString(),
-                      'data-section-type': component.get('type'),
-                      'data-is-section': 'true',
-                      'data-block-id': blockId,
-                      tagName: tagName
-                      // 'data-tag-name': tagName // Add tagName for other components
-                    })
+                  // Preserve existing data-section-name if it exists
+                  if (sectionName) {
+                    newAttributes['data-section-name'] = sectionName
                   }
+                  component.addAttributes(newAttributes)
+                }
+              } else {
+                if (attributes['attribute-for-section'] !== 'true') {
+                  const newAttributes: SectionAttributes = {
+                    'data-section-position': (index + 1).toString(),
+                    'data-section-type': component.get('type'),
+                    'data-is-section': 'true',
+                    'data-block-id': blockId,
+                    tagName: tagName
+                  }
+                  // Preserve existing data-section-name if it exists
+                  if (attributes['data-section-name']) {
+                    newAttributes['data-section-name'] = attributes['data-section-name']
+                  }
+                  component.addAttributes(newAttributes)
                 }
               }
-            )
+            })
           }
         }
       )
