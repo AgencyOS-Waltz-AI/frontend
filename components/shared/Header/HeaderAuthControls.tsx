@@ -28,7 +28,7 @@ const HeaderAuthControls = ({ user }: { user: User }) => {
   return (
     <div className='flex items-center space-x-6'>
       <DropdownMenu>
-        <DropdownMenuTrigger className='flex items-center space-x-1 text-sm text-gray-700 hover:text-gray-900'>
+      <DropdownMenuTrigger className='flex items-center space-x-1 text-sm text-gray-700 hover:text-gray-900 px-2 md:px-0'>
           <span>English</span>
           <ChevronDown className='h-6 w-6 text-gray-500' />
         </DropdownMenuTrigger>
@@ -39,11 +39,11 @@ const HeaderAuthControls = ({ user }: { user: User }) => {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <button className='rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900'>
+      <button className='rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 hidden md:block'>
         <Search className='h-6 w-6 text-gray-500' />
       </button>
 
-      <button className='relative rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900'>
+      <button className='relative rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 hidden md:block'>
         <Bell className='h-6 w-6 text-gray-500' />
         {isNotification ? (
           <span className='absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500'></span>
