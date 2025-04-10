@@ -1,9 +1,9 @@
 import { Info } from 'lucide-react'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { AddTagModal } from './AddTagModal'
+// import { AddTagModal } from './AddTagModal'
 
 export function TagsSection() {
-  const { crmState, crmDispatch } = useCRM()
+  const { crmDispatch } = useCRM()
 
   const handleAddTag = () => {
     crmDispatch({ type: 'SET_IS_ADDING_TAG_MODAL', payload: true })
@@ -26,14 +26,6 @@ export function TagsSection() {
           </button>
         </div>
       </div>
-
-      {crmState.isAddingTagModal && (
-        <AddTagModal
-          onClose={() =>
-            crmDispatch({ type: 'SET_IS_ADDING_TAG_MODAL', payload: false })
-          }
-        />
-      )}
     </div>
   )
 }

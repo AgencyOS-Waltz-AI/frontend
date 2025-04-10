@@ -4,6 +4,7 @@ import { TagSelector } from './TagSelector'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import { getAgencyTagsList } from '@/lib/crm-services'
+import ModalSimpleCreateTag from './modals/ModalSimpleCreateTag'
 
 interface AddTagModalProps {
   onClose: () => void
@@ -16,10 +17,14 @@ interface Tag {
 
 export function AddTagModal({ onClose }: AddTagModalProps) {
   const [selectedTags, setSelectedTags] = useState<Tag[]>([])
-  const { crmState,crmDispatch } = useCRM()
+  const [createTagModal, setCreateTagModal] = useState(false)
+  const { crmState, crmDispatch } = useCRM()
+  const [isLoading , setIsLoading] = useState(false)
+  const [tagCreated, setTagCreated] = useState(false)
 
   useEffect(() => {
-    (async () => {
+      (async () => {
+      setIsLoading(true)
       const currentUser = await getAgencyUser()
       if (currentUser?.agencyUserId?.id) {
         const payload = {
@@ -28,19 +33,23 @@ export function AddTagModal({ onClose }: AddTagModalProps) {
           items_per_page: 100
         }
         const response = await getAgencyTagsList(payload)
-        console.log(response, 'response------------------');
-        
         if (response) {
+          setIsLoading(false)
           crmDispatch({
             type: 'SET_TAGS_LIST',
             payload: {
               tags_list: response?.tags || []
             }
           })
+          setTagCreated(false)
+        }
+        else {
+          setIsLoading(false)
+          setTagCreated(false)
         }
       }
-    })();
-  }, [])
+    })()
+  }, [tagCreated])
 
   const handleSubmit = () => {
     crmDispatch({
@@ -51,6 +60,19 @@ export function AddTagModal({ onClose }: AddTagModalProps) {
     })
     onClose()
   }
+
+  if(createTagModal) {
+    return (
+      <ModalSimpleCreateTag
+        onClose={() => setCreateTagModal(false)}
+        onCreated={async () => {
+          setCreateTagModal(false)
+          setTagCreated(true)
+        }}
+      />
+    )
+  }
+  
 
   return (
     <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
@@ -73,10 +95,15 @@ export function AddTagModal({ onClose }: AddTagModalProps) {
             selectedTags={selectedTags}
             onTagSelect={setSelectedTags}
             tagsList={crmState.tags_list}
+            isLoading={isLoading}
           />
         </div>
 
-        <button className='mb-4 flex items-center text-sm font-medium text-[#2E6CFF]'>
+        <button
+          onClick={() => setCreateTagModal(true)}
+          type='button'
+          className='mb-4 flex items-center text-sm font-medium text-[#2E6CFF]'
+        >
           <span className='mr-2 text-lg'>+</span>
           Create new tag
         </button>

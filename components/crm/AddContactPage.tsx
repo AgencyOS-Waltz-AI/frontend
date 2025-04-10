@@ -12,6 +12,7 @@ import { TagsSection } from './TagsSection'
 import { CustomFieldsList } from './CustomFieldsList'
 import { checkExistingLead, getAgencyUserForm } from '@/lib/queries'
 import { X } from 'lucide-react'
+import { AddTagModal } from './AddTagModal'
 
 interface AddContactFormData {
   email: string
@@ -328,6 +329,13 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
       </form>
 
       {crmState.isAddingField && <AddFieldModal />}
+      {crmState.isAddingTagModal && (
+        <AddTagModal
+          onClose={() =>
+            crmDispatch({ type: 'SET_IS_ADDING_TAG_MODAL', payload: false })
+          }
+        />
+      )}
     </div>
   )
 }
