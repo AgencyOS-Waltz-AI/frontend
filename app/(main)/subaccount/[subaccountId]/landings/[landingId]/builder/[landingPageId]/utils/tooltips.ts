@@ -170,6 +170,8 @@ export const applyTooltipToButton = (
       viewButtons.forEach(button => {
         button.removeAttribute('title');
       });
+      const optionButtons = document.querySelectorAll('.gjs-pn-options .gjs-pn-btn');
+      optionButtons.forEach(button => button.removeAttribute('title'));
     }, 100); // Delay to ensure DOM is fully rendered
 
     // Better solution but didn't work: Remove the default title attribute from the button element
