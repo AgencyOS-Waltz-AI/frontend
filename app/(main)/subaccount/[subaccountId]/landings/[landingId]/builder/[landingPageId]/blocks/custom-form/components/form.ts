@@ -22,6 +22,7 @@ export function registerFormComponent(
         droppable: false,
         attributes: {
           'data-gjs-type': 'custom-form',
+          'data-section-name': 'Custom Form',
           landing_page_id: landingPageId,
           page_id: pageId,
           agency_user_id: agencyUserId,
