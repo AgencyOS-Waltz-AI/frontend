@@ -37,7 +37,8 @@ interface TbodyProps<T extends BaseRecord> {
   handleSelectAll?: (checked: boolean) => void
   handleKeywordSelect?: (keyword: string) => void
   handleEmailToggle?: (email: string) => void
-  loading?: boolean
+  loading?: boolean,
+  showDateTimePickerActionBtn?: boolean
 }
 
 export const Tbody = <T extends BaseRecord>({
@@ -55,7 +56,8 @@ export const Tbody = <T extends BaseRecord>({
   // handleSelectAll,
   // handleKeywordSelect,
   handleEmailToggle,
-  loading
+  loading,
+  showDateTimePickerActionBtn
 }: TbodyProps<T>) => {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState<boolean>(false)
 
@@ -384,7 +386,7 @@ export const Tbody = <T extends BaseRecord>({
                             }}
                             className='absolute top-5 z-[100] -translate-x-[80%] transform'
                           >
-                            <CalendarWithTime />
+                            <CalendarWithTime showDateTimePickerActionBtn={showDateTimePickerActionBtn} />
                           </div>
                         )}
                       </div>

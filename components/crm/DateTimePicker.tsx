@@ -15,9 +15,10 @@ import { enGB } from 'date-fns/locale'
 import Button from '@/components/ui/Button'
 
 interface CalenderWithTImeProps {
-  title?: string
+  title?: string,
+  showDateTimePickerActionBtn?: boolean
 }
-export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
+export default function CalendarWithTime({ title, showDateTimePickerActionBtn = true }: CalenderWithTImeProps) {
   const { crmDispatch, crmState } = useCRM()
   const {
     dateRange = [
@@ -29,34 +30,39 @@ export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
 
   const handleSelect = (ranges: RangeKeyDict) => {
     const { selection } = ranges
-
+  
     const newStartDate = selection.startDate
       ? new Date(selection.startDate)
       : new Date()
     const newEndDate = selection.endDate
       ? new Date(selection.endDate)
       : new Date()
-
-          const selectedStartTime = moment(timeFrom, 'hh:mm A')
-    const selectedEndTime = moment(timeTo, 'hh:mm A')
-
+  
+    const selectedStartTime = moment(timeFrom ?? "12:00 AM", "hh:mm A")
+    const selectedEndTime   = moment(timeTo   ?? "12:00 AM", "hh:mm A")
+  
     newStartDate.setHours(
       selectedStartTime.hours(),
       selectedStartTime.minutes(),
-      0
+      0,
+      0,
     )
-    newEndDate.setHours(selectedEndTime.hours(), selectedEndTime.minutes(), 0)
 
+    if (selectedEndTime.hours() === 0 && selectedEndTime.minutes() === 0) {
+      newEndDate.setHours(23, 59, 59, 999);
+    } else {
+      newEndDate.setHours(
+        selectedEndTime.hours(),
+        selectedEndTime.minutes(),
+        0,
+        0,
+      )
+    }
+  
+    crmDispatch({ type: "SET_DATE_FILTER", payload: true })
     crmDispatch({
-      type: 'SET_DATE_FILTER',
-      payload: true
-    })
-    crmDispatch({
-      type: 'SET_DATE_RANGE',
-      payload: {
-        startDate: newStartDate,
-        endDate: newEndDate
-      }
+      type: "SET_DATE_RANGE",
+      payload: { startDate: newStartDate, endDate: newEndDate },
     })
   }
 
@@ -193,20 +199,21 @@ export default function CalendarWithTime({ title }: CalenderWithTImeProps) {
             </div>
           </div>
         </div>
-        <div>
-        <Button
-          onClick={() => {
-            crmDispatch({
-              type: 'SET_IS_APPLY_FILTER',
-              payload: !crmState.datePicker.isApplyFilter
-            })
-          }}
-          className="flex h-[40px] items-center justify-center gap-[8px] rounded-[999px] border border-solid border-neutral-100 bg-blue-500 text-white px-4 py-3 hover:bg-blue-500 hover:text-white"
-        >
-          Apply
-        </Button>
-        </div>
-       
+        {showDateTimePickerActionBtn && (
+          <div>
+            <Button
+              onClick={() => {
+                crmDispatch({
+                  type: 'SET_IS_APPLY_FILTER',
+                  payload: !crmState.datePicker.isApplyFilter
+                })
+              }}
+              className="flex h-[40px] items-center justify-center gap-[8px] rounded-[999px] border border-solid border-neutral-100 bg-blue-500 text-white px-4 py-3 hover:bg-blue-500 hover:text-white"
+            >
+              Apply
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -41,7 +41,8 @@ interface DataTableProps<T extends BaseRecord> {
   className?: string
   onBulkDelete?: (selectedData: T[]) => Promise<void>
   setFormattedDateRange?: (dateRange: string) => void
-  showHeader?: boolean
+  showHeader?: boolean,
+  showDateTimePickerActionBtn?: boolean
 }
 
 export default function DataTable<T extends BaseRecord>({
@@ -70,7 +71,8 @@ export default function DataTable<T extends BaseRecord>({
   className,
   onBulkDelete,
   setFormattedDateRange,
-  showHeader = true
+  showHeader = true,
+  showDateTimePickerActionBtn
 }: DataTableProps<T>) {
   return (
     <div className={cn('mt-10', className)}>
@@ -105,6 +107,7 @@ export default function DataTable<T extends BaseRecord>({
           handleEmailToggle={handleEmailToggle}
           loading={loading}
           setFormattedDateRange={setFormattedDateRange}
+          showDateTimePickerActionBtn={showDateTimePickerActionBtn}
         />
 
         <Pagination

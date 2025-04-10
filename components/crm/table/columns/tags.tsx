@@ -188,7 +188,6 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
         )}
 
       {error && <div className='mb-2 text-red-500'>Error: {error}</div>}
-
         <DataTable
           columns={tagColumns}
           visibleColumns={tagColumns}
@@ -207,6 +206,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
           setSorting={setSortOrder}
           onBulkDelete={handleBulkDelete}
           setFormattedDateRange={setFormattedDateRange}
+          showDateTimePickerActionBtn={false}
         />
 
         {/* Modals */}
