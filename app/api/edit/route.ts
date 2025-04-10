@@ -32,6 +32,14 @@ export async function POST(req: NextRequest) {
     if (!component || !elementId || !instruction) {
       return NextResponse.json({ success: false, error: "Missing required fields" }, { status: 400 });
     }
+    // Handle ID mismatch
+    const targetId = component.attributes?.id && component.attributes.id !== elementId 
+      ? component.attributes.id 
+      : elementId;
+ 
+    if (targetId !== elementId) {
+      console.warn(`ID mismatch: elementId "${elementId}" doesn't match component.attributes.id "${targetId}"`);
+    }
 
     const simplifiedComponent = simplifyComponent(component, elementId);
 
@@ -42,7 +50,10 @@ export async function POST(req: NextRequest) {
       You will be given a GrapesJS component in JSON format, an element ID to target, and an instruction.
       Your task is to modify only the specified element based on the instruction.
       For background color changes, add a style attribute with background-color property.
+      For text color changes, add !important to the style attribute.
       Return ONLY the modified component JSON with no explanations or markdown formatting.
+      For images only use Unsplash images with valid URL.
+      For iconss only use icons from cdn3.iconfinder.com , use only valid urls  .
       Do not include any text before or after the JSON.
       Do not use markdown code blocks.
       Just return the raw JSON object.`,
@@ -53,7 +64,7 @@ export async function POST(req: NextRequest) {
           
           ${JSON.stringify(simplifiedComponent, null, 2)}
           
-          Element ID to modify: ${elementId}
+          Element ID to modify: ${targetId}
           Instruction: ${instruction}
           
           Return only the modified component JSON with no explanations.`,
@@ -70,7 +81,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    let parsedComponent: GrapesJSComponent;
+    // Process the response
     try {
       let cleanedResponse = responseText.trim();
       
@@ -83,11 +94,36 @@ export async function POST(req: NextRequest) {
         cleanedResponse = jsonMatch[0];
       }
       
-      parsedComponent = JSON.parse(cleanedResponse);
+      const parsedComponent = JSON.parse(cleanedResponse);
 
-      if (instruction.toLowerCase().includes('background') && 
-          parsedComponent.attributes && 
-          parsedComponent.attributes.style) {
+      // Ensure ID and styles are preserved
+      if (parsedComponent) {
+        parsedComponent.id = targetId;
+        if (!parsedComponent.attributes) {
+          parsedComponent.attributes = {};
+        }
+        parsedComponent.attributes.id = targetId;
+        
+        // Always preserve the original style attribute
+        if (component.attributes && component.attributes.style) {
+          if (!parsedComponent.attributes.style) {
+            parsedComponent.attributes.style = component.attributes.style;
+          } else {
+            // Merge styles instead of replacing
+            const originalStyles = parseStyleString(component.attributes.style || '');
+            const newStyles = parseStyleString(parsedComponent.attributes.style || '');
+            const mergedStyles = { ...originalStyles, ...newStyles };
+            
+            // Convert merged styles back to string
+            parsedComponent.attributes.style = Object.entries(mergedStyles)
+              .map(([key, value]) => `${key}: ${value}`)
+              .join('; ') + ';';
+          }
+        }
+      }
+
+      // Special case for any style changes
+      if (parsedComponent.attributes && parsedComponent.attributes.style) {
         const updatedComponent = {...component};
         if (!updatedComponent.attributes) {
           updatedComponent.attributes = {};
@@ -157,4 +193,23 @@ function simplifyComponent(component: GrapesJSComponent, targetId: string): Grap
   }
   
   return simplified;
+}
+
+function parseStyleString(styleString: string): Record<string, string> {
+  const result: Record<string, string> = {};
+  if (!styleString) return result;
+  
+  const styles = styleString.split(';');
+  for (const style of styles) {
+    if (!style.trim()) continue;
+    const parts = style.split(':');
+    if (parts.length >= 2) {
+      const property = parts[0].trim();
+      const value = parts.slice(1).join(':').trim();
+      if (property && value) {
+        result[property] = value;
+      }
+    }
+  }
+  return result;
 }

@@ -78,8 +78,6 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
         componentId = selected.cid || selected.get('cid') || '';
       }
       
-      console.log('Selected component:', selected, 'ID:', componentId);
-      
       if (!componentId) return;
       
       // Debug check - see if component can be found with this ID
@@ -227,6 +225,26 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
                   data.component.id = componentId;
                 }
                 
+                // Preserve styles when text is being changed
+                if (instruction.toLowerCase().includes('text') && component.getStyle) {
+                  const originalStyle = component.getStyle();
+                  if (!data.component.attributes) {
+                    data.component.attributes = {};
+                  }
+                  
+                  // Preserve the style attribute if not already present
+                  if (!data.component.attributes.style) {
+                    // Convert style object to style string
+                    const styleStr = Object.entries(originalStyle)
+                      .map(([key, value]) => `${key}: ${value}`)
+                      .join('; ');
+                    
+                    if (styleStr) {
+                      data.component.attributes.style = styleStr + ';';
+                    }
+                  }
+                }
+                
                 const newComponentData = data.component;
                 
                 parentComponent.components().remove(component);
@@ -351,7 +369,9 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
               if ((instruction.toLowerCase().includes('background') || instruction.toLowerCase().includes('color')) 
                   && data.component && data.component.attributes && data.component.attributes.style) {
                 const currentStyle = component.getStyle();
+                
                 const newStyle = parseStyleAttribute(data.component.attributes.style);
+                
                 
                 component.setStyle({...currentStyle, ...newStyle});
                 component.view.render();
@@ -391,6 +411,26 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
                 
                 if (data.component) {
                   data.component.id = componentId;
+                }
+                
+                // Preserve styles when text is being changed
+                if (instruction.toLowerCase().includes('text') && component.getStyle) {
+                  const originalStyle = component.getStyle();
+                  if (!data.component.attributes) {
+                    data.component.attributes = {};
+                  }
+                  
+                  // Preserve the style attribute if not already present
+                  if (!data.component.attributes.style) {
+                    // Convert style object to style string
+                    const styleStr = Object.entries(originalStyle)
+                      .map(([key, value]) => `${key}: ${value}`)
+                      .join('; ');
+                    
+                    if (styleStr) {
+                      data.component.attributes.style = styleStr + ';';
+                    }
+                  }
                 }
                 
                 const newComponentData = data.component;
@@ -442,8 +482,7 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
         const value = parts.slice(1).join(':').trim();
         
         if (property && value) {
-          const camelProperty = property.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
-          result[camelProperty] = value;
+          result[property] = value;
         }
       }
     }
@@ -452,6 +491,9 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
   }
   
   function updateExistingComponent(component: GrapesJSComponent, updatedData: any): void {
+    // Store original styles before making any changes
+    const originalStyle = component.getStyle();
+    
     if (updatedData.content) {
       component.set('content', updatedData.content);
     }
@@ -473,9 +515,10 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
     if (updatedData.attributes) {
       // Special handling for style attribute in attributes
       if (updatedData.attributes.style) {
-        const currentStyle = component.getStyle();
         const newStyle = parseStyleAttribute(updatedData.attributes.style);
-        component.setStyle({...currentStyle, ...newStyle});
+        
+        // Merge original style with new style to preserve existing styling
+        component.setStyle({...originalStyle, ...newStyle});
         
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { style, ...otherAttrs } = updatedData.attributes;
@@ -485,9 +528,16 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
         }
       } else {
         // No style attribute present, just update attributes normally
+        // But ensure we preserve the original style
         const currentAttrs = component.get('attributes') || {};
         component.set('attributes', {...currentAttrs, ...updatedData.attributes});
+        
+        // Reapply original style to ensure it's not lost
+        component.setStyle(originalStyle);
       }
+    } else {
+      // If no attributes in update, ensure original style is preserved
+      component.setStyle(originalStyle);
     }
     
     if (updatedData.classes) {

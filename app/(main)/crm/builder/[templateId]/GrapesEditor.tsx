@@ -55,6 +55,8 @@ import { useCRM } from '@/context/crm-context/CRMContext'
 
 import { exportEmailHtml } from '@/utils/utils'
 
+import AIEditPlugin from '@/lib/ai-edit-plugin'
+
 declare global {
   interface Window {
     searchDestinations: string[]
@@ -399,6 +401,7 @@ export default function GrapesEditor({
           // buttonsPlugin,
           videoPlugin,
           // rtePlugin,
+          AIEditPlugin,
           editor => {
             const wrappedPresetNewsletter = (editor: Editor) => {
               const category = 'Basic'
