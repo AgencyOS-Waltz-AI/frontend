@@ -51,7 +51,7 @@ const PredictionCard: React.FC<IPredictionCard> = ({
       </div>
       <div className='flex items-center justify-between'>
         <div className='flex items-center gap-2'>
-          <p className='text-4xl font-semibold text-[#010101]'>{percentage}</p>
+          <p className='text-3xl font-semibold text-[#010101]'>{percentage}</p>
           <Image
             src={getChartIcon()}
             alt={`AI Chart ${impactType} Icon`}
