@@ -65,6 +65,8 @@ import {
 } from './utils/safariCompatibility'
 import { injectResponsiveStyles } from './utils/responsiveStyles'
 import { applyAllTooltips, createTooltip } from './utils/tooltips';
+import SectionEditPlugin from './SectionEditPlugin'
+import AIEditPlugin from '@/lib/ai-edit-plugin'
 
 declare global {
   interface Window {
@@ -93,6 +95,7 @@ interface GrapesEditorProps {
   landingId?: string
   html?: string
   openSignupModal: () => void
+  currentGeneratedPage?: string
 }
 
 interface PageComponent {
@@ -185,7 +188,8 @@ export default function GrapesEditor({
   subaccountId,
   landingId,
   openSignupModal,
-  html
+  html,
+  currentGeneratedPage
 }: GrapesEditorProps) {
   const editorRef = useRef<Editor | null>(null)
   const [isLoadingNewTheme, setisLoadingNewTheme] = useState(false)
@@ -284,6 +288,50 @@ export default function GrapesEditor({
     }
     fetchUser()
   }, [])
+
+  useEffect(() => {
+    // Check if editor is ready and we have content to save
+    if (!editorRef.current || !html) return;
+    
+    const autoSave = async () => {
+      try {
+        // If not logged in, prompt signup
+        if (!subaccountId) {
+          openSignupModal();
+          return;
+        }
+        
+        const projectData = getCompleteProjectData(editorRef.current as Editor);
+        let pageIdToUse = landingPageId;
+        const allPages = await getAllPagesByLandingId(landingPageId || '');
+        const existingHomePage = allPages?.data?.find(
+          (page: PageData) => page.pageName.toLowerCase() === 'home'
+        );
+        if (existingHomePage) {
+          pageIdToUse = existingHomePage.pageId;
+          console.log('Found existing Home page, updating instead of creating new one');
+        }
+        const response = await saveCustomPage(
+          landingPageId || uuid(),
+          projectData as GrapesProjectData,
+          currentGeneratedPage || "",
+          // null,
+          // "",
+          existingHomePage ? pageIdToUse : undefined,
+        );
+        
+        if (response.success) {
+          console.log('Landing page saved automatically---------------------');
+        } else {
+          console.error('Failed to auto-save landing page', response.error);
+        }
+      } catch (error) {
+        console.error('Error in auto-save:', error);
+      }
+    };
+
+    autoSave();
+  }, [editorRef.current, html, subaccountId, landingPageId]);
 
   useEffect(() => {
     const fetchAgencyUser = async () => {
@@ -1059,6 +1107,8 @@ export default function GrapesEditor({
           // Move flexboxPlugin to be first in the list
           flexboxPlugin,
           buttonsPlugin,
+          AIEditPlugin,
+          SectionEditPlugin,
           videoPlugin,
           editor => customFormPlugin(editor),
           // rtePlugin,

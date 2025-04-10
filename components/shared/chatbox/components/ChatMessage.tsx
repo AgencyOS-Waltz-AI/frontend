@@ -11,13 +11,15 @@ interface ChatMessageProps {
   }> | null;
   onVariantSelect?: (variant: { id: number; description: string; html: string }) => void;
   selectedVariantId?: number;
+  onChoiceSelect?: (choice: { id: number; text: string }) => void;
 }
 
 export const ChatMessage: React.FC<ChatMessageProps> = ({ 
   message, 
   heroVariants, 
   onVariantSelect,
-  selectedVariantId
+  selectedVariantId,
+  onChoiceSelect
 }) => {
   
   return (
@@ -45,6 +47,20 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
         }`}
       >
         {message.text}
+
+        {message.sender === 'bot' && message.choices && message.choices.length > 0 && (
+          <div className="mt-4 flex flex-col gap-2">
+            {message.choices.map((choice) => (
+              <button
+                key={choice.id}
+                onClick={() => onChoiceSelect?.(choice)}
+                className="w-full py-2 px-4 text-left bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                {choice.text}
+              </button>
+            ))}
+          </div>
+        )}
 
         
         {/* Images section */}

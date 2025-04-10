@@ -17,10 +17,11 @@ interface GenerateSectionPromptsPayload {
 }
 
 interface EditSectionPayload {
-  original_prompt: string
-  edit_request: string
-  previous_sections: string[]
-  questions: Question[]
+  original_prompt: string;
+  edit_request: string;
+  previous_sections: string[];
+  questions: Question[];
+  section_html?: string
 }
 
 // Update the interface to include the section_html field

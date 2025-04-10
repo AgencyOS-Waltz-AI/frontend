@@ -353,6 +353,37 @@ export class StripeTraits {
         const el = document.createElement('div')
         el.className = 'fetch-product-container'
 
+        // Create mode toggle container
+      const toggleContainer = document.createElement('div')
+      toggleContainer.className = 'mode-toggle-container'
+      
+      // Create toggle switch
+      const toggleSwitch = document.createElement('div')
+      toggleSwitch.className = 'toggle-switch'
+      
+      // Create toggle input
+      const toggleInput = document.createElement('input')
+      toggleInput.type = 'checkbox'
+      toggleInput.id = 'stripe-mode-toggle'
+      toggleInput.className = 'toggle-input'
+      
+      // Create toggle label
+      const toggleLabel = document.createElement('label')
+      toggleLabel.htmlFor = 'stripe-mode-toggle'
+      toggleLabel.className = 'toggle-label'
+      
+      // Create mode text
+      const modeText = document.createElement('span')
+      modeText.className = 'mode-text'
+      modeText.textContent = 'Test Mode'
+      
+      // Assemble toggle components
+      toggleSwitch.appendChild(toggleInput)
+      toggleSwitch.appendChild(toggleLabel)
+      toggleContainer.appendChild(modeText)
+      toggleContainer.appendChild(toggleSwitch)
+      el.appendChild(toggleContainer)
+
         // Create a small info text
         const infoText = document.createElement('div')
         infoText.className = 'fetch-product-info'
@@ -443,9 +474,72 @@ export class StripeTraits {
             text-decoration: underline;
             cursor: pointer;
           }
+
+          .mode-toggle-container {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 8px;
+          margin-bottom: 12px;
+        }
+        
+        .mode-text {
+          font-size: 12px;
+          color: #a0a0b0;
+        }
+        
+        .toggle-switch {
+          position: relative;
+          width: 40px;
+          height: 20px;
+        }
+        
+        .toggle-input {
+          opacity: 0;
+          width: 0;
+          height: 0;
+        }
+        
+        .toggle-label {
+          position: absolute;
+          cursor: pointer;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background-color: #2a2a33;
+          transition: .4s;
+          border-radius: 20px;
+        }
+        
+        .toggle-label:before {
+          position: absolute;
+          content: "";
+          height: 16px;
+          width: 16px;
+          left: 2px;
+          bottom: 2px;
+          background-color: #4361EE;
+          transition: .4s;
+          border-radius: 50%;
+        }
+        
+        .toggle-input:checked + .toggle-label {
+          background-color: #2a2a33;
+        }
+        
+        .toggle-input:checked + .toggle-label:before {
+          transform: translateX(20px);
+          background-color: #ff4444;
+        }
         `
 
         el.appendChild(style)
+
+         // Update mode text when toggle changes
+      toggleInput.addEventListener('change', () => {
+        modeText.textContent = toggleInput.checked ? 'Live Mode' : 'Test Mode'
+      })
 
         // Function to check if product ID is valid and enable/disable fetch button
         const checkProductIdAndToggleButton = () => {
@@ -499,6 +593,15 @@ export class StripeTraits {
             if (error || !data || !data.user || !data.user.email) {
               throw new Error('User not authenticated')
             }
+
+            // Get the current mode from the toggle
+            const isLiveMode = toggleInput.checked
+            console.log("IS LIVE MODE",isLiveMode)
+
+            // Update the user's stripe_mode before fetching the product
+            await updateStripeKeys(data.user.email, {
+              stripe_mode: isLiveMode ? 'LIVE' : 'TEST'
+            })
 
             const result = await fetchStripeProduct(data.user.email, productId)
 

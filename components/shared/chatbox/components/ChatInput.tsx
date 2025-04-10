@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 interface ChatInputProps {
   onSend: (input: string) => Promise<void>;
   className?: string;
+  disabled?: boolean;
+  placeholder?: string;
 }
 
 export const ChatInput: React.FC<ChatInputProps> = ({ onSend, className }) => {

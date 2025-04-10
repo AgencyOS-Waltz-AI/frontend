@@ -24,11 +24,10 @@ const Chatbot: React.FC<ChatbotProps> = ({
   initialData = {},
   selectedFolderName,
   setIsOpenState: setIsOpenProp
-  
-
 }) => {
   const [isOpen, setIsOpen] = useState(config.initialOpen)
   const [isMobile, setIsMobile] = useState(false)
+  const [currentPage, setCurrentPage] = useState<string>('home')
   const [keyboardVisible, setKeyboardVisible] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const chatContainerRef = useRef<HTMLDivElement>(null)
@@ -39,16 +38,31 @@ const Chatbot: React.FC<ChatbotProps> = ({
     selectedFolderName,
   };
 
+  // Enhanced content handler for multi-page support
+  const handleSetContent = (content: string, pageName: string = 'home') => {
+    setContent(content, pageName);
+    setCurrentPage(pageName);
+  };
   
   const { 
     isTyping, 
     messages, 
-    handleUserInput, 
+    handleUserInput,
+    handleChoiceSelect,
     heroVariants,
     handleVariantSelect,
     selectedVariantId,
     isGeneratingContent,
-  } = useChatbot(chatbotData, setContent, setIsOpen, flowHandler, setBlocksAnimationLoading)
+    isGeneratingPage,
+    availablePages,
+    currentState
+  } = useChatbot(
+    chatbotData, 
+    handleSetContent, 
+    setIsOpen, 
+    flowHandler, 
+    setBlocksAnimationLoading
+  )
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -105,13 +119,35 @@ const Chatbot: React.FC<ChatbotProps> = ({
     return () => window.removeEventListener('resize', checkIfMobile)
   }, [])
 
+  // Generate suggestions for available pages
+  const getPageSuggestions = () => {
+    if (!availablePages || availablePages.length === 0) return null;
+    
+    return (
+      <div className="mt-4 mb-2">
+        <p className="text-sm text-gray-500 mb-2">Available pages to generate:</p>
+        <div className="flex flex-wrap gap-2">
+          {availablePages.map((page, index) => (
+            <button
+              key={index}
+              className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm hover:bg-blue-200 transition-colors"
+              onClick={() => handleUserInput(`Generate ${page} page`)}
+            >
+              {page.charAt(0).toUpperCase() + page.slice(1)}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div 
       // ref={chatContainerRef}
       className={`
         fixed z-50
         ${isOpen 
-          ? 'chatbot-responsive-width right-0 top-0 lg:top-[40px]' 
+          ? 'chatbot-responsive-width right-0 top-[40px]' 
           : 'bottom-4 right-4'
         }
       `}
@@ -121,13 +157,13 @@ const Chatbot: React.FC<ChatbotProps> = ({
           <ChatHeader 
             onClose={() => handleSetIsOpen(false)}
             className="flex-none border-b"
-            title={config.title || "Default Title"}
+            title={currentPage !== 'home' ? `${config.title} - ${currentPage.charAt(0).toUpperCase() + currentPage.slice(1)} Page` : config.title || "Default Title"}
             showNewMessage={config.showNewMessage ?? true}
             showHistory={config.showHistory ?? true}
           />
           
-          <div className={`flex-1 overflow-y-auto bg-white max-h-[calc(100vh-95px)] max-h-[calc(100svh-95px)]`}>
-            {isMobile && isGeneratingContent ? (
+          <div className="flex-1 overflow-y-auto bg-gray-50 max-h-[calc(100vh-95px)] max-h-[calc(100svh-95px)]">
+            {(isMobile && isGeneratingContent) || isGeneratingPage ? (
               <ChatLoadingAnimation isLoading={true} />
             ) : (
               <div className="p-4 space-y-4">
@@ -138,9 +174,20 @@ const Chatbot: React.FC<ChatbotProps> = ({
                     heroVariants={message.showVariants ? heroVariants : null}
                     onVariantSelect={handleVariantSelect}
                     selectedVariantId={selectedVariantId}
+                    onChoiceSelect={handleChoiceSelect}
                   />
                 ))}
                 {isTyping && <TypingIndicator />}
+                
+                {/* Show available pages when hero is selected and home page is generated */}
+                {!isTyping && 
+                  !isGeneratingContent && 
+                  availablePages && 
+                  availablePages.length > 0 && 
+                  (!currentState.isEditMode || !currentState.currentEditRequest) && 
+                  getPageSuggestions()
+                }
+                
                 <div ref={messagesEndRef} />
               </div>
             )}
@@ -149,6 +196,14 @@ const Chatbot: React.FC<ChatbotProps> = ({
           <ChatInput 
             onSend={handleUserInput} 
             className="flex-none border-t bg-white"
+            disabled={isGeneratingContent || isGeneratingPage}
+            placeholder={
+              isGeneratingContent 
+                ? "Generating home page..." 
+                : isGeneratingPage 
+                  ? `Generating ${currentPage} page...` 
+                  : "Type your message..."
+            }
           />
         </div>
       ) : (

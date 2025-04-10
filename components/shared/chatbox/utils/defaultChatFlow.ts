@@ -1,27 +1,126 @@
-import { ChatFlowHandler, Question } from '../types';
+import { ChatFlowHandler, Question } from '../types'
 import {
   generateHeroVariants,
   generateContent,
   analyzeQuestions,
-  sectionPrompts
+  sectionPrompts,
+  editSection
 } from './api';
 
 interface UIBuilderState {
-  userPrompt: string;
-  questionsHistory: Question[];
-  currentQuestion: string | null;
-  currentChoices: string[] | null;
-  conversationComplete: boolean;
+  userPrompt: string
+  questionsHistory: Question[]
+  currentQuestion: string | null
+  currentChoices: string[] | null
+  conversationComplete: boolean
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   analyzedData: any;
+  // Multi-page website support
+  currentPage: string;
+  availablePages: string[];
+  generatedPages: Record<string, string>; // Map of page_name -> HTML content
+  selectedHero: string | null;
+  // Edit mode support
+  isEditMode: boolean
+  previousSections: string[]
+  editQuestions: Question[]
+  currentEditRequest: string | null
+  currentContent: string | null
+  originalPrompt: string | null
+  // Add website type
+  websiteType: 'single' | 'multi' | null
 }
+
+// Helper function to update section in content
+const updateSectionInContent = (fullContent: string, sectionId: string, sectionData: { 
+  html: string; 
+  styles: string; 
+  scripts: string;
+}): string => {
+  if (!fullContent || !sectionId || !sectionData.html) return fullContent;
+  
+  try {
+    // Create a DOM parser to work with the HTML content
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(fullContent, 'text/html');
+    
+    // Find the section by ID
+    const sectionToReplace = doc.getElementById(sectionId);
+    if (!sectionToReplace) {
+      console.warn(`Section with ID "${sectionId}" not found in the content`);
+      return fullContent;
+    }
+    
+    // Parse the new section HTML
+    const tempContainer = document.createElement('div');
+    tempContainer.innerHTML = sectionData.html.trim();
+    const newSection = tempContainer.firstElementChild;
+    
+    if (!newSection) {
+      console.warn('New section HTML is empty or invalid');
+      return fullContent;
+    }
+    
+    // Replace the old section with the new one
+    sectionToReplace.parentNode?.replaceChild(
+      newSection.cloneNode(true),
+      sectionToReplace
+    );
+    
+    // Handle styles - add them to the head if not already present
+    if (sectionData.styles && sectionData.styles.trim()) {
+      // Check if we already have a style tag with similar content
+      let styleExists = false;
+      const styleId = `section-${sectionId}-styles`;
+      let styleTag = doc.getElementById(styleId);
+      
+      if (styleTag) {
+        // Update existing style tag
+        styleTag.textContent = sectionData.styles;
+        styleExists = true;
+      }
+      
+      if (!styleExists) {
+        // Create a new style tag
+        styleTag = doc.createElement('style');
+        styleTag.id = styleId;
+        styleTag.textContent = sectionData.styles;
+        
+        // Add it to the head
+        const head = doc.querySelector('head');
+        if (head) {
+          head.appendChild(styleTag);
+        }
+      }
+    }
+    
+    // Return the updated HTML content
+    return new XMLSerializer().serializeToString(doc);
+  } catch (error) {
+    console.error('Error updating section in content:', error);
+    return fullContent;
+  }
+};
 
 export const defaultChatFlow: ChatFlowHandler = {
   getInitialMessages: initialData => {
-    return initialData?.user_prompt ? [
-      { text: initialData.user_prompt, sender: 'user' },
-      { text: initialData.appreciation, sender: 'bot' }
-    ] : [];
+    // If there's already a user prompt, return those messages
+    if (initialData?.user_prompt) {
+      return [
+        { text: initialData.user_prompt, sender: 'user' },
+        { text: initialData.appreciation, sender: 'bot' }
+      ]
+    }
+    
+    // Otherwise, return the initial website type selection message
+    return [{
+      text: 'Would you like to create a single-page or multi-page website?',
+      sender: 'bot',
+      choices: [
+        { id: 1, text: 'Single Page' },
+        { id: 2, text: 'Multi Page' }
+      ]
+    }]
   },
 
   getInitialState: initialData => {
@@ -31,13 +130,33 @@ export const defaultChatFlow: ChatFlowHandler = {
       currentQuestion: initialData?.question || null,
       currentChoices: initialData?.choices || null,
       conversationComplete: !initialData?.question || false,
-      analyzedData: initialData || {}
+      analyzedData: initialData || {},
+      // Multi-page website support
+      currentPage: 'home',
+      availablePages: [],
+      generatedPages: {},
+      selectedHero: null,
+      // Edit mode support
+      isEditMode: false,
+      previousSections: [],
+      editQuestions: [],
+      currentEditRequest:  null,
+      currentContent: null,
+      originalPrompt: null,
+      websiteType: null
     } as UIBuilderState;
   },
 
   initialize: async (state: UIBuilderState, sendMessage) => {
-    if (state.currentQuestion) {
-      await sendMessage(state.currentQuestion);
+    if (!state.websiteType) {
+      await sendMessage('Would you like to create a single-page or multi-page website?', {
+        choices: [
+          { id: 1, text: 'Single Page' },
+          { id: 2, text: 'Multi Page' }
+        ]
+      })
+    } else if (state.currentQuestion) {
+      await sendMessage(state.currentQuestion)
     }
   },
 
@@ -46,82 +165,307 @@ export const defaultChatFlow: ChatFlowHandler = {
     const analyzedData = await analyzeQuestions({
       user_prompt: state.userPrompt,
       questions: []
-    });
+    })
 
-    return analyzedData;
+    return analyzedData
   },
 
   handleUserInput: async (input, state: UIBuilderState, sendMessage) => {
-    const newState = { ...state };
+    const newState = { ...state }
 
+    console.log("INPUT------->", input)
+    if (!newState.websiteType) {
+      const lowerInput = input.toLowerCase().trim()
+      if (lowerInput.includes('single') || lowerInput === '1') {
+        newState.websiteType = 'single'
+        newState.availablePages = [] // Ensure no additional pages are available
+        // Send hardcoded appreciation and question
+        await sendMessage("Great choice! A single-page website can be very effective for focused content presentation.")
+        // await sendMessage("Tell me about your business or website. What would you like to create?")
+      } else if (lowerInput.includes('multi') || lowerInput === '2') {
+        newState.websiteType = 'multi'
+        // Send hardcoded appreciation and question
+        await sendMessage("Excellent! A multi-page website will give you more space to organize different aspects of your content.")
+        // await sendMessage("Tell me about your business or website. I will generate Home page first for your website.")
+      } else {
+        await sendMessage('Please select either "Single Page" or "Multi Page" to continue.')
+      }
+      return { newState }
+    }
+
+     // Handle the business description (second input)
+  if (!newState.userPrompt) {
+    newState.userPrompt = input
+  }
+  
+    // If in edit mode, handle edit flow
+    if (newState.isEditMode) {
+      if (!newState.currentEditRequest) {
+        newState.currentEditRequest = input
+        await sendMessage(`I'll help you with your edit request.`)
+      } else if (newState.currentQuestion) {
+        newState.editQuestions.push({
+          q: newState.currentQuestion,
+          a: input
+        })
+      }
+      
+      const response = await editSection({
+        original_prompt: newState.originalPrompt || newState.analyzedData.user_prompt,
+        edit_request: newState.currentEditRequest || input,
+        previous_sections: newState.previousSections,
+        questions: newState.editQuestions
+      })
+  
+      if (response.appreciation) {
+        await sendMessage(response.appreciation)
+      }
+  
+      if (response.complete && response.section_identified) {
+        await sendMessage('Processing your edit request...')
+        
+        // Update the section prompt in our stored prompts
+        const updatedSectionPrompts = [...newState.previousSections]
+        const sectionIndex = newState.previousSections.findIndex(
+          section => section.toLowerCase().includes(response.section_identified?.toLowerCase() || '')
+        )
+        
+        if (sectionIndex >= 0 && response.enhanced_prompt) {
+          updatedSectionPrompts[sectionIndex] = response.enhanced_prompt
+        } else if (response.enhanced_prompt) {
+          updatedSectionPrompts.push(response.enhanced_prompt)
+        }
+        
+        newState.previousSections = updatedSectionPrompts
+        
+        let updatedContent = newState.currentContent || ''
+        
+        if (response.section_html && response.section_identified) {
+          const cleanHtml = response.section_html.html.replace(/^\s*[\r\n]/gm, '')
+          
+          updatedContent = updateSectionInContent(
+            newState.currentContent || '', 
+            response.section_identified,
+            {
+              html: cleanHtml,
+              styles: response.section_html.styles || '',
+              scripts: response.section_html.scripts || ''
+            }
+          )
+        } else {
+          updatedContent = await generateContent({
+            prompts: updatedSectionPrompts,
+            selected_hero: newState.selectedHero || '',
+            page_name: newState.currentPage
+          })
+        }
+        
+        newState.currentQuestion = null
+        newState.currentEditRequest = null
+        newState.editQuestions = []
+        newState.currentContent = updatedContent
+        newState.generatedPages[newState.currentPage] = updatedContent
+        
+        await sendMessage("I've updated the content based on your edit request. You can now view the revised website!")
+        
+        return { 
+          newState, 
+          content: updatedContent,
+          sectionScripts: response.section_html?.scripts || '' 
+        }
+      } 
+      else if (response.next_question) {
+        newState.currentQuestion = response.next_question
+        newState.currentChoices = response.choices || null
+        await sendMessage(response.next_question)
+      }
+      
+      return { newState }
+    }
+  
+    // Check for page generation request
+    if (newState.conversationComplete && 
+      newState.websiteType === 'multi' && 
+      newState.availablePages.length > 0) {
+      const lowerInput = input.toLowerCase().trim()
+      
+      const matchedPage = newState.availablePages.find(page => 
+        page.toLowerCase() === lowerInput || 
+        `generate ${page} page`.toLowerCase() === lowerInput ||
+        `create ${page} page`.toLowerCase() === lowerInput
+      )
+      
+      if (matchedPage && !newState.generatedPages[matchedPage] && defaultChatFlow.generateAdditionalPage) {
+        await sendMessage(`I'll generate the ${matchedPage} page for you. Please wait...`)
+        const result = await defaultChatFlow.generateAdditionalPage(matchedPage, newState, sendMessage)
+        
+        if (result.content) {
+          newState.currentContent = result.content
+          newState.currentPage = matchedPage
+          newState.isEditMode = true // Enable edit mode after generating new page
+        }
+        
+        return {
+          newState: result.newState || newState,
+          content: result.content,
+          variants: null
+        }
+      }
+    }
+  
+    // Normal question-answer flow
     if (newState.currentQuestion) {
       newState.questionsHistory = [
         ...newState.questionsHistory,
         { q: newState.currentQuestion, a: input }
-      ];
+      ]
     }
-
+  
     const analyzedData = await analyzeQuestions({
       user_prompt: newState.userPrompt,
       questions: newState.questionsHistory
-    });
-
-    newState.analyzedData = analyzedData;
-
+    })
+  
+    newState.analyzedData = analyzedData
+  
     if (analyzedData.appreciation) {
-      await sendMessage(analyzedData.appreciation);
+      await sendMessage(analyzedData.appreciation)
+      // await sendMessage(analyzedData.appreciation)
     }
-
-    newState.currentQuestion = analyzedData.question || null;
-    newState.currentChoices = analyzedData.choices || null;
-
+  
+    newState.currentQuestion = analyzedData.question || null
+    newState.currentChoices = analyzedData.choices || null
+  
     if (analyzedData.question) {
-      await sendMessage(analyzedData.question);
+      await sendMessage(analyzedData.question, {
+        choices: analyzedData.choices // Pass the choices to the message
+      });
     } else {
-      newState.conversationComplete = true;
-
-      await sendMessage('Generating Some Variants about your provided information...');
-      const { variants } = await generateHeroVariants({ prompt: analyzedData.user_prompt });
-
-      await sendMessage("I've generated 4 variants. Please select the one you prefer:", { showVariants: true });
-
+      newState.conversationComplete = true
+  
+      await sendMessage('Generating Some Variants about your provided information...')
+      const { variants } = await generateHeroVariants({ prompt: analyzedData.user_prompt })
+  
+      await sendMessage("I've generated 4 variants. Please select the one you prefer:", { showVariants: true })
+  
       return {
         newState,
         variants
-      };
-    }
-
-    return { newState };
+      }
+      }
+  
+    return { newState }
   },
 
   generateVariants: async (state: UIBuilderState) => {
     const { variants } = await generateHeroVariants({
       prompt: state.analyzedData.user_prompt
-    });
-    return { variants };
+    })
+    return { variants }
   },
 
   handleVariantSelection: async (variant, state: UIBuilderState, sendMessage) => {
-    await sendMessage(`You've selected variant ${variant.id}: ${variant.description}`);
-    await sendMessage('Generating Sections for your website...');
-
+    const newState = { ...state }
+    newState.selectedHero = variant.html
+    newState.originalPrompt = newState.analyzedData.user_prompt
+    
+    await sendMessage(`You've selected variant ${variant.id}: ${variant.description}`)
+    await sendMessage('Generating the home page for your website...')
+  
+    // Generate home page first
     const sectionPromptsResponse = await sectionPrompts({
-      user_prompt: state.analyzedData.user_prompt,
-      selected_hero: variant.html
-    });
+      user_prompt: newState.analyzedData.user_prompt,
+      selected_hero: variant.html,
+      page_name: 'home'
+    })
 
-    await sendMessage('Generating Content for your website...');
-
-    const content = await generateContent({
+     // Only save available pages if it's a multi-page website
+  newState.availablePages = newState.websiteType === 'multi' 
+  ? (sectionPromptsResponse.available_pages || [])
+  : []
+  
+    // Save available pages for further generation
+    // newState.availablePages = sectionPromptsResponse.available_pages || []
+    newState.previousSections = sectionPromptsResponse.prompts
+  
+    // Generate the home page content
+    const homeContent = await generateContent({
       prompts: sectionPromptsResponse.prompts,
-      selected_hero: variant.html
-    });
-
-    await sendMessage("I've generated the complete content based on your selected variant. You can now view the full website!");
-
+      selected_hero: variant.html,
+      page_name: 'home'
+    })
+  
+    // Save the generated home page
+    newState.generatedPages['home'] = homeContent
+    newState.currentContent = homeContent
+    newState.currentPage = 'home'
+    newState.isEditMode = true // Enable edit mode after generating home page
+  
+    // Inform user about what's been generated and what can be generated next
+    await sendMessage("I've generated the home page for your website!")
+    
+    // Only show additional pages message for multi-page websites
+  if (newState.websiteType === 'multi' && newState.availablePages.length > 0) {
+    await sendMessage(
+      `I can also create these additional pages for your website: ${newState.availablePages.join(', ')}. ` +
+      `Just ask me to "generate the [page name] page" whenever you're ready.`
+    )
+  }
+  
     return {
-      content,
-      closeChat: true
-    };
+      content: homeContent,
+      newState,
+      closeChat: false
+    }
+  },
+
+  generateAdditionalPage: async (pageName: string, state: UIBuilderState, sendMessage) => {
+    const newState = { ...state }
+    
+    try {
+      // Generate the specific page content
+      const pagePromptsResponse = await sectionPrompts({
+        user_prompt: newState.analyzedData.user_prompt,
+        selected_hero: newState.selectedHero || '',
+        page_name: pageName
+      })
+  
+      const pageContent = await generateContent({
+        prompts: pagePromptsResponse.prompts,
+        selected_hero: newState.selectedHero || '',
+        page_name: pageName
+      })
+  
+      // Save the generated page
+      newState.generatedPages[pageName] = pageContent
+      newState.currentPage = pageName
+      newState.currentContent = pageContent
+      newState.previousSections = pagePromptsResponse.prompts
+      newState.isEditMode = true // Enable edit mode for the new page
+  
+      // Remove from available pages
+      newState.availablePages = newState.availablePages.filter(p => p !== pageName)
+  
+      await sendMessage(`I've generated the ${pageName} page for your website!`)
+      
+      if (newState.availablePages.length > 0) {
+        await sendMessage(
+          `I can still create these additional pages: ${newState.availablePages.join(', ')}. ` +
+          `Just let me know which one you'd like next.`
+        )
+      } else {
+        await sendMessage("That completes all the pages for your website!")
+      }
+  
+      return {
+        content: pageContent,
+        newState,
+        closeChat: false
+      }
+    } catch (error) {
+      console.error(`Error generating ${pageName} page:`, error)
+      await sendMessage(`I encountered an error while generating the ${pageName} page. Please try again.`)
+      return { newState }
+    }
   }
 };

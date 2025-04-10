@@ -15,9 +15,50 @@ type Props = {
 export default function BuilderHandler({ landingPageDetails, params }: Props) {
   const [blocksAnimationLoading, setBlocksAnimationLoading] = useState(false)
   const [content, setContent] = useState('')
+  // Track all generated pages
+  const [generatedPages, setGeneratedPages] = useState<Record<string, string>>({})
+  // Track current active page
+  const [activePage, setActivePage] = useState<string>('home')
+
+  // Enhanced content handler for multi-page support
+  const handleSetContent = (newContent: string, pageName: string = 'home') => {
+    // Store the content for this specific page
+    setGeneratedPages(prev => ({
+      ...prev,
+      [pageName]: newContent
+    }));
+    
+    // Update active page
+    setActivePage(pageName);
+    
+    // Update the main content for the editor
+    setContent(newContent);
+  };
+
 
   return (
     <>
+      {/* Page navigation tabs - only show if we have multiple pages */}
+      {/* {Object.keys(generatedPages).length > 1 && (
+        <div className="fixed top-[60px] left-0 right-0 bg-white z-40 shadow-sm border-b px-4">
+          <div className="flex overflow-x-auto no-scrollbar space-x-2 py-2 max-w-screen-xl mx-auto">
+            {Object.keys(generatedPages).map(pageName => (
+              <button
+                key={pageName}
+                className={`px-4 py-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors
+                  ${activePage === pageName 
+                    ? 'bg-blue-600 text-white' 
+                    : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
+                  }`}
+                onClick={() => navigateToPage(pageName)}
+              >
+                {pageName.charAt(0).toUpperCase() + pageName.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )} */}
+
       <GrapesEditor
         landingDomain={landingPageDetails.Landing.domain || ''}
         siteName={landingPageDetails.name}
@@ -30,12 +71,23 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         openSignupModal={function (): void {
           throw new Error('Function not implemented.')
         }}
+        currentGeneratedPage={activePage} // Pass the current page name to the editor
       />
-      {blocksAnimationLoading && !content && <BuildingBlocksAnimation />}
+      
+      {blocksAnimationLoading && Object.keys(generatedPages).length === 0 && (
+        <BuildingBlocksAnimation />
+      )}
+      
       <Chatbot
         // generatedResponse={''}
-        setContent={setContent}
+        setContent={handleSetContent}
         setBlocksAnimationLoading={setBlocksAnimationLoading}
+        config={{
+          title: `Walter AI`,
+          initialOpen: true,
+          showNewMessage: true,
+          showHistory: true,
+        }}
       />
     </>
   )

@@ -3,6 +3,10 @@
 export interface Message {
   text: string
   sender: 'user' | 'bot'
+  choices?: Array<{
+    id: number
+    text: string
+  }>
   images?: Array<{
     url: string;
     actionButton?: {
@@ -31,7 +35,7 @@ export interface ChatbotProps {
   // questions: Question[];
 
   generatedResponse?: any
-  setContent?: (content: string) => void
+  setContent?: (content: string, pageName?: string) => void
   setBlocksAnimationLoading?: (loading: boolean) => void
   containerHeight?: number
   config?: ChatbotConfig
@@ -90,6 +94,8 @@ export interface ChatFlowHandler {
       description: string
       html: string
     }> | null
+    content?: string
+    sectionScripts?: string
   }>
 
   generateVariants?: (
@@ -114,5 +120,17 @@ export interface ChatFlowHandler {
   ) => Promise<{
     content?: string
     closeChat?: boolean
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    newState?: any
   }>
+
+  generateAdditionalPage?: (
+    pageName: string,
+    state: ChatFlowState,
+    sendMessage: (text: string, options?: any) => Promise<void>
+  ) => Promise<{
+    content?: string,
+    newState?: ChatFlowState,
+    closeChat?: boolean
+  }>;
 }

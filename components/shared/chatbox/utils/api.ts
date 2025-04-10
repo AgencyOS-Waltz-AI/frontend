@@ -15,6 +15,7 @@ interface AnalyzeQuestionsPayload {
 interface GenerateSectionPromptsPayload {
   user_prompt: string
   selected_hero: string
+  page_name?: string // Added page_name parameter
 }
 
 interface GenerateImageResponse {
@@ -44,6 +45,7 @@ export const generateHeroVariants = async (
 interface GenerateContentPayload {
   prompts: Array<string>
   selected_hero: string
+  page_name?: string // Added page_name parameter
 }
 
 export const generateContent = async (payload: GenerateContentPayload) => {
@@ -93,7 +95,7 @@ export const sectionPrompts = async (
   )
 
   if (!response.ok) {
-    throw new Error('Failed to analyze questions')
+    throw new Error('Failed to generate section prompts')
   }
 
   return response.json()
@@ -136,3 +138,27 @@ export const generateImage = async (payload: GenerateImagePayload) => {
     throw new Error('Failed to generate image')
   }
 }
+
+interface EditSectionPayload {
+  original_prompt?: string;
+  edit_request: string | null;
+  previous_sections?: string[];
+  questions: Question[];
+  section_html?: string
+}
+
+export const editSection = async (payload: EditSectionPayload) => {
+  const response = await fetch(`${API_URL}/ui-builder/edit-section`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to edit the section');
+  }
+
+  return response.json();
+};
