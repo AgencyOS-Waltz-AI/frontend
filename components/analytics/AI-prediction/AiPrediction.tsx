@@ -51,15 +51,23 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
             })
 
             allPredictions = response.predictions
-          } else {
-            const response = await landingPageService.enhanceSection({
-              page_id:
-                userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId
+          }else if (
+            window.location.pathname.includes('/analytics/regional-maps') && analytics.reginalMap.RegionalMapData.length > 0 && !analytics.reginalMap.isFetching
+          ) {
+              const response = await landingPageService.predictAnalytics({
+              dateRange: analytics.reginalMap.filters.period,
+              'Regional Mapping': {
+                'Regional Mapping': analytics.reginalMap.RegionalMapData.map(
+                  ({logo, ...rest }) => rest
+                )
+              }
             })
-            allPredictions = [
-              ...(response.performance_predictions || []),
-              ...(response.content_predictions || [])
-            ]
+
+            allPredictions = response.predictions
+          } 
+          else {
+          
+            allPredictions = []
           }
 
           const mappedPredictions = allPredictions.map(
@@ -88,6 +96,8 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
 
     fetchPredictions()
   }, [
+    JSON.stringify(analytics.reginalMap.RegionalMapData),
+    JSON.stringify(analytics.reginalMap.filters),
     userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId,
     JSON.stringify(analytics.speed_performance)
   ])
