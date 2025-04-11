@@ -260,7 +260,7 @@ export default function TemplatesOverview({ params }: any) {
 
   if (crmState.isDetailCompaignScreen) {
     return (
-      <div className='mt-5 flex w-full flex-col justify-between space-x-4 space-y-4 pl-3 pr-10 lg:flex-row lg:space-y-0'>
+      <div className='mt-4 flex w-full flex-col justify-between space-x-4 space-y-4 pl-3 pr-10 lg:flex-row lg:space-y-0'>
         <div className='lg:w-1/2'>
           <div className='rounded-lg border border-gray-200 p-4'>
             <div className='max-w-min rounded-md bg-[#EAF0FF] px-3 py-0.5 text-xs text-[#2E6CFF] lg:rounded-xl lg:text-sm'>

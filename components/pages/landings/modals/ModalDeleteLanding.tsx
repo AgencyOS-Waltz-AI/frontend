@@ -11,9 +11,9 @@ interface IModalProps {
 }
 
 const deleteReminders: string[] = [
-  'My landing page will be unpublished',
-  'Everyone in the workspace will lose access to this site ',
-  'The waltz.Ai domain will remain reserved '
+  'My web page will be unpublished',
+  'Everyone in the workspace will lose access to this web page ',
+  'The wz.tc domain will remain reserved '
 ]
 
 export default function ModalDeletelanding({
@@ -33,10 +33,10 @@ export default function ModalDeletelanding({
     endLoading()
   }
   return (
-    <Modal TitleIcon={Trash2} title='Delete landing' onClose={onClose}>
+    <Modal TitleIcon={Trash2} title='Delete Web Page' onClose={onClose}>
       <div>
         <p className='mb-3 text-sm font-normal text-[#646363]'>
-          Deleting this landing page will immediately remove it from your
+          Deleting this web page will immediately remove it from your
           dashboard
         </p>
         <p className='text-[15px] font-medium text-[#212121]'>

@@ -96,7 +96,7 @@ const AnalyticsDropOffDetailPage = () => {
           <MainLoader/>
         </div>
       ) : (
-        <div className='mx-5 flex flex-col gap-4'>
+        <div className='flex flex-col gap-4 mt-4'>
           <DropOffAnalysisPercentage
             analyticsType='dropOffPercentage'
             data={dropOffPercentage?.data}
@@ -120,7 +120,7 @@ const AnalyticsDropOffDetailPage = () => {
               title='Drop Off Rate Over Time'
             />
           </div>
-          <div className='grid grid-cols-2 gap-8'>
+          <div className='grid grid-cols-2 gap-4'>
             <TimeOnPageGraph
               analyticsType='dropOffByTrafficType'
               data={
@@ -152,10 +152,8 @@ const AnalyticsDropOffDetailPage = () => {
               title='Scroll Heatmap'
             />
           </div> */}
-          <div className='mb-6'>
-            <AiPrediction
-            predictionType='drop-off' 
-            />
+          <div>
+            <AiPrediction predictionType='drop-off' />
           </div>
         </div>
       )}

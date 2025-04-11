@@ -1,5 +1,4 @@
 import { type LandingPage } from '@prisma/client'
-import { Separator } from '../ui/separator'
 import AnalyticsFIlters from './AnalyticsFIlters'
 import { analyticsType } from '@/context/analytics-context/types'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
@@ -11,6 +10,7 @@ import AnalyticsFilterButton from './AnalyticsFilterButton'
 import SelectedFilters from './SelectedFilters'
 import Button from '../ui/Button'
 import { Upload } from 'lucide-react'
+import Title from '@/components/ui/Title'
 
 interface IAnalyticsHeaderInternal {
   hideFilters?: boolean
@@ -93,8 +93,15 @@ const AnalyticsHeaderInternal = ({
   }
   return (
     <div>
-      <div className='mb-5 flex items-center justify-between'>
-        <h1 className='mb-6 text-4xl font-semibold text-gray-900'>{heading}</h1>
+      <div className='pb-5 flex items-center justify-between border-b'>
+        <div>
+          <Title tag='h2' text={heading} className='text-2xl leading-[56px]' />
+          {heading === "Analytics" && (
+            <p className='mt-1 text-sm text-ui-plainGrey'>
+              Track performance and uncover key insights easily.
+            </p>
+          )}
+        </div>
         <div>
           {showExportButton && (
             <Button
@@ -110,8 +117,7 @@ const AnalyticsHeaderInternal = ({
           )}
         </div>
       </div>
-      <Separator />
-      <div className='item-center flex gap-4' style={{ alignItems: 'center' }}>
+      <div className='item-center flex gap-4 mt-4' style={{ alignItems: 'center' }}>
         <AnalyticsFIlters
           heading={heading}
           fetchMoreLandings={fetchMoreLandings}

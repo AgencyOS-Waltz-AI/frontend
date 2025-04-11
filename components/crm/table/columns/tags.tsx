@@ -178,7 +178,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
 
   return (
     <>
-    <div className="mt-10 relative">
+    <div className="mt-6 relative">
         {/* Loader Overlay */}
         {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center z-10 bg-white bg-opacity-50">

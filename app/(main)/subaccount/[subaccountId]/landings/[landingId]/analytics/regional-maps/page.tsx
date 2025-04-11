@@ -68,7 +68,7 @@ const AnalyticsRegionalMapDetailPage = () => {
           <MainLoader/>
         </div>
       ) : (
-        <div className='flex flex-col gap-4 px-8 py-4'>
+        <div className='flex flex-col gap-4 mt-4'>
           <AnalyticsMap
             identifier='countries_regional_map'
             isFetching={isFetching}

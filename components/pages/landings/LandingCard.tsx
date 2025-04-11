@@ -43,7 +43,8 @@ export default function LandingCard({
   }
 
   return (
-    <div className='w-[191px]'>
+    // <div className='w-[191px]'> // Use w-full for more responsive design
+    <div className='w-full'>
       <div
         className='relative mb-4 h-[120px] w-full overflow-hidden rounded-lg'
         onMouseEnter={() => setIsHovered(true)}
@@ -95,7 +96,7 @@ export default function LandingCard({
         )}
       </div>
       <div className='relative mb-1 flex justify-between'>
-        <div className='font-semibold max-w-[150px] truncate text-balance' title={title}>
+        <div className='font-semibold h-11 truncate text-balance' title={title}>
           {title.length > 25 ? `${title.substring(0, 25)}...` : title}
         </div>
         <CustomMenu
@@ -128,7 +129,7 @@ export default function LandingCard({
         onClick={handleViewLanding}
         className='mt-2 block text-sm font-semibold text-ui-blue text-left'
       >
-        View Landing
+        View Web Page
       </button>
     </div>
   )

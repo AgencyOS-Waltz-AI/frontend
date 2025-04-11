@@ -1723,10 +1723,10 @@ const ImageEditor = () => {
                 </div>
                 <div className='px-3'>
                   <h3 className='text-base font-semibold text-black'>
-                    Prompt Image Editor
+                    Magic Replace
                   </h3>
                   <p className='text-sm text-gray-500'>
-                    You can easily swap out text or anything else.
+                    Select an area and describe what you&apos;d like to see.
                   </p>
                 </div>
               </div>
@@ -1865,7 +1865,7 @@ const ImageEditor = () => {
                     AI Brush
                   </h3>
                   <p className='text-sm text-gray-500'>
-                    You can easily swap out anything else.
+                    You can easily remove anything you don&apos;t need.
                   </p>
                 </div>
               </div>
@@ -1990,10 +1990,10 @@ const ImageEditor = () => {
                 </div>
                 <div className='px-3'>
                   <h3 className='text-base font-semibold text-black'>
-                    Create Catchy Titles
+                    Add & Edit Text 
                   </h3>
                   <p className='text-sm text-gray-500'>
-                    Adjust your text fast!
+                    Easily place text on your image and tweak it however you like.
                   </p>
                 </div>
               </div>

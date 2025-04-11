@@ -72,7 +72,7 @@ export default function DataTable<T extends BaseRecord>({
 }: DataTableProps<T>) {
   return (
     <div  className={cn(
-        'mt-10',
+        'mt-4',
         className
       )}
     >

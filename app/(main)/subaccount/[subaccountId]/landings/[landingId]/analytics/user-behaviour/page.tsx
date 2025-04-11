@@ -155,8 +155,8 @@ const AnalyticsUserBehaviourDetailPage = () => {
   }
 
   return (
-    <div className='flex-1 py-6'>
-      <div className='mx-5'>
+    <div className='flex-1'>
+      <div>
         <AnalyticsHeaderInternal
           fetchMoreLandings={fetchMoreLandings}
           analyticsType='userBehaviourAnalysis'
@@ -178,8 +178,8 @@ const AnalyticsUserBehaviourDetailPage = () => {
           <MainLoader/>
         </div>
       ) : (
-        <div className='mx-5'>
-          <div className='grid grid-cols-2 gap-8'>
+        <div className='mt-4'>
+          <div className='grid grid-cols-2 gap-4'>
             {/* Row 1: Heatmap */}
             <HeatmapGraph
               identifier='heat_map'
@@ -194,14 +194,14 @@ const AnalyticsUserBehaviourDetailPage = () => {
             />
           </div>
 
-          <div className='mt-8 grid grid-cols-1 gap-8'>
+          <div className='mt-4 grid grid-cols-1 gap-8'>
             <ScrollDepthGraph
               apexChartData={scrollDepthChartData}
               isFetching={userBehaviourAnalysisScrollDepth?.isFetching}
               cumulativeData={userBehaviourScrollDepthData?.cumulative_data}
             />
           </div>
-          <div className='mt-8 grid grid-cols-1 gap-8'>
+          <div className='mt-4 grid grid-cols-1 gap-8'>
             <HoverEngagementGraph
               identifier='heat_map'
               iframes={analytics.iframe_urls}
@@ -212,11 +212,10 @@ const AnalyticsUserBehaviourDetailPage = () => {
               title='Hover Engagement'
             />
           </div>
-          <div className='my-8'>
-            <AiPrediction 
-            isClickStream={true}
-            predictionType='user-behavior'
-            />
+          <div className='mt-4'>
+            <div className='mb-4'>
+              <AiPrediction isClickStream={true} predictionType='user-behavior' />
+            </div>
             <ScrollDepthGraph
               IsAiPredictionPart={true}
               apexChartData={apexChartData}

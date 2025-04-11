@@ -25,45 +25,45 @@ const duplicateOptions: {
         Maintains the current hosting settings and keeps the{' '}
         <a
           className='underline'
-          href='https://waltz.ai'
+          href='https://wz.tc'
           target='_blank'
           rel='noreferrer'
         >
-          waltz.ai
+          wz.tc
         </a>{' '}
-        domain linked to the original landing page. This means the domain cannot
+        domain linked to the original web page. This means the domain cannot
         be used for another page.
       </p>
     ),
     tooltipPosition: 'rb'
   },
   {
-    label: 'Everyone in the workspace will lose access to this site',
+    label: 'Everyone in the workspace will lose access to this web page',
     checked: false,
     tooltipContent: (
       <p>
-        Duplicating this page will remove all current workspace members,
+        Duplicating this web page will remove all current workspace members,
         preventing them from viewing or editing the new version.
       </p>
     ),
     tooltipPosition: 'lt'
   },
   {
-    label: 'The waltz.Ai domain will remain reserved',
+    label: 'The wz.tc domain will remain reserved',
     checked: false,
     tooltipContent: (
       <p>
         The{' '}
         <a
           className='underline'
-          href='https://waltz.ai'
+          href='https://wz.tc'
           target='_blank'
           rel='noreferrer'
         >
-          waltz.ai
+          wz.tc
         </a>{' '}
         domain will stay reserved and maintain the same hosting setup as the
-        original landing page, ensuring seamless functionality.
+        original web page, ensuring seamless functionality.
       </p>
     ),
     tooltipPosition: 'lt'
@@ -102,14 +102,14 @@ export default function ModalDuplicateLanding({
   return (
     <Modal
       TitleIcon={CopyPlus}
-      title='Duplicate landing page'
+      title='Duplicate Web Page'
       onClose={onClose}
     >
       <div>
         <p className='mb-3 w-full max-w-lg text-sm font-normal text-[#646363]'>
-          Your landing page, styles, pages, and images will be copied to the
-          landing page. You can edit the subdomain and the name of your new
-          landing page after it has been created.
+          Your web page, styles, pages, and images will be copied to the
+          web page. You can edit the subdomain and the name of your new
+          web page after it has been created.
         </p>
         <p className='text-[15px] font-medium text-[#212121]'>
           Select the settings you want to copy:

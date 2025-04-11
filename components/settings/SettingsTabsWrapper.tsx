@@ -27,7 +27,7 @@ const SettingsTabsWrapper: React.FC = () => {
       <div className='border-b border-gray-200 pb-5'>
         <Title tag='h2' text='Settings' className='text-2xl leading-[56px]' />
         <h3 className='mt-1 text-sm text-ui-plainGrey'>
-          Control your profile setup and integrations
+          Control your profile setup and integrations.
         </h3>
       </div>
       <SettingsTabs handleOpenUpdatePlanPage={handleOpenUpdatePlanPage} />

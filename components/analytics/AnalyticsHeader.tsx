@@ -2,7 +2,7 @@
 // import Button from '@/components/ui/Button'
 // import { SlidersHorizontal } from 'lucide-react'
 import { type LandingPage } from '@prisma/client'
-import { Separator } from '../ui/separator'
+// import { Separator } from '../ui/separator'
 import AnalyticsFIlters from './AnalyticsFIlters'
 import AnalyticsDateFilter from './AnalyticsDateFilter'
 import { analyticsType } from '@/context/analytics-context/types'
@@ -15,6 +15,7 @@ import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import Button from '../ui/Button'
 import { Upload } from 'lucide-react'
 import SelectedFilters from './SelectedFilters'
+import Title from '@/components/ui/Title'
 
 interface IAnalyticsHeader {
   hideFilters?: boolean
@@ -77,11 +78,16 @@ export default function AnalyticsHeader({
   }
 
   return (
-    <div className='px-8 py-4'>
-      <div className='flex items-center justify-between'>
-        <h1 className='py-4 text-[32px] font-semibold leading-[40px]'>
-          {heading}
-        </h1>
+    <div>
+      <div className='pb-5 flex items-center justify-between border-b'>
+        <div>
+          <Title tag='h2' text={heading} className='text-2xl leading-[56px]' />
+          {heading === "Analytics" && (
+            <p className='mt-1 text-sm text-ui-plainGrey'>
+              Track performance and uncover key insights easily.
+            </p>
+          )}
+        </div>
         {isExport !== undefined && isExport && (
           <Button className='flex items-center gap-2 rounded-full bg-[#4F46E5] px-4 text-white hover:bg-[#4338CA]'>
             <Upload className='h-5 w-5' />
@@ -89,9 +95,8 @@ export default function AnalyticsHeader({
           </Button>
         )}
       </div>
-      <Separator />
 
-      <div className='item-center flex gap-4' style={{ alignItems: 'center' }}>
+      <div className='item-center flex gap-4 mt-4' style={{ alignItems: 'center' }}>
         <AnalyticsFIlters
           analyticsType={analyticsType}
           hideFilters={hideFilters}

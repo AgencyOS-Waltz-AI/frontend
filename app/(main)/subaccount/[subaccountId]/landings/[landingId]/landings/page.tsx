@@ -26,33 +26,39 @@ export default function LandingsOverview() {
     setSearch(e.target.value)
   }
 
+{/* <div className='border-b border-gray-200 pb-5'>
+        <Title tag='h2' text='Settings' className='text-2xl leading-[56px]' />
+        <h3 className='mt-1 text-sm text-ui-plainGrey'>
+          Control your profile setup and integrations
+        </h3>
+      </div> */}
+
+
+
   return (
     <>
       <div className='w-full px-[30px] py-8'>
-        <div className='items-cetner flex justify-between border-b border-ui-semiGray pb-8'>
-          <Title tag='h1' text='Landing Pages'   className='text-xl sm:text-2xl md:text-3xl font-semibold'/>
-          {/* <Title tag='h1' text='Landing Pages'/> */}
-
-          <div className='flex items-center gap-3'>
-            <Button
-              variant={'cta'}
-              size={'cta'}
-              className={cn(
-                'flex items-center gap-2 bg-[#2E6CFF] text-white',
-                'text-sm px-3 py-2',         // mobile size
-                'sm:text-base sm:px-4 sm:py-2.5', // tablet and up
-                'hover:bg-ui-blue hover:text-white transition duration-100 ease-in-out'
-              )}
-              // className='flex items-center gap-2 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
-              onClick={handleOpenModal}
-            >
-              {/* <Plus /> */}
-              <Plus className='w-4 h-4 sm:w-5 sm:h-5' />
-              Create Landing
-            </Button>
+        <div className='flex justify-between items-center border-b border-gray-200 pb-5'>
+          <div>
+            <Title tag='h2' text='Web Pages' className='text-2xl leading-[56px]' />
+            <h3 className='mt-1 text-sm text-ui-plainGrey'>
+              Design and manage websites, landing pages, and multi-page layouts.
+            </h3>
           </div>
+          <Button
+            variant={'cta'}
+            size={'cta'}
+            className={cn(
+              'flex items-center gap-2 bg-[#2E6CFF] text-white whitespace-nowrap px-6 py-3 rounded-full',
+              'text-sm sm:text-base',
+              'hover:bg-ui-blue hover:text-white transition duration-100 ease-in-out'
+            )}
+            onClick={handleOpenModal}
+          >
+            <Plus className='w-4 h-4 sm:w-5 sm:h-5' />
+            Create Web Page
+          </Button>
         </div>
-        {/* <div className='mt-6 flex items-center gap-3'> */}
         <div className='mt-6 flex flex-col items-center gap-3 sm:flex-row sm:items-start'>
           <div className=''>
             <p className='my-1 text-sm font-medium text-[#646363]'>
@@ -60,7 +66,7 @@ export default function LandingsOverview() {
             </p>
             <SearchInput
               iconPosition='end'
-              placeholder='Search sites'
+              placeholder='Search web pages'
               onChange={handleChange}
               wrapperClassName={cn(
                 'w-full max-w-[300px] rounded-xl bg-white border border-[#EAECF2]',

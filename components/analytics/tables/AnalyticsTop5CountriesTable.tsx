@@ -15,7 +15,7 @@ const AnalyticsTop5CountriesTable = () => {
   const { data, isFetching } =
     analyticsState.analytics.top5ReginalMapCountryData
   return (
-    <div className='mx-auto mt-8 w-full'>
+    <div className='mx-auto w-full'>
       <h3 className='mb-4 text-lg font-semibold'>Top 5 countries</h3>
       <div className='rounded-lg border border-gray-200 bg-white shadow'>
         <Table className='border-none border-transparent'>

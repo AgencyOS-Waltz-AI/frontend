@@ -54,7 +54,7 @@ const SpeedPerformanceLayout = ({ children }: SpeedPerformanceLayoutProps) => {
   }
 
   return (
-    <div className='flex-1 px-8 py-6'>
+    <div className='flex-1'>
       <AnalyticsHeaderInternal
         analyticsType='speed_performance'
         heading='Speed Performance'
@@ -77,7 +77,7 @@ const SpeedPerformanceLayout = ({ children }: SpeedPerformanceLayoutProps) => {
           <MainLoader/>
         </div>
       ) : (
-        <div className='flex w-full flex-col gap-8'>
+        <div className='flex w-full flex-col gap-4'>
           {children}
           <AiPrediction />
         </div>

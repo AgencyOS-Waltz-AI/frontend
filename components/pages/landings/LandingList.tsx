@@ -247,11 +247,11 @@ export default function LandingList({
         <div className='text-center'>
           <Title
             tag='h1'
-            text='Create Landing pages'
+            text='Create Web Pages'
             className='my-5 text-2xl font-semibold text-[#010101]'
           />
           <p className='max-w-[450px] text-[16px] text-[#646363]'>
-            No Landing pages
+            No Web Pages
           </p>
           <Button
             onClick={handleOpenModal}
@@ -260,7 +260,7 @@ export default function LandingList({
             className='mx-auto my-6 flex items-center gap-2 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
           >
             <Plus />
-            Add First landing
+            Add First Web Page
           </Button>
         </div>
         {isCreateModalOpen && (
@@ -294,7 +294,7 @@ export default function LandingList({
       )}
       {/* Wrapper that centers only on mobile */}
 <div className='flex justify-center sm:block'>
-  <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6 p-4'>
+  <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6'>
     {landingsToDisplay?.map(landing => (
       <LandingCard
         key={uuid()}

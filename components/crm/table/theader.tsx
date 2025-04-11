@@ -48,7 +48,7 @@ export const TableHeader = <T,>({
   return (
     <div>
       {title === 'Campaigns' ? (
-        <div className='-mt-5'>
+        <div>
           <CRMFilter title={title} />
         </div>
       ) : title === 'Tags' ? (
