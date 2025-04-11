@@ -136,7 +136,11 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
     fetchPredictions()
   }, [
     userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId,
-    JSON.stringify(analytics.speed_performance)
+    JSON.stringify(analytics.speed_performance),
+    predictionType,
+    JSON.stringify(analytics.userBehaviourAnalysisTimeOnPage.filters),
+    JSON.stringify(analytics.dropOffOverTime.filters),
+    selectedLandingPage?.siteId
   ])
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
