@@ -6,6 +6,14 @@ import { predictionBgColors, predictionIconColors } from '@/utils/constants'
 import { landingPageService } from '@/lib/ai-generation-axios'
 import { MainLoader } from '@/components/ui/loading_'
 
+interface IPredictionObject {
+  title: string
+  prediction: string
+  recommendation: string
+  impact_value: number | string
+  impact_type: string
+}
+
 const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
   const { analyticsState } = useAnalytics()
   const { landingPages, analytics } = analyticsState
@@ -18,27 +26,54 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
       setIsLoading(true)
       if (userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId) {
         try {
-          const response = await landingPageService.enhanceSection({
-            page_id:
-              userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId
-          })
-          console.log('AI Prediction response:', response)
+          let allPredictions: any = []
 
-          const allPredictions = [
-            ...(response.performance_predictions || []),
-            ...(response.content_predictions || [])
-          ]
+          if (
+            window.location.pathname.includes('/analytics/speed-performance')
+          ) {
+            const response = await landingPageService.predictAnalytics({
+              dateRange: analytics.speed_performance.filters.period,
+              'Speed performance': {
+                'Page Load Time': analytics.speed_performance.datewiseData.map(
+                  ({ label, ...rest }) => rest
+                ),
+                'Server Response Time':
+                  analytics.speed_performance.datewiseData.map(
+                    ({ label, ...rest }) => rest
+                  ),
+                'Time to First Byte (TTFB)':
+                  analytics.speed_performance.datewiseData.map(
+                    ({ label, ...rest }) => rest
+                  ),
+                'Impact on User Engagement':
+                  analytics.impact_on_user_engagement.data
+              }
+            })
 
-          const mappedPredictions = allPredictions.map((prediction, index) => ({
-            heading: prediction.title,
-            aiPrediction: prediction.prediction,
-            recommendation: prediction.recommendation,
-            percentage: prediction.impact_value,
-            impactType: prediction.impact_type,
-            bgColor: predictionBgColors[index % predictionBgColors.length],
-            iconBgColor:
-              predictionIconColors[index % predictionIconColors.length]
-          }))
+            allPredictions = response.predictions
+          } else {
+            const response = await landingPageService.enhanceSection({
+              page_id:
+                userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId
+            })
+            allPredictions = [
+              ...(response.performance_predictions || []),
+              ...(response.content_predictions || [])
+            ]
+          }
+
+          const mappedPredictions = allPredictions.map(
+            (prediction: IPredictionObject, index: number) => ({
+              heading: prediction.title,
+              aiPrediction: prediction.prediction,
+              recommendation: prediction.recommendation,
+              percentage: prediction.impact_value,
+              impactType: prediction.impact_type,
+              bgColor: predictionBgColors[index % predictionBgColors.length],
+              iconBgColor:
+                predictionIconColors[index % predictionIconColors.length]
+            })
+          )
 
           setPredictions(mappedPredictions)
         } catch (error) {
@@ -52,7 +87,10 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
     }
 
     fetchPredictions()
-  }, [userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId])
+  }, [
+    userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId,
+    JSON.stringify(analytics.speed_performance)
+  ])
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
@@ -74,7 +112,7 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
       </h1>
       {isLoading ? (
         <div className='col-span-2 my-8 text-center'>
-          <MainLoader/>
+          <MainLoader />
         </div>
       ) : predictions.length > 0 ? (
         <div className='grid grid-cols-2 gap-5'>

@@ -130,6 +130,11 @@ interface EnhanceSectionParams {
   page_id: string
 }
 
+interface PredictAnalyticsParams {
+  dateRange: string
+  [key: string]: any
+}
+
 interface EnhanceSectionResponse {
   performance_predictions: PredictionItem[]
   content_predictions: PredictionItem[]
@@ -215,6 +220,13 @@ const landingPageService = {
     params: EnhanceSectionParams
   ): Promise<EnhanceSectionResponse> => {
     const { data } = await matomoApi.post('/llama/enhance-section', params)
+    return data
+  },
+
+  predictAnalytics: async (
+    params: PredictAnalyticsParams
+  ): Promise<any> => {
+    const { data } = await matomoApi.post('/llama/predict-analytics', params)
     return data
   }
 }
