@@ -74,7 +74,14 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
               ...(userBehaviorFilters.location_type && { location_type: userBehaviorFilters.location_type }),
               ...(userBehaviorFilters.locations && userBehaviorFilters.locations.length > 0 && { locations: userBehaviorFilters.locations })
             })
-            allPredictions = response
+            console.log("before response modify user-behavior", response)
+
+            // allPredictions = response
+              allPredictions = [
+                ...(response?.performance_predictions || []),
+                ...(response?.content_predictions || [])
+              ]
+              console.log("after response modify user-behavior", allPredictions)
           } else if (predictionType === 'drop-off') {
 
             const response = await landingPageService.enhanceSectionDropOff({
@@ -82,7 +89,15 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
               period: analytics.dropOffOverTime.filters.period,
               device_type: analytics.dropOffOverTime.filters.device_type
             })
-            allPredictions = response
+            // allPredictions = response
+            console.log("before response modify drop-off", response)
+
+            allPredictions = [
+              ...(response?.performance_predictions || []),
+              ...(response?.content_predictions || [])
+            ]
+            console.log("after response modify drop-off", allPredictions)
+
           } else {
             const response = await landingPageService.enhanceSection({
               page_id:
