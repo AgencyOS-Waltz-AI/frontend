@@ -41,7 +41,7 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
           let allPredictions: any = []
 
           if (
-            window.location.pathname.includes('/analytics/speed-performance')
+            window.location.pathname.includes('/analytics/speed-performance') && analytics.speed_performance.datewiseData.length > 0 && !analytics.speed_performance.isFetching
           ) {
             const response = await landingPageService.predictAnalytics({
               dateRange: analytics.speed_performance.filters.period,
@@ -59,6 +59,18 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
                   ),
                 'Impact on User Engagement':
                   analytics.impact_on_user_engagement.data
+              }
+            })
+
+            allPredictions = response.predictions
+          }else if (
+            window.location.pathname.includes('/analytics/click-stream') && analytics.clickStream.clickStreamAnalyticData['click-stream'].length > 0 && !analytics.clickStream.isFetching
+          ) {
+            const response = await landingPageService.predictAnalytics({
+              dateRange: analytics.clickStream.filters.period,
+              'Clickstream analysis': {
+                'Clickstream Data': analytics.clickStream.clickStreamAnalyticData['click-stream'].map(({'click-dimension': _ , ...rest}) => rest),               
+                'Top Clicks Areas': analytics.clickStream.clickStreamAnalyticData['top-click-areas']
               }
             })
 
@@ -137,6 +149,9 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
   }, [
     userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId,
     JSON.stringify(analytics.speed_performance),
+    JSON.stringify(analytics.speed_performance.filters),
+    JSON.stringify(analytics.clickStream),
+    JSON.stringify(analytics.clickStream.filters),
     predictionType,
     JSON.stringify(analytics.userBehaviourAnalysisTimeOnPage.filters),
     JSON.stringify(analytics.dropOffOverTime.filters),
