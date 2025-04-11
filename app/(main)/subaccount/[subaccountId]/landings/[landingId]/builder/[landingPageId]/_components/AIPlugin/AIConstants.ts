@@ -1,5 +1,7 @@
 export const AI_BUTTON_ID = 'ai-button'
 export const PANEL_ID = 'ai-dialog-panel'
+export const ANTHROPIC_API_KEY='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'
+
 
 export const UTM_VALIDATION = {
   MIN_LENGTH: 2,

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
-
+import { ANTHROPIC_API_KEY } from "@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/AIPlugin/AIConstants";
 interface ComponentAttributes {
   id?: string;
   style?: string;
@@ -20,9 +20,8 @@ interface EditRequest {
   elementId: string;
   instruction: string;
 }
-
 const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
+  apiKey: ANTHROPIC_API_KEY,
 });
 
 export async function POST(req: NextRequest) {
