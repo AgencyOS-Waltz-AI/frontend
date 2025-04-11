@@ -28,7 +28,7 @@ interface UIBuilderState {
   currentContent: string | null
   originalPrompt: string | null
   // Add website type
-  websiteType: 'landing' | 'website' | null
+  websiteType: 'landing' | 'single' | 'multi' | null
 }
 
 // Helper function to update section in content
@@ -118,7 +118,8 @@ export const defaultChatFlow: ChatFlowHandler = {
       sender: 'bot',
       choices: [
         { id: 1, text: 'Landing Page' },
-        { id: 2, text: 'Website' }
+        { id: 2, text: 'Single Page' },
+        {id: 3, text: 'Multi Page'}
       ]
     }]
   },
@@ -151,8 +152,9 @@ export const defaultChatFlow: ChatFlowHandler = {
     if (!state.websiteType) {
       await sendMessage('Hey, I am Walter. I am here to help you build your page. What would you like to create?', {
         choices: [
-          { id: 1, text: 'Landing-Page' },
-          { id: 2, text: 'Website' }
+          { id: 1, text: 'Landing Page' },
+          { id: 2, text: 'Single Page' },
+          {id: 3, text: 'Multi Page'}
         ]
       })
     } else if (state.currentQuestion) {
@@ -164,7 +166,8 @@ export const defaultChatFlow: ChatFlowHandler = {
     // Call analyzeQuestions API to kick off the flow
     const analyzedData = await analyzeQuestions({
       user_prompt: state.userPrompt,
-      questions: []
+      questions: [],
+      website_type: state.websiteType || ''
     })
 
     return analyzedData
@@ -180,11 +183,17 @@ export const defaultChatFlow: ChatFlowHandler = {
         newState.availablePages = [] // Ensure no additional pages are available
         // Send hardcoded appreciation and question
         await sendMessage("Perfect choice! A landing page is great for making a strong first impression. Now, tell me about your business or project - what would you like to create? Feel free to share your vision and goals.")
-      } else if (lowerInput.includes('website') || lowerInput === '2') {
-        newState.websiteType = 'website'
+      } else if (lowerInput.includes('single') || lowerInput === '2') {
+        newState.websiteType = 'single'
+        newState.availablePages = [] 
         // Send hardcoded appreciation and question
-        await sendMessage("Excellent choice! A website will give us plenty of space to organize your content. Let's start by focusing on your home page - tell me about your business or project and what you'd like to achieve with this website.")
-      } else {
+        await sendMessage("Great choice! A single-page website is perfect for creating an immersive, flowing experience. Tell me about your business or project - what would you like to showcase? Include details about your services and unique value proposition.")
+      } else if (lowerInput.includes('multi') || lowerInput === '2'){
+        newState.websiteType = 'multi'
+        await sendMessage("Perfect choice! A multi-page website will help organize your content effectively. Tell me about your business or project - what kind of content will you need to present? Include details about your main services or products.")
+      }
+      
+      else {
         await sendMessage('Please select either "Landing Page" or "Website" to continue.')
       }
       return { newState }
@@ -282,7 +291,7 @@ export const defaultChatFlow: ChatFlowHandler = {
   
     // Check for page generation request
     if (newState.conversationComplete && 
-      newState.websiteType === 'website' && 
+      newState.websiteType === 'multi' && 
       newState.availablePages.length > 0) {
       const lowerInput = input.toLowerCase().trim()
       
@@ -320,7 +329,8 @@ export const defaultChatFlow: ChatFlowHandler = {
   
     const analyzedData = await analyzeQuestions({
       user_prompt: newState.userPrompt,
-      questions: newState.questionsHistory
+      questions: newState.questionsHistory,
+      website_type: state.websiteType || ''
     })
   
     newState.analyzedData = analyzedData
@@ -368,7 +378,7 @@ export const defaultChatFlow: ChatFlowHandler = {
     
     await sendMessage(`You've selected variant ${variant.id}: ${variant.description}`)
     if(state.websiteType === 'landing'){
-      await sendMessage('Generating the landing page for your website...')
+      await sendMessage('Generating the landing page...')
     }else {
       await sendMessage('Generating the home page for your website...')
     }
@@ -377,11 +387,12 @@ export const defaultChatFlow: ChatFlowHandler = {
     const sectionPromptsResponse = await sectionPrompts({
       user_prompt: newState.analyzedData.user_prompt,
       selected_hero: variant.html,
-      page_name: 'home'
+      page_name: 'home',
+      website_type: state.websiteType
     })
 
      // Only save available pages if it's a multi-page website
-  newState.availablePages = newState.websiteType === 'website' 
+  newState.availablePages = newState.websiteType === 'multi' 
   ? (sectionPromptsResponse.available_pages || [])
   : []
   
@@ -404,13 +415,13 @@ export const defaultChatFlow: ChatFlowHandler = {
   
     // Inform user about what's been generated and what can be generated next
     if(state.websiteType === 'landing'){
-      await sendMessage(`I've generated the landing page for your website!`)
+      await sendMessage(`I've generated the landing page according to your requirements!`)
     }else {
-      await sendMessage(`I've generated the home page for your website!`)
+      await sendMessage(`I've generated the home page for your ${state.websiteType}-page site!`)
     }
     
     // Only show additional pages message for multi-page websites
-  if (newState.websiteType === 'website' && newState.availablePages.length > 0) {
+  if (newState.websiteType === 'multi' && newState.availablePages.length > 0) {
     await sendMessage(
       `I can also create these additional pages for your website: ${newState.availablePages.join(', ')}. ` +
       `Just ask me to "generate the [page name] page" whenever you're ready.`
@@ -432,7 +443,8 @@ export const defaultChatFlow: ChatFlowHandler = {
       const pagePromptsResponse = await sectionPrompts({
         user_prompt: newState.analyzedData.user_prompt,
         selected_hero: newState.selectedHero || '',
-        page_name: pageName
+        page_name: pageName,
+        website_type: state.websiteType
       })
   
       const pageContent = await generateContent({

@@ -10,12 +10,14 @@ interface GenerateHeroVariantsPayload {
 interface AnalyzeQuestionsPayload {
   user_prompt: string
   questions: Question[]
+  website_type: string
 }
 
 interface GenerateSectionPromptsPayload {
   user_prompt: string
   selected_hero: string
   page_name?: string // Added page_name parameter
+  website_type?: string | null
 }
 
 interface GenerateImageResponse {
