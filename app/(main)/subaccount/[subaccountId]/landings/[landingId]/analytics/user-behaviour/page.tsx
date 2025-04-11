@@ -213,7 +213,10 @@ const AnalyticsUserBehaviourDetailPage = () => {
             />
           </div>
           <div className='my-8'>
-            <AiPrediction isClickStream={true} />
+            <AiPrediction 
+            isClickStream={true}
+            predictionType='user-behavior'
+            />
             <ScrollDepthGraph
               IsAiPredictionPart={true}
               apexChartData={apexChartData}

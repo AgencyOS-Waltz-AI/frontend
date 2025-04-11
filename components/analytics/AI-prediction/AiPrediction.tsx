@@ -14,12 +14,23 @@ interface IPredictionObject {
   impact_type: string
 }
 
-const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
+interface AiPredictionProps {
+  isClickStream?: boolean
+  predictionType?: 'speed' | 'user-behavior' | 'drop-off'
+}
+
+const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
+  console.log("predictionType--<", predictionType)
   const { analyticsState } = useAnalytics()
-  const { landingPages, analytics } = analyticsState
+  const { landingPages, analytics, selectedLandingPageId } = analyticsState
   const { userBehaviourAnalysisHoverEngagement } = analytics
   const [predictions, setPredictions] = useState<IPredictionCard[]>([])
   const [isLoading, setIsLoading] = useState(true)
+
+
+  const selectedLandingPage = landingPages.pages.find(
+    landingpage => landingpage.landingPageId === selectedLandingPageId
+  )
 
   useEffect(() => {
     const fetchPredictions = async () => {
@@ -52,6 +63,26 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
             })
 
             allPredictions = response.predictions
+          } else if (predictionType === 'user-behavior') {
+            const userBehaviorFilters =analytics.userBehaviourAnalysisTimeOnPage.filters
+
+            const response = await landingPageService.enhanceSectionUserBehaviour({
+              site_id: selectedLandingPage?.siteId || -1,
+              period: userBehaviorFilters.period,
+              ...(userBehaviorFilters.device_type && { device_type: userBehaviorFilters.device_type }),
+              ...(userBehaviorFilters.traffic_source && { traffic_source: userBehaviorFilters.traffic_source }),
+              ...(userBehaviorFilters.location_type && { location_type: userBehaviorFilters.location_type }),
+              ...(userBehaviorFilters.locations && userBehaviorFilters.locations.length > 0 && { locations: userBehaviorFilters.locations })
+            })
+            allPredictions = response
+          } else if (predictionType === 'drop-off') {
+
+            const response = await landingPageService.enhanceSectionDropOff({
+              site_id: selectedLandingPage?.siteId || -1,
+              period: analytics.dropOffOverTime.filters.period,
+              device_type: analytics.dropOffOverTime.filters.device_type
+            })
+            allPredictions = response
           } else {
             const response = await landingPageService.enhanceSection({
               page_id:

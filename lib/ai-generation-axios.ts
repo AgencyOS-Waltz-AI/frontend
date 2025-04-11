@@ -149,6 +149,22 @@ interface PredictionItem {
   impact_type: 'positive' | 'negative' | 'neutral'
 }
 
+interface EnhanceSectionUserBehaviourParams {
+  site_id: number
+  period: string
+  device_type?: string
+  traffic_source?: string
+  location_type?: string
+  locations?: string[]
+  user_segment?: string
+}
+
+interface EnhanceSectionDropOffParams {
+  site_id: number
+  period: string
+  device_type?: string
+}
+
 // Service with both APIs
 const landingPageService = {
   generateAIContent: async (params: GenerateAIParams) => {
@@ -230,7 +246,22 @@ const landingPageService = {
   ): Promise<any> => {
     const { data } = await matomoApi.post('/llama/predict-analytics', params)
     return data
-  }
+  },
+
+  enhanceSectionUserBehaviour: async (
+    params: EnhanceSectionUserBehaviourParams
+  ): Promise<EnhanceSectionResponse> => {
+    const { data } = await matomoApi.post('/llama/enhance-section-user-behaviour', params)
+    return data
+  },
+
+  enhanceSectionDropOff: async (
+    params: EnhanceSectionDropOffParams
+  ): Promise<EnhanceSectionResponse> => {
+
+    const { data } = await matomoApi.post('/llama/enhance-section-drop-off', params)
+    return data
+  },
 }
 
 export { landingPageService }

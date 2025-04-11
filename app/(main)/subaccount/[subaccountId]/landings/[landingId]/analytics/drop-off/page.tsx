@@ -153,7 +153,9 @@ const AnalyticsDropOffDetailPage = () => {
             />
           </div> */}
           <div className='mb-6'>
-            <AiPrediction />
+            <AiPrediction
+            predictionType='drop-off' 
+            />
           </div>
         </div>
       )}
