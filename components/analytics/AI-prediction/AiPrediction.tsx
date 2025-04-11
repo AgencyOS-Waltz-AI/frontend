@@ -26,23 +26,28 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
       setIsLoading(true)
       if (userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId) {
         try {
-          let allPredictions: any = []
+          let allPredictions: IPredictionObject[] = []
 
           if (
-            window.location.pathname.includes('/analytics/speed-performance')
+            window.location.pathname.includes('/analytics/speed-performance') &&
+            analytics.speed_performance.datewiseData.length > 0 &&
+            !analytics.speed_performance.isFetching
           ) {
             const response = await landingPageService.predictAnalytics({
               dateRange: analytics.speed_performance.filters.period,
               'Speed performance': {
                 'Page Load Time': analytics.speed_performance.datewiseData.map(
+                  // eslint-disable-next-line @typescript-eslint/no-unused-vars
                   ({ label, ...rest }) => rest
                 ),
                 'Server Response Time':
                   analytics.speed_performance.datewiseData.map(
+                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
                     ({ label, ...rest }) => rest
                   ),
                 'Time to First Byte (TTFB)':
                   analytics.speed_performance.datewiseData.map(
+                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
                     ({ label, ...rest }) => rest
                   ),
                 'Impact on User Engagement':
@@ -51,22 +56,45 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
             })
 
             allPredictions = response.predictions
-          }else if (
-            window.location.pathname.includes('/analytics/regional-maps') && analytics.reginalMap.RegionalMapData.length > 0 && !analytics.reginalMap.isFetching
+          } else if (
+            window.location.pathname.includes('/analytics/click-stream') &&
+            analytics.clickStream.clickStreamAnalyticData['click-stream']
+              .length > 0 &&
+            !analytics.clickStream.isFetching
           ) {
-              const response = await landingPageService.predictAnalytics({
+            const response = await landingPageService.predictAnalytics({
+              dateRange: analytics.clickStream.filters.period,
+              'Clickstream analysis': {
+                'Clickstream Data':
+                  analytics.clickStream.clickStreamAnalyticData[
+                    'click-stream'
+                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                  ].map(({ 'click-dimension': _, ...rest }) => rest),
+                'Top Clicks Areas':
+                  analytics.clickStream.clickStreamAnalyticData[
+                    'top-click-areas'
+                  ]
+              }
+            })
+
+            allPredictions = response.predictions
+          } else if (
+            window.location.pathname.includes('/analytics/regional-maps') &&
+            analytics.reginalMap.RegionalMapData.length > 0 &&
+            !analytics.reginalMap.isFetching
+          ) {
+            const response = await landingPageService.predictAnalytics({
               dateRange: analytics.reginalMap.filters.period,
               'Regional Mapping': {
                 'Regional Mapping': analytics.reginalMap.RegionalMapData.map(
-                  ({logo, ...rest }) => rest
+                  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                  ({ logo, ...rest }) => rest
                 )
               }
             })
 
             allPredictions = response.predictions
-          } 
-          else {
-          
+          } else {
             allPredictions = []
           }
 
@@ -83,7 +111,7 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
             })
           )
 
-          setPredictions(mappedPredictions)
+          setPredictions(mappedPredictions as IPredictionCard[])
         } catch (error) {
           console.error('Error fetching AI predictions:', error)
           setIsLoading(true)
@@ -99,7 +127,12 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
     JSON.stringify(analytics.reginalMap.RegionalMapData),
     JSON.stringify(analytics.reginalMap.filters),
     userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId,
-    JSON.stringify(analytics.speed_performance)
+    JSON.stringify(analytics.speed_performance),
+    JSON.stringify(analytics.speed_performance.filters),
+    JSON.stringify(analytics.clickStream),
+    JSON.stringify(analytics.clickStream.filters),
+    JSON.stringify(analytics.userBehaviourAnalysisTimeOnPage.filters),
+    JSON.stringify(analytics.dropOffOverTime.filters)
   ])
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {

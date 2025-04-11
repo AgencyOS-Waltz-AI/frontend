@@ -132,7 +132,11 @@ interface EnhanceSectionParams {
 
 interface PredictAnalyticsParams {
   dateRange: string
-  [key: string]: any
+  [key: string]: unknown
+}
+
+interface predictAnalyticsResponse {
+  predictions: PredictionItem[]
 }
 
 interface EnhanceSectionResponse {
@@ -225,7 +229,7 @@ const landingPageService = {
 
   predictAnalytics: async (
     params: PredictAnalyticsParams
-  ): Promise<any> => {
+  ): Promise<predictAnalyticsResponse> => {
     const { data } = await matomoApi.post('/llama/predict-analytics', params)
     return data
   }
