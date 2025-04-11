@@ -27,7 +27,6 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
   const [predictions, setPredictions] = useState<IPredictionCard[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
-
   const selectedLandingPage = landingPages.pages.find(
     landingpage => landingpage.landingPageId === selectedLandingPageId
   )
@@ -64,11 +63,23 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
 
             allPredictions = response.predictions
           }else if (
-            window.location.pathname.includes('/analytics/click-stream') && analytics.clickStream.clickStreamAnalyticData['click-stream'].length > 0 && !analytics.clickStream.isFetching
+            window.location.pathname.includes('/analytics/regional-maps') && analytics.reginalMap.RegionalMapData.length > 0 && !analytics.reginalMap.isFetching
           ) {
+              const response = await landingPageService.predictAnalytics({
+              dateRange: analytics.reginalMap.filters.period,
+              'Regional Mapping': {
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                'Regional Mapping': analytics.reginalMap.RegionalMapData.map(({logo, ...rest }) => rest)
+              }})
+
+              allPredictions = response.predictions
+          }
+          else if(window.location.pathname.includes('/analytics/click-stream') && analytics.clickStream.clickStreamAnalyticData['click-stream'].length > 0 && !analytics.clickStream.isFetching) 
+            {
             const response = await landingPageService.predictAnalytics({
               dateRange: analytics.clickStream.filters.period,
               'Clickstream analysis': {
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 'Clickstream Data': analytics.clickStream.clickStreamAnalyticData['click-stream'].map(({'click-dimension': _ , ...rest}) => rest),               
                 'Top Clicks Areas': analytics.clickStream.clickStreamAnalyticData['top-click-areas']
               }
@@ -111,14 +122,8 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
             console.log("after response modify drop-off", allPredictions)
 
           } else {
-            const response = await landingPageService.enhanceSection({
-              page_id:
-                userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId
-            })
-            allPredictions = [
-              ...(response.performance_predictions || []),
-              ...(response.content_predictions || [])
-            ]
+          
+            allPredictions = []
           }
 
           const mappedPredictions = allPredictions.map(
@@ -147,6 +152,8 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
 
     fetchPredictions()
   }, [
+    JSON.stringify(analytics.reginalMap.RegionalMapData),
+    JSON.stringify(analytics.reginalMap.filters),
     userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId,
     JSON.stringify(analytics.speed_performance),
     JSON.stringify(analytics.speed_performance.filters),
