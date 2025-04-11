@@ -191,13 +191,13 @@ export const getDropOffPercentage = async (
   makeApiRequest(
     '/drop-off-analysis/drop-off-percentage',
     {
-      site_id: payload.site_id ?? -1,
-      period: payload.period ?? 'last month',
-      device_type: payload.device_type ?? 'desktop',
-      funnel_id: payload.funnel_id ?? -1,
-      user_segment: payload.user_segment ?? 'direct',
-      traffic_source: payload.traffic_source ?? '',
-      kpi: payload.kpi ?? 'Traffic'
+      site_id: payload.site_id || -1,
+      period: payload.period || 'last 7 days',
+      device_type: payload.device_type || 'desktop',
+      funnel_id: payload.funnel_id || -1,
+      ...(payload.user_segment && { user_segment: payload.user_segment }),
+      ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
+      ...(payload.kpi && { kpi: payload.kpi })
     },
     signal
   )
@@ -208,12 +208,13 @@ export const getDropOffOverTime = async (
   payload: any
 ): Promise<DropOffAnalysisResponse | null> =>
   makeApiRequest('/drop-off-analysis/drop-off-over-time', {
-    site_id: payload.site_id ?? -1,
-    period: payload.period ?? 'last 7 days',
-    user_segment: payload.user_segment ?? 'new',
-    traffic_source: payload.traffic_source ?? 'direct',
-    kpi: payload.kpi ?? 'Traffic'
-  })
+    site_id: payload.site_id || -1,
+    period: payload.period || 'last 7 days',
+    ...(payload.user_segment && { user_segment: payload.user_segment }),
+    ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
+    ...(payload.kpi && { kpi: payload.kpi })
+  },
+)
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getDropOffAnalysisByTrafficType = async (

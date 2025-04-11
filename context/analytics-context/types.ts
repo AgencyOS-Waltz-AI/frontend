@@ -442,9 +442,9 @@ export interface DropOffOverTimeFilter {
 export const dropOffOverTimeInitialState: DropOffOverTimeFilter = {
   site_id: 267,
   period: 'last 7 days',
-  traffic_source: 'direct',
+  traffic_source: '',
   user_segment: '',
-  kpi: 'nb_visits',
+  kpi: '',
   device_type: device_type.desktop
 }
 
@@ -469,9 +469,9 @@ export const dropOffPercentageInitialState: DropOffPercentageFilter = {
   funnel_id: defaultFunnelObj,
   period: 'last 7 days',
   device_type: 'desktop',
-  traffic_source: 'direct',
-  user_segment: 'new',
-  kpi: 'Traffic'
+  traffic_source: '',
+  user_segment: '',
+  kpi: ''
 }
 
 // export const predictiveModelingInitialState: PredictiveModelingFilter = {
