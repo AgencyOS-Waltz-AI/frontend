@@ -30,7 +30,7 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
   const selectedLandingPage = landingPages.pages.find(
     landingpage => landingpage.landingPageId === selectedLandingPageId
   )
-
+console.log(analytics,'analytics')
   useEffect(() => {
     const fetchPredictions = async () => {
       setIsLoading(true)
@@ -63,13 +63,12 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
 
             allPredictions = response.predictions
           }else if (
-            window.location.pathname.includes('/analytics/regional-maps') && analytics.reginalMap.RegionalMapData.length > 0 && !analytics.reginalMap.isFetching
+            window.location.pathname.includes('/analytics/regional-maps') && analytics.top5ReginalMapCountryData.data.length > 0 && !analytics.top5ReginalMapCountryData.isFetching
           ) {
               const response = await landingPageService.predictAnalytics({
               dateRange: analytics.reginalMap.filters.period,
               'Regional Mapping': {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                'Regional Mapping': analytics.reginalMap.RegionalMapData.map(({logo, ...rest }) => rest)
+                'Regional Mapping': analytics.top5ReginalMapCountryData.data.map(({ ...rest }) => rest)
               }})
 
               allPredictions = response.predictions
@@ -152,7 +151,7 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
 
     fetchPredictions()
   }, [
-    JSON.stringify(analytics.reginalMap.RegionalMapData),
+    JSON.stringify(analytics.top5ReginalMapCountryData.data),
     JSON.stringify(analytics.reginalMap.filters),
     userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId,
     JSON.stringify(analytics.speed_performance),
