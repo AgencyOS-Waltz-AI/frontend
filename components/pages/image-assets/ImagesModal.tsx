@@ -49,11 +49,13 @@ const ImagesModal: React.FC<ImagesModalProps> = ({
   }
 
   const handleInputChange = (value: string) => {
-    setInputValue(value)
-    if (value.length > 30) {
-      setError('Folder name cannot exceed 30 characters.')
+    // Only allow letters, numbers, and spaces
+    const sanitizedValue = value.replace(/[^a-zA-Z0-9\s]/g, '');
+    setInputValue(sanitizedValue);
+    if (sanitizedValue.length > 30) {
+      setError('Folder name cannot exceed 30 characters.');
     } else {
-      setError('')
+      setError('');
     }
   }
   
