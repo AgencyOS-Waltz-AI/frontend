@@ -380,6 +380,73 @@ export default function GrapesEditor({
     }
   }, [changeCount, isLoggedIn, editorInitialized, openSignupModal])
 
+  const setupFormFieldNames = useCallback(() => {
+    if (!editorRef.current) return
+    
+    const formElements = editorRef.current?.DomComponents.getWrapper()?.find('input, textarea') || [];    
+    formElements.forEach(component => {
+      const type = component.getAttributes()?.type || component.get('tagName')?.toLowerCase();
+      const currentName = component.getAttributes()?.name;
+      
+      if (currentName && currentName !== 'name') return;
+      
+      let fieldName = '';
+      switch (type) {
+        case 'text':
+          fieldName = 'userName';
+          break;
+        case 'email':
+          fieldName = 'email';
+          break;
+        case 'password':
+          fieldName = 'password';
+          break;
+        case 'number':
+          fieldName = 'numericValue';
+          break;
+        case 'tel':
+          fieldName = 'phoneNumber';
+          break;
+        case 'date':
+          fieldName = 'date';
+          break;
+        case 'textarea':
+          fieldName = 'message';
+          break;
+        default:
+          fieldName = type;
+      }
+      
+      component.addAttributes({ 
+        name: fieldName,
+        id: fieldName
+      });
+      
+      const parent = component.parent();
+      if (parent) {
+        const label = parent.find('label')[0];
+        if (label) {
+          label.addAttributes({ for: fieldName });
+        }
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    
+    if (editorRef.current && editorInitialized) {
+      editorRef.current.on('components:loaded', () => {
+        console.log('Components loaded, setting up form field names');
+        setupFormFieldNames();
+      });
+      
+      editorRef.current.on('canvas:drop', () => {
+        setTimeout(setupFormFieldNames, 300);
+      });
+    }
+    
+  }, [setupFormFieldNames]);
+
   useEffect(() => {
     if (!editorRef.current || !editorInitialized) return
 
