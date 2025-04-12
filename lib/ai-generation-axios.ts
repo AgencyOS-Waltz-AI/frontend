@@ -135,7 +135,7 @@ interface PredictAnalyticsParams {
   [key: string]: unknown
 }
 
-interface predictAnalyticsResponse {
+interface PredictAnalyticsResponse {
   predictions: PredictionItem[]
 }
 
@@ -150,6 +150,22 @@ interface PredictionItem {
   recommendation: string
   impact_value: string
   impact_type: 'positive' | 'negative' | 'neutral'
+}
+
+interface EnhanceSectionUserBehaviourParams {
+  site_id: number
+  period: string
+  device_type?: string
+  traffic_source?: string
+  location_type?: string
+  locations?: string[]
+  user_segment?: string
+}
+
+interface EnhanceSectionDropOffParams {
+  site_id: number
+  period: string
+  device_type?: string
 }
 
 // Service with both APIs
@@ -229,10 +245,25 @@ const landingPageService = {
 
   predictAnalytics: async (
     params: PredictAnalyticsParams
-  ): Promise<predictAnalyticsResponse> => {
+  ): Promise<PredictAnalyticsResponse> => {
     const { data } = await matomoApi.post('/llama/predict-analytics', params)
     return data
-  }
+  },
+
+  enhanceSectionUserBehaviour: async (
+    params: EnhanceSectionUserBehaviourParams
+  ): Promise<EnhanceSectionResponse> => {
+    const { data } = await matomoApi.post('/llama/enhance-section-user-behaviour', params)
+    return data
+  },
+
+  enhanceSectionDropOff: async (
+    params: EnhanceSectionDropOffParams
+  ): Promise<EnhanceSectionResponse> => {
+
+    const { data } = await matomoApi.post('/llama/enhance-section-drop-off', params)
+    return data
+  },
 }
 
 export { landingPageService }

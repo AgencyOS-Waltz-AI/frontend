@@ -214,7 +214,10 @@ const AnalyticsUserBehaviourDetailPage = () => {
           </div>
           <div className='mt-4'>
             <div className='mb-4'>
-              <AiPrediction isClickStream={true} />
+            <AiPrediction 
+            isClickStream={true}
+            predictionType='user-behavior'
+            /> 
             </div>
             <ScrollDepthGraph
               IsAiPredictionPart={true}
