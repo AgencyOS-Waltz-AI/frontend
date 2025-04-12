@@ -116,7 +116,7 @@ export default function AnalyticsHeader({
               <AnalyticsDateFilter
                 value='last 7 days'
                 onValueChange={value => {
-                  console.log(value)
+                  // console.log(value)
                 }}
                 disabled={false}
               />

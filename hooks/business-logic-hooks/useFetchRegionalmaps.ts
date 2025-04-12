@@ -246,11 +246,11 @@ const useFetchRegionalMaps = () => {
   }, [fetchLandings])
 
   useEffect(() => {
-    console.log('useEffect triggered')
-    console.log('selectedLandingPageId:', selectedLandingPageId)
-    console.log('filters:', analytics.reginalMap.filters)
+    // console.log('useEffect triggered')
+    // console.log('selectedLandingPageId:', selectedLandingPageId)
+    // console.log('filters:', analytics.reginalMap.filters)
     if (selectedLandingPageId) {
-      console.log('Calling fetch functions')
+      // console.log('Calling fetch functions')
       fetchRegionalMap()
       fetchRegioanlMapTop5CountriesAnalytics()
       fetchRegionalIframesForFilters()

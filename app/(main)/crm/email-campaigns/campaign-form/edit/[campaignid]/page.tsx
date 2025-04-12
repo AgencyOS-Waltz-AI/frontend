@@ -175,7 +175,7 @@ export default function TemplatesOverview({ params }: any) {
         })
       }
 
-      console.log('formData', formData)
+      // console.log('formData', formData)
     } catch (error) {
       console.error('Error adding contact:', {
         error,

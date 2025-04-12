@@ -88,7 +88,7 @@ export const exportEmailHtml = (
     style +=
       '; mso-table-lspace: 0pt; mso-table-rspace: 0pt; mso-line-height-rule: exactly; mso-padding-alt: 0pt 0pt 0pt 0pt'
 
-    console.log('After replacement: ABC', newInlineHTML)
+    // console.log('After replacement: ABC', newInlineHTML)
     return `style="${style}"`
   })
 

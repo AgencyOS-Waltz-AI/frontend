@@ -58,8 +58,8 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
     })
     setEmailCompaigns([...campaigns])
   }, [leadData])
-  console.log(emailCompaigns, 'emailCompaigns')
-  console.log(leadData, 'leadData')
+  // console.log(emailCompaigns, 'emailCompaigns')
+  // console.log(leadData, 'leadData')
   return (
     <div className='p-6'>
       <div className='flex items-center justify-between'>

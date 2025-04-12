@@ -34,7 +34,7 @@ const SelectedFilters: React.FC<SelectedFiltersProps> = ({ analyticsType }) => {
       }
     })
   }
-  console.log(activeFilters)
+  // console.log(activeFilters)
   return (
     <div className='flex flex-wrap items-center gap-2'>
       {activeFilters.map(([key, value]) => (

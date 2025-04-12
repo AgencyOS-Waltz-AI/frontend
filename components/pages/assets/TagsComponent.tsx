@@ -60,13 +60,13 @@ function TagsComponent({ name, folderId }: { name: string; folderId: string }) {
         .info(`public/${user?.id}/${folderId}/${name}`)
 
       if (error) {
-        console.log('Error fetching data:', error.message)
+        // console.log('Error fetching data:', error.message)
       } else {
-        console.log('Data:', data)
+        // console.log('Data:', data)
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
-      console.log('Fetch error:', error.message)
+      // console.log('Fetch error:', error.message)
     } finally {
       setisLoading(false)
     }

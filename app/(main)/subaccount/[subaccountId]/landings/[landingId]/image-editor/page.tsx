@@ -1260,7 +1260,7 @@ const ImageEditor = () => {
         reader.readAsDataURL(modifiedImageBlob)
       })
 
-      console.log('modified base64', base64Data)
+      // console.log('modified base64', base64Data)
       setModifiedImage(base64Data as string)
 
       // Create and load image

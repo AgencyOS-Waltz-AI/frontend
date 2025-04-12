@@ -28,7 +28,7 @@ export const useCreateLandingPage = () => {
         }
       }
     } catch (err) {
-      console.log(err)
+      // console.log(err)
     }
   }
 

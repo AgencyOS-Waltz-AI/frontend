@@ -66,7 +66,7 @@ const ModalCancelSubscription: React.FC<IModalCancelSubscriptionProps> = ({
         duration: 5000
       })
     } catch (error) {
-      console.log('Error canceling subscription:', error)
+      // console.log('Error canceling subscription:', error)
       toast({
         description: 'An error occurred while canceling your subscription',
         variant: 'destructive',

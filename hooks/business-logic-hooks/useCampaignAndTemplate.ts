@@ -19,7 +19,7 @@ export const useCampaignAndTemplate = () => {
     })
 
     if (response) {
-      console.log('Email campaign sent successfully:', response)
+      // console.log('Email campaign sent successfully:', response)
     } else {
       console.error('Failed to send email campaign')
     }
@@ -49,7 +49,7 @@ export const useCampaignAndTemplate = () => {
     const response = await sendBulkEmails(payload)
 
     if (response) {
-      console.log('Email campaign sent successfully:', response)
+      // console.log('Email campaign sent successfully:', response)
     } else {
       console.error('Failed to send email campaign')
     }
@@ -67,7 +67,7 @@ export const useCampaignAndTemplate = () => {
 
     const response = await sendSingleEmails(payload)
     if (response) {
-      console.log('Email campaign sent successfully:', response)
+      // console.log('Email campaign sent successfully:', response)
     } else {
       console.error('Failed to send email campaign')
     }

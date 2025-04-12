@@ -56,7 +56,7 @@ const Assets = async () => {
   const supabase = createClient()
 
   const { data: user } = await supabase.auth.getUser()
-  console.log('user: ', user?.user?.id)
+  // console.log('user: ', user?.user?.id)
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { data, error } = await supabase.storage
@@ -66,7 +66,7 @@ const Assets = async () => {
       offset: 0
     })
 
-  console.log('supabase: ', data)
+  // console.log('supabase: ', data)
 
   // Transform Supabase data to match Assets interface
   const transformedData: Asset[] =

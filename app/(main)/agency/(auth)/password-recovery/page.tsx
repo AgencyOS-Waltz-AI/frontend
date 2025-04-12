@@ -21,7 +21,7 @@ export default function PasswordRecovery() {
 
   const handleGoToOTP = () => {
     setStep(2)
-    console.log(step)
+    // console.log(step)
   }
   // const handleGoToNewPassword = () => setStep(3)
 

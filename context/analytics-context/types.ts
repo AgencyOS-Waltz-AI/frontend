@@ -1845,7 +1845,7 @@ export const formatTimeToFirstByteData = (
   let categories = [] as any
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const series = [] as any
-  console.log('continents', continents)
+  // console.log('continents', continents)
   // Predefined color map for continents
   if (continents?.length > 0) {
     const uniqueDates = new Set<string>() // Store unique dates

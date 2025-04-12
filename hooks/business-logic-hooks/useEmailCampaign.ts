@@ -129,7 +129,7 @@ export const useEmailCampaigns = () => {
           type: 'SET_IS_SHOWING_CAMPAIGN_RENAME_MODAL',
           payload: false
         })
-        console.log('Campaign renamed successfully')
+        // console.log('Campaign renamed successfully')
       }
     } catch (error) {
       console.error('Error renamed campaign:', error)

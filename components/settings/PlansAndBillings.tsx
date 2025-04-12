@@ -112,7 +112,7 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
   }
 
   const handleRenewSubscription = () => {
-    console.log('Renew subscription')
+    // console.log('Renew subscription')
   }
 
   const renderRenewSubscriptionReminder = () => (

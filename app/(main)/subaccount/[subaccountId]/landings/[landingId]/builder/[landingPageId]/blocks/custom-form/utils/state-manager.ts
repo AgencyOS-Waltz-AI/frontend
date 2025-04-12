@@ -10,7 +10,7 @@ export class FormStateManager {
 
   setFormComponent(component: Component) {
     this.formComponent = component
-    console.log('Form component set in state manager:', component.get('type'))
+    // console.log('Form component set in state manager:', component.get('type'))
   }
 
   getFormComponent(): Component | null {
@@ -23,7 +23,7 @@ export class FormStateManager {
 
     const el = this.formComponent.view.el
     const formSteps = el.querySelectorAll('.form-step')
-    console.log('Getting form component:', this.formComponent.get('type'))
+    // console.log('Getting form component:', this.formComponent.get('type'))
     return formSteps.length
   }
 

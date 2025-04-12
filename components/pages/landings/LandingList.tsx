@@ -182,7 +182,7 @@ export default function LandingList({
         }
       }
     } catch (err) {
-      console.log(err)
+      // console.log(err)
     }
   }
 

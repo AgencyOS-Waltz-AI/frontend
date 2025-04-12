@@ -5,7 +5,7 @@ let supabaseInstance: SupabaseClient | null = null;
 
 export function createClient() {
   if (!supabaseInstance || supabaseInstance.auth.getSession() === null) {
-    console.log("Creating a new Supabase browser client instance...");
+    // console.log("Creating a new Supabase browser client instance...");
     
     supabaseInstance = createBrowserClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -19,7 +19,7 @@ export function createClient() {
       }
     );
   } else {
-    console.log("Reusing existing Supabase browser client instance.");
+    // console.log("Reusing existing Supabase browser client instance.");
   }
 
   return supabaseInstance;

@@ -89,7 +89,7 @@ export const useLeads = () => {
         search: crmState?.crm_columns_selected.map(item => item.value)
       }
       const response = await getFormLeads(payload)
-      console.log(response, 'response')
+      // console.log(response, 'response')
       setLeads(response.leads || [])
       setTotalPages(response.total_pages || 1)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -76,7 +76,7 @@ export function AddCompaignPage({
   const selectedTime = String(watch('scheduled'))
 
   useEffect(() => {
-    console.log('Scheduled value:', watch('scheduled'))
+    // console.log('Scheduled value:', watch('scheduled'))
   }, [watch('scheduled')])
 
   const [sendToEmails, setSendToEmails] = useState<string[]>(

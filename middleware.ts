@@ -14,11 +14,11 @@ const publicRoutes: string[] = [
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  console.log(`Middleware triggered for: ${pathname}`);
+  // console.log(`Middleware triggered for: ${pathname}`);
 
   //Redirect root `/` to `/agency/signin`
   if (pathname === '/') {
-    console.log("Redirecting '/' to '/agency/signin'...");
+    // console.log("Redirecting '/' to '/agency/signin'...");
     return NextResponse.redirect(new URL('/agency/signin', request.url));
   }
 
@@ -32,7 +32,7 @@ export async function middleware(request: NextRequest) {
 
   // If authentication fails, redirect to sign-in
   if (!response) {
-    console.log("User not authenticated. Redirecting to '/agency/signin'...");
+    // console.log("User not authenticated. Redirecting to '/agency/signin'...");
     return NextResponse.redirect(new URL('/agency/signin', request.url));
   }
 

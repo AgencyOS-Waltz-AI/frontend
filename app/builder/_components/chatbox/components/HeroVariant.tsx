@@ -13,7 +13,7 @@ interface HeroVariantProps {
 export const HeroVariant: React.FC<HeroVariantProps> = ({ variant, onSelect, isSelected }) => {
   // Create a single handler function
   const handleClick = () => {
-    console.log("Variant clicked:", variant.id);
+    // console.log("Variant clicked:", variant.id);
     onSelect(variant);
   };
 

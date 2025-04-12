@@ -212,7 +212,7 @@ export const useSignupFormSecondStep = () => {
     const combinedData = { ...previousStepData, ...inputData }
     const formData = convertToFormData(combinedData)
 
-    console.log('formdata', formData)
+    // console.log('formdata', formData)
 
     setIsLoading(false)
     return { success: true }

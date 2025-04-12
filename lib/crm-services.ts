@@ -182,7 +182,7 @@ export const getEmailCampaignTemplates = async ({
   if (tags && tags.length > 0) params.append('tags', tags.join(','))
 
   const queryString = params.toString() ? `&${params.toString()}` : ''
-  console.log(queryString, 'queryString', params)
+  // console.log(queryString, 'queryString', params)
   return makeApiRequest(
     `/campaign-and-template/email-templates?agency_user_id=${agency_user_id}${queryString}`,
     {},
@@ -497,7 +497,7 @@ export const getSingleEmailCampaignStats = async ({
   // Create query params dynamically
   const params = new URLSearchParams()
 
-  console.log(filter_field, filter_type, search, start_date, end_date)
+  // console.log(filter_field, filter_type, search, start_date, end_date)
 
   // Append multiple filter fields separately
   if (filter_field && filter_field.length > 0) {
@@ -540,7 +540,7 @@ export const getFormLeadsStats = async ({
   // Create query params dynamically
   const params = new URLSearchParams()
 
-  console.log(filter_field, filter_type, search, start_date, end_date)
+  // console.log(filter_field, filter_type, search, start_date, end_date)
 
   // Append multiple filter fields separately
   if (filter_field && filter_field.length > 0) {

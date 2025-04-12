@@ -409,11 +409,11 @@ export const useImageAssets = () => {
     file_names: string[]
   ): Promise<void> => {
     try {
-      console.log("payload for deleteFiles", {
-        agency_id,
-        folder_name,
-        file_name: file_names
-      })
+      // console.log("payload for deleteFiles", {
+      //   agency_id,
+      //   folder_name,
+      //   file_name: file_names
+      // })
       await clientApi.post('/image-generation/delete-file', {
         agency_id,
         folder_name,

@@ -160,7 +160,7 @@ export class StripeComponent {
           
           // Use the plugin instance from closure instead of this.pluginInstance
           const isPreview = pluginInstance.previewMode;
-          console.log('Is Preview Mode:', isPreview);
+          // console.log('Is Preview Mode:', isPreview);
           
           // Only handle payment link in preview mode
           if (productInfo && productInfo.paymentLink && isPreview) {

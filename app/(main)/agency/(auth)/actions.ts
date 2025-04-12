@@ -160,7 +160,7 @@ export async function signup(formData: FormData) {
         }
       })
     } else {
-      console.log('out of invited user check', isInvitedUser)
+      // console.log('out of invited user check', isInvitedUser)
       const agencyId = v4()
       await prisma.$transaction(async tx => {
         await tx.agency.create({
@@ -267,7 +267,7 @@ export async function checkEmail(formData: FormData) {
 export async function verifySignUpOTP(email: string, token: string) {
   const supabase = createClient()
   try {
-    console.log('Verifying OTP for email:', email)
+    // console.log('Verifying OTP for email:', email)
 
     const result = await supabase.auth.verifyOtp({
       email,
@@ -289,7 +289,7 @@ export async function verifySignUpOTP(email: string, token: string) {
       }
     }
 
-    console.log('OTP verified, fetching user details...')
+    // console.log('OTP verified, fetching user details...')
 
     // Set the session
     const { error: sessionError } = await supabase.auth.setSession({
@@ -329,7 +329,7 @@ export async function verifySignUpOTP(email: string, token: string) {
     if (user.roleName === 'AGENCY_OWNER' && user.Agency?.id) {
       try {
         const createFolderResponse = await createAgencyFolder(user.Agency.id)
-        console.log('createFolderResponse==>', createFolderResponse)
+        // console.log('createFolderResponse==>', createFolderResponse)
       } catch (folderError) {
         console.error('Error creating folder:', folderError)
       }
@@ -356,7 +356,7 @@ export async function verifySignUpOTP(email: string, token: string) {
       landingId = landing.id
     }
 
-    console.log('User found, redirecting to dashboard...')
+    // console.log('User found, redirecting to dashboard...')
     const agencyId = user.agencyId || DEFAULT_AGENCY_ID
     revalidatePath('/')
     
@@ -471,7 +471,7 @@ export const sendResetPasswordEmail = async (email: string) => {
     const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo
     })
-    console.log('resetPasswordForEmail data', data)
+    // console.log('resetPasswordForEmail data', data)
 
     if (error) {
       return { success: false, message: error.message }
@@ -831,7 +831,7 @@ export async function getCurrentUser() {
       authUser // Include Supabase auth data if needed
     }
 
-    console.log('current user data', data)
+    // console.log('current user data', data)
 
     return {
       success: true,
@@ -1073,13 +1073,13 @@ export async function deleteUser(email: string, deletionReason: string) {
           where: { pageId: { in: pageIds } }
         })
       } else {
-        console.log('No related Pages found, skipping Section deletion.')
+        // console.log('No related Pages found, skipping Section deletion.')
       }
 
       await tx.user.deleteMany({
         where: { email }
       })
-      console.log('User record deleted.')
+      // console.log('User record deleted.')
     })
 
     return {

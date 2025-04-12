@@ -14,7 +14,7 @@ export default function AgencyLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  console.log('analytics layout')
+  // console.log('analytics layout')
   return (
     <div className='flex h-full flex-col'>
       <Header />

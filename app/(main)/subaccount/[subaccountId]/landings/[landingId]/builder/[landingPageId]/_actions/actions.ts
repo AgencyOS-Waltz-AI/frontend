@@ -61,7 +61,7 @@ export async function saveLandingPage(
     const sections = (wrapper?.components?.filter(comp => {
       const section = comp as Section
       const attrs = section.attributes || {}
-      console.log('attributes', attrs)
+      // console.log('attributes', attrs)
       return attrs['data-is-section'] === 'true'
     }) || []) as Section[]
     const newSectionIds = sections.map(
@@ -164,7 +164,7 @@ export async function saveLandingPage(
           })
         }
 
-        console.log('Deleted sections:', sectionIdsToDelete)
+        // console.log('Deleted sections:', sectionIdsToDelete)
 
         // Create or update sections
         const sectionPromises = sections.map(async (section: Section) => {
@@ -567,7 +567,7 @@ export async function saveCustomPage(
             tagName: `${pageName} Page` // Add tagName for custom page
           }
         })
-        console.log('Created new custom page:', page)
+        // console.log('Created new custom page:', page)
         // } else {
         //   // Update existing page
         //   page = await tx.page.update({
@@ -591,7 +591,7 @@ export async function saveCustomPage(
         ) || []) as Section[]
 
         const sectionPromises = sections.map(async (section: Section) => {
-          console.log('section', section)
+          // console.log('section', section)
           const position = parseInt(
             section.attributes?.['data-section-position'] || '0',
             10

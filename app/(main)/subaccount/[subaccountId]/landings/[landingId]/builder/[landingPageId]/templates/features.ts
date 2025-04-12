@@ -830,19 +830,19 @@ export const simpleTemplate = {
 </body>
 
 <script>
-console.log('Script loaded');
+// console.log('Script loaded');
 document.addEventListener('DOMContentLoaded', function() {
- console.log('DOM Content Loaded');
+ // console.log('DOM Content Loaded');
   const menuToggle = document.getElementById('menu-toggle');
   const mobileMenu = document.getElementById('mobile-menu');
-  console.log('Menu Toggle Element:', menuToggle);
-  console.log('Mobile Menu Element:', mobileMenu);
+  // console.log('Menu Toggle Element:', menuToggle);
+  // console.log('Mobile Menu Element:', mobileMenu);
   
   if (menuToggle && mobileMenu) {
     menuToggle.addEventListener('click', function() {
-    console.log('Toggle clicked via event listener');
-      mobileMenu.classList.toggle('hidden');
-    });
+    // console.log('Toggle clicked via event listener');
+    //   mobileMenu.classList.toggle('hidden');
+    // });
   }
 });
 </script>

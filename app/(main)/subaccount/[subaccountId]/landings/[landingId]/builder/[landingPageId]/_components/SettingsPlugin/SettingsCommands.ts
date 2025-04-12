@@ -41,9 +41,9 @@ export const registerSettingsCommand = (
           viewsContainer.appendChild(panelContainer)
           try {
             const tagOptions = await fetchTags()
-            console.log('Fetched tags:', tagOptions)
+            // console.log('Fetched tags:', tagOptions)
             if (settingsPanel?.updateOptions && tagOptions.length > 0) {
-              console.log('Updating panel with tags:', tagOptions)
+              // console.log('Updating panel with tags:', tagOptions)
               requestAnimationFrame(() => {
                 settingsPanel?.updateOptions?.(tagOptions)
               })
