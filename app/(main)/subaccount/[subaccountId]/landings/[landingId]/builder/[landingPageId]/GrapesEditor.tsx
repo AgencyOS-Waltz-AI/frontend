@@ -63,10 +63,10 @@ import {
   addSafariCompatibilityStyles,
   fixSafariSVGIcons
 } from './utils/safariCompatibility'
-import { injectResponsiveStyles } from './utils/responsiveStyles';
+import { injectResponsiveStyles } from './utils/responsiveStyles'
 import SectionEditPlugin from './SectionEditPlugin'
 import AIEditPlugin from '@/lib/ai-edit-plugin'
-import { applyAllTooltips, createTooltip } from './utils/tooltips';
+import { applyAllTooltips, createTooltip } from './utils/tooltips'
 
 declare global {
   interface Window {
@@ -146,13 +146,13 @@ type ComputedStyleProperty = keyof Omit<
 >
 
 interface SectionAttributes {
-  'data-section-position'?: string;
-  'data-section-type'?: string;
-  'data-is-section'?: string;
-  'data-block-id'?: string;
-  'data-section-name'?: string;
-  tagName: string;
-  [key: string]: string | undefined;
+  'data-section-position'?: string
+  'data-section-type'?: string
+  'data-is-section'?: string
+  'data-block-id'?: string
+  'data-section-name'?: string
+  tagName: string
+  [key: string]: string | undefined
 }
 
 type mode = 'dark' | 'light'
@@ -301,47 +301,49 @@ export default function GrapesEditor({
 
   useEffect(() => {
     // Check if editor is ready and we have content to save
-    if (!editorRef.current || !html) return;
-    
+    if (!editorRef.current || !html) return
+
     const autoSave = async () => {
       try {
         // If not logged in, prompt signup
         if (!subaccountId) {
-          openSignupModal();
-          return;
+          openSignupModal()
+          return
         }
-        
-        const projectData = getCompleteProjectData(editorRef.current as Editor);
-        let pageIdToUse = landingPageId;
-        const allPages = await getAllPagesByLandingId(landingPageId || '');
+
+        const projectData = getCompleteProjectData(editorRef.current as Editor)
+        let pageIdToUse = landingPageId
+        const allPages = await getAllPagesByLandingId(landingPageId || '')
         const existingHomePage = allPages?.data?.find(
           (page: PageData) => page.pageName.toLowerCase() === 'home'
-        );
+        )
         if (existingHomePage) {
-          pageIdToUse = existingHomePage.pageId;
-          console.log('Found existing Home page, updating instead of creating new one');
+          pageIdToUse = existingHomePage.pageId
+          console.log(
+            'Found existing Home page, updating instead of creating new one'
+          )
         }
         const response = await saveCustomPage(
           landingPageId || uuid(),
           projectData as GrapesProjectData,
-          currentGeneratedPage || "",
+          currentGeneratedPage || '',
           // null,
           // "",
-          existingHomePage ? pageIdToUse : undefined,
-        );
-        
+          existingHomePage ? pageIdToUse : undefined
+        )
+
         if (response.success) {
-          console.log('Landing page saved automatically---------------------');
+          console.log('Landing page saved automatically---------------------')
         } else {
-          console.error('Failed to auto-save landing page', response.error);
+          console.error('Failed to auto-save landing page', response.error)
         }
       } catch (error) {
-        console.error('Error in auto-save:', error);
+        console.error('Error in auto-save:', error)
       }
-    };
+    }
 
-    autoSave();
-  }, [editorRef.current, html, subaccountId, landingPageId]);
+    autoSave()
+  }, [editorRef.current, html, subaccountId, landingPageId])
 
   useEffect(() => {
     const fetchAgencyUser = async () => {
@@ -377,6 +379,73 @@ export default function GrapesEditor({
       }
     }
   }, [changeCount, isLoggedIn, editorInitialized, openSignupModal])
+
+  const setupFormFieldNames = useCallback(() => {
+    if (!editorRef.current) return
+    
+    const formElements = editorRef.current?.DomComponents.getWrapper()?.find('input, textarea') || [];    
+    formElements.forEach(component => {
+      const type = component.getAttributes()?.type || component.get('tagName')?.toLowerCase();
+      const currentName = component.getAttributes()?.name;
+      
+      if (currentName && currentName !== 'name') return;
+      
+      let fieldName = '';
+      switch (type) {
+        case 'text':
+          fieldName = 'userName';
+          break;
+        case 'email':
+          fieldName = 'email';
+          break;
+        case 'password':
+          fieldName = 'password';
+          break;
+        case 'number':
+          fieldName = 'numericValue';
+          break;
+        case 'tel':
+          fieldName = 'phoneNumber';
+          break;
+        case 'date':
+          fieldName = 'date';
+          break;
+        case 'textarea':
+          fieldName = 'message';
+          break;
+        default:
+          fieldName = type;
+      }
+      
+      component.addAttributes({ 
+        name: fieldName,
+        id: fieldName
+      });
+      
+      const parent = component.parent();
+      if (parent) {
+        const label = parent.find('label')[0];
+        if (label) {
+          label.addAttributes({ for: fieldName });
+        }
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    
+    if (editorRef.current && editorInitialized) {
+      editorRef.current.on('components:loaded', () => {
+        console.log('Components loaded, setting up form field names');
+        setupFormFieldNames();
+      });
+      
+      editorRef.current.on('canvas:drop', () => {
+        setTimeout(setupFormFieldNames, 300);
+      });
+    }
+    
+  }, [setupFormFieldNames]);
 
   useEffect(() => {
     if (!editorRef.current || !editorInitialized) return
@@ -1304,7 +1373,7 @@ export default function GrapesEditor({
         fixSafariSVGIcons()
 
         // Apply tooltips after the editor is fully loaded
-        applyAllTooltips(editorRef.current);
+        applyAllTooltips(editorRef.current)
 
         //For RulersPlugin to set drag mode to absolute when rulers are visible and translate when rulers are hidden
         editorRef.current.on('run:ruler-visibility', () => {
@@ -1329,8 +1398,8 @@ export default function GrapesEditor({
       })
 
       // Inject responsive styles when component mounts
-      injectResponsiveStyles();
-       
+      injectResponsiveStyles()
+
       const form = editorRef.current.DomComponents.getType('form')
       const traits = form?.model.prototype.defaults.traits
 
@@ -1538,7 +1607,7 @@ export default function GrapesEditor({
                       agencyUserId: form.getAttribute('agency_user_id'),
                       lpSource: form.getAttribute('lpSource') || 'notprovided',
                       formName,
-                      sectionId,
+                      // sectionId,
                       tags: tags
                     }
                     fetch(
@@ -1794,17 +1863,16 @@ export default function GrapesEditor({
         const currentAttributes = component.getAttributes()
         // Only add data-section-name if it doesn't already exist
         const attributes: SectionAttributes = {
-          tagName: tagName,
+          tagName: tagName
         }
-        
+
         // Only set data-section-name if it's not already set
         if (!currentAttributes['data-section-name']) {
           attributes['data-section-name'] = tagName
         }
-        
+
         component.addClass(uniqueClass)
         component.addAttributes(attributes)
-
       })
 
       // Add hidden functionality component type
@@ -1958,10 +2026,10 @@ export default function GrapesEditor({
                   <div class="flex items-center justify-between p-2">
                     <span class="text-white font-inter text-base font-bold">Pages</span>
                      ${createTooltip(
-                      `<button id="add-page-btn" class="text-white hover:text-[#1E90FF] text-lg font-medium px-2">+</button>`,
-                      'Add new Page',
-                      'right'
-                    )}
+                       `<button id="add-page-btn" class="text-white hover:text-[#1E90FF] text-lg font-medium px-2">+</button>`,
+                       'Add new Page',
+                       'right'
+                     )}
                   </div>
                 </div>
                 
@@ -5204,6 +5272,183 @@ export default function GrapesEditor({
           }
         }
       })
+      editor.on('load', () => {
+        // Force canvas to take full available space
+        const canvas = editor.Canvas.getElement()
+        canvas.style.width = '100%'
+        canvas.style.height = '100%'
+      })
+
+      // Function to hide panels and views container on mobile
+      // Resize the Sidebar Panels
+      // function handleResize() {
+      //   console.log("Window width:", window.innerWidth);
+
+      //   if (window.innerWidth < 768) {
+      //     // Hide panels
+      //     editor.Panels.getPanels().forEach(panel => {
+      //       panel.set('visible', false);
+      //     });
+
+      //     // Query for views container and hide it
+      //     const viewsContainer = editor
+      //       .getContainer()
+      //       ?.querySelector('.gjs-pn-views-container') as HTMLElement;
+
+      //     if (viewsContainer) {
+      //       viewsContainer.style.display = 'none';
+      //     }
+
+      //     // Optional: Hide other panels like commands and options
+      //     const topPanels = editor.getContainer()?.querySelectorAll('.gjs-pn-panel');
+      //     topPanels?.forEach(p => {
+      //       (p as HTMLElement).style.display = 'none';
+      //     });
+      //   } else {
+      //     // If the screen is wider than 768px, show panels
+      //     editor.Panels.getPanels().forEach(panel => {
+      //       panel.set('visible', true);
+      //     });
+
+      //     // Show the views container again
+      //     const viewsContainer = editor
+      //       .getContainer()
+      //       ?.querySelector('.gjs-pn-views-container') as HTMLElement;
+
+      //     if (viewsContainer) {
+      //       viewsContainer.style.display = '';
+      //     }
+
+      //     // Show other panels like commands and options
+      //     const topPanels = editor.getContainer()?.querySelectorAll('.gjs-pn-panel');
+      //     topPanels?.forEach(p => {
+      //       (p as HTMLElement).style.display = '';
+      //     });
+      //   }
+      // }
+
+      // // Run once on load
+      // editor.on('load', () => {
+      //   handleResize();  // Initial check when editor loads
+
+      //   // Listen for window resize events
+      //   window.addEventListener('resize', handleResize);
+      // });
+
+      // Run once when the editor loads
+      // editor.on('load', () => {
+      //   handleMobileUI();  // Apply responsive layout and toggle button functionality
+      // });
+
+      // // Function to handle the responsiveness and toggle button
+      // function handleMobileUI() {
+      //   // Add the CSS for responsiveness
+      //   const style = document.createElement('style');
+      //   style.innerHTML = `
+      //     /* For mobile screens */
+      //     @media screen and (max-width: 768px) {
+      //       .gjs-pn-panels {
+      //         position: fixed;
+      //         bottom: 0;
+      //         left: 0;
+      //         right: 0;
+      //         width: 100%;
+      //         z-index: 1000; /* Ensure it sits on top */
+      //       }
+
+      //       /* Adjust the panel size for mobile */
+      //       .gjs-pn-panel {
+      //         width: 100% !important;
+      //         height: 50px !important; /* Adjust the height to make the panel compact */
+      //         overflow: hidden; /* Prevent overflow */
+      //       }
+
+      //       .gjs-pn-views-container {
+      //         width: 100%;
+      //         height: auto;
+      //         display: none; /* Initially hide views container */
+      //       }
+
+      //       .gjs-pn-views-container.active {
+      //         display: block; /* Show it when toggled */
+      //       }
+      //     }
+      //   `;
+      //   // Append the style tag to the head of the document
+      //   document.head.appendChild(style);
+
+      //   // Add toggle button for the views container on mobile
+      //   const toggleButton = document.createElement('button');
+      //   toggleButton.innerText = 'Toggle Views';
+      //   toggleButton.style.position = 'fixed';
+      //   toggleButton.style.bottom = '20px';
+      //   toggleButton.style.right = '20px';
+      //   toggleButton.style.zIndex = '1000';
+      //   toggleButton.style.padding = '10px 20px';
+      //   toggleButton.style.backgroundColor = '#1E90FF';
+      //   toggleButton.style.color = '#fff';
+      //   toggleButton.style.border = 'none';
+      //   toggleButton.style.borderRadius = '5px';
+      //   toggleButton.style.cursor = 'pointer';
+
+      //   // Append the button to the body
+      //   document.body.appendChild(toggleButton);
+
+      //   // Toggle visibility of the views container when clicked
+      //   toggleButton.addEventListener('click', () => {
+      //     const viewsContainer = editor
+      //       .getContainer()
+      //       ?.querySelector('.gjs-pn-views-container') as HTMLElement;
+
+      //     if (viewsContainer) {
+      //       viewsContainer.classList.toggle('active'); // Toggle the 'active' class to show/hide the views container
+      //     }
+      //   });
+
+      //   // Listen for window resize to adjust mobile UI dynamically
+      //   window.addEventListener('resize', () => {
+      //     if (window.innerWidth < 768) {
+      //       // Adjust the views container position for mobile
+      //       const viewsContainer = editor
+      //         .getContainer()
+      //         ?.querySelector('.gjs-pn-views-container') as HTMLElement;
+
+      //       if (viewsContainer) {
+      //         viewsContainer.style.position = 'fixed';
+      //         viewsContainer.style.bottom = '0';
+      //         viewsContainer.style.left = '0';
+      //         viewsContainer.style.width = '100%';
+      //         viewsContainer.style.display = 'none'; // Initially hidden
+      //       }
+
+      //       // Adjust the panel layout for mobile without hiding them
+      //       const panels = editor.Panels.getPanels();
+      //       panels.forEach(panel => {
+      //         // For mobile, shrink the panel width and height, or reposition as needed
+      //         panel.set('style', 'width: 100% !important; height: 50px !important; overflow: hidden !important;');
+      //       });
+      //     } else {
+      //       // Restore panel layout for larger screens
+      //       const viewsContainer = editor
+      //         .getContainer()
+      //         ?.querySelector('.gjs-pn-views-container') as HTMLElement;
+
+      //       if (viewsContainer) {
+      //         viewsContainer.style.position = '';
+      //         viewsContainer.style.bottom = '';
+      //         viewsContainer.style.left = '';
+      //         viewsContainer.style.width = '';
+      //         viewsContainer.style.display = ''; // Show it on larger screens
+      //       }
+
+      //       // Restore original panel layout for larger screens
+      //       const panels = editor.Panels.getPanels();
+      //       panels.forEach(panel => {
+      //         panel.set('style', 'width: auto; height: auto; overflow: visible;');
+      //       });
+      //     }
+      //   });
+      // }
 
       editor.Canvas.getDocument().head.insertAdjacentHTML(
         'beforeend',
@@ -5260,49 +5505,55 @@ export default function GrapesEditor({
                 )
               })
 
-            topLevelComponents.forEach((component: Component, index: number) => {
-              const attributes = component.getAttributes()
-              const sectionName = attributes['data-section-name']
-              console.log("sectionName==> 5248",sectionName)
-              const blockId = component.get('blockId') || component.get('type')
-              const tagName = blockTypes[blockId]?.tagName || 'Section Block'
-            
-              if (hasWhoopGoComponents) {
-                if (
-                  sectionName &&
-                  /^(whoopgo-|saas- |simple-saas-|other-template-)/.test(sectionName)
-                ) {
-                  const templateType = sectionName.split('-')[0]
-                  const newAttributes: SectionAttributes = {
-                    'data-section-position': (index + 1).toString(),
-                    'data-section-type': templateType,
-                    'data-is-section': 'true',
-                    'data-block-id': blockId,
-                    tagName: `${templateType.charAt(0).toUpperCase() + templateType.slice(1)} ${tagName}`,
+            topLevelComponents.forEach(
+              (component: Component, index: number) => {
+                const attributes = component.getAttributes()
+                const sectionName = attributes['data-section-name']
+                console.log('sectionName==> 5248', sectionName)
+                const blockId =
+                  component.get('blockId') || component.get('type')
+                const tagName = blockTypes[blockId]?.tagName || 'Section Block'
+
+                if (hasWhoopGoComponents) {
+                  if (
+                    sectionName &&
+                    /^(whoopgo-|saas- |simple-saas-|other-template-)/.test(
+                      sectionName
+                    )
+                  ) {
+                    const templateType = sectionName.split('-')[0]
+                    const newAttributes: SectionAttributes = {
+                      'data-section-position': (index + 1).toString(),
+                      'data-section-type': templateType,
+                      'data-is-section': 'true',
+                      'data-block-id': blockId,
+                      tagName: `${templateType.charAt(0).toUpperCase() + templateType.slice(1)} ${tagName}`
+                    }
+                    // Preserve existing data-section-name if it exists
+                    if (sectionName) {
+                      newAttributes['data-section-name'] = sectionName
+                    }
+                    component.addAttributes(newAttributes)
                   }
-                  // Preserve existing data-section-name if it exists
-                  if (sectionName) {
-                    newAttributes['data-section-name'] = sectionName
+                } else {
+                  if (attributes['attribute-for-section'] !== 'true') {
+                    const newAttributes: SectionAttributes = {
+                      'data-section-position': (index + 1).toString(),
+                      'data-section-type': component.get('type'),
+                      'data-is-section': 'true',
+                      'data-block-id': blockId,
+                      tagName: tagName
+                    }
+                    // Preserve existing data-section-name if it exists
+                    if (attributes['data-section-name']) {
+                      newAttributes['data-section-name'] =
+                        attributes['data-section-name']
+                    }
+                    component.addAttributes(newAttributes)
                   }
-                  component.addAttributes(newAttributes)
-                }
-              } else {
-                if (attributes['attribute-for-section'] !== 'true') {
-                  const newAttributes: SectionAttributes = {
-                    'data-section-position': (index + 1).toString(),
-                    'data-section-type': component.get('type'),
-                    'data-is-section': 'true',
-                    'data-block-id': blockId,
-                    tagName: tagName
-                  }
-                  // Preserve existing data-section-name if it exists
-                  if (attributes['data-section-name']) {
-                    newAttributes['data-section-name'] = attributes['data-section-name']
-                  }
-                  component.addAttributes(newAttributes)
                 }
               }
-            })
+            )
           }
         }
       )

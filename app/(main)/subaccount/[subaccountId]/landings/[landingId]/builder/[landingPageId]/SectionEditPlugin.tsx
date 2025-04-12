@@ -1,4 +1,4 @@
-import { editSection } from '@/components/shared/chatbox/utils/api'
+import { editSection, getSectionContext } from '@/components/shared/chatbox/utils/api'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default (editor: any) => {
@@ -54,13 +54,14 @@ export default (editor: any) => {
 
       document.body.appendChild(modal)
 
-      // State management for questions
+      // State management for questions - now with contextPrompts
       const state = {
         currentEditRequest: '',
-        questions: [] as Array<{ q: string; a: string }>, // Add type annotation here
+        questions: [] as Array<{ q: string; a: string }>,
         sectionId: '',
         sectionHtml: '',
-        isInQuestionFlow: false
+        isInQuestionFlow: false,
+        contextPrompts: [] as string[] // Add context prompts array
       }
 
       const closeModal = () => document.body.removeChild(modal)
@@ -159,9 +160,8 @@ export default (editor: any) => {
 
         try {
           const response = await editSection({
-            // original_prompt: 'Create a professional website',
             edit_request: `${state.currentEditRequest} in ${state.sectionId} section.`,
-            // previous_sections: [],
+            previous_sections: state.contextPrompts, // Pass context prompts as previous_sections
             questions: state.questions,
             section_html: state.sectionHtml
           })
@@ -216,24 +216,28 @@ export default (editor: any) => {
         // If edits are complete and we have section HTML
         if (response.complete && response.section_html) {
           const selectedComponent = editor.getSelected()
-
-          if (response.section_html.styles) {
-            const styleId = `section-${state.sectionId}-styles`
-            const existingStyleEl = document.getElementById(styleId)
-
-            if (existingStyleEl) {
-              existingStyleEl.textContent = response.section_html.styles
-            } else {
-              const styleTag = document.createElement('style')
-              styleTag.id = styleId
-              styleTag.textContent = response.section_html.styles
-              document.head.appendChild(styleTag)
-            }
-          }
-
-          // Replace the component with updated HTML
+        
+          // First update the HTML content
           selectedComponent.replaceWith(response.section_html.html)
-
+        
+          // Handle styles - add them to the editor's CSS manager instead of document head
+          if (response.section_html.styles) {
+            // Remove any existing styles for this section
+            const styleId = `section-${state.sectionId}-styles`
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const existingRules = editor.Css.getAll().filter((rule: any) => 
+              rule.get('selectorsAdd')?.includes(styleId)
+            );
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            existingRules.forEach((rule: any) => editor.Css.remove(rule));
+        
+            // Add the new styles to the editor's CSS manager
+            editor.Css.addRules(response.section_html.styles);
+            
+            // Force editor to re-render styles
+            editor.refresh();
+          }
+        
           // Execute scripts after a short delay
           if (response.section_html.scripts) {
             setTimeout(() => {
@@ -245,13 +249,39 @@ export default (editor: any) => {
               }
             }, 300)
           }
-
+        
           closeModal()
           return true // Complete
         }
 
         return false
       }
+
+      // Helper function to get the complete project data
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const getCompleteProjectData = () => {
+        if (!editor) return null;
+      
+        const baseProjectData = editor.getProjectData();
+      
+        // Get CSS with specific options
+        const css = editor.getCss({
+          avoidProtected: true,
+          keepUnusedStyles: false,
+          clearStyles: true
+        });
+      
+        // Get clean HTML
+        const html = editor.getHtml({
+          cleanId: true
+        });
+      
+        return {
+          ...baseProjectData,
+          css: css || '', 
+          html: html || ''
+        };
+      };
 
       document
         .getElementById('submit-edit')
@@ -305,6 +335,7 @@ export default (editor: any) => {
             // If this is the first submission, get the section details
             if (!state.sectionHtml) {
               const selectedComponent = editor.getSelected();
+              console.log("SELECTED COMPONENT", selectedComponent);
               if (!selectedComponent) throw new Error('No section selected');
             
               // Get the HTML content
@@ -315,37 +346,69 @@ export default (editor: any) => {
               state.sectionId = sectionIdMatch ? sectionIdMatch[1] : '';
             
               // Get CSS rules
-              const cssRules = [];
+              const cssRules = new Set();
+              // Keep track of processed classes to avoid duplicates
+              const processedClasses = new Set();
               
               // Function to get component CSS rules
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
               const getComponentCSSRules = (component: any) => {
                 // Get component styles
-                const styles = component.getStyle();
-                const classes = component.getClasses();
-                const id = component.getId();
+                const styles = {
+                  ...component.getStyle(), // Direct styles
+                  ...component.get('style'), // Style attribute
+                };
                 
-                // Add styles for classes
-                if (classes.length && Object.keys(styles).length) {
-                  const selector = `.${classes.join('.')}`;
-                  const styleStr = Object.entries(styles)
-                    .map(([prop, value]) => `${prop}: ${value};`)
-                    .join(' ');
-                  cssRules.push(`${selector} { ${styleStr} }`);
+                // Get classes from the component
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                const classes = component.getClasses().filter((cls: any) => 
+                  typeof cls === 'string' ? true : !cls.private
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                ).map((cls: any) => typeof cls === 'string' ? cls : cls.name);
+            
+                // Process each class
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                classes.forEach((className: any) => {
+                  if (className && !processedClasses.has(className)) {
+                    processedClasses.add(className);
+                                        // Get styles for this class from the editor's CSS rules
+                    const rule = editor.Css.getRule(`.${className}`);
+                    if (rule) {
+                      cssRules.add(rule.toCSS());
+                    }
+                  }
+                });
+            
+                // Add component-specific styles
+                if (Object.keys(styles).length) {
+                  const selectors = [];
+                  
+                  // Add ID selector if exists
+                  const id = component.get('id');
+                  if (id) selectors.push(`#${id}`);
+                  
+                  // Add class selectors
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  classes.forEach((className: any) => {
+                    if (className) selectors.push(`.${className}`);
+                  });
+                  
+                  // Add tag selector as fallback
+                  const tagName = component.get('tagName');
+                  if (tagName) selectors.push(tagName.toLowerCase());
+                  
+                  if (selectors.length) {
+                    const styleStr = Object.entries(styles)
+                      .map(([prop, value]) => `${prop}: ${value};`)
+                      .join(' ');
+                    cssRules.add(`${selectors.join(', ')} { ${styleStr} }`);
+                  }
                 }
             
-                // Add styles for custom ID
-                if (id && Object.keys(styles).length) {
-                  const styleStr = Object.entries(styles)
-                    .map(([prop, value]) => `${prop}: ${value};`)
-                    .join(' ');
-                  cssRules.push(`#${id} { ${styleStr} }`);
-                }
-            
-                // Get CSS rules from the component's CSS property
-                const css = component.get('css');
-                if (css) {
-                  cssRules.push(css);
+                // Get any custom CSS
+                const customCSS = component.get('custom-css');
+                if (customCSS) {
+                  cssRules.add(customCSS);
                 }
             
                 // Process child components recursively
@@ -359,19 +422,60 @@ export default (editor: any) => {
               // Get CSS rules for the selected component and its children
               getComponentCSSRules(selectedComponent);
             
-              // Get any additional styles from the editor's CSS rules
-              const styles = editor.getCss();
-              if (styles) {
-                cssRules.push(styles);
+              // Get any component-type default styles
+              const componentType = selectedComponent.get('type');
+              const defaultStyles = editor.DomComponents.getType(componentType)?.model?.prototype?.defaults?.style;
+              if (defaultStyles) {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                Object.entries(defaultStyles).forEach(([selector, styles]: any) => {
+                  const styleStr = Object.entries(styles)
+                    .map(([prop, value]) => `${prop}: ${value};`)
+                    .join(' ');
+                  cssRules.add(`${selector} { ${styleStr} }`);
+                });
               }
             
               // Combine HTML and CSS
               state.sectionHtml = `
                 <style>
-                  ${cssRules.join('\n')}
+                  ${Array.from(cssRules).join('\n')}
                 </style>
                 ${sectionHtml}
               `;
+              
+              console.log('Processed Classes:', Array.from(processedClasses));
+              console.log('Collected CSS Rules:', Array.from(cssRules));
+              console.log('Final sectionHtml:', state.sectionHtml);
+              
+              // Get context for the section edit
+              try {
+                if (statusTextEl) {
+                  statusTextEl.textContent = 'Analyzing page context...';
+                }
+                
+                const projectData = getCompleteProjectData();
+                
+                if (projectData) {
+                  const contextResponse = await getSectionContext({
+                    projectData,
+                    sectionId: state.sectionId,
+                    editRequest: state.currentEditRequest
+                  });
+                  
+                  if (contextResponse.success) {
+                    // Save the context prompts for later use
+                    state.contextPrompts = contextResponse.contextPrompts;
+                    
+                    // Show a message about the section being analyzed
+                    if (contextResponse.sectionDescription) {
+                      showResponseMessage(`I understand this is a ${contextResponse.sectionDescription}. I'll help you make the changes you requested.`);
+                    }
+                  }
+                }
+              } catch (error) {
+                console.error('Error getting section context:', error);
+                // Continue without context if there was an error
+              }
             }
 
             // Handle question flow
@@ -384,10 +488,13 @@ export default (editor: any) => {
               })
             }
 
+            if (statusTextEl) {
+              statusTextEl.textContent = 'Updating section...';
+            }
+
             const response = await editSection({
-              original_prompt: 'Create a professional website',
               edit_request: `${state.currentEditRequest} in ${state.sectionId} section.`,
-              previous_sections: [],
+              previous_sections: state.contextPrompts,
               questions: state.questions,
               section_html: state.sectionHtml
             })
@@ -401,6 +508,7 @@ export default (editor: any) => {
               state.questions = []
               state.currentEditRequest = ''
               state.isInQuestionFlow = false
+              state.contextPrompts = []
             }
           } catch (error) {
             console.error('Error updating section:', error)

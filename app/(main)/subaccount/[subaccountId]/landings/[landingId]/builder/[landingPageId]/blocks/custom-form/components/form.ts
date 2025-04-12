@@ -186,8 +186,8 @@ export function registerFormComponent(
                     agencyUserId: formContainer.getAttribute('agency_user_id'),
                     lpSource:
                       formContainer.getAttribute('lpSource') || 'notprovided',
-                    formName,
-                    sectionId
+                    formName
+                    // sectionId
                   }
 
                   console.log('Form submission data:', request_body)

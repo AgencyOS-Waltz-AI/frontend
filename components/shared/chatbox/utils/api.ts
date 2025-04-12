@@ -7,6 +7,13 @@ interface GenerateHeroVariantsPayload {
   prompt: string
 }
 
+interface GetSectionContextPayload {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  projectData: any;
+  sectionId: string;
+  editRequest: string;
+}
+
 interface AnalyzeQuestionsPayload {
   user_prompt: string
   questions: Question[]
@@ -160,6 +167,22 @@ export const editSection = async (payload: EditSectionPayload) => {
 
   if (!response.ok) {
     throw new Error('Failed to edit the section');
+  }
+
+  return response.json();
+};
+
+export const getSectionContext = async (payload: GetSectionContextPayload) => {
+  const response = await fetch(`/api/edit/section-context`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to get section context');
   }
 
   return response.json();
