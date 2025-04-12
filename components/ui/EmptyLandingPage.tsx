@@ -26,7 +26,7 @@ export const EmptyLandingPage: React.FC<EmptyLandingPageProps> = ({
         />
       </div>
       <h1 className='my-3 text-center text-lg font-bold xl:text-3xl'>
-        You haven&apos;t created any landing pages yet.
+        You haven&apos;t created any web pages yet.
       </h1>
       <div className='text-[#646363] text-sm xl:text-lg'>
         Start by creating your first one—it&apos;s quick and easy.
@@ -38,7 +38,7 @@ export const EmptyLandingPage: React.FC<EmptyLandingPageProps> = ({
         size={'cta'}
         className='mx-auto my-6 flex items-center gap-2 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
       >
-        Add First Landing
+        Add First Web Page
       </Button>
 
       {isCreateLandingModalOpen && (

@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Bell, Search, ChevronDown } from 'lucide-react'
+// import { Bell, Search, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 // import Link from 'next/link'
 import { signOut } from '@/app/(main)/agency/(auth)/actions'
 
@@ -39,16 +40,16 @@ const HeaderAuthControls = ({ user }: { user: User }) => {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <button className='rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 hidden md:block'>
+      {/* <button className='rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 hidden md:block'>
         <Search className='h-6 w-6 text-gray-500' />
-      </button>
+      </button> */}
 
-      <button className='relative rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 hidden md:block'>
+      {/* <button className='relative rounded-full p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 hidden md:block'>
         <Bell className='h-6 w-6 text-gray-500' />
         {isNotification ? (
           <span className='absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500'></span>
         ) : null}
-      </button>
+      </button> */}
 
       <DropdownMenu>
         <DropdownMenuTrigger className='flex items-center space-x-3 rounded-full px-2 py-1 transition-colors hover:bg-gray-50'>

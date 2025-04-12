@@ -35,7 +35,7 @@ export default function ModalRenameLanding({
   }
 
   return (
-    <Modal TitleIcon={PencilLine} title='Rename landing page' onClose={onClose}>
+    <Modal TitleIcon={PencilLine} title='Rename Web Page' onClose={onClose}>
       <div>
         <Input
           id={'rename-landing-modal-input'}
@@ -44,7 +44,7 @@ export default function ModalRenameLanding({
           onChange={(value: string) => setValue(value)}
           placeholder='eg. Brand Name'
           name={'rename-landing'}
-          label='New Landing Name'
+          label='New Web Page Name'
           disabled={isSubmitting}
         />
         <Button

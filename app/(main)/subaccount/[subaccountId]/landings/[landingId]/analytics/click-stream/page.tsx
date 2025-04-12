@@ -70,7 +70,7 @@ const AnalyticsClickStreamDetailPage = () => {
           <MainLoader/>
         </div>
       ) : (
-        <div className='flex flex-col gap-4 px-8 py-6'>
+        <div className='flex flex-col gap-4 mt-4'>
           <ClickStreamDataDetailsGraph
             data={clickStreamAnalyticData}
             title='Clickstream Data'

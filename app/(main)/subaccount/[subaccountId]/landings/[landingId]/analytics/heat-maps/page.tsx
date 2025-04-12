@@ -68,7 +68,7 @@ const AnalyticsHeatMapsDetailPage = () => {
           <MainLoader/>
         </div>
       ) : (
-        <div className='flex flex-col gap-6 p-4 px-8'>
+        <div className='flex flex-col gap-4 mt-4'>
           <AnalyticsMap
             identifier='heat_map'
             isFetching={isFetching}
@@ -78,7 +78,7 @@ const AnalyticsHeatMapsDetailPage = () => {
             path='/heat-maps'
             showExploreButton={false}
           />
-          <div className=''>
+          <div>
             <AiPrediction />
           </div>
         </div>

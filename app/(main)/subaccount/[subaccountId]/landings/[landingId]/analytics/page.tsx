@@ -98,7 +98,7 @@ const Analytics = () => {
           <MainLoader />
         </div>
       ) : (
-        <div className='grid grid-cols-2 gap-4 p-4'>
+        <div className='grid grid-cols-2 gap-4 mt-4'>
           <DropOffAnalysisPercentage
             analyticsType='dropOffPercentage'
             data={dropOffPercentage.data}

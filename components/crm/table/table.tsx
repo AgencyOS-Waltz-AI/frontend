@@ -75,7 +75,7 @@ export default function DataTable<T extends BaseRecord>({
   showDateTimePickerActionBtn
 }: DataTableProps<T>) {
   return (
-    <div className={cn('mt-10', className)}>
+    <div className={cn('mt-4', className)}>
       {showHeader && (
         <TableHeader
           selectedData={selectedData}
@@ -90,7 +90,7 @@ export default function DataTable<T extends BaseRecord>({
           onBulkDelete={onBulkDelete}
         />
       )}
-      <div className='mt-0 rounded-lg border'>
+      <div className='rounded-lg border mt-5'>
         <Tbody
           visibleColumns={visibleColumns}
           paginatedData={filteredData}

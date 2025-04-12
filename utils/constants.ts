@@ -38,18 +38,28 @@ export const sidebarLinks: ISidebarLink[] = [
   //   id: uuid(),
   //   icon: LayoutDashboard
   // },
+  // {
+  //   title: 'Landing Pages',
+  //   path: 'landings',
+  //   id: uuid(),
+  //   icon: AppWindow
+  // },
   {
-    title: 'Landing Pages',
+    title: 'Web Pages',
     path: 'landings',
     id: uuid(),
-    icon: AppWindow
-  },
-  {
-    title: 'Analytics',
-    path: 'analytics',
-    id: uuid(),
-    icon: ChartPie,
+    icon: AppWindow,
     subLinks: [
+      {
+        title: 'Create Web Pages',
+        path: 'landings',
+        id: uuid(),
+      },
+      {
+        title: 'Analytics',
+        path: 'analytics',
+        id: uuid(),
+      },
       {
         title: 'Speed Performance',
         path: 'analytics/speed-performance',
@@ -89,7 +99,7 @@ export const sidebarLinks: ISidebarLink[] = [
   },
 
   {
-    title: 'Image Assets',
+    title: 'AI Design Center',
     path: 'image-assets',
     id: uuid(),
     icon: Image
@@ -123,12 +133,6 @@ export const sidebarLinks: ISidebarLink[] = [
   //   icon: TableOfContents
   // }
   {
-    title: 'Settings',
-    path: 'settings',
-    id: uuid(),
-    icon: Settings
-  },
-  {
     title: 'CRM',
     path: 'crm/main',
     id: uuid(),
@@ -150,6 +154,12 @@ export const sidebarLinks: ISidebarLink[] = [
         id: uuid()
       }
     ]
+  },
+  {
+    title: 'Settings',
+    path: 'settings',
+    id: uuid(),
+    icon: Settings
   }
 ]
 

@@ -7,6 +7,7 @@ import { useCRM } from '@/context/crm-context/CRMContext'
 import ModalCreateEmailCampaign from './modals/ModalCreateEmailCampaign'
 import ModalGetCampaignName from './modals/ModalGetTemplateName'
 import { clearSelectedEmails } from '@/utils/utils'
+import Title from '@/components/ui/Title'
 
 export function CampaignsHeader() {
 
@@ -21,20 +22,13 @@ export function CampaignsHeader() {
   }
 
   return (
-    <div className='flex items-center justify-between border-b pb-4'>
-      <h1
-        className='text-[24px] font-semibold leading-[120%] tracking-[-0.02em]'
-        style={{
-          fontWeight: 600
-        }}
-      >
-        Email Campaigns
-      </h1>
+    <div className='flex items-center justify-between border-b border-gray-200 pb-5'>
+      <Title tag='h2' text='Email Campaigns' className='text-2xl leading-[56px]' />
 
       <div className='flex items-center gap-3 text-sm lg:text-base'>
         <Button
           onClick={handleNavigateFromAI}
-          className='flex h-[40px] items-center gap-2 rounded-full bg-[linear-gradient(90deg,#2E6CFF,#5A41E1,#C140D1)] px-6 py-2 font-medium text-white shadow-md transition hover:opacity-90'
+          className='flex h-[40px] items-center gap-2 rounded-full bg-[linear-gradient(90deg,#2E6CFF,#5A41E1,#C140D1)] px-6 py-2 font-medium text-white shadow-md transition hover:opacity-90 whitespace-nowrap'
         >
           <Sparkles className='h-4 w-4' />
           Ask Walter
@@ -58,7 +52,7 @@ export function CampaignsHeader() {
             })
             crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
           }}
-          className='flex h-[40px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'
+          className='flex h-[40px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90 whitespace-nowrap'
         >
           <Plus className='h-4 w-4' />
           Create Campaign

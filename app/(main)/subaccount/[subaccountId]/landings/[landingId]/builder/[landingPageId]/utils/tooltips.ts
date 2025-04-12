@@ -102,7 +102,7 @@ export const panelButtonTooltips = {
   fullscreen: (svgContent: string) => createTooltip(svgContent, 'Fullscreen View', 'center'),
   rulers: (svgContent: string) => createTooltip(svgContent, 'Show/Hide Rulers', 'right'),
   code: (svgContent: string) => createTooltip(svgContent, 'View/Edit Code', 'right'),
-  back: (svgContent: string) => createTooltip(svgContent, 'Back to Landing Pages', 'right')
+  back: (svgContent: string) => createTooltip(svgContent, 'Back to Web Pages', 'right')
 };
 
 /**
@@ -305,7 +305,7 @@ export const applyAllTooltips = (editor: Editor): void => {
   applyTooltipToButton(editor, 'options', cmdToggleRulers, 'Show/Hide Rulers', 'right');
   applyTooltipToButton(editor, 'options', 'toggle-rulers', 'Show/Hide Rulers', 'right');
   applyTooltipToButton(editor, 'options', 'code-button', 'View/Edit Code', 'right');
-  applyTooltipToButton(editor, 'options', 'back-button', 'Back to Landing Pages', 'right');
+  applyTooltipToButton(editor, 'options', 'back-button', 'Back to Web Pages', 'right');
   applyTooltipToButton(editor, 'views', AI_BUTTON_ID, 'Generate AI Content', 'right');
   applyTooltipToButton(editor, 'views', SETTINGS_BUTTON_ID, 'Forms Settings', 'right');
   applyTooltipToButton(editor, 'views', 'pages-btn', 'Pages', 'right');

@@ -77,7 +77,7 @@ export function CRMFilter({ title }: CrmFilterProps) {
   // console.log(crmState?.crm_columns_selected, 'crmState?.crm_columns_selected')
   return (
     <>
-      <div className='flex items-start justify-between pb-2 pt-4'>
+      <div className='flex items-start justify-between pb-2 mt-6'>
         <div className='flex gap-3'>
           <CRMFieldFilter
             isPopoverOpen={isFilterPopoverOpen}

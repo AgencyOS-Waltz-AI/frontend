@@ -30,7 +30,7 @@ export default function ModalCreateLanding({
   }
 
   return (
-    <Modal TitleIcon={Folder} title='Create a new landing' onClose={onClose}>
+    <Modal TitleIcon={Folder} title='Create a new web page' onClose={onClose}>
       <div>
         <Input
           id={'create-landing-modal-input'}
@@ -39,7 +39,7 @@ export default function ModalCreateLanding({
           onChange={(value: string) => setValue(value)}
           placeholder='eg. Brand Name'
           name={'create-landing'}
-          label='Landing Name'
+          label='Web Page Name'
           disabled={isSubmitting}
         />
         <Button
@@ -52,7 +52,7 @@ export default function ModalCreateLanding({
           {isSubmitting ? (
             <Loader className='animate-spin' />
           ) : (
-            'Create Landing'
+            'Create Web Page'
           )}
         </Button>
       </div>

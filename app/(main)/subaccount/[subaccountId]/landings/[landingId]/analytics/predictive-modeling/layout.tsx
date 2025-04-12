@@ -49,7 +49,7 @@ const PredictiveModelingLayout = ({
   }
 
   return (
-    <div className='flex-1 px-8 py-6'>
+    <div className='flex-1 mt-4'>
       <AnalyticsHeaderInternal
         fetchMoreLandings={fetchMoreLandings}
         analyticsType='predictive_modeling'
@@ -69,7 +69,7 @@ const PredictiveModelingLayout = ({
           <MainLoader/>
         </div>
       ) : (
-        <div className='flex flex-col gap-8'>
+        <div className='flex flex-col gap-4'>
           {children}
           <AiPrediction />
         </div>

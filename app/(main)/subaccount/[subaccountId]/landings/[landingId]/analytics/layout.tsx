@@ -21,7 +21,7 @@ export default function AgencyLayout({
       <SidebarProvider>
         <AppSidebar />
         <AnalyticsProvider>
-          <div className='h-[92vh] flex-1 overflow-auto'>{children}</div>
+          <div className='h-[92vh] flex-1 overflow-auto p-8'>{children}</div>
         </AnalyticsProvider>
       </SidebarProvider>
     </div>

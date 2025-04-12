@@ -28,6 +28,7 @@ import { RoleName } from '@prisma/client'
 import { useToast } from '@/hooks/use-toast'
 import Chatbot from '@/components/shared/chatbox/Chatbot'
 import { imageGenerationChatFlow } from '@/components/shared/chatbox/utils/imageGenerationChatFlow'
+import Title from '@/components/ui/Title'
 
 
 interface UploadResponse {
@@ -274,13 +275,18 @@ const Images = () => {
         />
       )}
       {/* <AssetsHeader title='Images' /> */}
-      <div className='flex justify-between'>
-        <h2 className='mb-4 text-lg font-semibold'>Image Assets</h2>
+      <div className='flex justify-between border-b border-gray-200 pb-5'>
+        <div>
+            <Title tag='h2' text='AI Design Center' className='text-2xl leading-[56px]' />
+            <h3 className='mt-1 text-sm text-ui-plainGrey'>
+              Create impactful designs and marketing assets effortlessly with AI.
+            </h3>
+          </div>
         <div className='flex items-center gap-3'>
           {/* Add Folder Button */}
           <button
             onClick={() => setIsModalOpen(true)}
-            className='flex items-center gap-2 rounded-full border bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100'
+            className='flex items-center gap-2 rounded-full border bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100 whitespace-nowrap'
           >
             <FolderPlus size={16} />
             Add Folder
@@ -289,7 +295,7 @@ const Images = () => {
           {/* Generate Image Button */}
           <button
             onClick={() => setIsChatbotVisible(true)}
-           className='flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-500 to-pink-500 px-4 py-2 text-sm font-medium text-white transition hover:opacity-80'>
+           className='flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-500 to-pink-500 px-4 py-2 text-sm font-medium text-white transition hover:opacity-80 whitespace-nowrap'>
             <Sparkles size={16} />
             Generate Image
           </button>
@@ -297,7 +303,7 @@ const Images = () => {
           {/* Upload Image Button */}
           <button
             onClick={() => setIsFileModalOpen(true)}
-            className='flex items-center gap-2 rounded-full bg-blue-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-600'
+            className='flex items-center gap-2 rounded-full bg-blue-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-600 whitespace-nowrap'
           >
             <ImagePlus size={16} />
             Upload Image
