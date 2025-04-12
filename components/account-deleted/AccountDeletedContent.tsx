@@ -26,7 +26,7 @@ const AccountDeletedContent = () => {
           height={40}
           className='flex-shrink-0'
         />
-        <span className='text-xl font-medium'>Waltz AI</span>
+        <span className='text-2xl font-bold uppercase tracking-normal'>WALTZ AI</span>
       </Link>
       <div className='max-w-[440px] px-5 text-center'>
         <Title

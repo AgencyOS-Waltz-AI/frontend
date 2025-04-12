@@ -46,7 +46,7 @@ export default function AuthLayout({
             height={40}
             className='flex-shrink-0'
           />
-          <span className='text-xl font-medium'>Waltz AI</span>
+          <span className='text-2xl font-bold uppercase tracking-normal'>WALTZ AI</span>
         </div>
         <div className={`flex flex-1 items-start justify-center overflow-x-auto h-screen hide-scrollbar ${
           !isInviteMembers ? 'pt-[120px] pb-[60px]' : ''
