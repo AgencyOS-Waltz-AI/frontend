@@ -582,7 +582,7 @@ export const getMatomoSite = async (
     )
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -852,7 +852,7 @@ export const motomoCreateSite = async (
 
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return { idSite: -1 }
   }
 }
@@ -899,7 +899,7 @@ export const getRegionalMapTopFiveCountries = async ({
     )
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return []
   }
 }
@@ -926,7 +926,7 @@ export const getRegionalMapCountriesIframe = async (
     // console.log('response', response.data)
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -945,7 +945,7 @@ export const getHeatMap = async (
     return response.data
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -968,7 +968,7 @@ export const createHeatMap = async (
     )
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -1005,7 +1005,7 @@ export const getClickStreamVisitDetails = async ({
     // console.log('getClickStreamVisitDetails payload:', response.data)
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -1044,7 +1044,7 @@ export const getPageSpeedPerformance = async ({
     // )
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -1085,7 +1085,7 @@ export const getPageImpactOnUserEngagement = async ({
     )
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     // return null
     throw error
   }
@@ -1118,7 +1118,7 @@ export const getPageUserEngagementImpact = async ({
     )
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return []
   }
 }
@@ -1150,7 +1150,7 @@ export const getUserBehaviourAnalysis = async ({
     )
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -1180,7 +1180,7 @@ export const getDropOffAnalysis = async ({
     )
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -1221,7 +1221,7 @@ export const getRegionalMapData = async ({
     // console.log('response', response)
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -1328,7 +1328,7 @@ export const getUserBehaviourScrollDepth = async ({
     // console.log('response.data', response.data)
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -1446,7 +1446,7 @@ export const getDropOffAnalysisByTrafficType = async ({
     )
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -1467,7 +1467,7 @@ export const getDropOffAnalysisByVisitorType = async ({
     )
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -1535,7 +1535,7 @@ export const SaveFormData = async (payload: saveFormPayload) => {
       ...payload
     })
   } catch (error) {
-    // console.log(error)
+    console.log(error)
   }
 }
 
@@ -1544,7 +1544,7 @@ export const getAllCountries = async (): Promise<Countries[] | null> => {
     const response = await api.get<Countries[]>(`/filter/countries`)
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -1554,7 +1554,7 @@ export const getAllStates = async (): Promise<States[] | null> => {
     const response = await api.get<States[]>(`/filter/states`)
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -1564,7 +1564,7 @@ export const getAllCities = async (): Promise<Cities[] | null> => {
     const response = await api.get<Cities[]>(`/filter/cities`)
     return response.data
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }

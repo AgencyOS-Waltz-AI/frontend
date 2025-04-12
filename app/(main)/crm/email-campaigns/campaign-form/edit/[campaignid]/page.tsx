@@ -85,7 +85,7 @@ export default function TemplatesOverview({ params }: any) {
         setIsCampaginLoaded(false)
       }
     } catch (error) {
-      // console.log(error, 'error')
+      console.log(error, 'error')
       setIsCampaginLoaded(false)
     }
   }

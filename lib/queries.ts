@@ -690,7 +690,7 @@ export const getAllLandings = async (
 
     return { landings: paginatedLandingPages, totalCount: totalCount }
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return { landings: [], totalCount: 0 }
   }
 }
@@ -786,7 +786,7 @@ export const getSingleLandingPage = async (
       subAccountId: landingPage.Landing?.subAccountId ?? ''
     }
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return null
   }
 }
@@ -802,7 +802,7 @@ export const getAllPagesForLandings = async (
     })
     return allpages
   } catch (error) {
-    // console.log(error)
+    console.log(error)
     return []
   }
 }
@@ -1152,7 +1152,7 @@ export const AddIdHsrToPage = async (pageId: string, siteHsrId: number) => {
       }
     })
   } catch (error) {
-    // console.log(error)
+    console.log(error)
   }
 }
 

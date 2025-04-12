@@ -49,7 +49,7 @@ export default function BuilderPage({ params }: Props) {
         setTemplateDetail(response)
       }
     } catch (error) {
-      // console.log(error, 'error')
+      console.log(error, 'error')
     }
   }
 

@@ -77,7 +77,7 @@ export const useDeletionReasonForm = (
       await deleteUser(email, reasonOfDeletion)
       successCb()
     } catch (error) {
-      // console.log(error)
+      console.log(error)
       errorCb(error as string)
     } finally {
       setIsLoading(false)

@@ -36,7 +36,7 @@ export const useChangeEmailForm = (
         errorCb(response.error)
       }
     } catch (error) {
-      // console.log(error)
+      console.log(error)
     } finally {
       setIsLoading(false)
     }

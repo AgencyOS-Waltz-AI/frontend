@@ -769,12 +769,12 @@ export default function GrapesEditor({
                         }
                       })
                       .catch(error => {
-                        // console.log(error)
+                        console.log(error)
                       })
                     form.reset()
                   } catch (error) {
                     showToast('Error occurred while saving data', false)
-                    // console.log(error)
+                    console.log(error)
                   }
                 }
                 const forms = document.querySelectorAll(

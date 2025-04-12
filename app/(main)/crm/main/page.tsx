@@ -100,7 +100,7 @@ export default function CRMPage() {
           setStatsLoading(false)
         }
       } catch (error) {
-        // console.log(error)
+        console.log(error)
         setStatsLoading(false)
       }
     }

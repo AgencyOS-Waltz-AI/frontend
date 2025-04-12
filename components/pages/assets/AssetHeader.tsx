@@ -44,7 +44,7 @@ const AssetsHeader = ({ title = 'Asset Files', setaddedData }: AssetHeader) => {
       router.refresh()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
-      // console.log(error?.message)
+      console.log(error?.message)
     } finally {
       setOpen(false)
       setisLoading(false)
@@ -121,7 +121,7 @@ const AssetsHeader = ({ title = 'Asset Files', setaddedData }: AssetHeader) => {
       })
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
-      // console.log(error?.message)
+      console.log(error?.message)
     } finally {
       setOpen(false)
       setisLoading(false)
