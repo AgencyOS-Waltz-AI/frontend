@@ -20,7 +20,7 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
   const { userBehaviourAnalysisHoverEngagement } = analytics
   const [predictions, setPredictions] = useState<IPredictionCard[]>([])
   const [isLoading, setIsLoading] = useState(true)
-
+  
   useEffect(() => {
     const fetchPredictions = async () => {
       setIsLoading(true)
@@ -56,12 +56,19 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
             })
 
             allPredictions = response.predictions
-          } else if (
-            window.location.pathname.includes('/analytics/click-stream') &&
-            analytics.clickStream.clickStreamAnalyticData['click-stream']
-              .length > 0 &&
-            !analytics.clickStream.isFetching
+          }else if (
+            window.location.pathname.includes('/analytics/regional-maps') && analytics.top5ReginalMapCountryData.data.length > 0 && !analytics.top5ReginalMapCountryData.isFetching
           ) {
+              const response = await landingPageService.predictAnalytics({
+              dateRange: analytics.reginalMap.filters.period,
+              'Regional Mapping': {
+                'Regional Mapping': analytics.top5ReginalMapCountryData.data.map(({ ...rest }) => rest)
+              }})
+
+              allPredictions = response.predictions
+          }
+          else if(window.location.pathname.includes('/analytics/click-stream') && analytics.clickStream.clickStreamAnalyticData['click-stream'].length > 0 && !analytics.clickStream.isFetching) 
+            {
             const response = await landingPageService.predictAnalytics({
               dateRange: analytics.clickStream.filters.period,
               'Clickstream analysis': {
@@ -74,22 +81,6 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
                   analytics.clickStream.clickStreamAnalyticData[
                     'top-click-areas'
                   ]
-              }
-            })
-
-            allPredictions = response.predictions
-          } else if (
-            window.location.pathname.includes('/analytics/regional-maps') &&
-            analytics.reginalMap.RegionalMapData.length > 0 &&
-            !analytics.reginalMap.isFetching
-          ) {
-            const response = await landingPageService.predictAnalytics({
-              dateRange: analytics.reginalMap.filters.period,
-              'Regional Mapping': {
-                'Regional Mapping': analytics.reginalMap.RegionalMapData.map(
-                  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                  ({ logo, ...rest }) => rest
-                )
               }
             })
 
@@ -124,7 +115,7 @@ const AiPrediction = ({ isClickStream }: { isClickStream?: boolean }) => {
 
     fetchPredictions()
   }, [
-    JSON.stringify(analytics.reginalMap.RegionalMapData),
+    JSON.stringify(analytics.top5ReginalMapCountryData.data),
     JSON.stringify(analytics.reginalMap.filters),
     userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId,
     JSON.stringify(analytics.speed_performance),
