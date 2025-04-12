@@ -8,6 +8,7 @@ interface GenerateHeroVariantsPayload {
 }
 
 interface GetSectionContextPayload {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   projectData: any;
   sectionId: string;
   editRequest: string;

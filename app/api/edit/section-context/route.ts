@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { ANTHROPIC_API_KEY } from "@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/AIPlugin/AIConstants";
@@ -24,13 +25,6 @@ interface SectionContextRequest {
   };
   sectionId: string;
   editRequest: string;
-}
-
-interface SectionContextResponse {
-  success: boolean;
-  contextPrompts: string[];
-  sectionDescription: string;
-  error?: string;
 }
 
 // Initialize Anthropic client
