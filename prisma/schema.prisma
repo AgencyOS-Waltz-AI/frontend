@@ -121,6 +121,7 @@ model Agency {
   SubscriptionPlan SubscriptionPlan?
   users            User[]
   EmailCampaignTags  EmailCampaignTag[]
+  AuthenticatedDomains AuthenticatedDomain[] 
 }
 
 model SubAccount {
@@ -712,6 +713,30 @@ model AccountDeletionLog {
 
 enum ActionType {
   CREATE_CONTACT
+}
+
+model AuthenticatedDomain {
+  id                String   @id @default(uuid())
+  agencyId          String
+  subdomain         String
+  selector          String
+  sendgridDomainId  Int
+  status            DomainStatus  @default(PENDING_DNS)
+  dnsRecords        Json @default("{}")
+  verifiedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  Agency            Agency        @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+
+  @@unique([agencyId, subdomain])
+}
+
+enum DomainStatus {
+  PENDING_DNS
+  VERIFYING
+  VERIFIED
+  ERROR
 }
 
 enum Icon {
