@@ -71,6 +71,26 @@ export function AppSidebar() {
     [params]
   )
 
+  const isLinkActive = useCallback(
+    (link: ISidebarLink) => {
+      const fullPath = getFullPath(link);
+      // Check for exact match or if it's the current active section
+      return pathname === fullPath || 
+        (pathname.startsWith(fullPath) && !pathname.includes('/image-assets') && link.path === 'landings') ||
+        (pathname.includes('/image-assets') && link.path === 'image-assets');
+    },
+    [pathname, getFullPath]
+  );
+
+  // Helper for sub-links to determine if exactly active
+  const isSubLinkExactlyActive = useCallback(
+    (subLink: ISidebarLink) => {
+      const fullPath = getFullPath(subLink);
+      return pathname === fullPath;
+    },
+    [pathname, getFullPath]
+  );
+
   const toggleSubmenu = (linkId: string) => {
     setOpenMenus(prev => ({
       ...prev,
@@ -84,19 +104,19 @@ export function AppSidebar() {
         <div className='flex items-center'>
           <SidebarMenuButton
             asChild
-            className={`py-[24px] ${pathname === getFullPath(link) ? 'text-[#2E6CFF]' : ''}`}
+            className={`py-[24px] ${isLinkActive(link) ? 'text-[#2E6CFF]' : ''}`}
           >
             <Link href={getFullPath(link)} className='flex items-center gap-2'>
               {link.icon &&
                 React.createElement(link.icon, {
-                  className: 'text-foreground h-4 w-4'
+                  className: `h-4 w-4 ${isLinkActive(link) ? 'text-[#2E6CFF]' : 'text-foreground'}`
                 })}
               <span
                 className={`${
                   open
                     ? 'visible'
                     : 'hidden group-data-[collapsible=icon]:hidden'
-                }`}
+                } ${isLinkActive(link) ? 'text-[#2E6CFF]' : ''}`}
               >
                 {link.title}
               </span>
@@ -111,7 +131,7 @@ export function AppSidebar() {
               <ChevronRight
                 className={`h-4 w-4 transition-transform ${
                   openMenus[link.id] ? 'rotate-90' : ''
-                }`}
+                } ${isLinkActive(link) ? 'text-[#2E6CFF]' : ''}`}
               />
             </button>
           )}
@@ -124,14 +144,14 @@ export function AppSidebar() {
                 <SidebarMenuSubButton
                   href={getFullPath(subLink)}
                   className={
-                    pathname.includes(subLink?.path || '')
+                    isSubLinkExactlyActive(subLink)
                       ? 'text-[#2E6CFF]'
                       : ''
                   }
                 >
                   {subLink.icon &&
                     React.createElement(subLink.icon, {
-                      className: 'text-foreground h-4 w-4 mr-2'
+                      className: `mr-2 h-4 w-4 ${isSubLinkExactlyActive(subLink) ? 'text-[#2E6CFF]' : 'text-foreground'}`
                     })}
                   <span>{subLink.title}</span>
                 </SidebarMenuSubButton>
