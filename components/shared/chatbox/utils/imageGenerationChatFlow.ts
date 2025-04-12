@@ -113,7 +113,7 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
                     throw new Error('Upload function not available')
                   }
 
-                  console.log("initial payload",  state.selectedFolderName,  state.agencyUserId, imageUrl)
+                  // console.log("initial payload",  state.selectedFolderName,  state.agencyUserId, imageUrl)
                   const uploadResponse = await state.handleSaveImage(
                     state.selectedFolderName || 'General',
                     state.agencyUserId || '',

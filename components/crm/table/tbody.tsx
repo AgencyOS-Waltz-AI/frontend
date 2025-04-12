@@ -286,17 +286,17 @@ export const Tbody = <T extends BaseRecord>({
                                               }
                                             })
                                           } else {
-                                            console.log(
-                                              'Unselecting all filtered rows...'
-                                            )
+                                            // console.log(
+                                            //   'Unselecting all filtered rows...'
+                                            // )
                                             // Unselect all filtered rows
                                             emailsToToggle.forEach(email => {
                                               if (
                                                 selectedEmails?.includes(email)
                                               ) {
-                                                console.log(
-                                                  `Unselecting email: ${email}`
-                                                )
+                                                // console.log(
+                                                //   `Unselecting email: ${email}`
+                                                // )
                                                 handleEmailToggle?.(email)
                                               }
                                             })

@@ -24,7 +24,7 @@ async function main() {
       }
     ]
 
-    console.log('Creating roles...')
+    // console.log('Creating roles...')
     for (const role of roles) {
       await prisma.role.upsert({
         where: { roleName: role.roleName },
@@ -35,10 +35,10 @@ async function main() {
         }
       })
     }
-    console.log('Roles created successfully')
+    // console.log('Roles created successfully')
 
     // Create test user if it doesn't exist
-    console.log('Creating test user...')
+    // console.log('Creating test user...')
     const testUser = await prisma.user.upsert({
       where: { email: 'john.doe@example.com' },
       update: {},
@@ -52,7 +52,7 @@ async function main() {
         roleName: 'SUBACCOUNT_USER'
       }
     })
-    console.log('Test user created successfully:', testUser.email)
+    // console.log('Test user created successfully:', testUser.email)
   } catch (error) {
     console.error('Error during seeding:', error)
     throw error

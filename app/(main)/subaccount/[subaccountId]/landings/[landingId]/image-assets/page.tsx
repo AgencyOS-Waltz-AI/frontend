@@ -158,7 +158,7 @@ const Images = () => {
 
   const handleCreateFolder = async (folderName: string) => {
     const response = await createFolder(folderName)
-    console.log('create folder', response)
+    // console.log('create folder', response)
     setIsModalOpen(false)
   }
 
@@ -649,7 +649,7 @@ const Images = () => {
                 }
               }
             } catch (error) {
-              console.log('Error while uploading images', error)
+              // console.log('Error while uploading images', error)
               toast({
                 title: 'Error',
                 description: 'Failed to upload image',

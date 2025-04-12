@@ -177,7 +177,7 @@ const useFetchPredictiveModeling = () => {
       locations: analytics.predictive_modeling.filters.locations || [],
       period: analytics.predictive_modeling.filters.period
     })
-    console.log('predictive modeling response', response)
+    // console.log('predictive modeling response', response)
 
     if (response !== null) {
       analyticsDispatch({

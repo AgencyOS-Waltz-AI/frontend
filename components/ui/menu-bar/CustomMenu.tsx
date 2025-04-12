@@ -29,7 +29,7 @@ const CustomMenu: React.FC<ICustomMenu> = ({
   TriggerIcon,
   menuOptions
 }) => {
-  console.log(open)
+  // console.log(open)
   return (
     <DropdownMenu open={open} onOpenChange={onOpenHandle}>
       <DropdownMenuTrigger

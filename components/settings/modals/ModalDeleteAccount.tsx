@@ -31,7 +31,7 @@ const ModalDeleteAccount: React.FC<IModalDeleteAccountProps> = ({
   }
 
   const errorCb = (error: string) => {
-    console.log(`Failed to delete account, error: ${error}`)
+    // console.log(`Failed to delete account, error: ${error}`)
     toast({
       variant: 'destructive',
       description: 'Failed to delete account',

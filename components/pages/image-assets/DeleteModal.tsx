@@ -21,7 +21,7 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
   type = 'file',
   assetCount = 0,
 }) => {
-  console.log("assetCount==>", assetCount)
+  // console.log("assetCount==>", assetCount)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleConfirm = async () => {

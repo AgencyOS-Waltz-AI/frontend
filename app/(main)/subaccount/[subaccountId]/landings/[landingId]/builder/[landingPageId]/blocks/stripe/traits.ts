@@ -246,7 +246,7 @@ export class StripeTraits {
             if (error || !data || !data.user || !data.user.email) return
 
             const result = await getStripeKeys(data.user.email)
-            console.log('result', result)
+            // console.log('result', result)
             if (result.success && result.data) {
               const keys = result.data as StripeKeys
 
@@ -596,7 +596,7 @@ export class StripeTraits {
 
             // Get the current mode from the toggle
             const isLiveMode = toggleInput.checked
-            console.log("IS LIVE MODE",isLiveMode)
+            // console.log("IS LIVE MODE",isLiveMode)
 
             // Update the user's stripe_mode before fetching the product
             await updateStripeKeys(data.user.email, {
@@ -605,7 +605,7 @@ export class StripeTraits {
 
             const result = await fetchStripeProduct(data.user.email, productId)
 
-            console.log('result', result)
+            // console.log('result', result)
 
             if (result.success && result.data) {
               const product = result.data
@@ -769,7 +769,7 @@ export class StripeTraits {
             document.body.removeChild(link);
           }
           else {
-            console.log("pdf not found")
+            // console.log("pdf not found")
           }
         });
         

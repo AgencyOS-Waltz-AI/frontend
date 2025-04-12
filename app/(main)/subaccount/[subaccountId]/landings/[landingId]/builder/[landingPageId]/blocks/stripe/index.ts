@@ -40,13 +40,13 @@ export class StripeButtonPlugin {
   private setupPreviewModeListeners() {
     // Track when preview mode is enabled
     this.editor.on('run:preview', () => {
-      console.log('Preview Mode Enabled');
+      // console.log('Preview Mode Enabled');
       this.isPreviewMode = true;
     });
 
     // Track when preview mode is disabled
     this.editor.on('stop:preview', () => {
-      console.log('Preview Mode Disabled');
+      // console.log('Preview Mode Disabled');
       this.isPreviewMode = false;
     });
   }

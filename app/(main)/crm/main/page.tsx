@@ -33,7 +33,7 @@ export default function CRMPage() {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleAddContact = async (formData: any) => {
-    console.log('formData', formData)
+    // console.log('formData', formData)
     try {
       const payload = {
         agencyUserId: agencyUserId,
@@ -65,7 +65,7 @@ export default function CRMPage() {
       if (response) {
         crmDispatch({ type: 'ADD_CONTACT', payload: formData })
       }
-      console.log('formData', formData)
+      // console.log('formData', formData)
     } catch (error) {
       console.error('Error adding contact:', {
         error,
@@ -100,7 +100,7 @@ export default function CRMPage() {
           setStatsLoading(false)
         }
       } catch (error) {
-        console.log(error)
+        // console.log(error)
         setStatsLoading(false)
       }
     }

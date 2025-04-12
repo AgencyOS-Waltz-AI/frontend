@@ -46,13 +46,13 @@ export async function updateSession(request: NextRequest) {
     console.error('Supabase Session Error:', error.message);
   }
 
-  console.log('User Authentication Status:', user ? 'Authenticated' : 'Not Authenticated');
+  // console.log('User Authentication Status:', user ? 'Authenticated' : 'Not Authenticated');
 
   const currentPath = request.nextUrl.pathname;
 
   // Redirect unauthenticated users away from protected pages
   if (!user && !publicUrls.includes(currentPath)) {
-    console.log("No user session. Redirecting to '/agency/signin'...");
+    // console.log("No user session. Redirecting to '/agency/signin'...");
     return NextResponse.redirect(new URL('/agency/signin', request.url));
   }
 
@@ -86,7 +86,7 @@ export async function updateSession(request: NextRequest) {
       landingId = landing.id;
     }
 
-    console.log(`Authenticated user detected. Redirecting to '/subaccount/${subaccountId}/landings/${landingId}/landings'...`);
+    // console.log(`Authenticated user detected. Redirecting to '/subaccount/${subaccountId}/landings/${landingId}/landings'...`);
     return NextResponse.redirect(new URL(`/subaccount/${subaccountId}/landings/${landingId}/landings`, request.url));
   }
 

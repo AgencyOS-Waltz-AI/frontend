@@ -237,7 +237,7 @@ export default function GrapesEditor({
 
       const editor = editorRef.current
       setisLoadingNewTheme(true)
-      console.log('Clearing editor content...', e.data?.componentId)
+      // console.log('Clearing editor content...', e.data?.componentId)
 
       // Clear existing components properly
       editor.Components.clear()
@@ -301,7 +301,7 @@ export default function GrapesEditor({
 
       // Toggle mode after successful template change
       currentMode = currentMode === 'dark' ? 'light' : 'dark'
-      console.log(`Switched to ${currentMode} mode`)
+      // console.log(`Switched to ${currentMode} mode`)
     }
   }
 
@@ -312,12 +312,12 @@ export default function GrapesEditor({
       console.warn('Editor not initialized or no template content available')
       return
     }
-    console.log(typeof templateContent, templateContent, 'templateConent')
+    // console.log(typeof templateContent, templateContent, 'templateConent')
     const templateData = JSON.parse(
       localStorage.getItem('templateContent') || '{}'
     )
 
-    console.log('Loading template data:', templateData)
+    // console.log('Loading template data:', templateData)
 
     // Ensure content is in the correct format
     const content =
@@ -326,38 +326,38 @@ export default function GrapesEditor({
     const editor = editorRef?.current
 
     editor?.loadProjectData({})
-    console.log('Editor content loaded:', editor)
-    console.log(content, 'content')
+    // console.log('Editor content loaded:', editor)
+    // console.log(content, 'content')
 
-    console.log('Applying page content:', content)
+    // console.log('Applying page content:', content)
 
     editor?.Components.clear()
 
     if (content) {
       // Then load the new content
       if (content?.pages) {
-        console.log('Loading content from pages structure')
+        // console.log('Loading content from pages structure')
         const mainPage = content?.pages.find((p: Page) => p.type === 'main')
         if (mainPage?.frames?.[0]?.component) {
-          console.log('Setting components from main page')
+          // console.log('Setting components from main page')
           editor?.setComponents(mainPage.frames[0].component.components || [])
         }
       } else if (content?.components) {
-        console.log('Loading content from components directly')
+        // console.log('Loading content from components directly')
         editor?.setComponents(content.components)
       }
 
       if (content?.styles) {
-        console.log('Setting styles')
+        // console.log('Setting styles')
         editor?.setStyle(content.styles)
       }
 
-      console.log('Content loaded successfully')
+      // console.log('Content loaded successfully')
     }
 
     // editor?.setComponents(content)
 
-    console.log('Template loaded successfully!')
+    // console.log('Template loaded successfully!')
   }, [editorRef, compaignEdit])
 
   useEffect(() => {
@@ -389,7 +389,7 @@ export default function GrapesEditor({
     // }
 
     if (!editorRef?.current) {
-      console.log('Creating new editor instance')
+      // console.log('Creating new editor instance')
       editorRef.current = grapesjs.init({
         container: '#gjs',
         height: '100%',
@@ -666,12 +666,12 @@ export default function GrapesEditor({
                   })
 
                   const formNameForChecking = form.getAttribute('name')
-                  console.log('Form type:', formNameForChecking)
+                  // console.log('Form type:', formNameForChecking)
                   let sectionId = ''
                   const getParentSectionId = (element: HTMLElement): string => {
                     const currentSection = element.closest('section')
                     if (!currentSection) {
-                      console.log('No section found')
+                      // console.log('No section found')
                       return ''
                     }
 
@@ -680,40 +680,40 @@ export default function GrapesEditor({
                     if (parentSection) {
                       const parentSectionId =
                         parentSection.getAttribute('data-section-id')
-                      console.log('Found parent section ID:', parentSectionId)
+                      // console.log('Found parent section ID:', parentSectionId)
                       return parentSectionId || ''
                     }
 
                     const currentSectionId =
                       currentSection.getAttribute('data-section-id')
-                    console.log(
-                      'No parent section, using current section ID:',
-                      currentSectionId
-                    )
+                    // console.log(
+                    //   'No parent section, using current section ID:',
+                    //   currentSectionId
+                    // )
                     return currentSectionId || ''
                   }
 
                   if (formNameForChecking !== 'form') {
                     sectionId = getParentSectionId(form)
 
-                    console.log(
-                      'Other form type - getting section ID from parent:',
-                      sectionId
-                    )
+                    // console.log(
+                    //   'Other form type - getting section ID from parent:',
+                    //   sectionId
+                    // )
                   } else {
                     sectionId = getParentSectionId(form)
 
                     if (!sectionId) {
                       sectionId = form.getAttribute('data-section-id') || ''
-                      console.log(
-                        'Standard form type - no parent found, using form section ID:',
-                        sectionId
-                      )
+                      // console.log(
+                      //   'Standard form type - no parent found, using form section ID:',
+                      //   sectionId
+                      // )
                     } else {
-                      console.log(
-                        'Standard form type - using parent section ID:',
-                        sectionId
-                      )
+                      // console.log(
+                      //   'Standard form type - using parent section ID:',
+                      //   sectionId
+                      // )
                     }
                   }
                   const formName = form.getAttribute('name')
@@ -721,11 +721,11 @@ export default function GrapesEditor({
                     showToast('Form Name is required', false)
                     return
                   }
-                  console.log(
-                    formData,
-                    jsonData,
-                    form.getAttribute('landing_page_id')
-                  )
+                  // console.log(
+                  //   formData,
+                  //   jsonData,
+                  //   form.getAttribute('landing_page_id')
+                  // )
                   try {
                     fetch(
                       `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/form/submit`,
@@ -753,7 +753,7 @@ export default function GrapesEditor({
                           )
                         } else {
                           response.json().then(data => {
-                            console.log(data)
+                            // console.log(data)
                             let errorMessage = 'Submission failed'
 
                             if (typeof data.detail === 'string') {
@@ -769,12 +769,12 @@ export default function GrapesEditor({
                         }
                       })
                       .catch(error => {
-                        console.log(error)
+                        // console.log(error)
                       })
                     form.reset()
                   } catch (error) {
                     showToast('Error occurred while saving data', false)
-                    console.log(error)
+                    // console.log(error)
                   }
                 }
                 const forms = document.querySelectorAll(
@@ -1180,7 +1180,7 @@ export default function GrapesEditor({
               const btn = editor.Panels.getButton('options', 'save-button')
               btn?.set('active', true)
 
-              console.log('Manual save started...')
+              // console.log('Manual save started...')
               const saveResult = await saveWithComponentTypes()
 
               if (saveResult) {
@@ -1420,7 +1420,7 @@ export default function GrapesEditor({
             // 'data-tag-name': 'WhoopGo Section' // Add tagName for WhoopGo sections
           })
 
-          console.log(`WhoopGo ${componentTag} processed:`, existingSectionName)
+          // console.log(`WhoopGo ${componentTag} processed:`, existingSectionName)
         } else {
           // Get block ID and metadata
 
@@ -1735,21 +1735,21 @@ export default function GrapesEditor({
         currentDraggedBlockId =
           isBasicElement && content.type ? content.type : blockId
 
-        console.log('Block drag started:', {
-          id: currentDraggedBlockId,
-          label: block.get('label'),
-          // content: block.get('content')
-          content: content,
-          isBasicElement
-        })
+        // console.log('Block drag started:', {
+        //   id: currentDraggedBlockId,
+        //   label: block.get('label'),
+        //   // content: block.get('content')
+        //   content: content,
+        //   isBasicElement
+        // })
       })
 
       // Make sure to clear the ID when drag ends
       editor.on('block:drag:stop', () => {
-        console.log('Block drag stopped, current ID:', currentDraggedBlockId)
+        // console.log('Block drag stopped, current ID:', currentDraggedBlockId)
         setTimeout(() => {
           currentDraggedBlockId = ''
-          console.log('Block ID cleared')
+          // console.log('Block ID cleared')
         }, 100)
       })
 
@@ -1790,9 +1790,9 @@ export default function GrapesEditor({
               // 'data-tag-name': blockType.tagName || 'Section Block' // Add tagName for sections
             })
 
-            console.log(
-              `Added ${uniqueSectionName} (Next available number: ${nextNumber})`
-            )
+            // console.log(
+            //   `Added ${uniqueSectionName} (Next available number: ${nextNumber})`
+            // )
           }
         }
       })
@@ -2239,7 +2239,7 @@ export default function GrapesEditor({
     // Cleanup
     return () => {
       // clearInterval(interval)
-      console.log('Cleaning up editor for landing page:', landingPageId)
+      // console.log('Cleaning up editor for landing page:', landingPageId)
       if (editorRef.current) {
         editorRef.current.destroy()
         editorRef.current = null
@@ -2259,8 +2259,8 @@ export default function GrapesEditor({
 
 
 
-        console.log("HTML:", editorHtml);
-        console.log("CSS:", editorCss);
+        // console.log("HTML:", editorHtml);
+        // console.log("CSS:", editorCss);
 
         // Combine CSS and HTML into one string
         const fullHtml = `
@@ -2270,7 +2270,7 @@ export default function GrapesEditor({
       ${editorHtml}
     `;
 
-        console.log("Full HTML + CSS:", fullHtml);
+        // console.log("Full HTML + CSS:", fullHtml);
 
         // Set combined content (you can replace this with your actual setter)
         setContent(fullHtml);
@@ -2281,7 +2281,7 @@ export default function GrapesEditor({
         // setContent(responxe);
         setIsEditRequest(true);
       } else {
-        console.log("Canvas is empty, content not set.");
+        // console.log("Canvas is empty, content not set.");
       }
     }
   }, [editorRef.current]);

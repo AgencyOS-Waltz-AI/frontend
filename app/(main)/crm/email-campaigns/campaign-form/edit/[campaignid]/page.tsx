@@ -85,7 +85,7 @@ export default function TemplatesOverview({ params }: any) {
         setIsCampaginLoaded(false)
       }
     } catch (error) {
-      console.log(error, 'error')
+      // console.log(error, 'error')
       setIsCampaginLoaded(false)
     }
   }
@@ -170,7 +170,7 @@ export default function TemplatesOverview({ params }: any) {
         })
       }
 
-      console.log('formData', formData)
+      // console.log('formData', formData)
       
     } catch (error) {
       console.error('Error adding contact:', {

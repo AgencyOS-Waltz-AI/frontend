@@ -20,7 +20,7 @@ interface AiPredictionProps {
 }
 
 const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
-  console.log("predictionType--<", predictionType)
+  // console.log("predictionType--<", predictionType)
   const { analyticsState } = useAnalytics()
   const { landingPages, analytics, selectedLandingPageId } = analyticsState
   const { userBehaviourAnalysisHoverEngagement } = analytics
@@ -30,7 +30,7 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
   const selectedLandingPage = landingPages.pages.find(
     landingpage => landingpage.landingPageId === selectedLandingPageId
   )
-console.log(analytics,'analytics')
+// console.log(analytics,'analytics')
   useEffect(() => {
     const fetchPredictions = async () => {
       setIsLoading(true)
@@ -96,14 +96,14 @@ console.log(analytics,'analytics')
               ...(userBehaviorFilters.location_type && { location_type: userBehaviorFilters.location_type }),
               ...(userBehaviorFilters.locations && userBehaviorFilters.locations.length > 0 && { locations: userBehaviorFilters.locations })
             })
-            console.log("before response modify user-behavior", response)
+            // console.log("before response modify user-behavior", response)
 
             // allPredictions = response
               allPredictions = [
                 ...(response?.performance_predictions || []),
                 ...(response?.content_predictions || [])
               ]
-              console.log("after response modify user-behavior", allPredictions)
+              // console.log("after response modify user-behavior", allPredictions)
           } else if (predictionType === 'drop-off') {
 
             const response = await landingPageService.enhanceSectionDropOff({
@@ -112,13 +112,13 @@ console.log(analytics,'analytics')
               device_type: analytics.dropOffOverTime.filters.device_type
             })
             // allPredictions = response
-            console.log("before response modify drop-off", response)
+            // console.log("before response modify drop-off", response)
 
             allPredictions = [
               ...(response?.performance_predictions || []),
               ...(response?.content_predictions || [])
             ]
-            console.log("after response modify drop-off", allPredictions)
+            // console.log("after response modify drop-off", allPredictions)
 
           } else {
           

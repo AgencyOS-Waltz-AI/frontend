@@ -36,7 +36,7 @@ export const saveActivityLogsNotification = async ({
   } = await supabase.auth.getUser()
 
   if (error) {
-    console.log('Error fetching user:', error.message)
+    // console.log('Error fetching user:', error.message)
     return
   }
 
@@ -63,7 +63,7 @@ export const saveActivityLogsNotification = async ({
   }
 
   if (!userData) {
-    console.log('Could not find a user')
+    // console.log('Could not find a user')
     return
   }
 
@@ -378,7 +378,7 @@ export const getSubscriptionPlans = async () => {
       updatedAt: plan.updatedAt ?? null
     }))
   } catch (error) {
-    console.log('Getting user personal info error:', error)
+    // console.log('Getting user personal info error:', error)
     throw new Error('Getting user personal info error:', error as Error)
   }
 }
@@ -399,7 +399,7 @@ export const getUserPersonalInfo = async () => {
 
     return currentUser
   } catch (error) {
-    console.log('Getting user personal info error:', error)
+    //console.log('Getting user personal info error:', error)
     throw new Error('Getting user personal info error:', error as Error)
   }
 }
@@ -690,7 +690,7 @@ export const getAllLandings = async (
 
     return { landings: paginatedLandingPages, totalCount: totalCount }
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return { landings: [], totalCount: 0 }
   }
 }
@@ -786,7 +786,7 @@ export const getSingleLandingPage = async (
       subAccountId: landingPage.Landing?.subAccountId ?? ''
     }
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -802,14 +802,14 @@ export const getAllPagesForLandings = async (
     })
     return allpages
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return []
   }
 }
 
 export const DeleteLanding = async (id: string, subAccountId: string) => {
   try {
-    console.log('Starting deletion process for landingPage:', id)
+    // console.log('Starting deletion process for landingPage:', id)
 
     const landingPage = await prisma.landingPage.findFirst({
       where: { landingPageId: id },
@@ -823,27 +823,27 @@ export const DeleteLanding = async (id: string, subAccountId: string) => {
       }
     })
 
-    console.log('Found landing page with related data:', landingPage)
+    // console.log('Found landing page with related data:', landingPage)
 
     if (landingPage && landingPage.Landing.subAccountId === subAccountId) {
       // Use transaction to ensure all deletions succeed or none do
       return await prisma.$transaction(async tx => {
         // 1. First delete all sections for each page
         for (const page of landingPage.Page) {
-          console.log('Deleting sections for page:', page.pageId)
+          // console.log('Deleting sections for page:', page.pageId)
           await tx.section.deleteMany({
             where: { pageId: page.pageId }
           })
         }
 
         // 2. Then delete all pages
-        console.log('Deleting pages for landing page:', id)
+        // console.log('Deleting pages for landing page:', id)
         await tx.page.deleteMany({
           where: { landingPageId: id }
         })
 
         // 3. Finally delete the landing page
-        console.log('Deleting landing page:', id)
+        // console.log('Deleting landing page:', id)
         return await tx.landingPage.delete({
           where: { landingPageId: id }
         })
@@ -930,7 +930,7 @@ export const DuplicateLanding = async (
     })
 
     if (!duplicateLanding || !duplicateLanding.Landing) {
-      console.log('Landing page or related data not found')
+      // console.log('Landing page or related data not found')
       return null
     }
 
@@ -978,13 +978,13 @@ export const DuplicateLanding = async (
     // Step 5: Wait for all pages to be created
     const duplicatedPages = await Promise.all(duplicatedPagesPromises)
 
-    console.log(duplicatedPages)
+    // console.log(duplicatedPages)
 
     // Step 7: Return the new landing page with the extended data (including subAccountId)
-    console.log('Created duplicate landing page:', {
-      id: newLandingPage.landingPageId,
-      utmParams: newLandingPage.utmParams
-    })
+    //console.log('Created duplicate landing page:', {
+    //   id: newLandingPage.landingPageId,
+    //   utmParams: newLandingPage.utmParams
+    // })
 
     const duplicateLanidngPage = await getSingleLandingPage(
       newLandingPage.landingPageId
@@ -1141,7 +1141,7 @@ export const AddIdHsrToLandingPage = async (
 }
 
 export const AddIdHsrToPage = async (pageId: string, siteHsrId: number) => {
-  console.log('pageId AddIdHsrToPage', pageId, siteHsrId)
+  // console.log('pageId AddIdHsrToPage', pageId, siteHsrId)
   try {
     await prisma.page.update({
       where: {
@@ -1152,7 +1152,7 @@ export const AddIdHsrToPage = async (pageId: string, siteHsrId: number) => {
       }
     })
   } catch (error) {
-    console.log(error)
+    // console.log(error)
   }
 }
 
@@ -1166,7 +1166,7 @@ export const fetchAnalytics = async (
     getRegionalMapCountriesIframe(siteId, period)
   ])
 
-  console.log(heatmapResult, regionalmapsResult)
+  // console.log(heatmapResult, regionalmapsResult)
   const heatmap =
     heatmapResult.status === 'fulfilled'
       ? heatmapResult.value

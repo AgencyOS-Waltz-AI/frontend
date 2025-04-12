@@ -108,7 +108,7 @@ export default function customImagePlugin(editor: Editor) {
               return
             }
 
-            console.log('File to upload:', file)
+            // console.log('File to upload:', file)
           } catch (error) {
             console.error('Error uploading image:', error)
           }

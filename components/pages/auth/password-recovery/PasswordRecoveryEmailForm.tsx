@@ -32,7 +32,7 @@ const PasswordRecoveryEmailForm = ({
 
   const handleFormSubmit = async (data:  { email: string }) => {
    const response =  await onSubmit(data); // Call the onSubmit logic
-   console.log( response)
+   // console.log( response)
     // toast({
     //   description: 'Email has been sent for password reset.',
     //   duration: 3000,

@@ -32,7 +32,7 @@ export const useTags = () => {
       const agencyUserId =
         currentUser?.data?.AgencyUser?.id || '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
 
-      console.log(currentUser, agencyUserId)
+      // console.log(currentUser, agencyUserId)
       const sort_by = sortOrder[0]?.id || 'createdAt'
       const adjustedSortBy = sort_by === 'createdDate' ? 'createdAt' : sort_by
 

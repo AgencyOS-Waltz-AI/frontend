@@ -55,7 +55,7 @@ const createPanelContent = (
   select.className = 'tag-select'
 
   const updateOptions = (newOptions: { value: string; label: string }[]) => {
-    console.log('Updating options with:', newOptions)
+    // console.log('Updating options with:', newOptions)
     select.innerHTML = ''
     const defaultOption = document.createElement('option')
     defaultOption.value = ''

@@ -582,7 +582,7 @@ export const getMatomoSite = async (
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -601,7 +601,7 @@ export const createStripeCustomer = async (
     )
     return response.data
   } catch (error) {
-    console.log('error creating stripe customer', error)
+    // console.log('error creating stripe customer', error)
     throw new Error(`Error creating customer: ${error}`)
   }
 }
@@ -848,11 +848,11 @@ export const motomoCreateSite = async (
         timezone
       }
     )
-    console.log('matomo response ===>', response.data)
+    // console.log('matomo response ===>', response.data)
 
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return { idSite: -1 }
   }
 }
@@ -899,7 +899,7 @@ export const getRegionalMapTopFiveCountries = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return []
   }
 }
@@ -926,7 +926,7 @@ export const getRegionalMapCountriesIframe = async (
     // console.log('response', response.data)
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -941,7 +941,7 @@ export const getHeatMap = async (
       site_id: idSite,
       id_site_hsr: idSiteHsr
     })
-    console.log('get Heat map', response.data)
+    // console.log('get Heat map', response.data)
     return response.data
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
@@ -968,7 +968,7 @@ export const createHeatMap = async (
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -1005,7 +1005,7 @@ export const getClickStreamVisitDetails = async ({
     // console.log('getClickStreamVisitDetails payload:', response.data)
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -1044,7 +1044,7 @@ export const getPageSpeedPerformance = async ({
     // )
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -1085,7 +1085,7 @@ export const getPageImpactOnUserEngagement = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     // return null
     throw error
   }
@@ -1118,7 +1118,7 @@ export const getPageUserEngagementImpact = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return []
   }
 }
@@ -1150,7 +1150,7 @@ export const getUserBehaviourAnalysis = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -1180,7 +1180,7 @@ export const getDropOffAnalysis = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -1221,7 +1221,7 @@ export const getRegionalMapData = async ({
     // console.log('response', response)
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -1267,10 +1267,10 @@ export const getPredictiveModeling = async ({
   ...filters
 }: PredictiveModelingPayload): Promise<PredictiveModelingResponse | null> => {
   try {
-    console.log('Predictive Modeling Request Payload:', {
-      site_id,
-      filters
-    })
+    // console.log('Predictive Modeling Request Payload:', {
+    //   site_id,
+    //   filters
+    // })
     const response = await api.post<PredictiveModelingResponse>(
       `/matomo/dropoff-ai/predict/nb_visits/${site_id}`,
       filters
@@ -1293,7 +1293,7 @@ export const getPredictiveModeling = async ({
     // }
 
     // return null
-    console.log('predictivess modelling response', response.data)
+    // console.log('predictivess modelling response', response.data)
     return response.data
   } catch (error) {
     console.error(error)
@@ -1320,15 +1320,15 @@ export const getUserBehaviourScrollDepth = async ({
       ...(user_segment && { user_segment }),
       ...(traffic_source && { traffic_source })
     }
-    console.log('payload', payload)
+    // console.log('payload', payload)
     const response = await api.post<ResponseUserBehaviourScrollDepth>(
       '/user-behaviours-analysis/scroll-depth',
       payload
     )
-    console.log('response.data', response.data)
+    // console.log('response.data', response.data)
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -1446,7 +1446,7 @@ export const getDropOffAnalysisByTrafficType = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -1467,7 +1467,7 @@ export const getDropOffAnalysisByVisitorType = async ({
     )
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -1535,7 +1535,7 @@ export const SaveFormData = async (payload: saveFormPayload) => {
       ...payload
     })
   } catch (error) {
-    console.log(error)
+    // console.log(error)
   }
 }
 
@@ -1544,7 +1544,7 @@ export const getAllCountries = async (): Promise<Countries[] | null> => {
     const response = await api.get<Countries[]>(`/filter/countries`)
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -1554,7 +1554,7 @@ export const getAllStates = async (): Promise<States[] | null> => {
     const response = await api.get<States[]>(`/filter/states`)
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -1564,7 +1564,7 @@ export const getAllCities = async (): Promise<Cities[] | null> => {
     const response = await api.get<Cities[]>(`/filter/cities`)
     return response.data
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     return null
   }
 }
@@ -1584,7 +1584,7 @@ export const createFolderInS3 = async (
   agency_id: string,
   folder_name: string
 ): Promise<void> => {
-  console.log('agency_id createFolderInS3', agency_id)
+  // console.log('agency_id createFolderInS3', agency_id)
   try {
     await api.post('/image-generation/create-folder-in-s3', {
       agency_id,

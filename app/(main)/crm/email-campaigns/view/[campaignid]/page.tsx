@@ -99,7 +99,7 @@ export default function EditCampaign({ params }: Props) {
         setHtml(html)
       }
     } catch (error) {
-      console.log(error, 'error')
+      // console.log(error, 'error')
     }
   }
 
@@ -112,7 +112,7 @@ export default function EditCampaign({ params }: Props) {
         setFormStats(response)
       }
     } catch (error) {
-      console.log(error, 'error')
+      // console.log(error, 'error')
     }
   }
 

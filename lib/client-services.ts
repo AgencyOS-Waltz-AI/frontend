@@ -60,7 +60,7 @@ const makeApiRequest = async (
       error.name === 'CanceledError' ||
       axios.isCancel(error)
     ) {
-      console.log(`Request to ${endpoint} was cancelled`)
+      // console.log(`Request to ${endpoint} was cancelled`)
       return null
     }
 
@@ -257,7 +257,7 @@ export const getUserBehaviourScrollDepth = async ({
     ...(user_segment && { user_segment }),
     ...(traffic_source && { traffic_source })
   }
-  console.log('payload', payload)
+  // console.log('payload', payload)
   return makeApiRequest('/user-behaviours-analysis/scroll-depth', payload)
 }
 

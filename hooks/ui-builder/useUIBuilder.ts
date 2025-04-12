@@ -21,7 +21,7 @@ export function useUIBuilder() {
           body: JSON.stringify({ prompt: prompt.trim() }),
         }
       );
-      console.log('response', response);
+      // console.log('response', response);
       if (!response.ok) throw new Error('Failed to fetch questions');
       const apiResponse = await response.json();
       setGeneratedResponse(apiResponse);

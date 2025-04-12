@@ -44,7 +44,7 @@ export const usePasswordRecoveryEmailForm = () => {
     resolver: zodResolver(passwordRecoveryEmailFormSchema)
   })
 
-  console.log("inputDatao")
+  // console.log("inputDatao")
 
 
   const onSubmit = async (inputData: FieldValues) => {
@@ -60,11 +60,11 @@ export const usePasswordRecoveryEmailForm = () => {
 
     // setIsLoading(false)
 
-    console.log('Submitting data:', inputData);
+    // console.log('Submitting data:', inputData);
     setIsLoading(true);
 
     const response = await sendResetPasswordEmail(inputData.email);
-    console.log("response in funct", response)
+    // console.log("response in funct", response)
     
     if (!response.success) {
       setError('email', { 
@@ -178,7 +178,7 @@ export const usePasswordRecoveryForm = () => {
         router.push('/agency/signIn')
       }, 2000) // Redirect after 2 seconds
     } catch (error) {
-      console.log("error", error)
+      // console.log("error", error)
       setError('newPassword', { 
         type: 'manual',
         message: 'Something went wrong'

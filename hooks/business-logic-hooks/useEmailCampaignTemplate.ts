@@ -38,10 +38,10 @@ export const useEmailCampaignTemplates = () => {
         items_per_page: pageSize
       }
       const response = await getEmailCampaignTemplates(payload)
-      console.log('getEmailCampaignTemplates', response, 'response')
+      // console.log('getEmailCampaignTemplates', response, 'response')
       setIsTemplatesLoaded(false)
       if (response?.templates?.length === 0) {
-        console.log('No more templates to load')
+        // console.log('No more templates to load')
       } else {
         setTemplates([...templates, ...response.templates])
       }
@@ -130,7 +130,7 @@ export const useEmailCampaignTemplates = () => {
           type: 'SET_IS_SHOWING_TEMPLATE_RENAME_MODAL',
           payload: false
         })
-        console.log('Templaten renamed successfully')
+        // console.log('Templaten renamed successfully')
       }
     } catch (error) {
       console.error('Error renamed campaign:', error)

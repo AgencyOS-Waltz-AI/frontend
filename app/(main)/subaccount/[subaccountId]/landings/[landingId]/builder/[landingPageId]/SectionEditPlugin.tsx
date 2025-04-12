@@ -335,7 +335,7 @@ export default (editor: any) => {
             // If this is the first submission, get the section details
             if (!state.sectionHtml) {
               const selectedComponent = editor.getSelected();
-              console.log("SELECTED COMPONENT", selectedComponent);
+              // console.log("SELECTED COMPONENT", selectedComponent);
               if (!selectedComponent) throw new Error('No section selected');
             
               // Get the HTML content
@@ -443,9 +443,9 @@ export default (editor: any) => {
                 ${sectionHtml}
               `;
               
-              console.log('Processed Classes:', Array.from(processedClasses));
-              console.log('Collected CSS Rules:', Array.from(cssRules));
-              console.log('Final sectionHtml:', state.sectionHtml);
+              // console.log('Processed Classes:', Array.from(processedClasses));
+              // console.log('Collected CSS Rules:', Array.from(cssRules));
+              // console.log('Final sectionHtml:', state.sectionHtml);
               
               // Get context for the section edit
               try {

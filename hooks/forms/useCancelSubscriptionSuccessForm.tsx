@@ -38,7 +38,7 @@ export const useCancelSubscriptionSuccessForm = (
       }
       successCb()
     } catch (error) {
-      console.log(error)
+      // console.log(error)
       errorCb(error as string)
     } finally {
       setIsLoading(false)

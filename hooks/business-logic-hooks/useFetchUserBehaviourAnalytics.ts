@@ -236,7 +236,7 @@ const useFetchUserBehaviourAnalytics = () => {
         ?.funnel_id?.funnelId || -1
     const { funnel_id, ...remainingFilters } =
       analytics.userBehaviourAnalysisScrollDepth.filters
-    console.log(funnel_id)
+    // console.log(funnel_id)
     const response = await getUserBehaviourScrollDepth({
       site_id: selectedLandingPage?.siteId || -1,
       funnel_id: funnelId,

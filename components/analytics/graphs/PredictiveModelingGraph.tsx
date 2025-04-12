@@ -58,7 +58,7 @@ const PredictiveModelingGraph = ({
   const { isFetching, filters, data } =
     analyticsState.analytics.predictive_modeling
 
-  console.log('data', data)
+  // console.log('data', data)
   // const { selectedLandingPageId, landingPages } = analyticsState
 
   // console.log('Predictive Modeling Data:', {

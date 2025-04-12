@@ -197,7 +197,7 @@ export default function TemplatesOverview({ params }: any) {
       setFormData(formData)
       setIsCampaignStartModal(false)
       crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: true })
-      console.log('formData', formData)
+      // console.log('formData', formData)
     } catch (error) {
       setIsCampaignStartModal(false)
       console.error('Error adding contact:', {

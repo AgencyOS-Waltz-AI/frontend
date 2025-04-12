@@ -165,7 +165,7 @@ export function registerFormComponent(
                     jsonData[key] = value
                   })
 
-                  console.log('Form jsonData:', jsonData)
+                  // console.log('Form jsonData:', jsonData)
 
                   const sectionEl = formContainer.closest(
                     '[data-gjs-type="section"]'
@@ -190,7 +190,7 @@ export function registerFormComponent(
                     // sectionId
                   }
 
-                  console.log('Form submission data:', request_body)
+                  // console.log('Form submission data:', request_body)
 
                   fetch(
                     `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/form/submit`,
@@ -297,7 +297,7 @@ export function registerFormComponent(
         if (formSteps.length > 0) {
           const firstInput = formSteps[0].querySelector('input, textarea')
           if (firstInput) {
-            console.log(firstInput)
+            // console.log(firstInput)
           }
         }
       }

@@ -319,9 +319,9 @@ export default function GrapesEditor({
         )
         if (existingHomePage) {
           pageIdToUse = existingHomePage.pageId
-          console.log(
-            'Found existing Home page, updating instead of creating new one'
-          )
+          // console.log(
+          //   'Found existing Home page, updating instead of creating new one'
+          // )
         }
         const response = await saveCustomPage(
           landingPageId || uuid(),
@@ -333,7 +333,7 @@ export default function GrapesEditor({
         )
 
         if (response.success) {
-          console.log('Landing page saved automatically---------------------')
+          // console.log('Landing page saved automatically---------------------')
         } else {
           console.error('Failed to auto-save landing page', response.error)
         }
@@ -436,7 +436,7 @@ export default function GrapesEditor({
     
     if (editorRef.current && editorInitialized) {
       editorRef.current.on('components:loaded', () => {
-        console.log('Components loaded, setting up form field names');
+        // console.log('Components loaded, setting up form field names');
         setupFormFieldNames();
       });
       
@@ -451,7 +451,7 @@ export default function GrapesEditor({
     if (!editorRef.current || !editorInitialized) return
 
     const editor = editorRef.current
-    console.log('Setting up change tracking system')
+    // console.log('Setting up change tracking system')
 
     const state = {
       dragging: false,
@@ -676,12 +676,12 @@ export default function GrapesEditor({
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      console.log('Running initialization callback')
+      // console.log('Running initialization callback')
       if (!editorInitialized) {
         editorRef.current?.UndoManager.clear()
         setChangeCount(0)
         setEditorInitialized(true)
-        console.log('Editor initialized, ready for auto-save to trigger')
+        // console.log('Editor initialized, ready for auto-save to trigger')
       }
     }, 800)
 
@@ -693,7 +693,7 @@ export default function GrapesEditor({
   }, [lastAutosaveTime])
 
   useEffect(() => {
-    console.log('landingPageDetails.Page[0]', landingPageDetails?.Page[0])
+    // console.log('landingPageDetails.Page[0]', landingPageDetails?.Page[0])
     if (
       Array.isArray(landingPageDetails?.Page) &&
       landingPageDetails?.Page.length > 0
@@ -705,22 +705,22 @@ export default function GrapesEditor({
   }, [landingPageDetails])
 
   useEffect(() => {
-    console.log('currentPageRef useeffect func')
+    // console.log('currentPageRef useeffect func')
     currentPageRef.current = currentPage
   }, [currentPage])
 
   const fetchTagsCallback = useCallback(async () => {
-    console.log('fetchTagsCallback called with:', { tags, isLoading })
+    // console.log('fetchTagsCallback called with:', { tags, isLoading })
     try {
       if (tags && tags.length > 0) {
         const transformedTags = tags.map(tag => ({
           value: tag.id,
           label: tag.name
         }))
-        console.log('Transformed tags:', transformedTags)
+        // console.log('Transformed tags:', transformedTags)
         return transformedTags
       }
-      console.log('No tags available to transform')
+      // console.log('No tags available to transform')
       return []
     } catch (error) {
       console.error('Error processing tags:', error)
@@ -749,16 +749,16 @@ export default function GrapesEditor({
         }
 
         const utmParamsString = utmParams ? JSON.stringify(utmParams) : null
-        console.log('Starting AI generation with UTM params:', utmParamsString)
+        // console.log('Starting AI generation with UTM params:', utmParamsString)
 
-        console.log('before save 1', currentPage.pageId)
+        // console.log('before save 1', currentPage.pageId)
         const initialSave = await saveLandingPage(
           landingPageId || '',
           currentPage.pageId,
           currentContent,
           utmParamsString
         )
-        console.log('Initial save result:', initialSave)
+        // console.log('Initial save result:', initialSave)
 
         const utmPrompt = utmParams
           ? `Optimize the landing page for the following campaign parameters:
@@ -823,7 +823,7 @@ export default function GrapesEditor({
               projectData,
               utmParamsString
             )
-            console.log('Final save result:', finalSaveResult)
+            // console.log('Final save result:', finalSaveResult)
 
             if (utmParamsString && landingPageDetails) {
               landingPageDetails.utmParams = utmParamsString
@@ -868,7 +868,7 @@ export default function GrapesEditor({
       try {
         if (!editorRef.current) return
 
-        console.log(`Start loading Page ID: ${pageId}`)
+        // console.log(`Start loading Page ID: ${pageId}`)
 
         isPageSwitching.current = true
 
@@ -879,7 +879,7 @@ export default function GrapesEditor({
         let page = await getPageDataById(pageId)
 
         if (!page) {
-          console.log(`Fetching latest pages from server...`)
+          // console.log(`Fetching latest pages from server...`)
 
           const updatedPagesResult = await getAllPagesByLandingId(
             landingPageId || ''
@@ -916,7 +916,7 @@ export default function GrapesEditor({
               ? JSON.parse(page?.data?.contentJson)
               : page?.data?.contentJson
 
-          console.log('Applying page content:', content)
+          // console.log('Applying page content:', content)
 
           editorRef.current.Components.clear()
 
@@ -938,14 +938,14 @@ export default function GrapesEditor({
           // Delay setting `isLoadingPageContentRef.current = false` to avoid instant triggering
           setTimeout(() => {
             isPageSwitching.current = false
-            console.log('Page fully loaded, autoSave re-enabled.')
+            // console.log('Page fully loaded, autoSave re-enabled.')
           }, 500) // Slight delay to avoid rapid re-triggers
         })
 
-        console.log(`Page ${pageId} loaded successfully.`)
+        // console.log(`Page ${pageId} loaded successfully.`)
       } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') {
-          console.log(`Load for Page ID ${pageId} was aborted.`)
+          // console.log(`Load for Page ID ${pageId} was aborted.`)
           return
         }
         console.error('Error loading page content:', error)
@@ -1050,7 +1050,7 @@ export default function GrapesEditor({
 
       const editor = editorRef.current
       setisLoadingNewTheme(true)
-      console.log('Clearing editor content...', e.data?.componentId)
+      // console.log('Clearing editor content...', e.data?.componentId)
 
       // Clear existing components properly
       editor.Components.clear()
@@ -1092,13 +1092,13 @@ export default function GrapesEditor({
 
       const block = blockManager.get(targetTemplate as string)
       if (block) {
-        console.log(`Adding ${targetTemplate} components...`)
+        // console.log(`Adding ${targetTemplate} components...`)
         // Wrap in try-catch for better error handling
         try {
           // Remove setTimeout to avoid potential timing issues
           editor.addComponents(block.get('content'))
           componentId = block.get('id') || componentId
-          console.log(`Successfully added ${targetTemplate} components`)
+          // console.log(`Successfully added ${targetTemplate} components`)
           setisLoadingNewTheme(false)
         } catch (error) {
           setisLoadingNewTheme(false)
@@ -1114,18 +1114,18 @@ export default function GrapesEditor({
 
       // Toggle mode after successful template change
       currentMode = currentMode === 'dark' ? 'light' : 'dark'
-      console.log(`Switched to ${currentMode} mode`)
+      // console.log(`Switched to ${currentMode} mode`)
     }
   }
 
   useEffect(() => {
-    console.log('Initializing editor for landingPage:', {
-      id: landingPageId,
-      // pageId: page?.pageId,
-      // content: page?.contentJson
-      pageId: currentPageRef.current?.pageId,
-      content: currentPageRef.current?.contentJson
-    })
+    // console.log('Initializing editor for landingPage:', {
+    //   id: landingPageId,
+    //   // pageId: page?.pageId,
+    //   // content: page?.contentJson
+    //   pageId: currentPageRef.current?.pageId,
+    //   content: currentPageRef.current?.contentJson
+    // })
 
     const getTimeAgo = (time: Date | string) => {
       try {
@@ -1135,7 +1135,7 @@ export default function GrapesEditor({
           ? 'Last autosave was just now'
           : `Last autosave was ${seconds} sec ago`
       } catch (error) {
-        console.log('error in getTimeAgo', error)
+        // console.log('error in getTimeAgo', error)
         return 'Last autosave was just now'
       }
     }
@@ -1174,7 +1174,7 @@ export default function GrapesEditor({
       // }
 
       // clearLocalStorage()
-      console.log('Creating new editor instance')
+      // console.log('Creating new editor instance')
 
       editorRef.current = grapesjs.init({
         container: '#gjs',
@@ -1263,7 +1263,7 @@ export default function GrapesEditor({
                 if (values.length > 0) {
                   const selectedTagId = values[0]
                   // Handle the selected tag here
-                  console.log('Selected tag ID:', selectedTagId)
+                  // console.log('Selected tag ID:', selectedTagId)
                   saveToLocalStorage('emailCampaignTagId', selectedTagId)
                 }
               },
@@ -1522,12 +1522,12 @@ export default function GrapesEditor({
                   })
 
                   const formNameForChecking = form.getAttribute('name')
-                  console.log('Form type:', formNameForChecking)
+                  // console.log('Form type:', formNameForChecking)
                   let sectionId = ''
                   const getParentSectionId = (element: HTMLElement): string => {
                     const currentSection = element.closest('section')
                     if (!currentSection) {
-                      console.log('No section found')
+                      // console.log('No section found')
                       return ''
                     }
 
@@ -1536,40 +1536,40 @@ export default function GrapesEditor({
                     if (parentSection) {
                       const parentSectionId =
                         parentSection.getAttribute('data-section-id')
-                      console.log('Found parent section ID:', parentSectionId)
+                      // console.log('Found parent section ID:', parentSectionId)
                       return parentSectionId || ''
                     }
 
                     const currentSectionId =
                       currentSection.getAttribute('data-section-id')
-                    console.log(
-                      'No parent section, using current section ID:',
-                      currentSectionId
-                    )
+                    // console.log(
+                    //   'No parent section, using current section ID:',
+                    //   currentSectionId
+                    // )
                     return currentSectionId || ''
                   }
 
                   if (formNameForChecking !== 'form') {
                     sectionId = getParentSectionId(form)
 
-                    console.log(
-                      'Other form type - getting section ID from parent:',
-                      sectionId
-                    )
+                    // console.log(
+                    //   'Other form type - getting section ID from parent:',
+                    //   sectionId
+                    // )
                   } else {
                     sectionId = getParentSectionId(form)
 
                     if (!sectionId) {
                       sectionId = form.getAttribute('data-section-id') || ''
-                      console.log(
-                        'Standard form type - no parent found, using form section ID:',
-                        sectionId
-                      )
+                      // console.log(
+                      //   'Standard form type - no parent found, using form section ID:',
+                      //   sectionId
+                      // )
                     } else {
-                      console.log(
-                        'Standard form type - using parent section ID:',
-                        sectionId
-                      )
+                      // console.log(
+                      //   'Standard form type - using parent section ID:',
+                      //   sectionId
+                      // )
                     }
                   }
                   const formName = form.getAttribute('name')
@@ -1577,11 +1577,11 @@ export default function GrapesEditor({
                     showToast('Form Name is required', false)
                     return
                   }
-                  console.log(
-                    formData,
-                    jsonData,
-                    form.getAttribute('landing_page_id')
-                  )
+                  // console.log(
+                  //   formData,
+                  //   jsonData,
+                  //   form.getAttribute('landing_page_id')
+                  // )
                   try {
                     const tagId = form.getAttribute('email_campaign_tag_id')
                     const tagName = form.getAttribute('email_campaign_tag_name')
@@ -1629,7 +1629,7 @@ export default function GrapesEditor({
                           )
                         } else {
                           response.json().then(data => {
-                            console.log(data)
+                            // console.log(data)
                             let errorMessage = 'Submission failed'
 
                             if (typeof data.detail === 'string') {
@@ -1645,12 +1645,12 @@ export default function GrapesEditor({
                         }
                       })
                       .catch(error => {
-                        console.log(error)
+                        // console.log(error)
                       })
                     form.reset()
                   } catch (error) {
                     showToast('Error occurred while saving data', false)
-                    console.log(error)
+                    // console.log(error)
                   }
                 }
                 const forms = document.querySelectorAll('form[type="Lead"]')
@@ -1674,18 +1674,18 @@ export default function GrapesEditor({
       // Load content immediately after editor initialization
       if (currentPageRef.current?.contentJson) {
         try {
-          console.log('Loading content for landing page:', {
-            id: landingPageId,
-            pageId: currentPageRef.current.pageId,
-            rawContent: currentPageRef.current.contentJson
-          })
+          // console.log('Loading content for landing page:', {
+          //   id: landingPageId,
+          //   pageId: currentPageRef.current.pageId,
+          //   rawContent: currentPageRef.current.contentJson
+          // })
 
           const content =
             typeof currentPageRef.current.contentJson === 'string'
               ? JSON.parse(currentPageRef.current.contentJson)
               : currentPageRef.current.contentJson
 
-          console.log('Parsed content:', content)
+          // console.log('Parsed content:', content)
 
           if (content) {
             // First clear any existing content
@@ -1694,33 +1694,33 @@ export default function GrapesEditor({
 
             // Then load the new content
             if (content?.pages) {
-              console.log('Loading content from pages structure')
+              // console.log('Loading content from pages structure')
               const mainPage = content?.pages.find(
                 (p: Page) => p.type === 'main'
               )
               if (mainPage?.frames?.[0]?.component) {
-                console.log('Setting components from main page')
+                // console.log('Setting components from main page')
                 editorRef.current.setComponents(
                   mainPage.frames[0].component.components || []
                 )
               }
             } else if (content?.components) {
-              console.log('Loading content from components directly')
+              // console.log('Loading content from components directly')
               editorRef.current.setComponents(content.components)
             }
 
             if (content?.styles) {
-              console.log('Setting styles')
+              // console.log('Setting styles')
               editorRef.current.setStyle(content.styles)
             }
 
-            console.log('Content loaded successfully')
+            // console.log('Content loaded successfully')
           }
         } catch (err) {
           console.error('Error loading content:', err)
         }
       } else {
-        console.log('No content available for landing page:', landingPageId)
+        // console.log('No content available for landing page:', landingPageId)
       }
 
       // editorRef.current.on('component:add', component => {
@@ -2083,7 +2083,7 @@ export default function GrapesEditor({
 
                     // Skip if clicking current page or no pageId
                     if (!pageId || pageId === currentPageId) {
-                      console.log('1 Already on this page, skipping load')
+                      // console.log('1 Already on this page, skipping load')
                       return
                     }
 
@@ -2150,7 +2150,7 @@ export default function GrapesEditor({
                     }
 
                     try {
-                      console.log('Loading new page:', pageId)
+                      // console.log('Loading new page:', pageId)
                       await loadPageContent(pageId)
                       // Update highlighting
                       document
@@ -2388,7 +2388,7 @@ export default function GrapesEditor({
 
                   const pageId = pageElement.getAttribute('data-page-id')
                   if (!pageId || pageId === currentPageId) {
-                    console.log('2 Already on this page, skipping load')
+                    // console.log('2 Already on this page, skipping load')
                     return
                   }
 
@@ -2627,9 +2627,9 @@ export default function GrapesEditor({
 
                       input.addEventListener('keypress', e => {
                         if (e.key === 'Enter') {
-                          console.log(
-                            'Enter pressed while renaming, preventing reload!'
-                          )
+                          // console.log(
+                          //   'Enter pressed while renaming, preventing reload!'
+                          // )
                           e.preventDefault()
                           e.stopPropagation()
                           input.blur()
@@ -3184,14 +3184,14 @@ export default function GrapesEditor({
                       publishedUrlsRef.current?.url ||
                       publishedUrlsRef.current?.utmUrl
                     ) {
-                      console.log(
-                        'Enabling viewStagingBtn after successful publish.'
-                      )
+                      // console.log(
+                      //   'Enabling viewStagingBtn after successful publish.'
+                      // )
                       viewStagingBtn.disabled = false
                     } else {
-                      console.log(
-                        'No URL found, keeping viewStagingBtn disabled.'
-                      )
+                      // console.log(
+                      //   'No URL found, keeping viewStagingBtn disabled.'
+                      // )
                       viewStagingBtn.disabled = true
                     }
 
@@ -3303,14 +3303,14 @@ export default function GrapesEditor({
                           <div class="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
                        `
 
-                        console.log(
-                          'payload saveCustomPage',
-                          landingPageDetails?.landingPageId || '',
-                          projectData,
-                          pageName,
-                          landingPageDetails?.utmParams || null,
-                          websiteURL
-                        )
+                        // console.log(
+                        //   'payload saveCustomPage',
+                        //   landingPageDetails?.landingPageId || '',
+                        //   projectData,
+                        //   pageName,
+                        //   landingPageDetails?.utmParams || null,
+                        //   websiteURL
+                        // )
 
                         const result = await saveCustomPage(
                           landingPageDetails?.landingPageId || '',
@@ -3321,7 +3321,7 @@ export default function GrapesEditor({
                           currentPageRef.current?.pageId
                         )
 
-                        console.log('result saveCustomPage', result)
+                        // console.log('result saveCustomPage', result)
 
                         if (result?.success) {
                           // Refresh the publish panel to show updated data
@@ -3587,7 +3587,7 @@ export default function GrapesEditor({
                             landing_page_id:
                               landingPageDetails?.landingPageId || ''
                           })
-                        console.log('response updateCertificate==>>', response)
+                        // console.log('response updateCertificate==>>', response)
                         const certStatus = response?.results?.[0]
 
                         if (!certStatus) {
@@ -3678,24 +3678,24 @@ export default function GrapesEditor({
                         </div>
                       `
 
-                      console.log('publishTemplate api payload', {
-                        subdomain,
-                        landingPageId: landingPageDetails?.landingPageId || '',
-                        // pageId: page?.pageId || '',
-                        // funnelName: page?.pageName,
-                        pageId: currentPageRef.current?.pageId || '',
-                        funnelName: currentPageRef.current?.pageName,
-                        siteId: landingPageDetails?.siteId || 0,
-                        pagePath: subPathInput.value.toLowerCase(),
-                        customDomain: isCustomDomain
-                      })
+                      // console.log('publishTemplate api payload', {
+                      //   subdomain,
+                      //   landingPageId: landingPageDetails?.landingPageId || '',
+                      //   // pageId: page?.pageId || '',
+                      //   // funnelName: page?.pageName,
+                      //   pageId: currentPageRef.current?.pageId || '',
+                      //   funnelName: currentPageRef.current?.pageName,
+                      //   siteId: landingPageDetails?.siteId || 0,
+                      //   pagePath: subPathInput.value.toLowerCase(),
+                      //   customDomain: isCustomDomain
+                      // })
                       landingPageService
                         .purifySection({
                           page_id: currentPageRef.current?.pageId || '',
                           purificationType: 'context'
                         })
                         .then(purifyResponse => {
-                          console.log('Purify response:', purifyResponse)
+                          // console.log('Purify response:', purifyResponse)
 
                           return landingPageService
                             .publishTemplate({
@@ -3711,10 +3711,10 @@ export default function GrapesEditor({
                               customDomain: isCustomDomain
                             })
                             .then(response => {
-                              console.log(
-                                'publishTemplate api response',
-                                response
-                              )
+                              // console.log(
+                              //   'publishTemplate api response',
+                              //   response
+                              // )
                               if (
                                 response.message ===
                                 'Template published successfully!'
@@ -3754,17 +3754,17 @@ export default function GrapesEditor({
                                       )
                                     })()
                                   }
-                                  console.log(
-                                    'saveLandingPage, updateMotomoSite,createHeatMap  payload',
-                                    landingPageId,
-                                    currentPageRef.current?.pageId || '',
-                                    projectData,
-                                    landingPageDetails?.utmParams || null,
-                                    response.url,
-                                    landingPageDetails?.siteId || 0,
-                                    landingPageDetails?.name || '',
-                                    currentPageRef.current?.pageName
-                                  )
+                                  // console.log(
+                                  //   'saveLandingPage, updateMotomoSite,createHeatMap  payload',
+                                  //   landingPageId,
+                                  //   currentPageRef.current?.pageId || '',
+                                  //   projectData,
+                                  //   landingPageDetails?.utmParams || null,
+                                  //   response.url,
+                                  //   landingPageDetails?.siteId || 0,
+                                  //   landingPageDetails?.name || '',
+                                  //   currentPageRef.current?.pageName
+                                  // )
                                   return Promise.all([
                                     saveLandingPage(
                                       landingPageDetails?.landingPageId || '',
@@ -3788,30 +3788,30 @@ export default function GrapesEditor({
                                       currentPageRef.current?.pageId || ''
                                     )
                                       .then(createHeatMapResponse => {
-                                        console.log(
-                                          'createHeatMapResponse',
-                                          createHeatMapResponse
-                                        )
+                                        // console.log(
+                                        //   'createHeatMapResponse',
+                                        //   createHeatMapResponse
+                                        // )
                                         return AddIdHsrToPage(
                                           currentPageRef.current?.pageId || '',
                                           createHeatMapResponse?.idSiteHsr || -1
                                         )
                                       })
                                       .then(addIdHsrResponse => {
-                                        console.log(
-                                          'AddIdHsrToPage Response:',
-                                          addIdHsrResponse
-                                        )
-                                        console.log(
-                                          'All operations completed successfully.'
-                                        )
+                                        // console.log(
+                                        //   'AddIdHsrToPage Response:',
+                                        //   addIdHsrResponse
+                                        // )
+                                        // console.log(
+                                        //   'All operations completed successfully.'
+                                        // )
                                         if (
                                           publishedUrlsRef.current.url ||
                                           publishedUrlsRef.current.utmUrl
                                         ) {
-                                          console.log(
-                                            'Enabling viewStagingBtn after successful publish.'
-                                          )
+                                          // console.log(
+                                          //   'Enabling viewStagingBtn after successful publish.'
+                                          // )
                                           viewStagingBtn.disabled = false // Explicitly enable button here
                                         }
                                         showPublishPanel(true)
@@ -3820,7 +3820,7 @@ export default function GrapesEditor({
                                   ])
                                 }
                               } else {
-                                console.log('in else block')
+                                // console.log('in else block')
 
                                 throw new Error(
                                   response.message || 'Failed to publish'
@@ -3828,7 +3828,7 @@ export default function GrapesEditor({
                               }
                             })
                             .then(() => {
-                              console.log('in then block')
+                              // console.log('in then block')
 
                               if (
                                 publishedUrlsRef?.current?.url ||
@@ -3853,10 +3853,10 @@ export default function GrapesEditor({
                               })
                             })
                             .finally(() => {
-                              console.log(
-                                'in finally block',
-                                viewStagingBtn.disabled
-                              )
+                              // console.log(
+                              //   'in finally block',
+                              //   viewStagingBtn.disabled
+                              // )
                               publishBtn.disabled = false
                               // viewStagingBtn.disabled = false
                               // Ensure view button is enabled if a URL is available
@@ -3869,22 +3869,22 @@ export default function GrapesEditor({
                                 publishedUrlsRef.current?.url ||
                                 publishedUrlsRef.current?.utmUrl
                               ) {
-                                console.log(
-                                  'Enabling viewStagingBtn after successful publish.'
-                                )
+                                // console.log(
+                                //   'Enabling viewStagingBtn after successful publish.'
+                                // )
                                 viewStagingBtn.disabled = false
                               } else {
-                                console.log(
-                                  'No URL found, keeping viewStagingBtn disabled.'
-                                )
+                                // console.log(
+                                //   'No URL found, keeping viewStagingBtn disabled.'
+                                // )
                                 viewStagingBtn.disabled = true
                               }
                               publishBtn.innerHTML = 'Publish'
                               viewStagingBtn.innerHTML = 'Preview Site'
-                              console.log(
-                                'in finally block after',
-                                viewStagingBtn.disabled
-                              )
+                              // console.log(
+                              //   'in finally block after',
+                              //   viewStagingBtn.disabled
+                              // )
                             })
                         })
                     })
@@ -4325,7 +4325,7 @@ export default function GrapesEditor({
                         (error as { response?: { data: { message: string } } })
                           ?.response?.data?.message ||
                         'Failed to create infrastructure. Please try again.'
-                      console.log('errorMessage', errorMessage)
+                      // console.log('errorMessage', errorMessage)
                       toast({
                         variant: 'destructive',
                         // description: 'Failed to create infrastructure. Please try again.',
@@ -4581,7 +4581,7 @@ export default function GrapesEditor({
                         landing_page_id: landingPageDetails?.landingPageId || ''
                       }
                     )
-                    console.log('response22===>>', response)
+                    // console.log('response22===>>', response)
                     const certStatus = response?.results?.[0]
 
                     if (!certStatus) {
@@ -4982,21 +4982,21 @@ export default function GrapesEditor({
             componentTypes: JSON.parse(JSON.stringify(componentTypes))
           }
 
-          console.log(
-            'Saving content for:',
-            currentPageRef.current.pageName,
-            'pageid',
-            currentPageRef.current.pageId
-          )
+          // console.log(
+          //   'Saving content for:',
+          //   currentPageRef.current.pageName,
+          //   'pageid',
+          //   currentPageRef.current.pageId
+          // )
 
           if (!landingPageId || !currentPageRef?.current?.pageId) {
             return
           }
 
-          console.log(
-            'calling the savelandingpage after componenttype',
-            saveWithComponentTypes
-          )
+          // console.log(
+          //   'calling the savelandingpage after componenttype',
+          //   saveWithComponentTypes
+          // )
 
           return await saveLandingPage(
             landingPageId,
@@ -5044,7 +5044,7 @@ export default function GrapesEditor({
         if (isHtmlEmpty) return
         try {
           showLoader()
-          console.log('Autosaving started...')
+          // console.log('Autosaving started...')
           const saveResult = await saveWithComponentTypes()
 
           if (saveResult?.success) {
@@ -5053,7 +5053,7 @@ export default function GrapesEditor({
             setLastAutosaveTime(saveTime)
             updateSaveButtonTooltip(saveTime)
             // await deleteItem(1)
-            console.log('Autosave completed successfully')
+            // console.log('Autosave completed successfully')
             toast({
               description: 'Autosave completed successfully',
               duration: 2000,
@@ -5177,7 +5177,7 @@ export default function GrapesEditor({
               const btn = editor.Panels.getButton('options', 'save-button')
               btn?.set('active', true)
 
-              console.log('Manual save started...')
+              // console.log('Manual save started...')
               const saveResult = await saveWithComponentTypes()
 
               if (saveResult?.success) {
@@ -5509,7 +5509,7 @@ export default function GrapesEditor({
               (component: Component, index: number) => {
                 const attributes = component.getAttributes()
                 const sectionName = attributes['data-section-name']
-                console.log('sectionName==> 5248', sectionName)
+                // console.log('sectionName==> 5248', sectionName)
                 const blockId =
                   component.get('blockId') || component.get('type')
                 const tagName = blockTypes[blockId]?.tagName || 'Section Block'
@@ -5599,7 +5599,7 @@ export default function GrapesEditor({
             // 'data-tag-name': 'WhoopGo Section' // Add tagName for WhoopGo sections
           })
 
-          console.log(`WhoopGo ${componentTag} processed:`, existingSectionName)
+          // console.log(`WhoopGo ${componentTag} processed:`, existingSectionName)
         } else {
           // Get block ID and metadata
 
@@ -5982,21 +5982,21 @@ export default function GrapesEditor({
         currentDraggedBlockId =
           isBasicElement && content.type ? content.type : blockId
 
-        console.log('Block drag started:', {
-          id: currentDraggedBlockId,
-          label: block.get('label'),
-          // content: block.get('content')
-          content: content,
-          isBasicElement
-        })
+        // console.log('Block drag started:', {
+        //   id: currentDraggedBlockId,
+        //   label: block.get('label'),
+        //   // content: block.get('content')
+        //   content: content,
+        //   isBasicElement
+        // })
       })
 
       // Make sure to clear the ID when drag ends
       editor.on('block:drag:stop', () => {
-        console.log('Block drag stopped, current ID:', currentDraggedBlockId)
+        // console.log('Block drag stopped, current ID:', currentDraggedBlockId)
         setTimeout(() => {
           currentDraggedBlockId = ''
-          console.log('Block ID cleared')
+          // console.log('Block ID cleared')
         }, 100)
       })
 
@@ -6037,9 +6037,9 @@ export default function GrapesEditor({
               // 'data-tag-name': blockType.tagName || 'Section Block' // Add tagName for sections
             })
 
-            console.log(
-              `Added ${uniqueSectionName} (Next available number: ${nextNumber})`
-            )
+            // console.log(
+            //   `Added ${uniqueSectionName} (Next available number: ${nextNumber})`
+            // )
           }
         }
       })
