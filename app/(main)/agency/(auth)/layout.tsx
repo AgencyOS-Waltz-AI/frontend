@@ -40,13 +40,16 @@ export default function AuthLayout({
       <div className='flex min-h-screen w-full'>
         <div className='fixed mb-6 ml-[31px] mt-6 flex items-center justify-start gap-2 sm:ml-16'>
           <Image
-            src='/images/header-logo.png'
+            src='/images/waltzlogo.svg'
             alt='Waltz AI'
-            width={40}
+            width={108}
             height={40}
-            className='flex-shrink-0'
+            // className='md:w-[150px] md:h-[40px] h-[30px] w-[108px] flex-shrink-0'
+            className='w-[150px] h-[40px] flex-shrink-0'
+            style={{ objectFit: 'contain' }}
+            priority
           />
-          <span className='text-2xl font-bold uppercase tracking-normal'>WALTZ AI</span>
+          {/* <span className='text-2xl font-bold uppercase tracking-normal'>WALTZ AI</span> */}
         </div>
         <div className={`flex flex-1 items-start justify-center overflow-x-auto h-screen hide-scrollbar ${
           !isInviteMembers ? 'pt-[120px] pb-[60px]' : ''
