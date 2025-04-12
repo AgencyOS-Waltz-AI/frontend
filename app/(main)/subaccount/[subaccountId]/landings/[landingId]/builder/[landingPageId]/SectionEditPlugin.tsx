@@ -1,4 +1,4 @@
-import { editSection } from '@/components/shared/chatbox/utils/api'
+import { editSection, getSectionContext } from '@/components/shared/chatbox/utils/api'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default (editor: any) => {
@@ -54,13 +54,14 @@ export default (editor: any) => {
 
       document.body.appendChild(modal)
 
-      // State management for questions
+      // State management for questions - now with contextPrompts
       const state = {
         currentEditRequest: '',
-        questions: [] as Array<{ q: string; a: string }>, // Add type annotation here
+        questions: [] as Array<{ q: string; a: string }>,
         sectionId: '',
         sectionHtml: '',
-        isInQuestionFlow: false
+        isInQuestionFlow: false,
+        contextPrompts: [] as string[] // Add context prompts array
       }
 
       const closeModal = () => document.body.removeChild(modal)
@@ -159,9 +160,8 @@ export default (editor: any) => {
 
         try {
           const response = await editSection({
-            // original_prompt: 'Create a professional website',
             edit_request: `${state.currentEditRequest} in ${state.sectionId} section.`,
-            // previous_sections: [],
+            previous_sections: state.contextPrompts, // Pass context prompts as previous_sections
             questions: state.questions,
             section_html: state.sectionHtml
           })
@@ -214,7 +214,6 @@ export default (editor: any) => {
         }
 
         // If edits are complete and we have section HTML
-
         if (response.complete && response.section_html) {
           const selectedComponent = editor.getSelected()
         
@@ -257,6 +256,32 @@ export default (editor: any) => {
 
         return false
       }
+
+      // Helper function to get the complete project data
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const getCompleteProjectData = () => {
+        if (!editor) return null;
+      
+        const baseProjectData = editor.getProjectData();
+      
+        // Get CSS with specific options
+        const css = editor.getCss({
+          avoidProtected: true,
+          keepUnusedStyles: false,
+          clearStyles: true
+        });
+      
+        // Get clean HTML
+        const html = editor.getHtml({
+          cleanId: true
+        });
+      
+        return {
+          ...baseProjectData,
+          css: css || '', 
+          html: html || ''
+        };
+      };
 
       document
         .getElementById('submit-edit')
@@ -346,7 +371,7 @@ export default (editor: any) => {
                 classes.forEach((className: any) => {
                   if (className && !processedClasses.has(className)) {
                     processedClasses.add(className);
-                    // Get styles for this class from the editor's CSS rules
+                                        // Get styles for this class from the editor's CSS rules
                     const rule = editor.Css.getRule(`.${className}`);
                     if (rule) {
                       cssRules.add(rule.toCSS());
@@ -421,6 +446,36 @@ export default (editor: any) => {
               console.log('Processed Classes:', Array.from(processedClasses));
               console.log('Collected CSS Rules:', Array.from(cssRules));
               console.log('Final sectionHtml:', state.sectionHtml);
+              
+              // Get context for the section edit
+              try {
+                if (statusTextEl) {
+                  statusTextEl.textContent = 'Analyzing page context...';
+                }
+                
+                const projectData = getCompleteProjectData();
+                
+                if (projectData) {
+                  const contextResponse = await getSectionContext({
+                    projectData,
+                    sectionId: state.sectionId,
+                    editRequest: state.currentEditRequest
+                  });
+                  
+                  if (contextResponse.success) {
+                    // Save the context prompts for later use
+                    state.contextPrompts = contextResponse.contextPrompts;
+                    
+                    // Show a message about the section being analyzed
+                    if (contextResponse.sectionDescription) {
+                      showResponseMessage(`I understand this is a ${contextResponse.sectionDescription}. I'll help you make the changes you requested.`);
+                    }
+                  }
+                }
+              } catch (error) {
+                console.error('Error getting section context:', error);
+                // Continue without context if there was an error
+              }
             }
 
             // Handle question flow
@@ -433,10 +488,13 @@ export default (editor: any) => {
               })
             }
 
+            if (statusTextEl) {
+              statusTextEl.textContent = 'Updating section...';
+            }
+
             const response = await editSection({
-              // original_prompt: 'Create a professional website',
               edit_request: `${state.currentEditRequest} in ${state.sectionId} section.`,
-              // previous_sections: [],
+              previous_sections: state.contextPrompts,
               questions: state.questions,
               section_html: state.sectionHtml
             })
@@ -450,6 +508,7 @@ export default (editor: any) => {
               state.questions = []
               state.currentEditRequest = ''
               state.isInQuestionFlow = false
+              state.contextPrompts = []
             }
           } catch (error) {
             console.error('Error updating section:', error)
