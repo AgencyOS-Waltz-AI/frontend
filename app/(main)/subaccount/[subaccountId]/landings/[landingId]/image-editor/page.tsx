@@ -1534,7 +1534,7 @@ const ImageEditor = () => {
           {/* Left section - Logo and title */}
           <div className='flex items-center gap-2'>
             <Image
-              src='/images/waltz-ai-logo.svg'
+              src='/images/waltzlogo.svg'
               alt='Waltz AI'
               width={108}
               height={40}

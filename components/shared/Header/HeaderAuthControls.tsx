@@ -27,9 +27,9 @@ const HeaderAuthControls = ({ user }: { user: User }) => {
   }
 
   return (
-    <div className='flex items-center space-x-6'>
+    <div className='flex items-center space-x-6 h-full'>
       <DropdownMenu>
-      <DropdownMenuTrigger className='flex items-center space-x-1 text-sm text-gray-700 hover:text-gray-900 px-2 md:px-0'>
+        <DropdownMenuTrigger className='flex items-center space-x-1 text-sm text-gray-700 hover:text-gray-900 px-2 md:px-0 h-full'>
           <span>English</span>
           <ChevronDown className='h-6 w-6 text-gray-500' />
         </DropdownMenuTrigger>
@@ -52,8 +52,8 @@ const HeaderAuthControls = ({ user }: { user: User }) => {
       </button> */}
 
       <DropdownMenu>
-        <DropdownMenuTrigger className='flex items-center space-x-3 rounded-full px-2 py-1 transition-colors hover:bg-gray-50'>
-          <div className='flex items-center space-x-3'>
+        <DropdownMenuTrigger className='flex items-center space-x-3 rounded-full px-2 py-1 transition-colors hover:bg-gray-50 h-full'>
+          <div className='flex items-center space-x-3 h-full'>
             <div className='flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-sm font-medium text-indigo-600'>
               {user?.email?.[0]?.toUpperCase()}
             </div>

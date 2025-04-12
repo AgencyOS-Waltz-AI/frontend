@@ -34,16 +34,20 @@ export default async function BuilderHeader() {
   return (
     <nav className='h-[8vh] w-full border-b border-gray-200 bg-white'>
       <div className='sm:px-6 lg:px-8 mx-auto px-6'>
-        <div className='flex h-[64px] items-center justify-between px-6 py-3'>
-          <div className='flex-shrink-0'>
-            <Link href='/'>
-              <Image
-                src={logo.src}
-                alt='Waltz AI'
-                width={108}
-                height={40}
-                className='md:w-[150px] md:h-[56px] h-[40px] w-[108px]'
-              />
+        <div className='flex h-[64px] items-center justify-between px-6'>
+          <div className='flex items-center h-full'>
+            <Link href='/' className='flex items-center'>
+              <div className="flex items-center justify-center">
+                <Image
+                  src={logo.src}
+                  alt='Waltz AI'
+                  width={108}
+                  height={40}
+                  className='md:w-[150px] md:h-[40px] h-[30px] w-[108px]'
+                  style={{ objectFit: 'contain' }}
+                  priority
+                />
+              </div>
             </Link>
           </div>
           {user ? <HeaderAuthControls user={user} /> : <HeaderGuestControls />}
