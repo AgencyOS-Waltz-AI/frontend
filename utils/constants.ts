@@ -85,11 +85,11 @@ export const sidebarLinks: ISidebarLink[] = [
         path: 'analytics/drop-off',
         id: uuid()
       },
-      {
-        title: 'User Behaviour',
-        path: 'analytics/user-behaviour',
-        id: uuid()
-      },
+      // {
+      //   title: 'User Behaviour',
+      //   path: 'analytics/user-behaviour',
+      //   id: uuid()
+      // },
       // {
       //   title: 'Predictive Modeling',
       //   path: 'analytics/predictive-modeling',
