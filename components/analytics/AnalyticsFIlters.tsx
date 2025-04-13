@@ -108,6 +108,17 @@ const AnalyticsFIlters = ({
       })
     }
 
+    if (analyticsType === 'userBehaviourAnalysisHeatmap') {
+      analyticsDispatch({
+        type: 'UPDATE_FILTERS',
+        payload: {
+          graphType: 'userBehaviourAnalysisHeatmap',
+          filters: { period: value }
+        }
+      })
+    }
+
+
     if (analyticsType === 'speed_performance')
       payload = {
         graphType: analyticsType,

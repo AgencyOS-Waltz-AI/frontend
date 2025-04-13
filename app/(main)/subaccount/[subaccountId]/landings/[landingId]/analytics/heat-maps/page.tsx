@@ -78,8 +78,10 @@ const AnalyticsHeatMapsDetailPage = () => {
             path='/heat-maps'
             showExploreButton={false}
           />
-          <div>
-            <AiPrediction />
+          <div>           
+            <AiPrediction
+            predictionType='heat-map'
+            />
           </div>
         </div>
       )}
