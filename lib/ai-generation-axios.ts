@@ -168,6 +168,18 @@ interface EnhanceSectionDropOffParams {
   device_type?: string
 }
 
+interface EnhanceSectionHeatmapParams {
+  site_id: number;
+  period: string;
+  date: string;
+  filter_limit: number;
+  expanded: number;
+  type: string;
+  user_segment?: string;
+  device_type?: string;
+  traffic_source?: string;
+}
+
 // Service with both APIs
 const landingPageService = {
   generateAIContent: async (params: GenerateAIParams) => {
@@ -263,6 +275,11 @@ const landingPageService = {
 
     const { data } = await matomoApi.post('/llama/enhance-section-drop-off', params)
     return data
+  },
+
+  enhanceSectionHeatmap: async (params: EnhanceSectionHeatmapParams) => {
+    const response = await matomoApi.post('/llama/enhance-section-heatmap', params);
+    return response.data;
   },
 }
 

@@ -79,7 +79,9 @@ const AnalyticsHeatMapsDetailPage = () => {
             showExploreButton={false}
           />
           <div>
-            <AiPrediction />
+          <AiPrediction
+            predictionType='heat-map'
+            />
           </div>
         </div>
       )}

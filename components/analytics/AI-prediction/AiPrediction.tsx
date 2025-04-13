@@ -16,7 +16,7 @@ interface IPredictionObject {
 
 interface AiPredictionProps {
   isClickStream?: boolean
-  predictionType?: 'speed' | 'user-behavior' | 'drop-off'
+  predictionType?: 'speed' | 'user-behavior' | 'drop-off' | 'heat-map'
 }
 
 const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => {
@@ -94,7 +94,7 @@ const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => 
             })
 
             allPredictions = response.predictions
-          }else if (predictionType === 'user-behavior') {
+          } else if (predictionType === 'user-behavior') {
             const userBehaviorFilters =analytics.userBehaviourAnalysisTimeOnPage.filters
 
             const response = await landingPageService.enhanceSectionUserBehaviour({
@@ -123,7 +123,24 @@ const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => 
               ...(response?.content_predictions || [])
             ]
 
-          }  else {
+          } else if (predictionType === 'heat-map') {
+            
+            const response = await landingPageService.enhanceSectionHeatmap({
+              site_id: selectedLandingPage?.siteId || -1,
+              period: analytics.userBehaviourAnalysisHeatmap.filters.period,
+              date: 'today',
+              filter_limit: -1,
+              expanded: 1,
+              type: 'page',
+              ...(analytics.userBehaviourAnalysisHeatmap.filters.device_type && { device_type: analytics.userBehaviourAnalysisHeatmap.filters.device_type }),
+              ...(analytics.userBehaviourAnalysisHeatmap.filters.traffic_source && { traffic_source: analytics.userBehaviourAnalysisHeatmap.filters.traffic_source })
+            })
+            allPredictions = [
+              ...(response?.performance_predictions || []),
+              ...(response?.content_predictions || [])
+            ]
+          }else {
+          
             allPredictions = []
           }
 
@@ -163,7 +180,9 @@ const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => 
     predictionType,
     JSON.stringify(analytics.userBehaviourAnalysisTimeOnPage.filters),
     JSON.stringify(analytics.dropOffOverTime.filters),
-    selectedLandingPage?.siteId
+    selectedLandingPage?.siteId,
+    JSON.stringify(analytics.userBehaviourAnalysisHeatmap.filters),
+
   ])
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
