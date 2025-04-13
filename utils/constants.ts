@@ -55,11 +55,11 @@ export const sidebarLinks: ISidebarLink[] = [
         path: 'landings',
         id: uuid(),
       },
-      {
-        title: 'Analytics',
-        path: 'analytics',
-        id: uuid(),
-      },
+      // {
+      //   title: 'Analytics',
+      //   path: 'analytics',
+      //   id: uuid(),
+      // },
       {
         title: 'Speed Performance',
         path: 'analytics/speed-performance',
