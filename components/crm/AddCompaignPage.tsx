@@ -84,6 +84,7 @@ export function AddCompaignPage({
     const fetchSenderEmails = async () => {
       try {
         const emails = await getSenderEmails()
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         setSenderEmails(emails.map((emailObj: any) => emailObj.email));
         setSelectedSenderEmail(templateDetail?.senderEmail || emails[0]?.email || '');
       } catch (error) {
