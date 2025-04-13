@@ -31,31 +31,66 @@ export async function POST(req: NextRequest) {
     if (!component || !elementId || !instruction) {
       return NextResponse.json({ success: false, error: "Missing required fields" }, { status: 400 });
     }
+    // Handle ID mismatch
+    const targetId = component.attributes?.id && component.attributes.id !== elementId 
+      ? component.attributes.id 
+      : elementId;
+ 
+    if (targetId !== elementId) {
+      console.warn(`ID mismatch: elementId "${elementId}" doesn't match component.attributes.id "${targetId}"`);
+    }
 
     const simplifiedComponent = simplifyComponent(component, elementId);
 
     const response = await anthropic.messages.create({
       model: "claude-3-5-sonnet-20240620",
       max_tokens: 4000,
-      system: `You are an expert web developer assistant that helps edit website elements.
-      You will be given a GrapesJS component in JSON format, an element ID to target, and an instruction.
-      Your task is to modify only the specified element based on the instruction.
-      For background color changes, add a style attribute with background-color property.
-      Return ONLY the modified component JSON with no explanations or markdown formatting.
-      Do not include any text before or after the JSON.
-      Do not use markdown code blocks.
-      Just return the raw JSON object.`,
+      system: `You are an expert GrapesJS component editor for a visual webpage builder.
+
+COMPONENT STRUCTURE UNDERSTANDING:
+- You will receive a GrapesJS component in JSON format
+- Components can have: content, attributes (including style), components (children), classes
+- Each component has a unique ID that must be preserved
+
+INSTRUCTION ANALYSIS:
+- Carefully analyze the user's editing instruction
+- Identify exactly what needs to be changed (style, content, structure, etc.)
+- Only modify what was explicitly requested - preserve everything else
+- For text changes: modify only the text content
+- For style changes: only update the style attribute
+- For layout changes: carefully update the structure preserving existing elements
+- For adding content: integrate new content while preserving existing
+
+STYLE HANDLING:
+- For style changes, always use CSS-valid properties and values
+- For colors, use standard CSS color values (hex, rgb, rgba)
+- For background-color changes: use 'background-color: #value;'
+- For text color changes: use 'color: #value;'
+- Ensure important styles have !important flag if needed
+- Styles should be coherent with existing design
+
+MEDIA HANDLING:
+- For images only use Unsplash URLs (https://source.unsplash.com/...)
+- For icons only use cdn3.iconfinder.com with valid URLs
+
+RESPONSE FORMAT:
+- Return only the modified component as a clean JSON object
+- Do NOT include any markdown formatting, code blocks, or explanatory text
+- Ensure the component maintains its original ID
+- Preserve all properties not affected by the edit request
+
+Above all, ensure the component remains structurally valid after your edits.`,
       messages: [
         {
           role: "user",
           content: `Edit this GrapesJS component:
           
-          ${JSON.stringify(simplifiedComponent, null, 2)}
+${JSON.stringify(simplifiedComponent, null, 2)}
           
-          Element ID to modify: ${elementId}
-          Instruction: ${instruction}
+Element ID to modify: ${targetId}
+Instruction: ${instruction}
           
-          Return only the modified component JSON with no explanations.`,
+Return only the modified component JSON without any explanations or code blocks.`,
         },
       ],
     });
@@ -69,43 +104,115 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    let parsedComponent: GrapesJSComponent;
+    // Process the response
     try {
       let cleanedResponse = responseText.trim();
       
+      // Clean up any potential markdown or code block formatting
       cleanedResponse = cleanedResponse.replace(/```json\s*/g, '');
       cleanedResponse = cleanedResponse.replace(/```\s*$/g, '');
       cleanedResponse = cleanedResponse.replace(/```/g, '');
       
+      // Extract JSON object if surrounded by other text
       const jsonMatch = cleanedResponse.match(/(\{[\s\S]*\})/);
       if (jsonMatch) {
         cleanedResponse = jsonMatch[0];
       }
       
-      parsedComponent = JSON.parse(cleanedResponse);
+      const parsedComponent = JSON.parse(cleanedResponse);
 
-      if (instruction.toLowerCase().includes('background') && 
-          parsedComponent.attributes && 
-          parsedComponent.attributes.style) {
+      // Ensure ID and styles are preserved
+      if (parsedComponent) {
+        // Always preserve the ID
+        parsedComponent.id = targetId;
+        if (!parsedComponent.attributes) {
+          parsedComponent.attributes = {};
+        }
+        parsedComponent.attributes.id = targetId;
+        
+        // Carefully merge styles
+        if (component.attributes && component.attributes.style) {
+          if (!parsedComponent.attributes.style) {
+            parsedComponent.attributes.style = component.attributes.style;
+          } else {
+            // Intelligently merge styles based on instruction type
+            const originalStyles = parseStyleString(component.attributes.style || '');
+            const newStyles = parseStyleString(parsedComponent.attributes.style || '');
+            
+            // For specific style instructions, merge strategically
+            const isStyleUpdate = instruction.toLowerCase().includes('style') || 
+                                  instruction.toLowerCase().includes('color') || 
+                                  instruction.toLowerCase().includes('background') ||
+                                  instruction.toLowerCase().includes('font') ||
+                                  instruction.toLowerCase().includes('margin') ||
+                                  instruction.toLowerCase().includes('padding');
+                                  
+            // For style updates, prefer new styles but keep original ones not being updated
+            const mergedStyles = isStyleUpdate 
+              ? { ...originalStyles, ...newStyles }
+              : { ...newStyles, ...originalStyles };
+            
+            // Convert merged styles back to string
+            parsedComponent.attributes.style = Object.entries(mergedStyles)
+              .map(([key, value]) => `${key}: ${value}`)
+              .join('; ') + ';';
+          }
+        }
+        
+        // Preserve other critical attributes if they weren't specifically changed
+        const isContentUpdate = instruction.toLowerCase().includes('text') || 
+                               instruction.toLowerCase().includes('content') ||
+                               instruction.toLowerCase().includes('write') ||
+                               instruction.toLowerCase().includes('change the wording');
+                               
+        // For non-content updates, ensure we maintain original content structure
+        if (!isContentUpdate && component.content && !parsedComponent.content) {
+          parsedComponent.content = component.content;
+        }
+        
+        // Preserve classes if not explicitly changed
+        const isClassUpdate = instruction.toLowerCase().includes('class');
+        if (!isClassUpdate && component.classes && !parsedComponent.classes) {
+          parsedComponent.classes = component.classes;
+        }
+      }
+
+      // Special case handling for various instruction types
+      const isSimpleStyleUpdate = parsedComponent.attributes && 
+                                 parsedComponent.attributes.style && 
+                                 (instruction.toLowerCase().includes('color') || 
+                                  instruction.toLowerCase().includes('background') ||
+                                  instruction.toLowerCase().includes('font') ||
+                                  instruction.toLowerCase().includes('border') ||
+                                  instruction.toLowerCase().includes('style'));
+      
+      if (isSimpleStyleUpdate) {
+        // Create a minimal component with just the style updates
         const updatedComponent = {...component};
         if (!updatedComponent.attributes) {
           updatedComponent.attributes = {};
         }
         updatedComponent.attributes.style = parsedComponent.attributes.style;
+        
         return NextResponse.json({ 
           success: true, 
-          component: updatedComponent
+          component: updatedComponent,
+          updateType: 'style'
         });
       }
       
       return NextResponse.json({ 
         success: true, 
-        component: parsedComponent 
+        component: parsedComponent,
+        updateType: 'full'
       });
     } catch (error) {
       console.error("Failed to parse AI response:", error);
       
-      if (instruction.toLowerCase().includes('background') || instruction.toLowerCase().includes('color')) {
+      // Fallback parsing for style-based changes
+      if (instruction.toLowerCase().includes('background') || 
+          instruction.toLowerCase().includes('color') || 
+          instruction.toLowerCase().includes('style')) {
         const styleMatch = responseText.match(/style":\s*"([^"]*)"/);
         if (styleMatch && styleMatch[1]) {
           const updatedComponent = {...component};
@@ -115,7 +222,8 @@ export async function POST(req: NextRequest) {
           updatedComponent.attributes.style = styleMatch[1];
           return NextResponse.json({ 
             success: true, 
-            component: updatedComponent
+            component: updatedComponent,
+            updateType: 'style-fallback'
           });
         }
       }
@@ -136,10 +244,12 @@ export async function POST(req: NextRequest) {
 }
 
 function simplifyComponent(component: GrapesJSComponent, targetId: string): GrapesJSComponent {
+  // If this is the target component, return it directly
   if (component.attributes && component.attributes.id === targetId) {
     return component;
   }
   
+  // Otherwise create a simplified version with only the relevant path
   const simplified: GrapesJSComponent = {
     ...component,
     components: []
@@ -156,4 +266,23 @@ function simplifyComponent(component: GrapesJSComponent, targetId: string): Grap
   }
   
   return simplified;
+}
+
+function parseStyleString(styleString: string): Record<string, string> {
+  const result: Record<string, string> = {};
+  if (!styleString) return result;
+  
+  const styles = styleString.split(';');
+  for (const style of styles) {
+    if (!style.trim()) continue;
+    const parts = style.split(':');
+    if (parts.length >= 2) {
+      const property = parts[0].trim();
+      const value = parts.slice(1).join(':').trim();
+      if (property && value) {
+        result[property] = value;
+      }
+    }
+  }
+  return result;
 }
