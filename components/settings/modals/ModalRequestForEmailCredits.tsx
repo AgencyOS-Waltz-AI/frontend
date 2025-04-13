@@ -1,0 +1,30 @@
+
+'use client'
+
+import React from 'react'
+import Modal from '@/components/shared/Modal'
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+export default function ModalRequestForEmailCredits({ onClose }: any) {
+
+
+    return (
+        <Modal title="Request more email credits" onClose={onClose}>
+            <div className='flex items-center gap-3'>
+                <div className='border rounded-sm w-full py-3 px-5'>
+                    <img src="/images/coins.svg" alt="email" className='w-6 h-6 mb-4' />
+                    <div className='flex justify-between'>
+                        <p className='text-[#646363]'>1,000 emails for</p>
+                        <strong className='text-[#2E6CFF] text-2xl font-semibold'>$1</strong>
+                    </div>
+                </div>
+                <div className='border rounded-sm w-full py-3 px-5'>
+                    <img src="/images/coins.svg" alt="email" className='w-6 h-6 mb-4' />
+                    <div className='flex justify-between'>
+                        <p className='text-[#646363]'>10,000 emails for</p>
+                        <span className='text-[#2E6CFF] text-2xl font-semibold'>$2</span>
+                    </div>
+                </div>
+            </div>
+        </Modal>
+    )
+}

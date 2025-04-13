@@ -1,17 +1,20 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import AccountSettings from './AccountSettings'
 import PlansAndBillings from './PlansAndBillings'
 import UpgradePlan from './UpgradePlan'
 import { useUpdateEmailSuccessToast } from '@/hooks/auth/useUpdateEmailSuccessToast'
 import { useSettings } from '@/context/settings-context/SettingsContext'
 import { Plan } from '@/context/settings-context/types'
+import EmailConfiguration from './EmailConfiguration'
+import { useSearchParams } from 'next/navigation'
 
 export type TabValue =
   | 'account_settings'
   | 'plans_and_billings'
   | 'upgrade_plan'
+  | 'email_configuration'
 
 interface Tab {
   label: string
@@ -30,6 +33,10 @@ const tabs: Tab[] = [
   {
     label: 'Upgrade Plan',
     value: 'upgrade_plan'
+  },
+  {
+    label: 'Email Configuration',
+    value: 'email_configuration'
   }
 ]
 
@@ -43,11 +50,28 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
   useUpdateEmailSuccessToast()
   const { settingsState } = useSettings()
   const { user } = settingsState
+  const searchParams = useSearchParams()
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab')
+    setActiveTab(
+      tabParam === 'email_configuration'
+        ? 'email_configuration'
+        : 'account_settings'
+    )
+  }, [searchParams])
 
   const [activeTab, setActiveTab] = useState<TabValue>('account_settings')
 
   const handleTabChange = (tabValue: TabValue) => {
     setActiveTab(tabValue)
+  }
+  const isEmailFeatureAvailable = useMemo(() => {
+    return user?.data?.subscriptionStatus === 'ACTIVE'
+  }, [user?.data?.subscriptionStatus])
+
+  const handleEmailUpgradeClick = () => {
+    handleTabChange('upgrade_plan')
   }
 
   const renderTabContent = () => {
@@ -58,6 +82,12 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
       ),
       upgrade_plan: (
         <UpgradePlan handleOpenUpdatePlanPage={handleOpenUpdatePlanPage} />
+      ),
+      email_configuration: (
+        <EmailConfiguration
+          handleUpgradeClick={handleEmailUpgradeClick}
+          isFeatureAvailable={isEmailFeatureAvailable}
+        />
       )
     }
 
