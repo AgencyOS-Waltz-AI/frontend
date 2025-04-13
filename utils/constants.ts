@@ -65,11 +65,11 @@ export const sidebarLinks: ISidebarLink[] = [
         path: 'analytics/speed-performance',
         id: uuid()
       },
-      {
-        title: 'Click Stream',
-        path: 'analytics/click-stream',
-        id: uuid()
-      },
+      // {
+      //   title: 'Click Stream',
+      //   path: 'analytics/click-stream',
+      //   id: uuid()
+      // },
       {
         title: 'Regional Map',
         path: 'analytics/regional-maps',
