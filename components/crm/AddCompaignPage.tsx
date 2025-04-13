@@ -11,13 +11,19 @@ import { useCRM } from '@/context/crm-context/CRMContext'
 import { exportEmailHtml, getLocalStorage } from '@/utils/utils'
 import { EmailCampaignData } from '@/utils/interfaces'
 import { getSenderEmails } from '@/lib/crm-services'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '../ui/select'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   templateDetail?: any
-  edit?: boolean,
+  edit?: boolean
   campaignStartModal?: boolean
 }
 
@@ -85,8 +91,10 @@ export function AddCompaignPage({
       try {
         const emails = await getSenderEmails()
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        setSenderEmails(emails.map((emailObj: any) => emailObj.email));
-        setSelectedSenderEmail(templateDetail?.senderEmail || emails[0]?.email || '');
+        setSenderEmails(emails.map((emailObj: any) => emailObj.email))
+        setSelectedSenderEmail(
+          templateDetail?.senderEmail || emails[0]?.email || ''
+        )
       } catch (error) {
         console.error('Failed to fetch sender emails:', error)
       }
@@ -191,6 +199,10 @@ export function AddCompaignPage({
     })
   }
 
+  // const handleClick = () => {
+  //   router.push('/settings?tab=email_configuration')
+  // }
+
   const handleFormSubmit = (data: EmailCampaignData) => {
     const formData = {
       ...data,
@@ -224,7 +236,9 @@ export function AddCompaignPage({
             placeholder='Enter Campaign Name'
           />
         ) : (
-          <div className='text-2xl font-semibold'>{name || 'Campaign Name'}</div>
+          <div className='text-2xl font-semibold'>
+            {name || 'Campaign Name'}
+          </div>
         )}
 
         <div className='flex space-x-2'>
@@ -403,6 +417,11 @@ export function AddCompaignPage({
                 <CloudUpload size={20} />
                 <div>Upload from tags</div>
               </div>
+              {/* <LimitExhausted title='Email campaign sending' description='You’ve used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit.' buttonText='Request more emails' />
+              <NotLimitExhausted title='Emails sending limit reached' description={<>
+                You currently have <span className="font-semibold"> 18 out of 50 </span> emails available for sending. Your planned campaign exceeds this limit.</>}
+                buttonText="Request more emails"
+              /> */}
               <div className='my-2 flex flex-wrap gap-x-3 gap-y-3'>
                 {crmState?.campaignExcludedTags?.map((item, index) => (
                   <button
@@ -457,13 +476,15 @@ export function AddCompaignPage({
                 </span>
               )} */}
             </div>
+            {/* <LimitExhausted title='No available email addresses' description={<>You haven't added any emails. Please navigate to 
+              <span className="font-semibold"> Settings Settings → Email Configuration</span> to add your email addresses.</>} buttonText='Go to email configuration' handleClick={handleClick} /> */}
             <div>
               <label className='mb-2 block text-sm font-medium text-gray-700'>
                 Email
               </label>
               <Select
                 value={selectedSenderEmail}
-                onValueChange={(value) => {
+                onValueChange={value => {
                   setSelectedSenderEmail(value)
                   setValue('senderEmail', value, { shouldValidate: true })
                   trigger('senderEmail')
@@ -473,7 +494,7 @@ export function AddCompaignPage({
                   <SelectValue placeholder='Select sender email' />
                 </SelectTrigger>
                 <SelectContent>
-                  {senderEmails.map((email) => (
+                  {senderEmails.map(email => (
                     <SelectItem key={email} value={email}>
                       {email}
                     </SelectItem>
@@ -619,10 +640,17 @@ export function AddCompaignPage({
           <div className='flex justify-start gap-3 pt-4'>
             <Button
               type='submit'
-              
-              className='rounded-[48px] flex items-center justify-center min-w-40 bg-[#2E6CFF] px-4 py-2.5 text-[15px] font-medium text-white hover:bg-[#2E6CFF]/90'
+              className='flex min-w-40 items-center justify-center rounded-[48px] bg-[#2E6CFF] px-4 py-2.5 text-[15px] font-medium text-white hover:bg-[#2E6CFF]/90'
             >
-              {!campaignStartModal ? edit ? 'Update' : 'Start Campaign' : <Loader className='animate-spin' /> }
+              {!campaignStartModal ? (
+                edit ? (
+                  'Update'
+                ) : (
+                  'Start Campaign'
+                )
+              ) : (
+                <Loader className='animate-spin' />
+              )}
             </Button>
           </div>
         </form>

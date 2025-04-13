@@ -53,7 +53,7 @@ export const sidebarLinks: ISidebarLink[] = [
       {
         title: 'Create Web Pages',
         path: 'landings',
-        id: uuid(),
+        id: uuid()
       },
       // {
       //   title: 'Analytics',
@@ -84,7 +84,7 @@ export const sidebarLinks: ISidebarLink[] = [
         title: 'Drop Off',
         path: 'analytics/drop-off',
         id: uuid()
-      },
+      }
       // {
       //   title: 'User Behaviour',
       //   path: 'analytics/user-behaviour',
@@ -880,7 +880,8 @@ export const selfServiceCards: Card[] = [
       'Access to standard templates',
       'Basic AI A/b testing',
       'Email support',
-      '24/7 Live Chat Support'
+      '24/7 Live Chat Support',
+      '1,000 emails per month'
     ]
   },
   {
@@ -894,7 +895,8 @@ export const selfServiceCards: Card[] = [
       'Access to standard templates',
       'Basic AI A/b testing',
       'Email support',
-      '24/7 Live Chat Support'
+      '24/7 Live Chat Support',
+      '10,000 emails/month'
     ]
   },
   {
