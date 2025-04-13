@@ -10,6 +10,8 @@ import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { exportEmailHtml, getLocalStorage } from '@/utils/utils'
 import { EmailCampaignData } from '@/utils/interfaces'
+import { getSenderEmails } from '@/lib/crm-services'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
@@ -74,6 +76,23 @@ export function AddCompaignPage({
     mode: 'onChange'
   })
   const selectedTime = String(watch('scheduled'))
+
+  const [senderEmails, setSenderEmails] = useState<string[]>([])
+  const [selectedSenderEmail, setSelectedSenderEmail] = useState<string>('')
+
+  useEffect(() => {
+    const fetchSenderEmails = async () => {
+      try {
+        const emails = await getSenderEmails()
+        setSenderEmails(emails.map((emailObj: any) => emailObj.email));
+        setSelectedSenderEmail(templateDetail?.senderEmail || emails[0]?.email || '');
+      } catch (error) {
+        console.error('Failed to fetch sender emails:', error)
+      }
+    }
+
+    fetchSenderEmails()
+  }, [templateDetail])
 
   useEffect(() => {
     // console.log('Scheduled value:', watch('scheduled'))
@@ -441,14 +460,25 @@ export function AddCompaignPage({
               <label className='mb-2 block text-sm font-medium text-gray-700'>
                 Email
               </label>
-              <input
-                {...register('senderEmail')}
-                value={'no-reply@email.wz.tc'}
-                disabled
-                className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
-                placeholder='moyoroseibrahim@waltz.ai'
-                type='email'
-              />
+              <Select
+                value={selectedSenderEmail}
+                onValueChange={(value) => {
+                  setSelectedSenderEmail(value)
+                  setValue('senderEmail', value, { shouldValidate: true })
+                  trigger('senderEmail')
+                }}
+              >
+                <SelectTrigger className='w-full'>
+                  <SelectValue placeholder='Select sender email' />
+                </SelectTrigger>
+                <SelectContent>
+                  {senderEmails.map((email) => (
+                    <SelectItem key={email} value={email}>
+                      {email}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {errors?.senderEmail && (
                 <span className='mt-1 text-sm text-red-500'>
                   {errors?.senderEmail?.message}
