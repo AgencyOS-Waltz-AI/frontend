@@ -3,6 +3,7 @@
 import axios from 'axios'
 import { createClient } from '@/utils/supabase/client'
 import { EmailCampaignData } from '@/utils/interfaces'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
@@ -723,6 +724,29 @@ export const getAudienceGrowth = async ({
     )
   } catch (error) {
     console.error('Error fetching audience growth:', error)
+    throw error
+  }
+}
+
+export const getSenderEmails = async () => {
+  try {
+    const currentUser = await getAgencyUser()
+
+    const agencyId = await currentUser?.agencyUserId?.agencyId
+
+    if (!agencyId) {
+      throw new Error('Agency ID not found for the current user');
+    }
+
+    const response = await makeApiRequest(
+      `/sender/get_sender_emails`,
+      { agencyId },
+      'get'
+    )
+
+    return response
+  } catch (error) {
+    console.error('Error fetching sender emails:', error)
     throw error
   }
 }

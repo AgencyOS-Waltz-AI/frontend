@@ -153,7 +153,7 @@ export default function TemplatesOverview({ params }: any) {
         name: formData?.name || 'Test Campaign',
         description: 'This is a test email campaign',
         subject: formData?.subject,
-        senderEmail: 'no-reply@email.wz.tc',
+        senderEmail: formData?.senderEmail || 'no-reply@email.wz.tc',
         senderName: formData.senderName || 'test',
         variables: {},
         contentHtml: {
