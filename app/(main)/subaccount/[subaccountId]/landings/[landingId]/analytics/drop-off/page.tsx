@@ -12,8 +12,8 @@ import {
 } from '@/lib/services'
 
 import React from 'react'
-import DropOffRateChart from '@/components/analytics/drop-off/DropOffRateChart'
-import DropOffAnalysisPercentage from '@/components/analytics/drop-off/DropOffPercentage'
+// import DropOffRateChart from '@/components/analytics/drop-off/DropOffRateChart'
+// import DropOffAnalysisPercentage from '@/components/analytics/drop-off/DropOffPercentage'
 import { MainLoader } from '@/components/ui/loading_'
 import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
 import { EmptyLandingPage } from '@/components/ui/EmptyLandingPage'
@@ -28,8 +28,8 @@ const AnalyticsDropOffDetailPage = () => {
     dropOffByTrafficType,
     dropOffByVisitorType,
     // userBehaviourAnalysisHoverEngagement,
-    dropOffOverTime,
-    dropOffPercentage
+    // dropOffOverTime,
+    // dropOffPercentage
   } = analytics
   // const { clickStreamAnalyticData, isFetching } = analytics.clickStream
   const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
@@ -97,7 +97,7 @@ const AnalyticsDropOffDetailPage = () => {
         </div>
       ) : (
         <div className='flex flex-col gap-4 mt-4'>
-          <DropOffAnalysisPercentage
+          {/* <DropOffAnalysisPercentage
             analyticsType='dropOffPercentage'
             data={dropOffPercentage?.data}
             title='Drop Off Analysis'
@@ -119,7 +119,7 @@ const AnalyticsDropOffDetailPage = () => {
               analyticsType='dropOffOverTime'
               title='Drop Off Rate Over Time'
             />
-          </div>
+          </div> */}
           <div className='grid grid-cols-2 gap-4'>
             <TimeOnPageGraph
               analyticsType='dropOffByTrafficType'
