@@ -13,12 +13,12 @@ export default async function BuilderHeader() {
   const supabase = createClient()
   // const pathname = usePathname()
 
-//   const hiddenPaths = ['/signin', '/signup', '/forgotpassword', '/verifyemail'];
-//   console.log("pathname",pathname)
+  //   const hiddenPaths = ['/signin', '/signup', '/forgotpassword', '/verifyemail'];
+  //   console.log("pathname",pathname)
 
-//   const showHeader = hiddenPaths.some(path => pathname.includes(path));
-//   console.log("showHeader", showHeader)
-// if (showHeader) return
+  //   const showHeader = hiddenPaths.some(path => pathname.includes(path));
+  //   console.log("showHeader", showHeader)
+  // if (showHeader) return
   const {
     data: { user: authUser }
   } = await supabase.auth.getUser()
@@ -33,17 +33,17 @@ export default async function BuilderHeader() {
 
   return (
     <nav className='h-[8vh] w-full border-b border-gray-200 bg-white'>
-      <div className='sm:px-6 lg:px-8 mx-auto px-6'>
-        <div className='flex h-[64px] items-center justify-between px-6'>
-          <div className='flex items-center h-full'>
-            <Link href='/' className='flex items-center'>
-              <div className="flex items-center justify-center">
+      <div className='mx-auto h-full px-6 sm:px-6 lg:px-8'>
+        <div className='flex h-full items-center justify-between px-6'>
+          <div className='flex h-full items-center'>
+            <Link href='/' className='flex h-full items-center'>
+              <div className='flex h-full items-center'>
                 <Image
                   src={logo.src}
                   alt='Waltz AI'
                   width={108}
                   height={40}
-                  className='md:w-[150px] md:h-[40px] h-[30px] w-[108px]'
+                  className='h-[30px] w-[108px] md:h-[40px] md:w-[150px]'
                   style={{ objectFit: 'contain' }}
                   priority
                 />
