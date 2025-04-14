@@ -26,7 +26,7 @@ export const initialCRMState: CRMState = {
     ],
     timeFrom: '12:00 AM',
     timeTo: '12:00 AM',
-    isApplyFilter: false,
+    isApplyFilter: false
   },
   isIntitalDateFilter: false,
   isContatProfileDetail: {} as Lead,
@@ -44,7 +44,10 @@ export const initialCRMState: CRMState = {
   isShowingCampaignRenameModal: false,
   isShowingTemplateDeleteModal: false,
   isShowingTemplateRenameModal: false,
-  tempStoreRename: ''
+  tempStoreRename: '',
+  exportInProgress: false,
+  exportSuccess: false,
+  exportError: null
 }
 
 export function crmReducer(state: CRMState, action: CRMAction): CRMState {
@@ -303,6 +306,23 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
       return {
         ...state,
         tempStoreRename: action.payload
+      }
+    case 'SET_EXPORT_IN_PROGRESS':
+      return {
+        ...state,
+        exportInProgress: action.payload
+      }
+
+    case 'SET_EXPORT_SUCCESS':
+      return {
+        ...state,
+        exportSuccess: action.payload
+      }
+
+    case 'SET_EXPORT_ERROR':
+      return {
+        ...state,
+        exportError: action.payload
       }
 
     default:

@@ -63,6 +63,9 @@ export interface CRMState {
   isShowingTemplateRenameModal: boolean
   isIntitalDateFilter: boolean
   tempStoreRename: string
+  exportInProgress: boolean
+  exportSuccess: boolean
+  exportError: string | null
 }
 
 export interface KeywordFilter {
@@ -159,13 +162,15 @@ export type CRMAction =
         tags_list: Tag[]
       }
     }
-    | { type: 'SET_IS_SHOWING_CAMPAIGN_RENAME_MODAL'; payload: boolean }
-    | { type: 'SET_IS_SHOWING_CAMPAIGN_DELETE_MODAL'; payload: boolean }
-    | { type: 'SET_IS_SHOWING_TEMPLATE_RENAME_MODAL'; payload: boolean }
-    | { type: 'SET_IS_SHOWING_TEMPLATE_DELETE_MODAL'; payload: boolean }
-    | { type: 'SET_DATE_FILTER'; payload: boolean }
-    | { type: 'SET_TEMP_RENAME'; payload: string }
-
+  | { type: 'SET_IS_SHOWING_CAMPAIGN_RENAME_MODAL'; payload: boolean }
+  | { type: 'SET_IS_SHOWING_CAMPAIGN_DELETE_MODAL'; payload: boolean }
+  | { type: 'SET_IS_SHOWING_TEMPLATE_RENAME_MODAL'; payload: boolean }
+  | { type: 'SET_IS_SHOWING_TEMPLATE_DELETE_MODAL'; payload: boolean }
+  | { type: 'SET_DATE_FILTER'; payload: boolean }
+  | { type: 'SET_TEMP_RENAME'; payload: string }
+  | { type: 'SET_EXPORT_IN_PROGRESS'; payload: boolean }
+  | { type: 'SET_EXPORT_SUCCESS'; payload: boolean }
+  | { type: 'SET_EXPORT_ERROR'; payload: string | null }
 
 export interface CRMContextProps {
   crmState: CRMState
