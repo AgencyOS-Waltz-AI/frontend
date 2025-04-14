@@ -81,6 +81,70 @@ export default function TemplatesOverview({ params }: any) {
     setHtml(html)
     setTemplateDetail(response)
   }
+
+  // const handleRequestMoreEmails = async (formData: EmailCampaignData) => {
+  //   try {
+  //     const currentUser = await getAgencyUser()
+  //     const content =
+  //       templateDetail?.content === 'string'
+  //         ? JSON.parse(templateDetail?.content)
+  //         : templateDetail?.content
+  //     formData = {
+  //       name: formData?.name || 'Test Campaign',
+  //       description: 'This is a test email campaign',
+  //       subject: formData?.subject,
+  //       senderEmail: 'no-reply@email.wz.tc',
+  //       senderName: formData.senderName || 'test',
+  //       variables: {},
+  //       contentHtml: {
+  //         html:
+  //           content?.html && content?.css
+  //             ? exportEmailHtml(
+  //               JSON.parse(content?.html),
+  //               JSON.parse(content?.css)
+  //             )
+  //             : {}
+  //       },
+  //       scheduled: formData?.scheduled === 'send-now' ? false : true,
+  //       scheduledAt: formData.scheduledAt || new Date().toISOString(),
+  //       isSentAll: localStorage.getItem('massEmail') === 'true' ? true : false,
+  //       status: formData.scheduled !== 'send-now' ? 'IN_PROGRESS' : 'SENT',
+  //       numberOfEmailsOpened: 0,
+  //       numberOfLeadsCame: 0,
+  //       numberOfEmailsWhenSending: 0,
+  //       campaignType: 'Email',
+  //       targetAudience: {
+  //         emails: formData.send_to_emails || [],
+  //         exclude_tags:
+  //           crmState?.campaignExcludedTags
+  //             .map((tag: Tag) => tag?.id)
+  //             ?.filter(e => e) || [],
+  //         tags:
+  //           crmState?.campaignIncludedTags
+  //             .map((tag: Tag) => tag?.id)
+  //             ?.filter(e => e) || [],
+  //         exclude_emails: formData.dont_send_to_emails || []
+  //       },
+  //       sentAt: Date.now().toString(),
+  //       emailCampaignTagId: crmState?.tags_list?.[0]?.id || '',
+  //       startDate: formData.startDate || new Date().toISOString(),
+  //       trackClick: formData.trackClick || false,
+  //       trackOpen: formData.trackOpen || false,
+  //       agencyUserId: currentUser?.agencyUserId?.id,
+  //       template_id: params?.templateid
+  //     }
+
+  //     // ✅ Store formData in localStorage for future use
+  //     localStorage.setItem('savedCampaignData', JSON.stringify(formData));
+
+  //     navigate.push('/settings?tab=email_configuration')
+
+  //   } catch (error) {
+  //     console.log(error)
+  //   }
+  // }
+
+
   // console.log(localStorage.getItem('massEmail'),"massEmail")
   const handleCompaign = async (formData: EmailCampaignData) => {
     try {
@@ -340,6 +404,7 @@ export default function TemplatesOverview({ params }: any) {
         templateDetail={templateDetail}
         onSubmit={handleCompaign}
         campaignStartModal={isCampaignStartModal}
+        // handleRequestMoreEmails={handleRequestMoreEmails}
       />
       {crmState.isShowingCampaignTagModal && (
         <ModalCompaignSelectedTags

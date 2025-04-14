@@ -1,10 +1,13 @@
-import React from 'react'
+import React, { use, useEffect } from 'react'
 import { useInviteTeamForm } from '@/hooks/forms/useInviteMemberForm'
 import FormInput from '@/components/ui/Forms/FormInput'
 import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import { useParams } from 'next/navigation'
 import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
+import { provisionDomain } from '@/lib/crm-services'
+import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUserForm } from '@/lib/queries'
 
 const InviteTeamMembers: React.FC = () => {
   const router = useRouter()
@@ -27,6 +30,26 @@ const InviteTeamMembers: React.FC = () => {
   const handleSkip = () => {
     router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
   }
+
+  useEffect(() => {
+    const createProvisions = async () => {
+      try {
+
+        const agencyUser = await getAgencyUserForm()
+        // 🧩 Call your API after agencyUser creation
+        await provisionDomain({
+          agency_id: agencyUser.agencyUser?.agencyId || '',
+          agency_user_id: agencyUser.agencyUser?.id || '',
+          // subdomain: generateRandomSubdomain(),
+          // selector: 's'
+        })
+      } catch (error) {
+        console.log(error);
+        
+      }
+    }
+    createProvisions()
+  }, [])
 
   return (
     <div className='flex h-screen w-[100%]'>

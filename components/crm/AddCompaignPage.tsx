@@ -18,6 +18,10 @@ import {
   SelectTrigger,
   SelectValue
 } from '../ui/select'
+import { topUpEmailCredits } from '@/lib/email-services'
+import ModalRequestForEmailCredits from '../settings/modals/ModalRequestForEmailCredits'
+// import NotLimitExhausted from '../settings/NotLimitExhausted'
+// import LimitExhausted from './LimitExhausted'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
@@ -31,7 +35,9 @@ export function AddCompaignPage({
   onSubmit,
   edit,
   templateDetail,
-  campaignStartModal
+  campaignStartModal,
+  // handleRequestMoreEmails
+  // handleRequestMoreEmails?: (data: EmailCampaignData) => Promise<void>
 }: AddCompaignFormDataProps) {
   const {
     register,
@@ -85,6 +91,7 @@ export function AddCompaignPage({
 
   const [senderEmails, setSenderEmails] = useState<string[]>([])
   const [selectedSenderEmail, setSelectedSenderEmail] = useState<string>('')
+  const [showModal, setShowModal] = useState(false)
 
   useEffect(() => {
     const fetchSenderEmails = async () => {
@@ -109,10 +116,10 @@ export function AddCompaignPage({
 
   const [sendToEmails, setSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.emails ||
-      (getLocalStorage('selectedEmails') !== null
-        ? JSON.parse(getLocalStorage('selectedEmails')!)
-        : []) ||
-      []
+    (getLocalStorage('selectedEmails') !== null
+      ? JSON.parse(getLocalStorage('selectedEmails')!)
+      : []) ||
+    []
   )
   const [dontSendToEmails, setDontSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.exclude_emails || []
@@ -199,11 +206,22 @@ export function AddCompaignPage({
     })
   }
 
-  // const handleClick = () => {
-  //   router.push('/settings?tab=email_configuration')
-  // }
+  const getTopupDetails = async (plan: string) => {
+    try {
+      const response = await topUpEmailCredits(plan)
+      console.log(response, "response");
 
-  const handleFormSubmit = (data: EmailCampaignData) => {
+      router.push(response?.url as string);
+
+    } catch (error) {
+      console.log(error);
+
+    }
+    // getTopupDetails()
+  }
+
+
+  const handleFormSubmit = async (data: EmailCampaignData) => {
     const formData = {
       ...data,
       name: name
@@ -417,10 +435,14 @@ export function AddCompaignPage({
                 <CloudUpload size={20} />
                 <div>Upload from tags</div>
               </div>
-              {/* <LimitExhausted title='Email campaign sending' description='You’ve used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit.' buttonText='Request more emails' />
-              <NotLimitExhausted title='Emails sending limit reached' description={<>
-                You currently have <span className="font-semibold"> 18 out of 50 </span> emails available for sending. Your planned campaign exceeds this limit.</>}
+              {/* <NotLimitExhausted title='Email campaign sending' description={<>
+                You currently have <span className="font-semibold"> 18 out of 50</span> emails available for sending. Your planned campaign exceeds this limit.</>}
                 buttonText="Request more emails"
+                // handleClick={handleSubmit(data => {
+                //   setShowModal(true)
+                //   handleRequestMoreEmails?.(data);
+                // })}
+                handleClick={() => { setShowModal(true) }}
               /> */}
               <div className='my-2 flex flex-wrap gap-x-3 gap-y-3'>
                 {crmState?.campaignExcludedTags?.map((item, index) => (
@@ -447,6 +469,16 @@ export function AddCompaignPage({
                   </button>
                 ))}
               </div>
+              {/* <LimitExhausted title='Emails sending limit reached' description='You’ve used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit.' buttonText='Request more emails' 
+              // handleClick={
+              //   handleSubmit(data => {
+              //     // ✅ Submit logic
+              //     console.log("Form submitted via Request button:", data);
+
+              //     handleRequestMoreEmails?.(data);
+              //   })
+              // }
+              handleClick={() => {setShowModal(true)}} /> */}
             </div>
 
             <div className='mt-5'>
@@ -662,6 +694,9 @@ export function AddCompaignPage({
           />
         </div>
       </div>
+      {showModal &&
+        <ModalRequestForEmailCredits onClose={() => setShowModal(false)} getTopupDetails={getTopupDetails} />
+      }
     </div>
   )
 }

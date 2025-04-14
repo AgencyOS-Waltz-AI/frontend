@@ -7,6 +7,7 @@ import LimitExhausted from './LimitExhausted'
 import SendGridAuthentification from './SendGridAuthentification'
 import SubdomainAssignment from './SubdomainAssignment'
 import { getEmailCredits, EmailCredits } from '@/lib/email-services'
+import { getAgencyUserForm, getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
 
 interface EmailConfigurationProps {
   handleUpgradeClick: () => void
@@ -19,6 +20,23 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
 }) => {
   const [loading, setLoading] = useState(true)
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
+  const [status, setStatus] = useState('Pending')
+  const [subDomain, setSubDomain] = useState('')
+
+
+  useEffect(() => {
+    const getAuthDomain = async () => {
+
+      const agency = await getAgencyUserForm()
+      const response = await getAuthenticatedDomainsByAgencyId(agency.agencyUser?.agencyId || '')
+      if (response.success){
+        setStatus(response?.data?.status || '');
+        setSubDomain(response?.data?.subdomain || '');
+      }
+
+    }
+    getAuthDomain()
+  }, [])
 
   useEffect(() => {
     const fetchEmailCredits = async () => {
@@ -75,8 +93,8 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
       )}
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         <div className='col-span-1 space-y-4 md:col-span-2'>
-          <SubdomainAssignment status='Assigned' />
-          <SendGridAuthentification status='Authenticated' />
+          <SubdomainAssignment status={status} subDomain={subDomain} />
+          <SendGridAuthentification status={status} />
         </div>
         <EmailConfigurationUsage
           status={isQuotaExhausted ? 'Need More' : 'Normal'}

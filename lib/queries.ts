@@ -1560,3 +1560,25 @@ export const checkExistingLead = async (
     return null
   }
 }
+
+export async function getAuthenticatedDomainsByAgencyId(agencyId: string) {
+  try {
+    const domains = await prisma.authenticatedDomain.findFirst({
+      where: {
+        agencyId
+      }
+    })
+
+    return {
+      success: true,
+      data: domains
+    }
+  } catch (error) {
+    console.error('Error fetching authenticated domains:', error)
+    return {
+      success: false,
+      error
+    }
+  }
+}
+

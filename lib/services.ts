@@ -1627,3 +1627,44 @@ export const listAllAgencyFiles = async (
     return null
   }
 }
+
+// lib/api/provisionDomain.ts
+
+interface ProvisionDomainPayload {
+  agency_id: string
+  agency_user_id: string
+  subdomain: string
+  selector: string
+}
+
+interface ProvisionDomainResponse {
+  // Adjust based on actual response shape
+  success: boolean
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  data?: any
+  message?: string
+}
+
+export const provisionDomain = async (
+  payload: ProvisionDomainPayload
+): Promise<ProvisionDomainResponse | null> => {
+  try {
+    const response = await api.post<ProvisionDomainResponse>(
+      `/provisioning/domains`,
+      payload,
+      {
+        headers: {
+          accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+      }
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error provisioning domain:', error)
+    return null
+  }
+}
+
+
+

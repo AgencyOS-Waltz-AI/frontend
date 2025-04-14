@@ -7,7 +7,7 @@ import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': true },
   timeout: 60000
 })
 
@@ -35,22 +35,29 @@ const makeApiRequest = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   payload: any,
   method: 'get' | 'post' | 'put' | 'delete'
+  
 ) => {
+  const config = {
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  }
+
   try {
     let response
 
     switch (method) {
       case 'get':
-        response = await api.get(endpoint, { params: payload }) // Queries go in params
+        response = await api.get(endpoint, {...config, params: payload }) // Queries go in params
         break
       case 'post':
-        response = await api.post(endpoint, payload)
+        response = await api.post(endpoint, payload, config)
         break
       case 'put':
-        response = await api.put(endpoint, payload)
+        response = await api.put(endpoint, payload, config)
         break
       case 'delete':
-        response = await api.delete(endpoint, { data: payload }) // DELETE may need `data`
+        response = await api.delete(endpoint, {...config, data: payload }) // DELETE may need `data`
         break
       default:
         throw new Error(`Unsupported method: ${method}`)
@@ -754,8 +761,8 @@ export const getSenderEmails = async () => {
 export const provisionDomain = async (data: {
   agency_id: string
   agency_user_id: string
-  subdomain?: string
-  selector?: string
+  // subdomain?: string
+  // selector?: string
 }) => {
   try {
     return await makeApiRequest(
