@@ -18,7 +18,7 @@ import { Filter, Search } from 'lucide-react'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
 import { BaseRecord } from '@refinedev/core'
 import CalendarWithTime from '../DateTimePicker'
-import { saveAs } from 'file-saver'
+// import { saveAs } from 'file-saver'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
 
@@ -72,56 +72,58 @@ export const Tbody = <T extends BaseRecord>({
       sorting: [{ id: 'email', desc: true }]
     }
   })
-  const [openPopovers, setOpenPopovers] = useState<{ [key: string]: boolean }>({})  
+  const [openPopovers, setOpenPopovers] = useState<{ [key: string]: boolean }>(
+    {}
+  )
   const [searchTerms, setSearchTerms] = useState<{ [key: string]: string }>({})
   const [filteredRows, setFilteredRows] = useState<T[]>([])
-  const { crmState, crmDispatch } = useCRM()
+  const { crmState } = useCRM()
   const { dateRange } = crmState.datePicker
 
-  if (crmState.exportData) {
-    crmDispatch({
-      type: 'SET_EXPORT_DATA_STATUS',
-      payload: false
-    })
-    const headers = visibleColumns
-      .map(col => (typeof col.header === 'string' ? col.header.trim() : ''))
-      .join('  ')
+  // if (crmState.exportData) {
+  //   crmDispatch({
+  //     type: 'SET_EXPORT_DATA_STATUS',
+  //     payload: false
+  //   })
+  //   const headers = visibleColumns
+  //     .map(col => (typeof col.header === 'string' ? col.header.trim() : ''))
+  //     .join('  ')
 
-      const allRows = getRowModel().rows
-      const exportRows = selectedEmails?.length
-        ? allRows.filter(row => {
-            const email = row.getValue('userEmail') as string
-            return selectedEmails.includes(email)
-          })
-        : allRows
-      
-      const rows = exportRows.map(row =>
-      visibleColumns
-        .map(col => {
-          if ('accessorKey' in col && typeof col.accessorKey === 'string') {
-            const value = row.getValue(col.accessorKey as string)
+  //     const allRows = getRowModel().rows
+  //     const exportRows = selectedEmails?.length
+  //       ? allRows.filter(row => {
+  //           const email = row.getValue('userEmail') as string
+  //           return selectedEmails.includes(email)
+  //         })
+  //       : allRows
 
-            if (Array.isArray(value)) {
-              return value.join(' | ')
-            }
+  //     const rows = exportRows.map(row =>
+  //     visibleColumns
+  //       .map(col => {
+  //         if ('accessorKey' in col && typeof col.accessorKey === 'string') {
+  //           const value = row.getValue(col.accessorKey as string)
 
-            return typeof value === 'string' || typeof value === 'number'
-              ? value.toString().trim()
-              : ''
-          }
-          return ''
-        })
-        .join('  ')
-    )
+  //           if (Array.isArray(value)) {
+  //             return value.join(' | ')
+  //           }
 
-    const formattedData = [headers, ...rows].join('\n').replace(/^\s+/gm, '')
+  //           return typeof value === 'string' || typeof value === 'number'
+  //             ? value.toString().trim()
+  //             : ''
+  //         }
+  //         return ''
+  //       })
+  //       .join('  ')
+  //   )
 
-    const blob = new Blob([formattedData], {
-      type: 'text/plain;charset=utf-8;'
-    })
+  //   const formattedData = [headers, ...rows].join('\n').replace(/^\s+/gm, '')
 
-    saveAs(blob, 'table_data.csv')
-  }
+  //   const blob = new Blob([formattedData], {
+  //     type: 'text/plain;charset=utf-8;'
+  //   })
+
+  //   saveAs(blob, 'table_data.csv')
+  // }
 
   useEffect(() => {
     let selectedRange = ''
@@ -257,15 +259,17 @@ export const Tbody = <T extends BaseRecord>({
                             />
                           </div>
 
-                          {searchTerms[header.column.id]  && (
+                          {searchTerms[header.column.id] && (
                             <div>
                               <hr className='mb-4 w-full border-gray-200' />
                               <div className='max-h-40 space-y-2 overflow-y-auto px-4'>
-                                {(searchTerms[header.column.id]  ? filteredRows : paginatedData)
-                                  .length > 0 && (
+                                {(searchTerms[header.column.id]
+                                  ? filteredRows
+                                  : paginatedData
+                                ).length > 0 && (
                                   <div className='flex items-center space-x-2'>
                                     <Checkbox
-                                      checked={(searchTerms[header.column.id] 
+                                      checked={(searchTerms[header.column.id]
                                         ? filteredRows
                                         : paginatedData
                                       ).every(item =>
@@ -273,7 +277,7 @@ export const Tbody = <T extends BaseRecord>({
                                       )}
                                       onCheckedChange={e => {
                                         const isChecked = e as boolean
-                                        if (searchTerms[header.column.id] ) {
+                                        if (searchTerms[header.column.id]) {
                                           const emailsToToggle =
                                             filteredRows.map(
                                               item => item.userEmail
@@ -310,7 +314,7 @@ export const Tbody = <T extends BaseRecord>({
                                     <span className='text-sm'>Select All</span>
                                   </div>
                                 )}
-                                {(searchTerms[header.column.id] 
+                                {(searchTerms[header.column.id]
                                   ? filteredRows
                                   : paginatedData
                                 )?.map((item, index) => (
@@ -380,9 +384,9 @@ export const Tbody = <T extends BaseRecord>({
                           />
                         </div>
                         {isDatePickerOpen && (
-                          <div 
+                          <div
                             onMouseLeave={() => {
-                                setIsDatePickerOpen(!isDatePickerOpen)
+                              setIsDatePickerOpen(!isDatePickerOpen)
                             }}
                             className='absolute top-5 z-[100] -translate-x-[80%] transform'
                           >

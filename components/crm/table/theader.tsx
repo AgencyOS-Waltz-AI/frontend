@@ -8,6 +8,9 @@ import { ColumnDef } from '@tanstack/react-table'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
 import { CRMFilter } from '../CRMFilter'
 import { useCRM } from '@/context/crm-context/CRMContext'
+import { Loader2 } from 'lucide-react'
+
+import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 
 interface TableHeaderProps<T> {
   selectedData: T[]
@@ -35,6 +38,7 @@ export const TableHeader = <T,>({
   onBulkDelete
 }: TableHeaderProps<T>) => {
   const { crmDispatch } = useCRM()
+  const { exportLeads, isExporting } = useLeads()
 
   const data = (() => {
     try {
@@ -44,6 +48,29 @@ export const TableHeader = <T,>({
       return []
     }
   })()
+
+  const handleExportLeads = async () => {
+    try {
+      crmDispatch({
+        type: 'SET_EXPORT_DATA_STATUS',
+        payload: true
+      })
+
+      await exportLeads(data)
+
+      crmDispatch({
+        type: 'SET_EXPORT_DATA_STATUS',
+        payload: false
+      })
+    } catch (error) {
+      console.error('Error exporting leads:', error)
+
+      crmDispatch({
+        type: 'SET_EXPORT_DATA_STATUS',
+        payload: false
+      })
+    }
+  }
 
   return (
     <div>
@@ -140,20 +167,25 @@ export const TableHeader = <T,>({
             <div className='flex gap-2'>
               <Button
                 className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'
-                onClick={() =>
-                  crmDispatch({
-                    type: 'SET_EXPORT_DATA_STATUS',
-                    payload: true
-                  })
-                }
+                onClick={handleExportLeads}
+                disabled={isExporting}
               >
-                <Image
-                  src={'/images/document-download.svg'}
-                  alt='download'
-                  width={20}
-                  height={20}
-                />
-                Export Leads
+                {isExporting ? (
+                  <>
+                    <Loader2 className='h-4 w-4 animate-spin' />
+                    Exporting...
+                  </>
+                ) : (
+                  <>
+                    <Image
+                      src={'/images/document-download.svg'}
+                      alt='download'
+                      width={20}
+                      height={20}
+                    />
+                    Export Leads
+                  </>
+                )}
               </Button>
 
               <div className='group relative'>
