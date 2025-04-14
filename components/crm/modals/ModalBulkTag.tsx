@@ -199,7 +199,7 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
                 onChange={e => setEmailInput(e.target.value)}
                 onKeyDown={handleEmailKeyDown}
                 onPaste={handleEmailPaste}
-                placeholder="denis@waltz-ai"
+                placeholder="example@example.com"
                 className="flex-grow bg-white outline-none p-1 min-w-[100px]"
                 disabled={isSubmitting}
               />

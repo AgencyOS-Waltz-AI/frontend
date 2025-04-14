@@ -18,8 +18,7 @@ export function NoDataCrm({ onAddContact }: NoDataCrmProps) {
         There are no available data to show
       </h2>
       <p className='mt-2 text-gray-500'>
-        Lorem ipsum dolor sit amet consectetur diam auctor sed pellentesque orci
-        nisl leo.
+        Add your first contact to start tracking and managing your connections.
       </p>
       <div className='mt-6 flex gap-4'>
         <Button className='flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50'>
