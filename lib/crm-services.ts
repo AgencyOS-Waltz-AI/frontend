@@ -750,3 +750,21 @@ export const getSenderEmails = async () => {
     throw error
   }
 }
+
+export const provisionDomain = async (data: {
+  agency_id: string
+  agency_user_id: string
+  subdomain?: string
+  selector?: string
+}) => {
+  try {
+    return await makeApiRequest(
+      '/provisioning/domains',
+      data,
+      'post'
+    )
+  } catch (error) {
+    console.error('Error provisioning domain:', error)
+    throw error
+  }
+}

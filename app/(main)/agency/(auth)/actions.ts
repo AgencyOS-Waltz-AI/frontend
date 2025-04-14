@@ -12,6 +12,7 @@ import { createAgencyFolder, createStripeCustomer } from '@/lib/services'
 import { RoleName } from '@prisma/client'
 import { encryptEmail } from '@/utils/encryption'
 import { v4 as uuidv4 } from 'uuid'
+import { provisionDomain } from '@/lib/crm-services'
 
 interface PasswordUpdateBody {
   password: string
@@ -329,6 +330,21 @@ export async function verifySignUpOTP(email: string, token: string) {
     if (user.roleName === 'AGENCY_OWNER' && user.Agency?.id) {
       try {
         const createFolderResponse = await createAgencyFolder(user.Agency.id)
+
+        // Add domain provisioning for new agencies
+        if (user.AgencyUser && user.AgencyUser.id) {
+          try {
+            const domainResponse = await provisionDomain({
+              agency_id: user.Agency.id,
+              agency_user_id: user.AgencyUser.id
+            })
+            
+            console.log('Domain provisioning started successfully:', domainResponse)
+          } catch (domainError) {
+            console.error('Error provisioning domain:', domainError)
+            // Don't fail the signup process if domain provisioning fails
+          }
+        }
         // console.log('createFolderResponse==>', createFolderResponse)
       } catch (folderError) {
         console.error('Error creating folder:', folderError)
