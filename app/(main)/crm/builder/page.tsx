@@ -12,7 +12,7 @@ const GrapesEditor = dynamic(() => import('./[templateId]/GrapesEditor'), {
 
 export default function BuilderPage() {
   const { crmState } = useCRM()
-  const [isChatbotVisible, setIsChatbotVisible] = useState(false);  // Changed from isChatbotOpen
+  const [isChatbotVisible, setIsChatbotVisible] = useState(true);  // Changed from isChatbotOpen
 
   const [content, setContent] = useState('')
   const [isEditRequest, setIsEditRequest] = useState(false)

@@ -21,7 +21,9 @@ export const templateChatFlow: ChatFlowHandler = {
     return initialData?.user_prompt ? [
       { text: initialData.user_prompt, sender: 'user' },
       { text: initialData.appreciation, sender: 'bot' }
-    ] : [];
+    ] : [{
+      text: 'Hi, I’m Walter! I’m here to help you create your email campaign. Just let me know what kind of Email Template you’d like to generate, and I’ll get started for you!', sender: 'bot'
+    }];
   },
 
   getInitialState: initialData => {

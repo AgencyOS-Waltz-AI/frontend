@@ -141,10 +141,22 @@ export function AddCompaignPage({
   const [dontSendToEmails, setDontSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.exclude_emails || []
   )
-  const [name, setName] = useState<string>(templateDetail?.name || '')
+  const [name, setName] = useState<string>(() => {
+    try {
+        const crmState = localStorage.getItem('crmState');
+        if (crmState) {
+            const parsedState = JSON.parse(crmState);
+            return parsedState?.templateName || '';
+        }
+        return '';
+    } catch (error) {
+        console.error('Error parsing crmState from localStorage:', error);
+        return '';
+    }
+})
   const [editName, setEditName] = useState(false)
   const { crmState, crmDispatch } = useCRM()
-
+  console.log(templateDetail)
   const __html = useMemo(
     () =>
       (templateDetail?.contentHtml?.html &&
