@@ -29,6 +29,7 @@ export interface DatePickerState {
 export interface Tag {
   id: string
   name: string
+  leadsCount?: number
 }
 export interface CRMState {
   isAddingContact: boolean
