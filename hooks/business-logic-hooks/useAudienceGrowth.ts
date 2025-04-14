@@ -35,10 +35,10 @@ export const useAudienceGrowth = () => {
       const response = await getAudienceGrowth({
         agency_user_id: currentUser.agencyUserId.id,
         start_date: startDate
-          ? moment(startDate).format('YYYY-MM-DDT00:00:00')
+          ? moment(startDate).format('YYYY-MM-DDTHH:mm:ss')
           : undefined,
         end_date: endDate
-          ? moment(endDate).format('YYYY-MM-DDT00:00:00')
+          ? moment(endDate).format('YYYY-MM-DDTHH:mm:ss')
           : undefined
       })
 

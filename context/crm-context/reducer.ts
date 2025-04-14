@@ -1,3 +1,4 @@
+import { formatTimeForDatePicker } from '@/utils/formatDate'
 import { CRMState, CRMAction, KeywordFilter, Tag } from './types'
 import { Lead } from '@/hooks/business-logic-hooks/useLeads'
 
@@ -25,7 +26,7 @@ export const initialCRMState: CRMState = {
       }
     ],
     timeFrom: '12:00 AM',
-    timeTo: '12:00 AM',
+    timeTo:  formatTimeForDatePicker(new Date()),
     isApplyFilter: false
   },
   isIntitalDateFilter: false,

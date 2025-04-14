@@ -27,6 +27,14 @@ export const formatTime = (seconds: number) => {
   return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
 }
 
+export function formatTimeForDatePicker(date: Date) {
+  return date.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
 export const formateDateFromUtc = (date: Date) => {
   const utcDate = new Date(date);
 
