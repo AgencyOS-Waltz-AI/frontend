@@ -24,7 +24,8 @@ const SpeedPerformanceLayout = ({ children }: SpeedPerformanceLayoutProps) => {
     isFetchingLandingPages
   } = useFetchSpeedPerformance()
   const { loading, states, countries, cities } = useFetchLocationData(true)
-  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
+  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } =
+    useCreateLandingPage()
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
@@ -66,7 +67,7 @@ const SpeedPerformanceLayout = ({ children }: SpeedPerformanceLayoutProps) => {
         showFilterButton={true}
         isSpeedPerformanceFilter={true}
         onExportCsv={onExportButtonClick}
-        showExportButton={true}
+        showExportButton={false}
         locationData={{ loading, states, cities, countries }}
         totalLandings={totalLandings}
         isFetchingLandingPages={isFetchingLandingPages}
@@ -74,7 +75,7 @@ const SpeedPerformanceLayout = ({ children }: SpeedPerformanceLayoutProps) => {
 
       {landingPages.isFetching ? (
         <div className='my-8 w-full text-center'>
-          <MainLoader/>
+          <MainLoader />
         </div>
       ) : (
         <div className='flex w-full flex-col gap-4'>
