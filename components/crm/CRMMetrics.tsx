@@ -91,7 +91,7 @@ export function CRMMetrics({ stats }: any) {
         percentage={`${conversionRate}`}
         isPositive={true}
         bgColor='bg-[#EAF0FF]'
-        tooltipText='Incoming Leads'
+        tooltipText='Total number of contacts added during the selected period.'
       />
       <MetricCard
         title='Leads'
@@ -100,14 +100,14 @@ export function CRMMetrics({ stats }: any) {
         percentage={`${completedNotConvertedRate}`}
         isPositive={false}
         bgColor='bg-[#F5EEFF]'
-        tooltipText='Completed Leads'
+        tooltipText='Percentage of contacts marked as leads.'
       />
       <MetricCard
         title='Customers'
         value={`${conversionRate}`}
         dateRange={formattedDateRange}
         bgColor='bg-[#EEF7E8]'
-        tooltipText='Completed Leads'
+        tooltipText='Percentage of leads converted into customers.'
       />
 
       <div className='rounded-lg bg-[#FEF3E6] p-4'>

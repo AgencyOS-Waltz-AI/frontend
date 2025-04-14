@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { ChevronDown, Sparkles, Trash2, X } from 'lucide-react'
+import { ChevronDown, Trash2, X } from 'lucide-react'
 import { CRMFieldFilter } from './CRMFieldFilter'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import CalendarWithTime from './DateTimePicker'
@@ -41,13 +41,13 @@ export function CRMFilter({ title }: CrmFilterProps) {
     })
   }
 
-  const handleNavigateFromAI = () => {
-    crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: true })
-    crmDispatch({
-      type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
-      payload: true
-    })
-  }
+  // const handleNavigateFromAI = () => {
+  //   crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: true })
+  //   crmDispatch({
+  //     type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
+  //     payload: true
+  //   })
+  // }
 
   const handleRemoveAllKeyword = () => {
     crmDispatch({
@@ -77,7 +77,7 @@ export function CRMFilter({ title }: CrmFilterProps) {
   // console.log(crmState?.crm_columns_selected, 'crmState?.crm_columns_selected')
   return (
     <>
-      <div className='flex items-start justify-between pb-2 mt-6'>
+      <div className='mt-6 flex items-start justify-between pb-2'>
         <div className='flex gap-3'>
           <CRMFieldFilter
             isPopoverOpen={isFilterPopoverOpen}
@@ -214,7 +214,7 @@ export function CRMFilter({ title }: CrmFilterProps) {
           )}
         </div>
 
-        {title !== 'Campaigns' && (
+        {/* {title !== 'Campaigns' && (
           <button
             onClick={handleNavigateFromAI}
             className='flex items-center gap-2 rounded-full bg-[linear-gradient(90deg,#2E6CFF,#5A41E1,#C140D1)] px-6 py-2.5 font-medium text-white shadow-md transition hover:opacity-90 md:px-4 md:py-2 md:text-xs lg:text-lg'
@@ -222,7 +222,7 @@ export function CRMFilter({ title }: CrmFilterProps) {
             <Sparkles className='h-5 w-5' />
             Ask Walter
           </button>
-        )}
+        )} */}
       </div>
       <div className='hidden gap-3 lg:flex'>
         {crmState?.crm_columns_selected?.slice(2).map((item, index) => (
