@@ -186,13 +186,13 @@ export const Tbody = <T extends BaseRecord>({
                         }
                       >
                         <PopoverTrigger asChild>
-                          <Filter
+                          {/* <Filter
                             className={`h-4 w-4 cursor-pointer ${
                               openPopovers[header.column.id]
                                 ? 'fill-blue-500 text-blue-500'
                                 : 'text-gray-500 hover:text-black'
                             }`}
-                          />
+                          /> */}
                         </PopoverTrigger>
                         <PopoverContent
                           align='end'
