@@ -3,6 +3,7 @@ import Title from '@/components/ui/Title'
 import LandingCard from './LandingCard'
 import { v4 as uuid } from 'uuid'
 import Button from '@/components/ui/Button'
+import Image from 'next/image'
 import { Loader, Plus } from 'lucide-react'
 import React, { useEffect, useMemo, useState } from 'react'
 import ModalDeletelanding from './modals/ModalDeleteLanding'
@@ -243,21 +244,27 @@ export default function LandingList({
   }
   if (landings?.length <= 0)
     return (
-      <div className='flex min-h-[50vh] w-full items-center justify-center'>
-        <div className='text-center'>
-          <Title
-            tag='h1'
-            text='Create Web Pages'
-            className='my-5 text-2xl font-semibold text-[#010101]'
-          />
-          <p className='max-w-[450px] text-[16px] text-[#646363]'>
-            No Web Pages
-          </p>
+      <div className='mt-11 flex flex-col items-center justify-center'>
+        <Image
+          src='https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//Empty.svg'
+          alt='No data available'
+          width={192}
+          height={192}
+        />
+        <Title
+          tag='h2'
+          text='You haven&apos;t created any web pages yet.'
+          className='mt-6 text-2xl leading-[32px] font-semibold text-[#010101] text-center'
+        />
+        <p className='mt-3 text-base text-gray-500 text-center'>
+          Start by creating your first one - it&apos;s quick and easy.
+        </p>
+        <div className='mt-6'>
           <Button
             onClick={handleOpenModal}
             variant={'cta'}
             size={'cta'}
-            className='mx-auto my-6 flex items-center gap-2 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+            className='flex items-center gap-2 bg-[#2E6CFF] text-white text-base duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
           >
             <Plus />
             Add First Web Page
@@ -270,6 +277,34 @@ export default function LandingList({
           />
         )}
       </div>
+
+      // <div className='flex min-h-[50vh] w-full items-center justify-center'>
+      //   <div className='text-center'>
+      //     <Title
+      //       tag='h1'
+      //       text='Create Web Pages'
+      //       className='my-5 text-2xl font-semibold text-[#010101]'
+      //     />
+      //     <p className='max-w-[450px] text-[16px] text-[#646363]'>
+      //       No Web Pages
+      //     </p>
+      //     <Button
+      //       onClick={handleOpenModal}
+      //       variant={'cta'}
+      //       size={'cta'}
+      //       className='mx-auto my-6 flex items-center gap-2 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+      //     >
+      //       <Plus />
+      //       Add First Web Page
+      //     </Button>
+      //   </div>
+      //   {isCreateModalOpen && (
+      //     <ModalCreateLanding
+      //       handleSubmit={(name: string) => handleCreateLandingPage(name)}
+      //       onClose={handleCreateModalClose}
+      //     />
+      //   )}
+      // </div>
     )
 
   const landingsToDisplay = searchQuery.length >= 1 ? searchedList : landings

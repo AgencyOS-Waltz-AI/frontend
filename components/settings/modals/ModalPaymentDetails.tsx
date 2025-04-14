@@ -103,7 +103,7 @@ const ModalPaymentDetails = ({ onClose }: ModalPaymentDetailsProps) => {
     <Modal onClose={onClose} title='Enter Payment Details'>
       <form onSubmit={handleSubmit}>
         <FormInput
-          placeholder='johndoe@gmail.com'
+          placeholder='example@example.com'
           label='Email'
           type='email'
           {...register('email')}

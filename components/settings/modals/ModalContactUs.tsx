@@ -73,7 +73,7 @@ const ModalContactUs = ({ planName, onClose }: IModalContactUs) => { //NEXT_PUBL
         >
           <FormInput
             // placeholder={'johndoe@waltz-ai.com'} ///Change to  wz.tc
-            placeholder={'johndoe@wz.tc'}
+            placeholder={'example@wz.tc'}
             label={'Email'}
             icon={Mail}
             type={'email'}
