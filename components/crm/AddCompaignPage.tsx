@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { exportEmailHtml, getLocalStorage } from '@/utils/utils'
 import { EmailCampaignData } from '@/utils/interfaces'
-import { getSenderEmails } from '@/lib/crm-services'
+import { getSenderEmails, getEmailCredits } from '@/lib/crm-services'
 import {
   Select,
   SelectContent,
@@ -20,8 +20,8 @@ import {
 } from '../ui/select'
 import { topUpEmailCredits } from '@/lib/email-services'
 import ModalRequestForEmailCredits from '../settings/modals/ModalRequestForEmailCredits'
-// import NotLimitExhausted from '../settings/NotLimitExhausted'
-// import LimitExhausted from './LimitExhausted'
+import NotLimitExhausted from '../settings/NotLimitExhausted'
+import LimitExhausted from './LimitExhausted'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
@@ -29,6 +29,23 @@ interface AddCompaignFormDataProps {
   templateDetail?: any
   edit?: boolean
   campaignStartModal?: boolean
+}
+
+interface Tag {
+  id: string
+  name: string
+  leadsCount?: number
+}
+
+interface EmailCredits {
+  emailQuota: number
+  emailUsed: number
+  emailRemaining: number
+  senderQuota: number
+  senderUsed: number
+  senderRemaining: number
+  resetDate: string | null
+  plan: string
 }
 
 export function AddCompaignPage({
@@ -220,6 +237,9 @@ export function AddCompaignPage({
     // getTopupDetails()
   }
 
+  const handleRequestMoreEmails = () => {
+    router.push('/settings?tab=email_configuration')
+  }
 
   const handleFormSubmit = async (data: EmailCampaignData) => {
     const formData = {
@@ -231,6 +251,55 @@ export function AddCompaignPage({
 
   useEffect(() => {
     trigger('scheduled')
+  }, [])
+
+  const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)  
+  // Calculate total emails to be sent
+  const totalEmailsToSend = useMemo(() => {
+    const totalFromEmails = sendToEmails.length
+    // Calculate total from tags using leadsCount
+    const totalFromTags = crmState?.campaignIncludedTags?.reduce((acc, tag) => {
+      return acc + (tag.leadsCount || 0) // Use leadsCount if available, otherwise assume 0
+    }, 0) || 0
+    
+    // Calculate excluded emails
+    const excludedEmails = dontSendToEmails.length
+    
+    // Calculate total, ensuring it doesn't go negative
+    const total = Math.max(0, totalFromEmails + totalFromTags - excludedEmails)
+    
+    return total
+  }, [sendToEmails, crmState?.campaignIncludedTags, dontSendToEmails])
+
+  // Check if form should be disabled
+  const isFormDisabled = useMemo(() => {
+    // Check if there are excluded emails
+    const hasExcludedEmails = dontSendToEmails.length > 0
+    
+    // Check if email limit conditions are met
+    let hasLimitExhausted = false
+    let hasNotLimitExhausted = false
+    
+    if (emailCredits) {
+      hasLimitExhausted = emailCredits.emailRemaining <= 0
+      hasNotLimitExhausted = totalEmailsToSend > emailCredits.emailRemaining
+    }
+    
+    return hasExcludedEmails || hasLimitExhausted || hasNotLimitExhausted
+  }, [dontSendToEmails, emailCredits, totalEmailsToSend])
+
+  // Fetch email credits
+  useEffect(() => {
+    const fetchEmailCredits = async () => {
+      try {
+        const data = await getEmailCredits()
+        setEmailCredits(data)
+      } catch (error) {
+        console.error('Error fetching email credits:', error)
+      }
+    }
+
+    fetchEmailCredits()
   }, [])
 
   return (
@@ -435,15 +504,30 @@ export function AddCompaignPage({
                 <CloudUpload size={20} />
                 <div>Upload from tags</div>
               </div>
-              {/* <NotLimitExhausted title='Email campaign sending' description={<>
-                You currently have <span className="font-semibold"> 18 out of 50</span> emails available for sending. Your planned campaign exceeds this limit.</>}
+              {/* Show LimitExhausted or NotLimitExhausted based on credits */}
+              {emailCredits && (
+                <>
+                  {emailCredits.emailRemaining <= 0 ? (
+                    <LimitExhausted 
+                      title="Email campaign sending" 
+                      description="You have used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit." 
+                      buttonText="Request more emails"
+                      handleClick={handleRequestMoreEmails}
+                    />
+                  ) : totalEmailsToSend > emailCredits.emailRemaining ? (
+                    <NotLimitExhausted 
+                      title="Emails sending limit reached" 
+                      description={
+                        <>
+                          You currently have <span className="font-semibold">{emailCredits.emailRemaining} out of {emailCredits.emailQuota}</span> emails available for sending. Your planned campaign exceeds this limit.
+                        </>
+                      }
                 buttonText="Request more emails"
-                // handleClick={handleSubmit(data => {
-                //   setShowModal(true)
-                //   handleRequestMoreEmails?.(data);
-                // })}
-                handleClick={() => { setShowModal(true) }}
-              /> */}
+                      handleClick={handleRequestMoreEmails}
+              />
+                  ) : null}
+                </>
+              )}
               <div className='my-2 flex flex-wrap gap-x-3 gap-y-3'>
                 {crmState?.campaignExcludedTags?.map((item, index) => (
                   <button
@@ -672,7 +756,12 @@ export function AddCompaignPage({
           <div className='flex justify-start gap-3 pt-4'>
             <Button
               type='submit'
-              className='flex min-w-40 items-center justify-center rounded-[48px] bg-[#2E6CFF] px-4 py-2.5 text-[15px] font-medium text-white hover:bg-[#2E6CFF]/90'
+              disabled={isFormDisabled}
+              className={`flex min-w-40 items-center justify-center rounded-[48px] px-4 py-2.5 text-[15px] font-medium text-white ${
+                isFormDisabled
+                  ? 'bg-gray-400 cursor-not-allowed'
+                  : 'bg-[#2E6CFF] hover:bg-[#2E6CFF]/90'
+              }`}
             >
               {!campaignStartModal ? (
                 edit ? (

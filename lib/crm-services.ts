@@ -775,3 +775,23 @@ export const provisionDomain = async (data: {
     throw error
   }
 }
+
+export const getEmailCredits = async () => {
+  try {
+    const currentUser = await getAgencyUser()
+    const agencyId = currentUser?.agencyUserId?.agencyId
+
+    if (!agencyId) {
+      throw new Error('Agency ID not found for the current user')
+    }
+
+    return await makeApiRequest(
+      '/api/email-credits',
+      { agencyId },
+      'get'
+    )
+  } catch (error) {
+    console.error('Error fetching email credits:', error)
+    throw error
+  }
+}
