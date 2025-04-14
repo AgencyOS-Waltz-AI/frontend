@@ -2,7 +2,17 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import Image from 'next/image'
-import { Figtree, Inter } from 'next/font/google'
+import {
+  Figtree,
+  Inter,
+  Roboto,
+  Lato,
+  Open_Sans,
+  Poppins,
+  Montserrat,
+  Playfair_Display,
+  Raleway
+} from 'next/font/google'
 import * as fabric from 'fabric'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useImageAssets } from '@/hooks/business-logic-hooks/useImageAssets'
@@ -11,6 +21,13 @@ import { Loader } from 'lucide-react'
 
 const figtree = Figtree({ subsets: ['latin'] })
 const inter = Inter({ subsets: ['latin'] })
+const roboto = Roboto({ weight: ['400', '700'], subsets: ['latin'] })
+const lato = Lato({ weight: ['400', '700'], subsets: ['latin'] })
+const openSans = Open_Sans({ subsets: ['latin'] })
+const poppins = Poppins({ weight: ['400', '500', '600'], subsets: ['latin'] })
+const montserrat = Montserrat({ subsets: ['latin'] })
+const playfairDisplay = Playfair_Display({ subsets: ['latin'] })
+const raleway = Raleway({ subsets: ['latin'] })
 
 interface TextObjectData {
   text: string
@@ -124,30 +141,36 @@ const ImageEditor = () => {
   }
 
   // When setting activeObject, use type assertion
+  const [activeListStyle, setActiveListStyle] = useState('bullet') // Or 'number' by default
+
   const setListStyle = (style: 'bullet' | 'number') => {
     if (!canvas) return
     const activeObj = canvas.getActiveObject() as CustomIText
     if (!activeObj || !activeObj.isType('i-text')) return
 
-    const text = activeObj.text
-    const lines = text.split('\n')
+    const isActive = activeObj.listStyle === style
 
-    if (style === 'bullet') {
-      const bulletLines = lines.map(
-        line => `• ${line.replace(/^\d+\.\s|•\s/, '')}`
-      )
-      activeObj.set({
-        text: bulletLines.join('\n'),
-        listStyle: style
-      })
+    if (isActive) {
+      // Toggle off
+      const lines = activeObj.text.split('\n')
+      const cleanedLines = lines.map(line => line.replace(/^\d+\.\s|•\s/, ''))
+      activeObj.set({ text: cleanedLines.join('\n'), listStyle: undefined })
+      setActiveListStyle('')
     } else {
-      const numberedLines = lines.map(
-        (line, i) => `${i + 1}. ${line.replace(/^\d+\.\s|•\s/, '')}`
-      )
-      activeObj.set({
-        text: numberedLines.join('\n'),
-        listStyle: style
-      })
+      // Apply style
+      const lines = activeObj.text.split('\n')
+      if (style === 'bullet') {
+        const bulletLines = lines.map(
+          line => `• ${line.replace(/^\d+\.\s|•\s/, '')}`
+        )
+        activeObj.set({ text: bulletLines.join('\n'), listStyle: 'bullet' })
+      } else {
+        const numberedLines = lines.map(
+          (line, i) => `${i + 1}. ${line.replace(/^\d+\.\s|•\s/, '')}`
+        )
+        activeObj.set({ text: numberedLines.join('\n'), listStyle: 'number' })
+      }
+      setActiveListStyle(style)
     }
 
     canvas.renderAll()
@@ -885,27 +908,73 @@ const ImageEditor = () => {
     const activeObject = canvas.getActiveObject()
     if (activeObject && activeObject.type === 'i-text') {
       ;(activeObject as fabric.IText).set('fontFamily', font)
+      switch (font) {
+        case 'Roboto':
+          activeObject.set('fontFamily', roboto.style.fontFamily)
+          break
+        case 'Lato':
+          activeObject.set('fontFamily', lato.style.fontFamily)
+          break
+        case 'Open Sans':
+          activeObject.set('fontFamily', openSans.style.fontFamily)
+          break
+        case 'Poppins':
+          activeObject.set('fontFamily', poppins.style.fontFamily)
+          break
+        case 'Montserrat':
+          activeObject.set('fontFamily', montserrat.style.fontFamily)
+          break
+        case 'Playfair Display':
+          activeObject.set('fontFamily', playfairDisplay.style.fontFamily)
+          break
+        case 'Raleway':
+          activeObject.set('fontFamily', raleway.style.fontFamily)
+          break
+      }
       canvas.renderAll()
     }
   }
 
+  const [fontSize, setFontSize] = useState(40)
+
+  useEffect(() => {
+    if (activeObject && activeObject.type === 'i-text') {
+      setFontSize(activeObject.fontSize || 40)
+    }
+  }, [activeObject])
+
   const handleFontSize = (size: number) => {
     if (!canvas) return
-    const activeObject = canvas.getActiveObject()
-    if (activeObject && activeObject.type === 'i-text') {
-      ;(activeObject as fabric.IText).set('fontSize', size)
+    const obj = canvas.getActiveObject()
+    if (obj && obj.type === 'i-text') {
+      ;(obj as fabric.IText).set('fontSize', size)
       canvas.renderAll()
+      setFontSize(size) // 👈 Update local state
     }
   }
+
+  const [lineHeight, setLineHeight] = useState(1)
+  useEffect(() => {
+    if (activeObject && activeObject.type === 'i-text') {
+      setLineHeight(activeObject.lineHeight || 1)
+    }
+  }, [activeObject])
 
   const handleLineHeight = (height: number) => {
     if (!canvas) return
     const activeObject = canvas.getActiveObject()
     if (activeObject && activeObject.type === 'i-text') {
-      ;(activeObject as fabric.IText).set('lineHeight', height)
+      activeObject.set('lineHeight', height)
       canvas.renderAll()
     }
   }
+
+  const [charSpacing, setCharSpacing] = useState(32)
+  useEffect(() => {
+    if (activeObject && activeObject.type === 'i-text') {
+      setCharSpacing(activeObject.charSpacing || 32)
+    }
+  }, [activeObject])
 
   const handleCharSpacing = (spacing: number) => {
     if (!canvas) return
@@ -915,6 +984,14 @@ const ImageEditor = () => {
       canvas.renderAll()
     }
   }
+
+  const [textStyles, setTextStyles] = useState({
+    bold: false,
+    italic: false,
+    underline: false,
+    strikethrough: false,
+    case: false
+  })
 
   const toggleTextStyle = (
     style: 'bold' | 'italic' | 'underline' | 'strikethrough' | 'case'
@@ -950,9 +1027,41 @@ const ImageEditor = () => {
           })
           break
       }
+
+      // Update state based on new values
+      setTextStyles({
+        bold: text.fontWeight === 'bold',
+        italic: text.fontStyle === 'italic',
+        underline: !!text.underline,
+        strikethrough: !!text.linethrough,
+        case: !!customText.isUppercase
+      })
+
       canvas.renderAll()
     }
   }
+
+  const [textAlign, setTextAlignState] = useState<'left' | 'center' | 'right'>(
+    'left'
+  )
+  useEffect(() => {
+    if (!canvas) return
+
+    const updateTextAlign = () => {
+      const activeObj = canvas.getActiveObject() as fabric.IText
+      if (activeObj && activeObj.isType('i-text')) {
+        setTextAlignState(activeObj.textAlign as 'left' | 'center' | 'right')
+      }
+    }
+
+    canvas.on('selection:created', updateTextAlign)
+    canvas.on('selection:updated', updateTextAlign)
+
+    return () => {
+      canvas.off('selection:created', updateTextAlign)
+      canvas.off('selection:updated', updateTextAlign)
+    }
+  }, [canvas])
 
   const setTextAlign = (align: 'left' | 'center' | 'right') => {
     if (!canvas) return
@@ -960,6 +1069,7 @@ const ImageEditor = () => {
     if (activeObj && activeObj.isType('i-text')) {
       activeObj.set('textAlign', align)
       canvas.renderAll()
+      setTextAlignState(align) // <== add this
     }
   }
 
@@ -1990,10 +2100,11 @@ const ImageEditor = () => {
                 </div>
                 <div className='px-3'>
                   <h3 className='text-base font-semibold text-black'>
-                    Add & Edit Text 
+                    Add & Edit Text
                   </h3>
                   <p className='text-sm text-gray-500'>
-                    Easily place text on your image and tweak it however you like.
+                    Easily place text on your image and tweak it however you
+                    like.
                   </p>
                 </div>
               </div>
@@ -2009,6 +2120,18 @@ const ImageEditor = () => {
                 <option value='Inter'>Inter</option>
                 <option value='Arial'>Arial</option>
                 <option value='Times New Roman'>Times New Roman</option>
+                <option value='Courier New'>Courier New</option>
+                <option value='Georgia'>Georgia</option>
+                <option value='Comic Sans MS'>Comic Sans MS</option>
+                <option value='Trebuchet MS'>Trebuchet MS</option>
+                <option value='Verdana'>Verdana</option>
+                <option value='Roboto'>Roboto</option>
+                <option value='Lato'>Lato</option>
+                <option value='Open Sans'>Open Sans</option>
+                <option value='Poppins'>Poppins</option>
+                <option value='Montserrat'>Montserrat</option>
+                <option value='Playfair Display'>Playfair Display</option>
+                <option value='Raleway'>Raleway</option>
               </select>
             </div>
 
@@ -2018,25 +2141,19 @@ const ImageEditor = () => {
               <div className='flex h-[40px] items-center gap-1 rounded-lg border border-gray-200 px-2'>
                 <button
                   className='text-gray-400 hover:text-gray-600'
-                  onClick={() =>
-                    handleFontSize(
-                      Math.max(1, (activeObject?.fontSize || 40) - 1)
-                    )
-                  }
+                  onClick={() => handleFontSize(Math.max(10, fontSize - 1))} // Minimum font size is 10
                 >
                   −
                 </button>
                 <input
                   type='number'
-                  value={activeObject?.fontSize || 40}
-                  className='w-12 text-center focus:outline-none'
-                  onChange={e => handleFontSize(Number(e.target.value))}
+                  value={fontSize}
+                  className='w-12 text-center focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+                  readOnly
                 />
                 <button
                   className='text-gray-400 hover:text-gray-600'
-                  onClick={() =>
-                    handleFontSize((activeObject?.fontSize || 40) + 1)
-                  }
+                  onClick={() => handleFontSize(Math.min(100, fontSize + 1))} // Maximum font size is 100
                 >
                   +
                 </button>
@@ -2047,21 +2164,31 @@ const ImageEditor = () => {
                 <span className='text-[#363538]'>↕</span>
                 <input
                   type='number'
-                  value={activeObject?.lineHeight || 0.5}
+                  value={lineHeight}
                   step='0.1'
                   className='w-14 text-center focus:outline-none'
-                  onChange={e => handleLineHeight(Number(e.target.value))}
+                  onChange={e => {
+                    const newHeight = Number(e.target.value)
+                    setLineHeight(newHeight)
+                    handleLineHeight(newHeight)
+                  }}
                 />
               </div>
 
+              {/* Letter Spacing */}
               {/* Letter Spacing */}
               <div className='flex h-[40px] items-center gap-1 rounded-lg border border-gray-200 px-2'>
                 <span className='text-[#363538]'>↔</span>
                 <input
                   type='number'
-                  value={activeObject?.charSpacing || 32}
+                  value={charSpacing}
+                  step={1}
                   className='w-14 text-center focus:outline-none'
-                  onChange={e => handleCharSpacing(Number(e.target.value))}
+                  onChange={e => {
+                    const newSpacing = Number(e.target.value)
+                    setCharSpacing(newSpacing)
+                    handleCharSpacing(newSpacing)
+                  }}
                 />
               </div>
             </div>
@@ -2202,6 +2329,7 @@ const ImageEditor = () => {
                 </svg>
               </button>
             </div>
+
             {/* Text Alignment and List Controls */}
             <div className='mb-2 flex h-[40px] w-[294px] gap-2'>
               {/* Text Alignment */}
@@ -2304,9 +2432,7 @@ const ImageEditor = () => {
               <div className='flex flex-1 items-center justify-between gap-0 rounded-lg border border-gray-200'>
                 <button
                   onClick={() => setListStyle('number')}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg ${
-                    activeObject?.listStyle === 'number' ? 'bg-[#EAF0FF]' : ''
-                  }`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg ${activeObject?.listStyle === 'number' ? 'bg-[#EAF0FF]' : ''}`}
                 >
                   <svg
                     width='18'
@@ -2344,9 +2470,7 @@ const ImageEditor = () => {
                 </button>
                 <button
                   onClick={() => setListStyle('bullet')}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg ${
-                    activeObject?.listStyle === 'bullet' ? 'bg-[#EAF0FF]' : ''
-                  }`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg ${activeObject?.listStyle === 'bullet' ? 'bg-[#EAF0FF]' : ''}`}
                 >
                   <svg
                     width='21'
