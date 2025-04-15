@@ -540,7 +540,9 @@ export default (editor: any) => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   editor.on('component:selected', (component: any) => {
     const tagName = component.get('tagName')
-    if (tagName === 'section') {
+    const parent = component.parent()
+    const parentTagName = parent ? parent.get('tagName') : null
+    if (tagName === 'section' || tagName === 'header' || parentTagName === 'section') {
       const toolbar = component.get('toolbar') || []
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if (!toolbar.some((item: any) => item.command === 'section-edit')) {
@@ -548,7 +550,7 @@ export default (editor: any) => {
           ...toolbar,
           {
             command: 'section-edit',
-            label: '✏️',
+            label: 'AI+',
             tooltip: 'Edit with AI'
           }
         ])
