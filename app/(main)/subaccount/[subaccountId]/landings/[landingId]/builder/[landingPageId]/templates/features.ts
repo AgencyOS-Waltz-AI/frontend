@@ -16,7 +16,7 @@ export const simpleTemplate = {
     <!-- Logo -->
     <div class="pr-8 w-[200px]">
     <a href="/" class="flex items-center gap-2" aria-label="Home">
-      <img src="./Logo.svg" alt="Waltz AI Logo" class="h-8 w-auto template-image">
+      <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessLight-logo.svg" alt="Waltz AI Logo" class="h-8 w-auto template-image">
     </a>
       </div>
 
@@ -143,7 +143,7 @@ export const simpleTemplate = {
     
     <div class="w-full lg:w-1/2">
       <div class="bg-gray-100 rounded-2xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.12)] h-[480px]">
-        <img src="hero-image.svg" alt="Hiring Platform" class="w-full h-auto template-image template-img-noremove" data-gjs-type="template-img-noremove">
+        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessHeroLight.svg" alt="Hiring Platform" class="w-full h-auto template-image template-img-noremove" data-gjs-type="template-img-noremove">
       </div>
     </div>
 
@@ -169,7 +169,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-1xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
        <div class="text-[#F97316]">
-    <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessFeature1Light.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
   </div>
       </div>
 
@@ -177,7 +177,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessFeature2Light.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
         </div>
       </div>
 
@@ -185,7 +185,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessFeature3Light.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
          </div>
       </div>
 
@@ -193,7 +193,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessFeature4Light.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
          </div>
       </div>
 
@@ -201,7 +201,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessFeature5Light.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
          </div>
       </div>
 
@@ -209,7 +209,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessFeature6Light.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
          </div>
       </div>
 
@@ -217,7 +217,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessFeature7Light.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
          </div>
       </div>
 
@@ -225,7 +225,7 @@ export const simpleTemplate = {
       <div class="bg-white p-8 rounded-2xl shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-2px_rgba(0,0,0,0.05)]">
         <h3 class="text-2xl font-semibold text-[#1F2937] mb-8">Headline</h3>
         <div class="text-[#F97316]">
-         <img src="/images/01.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
+         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessFeature8Light.svg" alt="Feature Icon" class="w-6 h-6 template-image" aria-hidden="true" /> <!-- Added image -->
          </div>
       </div>
     </div>
@@ -253,21 +253,21 @@ export const simpleTemplate = {
     
     <!-- Desktop Layout (visible only on large screens) -->
     <img 
-      src="/images/Container.svg" 
+      src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessCompaniesDesktopLight.svg" 
       alt="Company Logos Desktop" 
       class="hidden lg:block max-w-4xl mx-auto mb-8 template-image"
     />
 
     <!-- Tablet Layout (visible only on medium screens) -->
     <img 
-      src="/images/Container1.svg" 
+      src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessCompaniesTabletLight.svg" 
       alt="Company Logos Tablet" 
       class="hidden md:block lg:hidden max-w-2xl mx-auto mb-8 template-image"
     />
 
     <!-- Mobile Layout (visible only on small screens) -->
     <img 
-      src="/images/ContainerMobile.svg" 
+      src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessCompaniesMobiletLight.svg" 
       alt="Company Logos Mobile" 
       class="block md:hidden w-full max-w-[320px] mx-auto mb-8 template-image"
     />
@@ -299,7 +299,7 @@ export const simpleTemplate = {
 
   <!-- CTA Image -->
   <div class="cta-image bg-orange-600 p-16 flex-1 min-w-[300px] flex items-center justify-center">
-    <img src="phone-outline.svg" alt="Mobile App" class="cta-phone max-w-full h-auto template-image template-img-noremove" data-gjs-type="template-img-noremove">
+    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessCTALight.svg" alt="Mobile App" class="cta-phone max-w-full h-auto template-image template-img-noremove" data-gjs-type="template-img-noremove">
   </div>
 </section>
 
@@ -339,7 +339,7 @@ export const simpleTemplate = {
       </blockquote>
 
       <div class="testimonial-author flex flex-col items-center justify-center gap-4">
-        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//servicenow_businesslight.svg" alt="ServiceNow" class="h-8 template-image" data-gjs-type="template-img-noremove">
+        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessServicenowLight.svg" alt="ServiceNow" class="h-8 template-image" data-gjs-type="template-img-noremove">
         <div class="flex items-center gap-2 text-xs sm:text-sm md:text-base">
           <span class="font-semibold text-gray-900">Floyd Miles</span>
           <span class="text-gray-600">Vice President, GoPro</span>
