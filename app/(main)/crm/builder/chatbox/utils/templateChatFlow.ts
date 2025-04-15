@@ -86,6 +86,7 @@ export const templateChatFlow: ChatFlowHandler = {
       }
 
       // If no more questions, generate template
+      newState.userPrompt = analyzedData.user_prompt
       newState.conversationComplete = true;
       const template = await generateContentForTemplate({
         prompt: newState.userPrompt,
