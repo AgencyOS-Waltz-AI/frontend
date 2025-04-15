@@ -59,6 +59,15 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         </div>
       )} */}
 
+      <style>
+        {`
+          .gjs-toolbar-items {
+        display: flex;
+        align-items: center;
+      }
+        `}
+      </style>
+
       <GrapesEditor
         landingDomain={landingPageDetails.Landing.domain || ''}
         siteName={landingPageDetails.name}

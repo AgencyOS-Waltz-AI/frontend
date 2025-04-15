@@ -49,6 +49,14 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
   };
 
   editor.on('component:selected', (component: GrapesJSComponent) => {
+
+    const tagName = component.get('tagName')
+    const parent = component.parent()
+    const parentTagName = parent ? parent.get('tagName') : null
+    if(tagName === 'section' || tagName === 'header' || parentTagName === 'section'){
+      return;
+    }
+
     const defaultToolbar = component.get('toolbar') || [];
     const hasAiButton = defaultToolbar.some((item: { id: string }) => item.id === 'ai-edit');
     

@@ -283,7 +283,9 @@ export const defaultChatFlow: ChatFlowHandler = {
       else if (response.next_question) {
         newState.currentQuestion = response.next_question
         newState.currentChoices = response.choices || null
-        await sendMessage(response.next_question)
+        await sendMessage(response.next_question, {
+          choices: response.choices // Pass the choices to the message
+        })
       }
       
       return { newState }

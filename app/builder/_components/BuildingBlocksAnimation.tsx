@@ -57,7 +57,7 @@ const BuildingBlocksAnimation = () => {
     cleanupAnimation();
     
     // Calculate responsive dimensions based on viewport width
-    const containerWidth = window.innerWidth * 0.7; // 70vw
+    const containerWidth = window.innerWidth * 0.5; // 70vw
     const margin = containerWidth * 0.05; // 5% margin
     const usableWidth = containerWidth - (margin * 2); // Width minus margins
     
@@ -247,8 +247,8 @@ const BuildingBlocksAnimation = () => {
   return (
     <div 
       ref={containerRef} 
-      className="absolute inset-0 overflow-hidden z-40 mx-auto" 
-      style={{ width: '70vw', height: '100%', left: '50%', transform: 'translateX(-50%)' }}
+      className="absolute inset-0 overflow-hidden z-40" 
+      style={{ width: '80vw', height: '100%', left: '10%', transform: 'none' }}
     />
   );
 };
