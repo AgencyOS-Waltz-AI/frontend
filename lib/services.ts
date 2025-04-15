@@ -1633,8 +1633,8 @@ export const listAllAgencyFiles = async (
 interface ProvisionDomainPayload {
   agency_id: string
   agency_user_id: string
-  subdomain: string
-  selector: string
+  subdomain?: string
+  selector?: string
 }
 
 interface ProvisionDomainResponse {

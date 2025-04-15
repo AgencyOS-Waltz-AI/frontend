@@ -8,11 +8,14 @@ import prisma from '@/prisma/prisma-client'
 import { Provider } from '@supabase/supabase-js'
 import { DEFAULT_AGENCY_ID, DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
 import { v4 } from 'uuid'
-import { createAgencyFolder, createStripeCustomer } from '@/lib/services'
+import { 
+  createAgencyFolder, 
+  createStripeCustomer, 
+  // provisionDomain 
+} from '@/lib/services'
 import { RoleName } from '@prisma/client'
 import { encryptEmail } from '@/utils/encryption'
 import { v4 as uuidv4 } from 'uuid'
-import { provisionDomain } from '@/lib/crm-services'
 
 interface PasswordUpdateBody {
   password: string
@@ -271,6 +274,7 @@ export async function checkEmail(formData: FormData) {
 
 export async function verifySignUpOTP(email: string, token: string) {
   const supabase = createClient()
+
   try {
     // console.log('Verifying OTP for email:', email)
 
@@ -284,7 +288,7 @@ export async function verifySignUpOTP(email: string, token: string) {
       console.error('OTP Verification Error:', result.error.message)
       return { success: false, error: result.error.message }
     }
-
+  
     // Correctly accessing the session from the data object
     if (!result.data.session) {
       console.error('No session returned after OTP verification')
@@ -301,7 +305,7 @@ export async function verifySignUpOTP(email: string, token: string) {
       access_token: result.data.session.access_token,
       refresh_token: result.data.session.refresh_token
     })
-
+  
     if (sessionError) {
       return { success: false, error: sessionError.message }
     }
@@ -335,20 +339,21 @@ export async function verifySignUpOTP(email: string, token: string) {
       try {
         const createFolderResponse = await createAgencyFolder(user.Agency.id)
 
-        // Add domain provisioning for new agencies
-        if (user.AgencyUser && user.AgencyUser.id) {
-          try {
-            const domainResponse = await provisionDomain({
-              agency_id: user.Agency.id,
-              agency_user_id: user.AgencyUser.id
-            })
-            
-            console.log('Domain provisioning started successfully:', domainResponse)
-          } catch (domainError) {
-            console.error('Error provisioning domain:', domainError)
-            // Don't fail the signup process if domain provisioning fails
-          }
-        }
+        // uncomment when need to allow user wihout payment
+        // // Add domain provisioning for new agencies
+        // if (user.AgencyUser && user.AgencyUser.id) {
+        //   try {
+        //     const domainResponse = await provisionDomain({
+        //       agency_id: user.Agency.id,
+        //       agency_user_id: user.userId
+        //     })
+
+        //     console.log('Domain provisioning started successfully:', domainResponse)
+        //   } catch (domainError) {
+        //     console.error('Error provisioning domain:', domainError)
+        //     // Don't fail the signup process if domain provisioning fails
+        //   }
+        // }
         // console.log('createFolderResponse==>', createFolderResponse)
       } catch (folderError) {
         console.error('Error creating folder:', folderError)

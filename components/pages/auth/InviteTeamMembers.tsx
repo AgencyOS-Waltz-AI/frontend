@@ -39,7 +39,7 @@ const InviteTeamMembers: React.FC = () => {
         // 🧩 Call your API after agencyUser creation
         await provisionDomain({
           agency_id: agencyUser.agencyUser?.agencyId || '',
-          agency_user_id: agencyUser.agencyUser?.id || '',
+          agency_user_id: agencyUser.agencyUser?.userId || '',
           // subdomain: generateRandomSubdomain(),
           // selector: 's'
         })
