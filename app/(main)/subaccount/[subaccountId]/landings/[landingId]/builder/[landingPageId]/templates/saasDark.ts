@@ -17,7 +17,7 @@ export const SaasTemplateDark = {
       <div class="flex items-center space-x-8">
         <div class="flex items-center space-x-2">
           <img 
-            src="/images/WaltzSaasDark.svg" 
+            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSLogoDark.svg" 
             alt="Waltz AI Logo" 
             class="h-8 template-image"
           />
@@ -61,10 +61,10 @@ export const SaasTemplateDark = {
       
         <!-- App Store Buttons - Hidden on Mobile -->
         <div class="hidden lg:flex space-x-2">
-          <img src="/images/googlePlay.svg" 
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSGooglePlayDark.svg" 
                alt="Get it on Google Play" 
                class="h-8 template-image" />
-          <img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-example-preferred.png" 
+          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAppStoreDark.svg" 
                alt="Download on the App Store" 
                class="h-8 template-image" />
         </div>
@@ -111,10 +111,10 @@ export const SaasTemplateDark = {
           <a href="#help" class="text-sm text-white">Help</a>
           <!-- App Store Buttons in Mobile/Tablet Menu -->
           <div class="flex space-x-2 pt-4">
-            <img src="/images/googlePlay.svg" 
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSGooglePlayDark.svg" 
                  alt="Get it on Google Play" 
                  class="h-8 template-image" />
-            <img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-example-preferred.png" 
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAppStoreDark.svg" 
                  alt="Download on the App Store" 
                  class="h-8 template-image" />
           </div>
@@ -159,7 +159,7 @@ export const SaasTemplateDark = {
         <!-- Desktop Image -->
         <div class="lg:w-1/2 relative">
           <img 
-            src="/images/Mobile.svg" 
+            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSMobile.svg" 
             alt="iPhone Mockup" 
             class="w-full max-w-md ml-auto template-image"
           />
@@ -192,7 +192,7 @@ export const SaasTemplateDark = {
         <!-- Mobile Image -->
         <div class="relative mt-8">
           <img 
-            src="/images/Mobile.svg" 
+            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSMobile.svg" 
             alt="iPhone Mockup" 
             class="w-full max-w-[280px] mx-auto template-image"
           />
@@ -215,32 +215,32 @@ export const SaasTemplateDark = {
     <div class="w-full h-[1px] bg-gray-200 mb-16"></div>
       <div class="flex flex-wrap justify-center items-center gap-10">
         <img 
-          src="/images/Airbnb.svg" 
+          src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAirbnb.svg" 
           alt="airbnb logo" 
           class="h-8 template-image"
         />
         <img 
-          src="/images/HubSpotDark.svg" 
+          src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSHubspot.svg" 
           alt="hubspot logo" 
           class="h-8 template-image"
         />
         <img 
-          src="/images/Google.svg" 
+          src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSGoogle.svg" 
           alt="google logo" 
           class="h-8 template-image"
         />
         <img 
-           src="/images/MicrosoftBlack.svg" 
+           src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSMicrosoft.svg" 
           alt="microsoft logo" 
           class="h-8 template-image"
         />
         <img 
-          src="/images/WalmartBlack.svg" 
+          src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSWalmart.svg" 
           alt="walmart logo" 
           class="h-8 template-image"
         />
         <img 
-          src="/images/FedExBlack.svg" 
+          src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSFedEx.svg" 
           alt="fedex logo" 
           class="h-8 template-image"
         />
@@ -272,7 +272,7 @@ export const SaasTemplateDark = {
         <!-- Feature 1 -->
         <div class="p-6 text-center rounded-lg bg-gray-900 shadow-sm hover:shadow-md transition-shadow">
           <img 
-            src="/images/Robust.svg" 
+            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSFeature1.svg" 
             alt="Robust workflow" 
             class="w-8 h-8 mx-auto mb-6 template-image"
           />
@@ -285,7 +285,7 @@ export const SaasTemplateDark = {
         <!-- Feature 2 -->
         <div class="p-6 text-center rounded-lg bg-gray-900 shadow-sm hover:shadow-md transition-shadow">
           <img 
-           src="/images/Robust.svg" 
+           src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSFeature2.svg" 
             alt="Robust workflow" 
             class="w-8 h-8 mx-auto mb-6 template-image"
           />
@@ -298,7 +298,7 @@ export const SaasTemplateDark = {
         <!-- Feature 3 -->
         <div class="p-6 text-center rounded-lg bg-gray-900 shadow-sm hover:shadow-md transition-shadow">
           <img 
-            src="/images/Robust.svg"  
+            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSFeature3.svg"  
             alt="Robust workflow" 
             class="w-8 h-8 mx-auto mb-6 template-image"
           />
@@ -311,7 +311,7 @@ export const SaasTemplateDark = {
         <!-- Feature 4 -->
         <div class="p-6 text-center rounded-lg bg-gray-900 shadow-sm hover:shadow-md transition-shadow">
           <img 
-            src="/images/Robust.svg"  
+            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSFeature4.svg"  
             alt="Robust workflow" 
             class="w-8 h-8 mx-auto mb-6 template-image"
           />
@@ -324,7 +324,7 @@ export const SaasTemplateDark = {
         <!-- Feature 5 -->
         <div class="p-6 text-center rounded-lg bg-gray-900 shadow-sm hover:shadow-md transition-shadow">
           <img 
-         src="/images/Robust.svg" 
+            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSFeature5.svg" 
             alt="Robust workflow" 
             class="w-8 h-8 mx-auto mb-6 template-image"
           />
@@ -337,7 +337,7 @@ export const SaasTemplateDark = {
         <!-- Feature 6 -->
         <div class="p-6 text-center rounded-lg bg-gray-900 shadow-sm hover:shadow-md transition-shadow">
           <img 
-            src="/images/Robust.svg" 
+            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSFeature6.svg" 
             alt="Robust workflow" 
             class="w-8 h-8 mx-auto mb-6 template-image"
           />
@@ -375,7 +375,7 @@ export const SaasTemplateDark = {
         <!-- Hubspot Testimonial -->
         <div class="bg-blue-700 rounded-2xl p-8 shadow-lg">
           <img 
-            src="/images/Hubspot.svg" 
+            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSTestiminonialHubspot.svg" 
             alt="Hubspot Logo" 
             class="h-8 mb-8 template-image"
           />
@@ -395,7 +395,7 @@ export const SaasTemplateDark = {
         <!-- Airbnb Testimonial -->
         <div class="bg-blue-700 rounded-2xl p-8 shadow-lg mb-8">
           <img 
-            src="/images/Airbnb.svg" 
+            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSTestiminonialAirbnb.svg" 
             alt="Airbnb Logo" 
             class="h-8 mb-8 template-image"
           />
@@ -412,7 +412,7 @@ export const SaasTemplateDark = {
         <!-- Strapi Testimonial -->
         <div class="bg-blue-700 rounded-2xl p-8 shadow-lg">
           <img 
-            src="/images/Strapi.svg" 
+            src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSTestiminonialStrapi.svg" 
             alt="Strapi Logo" 
             class="h-8 mb-8 template-image"
           />
@@ -456,7 +456,7 @@ export const SaasTemplateDark = {
         <div class="grid grid-cols-2 gap-x-16 gap-y-8 lg:w-2/3">
           <!-- Stats (same as original for desktop) -->
           <div class="flex items-center gap-4">
-            <img src="/images/Robust.svg" alt="Downloads icon" class="w-8 h-8 template-image"/>
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAchievments1.svg" alt="Downloads icon" class="w-8 h-8 template-image"/>
             <div>
               <div class="text-3xl font-bold mb-1 text-white">10,000+</div>
               <div class="text-gray-200">Downloads per day</div>
@@ -465,7 +465,7 @@ export const SaasTemplateDark = {
   
   
             <div class="flex items-center gap-4">
-            <img src="/images/Robust.svg" alt="Users icon" class="w-8 h-8 template-image"/>
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAchievments2.svg" alt="Users icon" class="w-8 h-8 template-image"/>
             <div>
               <div class="text-3xl font-bold mb-1 text-white">2 Million</div>
               <div class="text-gray-200">Users</div>
@@ -474,7 +474,7 @@ export const SaasTemplateDark = {
   
   
            <div class="flex items-center gap-4">
-            <img src="/images/Robust.svg" alt="Clients icon" class="w-8 h-8 template-image"/>
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAchievments3.svg" alt="Clients icon" class="w-8 h-8 template-image"/>
             <div>
               <div class="text-3xl font-bold mb-1 text-white">500+</div>
               <div class="text-gray-200">Clients</div>
@@ -482,7 +482,7 @@ export const SaasTemplateDark = {
           </div>
   
            <div class="flex items-center gap-4">
-            <img src="/images/Robust.svg" alt="Countries icon" class="w-8 h-8 template-image"/>
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAchievments4.svg" alt="Countries icon" class="w-8 h-8 template-image"/>
             <div>
               <div class="text-3xl font-bold mb-1 text-white">140</div>
               <div class="text-gray-200">Countries</div>
@@ -505,7 +505,7 @@ export const SaasTemplateDark = {
         <div class="grid md:grid-cols-2 grid-cols-1 gap-8">
           <!-- Stat 1 -->
           <div class="flex items-center gap-4">
-            <img src="/images/Robust.svg" alt="Downloads icon" class="w-8 h-8 template-image"/>
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAchievments1.svg" alt="Downloads icon" class="w-8 h-8 template-image"/>
             <div>
               <div class="text-3xl font-bold mb-1 text-white">10,000+</div>
               <div class="text-gray-200">Downloads per day</div>
@@ -514,7 +514,7 @@ export const SaasTemplateDark = {
   
           <!-- Stat 2 -->
           <div class="flex items-center gap-4">
-            <img src="/images/Robust.svg" alt="Users icon" class="w-8 h-8 template-image"/>
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAchievments2.svg" alt="Users icon" class="w-8 h-8 template-image"/>
             <div>
               <div class="text-3xl font-bold mb-1 text-white">2 Million</div>
               <div class="text-gray-200">Users</div>
@@ -523,7 +523,7 @@ export const SaasTemplateDark = {
   
           <!-- Stat 3 -->
           <div class="flex items-center gap-4">
-            <img src="/images/Robust.svg" alt="Clients icon" class="w-8 h-8 template-image"/>
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAchievments3.svg" alt="Clients icon" class="w-8 h-8 template-image"/>
             <div>
               <div class="text-3xl font-bold mb-1 text-white">500+</div>
               <div class="text-gray-200">Clients</div>
@@ -532,7 +532,7 @@ export const SaasTemplateDark = {
   
           <!-- Stat 4 -->
           <div class="flex items-center gap-4">
-            <img src="/images/Robust.svg" alt="Countries icon" class="w-8 h-8 template-image"/>
+            <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAchievments4.svg" alt="Countries icon" class="w-8 h-8 template-image"/>
             <div>
               <div class="text-3xl font-bold mb-1 text-white">140</div>
               <div class="text-gray-200">Countries</div>
@@ -569,14 +569,14 @@ export const SaasTemplateDark = {
           <div class="flex items-center gap-4">
             <a href="#" class="h-[40px]">
               <img 
-                src="/images/googlePlay.svg"
+                src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSGooglePlayDark.svg"
                 alt="Get it on Google Play" 
                 class="h-8 template-image"
               />
             </a>
             <a href="#" class="h-[40px]">
               <img 
-                src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-example-preferred.png"
+                src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAppStoreDark.svg"
                 alt="Download on the App Store" 
                 class="h-8 template-image"
               />
@@ -589,7 +589,7 @@ export const SaasTemplateDark = {
           <div class="hidden lg:block relative w-full max-w-[560px] h-full">
             <!-- Phone mockups -->
             <img 
-              src="/images/DuplicateMobile.svg" 
+              src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManage.svg" 
               alt="Mobile mockups" 
               class="w-full h-full template-image  lg:object-cover"
             />
@@ -597,7 +597,7 @@ export const SaasTemplateDark = {
   
            <div class="hidden md:block lg:hidden relative w-full max-w-[400px]">
             <img 
-              src="/images/TabletManage.svg" 
+              src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManageTablet.svg" 
               alt="Tablet mockup" 
               class="w-full h-full object-contain template-image"
             />
@@ -605,7 +605,7 @@ export const SaasTemplateDark = {
   
           <div class="md:hidden relative w-full max-w-[280px]">
             <img 
-              src="/images/Mobile.svg" 
+              src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManageMobile.svg" 
               alt="Mobile mockup" 
               class="w-full h-full object-contain template-image"
             />
@@ -641,7 +641,7 @@ export const SaasTemplateDark = {
           <!-- Dark Blue Half Circle Background -->
           <div class="absolute inset-0">
             <img 
-              src="/images/bgBlue.svg" 
+              src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSToolsBg.svg" 
               alt="background shape" 
               class="w-full template-image"
             />
@@ -650,7 +650,7 @@ export const SaasTemplateDark = {
           <!-- Integration Tools Image -->
           <div class="relative">
             <img 
-              src="/images/logos.svg" 
+              src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSToolsLogos.svg" 
               alt="Integration tools" 
               class="w-full template-image"
             />
@@ -675,7 +675,7 @@ export const SaasTemplateDark = {
         <!-- Left Side Content -->
         <div class="flex flex-col space-y-8">
           <img 
-             src="/images/WaltzSaasDark.svg"  
+             src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSFooterLogoDark.svg"  
             alt="Waltz AI" 
             class="h-8 w-28 template-image"
           />
@@ -701,12 +701,12 @@ export const SaasTemplateDark = {
           <p class="mb-2 text-gray-200">Get the App</p>
           <div class="flex flex-col space-y-2">
             <img 
-              src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-example-preferred.png"
+              src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAppStoreDark.svg"
               alt="Download on the App Store" 
               class="h-8 template-image"
             />
             <img 
-              src="/images/googlePlay.svg"
+              src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSGooglePlayDark.svg"
               alt="Get it on Google Play" 
               class="h-8 template-image"
             />
@@ -718,7 +718,7 @@ export const SaasTemplateDark = {
       <div class="md:hidden flex flex-col space-y-8">
         <!-- Logo -->
         <img 
-          src="/images/WaltzSaasDark.svg" 
+          src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSFooterLogoDark.svg" 
           alt="Waltz AI" 
           class="h-8 w-28 template-image"
         />
@@ -749,12 +749,12 @@ export const SaasTemplateDark = {
           <p class="text-gray-800 font-medium text-gray-200">Get the App</p>
           <div class="flex flex-col space-y-3">
             <img 
-              src="/images/googlePlay.svg"
+              src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAppStoreDark.svg"
               alt="Download on the App Store" 
               class="h-8 w-28 template-image"
             />
             <img 
-              src="/images/googlePlay.svg"
+              src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSGooglePlayDark.svg"
               alt="Get it on Google Play" 
               class="h-8 w-28 template-image"
             />
