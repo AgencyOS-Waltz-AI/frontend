@@ -60,8 +60,9 @@ export default function Pricing() {
       if (!currentUser?.success || !currentUser?.data?.userId) {
         throw new Error('Failed to get user details')
       }
+      const planName = `${card.title.toLowerCase() === 'basic' ? 'starter' : card.title.toLowerCase()}_${isYearly ? 'yearly' : 'monthly'}`
 
-      const planName = `${card.title.toLowerCase()}_${isYearly ? 'yearly' : 'monthly'}`
+      // const planName = `${card.title.toLowerCase()}_${isYearly ? 'yearly' : 'monthly'}`
 
       const savedData = await getOneItem('auth_data')
       const isComingFromGrapes = savedData?.data?.isComingFromGrapes
