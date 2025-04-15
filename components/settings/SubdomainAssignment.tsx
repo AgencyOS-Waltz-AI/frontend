@@ -11,7 +11,7 @@ import {
 } from '@/lib/email-services'
 import { useToast } from '@/hooks/use-toast'
 
-const SubdomainAssignment = ({ status }: { status: string }) => {
+const SubdomainAssignment = ({ status, subDomain }: { status: string, subDomain: string }) => {
   const [showCreateModal, setCreateShowModal] = React.useState(false)
   const [showEditModal, setEditShowModal] = React.useState(false)
   const [showDeleteModal, setDeleteShowModal] = React.useState(false)
@@ -56,6 +56,7 @@ const SubdomainAssignment = ({ status }: { status: string }) => {
   const handleEmailCreated = () => {
     fetchEmails()
   }
+console.log("EEEEEEEE",emails);
 
   const MAX_EMAILS = 5
   const emailLimitReached = emails.length >= MAX_EMAILS
@@ -70,19 +71,19 @@ const SubdomainAssignment = ({ status }: { status: string }) => {
           </div>
         </div>
         <button
-          className={`rounded-2xl ${status === 'Assigned' ? 'bg-[#E3F5B8] text-[#455D0B]' : 'bg-[#EDEDED] text-[#212121]'} px-4 py-1 text-xs md:text-sm lg:text-base`}
+          className={`rounded-2xl ${status === 'VERIFIED' ? 'bg-[#E3F5B8] text-[#455D0B]' : 'bg-[#EDEDED] text-[#212121]'} px-4 py-1 text-xs md:text-sm lg:text-base`}
         >
-          {status === 'Assigned' ? 'Assigned' : 'Not assigned'}
+          {status}
         </button>
       </div>
-      {status === 'Assigned' ? (
+      {status === 'VERIFIED' ? (
         <>
           <div className='item-center mt-2 flex space-x-2'>
             <div className='text-xs text-[#646363] lg:text-sm'>
               Assigned Subdomain
             </div>
             <div className='rounded-sm bg-[#F6F6F6] px-4 py-0.5 text-xs text-black lg:text-sm'>
-              email.wz.tc
+              {subDomain}.wz.tc
             </div>
           </div>
           <div className='mt-5 border-b border-gray-200' />
@@ -167,6 +168,7 @@ const SubdomainAssignment = ({ status }: { status: string }) => {
           onClose={() => setCreateShowModal(false)}
           initialValue={''}
           onSuccess={handleEmailCreated}
+          subdomain={subDomain}
         />
       )}
 

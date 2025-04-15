@@ -12,12 +12,14 @@ interface ModalCreateEmailProps {
   onClose: () => void
   initialValue: string
   onSuccess?: () => void
+  subdomain: string
 }
 
 export default function ModalCreateEmail({
   onClose,
   initialValue,
-  onSuccess
+  onSuccess,
+  subdomain
 }: ModalCreateEmailProps) {
   const [prefix, setPrefix] = useState<string>(initialValue)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -78,7 +80,7 @@ export default function ModalCreateEmail({
             disabled={isSubmitting}
           />
           <div className='pointer-events-none absolute inset-y-0 right-3 mt-[10px] flex items-center text-neutral-500'>
-            @email.wz.tc
+            @{subdomain}.wz.tc
           </div>
         </div>
 

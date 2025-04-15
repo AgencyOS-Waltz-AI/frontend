@@ -1,9 +1,12 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
-import { getEmailCredits, EmailCredits } from '@/lib/email-services'
+import React, { use, useEffect, useState } from 'react'
+import { getEmailCredits, EmailCredits, topUpEmailCredits } from '@/lib/email-services'
 import { useToast } from '@/hooks/use-toast'
 import Modal from '@/components/shared/Modal'
+import ModalPaymentMethod from './modals/ModalPaymentMethod'
+import ModalRequestForEmailCredits from './modals/ModalRequestForEmailCredits'
+import { useRouter } from 'next/navigation'
 
 interface EmailConfigurationUsageProps {
   status: string
@@ -14,7 +17,20 @@ const EmailConfigurationUsage: React.FC<EmailConfigurationUsageProps> = () => {
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
   const [showComingSoonModal, setShowComingSoonModal] = useState(false)
   const { toast } = useToast()
+  const router = useRouter()
 
+  // useEffect(() => {
+    const getTopupDetails = async (plan: string) => {
+      try {
+        const response = await topUpEmailCredits(plan)
+
+        router.push(response?.url as string);
+
+      } catch (error) {
+        console.log(error);
+
+      }
+    }
   useEffect(() => {
     const fetchEmailCredits = async () => {
       setLoading(true)
@@ -109,24 +125,25 @@ const EmailConfigurationUsage: React.FC<EmailConfigurationUsageProps> = () => {
 
       {/* Coming Soon Modal */}
       {showComingSoonModal && (
-        <Modal
-          title='Coming Soon'
-          onClose={() => setShowComingSoonModal(false)}
-        >
-          <div className='flex flex-col items-center py-6'>
-            <div className='mb-4 text-5xl'>🚀</div>
-            <h3 className='mb-2 text-xl font-medium'>Coming Soon!</h3>
-            <p className='mb-6 text-center text-gray-600'>
-              We are working on adding this feature. Stay tuned for updates!
-            </p>
-            <button
-              onClick={() => setShowComingSoonModal(false)}
-              className='rounded-full bg-[#4F7DF3] px-6 py-2 font-medium text-white'
-            >
-              Got it
-            </button>
-          </div>
-        </Modal>
+        <ModalRequestForEmailCredits onClose={() => setShowComingSoonModal(false)} getTopupDetails={getTopupDetails}/>
+        // <Modal
+        //   title='Coming Soon'
+        //   onClose={() => setShowComingSoonModal(false)}
+        // >
+        //   <div className='flex flex-col items-center py-6'>
+        //     <div className='mb-4 text-5xl'>🚀</div>
+        //     <h3 className='mb-2 text-xl font-medium'>Coming Soon!</h3>
+        //     <p className='mb-6 text-center text-gray-600'>
+        //       We are working on adding this feature. Stay tuned for updates!
+        //     </p>
+        //     <button
+        //       onClick={() => setShowComingSoonModal(false)}
+        //       className='rounded-full bg-[#4F7DF3] px-6 py-2 font-medium text-white'
+        //     >
+        //       Got it
+        //     </button>
+        //   </div>
+        // </Modal>
       )}
     </>
   )

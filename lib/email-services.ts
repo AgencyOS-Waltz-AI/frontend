@@ -7,7 +7,7 @@ import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 // Create axios instance with base URL from environment variable
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL || '',
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': true  },
   timeout: 30000
 })
 
@@ -240,6 +240,7 @@ export const getSenderEmails = async (): Promise<SenderEmail[]> => {
       { agencyId },
       'get'
     )
+    
     console.log('Get sender emails response:', response)
     return response || []
   } catch (error) {
@@ -247,6 +248,36 @@ export const getSenderEmails = async (): Promise<SenderEmail[]> => {
     return []
   }
 }
+
+
+export const topUpEmailCredits = async (
+  packageType: string
+): Promise<{ success: boolean; error?: string,url?: string  }> => {
+  try {
+    const agencyId = await getAgencyId()
+
+    const response = await makeApiRequest<{ success: boolean; error?: string }>(
+      '/api/email-credits/top-up',
+      { package: packageType, agencyId },
+      'post'
+    )
+
+    return (
+      response || {
+        success: false,
+        url: '',
+        error: 'Failed to top up credits: No response from server',
+      }
+    )
+  } catch (error) {
+    console.error('Error topping up email credits:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to top up credits',
+    }
+  }
+}
+
 
 export const updateSenderEmail = async (
   id: string,

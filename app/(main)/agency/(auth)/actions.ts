@@ -226,8 +226,12 @@ export async function signup(formData: FormData) {
         if (!createdAgencyUser) {
           throw new Error('Failed to create AgencyUser record')
         }
+
+        
       })
     }
+
+
     return {
       success: true,
       agencyId: isInvitedUser ? formData.get('agencyId') : undefined
