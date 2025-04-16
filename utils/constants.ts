@@ -226,43 +226,47 @@ export const landingPreviews: ILandingPreview[] = [
 ]
 
 export const industriesOptions = [
-  { text: 'Marketing', value: 'marketing' },
-  { text: 'Fintech', value: 'fintech' },
-  { text: 'Edtech', value: 'edtech' },
-  { text: 'Artificial intelligence', value: 'artificial-intelligence' },
-  { text: 'E-commerce', value: 'e-commerce' },
-  { text: 'Logistics', value: 'logistics' }
+  { text: 'Marketing & Advertising', value: 'Marketing & Advertising' },
+  { text: 'Financial Services (Fintech)', value: 'Financial Services (Fintech)' },
+  { text: 'Education & Learning (Edtech)', value: 'Education & Learning (Edtech)' },
+  { text: 'Artificial Intelligence', value: 'Artificial Intelligence' },
+  { text: 'E-commerce & Retail', value: 'E-commerce & Retail' },
+  { text: 'Logistics & Supply Chain', value: 'Logistics & Supply Chain' },
+  { text: 'Healthcare & Wellness', value: 'Healthcare & Wellness' },
+  { text: 'Real Estate', value: 'Real Estate' },
+  { text: 'SaaS / Software', value: 'SaaS / Software' },
+  { text: 'Media & Entertainment', value: 'Media & Entertainment' },
+  { text: 'Other', value: 'Other' }
 
 ]
 
 export const employeesOptions = [
   { text: '0-10', value: '0-10' },
   { text: '11-50', value: '11-50' },
-  { text: '51-200', value: '51-100' },
+  { text: '51-100', value: '51-100' },
   { text: '101-250', value: '101-250' },
   { text: '251-500', value: '251-500' },
   { text: '501-1000', value: '501-1000' },
-  { text: '1000+', value: '1000+' }
+  { text: '1001-5000', value: '1001-5000' },
+  { text: '5000+', value: '5000+' }
 ]
 
 export const waltzAIUseOptions = [
-  { text: 'Build Web Pages', value: 'Build Web Pages' },
-  { text: 'Improve conversion rates', value: 'Improve conversion rates' },
-  { text: 'A/B Testing', value: 'A/B Testing' },
-  { text: 'Ai prediction', value: 'Ai prediction' },
-  { text: 'Dynamic personalization', value: 'Dynamic personalization' },
-  { text: 'Comprehensive Analytics', value: 'Comprehensive Analytics' },
-  { text: 'Others', value: 'Others' }
+  { text: 'AI-Powered Web & Landing Pages', value: 'AI-Powered Web & Landing Pages' },
+  { text: 'AI Image Generation', value: 'AI Image Generation' },
+  { text: 'Analytics & AI prediction', value: 'Analytics & AI prediction' },
+  { text: 'Email CRM & AI Campaigns', value: 'Email CRM & AI Campaigns' }
 ]
 
 export const roleOptions = [
-  { text: 'Marketer', value: 'Marketer' },
+  { text: 'Marketing Manager', value: 'Marketing Manager' },
   { text: 'Product Manager', value: 'Product Manager' },
-  { text: 'Designer', value: 'Designer' },
-  { text: 'Developer', value: 'Developer' },
-  { text: 'Freelancer', value: 'Freelancer' },
-  { text: 'Social Media manager', value: 'Social Media manager' },
-  { text: 'Others', value: 'Others' }
+  { text: 'UI/UX Designer', value: 'UI/UX Designer' },
+  { text: 'Software Developer', value: 'Software Developer' },
+  { text: 'Content Creator / Freelancer', value: 'Content Creator / Freelancer' },
+  { text: 'Social Media Manager', value: 'Social Media Manager' },
+  { text: 'Business Owner / Founder', value: 'Business Owner / Founder' },
+  { text: 'Other', value: 'Other' }
 ]
 
 export const pricingCards = [
