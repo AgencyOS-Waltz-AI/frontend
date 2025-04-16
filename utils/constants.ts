@@ -226,22 +226,27 @@ export const landingPreviews: ILandingPreview[] = [
 ]
 
 export const industriesOptions = [
-  { text: 'Health care', value: 'health_care' },
-  { text: 'Finance', value: 'finance' },
-  { text: 'Technology', value: 'technology' },
-  { text: 'Education', value: 'education' },
-  { text: 'Other', value: 'other' }
+  { text: 'Marketing', value: 'marketing' },
+  { text: 'Fintech', value: 'fintech' },
+  { text: 'Edtech', value: 'edtech' },
+  { text: 'Artificial intelligence', value: 'artificial-intelligence' },
+  { text: 'E-commerce', value: 'e-commerce' },
+  { text: 'Logistics', value: 'logistics' }
+
 ]
 
 export const employeesOptions = [
-  { text: '1-10', value: '1-10' },
-  { text: '10-50', value: '10-50' },
-  { text: '50-200', value: '50-200' },
-  { text: '200+', value: '200+' }
+  { text: '0-10', value: '0-10' },
+  { text: '11-50', value: '11-50' },
+  { text: '51-200', value: '51-100' },
+  { text: '101-250', value: '101-250' },
+  { text: '251-500', value: '251-500' },
+  { text: '501-1000', value: '501-1000' },
+  { text: '1000+', value: '1000+' }
 ]
 
 export const waltzAIUseOptions = [
-  { text: 'Build landing pages', value: 'Build landing pages' },
+  { text: 'Build Web Pages', value: 'Build Web Pages' },
   { text: 'Improve conversion rates', value: 'Improve conversion rates' },
   { text: 'A/B Testing', value: 'A/B Testing' },
   { text: 'Ai prediction', value: 'Ai prediction' },
