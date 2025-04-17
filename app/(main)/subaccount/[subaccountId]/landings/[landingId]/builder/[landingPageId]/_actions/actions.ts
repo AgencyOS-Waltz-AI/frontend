@@ -95,6 +95,7 @@ export async function saveLandingPage(
           utmParams: utmParams !== undefined ? utmParams : undefined,
           url: url || undefined
         }
+        console.log(updateData,"conten");
 
         const updatedPage = await tx.landingPage.update({
           where: { landingPageId },
@@ -487,7 +488,7 @@ export async function saveCustomPage(
           pagePath: pageName
         }
       })
-
+      
       if (existingPage && existingPage?.pageId !== pageId) {
         return {
           success: false,
@@ -501,32 +502,18 @@ export async function saveCustomPage(
             updatedAt: new Date()
           }
         })
-
+        
         return { success: true, data: updatedPage }
       }
-
-      // console.log("existingPage && existingPage?.pageId === pageId", existingPage?.pageId === pageId,existingPage && existingPage?.pageId === pageId)
-
-      // if (existingPage && existingPage?.pageId === pageId) {
-      //   // Update the page name
-      //   console.log("hereee")
-      //   const updatedPage = await prisma.page.update({
-      //     where: { pageId },
-      //     data: {
-      //       pageName,
-      //       updatedAt: new Date()
-      //     }
-      //   });
-
-      //   return { success: true, data: updatedPage };
-      // }
     }
-
+      
+    if(!pageId){
+          
     const result = await prisma.$transaction(
       async tx => {
         // 1. Update Landing Page
         const updateData: Prisma.LandingPageUpdateInput = {
-          content: content as unknown as Prisma.InputJsonValue,
+          // content: content as unknown as Prisma.InputJsonValue,
           updatedAt: new Date()
         }
 
@@ -641,8 +628,10 @@ export async function saveCustomPage(
         maxWait: 5000
       }
     )
+  
 
     return { success: true, data: result.updatedPage }
+  }
   } catch (error) {
     console.error('Error in saveCustomPage:', error)
     return { success: false, error }
@@ -705,7 +694,8 @@ export async function getAllPagesByLandingId(landingPageId: string) {
         siteHsrId: true,
         funnelId: true,
         pagePath: true,
-        tagName: true
+        tagName: true,
+        publishedStatus: true,
       },
       orderBy: {
         createdAt: 'desc'

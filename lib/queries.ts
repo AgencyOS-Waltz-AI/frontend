@@ -674,7 +674,8 @@ export const getAllLandings = async (
             ...val,
             contentJson: {},
             aiContentJson: {},
-            shortUrl: null
+            shortUrl: null,
+            publishedStatus: val.status || false
           })),
           email: userLandings.email,
           subAccountId: landing.SubAccount?.id || ''
@@ -1099,7 +1100,7 @@ export const createlandingPage = async (
       // Create default page
       Page: {
         create: {
-          pageName: 'Home',
+          pageName: 'home',
           pageDescription: 'Main page',
           status: true,
           contentJson: JSON.stringify([
