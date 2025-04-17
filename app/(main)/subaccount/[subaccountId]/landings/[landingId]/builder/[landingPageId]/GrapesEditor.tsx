@@ -277,12 +277,12 @@ export default function GrapesEditor({
   const [lastAutosaveTime, setLastAutosaveTime] = useState<Date | null>(null)
   const lastAutosaveTimeRef = useRef<Date | null>(null)
 
-  useEffect(() => {
-    if (editorRef.current) {
-      setIsHtmlEmpty(true)
-      editorRef.current.setComponents(html || '')
-    }
-  }, [html])
+  // useEffect(() => {
+  //   if (editorRef.current) {
+  //     setIsHtmlEmpty(true)
+  //     editorRef.current.setComponents(html || '')
+  //   }
+  // }, [html])
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -299,51 +299,181 @@ export default function GrapesEditor({
     fetchUser()
   }, [])
 
-  useEffect(() => {
-    // Check if editor is ready and we have content to save
-    if (!editorRef.current || !html) return
+ // Move the ref to the top level of the component, outside any effects
+const isProcessingRef = useRef(false);
 
-    const autoSave = async () => {
-      try {
-        // If not logged in, prompt signup
-        if (!subaccountId) {
-          openSignupModal()
-          return
+useEffect(() => {
+  // Check if editor is ready and we have content to save
+  if (!editorRef.current || !html) return
+  
+  const autoSave = async () => {
+    // Guard against concurrent executions
+    if (isProcessingRef.current) {
+      console.log("Save operation already in progress, skipping");
+      return;
+    }
+    
+    isProcessingRef.current = true;
+    
+    try {
+      // If not logged in, prompt signup
+      if (!subaccountId) {
+        openSignupModal();
+        return;
+      }
+
+      // Ensure we have a valid page name
+      if (!currentGeneratedPage?.trim()) {
+        console.error("Cannot save page: Missing page name");
+        return;
+      }
+      
+      // Normalize the page name for consistent comparison
+      const currentPageNameLower = currentGeneratedPage.trim().toLowerCase();
+      
+      // Get all pages first to check if current page exists
+      const allPages = await getAllPagesByLandingId(landingPageId || '');
+      if (!allPages?.success) {
+        console.error('Failed to load pages');
+        return;
+      }
+      
+      // Find if page already exists - use strict equality for better matching
+      const existingPage = allPages.data?.find(
+        (page: PageData) => page.pageName.trim().toLowerCase() === currentPageNameLower
+      );
+
+      console.log(`Page check: ${currentPageNameLower} - Exists: ${!!existingPage}`);
+      
+
+      if (existingPage) {
+        // UPDATE EXISTING PAGE
+        console.log(`Updating existing page: ${existingPage.pageName} (${existingPage.pageId})`);
+        
+        // Set this page as active first
+        setCurrentPage(existingPage);
+        currentPageRef.current = existingPage;
+        editorRef.current?.setComponents(html || '');
+        const projectData = getCompleteProjectData(editorRef.current as Editor);
+        if (!projectData) {
+          console.error("Failed to get project data");
+          return;
         }
-
-        const projectData = getCompleteProjectData(editorRef.current as Editor)
-        let pageIdToUse = landingPageId
-        const allPages = await getAllPagesByLandingId(landingPageId || '')
-        const existingHomePage = allPages?.data?.find(
-          (page: PageData) => page.pageName.toLowerCase() === 'home'
-        )
-        if (existingHomePage) {
-          pageIdToUse = existingHomePage.pageId
-          // console.log(
-          //   'Found existing Home page, updating instead of creating new one'
-          // )
+        // Update the page content
+        const result = await saveLandingPage(
+          landingPageId || '', 
+          existingPage.pageId, 
+          projectData
+        );
+        
+        console.log("Update result:", result.success ? "Success" : "Failed");
+      } else {
+        // CREATE NEW PAGE
+        console.log(`Creating new page: ${currentGeneratedPage}`);
+        
+        // Create new page
+        editorRef.current?.setComponents(html || '');
+        const projectData = getCompleteProjectData(editorRef.current as Editor);
+        if (!projectData) {
+          console.error("Failed to get project data");
+          return;
         }
         const response = await saveCustomPage(
-          landingPageId || uuid(),
-          projectData as GrapesProjectData,
-          currentGeneratedPage || '',
-          // null,
-          // "",
-          existingHomePage ? pageIdToUse : undefined
-        )
-
-        if (response.success) {
-          // console.log('Landing page saved automatically---------------------')
+          landingPageId || '',
+          projectData,
+          `${currentGeneratedPage.charAt(0).toUpperCase() + currentGeneratedPage.slice(1)}`,
+          null,  // utmParams
+          "",    // subDomain
+          ""     // Empty pageId to create new
+        );
+        
+        if (response?.success) {
+          console.log("Page created successfully");
+          
+          // Fetch the newly created page
+          const updatedPagesResult = await getAllPagesByLandingId(landingPageId || '');
+          
+          if (updatedPagesResult?.success) {
+            // Find the newly created page
+            const allUpdatedPages = updatedPagesResult.data;
+            
+            // Sort by creation date descending to get the most recent page first
+            const sortedPages = [...(allUpdatedPages || [])].sort((a, b) => 
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            );
+            
+            // Find the newly created page by name (use the most recent if multiple)
+            const newPage = sortedPages.find(
+              (page: PageData) => page.pageName.trim().toLowerCase() === currentPageNameLower
+            );
+            
+            if (newPage) {
+              console.log(`Setting active page to: ${newPage.pageName} (${newPage.pageId})`);
+              
+              // Set as active page
+              setCurrentPage(newPage);
+              currentPageRef.current = newPage;
+              
+              // // Update the page content
+              // const result = await saveLandingPage(
+              //   landingPageId || '', 
+              //   newPage.pageId, 
+              //   projectData
+              // );
+              
+              // Update UI after a short delay to ensure DOM is ready
+              setTimeout(() => {
+                document.querySelectorAll('[data-page-id]').forEach(el => {
+                  el.classList.remove('bg-[#4C515C]');
+                });
+                
+                const activePageElement = document.querySelector(
+                  `[data-page-id="${newPage.pageId}"]`
+                );
+                if (activePageElement) {
+                  activePageElement.classList.add('bg-[#4C515C]');
+                }
+              }, 200);
+              
+            }
+          }
+          
+          // Refresh pages list
+          await refreshPagesList();
         } else {
-          console.error('Failed to auto-save landing page', response.error)
+          console.error('Failed to create page:', response?.error);
         }
-      } catch (error) {
-        console.error('Error in auto-save:', error)
       }
+    } catch (error) {
+      console.error('Error in auto-save:', error);
+    } finally {
+      // Always reset the processing flag
+      isProcessingRef.current = false;
     }
+  };
 
-    autoSave()
-  }, [editorRef.current, html, subaccountId, landingPageId])
+  autoSave();
+  
+  // Fix the dependency array - don't include ref.current values
+}, [html, subaccountId, landingPageId, currentGeneratedPage]);
+
+  const [pagesData, setPagesData] = useState<PageData[]>([]);
+  const refreshPagesList = async () => {
+    try {
+      const pagesResponse = await getAllPagesByLandingId(landingPageId || '');
+      
+      if (pagesResponse?.success && Array.isArray(pagesResponse.data)) {
+        // Update your pages state/context with the new data
+        // setPagesData(pagesResponse?.data?.map(page => page.pageName));
+        setPagesData(pagesResponse?.data);
+        
+        // This assumes you have a state variable to hold pages data
+        // If not, you'll need to add: const [pagesData, setPagesData] = useState([]);
+      }
+    } catch (error) {
+      console.error('Error refreshing pages list:', error);
+    }
+  };
 
   useEffect(() => {
     const fetchAgencyUser = async () => {
@@ -5042,6 +5172,7 @@ export default function GrapesEditor({
       const autoSave = debounce(async () => {
         if (!editorRef.current) return
         if (isHtmlEmpty) return
+        if(isProcessingRef.current) return
         try {
           showLoader()
           // console.log('Autosaving started...')
@@ -5079,7 +5210,7 @@ export default function GrapesEditor({
       editorRef.current.on(
         'component:update component:add component:remove',
         () => {
-          if (isPageSwitching.current) {
+          if (isPageSwitching.current || isProcessingRef.current) {
             console.log('Skipping autosave during page switch')
             return
           }
@@ -6605,7 +6736,8 @@ export default function GrapesEditor({
     createEnhancedContent,
     handleBackNavigation,
     fetchTagsCallback,
-    tags
+    tags,
+    pagesData
   ])
 
   return (

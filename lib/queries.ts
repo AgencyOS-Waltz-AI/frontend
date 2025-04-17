@@ -1099,7 +1099,7 @@ export const createlandingPage = async (
       // Create default page
       Page: {
         create: {
-          pageName: 'Home',
+          pageName: 'home',
           pageDescription: 'Main page',
           status: true,
           contentJson: JSON.stringify([
