@@ -5277,6 +5277,137 @@ export default function GrapesEditor({
         canvas.style.height = '100%'
       })
 
+
+      const initializeSearchFunctionality = (iframeDocument: Document) => {
+        const script = document.createElement('script');
+        script.type = 'text/javascript';
+        script.textContent = `
+          (function() {
+            const fetchProducts = async () => {
+              try {
+                const response = await fetch('${process.env.NEXT_PUBLIC_BACKEND_API_URL}/landing-page/whoopgo-products');
+                const products = await response.json();
+                window.cachedProducts = products;
+              } catch (error) {
+                console.error('Error pre-loading products:', error);
+              }
+            };
+      
+            fetchProducts();
+      
+            const initSearchHandler = () => {
+              const searchInput = document.querySelector('input[name="destination"]');
+              const dropdownList = document.getElementById('dropdown-list');
+              const suggestionsList = document.getElementById('suggestions');
+      
+              if (!searchInput || !dropdownList || !suggestionsList) {
+                setTimeout(initSearchHandler, 100);
+                return;
+              }
+      
+              const handleClickOutside = (e) => {
+                const target = e.target;
+                if (!searchInput.contains(target) && !dropdownList.contains(target)) {
+                  dropdownList.classList.add('hidden');
+                }
+              };
+      
+              document.removeEventListener('click', handleClickOutside);
+              document.addEventListener('click', handleClickOutside);
+      
+              const showSuggestions = async (query = '') => {
+                if (query.length < 2) {
+                  dropdownList.classList.add('hidden');
+                  return;
+                }
+      
+                if (!window.cachedProducts) {
+                  await fetchProducts();
+                }
+      
+                suggestionsList.innerHTML = '';
+                const products = window.cachedProducts?.data || [];
+      
+                const filtered = products.filter(product => {
+                  const searchQuery = query.toLowerCase();
+                  const operator = product.operators?.[0];
+                  if (!operator) return false;
+                  return operator.countryName?.toLowerCase().includes(searchQuery) || 
+                         operator.countryIso2?.toLowerCase().includes(searchQuery);
+                });
+      
+                if (!filtered.length) {
+                  dropdownList.classList.add('hidden');
+                  return;
+                }
+      
+                const suggestionsHTML = filtered.map(product => 
+                  '<li class="px-4 py-2 hover:bg-gray-100 cursor-pointer text-gray-700" data-product-id="' + 
+                  product.id + '">' + 
+                  product.name + 
+                  '<p class="text-sm text-gray-500">' + 
+                  product.description + 
+                  '</p></li>'
+                ).join('');
+      
+                suggestionsList.innerHTML = suggestionsHTML;
+      
+                dropdownList.classList.remove('hidden');
+      
+                suggestionsList.querySelectorAll('li').forEach(li => {
+                  li.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const productId = li.getAttribute('data-product-id');
+                    if (productId) {
+                      window.open('https://portal.whoopgo.com/plan/' + productId, '_blank');
+                    }
+                    dropdownList.classList.add('hidden');
+                  });
+                });
+              };
+      
+              let timeoutId;
+              searchInput.addEventListener('input', e => {
+                e.preventDefault();
+                clearTimeout(timeoutId);
+                const value = e.target.value;
+                timeoutId = setTimeout(() => {
+                  if (value.length >= 2) {
+                    showSuggestions(value);
+                  } else {
+                    dropdownList.classList.add('hidden');
+                  }
+                }, 300);
+              });
+      
+              document.addEventListener('click', e => {
+                const target = e.target;
+                if (!searchInput.contains(target) && !dropdownList.contains(target)) {
+                  dropdownList.classList.add('hidden');
+                }
+              });
+            };
+      
+            initSearchHandler();
+          })();
+        `;
+      
+        iframeDocument.body.appendChild(script);
+      };
+
+      editor.on('load', () => {
+        const iframe = editor.Canvas.getFrameEl();
+        if (!iframe) return;
+      
+        const iframeDocument = iframe.contentDocument;
+        if (!iframeDocument) return;
+      
+        const input = iframeDocument.querySelector('input[data-gjs-type="search-with-dropdown"]');
+        if (!input) return;
+      
+        initializeSearchFunctionality(iframeDocument);
+      });
       // Function to hide panels and views container on mobile
       // Resize the Sidebar Panels
       // function handleResize() {

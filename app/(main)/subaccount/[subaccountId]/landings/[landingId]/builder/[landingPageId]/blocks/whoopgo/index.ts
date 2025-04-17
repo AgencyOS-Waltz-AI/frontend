@@ -1,6 +1,6 @@
 import { Editor } from 'grapesjs'
 // import { whoopgoTemplates } from './templates' // WhoopGo templates have been moved to the main Templates category and are now imported directly in the main templates/index.ts file
-import { templates } from '../../templates'
+import { getTemplatesWithSearch } from '../../templates'
 
 // import { whoopgoStyles } from './style' // WhoopGo specific styles are no longer used but kept for reference in style.ts
 
@@ -22,8 +22,10 @@ export class WhoopGoBlockManager {
     this.registerTemplates()
   }
 
-  private registerTemplates() {
+  private async registerTemplates() {
     const blockManager = this.editor.BlockManager
+    const availableTemplates = await getTemplatesWithSearch()
+
 
     // whoopgoTemplates.forEach(template => {
     //   blockManager.add(template.id, {
@@ -40,7 +42,7 @@ export class WhoopGoBlockManager {
     // })
 
     // Now only registers the main templates that include the former WhoopGo templates
-    templates.forEach(template => {
+    availableTemplates.forEach(template => {
       blockManager.add(template.id, {
         label: `
           <div class="template-block">
