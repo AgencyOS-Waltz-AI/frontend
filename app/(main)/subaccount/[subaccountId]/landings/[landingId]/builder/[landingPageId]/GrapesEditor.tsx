@@ -67,6 +67,7 @@ import { injectResponsiveStyles } from './utils/responsiveStyles'
 import SectionEditPlugin from './SectionEditPlugin'
 import AIEditPlugin from '@/lib/ai-edit-plugin'
 import { applyAllTooltips, createTooltip } from './utils/tooltips'
+import { formatTimeAgo } from '@/utils/formDataConverter'
 
 declare global {
   interface Window {
@@ -2151,50 +2152,55 @@ useEffect(() => {
 
                 // Loaded state
                 pagesPanel.innerHTML = `
-              <div class="w-full bg-[#383D48]">
-                <div class="border-b border-[#363d52]">
-                  <div class="flex items-center justify-between p-2">
-                    <span class="text-white font-inter text-base font-bold">Pages</span>
-                     ${createTooltip(
-                       `<button id="add-page-btn" class="text-white hover:text-[#1E90FF] text-lg font-medium px-2">+</button>`,
-                       'Add new Page',
-                       'right'
-                     )}
-                  </div>
-                </div>
-                
-                <div id="new-page-input" class="hidden px-2 py-1 border-b border-[1px] border-[#4C515C]">
-                  <input 
-                    type="text" 
-                    class="w-full bg-[#4C515C] text-white px-3 py-1.5 text-sm focus:outline-none border border-green-500 focus:border-green-500 rounded-sm"
-                    placeholder="Enter page name"
-                  />  
-                </div>
-          
-                  <div id="pages-list">
-                  ${(Array.isArray(pages) ? pages : [])
-                    .map(
-                      page => `
-                        <div class="group flex items-center justify-between p-2 hover:bg-[#4C515C] cursor-pointer border-b border-[1px] border-[#4C515C]" data-page-id="${page.pageId}">
-                          <span class="page-name text-white font-inter text-[14px] font-medium pl-1 flex items-center">${page?.pageName}</span>
-                          <div class="modal-btn transition-opacity">
-                            ${createTooltip(
-                              `<button class="options-btn text-gray-400 hover:text-white p-1" data-page-id="${page?.pageId}">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                  <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                                </svg>
-                              </button>`,
-                              'Actions',
-                              'right'
-                            )}
+                  <div class="w-full bg-[#383D48]">
+                    <div class="border-b border-[#363d52]">
+                      <div class="flex items-center justify-between p-2">
+                        <span class="text-white font-inter text-base font-bold">Pages</span>
+                        ${createTooltip(
+                          `<button id="add-page-btn" class="text-white hover:text-[#1E90FF] text-lg font-medium px-2">+</button>`,
+                          'Add new Page',
+                          'right'
+                        )}
+                      </div>
+                    </div>
+                    
+                    <div id="new-page-input" class="hidden px-2 py-1 border-b border-[1px] border-[#4C515C]">
+                      <input 
+                        type="text" 
+                        class="w-full bg-[#4C515C] text-white px-3 py-1.5 text-sm focus:outline-none border border-green-500 focus:border-green-500 rounded-sm"
+                        placeholder="Enter page name"
+                      />  
+                    </div>
+
+                    <div id="pages-list">
+                    ${(Array.isArray(pages) ? pages : [])
+                      .map(
+                        page => `
+                          <div class="group flex items-center justify-between p-2 hover:bg-[#4C515C] cursor-pointer border-b border-[1px] border-[#4C515C]" data-page-id="${page.pageId}">
+                            <span class="page-name text-white font-inter text-[14px] font-medium pl-1 flex items-center">${page?.pageName}</span>
+                            <div class="flex items-center">
+                              <span class="${page.publishedStatus ? 'text-green-500' : 'text-red-500'} text-xs mr-2">
+                                ${page.publishedStatus ? '● Published' : '● Not Published'}
+                              </span>
+                              <div class="modal-btn transition-opacity">
+                                ${createTooltip(
+                                  `<button class="options-btn text-gray-400 hover:text-white p-1" data-page-id="${page?.pageId}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                      <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                                    </svg>
+                                  </button>`,
+                                  'Actions',
+                                  'right'
+                                )}
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      `
-                    )
-                    .join('')}
-              </div>
-              </div>
-            `
+                        `
+                      )
+                      .join('')}
+                    </div>
+                  </div>
+                `
                 if (currentPage) {
                   const activePageElement = pagesPanel.querySelector(
                     `[data-page-id="${currentPage?.pageId}"]`
@@ -3082,7 +3088,7 @@ useEffect(() => {
                     </select>
                   </div>
                 </div>
-        
+
                 <div class="mb-4 opacity-50">
                   <div class="flex gap-2">
                     <input 
@@ -3105,7 +3111,6 @@ useEffect(() => {
                     Sub Path allows to create sub pages with using sub domains ex.yoursite.com/blog
                   </p>
                 </div>
-        
                 <button
                   id="publish-staging-btn"
                   class="w-full bg-[#1E90FF] hover:bg-[#4682B4] text-white px-6 py-3 rounded-full text-base font-medium transition-colors opacity-50 cursor-not-allowed"
@@ -3113,7 +3118,6 @@ useEffect(() => {
                 >
                   Publish
                 </button>
-        
                 <button
                   id="view-staging-btn"
                   class="w-full border border-[#1E90FF] text-[#1E90FF] bg-transparent hover:bg-[#1E90FF]/10 px-6 py-3 rounded-full text-base font-medium transition-colors opacity-50 cursor-not-allowed mt-4"
@@ -3123,6 +3127,9 @@ useEffect(() => {
                 </button>
               </div>
             `
+            getAllPagesByLandingId(landingPageDetails?.landingPageId || '').then(pagesResult => {
+              const pages = pagesResult?.success ? pagesResult?.data : []
+              const unpublishedCount = pages?.filter(page => !page.publishedStatus).length || 0
 
                 // Fetch landing page data
                 getLandingPageDataById(landingPageDetails?.landingPageId || '')
@@ -3130,7 +3137,7 @@ useEffect(() => {
                     const data = landingPageData?.data
                     if (!data) return
 
-                    const { userDomain, allocatedDomain, certAttached } = data
+                    const { userDomain, allocatedDomain, certAttached, allocatedDomainPublishedAt } = data
                     const hasCustomDomain = userDomain
                     const hasAllocatedDomain = allocatedDomain
                     const placeholderText = `${formatClientName(userRef.current?.email)}-${formatPageName(landingPageDetails?.name || '')}`
@@ -3156,9 +3163,20 @@ useEffect(() => {
 
                     // Setup event listeners after HTML is inserted
                     publishPanel.innerHTML = `
-                      <div class="gjs-blocks-c p-4">
-                        <h2 class="text-lg font-bold mb-4 text-white">Publish Website</h2>
-                        <div class="mx-[-16px] w-[117%] h-[1px] bg-gray-600 mb-4"></div>
+                    <div class="gjs-blocks-c p-4">
+                      <div id="publish-panel-content">
+                        <h2 class="text-lg font-bold mb-4 text-white text-left">Publish Website</h2>
+                        <div class="h-[1px] bg-gray-600 mb-4 mx-[-16px] w-[117%]"></div>
+                        <div id="publish-notification-bar">
+                          ${unpublishedCount > 0 ? `
+                              <div class="flex items-center gap-2 bg-[#1E1E1E] rounded-md p-3 mb-4">
+                                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                      <path d="M12 9V13M12 17H12.01M7.8 21H16.2C17.8802 21 18.7202 21 19.362 20.673C19.9265 20.3854 20.3854 19.9265 20.673 19.362C21 18.7202 21 17.8802 21 16.2V7.8C21 6.11984 21 5.27976 20.673 4.63803C20.3854 4.07354 19.9265 3.6146 19.362 3.32698C18.7202 3 17.8802 3 16.2 3H7.8C6.11984 3 5.27976 3 4.63803 3.32698C4.07354 3.6146 3.6146 4.07354 3.32698 4.63803C3 5.27976 3 6.11984 3 7.8V16.2C3 17.8802 3 18.7202 3.32698 19.362C3.6146 19.9265 4.07354 20.3854 4.63803 20.673C5.27976 21 6.11984 21 7.8 21Z" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                  </svg>
+                                  <span class="text-white text-sm">You have unpublished <a href="#" class="text-[#3B82F6] underline">${unpublishedCount} pages</a></span>
+                              </div>
+                          ` : ''}
+                        </div>
                         
                         <div class="mb-4 w-full">
                           <label class="block text-sm font-medium mb-2 text-left text-white">Website URL</label>
@@ -3196,7 +3214,6 @@ useEffect(() => {
                                     value="${placeholderText}"
                                     placeholder="Enter subdomain"
                                     oninput="this.value = this.value.replace(/[^a-zA-Z0-9-]/g, '')"
-
                                   />
                                   <button 
                                     id="domain-dropdown-btn"
@@ -3238,6 +3255,15 @@ useEffect(() => {
                           </div>
                         </div>
 
+                        ${
+                          allocatedDomainPublishedAt ? `
+                            <div class="flex items-center gap-2 mb-4 mt-2">
+                              <span class="inline-block w-3 h-3 rounded-full bg-green-500"></span>
+                              <span class="text-green-500 text-sm">Published ${formatTimeAgo(allocatedDomainPublishedAt)}</span>
+                            </div>
+                          ` : ''
+                        }
+
                         <div class="mb-4">
                           <div class="flex gap-2">
                             <input 
@@ -3257,8 +3283,8 @@ useEffect(() => {
                             </button>
                           </div>
                           <p class="mt-2 font-inter text-[12px] font-normal leading-[16px] text-[#A7A5A5] text-left underline-offset-[from-font] [text-decoration-skip-ink:none]">
-                          Sub Path allows to create sub pages with using sub domains ex.yoursite.com/blog
-                        </p>
+                            Sub Path allows to create sub pages with using sub domains ex.yoursite.com/blog
+                          </p>
                         </div>
 
                         ${
@@ -3292,7 +3318,36 @@ useEffect(() => {
                           Preview Site
                         </button>
                       </div>
-                    `
+                    </div>
+                  `
+                  if (unpublishedCount > 0) {
+                    setTimeout(() => {
+                      const unpublishedPagesLink = publishPanel.querySelector('.text-\\[\\#3B82F6\\].underline') || 
+                                                publishPanel.querySelector('a.text-\\[\\#3B82F6\\]') ||
+                                                publishPanel.querySelector('a[class*="text-[#3B82F6]"]');
+                      
+                      if (unpublishedPagesLink) {
+                        unpublishedPagesLink.addEventListener('click', (e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          
+                          const publishBtn = editor.Panels.getButton('views', 'publish-btn');
+                          publishBtn?.set('active', false);
+                          
+                          const publishPanelEl = editor.getContainer()?.querySelector('#publish-panel');
+                          if (publishPanelEl) {
+                            (publishPanelEl as HTMLElement).style.display = 'none';
+                          }
+                          
+                          const pagesBtn = editor.Panels.getButton('views', 'pages-btn');
+                          if (pagesBtn) {
+                            pagesBtn.set('active', true);
+                            editor.runCommand('pages-btn');
+                          }
+                        });
+                      }
+                    }, 100);
+                  }
 
                     const domainInput = document.querySelector(
                       '#domain-type'
@@ -4155,6 +4210,7 @@ useEffect(() => {
                       duration: 3000
                     })
                   })
+                })
               }
             }
 
