@@ -694,8 +694,7 @@ export async function getAllPagesByLandingId(landingPageId: string) {
         siteHsrId: true,
         funnelId: true,
         pagePath: true,
-        tagName: true,
-        publishedStatus: true,
+        tagName: true
       },
       orderBy: {
         createdAt: 'desc'
