@@ -63,9 +63,8 @@ function initializeStyles(editor: Editor) {
     name: 'Top',
     property: 'top',
     type: 'number',
-    // default: '0',
-    default: 'auto',
-    units: ['px', '%', 'em', 'rem', 'vh']
+    default: '0',
+    units: ['px', '%', 'em', 'rem', 'vh', 'vw']
   })
 
   sm.addProperty('general', {
@@ -73,9 +72,8 @@ function initializeStyles(editor: Editor) {
     name: 'Right',
     property: 'right',
     type: 'number',
-    // default: '0px',
-    default: 'auto',
-    units: ['px', '%', 'em', 'rem', 'vw']
+    default: '0px',
+    units: ['px', '%', 'em', 'rem', 'vh', 'vw']
   })
 
   sm.addProperty('general', {
@@ -83,9 +81,8 @@ function initializeStyles(editor: Editor) {
     name: 'Bottom',
     property: 'bottom',
     type: 'number',
-    // default: '0px',
-    default: 'auto',
-    units: ['px', '%', 'em', 'rem', 'vh']
+    default: '0px',
+    units: ['px', '%', 'em', 'rem', 'vh', 'vw']
   })
 
   sm.addProperty('general', {
@@ -93,79 +90,9 @@ function initializeStyles(editor: Editor) {
     name: 'Left',
     property: 'left',
     type: 'number',
-    // default: '0px',
-    default: 'auto',
-    units: ['px', '%', 'em', 'rem', 'vw']
+    default: '0px',
+    units: ['px', '%', 'em', 'rem', 'vh', 'vw']
   })
-
-  // sm.addProperty('general', {
-  //   id: 'position',
-  //   name: 'Position',
-  //   property: 'position',
-  //   type: 'select',
-  //   default: 'static',
-  //   options: [
-  //     { id: 'static', label: 'Static' },
-  //     { id: 'relative', label: 'Relative' },
-  //     { id: 'absolute', label: 'Absolute' },
-  //     { id: 'fixed', label: 'Fixed' },
-  //     { id: 'sticky', label: 'Sticky' }
-  //   ]
-  // });
-  
-  // sm.addProperty('general', {
-  //   id: 'top',
-  //   name: 'Top',
-  //   property: 'top',
-  //   type: 'number',
-  //   default: 'auto',
-  //   units: ['px', '%', 'em', 'rem', 'vh'],
-  //   requires: { position: ['absolute', 'relative', 'fixed', 'sticky'] }
-  // });
-  
-  // sm.addProperty('general', {
-  //   id: 'right',
-  //   name: 'Right',
-  //   property: 'right',
-  //   type: 'number',
-  //   default: 'auto',
-  //   units: ['px', '%', 'em', 'rem', 'vw'],
-  //   requires: { position: ['absolute', 'relative', 'fixed', 'sticky'] }
-  // });
-  
-  // sm.addProperty('general', {
-  //   id: 'bottom',
-  //   name: 'Bottom',
-  //   property: 'bottom',
-  //   type: 'number',
-  //   default: 'auto',
-  //   units: ['px', '%', 'em', 'rem', 'vh'],
-  //   requires: { position: ['absolute', 'relative', 'fixed', 'sticky'] }
-  // });
-  
-  // sm.addProperty('general', {
-  //   id: 'left',
-  //   name: 'Left',
-  //   property: 'left',
-  //   type: 'number',
-  //   default: 'auto',
-  //   units: ['px', '%', 'em', 'rem', 'vw'],
-  //   requires: { position: ['absolute', 'relative', 'fixed', 'sticky'] }
-  // });
-  
-  // sm.addProperty('general', {
-  //   id: 'float',
-  //   name: 'Float',
-  //   property: 'float',
-  //   type: 'select',
-  //   default: 'none',
-  //   options: [
-  //     { id: 'none', label: 'None' },
-  //     { id: 'left', label: 'Left' },
-  //     { id: 'right', label: 'Right' }
-  //   ],
-  //   requires: { position: ['static'] }
-  // });
 
   // Add z-index property
   sm.addProperty('general', {

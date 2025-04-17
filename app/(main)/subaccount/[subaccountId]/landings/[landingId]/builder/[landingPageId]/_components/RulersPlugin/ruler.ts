@@ -615,11 +615,9 @@ export default class Ruler {
         startMoving: (evt?: MouseEvent) => {
           draggable.cv().style.pointerEvents = 'none';
           this.utils.addClasss(guideLine, ['rul_line_dragged']);
-          // evt = evt || (window.event as MouseEvent);
-          // const posX = evt ? evt.clientX : 0;
-          // const posY = evt ? evt.clientY : 0;
-          const posX = evt?.clientX || 0;
-          const posY = evt?.clientY || 0;
+          evt = evt || (window.event as MouseEvent);
+          const posX = evt ? evt.clientX : 0;
+          const posY = evt ? evt.clientY : 0;
           const divTop = parseInt(guideLine.style.top || '0');
           const divLeft = parseInt(guideLine.style.left || '0');
           const eWi = guideLine.offsetWidth;
@@ -634,11 +632,9 @@ export default class Ruler {
           const diffY = posY - divTop;
 
           document.onmousemove = function moving(evt) {
-            // evt = evt || (window.event as MouseEvent);
-            // const posX = evt.clientX;
-            // const posY = evt.clientY;
-            const posX = evt?.clientX || 0;
-            const posY = evt?.clientY || 0;
+            evt = evt || (window.event as MouseEvent);
+            const posX = evt.clientX;
+            const posY = evt.clientY;
             let aX = posX - diffX;
             let aY = posY - diffY;
 
