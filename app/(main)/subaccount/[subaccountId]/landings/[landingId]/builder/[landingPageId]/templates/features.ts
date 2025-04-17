@@ -15,7 +15,7 @@ export const simpleTemplate = {
   <div class="max-w-screen-xl mx-auto flex justify-between items-center">
     <!-- Logo -->
     <div class="pr-8 w-[200px]">
-    <a href="/" class="flex items-center gap-2" aria-label="Home">
+    <a href="#" class="flex items-center gap-2" aria-label="Home">
       <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessLight-logo.svg" alt="Waltz AI Logo" class="h-8 w-auto template-image">
     </a>
       </div>
@@ -642,7 +642,7 @@ export const simpleTemplate = {
     <!-- Image container (only visible on desktop) -->
     <div class="hidden md:block waitlist-image-container bg-orange-600 w-[30rem] h-[20rem]">
       <!-- Uncomment and use the image below if needed -->
-      <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessWaitlistDark.svg" alt="Join Waltz AI" class="waitlist-image w-full h-auto rounded-lg template-image">
+      <!-- <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessWaitlistDark.svg" alt="Join Waltz AI" class="waitlist-image w-full h-auto rounded-lg template-image"> -->
     </div>
   </div>
 </section>

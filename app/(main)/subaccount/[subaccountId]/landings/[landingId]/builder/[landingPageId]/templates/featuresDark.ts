@@ -17,7 +17,7 @@ export const simpleTemplateDark = {
   <div class="max-w-screen-xl mx-auto flex justify-between items-center">
     <!-- Logo -->
     <div class="pr-8 w-[200px]">
-    <a href="/" class="flex items-center gap-2" aria-label="Home">
+    <a href="#" class="flex items-center gap-2" aria-label="Home">
       <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessDark-logo.svg" alt="Waltz AI Logo" class="h-8 w-auto template-image">
     </a>
       </div>

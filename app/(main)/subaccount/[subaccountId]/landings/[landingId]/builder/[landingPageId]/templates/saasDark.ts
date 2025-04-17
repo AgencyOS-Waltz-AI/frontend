@@ -23,10 +23,10 @@ export const SaasTemplateDark = {
           />
         </div>
         <nav class="hidden lg:flex space-x-6" aria-label="Main navigation">
-          <a href="#features" class="text-sm text-white" aria-label="View Features">Features</a>
-          <a href="#pricing" class="text-sm text-white" aria-label="View Pricing">Pricing</a>
-          <a href="#careers" class="text-sm text-white" aria-label="View Careers">Careers</a>
-          <a href="#help" class="text-sm text-white" aria-label="Get Help">Help</a>
+          <a href="#" class="text-sm text-white" aria-label="View Features">Features</a>
+          <a href="#" class="text-sm text-white" aria-label="View Pricing">Pricing</a>
+          <a href="#" class="text-sm text-white" aria-label="View Careers">Careers</a>
+          <a href="#" class="text-sm text-white" aria-label="Get Help">Help</a>
         </nav>
       </div>
       <div class="flex items-center space-x-4">
@@ -105,10 +105,10 @@ export const SaasTemplateDark = {
     <div class="hidden lg:hidden w-full bg-gray-900" id="mobile-menu" role="navigation" aria-label="Mobile navigation">
       <div class="container mx-auto px-4 py-4">
         <nav class="flex flex-col space-y-4">
-          <a href="#features" class="text-sm text-white">Features</a>
-          <a href="#pricing" class="text-sm text-white">Pricing</a>
-          <a href="#careers" class="text-sm text-white">Careers</a>
-          <a href="#help" class="text-sm text-white">Help</a>
+          <a href="#" class="text-sm text-white">Features</a>
+          <a href="#" class="text-sm text-white">Pricing</a>
+          <a href="#" class="text-sm text-white">Careers</a>
+          <a href="#" class="text-sm text-white">Help</a>
           <!-- App Store Buttons in Mobile/Tablet Menu -->
           <div class="flex space-x-2 pt-4">
             <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSGooglePlayDark.svg" 
@@ -680,16 +680,16 @@ export const SaasTemplateDark = {
             class="h-8 w-28 template-image"
           />
           <div class="flex space-x-6">
-            <a href="#download" class="text-white">Download Now</a>
-            <a href="#license" class="text-white">License</a>
+            <a href="#" class="text-white">Download Now</a>
+            <a href="#" class="text-white">License</a>
           </div>
           <div class="flex flex-wrap gap-x-6">
-            <a href="#about" class="text-white">About</a>
-            <a href="#features" class="text-white">Features</a>
-            <a href="#pricing" class="text-white">Pricing</a>
-            <a href="#news" class="text-white">News</a>
-            <a href="#help" class="text-white">Help</a>
-            <a href="#contact" class="text-white">Contact</a>
+            <a href="#" class="text-white">About</a>
+            <a href="#" class="text-white">Features</a>
+            <a href="#" class="text-white">Pricing</a>
+            <a href="#" class="text-white">News</a>
+            <a href="#" class="text-white">Help</a>
+            <a href="#" class="text-white">Contact</a>
           </div>
           <div class="text-white">
             © 2024 Waltz AI UI Kit. All rights reserved
@@ -725,18 +725,18 @@ export const SaasTemplateDark = {
   
         <!-- Primary Links -->
         <div class="flex space-x-6">
-          <a href="#download" class="text-white">Download Now</a>
-          <a href="#license" class="text-white">License</a>
+          <a href="#" class="text-white">Download Now</a>
+          <a href="#" class="text-white">License</a>
         </div>
   
         <!-- Navigation Links -->
         <div class="flex flex-wrap gap-x-6 gap-y-6">
-          <a href="#about" class="text-white">About</a>
-          <a href="#features" class="text-white">Features</a>
-          <a href="#pricing" class="text-white">Pricing</a>
-          <a href="#news" class="text-white">News</a>
-          <a href="#help" class="text-white">Help</a>
-          <a href="#contact" class="text-white">Contact</a>
+          <a href="#" class="text-white">About</a>
+          <a href="#" class="text-white">Features</a>
+          <a href="#" class="text-white">Pricing</a>
+          <a href="#" class="text-white">News</a>
+          <a href="#" class="text-white">Help</a>
+          <a href="#" class="text-white">Contact</a>
         </div>
   
         <!-- Copyright -->
