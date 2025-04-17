@@ -32,10 +32,10 @@ export const SaasTemplate = {
          data-is-section="true"
          data-section-type="saas"
       >
-        <a href="#features" class="text-sm text-gray-600" aria-label="View Features">Features</a>
-        <a href="#pricing" class="text-sm text-gray-600" aria-label="View Pricing">Pricing</a>
-        <a href="#careers" class="text-sm text-gray-600" aria-label="View Careers">Careers</a>
-        <a href="#help" class="text-sm text-gray-600" aria-label="Get Help">Help</a>
+        <a href="#" class="text-sm text-gray-600" aria-label="View Features">Features</a>
+        <a href="#" class="text-sm text-gray-600" aria-label="View Pricing">Pricing</a>
+        <a href="#" class="text-sm text-gray-600" aria-label="View Careers">Careers</a>
+        <a href="#" class="text-sm text-gray-600" aria-label="Get Help">Help</a>
       </nav>
     </div>
     <div class="flex items-center space-x-4">
@@ -117,10 +117,10 @@ export const SaasTemplate = {
        aria-label="Mobile navigation">
     <div class="container mx-auto px-4 py-4">
       <nav class="flex flex-col space-y-4">
-        <a href="#features" class="text-sm text-gray-600">Features</a>
-        <a href="#pricing" class="text-sm text-gray-600">Pricing</a>
-        <a href="#careers" class="text-sm text-gray-600">Careers</a>
-        <a href="#help" class="text-sm text-gray-600">Help</a>
+        <a href="#" class="text-sm text-gray-600">Features</a>
+        <a href="#" class="text-sm text-gray-600">Pricing</a>
+        <a href="#" class="text-sm text-gray-600">Careers</a>
+        <a href="#" class="text-sm text-gray-600">Help</a>
         <!-- App Store Buttons in Mobile/Tablet Menu -->
         <div class="flex space-x-2 pt-4">
           <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSGooglePlay.svg" 
@@ -692,16 +692,16 @@ export const SaasTemplate = {
           class="h-8 w-28 template-image"
         />
         <div class="flex space-x-6">
-          <a href="#download" class="text-gray-600">Download Now</a>
-          <a href="#license" class="text-gray-600">License</a>
+          <a href="#" class="text-gray-600">Download Now</a>
+          <a href="#" class="text-gray-600">License</a>
         </div>
         <div class="flex flex-wrap gap-x-6 gap-y-6">
-          <a href="#about" class="text-gray-600">About</a>
-          <a href="#features" class="text-gray-600">Features</a>
-          <a href="#pricing" class="text-gray-600">Pricing</a>
-          <a href="#news" class="text-gray-600">News</a>
-          <a href="#help" class="text-gray-600">Help</a>
-          <a href="#contact" class="text-gray-600">Contact</a>
+          <a href="#" class="text-gray-600">About</a>
+          <a href="#" class="text-gray-600">Features</a>
+          <a href="#" class="text-gray-600">Pricing</a>
+          <a href="#" class="text-gray-600">News</a>
+          <a href="#" class="text-gray-600">Help</a>
+          <a href="#" class="text-gray-600">Contact</a>
         </div>
         <div class="text-gray-600">
           © 2024 Waltz AI UI Kit. All rights reserved
@@ -737,18 +737,18 @@ export const SaasTemplate = {
 
       <!-- Primary Links -->
       <div class="flex space-x-6">
-        <a href="#download" class="text-gray-600">Download Now</a>
-        <a href="#license" class="text-gray-600">License</a>
+        <a href="#" class="text-gray-600">Download Now</a>
+        <a href="#" class="text-gray-600">License</a>
       </div>
 
       <!-- Navigation Links -->
       <div class="flex flex-wrap gap-x-6 gap-y-6">
-        <a href="#about" class="text-gray-600">About</a>
-        <a href="#features" class="text-gray-600">Features</a>
-        <a href="#pricing" class="text-gray-600">Pricing</a>
-        <a href="#news" class="text-gray-600">News</a>
-        <a href="#help" class="text-gray-600">Help</a>
-        <a href="#contact" class="text-gray-600">Contact</a>
+        <a href="#" class="text-gray-600">About</a>
+        <a href="#" class="text-gray-600">Features</a>
+        <a href="#" class="text-gray-600">Pricing</a>
+        <a href="#" class="text-gray-600">News</a>
+        <a href="#" class="text-gray-600">Help</a>
+        <a href="#" class="text-gray-600">Contact</a>
       </div>
 
       <!-- Copyright -->
