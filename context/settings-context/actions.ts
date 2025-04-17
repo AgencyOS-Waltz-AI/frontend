@@ -2,6 +2,7 @@ import {
   getBillingInfo,
   getUserInvoices,
   getUserPlan,
+  renewSubscription,
   ResponseGetBillingInfoData,
   updateBillingInfo,
   updatePaymentDetails,
@@ -54,6 +55,12 @@ export interface UpdateBillingInfoResponse {
 }
 
 interface UpdatePlanResponse {
+  success: boolean
+  message?: string
+  error?: string
+}
+
+interface RenewSubscriptionResponse {
   success: boolean
   message?: string
   error?: string
@@ -587,6 +594,39 @@ export const useSettingsActions = () => {
     }
   }
 
+  const renewSubscriptionAction = async (
+    userId: string
+  ): Promise<RenewSubscriptionResponse> => {
+    settingsDispatch({ type: 'UPDATE_USER_PLAN_START' })
+
+    try {
+      const renewSubscriptionResponse = await renewSubscription(userId)
+
+      if (!renewSubscriptionResponse) {
+        throw new Error('Failed to renew subscription')
+      }
+
+      await fetchUserNewPlan(userId)
+
+      return {
+        success: true,
+        message:
+          renewSubscriptionResponse.message ||
+          'Subscription renewed successfully'
+      }
+    } catch (error) {
+      settingsDispatch({
+        type: 'UPDATE_USER_PLAN_ERROR',
+        error: String(error) || 'An error occurred during subscription renewal'
+      })
+
+      return {
+        success: false,
+        error: String(error) || 'An error occurred during subscription renewal'
+      }
+    }
+  }
+
   return {
     fetchUserPlan,
     fetchUserNewPlan,
@@ -605,6 +645,7 @@ export const useSettingsActions = () => {
     updateCompanyProfile,
     updateUserProfile,
     updateBillingInfoAction,
-    updatePlanAction
+    updatePlanAction,
+    renewSubscriptionAction
   }
 }
