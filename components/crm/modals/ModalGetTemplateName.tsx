@@ -37,7 +37,7 @@ export default function ModalGetCampaignName({
   }
 
   return (
-    <Modal title='Compaign Name' onClose={onClose}>
+    <Modal title='Campaign Name' onClose={onClose}>
       <div>
         <Input
           id={'create-tag-modal-input'}
@@ -46,7 +46,7 @@ export default function ModalGetCampaignName({
           onChange={(value: string) => setValue(value)}
           placeholder='Type name here'
           name={'create-tag'}
-          label='Compaign Name'
+          label='Campaign Name'
           disabled={isSubmitting}
         />
         <Button
