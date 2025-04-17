@@ -22,7 +22,8 @@ interface IPlansAndBillingsProps {
 const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
   const { settingsState } = useSettings()
   const { toast } = useToast()
-  const { updateBillingInfoAction } = useSettingsActions()
+  const { updateBillingInfoAction, renewSubscriptionAction } =
+    useSettingsActions()
 
   const { isFetching: isUpdatingBillingInfo } =
     settingsState.billingInfo.updateBillingInfo
@@ -48,6 +49,7 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
     isRenewSubscriptionReminderVisible,
     setIsRenewSubscriptionReminderVisible
   ] = useState(!autoRenews && !!cancelAt && !nextCharge)
+  const [isRenewingSubscription, setIsRenewingSubscription] = useState(false)
 
   const { register, errors, onSubmit } = useBillingInfoForm({
     firstName: firstName,
@@ -111,8 +113,33 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
     setIsRenewSubscriptionReminderVisible(false)
   }
 
-  const handleRenewSubscription = () => {
-    // console.log('Renew subscription')
+  const handleRenewSubscription = async () => {
+    try {
+      setIsRenewingSubscription(true)
+      const result = await renewSubscriptionAction(userId)
+
+      if (result.success) {
+        setIsRenewSubscriptionReminderVisible(false)
+        toast({
+          description: 'Your subscription has been renewed successfully',
+          duration: 5000
+        })
+      } else {
+        toast({
+          variant: 'destructive',
+          description: result.error || 'Failed to renew subscription',
+          duration: 5000
+        })
+      }
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        description: String(error) || 'Something went wrong',
+        duration: 5000
+      })
+    } finally {
+      setIsRenewingSubscription(false)
+    }
   }
 
   const renderRenewSubscriptionReminder = () => (
@@ -125,8 +152,9 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
         <button
           onClick={handleRenewSubscription}
           className='font-medium text-ui-plainBlue'
+          disabled={isRenewingSubscription}
         >
-          Renew subscription
+          {isRenewingSubscription ? 'Renewing...' : 'Renew subscription'}
         </button>
       </div>
       <button onClick={hideReminder}>
@@ -142,8 +170,9 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
         size='plain'
         onClick={handleRenewSubscription}
         className='w-full max-w-[200px]'
+        disabled={isRenewingSubscription}
       >
-        Renew Subscription
+        {isRenewingSubscription ? 'Renewing...' : 'Renew Subscription'}
       </Button>
     ) : (
       <Button

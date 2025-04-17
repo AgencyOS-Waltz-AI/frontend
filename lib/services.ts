@@ -238,6 +238,12 @@ export interface PredictiveModelingPayload {
   locations: string[]
 }
 
+export interface ResponseRenewSubscription {
+  status: string
+  message: string
+  subscription_id: string
+}
+
 type PageUserEngagementImpactPayload = PageSpeedPerformancepayload
 
 type UserBehaviourAnalysispayload = PageSpeedPerformancepayload
@@ -1655,8 +1661,8 @@ export const provisionDomain = async (
       {
         headers: {
           accept: 'application/json',
-          'Content-Type': 'application/json',
-        },
+          'Content-Type': 'application/json'
+        }
       }
     )
     return response.data
@@ -1666,5 +1672,16 @@ export const provisionDomain = async (
   }
 }
 
-
-
+export const renewSubscription = async (
+  userId: string
+): Promise<ResponseRenewSubscription | null> => {
+  try {
+    const response = await api.post<ResponseRenewSubscription>(
+      `/stripe/renew-subscription/${userId}`
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error renewing subscription:', error)
+    throw error
+  }
+}
