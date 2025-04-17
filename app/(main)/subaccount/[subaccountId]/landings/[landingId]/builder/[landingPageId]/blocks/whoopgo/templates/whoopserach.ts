@@ -37,3 +37,58 @@
 //     </div>
 // </form>
 // </div>
+
+import { WhoopGoTemplate } from '../types'
+
+export const searchTemplate: WhoopGoTemplate = {
+  id: 'whoopgo-search',
+  label: 'WhoopGo Search Bar',
+  category: 'Templates',
+  metadata: {
+    name: 'WhoopGo Search Bar',
+    description:
+      'A full-featured search page template with all necessary sections',
+    version: '1.0.0'
+  },
+  content: `
+  <style>
+    form{
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        margin-left: 0 !important;
+    }
+</style>
+
+<div class="relative">
+<form action="#" method="GET"
+    class="relative flex items-center mb-20 md:mb-20 lg:mb-0"
+    role="search" aria-label="Search destinations">
+
+    <!-- Left Icon -->
+    <div
+        class="absolute left-30 py-2.5 px-1.5 md:py-5 md:pl-4 md:pr-1.5 lg:py-5 lg:pl-4 lg:pr-1.5 input-search-left-icon">
+        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/hero-location.svg"
+            alt="Location icon"
+            class="flex-shrink-0 w-6 h-6 template-image"
+            aria-hidden="true">
+    </div>
+
+    <input type="text" name="destination" data-gjs-type="search-with-dropdown"
+        placeholder="Where can Whoop take you?" aria-label="Search destinations"
+        class="w-full pl-6 md:pl-14 lg:pl-14 pr-9 md:pr-14 lg:pr-14 py-4 border rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 input-search-text text-sm md:text-base lg:text-base placeholder:text-sm md:placeholder:text-base">
+
+    <!-- Dropdown -->
+    <div id="dropdown-list"
+        class="absolute z-50 bg-white border rounded-md w-full hidden max-h-60 overflow-auto top-full mt-1">
+        <ul id="suggestions" class="py-2"></ul>
+    </div>
+
+    <!-- Right Search Button -->
+</form>
+</div>
+`,
+  attributes: { class: 'fa fa-file-o' }
+}

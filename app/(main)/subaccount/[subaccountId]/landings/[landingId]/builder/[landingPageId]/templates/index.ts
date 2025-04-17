@@ -5,6 +5,9 @@ import { SaasTemplateDark } from './saasDark'
 import { websiteTemplate } from '../blocks/whoopgo/templates/whoopgo'
 import { partnerTemplate } from '../blocks/whoopgo/templates/partners'
 import { howtoworkTemplate } from '../blocks/whoopgo/templates/howtowork'
+import { searchTemplate } from '../blocks/whoopgo/templates/whoopserach'
+import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
+
 
 const hiddenDarkTemplate = {
   type: 'hidden-functionality',
@@ -32,3 +35,13 @@ export const templates = [
   partnerTemplate,
   howtoworkTemplate
 ]
+
+export const getTemplatesWithSearch = async () => {
+  const currentUser = await getCurrentUser()
+  const isUser = currentUser.success && currentUser.data?.email === 'denis@waltz-ai.com'  
+  if (isUser) {
+    return [...templates, searchTemplate]
+  }
+  
+  return templates
+}
