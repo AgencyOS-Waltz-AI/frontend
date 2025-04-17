@@ -13,3 +13,53 @@ export const convertBytestoMBs = (bytes: number) => {
 
   return megabytes.toFixed(2) ? megabytes.toFixed(2) + ' MB' : ""; // Output: "0.64 MB"
 }
+
+export const formatTimeAgo = (timestamp: string | Date) => {
+  try {
+    const date = typeof timestamp === 'string' ? new Date(timestamp) : timestamp;
+    const now = new Date();
+    const secondsAgo = Math.floor((now.getTime() - date.getTime()) / 1000);
+    
+    // Less than a minute
+    if (secondsAgo < 60) {
+      return "just now";
+    }
+    
+    // Minutes
+    const minutesAgo = Math.floor(secondsAgo / 60);
+    if (minutesAgo < 60) {
+      return minutesAgo === 1 ? "a minute ago" : `${minutesAgo} minutes ago`;
+    }
+    
+    // Hours
+    const hoursAgo = Math.floor(minutesAgo / 60);
+    if (hoursAgo < 24) {
+      return hoursAgo === 1 ? "an hour ago" : `${hoursAgo} hours ago`;
+    }
+    
+    // Days
+    const daysAgo = Math.floor(hoursAgo / 24);
+    if (daysAgo < 7) {
+      return daysAgo === 1 ? "a day ago" : `${daysAgo} days ago`;
+    }
+    
+    // Weeks
+    const weeksAgo = Math.floor(daysAgo / 7);
+    if (weeksAgo < 4) {
+      return weeksAgo === 1 ? "a week ago" : `${weeksAgo} weeks ago`;
+    }
+    
+    // Months
+    const monthsAgo = Math.floor(daysAgo / 30);
+    if (monthsAgo < 12) {
+      return monthsAgo === 1 ? "a month ago" : `${monthsAgo} months ago`;
+    }
+    
+    // Years
+    const yearsAgo = Math.floor(monthsAgo / 12);
+    return yearsAgo === 1 ? "a year ago" : `${yearsAgo} years ago`;
+  } catch (error) {
+    console.error('Error formatting time ago:', error);
+    return "some time ago";
+  }
+};
