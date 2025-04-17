@@ -87,7 +87,7 @@ export const TableHeader = <T,>({
               name='search'
               id='search-input'
               placeholder='Search by tag'
-              value={searchTerm ?? ''}
+              value={searchTerm}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setSearchTerm?.(e.target.value)
               }

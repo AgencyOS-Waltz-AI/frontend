@@ -40,6 +40,7 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
     async function fetchLeads() {
       try {
         const currentUser = await getCurrentUser()
+
         const agencyUserId = currentUser?.data?.AgencyUser?.id ||
           '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
 
@@ -86,14 +87,18 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
   }
 
   return (
-    <Modal title="Create New Tag" onClose={onClose}>
+    <Modal 
+      title="Create New Tag" 
+      onClose={onClose} 
+      className="w-[560px]"
+    >
       <form onSubmit={handleSubmit(onSubmit)}>
         <label className="block text-sm font-medium mb-2 text-black">Tag Name</label>
         <input
           type="text"
           {...register('tagName', { required: true })}
           placeholder="Type tag name here"
-          className="mb-4 w-full rounded border p-2 placeholder:text-neutral-500"
+          className="mb-4 w-full rounded border p-2 placeholder:text-neutral-500 text-sm"
           disabled={isSubmitting}
         />
 
@@ -105,8 +110,9 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
           name="assignedLeads"
           control={control as unknown as Control<FieldValues>}
           isMulti={true}
-          selectionStyle="checkbox"
-          labelClassName="text-black text-normal"
+          selectionStyle="chip"
+          labelClassName="text-black text-sm font-medium"
+          className='text-sm'
         />
 
         <Button

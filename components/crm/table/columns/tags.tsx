@@ -53,7 +53,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
   }
 
   const handleSelectAll = () => {
-    if (selectedTags.length === tags.length) {
+    if (selectedTags.length === tags?.length) {
       setSelectedTags([])
     } else {
       setSelectedTags(tags)
@@ -94,7 +94,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
       header: () => (
         <Checkbox
           className="border-gray-400 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white"
-          checked={selectedTags.length === tags.length && tags.length > 0}
+          checked={selectedTags.length === tags?.length && tags?.length > 0}
           onCheckedChange={handleSelectAll}
         />
       ),
@@ -187,12 +187,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
           </div>
         )}
 
-      {error && (
-        <div className="mb-2 text-red-500">
-          Error: {error}
-        </div>
-      )}
-
+      {error && <div className='mb-2 text-red-500'>Error: {error}</div>}
         <DataTable
           columns={tagColumns}
           visibleColumns={tagColumns}
@@ -211,6 +206,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
           setSorting={setSortOrder}
           onBulkDelete={handleBulkDelete}
           setFormattedDateRange={setFormattedDateRange}
+          showDateTimePickerActionBtn={false}
         />
 
         {/* Modals */}

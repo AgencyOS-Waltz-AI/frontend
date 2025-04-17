@@ -28,6 +28,31 @@ api.interceptors.request.use(async config => {
   return config
 })
 
+const showToast = (message: string, isSuccess: true | false) => {
+  // Create a toast container
+  const toast = document.createElement('div')
+  toast.textContent = message
+  toast.style.position = 'fixed'
+  toast.style.bottom = '20px'
+  toast.style.right = '20px'
+  toast.style.padding = '10px 20px'
+  toast.style.color = '#fff'
+  toast.style.borderRadius = '5px'
+  toast.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.3)'
+  toast.style.zIndex = '9999'
+  toast.style.backgroundColor = isSuccess
+    ? '#4CAF50'
+    : '#f44336' // Green for success, red for error
+  toast.style.fontSize = '14px'
+
+  // Append to body
+  document.body.appendChild(toast)
+
+  // Remove toast after 2 seconds
+  setTimeout(() => {
+    toast.remove()
+  }, 3000)
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const makeApiRequest = async (
@@ -67,6 +92,8 @@ const makeApiRequest = async (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error(`Error fetching data: ${error.message}`)
+    showToast(error?.response?.data?.detail || 
+      error.message, false)
     return null
   }
 }
@@ -603,6 +630,8 @@ interface GetPaginatedTagsParams {
   search?: string
   sort_by?: string
   sort_order?: string
+  start_date?: string
+  end_date?: string
 }
 
 export const getPaginatedTags = async (params: GetPaginatedTagsParams) => {
@@ -613,7 +642,9 @@ export const getPaginatedTags = async (params: GetPaginatedTagsParams) => {
       items_per_page,
       search,
       sort_by,
-      sort_order
+      sort_order,
+      start_date,
+      end_date
     } = params
     const queryParams = new URLSearchParams()
     queryParams.append('page', String(page))
@@ -621,6 +652,8 @@ export const getPaginatedTags = async (params: GetPaginatedTagsParams) => {
     if (search) queryParams.append('search', search)
     if (sort_by) queryParams.append('sort_by', sort_by)
     if (sort_order) queryParams.append('sort_order', sort_order)
+    if (start_date) queryParams.append('start_date', start_date)
+    if (end_date) queryParams.append('end_date', end_date)
 
     const endpoint = `/email-campaign-tags/agency-user/${agency_user_id}?${queryParams.toString()}`
     const response = await makeApiRequest(endpoint, {}, 'get')

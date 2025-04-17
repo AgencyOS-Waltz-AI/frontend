@@ -41,6 +41,8 @@ interface DataTableProps<T extends BaseRecord> {
   className?: string
   onBulkDelete?: (selectedData: T[]) => Promise<void>
   setFormattedDateRange?: (dateRange: string) => void
+  showHeader?: boolean,
+  showDateTimePickerActionBtn?: boolean
 }
 
 export default function DataTable<T extends BaseRecord>({
@@ -68,7 +70,9 @@ export default function DataTable<T extends BaseRecord>({
   loading = false,
   className,
   onBulkDelete,
-  setFormattedDateRange
+  setFormattedDateRange,
+  showHeader = true,
+  showDateTimePickerActionBtn
 }: DataTableProps<T>) {
   return (
     <div  className={cn(
@@ -76,19 +80,21 @@ export default function DataTable<T extends BaseRecord>({
         className
       )}
     >
-      <TableHeader
-        selectedData={selectedData}
-        columns={columns}
-        toggleColumnVisibility={toggleColumnVisibility}
-        hiddenColumns={hiddenColumns}
-        selectedKeywords={selectedKeywords}
-        removeKeyword={removeKeyword}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        title={title}
-        onBulkDelete={onBulkDelete}
-      />
-      <div className='rounded-lg border mt-5'>
+      {showHeader && (
+        <TableHeader
+          selectedData={selectedData}
+          columns={columns}
+          toggleColumnVisibility={toggleColumnVisibility}
+          hiddenColumns={hiddenColumns}
+          selectedKeywords={selectedKeywords}
+          removeKeyword={removeKeyword}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          title={title}
+          onBulkDelete={onBulkDelete}
+        />
+      )}
+      <div className='mt-0 rounded-lg border'>
         <Tbody
           visibleColumns={visibleColumns}
           paginatedData={filteredData}
@@ -105,6 +111,7 @@ export default function DataTable<T extends BaseRecord>({
           handleEmailToggle={handleEmailToggle}
           loading={loading}
           setFormattedDateRange={setFormattedDateRange}
+          showDateTimePickerActionBtn={showDateTimePickerActionBtn}
         />
 
         <Pagination

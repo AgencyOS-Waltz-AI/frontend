@@ -24,6 +24,15 @@ export const useTags = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [formattedDateRange, setFormattedDateRange] = useState('')
 
+  const parseDateRange = (range: string) => {
+    if (!range) return { startDate: '', endDate: '' }
+    const [start, end] = range.split(' - ')
+    return {
+      startDate: start.trim(), 
+      endDate: end.trim()
+    }
+  }
+
   const fetchTags = useCallback(async () => {
     try {
       setIsLoading(true)
@@ -37,13 +46,17 @@ export const useTags = () => {
       const adjustedSortBy = sort_by === 'createdDate' ? 'createdAt' : sort_by
 
       const sort_order = sortOrder[0]?.desc ? 'desc' : 'asc'
+      const { startDate, endDate } = parseDateRange(formattedDateRange)
+
       const response = await getPaginatedTags({
         agency_user_id: agencyUserId,
         page: currentPage,
         items_per_page: pageSize,
         search: searchTerm,
         sort_by: adjustedSortBy,
-        sort_order
+        sort_order,
+        start_date: startDate,
+        end_date: endDate,
       })
       setTags(response.tags)
       setTotalPages(response.total_pages)
@@ -52,7 +65,7 @@ export const useTags = () => {
     } finally {
       setIsLoading(false)
     }
-  }, [currentPage, pageSize, searchTerm, sortOrder])
+  }, [currentPage, pageSize, searchTerm, sortOrder, formattedDateRange])
 
   useEffect(() => {
     fetchTags()

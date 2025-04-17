@@ -173,11 +173,12 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
               isMulti={true}
               selectionStyle="chip"
               labelClassName="text-sm font-medium text-gray-900"
+              className='text-sm'
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <p className="text-[#363636] text-base font-semibold leading-normal">
+            <p className="text-[#363636] text-sm font-semibold leading-normal">
               Selected leads (emails)
             </p>
             <div className="relative w-full min-h-[48px] px-4 bg-white rounded-lg border outline-1 outline-offset-[-1px] outline-[#ededed] flex items-center flex-wrap gap-2 py-2">
@@ -199,15 +200,15 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
                 onChange={e => setEmailInput(e.target.value)}
                 onKeyDown={handleEmailKeyDown}
                 onPaste={handleEmailPaste}
-                placeholder="example@example.com"
-                className="flex-grow bg-white outline-none p-1 min-w-[100px]"
+                placeholder="denis@waltz-ai"
+                className="flex-grow bg-white outline-none p-1 min-w-[100px] text-sm"
                 disabled={isSubmitting}
               />
             </div>
             <Button
               variant="cta"
               size="cta"
-              className="font-medium h-10 px-6 py-3 inline-flex justify-center items-center rounded-[40px] border outline-1 outline-offset-[-1px] outline-[#ededed] mr-auto bg-white text-[#646363] duration-100 ease-in-out hover:bg-ui-blue hover:text-white"
+              className="text-sm font-medium h-10 px-6 py-3 inline-flex justify-center items-center rounded-[40px] border outline-1 outline-offset-[-1px] outline-[#ededed] mr-auto bg-white text-[#646363] duration-100 ease-in-out hover:bg-ui-blue hover:text-white"
               onClick={handleOpenLeadsModal}
               disabled={isSubmitting}
             >
@@ -216,17 +217,17 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <p className="text-[#363636] text-base font-semibold leading-normal">
+            <p className="text-[#363636] text-sm font-semibold leading-normal">
               Select action
             </p>
             <RadioGroup value={action} onValueChange={(val) => setAction(val as 'include' | 'exclude')}>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="include" id="option-one" />
-                <label htmlFor="option-one">Tag selected leads</label>
+                <label className='text-sm' htmlFor="option-one">Tag selected leads</label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="exclude" id="option-two" />
-                <label htmlFor="option-two">Tag everyone except selected leads</label>
+                <label className='text-sm' htmlFor="option-two">Tag everyone except selected leads</label>
               </div>
             </RadioGroup>
           </div>
