@@ -1507,13 +1507,13 @@ useEffect(() => {
         applyAllTooltips(editorRef.current)
 
         //For RulersPlugin to set drag mode to absolute when rulers are visible and translate when rulers are hidden
-        editorRef.current.on('run:ruler-visibility', () => {
-          editorRef.current?.setDragMode('absolute')
-        })
+        // editorRef.current.on('run:ruler-visibility', () => {
+        //   editorRef.current?.setDragMode('absolute')
+        // })
 
-        editorRef.current.on('stop:ruler-visibility', () => {
-          editorRef.current?.setDragMode('translate')
-        })
+        // editorRef.current.on('stop:ruler-visibility', () => {
+        //   editorRef.current?.setDragMode('translate')
+        // })
 
         // Then handle pages panel setup after a short delay
         setTimeout(() => {
