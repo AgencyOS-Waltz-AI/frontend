@@ -674,7 +674,8 @@ export const getAllLandings = async (
             ...val,
             contentJson: {},
             aiContentJson: {},
-            shortUrl: null
+            shortUrl: null,
+            publishedStatus: val.status || false
           })),
           email: userLandings.email,
           subAccountId: landing.SubAccount?.id || ''
