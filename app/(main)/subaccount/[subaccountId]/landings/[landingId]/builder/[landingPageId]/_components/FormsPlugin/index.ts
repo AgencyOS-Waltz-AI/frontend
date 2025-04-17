@@ -116,14 +116,14 @@ const FormPlugin = (editor: Editor) => {
               label: 'Description ID'
             }
           ]
-        },
-        init() {
-          this.on('change:attributes:value', this.handleValueChange)
-        },
-        handleValueChange() {
-          const value = this.getAttributes().value || ''
-          this.set('content', value)
         }
+        // init() {
+        //   this.on('change:attributes:value', this.handleValueChange)
+        // },
+        // handleValueChange() {
+        //   const value = this.getAttributes().value || ''
+        //   this.set('content', value)
+        // }
       },
       view: {
         events: {
@@ -170,14 +170,14 @@ const FormPlugin = (editor: Editor) => {
               label: 'Description ID'
             }
           ]
-        },
-        init() {
-          this.on('change:attributes:value', this.handleValueChange)
-        },
-        handleValueChange() {
-          const value = this.getAttributes().value || ''
-          this.set('content', value)
         }
+        // init() {
+        //   this.on('change:attributes:value', this.handleValueChange)
+        // },
+        // handleValueChange() {
+        //   const value = this.getAttributes().value || ''
+        //   this.set('content', value)
+        // }
       },
       view: {
         events: {
@@ -289,14 +289,14 @@ const FormPlugin = (editor: Editor) => {
               label: 'Description ID'
             }
           ]
-        },
-        init() {
-          this.on('change:attributes:value', this.handleValueChange)
-        },
-        handleValueChange() {
-          const value = this.getAttributes().value || ''
-          this.set('content', value)
         }
+        // init() {
+        //   this.on('change:attributes:value', this.handleValueChange)
+        // },
+        // handleValueChange() {
+        //   const value = this.getAttributes().value || ''
+        //   this.set('content', value)
+        // }
       },
 
       view: {
