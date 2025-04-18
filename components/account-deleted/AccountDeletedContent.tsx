@@ -10,7 +10,7 @@ const AccountDeletedContent = () => {
   const router = useRouter()
 
   const goToSignUp = () => {
-    router.push('/agency/signin')
+  router.push('/agency/signin')
   }
 
   return (

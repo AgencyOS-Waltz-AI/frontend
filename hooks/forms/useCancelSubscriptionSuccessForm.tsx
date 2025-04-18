@@ -4,12 +4,25 @@ import { z } from 'zod'
 import { useState } from 'react'
 import { provideSubscriptionCancellationReason } from '@/lib/services'
 
-export const CancelSubscriptionSuccessFormSchema = z.object({
-  reasonOfCancelation: z.preprocess(
-    val => (typeof val === 'string' ? val : ''),
-    z.string().min(1, { message: 'Reason of deletion is required' })
+export const CancelSubscriptionSuccessFormSchema = z
+  .object({
+    reasonOfCancelation: z
+      .string()
+      .min(1, { message: 'Please select a reason' }),
+    otherReason: z.string().optional()
+  })
+  .refine(
+    data => {
+      if (data.reasonOfCancelation === 'other') {
+        return data.otherReason && data.otherReason.length > 0
+      }
+      return true
+    },
+    {
+      message: 'Please specify your reason',
+      path: ['otherReason']
+    }
   )
-})
 
 export const useCancelSubscriptionSuccessForm = (
   subscriptionId: string,
@@ -20,7 +33,8 @@ export const useCancelSubscriptionSuccessForm = (
     register,
     control,
     formState: { errors },
-    handleSubmit
+    handleSubmit,
+    setValue
   } = useForm({
     resolver: zodResolver(CancelSubscriptionSuccessFormSchema)
   })
@@ -31,10 +45,11 @@ export const useCancelSubscriptionSuccessForm = (
     try {
       setIsLoading(true)
       if (subscriptionId) {
-        await provideSubscriptionCancellationReason(
-          subscriptionId,
-          data.reasonOfCancelation
-        )
+        const reason =
+          data.reasonOfCancelation === 'other'
+            ? `Other: ${data.otherReason}`
+            : data.reasonOfCancelation
+        await provideSubscriptionCancellationReason(subscriptionId, reason)
       }
       successCb()
     } catch (error) {
@@ -51,6 +66,7 @@ export const useCancelSubscriptionSuccessForm = (
     errors,
     handleSubmit,
     onSubmit,
-    isLoading
+    isLoading,
+    setValue
   }
 }

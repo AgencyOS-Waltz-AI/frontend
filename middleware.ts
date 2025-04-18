@@ -10,6 +10,7 @@ const publicRoutes: string[] = [
   '/auth/callback',
   '/health',
   '/builder',
+  '/account-deleted'
 ];
 
 export async function middleware(request: NextRequest) {
