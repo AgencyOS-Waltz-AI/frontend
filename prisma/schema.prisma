@@ -276,12 +276,12 @@ model EmailCampaign {
   createdAt          DateTime     @default(now())
   updatedAt          DateTime     @updatedAt
   agencyUserId       String
-  emailCampaignTagId String
+  emailCampaignTagId String?
   startDate          DateTime
   endDate            DateTime?
 
   AgencyUser       AgencyUser       @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
-  EmailCampaignTag EmailCampaignTag @relation(fields: [emailCampaignTagId], references: [id])
+  EmailCampaignTag EmailCampaignTag? @relation(fields: [emailCampaignTagId], references: [id], onDelete: SetNull)
 
   @@index([agencyUserId])
   @@index([emailCampaignTagId])
