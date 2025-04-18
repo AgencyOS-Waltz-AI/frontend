@@ -2,7 +2,7 @@ import { Editor } from 'grapesjs';
 import Ruler, { RulerConfig } from './ruler';
 import './styles.css';
 
-type DragMode = 'translate' | 'absolute';
+// type DragMode = 'translate' | 'absolute';
 
 // Define the GuideData interface for guides
 interface GuideData {
@@ -19,7 +19,7 @@ declare module 'grapesjs' {
 }
 
 interface RulerOptions {
-  dragMode?: DragMode;
+  // dragMode?: DragMode;
   rulerHeight?: number;
   canvasZoom?: number;
   rulerOpts?: Partial<RulerConfig>;
@@ -30,7 +30,6 @@ const plugin = (editor: Editor, opts: RulerOptions = {}) => {
   const options = {
     ...{
       // dragMode: 'absolute',
-      dragMode: 'translate',
       rulerHeight: 15,
       canvasZoom: 94,
       rulerOpts: {},
@@ -40,7 +39,7 @@ const plugin = (editor: Editor, opts: RulerOptions = {}) => {
 
   const cm = editor.Commands;
   const rulH = options.rulerHeight;
-  const defaultDragMode = editor.getConfig('dragMode') || 'translate';
+  // const defaultDragMode = editor.getConfig('dragMode') || 'translate';
   let zoom = options.canvasZoom;
   let scale = 100 / zoom;
   let rulers: Ruler | undefined;
@@ -65,7 +64,7 @@ const plugin = (editor: Editor, opts: RulerOptions = {}) => {
       editor.Rulers = rulers;
       rulers.api.toggleRulerVisibility(true);
       editor.Canvas.setZoom(zoom);
-      editor.setDragMode(options.dragMode as DragMode);
+      // editor.setDragMode(options.dragMode as DragMode);
       setOffset();
       rulers.api.setScale(scale);
     },
@@ -74,7 +73,7 @@ const plugin = (editor: Editor, opts: RulerOptions = {}) => {
         rulers.api.toggleRulerVisibility(false);
       }
       editor.Canvas.setZoom(100);
-      editor.setDragMode(defaultDragMode);
+      // editor.setDragMode(defaultDragMode);
     },
   });
 
@@ -154,13 +153,26 @@ const plugin = (editor: Editor, opts: RulerOptions = {}) => {
     id: 'toggle-rulers',
     className: 'gjs-pn-btn',
     command: 'ruler-visibility',
-    // active: false, false if its not active in initial state
-    active: true,
+    // active: true, // Set it in the on load in grapeseditor to load builder first
     togglable: true,
     attributes: { title: 'Toggle Rulers' },
-    // attributes: { title: 'Toggle Rulers' }, //   togglable: "false" should've made this button independent from other buttons in the panel but didn't; buttons within the same panel (gjs-pn-options) typically operate like radio buttons - only one button can be active at a time.
     label: `<svg style="display: block; max-width: 22px" viewBox="0 0 24 24"><path fill="currentColor" d="M1.39,18.36L3.16,16.6L4.58,18L5.64,16.95L4.22,15.54L5.64,14.12L8.11,16.6L9.17,15.54L6.7,13.06L8.11,11.65L9.53,13.06L10.59,12L9.17,10.59L10.59,9.17L13.06,11.65L14.12,10.59L11.65,8.11L13.06,6.7L14.47,8.11L15.54,7.05L14.12,5.64L15.54,4.22L18,6.7L19.07,5.64L16.6,3.16L18.36,1.39L22.61,5.64L5.64,22.61L1.39,18.36Z"/></svg>`,
   });
+
+  // Run the command after the editor is fully loaded
+  // editor.on('load', () => {
+  //   editor.runCommand('ruler-visibility');
+  // });
 };
 
 export default plugin;
+
+// In grapeseditor.tsx on load it it will be toggle between dragmodes buttton add:
+//For RulersPlugin to set drag mode to absolute when rulers are visible and translate when rulers are hidden - no need, rulers enabled by default
+// editorRef.current.on('run:ruler-visibility', () => {
+//   editorRef.current?.setDragMode('absolute')
+// })
+
+// editorRef.current.on('stop:ruler-visibility', () => {
+//   editorRef.current?.setDragMode('translate')
+// })

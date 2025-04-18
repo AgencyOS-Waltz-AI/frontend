@@ -642,7 +642,7 @@ export const simpleTemplate = {
     <!-- Image container (only visible on desktop) -->
     <div class="hidden md:block waitlist-image-container bg-orange-600 w-[30rem] h-[20rem]">
       <!-- Uncomment and use the image below if needed -->
-      <!--  <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessWaitlistDark.svg" alt="Join Waltz AI" class="waitlist-image w-full h-auto rounded-lg template-image"> -->
+      <!-- <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//businessWaitlistDark.svg" alt="Join Waltz AI" class="waitlist-image w-full h-auto rounded-lg template-image"> -->
     </div>
   </div>
 </section>

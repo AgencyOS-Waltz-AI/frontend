@@ -1312,7 +1312,7 @@ useEffect(() => {
         height: '100%',
         fromElement: false,
         panels: { defaults: [] }, // Avoid default panel
-        dragMode: 'translate', // 'translate', 'absolute'
+        // dragMode: 'translate', // 'translate', 'absolute'
         plugins: [
           // Move flexboxPlugin to be first in the list
           flexboxPlugin,
@@ -1506,17 +1506,16 @@ useEffect(() => {
         // Apply tooltips after the editor is fully loaded
         applyAllTooltips(editorRef.current)
 
-        //For RulersPlugin to set drag mode to absolute when rulers are visible and translate when rulers are hidden - no need, rulers enabled by default
-        // editorRef.current.on('run:ruler-visibility', () => {
-        //   editorRef.current?.setDragMode('absolute')
-        // })
-
-        // editorRef.current.on('stop:ruler-visibility', () => {
-        //   editorRef.current?.setDragMode('translate')
-        // })
-
         // Then handle pages panel setup after a short delay
         setTimeout(() => {
+          const rulerButton = editorRef.current?.Panels.getButton(
+            'options',
+            'toggle-rulers'
+          )
+          if (rulerButton) {
+            rulerButton.set('active', true) // The command is automatically run by the plugin's load handler
+          }
+
           const pagesButton = editorRef.current?.Panels.getButton(
             'views',
             'pages-btn'
@@ -4751,82 +4750,82 @@ useEffect(() => {
               </div>
             `
 
-              document.body.appendChild(modal)
+            document.body.appendChild(modal)
 
-              document
-                .querySelector('#close-modal-btn')
-                ?.addEventListener('click', () => {
-                  document.body.removeChild(modal)
-                })
+            document
+              .querySelector('#close-modal-btn')
+              ?.addEventListener('click', () => {
+                document.body.removeChild(modal)
+              })
 
-              document
-                .querySelector('#make-it-later-btn')
-                ?.addEventListener('click', () => {
-                  document.body.removeChild(modal)
+            document
+              .querySelector('#make-it-later-btn')
+              ?.addEventListener('click', () => {
+                document.body.removeChild(modal)
                   // alert('You can return to update DNS settings later.')
-                  showPublishPanel(false)
-                })
+                showPublishPanel(false)
+              })
 
-              document
-                .querySelector('#verify-btn')
-                ?.addEventListener('click', async () => {
+            document
+              .querySelector('#verify-btn')
+              ?.addEventListener('click', async () => {
                   // alert('DNS settings verification process started.')
-                  try {
-                    const verifyBtn = document.querySelector(
-                      '#verify-btn'
-                    ) as HTMLButtonElement
-                    verifyBtn.disabled = true
-                    verifyBtn.innerHTML = `
-                      <div class="flex items-center justify-center gap-2">
-                        <div class="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
-                        <span>Verifying...</span>
-                      </div>
-                    `
+                try {
+                  const verifyBtn = document.querySelector(
+                    '#verify-btn'
+                  ) as HTMLButtonElement
+                  verifyBtn.disabled = true
+                  verifyBtn.innerHTML = `
+                    <div class="flex items-center justify-center gap-2">
+                      <div class="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+                      <span>Verifying...</span>
+                    </div>
+                  `
 
-                    const response = await landingPageService.updateCertificate(
-                      {
-                        landing_page_id: landingPageDetails?.landingPageId || ''
-                      }
-                    )
+                  const response = await landingPageService.updateCertificate(
+                    {
+                      landing_page_id: landingPageDetails?.landingPageId || ''
+                    }
+                  )
                     // console.log('response22===>>', response)
-                    const certStatus = response?.results?.[0]
+                  const certStatus = response?.results?.[0]
 
-                    if (!certStatus) {
-                      toast({
-                        variant: 'destructive',
-                        description: 'Failed to get certificate status',
-                        duration: 3000
-                      })
-                      return
-                    }
+                  if (!certStatus) {
+                    toast({
+                      variant: 'destructive',
+                      description: 'Failed to get certificate status',
+                      duration: 3000
+                    })
+                    return
+                  }
 
-                    if (certStatus.certificate_status === 'ISSUED') {
-                      toast({
-                        description: 'Certificate is ready',
-                        duration: 3000
-                      })
-                    } else if (
-                      certStatus.certificate_status === 'PENDING_VALIDATION'
-                    ) {
-                      toast({
-                        variant: 'destructive',
-                        description:
-                          certStatus.message ||
-                          'Certificate is still in review',
-                        duration: 3000
-                      })
-                    } else if (certStatus.error) {
-                      toast({
-                        variant: 'destructive',
-                        description:
-                          certStatus.error || 'Certificate validation failed',
-                        duration: 3000
-                      })
-                    }
+                  if (certStatus.certificate_status === 'ISSUED') {
+                    toast({
+                      description: 'Certificate is ready',
+                      duration: 3000
+                    })
+                  } else if (
+                    certStatus.certificate_status === 'PENDING_VALIDATION'
+                  ) {
+                    toast({
+                      variant: 'destructive',
+                      description:
+                        certStatus.message ||
+                        'Certificate is still in review',
+                      duration: 3000
+                    })
+                  } else if (certStatus.error) {
+                    toast({
+                      variant: 'destructive',
+                      description:
+                        certStatus.error || 'Certificate validation failed',
+                      duration: 3000
+                    })
+                  }
 
-                    document.body.removeChild(modal)
+                  document.body.removeChild(modal)
 
-                    showSyncingDomainDNSModal()
+                  showSyncingDomainDNSModal()
 
                     // console.log('update cert response ==>>', response)
 
@@ -4843,17 +4842,17 @@ useEffect(() => {
                     //     response.message || 'Failed to update certificate'
                     //   )
                     // }
-                  } catch (error) {
-                    console.error('Error updating certificate:', error)
-                    const errorMessage =
-                      (error as Error).message ||
-                      'Failed to update certificate. Please try again.'
+                } catch (error) {
+                  console.error('Error updating certificate:', error)
+                  const errorMessage =
+                    (error as Error).message ||
+                    'Failed to update certificate. Please try again.'
 
-                    toast({
-                      variant: 'destructive',
-                      description: errorMessage,
-                      duration: 3000
-                    })
+                  toast({
+                    variant: 'destructive',
+                    description: errorMessage,
+                    duration: 3000
+                  })
 
                     // const button = document.querySelector(
                     //   '#record-added-btn'
@@ -4862,18 +4861,18 @@ useEffect(() => {
                     //   button.disabled = false;
                     //   button.innerHTML = 'Record added';
                     // }
-                  } finally {
+                } finally {
                     // Reset button state if modal is still open
-                    const verifyBtn = document.querySelector(
-                      '#verify-btn'
-                    ) as HTMLButtonElement
-                    if (verifyBtn) {
-                      verifyBtn.disabled = false
-                      verifyBtn.innerHTML = 'Verify'
-                    }
+                  const verifyBtn = document.querySelector(
+                    '#verify-btn'
+                  ) as HTMLButtonElement
+                  if (verifyBtn) {
+                    verifyBtn.disabled = false
+                    verifyBtn.innerHTML = 'Verify'
                   }
-                })
-            }
+                }
+              })
+          }
 
             const showSyncingDomainDNSModal = () => {
               const modal = document.createElement('div')
@@ -5789,39 +5788,39 @@ useEffect(() => {
       //   });
       // }
 
-      editor.Canvas.getDocument().head.insertAdjacentHTML(
-        'beforeend',
-        `
-        <style>
-          img:not(.template-image):not([type*="svg"]):not([data-block-id="image"]):not(.swiper-slide img).image-frame-fit {
-            max-width: 100%;
-            max-height: 100%;
-            width: auto;
-            height: auto;
-            object-fit: scale-down;
-          }
-        </style>
-        `
-      )
+    editor.Canvas.getDocument().head.insertAdjacentHTML(
+      'beforeend',
+      `
+      <style>
+        img:not(.template-image):not([type*="svg"]):not([data-block-id="image"]):not(.swiper-slide img).image-frame-fit {
+          max-width: 100%;
+          max-height: 100%;
+          width: auto;
+          height: auto;
+          object-fit: scale-down;
+        }
+      </style>
+      `
+    )
 
-      editorRef.current.on(
-        'component:add component:remove component:move',
-        () => {
-          const wrapper = editorRef.current?.getWrapper()
+    editorRef.current.on(
+      'component:add component:remove component:move',
+      () => {
+        const wrapper = editorRef.current?.getWrapper()
 
-          if (!wrapper) return
+        if (!wrapper) return
 
-          const blocks = editorRef.current?.BlockManager.getAll() ?? []
+        const blocks = editorRef.current?.BlockManager.getAll() ?? []
 
-          // Check for all template types
-          const whoopgoBlocks = blocks.filter(block => {
-            const blockId = block?.get('id') ?? ''
-            return (
-              blockId.startsWith('whoopgo-') ||
-              blockId.startsWith('simple-saas-') ||
-              blockId.startsWith('other-template-')
-            ) // Add more prefixes as needed
-          })
+        // Check for all template types
+        const whoopgoBlocks = blocks.filter(block => {
+          const blockId = block?.get('id') ?? ''
+          return (
+            blockId.startsWith('whoopgo-') ||
+            blockId.startsWith('simple-saas-') ||
+            blockId.startsWith('other-template-')
+          ) // Add more prefixes as needed
+        })
           // const otherthanwhoopgo = blocks.filter(
           //   block => block?.get('id')?.startsWith('simple-') ?? false
           // )

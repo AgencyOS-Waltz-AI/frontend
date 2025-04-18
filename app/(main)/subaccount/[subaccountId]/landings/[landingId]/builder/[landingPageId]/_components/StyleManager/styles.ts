@@ -63,8 +63,7 @@ function initializeStyles(editor: Editor) {
     name: 'Top',
     property: 'top',
     type: 'number',
-    // default: '0',
-    default: 'auto',
+    default: '0',
     units: ['px', '%', 'em', 'rem', 'vh']
   })
 
@@ -73,8 +72,7 @@ function initializeStyles(editor: Editor) {
     name: 'Right',
     property: 'right',
     type: 'number',
-    // default: '0px',
-    default: 'auto',
+    default: '0px',
     units: ['px', '%', 'em', 'rem', 'vw']
   })
 
@@ -83,8 +81,7 @@ function initializeStyles(editor: Editor) {
     name: 'Bottom',
     property: 'bottom',
     type: 'number',
-    // default: '0px',
-    default: 'auto',
+    default: '0px',
     units: ['px', '%', 'em', 'rem', 'vh']
   })
 
@@ -93,8 +90,7 @@ function initializeStyles(editor: Editor) {
     name: 'Left',
     property: 'left',
     type: 'number',
-    // default: '0px',
-    default: 'auto',
+    default: '0px',
     units: ['px', '%', 'em', 'rem', 'vw']
   })
 
@@ -166,6 +162,7 @@ function initializeStyles(editor: Editor) {
   //   ],
   //   requires: { position: ['static'] }
   // });
+
 
   // Add z-index property
   sm.addProperty('general', {
