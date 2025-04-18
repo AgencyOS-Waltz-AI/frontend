@@ -15,6 +15,7 @@ export const initialCRMState: CRMState = {
   isStartCompaignModal: false,
   isSuccessCompaignModal: false,
   isDetailCompaignScreen: false,
+  isImportDataModal: false,
   fieldToEdit: null,
   isAddingTagModal: false,
   datePicker: {
@@ -106,6 +107,12 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
       return {
         ...state,
         isSuccessCompaignModal: action.payload
+      }
+    }
+    case 'SET_IMPORT_DATA_MODAL': {
+      return {
+        ...state,
+        isImportDataModal: action.payload
       }
     }
     case 'SET_DETAIL_COMPAIGN_SCREEN': {

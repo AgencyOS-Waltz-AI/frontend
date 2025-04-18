@@ -63,3 +63,17 @@ export const formatTimeAgo = (timestamp: string | Date) => {
     return "some time ago";
   }
 };
+
+export const formatFileSize = (sizeInBytes: number): string => {
+  if (sizeInBytes < 1024) return `${sizeInBytes} bytes`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let size = sizeInBytes / 1024;
+  let unitIndex = 0;
+
+  while (size >= 1024 && unitIndex < units.length - 1) {
+    size /= 1024;
+    unitIndex++;
+  }
+
+  return `${size.toFixed(2)} ${units[unitIndex]}`;
+};

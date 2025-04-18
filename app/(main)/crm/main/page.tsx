@@ -5,24 +5,41 @@ import { CRMHeader } from '@/components/crm/CRMHeader'
 import { CRMFilter } from '@/components/crm/CRMFilter'
 import { CRMMetrics } from '@/components/crm/CRMMetrics'
 import { CRMTags } from '@/components/crm/CRMTags'
-
+import { useToast } from '@/hooks/use-toast'
 import { NoDataCrm } from '@/components/crm/NoDataCrm'
 import UsersPage from '@/components/crm/table/columns/users'
 import { AddContactPage } from '@/components/crm/AddContactPage'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import ModalCreateEmailCampaign from '@/components/crm/modals/ModalCreateEmailCampaign'
 import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
-import { createLeadForm, getFormLeadsStats } from '@/lib/crm-services'
+import {
+  createLeadForm,
+  createLeadFormBulk,
+  getFormLeadsStats
+} from '@/lib/crm-services'
 import ModalGetCampaignName from '@/components/crm/modals/ModalGetTemplateName'
 import { clearSelectedEmails } from '@/utils/utils'
 import moment from 'moment'
 import { getAgencyUser } from '../../agency/(auth)/actions'
+import ModalImportData from '@/components/crm/modals/ModalImportData'
+interface DataRow {
+  [key: string]: string | number | boolean | null // Adjust the value type based on your expected data structure
+}
 
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
-  const { leads, agencyUserId, isLoading } = useLeads()
+  const { toast } = useToast()
+  const { leads, agencyUserId, isLoading, fetchLeads } = useLeads()
   const [initialLoad, setInitialLoad] = React.useState(true)
+  const [importedContacts, setImportedContacts] = React.useState<
+    File | undefined
+  >(undefined)
   const [statsLoading, setStatsLoading] = React.useState(false)
+  const [selectedFile, setSelectedFile] = React.useState({
+    isUploading: false,
+    name: '',
+    size: 0
+  })
   const [stats, setStats] = React.useState({
     totalLeads: 0,
     convertedLeads: '0%',
@@ -33,7 +50,6 @@ export default function CRMPage() {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleAddContact = async (formData: any) => {
-    // console.log('formData', formData)
     try {
       const payload = {
         agencyUserId: agencyUserId,
@@ -65,7 +81,6 @@ export default function CRMPage() {
       if (response) {
         crmDispatch({ type: 'ADD_CONTACT', payload: formData })
       }
-      // console.log('formData', formData)
     } catch (error) {
       console.error('Error adding contact:', {
         error,
@@ -76,33 +91,15 @@ export default function CRMPage() {
   }
 
   useEffect(() => {
-    const onGetStats = async () => {
-    try {
-        setStatsLoading(true)
-        const currentUser = await getAgencyUser()
-        const response = await getFormLeadsStats({
-          agency_user_id: currentUser?.agencyUserId?.id || '',
-          start_date: moment(
-            crmState?.datePicker?.dateRange[0]?.startDate
-          ).format('YYYY-MM-DDTHH:mm:ss'),
-          end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
-            'YYYY-MM-DDTHH:mm:ss'
-          ),
-          filter_field: crmState?.crm_columns_selected.map(item => item.key),
-          filter_type: crmState?.crm_columns_selected[0]?.filter?.toLowerCase(),
-          search: crmState?.crm_columns_selected.map(item => item.value)
-        })
-        if (response) {
-          setStatsLoading(false)
-          setStats(response)
-        } else {
-          setStatsLoading(false)
-        }
-      } catch (error) {
-        console.log(error)
-        setStatsLoading(false)
-      }
+    if (importedContacts) {
+      crmDispatch({
+        type: 'SET_IMPORT_DATA_MODAL',
+        payload: true
+      })
     }
+  }, [importedContacts])
+
+  useEffect(() => {
     onGetStats()
   }, [
     crmState?.datePicker.isApplyFilter,
@@ -114,6 +111,112 @@ export default function CRMPage() {
       setInitialLoad(false)
     }
   }, [isLoading])
+
+  const onGetStats = async () => {
+    try {
+      setStatsLoading(true)
+      const currentUser = await getAgencyUser()
+      const response = await getFormLeadsStats({
+        agency_user_id: currentUser?.agencyUserId?.id || '',
+        start_date: moment(
+          crmState?.datePicker?.dateRange[0]?.startDate
+        ).format('YYYY-MM-DDTHH:mm:ss'),
+        end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
+          'YYYY-MM-DDTHH:mm:ss'
+        ),
+        filter_field: crmState?.crm_columns_selected.map(item => item.key),
+        filter_type: crmState?.crm_columns_selected[0]?.filter?.toLowerCase(),
+        search: crmState?.crm_columns_selected.map(item => item.value)
+      })
+      if (response) {
+        setStatsLoading(false)
+        setStats(response)
+      } else {
+        setStatsLoading(false)
+      }
+    } catch (error) {
+      console.error(error)
+      setStatsLoading(false)
+    }
+  }
+
+  const onImportContactsHandler = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0]
+    setImportedContacts(file)
+    const input = event.target
+    if (file) {
+      const validExtensions = /\.(csv|xlsx|xls)$/i // Regular expression for allowed file types
+      if (!validExtensions.test(file.name)) {
+        console.error(
+          'Invalid file type. Please upload a .csv, .xlsx, or .xls file.'
+        )
+        alert('Invalid file type. Please upload a .csv, .xlsx, or .xls file.')
+        input.value = ''
+        return
+      }
+
+      const reader = new FileReader()
+      reader.onload = e => {
+        const binaryStr = e.target?.result
+        if (typeof binaryStr === 'string') {
+          setSelectedFile(prevState => ({
+            ...prevState,
+            name: file.name,
+            size: file.size
+          }))
+          input.value = ''
+        }
+      }
+
+      reader.readAsBinaryString(file)
+    }
+  }
+
+  const onUploadHandle = async () => {
+    if (!importedContacts) return
+    try {
+      setSelectedFile(prev => ({
+        ...prev,
+        isUploading: true
+      }))
+      const formData = new FormData()
+      formData.append('file', importedContacts)
+      const response = await createLeadFormBulk(formData)
+      setSelectedFile(prev => ({
+        ...prev,
+        isUploading: false
+      }))
+      if (response.message.includes('submissions successfully')) {
+        crmDispatch({
+          type: 'SET_IMPORT_DATA_MODAL',
+          payload: false
+        })
+        toast({
+          title: 'Success',
+          description: response.message,
+          duration: 3000,
+          className: 'border-green-500'
+        })
+        setImportedContacts(undefined)
+        fetchLeads()
+        onGetStats()
+      }
+    } catch (error) {
+      setSelectedFile(prev => ({
+        ...prev,
+        isUploading: false
+      }))
+      toast({
+        title: 'Error',
+        description: 'Something went wrong!',
+        duration: 3000,
+        className: 'border-red-500'
+      })
+      console.error('error while bulk upload:', error)
+    }
+  }
 
   if (initialLoad) {
     return (
@@ -158,6 +261,7 @@ export default function CRMPage() {
           onAddContact={() =>
             crmDispatch({ type: 'SET_IS_ADDING_CONTACT', payload: true })
           }
+          onImportContacts={onImportContactsHandler}
         />
         <CRMFilter title='CRM' />
         <NoDataCrm
@@ -213,26 +317,24 @@ export default function CRMPage() {
         onAddContact={() =>
           crmDispatch({ type: 'SET_IS_ADDING_CONTACT', payload: true })
         }
+        onImportContacts={onImportContactsHandler}
       />
       <CRMFilter title='CRM' />
 
       {isLoading || statsLoading ? (
-        <div className='flex justify-center items-center w-full min-h-[500px]'>
+        <div className='flex min-h-[500px] w-full items-center justify-center'>
           <div className='h-16 w-16 animate-spin rounded-full border-b-2 border-t-2 border-blue-500'></div>
         </div>
       ) : (
         <>
           <div className='mt-6'>
-            <CRMMetrics stats={stats}/>
+            <CRMMetrics stats={stats} />
           </div>
-          <CRMTags 
-            tagStats={stats?.tagStats}
-            loading={statsLoading}
-          />
+          <CRMTags tagStats={stats?.tagStats} loading={statsLoading} />
           <UsersPage />
         </>
       )}
-      
+
       {/* {crmState.isCompaignTypeModal &&
         <ModalCompaignType
           onClose={() =>
@@ -259,6 +361,20 @@ export default function CRMPage() {
               payload: false
             })
           }
+        />
+      )}
+      {crmState.isImportDataModal && (
+        <ModalImportData
+          onClose={() => {
+            crmDispatch({
+              type: 'SET_IMPORT_DATA_MODAL',
+              payload: false
+            })
+            setImportedContacts(undefined)
+          }}
+          isUploading={selectedFile.isUploading}
+          onUpload={onUploadHandle}
+          selectedFile={selectedFile}
         />
       )}
     </div>

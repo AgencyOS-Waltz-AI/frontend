@@ -239,6 +239,7 @@ export const useLeads = () => {
     agencyUserId,
     isLoading,
     exportLeads,
-    isExporting
+    isExporting,
+    fetchLeads
   }
 }
