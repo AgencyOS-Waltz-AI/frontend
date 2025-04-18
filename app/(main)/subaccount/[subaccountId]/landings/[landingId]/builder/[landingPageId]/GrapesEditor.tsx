@@ -382,7 +382,7 @@ useEffect(() => {
         const response = await saveCustomPage(
           landingPageId || '',
           projectData,
-          `${currentGeneratedPage.charAt(0).toUpperCase() + currentGeneratedPage.slice(1)}`,
+          currentGeneratedPage,
           null,  // utmParams
           "",    // subDomain
           ""     // Empty pageId to create new
@@ -2176,10 +2176,10 @@ useEffect(() => {
                     ${(Array.isArray(pages) ? pages : [])
                       .map(
                         page => `
-                          <div class="group flex items-center justify-between p-2 hover:bg-[#4C515C] cursor-pointer border-b border-[1px] border-[#4C515C]" data-page-id="${page.pageId}">
+                          <div class="group flex items-center justify-between p-2 hover:bg-[#4C515C] cursor-pointer border-b border-[1px] border-[#4C515C] page-item" data-page-id="${page.pageId}">
                             <span class="page-name text-white font-inter text-[14px] font-medium pl-1 flex items-center">${page?.pageName}</span>
                             <div class="flex items-center">
-                              <span class="${page.publishedStatus ? 'text-green-500' : 'text-red-500'} text-xs mr-2">
+                              <span class="${page.publishedStatus ? 'text-green-500' : 'text-red-500'} text-xs mr-2 status">
                                 ${page.publishedStatus ? '● Published' : '● Not Published'}
                               </span>
                               <div class="modal-btn transition-opacity">
@@ -4001,6 +4001,27 @@ useEffect(() => {
                                         }
                                         showPublishPanel(true)
                                         // viewStagingBtn.disabled = false;
+                                      }),
+                                      // Update pages panel content if it's visible
+                                      getAllPagesByLandingId(landingPageId || '').then(pagesResult => {
+                                        if (pagesResult?.success) {
+                                          // Also update DOM if panel is visible
+                                          const pagesList = document.querySelector('#pages-panel');
+                                          if (pagesList) {
+                                            const items = pagesList.querySelectorAll('.page-item');
+                                            items.forEach(item => {
+                                              const pageId = item.getAttribute('data-page-id');
+                                              if (pageId === currentPageRef.current?.pageId) {
+                                                const statusSpan = item.querySelector('.status');
+                                                if (statusSpan) {
+                                                  statusSpan.classList.remove('text-red-500')
+                                                  statusSpan.classList.add('text-green-500');
+                                                  statusSpan.textContent = '● Published';
+                                                }
+                                              }
+                                            });
+                                          }
+                                        }
                                       })
                                   ])
                                 }
