@@ -30,7 +30,6 @@ import Chatbot from '@/components/shared/chatbox/Chatbot'
 import { imageGenerationChatFlow } from '@/components/shared/chatbox/utils/imageGenerationChatFlow'
 import Title from '@/components/ui/Title'
 
-
 interface UploadResponse {
   message: string
   destination_path: string[]
@@ -65,7 +64,7 @@ interface User {
       id: string
       userId: string
       agencyId: string
-      roleName: RoleName;
+      roleName: RoleName
     }[]
   }
 }
@@ -91,10 +90,10 @@ const Images = () => {
   const [isMoveModalOpen, setIsMoveModalOpen] = useState(false)
   const [fileToMove, setFileToMove] = useState<string | null>(null)
   const [currentUser, setCurrentUser] = useState<User | null>(null)
-  const [isDataLoaded, setIsDataLoaded] = useState(false);
-  const [deleteType, setDeleteType] = useState<'file' | 'folder'>('file');
-  const [isChatbotVisible, setIsChatbotVisible] = useState(false);  // Changed from isChatbotOpen
-  
+  const [isDataLoaded, setIsDataLoaded] = useState(false)
+  const [deleteType, setDeleteType] = useState<'file' | 'folder'>('file')
+  const [isChatbotVisible, setIsChatbotVisible] = useState(false) // Changed from isChatbotOpen
+
   const [search, setSearch] = useState('')
   const router = useRouter()
   const params = useParams()
@@ -119,20 +118,22 @@ const Images = () => {
     handleSaveImage
   } = useImageAssets()
 
-  const MAX_FILE_SIZE_MB = 15;
+  const MAX_FILE_SIZE_MB = 15
 
   useEffect(() => {
     const initializeData = async () => {
       if (fetchFolders) {
-        await fetchFolders();
+        await fetchFolders()
       }
-      setIsDataLoaded(true);
-    };
-    initializeData();
-  }, [fetchFolders]);
+      setIsDataLoaded(true)
+    }
+    initializeData()
+  }, [fetchFolders])
 
   useEffect(() => {
-    const currentFolder = folders?.find(folder => folder.folder_name === selectedFolderName)
+    const currentFolder = folders?.find(
+      folder => folder.folder_name === selectedFolderName
+    )
     if (currentFolder) {
       setSelectedFolderName(currentFolder.folder_name)
     }
@@ -242,27 +243,25 @@ const Images = () => {
     }
   }
 
-
-
   const getAssetCount = (assets: string | undefined): number => {
-    if (!assets) return 0;
-    const match = assets.match(/\d+/);
-    return match ? parseInt(match[0], 10) : 0;
-  };
+    if (!assets) return 0
+    const match = assets.match(/\d+/)
+    return match ? parseInt(match[0], 10) : 0
+  }
 
   return (
     <div className='container mx-auto flex flex-col gap-[24px] px-6 py-8'>
-            {/* Only render Chatbot when data is loaded */}
+      {/* Only render Chatbot when data is loaded */}
 
-        {isDataLoaded && selectedFolderName && (
+      {isDataLoaded && selectedFolderName && (
         <Chatbot
-        config={{
-            title: "Walter",
+          config={{
+            title: 'Walter',
             initialOpen: isChatbotVisible,
             showNewMessage: true,
-            showHistory: true,
+            showHistory: true
           }}
-          setIsOpenState={setIsChatbotVisible}  // Add this prop
+          setIsOpenState={setIsChatbotVisible} // Add this prop
           flowHandler={imageGenerationChatFlow}
           initialData={{
             selectedFolderName: selectedFolderName,
@@ -271,22 +270,25 @@ const Images = () => {
             showToast: toast
           }}
           selectedFolderName={selectedFolderName}
-          
         />
       )}
       {/* <AssetsHeader title='Images' /> */}
       <div className='flex justify-between border-b border-gray-200 pb-5'>
         <div>
-            <Title tag='h2' text='AI Design Center' className='text-2xl leading-[56px]' />
-            <h3 className='mt-1 text-sm text-ui-plainGrey'>
-              Create impactful designs and marketing assets effortlessly with AI.
-            </h3>
-          </div>
+          <Title
+            tag='h2'
+            text='AI Design Center'
+            className='text-2xl leading-[56px]'
+          />
+          <h3 className='mt-1 text-sm text-ui-plainGrey'>
+            Create impactful designs and marketing assets effortlessly with AI.
+          </h3>
+        </div>
         <div className='flex items-center gap-3'>
           {/* Add Folder Button */}
           <button
             onClick={() => setIsModalOpen(true)}
-            className='flex items-center gap-2 rounded-full border bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100 whitespace-nowrap'
+            className='flex items-center gap-2 whitespace-nowrap rounded-full border bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100'
           >
             <FolderPlus size={16} />
             Add Folder
@@ -295,7 +297,8 @@ const Images = () => {
           {/* Generate Image Button */}
           <button
             onClick={() => setIsChatbotVisible(true)}
-           className='flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-500 to-pink-500 px-4 py-2 text-sm font-medium text-white transition hover:opacity-80 whitespace-nowrap'>
+            className='flex items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-blue-500 to-pink-500 px-4 py-2 text-sm font-medium text-white transition hover:opacity-80'
+          >
             <Sparkles size={16} />
             Generate Image
           </button>
@@ -303,7 +306,7 @@ const Images = () => {
           {/* Upload Image Button */}
           <button
             onClick={() => setIsFileModalOpen(true)}
-            className='flex items-center gap-2 rounded-full bg-blue-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-600 whitespace-nowrap'
+            className='flex items-center gap-2 whitespace-nowrap rounded-full bg-blue-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-600'
           >
             <ImagePlus size={16} />
             Upload Image
@@ -356,22 +359,20 @@ const Images = () => {
                     </div>
                     <div>
                       <h3
-                        className='text-sm font-medium max-w-[160px] overflow-hidden text-ellipsis whitespace-nowrap'
+                        className='max-w-[160px] overflow-hidden text-ellipsis whitespace-nowrap text-sm font-medium'
                         title={folder?.folder_name}
                       >
                         {folder?.folder_name?.length > 25
                           ? `${folder.folder_name.slice(0, 25)}...`
                           : folder.folder_name}
                       </h3>
-
-
                       <p className='text-xs text-gray-500'>
                         {folder?.assets?.toLowerCase()}
                       </p>{' '}
                     </div>
                   </div>
                   <FolderMenu
-                    onEdit={(option) => {
+                    onEdit={option => {
                       if (option === 'Edit') {
                         setFolderName(folder?.folder_name)
                         setFolderToRename(folder?.folder_name)
@@ -379,7 +380,16 @@ const Images = () => {
                       } else if (option === 'Delete') {
                         setDeleteType('folder')
                         setFolderName(folder?.folder_name)
-                        setIsDeleteModalOpen(true)
+                        if (folders?.length > 1) {
+                          setIsDeleteModalOpen(true)
+                        } else {
+                          toast({
+                            title: 'Error',
+                            description: 'Cannot delete last folder',
+                            variant: 'destructive',
+                            duration: 3000
+                          })
+                        }
                       }
                     }}
                     options={['Edit', 'Delete']}
@@ -514,26 +524,25 @@ const Images = () => {
                     if (!selectedFolderName) return
 
                     if (option === 'Delete') {
-                      setDeleteType('file');
+                      setDeleteType('file')
                       setFileToMove(asset.name ?? '')
                       setIsDeleteModalOpen(true)
                     } else if (option === 'Move') {
                       setIsMoveModalOpen(true)
                       setFileToMove(asset.name ?? '')
-                    } 
-                  else  if (option === 'Edit') {
+                    } else if (option === 'Edit') {
                       router.push(
-                        `/subaccount/${params.subaccountId}/landings/${params.landingId}/image-editor?` + 
-                        new URLSearchParams({
-                          imageUrl: asset?.url || '',
-                          folderName: selectedFolderName || '',
-                          agencyId: currentUser?.Agency?.id || '',
-                          agencyUserId: currentUser?.Agency?.AgencyUser?.[0]?.id || '',
-                          returnUrl: window.location.pathname
-                        }).toString()
-                      );
-                    }
-                     else if (option === 'Download') {
+                        `/subaccount/${params.subaccountId}/landings/${params.landingId}/image-editor?` +
+                          new URLSearchParams({
+                            imageUrl: asset?.url || '',
+                            folderName: selectedFolderName || '',
+                            agencyId: currentUser?.Agency?.id || '',
+                            agencyUserId:
+                              currentUser?.Agency?.AgencyUser?.[0]?.id || '',
+                            returnUrl: window.location.pathname
+                          }).toString()
+                      )
+                    } else if (option === 'Download') {
                       handleDownloadFiles(selectedFolderName, [
                         asset.name ?? ''
                       ])
@@ -583,8 +592,8 @@ const Images = () => {
           title='Add new folder'
           label='Folder Name'
           placeholder='Eg. brand asset'
-          onSubmit={(folderName) => {
-            handleCreateFolder(folderName);
+          onSubmit={folderName => {
+            handleCreateFolder(folderName)
           }}
           submitLabel='Add folder'
           cancelLabel='Cancel'
@@ -619,21 +628,21 @@ const Images = () => {
           onUpload={async (file, folderName) => {
             if (!currentUser?.Agency?.AgencyUser?.[0]?.id) return
             // Check file size
-            const fileSizeInMB = file.size / (1024 * 1024);
+            const fileSizeInMB = file.size / (1024 * 1024)
             if (fileSizeInMB > MAX_FILE_SIZE_MB) {
               toast({
                 title: 'Error',
                 description: `File size must be less than ${MAX_FILE_SIZE_MB}MB`,
                 variant: 'destructive',
                 duration: 3000
-              });
-              return;
+              })
+              return
             }
             try {
               const response = (await handleUploadImage(
                 folderName,
                 file,
-                currentUser.Agency.AgencyUser[0].id,
+                currentUser.Agency.AgencyUser[0].id
                 // type: 'base64'
               )) as UploadResponse
 
@@ -664,17 +673,20 @@ const Images = () => {
         <DeleteModal
           type={deleteType}
           onClose={() => setIsDeleteModalOpen(false)}
-          assetCount={deleteType === 'folder' ? 
-            getAssetCount(folders?.find(f => f.folder_name === folderName)?.assets) : 
-            undefined
+          assetCount={
+            deleteType === 'folder'
+              ? getAssetCount(
+                  folders?.find(f => f.folder_name === folderName)?.assets
+                )
+              : undefined
           }
           onSubmit={() => {
             if (deleteType === 'file' && selectedFolderName && fileToMove) {
-              handleDeleteFiles(selectedFolderName, [fileToMove]);
+              handleDeleteFiles(selectedFolderName, [fileToMove])
             } else if (deleteType === 'folder' && selectedFolderName) {
-              handleDeleteFolder(selectedFolderName);
+              handleDeleteFolder(selectedFolderName)
             }
-            setIsDeleteModalOpen(false);
+            setIsDeleteModalOpen(false)
           }}
         />
       )}

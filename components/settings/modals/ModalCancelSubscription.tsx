@@ -6,14 +6,27 @@ import { useSettingsActions } from '@/context/settings-context/actions'
 import { useCancelSubscriptionSuccessForm } from '@/hooks/forms/useCancelSubscriptionSuccessForm'
 import { useToast } from '@/hooks/use-toast'
 import { cancelSubscription } from '@/lib/services'
-import { useRef, useState } from 'react'
-
+import { useRef, useState, useEffect } from 'react'
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverClose
+} from '@radix-ui/react-popover'
+import { ChevronDown } from 'lucide-react'
 interface IModalCancelSubscriptionProps {
   nextChargeDate: string
   userEmail: string
   userId: string
   onClose: () => void
 }
+
+const reasons = [
+  { label: 'Too expensive', value: 'too expensive' },
+  { label: 'Switching to another tool', value: 'switching to another tool' },
+  { label: 'No longer needed', value: 'no longer needed' },
+  { label: 'Other', value: 'other' }
+]
 
 const ModalCancelSubscription: React.FC<IModalCancelSubscriptionProps> = ({
   nextChargeDate,
@@ -26,6 +39,7 @@ const ModalCancelSubscription: React.FC<IModalCancelSubscriptionProps> = ({
   const [isCancellingSubscription, setIsCancellingSubscription] =
     useState<boolean>(false)
   const lastNextChargeDate = useRef<string>(nextChargeDate)
+  const [selectedReason, setSelectedReason] = useState<string>('')
 
   const { toast } = useToast()
   const { fetchUserNewPlan } = useSettingsActions()
@@ -47,8 +61,20 @@ const ModalCancelSubscription: React.FC<IModalCancelSubscriptionProps> = ({
     })
   }
 
-  const { register, errors, handleSubmit, onSubmit, isLoading } =
-    useCancelSubscriptionSuccessForm(reasonSubscriptionId, successSb, errorCb)
+  const {
+    register,
+    errors,
+    handleSubmit,
+    onSubmit,
+    isLoading,
+    setValue
+  } = useCancelSubscriptionSuccessForm(reasonSubscriptionId, successSb, errorCb)
+
+  useEffect(() => {
+    if (selectedReason) {
+      setValue('reasonOfCancelation', selectedReason)
+    }
+  }, [selectedReason, setValue])
 
   const handleCancelSubscription = async () => {
     try {
@@ -125,18 +151,66 @@ const ModalCancelSubscription: React.FC<IModalCancelSubscriptionProps> = ({
         We are constantly improving our servise, so we really appreciate your
         comments. Why did you yo cancel your subscription to our service?
       </p>
-      <FormTextArea
-        placeholder='Describe the reason here'
-        label='Reason of Cancelation'
-        {...register('reasonOfCancelation')}
-        id='settings-zip-input'
-        variant='plain'
-        className='h-[90px] resize-none'
-        labelClassName='font-normal text-grey-900 mb-1 text-left'
-        wrapperClassName='w-full mt-10'
-        error={errors.reasonOfCancelation?.message}
-        disabled={isLoading}
-      />
+      <div className='mt-10 w-full'>
+        <label className='text-grey-900 mb-1 block text-left font-normal'>
+          Reason of Cancelation
+        </label>
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type='button'
+              className='flex w-full items-center justify-between rounded-md border border-gray-300 bg-white p-2 text-sm text-gray-700 hover:border-gray-400'
+            >
+              <span>
+                {selectedReason
+                  ? reasons.find(r => r.value === selectedReason)?.label
+                  : 'Select a reason'}
+              </span>
+              <ChevronDown className='h-4 w-4 text-gray-500' />
+            </button>
+          </PopoverTrigger>
+
+          <PopoverContent
+            className='w-[--radix-popover-trigger-width] rounded-md border border-gray-200 bg-white p-1 shadow-lg'
+            align='start'
+            side={selectedReason === 'other' ? 'top' : 'bottom'}
+          >
+            {reasons.map(reason => (
+              <PopoverClose asChild key={reason.value}>
+                <div
+                  className='w-full cursor-pointer px-3 py-2 text-sm hover:bg-gray-100'
+                  onClick={() => {
+                    setSelectedReason(reason.value)
+                  }}
+                >
+                  {reason.label}
+                </div>
+              </PopoverClose>
+            ))}
+          </PopoverContent>
+        </Popover>
+        {/* {errors.reasonOfCancelation?.message && (
+          <p className='mt-1 text-sm text-red-500'>
+            {errors.reasonOfCancelation.message}
+          </p>
+        )} */}
+        {selectedReason === 'other' && (
+          <div className='mt-4'>
+            <FormTextArea
+              placeholder='Please specify your reason'
+              label='Other Reason'
+              {...register('otherReason')}
+              id='settings-other-reason-input'
+              variant='plain'
+              className='h-[90px] resize-none'
+              labelClassName='font-normal text-grey-900 mb-1 text-left'
+              wrapperClassName='w-full'
+              error={errors.otherReason?.message}
+              disabled={isLoading}
+            />
+          </div>
+        )}
+      </div>
       <Button
         className='mt-[52px]'
         variant='plainBlue'

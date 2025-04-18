@@ -2,16 +2,20 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { createClient } from '@/utils/supabase/server'
+import { createClient, createAdminClient } from '@/utils/supabase/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import prisma from '@/prisma/prisma-client'
 import { Provider } from '@supabase/supabase-js'
-import { DEFAULT_AGENCY_ID, DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
+import {
+  DEFAULT_AGENCY_ID,
+  DEFAULT_SUBACCOUNT_ID,
+  DEFAULT_LANDING_ID
+} from '@/utils/constants'
 import { v4 } from 'uuid'
-import { 
-  createAgencyFolder, 
-  createStripeCustomer, 
-  // provisionDomain 
+import {
+  createAgencyFolder,
+  createStripeCustomer
+  // provisionDomain
 } from '@/lib/services'
 import { RoleName } from '@prisma/client'
 import { encryptEmail } from '@/utils/encryption'
@@ -51,11 +55,20 @@ export async function emailLogin(formData: FormData, withOtp: boolean = false) {
     }
   })
 
+  if (!user) {
+    return { success: false, error: 'User not found. Please sign up first.' }
+  }
+
   let subaccountId = DEFAULT_SUBACCOUNT_ID
   let landingId = DEFAULT_LANDING_ID
 
   // Safely check if user, AgencyUser, and Permissions exist and have data
-  if (user && user.AgencyUser && user.AgencyUser.Permissions && user.AgencyUser.Permissions.length > 0) {
+  if (
+    user &&
+    user.AgencyUser &&
+    user.AgencyUser.Permissions &&
+    user.AgencyUser.Permissions.length > 0
+  ) {
     subaccountId = user.AgencyUser.Permissions[0].subAccountId
     const landing = await prisma.landing.findFirst({
       where: { subAccountId: subaccountId }
@@ -66,7 +79,6 @@ export async function emailLogin(formData: FormData, withOtp: boolean = false) {
   }
 
   const redirectUrl = `/subaccount/${subaccountId}/landings/${landingId}/landings`
-
   revalidatePath('/')
   redirect(redirectUrl)
 }
@@ -229,11 +241,8 @@ export async function signup(formData: FormData) {
         if (!createdAgencyUser) {
           throw new Error('Failed to create AgencyUser record')
         }
-
-        
       })
     }
-
 
     return {
       success: true,
@@ -288,7 +297,7 @@ export async function verifySignUpOTP(email: string, token: string) {
       console.error('OTP Verification Error:', result.error.message)
       return { success: false, error: result.error.message }
     }
-  
+
     // Correctly accessing the session from the data object
     if (!result.data.session) {
       console.error('No session returned after OTP verification')
@@ -305,7 +314,7 @@ export async function verifySignUpOTP(email: string, token: string) {
       access_token: result.data.session.access_token,
       refresh_token: result.data.session.refresh_token
     })
-  
+
     if (sessionError) {
       return { success: false, error: sessionError.message }
     }
@@ -367,7 +376,11 @@ export async function verifySignUpOTP(email: string, token: string) {
 
     // Determine subaccountId and landingId
     let subaccountId = DEFAULT_SUBACCOUNT_ID
-    if (user.AgencyUser && user.AgencyUser.Permissions && user.AgencyUser.Permissions.length > 0) {
+    if (
+      user.AgencyUser &&
+      user.AgencyUser.Permissions &&
+      user.AgencyUser.Permissions.length > 0
+    ) {
       subaccountId = user.AgencyUser.Permissions[0].subAccountId
     }
 
@@ -384,7 +397,7 @@ export async function verifySignUpOTP(email: string, token: string) {
     // console.log('User found, redirecting to dashboard...')
     const agencyId = user.agencyId || DEFAULT_AGENCY_ID
     revalidatePath('/')
-    
+
     return {
       success: true,
       agencyId,
@@ -451,7 +464,12 @@ export async function signInWithPlatform(platform: Provider) {
     let landingId = DEFAULT_LANDING_ID
 
     // Safely check if user, AgencyUser, and Permissions exist and have data
-    if (user && user.AgencyUser && user.AgencyUser.Permissions && user.AgencyUser.Permissions.length > 0) {
+    if (
+      user &&
+      user.AgencyUser &&
+      user.AgencyUser.Permissions &&
+      user.AgencyUser.Permissions.length > 0
+    ) {
       subaccountId = user.AgencyUser.Permissions[0].subAccountId
       const landing = await prisma.landing.findFirst({
         where: { subAccountId: subaccountId }
@@ -614,7 +632,7 @@ export async function inviteTeamMembers(
 
     const user = await prisma.user.findFirst({
       where: { agencyId },
-      select: { 
+      select: {
         agencyId: true,
         AgencyUser: {
           include: {
@@ -732,7 +750,11 @@ export async function inviteTeamMembers(
 
     // Determine subaccountId and landingId
     let subaccountId = DEFAULT_SUBACCOUNT_ID
-    if (user.AgencyUser && user.AgencyUser.Permissions && user.AgencyUser.Permissions.length > 0) {
+    if (
+      user.AgencyUser &&
+      user.AgencyUser.Permissions &&
+      user.AgencyUser.Permissions.length > 0
+    ) {
       subaccountId = user.AgencyUser.Permissions[0].subAccountId
     }
 
@@ -746,8 +768,8 @@ export async function inviteTeamMembers(
       landingId = landing.id
     }
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       agencyId: user.agencyId,
       subaccountId,
       landingId
@@ -1030,8 +1052,11 @@ export const getAgencyUser = async () => {
 // after enabling the agencyUser table
 export async function deleteUser(email: string, deletionReason: string) {
   try {
+    const supabaseAdmin = createAdminClient()
     const supabase = createClient()
     let userToDelete
+    let supabaseUserId: string | null = null
+
     if (email) {
       userToDelete = await prisma.user.findUnique({
         where: { email }
@@ -1106,6 +1131,25 @@ export async function deleteUser(email: string, deletionReason: string) {
       })
       // console.log('User record deleted.')
     })
+
+    const {
+      data: { user }
+    } = await supabase.auth.getUser()
+
+    if (user) {
+      supabaseUserId = user.id
+    }
+
+    if (supabaseUserId) {
+      const { error: deleteError } =
+        await supabaseAdmin.auth.admin.deleteUser(supabaseUserId)
+      if (deleteError) {
+        return {
+          success: false,
+          message: `Deleted from DB but failed from Supabase Auth: ${deleteError.message}`
+        }
+      }
+    }
 
     return {
       success: true,
