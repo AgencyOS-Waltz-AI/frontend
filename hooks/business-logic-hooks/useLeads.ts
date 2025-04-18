@@ -97,6 +97,7 @@ export const useLeads = () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       console.error(`Error fetching leads: ${error.message}`)
+      setLeads([]) // Ensure leads are cleared on error
     } finally {
       setIsLoading(false)
     }

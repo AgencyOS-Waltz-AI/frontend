@@ -215,11 +215,24 @@ export default function CRMPage() {
         }
       />
       <CRMFilter title='CRM' />
-      <div className='mt-6'>
-        <CRMMetrics stats={stats} />
-      </div>
-      <CRMTags tagStats={stats?.tagStats} loading={statsLoading} />
-      <UsersPage />
+
+      {isLoading || statsLoading ? (
+        <div className='flex justify-center items-center w-full min-h-[500px]'>
+          <div className='h-16 w-16 animate-spin rounded-full border-b-2 border-t-2 border-blue-500'></div>
+        </div>
+      ) : (
+        <>
+          <div className='mt-6'>
+            <CRMMetrics stats={stats}/>
+          </div>
+          <CRMTags 
+            tagStats={stats?.tagStats}
+            loading={statsLoading}
+          />
+          <UsersPage />
+        </>
+      )}
+      
       {/* {crmState.isCompaignTypeModal &&
         <ModalCompaignType
           onClose={() =>
