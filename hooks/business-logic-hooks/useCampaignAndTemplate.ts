@@ -30,7 +30,7 @@ export const useCampaignAndTemplate = () => {
       description: 'This is a test email campaign',
       subject: 'New Campaign Working',
       senderEmail: 'notyourtestuser@gmail.com',
-      senderName: 'SirBuland',
+      senderName: 'Waltz AI',
       variables: {},
       content: {
         html: emailContent
@@ -57,7 +57,7 @@ export const useCampaignAndTemplate = () => {
   const sendSingleEmailCampaign = async (emailContent: string) => {
     const payload = {
       senderEmail: 'notyourtestuser@gmail.com',
-      senderName: 'SirBuland',
+      senderName: 'Waltz AI',
       subject: 'New Campaign Working',
       toEmail: 'red@mailinator.com',
       content: {

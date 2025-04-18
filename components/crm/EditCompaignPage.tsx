@@ -194,7 +194,7 @@ export function EditCompaignPage(props: { campaignDetail: AddCampaignFormData ,
           </div>
           <div className='font-sm flex items-center justify-between'>
             <div>From</div>
-            <div className='text-base text-[#646363]'>{props?.campaignDetail?.senderEmail || 'buland@email.wz.tc'}</div>
+            <div className='text-base text-[#646363]'>{props?.campaignDetail?.senderEmail || 'no-reply@email.wz.tc'}</div>
           </div>
           <div className='font-sm flex items-center justify-between'>
             <div>Subject</div>

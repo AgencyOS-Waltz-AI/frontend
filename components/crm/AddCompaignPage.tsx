@@ -115,17 +115,18 @@ export function AddCompaignPage({
       try {
         const emails = await getSenderEmails()
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        setSenderEmails(emails.map((emailObj: any) => emailObj.email))
-        setSelectedSenderEmail(
-          templateDetail?.senderEmail || emails[0]?.email || ''
-        )
+        const emailList = emails.map((emailObj: any) => emailObj.email)
+        setSenderEmails(emailList)
+        const defaultEmail = templateDetail?.senderEmail || emailList[0] || ''
+        setSelectedSenderEmail(defaultEmail)
+        setValue('senderEmail', defaultEmail)
       } catch (error) {
         console.error('Failed to fetch sender emails:', error)
       }
     }
 
     fetchSenderEmails()
-  }, [templateDetail])
+  }, [templateDetail, setValue])
 
   useEffect(() => {
     // console.log('Scheduled value:', watch('scheduled'))
