@@ -59,12 +59,13 @@ const makeApiRequest = async (
   endpoint: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   payload: any,
-  method: 'get' | 'post' | 'put' | 'delete'
-  
+  method: 'get' | 'post' | 'put' | 'delete',
+  customHeaders?: Record<string, string>
 ) => {
   const config = {
     headers: {
       'Content-Type': 'application/json',
+      ...customHeaders,
     },
   }
 
@@ -417,6 +418,19 @@ export const createLeadForm = async (
 ): Promise<any | null> => {
   try {
     return await makeApiRequest('/form/submit', formData, 'post')
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error submitting form: ${error.message}`)
+    return null
+  }
+}
+
+export const createLeadFormBulk = async (
+  formData: FormData
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<any | null> => {
+  try {
+    return await makeApiRequest('/form/submit/bulk', formData, 'post', { 'Content-Type': "" })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error(`Error submitting form: ${error.message}`)

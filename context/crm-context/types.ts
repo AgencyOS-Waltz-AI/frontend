@@ -44,6 +44,7 @@ export interface CRMState {
   isStartCompaignModal: boolean
   isSuccessCompaignModal: boolean
   isDetailCompaignScreen: boolean
+  isImportDataModal: boolean
   fieldToEdit: AddFieldFormData | null
   isAddingTagModal: boolean
   datePicker: DatePickerState
@@ -91,6 +92,7 @@ export type CRMAction =
       }
     }
   | { type: 'SET_COMPAIGN_TYPE_MODAL'; payload: boolean }
+  | { type: 'SET_IMPORT_DATA_MODAL'; payload: boolean }
   | { type: 'SET_IS_COMPAIGN_CREATE_MODAL'; payload: boolean }
   | { type: 'SET_COMPAIGN_TEMPLATE_MODAL'; payload: boolean }
   | { type: 'SET_START_COMPAIGN_MODAL'; payload: boolean }

@@ -21,15 +21,6 @@ export function NoDataCrm({ onAddContact }: NoDataCrmProps) {
         Add your first contact to start tracking and managing your connections.
       </p>
       <div className='mt-6 flex gap-4'>
-        <Button className='flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50'>
-          <Image
-            src='https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//document-upload.svg'
-            alt='Import'
-            width={20}
-            height={20}
-          />
-          Import Contacts
-        </Button>
         <Button
           onClick={onAddContact}
           className='flex items-center gap-2 rounded-full bg-[#2E6CFF] px-4 py-4 text-white hover:bg-blue-600'
