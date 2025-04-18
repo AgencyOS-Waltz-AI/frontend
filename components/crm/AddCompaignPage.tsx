@@ -231,8 +231,11 @@ export function AddCompaignPage({
 
   if (!edit) {
     register('send_to_emails', {
-      validate: value =>
-        value?.length > 0 ? true : 'At least one email is required.'
+      validate: value => {
+        const hasEmails = value?.length > 0;
+        const hasTags = crmState?.campaignIncludedTags?.length > 0;
+        return hasEmails || hasTags ? true : 'At least one email or tag is required.';
+      }
     })
   }
 
@@ -286,9 +289,6 @@ export function AddCompaignPage({
 
   // Check if form should be disabled
   const isFormDisabled = useMemo(() => {
-    // Check if there are excluded emails
-    const hasExcludedEmails = dontSendToEmails.length > 0
-    
     // Check if email limit conditions are met
     let hasLimitExhausted = false
     let hasNotLimitExhausted = false
@@ -298,8 +298,8 @@ export function AddCompaignPage({
       hasNotLimitExhausted = totalEmailsToSend > emailCredits.emailRemaining
     }
     
-    return hasExcludedEmails || hasLimitExhausted || hasNotLimitExhausted
-  }, [dontSendToEmails, emailCredits, totalEmailsToSend])
+    return hasLimitExhausted || hasNotLimitExhausted
+  }, [emailCredits, totalEmailsToSend])
 
   // Fetch email credits
   useEffect(() => {
@@ -469,7 +469,7 @@ export function AddCompaignPage({
 
               {errors.send_to_emails && (
                 <span className='mt-1 text-sm text-red-500'>
-                  At least one email is required.
+                  {errors.send_to_emails.message?.toString()}
                 </span>
               )}
             </div>

@@ -92,15 +92,42 @@ export default function TemplatesOverview({ params }: any) {
 
   const handleCompaign = async (formData: EmailCampaignData) => {
     try {
-      if (crmState.campaignIncludedTags.length === 0) {
+      // Check if at least one email or tag is selected
+      const hasEmails = formData?.send_to_emails?.length > 0;
+      const hasTags = crmState?.campaignIncludedTags?.length > 0;
+      
+      if (!hasEmails && !hasTags) {
         toast({
           title: 'Error',
-          description: 'Please select at least one tag',
-          duration: 2000,
-          className: 'border-green-500'
+          description: 'Please select at least one email or tag.',
+          duration: 5000,
+          className: 'border-red-500'
         })
         return
       }
+
+      // Check for identical included/excluded tags
+      const identicalTags =
+        crmState?.campaignIncludedTags?.length > 0 &&
+        crmState?.campaignExcludedTags?.length > 0 &&
+        crmState?.campaignIncludedTags?.some((includedTag: Tag) =>
+          crmState?.campaignExcludedTags?.some(
+            (excludedTag: Tag) => excludedTag?.id === includedTag?.id
+          )
+        )
+
+      if (identicalTags) {
+        toast({
+          title: 'Invalid Tag Selection',
+          description:
+            'The included and excluded tags lists cannot contain the same tag',
+          duration: 5000,
+          className: 'border-red-500',
+          variant: 'destructive'
+        })
+        return
+      }
+
       setIsCampaignStartModal(true)
       const currentUser = await getAgencyUser()
       formData = {

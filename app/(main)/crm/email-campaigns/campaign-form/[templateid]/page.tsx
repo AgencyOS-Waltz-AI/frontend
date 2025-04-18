@@ -157,10 +157,15 @@ export default function TemplatesOverview({ params }: any) {
         })
         return
       }
-      if (crmState?.campaignIncludedTags?.length === 0) {
+
+      // Check if at least one email or tag is selected
+      const hasEmails = formData?.send_to_emails?.length > 0;
+      const hasTags = crmState?.campaignIncludedTags?.length > 0;
+      
+      if (!hasEmails && !hasTags) {
         toast({
           title: 'Error',
-          description: 'Please select at least one tag',
+          description: 'Please select at least one email or tag.',
           duration: 5000,
           className: 'border-red-500'
         })
@@ -168,8 +173,9 @@ export default function TemplatesOverview({ params }: any) {
       }
 
       const areListsIdentical =
-        formData?.send_to_emails?.length ===
-          formData?.dont_send_to_emails?.length &&
+        formData?.send_to_emails?.length > 0 &&
+        formData?.dont_send_to_emails?.length > 0 &&
+        formData?.send_to_emails?.length === formData?.dont_send_to_emails?.length &&
         formData?.send_to_emails?.every((email: string) =>
           formData?.dont_send_to_emails?.includes(email)
         )
@@ -186,12 +192,11 @@ export default function TemplatesOverview({ params }: any) {
       }
 
       const identicalTags =
-        crmState?.campaignIncludedTags?.length ===
-          crmState?.campaignExcludedTags?.length &&
         crmState?.campaignIncludedTags?.length > 0 &&
-        crmState?.campaignIncludedTags?.every((includedTag: Tag) =>
+        crmState?.campaignExcludedTags?.length > 0 &&
+        crmState?.campaignIncludedTags?.some((includedTag: Tag) =>
           crmState?.campaignExcludedTags?.some(
-            (excludedTag: Tag) => excludedTag?.name === includedTag?.name
+            (excludedTag: Tag) => excludedTag?.id === includedTag?.id
           )
         )
 
@@ -250,7 +255,7 @@ export default function TemplatesOverview({ params }: any) {
           exclude_emails: formData.dont_send_to_emails || []
         },
         sentAt: Date.now().toString(),
-        emailCampaignTagId: crmState?.tags_list?.[0]?.id || '',
+        emailCampaignTagId: crmState?.campaignIncludedTags?.[0]?.id || '',
         startDate: formData.startDate || new Date().toISOString(),
         trackClick: formData.trackClick || false,
         trackOpen: formData.trackOpen || false,
