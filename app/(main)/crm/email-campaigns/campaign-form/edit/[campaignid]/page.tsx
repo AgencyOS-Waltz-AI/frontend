@@ -155,7 +155,9 @@ export default function TemplatesOverview({ params }: any) {
           exclude_emails: formData.dont_send_to_emails || []
         },
         sentAt: Date.now().toString(),
-        emailCampaignTagId: crmState?.campaignIncludedTags?.[0]?.id,
+        ...(crmState?.campaignIncludedTags?.length > 0 && {
+          emailCampaignTagId: crmState.campaignIncludedTags[0].id
+        }),
         startDate: formData.startDate || new Date().toISOString(),
         trackClick: formData.trackClick || false,
         trackOpen: formData.trackOpen || false,
