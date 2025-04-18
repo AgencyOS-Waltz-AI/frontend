@@ -23,9 +23,34 @@ export default function ModalCreateEmail({
 }: ModalCreateEmailProps) {
   const [prefix, setPrefix] = useState<string>(initialValue)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const { toast } = useToast()
 
+  const validateInput = (value: string): boolean => {
+    if (value.includes('@')) {
+      setError('Please enter only the email prefix (before the @ symbol)')
+      return false
+    }
+    
+    if (value.includes(`${subdomain}.wz.tc`)) {
+      setError('Please enter only the email prefix, not the complete email address')
+      return false
+    }
+    
+    setError(null)
+    return true
+  }
+
+  const handleInputChange = (value: string) => {
+    setPrefix(value)
+    validateInput(value)
+  }
+
   const handleSubmitAction = async () => {
+    if (!validateInput(prefix)) {
+      return
+    }
+    
     setIsSubmitting(true)
     try {
       const response = await createSenderEmail(prefix)
@@ -72,7 +97,7 @@ export default function ModalCreateEmail({
             id='create-email-input'
             type='text'
             value={prefix}
-            onChange={(val: string) => setPrefix(val)}
+            onChange={(val: string) => handleInputChange(val)}
             placeholder='info'
             name='create-email'
             label='Enter email'
@@ -83,13 +108,19 @@ export default function ModalCreateEmail({
             @{subdomain}.wz.tc
           </div>
         </div>
+        
+        {error && (
+          <div className='mb-4 text-sm text-red-500'>
+            {error}
+          </div>
+        )}
 
         <Button
           variant='cta'
           size='cta'
           className='float-end mt-6 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
           onClick={handleSubmitAction}
-          disabled={isSubmitting || prefix.trim().length <= 0}
+          disabled={isSubmitting || prefix.trim().length <= 0 || !!error}
         >
           {isSubmitting ? (
             <Loader className='h-4 w-4 animate-spin' />
