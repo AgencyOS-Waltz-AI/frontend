@@ -13,13 +13,15 @@ interface ModalEditEmailProps {
   initialValue: string
   emailId: string
   onSuccess?: () => void
+  subdomain: string
 }
 
 export default function ModalEditEmail({
   onClose,
   initialValue,
   emailId,
-  onSuccess
+  onSuccess,
+  subdomain
 }: ModalEditEmailProps) {
   const [prefix, setPrefix] = useState<string>(initialValue)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -74,7 +76,7 @@ export default function ModalEditEmail({
             disabled={isSubmitting}
           />
           <div className='pointer-events-none absolute inset-y-0 right-3 mt-[10px] flex items-center text-neutral-500'>
-            @email.wz.tc
+            @{subdomain}.wz.tc  
           </div>
         </div>
 

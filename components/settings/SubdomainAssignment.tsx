@@ -181,6 +181,7 @@ console.log("EEEEEEEE",emails);
           initialValue={selectedEmail.email.split('@')[0]}
           emailId={selectedEmail.id}
           onSuccess={handleEmailCreated}
+          subdomain={subDomain}
         />
       )}
 
