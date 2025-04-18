@@ -32,7 +32,10 @@ export const Pagination = ({
         <div>
           <Select
             defaultValue={pageSize?.toString()}
-            onValueChange={value => setPageSize(parseInt(value))}
+            onValueChange={value => {
+              setPageSize(parseInt(value))
+              setCurrentPage(1)
+            }}
           >
             <SelectTrigger className='w-[70px] border-none outline-none focus:outline-none focus:ring-0 focus:ring-offset-0'>
               <SelectValue placeholder='Page size' />
