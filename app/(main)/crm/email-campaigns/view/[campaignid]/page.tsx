@@ -141,7 +141,7 @@ export default function EditCampaign({ params }: Props) {
               <div className='font-sm flex items-center justify-between'>
                 <div>From</div>
                 <div className='text-base text-[#646363]'>
-                  {formData?.senderEmail || 'buland@email.wz.tc'}
+                  {formData?.senderEmail || 'no-reply@email.wz.tc'}
                 </div>
               </div>
               <div className='font-sm flex items-center justify-between'>
