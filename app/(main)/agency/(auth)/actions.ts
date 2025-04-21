@@ -173,7 +173,18 @@ export async function signup(formData: FormData) {
         }
       })
     } else {
-      // console.log('out of invited user check', isInvitedUser)
+      const email = formData.get('email') as string
+      let baseAgencyName = email.split('@')[0]
+      baseAgencyName =
+        baseAgencyName.charAt(0).toUpperCase() + baseAgencyName.slice(1)
+      let agencyName = baseAgencyName
+      const existingAgency = await prisma.agency.findFirst({
+        where: { name: agencyName }
+      })
+      if (existingAgency) {
+        const randomId = Math.random().toString(36).substring(2, 5)
+        agencyName = `${baseAgencyName}-${randomId}`
+      }
       const agencyId = v4()
       await prisma.$transaction(async tx => {
         await tx.agency.create({
@@ -185,7 +196,7 @@ export async function signup(formData: FormData) {
             companyPhone: '',
             agencyLogo: '',
             country: '',
-            name: 'Agency',
+            name: (formData.get('companyName') as string) || agencyName,
             state: '',
             zipCode: '',
             SubAccount: {
