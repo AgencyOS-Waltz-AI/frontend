@@ -165,10 +165,8 @@ export default function GrapesEditor({
   setContent
   // siteName
 }: GrapesEditorProps) {
-
   const editorRef = useRef<Editor | null>(null)
   const [isLoadingNewTheme, setisLoadingNewTheme] = useState(false)
-
 
   const { toast } = useToast()
   const { crmState } = useCRM()
@@ -195,8 +193,6 @@ export default function GrapesEditor({
   //   conversionGoal?: number
   //   tagName?: string | null // Update to allow null
   // }
-
-
 
   const router = useRouter()
   const { getUser } = useFetchUser()
@@ -520,33 +516,60 @@ export default function GrapesEditor({
             const files =
               (e as DragEvent).dataTransfer?.files ||
               ((e.target as HTMLInputElement)?.files as FileList)
+
             const optimizedImages = []
 
             for (let i = 0; i < files.length; i++) {
               const file = files[i]
+              const fileName = file.name.toLowerCase()
 
-              // Only process images
-              if (!file.type.startsWith('image/')) {
+              // 🧾 Handle SVGs separately
+              if (fileName.endsWith('.svg') || file.type === 'image/svg+xml') {
+                const reader = new FileReader()
+                reader.onload = () => {
+                  const svgContent = reader.result as string
+
+                  // 1️⃣ Insert SVG as inline component
+                  editor.addComponents({
+                    type: 'inline-svg',
+                    content: svgContent
+                  })
+
+                  // 2️⃣ Add the SVG as a base64 image asset (to appear in asset manager)
+                  editor.AssetManager.add([
+                    {
+                      src: `data:image/svg+xml;base64,${btoa(svgContent)}`,
+                      name: file.name,
+                      type: 'image'
+                    }
+                  ])
+                }
+                reader.readAsText(file)
                 continue
               }
 
-              try {
-                const optimizedImage = await optimizeImage(file)
+              // 📦 Optimize and add non-SVG images
+              if (file.type.startsWith('image/')) {
+                try {
+                  const optimizedImage = await optimizeImage(file)
 
-                optimizedImages.push({
-                  src: optimizedImage.base64,
-                  name: file.name,
-                  type: 'image',
-                  height: 0, // Will be set when loaded
-                  width: 0 // Will be set when loaded
-                })
-              } catch (error) {
-                console.error('Error optimizing image:', error)
+                  optimizedImages.push({
+                    src: optimizedImage.base64,
+                    name: file.name,
+                    type: 'image',
+                    height: 0,
+                    width: 0
+                  })
+                } catch (error) {
+                  console.error('Error optimizing image:', error)
+                }
               }
             }
 
-            // Add optimized images to asset manager
-            editor.AssetManager.add(optimizedImages)
+            // Add optimized non-SVG images to asset manager
+            if (optimizedImages.length) {
+              editor.AssetManager.add(optimizedImages)
+            }
           },
           // Optional: Add custom preview for assets
           embedAsBase64: true,
@@ -571,7 +594,7 @@ export default function GrapesEditor({
       //     width: 84% !important;
       //   }
       //   .gjs-pn-views-container {
-      //   width: 16% !important; 
+      //   width: 16% !important;
       //   display: block !important;
       //   }
       //   .gjs-cv-canvas {
@@ -748,7 +771,7 @@ export default function GrapesEditor({
                         if (response.ok) {
                           showToast(
                             form.getAttribute('message') ||
-                            'Data has been submitted',
+                              'Data has been submitted',
                             true
                           )
                         } else {
@@ -870,7 +893,7 @@ export default function GrapesEditor({
         },
         model: {
           defaults: {
-            traits: [],
+            traits: []
             // attributes: { style: 'display: none;' }
           }
         }
@@ -923,10 +946,10 @@ export default function GrapesEditor({
                     typeof trait === 'string'
                       ? trait
                       : {
-                        type: trait.type,
-                        name: trait.name,
-                        options: trait.options
-                      }
+                          type: trait.type,
+                          name: trait.name,
+                          options: trait.options
+                        }
                   )
                 }),
                 ...(defaults.tagName && { tag: defaults.tagName }),
@@ -957,10 +980,6 @@ export default function GrapesEditor({
           let html = editor.getHtml()
           let css = editor.getCss()
 
-
-
-
-
           if (compaignEdit) {
             // const contentHtml = exportEmailHtml(html, css)
 
@@ -976,12 +995,7 @@ export default function GrapesEditor({
                   css
                 },
                 contentHtml: {
-                  html: (html && css)
-                    ?
-                    exportEmailHtml(
-                      html,
-                      css)
-                    : {}
+                  html: html && css ? exportEmailHtml(html, css) : {}
                 }
               }
             })
@@ -990,28 +1004,28 @@ export default function GrapesEditor({
           css = JSON.stringify(css)
           return templateFromScratch
             ? await createTemplate({
-              agencyUserId: currentUser?.agencyUserId?.id || '',
-              name: crmState.templateName || '',
-              variables: {},
-              content: {
-                templateContent,
-                html,
-                css
-              },
-              type: 'SCRATCH'
-            })
+                agencyUserId: currentUser?.agencyUserId?.id || '',
+                name: crmState.templateName || '',
+                variables: {},
+                content: {
+                  templateContent,
+                  html,
+                  css
+                },
+                type: 'SCRATCH'
+              })
             : await updateTemplate(templatesDetail.id, {
-              agencyUserId: currentUser.agencyUserId?.id || '',
-              name: templatesDetail.name || '',
-              subject: templatesDetail.subject || '',
-              variables: {},
-              content: {
-                templateContent,
-                html,
-                css
-              },
-              type: 'SCRATCH'
-            })
+                agencyUserId: currentUser.agencyUserId?.id || '',
+                name: templatesDetail.name || '',
+                subject: templatesDetail.subject || '',
+                variables: {},
+                content: {
+                  templateContent,
+                  html,
+                  css
+                },
+                type: 'SCRATCH'
+              })
         } catch (error) {
           console.error('Failed to serialize project data:', error)
           hideLoader()
@@ -1195,8 +1209,7 @@ export default function GrapesEditor({
                   router.push(
                     `/crm/email-campaigns/campaign-form/edit/${saveResult.id}`
                   )
-                }
-                else {
+                } else {
                   router.push(
                     `/crm/email-campaigns/campaign-form/${saveResult.id}`
                   )
@@ -1336,8 +1349,8 @@ export default function GrapesEditor({
                 // console.log('parent', parent)
                 return Boolean(
                   parent &&
-                  (parent.get('tagName') === 'wrapper' ||
-                    parent.get('tagName') === 'body')
+                    (parent.get('tagName') === 'wrapper' ||
+                      parent.get('tagName') === 'body')
                 )
               })
 
@@ -1519,8 +1532,8 @@ export default function GrapesEditor({
             const parent = comp.parent()
             return Boolean(
               parent &&
-              (parent.get('tagName') === 'wrapper' ||
-                parent.get('tagName') === 'body')
+                (parent.get('tagName') === 'wrapper' ||
+                  parent.get('tagName') === 'body')
             )
           })
 
@@ -2102,7 +2115,7 @@ export default function GrapesEditor({
               // Function to update the slide
               const updateSlide = () => {
                 if (swiperWrapper) {
-                  ; (swiperWrapper as HTMLElement).style.transform =
+                  ;(swiperWrapper as HTMLElement).style.transform =
                     `translateX(-${currentIndex * 100}%)`
                 }
                 updateDynamicText(currentIndex)
@@ -2155,6 +2168,29 @@ export default function GrapesEditor({
         }
       })
 
+      editor.DomComponents.addType('inline-svg', {
+        isComponent: el => {
+          if (el.tagName === 'svg') {
+            return { type: 'inline-svg' }
+          }
+        },
+        model: {
+          defaults: {
+            tagName: 'div',
+            droppable: false,
+            removable: false,
+            draggable: true,
+            name: 'Inline SVG',
+            attributes: { class: 'inline-svg-noremove' }
+          }
+        },
+        view: {
+          init() {
+            // You can add interactivity or listeners here if needed
+          }
+        }
+      })
+
       editor.DomComponents.addType('list-item', {
         extend: 'default',
         isComponent: el => el.classList?.contains('list-item'),
@@ -2180,12 +2216,38 @@ export default function GrapesEditor({
         }
       })
 
-      // Add event listener to prevent template image deletion
       editor.on('component:remove', component => {
+        const attrs = component.getAttributes() || {}
+        const classes = component.getClasses?.() || []
+
         if (
-          component.getAttributes()?.class?.includes('template-img-noremove')
+          attrs.class?.includes('template-img-noremove') ||
+          classes.includes('inline-svg-noremove')
         ) {
           return false
+        }
+      })
+
+      editor.on('asset:add', asset => {
+        const url = asset.get('src')
+
+        if (url.endsWith('.svg')) {
+          setTimeout(() => {
+            const selected = editor.getSelected()
+            if (selected?.is('image')) {
+              selected.remove()
+            }
+
+            // Fetch SVG file and insert it as inline component
+            fetch(url)
+              .then(res => res.text())
+              .then(svg => {
+                editor.addComponents({
+                  type: 'inline-svg',
+                  content: svg
+                })
+              })
+          }, 100)
         }
       })
     }
@@ -2248,16 +2310,13 @@ export default function GrapesEditor({
     }
   }, [templatesDetail, handleBackNavigation])
 
-
   useEffect(() => {
     if (editorRef.current) {
-      const isCanvasEmpty = editorRef.current.getComponents().length === 0;
+      const isCanvasEmpty = editorRef.current.getComponents().length === 0
 
       if (!isCanvasEmpty) {
-        const editorHtml = editorRef.current.getHtml()?.trim() || '';
-        const editorCss = editorRef.current.getCss()?.trim() || '';
-
-
+        const editorHtml = editorRef.current.getHtml()?.trim() || ''
+        const editorCss = editorRef.current.getCss()?.trim() || ''
 
         // console.log("HTML:", editorHtml);
         // console.log("CSS:", editorCss);
@@ -2268,24 +2327,22 @@ export default function GrapesEditor({
         ${editorCss}
       </style>
       ${editorHtml}
-    `;
+    `
 
         // console.log("Full HTML + CSS:", fullHtml);
 
         // Set combined content (you can replace this with your actual setter)
-        setContent(fullHtml);
+        setContent(fullHtml)
 
         // const responxe = exportEmailHtml(editorHtml, editorCss);
 
-
         // setContent(responxe);
-        setIsEditRequest(true);
+        setIsEditRequest(true)
       } else {
         // console.log("Canvas is empty, content not set.");
       }
     }
-  }, [editorRef.current]);
-
+  }, [editorRef.current])
 
   useEffect(() => {
     if (editorRef.current) {
