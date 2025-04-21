@@ -50,13 +50,13 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                 <picture>
                     <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//WaltzFavicon.svg"
                         media="(min-width: 1024px)"
-                        class="w-44 h-14 template-image">
+                        class="w-44 h-14 min-w-44 min-h-14 template-image">
                     <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//WaltzFavicon.svg"
                         media="(min-width: 0px)"
-                        class="w-28 h-8 template-image">
+                        class="w-28 h-8 min-w-28 min-h-8 template-image">
                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//WaltzFavicon.svg"
                         alt="Whoop Go"
-                        class="w-28 h-8 md:w-44 md:h-14 template-image">
+                        class="w-28 h-8 md:w-44 md:h-14 min-w-28 min-h-8 md:min-w-44 md:min-h-14 template-image">
                 </picture>
             </a>
 
@@ -83,7 +83,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                     <a href="#">
                         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//WaltzFavicon.svg" 
                             alt="Company Logo" 
-                            class="h-12 w-40 template-image">
+                            class="h-12 w-40 min-h-12 min-w-40 template-image">
                     </a>
                     <label for="nav-toggle" class="cursor-pointer">
                         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-close.svg" 
@@ -395,7 +395,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
             <a href="#">
                 <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//WaltzFavicon.svg"
                     alt="Company logo"
-                    class="h-4 md:h-14 lg:max-h-14 w-14 md:w-44 lg:max-w-44 template-image"
+                    class="h-4 w-14 md:h-14 md:w-44 min-h-4 min-w-14 md:min-h-14 md:min-w-44 template-image"
                     aria-hidden="true">
             </a>
 
