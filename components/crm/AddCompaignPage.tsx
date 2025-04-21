@@ -232,9 +232,11 @@ export function AddCompaignPage({
   if (!edit) {
     register('send_to_emails', {
       validate: value => {
-        const hasEmails = value?.length > 0;
-        const hasTags = crmState?.campaignIncludedTags?.length > 0;
-        return hasEmails || hasTags ? true : 'At least one email or tag is required.';
+        const hasEmails = value?.length > 0
+        const hasTags = crmState?.campaignIncludedTags?.length > 0
+        return hasEmails || hasTags
+          ? true
+          : 'At least one email or tag is required.'
       }
     })
   }
@@ -296,7 +298,7 @@ export function AddCompaignPage({
       hasLimitExhausted = emailCredits.emailRemaining <= 0
       hasNotLimitExhausted = totalEmailsToSend > emailCredits.emailRemaining
     }
-    
+
     return hasLimitExhausted || hasNotLimitExhausted
   }, [emailCredits, totalEmailsToSend])
 
@@ -643,7 +645,7 @@ export function AddCompaignPage({
             </div>
             <div className='mt-5'>
               <div className='text-xl font-semibold'>
-                What is the subject line for this email?
+                Add Subject of your Email
               </div>
             </div>
             <div>
