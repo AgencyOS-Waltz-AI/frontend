@@ -5,6 +5,7 @@ import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { predictionBgColors, predictionIconColors } from '@/utils/constants'
 import { landingPageService } from '@/lib/ai-generation-axios'
 import { MainLoader } from '@/components/ui/loading_'
+import useFetchRegionalMaps from '@/hooks/business-logic-hooks/useFetchRegionalmaps'
 
 interface IPredictionObject {
   title: string
@@ -21,7 +22,10 @@ interface AiPredictionProps {
 
 const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => {
   const { analyticsState } = useAnalytics()
-  const { landingPages, analytics, selectedLandingPageId  } = analyticsState
+  const {
+    isFetching,
+  } = useFetchRegionalMaps()
+  const { landingPages, analytics, selectedLandingPageId } = analyticsState
   const { userBehaviourAnalysisHoverEngagement } = analytics
   const [predictions, setPredictions] = useState<IPredictionCard[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -32,7 +36,6 @@ const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => 
 
   useEffect(() => {
     const fetchPredictions = async () => {
-      setIsLoading(true)
       if (userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId) {
         try {
           let allPredictions: IPredictionObject[] = []
@@ -42,6 +45,8 @@ const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => 
             analytics.speed_performance.datewiseData.length > 0 &&
             !analytics.speed_performance.isFetching
           ) {
+            setIsLoading(true)
+
             const response = await landingPageService.predictAnalytics({
               dateRange: analytics.speed_performance.filters.period,
               'Speed performance': {
@@ -66,8 +71,10 @@ const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => 
 
             allPredictions = response.predictions
           }else if (
-            window.location.pathname.includes('/analytics/regional-maps') && analytics.top5ReginalMapCountryData.data.length > 0 && !analytics.top5ReginalMapCountryData.isFetching
+            window.location.pathname.includes('/analytics/regional-maps') && analytics.top5ReginalMapCountryData.data.length > 0 && !analytics.top5ReginalMapCountryData.isFetching && !isFetching
           ) {
+            setIsLoading(true)
+
               const response = await landingPageService.predictAnalytics({
               dateRange: analytics.reginalMap.filters.period,
               'Regional Mapping': {
@@ -78,6 +85,7 @@ const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => 
           }
           else if(window.location.pathname.includes('/analytics/click-stream') && analytics.clickStream.clickStreamAnalyticData['click-stream'].length > 0 && !analytics.clickStream.isFetching) 
             {
+            setIsLoading(true)
             const response = await landingPageService.predictAnalytics({
               dateRange: analytics.clickStream.filters.period,
               'Clickstream analysis': {
@@ -95,6 +103,7 @@ const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => 
 
             allPredictions = response.predictions
           } else if (predictionType === 'user-behavior') {
+            setIsLoading(true)
             const userBehaviorFilters =analytics.userBehaviourAnalysisTimeOnPage.filters
 
             const response = await landingPageService.enhanceSectionUserBehaviour({
@@ -111,7 +120,7 @@ const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => 
                 ...(response?.content_predictions || [])
               ]
           } else if (predictionType === 'drop-off') {
-
+            setIsLoading(true)
             const response = await landingPageService.enhanceSectionDropOff({
               site_id: selectedLandingPage?.siteId || -1,
               period: analytics.dropOffOverTime.filters.period,
@@ -124,7 +133,7 @@ const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => 
             ]
 
           } else if (predictionType === 'heat-map') {
-            
+            setIsLoading(true)
             const response = await landingPageService.enhanceSectionHeatmap({
               site_id: selectedLandingPage?.siteId || -1,
               period: analytics.userBehaviourAnalysisHeatmap.filters.period,
@@ -160,7 +169,7 @@ const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => 
           setPredictions(mappedPredictions as IPredictionCard[])
         } catch (error) {
           console.error('Error fetching AI predictions:', error)
-          setIsLoading(true)
+          setIsLoading(false)
           setPredictions([])
         } finally {
           setIsLoading(false)
@@ -171,6 +180,8 @@ const AiPrediction = ({ isClickStream, predictionType  }: AiPredictionProps) => 
     fetchPredictions()
   }, [
     JSON.stringify(analytics.top5ReginalMapCountryData.data),
+    analytics.top5ReginalMapCountryData.isFetching,
+    isFetching,
     JSON.stringify(analytics.reginalMap.filters),
     userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId,
     JSON.stringify(analytics.speed_performance),
