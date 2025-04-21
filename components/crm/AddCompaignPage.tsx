@@ -52,7 +52,7 @@ export function AddCompaignPage({
   onSubmit,
   edit,
   templateDetail,
-  campaignStartModal,
+  campaignStartModal
   // handleRequestMoreEmails
   // handleRequestMoreEmails?: (data: EmailCampaignData) => Promise<void>
 }: AddCompaignFormDataProps) {
@@ -134,27 +134,27 @@ export function AddCompaignPage({
 
   const [sendToEmails, setSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.emails ||
-    (getLocalStorage('selectedEmails') !== null
-      ? JSON.parse(getLocalStorage('selectedEmails')!)
-      : []) ||
-    []
+      (getLocalStorage('selectedEmails') !== null
+        ? JSON.parse(getLocalStorage('selectedEmails')!)
+        : []) ||
+      []
   )
   const [dontSendToEmails, setDontSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.exclude_emails || []
   )
   const [name, setName] = useState<string>(() => {
     try {
-        const crmState = localStorage.getItem('crmState');
-        if (crmState) {
-            const parsedState = JSON.parse(crmState);
-            return parsedState?.templateName || '';
-        }
-        return '';
+      const crmState = localStorage.getItem('crmState')
+      if (crmState) {
+        const parsedState = JSON.parse(crmState)
+        return parsedState?.templateName || ''
+      }
+      return ''
     } catch (error) {
-        console.error('Error parsing crmState from localStorage:', error);
-        return '';
+      console.error('Error parsing crmState from localStorage:', error)
+      return ''
     }
-})
+  })
   const [editName, setEditName] = useState(false)
   const { crmState, crmDispatch } = useCRM()
   console.log(templateDetail)
@@ -232,9 +232,11 @@ export function AddCompaignPage({
   if (!edit) {
     register('send_to_emails', {
       validate: value => {
-        const hasEmails = value?.length > 0;
-        const hasTags = crmState?.campaignIncludedTags?.length > 0;
-        return hasEmails || hasTags ? true : 'At least one email or tag is required.';
+        const hasEmails = value?.length > 0
+        const hasTags = crmState?.campaignIncludedTags?.length > 0
+        return hasEmails || hasTags
+          ? true
+          : 'At least one email or tag is required.'
       }
     })
   }
@@ -242,13 +244,11 @@ export function AddCompaignPage({
   const getTopupDetails = async (plan: string) => {
     try {
       const response = await topUpEmailCredits(plan)
-      console.log(response, "response");
+      console.log(response, 'response')
 
-      router.push(response?.url as string);
-
+      router.push(response?.url as string)
     } catch (error) {
-      console.log(error);
-
+      console.log(error)
     }
     // getTopupDetails()
   }
@@ -269,21 +269,22 @@ export function AddCompaignPage({
     trigger('scheduled')
   }, [])
 
-  const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)  
+  const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
   // Calculate total emails to be sent
   const totalEmailsToSend = useMemo(() => {
     const totalFromEmails = sendToEmails.length
     // Calculate total from tags using leadsCount
-    const totalFromTags = crmState?.campaignIncludedTags?.reduce((acc, tag) => {
-      return acc + (tag.leadsCount || 0) // Use leadsCount if available, otherwise assume 0
-    }, 0) || 0
-    
+    const totalFromTags =
+      crmState?.campaignIncludedTags?.reduce((acc, tag) => {
+        return acc + (tag.leadsCount || 0) // Use leadsCount if available, otherwise assume 0
+      }, 0) || 0
+
     // Calculate excluded emails
     const excludedEmails = dontSendToEmails.length
-    
+
     // Calculate total, ensuring it doesn't go negative
     const total = Math.max(0, totalFromEmails + totalFromTags - excludedEmails)
-    
+
     return total
   }, [sendToEmails, crmState?.campaignIncludedTags, dontSendToEmails])
 
@@ -292,12 +293,12 @@ export function AddCompaignPage({
     // Check if email limit conditions are met
     let hasLimitExhausted = false
     let hasNotLimitExhausted = false
-    
+
     if (emailCredits) {
       hasLimitExhausted = emailCredits.emailRemaining <= 0
       hasNotLimitExhausted = totalEmailsToSend > emailCredits.emailRemaining
     }
-    
+
     return hasLimitExhausted || hasNotLimitExhausted
   }, [emailCredits, totalEmailsToSend])
 
@@ -521,23 +522,29 @@ export function AddCompaignPage({
               {emailCredits && (
                 <>
                   {emailCredits.emailRemaining <= 0 ? (
-                    <LimitExhausted 
-                      title="Email campaign sending" 
-                      description="You have used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit." 
-                      buttonText="Request more emails"
+                    <LimitExhausted
+                      title='Email campaign sending'
+                      description='You have used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit.'
+                      buttonText='Request more emails'
                       handleClick={handleRequestMoreEmails}
                     />
                   ) : totalEmailsToSend > emailCredits.emailRemaining ? (
-                    <NotLimitExhausted 
-                      title="Emails sending limit reached" 
+                    <NotLimitExhausted
+                      title='Emails sending limit reached'
                       description={
                         <>
-                          You currently have <span className="font-semibold">{emailCredits.emailRemaining} out of {emailCredits.emailQuota}</span> emails available for sending. Your planned campaign exceeds this limit.
+                          You currently have{' '}
+                          <span className='font-semibold'>
+                            {emailCredits.emailRemaining} out of{' '}
+                            {emailCredits.emailQuota}
+                          </span>{' '}
+                          emails available for sending. Your planned campaign
+                          exceeds this limit.
                         </>
                       }
-                buttonText="Request more emails"
+                      buttonText='Request more emails'
                       handleClick={handleRequestMoreEmails}
-              />
+                    />
                   ) : null}
                 </>
               )}
@@ -638,7 +645,7 @@ export function AddCompaignPage({
             </div>
             <div className='mt-5'>
               <div className='text-xl font-semibold'>
-                What is the subject line for this email?
+                Add Subject of your Email
               </div>
             </div>
             <div>
@@ -772,7 +779,7 @@ export function AddCompaignPage({
               disabled={isFormDisabled}
               className={`flex min-w-40 items-center justify-center rounded-[48px] px-4 py-2.5 text-[15px] font-medium text-white ${
                 isFormDisabled
-                  ? 'bg-gray-400 cursor-not-allowed'
+                  ? 'cursor-not-allowed bg-gray-400'
                   : 'bg-[#2E6CFF] hover:bg-[#2E6CFF]/90'
               }`}
             >
@@ -796,9 +803,12 @@ export function AddCompaignPage({
           />
         </div>
       </div>
-      {showModal &&
-        <ModalRequestForEmailCredits onClose={() => setShowModal(false)} getTopupDetails={getTopupDetails} />
-      }
+      {showModal && (
+        <ModalRequestForEmailCredits
+          onClose={() => setShowModal(false)}
+          getTopupDetails={getTopupDetails}
+        />
+      )}
     </div>
   )
 }
