@@ -123,7 +123,7 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
               ...(response?.content_predictions || [])
             ]
 
-          } else if (predictionType === 'heat-map') {
+          } else if (predictionType === 'heat-map' && analytics.iframe_urls.heat_map) {
             setIsLoading(true)
             const response = await landingPageService.enhanceSectionHeatmap({
               site_id: selectedLandingPage?.siteId || -1,
