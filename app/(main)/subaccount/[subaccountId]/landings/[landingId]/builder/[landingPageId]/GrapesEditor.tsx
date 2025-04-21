@@ -5479,12 +5479,6 @@ useEffect(() => {
           }
         }
       })
-      editor.on('load', () => {
-        // Force canvas to take full available space
-        const canvas = editor.Canvas.getElement()
-        canvas.style.width = '100%'
-        canvas.style.height = '100%'
-      })
 
 
       const initializeSearchFunctionality = (iframeDocument: Document) => {
