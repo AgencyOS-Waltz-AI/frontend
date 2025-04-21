@@ -939,128 +939,6 @@ export const getAgencyUser = async () => {
   }
 }
 
-//use this without agencyuser table
-// export async function deleteUser(email: string, deletionReason: string) {
-//   try {
-//     console.log(`Attempting to delete user with email: ${email}`)
-//     const supabase = createClient()
-//     let userToDelete
-//     if (email) {
-//       userToDelete = await prisma.user.findUnique({
-//         where: { email }
-//       })
-//       if (!userToDelete) {
-//         console.log(`User with email ${email} not found.`)
-//         return { success: false, message: 'User not found' }
-//       }
-//       console.log(`User found with email: ${email}`)
-//     } else {
-//       const {
-//         data: { user: authUser }
-//       } = await supabase.auth.getUser()
-//       if (!authUser) {
-//         console.log('Not authenticated')
-//         return { success: false, message: 'Not authenticated' }
-//       }
-//       userToDelete = await prisma.user.findUnique({
-//         where: { userId: authUser.id }
-//       })
-//       if (!userToDelete) {
-//         console.log(`User with userId ${authUser.id} not found.`)
-//         return { success: false, message: 'User not found' }
-//       }
-//       console.log(`User found with userId: ${authUser.id}`)
-//     }
-
-//     await prisma.accountDeletionLog.create({
-//       data: {
-//         userEmail: email,
-//         reason: deletionReason
-//       }
-//     })
-//     console.log(`Deletion reason logged for user ${email}`)
-
-//     const landings = await prisma.landing.findMany({
-//       where: { userId: userToDelete.userId },
-//       select: { id: true }
-//     })
-//     const landingIds = landings.map(l => l.id)
-//     console.log(`Found ${landingIds.length} Landings for the user.`)
-
-//     const landingPages = await prisma.landingPage.findMany({
-//       where: { landingId: { in: landingIds } },
-//       select: { landingPageId: true }
-//     })
-//     const landingPageIds = landingPages.map(lp => lp.landingPageId)
-//     console.log(
-//       `Found ${landingPageIds.length} LandingPages for those Landings.`
-//     )
-
-//     const pages = await prisma.page.findMany({
-//       where: { landingPageId: { in: landingPageIds } },
-//       select: { pageId: true }
-//     })
-//     const pageIds = pages.map(p => p.pageId)
-//     console.log(`Found ${pageIds.length} Pages for those LandingPages.`)
-
-//     // Perform all deletions in a transaction.
-//     await prisma.$transaction(async tx => {
-//       console.log('Deleting AgencyUser records...')
-//       await tx.agencyUser.deleteMany({
-//         where: { userId: userToDelete.userId }
-//       })
-//       console.log('AgencyUser records deleted.')
-
-//       console.log('Deleting PaymentTransaction records...')
-//       await tx.paymentTransaction.deleteMany({
-//         where: { userId: userToDelete.userId }
-//       })
-//       console.log('PaymentTransaction records deleted.')
-
-//       console.log('Deleting SystemLog records...')
-//       await tx.systemLog.deleteMany({
-//         where: { userId: userToDelete.userId }
-//       })
-//       console.log('SystemLog records deleted.')
-
-//       console.log('Deleting Ticket records where user is assigned...')
-//       await tx.ticket.deleteMany({
-//         where: { assignedUserId: userToDelete.userId }
-//       })
-//       console.log('Ticket records deleted.')
-
-//       if (pageIds.length > 0) {
-//         console.log("Deleting Section records for user's Pages...")
-//         await tx.section.deleteMany({
-//           where: { pageId: { in: pageIds } }
-//         })
-//         console.log('Section records deleted.')
-//       } else {
-//         console.log('No related Pages found, skipping Section deletion.')
-//       }
-
-//       console.log('Deleting the user record...')
-//       await tx.user.deleteMany({
-//         where: { email }
-//       })
-//       console.log('User record deleted.')
-//     })
-
-//     console.log(`User deletion process for ${email} completed successfully.`)
-//     return {
-//       success: true,
-//       message: 'User and related records deleted successfully'
-//     }
-//   } catch (error) {
-//     console.error('Error deleting user:', error)
-//     return {
-//       success: false,
-//       message: error instanceof Error ? error.message : 'Failed to delete user'
-//     }
-//   }
-// }
-
-// after enabling the agencyUser table
 export async function deleteUser(email: string, deletionReason: string) {
   try {
     const supabaseAdmin = createAdminClient()
@@ -1070,7 +948,10 @@ export async function deleteUser(email: string, deletionReason: string) {
 
     if (email) {
       userToDelete = await prisma.user.findUnique({
-        where: { email }
+        where: { email },
+        include: {
+          AgencyUser: true
+        }
       })
       if (!userToDelete) {
         return { success: false, message: 'User not found' }
@@ -1083,66 +964,124 @@ export async function deleteUser(email: string, deletionReason: string) {
         return { success: false, message: 'Not authenticated' }
       }
       userToDelete = await prisma.user.findUnique({
-        where: { userId: authUser.id }
+        where: { userId: authUser.id },
+        include: {
+          AgencyUser: true
+        }
       })
       if (!userToDelete) {
         return { success: false, message: 'User not found' }
       }
     }
+
+    // Log the deletion
     await prisma.accountDeletionLog.create({
       data: {
         userEmail: email,
         reason: deletionReason
       }
     })
+
+    const agencyUser = userToDelete.AgencyUser
+    if (!agencyUser) {
+      return { success: false, message: 'Agency user not found' }
+    }
+
+    const agencyUserId = agencyUser.id
+    const userId = agencyUser.userId
+
+    // First find all landings
     const landings = await prisma.landing.findMany({
-      where: { agencyUserId: userToDelete.userId },
+      where: { agencyUserId: userId },
       select: { id: true }
     })
-    const landingIds = landings.map(l => l.id)
 
+    // Then find landing pages associated with these landings
     const landingPages = await prisma.landingPage.findMany({
-      where: { landingId: { in: landingIds } },
+      where: {
+        landingId: {
+          in: landings.map(l => l.id)
+        }
+      },
       select: { landingPageId: true }
     })
-    const landingPageIds = landingPages.map(lp => lp.landingPageId)
 
-    const pages = await prisma.page.findMany({
-      where: { landingPageId: { in: landingPageIds } },
-      select: { pageId: true }
-    })
-    const pageIds = pages.map(p => p.pageId)
-
-    // Perform all deletions in a transaction.
-    await prisma.$transaction(async tx => {
-      await tx.agencyUser.deleteMany({
-        where: { userId: userToDelete.userId }
+    // Delete sections and pages first
+    for (const lp of landingPages) {
+      const pages = await prisma.page.findMany({
+        where: { landingPageId: lp.landingPageId },
+        select: { pageId: true }
       })
 
-      await tx.paymentTransaction.deleteMany({
-        where: { agencyUserId: userToDelete.userId }
-      })
-      await tx.systemLog.deleteMany({
-        where: { agencyUserId: userToDelete.userId }
-      })
-      await tx.ticket.deleteMany({
-        where: { assignedAgencyUserId: userToDelete.userId }
-      })
-
-      if (pageIds.length > 0) {
-        await tx.section.deleteMany({
-          where: { pageId: { in: pageIds } }
+      if (pages.length > 0) {
+        await prisma.section.deleteMany({
+          where: {
+            pageId: {
+              in: pages.map(p => p.pageId)
+            }
+          }
         })
-      } else {
-        // console.log('No related Pages found, skipping Section deletion.')
+
+        await prisma.page.deleteMany({
+          where: {
+            landingPageId: lp.landingPageId
+          }
+        })
       }
+    }
 
-      await tx.user.deleteMany({
-        where: { email }
+    // Delete related records
+    await prisma.$transaction([
+      // Delete TagAndLeads first
+      prisma.tagAndLeads.deleteMany({
+        where: {
+          lead: {
+            agencyUserId: agencyUserId
+          }
+        }
+      }),
+
+      // Delete records referencing agencyUserId
+      prisma.leads.deleteMany({ where: { agencyUserId } }),
+      prisma.notification.deleteMany({ where: { agencyUserId } }),
+      prisma.asset.deleteMany({ where: { agencyUserId } }),
+      prisma.emailCampaign.deleteMany({ where: { agencyUserId } }),
+      prisma.emailTemplate.deleteMany({ where: { agencyUserId } }),
+      prisma.emailCampaignTag.deleteMany({ where: { agencyUserId } }),
+      prisma.audienceGrowth.deleteMany({ where: { agencyUserId } }),
+      prisma.product.deleteMany({ where: { agencyUserId } }),
+      prisma.permissions.deleteMany({ where: { agencyUserId } })
+    ])
+
+    // Delete records referencing userId
+    await prisma.$transaction([
+      prisma.systemLog.deleteMany({ where: { agencyUserId: userId } }),
+      prisma.ticket.deleteMany({ where: { assignedAgencyUserId: userId } })
+    ])
+
+    // Delete landing pages and landings
+    await prisma.$transaction([
+      // Delete landing pages
+      prisma.landingPage.deleteMany({
+        where: {
+          landingId: {
+            in: landings.map(l => l.id)
+          }
+        }
+      }),
+      // Delete landings
+      prisma.landing.deleteMany({
+        where: { agencyUserId: userId }
       })
-      // console.log('User record deleted.')
-    })
+    ])
 
+    // Finally delete the user records
+    await prisma.$transaction([
+      prisma.agencyUser.delete({ where: { id: agencyUserId } }),
+      prisma.user.delete({ where: { email } })
+    ])
+
+    // Delete from Supabase Auth
     const {
       data: { user }
     } = await supabase.auth.getUser()
@@ -1152,8 +1091,7 @@ export async function deleteUser(email: string, deletionReason: string) {
     }
 
     if (supabaseUserId) {
-      const { error: deleteError } =
-        await supabaseAdmin.auth.admin.deleteUser(supabaseUserId)
+      const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(supabaseUserId)
       if (deleteError) {
         return {
           success: false,
@@ -1167,6 +1105,7 @@ export async function deleteUser(email: string, deletionReason: string) {
       message: 'User and related records deleted successfully'
     }
   } catch (error) {
+    console.error('error in deleteUser', error)
     return {
       success: false,
       message: error instanceof Error ? error.message : 'Failed to delete user'
