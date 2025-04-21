@@ -31,12 +31,21 @@ export default function ModalCreateEmail({
       setError('Please enter only the email prefix (before the @ symbol)')
       return false
     }
-    
+
     if (value.includes(`${subdomain}.wz.tc`)) {
-      setError('Please enter only the email prefix, not the complete email address')
+      setError(
+        'Please enter only the email prefix, not the complete email address'
+      )
       return false
     }
-    
+    const a = /^[a-zA-Z0-9._-]+$/
+    if (value && !a.test(value)) {
+      setError(
+        'Email prefix can only contain letters, numbers, periods, underscores, and hyphens'
+      )
+      return false
+    }
+
     setError(null)
     return true
   }
@@ -50,7 +59,7 @@ export default function ModalCreateEmail({
     if (!validateInput(prefix)) {
       return
     }
-    
+
     setIsSubmitting(true)
     try {
       const response = await createSenderEmail(prefix)
@@ -108,12 +117,8 @@ export default function ModalCreateEmail({
             @{subdomain}.wz.tc
           </div>
         </div>
-        
-        {error && (
-          <div className='mb-4 text-sm text-red-500'>
-            {error}
-          </div>
-        )}
+
+        {error && <div className='mb-4 text-sm text-red-500'>{error}</div>}
 
         <Button
           variant='cta'
