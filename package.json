@@ -65,6 +65,7 @@
     "grapesjs-preset-newsletter": "^1.0.2",
     "grapesjs-preset-webpage": "^1.0.3",
     "grapesjs-tailwind": "^1.0.11",
+    "heic2any": "^0.0.4",
     "juice": "^11.0.1",
     "lodash": "^4.17.21",
     "lucide-react": "^0.451.0",
