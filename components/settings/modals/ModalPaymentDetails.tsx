@@ -100,7 +100,12 @@ const ModalPaymentDetails = ({ onClose }: ModalPaymentDetailsProps) => {
   }))
 
   return (
-    <Modal onClose={onClose} title='Enter Payment Details'>
+    <Modal 
+      onClose={onClose}
+      title='Enter Payment Details'
+      hideHeaderMargin={true}
+      headerClassName='mb-6 text-[20px] font-semibold font-normal'
+    >
       <form onSubmit={handleSubmit}>
         <FormInput
           placeholder='example@example.com'
@@ -116,6 +121,10 @@ const ModalPaymentDetails = ({ onClose }: ModalPaymentDetailsProps) => {
           error={errors.email?.message}
           disabled={updateUserPlan.isFetching}
         />
+
+        <div className="mt-4 mb-4">
+          <h3 className="text-sm font-medium text-gray-900">Save Card information</h3>
+        </div>
 
         <div className='mt-4'>
           <label className='mb-1 block text-sm font-normal text-gray-900'>
@@ -209,7 +218,7 @@ const ModalPaymentDetails = ({ onClose }: ModalPaymentDetailsProps) => {
 
         <FormSelect
           id='modalPaymentDetails-country-select'
-          label='Country / Region'
+          label='Country or region'
           options={countryOptions}
           control={control as unknown as Control<FieldValues>}
           wrapperClassName='mt-4'
