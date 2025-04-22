@@ -27,8 +27,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(config.initialOpen)
   const [isMobile, setIsMobile] = useState(false)
-  const [currentPage, setCurrentPage] = useState<string>('home')
   const [keyboardVisible, setKeyboardVisible] = useState(false)
+  const [currentPage, setCurrentPage] = useState<string>('home')
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const chatContainerRef = useRef<HTMLDivElement>(null)
 
@@ -143,17 +143,16 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
   return (
     <div 
-      // ref={chatContainerRef}
       className={`
         fixed z-50
         ${isOpen 
-          ? 'chatbot-responsive-width right-0 top-[40px]' 
+          ? 'chatbot-responsive-width right-0 top-0 lg:top-[40px]' 
           : 'bottom-4 right-4'
         }
       `}
     >
       {isOpen ? (
-        <div className={`flex w-full flex-col h-[100dvh] bg-white sm:h-[calc(100vh-40px)] md:rounded-lg md:shadow-lg ${keyboardVisible ? 'overflow-hidden' : ''}`}>
+        <div className="flex flex-col h-full w-full bg-white md:rounded-lg md:shadow-lg overflow-hidden">
           <ChatHeader 
             onClose={() => handleSetIsOpen(false)}
             className="flex-none border-b"
@@ -162,8 +161,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
             showHistory={config.showHistory ?? true}
           />
           
-          <div className="flex-1 overflow-y-auto bg-gray-50 max-h-[calc(100vh-95px)] max-h-[calc(100svh-95px)]">
-            {(isMobile && isGeneratingContent) || isGeneratingPage ? (
+          <div className="flex-1 overflow-y-auto bg-white">
+            {isMobile && isGeneratingContent ? (
               <ChatLoadingAnimation isLoading={true} />
             ) : (
               <div className="p-4 space-y-4">
@@ -195,7 +194,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
           <ChatInput 
             onSend={handleUserInput} 
-            className="flex-none border-t bg-white"
+            className="flex-none chatbot-input-container border-t bg-white"
             disabled={isGeneratingContent || isGeneratingPage}
             placeholder={
               isGeneratingContent 
