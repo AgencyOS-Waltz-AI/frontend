@@ -5284,7 +5284,7 @@ useEffect(() => {
       // component:remove
 
       editorRef.current.on(
-        'component:update component:add component:remove',
+        'canvas:update component:drag:stop component:update:properties style:update component:drag:end component:update:position block:drag:stop',
         () => {
           if (isPageSwitching.current || isProcessingRef.current) {
             console.log('Skipping autosave during page switch')
