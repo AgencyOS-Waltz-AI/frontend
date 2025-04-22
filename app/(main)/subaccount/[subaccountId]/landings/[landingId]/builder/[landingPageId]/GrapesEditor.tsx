@@ -156,6 +156,11 @@ interface SectionAttributes {
   [key: string]: string | undefined
 }
 
+interface TagObject {
+  emailCampaignTagId: string
+  tagName: string
+}
+
 type mode = 'dark' | 'light'
 let currentMode: mode = 'light'
 let componentId = ''
@@ -203,11 +208,15 @@ export default function GrapesEditor({
   currentGeneratedPage
 }: GrapesEditorProps) {
   const editorRef = useRef<Editor | null>(null)
+  const selectedTagsRef = useRef<TagObject[]>([])
+  console.log('selectedTagsRef: ', selectedTagsRef.current)
   const [isLoadingNewTheme, setisLoadingNewTheme] = useState(false)
   const [isHtmlEmpty, setIsHtmlEmpty] = useState(false)
   const [changeCount, setChangeCount] = useState(0)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [editorInitialized, setEditorInitialized] = useState(false)
+
+  const tagsDisplay = ['tag 1', 'tag 2', 'tag 3', 'tag 4']
 
   const { toast } = useToast()
   // Create a ref to store the URLs that can be accessed by event listeners
@@ -300,181 +309,195 @@ export default function GrapesEditor({
     fetchUser()
   }, [])
 
- // Move the ref to the top level of the component, outside any effects
-const isProcessingRef = useRef(false);
+  // Move the ref to the top level of the component, outside any effects
+  const isProcessingRef = useRef(false)
 
-useEffect(() => {
-  // Check if editor is ready and we have content to save
-  if (!editorRef.current || !html) return
-  
-  const autoSave = async () => {
-    // Guard against concurrent executions
-    if (isProcessingRef.current) {
-      console.log("Save operation already in progress, skipping");
-      return;
-    }
-    
-    isProcessingRef.current = true;
-    
-    try {
-      // If not logged in, prompt signup
-      if (!subaccountId) {
-        openSignupModal();
-        return;
+  useEffect(() => {
+    // Check if editor is ready and we have content to save
+    if (!editorRef.current || !html) return
+
+    const autoSave = async () => {
+      // Guard against concurrent executions
+      if (isProcessingRef.current) {
+        console.log('Save operation already in progress, skipping')
+        return
       }
 
-      // Ensure we have a valid page name
-      if (!currentGeneratedPage?.trim()) {
-        console.error("Cannot save page: Missing page name");
-        return;
-      }
-      
-      // Normalize the page name for consistent comparison
-      const currentPageNameLower = currentGeneratedPage.trim().toLowerCase();
-      
-      // Get all pages first to check if current page exists
-      const allPages = await getAllPagesByLandingId(landingPageId || '');
-      if (!allPages?.success) {
-        console.error('Failed to load pages');
-        return;
-      }
-      
-      // Find if page already exists - use strict equality for better matching
-      const existingPage = allPages.data?.find(
-        (page: PageData) => page.pageName.trim().toLowerCase() === currentPageNameLower
-      );
+      isProcessingRef.current = true
 
-      console.log(`Page check: ${currentPageNameLower} - Exists: ${!!existingPage}`);
-      
-
-      if (existingPage) {
-        // UPDATE EXISTING PAGE
-        console.log(`Updating existing page: ${existingPage.pageName} (${existingPage.pageId})`);
-        
-        // Set this page as active first
-        setCurrentPage(existingPage);
-        currentPageRef.current = existingPage;
-        editorRef.current?.setComponents(html || '');
-        const projectData = getCompleteProjectData(editorRef.current as Editor);
-        if (!projectData) {
-          console.error("Failed to get project data");
-          return;
+      try {
+        // If not logged in, prompt signup
+        if (!subaccountId) {
+          openSignupModal()
+          return
         }
-        // Update the page content
-        const result = await saveLandingPage(
-          landingPageId || '', 
-          existingPage.pageId, 
-          projectData
-        );
-        
-        console.log("Update result:", result.success ? "Success" : "Failed");
-      } else {
-        // CREATE NEW PAGE
-        console.log(`Creating new page: ${currentGeneratedPage}`);
-        
-        // Create new page
-        editorRef.current?.setComponents(html || '');
-        const projectData = getCompleteProjectData(editorRef.current as Editor);
-        if (!projectData) {
-          console.error("Failed to get project data");
-          return;
+
+        // Ensure we have a valid page name
+        if (!currentGeneratedPage?.trim()) {
+          console.error('Cannot save page: Missing page name')
+          return
         }
-        const response = await saveCustomPage(
-          landingPageId || '',
-          projectData,
-          `${currentGeneratedPage.charAt(0).toUpperCase() + currentGeneratedPage.slice(1)}`,
-          null,  // utmParams
-          "",    // subDomain
-          ""     // Empty pageId to create new
-        );
-        
-        if (response?.success) {
-          console.log("Page created successfully");
-          
-          // Fetch the newly created page
-          const updatedPagesResult = await getAllPagesByLandingId(landingPageId || '');
-          
-          if (updatedPagesResult?.success) {
-            // Find the newly created page
-            const allUpdatedPages = updatedPagesResult.data;
-            
-            // Sort by creation date descending to get the most recent page first
-            const sortedPages = [...(allUpdatedPages || [])].sort((a, b) => 
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-            );
-            
-            // Find the newly created page by name (use the most recent if multiple)
-            const newPage = sortedPages.find(
-              (page: PageData) => page.pageName.trim().toLowerCase() === currentPageNameLower
-            );
-            
-            if (newPage) {
-              console.log(`Setting active page to: ${newPage.pageName} (${newPage.pageId})`);
-              
-              // Set as active page
-              setCurrentPage(newPage);
-              currentPageRef.current = newPage;
-              
-              // // Update the page content
-              // const result = await saveLandingPage(
-              //   landingPageId || '', 
-              //   newPage.pageId, 
-              //   projectData
-              // );
-              
-              // Update UI after a short delay to ensure DOM is ready
-              setTimeout(() => {
-                document.querySelectorAll('[data-page-id]').forEach(el => {
-                  el.classList.remove('bg-[#4C515C]');
-                });
-                
-                const activePageElement = document.querySelector(
-                  `[data-page-id="${newPage.pageId}"]`
-                );
-                if (activePageElement) {
-                  activePageElement.classList.add('bg-[#4C515C]');
-                }
-              }, 200);
-              
-            }
+
+        // Normalize the page name for consistent comparison
+        const currentPageNameLower = currentGeneratedPage.trim().toLowerCase()
+
+        // Get all pages first to check if current page exists
+        const allPages = await getAllPagesByLandingId(landingPageId || '')
+        if (!allPages?.success) {
+          console.error('Failed to load pages')
+          return
+        }
+
+        // Find if page already exists - use strict equality for better matching
+        const existingPage = allPages.data?.find(
+          (page: PageData) =>
+            page.pageName.trim().toLowerCase() === currentPageNameLower
+        )
+
+        console.log(
+          `Page check: ${currentPageNameLower} - Exists: ${!!existingPage}`
+        )
+
+        if (existingPage) {
+          // UPDATE EXISTING PAGE
+          console.log(
+            `Updating existing page: ${existingPage.pageName} (${existingPage.pageId})`
+          )
+
+          // Set this page as active first
+          setCurrentPage(existingPage)
+          currentPageRef.current = existingPage
+          editorRef.current?.setComponents(html || '')
+          const projectData = getCompleteProjectData(
+            editorRef.current as Editor
+          )
+          if (!projectData) {
+            console.error('Failed to get project data')
+            return
           }
-          
-          // Refresh pages list
-          await refreshPagesList();
+          // Update the page content
+          const result = await saveLandingPage(
+            landingPageId || '',
+            existingPage.pageId,
+            projectData
+          )
+
+          console.log('Update result:', result.success ? 'Success' : 'Failed')
         } else {
-          console.error('Failed to create page:', response?.error);
+          // CREATE NEW PAGE
+          console.log(`Creating new page: ${currentGeneratedPage}`)
+
+          // Create new page
+          editorRef.current?.setComponents(html || '')
+          const projectData = getCompleteProjectData(
+            editorRef.current as Editor
+          )
+          if (!projectData) {
+            console.error('Failed to get project data')
+            return
+          }
+          const response = await saveCustomPage(
+            landingPageId || '',
+            projectData,
+            currentGeneratedPage,
+            null, // utmParams
+            '', // subDomain
+            '' // Empty pageId to create new
+          )
+
+          if (response?.success) {
+            console.log('Page created successfully')
+
+            // Fetch the newly created page
+            const updatedPagesResult = await getAllPagesByLandingId(
+              landingPageId || ''
+            )
+
+            if (updatedPagesResult?.success) {
+              // Find the newly created page
+              const allUpdatedPages = updatedPagesResult.data
+
+              // Sort by creation date descending to get the most recent page first
+              const sortedPages = [...(allUpdatedPages || [])].sort(
+                (a, b) =>
+                  new Date(b.createdAt).getTime() -
+                  new Date(a.createdAt).getTime()
+              )
+
+              // Find the newly created page by name (use the most recent if multiple)
+              const newPage = sortedPages.find(
+                (page: PageData) =>
+                  page.pageName.trim().toLowerCase() === currentPageNameLower
+              )
+
+              if (newPage) {
+                console.log(
+                  `Setting active page to: ${newPage.pageName} (${newPage.pageId})`
+                )
+
+                // Set as active page
+                setCurrentPage(newPage)
+                currentPageRef.current = newPage
+
+                // // Update the page content
+                // const result = await saveLandingPage(
+                //   landingPageId || '',
+                //   newPage.pageId,
+                //   projectData
+                // );
+
+                // Update UI after a short delay to ensure DOM is ready
+                setTimeout(() => {
+                  document.querySelectorAll('[data-page-id]').forEach(el => {
+                    el.classList.remove('bg-[#4C515C]')
+                  })
+
+                  const activePageElement = document.querySelector(
+                    `[data-page-id="${newPage.pageId}"]`
+                  )
+                  if (activePageElement) {
+                    activePageElement.classList.add('bg-[#4C515C]')
+                  }
+                }, 200)
+              }
+            }
+
+            // Refresh pages list
+            await refreshPagesList()
+          } else {
+            console.error('Failed to create page:', response?.error)
+          }
         }
+      } catch (error) {
+        console.error('Error in auto-save:', error)
+      } finally {
+        // Always reset the processing flag
+        isProcessingRef.current = false
       }
-    } catch (error) {
-      console.error('Error in auto-save:', error);
-    } finally {
-      // Always reset the processing flag
-      isProcessingRef.current = false;
     }
-  };
 
-  autoSave();
-  
-  // Fix the dependency array - don't include ref.current values
-}, [html, subaccountId, landingPageId, currentGeneratedPage]);
+    autoSave()
 
-  const [pagesData, setPagesData] = useState<PageData[]>([]);
+    // Fix the dependency array - don't include ref.current values
+  }, [html, subaccountId, landingPageId, currentGeneratedPage])
+
+  const [pagesData, setPagesData] = useState<PageData[]>([])
   const refreshPagesList = async () => {
     try {
-      const pagesResponse = await getAllPagesByLandingId(landingPageId || '');
-      
+      const pagesResponse = await getAllPagesByLandingId(landingPageId || '')
+
       if (pagesResponse?.success && Array.isArray(pagesResponse.data)) {
         // Update your pages state/context with the new data
         // setPagesData(pagesResponse?.data?.map(page => page.pageName));
-        setPagesData(pagesResponse?.data);
-        
+        setPagesData(pagesResponse?.data)
+
         // This assumes you have a state variable to hold pages data
         // If not, you'll need to add: const [pagesData, setPagesData] = useState([]);
       }
     } catch (error) {
-      console.error('Error refreshing pages list:', error);
+      console.error('Error refreshing pages list:', error)
     }
-  };
+  }
 
   useEffect(() => {
     const fetchAgencyUser = async () => {
@@ -513,70 +536,72 @@ useEffect(() => {
 
   const setupFormFieldNames = useCallback(() => {
     if (!editorRef.current) return
-    
-    const formElements = editorRef.current?.DomComponents.getWrapper()?.find('input, textarea') || [];    
+
+    const formElements =
+      editorRef.current?.DomComponents.getWrapper()?.find('input, textarea') ||
+      []
     formElements.forEach(component => {
-      const type = component.getAttributes()?.type || component.get('tagName')?.toLowerCase();
-      const currentName = component.getAttributes()?.name;
-      
-      if (currentName && currentName !== 'name') return;
-      
-      let fieldName = '';
+      const type =
+        component.getAttributes()?.type ||
+        component.get('tagName')?.toLowerCase()
+      const currentName = component.getAttributes()?.name
+
+      if (currentName && currentName !== 'name') return
+
+      let fieldName = ''
       switch (type) {
         case 'text':
-          fieldName = 'userName';
-          break;
+          fieldName = 'userName'
+          break
         case 'email':
-          fieldName = 'email';
-          break;
+          fieldName = 'email'
+          break
         case 'password':
-          fieldName = 'password';
-          break;
+          fieldName = 'password'
+          break
         case 'number':
-          fieldName = 'numericValue';
-          break;
+          fieldName = 'numericValue'
+          break
         case 'tel':
-          fieldName = 'phoneNumber';
-          break;
+          fieldName = 'phoneNumber'
+          break
         case 'date':
-          fieldName = 'date';
-          break;
+          fieldName = 'date'
+          break
         case 'textarea':
-          fieldName = 'message';
-          break;
+          fieldName = 'message'
+          break
         default:
-          fieldName = type;
+          fieldName = type
       }
-      
-      component.addAttributes({ 
+
+      component.addAttributes({
         name: fieldName,
         id: fieldName
-      });
-      
-      const parent = component.parent();
+      })
+
+      const parent = component.parent()
       if (parent) {
-        const label = parent.find('label')[0];
+        const label = parent.find('label')[0]
         if (label) {
-          label.addAttributes({ for: fieldName });
+          label.addAttributes({ for: fieldName })
         }
       }
-    });
-  }, []);
+    })
+  }, [])
 
   useEffect(() => {
-    
     if (editorRef.current && editorInitialized) {
       editorRef.current.on('components:loaded', () => {
-        console.log('Components loaded, setting up form field names');
-        setupFormFieldNames();
-      });
-      
+        // console.log('Components loaded, setting up form field names');
+        setupFormFieldNames()
+      })
+
       editorRef.current.on('canvas:drop', () => {
-        setTimeout(setupFormFieldNames, 300);
-      });
+        setTimeout(setupFormFieldNames, 300)
+      })
     }
-    
-  }, [setupFormFieldNames]);
+  }, [setupFormFieldNames])
 
   useEffect(() => {
     if (!editorRef.current || !editorInitialized) return
@@ -1567,7 +1592,8 @@ useEffect(() => {
                 label: 'Landing Page Id',
                 value: landingPageId, // Default value
                 attributes: {
-                  disabled: true // Make the field non-editable
+                  disabled: true,
+                  hidden: true
                 }
               },
               {
@@ -1576,7 +1602,8 @@ useEffect(() => {
                 label: 'Page Id',
                 value: currentPageRef.current?.pageId,
                 attributes: {
-                  disabled: true
+                  disabled: true,
+                  hidden: true
                 }
               },
               {
@@ -1585,27 +1612,33 @@ useEffect(() => {
                 label: 'Agency User Id',
                 value: agencyUserRef.current?.id,
                 attributes: {
-                  disabled: true
+                  disabled: true,
+                  hidden: true
                 }
               },
-              {
-                type: 'text',
-                name: 'email_campaign_tag_id',
-                label: 'email campaign tag id',
-                value: localStorage.getItem('emailCampaignTagId') || '',
-                attributes: {
-                  disabled: true
-                }
-              },
-              {
-                type: 'text',
-                name: 'email_campaign_tag_name',
-                label: 'Email Campaign Tag Name',
+              // {
+              //   type: 'text',
+              //   name: 'email_campaign_tag_id',
+              //   label: 'email campaign tag id',
+              //   value: localStorage.getItem('emailCampaignTagId') || '',
+              //   attributes: {
+              //     disabled: true
+              //   }
+              // },
+              // {
+              //   type: 'text',
+              //   name: 'email_campaign_tag_name',
+              //   label: 'Email Campaign Tag Name',
 
-                value: localStorage.getItem('selectedTagName') || '',
-                attributes: {
-                  disabled: true
-                }
+              //   value: localStorage.getItem('selectedTagName') || '',
+              //   attributes: {
+              //     disabled: true
+              //   }
+              // },
+              {
+                type: 'async-select',
+                name: 'tag',
+                label: 'Tags'
               }
             ],
             attributes: {
@@ -1713,17 +1746,9 @@ useEffect(() => {
                   //   form.getAttribute('landing_page_id')
                   // )
                   try {
-                    const tagId = form.getAttribute('email_campaign_tag_id')
-                    const tagName = form.getAttribute('email_campaign_tag_name')
+                    const savedTags = form.getAttribute('data-tags') || '[]'
+                    const parsedTags = JSON.parse(savedTags)
 
-                    const tags = tagId
-                      ? [
-                          {
-                            emailCampaignTagId: tagId,
-                            tagName: tagName || ''
-                          }
-                        ]
-                      : []
                     const request_body = {
                       landingPageId: form.getAttribute('landing_page_id'),
                       pageId: form.getAttribute('page_id'),
@@ -1738,7 +1763,7 @@ useEffect(() => {
                       lpSource: form.getAttribute('lpSource') || 'notprovided',
                       formName,
                       // sectionId,
-                      tags: tags
+                      tags: parsedTags
                     }
                     fetch(
                       `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/form/submit`,
@@ -3126,25 +3151,36 @@ useEffect(() => {
                 </button>
               </div>
             `
-            getAllPagesByLandingId(landingPageDetails?.landingPageId || '').then(pagesResult => {
-              const pages = pagesResult?.success ? pagesResult?.data : []
-              const unpublishedCount = pages?.filter(page => !page.publishedStatus).length || 0
+                getAllPagesByLandingId(
+                  landingPageDetails?.landingPageId || ''
+                ).then(pagesResult => {
+                  const pages = pagesResult?.success ? pagesResult?.data : []
+                  const unpublishedCount =
+                    pages?.filter(page => !page.publishedStatus).length || 0
 
-                // Fetch landing page data
-                getLandingPageDataById(landingPageDetails?.landingPageId || '')
-                  .then(landingPageData => {
-                    const data = landingPageData?.data
-                    if (!data) return
+                  // Fetch landing page data
+                  getLandingPageDataById(
+                    landingPageDetails?.landingPageId || ''
+                  )
+                    .then(landingPageData => {
+                      const data = landingPageData?.data
+                      if (!data) return
 
-                    const { userDomain, allocatedDomain, certAttached, allocatedDomainPublishedAt } = data
-                    const hasCustomDomain = userDomain
-                    const hasAllocatedDomain = allocatedDomain
-                    const placeholderText = `${formatClientName(userRef.current?.email)}-${formatPageName(landingPageDetails?.name || '')}`
-                    // const currentPagePath = currentPageRef.current?.pagePath || "";
-                    // console.log("currentPagePath", currentPagePath)
+                      const {
+                        userDomain,
+                        allocatedDomain,
+                        certAttached,
+                        allocatedDomainPublishedAt
+                      } = data
+                      const hasCustomDomain = userDomain
+                      const hasAllocatedDomain = allocatedDomain
+                      const placeholderText = `${formatClientName(userRef.current?.email)}-${formatPageName(landingPageDetails?.name || '')}`
+                      // const currentPagePath = currentPageRef.current?.pagePath || "";
+                      // console.log("currentPagePath", currentPagePath)
 
-                    getPageDataById(currentPageRef.current?.pageId || '').then(
-                      pageData => {
+                      getPageDataById(
+                        currentPageRef.current?.pageId || ''
+                      ).then(pageData => {
                         const currentPagePath = pageData?.data?.pagePath || ''
 
                         // Update the sub-path input with the page path
@@ -3157,24 +3193,27 @@ useEffect(() => {
                             : currentPagePath
                           subPathInput.placeholder = '/sitename'
                         }
-                      }
-                    )
+                      })
 
-                    // Setup event listeners after HTML is inserted
-                    publishPanel.innerHTML = `
+                      // Setup event listeners after HTML is inserted
+                      publishPanel.innerHTML = `
                     <div class="gjs-blocks-c p-4">
                       <div id="publish-panel-content">
                         <h2 class="text-lg font-bold mb-4 text-white text-left">Publish Website</h2>
                         <div class="h-[1px] bg-gray-600 mb-4 mx-[-16px] w-[117%]"></div>
                         <div id="publish-notification-bar">
-                          ${unpublishedCount > 0 ? `
+                          ${
+                            unpublishedCount > 0
+                              ? `
                               <div class="flex items-center gap-2 bg-[#1E1E1E] rounded-md p-3 mb-4">
                                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                       <path d="M12 9V13M12 17H12.01M7.8 21H16.2C17.8802 21 18.7202 21 19.362 20.673C19.9265 20.3854 20.3854 19.9265 20.673 19.362C21 18.7202 21 17.8802 21 16.2V7.8C21 6.11984 21 5.27976 20.673 4.63803C20.3854 4.07354 19.9265 3.6146 19.362 3.32698C18.7202 3 17.8802 3 16.2 3H7.8C6.11984 3 5.27976 3 4.63803 3.32698C4.07354 3.6146 3.6146 4.07354 3.32698 4.63803C3 5.27976 3 6.11984 3 7.8V16.2C3 17.8802 3 18.7202 3.32698 19.362C3.6146 19.9265 4.07354 20.3854 4.63803 20.673C5.27976 21 6.11984 21 7.8 21Z" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                   </svg>
                                   <span class="text-white text-sm">You have unpublished <a href="#" class="text-[#3B82F6] underline">${unpublishedCount} pages</a></span>
                               </div>
-                          ` : ''}
+                          `
+                              : ''
+                          }
                         </div>
                         
                         <div class="mb-4 w-full">
@@ -3255,12 +3294,14 @@ useEffect(() => {
                         </div>
 
                         ${
-                          allocatedDomainPublishedAt ? `
+                          allocatedDomainPublishedAt
+                            ? `
                             <div class="flex items-center gap-2 mb-4 mt-2">
                               <span class="inline-block w-3 h-3 rounded-full bg-green-500"></span>
                               <span class="text-green-500 text-sm">Published ${formatTimeAgo(allocatedDomainPublishedAt)}</span>
                             </div>
-                          ` : ''
+                          `
+                            : ''
                         }
 
                         <div class="mb-4">
@@ -3319,896 +3360,968 @@ useEffect(() => {
                       </div>
                     </div>
                   `
-                  if (unpublishedCount > 0) {
-                    setTimeout(() => {
-                      const unpublishedPagesLink = publishPanel.querySelector('.text-\\[\\#3B82F6\\].underline') || 
-                                                publishPanel.querySelector('a.text-\\[\\#3B82F6\\]') ||
-                                                publishPanel.querySelector('a[class*="text-[#3B82F6]"]');
-                      
-                      if (unpublishedPagesLink) {
-                        unpublishedPagesLink.addEventListener('click', (e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          
-                          const publishBtn = editor.Panels.getButton('views', 'publish-btn');
-                          publishBtn?.set('active', false);
-                          
-                          const publishPanelEl = editor.getContainer()?.querySelector('#publish-panel');
-                          if (publishPanelEl) {
-                            (publishPanelEl as HTMLElement).style.display = 'none';
+                      if (unpublishedCount > 0) {
+                        setTimeout(() => {
+                          const unpublishedPagesLink =
+                            publishPanel.querySelector(
+                              '.text-\\[\\#3B82F6\\].underline'
+                            ) ||
+                            publishPanel.querySelector(
+                              'a.text-\\[\\#3B82F6\\]'
+                            ) ||
+                            publishPanel.querySelector(
+                              'a[class*="text-[#3B82F6]"]'
+                            )
+
+                          if (unpublishedPagesLink) {
+                            unpublishedPagesLink.addEventListener(
+                              'click',
+                              e => {
+                                e.preventDefault()
+                                e.stopPropagation()
+
+                                const publishBtn = editor.Panels.getButton(
+                                  'views',
+                                  'publish-btn'
+                                )
+                                publishBtn?.set('active', false)
+
+                                const publishPanelEl = editor
+                                  .getContainer()
+                                  ?.querySelector('#publish-panel')
+                                if (publishPanelEl) {
+                                  ;(
+                                    publishPanelEl as HTMLElement
+                                  ).style.display = 'none'
+                                }
+
+                                const pagesBtn = editor.Panels.getButton(
+                                  'views',
+                                  'pages-btn'
+                                )
+                                if (pagesBtn) {
+                                  pagesBtn.set('active', true)
+                                  editor.runCommand('pages-btn')
+                                }
+                              }
+                            )
                           }
-                          
-                          const pagesBtn = editor.Panels.getButton('views', 'pages-btn');
-                          if (pagesBtn) {
-                            pagesBtn.set('active', true);
-                            editor.runCommand('pages-btn');
-                          }
-                        });
+                        }, 100)
                       }
-                    }, 100);
-                  }
 
-                    const domainInput = document.querySelector(
-                      '#domain-type'
-                    ) as HTMLSelectElement | HTMLInputElement
-                    const publishBtn = document.querySelector(
-                      '#publish-staging-btn'
-                    ) as HTMLButtonElement
-                    const viewStagingBtn = document.querySelector(
-                      '#view-staging-btn'
-                    ) as HTMLButtonElement
-                    const copyButton = document.querySelector(
-                      '#copy-page-btn'
-                    ) as HTMLButtonElement
-                    const subPathInput = document.querySelector(
-                      '#sub-path'
-                    ) as HTMLInputElement
+                      const domainInput = document.querySelector(
+                        '#domain-type'
+                      ) as HTMLSelectElement | HTMLInputElement
+                      const publishBtn = document.querySelector(
+                        '#publish-staging-btn'
+                      ) as HTMLButtonElement
+                      const viewStagingBtn = document.querySelector(
+                        '#view-staging-btn'
+                      ) as HTMLButtonElement
+                      const copyButton = document.querySelector(
+                        '#copy-page-btn'
+                      ) as HTMLButtonElement
+                      const subPathInput = document.querySelector(
+                        '#sub-path'
+                      ) as HTMLInputElement
 
-                    if (
-                      publishedUrlsRef.current?.url ||
-                      publishedUrlsRef.current?.utmUrl
-                    ) {
-                      // console.log(
-                      //   'Enabling viewStagingBtn after successful publish.'
-                      // )
-                      viewStagingBtn.disabled = false
-                    } else {
-                      // console.log(
-                      //   'No URL found, keeping viewStagingBtn disabled.'
-                      // )
-                      viewStagingBtn.disabled = true
-                    }
+                      if (
+                        publishedUrlsRef.current?.url ||
+                        publishedUrlsRef.current?.utmUrl
+                      ) {
+                        // console.log(
+                        //   'Enabling viewStagingBtn after successful publish.'
+                        // )
+                        viewStagingBtn.disabled = false
+                      } else {
+                        // console.log(
+                        //   'No URL found, keeping viewStagingBtn disabled.'
+                        // )
+                        viewStagingBtn.disabled = true
+                      }
 
-                    subPathInput?.addEventListener('input', updateSavedSubPath)
+                      subPathInput?.addEventListener(
+                        'input',
+                        updateSavedSubPath
+                      )
 
-                    if (domainInput instanceof HTMLInputElement) {
-                      domainInput.addEventListener('input', () => {
-                        const value = domainInput.value.trim()
+                      if (domainInput instanceof HTMLInputElement) {
+                        domainInput.addEventListener('input', () => {
+                          const value = domainInput.value.trim()
 
-                        // Disable publish button if input is empty
-                        if (!value) {
+                          // Disable publish button if input is empty
+                          if (!value) {
+                            publishBtn.disabled = true
+                            return
+                          }
+
+                          // Enable publish button only if there's a valid value
+                          if (
+                            !hasCustomDomain ||
+                            (hasCustomDomain && certAttached)
+                          ) {
+                            publishBtn.disabled = false
+                          }
+                        })
+
+                        // Initial validation
+                        const initialValue = domainInput.value.trim()
+                        if (!initialValue) {
                           publishBtn.disabled = true
-                          return
                         }
-
-                        // Enable publish button only if there's a valid value
-                        if (
-                          !hasCustomDomain ||
-                          (hasCustomDomain && certAttached)
-                        ) {
-                          publishBtn.disabled = false
-                        }
-                      })
-
-                      // Initial validation
-                      const initialValue = domainInput.value.trim()
-                      if (!initialValue) {
-                        publishBtn.disabled = true
                       }
-                    }
 
-                    if (!hasCustomDomain) {
-                      document
-                        .querySelector('#add-domain-btn')
-                        ?.addEventListener('click', showAddDomainPanel)
-                    }
+                      if (!hasCustomDomain) {
+                        document
+                          .querySelector('#add-domain-btn')
+                          ?.addEventListener('click', showAddDomainPanel)
+                      }
 
-                    // Copy button handler
-                    copyButton?.addEventListener('click', async () => {
-                      try {
-                        const pageValue = subPathInput.value
-                          .trim()
-                          .toLowerCase()
-                        const domainValue = domainInput.value.trim()
+                      // Copy button handler
+                      copyButton?.addEventListener('click', async () => {
+                        try {
+                          const pageValue = subPathInput.value
+                            .trim()
+                            .toLowerCase()
+                          const domainValue = domainInput.value.trim()
 
-                        const latestPagePath =
-                          currentPageRef.current?.pagePath || pageValue
-                        subPathInput.value = pageValue ?? latestPagePath
+                          const latestPagePath =
+                            currentPageRef.current?.pagePath || pageValue
+                          subPathInput.value = pageValue ?? latestPagePath
 
-                        // Check both inputs
-                        if (!pageValue && !domainValue) {
-                          toast({
-                            variant: 'destructive',
-                            description:
-                              'Please enter both site name and subdomain',
-                            duration: 3000
-                          })
-                          return
-                        }
+                          // Check both inputs
+                          if (!pageValue && !domainValue) {
+                            toast({
+                              variant: 'destructive',
+                              description:
+                                'Please enter both site name and subdomain',
+                              duration: 3000
+                            })
+                            return
+                          }
 
-                        if (!pageValue) {
-                          toast({
-                            variant: 'destructive',
-                            description: 'Please enter a subdomain',
-                            duration: 3000
-                          })
-                          return
-                        }
+                          if (!pageValue) {
+                            toast({
+                              variant: 'destructive',
+                              description: 'Please enter a subdomain',
+                              duration: 3000
+                            })
+                            return
+                          }
 
-                        if (!domainValue) {
-                          toast({
-                            variant: 'destructive',
-                            description: 'Please enter a site name',
-                            duration: 3000
-                          })
-                          return
-                        }
-                        copyButton.disabled = true
-                        const projectData =
-                          editorRef.current?.getProjectData() as GrapesProjectData
-                        const pageName = `${subPathInput.value.toLowerCase()}`
-                        // const websiteURL = hasAllocatedDomain
-                        //   ? domainInput.value
-                        //   : `${placeholderText}`
-                        const websiteURL =
-                          (hasAllocatedDomain
-                            ? allocatedDomain || domainInput.value
-                            : domainInput.value || placeholderText
-                          )
-                            // ).replace('.waltz-ai.com', '') + '.waltz-ai.com' // Replace to wz.tc
-                            .replace(
-                              `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`,
-                              ''
-                            ) + `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
-                        if (!pageName && !websiteURL) {
-                          toast({
-                            variant: 'destructive',
-                            description:
-                              'Please enter either page name or website URL',
-                            duration: 3000
-                          })
-                          return
-                        }
+                          if (!domainValue) {
+                            toast({
+                              variant: 'destructive',
+                              description: 'Please enter a site name',
+                              duration: 3000
+                            })
+                            return
+                          }
+                          copyButton.disabled = true
+                          const projectData =
+                            editorRef.current?.getProjectData() as GrapesProjectData
+                          const pageName = `${subPathInput.value.toLowerCase()}`
+                          // const websiteURL = hasAllocatedDomain
+                          //   ? domainInput.value
+                          //   : `${placeholderText}`
+                          const websiteURL =
+                            (hasAllocatedDomain
+                              ? allocatedDomain || domainInput.value
+                              : domainInput.value || placeholderText
+                            )
+                              // ).replace('.waltz-ai.com', '') + '.waltz-ai.com' // Replace to wz.tc
+                              .replace(
+                                `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`,
+                                ''
+                              ) + `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
+                          if (!pageName && !websiteURL) {
+                            toast({
+                              variant: 'destructive',
+                              description:
+                                'Please enter either page name or website URL',
+                              duration: 3000
+                            })
+                            return
+                          }
 
-                        publishBtn.disabled = true
-                        copyButton.disabled = true
-                        // Show loading state
-                        copyButton.innerHTML = `
+                          publishBtn.disabled = true
+                          copyButton.disabled = true
+                          // Show loading state
+                          copyButton.innerHTML = `
                           <div class="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
                        `
 
-                        // console.log(
-                        //   'payload saveCustomPage',
-                        //   landingPageDetails?.landingPageId || '',
-                        //   projectData,
-                        //   pageName,
-                        //   landingPageDetails?.utmParams || null,
-                        //   websiteURL
-                        // )
+                          // console.log(
+                          //   'payload saveCustomPage',
+                          //   landingPageDetails?.landingPageId || '',
+                          //   projectData,
+                          //   pageName,
+                          //   landingPageDetails?.utmParams || null,
+                          //   websiteURL
+                          // )
 
-                        const result = await saveCustomPage(
-                          landingPageDetails?.landingPageId || '',
-                          projectData,
-                          pageName,
-                          landingPageDetails?.utmParams || null,
-                          websiteURL,
-                          currentPageRef.current?.pageId
-                        )
+                          const result = await saveCustomPage(
+                            landingPageDetails?.landingPageId || '',
+                            projectData,
+                            pageName,
+                            landingPageDetails?.utmParams || null,
+                            websiteURL,
+                            currentPageRef.current?.pageId
+                          )
 
-                        // console.log('result saveCustomPage', result)
+                          // console.log('result saveCustomPage', result)
 
-                        if (result?.success) {
-                          // Refresh the publish panel to show updated data
-                          showPublishPanel(false)
+                          if (result?.success) {
+                            // Refresh the publish panel to show updated data
+                            showPublishPanel(false)
 
-                          toast({
-                            description: 'Page saved successfully',
-                            duration: 2000,
-                            className: 'border-green-500'
-                          })
-                        } else {
+                            toast({
+                              description: 'Page saved successfully',
+                              duration: 2000,
+                              className: 'border-green-500'
+                            })
+                          } else {
+                            toast({
+                              variant: 'destructive',
+                              description:
+                                (result?.error as string) ||
+                                'Failed to save page',
+                              duration: 3000
+                            })
+                          }
+                        } catch (error) {
+                          console.error('Error saving page:', error)
                           toast({
                             variant: 'destructive',
                             description:
-                              (result?.error as string) ||
-                              'Failed to save page',
+                              error instanceof Error
+                                ? error.message
+                                : 'Failed to save page',
                             duration: 3000
                           })
-                        }
-                      } catch (error) {
-                        console.error('Error saving page:', error)
-                        toast({
-                          variant: 'destructive',
-                          description:
-                            error instanceof Error
-                              ? error.message
-                              : 'Failed to save page',
-                          duration: 3000
-                        })
-                      } finally {
-                        publishBtn.disabled = false
-                        copyButton.disabled = false
-                        copyButton.innerHTML = `
+                        } finally {
+                          publishBtn.disabled = false
+                          copyButton.disabled = false
+                          copyButton.innerHTML = `
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                           <path d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                         </svg>
                       `
-                      }
-                    })
-
-                    if (userDomain && !allocatedDomain) {
-                      const dropdownBtn = document.querySelector(
-                        '#domain-dropdown-btn'
-                      )
-                      const dropdown = document.querySelector(
-                        '#domain-dropdown'
-                      ) as HTMLElement
-                      const domainInput = document.querySelector(
-                        '#domain-type'
-                      ) as HTMLInputElement
-
-                      // Toggle dropdown with positioning and populate the domain value
-                      dropdownBtn?.addEventListener('click', e => {
-                        e.stopPropagation() // Prevent event bubbling
-                        const isElementHidden = (element: HTMLElement) => {
-                          return (
-                            window.getComputedStyle(element).display === 'none'
-                          )
-                        }
-                        const isHidden = isElementHidden(dropdown)
-                        dropdown.classList.toggle('hidden')
-
-                        if (isHidden) {
-                          // Position the dropdown below the input
-                          const inputRect = domainInput.getBoundingClientRect()
-                          dropdown.style.position = 'absolute'
-                          dropdown.style.left = `0px`
-                          dropdown.style.width = `${inputRect.width}px`
-                          dropdown.style.zIndex = '50'
-                          dropdown.style.display = 'flex'
-                        } else {
-                          dropdown.classList.add('hidden') // Add hidden class when closing
-                          dropdown.style.display = 'none'
                         }
                       })
 
-                      dropdown
-                        ?.querySelector('button')
-                        ?.addEventListener('click', () => {
-                          domainInput.value = userDomain
-                          domainInput.disabled = true // Disable the input after selection
-                          domainInput.classList.add(
-                            'cursor-not-allowed',
-                            'opacity-75'
-                          ) // Optional: Add visual indication that it's disabled
-                          dropdown.classList.add('hidden')
-                          dropdown.style.display = 'none'
-                        })
+                      if (userDomain && !allocatedDomain) {
+                        const dropdownBtn = document.querySelector(
+                          '#domain-dropdown-btn'
+                        )
+                        const dropdown = document.querySelector(
+                          '#domain-dropdown'
+                        ) as HTMLElement
+                        const domainInput = document.querySelector(
+                          '#domain-type'
+                        ) as HTMLInputElement
 
-                      // Close dropdown when clicking outside
-                      document.addEventListener('click', e => {
-                        if (
-                          !dropdownBtn?.contains(e.target as Node) &&
-                          !dropdown?.contains(e.target as Node)
-                        ) {
-                          dropdown?.classList.add('hidden')
-                          dropdown.style.display = 'none'
-                        }
-                      })
-
-                      // Handle domain selection
-                      const dropdownButton = dropdown?.querySelector('button')
-                      dropdownButton?.addEventListener('click', () => {
-                        if (domainInput && dropdown) {
-                          // Set the custom domain value in the input field
-                          domainInput.value = userDomain
-
-                          // Handle publish button state if it exists
-                          if (publishBtn) {
-                            publishBtn.disabled = certAttached ? false : true
+                        // Toggle dropdown with positioning and populate the domain value
+                        dropdownBtn?.addEventListener('click', e => {
+                          e.stopPropagation() // Prevent event bubbling
+                          const isElementHidden = (element: HTMLElement) => {
+                            return (
+                              window.getComputedStyle(element).display ===
+                              'none'
+                            )
                           }
+                          const isHidden = isElementHidden(dropdown)
+                          dropdown.classList.toggle('hidden')
 
-                          // Close the dropdown
-                          dropdown.classList.add('hidden')
-                          dropdown.style.display = 'none'
-                        }
-                      })
-                    }
-
-                    // Input validation for custom subdomain
-                    // if (domainInput instanceof HTMLSelectElement) {
-                    //   domainInput.addEventListener('change', async () => {
-                    //     const selectedDomain = domainInput.value
-
-                    //     if (selectedDomain === userDomain) {
-                    //       if (certAttached) {
-                    //         publishBtn.disabled = false;
-                    //         return; // Skip API call if cert is already attached
-                    //       }
-                    //       publishBtn.disabled = true
-                    //       try {
-                    //         const status =
-                    //           await getLandingPageDataById(landingPageId)
-                    //         const data = status?.data
-
-                    //         console.log('data.certAttached', data)
-                    //         if (!data) return
-                    //         if (data.certAttached) {
-                    //           toast({
-                    //             description: 'Certificate is ready',
-                    //             duration: 3000
-                    //           })
-                    //           publishBtn.disabled = false
-                    //         } else {
-                    //           toast({
-                    //             variant: 'destructive',
-                    //             description: 'Certificate is still in review',
-                    //             duration: 3000
-                    //           })
-                    //           publishBtn.disabled = true
-                    //         }
-                    //       } catch (error) {
-                    //         console.error(
-                    //           'Error checking certificate status:',
-                    //           error
-                    //         )
-                    //         toast({
-                    //           variant: 'destructive',
-                    //           description: 'Failed to check certificate status',
-                    //           duration: 3000
-                    //         })
-                    //       }
-                    //     } else if (selectedDomain === allocatedDomain) {
-                    //       publishBtn.disabled = false
-                    //     } else {
-                    //       publishBtn.disabled = true
-                    //     }
-                    //   })
-                    // }
-
-                    const handleDropdownToggle = (dropdown: HTMLElement) => {
-                      const isHidden =
-                        window.getComputedStyle(dropdown).display === 'none'
-                      dropdown.classList.toggle('hidden')
-                      dropdown.style.display = isHidden ? 'block' : 'none'
-                    }
-
-                    // Then use it in your event listener
-                    const dropdownBtn = document.querySelector(
-                      '#domain-dropdown-btn'
-                    )
-                    const dropdown = document.querySelector(
-                      '#domain-dropdown'
-                    ) as HTMLElement
-                    dropdownBtn?.addEventListener('click', (e: Event) => {
-                      ;(e as MouseEvent).stopPropagation()
-                      handleDropdownToggle(dropdown)
-                    })
-                    // Handle dropdown functionality based on domain availability
-                    if (hasAllocatedDomain) {
-                      // Case 2 & 3: Handle select change
-                      if (domainInput instanceof HTMLSelectElement) {
-                        // Initially enable publish button if allocated domain is selected by default
-                        if (domainInput.value === allocatedDomain) {
-                          publishBtn.disabled = false
-                        }
-
-                        domainInput.addEventListener('change', async () => {
-                          const selectedDomain = domainInput.value
-
-                          if (selectedDomain === allocatedDomain) {
-                            publishBtn.disabled = false
-                          } else if (selectedDomain === userDomain) {
-                            // Handle custom domain selection
-                            if (certAttached) {
-                              publishBtn.disabled = false
-                              viewStagingBtn.disabled = false
-                            } else {
-                              handleCustomDomainSelection()
-                            }
+                          if (isHidden) {
+                            // Position the dropdown below the input
+                            const inputRect =
+                              domainInput.getBoundingClientRect()
+                            dropdown.style.position = 'absolute'
+                            dropdown.style.left = `0px`
+                            dropdown.style.width = `${inputRect.width}px`
+                            dropdown.style.zIndex = '50'
+                            dropdown.style.display = 'flex'
                           } else {
-                            publishBtn.disabled = true
-                            viewStagingBtn.disabled = true
+                            dropdown.classList.add('hidden') // Add hidden class when closing
+                            dropdown.style.display = 'none'
+                          }
+                        })
+
+                        dropdown
+                          ?.querySelector('button')
+                          ?.addEventListener('click', () => {
+                            domainInput.value = userDomain
+                            domainInput.disabled = true // Disable the input after selection
+                            domainInput.classList.add(
+                              'cursor-not-allowed',
+                              'opacity-75'
+                            ) // Optional: Add visual indication that it's disabled
+                            dropdown.classList.add('hidden')
+                            dropdown.style.display = 'none'
+                          })
+
+                        // Close dropdown when clicking outside
+                        document.addEventListener('click', e => {
+                          if (
+                            !dropdownBtn?.contains(e.target as Node) &&
+                            !dropdown?.contains(e.target as Node)
+                          ) {
+                            dropdown?.classList.add('hidden')
+                            dropdown.style.display = 'none'
+                          }
+                        })
+
+                        // Handle domain selection
+                        const dropdownButton = dropdown?.querySelector('button')
+                        dropdownButton?.addEventListener('click', () => {
+                          if (domainInput && dropdown) {
+                            // Set the custom domain value in the input field
+                            domainInput.value = userDomain
+
+                            // Handle publish button state if it exists
+                            if (publishBtn) {
+                              publishBtn.disabled = certAttached ? false : true
+                            }
+
+                            // Close the dropdown
+                            dropdown.classList.add('hidden')
+                            dropdown.style.display = 'none'
                           }
                         })
                       }
-                    } else if (userDomain) {
-                      // Case 4: Handle custom domain dropdown
+
+                      // Input validation for custom subdomain
+                      // if (domainInput instanceof HTMLSelectElement) {
+                      //   domainInput.addEventListener('change', async () => {
+                      //     const selectedDomain = domainInput.value
+
+                      //     if (selectedDomain === userDomain) {
+                      //       if (certAttached) {
+                      //         publishBtn.disabled = false;
+                      //         return; // Skip API call if cert is already attached
+                      //       }
+                      //       publishBtn.disabled = true
+                      //       try {
+                      //         const status =
+                      //           await getLandingPageDataById(landingPageId)
+                      //         const data = status?.data
+
+                      //         console.log('data.certAttached', data)
+                      //         if (!data) return
+                      //         if (data.certAttached) {
+                      //           toast({
+                      //             description: 'Certificate is ready',
+                      //             duration: 3000
+                      //           })
+                      //           publishBtn.disabled = false
+                      //         } else {
+                      //           toast({
+                      //             variant: 'destructive',
+                      //             description: 'Certificate is still in review',
+                      //             duration: 3000
+                      //           })
+                      //           publishBtn.disabled = true
+                      //         }
+                      //       } catch (error) {
+                      //         console.error(
+                      //           'Error checking certificate status:',
+                      //           error
+                      //         )
+                      //         toast({
+                      //           variant: 'destructive',
+                      //           description: 'Failed to check certificate status',
+                      //           duration: 3000
+                      //         })
+                      //       }
+                      //     } else if (selectedDomain === allocatedDomain) {
+                      //       publishBtn.disabled = false
+                      //     } else {
+                      //       publishBtn.disabled = true
+                      //     }
+                      //   })
+                      // }
+
+                      const handleDropdownToggle = (dropdown: HTMLElement) => {
+                        const isHidden =
+                          window.getComputedStyle(dropdown).display === 'none'
+                        dropdown.classList.toggle('hidden')
+                        dropdown.style.display = isHidden ? 'block' : 'none'
+                      }
+
+                      // Then use it in your event listener
                       const dropdownBtn = document.querySelector(
                         '#domain-dropdown-btn'
                       )
                       const dropdown = document.querySelector(
                         '#domain-dropdown'
                       ) as HTMLElement
-
-                      dropdownBtn?.addEventListener('click', e => {
-                        e.stopPropagation()
+                      dropdownBtn?.addEventListener('click', (e: Event) => {
+                        ;(e as MouseEvent).stopPropagation()
                         handleDropdownToggle(dropdown)
                       })
+                      // Handle dropdown functionality based on domain availability
+                      if (hasAllocatedDomain) {
+                        // Case 2 & 3: Handle select change
+                        if (domainInput instanceof HTMLSelectElement) {
+                          // Initially enable publish button if allocated domain is selected by default
+                          if (domainInput.value === allocatedDomain) {
+                            publishBtn.disabled = false
+                          }
 
-                      // Handle domain selection
-                      dropdown
-                        ?.querySelector('button')
-                        ?.addEventListener('click', () => {
-                          handleCustomDomainSelection()
-                          ;(dropdown as HTMLElement).style.display = 'none'
-                        })
+                          domainInput.addEventListener('change', async () => {
+                            const selectedDomain = domainInput.value
 
-                      // Close dropdown when clicking outside
-                      document.addEventListener('click', e => {
-                        if (
-                          !dropdownBtn?.contains(e.target as Node) &&
-                          !dropdown?.contains(e.target as Node)
-                        ) {
-                          dropdown?.classList.add('hidden')
-                          ;(dropdown as HTMLElement).style.display = 'none'
-                        }
-                      })
-                    }
-
-                    // Helper function for custom domain selection
-                    const handleCustomDomainSelection = async () => {
-                      if (certAttached) {
-                        publishBtn.disabled = false
-                        return
-                      }
-
-                      publishBtn.disabled = true
-                      viewStagingBtn.disabled = true
-                      try {
-                        const response =
-                          await landingPageService.updateCertificate({
-                            landing_page_id:
-                              landingPageDetails?.landingPageId || ''
-                          })
-                        // console.log('response updateCertificate==>>', response)
-                        const certStatus = response?.results?.[0]
-
-                        if (!certStatus) {
-                          toast({
-                            variant: 'destructive',
-                            description: 'Invalid response format',
-                            duration: 3000
+                            if (selectedDomain === allocatedDomain) {
+                              publishBtn.disabled = false
+                            } else if (selectedDomain === userDomain) {
+                              // Handle custom domain selection
+                              if (certAttached) {
+                                publishBtn.disabled = false
+                                viewStagingBtn.disabled = false
+                              } else {
+                                handleCustomDomainSelection()
+                              }
+                            } else {
+                              publishBtn.disabled = true
+                              viewStagingBtn.disabled = true
+                            }
                           })
                         }
-
-                        if (certStatus.certificate_status === 'ISSUED') {
-                          toast({
-                            description: 'Certificate is ready',
-                            duration: 3000
-                          })
-                          publishBtn.disabled = false
-                          viewStagingBtn.disabled = false
-                        } else if (
-                          certStatus.certificate_status === 'PENDING_VALIDATION'
-                        ) {
-                          toast({
-                            variant: 'destructive',
-                            description:
-                              certStatus.message ||
-                              'Certificate is still in review',
-                            duration: 3000
-                          })
-                        } else if (certStatus.error) {
-                          // throw new Error(certStatus.error);
-                          toast({
-                            variant: 'destructive',
-                            description:
-                              certStatus.error ||
-                              'Certificate is still in review',
-                            duration: 3000
-                          })
-                        }
-                      } catch (error) {
-                        console.error(
-                          'Error checking certificate status:',
-                          error
+                      } else if (userDomain) {
+                        // Case 4: Handle custom domain dropdown
+                        const dropdownBtn = document.querySelector(
+                          '#domain-dropdown-btn'
                         )
-                        toast({
-                          variant: 'destructive',
-                          description: 'Failed to check certificate status',
-                          duration: 3000
+                        const dropdown = document.querySelector(
+                          '#domain-dropdown'
+                        ) as HTMLElement
+
+                        dropdownBtn?.addEventListener('click', e => {
+                          e.stopPropagation()
+                          handleDropdownToggle(dropdown)
+                        })
+
+                        // Handle domain selection
+                        dropdown
+                          ?.querySelector('button')
+                          ?.addEventListener('click', () => {
+                            handleCustomDomainSelection()
+                            ;(dropdown as HTMLElement).style.display = 'none'
+                          })
+
+                        // Close dropdown when clicking outside
+                        document.addEventListener('click', e => {
+                          if (
+                            !dropdownBtn?.contains(e.target as Node) &&
+                            !dropdown?.contains(e.target as Node)
+                          ) {
+                            dropdown?.classList.add('hidden')
+                            ;(dropdown as HTMLElement).style.display = 'none'
+                          }
                         })
                       }
-                    }
 
-                    // Publish button handler
-                    publishBtn?.addEventListener('click', () => {
-                      const isCustomDomain = domainInput.value === userDomain
-                      const subdomain = isCustomDomain
-                        ? // ? domainInput.value.replace('.waltz-ai.com', '')
-                          // : domainInput.value.endsWith('.waltz-ai.com')
-                          //   ? domainInput.value.replace('.waltz-ai.com', '')
-                          //   : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
-                          domainInput.value.replace(
-                            `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`,
-                            ''
+                      // Helper function for custom domain selection
+                      const handleCustomDomainSelection = async () => {
+                        if (certAttached) {
+                          publishBtn.disabled = false
+                          return
+                        }
+
+                        publishBtn.disabled = true
+                        viewStagingBtn.disabled = true
+                        try {
+                          const response =
+                            await landingPageService.updateCertificate({
+                              landing_page_id:
+                                landingPageDetails?.landingPageId || ''
+                            })
+                          // console.log('response updateCertificate==>>', response)
+                          const certStatus = response?.results?.[0]
+
+                          if (!certStatus) {
+                            toast({
+                              variant: 'destructive',
+                              description: 'Invalid response format',
+                              duration: 3000
+                            })
+                          }
+
+                          if (certStatus.certificate_status === 'ISSUED') {
+                            toast({
+                              description: 'Certificate is ready',
+                              duration: 3000
+                            })
+                            publishBtn.disabled = false
+                            viewStagingBtn.disabled = false
+                          } else if (
+                            certStatus.certificate_status ===
+                            'PENDING_VALIDATION'
+                          ) {
+                            toast({
+                              variant: 'destructive',
+                              description:
+                                certStatus.message ||
+                                'Certificate is still in review',
+                              duration: 3000
+                            })
+                          } else if (certStatus.error) {
+                            // throw new Error(certStatus.error);
+                            toast({
+                              variant: 'destructive',
+                              description:
+                                certStatus.error ||
+                                'Certificate is still in review',
+                              duration: 3000
+                            })
+                          }
+                        } catch (error) {
+                          console.error(
+                            'Error checking certificate status:',
+                            error
                           )
-                        : domainInput.value.endsWith(
-                              `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
-                            )
-                          ? domainInput.value.replace(
+                          toast({
+                            variant: 'destructive',
+                            description: 'Failed to check certificate status',
+                            duration: 3000
+                          })
+                        }
+                      }
+
+                      // Publish button handler
+                      publishBtn?.addEventListener('click', () => {
+                        const isCustomDomain = domainInput.value === userDomain
+                        const subdomain = isCustomDomain
+                          ? // ? domainInput.value.replace('.waltz-ai.com', '')
+                            // : domainInput.value.endsWith('.waltz-ai.com')
+                            //   ? domainInput.value.replace('.waltz-ai.com', '')
+                            //   : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
+                            domainInput.value.replace(
                               `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`,
                               ''
                             )
-                          : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace(`.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`, '')}`
-                            ? domainInput.value.replace('.waltz-ai.com', '')
-                            : domainInput.value.endsWith('.waltz-ai.com')
+                          : domainInput.value.endsWith(
+                                `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
+                              )
+                            ? domainInput.value.replace(
+                                `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`,
+                                ''
+                              )
+                            : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace(`.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`, '')}`
                               ? domainInput.value.replace('.waltz-ai.com', '')
-                              : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
+                              : domainInput.value.endsWith('.waltz-ai.com')
+                                ? domainInput.value.replace('.waltz-ai.com', '')
+                                : `${domainInput.value.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
 
-                      publishBtn.disabled = true
-                      viewStagingBtn.disabled = true
-                      publishBtn.innerHTML = `
+                        publishBtn.disabled = true
+                        viewStagingBtn.disabled = true
+                        publishBtn.innerHTML = `
                         <div class="flex items-center justify-center gap-2">
                           <div class="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
                           <span>Publishing...</span>
                         </div>
                       `
-                      viewStagingBtn.innerHTML = `
+                        viewStagingBtn.innerHTML = `
                         <div class="flex items-center justify-center gap-2">
                           <div class="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
                           <span>Loading...</span>
                         </div>
                       `
 
-                      // console.log('publishTemplate api payload', {
-                      //   subdomain,
-                      //   landingPageId: landingPageDetails?.landingPageId || '',
-                      //   // pageId: page?.pageId || '',
-                      //   // funnelName: page?.pageName,
-                      //   pageId: currentPageRef.current?.pageId || '',
-                      //   funnelName: currentPageRef.current?.pageName,
-                      //   siteId: landingPageDetails?.siteId || 0,
-                      //   pagePath: subPathInput.value.toLowerCase(),
-                      //   customDomain: isCustomDomain
-                      // })
-                      landingPageService
-                        .purifySection({
-                          page_id: currentPageRef.current?.pageId || '',
-                          purificationType: 'context'
-                        })
-                        .then(purifyResponse => {
-                          // console.log('Purify response:', purifyResponse)
+                        // console.log('publishTemplate api payload', {
+                        //   subdomain,
+                        //   landingPageId: landingPageDetails?.landingPageId || '',
+                        //   // pageId: page?.pageId || '',
+                        //   // funnelName: page?.pageName,
+                        //   pageId: currentPageRef.current?.pageId || '',
+                        //   funnelName: currentPageRef.current?.pageName,
+                        //   siteId: landingPageDetails?.siteId || 0,
+                        //   pagePath: subPathInput.value.toLowerCase(),
+                        //   customDomain: isCustomDomain
+                        // })
+                        landingPageService
+                          .purifySection({
+                            page_id: currentPageRef.current?.pageId || '',
+                            purificationType: 'context'
+                          })
+                          .then(purifyResponse => {
+                            // console.log('Purify response:', purifyResponse)
 
-                          return landingPageService
-                            .publishTemplate({
-                              subdomain,
-                              landingPageId:
-                                landingPageDetails?.landingPageId || '',
-                              // pageId: page?.pageId || '',
-                              // funnelName: page?.pageName,
-                              pageId: currentPageRef.current?.pageId || '',
-                              funnelName: currentPageRef.current?.pageName,
-                              siteId: landingPageDetails?.siteId || 0,
-                              pagePath: subPathInput.value.toLowerCase(),
-                              customDomain: isCustomDomain
-                            })
-                            .then(response => {
-                              // console.log(
-                              //   'publishTemplate api response',
-                              //   response
-                              // )
-                              if (
-                                response.message ===
-                                'Template published successfully!'
-                              ) {
-                                publishedUrlsRef.current = {
-                                  url: response.url || null,
-                                  utmUrl: response.utmUrl || null
-                                }
+                            return landingPageService
+                              .publishTemplate({
+                                subdomain,
+                                landingPageId:
+                                  landingPageDetails?.landingPageId || '',
+                                // pageId: page?.pageId || '',
+                                // funnelName: page?.pageName,
+                                pageId: currentPageRef.current?.pageId || '',
+                                funnelName: currentPageRef.current?.pageName,
+                                siteId: landingPageDetails?.siteId || 0,
+                                pagePath: subPathInput.value.toLowerCase(),
+                                customDomain: isCustomDomain
+                              })
+                              .then(response => {
+                                // console.log(
+                                //   'publishTemplate api response',
+                                //   response
+                                // )
+                                if (
+                                  response.message ===
+                                  'Template published successfully!'
+                                ) {
+                                  publishedUrlsRef.current = {
+                                    url: response.url || null,
+                                    utmUrl: response.utmUrl || null
+                                  }
 
-                                if (response.url) {
-                                  const projectData =
-                                    editorRef.current?.getProjectData() as GrapesProjectData
-                                  const subPath = subPathInput.value
-                                    .trim()
-                                    .toLowerCase()
-                                  const websiteURL =
-                                    (hasAllocatedDomain
-                                      ? allocatedDomain || domainInput.value
-                                      : domainInput.value || placeholderText
-                                    )
-                                      // ).replace('.waltz-ai.com', '') + '.waltz-ai.com' // replace with wz.tx
-                                      .replace(
-                                        /\.waltz-ai\.com|\.wz\.tc|\.\${process\.env\.NEXT_PUBLIC_SHORT_DOMAIN}/g,
-                                        ''
-                                      ) +
-                                    `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
-
-                                  if (subPath) {
-                                    ;(async () => {
-                                      await saveCustomPage(
-                                        landingPageDetails?.landingPageId || '',
-                                        projectData,
-                                        subPath,
-                                        landingPageDetails?.utmParams || null,
-                                        websiteURL,
-                                        currentPageRef.current?.pageId
+                                  if (response.url) {
+                                    const projectData =
+                                      editorRef.current?.getProjectData() as GrapesProjectData
+                                    const subPath = subPathInput.value
+                                      .trim()
+                                      .toLowerCase()
+                                    const websiteURL =
+                                      (hasAllocatedDomain
+                                        ? allocatedDomain || domainInput.value
+                                        : domainInput.value || placeholderText
                                       )
-                                    })()
-                                  }
-                                  // console.log(
-                                  //   'saveLandingPage, updateMotomoSite,createHeatMap  payload',
-                                  //   landingPageId,
-                                  //   currentPageRef.current?.pageId || '',
-                                  //   projectData,
-                                  //   landingPageDetails?.utmParams || null,
-                                  //   response.url,
-                                  //   landingPageDetails?.siteId || 0,
-                                  //   landingPageDetails?.name || '',
-                                  //   currentPageRef.current?.pageName
-                                  // )
-                                  return Promise.all([
-                                    saveLandingPage(
-                                      landingPageDetails?.landingPageId || '',
-                                      // page?.pageId || '',
-                                      currentPageRef.current?.pageId || '',
-                                      projectData,
-                                      landingPageDetails?.utmParams || null,
-                                      response.url
-                                    ),
-                                    updateMotomoSite(
-                                      landingPageDetails?.siteId || 0,
-                                      landingPageDetails?.name || '',
-                                      'UTC',
-                                      response.url
-                                    ),
-                                    createHeatMap(
-                                      landingPageDetails?.siteId || 0,
-                                      // page?.pageName || '',
-                                      currentPageRef.current?.pageName || '',
-                                      response.url,
-                                      currentPageRef.current?.pageId || ''
-                                    )
-                                      .then(createHeatMapResponse => {
-                                        // console.log(
-                                        //   'createHeatMapResponse',
-                                        //   createHeatMapResponse
-                                        // )
-                                        return AddIdHsrToPage(
-                                          currentPageRef.current?.pageId || '',
-                                          createHeatMapResponse?.idSiteHsr || -1
+                                        // ).replace('.waltz-ai.com', '') + '.waltz-ai.com' // replace with wz.tx
+                                        .replace(
+                                          /\.waltz-ai\.com|\.wz\.tc|\.\${process\.env\.NEXT_PUBLIC_SHORT_DOMAIN}/g,
+                                          ''
+                                        ) +
+                                      `.${process.env.NEXT_PUBLIC_SHORT_DOMAIN}`
+
+                                    if (subPath) {
+                                      ;(async () => {
+                                        await saveCustomPage(
+                                          landingPageDetails?.landingPageId ||
+                                            '',
+                                          projectData,
+                                          subPath,
+                                          landingPageDetails?.utmParams || null,
+                                          websiteURL,
+                                          currentPageRef.current?.pageId
                                         )
-                                      })
-                                      .then(addIdHsrResponse => {
-                                        // console.log(
-                                        //   'AddIdHsrToPage Response:',
-                                        //   addIdHsrResponse
-                                        // )
-                                        // console.log(
-                                        //   'All operations completed successfully.'
-                                        // )
-                                        if (
-                                          publishedUrlsRef.current.url ||
-                                          publishedUrlsRef.current.utmUrl
-                                        ) {
+                                      })()
+                                    }
+                                    // console.log(
+                                    //   'saveLandingPage, updateMotomoSite,createHeatMap  payload',
+                                    //   landingPageId,
+                                    //   currentPageRef.current?.pageId || '',
+                                    //   projectData,
+                                    //   landingPageDetails?.utmParams || null,
+                                    //   response.url,
+                                    //   landingPageDetails?.siteId || 0,
+                                    //   landingPageDetails?.name || '',
+                                    //   currentPageRef.current?.pageName
+                                    // )
+                                    return Promise.all([
+                                      saveLandingPage(
+                                        landingPageDetails?.landingPageId || '',
+                                        // page?.pageId || '',
+                                        currentPageRef.current?.pageId || '',
+                                        projectData,
+                                        landingPageDetails?.utmParams || null,
+                                        response.url
+                                      ),
+                                      updateMotomoSite(
+                                        landingPageDetails?.siteId || 0,
+                                        landingPageDetails?.name || '',
+                                        'UTC',
+                                        response.url
+                                      ),
+                                      createHeatMap(
+                                        landingPageDetails?.siteId || 0,
+                                        // page?.pageName || '',
+                                        currentPageRef.current?.pageName || '',
+                                        response.url,
+                                        currentPageRef.current?.pageId || ''
+                                      )
+                                        .then(createHeatMapResponse => {
                                           // console.log(
-                                          //   'Enabling viewStagingBtn after successful publish.'
+                                          //   'createHeatMapResponse',
+                                          //   createHeatMapResponse
                                           // )
-                                          viewStagingBtn.disabled = false // Explicitly enable button here
+                                          return AddIdHsrToPage(
+                                            currentPageRef.current?.pageId ||
+                                              '',
+                                            createHeatMapResponse?.idSiteHsr ||
+                                              -1
+                                          )
+                                        })
+                                        .then(addIdHsrResponse => {
+                                          // console.log(
+                                          //   'AddIdHsrToPage Response:',
+                                          //   addIdHsrResponse
+                                          // )
+                                          // console.log(
+                                          //   'All operations completed successfully.'
+                                          // )
+                                          if (
+                                            publishedUrlsRef.current.url ||
+                                            publishedUrlsRef.current.utmUrl
+                                          ) {
+                                            // console.log(
+                                            //   'Enabling viewStagingBtn after successful publish.'
+                                            // )
+                                            viewStagingBtn.disabled = false // Explicitly enable button here
+                                          }
+                                          showPublishPanel(true)
+                                          // viewStagingBtn.disabled = false;
+                                        }),
+                                      // Update pages panel content if it's visible
+                                      getAllPagesByLandingId(
+                                        landingPageId || ''
+                                      ).then(pagesResult => {
+                                        if (pagesResult?.success) {
+                                          // Also update DOM if panel is visible
+                                          const pagesList =
+                                            document.querySelector(
+                                              '#pages-panel'
+                                            )
+                                          if (pagesList) {
+                                            const items =
+                                              pagesList.querySelectorAll(
+                                                '.page-item'
+                                              )
+                                            items.forEach(item => {
+                                              const pageId =
+                                                item.getAttribute(
+                                                  'data-page-id'
+                                                )
+                                              if (
+                                                pageId ===
+                                                currentPageRef.current?.pageId
+                                              ) {
+                                                const statusSpan =
+                                                  item.querySelector('.status')
+                                                if (statusSpan) {
+                                                  statusSpan.classList.remove(
+                                                    'text-red-500'
+                                                  )
+                                                  statusSpan.classList.add(
+                                                    'text-green-500'
+                                                  )
+                                                  statusSpan.textContent =
+                                                    '● Published'
+                                                }
+                                              }
+                                            })
+                                          }
                                         }
-                                        showPublishPanel(true)
-                                        // viewStagingBtn.disabled = false;
                                       })
-                                  ])
-                                }
-                              } else {
-                                // console.log('in else block')
-
-                                throw new Error(
-                                  response.message || 'Failed to publish'
-                                )
-                              }
-                            })
-                            .then(() => {
-                              // console.log('in then block')
-
-                              if (
-                                publishedUrlsRef?.current?.url ||
-                                publishedUrlsRef?.current?.utmUrl
-                              ) {
-                                viewStagingBtn.disabled = false
-                              }
-                            })
-                            .catch(error => {
-                              console.error('Error publishing:', error)
-                              const errorMessage =
-                                (
-                                  error as {
-                                    response?: { data: { message: string } }
+                                    ])
                                   }
-                                )?.response?.data?.message ||
-                                'Failed to publish. Please try again.'
-                              toast({
-                                variant: 'destructive',
-                                description: errorMessage,
-                                duration: 3000
+                                } else {
+                                  // console.log('in else block')
+
+                                  throw new Error(
+                                    response.message || 'Failed to publish'
+                                  )
+                                }
                               })
-                            })
-                            .finally(() => {
-                              // console.log(
-                              //   'in finally block',
-                              //   viewStagingBtn.disabled
-                              // )
-                              publishBtn.disabled = false
-                              // viewStagingBtn.disabled = false
-                              // Ensure view button is enabled if a URL is available
-                              toast({
-                                description: 'Published successfully',
-                                duration: 3000
+                              .then(() => {
+                                // console.log('in then block')
+
+                                if (
+                                  publishedUrlsRef?.current?.url ||
+                                  publishedUrlsRef?.current?.utmUrl
+                                ) {
+                                  viewStagingBtn.disabled = false
+                                }
                               })
-
-                              if (
-                                publishedUrlsRef.current?.url ||
-                                publishedUrlsRef.current?.utmUrl
-                              ) {
+                              .catch(error => {
+                                console.error('Error publishing:', error)
+                                const errorMessage =
+                                  (
+                                    error as {
+                                      response?: { data: { message: string } }
+                                    }
+                                  )?.response?.data?.message ||
+                                  'Failed to publish. Please try again.'
+                                toast({
+                                  variant: 'destructive',
+                                  description: errorMessage,
+                                  duration: 3000
+                                })
+                              })
+                              .finally(() => {
                                 // console.log(
-                                //   'Enabling viewStagingBtn after successful publish.'
+                                //   'in finally block',
+                                //   viewStagingBtn.disabled
                                 // )
-                                viewStagingBtn.disabled = false
-                              } else {
+                                publishBtn.disabled = false
+                                // viewStagingBtn.disabled = false
+                                // Ensure view button is enabled if a URL is available
+                                toast({
+                                  description: 'Published successfully',
+                                  duration: 3000
+                                })
+
+                                if (
+                                  publishedUrlsRef.current?.url ||
+                                  publishedUrlsRef.current?.utmUrl
+                                ) {
+                                  // console.log(
+                                  //   'Enabling viewStagingBtn after successful publish.'
+                                  // )
+                                  viewStagingBtn.disabled = false
+                                } else {
+                                  // console.log(
+                                  //   'No URL found, keeping viewStagingBtn disabled.'
+                                  // )
+                                  viewStagingBtn.disabled = true
+                                }
+                                publishBtn.innerHTML = 'Publish'
+                                viewStagingBtn.innerHTML = 'Preview Site'
                                 // console.log(
-                                //   'No URL found, keeping viewStagingBtn disabled.'
+                                //   'in finally block after',
+                                //   viewStagingBtn.disabled
                                 // )
-                                viewStagingBtn.disabled = true
-                              }
-                              publishBtn.innerHTML = 'Publish'
-                              viewStagingBtn.innerHTML = 'Preview Site'
-                              // console.log(
-                              //   'in finally block after',
-                              //   viewStagingBtn.disabled
-                              // )
-                            })
-                        })
-                    })
+                              })
+                          })
+                      })
 
-                    // View staging button handler
-                    viewStagingBtn?.addEventListener('click', () => {
-                      const urlToOpen =
-                        publishedUrlsRef.current.utmUrl ||
-                        publishedUrlsRef.current.url
+                      // View staging button handler
+                      viewStagingBtn?.addEventListener('click', () => {
+                        const urlToOpen =
+                          publishedUrlsRef.current.utmUrl ||
+                          publishedUrlsRef.current.url
 
-                      if (!urlToOpen) {
-                        toast({
-                          variant: 'destructive',
-                          description:
-                            'No published URL available. Please publish the page first.',
-                          duration: 3000
-                        })
-                        return
+                        if (!urlToOpen) {
+                          toast({
+                            variant: 'destructive',
+                            description:
+                              'No published URL available. Please publish the page first.',
+                            duration: 3000
+                          })
+                          return
+                        }
+
+                        window.open(urlToOpen, '_blank')?.focus()
+                      })
+
+                      // Add domain button handler
+                      // Add domain button handler
+                      if (!hasCustomDomain) {
+                        document
+                          .querySelector('#add-domain-btn')
+                          ?.addEventListener('click', showAddDomainPanel)
                       }
 
-                      window.open(urlToOpen, '_blank')?.focus()
-                    })
+                      // Custom domain dropdown handlers
+                      if (!hasAllocatedDomain && userDomain) {
+                        const dropdownBtn = document.querySelector(
+                          '#domain-dropdown-btn'
+                        )
+                        const dropdown =
+                          document.querySelector('#domain-dropdown')
 
-                    // Add domain button handler
-                    // Add domain button handler
-                    if (!hasCustomDomain) {
-                      document
-                        .querySelector('#add-domain-btn')
-                        ?.addEventListener('click', showAddDomainPanel)
-                    }
+                        // Toggle dropdown
+                        dropdownBtn?.addEventListener('click', () => {
+                          dropdown?.classList.toggle('hidden')
+                        })
 
-                    // Custom domain dropdown handlers
-                    if (!hasAllocatedDomain && userDomain) {
-                      const dropdownBtn = document.querySelector(
-                        '#domain-dropdown-btn'
-                      )
-                      const dropdown =
-                        document.querySelector('#domain-dropdown')
-
-                      // Toggle dropdown
-                      dropdownBtn?.addEventListener('click', () => {
-                        dropdown?.classList.toggle('hidden')
-                      })
-
-                      // Close dropdown when clicking outside
-                      document.addEventListener('click', e => {
-                        if (
-                          !dropdownBtn?.contains(e.target as Node) &&
-                          !dropdown?.contains(e.target as Node)
-                        ) {
-                          dropdown?.classList.add('hidden')
-                        }
-                      })
-
-                      // Handle domain selection
-                      dropdown
-                        ?.querySelector('button')
-                        ?.addEventListener('click', async () => {
-                          try {
-                            // Check if certificate is already attached from the initial data
-                            if (certAttached) {
-                              domainInput.value = userDomain
-                              publishBtn.disabled = false
-                              return // Skip API call if cert is already attached
-                            }
-
-                            publishBtn.disabled = true
-                            viewStagingBtn.disabled = true
-                            const response =
-                              await landingPageService.updateCertificate({
-                                landing_page_id:
-                                  landingPageDetails?.landingPageId || ''
-                              })
-                            const certStatus = response?.results?.[0]
-
-                            if (!certStatus) {
-                              toast({
-                                variant: 'destructive',
-                                description: 'Failed to get certificate status',
-                                duration: 3000
-                              })
-                              return
-                            }
-
-                            if (certStatus.certificate_status === 'ISSUED') {
-                              domainInput.value = userDomain
-                              toast({
-                                description: 'Certificate is ready',
-                                duration: 3000
-                              })
-                              publishBtn.disabled = false
-                              // viewStagingBtn.disabled = false
-                            } else if (
-                              certStatus.certificate_status ===
-                              'PENDING_VALIDATION'
-                            ) {
-                              toast({
-                                variant: 'destructive',
-                                description:
-                                  certStatus.message ||
-                                  'Certificate is still in review',
-                                duration: 3000
-                              })
-                              publishBtn.disabled = true
-                              viewStagingBtn.disabled = true
-                            } else if (certStatus.error) {
-                              toast({
-                                variant: 'destructive',
-                                description:
-                                  certStatus.error ||
-                                  'Certificate validation failed',
-                                duration: 3000
-                              })
-                              publishBtn.disabled = true
-                              viewStagingBtn.disabled = true
-                            }
-                          } catch (error) {
-                            console.error(
-                              'Error checking certificate status:',
-                              error
-                            )
-                            toast({
-                              variant: 'destructive',
-                              description: 'Failed to check certificate status',
-                              duration: 3000
-                            })
-                          } finally {
+                        // Close dropdown when clicking outside
+                        document.addEventListener('click', e => {
+                          if (
+                            !dropdownBtn?.contains(e.target as Node) &&
+                            !dropdown?.contains(e.target as Node)
+                          ) {
                             dropdown?.classList.add('hidden')
                           }
                         })
-                    }
-                  })
-                  .catch(error => {
-                    console.error('Error fetching landing page data:', error)
-                    toast({
-                      variant: 'destructive',
-                      description: 'Failed to load domain data',
-                      duration: 3000
+
+                        // Handle domain selection
+                        dropdown
+                          ?.querySelector('button')
+                          ?.addEventListener('click', async () => {
+                            try {
+                              // Check if certificate is already attached from the initial data
+                              if (certAttached) {
+                                domainInput.value = userDomain
+                                publishBtn.disabled = false
+                                return // Skip API call if cert is already attached
+                              }
+
+                              publishBtn.disabled = true
+                              viewStagingBtn.disabled = true
+                              const response =
+                                await landingPageService.updateCertificate({
+                                  landing_page_id:
+                                    landingPageDetails?.landingPageId || ''
+                                })
+                              const certStatus = response?.results?.[0]
+
+                              if (!certStatus) {
+                                toast({
+                                  variant: 'destructive',
+                                  description:
+                                    'Failed to get certificate status',
+                                  duration: 3000
+                                })
+                                return
+                              }
+
+                              if (certStatus.certificate_status === 'ISSUED') {
+                                domainInput.value = userDomain
+                                toast({
+                                  description: 'Certificate is ready',
+                                  duration: 3000
+                                })
+                                publishBtn.disabled = false
+                                // viewStagingBtn.disabled = false
+                              } else if (
+                                certStatus.certificate_status ===
+                                'PENDING_VALIDATION'
+                              ) {
+                                toast({
+                                  variant: 'destructive',
+                                  description:
+                                    certStatus.message ||
+                                    'Certificate is still in review',
+                                  duration: 3000
+                                })
+                                publishBtn.disabled = true
+                                viewStagingBtn.disabled = true
+                              } else if (certStatus.error) {
+                                toast({
+                                  variant: 'destructive',
+                                  description:
+                                    certStatus.error ||
+                                    'Certificate validation failed',
+                                  duration: 3000
+                                })
+                                publishBtn.disabled = true
+                                viewStagingBtn.disabled = true
+                              }
+                            } catch (error) {
+                              console.error(
+                                'Error checking certificate status:',
+                                error
+                              )
+                              toast({
+                                variant: 'destructive',
+                                description:
+                                  'Failed to check certificate status',
+                                duration: 3000
+                              })
+                            } finally {
+                              dropdown?.classList.add('hidden')
+                            }
+                          })
+                      }
                     })
-                  })
+                    .catch(error => {
+                      console.error('Error fetching landing page data:', error)
+                      toast({
+                        variant: 'destructive',
+                        description: 'Failed to load domain data',
+                        duration: 3000
+                      })
+                    })
                 })
               }
             }
@@ -4729,82 +4842,82 @@ useEffect(() => {
               </div>
             `
 
-            document.body.appendChild(modal)
+              document.body.appendChild(modal)
 
-            document
-              .querySelector('#close-modal-btn')
-              ?.addEventListener('click', () => {
-                document.body.removeChild(modal)
-              })
+              document
+                .querySelector('#close-modal-btn')
+                ?.addEventListener('click', () => {
+                  document.body.removeChild(modal)
+                })
 
-            document
-              .querySelector('#make-it-later-btn')
-              ?.addEventListener('click', () => {
-                document.body.removeChild(modal)
+              document
+                .querySelector('#make-it-later-btn')
+                ?.addEventListener('click', () => {
+                  document.body.removeChild(modal)
                   // alert('You can return to update DNS settings later.')
-                showPublishPanel(false)
-              })
+                  showPublishPanel(false)
+                })
 
-            document
-              .querySelector('#verify-btn')
-              ?.addEventListener('click', async () => {
+              document
+                .querySelector('#verify-btn')
+                ?.addEventListener('click', async () => {
                   // alert('DNS settings verification process started.')
-                try {
-                  const verifyBtn = document.querySelector(
-                    '#verify-btn'
-                  ) as HTMLButtonElement
-                  verifyBtn.disabled = true
-                  verifyBtn.innerHTML = `
+                  try {
+                    const verifyBtn = document.querySelector(
+                      '#verify-btn'
+                    ) as HTMLButtonElement
+                    verifyBtn.disabled = true
+                    verifyBtn.innerHTML = `
                     <div class="flex items-center justify-center gap-2">
                       <div class="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
                       <span>Verifying...</span>
                     </div>
                   `
 
-                  const response = await landingPageService.updateCertificate(
-                    {
-                      landing_page_id: landingPageDetails?.landingPageId || ''
-                    }
-                  )
+                    const response = await landingPageService.updateCertificate(
+                      {
+                        landing_page_id: landingPageDetails?.landingPageId || ''
+                      }
+                    )
                     // console.log('response22===>>', response)
-                  const certStatus = response?.results?.[0]
+                    const certStatus = response?.results?.[0]
 
-                  if (!certStatus) {
-                    toast({
-                      variant: 'destructive',
-                      description: 'Failed to get certificate status',
-                      duration: 3000
-                    })
-                    return
-                  }
+                    if (!certStatus) {
+                      toast({
+                        variant: 'destructive',
+                        description: 'Failed to get certificate status',
+                        duration: 3000
+                      })
+                      return
+                    }
 
-                  if (certStatus.certificate_status === 'ISSUED') {
-                    toast({
-                      description: 'Certificate is ready',
-                      duration: 3000
-                    })
-                  } else if (
-                    certStatus.certificate_status === 'PENDING_VALIDATION'
-                  ) {
-                    toast({
-                      variant: 'destructive',
-                      description:
-                        certStatus.message ||
-                        'Certificate is still in review',
-                      duration: 3000
-                    })
-                  } else if (certStatus.error) {
-                    toast({
-                      variant: 'destructive',
-                      description:
-                        certStatus.error || 'Certificate validation failed',
-                      duration: 3000
-                    })
-                  }
+                    if (certStatus.certificate_status === 'ISSUED') {
+                      toast({
+                        description: 'Certificate is ready',
+                        duration: 3000
+                      })
+                    } else if (
+                      certStatus.certificate_status === 'PENDING_VALIDATION'
+                    ) {
+                      toast({
+                        variant: 'destructive',
+                        description:
+                          certStatus.message ||
+                          'Certificate is still in review',
+                        duration: 3000
+                      })
+                    } else if (certStatus.error) {
+                      toast({
+                        variant: 'destructive',
+                        description:
+                          certStatus.error || 'Certificate validation failed',
+                        duration: 3000
+                      })
+                    }
 
-                  document.body.removeChild(modal)
+                    document.body.removeChild(modal)
 
-                  showSyncingDomainDNSModal()
+                    showSyncingDomainDNSModal()
 
                     // console.log('update cert response ==>>', response)
 
@@ -4821,17 +4934,17 @@ useEffect(() => {
                     //     response.message || 'Failed to update certificate'
                     //   )
                     // }
-                } catch (error) {
-                  console.error('Error updating certificate:', error)
-                  const errorMessage =
-                    (error as Error).message ||
-                    'Failed to update certificate. Please try again.'
+                  } catch (error) {
+                    console.error('Error updating certificate:', error)
+                    const errorMessage =
+                      (error as Error).message ||
+                      'Failed to update certificate. Please try again.'
 
-                  toast({
-                    variant: 'destructive',
-                    description: errorMessage,
-                    duration: 3000
-                  })
+                    toast({
+                      variant: 'destructive',
+                      description: errorMessage,
+                      duration: 3000
+                    })
 
                     // const button = document.querySelector(
                     //   '#record-added-btn'
@@ -4840,18 +4953,18 @@ useEffect(() => {
                     //   button.disabled = false;
                     //   button.innerHTML = 'Record added';
                     // }
-                } finally {
+                  } finally {
                     // Reset button state if modal is still open
-                  const verifyBtn = document.querySelector(
-                    '#verify-btn'
-                  ) as HTMLButtonElement
-                  if (verifyBtn) {
-                    verifyBtn.disabled = false
-                    verifyBtn.innerHTML = 'Verify'
+                    const verifyBtn = document.querySelector(
+                      '#verify-btn'
+                    ) as HTMLButtonElement
+                    if (verifyBtn) {
+                      verifyBtn.disabled = false
+                      verifyBtn.innerHTML = 'Verify'
+                    }
                   }
-                }
-              })
-          }
+                })
+            }
 
             const showSyncingDomainDNSModal = () => {
               const modal = document.createElement('div')
@@ -5227,7 +5340,7 @@ useEffect(() => {
       const autoSave = debounce(async () => {
         if (!editorRef.current) return
         if (isHtmlEmpty) return
-        if(isProcessingRef.current) return
+        if (isProcessingRef.current) return
         try {
           showLoader()
           // console.log('Autosaving started...')
@@ -5459,10 +5572,9 @@ useEffect(() => {
         }
       })
 
-
       const initializeSearchFunctionality = (iframeDocument: Document) => {
-        const script = document.createElement('script');
-        script.type = 'text/javascript';
+        const script = document.createElement('script')
+        script.type = 'text/javascript'
         script.textContent = `
           (function() {
             const fetchProducts = async () => {
@@ -5573,227 +5685,44 @@ useEffect(() => {
       
             initSearchHandler();
           })();
-        `;
-      
-        iframeDocument.body.appendChild(script);
-      };
+        `
+
+        iframeDocument.body.appendChild(script)
+      }
 
       editor.on('load', () => {
-        const iframe = editor.Canvas.getFrameEl();
-        if (!iframe) return;
-      
-        const iframeDocument = iframe.contentDocument;
-        if (!iframeDocument) return;
-      
-        const input = iframeDocument.querySelector('input[data-gjs-type="search-with-dropdown"]');
-        if (!input) return;
-      
-        initializeSearchFunctionality(iframeDocument);
-      });
-      // Function to hide panels and views container on mobile
-      // Resize the Sidebar Panels
-      // function handleResize() {
-      //   console.log("Window width:", window.innerWidth);
+        const iframe = editor.Canvas.getFrameEl()
+        if (!iframe) return
 
-      //   if (window.innerWidth < 768) {
-      //     // Hide panels
-      //     editor.Panels.getPanels().forEach(panel => {
-      //       panel.set('visible', false);
-      //     });
+        const iframeDocument = iframe.contentDocument
+        if (!iframeDocument) return
 
-      //     // Query for views container and hide it
-      //     const viewsContainer = editor
-      //       .getContainer()
-      //       ?.querySelector('.gjs-pn-views-container') as HTMLElement;
+        const input = iframeDocument.querySelector(
+          'input[data-gjs-type="search-with-dropdown"]'
+        )
+        if (!input) return
 
-      //     if (viewsContainer) {
-      //       viewsContainer.style.display = 'none';
-      //     }
+        initializeSearchFunctionality(iframeDocument)
+      })
 
-      //     // Optional: Hide other panels like commands and options
-      //     const topPanels = editor.getContainer()?.querySelectorAll('.gjs-pn-panel');
-      //     topPanels?.forEach(p => {
-      //       (p as HTMLElement).style.display = 'none';
-      //     });
-      //   } else {
-      //     // If the screen is wider than 768px, show panels
-      //     editor.Panels.getPanels().forEach(panel => {
-      //       panel.set('visible', true);
-      //     });
+      editorRef.current.on(
+        'component:add component:remove component:move',
+        () => {
+          const wrapper = editorRef.current?.getWrapper()
 
-      //     // Show the views container again
-      //     const viewsContainer = editor
-      //       .getContainer()
-      //       ?.querySelector('.gjs-pn-views-container') as HTMLElement;
+          if (!wrapper) return
 
-      //     if (viewsContainer) {
-      //       viewsContainer.style.display = '';
-      //     }
+          const blocks = editorRef.current?.BlockManager.getAll() ?? []
 
-      //     // Show other panels like commands and options
-      //     const topPanels = editor.getContainer()?.querySelectorAll('.gjs-pn-panel');
-      //     topPanels?.forEach(p => {
-      //       (p as HTMLElement).style.display = '';
-      //     });
-      //   }
-      // }
-
-      // // Run once on load
-      // editor.on('load', () => {
-      //   handleResize();  // Initial check when editor loads
-
-      //   // Listen for window resize events
-      //   window.addEventListener('resize', handleResize);
-      // });
-
-      // Run once when the editor loads
-      // editor.on('load', () => {
-      //   handleMobileUI();  // Apply responsive layout and toggle button functionality
-      // });
-
-      // // Function to handle the responsiveness and toggle button
-      // function handleMobileUI() {
-      //   // Add the CSS for responsiveness
-      //   const style = document.createElement('style');
-      //   style.innerHTML = `
-      //     /* For mobile screens */
-      //     @media screen and (max-width: 768px) {
-      //       .gjs-pn-panels {
-      //         position: fixed;
-      //         bottom: 0;
-      //         left: 0;
-      //         right: 0;
-      //         width: 100%;
-      //         z-index: 1000; /* Ensure it sits on top */
-      //       }
-
-      //       /* Adjust the panel size for mobile */
-      //       .gjs-pn-panel {
-      //         width: 100% !important;
-      //         height: 50px !important; /* Adjust the height to make the panel compact */
-      //         overflow: hidden; /* Prevent overflow */
-      //       }
-
-      //       .gjs-pn-views-container {
-      //         width: 100%;
-      //         height: auto;
-      //         display: none; /* Initially hide views container */
-      //       }
-
-      //       .gjs-pn-views-container.active {
-      //         display: block; /* Show it when toggled */
-      //       }
-      //     }
-      //   `;
-      //   // Append the style tag to the head of the document
-      //   document.head.appendChild(style);
-
-      //   // Add toggle button for the views container on mobile
-      //   const toggleButton = document.createElement('button');
-      //   toggleButton.innerText = 'Toggle Views';
-      //   toggleButton.style.position = 'fixed';
-      //   toggleButton.style.bottom = '20px';
-      //   toggleButton.style.right = '20px';
-      //   toggleButton.style.zIndex = '1000';
-      //   toggleButton.style.padding = '10px 20px';
-      //   toggleButton.style.backgroundColor = '#1E90FF';
-      //   toggleButton.style.color = '#fff';
-      //   toggleButton.style.border = 'none';
-      //   toggleButton.style.borderRadius = '5px';
-      //   toggleButton.style.cursor = 'pointer';
-
-      //   // Append the button to the body
-      //   document.body.appendChild(toggleButton);
-
-      //   // Toggle visibility of the views container when clicked
-      //   toggleButton.addEventListener('click', () => {
-      //     const viewsContainer = editor
-      //       .getContainer()
-      //       ?.querySelector('.gjs-pn-views-container') as HTMLElement;
-
-      //     if (viewsContainer) {
-      //       viewsContainer.classList.toggle('active'); // Toggle the 'active' class to show/hide the views container
-      //     }
-      //   });
-
-      //   // Listen for window resize to adjust mobile UI dynamically
-      //   window.addEventListener('resize', () => {
-      //     if (window.innerWidth < 768) {
-      //       // Adjust the views container position for mobile
-      //       const viewsContainer = editor
-      //         .getContainer()
-      //         ?.querySelector('.gjs-pn-views-container') as HTMLElement;
-
-      //       if (viewsContainer) {
-      //         viewsContainer.style.position = 'fixed';
-      //         viewsContainer.style.bottom = '0';
-      //         viewsContainer.style.left = '0';
-      //         viewsContainer.style.width = '100%';
-      //         viewsContainer.style.display = 'none'; // Initially hidden
-      //       }
-
-      //       // Adjust the panel layout for mobile without hiding them
-      //       const panels = editor.Panels.getPanels();
-      //       panels.forEach(panel => {
-      //         // For mobile, shrink the panel width and height, or reposition as needed
-      //         panel.set('style', 'width: 100% !important; height: 50px !important; overflow: hidden !important;');
-      //       });
-      //     } else {
-      //       // Restore panel layout for larger screens
-      //       const viewsContainer = editor
-      //         .getContainer()
-      //         ?.querySelector('.gjs-pn-views-container') as HTMLElement;
-
-      //       if (viewsContainer) {
-      //         viewsContainer.style.position = '';
-      //         viewsContainer.style.bottom = '';
-      //         viewsContainer.style.left = '';
-      //         viewsContainer.style.width = '';
-      //         viewsContainer.style.display = ''; // Show it on larger screens
-      //       }
-
-      //       // Restore original panel layout for larger screens
-      //       const panels = editor.Panels.getPanels();
-      //       panels.forEach(panel => {
-      //         panel.set('style', 'width: auto; height: auto; overflow: visible;');
-      //       });
-      //     }
-      //   });
-      // }
-
-    editor.Canvas.getDocument().head.insertAdjacentHTML(
-      'beforeend',
-      `
-      <style>
-        img:not(.template-image):not([type*="svg"]):not([data-block-id="image"]):not(.swiper-slide img).image-frame-fit {
-          max-width: 100%;
-          max-height: 100%;
-          width: auto;
-          height: auto;
-          object-fit: scale-down;
-        }
-      </style>
-      `
-    )
-
-    editorRef.current.on(
-      'component:add component:remove component:move',
-      () => {
-        const wrapper = editorRef.current?.getWrapper()
-
-        if (!wrapper) return
-
-        const blocks = editorRef.current?.BlockManager.getAll() ?? []
-
-        // Check for all template types
-        const whoopgoBlocks = blocks.filter(block => {
-          const blockId = block?.get('id') ?? ''
-          return (
-            blockId.startsWith('whoopgo-') ||
-            blockId.startsWith('simple-saas-') ||
-            blockId.startsWith('other-template-')
-          ) // Add more prefixes as needed
-        })
+          // Check for all template types
+          const whoopgoBlocks = blocks.filter(block => {
+            const blockId = block?.get('id') ?? ''
+            return (
+              blockId.startsWith('whoopgo-') ||
+              blockId.startsWith('simple-saas-') ||
+              blockId.startsWith('other-template-')
+            ) // Add more prefixes as needed
+          })
           // const otherthanwhoopgo = blocks.filter(
           //   block => block?.get('id')?.startsWith('simple-') ?? false
           // )
@@ -6356,7 +6285,7 @@ useEffect(() => {
       })
 
       // Add this with other component types
-      editorRef.current.DomComponents.addType('search-with-dropdown', {
+      editor.DomComponents.addType('search-with-dropdown', {
         isComponent: el =>
           el.getAttribute?.('data-gjs-type') === 'search-with-dropdown' &&
           el.tagName === 'INPUT',
@@ -6735,6 +6664,153 @@ useEffect(() => {
               }
             `
           }
+        }
+      })
+
+      editor.TraitManager.addType('async-select', {
+        createInput({ trait, component }) {
+          const container = document.createElement('div')
+          container.className = 'tag-container'
+
+          // Create select element for adding new tags
+          const el = document.createElement('select')
+          el.className = 'gjs-field'
+          el.style.webkitAppearance = 'menulist'
+          el.style.appearance = 'menulist'
+
+          // Add placeholder option
+          const placeholderOption = document.createElement('option')
+          placeholderOption.value = ''
+          placeholderOption.disabled = true
+          placeholderOption.selected = true
+          placeholderOption.textContent = 'Select a tag'
+          el.appendChild(placeholderOption)
+
+          // Create div to display selected tags
+          const selectedTagsDiv = document.createElement('div')
+          selectedTagsDiv.className = 'selected-tags-container'
+          selectedTagsDiv.style.display = 'flex'
+          selectedTagsDiv.style.flexWrap = 'wrap'
+          selectedTagsDiv.style.gap = '4px'
+          selectedTagsDiv.style.marginBottom = '8px'
+
+          // Function to render selected tags
+          const renderSelectedTags = () => {
+            selectedTagsDiv.innerHTML = ''
+            selectedTagsRef.current.forEach(tag => {
+              const tagEl = document.createElement('div')
+              tagEl.className = 'selected-tag'
+              tagEl.style.backgroundColor = 'rgb(71 85 105)'
+              tagEl.style.padding = '2px 8px'
+              tagEl.style.borderRadius = '4px'
+              tagEl.style.display = 'flex'
+              tagEl.style.alignItems = 'center'
+              tagEl.style.gap = '4px'
+
+              const tagText = document.createElement('span')
+              tagText.textContent = tag.tagName // Use tagName for display
+              tagText.style.color = 'white'
+
+              const deleteBtn = document.createElement('span')
+              deleteBtn.textContent = '×'
+              deleteBtn.style.color = 'white'
+              deleteBtn.style.cursor = 'pointer'
+              deleteBtn.style.marginLeft = '4px'
+
+              deleteBtn.onclick = () => {
+                const updatedTags = selectedTagsRef.current.filter(
+                  t => t.emailCampaignTagId !== tag.emailCampaignTagId
+                )
+                selectedTagsRef.current = updatedTags
+                // Store as JSON string in attributes
+                selectedTagsRef.current = updatedTags
+                component.addAttributes({
+                  'data-tags': JSON.stringify(updatedTags)
+                })
+                renderSelectedTags()
+              }
+
+              tagEl.appendChild(tagText)
+              tagEl.appendChild(deleteBtn)
+              selectedTagsDiv.appendChild(tagEl)
+            })
+          }
+
+          // Fetch and render tags
+          fetchTagsCallback()
+            .then(tags => {
+              tags.forEach(tag => {
+                const option = document.createElement('option')
+                option.value = tag.value
+                option.textContent = tag.label
+                el.appendChild(option)
+              })
+            })
+            .catch(err => {
+              console.error('Error loading tags:', err)
+              el.innerHTML = `<option>Error loading tags</option>`
+            })
+
+          // Handle change event
+          el.addEventListener('change', () => {
+            const selectedOption = el.options[el.selectedIndex]
+            const selectedTagLabel = selectedOption.textContent
+            const selectedTagId = selectedOption.value
+            console.log('selectedTagId: ', selectedTagId)
+
+            if (
+              selectedTagLabel &&
+              !selectedTagsRef.current.some(
+                tag => tag.emailCampaignTagId === selectedTagId
+              )
+            ) {
+              const newTag = {
+                emailCampaignTagId: selectedTagId,
+                tagName: selectedTagLabel
+              }
+
+              const updatedTags = [...selectedTagsRef.current, newTag]
+              selectedTagsRef.current = updatedTags
+              // Store as JSON string in attributes
+              component.addAttributes({
+                'data-tags': JSON.stringify(updatedTags)
+              })
+
+              renderSelectedTags()
+              el.value = '' // Reset select after adding
+            }
+          })
+
+          // Load from component attribute on init
+          const savedTags = component.get('attributes')?.['data-tags'] || '[]'
+          console.log('savedTags: ', savedTags)
+          try {
+            // Try parsing as JSON first
+            selectedTagsRef.current = JSON.parse(savedTags)
+          } catch (e) {
+            // If JSON parsing fails, treat it as comma-separated string
+            selectedTagsRef.current = savedTags
+              .split(',')
+              .map((tag: string) => tag.trim())
+              .filter(Boolean)
+              .map((tagName: string) => ({
+                emailCampaignTagId: tagName, // Use tagName as ID temporarily
+                tagName: tagName
+              }))
+          }
+          console.log(
+            'selectedTagsRef after parsing: ',
+            selectedTagsRef.current
+          )
+
+          // Initial render of selected tags
+          renderSelectedTags()
+
+          // Add elements to container
+          container.appendChild(selectedTagsDiv)
+          container.appendChild(el)
+
+          return container
         }
       })
 
