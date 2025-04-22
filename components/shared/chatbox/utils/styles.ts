@@ -16,6 +16,75 @@ export const chatbotStyles = `
     }
   }
   
+  /* Fix specifically for iPad Mini 2021 dimensions */
+  @media screen and (width: 744px) and (height: 1059px), 
+         screen and (width: 1059px) and (height: 744px),
+         screen and (min-width: 740px) and (max-width: 750px) and (min-height: 1050px) and (max-height: 1070px),
+         screen and (min-width: 1050px) and (max-width: 1070px) and (min-height: 740px) and (max-height: 750px) {
+    .chatbot-responsive-width {
+      height: 100% !important;
+      max-height: 100% !important;
+      bottom: 0 !important;
+    }
+    
+    /* Force the container to fill available space */
+    .chatbot-responsive-width > div {
+      height: 100% !important;
+      padding-bottom: 0 !important;
+    }
+    
+    /* Ensure the chat container properly fills the space */
+    .chatbot-responsive-width .flex-1 {
+      height: calc(100% - 120px) !important;
+    }
+    
+    /* Fix input position */
+    .chatbot-input-container {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: white;
+    }
+  }
+  
+  /* More specific selectors for iPad Mini */
+  .ipad-mini-chatbot {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    right: 0 !important;
+    height: 100% !important;
+  }
+  
+  .ipad-mini-container {
+    position: relative !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  
+  .ipad-mini-content {
+    flex: 1 !important;
+    height: auto !important;
+    overflow-y: auto !important;
+  }
+  
+  .ipad-mini-input {
+    position: sticky !important;
+    bottom: 0 !important;
+    background-color: white !important;
+    border-top: 1px solid #e5e7eb !important;
+    width: 100% !important;
+    z-index: 10 !important;
+  }
+  
+  html.ipad-mini body {
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+  
   /* Default (large screens) */
   @media (min-width: 768px) {
     .chatbot-responsive-width {
@@ -127,4 +196,41 @@ export const injectChatbotStyles = () => {
       document.head.appendChild(viewportMeta);
     }
   }
-}; 
+  
+  // Check for iPad Mini and apply special fix
+  if (typeof window !== 'undefined') {
+    const isIPadMini = detectIPadMini();
+    if (isIPadMini) {
+      document.documentElement.classList.add('ipad-mini');
+      
+      // Force layout recalculation for iPad Mini
+      setTimeout(() => {
+        const event = new Event('resize');
+        window.dispatchEvent(event);
+      }, 300);
+    }
+  }
+};
+
+// Helper function to detect iPad Mini
+function detectIPadMini() {
+  if (typeof window === 'undefined') return false;
+  
+  // iPad Mini 2021 viewport dimensions are around 744 x 1059
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  
+  // Check for iPad Mini in both orientations
+  const isIPadMiniPortrait = 
+    (viewportWidth >= 740 && viewportWidth <= 750) && 
+    (viewportHeight >= 1050 && viewportHeight <= 1070);
+    
+  const isIPadMiniLandscape = 
+    (viewportWidth >= 1050 && viewportWidth <= 1070) && 
+    (viewportHeight >= 740 && viewportHeight <= 750);
+  
+  // Also check for iOS/iPadOS
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as unknown as { MSStream: unknown }).MSStream;
+  
+  return (isIPadMiniPortrait || isIPadMiniLandscape) && isIOS;
+} 

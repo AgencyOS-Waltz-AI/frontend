@@ -27,6 +27,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(config.initialOpen)
   const [isMobile, setIsMobile] = useState(false)
+  const [isIPadMini, setIsIPadMini] = useState(false)
   const [keyboardVisible, setKeyboardVisible] = useState(false)
   const [currentPage, setCurrentPage] = useState<string>('home')
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -72,6 +73,25 @@ const Chatbot: React.FC<ChatbotProps> = ({
     setIsOpen(value);
     setIsOpenProp?.(value); 
   };
+  
+  // Detect iPad Mini
+  const detectIPadMini = () => {
+    if (typeof window === 'undefined') return false;
+    
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    
+    // iPad Mini 2021 viewport dimensions are around 744 x 1059
+    const isIPadMiniPortrait = 
+      (viewportWidth >= 740 && viewportWidth <= 750) && 
+      (viewportHeight >= 1050 && viewportHeight <= 1070);
+      
+    const isIPadMiniLandscape = 
+      (viewportWidth >= 1050 && viewportWidth <= 1070) && 
+      (viewportHeight >= 740 && viewportHeight <= 750);
+    
+    return isIPadMiniPortrait || isIPadMiniLandscape;
+  };
 
   useEffect(() => {
     const handleResize = () => {
@@ -83,16 +103,25 @@ const Chatbot: React.FC<ChatbotProps> = ({
           chatContainerRef.current.style.height = `${window.visualViewport.height}px`
         }
       }
+      
+      setIsIPadMini(detectIPadMini());
     }
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', handleResize)
       return () => window.visualViewport?.removeEventListener('resize', handleResize)
     }
-  }, [window?.visualViewport?.height])
+    
+    // Initial detection
+    setIsIPadMini(detectIPadMini());
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [])
   
   // Inject styles
-  injectChatbotStyles()
+  useEffect(() => {
+    injectChatbotStyles()
+  }, [])
 
   useEffect(() => {
     setIsOpen(config.initialOpen)
@@ -141,18 +170,24 @@ const Chatbot: React.FC<ChatbotProps> = ({
     );
   };
 
+  const chatboxContainerClass = isIPadMini 
+    ? 'flex flex-col h-full w-full bg-white md:rounded-lg md:shadow-lg overflow-hidden ipad-mini-container'
+    : 'flex flex-col h-full w-full bg-white md:rounded-lg md:shadow-lg overflow-hidden';
+
   return (
     <div 
+      ref={chatContainerRef}
       className={`
         fixed z-50
         ${isOpen 
           ? 'chatbot-responsive-width right-0 top-0 lg:top-[40px]' 
           : 'bottom-4 right-4'
         }
+        ${isIPadMini ? 'ipad-mini-chatbot' : ''}
       `}
     >
       {isOpen ? (
-        <div className="flex flex-col h-full w-full bg-white md:rounded-lg md:shadow-lg overflow-hidden">
+        <div className={chatboxContainerClass}>
           <ChatHeader 
             onClose={() => handleSetIsOpen(false)}
             className="flex-none border-b"
@@ -161,7 +196,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
             showHistory={config.showHistory ?? true}
           />
           
-          <div className="flex-1 overflow-y-auto bg-white">
+          <div className={`flex-1 overflow-y-auto bg-white ${isIPadMini ? 'ipad-mini-content' : ''}`}>
             {isMobile && isGeneratingContent ? (
               <ChatLoadingAnimation isLoading={true} />
             ) : (
@@ -194,7 +229,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
           <ChatInput 
             onSend={handleUserInput} 
-            className="flex-none chatbot-input-container border-t bg-white"
+            className={`flex-none chatbot-input-container border-t bg-white ${isIPadMini ? 'ipad-mini-input' : ''}`}
             disabled={isGeneratingContent || isGeneratingPage}
             placeholder={
               isGeneratingContent 

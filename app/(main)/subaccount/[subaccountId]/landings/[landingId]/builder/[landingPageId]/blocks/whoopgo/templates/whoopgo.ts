@@ -152,57 +152,62 @@ export const websiteTemplate: WhoopGoTemplate = {
                     <div class="swiper-wrapper h-full">
 
                         <!-- Slide 1 -->
-                        <div class="swiper-slide relative">
-                            <picture class="w-full h-full sm:object-cover">
+                        <div class="swiper-slide relative" style="background: linear-gradient(180deg, #B3CDE0 0%, #E8D4A8 100%);">
+                            <picture class="w-full h-full flex items-center justify-center">
                                 <source
                                     srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeSlide1.webp">
                                 <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeSlide1.jpg"
                                     alt="Slide 1"
-                                    class="w-full h-full">
+                                    class="w-full h-full object-cover md:whoopgo-slide-img"
+                                    style="object-fit: cover;">
                             </picture>
                         </div>
 
                         <!-- Slide 2 -->
-                        <div class="swiper-slide relative">
-                            <picture class="w-full h-full sm:object-cover">
+                        <div class="swiper-slide relative" style="background: linear-gradient(180deg, #1A252F 0%, #2E4057 100%);">
+                            <picture class="w-full h-full flex items-center justify-center">
                                 <source
                                     srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeSlide2.webp">
                                 <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeSlide2.jpg"
                                     alt="Slide 2"
-                                    class="w-full h-full">
+                                    class="w-full h-full object-cover md:whoopgo-slide-img"
+                                    style="object-fit: cover;">
                             </picture>
                         </div>
 
                         <!-- Slide 3 -->
-                        <div class="swiper-slide relative">
-                            <picture class="w-full h-full sm:object-cover">
+                        <div class="swiper-slide relative" style="background: linear-gradient(to right, #D9BFA3 0%, #88B3AD 50%, #D9BFA3 100%);">
+                            <picture class="w-full h-full flex items-center justify-center">
                                 <source
                                     srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeSlide3.webp">
                                 <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeSlide3.jpg"
                                     alt="Slide 3"
-                                    class="w-full h-full">
+                                    class="w-full h-full object-cover md:whoopgo-slide-img"
+                                    style="object-fit: cover;">
                             </picture>
                         </div>
 
                         <!-- Slide 4 -->
-                        <div class="swiper-slide relative">
-                            <picture class="w-full h-full sm:object-cover">
+                        <div class="swiper-slide relative" style="background: linear-gradient(180deg, #FFFFFF 0%, #A9B7A2 100%);">
+                            <picture class="w-full h-full flex items-center justify-center">
                                 <source
                                     srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeSlide4.webp">
                                 <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeSlide4.jpg"
                                     alt="Slide 4"
-                                    class="w-full h-full">
+                                    class="w-full h-full object-cover md:whoopgo-slide-img"
+                                    style="object-fit: cover;">
                             </picture>
                         </div>
 
                         <!-- Slide 5 -->
-                        <div class="swiper-slide relative">
-                            <picture class="w-full h-full sm:object-cover">
+                        <div class="swiper-slide relative" style="background: linear-gradient(180deg, #F5E8C7 0%, #A68A64 100%);">
+                            <picture class="w-full h-full flex items-center justify-center">
                                 <source
                                     srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeSlide5.webp">
                                 <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeSlide5.jpg"
                                     alt="Slide 5"
-                                    class="w-full h-full">
+                                    class="w-full h-full object-cover md:whoopgo-slide-img"
+                                    style="object-fit: cover;">
                             </picture>
                         </div>
 
@@ -693,6 +698,16 @@ export const websiteTemplate: WhoopGoTemplate = {
             class="h-6 w-auto template-image" aria-hidden="true">
     </div>
 </footer>
+
+<style>
+@media (min-width: 768px) and (max-width: 1023px) {
+  .md\\:whoopgo-slide-img {
+    object-fit: contain !important;
+    max-height: 100% !important;
+    width: auto !important;
+  }
+}
+</style>
     `,
     attributes: { class: 'fa fa-file-o' }
 }
