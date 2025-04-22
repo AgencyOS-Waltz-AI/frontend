@@ -1345,7 +1345,7 @@ export default function GrapesEditor({
           AIEditPlugin,
           SectionEditPlugin,
           videoPlugin,
-          editor => customFormPlugin(editor),
+          editor => customFormPlugin(editor, fetchTagsCallback),
           // rtePlugin,
           editor => {
             const wrappedPresetNewsletter = (editor: Editor) => {
@@ -1754,10 +1754,6 @@ export default function GrapesEditor({
                       pageId: form.getAttribute('page_id'),
                       typeOf: form.getAttribute('form_type') || 'Lead',
                       userEmail: jsonData.email || '',
-                      emailCampaignTagId: form.getAttribute(
-                        'email_campaign_tag_id'
-                      ),
-                      tagName: form.getAttribute('tagName') || '',
                       formData: jsonData,
                       agencyUserId: form.getAttribute('agency_user_id'),
                       lpSource: form.getAttribute('lpSource') || 'notprovided',
@@ -6783,7 +6779,6 @@ export default function GrapesEditor({
 
           // Load from component attribute on init
           const savedTags = component.get('attributes')?.['data-tags'] || '[]'
-          console.log('savedTags: ', savedTags)
           try {
             // Try parsing as JSON first
             selectedTagsRef.current = JSON.parse(savedTags)
@@ -6798,10 +6793,6 @@ export default function GrapesEditor({
                 tagName: tagName
               }))
           }
-          console.log(
-            'selectedTagsRef after parsing: ',
-            selectedTagsRef.current
-          )
 
           // Initial render of selected tags
           renderSelectedTags()
