@@ -645,7 +645,7 @@ export function AddCompaignPage({
             </div>
             <div className='mt-5'>
               <div className='text-xl font-semibold'>
-                Add Subject of your Email
+                What is the subject line for this email ?
               </div>
             </div>
             <div>
@@ -655,7 +655,7 @@ export function AddCompaignPage({
               <input
                 {...register('subject', { required: 'Subject is required' })}
                 className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
-                placeholder='moyoroseibrahim@waltz.ai'
+                placeholder='Add Subject of your Email'
               />
               {errors.subject && (
                 <span className='mt-1 text-sm text-red-500'>
