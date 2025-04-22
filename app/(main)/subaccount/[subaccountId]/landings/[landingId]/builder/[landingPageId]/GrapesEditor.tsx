@@ -307,7 +307,7 @@ export default function GrapesEditor({
   }, [])
 
   // Move the ref to the top level of the component, outside any effects
-  const isProcessingRef = useRef(false);
+  const isProcessingRef = useRef(false)
 
   useEffect(() => {
     // Check if editor is ready and we have content to save
@@ -316,33 +316,33 @@ export default function GrapesEditor({
     const autoSave = async () => {
       // Guard against concurrent executions
       if (isProcessingRef.current) {
-        console.log("Save operation already in progress, skipping");
-        return;
+        console.log('Save operation already in progress, skipping')
+        return
       }
 
-      isProcessingRef.current = true;
+      isProcessingRef.current = true
 
       try {
         // If not logged in, prompt signup
         if (!subaccountId) {
-          openSignupModal();
-          return;
+          openSignupModal()
+          return
         }
 
         // Ensure we have a valid page name
         if (!currentGeneratedPage?.trim()) {
-          console.error('Cannot save page: Missing page name');
-          return;
+          console.error('Cannot save page: Missing page name')
+          return
         }
 
         // Normalize the page name for consistent comparison
-        const currentPageNameLower = currentGeneratedPage.trim().toLowerCase();
+        const currentPageNameLower = currentGeneratedPage.trim().toLowerCase()
 
         // Get all pages first to check if current page exists
-        const allPages = await getAllPagesByLandingId(landingPageId || '');
+        const allPages = await getAllPagesByLandingId(landingPageId || '')
         if (!allPages?.success) {
-          console.error('Failed to load pages');
-          return;
+          console.error('Failed to load pages')
+          return
         }
 
         // Find if page already exists - use strict equality for better matching
@@ -369,20 +369,20 @@ export default function GrapesEditor({
             editorRef.current as Editor
           )
           if (!projectData) {
-            console.error("Failed to get project data");
-            return;
+            console.error('Failed to get project data')
+            return
           }
           // Update the page content
           const result = await saveLandingPage(
             landingPageId || '',
             existingPage.pageId,
             projectData
-          );
+          )
 
-          console.log("Update result:", result.success ? "Success" : "Failed");
+          console.log('Update result:', result.success ? 'Success' : 'Failed')
         } else {
           // CREATE NEW PAGE
-          console.log(`Creating new page: ${currentGeneratedPage}`);
+          console.log(`Creating new page: ${currentGeneratedPage}`)
 
           // Create new page
           editorRef.current?.setComponents(html || '')
@@ -390,20 +390,20 @@ export default function GrapesEditor({
             editorRef.current as Editor
           )
           if (!projectData) {
-            console.error("Failed to get project data");
-            return;
+            console.error('Failed to get project data')
+            return
           }
           const response = await saveCustomPage(
             landingPageId || '',
             projectData,
             currentGeneratedPage,
             null, // utmParams
-            "", // subDomain
-            "" // Empty pageId to create new
+            '', // subDomain
+            '' // Empty pageId to create new
           )
 
           if (response?.success) {
-            console.log("Page created successfully");
+            console.log('Page created successfully')
 
             // Fetch the newly created page
             const updatedPagesResult = await getAllPagesByLandingId(
@@ -412,7 +412,7 @@ export default function GrapesEditor({
 
             if (updatedPagesResult?.success) {
               // Find the newly created page
-              const allUpdatedPages = updatedPagesResult.data;
+              const allUpdatedPages = updatedPagesResult.data
 
               // Sort by creation date descending to get the most recent page first
               const sortedPages = [...(allUpdatedPages || [])].sort(
@@ -433,8 +433,8 @@ export default function GrapesEditor({
                 )
 
                 // Set as active page
-                setCurrentPage(newPage);
-                currentPageRef.current = newPage;
+                setCurrentPage(newPage)
+                currentPageRef.current = newPage
 
                 // // Update the page content
                 // const result = await saveLandingPage(
@@ -446,55 +446,55 @@ export default function GrapesEditor({
                 // Update UI after a short delay to ensure DOM is ready
                 setTimeout(() => {
                   document.querySelectorAll('[data-page-id]').forEach(el => {
-                    el.classList.remove('bg-[#4C515C]');
-                  });
+                    el.classList.remove('bg-[#4C515C]')
+                  })
 
                   const activePageElement = document.querySelector(
                     `[data-page-id="${newPage.pageId}"]`
-                  );
+                  )
                   if (activePageElement) {
-                    activePageElement.classList.add('bg-[#4C515C]');
+                    activePageElement.classList.add('bg-[#4C515C]')
                   }
-                }, 200);
+                }, 200)
               }
             }
 
             // Refresh pages list
-            await refreshPagesList();
+            await refreshPagesList()
           } else {
-            console.error('Failed to create page:', response?.error);
+            console.error('Failed to create page:', response?.error)
           }
         }
       } catch (error) {
-        console.error('Error in auto-save:', error);
+        console.error('Error in auto-save:', error)
       } finally {
         // Always reset the processing flag
-        isProcessingRef.current = false;
+        isProcessingRef.current = false
       }
-    };
+    }
 
-    autoSave();
+    autoSave()
 
     // Fix the dependency array - don't include ref.current values
-  }, [html, subaccountId, landingPageId, currentGeneratedPage]);
+  }, [html, subaccountId, landingPageId, currentGeneratedPage])
 
-  const [pagesData, setPagesData] = useState<PageData[]>([]);
+  const [pagesData, setPagesData] = useState<PageData[]>([])
   const refreshPagesList = async () => {
     try {
-      const pagesResponse = await getAllPagesByLandingId(landingPageId || '');
+      const pagesResponse = await getAllPagesByLandingId(landingPageId || '')
 
       if (pagesResponse?.success && Array.isArray(pagesResponse.data)) {
         // Update your pages state/context with the new data
         // setPagesData(pagesResponse?.data?.map(page => page.pageName));
-        setPagesData(pagesResponse?.data);
+        setPagesData(pagesResponse?.data)
 
         // This assumes you have a state variable to hold pages data
         // If not, you'll need to add: const [pagesData, setPagesData] = useState([]);
       }
     } catch (error) {
-      console.error('Error refreshing pages list:', error);
+      console.error('Error refreshing pages list:', error)
     }
-  };
+  }
 
   useEffect(() => {
     const fetchAgencyUser = async () => {
@@ -541,64 +541,64 @@ export default function GrapesEditor({
       const type =
         component.getAttributes()?.type ||
         component.get('tagName')?.toLowerCase()
-      const currentName = component.getAttributes()?.name;
+      const currentName = component.getAttributes()?.name
 
-      if (currentName && currentName !== 'name') return;
+      if (currentName && currentName !== 'name') return
 
-      let fieldName = '';
+      let fieldName = ''
       switch (type) {
         case 'text':
-          fieldName = 'userName';
-          break;
+          fieldName = 'userName'
+          break
         case 'email':
-          fieldName = 'email';
-          break;
+          fieldName = 'email'
+          break
         case 'password':
-          fieldName = 'password';
-          break;
+          fieldName = 'password'
+          break
         case 'number':
-          fieldName = 'numericValue';
-          break;
+          fieldName = 'numericValue'
+          break
         case 'tel':
-          fieldName = 'phoneNumber';
-          break;
+          fieldName = 'phoneNumber'
+          break
         case 'date':
-          fieldName = 'date';
-          break;
+          fieldName = 'date'
+          break
         case 'textarea':
-          fieldName = 'message';
-          break;
+          fieldName = 'message'
+          break
         default:
-          fieldName = type;
+          fieldName = type
       }
 
       component.addAttributes({
         name: fieldName,
         id: fieldName
-      });
+      })
 
-      const parent = component.parent();
+      const parent = component.parent()
       if (parent) {
-        const label = parent.find('label')[0];
+        const label = parent.find('label')[0]
         if (label) {
-          label.addAttributes({ for: fieldName });
+          label.addAttributes({ for: fieldName })
         }
       }
-    });
-  }, []);
+    })
+  }, [])
 
   useEffect(() => {
     if (editorRef.current && editorInitialized) {
       editorRef.current.on('components:loaded', () => {
         // console.log('Components loaded, setting up form field names');
-        setupFormFieldNames();
-      });
+        setupFormFieldNames()
+      })
 
       editorRef.current.on('canvas:drop', () => {
-        setTimeout(setupFormFieldNames, 300);
-      });
+        setTimeout(setupFormFieldNames, 300)
+      })
     }
-  }, [setupFormFieldNames]);
+  }, [setupFormFieldNames])
 
   useEffect(() => {
     if (!editorRef.current || !editorInitialized) return
@@ -1342,7 +1342,7 @@ export default function GrapesEditor({
           AIEditPlugin,
           SectionEditPlugin,
           videoPlugin,
-          editor => customFormPlugin(editor),
+          editor => customFormPlugin(editor, fetchTagsCallback),
           // rtePlugin,
           editor => {
             const wrappedPresetNewsletter = (editor: Editor) => {
@@ -1751,10 +1751,6 @@ export default function GrapesEditor({
                       pageId: form.getAttribute('page_id'),
                       typeOf: form.getAttribute('form_type') || 'Lead',
                       userEmail: jsonData.email || '',
-                      emailCampaignTagId: form.getAttribute(
-                        'email_campaign_tag_id'
-                      ),
-                      tagName: form.getAttribute('tagName') || '',
                       formData: jsonData,
                       agencyUserId: form.getAttribute('agency_user_id'),
                       lpSource: form.getAttribute('lpSource') || 'notprovided',
@@ -5570,8 +5566,8 @@ export default function GrapesEditor({
       })
 
       const initializeSearchFunctionality = (iframeDocument: Document) => {
-        const script = document.createElement('script');
-        script.type = 'text/javascript';
+        const script = document.createElement('script')
+        script.type = 'text/javascript'
         script.textContent = `
           (function() {
             const fetchProducts = async () => {
@@ -5682,24 +5678,24 @@ export default function GrapesEditor({
       
             initSearchHandler();
           })();
-        `;
+        `
 
         iframeDocument.body.appendChild(script)
-      };
+      }
 
       editor.on('load', () => {
-        const iframe = editor.Canvas.getFrameEl();
-        if (!iframe) return;
+        const iframe = editor.Canvas.getFrameEl()
+        if (!iframe) return
 
-        const iframeDocument = iframe.contentDocument;
-        if (!iframeDocument) return;
+        const iframeDocument = iframe.contentDocument
+        if (!iframeDocument) return
 
         const input = iframeDocument.querySelector(
           'input[data-gjs-type="search-with-dropdown"]'
         )
-        if (!input) return;
+        if (!input) return
 
-        initializeSearchFunctionality(iframeDocument);
+        initializeSearchFunctionality(iframeDocument)
       })
 
       editorRef.current.on(
@@ -6780,7 +6776,6 @@ export default function GrapesEditor({
 
           // Load from component attribute on init
           const savedTags = component.get('attributes')?.['data-tags'] || '[]'
-          console.log('savedTags: ', savedTags)
           try {
             // Try parsing as JSON first
             selectedTagsRef.current = JSON.parse(savedTags)
@@ -6795,10 +6790,6 @@ export default function GrapesEditor({
                 tagName: tagName
               }))
           }
-          console.log(
-            'selectedTagsRef after parsing: ',
-            selectedTagsRef.current
-          )
 
           // Initial render of selected tags
           renderSelectedTags()

@@ -13,19 +13,30 @@ import {
   updateFormButtons
 } from './utils/form-handlers'
 
+interface TagObject {
+  value: string
+  label: string
+}
+
 export class CustomFormPlugin {
   private editor: Editor
   private stateManager: FormStateManager
+  private fetchTagsCallback: () => Promise<TagObject[]>
 
-  constructor(editor: Editor) {
+  constructor(editor: Editor, fetchTagsCallback: () => Promise<TagObject[]>) {
     this.editor = editor
     this.stateManager = new FormStateManager(editor)
+    this.fetchTagsCallback = fetchTagsCallback
     this.init()
   }
 
   private init() {
     this.addStyles()
-    registerFormComponent(this.editor, this.stateManager)
+    registerFormComponent(
+      this.editor,
+      this.stateManager,
+      this.fetchTagsCallback
+    )
     registerStepComponent(this.editor)
     registerFieldComponents(this.editor)
     registerAddStepCommand(this.editor)
@@ -107,6 +118,9 @@ export class CustomFormPlugin {
   }
 }
 
-export default (editor: Editor) => {
-  new CustomFormPlugin(editor)
+export default (
+  editor: Editor,
+  fetchTagsCallback: () => Promise<TagObject[]>
+) => {
+  new CustomFormPlugin(editor, fetchTagsCallback)
 }
