@@ -98,7 +98,7 @@ export default function CRMPage() {
         payload: true
       })
     }
-  }, [importedContacts])
+  }, [JSON.stringify(importedContacts)])
 
   useEffect(() => {
     onGetStats()
@@ -145,9 +145,9 @@ export default function CRMPage() {
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = event.target.files?.[0]
-    setImportedContacts(file)
     const input = event.target
     if (file) {
+      setImportedContacts(file)
       const validExtensions = /\.(csv|xlsx|xls)$/i // Regular expression for allowed file types
       if (!validExtensions.test(file.name)) {
         console.error(
@@ -289,6 +289,20 @@ export default function CRMPage() {
                 payload: false
               })
             }
+          />
+        )}
+        {crmState.isImportDataModal && (
+          <ModalImportData
+            onClose={() => {
+              crmDispatch({
+                type: 'SET_IMPORT_DATA_MODAL',
+                payload: false
+              })
+              setImportedContacts(undefined)
+            }}
+            isUploading={selectedFile.isUploading}
+            onUpload={onUploadHandle}
+            selectedFile={selectedFile}
           />
         )}
       </div>
