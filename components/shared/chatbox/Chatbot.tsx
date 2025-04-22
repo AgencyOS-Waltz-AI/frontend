@@ -143,7 +143,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
   return (
     <div 
-      // ref={chatContainerRef}
       className={`
         fixed z-50
         ${isOpen 
@@ -153,7 +152,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
       `}
     >
       {isOpen ? (
-        <div className={`flex w-full flex-col h-[100dvh] bg-white sm:h-[calc(100vh-40px)] md:rounded-lg md:shadow-lg ${keyboardVisible ? 'overflow-hidden' : ''}`}>
+        <div className="flex flex-col h-full w-full bg-white md:rounded-lg md:shadow-lg overflow-hidden">
           <ChatHeader 
             onClose={() => handleSetIsOpen(false)}
             className="flex-none border-b"
@@ -162,7 +161,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
             showHistory={config.showHistory ?? true}
           />
           
-          <div className={`flex-1 overflow-y-auto bg-white max-h-[calc(100vh-95px)] max-h-[calc(100svh-95px)]`}>
+          <div className="flex-1 overflow-y-auto bg-white">
             {isMobile && isGeneratingContent ? (
               <ChatLoadingAnimation isLoading={true} />
             ) : (
@@ -195,7 +194,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
           <ChatInput 
             onSend={handleUserInput} 
-            className="flex-none border-t bg-white"
+            className="flex-none chatbot-input-container border-t bg-white"
             disabled={isGeneratingContent || isGeneratingPage}
             placeholder={
               isGeneratingContent 

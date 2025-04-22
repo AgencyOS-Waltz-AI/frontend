@@ -7,6 +7,15 @@ export const chatbotStyles = `
     max-height: 100svh !important;
   }
   
+  /* Fix for iPhone devices to prevent content cutoff */
+  @supports (-webkit-touch-callout: none) {
+    .chatbot-responsive-width {
+      height: calc(100vh - 40px - env(safe-area-inset-bottom)) !important;
+      max-height: calc(100svh - env(safe-area-inset-bottom)) !important;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+  }
+  
   /* Default (large screens) */
   @media (min-width: 768px) {
     .chatbot-responsive-width {
@@ -101,5 +110,21 @@ export const injectChatbotStyles = () => {
     styleTag.id = 'chatbot-responsive-styles';
     styleTag.innerHTML = chatbotStyles;
     document.head.appendChild(styleTag);
+  }
+  
+  // Add meta viewport tag to ensure proper rendering on mobile devices
+  if (!document.querySelector('meta[name="viewport"][content*="viewport-fit=cover"]')) {
+    const existingViewport = document.querySelector('meta[name="viewport"]');
+    if (existingViewport) {
+      const content = existingViewport.getAttribute('content') || '';
+      if (!content.includes('viewport-fit=cover')) {
+        existingViewport.setAttribute('content', `${content}, viewport-fit=cover`);
+      }
+    } else {
+      const viewportMeta = document.createElement('meta');
+      viewportMeta.name = 'viewport';
+      viewportMeta.content = 'width=device-width, initial-scale=1, viewport-fit=cover';
+      document.head.appendChild(viewportMeta);
+    }
   }
 }; 
