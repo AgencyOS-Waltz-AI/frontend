@@ -180,6 +180,18 @@ model AudienceGrowth {
   @@index([agencyUserId])
 }
 
+model TemplateVariable {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  tableName    String
+  fieldName    String
+  description  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([name])
+}
+
 model EmailCampaignTag {
   id             String          @id @default(uuid())
   name           String
