@@ -223,6 +223,7 @@ model TagAndLeads {
   converted          Boolean  @default(false)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @default(now()) @updatedAt
+  deletedAt          DateTime?
 
   emailCampaignTag EmailCampaignTag? @relation("EmailCampaignTagToTagAndLeads", fields: [emailCampaignTagId], references: [id], onDelete: Cascade)
   lead             Leads             @relation("LeadToTagAndLeads", fields: [leadId], references: [LeadsId], onDelete: Cascade)
