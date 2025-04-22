@@ -33,7 +33,7 @@ interface InitialData {
     folderName: string,
     agencyUserId: string,
     type: string,
-    imageData: string,
+    imageData: string
   ) => Promise<UploadResponse>
   showToast?: (message: {
     title: string
@@ -59,7 +59,7 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
       currentQuestion:
         'The more details you provide, the better I can design your image. What should it look like?',
       imageGenerated: false,
-      selectedFolderName: initialData?.selectedFolderName || 'General',
+      selectedFolderName: initialData?.selectedFolderName || 'Waltz',
       handleSaveImage: initialData?.handleSaveImage,
       showToast: initialData?.showToast,
       agencyUserId: initialData?.agencyUserId || ''
@@ -115,12 +115,11 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
 
                   // console.log("initial payload",  state.selectedFolderName,  state.agencyUserId, imageUrl)
                   const uploadResponse = await state.handleSaveImage(
-                    state.selectedFolderName || 'General',
+                    state.selectedFolderName || 'Waltz',
                     state.agencyUserId || '',
                     'url',
-                    imageUrl,
+                    imageUrl
                   )
-                 
 
                   if (state.showToast && uploadResponse) {
                     state.showToast({
