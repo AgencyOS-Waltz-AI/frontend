@@ -6,7 +6,7 @@ export const BUTTONS_PLUGIN_ID = 'gjs-blocks-buttons'
 export interface ButtonsPluginOptions {
   /**
    * Which blocks to add.
-   * @default ['link-button', 'image-button']
+   * @default ['link-button', 'image-button', 'modal-button']
    */
   blocks?: string[]
 
@@ -33,15 +33,22 @@ export interface ButtonsPluginOptions {
    * @default 'Image Button'
    */
   labelImageButton?: string
+
+  /**
+   * Modal Button label
+   * @default 'Modal Button'
+   */
+  labelModalButton?: string
 }
 
 const plugin: Plugin<ButtonsPluginOptions> = (editor, opts = {}) => {
   const config: Required<ButtonsPluginOptions> = {
-    blocks: ['link-button', 'image-button'],
+    blocks: ['link-button', 'image-button', 'modal-button'],
     category: 'Basic',
     stylePrefix: 'gjs-',
     labelLinkButton: 'Link Button',
     labelImageButton: 'Image Button',
+    labelModalButton: 'Modal Button',
     ...opts
   }
 
@@ -63,7 +70,7 @@ const plugin: Plugin<ButtonsPluginOptions> = (editor, opts = {}) => {
 
       // Find the button component at the drop position
       const component = wrapper
-        .find(`[data-gjs-type="link-button"], [data-gjs-type="image-button"]`)
+        .find(`[data-gjs-type="link-button"], [data-gjs-type="image-button"], [data-gjs-type="modal-button"]`)
         .pop()
       if (component) {
         editor.select(component)
@@ -74,7 +81,7 @@ const plugin: Plugin<ButtonsPluginOptions> = (editor, opts = {}) => {
   // Handle component copy/paste to ensure proper styling
   editor.on('component:clone', (component: Component) => {
     const type = component.get('type')
-    if (type === 'link-button' || type === 'image-button') {
+    if (type === 'link-button' || type === 'image-button' || type === 'modal-button') {
       // Ensure cloned button maintains its styling
       const style = component.getStyle()
       component.setStyle(style)
