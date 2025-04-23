@@ -1200,58 +1200,66 @@ export default function GrapesEditor({
   const windowEventListener = (e: MessageEvent) => {
     if (e.origin === window.location.origin && e?.data?.componentId) {
       if (!editorRef.current) return
-
+  
       const editor = editorRef.current
       setisLoadingNewTheme(true)
-      // console.log('Clearing editor content...', e.data?.componentId)
-
+  
       // Clear existing components properly
       editor.Components.clear()
       editor.Styles.clear()
-
+  
       const blockManager = editor.BlockManager
-
-      // const targetTemplate =
-      //   currentMode === 'light'
-      //     ? componentId + '-dark'
-      //     : componentId?.split('-dark')[0]
-
-      // console.log("targetTemplate01", targetTemplate)
-
       const blocks = editor.BlockManager.getAll()
-      const saasBlock = blocks.find(
-        b =>
-          b.get('id') === 'simple-saas-templates' ||
-          b.get('id') === 'simple-saas-templates-dark'
-      )
-
-      const simpleBlock = blocks.find(
-        b =>
-          b.get('id') === 'simple-template' ||
-          b.get('id') === 'simple-template-dark'
-      )
-
-      let targetTemplate
-
-      if (saasBlock) {
-        targetTemplate =
-          currentMode === 'light'
-            ? 'simple-saas-templates-dark'
-            : 'simple-saas-templates'
-      } else if (simpleBlock) {
-        targetTemplate =
-          currentMode === 'light' ? 'simple-template' : 'simple-template-dark'
+      
+      // Get the toggle button type from the data attribute
+      const toggleType = e.data.toggleType;
+      let targetTemplate;
+      
+      // Determine which template to switch to based on the toggle type
+      if (toggleType === 'saas') {
+        // Handle SaaS template toggle
+        if (currentMode === 'light') {
+          targetTemplate = 'simple-saas-templates-dark';
+        } else {
+          targetTemplate = 'simple-saas-templates';
+        }
+      } else if (toggleType === 'business') {
+        // Handle Business template toggle
+        if (currentMode === 'light') {
+          targetTemplate = 'simple-template-dark';
+        } else {
+          targetTemplate = 'simple-template';
+        }
+      } else {
+        // Fallback to detecting template based on blocks if toggleType not provided
+        const saasBlock = blocks.find(
+          b =>
+            b.get('id') === 'simple-saas-templates' ||
+            b.get('id') === 'simple-saas-templates-dark'
+        )
+  
+        const simpleBlock = blocks.find(
+          b =>
+            b.get('id') === 'simple-template' ||
+            b.get('id') === 'simple-template-dark'
+        )
+  
+        if (saasBlock) {
+          targetTemplate =
+            currentMode === 'light'
+              ? 'simple-saas-templates-dark'
+              : 'simple-saas-templates'
+        } else if (simpleBlock) {
+          targetTemplate =
+            currentMode === 'light' ? 'simple-template-dark' : 'simple-template'
+        }
       }
-
+  
       const block = blockManager.get(targetTemplate as string)
       if (block) {
-        // console.log(`Adding ${targetTemplate} components...`)
-        // Wrap in try-catch for better error handling
         try {
-          // Remove setTimeout to avoid potential timing issues
           editor.addComponents(block.get('content'))
           componentId = block.get('id') || componentId
-          // console.log(`Successfully added ${targetTemplate} components`)
           setisLoadingNewTheme(false)
         } catch (error) {
           setisLoadingNewTheme(false)
@@ -1264,10 +1272,9 @@ export default function GrapesEditor({
         console.warn(`Template block '${targetTemplate}' not found`)
         setisLoadingNewTheme(false)
       }
-
+  
       // Toggle mode after successful template change
       currentMode = currentMode === 'dark' ? 'light' : 'dark'
-      // console.log(`Switched to ${currentMode} mode`)
     }
   }
 
@@ -1945,10 +1952,10 @@ export default function GrapesEditor({
 
       GrapejsDropers(editorRef)
 
-      editorRef.current.DomComponents.addType('theme-toggle-bussines', {
+      editorRef.current.DomComponents.addType('theme-toggle-saas', {
         isComponent: function (el) {
           if (el && typeof el === 'object' && 'getAttribute' in el) {
-            return el.getAttribute('data-gjs-type') === 'theme-toggle-bussines'
+            return el.getAttribute('data-gjs-type') === 'theme-toggle-saas'
           }
           return false
         },
@@ -1957,16 +1964,35 @@ export default function GrapesEditor({
             traits: [],
             script: function () {
               const toggleTheme = () => {
-                // Dispatch a custom event with the component's ID
-                // const event = new CustomEvent('theme-toggle', {
-                //   detail: { componentId: this.getAttribute('id') }
-                // });
                 window.parent.postMessage({
-                  componentId: this.getAttribute('id')
+                  componentId: this.getAttribute('id'),
+                  toggleType: 'saas'
                 })
               }
-
-              // Remove any existing listeners first to prevent duplicates
+              this.removeEventListener('click', toggleTheme)
+              this.addEventListener('click', toggleTheme)
+            }
+          }
+        }
+      })
+      
+      editorRef.current.DomComponents.addType('theme-toggle-business', {
+        isComponent: function (el) {
+          if (el && typeof el === 'object' && 'getAttribute' in el) {
+            return el.getAttribute('data-gjs-type') === 'theme-toggle-business'
+          }
+          return false
+        },
+        model: {
+          defaults: {
+            traits: [],
+            script: function () {
+              const toggleTheme = () => {
+                window.parent.postMessage({
+                  componentId: this.getAttribute('id'),
+                  toggleType: 'business'
+                })
+              }
               this.removeEventListener('click', toggleTheme)
               this.addEventListener('click', toggleTheme)
             }

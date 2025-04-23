@@ -35,7 +35,7 @@ export const simpleTemplateDark = {
     <div class="flex items-center gap-4">
       <!-- Auth Buttons (visible on tablet and desktop) -->
       <div class="hidden md:flex lg:flex items-center gap-4 ">
-      <div data-gjs-type="theme-toggle-bussines" class="flex items-center gap-2 bg-[#FFF1E6] dark:bg-gray-800 p-1 rounded-full cursor-pointer" role="switch" aria-label="Toggle theme" tabindex="0">
+      <div data-gjs-type="theme-toggle-business" class="flex items-center gap-2 bg-[#FFF1E6] dark:bg-gray-800 p-1 rounded-full cursor-pointer" role="switch" aria-label="Toggle theme" tabindex="0">
         <div class="theme-icon p-2 rounded-full dark:bg-transparent">
           <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="5"></circle>

@@ -31,7 +31,7 @@ export const SaasTemplateDark = {
       </div>
       <div class="flex items-center space-x-4">
 
-      <div data-gjs-type="theme-toggle-bussines" class="flex items-center gap-2 bg-[red] p-1 rounded-full cursor-pointer"
+      <div data-gjs-type="theme-toggle-saas" class="flex items-center gap-2 bg-[red] p-1 rounded-full cursor-pointer"
            role="button"
            tabindex="0"
            aria-label="Toggle theme"
