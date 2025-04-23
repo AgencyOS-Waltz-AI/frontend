@@ -187,7 +187,7 @@ export const analyticsReducer = (
           iframe_urls: {
             ...state.analytics.iframe_urls,
             heat_map: action.payload.heat_map,
-            countries_regional_map: action.payload.countries_regional_map,
+            countries_regional_map: action.payload.countries_regional_map
           }
         }
       }
@@ -282,21 +282,21 @@ export const analyticsReducer = (
             ...state.analytics.userBehaviourAnalysis,
             isFetching: true,
             filters: {
-              ...state.analytics.userBehaviourAnalysis.filters,
+              ...state.analytics.userBehaviourAnalysis.filters
             }
           },
           userBehaviourAnalysisTimeOnPage: {
             ...state.analytics.userBehaviourAnalysisTimeOnPage,
             isFetching: true,
             filters: {
-              ...state.analytics.userBehaviourAnalysisTimeOnPage.filters,
+              ...state.analytics.userBehaviourAnalysisTimeOnPage.filters
             }
           },
           impact_on_user_engagement: {
             ...state.analytics.impact_on_user_engagement,
             isFetching: true,
             filters: {
-              ...state.analytics.impact_on_user_engagement.filters,
+              ...state.analytics.impact_on_user_engagement.filters
             }
           }
         }
@@ -664,7 +664,9 @@ export const analyticsReducer = (
             isFetching: true,
             filters: {
               ...userBehaviorFilterInitialState,
-              funnel_id:state.analytics.userBehaviourAnalysisScrollDepth.filters.funnel_id,
+              funnel_id:
+                state.analytics.userBehaviourAnalysisScrollDepth.filters
+                  .funnel_id
             }
           },
 
@@ -706,9 +708,9 @@ export const analyticsReducer = (
           dropOffPercentage: {
             ...state.analytics.dropOffPercentage,
             isFetching: true,
-            filters: { 
-             ...dropOffPercentageInitialState,
-              funnel_id:state.analytics.dropOffPercentage.filters.funnel_id,
+            filters: {
+              ...dropOffPercentageInitialState,
+              funnel_id: state.analytics.dropOffPercentage.filters.funnel_id
             }
           }
         }

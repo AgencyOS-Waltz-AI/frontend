@@ -3,7 +3,7 @@ import { useState, useCallback, useEffect } from 'react'
 import {
   createFolderInS3,
   // deleteFiles,
-  listAgencyFolders,
+  listAgencyFolders
   // listFolderObjects,
   // moveFiles,
   // renameFolder,
@@ -29,15 +29,14 @@ interface UploadResponse {
   destination_path: string[]
 }
 
-
 interface SaveImagePayload {
   agency_id: string
   agency_user_id: string
   folder_name: string
   images: Array<{
-    type: 'url' | 'base64' 
+    type: 'url' | 'base64'
     data: string
-    fileName?: string 
+    fileName?: string
     image_name?: string
     alt_text?: string
   }>
@@ -208,6 +207,28 @@ export const useImageAssets = () => {
     [agencyId, fetchFolders, fetchFolderAssets]
   )
 
+  // const convertHeifToPng = async (file: File): Promise<File> => {
+  //   try {
+  //     // Need to dynamically import the heic2any library
+  //     const heic2any = (await import('heic2any')).default
+
+  //     // Convert HEIF to Blob
+  //     const pngBlob = (await heic2any({
+  //       blob: file,
+  //       toType: 'image/png',
+  //       quality: 0.8
+  //     })) as Blob
+
+  //     const newFileName = file.name.replace(/\.(heif|heic)$/i, '.png')
+  //     return new File([pngBlob], newFileName, { type: 'image/png' })
+  //   } catch (error) {
+  //     console.error('Error converting HEIF to PNG:', error)
+  //     throw new Error(
+  //       'Failed to convert HEIF image. Please upload a different format.'
+  //     )
+  //   }
+  // }
+
   const handleUploadImage = useCallback(
     async (
       folder_name: string,
@@ -219,28 +240,36 @@ export const useImageAssets = () => {
     ): Promise<UploadResponse | undefined> => {
       if (!agencyId) return undefined
       try {
-        let base64: string;   
+        let base64: string
         // Check if input is File or base64 string
         if (fileOrBase64 instanceof File) {
-          base64 = await fileToBase64(fileOrBase64);
+          // const isHeif = /\.(heif|heic)$/i.test(fileOrBase64.name)
+
+          // if (isHeif) {
+          //   const pngFile = await convertHeifToPng(fileOrBase64)
+          //   base64 = await fileToBase64(pngFile)
+          // } else {
+          // }
+          base64 = await fileToBase64(fileOrBase64)
         } else {
           // base64 = fileOrBase64;
-          base64 = fileOrBase64.includes('data:image') 
-          ? fileOrBase64.replace(/^data:image\/[a-z]+;base64,/, '')
-          : fileOrBase64;
-        }    
+          base64 = fileOrBase64.includes('data:image')
+            ? fileOrBase64.replace(/^data:image\/[a-z]+;base64,/, '')
+            : fileOrBase64
+        }
 
         const response = (await saveImageToS3({
           agency_id: agencyId,
           agency_user_id,
           folder_name,
-          images: [{
-            type: "base64",
-            data: base64,
-            image_name: options?.image_name || '',
-            alt_text: options?.alt_text || ''
-          }]
-          
+          images: [
+            {
+              type: 'base64',
+              data: base64,
+              image_name: options?.image_name || '',
+              alt_text: options?.alt_text || ''
+            }
+          ]
         })) as unknown as UploadResponse
 
         // Update both folders and assets after upload
@@ -291,29 +320,32 @@ export const useImageAssets = () => {
     mask: string,
     prompt: string,
     agency_user_id: string,
-    folder_name: string,
+    folder_name: string
   ): Promise<string> => {
     try {
-      const response = await clientApi.post('/image-generation/edit-text', {
-        image,
-        mask,
-        prompt,
-        agency_id: agencyId,
-        agency_user_id,
-        folder_name
-      },{
-        responseType: 'blob',
-        headers: {
-          Accept: 'image/*'
+      const response = await clientApi.post(
+        '/image-generation/edit-text',
+        {
+          image,
+          mask,
+          prompt,
+          agency_id: agencyId,
+          agency_user_id,
+          folder_name
+        },
+        {
+          responseType: 'blob',
+          headers: {
+            Accept: 'image/*'
+          }
         }
-      }
-    );
-      return response.data;
+      )
+      return response.data
     } catch (error) {
-      console.error('Error replacing text:', error);
-      throw error;
+      console.error('Error replacing text:', error)
+      throw error
     }
-  };
+  }
 
   const removeObjectFromImage = async (
     org_image: string,
@@ -322,26 +354,28 @@ export const useImageAssets = () => {
     folder_name: string
   ): Promise<string> => {
     try {
-      const response = await clientApi.post('/image-generation/remove-object', {
-        org_image,
-        mask_image,
-        agency_id: agencyId,
-        agency_user_id,
-        folder_name
-      },
-      {
-        responseType: 'blob',
-        headers: {
-          Accept: 'image/*'
+      const response = await clientApi.post(
+        '/image-generation/remove-object',
+        {
+          org_image,
+          mask_image,
+          agency_id: agencyId,
+          agency_user_id,
+          folder_name
+        },
+        {
+          responseType: 'blob',
+          headers: {
+            Accept: 'image/*'
+          }
         }
-      })
+      )
       return response.data
     } catch (error) {
       console.error('Error removing object from image:', error)
       throw error
     }
   }
-
 
   const handleSaveImage = useCallback(
     async (
@@ -350,41 +384,40 @@ export const useImageAssets = () => {
       type: 'base64' | 'url',
       data: string | File
     ): Promise<UploadResponse | undefined> => {
-      if (!agencyId) return undefined;
+      if (!agencyId) return undefined
       try {
-        let imageData: string;
-        
+        let imageData: string
+
         if (type === 'base64') {
           if (data instanceof File) {
-            imageData = await fileToBase64(data);
+            imageData = await fileToBase64(data)
           } else {
-            imageData = data as string;
+            imageData = data as string
           }
         } else if (type === 'url') {
-          imageData = data as string;  // For URLs, use the data directly
+          imageData = data as string // For URLs, use the data directly
         } else {
-          throw new Error('Invalid type specified');
+          throw new Error('Invalid type specified')
         }
 
-
-        const response = await saveImageToS3({
+        const response = (await saveImageToS3({
           agency_id: agencyId,
           agency_user_id,
           folder_name,
           images: [{ type, data: imageData }]
-        }) as unknown as UploadResponse
+        })) as unknown as UploadResponse
 
-        await Promise.all([fetchFolders(), fetchFolderAssets(folder_name)]);
-        return response;
+        await Promise.all([fetchFolders(), fetchFolderAssets(folder_name)])
+        return response
       } catch (error) {
-        console.error('Error saving image:', error);
-        throw error;
+        console.error('Error saving image:', error)
+        throw error
       }
     },
     [agencyId, fetchFolders, fetchFolderAssets]
-);
+  )
 
-   const listFolderObjects = async (
+  const listFolderObjects = async (
     agency_id: string,
     folder_name: string
   ): Promise<ListObjectsResponse | null> => {
@@ -402,8 +435,8 @@ export const useImageAssets = () => {
       return null
     }
   }
-  
-   const deleteFiles = async (
+
+  const deleteFiles = async (
     agency_id: string,
     folder_name: string,
     file_names: string[]
@@ -424,8 +457,8 @@ export const useImageAssets = () => {
       throw error
     }
   }
-  
-   const moveFiles = async (
+
+  const moveFiles = async (
     agency_id: string,
     source_folder: string,
     destination_folder: string,
@@ -443,12 +476,16 @@ export const useImageAssets = () => {
       throw error
     }
   }
-  
-   const renameFolder = async (
+
+  const renameFolder = async (
     agency_id: string,
     folder_name: string,
     new_name: string
-  ): Promise<{ message: string; old_path: string; new_path: string } | null> => {
+  ): Promise<{
+    message: string
+    old_path: string
+    new_path: string
+  } | null> => {
     try {
       const response = await clientApi.post('/image-generation/rename-object', {
         agency_id,
@@ -472,40 +509,43 @@ export const useImageAssets = () => {
       await clientApi.post('/image-generation/delete-folder', {
         agency_id,
         folder_name
-      });
+      })
     } catch (error) {
-      console.error('Error deleting folder:', error);
-      throw error;
+      console.error('Error deleting folder:', error)
+      throw error
     }
-  };
+  }
 
   const handleDeleteFolder = useCallback(
     async (folderName: string) => {
-      if (!agencyId) return false;
+      if (!agencyId) return false
       try {
-      await deleteFolder(agencyId, folderName);
-      await fetchFolders(); 
-              
-      const updatedFolders = await listAgencyFolders(agencyId) as FolderResponse;
-      if (updatedFolders?.folders?.length > 0) {
-        setSelectedFolderName(updatedFolders.folders[0].folder_name);
-      } else {
-        setSelectedFolderName(null);
-      }
-        return true;
+        await deleteFolder(agencyId, folderName)
+        await fetchFolders()
+
+        const updatedFolders = (await listAgencyFolders(
+          agencyId
+        )) as FolderResponse
+        if (updatedFolders?.folders?.length > 0) {
+          setSelectedFolderName(updatedFolders.folders[0].folder_name)
+        } else {
+          setSelectedFolderName(null)
+        }
+        return true
       } catch (error) {
-        console.error('Error deleting folder:', error);
-        return false;
+        console.error('Error deleting folder:', error)
+        return false
       }
     },
     [agencyId, fetchFolders, selectedFolderName]
-  );
+  )
 
-   const saveImageToS3 = async (
-    payload: SaveImagePayload
-  ): Promise<void> => {
+  const saveImageToS3 = async (payload: SaveImagePayload): Promise<void> => {
     try {
-      const response = await clientApi.post('/image-generation/save-image-to-s3', payload)
+      const response = await clientApi.post(
+        '/image-generation/save-image-to-s3',
+        payload
+      )
       return response.data
     } catch (error) {
       console.error('Error saving image to S3:', error)
