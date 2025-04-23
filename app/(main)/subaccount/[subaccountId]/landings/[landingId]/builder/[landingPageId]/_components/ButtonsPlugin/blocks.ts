@@ -13,9 +13,17 @@ export default function loadBlocks(
   const privateCls = [
     `.${stylePrefix}link-button`,
     `.${stylePrefix}image-button`,
+    `.${stylePrefix}modal-button`,
     `.${stylePrefix}button-icon`,
     `.${stylePrefix}block`,
-    '.template-image'
+    '.template-image',
+    '.modal-wrapper',
+    '.modal-content',
+    '.modal-content__header',
+    '.modal-content__title',
+    '.modal-content__close-button',
+    '.modal-open-button',
+    '.modal-container'
   ]
 
   // Set all plugin selectors as private
@@ -286,6 +294,212 @@ export default function loadBlocks(
     }
   })
 
+  // Register Modal Button Component with editable content
+  domc.addType('modal-button', {
+    isComponent: el => {
+      return el.classList && el.classList.contains('modal-container')
+    },
+    model: {
+      defaults: {
+        tagName: 'div',
+        attributes: {
+          class: 'modal-container'
+        },
+        private: true,
+        'private-style': true,
+        style: {
+          display: 'inline-block',
+          position: 'relative'
+        },
+        components: [
+          {
+            tagName: 'button',
+            type: 'button',
+            attributes: {
+              class: 'modal-open-button',
+              type: 'button'
+            },
+            editable: true,
+            private: true,
+            'private-style': true,
+            style: {
+              display: 'inline-block',
+              padding: '0.375rem 0.75rem',
+              margin: '10px',
+              'font-size': '1rem',
+              'font-weight': '400',
+              'line-height': '1.5',
+              'text-align': 'center',
+              'vertical-align': 'middle',
+              cursor: 'pointer',
+              'user-select': 'none',
+              border: '1px solid transparent',
+              'border-radius': '0.375rem',
+              color: '#fff',
+              'background-color': '#dc3545', // Bootstrap danger color
+              'border-color': '#dc3545',
+              transition:
+                'color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out'
+            },
+            components: {
+              type: 'text',
+              content: 'Open Modal',
+              draggable: false,
+              removable: false,
+              highlightable: true,
+              editable: true,
+              attributes: {
+                'data-gjs-type': 'text'
+              }
+            }
+          },
+          {
+            tagName: 'div',
+            attributes: {
+              class: 'modal-wrapper'
+            },
+            style: {
+              display: 'none',
+              position: 'fixed',
+              'z-index': '1000',
+              'padding-top': '100px',
+              left: '0',
+              top: '0',
+              width: '100%',
+              height: '100%',
+              overflow: 'auto',
+              'background-color': 'rgba(0,0,0,0.4)'
+            },
+            components: [
+              {
+                tagName: 'div',
+                attributes: {
+                  class: 'modal-content'
+                },
+                style: {
+                  'background-color': '#fefefe',
+                  margin: 'auto',
+                  padding: '0',
+                  border: '1px solid #ddd',
+                  width: '80%',
+                  'max-width': '800px',
+                  'box-shadow': '0 4px 8px rgba(0,0,0,0.1)',
+                  position: 'relative'
+                },
+                droppable: true,
+                components: [
+                  {
+                    tagName: 'div',
+                    attributes: {
+                      class: 'modal-content__header'
+                    },
+                    style: {
+                      display: 'flex',
+                      'justify-content': 'space-between',
+                      'align-items': 'center',
+                      padding: '20px',
+                      'border-bottom': '1px dotted #ccc'
+                    },
+                    components: [
+                      {
+                        tagName: 'h3',
+                        type: 'text',
+                        content: 'Modal Title',
+                        attributes: {
+                          class: 'modal-content__title'
+                        },
+                        style: {
+                          width: '100%',
+                          margin: '0',
+                          padding: '0',
+                          'font-size': '18px',
+                          'font-weight': 'bold'
+                        },
+                        editable: true,
+                        droppable: false
+                      },
+                      {
+                        tagName: 'button',
+                        type: 'button',
+                        content: '×',
+                        attributes: {
+                          class: 'modal-content__close-button',
+                          type: 'button'
+                        },
+                        style: {
+                          color: '#aaa',
+                          'font-size': '24px',
+                          'font-weight': 'bold',
+                          border: 'none',
+                          'background-color': 'transparent',
+                          cursor: 'pointer',
+                          padding: '0',
+                          'line-height': '1'
+                        },
+                        droppable: false,
+                        editable: false
+                      }
+                    ]
+                  },
+                  {
+                    tagName: 'div',
+                    attributes: {
+                      class: 'modal-content__body'
+                    },
+                    style: {
+                      padding: '20px',
+                      'border-top': '1px dotted #ccc'
+                    },
+                    droppable: true,
+                    components: [
+                      {
+                        type: 'text',
+                        content: 'Some text in the Modal...',
+                        editable: true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        script: function() {
+          const button = this.querySelector('.modal-open-button');
+          const modalWrapper = this.querySelector('.modal-wrapper');
+          const closeButton = this.querySelector('.modal-content__close-button');
+          
+          if (button && modalWrapper && closeButton) {
+            // Ensure button text is correct
+            if (button.textContent !== 'Open Modal') {
+              button.textContent = 'Open Modal';
+            }
+            
+            // Ensure close button shows × character
+            if (closeButton.textContent !== '×') {
+              closeButton.textContent = '×';
+            }
+            
+            button.addEventListener('click', function() {
+              modalWrapper.style.display = 'block';
+            });
+            
+            closeButton.addEventListener('click', function() {
+              modalWrapper.style.display = 'none';
+            });
+            
+            // Close when clicking outside of modal content
+            modalWrapper.addEventListener('click', function(e: MouseEvent) {
+              if (e.target === modalWrapper) {
+                modalWrapper.style.display = 'none';
+              }
+            });
+          }
+        }
+      }
+    }
+  });
+
   // Common block properties
   const commonBlockProps = {
     category,
@@ -319,6 +533,27 @@ export default function loadBlocks(
     media: `<svg viewBox="0 0 24 24">
       <path fill="currentColor" d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/>
       <path fill="currentColor" d="M12 7c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 3c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/>
+    </svg>`
+  })
+
+  // Modal Button Block
+  bm.add('modal-button', {
+    ...commonBlockProps,
+    label: opts.labelModalButton || 'Modal Button',
+    content: {
+      type: 'modal-button',
+      attributes: {
+        class: 'modal-container',
+        'data-gjs-type': 'modal-button',
+        'data-is-section': 'true',
+        'data-section-name': 'Modal Section',
+        'data-section-description': 'A button that opens a customizable modal',
+        'data-section-type': 'modal',
+        'data-block-id': 'modal-button'
+      }
+    },
+    media: `<svg viewBox="0 0 24 24">
+      <path fill="currentColor" d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M19 19H5V5H19V19M17 8H7V6H17V8M14 17H7V15H14V17M17 12H7V10H17V12Z" />
     </svg>`
   })
 }
