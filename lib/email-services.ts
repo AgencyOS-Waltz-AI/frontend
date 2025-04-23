@@ -156,6 +156,7 @@ export const getEmailCredits = async (): Promise<EmailCredits | null> => {
       'get'
     )
 
+    console.log('Get email credits response:', response)
     return response
   } catch (error) {
     console.error('Error fetching email credits:', error)
@@ -241,7 +242,6 @@ export const getSenderEmails = async (): Promise<SenderEmail[]> => {
       'get'
     )
     
-    console.log('Get sender emails response:', response)
     return response || []
   } catch (error) {
     console.error('Error fetching sender emails:', error)

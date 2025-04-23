@@ -12,13 +12,15 @@ interface ModalDeleteEmailProps {
   initialValue: string
   emailId: string
   onSuccess?: () => void
+  fetchEmailCredits: () => void
 }
 
 export default function ModalDeleteEmail({
   onClose,
   initialValue,
   emailId,
-  onSuccess
+  onSuccess,
+  fetchEmailCredits
 }: ModalDeleteEmailProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { toast } = useToast()
@@ -36,6 +38,8 @@ export default function ModalDeleteEmail({
         })
         return
       }
+
+      fetchEmailCredits()
 
       toast({
         title: 'Success',

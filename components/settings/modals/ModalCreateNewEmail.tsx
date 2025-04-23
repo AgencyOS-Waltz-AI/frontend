@@ -13,13 +13,15 @@ interface ModalCreateEmailProps {
   initialValue: string
   onSuccess?: () => void
   subdomain: string
+  fetchEmailCredits: () => void
 }
 
 export default function ModalCreateEmail({
   onClose,
   initialValue,
   onSuccess,
-  subdomain
+  subdomain,
+  fetchEmailCredits
 }: ModalCreateEmailProps) {
   const [prefix, setPrefix] = useState<string>(initialValue)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -65,6 +67,7 @@ export default function ModalCreateEmail({
       const response = await createSenderEmail(prefix)
 
       if (response && response.success) {
+        fetchEmailCredits()
         toast({
           title: 'Success',
           description: 'Email created successfully',
