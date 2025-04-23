@@ -2,47 +2,62 @@
 
 import React from 'react'
 import Modal from '@/components/shared/Modal'
-import Button from '@/components/ui/Button'
-import { formatFileSize } from '@/utils/formDataConverter'
-
-interface ISelectedFile {
-    name: string
-    size: number
-}
-
+import DragAndImport from '@/components/shared/DragAndImport'
+import { downloadContactsCSVFromat } from '@/utils/csv'
+import { ContactsCSVFormat, ContactsCSVHeaders } from '@/utils/csv/csvFormats'
 interface ModalImportDataProps {
   onClose: () => void
-  onUpload: () => void
   isUploading: boolean
-  selectedFile: ISelectedFile
+  title: string
+  onReceiveFile: Function
 }
 
 const ModalImportData: React.FC<ModalImportDataProps> = ({
   onClose,
   isUploading,
-  onUpload,
-  selectedFile
+  title,
+  onReceiveFile: onReceiveFileHandle
 }) => {
+  const onReceiveFile = (file: File) => {
+    onReceiveFileHandle(file)
+  }
+
   return (
-    <Modal title='' onClose={!isUploading ? onClose : () => null}>
-      <div className='w-full max-w-[600px]'>
-        <h2 className='mb-4 text-center text-2xl font-semibold'>
-          File Imported
-        </h2>
-        <div className='mb-3 w-full justify-center text-center text-sm font-normal text-[#646363]'>
-          <p>File Name: {selectedFile.name}</p>
-          <p>Size: {formatFileSize(selectedFile.size)}</p>
-        </div>
-      </div>
-      <div className='mt-10 flex w-full max-w-[600px] justify-center gap-3'>
-        <Button
-          onClick={onUpload}
-          disabled={isUploading}
-          className='flex h-[40px] items-center justify-center gap-[8px] whitespace-nowrap rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'
-        >
-          {isUploading ? 'Uploading...' : 'Upload'}
-        </Button>
-      </div>
+    <Modal
+      className='text-[#363636]'
+      title={title}
+      onClose={!isUploading ? onClose : () => null}
+    >
+      {isUploading ? (
+        <p>Uploading...</p>
+      ) : (
+        <>
+          {' '}
+          <p className='text=[12px] leading-tight text-[#101928]'>
+            Make sure your file is properly formatted to help avoid errors and
+            speed up the import process.
+          </p>
+          <div className='my-8'>
+            <DragAndImport onReceiveFile={onReceiveFile} />
+          </div>
+          <div className='flex gap-2'>
+            <p className='text=[12px]'>Need help?</p>
+            <p
+              className='text=[12px] text-[#2E6CFF] underline'
+              onClick={() =>
+                downloadContactsCSVFromat(
+                  ContactsCSVHeaders,
+                  ContactsCSVFormat,
+                  'sample_contacts.csv'
+                )
+              }
+            >
+              Download a sample CSV file
+            </p>
+          </div>
+        </>
+      )}
+
     </Modal>
   )
 }
