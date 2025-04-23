@@ -3,13 +3,22 @@
 import React from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Row } from '@tanstack/react-table'
-import { Eye } from 'lucide-react'
+import { useState } from 'react'
+import ConfirmDeleteModal from '../../modals/ConfirmDeleteLead'
+import { Eye, MoreVertical, Trash2 } from 'lucide-react'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger
+} from '@/components/ui/popover'
 import { Lead, useLeads } from '@/hooks/business-logic-hooks/useLeads'
 import DataTable from '../table'
 import { useUserDetail } from '@/hooks/business-logic-hooks/useUserDetail'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/classMerge'
+import { useToast } from '@/hooks/use-toast'
+import { deleteLeads } from '@/lib/crm-services'
 
 interface UsersPageProps {
   className?: string
@@ -21,6 +30,9 @@ export default function UsersPage({
   tableClassName
 }: UsersPageProps) {
   const { crmState, crmDispatch } = useCRM()
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false)
+  const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null)
+  const { toast } = useToast()
   const navigate = useRouter()
   const {
     leads,
@@ -31,7 +43,8 @@ export default function UsersPage({
     totalPages,
     setSortOrder,
     sortOrder,
-    isLoading
+    isLoading,
+    fetchLeads
   } = useLeads()
 
   const {
@@ -52,6 +65,35 @@ export default function UsersPage({
     toggleColumnVisibility
   } = useUserDetail(leads)
 
+  const handleDeleteLead = async (leadId: string) => {
+    try {
+      const response = await deleteLeads([leadId])
+
+      if (response && response.status === 'success') {
+        toast({
+          title: 'Success',
+          description: 'Contact deleted successfully',
+          duration: 3000,
+          className: 'border-green-500'
+        })
+
+        fetchLeads()
+      } else {
+        throw new Error(response?.error || 'Failed to delete contact')
+      }
+    } catch (error) {
+      console.error('Error deleting lead:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to delete contact',
+        duration: 3000,
+        className: 'border-red-500'
+      })
+    } finally {
+      setDeleteModalOpen(false)
+      setSelectedLeadId(null)
+    }
+  }
   const columns = [
     {
       id: 'select',
@@ -104,7 +146,8 @@ export default function UsersPage({
       header: 'Source',
       enableSorting: true,
       cell: ({ row }: { row: Row<Lead> }) => (
-        <div className='text-[#2E6CFF]'>{row?.original?.tagAndLeads?.[0]?.lpSource || '-'}
+        <div className='text-[#2E6CFF]'>
+          {row?.original?.tagAndLeads?.[0]?.lpSource || '-'}
         </div>
       )
     },
@@ -134,25 +177,54 @@ export default function UsersPage({
         </div>
       )
     },
+
     {
       accessorKey: 'actions',
       header: '',
-      cell: ({ row }: { row: Row<Lead> }) => (
-        <div
-          onClick={() => {
-            navigate.push(`/crm/leads/${row.original.leadsId}`)
-            crmDispatch({
-              type: 'CONTACT_PROFILE_DETAIL_SCREEN_DATA',
-              payload: {
-                isContatProfileDetail: row.original
-              }
-            })
-          }}
-          className='cursor-pointer text-gray-400'
-        >
-          <Eye />
-        </div>
-      ),
+      cell: ({ row }: { row: Row<Lead> }) => {
+        return (
+          <Popover>
+            <PopoverTrigger asChild>
+              <div className='cursor-pointer text-gray-400'>
+                <MoreVertical className='h-5 w-5 cursor-pointer' />
+              </div>
+            </PopoverTrigger>
+            <PopoverContent
+              className='w-[160px] rounded-[4px] p-0'
+              align='end'
+              sideOffset={5}
+            >
+              <div className='py-2'>
+                <div
+                  onClick={() => {
+                    navigate.push(`/crm/leads/${row.original.leadsId}`)
+                    crmDispatch({
+                      type: 'CONTACT_PROFILE_DETAIL_SCREEN_DATA',
+                      payload: {
+                        isContatProfileDetail: row.original
+                      }
+                    })
+                  }}
+                  className='flex cursor-pointer items-center px-4 py-2 text-sm hover:bg-gray-50'
+                >
+                  <Eye className='mr-2 h-5 w-5 text-[#6B7280]' />
+                  <span className='text-[#6B7280]'>Preview</span>
+                </div>
+                <div
+                  className='flex cursor-pointer items-center px-4 py-2 text-sm hover:bg-gray-50'
+                  onClick={() => {
+                    setSelectedLeadId(row.original.leadsId)
+                    setDeleteModalOpen(true)
+                  }}
+                >
+                  <Trash2 className='mr-2 h-5 w-5 text-[#6B7280]' />
+                  <span className='text-[#6B7280]'>Delete</span>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
+        )
+      },
       enableSorting: false
     }
   ]
@@ -210,37 +282,44 @@ export default function UsersPage({
   }
 
   return (
-    <div className={cn('mt-10', className)}>
-      <DataTable
-        columns={columns}
-        visibleColumns={visibleColumns}
-        filteredData={filteredData ?? []}
-        title='Contacts'
-        handleSelectAll={handleSelectAll}
-        removeKeyword={removeKeyword}
-        handleKeywordSelect={handleKeywordSelect}
-        handleEmailToggle={handleEmailToggle}
-        toggleColumnVisibility={toggleColumnVisibility}
-        filteredEmails={filteredEmails}
-        setIsPopoverOpen={setIsPopoverOpen}
-        isPopoverOpen={isPopoverOpen}
-        selectedEmails={selectedEmails}
-        selectedKeywords={selectedKeywords}
-        selectedData={selectedUsers}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        hiddenColumns={hiddenColumns}
-        pagination={{
-          currentPage,
-          setCurrentPage,
-          totalPages,
-          pageSize,
-          setPageSize
-        }}
-        sorting={sortOrder}
-        setSorting={setSortOrder}
-        className={tableClassName}
+    <>
+      <div className={cn('mt-10', className)}>
+        <DataTable
+          columns={columns}
+          visibleColumns={visibleColumns}
+          filteredData={filteredData ?? []}
+          title='Contacts'
+          handleSelectAll={handleSelectAll}
+          removeKeyword={removeKeyword}
+          handleKeywordSelect={handleKeywordSelect}
+          handleEmailToggle={handleEmailToggle}
+          toggleColumnVisibility={toggleColumnVisibility}
+          filteredEmails={filteredEmails}
+          setIsPopoverOpen={setIsPopoverOpen}
+          isPopoverOpen={isPopoverOpen}
+          selectedEmails={selectedEmails}
+          selectedKeywords={selectedKeywords}
+          selectedData={selectedUsers}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          hiddenColumns={hiddenColumns}
+          pagination={{
+            currentPage,
+            setCurrentPage,
+            totalPages,
+            pageSize,
+            setPageSize
+          }}
+          sorting={sortOrder}
+          setSorting={setSortOrder}
+          className={tableClassName}
+        />
+      </div>
+      <ConfirmDeleteModal
+        isOpen={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        onConfirm={() => selectedLeadId && handleDeleteLead(selectedLeadId)}
       />
-    </div>
+    </>
   )
 }
