@@ -16,9 +16,10 @@ const SubdomainAssignment = ({
   emailCredits,
   status,
   subDomain,
-  fetchEmailCredits 
+  fetchEmailCredits
 }: {
   loadingSubDomains: boolean
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   emailCredits: any
   status: string
   subDomain: string
