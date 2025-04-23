@@ -340,6 +340,7 @@ export default function CRMPage() {
           handleSubmit={handleCompaignType}
         />
       } */}
+      
       {crmState.isCompaignCreateModal && (
         <ModalCreateEmailCampaign
           onClose={() =>
