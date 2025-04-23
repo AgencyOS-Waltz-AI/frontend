@@ -207,27 +207,27 @@ export const useImageAssets = () => {
     [agencyId, fetchFolders, fetchFolderAssets]
   )
 
-  const convertHeifToPng = async (file: File): Promise<File> => {
-    try {
-      // Need to dynamically import the heic2any library
-      const heic2any = (await import('heic2any')).default
+  // const convertHeifToPng = async (file: File): Promise<File> => {
+  //   try {
+  //     // Need to dynamically import the heic2any library
+  //     const heic2any = (await import('heic2any')).default
 
-      // Convert HEIF to Blob
-      const pngBlob = (await heic2any({
-        blob: file,
-        toType: 'image/png',
-        quality: 0.8
-      })) as Blob
+  //     // Convert HEIF to Blob
+  //     const pngBlob = (await heic2any({
+  //       blob: file,
+  //       toType: 'image/png',
+  //       quality: 0.8
+  //     })) as Blob
 
-      const newFileName = file.name.replace(/\.(heif|heic)$/i, '.png')
-      return new File([pngBlob], newFileName, { type: 'image/png' })
-    } catch (error) {
-      console.error('Error converting HEIF to PNG:', error)
-      throw new Error(
-        'Failed to convert HEIF image. Please upload a different format.'
-      )
-    }
-  }
+  //     const newFileName = file.name.replace(/\.(heif|heic)$/i, '.png')
+  //     return new File([pngBlob], newFileName, { type: 'image/png' })
+  //   } catch (error) {
+  //     console.error('Error converting HEIF to PNG:', error)
+  //     throw new Error(
+  //       'Failed to convert HEIF image. Please upload a different format.'
+  //     )
+  //   }
+  // }
 
   const handleUploadImage = useCallback(
     async (
@@ -242,14 +242,14 @@ export const useImageAssets = () => {
         let base64: string
         // Check if input is File or base64 string
         if (fileOrBase64 instanceof File) {
-          const isHeif = /\.(heif|heic)$/i.test(fileOrBase64.name)
+          // const isHeif = /\.(heif|heic)$/i.test(fileOrBase64.name)
 
-          if (isHeif) {
-            const pngFile = await convertHeifToPng(fileOrBase64)
-            base64 = await fileToBase64(pngFile)
-          } else {
-            base64 = await fileToBase64(fileOrBase64)
-          }
+          // if (isHeif) {
+          //   const pngFile = await convertHeifToPng(fileOrBase64)
+          //   base64 = await fileToBase64(pngFile)
+          // } else {
+          // }
+          base64 = await fileToBase64(fileOrBase64)
         } else {
           // base64 = fileOrBase64;
           base64 = fileOrBase64.includes('data:image')

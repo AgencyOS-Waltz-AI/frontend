@@ -53,7 +53,8 @@ const Analytics = () => {
     isFetchingLandingPages,
     totalLandings
   } = useFetchAnalytics()
-  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
+  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } =
+    useCreateLandingPage()
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
@@ -98,7 +99,7 @@ const Analytics = () => {
           <MainLoader />
         </div>
       ) : (
-        <div className='grid grid-cols-2 gap-4 mt-4'>
+        <div className='mt-4 grid grid-cols-2 gap-4'>
           <DropOffAnalysisPercentage
             analyticsType='dropOffPercentage'
             data={dropOffPercentage.data}

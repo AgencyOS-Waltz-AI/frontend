@@ -48,7 +48,6 @@ const AnalyticsHeaderInternal = ({
   analyticsType,
   hideFilters = false,
   heading,
-  landingPages,
   selectedLandingPageId,
   handleSelectedlandingPageIdChange,
   isFetching,
@@ -61,9 +60,7 @@ const AnalyticsHeaderInternal = ({
   onExportCsv,
   showExportButton,
   locationData,
-  fetchMoreLandings,
-  isFetchingLandingPages,
-  totalLandings
+  isFetchingLandingPages
 }: IAnalyticsHeaderInternal) => {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
@@ -93,10 +90,10 @@ const AnalyticsHeaderInternal = ({
   }
   return (
     <div>
-      <div className='pb-5 flex items-center justify-between border-b'>
+      <div className='flex items-center justify-between border-b pb-5'>
         <div>
           <Title tag='h2' text={heading} className='text-2xl leading-[56px]' />
-          {heading === "Analytics" && (
+          {heading === 'Analytics' && (
             <p className='mt-1 text-sm text-ui-plainGrey'>
               Track performance and uncover key insights easily.
             </p>
@@ -117,19 +114,20 @@ const AnalyticsHeaderInternal = ({
           )}
         </div>
       </div>
-      <div className='item-center flex gap-4 mt-4' style={{ alignItems: 'center' }}>
+      <div
+        className='item-center mt-4 flex gap-4'
+        style={{ alignItems: 'center' }}
+      >
         <AnalyticsFIlters
           heading={heading}
-          fetchMoreLandings={fetchMoreLandings}
           analyticsType={analyticsType}
           hideFilters={hideFilters}
           handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
           isFetching={isFetching}
-          landingPages={landingPages}
           selectedLandingPageId={selectedLandingPageId}
           showSubPageDropdown={showSubPageDropdown}
-          isFetchingLandingPages={isFetchingLandingPages}
-          totalLandings={totalLandings}
+          isSubpagesLoading={false}
+          isLandingPagesLoading={!!isFetchingLandingPages}
         />
         {showFilterButton && (
           <>
