@@ -35,7 +35,7 @@ export const simpleTemplate = {
 
       
       <div class="hidden md:flex lg:flex items-center gap-4 ">
-      <div data-gjs-type="theme-toggle-bussines" class="flex items-center gap-2 bg-orange-50 p-1 rounded-full cursor-pointer" role="switch" aria-label="Toggle theme" tabindex="0">
+      <div data-gjs-type="theme-toggle-business" class="flex items-center gap-2 bg-orange-50 p-1 rounded-full cursor-pointer" role="switch" aria-label="Toggle theme" tabindex="0">
   <!-- Sun Icon -->
   <div class="p-2 rounded-full bg-white" role="presentation">
     <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
