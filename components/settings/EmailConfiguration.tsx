@@ -89,7 +89,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
   return (
     <div className='flex flex-col gap-6'>
       {/* Only show the limit exhausted warning when quota is actually reached */}
-      {isQuotaExhausted && (
+      {emailCredits &&isQuotaExhausted && (
         <LimitExhausted
           title='Emails sending limit reached'
           description='You have used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit.'

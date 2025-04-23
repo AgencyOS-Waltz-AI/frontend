@@ -71,7 +71,7 @@ const SubdomainAssignment = ({
     fetchEmails()
   }
 
-  const emailLimitReached = emailCredits.senderRemaining <= 0
+  const emailLimitReached = emailCredits?.senderRemaining <= 0
 
   return (
     <div className='w-full rounded-lg border border-gray-200 p-6'>
