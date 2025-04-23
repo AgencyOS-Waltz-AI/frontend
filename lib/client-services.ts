@@ -205,7 +205,8 @@ export const getDropOffPercentage = async (
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getDropOffOverTime = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  payload: any
+  payload: any,
+  signal?: AbortSignal
 ): Promise<DropOffAnalysisResponse | null> =>
   makeApiRequest('/drop-off-analysis/drop-off-over-time', {
     site_id: payload.site_id || -1,
@@ -214,29 +215,33 @@ export const getDropOffOverTime = async (
     ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
     ...(payload.kpi && { kpi: payload.kpi })
   },
+  signal
 )
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getDropOffAnalysisByTrafficType = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  payload: any
+  payload: any,
+  signal?: AbortSignal
+
 ): Promise<ResponseDropOffByTrafficType | null> =>
   makeApiRequest('/drop-off-analysis/drop-off-by-traffic-type', {
     site_id: payload.site_id || -1,
     period: payload.period || 'last month',
     device_type: payload.device_type || 'desktop'
-  })
+  }, signal)
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getDropOffAnalysisByVisitorType = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  payload: any
+  payload: any,
+  signal?: AbortSignal
 ): Promise<ResponseDropOffByVisitorType | null> =>
   makeApiRequest('/drop-off-analysis/drop-off-by-visitor-type', {
     site_id: payload.site_id || -1,
     period: payload.period || 'last 7 days',
     device_type: payload.device_type || 'desktop'
-  })
+  }, signal)
 
 export const getUserBehaviourScrollDepth = async ({
   site_id = -1,
@@ -270,7 +275,7 @@ export const getUserBehaviourHoverEngagement = async ({
   user_segment = 'new',
   traffic_source = ''
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-}: any): Promise<ResponseUserBehaviourHoverEngagement | null> => {
+}: any, signal?: AbortSignal): Promise<ResponseUserBehaviourHoverEngagement | null> => {
   const payload = {
     site_id,
     period,
@@ -282,7 +287,8 @@ export const getUserBehaviourHoverEngagement = async ({
   }
   return makeApiRequest(
     '/user-behaviours-analysis/hover-engagement-data',
-    payload
+    payload,
+    signal
   )
 }
 

@@ -376,7 +376,7 @@ export interface DropOffByTrafficTypeFilter {
 
 export const dropOffByTrafficTypeInitialState: DropOffByTrafficTypeFilter = {
   site_id: 267,
-  period: 'last month',
+  period: 'last 7 days',
   device_type: 'desktop'
 }
 
