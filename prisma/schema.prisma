@@ -738,6 +738,7 @@ model SenderEmail {
   email          String   @unique
   prefix         String
   domain         String
+  disabled       Boolean  @default(false)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   agencyId       String
