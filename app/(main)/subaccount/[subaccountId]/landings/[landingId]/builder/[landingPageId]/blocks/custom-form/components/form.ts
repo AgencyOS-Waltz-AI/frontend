@@ -181,7 +181,8 @@ export function registerFormComponent(
                   formData.forEach((value, key) => {
                     jsonData[key] = value
                   })
-                  const savedTags = formContainer.getAttribute('data-tags') || '[]'
+                  const savedTags =
+                    formContainer.getAttribute('data-tags') || '[]'
                   const parsedTags = JSON.parse(savedTags)
 
                   // console.log('Form jsonData:', jsonData)
@@ -325,21 +326,9 @@ export function registerFormComponent(
       const container = document.createElement('div')
       container.className = 'tag-container'
 
-      // Create select element for adding new tags
-      const el = document.createElement('select')
-      el.className = 'gjs-field'
-      el.style.webkitAppearance = 'menulist'
-      el.style.appearance = 'menulist'
+      const selectedTagsRef: { current: TagObject[] } = { current: [] }
 
-      // Add placeholder option
-      const placeholderOption = document.createElement('option')
-      placeholderOption.value = ''
-      placeholderOption.disabled = true
-      placeholderOption.selected = true
-      placeholderOption.textContent = 'Select a tag'
-      el.appendChild(placeholderOption)
-
-      // Create div to display selected tags
+      // Selected tags display
       const selectedTagsDiv = document.createElement('div')
       selectedTagsDiv.className = 'selected-tags-container'
       selectedTagsDiv.style.display = 'flex'
@@ -347,7 +336,6 @@ export function registerFormComponent(
       selectedTagsDiv.style.gap = '4px'
       selectedTagsDiv.style.marginBottom = '8px'
 
-      // Function to render selected tags
       const renderSelectedTags = () => {
         selectedTagsDiv.innerHTML = ''
         selectedTagsRef.current.forEach(tag => {
@@ -361,7 +349,7 @@ export function registerFormComponent(
           tagEl.style.gap = '4px'
 
           const tagText = document.createElement('span')
-          tagText.textContent = tag.tagName // Use tagName for display
+          tagText.textContent = tag.tagName
           tagText.style.color = 'white'
 
           const deleteBtn = document.createElement('span')
@@ -375,8 +363,6 @@ export function registerFormComponent(
               t => t.emailCampaignTagId !== tag.emailCampaignTagId
             )
             selectedTagsRef.current = updatedTags
-            // Store as JSON string in attributes
-            selectedTagsRef.current = updatedTags
             component.addAttributes({
               'data-tags': JSON.stringify(updatedTags)
             })
@@ -389,73 +375,126 @@ export function registerFormComponent(
         })
       }
 
-      // Fetch and render tags
+      // Custom dropdown setup
+      const dropdownContainer = document.createElement('div')
+      dropdownContainer.className = 'custom-dropdown'
+      dropdownContainer.style.position = 'relative'
+      dropdownContainer.style.backgroundColor = '#1f2937'
+      dropdownContainer.style.color = '#fff'
+      dropdownContainer.style.padding = '8px'
+      dropdownContainer.style.borderRadius = '4px'
+      dropdownContainer.style.cursor = 'pointer'
+      dropdownContainer.style.userSelect = 'none'
+      dropdownContainer.style.border = '1px solid #374151'
+
+      const dropdownText = document.createElement('div')
+      dropdownText.className = 'dropdown-text'
+      dropdownText.style.color = '#9ca3af'
+      dropdownText.style.display = 'flex'
+      dropdownText.style.alignItems = 'center'
+      dropdownText.style.justifyContent = 'space-between'
+
+      const textSpan = document.createElement('span')
+      textSpan.textContent = 'Select a tag'
+
+      const arrow = document.createElement('span')
+      arrow.innerHTML = '&#9662;' // ▼
+      arrow.style.marginLeft = '8px'
+      arrow.style.fontSize = '12px'
+      arrow.style.color = '#9ca3af'
+
+      dropdownText.appendChild(textSpan)
+      dropdownText.appendChild(arrow)
+
+      const dropdownMenu = document.createElement('div')
+      dropdownMenu.className = 'dropdown-menu'
+      dropdownMenu.style.position = 'absolute'
+      dropdownMenu.style.top = '100%'
+      dropdownMenu.style.left = '0'
+      dropdownMenu.style.right = '0'
+      dropdownMenu.style.backgroundColor = '#1f2937'
+      dropdownMenu.style.border = '1px solid #374151'
+      dropdownMenu.style.zIndex = '999'
+      dropdownMenu.style.display = 'none'
+      dropdownMenu.style.maxHeight = '150px'
+      dropdownMenu.style.overflowY = 'auto'
+
+      dropdownContainer.addEventListener('click', e => {
+        e.stopPropagation()
+        dropdownMenu.style.display =
+          dropdownMenu.style.display === 'none' ? 'block' : 'none'
+      })
+
+      document.addEventListener('click', () => {
+        dropdownMenu.style.display = 'none'
+      })
+
+      // Fetch tags
       fetchTagsCallback()
         .then(tags => {
-          tags.forEach((tag: any) => {
-            const option = document.createElement('option')
-            option.value = tag.value
-            option.textContent = tag.label
-            el.appendChild(option)
+          tags.forEach((tag: { label: string; value: string }) => {
+            const item = document.createElement('div')
+            item.textContent = tag.label
+            item.style.padding = '8px'
+            item.style.cursor = 'pointer'
+            item.style.color = '#fff'
+            item.addEventListener('mouseover', () => {
+              item.style.backgroundColor = '#374151'
+            })
+            item.addEventListener('mouseout', () => {
+              item.style.backgroundColor = 'transparent'
+            })
+            item.addEventListener('click', () => {
+              const exists = selectedTagsRef.current.some(
+                t => t.emailCampaignTagId === tag.value
+              )
+              if (!exists) {
+                const newTag = {
+                  emailCampaignTagId: tag.value,
+                  tagName: tag.label
+                }
+                const updatedTags = [...selectedTagsRef.current, newTag]
+                selectedTagsRef.current = updatedTags
+                component.addAttributes({
+                  'data-tags': JSON.stringify(updatedTags)
+                })
+                renderSelectedTags()
+              }
+              dropdownMenu.style.display = 'none'
+            })
+            dropdownMenu.appendChild(item)
           })
         })
         .catch(err => {
           console.error('Error loading tags:', err)
-          el.innerHTML = `<option>Error loading tags</option>`
+          const errorItem = document.createElement('div')
+          errorItem.textContent = 'Error loading tags'
+          errorItem.style.color = 'red'
+          dropdownMenu.appendChild(errorItem)
         })
 
-      // Handle change event
-      el.addEventListener('change', () => {
-        const selectedOption = el.options[el.selectedIndex]
-        const selectedTagLabel = selectedOption.textContent
-        const selectedTagId = selectedOption.value
-
-        if (
-          selectedTagLabel &&
-          !selectedTagsRef.current.some(
-            tag => tag.emailCampaignTagId === selectedTagId
-          )
-        ) {
-          const newTag = {
-            emailCampaignTagId: selectedTagId,
-            tagName: selectedTagLabel
-          }
-
-          const updatedTags = [...selectedTagsRef.current, newTag]
-          selectedTagsRef.current = updatedTags
-          // Store as JSON string in attributes
-          component.addAttributes({
-            'data-tags': JSON.stringify(updatedTags)
-          })
-
-          renderSelectedTags()
-          el.value = '' // Reset select after adding
-        }
-      })
-
-      // Load from component attribute on init
+      // Load saved tags
       const savedTags = component.get('attributes')?.['data-tags'] || '[]'
       try {
-        // Try parsing as JSON first
         selectedTagsRef.current = JSON.parse(savedTags)
       } catch (e) {
-        // If JSON parsing fails, treat it as comma-separated string
         selectedTagsRef.current = savedTags
           .split(',')
           .map((tag: string) => tag.trim())
           .filter(Boolean)
           .map((tagName: string) => ({
-            emailCampaignTagId: tagName, // Use tagName as ID temporarily
+            emailCampaignTagId: tagName,
             tagName: tagName
           }))
       }
 
-      // Initial render of selected tags
       renderSelectedTags()
 
-      // Add elements to container
+      dropdownContainer.appendChild(dropdownText)
+      dropdownContainer.appendChild(dropdownMenu)
+
       container.appendChild(selectedTagsDiv)
-      container.appendChild(el)
+      container.appendChild(dropdownContainer)
 
       return container
     }
