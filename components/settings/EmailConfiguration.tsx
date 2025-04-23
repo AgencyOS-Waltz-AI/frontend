@@ -7,7 +7,10 @@ import LimitExhausted from './LimitExhausted'
 import SendGridAuthentification from './SendGridAuthentification'
 import SubdomainAssignment from './SubdomainAssignment'
 import { getEmailCredits, EmailCredits } from '@/lib/email-services'
-import { getAgencyUserForm, getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
+import {
+  getAgencyUserForm,
+  getAuthenticatedDomainsByAgencyId
+} from '@/lib/queries'
 
 interface EmailConfigurationProps {
   handleUpgradeClick: () => void
@@ -22,39 +25,40 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
   const [status, setStatus] = useState('Pending')
   const [subDomain, setSubDomain] = useState('')
+  const [loadingSubDomains, setLoadingSubDomains] = useState<boolean>(true)
 
+  const fetchEmailCredits = async () => {
+    if (isFeatureAvailable) {
+      setLoading(true)
+      try {
+        const credits = await getEmailCredits()
+        if (credits) {
+          setEmailCredits(credits)
+        }
+      } catch (error) {
+        console.error('Error fetching email credits:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+  }
 
   useEffect(() => {
     const getAuthDomain = async () => {
-
       const agency = await getAgencyUserForm()
-      const response = await getAuthenticatedDomainsByAgencyId(agency.agencyUser?.agencyId || '')
-      if (response.success){
-        setStatus(response?.data?.status || '');
-        setSubDomain(response?.data?.subdomain || '');
+      const response = await getAuthenticatedDomainsByAgencyId(
+        agency.agencyUser?.agencyId || ''
+      )
+      if (response.success) {
+        setStatus(response?.data?.status || '')
+        setSubDomain(response?.data?.subdomain || '')
       }
-
+      setLoadingSubDomains(false)
     }
     getAuthDomain()
   }, [])
 
   useEffect(() => {
-    const fetchEmailCredits = async () => {
-      if (isFeatureAvailable) {
-        setLoading(true)
-        try {
-          const credits = await getEmailCredits()
-          if (credits) {
-            setEmailCredits(credits)
-          }
-        } catch (error) {
-          console.error('Error fetching email credits:', error)
-        } finally {
-          setLoading(false)
-        }
-      }
-    }
-
     fetchEmailCredits()
   }, [isFeatureAvailable])
 
@@ -85,7 +89,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
   return (
     <div className='flex flex-col gap-6'>
       {/* Only show the limit exhausted warning when quota is actually reached */}
-      {isQuotaExhausted && (
+      {emailCredits &&isQuotaExhausted && (
         <LimitExhausted
           title='Emails sending limit reached'
           description='You have used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit.'
@@ -93,8 +97,17 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
       )}
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         <div className='col-span-1 space-y-4 md:col-span-2'>
-          <SubdomainAssignment status={status} subDomain={subDomain} />
-          <SendGridAuthentification status={status} />
+          <SubdomainAssignment
+            loadingSubDomains={loadingSubDomains}
+            emailCredits={emailCredits}
+            status={status}
+            subDomain={subDomain}
+            fetchEmailCredits={fetchEmailCredits}
+          />
+          <SendGridAuthentification
+            status={status}
+            loadingSubDomains={loadingSubDomains}
+          />
         </div>
         <EmailConfigurationUsage
           status={isQuotaExhausted ? 'Need More' : 'Normal'}
