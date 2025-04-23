@@ -7,7 +7,10 @@ import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
-  headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': true },
+  headers: {
+    'Content-Type': 'application/json',
+    'ngrok-skip-browser-warning': true
+  },
   timeout: 60000
 })
 
@@ -40,9 +43,7 @@ const showToast = (message: string, isSuccess: true | false) => {
   toast.style.borderRadius = '5px'
   toast.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.3)'
   toast.style.zIndex = '9999'
-  toast.style.backgroundColor = isSuccess
-    ? '#4CAF50'
-    : '#f44336' // Green for success, red for error
+  toast.style.backgroundColor = isSuccess ? '#4CAF50' : '#f44336' // Green for success, red for error
   toast.style.fontSize = '14px'
 
   // Append to body
@@ -65,8 +66,8 @@ const makeApiRequest = async (
   const config = {
     headers: {
       'Content-Type': 'application/json',
-      ...customHeaders,
-    },
+      ...customHeaders
+    }
   }
 
   try {
@@ -74,7 +75,7 @@ const makeApiRequest = async (
 
     switch (method) {
       case 'get':
-        response = await api.get(endpoint, {...config, params: payload }) // Queries go in params
+        response = await api.get(endpoint, { ...config, params: payload }) // Queries go in params
         break
       case 'post':
         response = await api.post(endpoint, payload, config)
@@ -83,7 +84,7 @@ const makeApiRequest = async (
         response = await api.put(endpoint, payload, config)
         break
       case 'delete':
-        response = await api.delete(endpoint, {...config, data: payload }) // DELETE may need `data`
+        response = await api.delete(endpoint, { ...config, data: payload }) // DELETE may need `data`
         break
       default:
         throw new Error(`Unsupported method: ${method}`)
@@ -93,8 +94,7 @@ const makeApiRequest = async (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error(`Error fetching data: ${error.message}`)
-    showToast(error?.response?.data?.detail || 
-      error.message, false)
+    showToast(error?.response?.data?.detail || error.message, false)
     return null
   }
 }
@@ -430,7 +430,9 @@ export const createLeadFormBulk = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<any | null> => {
   try {
-    return await makeApiRequest('/form/submit/bulk', formData, 'post', { 'Content-Type': "" })
+    return await makeApiRequest('/form/submit/bulk', formData, 'post', {
+      'Content-Type': ''
+    })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error(`Error submitting form: ${error.message}`)
@@ -637,6 +639,19 @@ export const getSingleLead = async (leadId: string): Promise<any | null> => {
     return null
   }
 }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const deleteLeads = async (leadIds: string[]): Promise<any> => {
+  try {
+    const payload = {
+      leads: leadIds.map(id => ({ lead_id: id }))
+    }
+
+    return await makeApiRequest('/form/lead/delete', payload, 'post')
+  } catch (error) {
+    console.error('Error deleting leads:', error)
+    throw error
+  }
+}
 interface GetPaginatedTagsParams {
   agency_user_id: string
   page: number
@@ -791,7 +806,7 @@ export const getSenderEmails = async () => {
     const agencyId = await currentUser?.agencyUserId?.agencyId
 
     if (!agencyId) {
-      throw new Error('Agency ID not found for the current user');
+      throw new Error('Agency ID not found for the current user')
     }
 
     const response = await makeApiRequest(
@@ -814,11 +829,7 @@ export const provisionDomain = async (data: {
   selector?: string
 }) => {
   try {
-    return await makeApiRequest(
-      '/provisioning/domains',
-      data,
-      'post'
-    )
+    return await makeApiRequest('/provisioning/domains', data, 'post')
   } catch (error) {
     console.error('Error provisioning domain:', error)
     throw error
@@ -834,11 +845,7 @@ export const getEmailCredits = async () => {
       throw new Error('Agency ID not found for the current user')
     }
 
-    return await makeApiRequest(
-      '/api/email-credits',
-      { agencyId },
-      'get'
-    )
+    return await makeApiRequest('/api/email-credits', { agencyId }, 'get')
   } catch (error) {
     console.error('Error fetching email credits:', error)
     throw error
