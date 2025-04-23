@@ -88,21 +88,21 @@ const EmailConfigurationUsage: React.FC<EmailConfigurationUsageProps> = () => {
               <div className='flex items-center justify-between border-b border-gray-100 pb-4'>
                 <div className='text-base text-gray-400'>Monthly Quota</div>
                 <div className='font-medium'>
-                  {emailCredits?.emailQuota || 'N/A'}
+                  {emailCredits?.emailQuota}
                 </div>
               </div>
 
               <div className='flex items-center justify-between border-b border-gray-100 pb-4'>
                 <div className='text-base text-gray-400'>Quota remaining</div>
                 <div className='font-medium'>
-                  {emailCredits.emailRemaining || 880}
+                  {emailCredits?.emailRemaining}
                 </div>
               </div>
 
               <div className='flex items-center justify-between pb-2'>
                 <div className='text-base text-gray-400'>Subdomain emails</div>
                 <div className='font-medium'>
-                  {emailCredits.senderUsed || 0}/{emailCredits.senderQuota || 5}
+                  {emailCredits?.senderUsed}/{emailCredits?.senderQuota}
                 </div>
               </div>
             </div>
