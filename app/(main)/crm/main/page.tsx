@@ -22,18 +22,13 @@ import { clearSelectedEmails } from '@/utils/utils'
 import moment from 'moment'
 import { getAgencyUser } from '../../agency/(auth)/actions'
 import ModalImportData from '@/components/crm/modals/ModalImportData'
-interface DataRow {
-  [key: string]: string | number | boolean | null // Adjust the value type based on your expected data structure
-}
 
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
   const { toast } = useToast()
   const { leads, agencyUserId, isLoading, fetchLeads } = useLeads()
+
   const [initialLoad, setInitialLoad] = React.useState(true)
-  const [importedContacts, setImportedContacts] = React.useState<
-    File | undefined
-  >(undefined)
   const [statsLoading, setStatsLoading] = React.useState(false)
   const [selectedFile, setSelectedFile] = React.useState({
     isUploading: false,
@@ -91,15 +86,6 @@ export default function CRMPage() {
   }
 
   useEffect(() => {
-    if (importedContacts) {
-      crmDispatch({
-        type: 'SET_IMPORT_DATA_MODAL',
-        payload: true
-      })
-    }
-  }, [JSON.stringify(importedContacts)])
-
-  useEffect(() => {
     onGetStats()
   }, [
     crmState?.datePicker.isApplyFilter,
@@ -146,7 +132,6 @@ export default function CRMPage() {
     const file = event.target.files?.[0]
     const input = event.target
     if (file) {
-      setImportedContacts(file)
       const validExtensions = /\.(csv|xlsx|xls)$/i // Regular expression for allowed file types
       if (!validExtensions.test(file.name)) {
         console.error(
@@ -174,15 +159,15 @@ export default function CRMPage() {
     }
   }
 
-  const onUploadHandle = async () => {
-    if (!importedContacts) return
+  const onUploadHandle = async (file: File) => {
+    if (!file) return
     try {
       setSelectedFile(prev => ({
         ...prev,
         isUploading: true
       }))
       const formData = new FormData()
-      formData.append('file', importedContacts)
+      formData.append('file', file)
       const response = await createLeadFormBulk(formData)
       setSelectedFile(prev => ({
         ...prev,
@@ -199,7 +184,6 @@ export default function CRMPage() {
           duration: 3000,
           className: 'border-green-500'
         })
-        setImportedContacts(undefined)
         fetchLeads()
         onGetStats()
       }
@@ -297,11 +281,10 @@ export default function CRMPage() {
                 type: 'SET_IMPORT_DATA_MODAL',
                 payload: false
               })
-              setImportedContacts(undefined)
             }}
             isUploading={selectedFile.isUploading}
-            onUpload={onUploadHandle}
-            selectedFile={selectedFile}
+            title='Import Contacts'
+            onReceiveFile={(file: File) => onUploadHandle(file)}
           />
         )}
       </div>
@@ -384,11 +367,10 @@ export default function CRMPage() {
               type: 'SET_IMPORT_DATA_MODAL',
               payload: false
             })
-            setImportedContacts(undefined)
           }}
           isUploading={selectedFile.isUploading}
-          onUpload={onUploadHandle}
-          selectedFile={selectedFile}
+          title='Import Contacts'
+          onReceiveFile={(file: File) => onUploadHandle(file)}
         />
       )}
     </div>
