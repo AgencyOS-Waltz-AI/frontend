@@ -2,7 +2,7 @@ import { CloudUpload } from 'lucide-react'
 import React from 'react'
 import { useDropzone } from 'react-dropzone'
 type Props = {
-  onReceiveFile: any
+  onReceiveFile: (file: File) => void;
 }
 
 const DragAndImport = ({ onReceiveFile }: Props) => {
