@@ -88,6 +88,8 @@ interface GrapesEditorProps {
   html: string
   setIsEditRequest: React.Dispatch<React.SetStateAction<boolean>>
   setContent: React.Dispatch<React.SetStateAction<string>>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  templateVariables: any
 }
 
 interface PageComponent {
@@ -147,6 +149,21 @@ declare global {
     copyToClipboard: (text: string) => void
   }
 }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function findComponentByEl(rootComp: any, el: any): Component | null {
+  if (rootComp.view?.el === el || rootComp.view?.el?.contains(el)) {
+    return rootComp;
+  }
+
+  const children = rootComp.get('components') || [];
+  for (let i = 0; i < children.length; i++) {
+    const found = findComponentByEl(children[i], el);
+    if (found) return found;
+  }
+
+  return null;
+}
+
 
 export default function GrapesEditor({
   // landingDomain,
@@ -160,11 +177,14 @@ export default function GrapesEditor({
   compaignEdit,
   html,
   setIsEditRequest,
-  setContent
+  setContent,
+  templateVariables
   // siteName
 }: GrapesEditorProps) {
+
   const editorRef = useRef<Editor | null>(null)
   const [isLoadingNewTheme, setisLoadingNewTheme] = useState(false)
+
 
   const { toast } = useToast()
   const { crmState } = useCRM()
@@ -191,6 +211,8 @@ export default function GrapesEditor({
   //   conversionGoal?: number
   //   tagName?: string | null // Update to allow null
   // }
+
+
 
   const router = useRouter()
   const { getUser } = useFetchUser()
@@ -513,92 +535,189 @@ export default function GrapesEditor({
             const files =
               (e as DragEvent).dataTransfer?.files ||
               ((e.target as HTMLInputElement)?.files as FileList)
-
             const optimizedImages = []
 
             for (let i = 0; i < files.length; i++) {
               const file = files[i]
-              const fileName = file.name.toLowerCase()
 
-              // 🧾 Handle SVGs separately
-              if (fileName.endsWith('.svg') || file.type === 'image/svg+xml') {
-                const reader = new FileReader()
-                reader.onload = () => {
-                  const svgContent = reader.result as string
-
-                  // 1️⃣ Insert SVG as inline component
-                  editor.addComponents({
-                    type: 'inline-svg',
-                    content: svgContent
-                  })
-
-                  // 2️⃣ Add the SVG as a base64 image asset (to appear in asset manager)
-                  editor.AssetManager.add([
-                    {
-                      src: `data:image/svg+xml;base64,${btoa(svgContent)}`,
-                      name: file.name,
-                      type: 'image'
-                    }
-                  ])
-                }
-                reader.readAsText(file)
+              // Only process images
+              if (!file.type.startsWith('image/')) {
                 continue
               }
 
-              // 📦 Optimize and add non-SVG images
-              if (file.type.startsWith('image/')) {
-                try {
-                  const optimizedImage = await optimizeImage(file)
+              try {
+                const optimizedImage = await optimizeImage(file)
 
-                  optimizedImages.push({
-                    src: optimizedImage.base64,
-                    name: file.name,
-                    type: 'image',
-                    height: 0,
-                    width: 0
-                  })
-                } catch (error) {
-                  console.error('Error optimizing image:', error)
-                }
+                optimizedImages.push({
+                  src: optimizedImage.base64,
+                  name: file.name,
+                  type: 'image',
+                  height: 0, // Will be set when loaded
+                  width: 0 // Will be set when loaded
+                })
+              } catch (error) {
+                console.error('Error optimizing image:', error)
               }
             }
 
-            // Add optimized non-SVG images to asset manager
-            if (optimizedImages.length) {
-              editor.AssetManager.add(optimizedImages)
-            }
+            // Add optimized images to asset manager
+            editor.AssetManager.add(optimizedImages)
           },
           // Optional: Add custom preview for assets
           embedAsBase64: true,
           dropzone: true,
           dropzoneContent: 'Drop images here or click to upload'
-        }
-        // Configure RTE
-        // richTextEditor: {
-        //   custom: true
-        // }
+        },
       })
+      console.log("templateVariables", templateVariables);
 
-      // const styleTag = document.createElement('style')
-      // styleTag.innerHTML = `
-      //   .gjs-pn-options {
-      //     right: 16% !important;
-      //   }
-      //   .gjs-pn-views {
-      //     width: 16% !important;
-      //   }
-      //   .gjs-pn-commands {
-      //     width: 84% !important;
-      //   }
-      //   .gjs-pn-views-container {
-      //   width: 16% !important;
-      //   display: block !important;
-      //   }
-      //   .gjs-cv-canvas {
-      //   width: calc(100% - 16%);
-      //   }
-      // `
-      // document.head.appendChild(styleTag)
+      editorRef.current.on('load', () => {
+        const frame = editor.Canvas.getFrameEl();
+        const doc = frame.contentDocument || frame?.contentWindow?.document;
+
+        // Create and style email dropdown
+        if (!doc) {
+          return;
+        }
+        const emailList = doc.createElement('div');
+        emailList.id = 'email-list';
+        Object.assign(emailList.style, {
+          display: 'none',
+          position: 'absolute',
+          background: '#fff',
+          border: '1px solid #ccc',
+          borderRadius: '6px',
+          padding: '10px',
+          maxHeight: '200px',
+          overflowY: 'auto',
+          zIndex: '10000',
+          boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+        });
+
+        doc.body.appendChild(emailList);
+
+        const renderEmailList = (targetEl: HTMLElement) => {
+          emailList.innerHTML = '';
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          templateVariables.forEach((email: any) => {
+            const item = doc.createElement('div');
+            item.textContent = email.name;
+            Object.assign(item.style, {
+              padding: '5px 10px',
+              cursor: 'pointer',
+            });
+            item.onmouseover = () => item.style.background = '#f0f0f0';
+            item.onmouseout = () => item.style.background = '#fff';
+
+            item.onclick = () => {
+              emailList.style.display = 'none';
+
+              let comp = editor.getSelected();
+              if (!comp) return;
+
+              const type = comp.get('type');
+              const el = comp.view?.el;
+
+              // If component is a <form>, try to find the focused element inside it
+              if (type === 'form' && el) {
+                console.log('Form element:', el);
+
+                const focused = el.querySelector('input:focus, textarea:focus, [contenteditable]:focus');
+                console.log('Focused element:', focused);
+
+                if (focused) {
+                  const wrapper = editor.getWrapper();
+                  const foundComp = findComponentByEl(wrapper, focused);
+                  if (foundComp) {
+                    comp = foundComp;
+                  } else {
+                    console.warn('Focused element not linked to a GrapesJS component');
+                    return;
+                  }
+                } else {
+                  console.warn('No focused input inside form to insert email');
+                  return;
+                }
+              }
+
+              if (!comp) return;
+
+              const attr = comp.getAttributes();
+              const elType = comp.get('type');
+              const domEl = comp.view?.el;
+              const placeholder = `@${email.name}`;
+              const highlightedPlaceholder = `<span class="dynamic-placeholder">${placeholder}</span>`;
+
+              if ('value' in attr || domEl instanceof HTMLInputElement || domEl instanceof HTMLTextAreaElement) {
+                const currentVal = attr.value || (domEl as HTMLInputElement | HTMLTextAreaElement).value || '';
+                const newVal = currentVal.replace(/@[^ ]*$/, placeholder);
+                comp.addAttributes({ value: newVal });
+                if (domEl) (domEl as HTMLInputElement).value = newVal;
+              } else if (domEl?.isContentEditable || typeof domEl?.innerHTML === 'string') {
+                const currentContent = domEl.innerHTML;
+                const newContent = currentContent.replace(/@[^ ]*$/, highlightedPlaceholder);
+                comp.components(newContent);
+              } else {
+                try {
+                  const html = comp.toHTML();
+                  const updated = html.replace(/@[^ ]*$/, highlightedPlaceholder);
+                  comp.components(updated);
+                } catch (e) {
+                  console.warn("Could not insert email in this component type.");
+                }
+              }
+            };
+
+
+            emailList.appendChild(item);
+          });
+
+          const rect = targetEl.getBoundingClientRect();
+          emailList.style.top = `${rect.bottom + window.scrollY}px`;
+          emailList.style.left = `${rect.left + window.scrollX}px`;
+          emailList.style.display = 'block';
+        };
+
+        const insertAtCursor = (el: HTMLElement, text: string) => {
+          const win = frame.contentWindow;
+          const sel = win?.getSelection();
+          const range = sel?.getRangeAt(0);
+          console.log('range', range);
+
+          if (range) {
+            range.deleteContents();
+            range.insertNode(doc.createTextNode(text));
+            range.collapse(false);
+            sel?.removeAllRanges();
+            sel?.addRange(range);
+          }
+        };
+
+        // Listen to keyup events inside canvas
+        doc.addEventListener('keyup', (e: KeyboardEvent) => {
+          const active = doc.activeElement as HTMLElement;
+
+          if (!active) return;
+
+          const isEditable =
+            active.isContentEditable ||
+            ['INPUT', 'TEXTAREA'].includes(active.tagName);
+
+          if (!isEditable) return;
+
+          // Check if @ was typed
+          if (e.key === '@') {
+            renderEmailList(active);
+          }
+        });
+
+        // Hide on outside click
+        doc.addEventListener('click', (e) => {
+          if (!emailList.contains(e.target as Node)) {
+            emailList.style.display = 'none';
+          }
+        });
+      });
 
       const form = editorRef.current.DomComponents.getType('form')
       const traits = form?.model.prototype.defaults.traits
@@ -768,7 +887,7 @@ export default function GrapesEditor({
                         if (response.ok) {
                           showToast(
                             form.getAttribute('message') ||
-                              'Data has been submitted',
+                            'Data has been submitted',
                             true
                           )
                         } else {
@@ -890,7 +1009,7 @@ export default function GrapesEditor({
         },
         model: {
           defaults: {
-            traits: []
+            traits: [],
             // attributes: { style: 'display: none;' }
           }
         }
@@ -943,10 +1062,10 @@ export default function GrapesEditor({
                     typeof trait === 'string'
                       ? trait
                       : {
-                          type: trait.type,
-                          name: trait.name,
-                          options: trait.options
-                        }
+                        type: trait.type,
+                        name: trait.name,
+                        options: trait.options
+                      }
                   )
                 }),
                 ...(defaults.tagName && { tag: defaults.tagName }),
@@ -977,6 +1096,10 @@ export default function GrapesEditor({
           let html = editor.getHtml()
           let css = editor.getCss()
 
+
+
+
+
           if (compaignEdit) {
             // const contentHtml = exportEmailHtml(html, css)
 
@@ -992,7 +1115,12 @@ export default function GrapesEditor({
                   css
                 },
                 contentHtml: {
-                  html: html && css ? exportEmailHtml(html, css) : {}
+                  html: (html && css)
+                    ?
+                    exportEmailHtml(
+                      html,
+                      css)
+                    : {}
                 }
               }
             })
@@ -1001,28 +1129,28 @@ export default function GrapesEditor({
           css = JSON.stringify(css)
           return templateFromScratch
             ? await createTemplate({
-                agencyUserId: currentUser?.agencyUserId?.id || '',
-                name: crmState.templateName || '',
-                variables: {},
-                content: {
-                  templateContent,
-                  html,
-                  css
-                },
-                type: 'SCRATCH'
-              })
+              agencyUserId: currentUser?.agencyUserId?.id || '',
+              name: crmState.templateName || '',
+              variables: {},
+              content: {
+                templateContent,
+                html,
+                css
+              },
+              type: 'SCRATCH'
+            })
             : await updateTemplate(templatesDetail.id, {
-                agencyUserId: currentUser.agencyUserId?.id || '',
-                name: templatesDetail.name || '',
-                subject: templatesDetail.subject || '',
-                variables: {},
-                content: {
-                  templateContent,
-                  html,
-                  css
-                },
-                type: 'SCRATCH'
-              })
+              agencyUserId: currentUser.agencyUserId?.id || '',
+              name: templatesDetail.name || '',
+              subject: templatesDetail.subject || '',
+              variables: {},
+              content: {
+                templateContent,
+                html,
+                css
+              },
+              type: 'SCRATCH'
+            })
         } catch (error) {
           console.error('Failed to serialize project data:', error)
           hideLoader()
@@ -1206,7 +1334,8 @@ export default function GrapesEditor({
                   router.push(
                     `/crm/email-campaigns/campaign-form/edit/${saveResult.id}`
                   )
-                } else {
+                }
+                else {
                   router.push(
                     `/crm/email-campaigns/campaign-form/${saveResult.id}`
                   )
@@ -1346,8 +1475,8 @@ export default function GrapesEditor({
                 // console.log('parent', parent)
                 return Boolean(
                   parent &&
-                    (parent.get('tagName') === 'wrapper' ||
-                      parent.get('tagName') === 'body')
+                  (parent.get('tagName') === 'wrapper' ||
+                    parent.get('tagName') === 'body')
                 )
               })
 
@@ -1529,8 +1658,8 @@ export default function GrapesEditor({
             const parent = comp.parent()
             return Boolean(
               parent &&
-                (parent.get('tagName') === 'wrapper' ||
-                  parent.get('tagName') === 'body')
+              (parent.get('tagName') === 'wrapper' ||
+                parent.get('tagName') === 'body')
             )
           })
 
@@ -2112,7 +2241,7 @@ export default function GrapesEditor({
               // Function to update the slide
               const updateSlide = () => {
                 if (swiperWrapper) {
-                  ;(swiperWrapper as HTMLElement).style.transform =
+                  ; (swiperWrapper as HTMLElement).style.transform =
                     `translateX(-${currentIndex * 100}%)`
                 }
                 updateDynamicText(currentIndex)
@@ -2165,29 +2294,6 @@ export default function GrapesEditor({
         }
       })
 
-      editor.DomComponents.addType('inline-svg', {
-        isComponent: el => {
-          if (el.tagName === 'svg') {
-            return { type: 'inline-svg' }
-          }
-        },
-        model: {
-          defaults: {
-            tagName: 'div',
-            droppable: false,
-            removable: false,
-            draggable: true,
-            name: 'Inline SVG',
-            attributes: { class: 'inline-svg-noremove' }
-          }
-        },
-        view: {
-          init() {
-            // You can add interactivity or listeners here if needed
-          }
-        }
-      })
-
       editor.DomComponents.addType('list-item', {
         extend: 'default',
         isComponent: el => el.classList?.contains('list-item'),
@@ -2213,38 +2319,12 @@ export default function GrapesEditor({
         }
       })
 
+      // Add event listener to prevent template image deletion
       editor.on('component:remove', component => {
-        const attrs = component.getAttributes() || {}
-        const classes = component.getClasses?.() || []
-
         if (
-          attrs.class?.includes('template-img-noremove') ||
-          classes.includes('inline-svg-noremove')
+          component.getAttributes()?.class?.includes('template-img-noremove')
         ) {
           return false
-        }
-      })
-
-      editor.on('asset:add', asset => {
-        const url = asset.get('src')
-
-        if (url.endsWith('.svg')) {
-          setTimeout(() => {
-            const selected = editor.getSelected()
-            if (selected?.is('image')) {
-              selected.remove()
-            }
-
-            // Fetch SVG file and insert it as inline component
-            fetch(url)
-              .then(res => res.text())
-              .then(svg => {
-                editor.addComponents({
-                  type: 'inline-svg',
-                  content: svg
-                })
-              })
-          }, 100)
         }
       })
     }
@@ -2307,13 +2387,16 @@ export default function GrapesEditor({
     }
   }, [templatesDetail, handleBackNavigation])
 
+
   useEffect(() => {
     if (editorRef.current) {
-      const isCanvasEmpty = editorRef.current.getComponents().length === 0
+      const isCanvasEmpty = editorRef.current.getComponents().length === 0;
 
       if (!isCanvasEmpty) {
-        const editorHtml = editorRef.current.getHtml()?.trim() || ''
-        const editorCss = editorRef.current.getCss()?.trim() || ''
+        const editorHtml = editorRef.current.getHtml()?.trim() || '';
+        const editorCss = editorRef.current.getCss()?.trim() || '';
+
+
 
         // console.log("HTML:", editorHtml);
         // console.log("CSS:", editorCss);
@@ -2324,22 +2407,24 @@ export default function GrapesEditor({
         ${editorCss}
       </style>
       ${editorHtml}
-    `
+    `;
 
         // console.log("Full HTML + CSS:", fullHtml);
 
         // Set combined content (you can replace this with your actual setter)
-        setContent(fullHtml)
+        setContent(fullHtml);
 
         // const responxe = exportEmailHtml(editorHtml, editorCss);
 
+
         // setContent(responxe);
-        setIsEditRequest(true)
+        setIsEditRequest(true);
       } else {
         // console.log("Canvas is empty, content not set.");
       }
     }
-  }, [editorRef.current])
+  }, [editorRef.current]);
+
 
   useEffect(() => {
     if (editorRef.current) {

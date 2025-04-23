@@ -3,7 +3,8 @@ import React, { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import {
   getSingleEmailCampaign,
-  getSingleEmailCampaignTemplates
+  getSingleEmailCampaignTemplates,
+  getTemplateVariables
 } from '@/lib/crm-services'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { useSearchParams } from 'next/navigation'
@@ -30,6 +31,10 @@ export default function BuilderPage({ params }: Props) {
 
   const [content, setContent] = useState('')
   const [isEditRequest, setIsEditRequest] = useState(false)
+  const [templateVariables, setTemplateVariables] = useState([]) // Optional if you want to use the response
+    const [isTemplateReady, setIsTemplateReady] = useState(false)
+  
+
 
 
   useEffect(() => {
@@ -39,7 +44,21 @@ export default function BuilderPage({ params }: Props) {
     } else {
       onGetTemplateDetail()
     }
+    fetchTemplateVariables()
   }, [])
+
+  const fetchTemplateVariables = async () => {
+    try {
+      const variables = await getTemplateVariables()
+    setTemplateVariables(variables)
+      console.log('Template Variables:', variables)
+      setIsTemplateReady(true)
+
+    } catch (error) {
+      console.error('Failed to fetch template variables', error)
+    }
+  }
+
   const onGetCampaignDetail = async () => {
     try {
       const response = await getSingleEmailCampaign({
@@ -63,16 +82,19 @@ export default function BuilderPage({ params }: Props) {
 
   return (
     <div className='h-screen w-full'>
+       {isTemplateReady && (
       <GrapesEditor
         html={content}
         setIsEditRequest={setIsEditRequest}
         setContent={setContent}
         // templatesDetail here is compaign detail
+        templateVariables={templateVariables}
         templatesDetail={templateDetail}
         templateFromScratch={false}
         isShowingCopilotSidebar={crmState.isShowingCopilotSidebar}
         compaignEdit={compaignEdit}
       />
+    )}
       <Chatbot
         config={{
           title: "Walter AI",

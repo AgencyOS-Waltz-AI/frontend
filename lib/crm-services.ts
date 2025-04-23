@@ -851,3 +851,16 @@ export const getEmailCredits = async () => {
     throw error
   }
 }
+
+export const getTemplateVariables = async () => {
+  try {
+    return await makeApiRequest(
+      '/campaign-and-template/template-variables',
+      {},
+      'get'
+    )
+  } catch (error) {
+    console.error('Error fetching template variables:', error)
+    throw error
+  }
+}
