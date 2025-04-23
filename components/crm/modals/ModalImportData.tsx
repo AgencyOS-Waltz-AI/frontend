@@ -9,7 +9,7 @@ interface ModalImportDataProps {
   onClose: () => void
   isUploading: boolean
   title: string
-  onReceiveFile: Function
+  onReceiveFile: (file: File) => void;
 }
 
 const ModalImportData: React.FC<ModalImportDataProps> = ({
