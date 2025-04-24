@@ -69,6 +69,7 @@ import AIEditPlugin from '@/lib/ai-edit-plugin'
 import { applyAllTooltips, createTooltip } from './utils/tooltips'
 import { formatTimeAgo } from '@/utils/formDataConverter'
 import { createClient } from '@/utils/supabase/client'
+import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 
 declare global {
   interface Window {
@@ -215,6 +216,7 @@ export default function GrapesEditor({
   const [changeCount, setChangeCount] = useState(0)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [editorInitialized, setEditorInitialized] = useState(false)
+  const agencyIdRef = useRef<string | null>(null);
 
   const { toast } = useToast()
   // Create a ref to store the URLs that can be accessed by event listeners
@@ -306,6 +308,23 @@ export default function GrapesEditor({
     }
     fetchUser()
   }, [])
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const userResponse = await getCurrentUser()  
+        const agencyId = userResponse.data?.Agency?.id
+        agencyIdRef.current = agencyId || null
+  
+        if (agencyIdRef.current && editorRef.current) {
+          customImagePlugin(editorRef.current, agencyIdRef.current)
+        }
+      } catch (error) {
+        console.error('Error fetching user:', error)
+      }
+    }
+    fetchUser()
+  }, [editorRef])
 
   useEffect(() => {
     const refreshSession = async () => {
@@ -1450,7 +1469,7 @@ export default function GrapesEditor({
               },
               fetchTags: transformedTags
             }),
-          editor => customImagePlugin(editor),
+          editor => customImagePlugin(editor,  agencyIdRef.current ?? undefined),
           editor => new StripeButtonPlugin(editor)
         ],
 
