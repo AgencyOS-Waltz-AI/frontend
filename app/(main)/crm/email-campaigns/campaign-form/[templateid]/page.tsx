@@ -144,7 +144,6 @@ export default function TemplatesOverview({ params }: any) {
   //   }
   // }
 
-
   // console.log(localStorage.getItem('massEmail'),"massEmail")
   const handleCompaign = async (formData: EmailCampaignData) => {
     try {
@@ -159,9 +158,9 @@ export default function TemplatesOverview({ params }: any) {
       }
 
       // Check if at least one email or tag is selected
-      const hasEmails = formData?.send_to_emails?.length > 0;
-      const hasTags = crmState?.campaignIncludedTags?.length > 0;
-      
+      const hasEmails = formData?.send_to_emails?.length > 0
+      const hasTags = crmState?.campaignIncludedTags?.length > 0
+
       if (!hasEmails && !hasTags) {
         toast({
           title: 'Error',
@@ -175,7 +174,8 @@ export default function TemplatesOverview({ params }: any) {
       const areListsIdentical =
         formData?.send_to_emails?.length > 0 &&
         formData?.dont_send_to_emails?.length > 0 &&
-        formData?.send_to_emails?.length === formData?.dont_send_to_emails?.length &&
+        formData?.send_to_emails?.length ===
+          formData?.dont_send_to_emails?.length &&
         formData?.send_to_emails?.every((email: string) =>
           formData?.dont_send_to_emails?.includes(email)
         )
@@ -282,7 +282,8 @@ export default function TemplatesOverview({ params }: any) {
   const ConfirmhandleCompaign = async () => {
     try {
       const response = await sendBulkEmails(formData)
-      if (response?.status_code === 202) {
+      console.log('response', response)
+      if (response?.campaign_id) {
         crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
         crmDispatch({ type: 'SET_SUCCESS_COMPAIGN_MODAL', payload: true })
         clearSelectedEmails()
@@ -302,7 +303,11 @@ export default function TemplatesOverview({ params }: any) {
       } else {
         toast({
           title: 'Error',
-          description: response?.message === 'No recipients found after processing target audience' ? 'No recipients remain after exclusions. Please modify your "Do Not Send" emails/tags list.' : 'Failed to start campaign',
+          description:
+            response?.message ===
+            'No recipients found after processing target audience'
+              ? 'No recipients remain after exclusions. Please modify your "Do Not Send" emails/tags list.'
+              : 'Failed to start campaign',
           duration: 5000,
           className: 'border-red-500'
         })
@@ -440,12 +445,13 @@ export default function TemplatesOverview({ params }: any) {
             crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
           }
           total={
-            localStorage.getItem('massEmail') === 'true' ? 'all' :
-            formData?.targetAudience?.emails
-            ?.filter(
-              (email) => !formData?.targetAudience?.exclude_emails?.includes(email)
-            )
-            ?.length || 0 }
+            localStorage.getItem('massEmail') === 'true'
+              ? 'all'
+              : formData?.targetAudience?.emails?.filter(
+                  email =>
+                    !formData?.targetAudience?.exclude_emails?.includes(email)
+                )?.length || 0
+          }
           handleSubmit={ConfirmhandleCompaign}
         />
       )}
