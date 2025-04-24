@@ -66,28 +66,27 @@ const AnalyticsFIlters = ({
 }: IAnalyticsFilters) => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { analytics } = analyticsState
-  // const isAnyAnalyticsLoading = useMemo(() => {
-  //   return (
-  //     analytics.clickStream.isFetching ||
-  //     analytics.speed_performance.isFetching ||
-  //     analytics.userBehaviourAnalysis.isFetching ||
-  //     analytics.userBehaviourAnalysisHoverEngagement.isFetching ||
-  //     analytics.userBehaviourAnalysisHeatmap.isFetching ||
-  //     analytics.userBehaviourAnalysisTimeOnPage.isFetching ||
-  //     analytics.userBehaviourAnalysisScrollDepth.isFetching ||
-  //     analytics.dropDownAnalysis.isFetching ||
-  //     analytics.reginalMap.isFetching ||
-  //     analytics.predictive_modeling.isFetching ||
-  //     analytics.dropOffByTrafficType.isFetching ||
-  //     analytics.dropOffByVisitorType.isFetching ||
-  //     analytics.dropOffOverTime.isFetching ||
-  //     analytics.dropOffPercentage.isFetching
-  //   )
-  // }, [analytics])
 
   const observerTarget = useRef<HTMLDivElement>(null)
   const selectContentRef = useRef<HTMLDivElement>(null)
   const [canLoadMore, setCanLoadMore] = useState(true)
+  const [isOpen, setIsOpen] = useState(false)
+
+  const checkAndLoadMore = () => {
+    if (isFetchingLandingPages || !canLoadMore) return
+
+    const content = selectContentRef.current
+    if (!content) return
+
+    const hasScrollbar = content.scrollHeight > content.clientHeight
+    if (
+      !hasScrollbar &&
+      totalLandings !== undefined &&
+      landingPages.length < totalLandings
+    ) {
+      fetchMoreLandings()
+    }
+  }
 
   useEffect(() => {
     if (isFetchingLandingPages || !canLoadMore) return
@@ -146,6 +145,12 @@ const AnalyticsFIlters = ({
     totalLandings,
     landingPages.length
   ])
+
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(checkAndLoadMore, 100)
+    }
+  }, [isOpen])
 
   const getPeriodFilterStates = () => {
     if (
@@ -337,6 +342,9 @@ const AnalyticsFIlters = ({
           handleSelectedlandingPageIdChange(value)
         }}
         value={selectedLandingPageId}
+        onOpenChange={open => {
+          setIsOpen(open)
+        }}
       >
         <SelectTrigger className='w-[240px]'>
           <SelectValue placeholder='Select Landing Page' />
