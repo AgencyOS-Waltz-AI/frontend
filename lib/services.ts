@@ -529,7 +529,7 @@ export interface ListObjectsResponse {
   }>
 }
 
-interface AllFilesResponse {
+export interface AllFilesResponse {
   bucket_name: string
   folders: {
     folder_name: string
@@ -1615,21 +1615,6 @@ export const listAgencyFolders = async (
     return response.data
   } catch (error) {
     console.error('Error listing folders:', error)
-    return null
-  }
-}
-
-export const listAllAgencyFiles = async (
-  agency_id: string
-): Promise<AllFilesResponse | null> => {
-  try {
-    const response = await api.post<AllFilesResponse>(
-      '/image-generation/list-all-files',
-      { agency_id }
-    )
-    return response.data
-  } catch (error) {
-    console.error('Error listing all files:', error)
     return null
   }
 }

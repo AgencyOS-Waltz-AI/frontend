@@ -6,6 +6,7 @@ import {
   DropOffAnalysisResponse
 } from '@/context/analytics-context/types'
 import {
+  AllFilesResponse,
   ResponseClickStreams,
   ResponseDropDownAnalysis,
   ResponseDropOffByTrafficType,
@@ -338,3 +339,8 @@ export const getUserBehaviourTimeOnPage = async ({
   }
   return makeApiRequest('/user-behaviours-analysis/users-per-time', payload)
 }
+
+export const listAllAgencyFiles = async (
+  agency_id: string
+): Promise<AllFilesResponse | null> => 
+  makeApiRequest('/image-generation/list-all-files', { agency_id })

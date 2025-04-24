@@ -1,5 +1,5 @@
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
-import { listAllAgencyFiles } from '@/lib/services'
+import { listAllAgencyFiles } from '@/lib/client-services'
 import type { Editor } from 'grapesjs'
 
 export default function customImagePlugin(editor: Editor) {
