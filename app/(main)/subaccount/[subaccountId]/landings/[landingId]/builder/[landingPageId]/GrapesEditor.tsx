@@ -68,6 +68,7 @@ import SectionEditPlugin from './SectionEditPlugin'
 import AIEditPlugin from '@/lib/ai-edit-plugin'
 import { applyAllTooltips, createTooltip } from './utils/tooltips'
 import { formatTimeAgo } from '@/utils/formDataConverter'
+import { createClient } from '@/utils/supabase/client'
 
 declare global {
   interface Window {
@@ -308,6 +309,26 @@ export default function GrapesEditor({
     }
     fetchUser()
   }, [])
+
+  useEffect(() => {
+    const refreshSession = async () => {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase.auth.getSession();
+        
+        if (data?.session) {
+          await supabase.auth.refreshSession();
+        }
+      } catch (error) {
+        console.error('Error refreshing session:', error);
+      }
+    };
+  
+    refreshSession();
+    const interval = setInterval(refreshSession, 600000);
+    
+    return () => clearInterval(interval);
+  }, []);
 
   // Move the ref to the top level of the component, outside any effects
   const isProcessingRef = useRef(false)
