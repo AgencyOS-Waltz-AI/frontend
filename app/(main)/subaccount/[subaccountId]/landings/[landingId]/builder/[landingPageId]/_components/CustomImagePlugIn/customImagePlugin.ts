@@ -2,7 +2,7 @@ import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { listAllAgencyFiles } from '@/lib/client-services'
 import type { Editor } from 'grapesjs'
 
-export default function customImagePlugin(editor: Editor) {
+export default function customImagePlugin(editor: Editor,  agencyId?: string) {
   const am = editor.AssetManager
   
   // Initialize with any existing assets
@@ -53,12 +53,9 @@ export default function customImagePlugin(editor: Editor) {
         const spinner = createLoadingSpinner()
         assetManager.appendChild(spinner)
       }
-
-      const userResponse = await getCurrentUser()
-      const agencyId = userResponse.data?.Agency?.id
       
       if (!agencyId) {
-        console.error('No agency ID found')
+        console.error('No agency ID provided')
         return
       }
 
