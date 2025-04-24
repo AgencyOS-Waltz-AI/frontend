@@ -11,8 +11,9 @@ import { analyticsType } from '@/context/analytics-context/types'
 import { analyticsPeriodFilterStates } from '@/utils/constants'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { LandingPage } from '@prisma/client'
-import useEarlyLandingPagesFetch from '@/hooks/business-logic-hooks/useEarlyLandingPageFetch'
+import { Loader } from 'lucide-react'
 
+// import { SlidersHorizontal } from 'lucide-react'
 export interface LandingSubPageData {
   pageId: string
   pageName: string
@@ -37,15 +38,17 @@ export interface ExtendedLandingPage extends LandingPage {
 }
 
 interface IAnalyticsFilters {
+  heading?: string
   hideFilters: boolean
   analyticsType?: analyticsType
-  heading?: string
-  handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
+  landingPages: ExtendedLandingPage[]
   selectedLandingPageId: string
-  showSubPageDropdown?: boolean
-  isSubpagesLoading: boolean
+  handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
   isFetching: boolean
-  isLandingPagesLoading: boolean
+  showSubPageDropdown?: boolean
+  fetchMoreLandings: () => Promise<void>
+  isFetchingLandingPages?: boolean
+  totalLandings?: number
 }
 
 const AnalyticsFIlters = ({
@@ -53,166 +56,95 @@ const AnalyticsFIlters = ({
   analyticsType,
   heading,
   handleSelectedlandingPageIdChange,
+  landingPages,
   selectedLandingPageId,
   showSubPageDropdown = true,
-  isSubpagesLoading = false
+  fetchMoreLandings,
+  isFetchingLandingPages,
+  isFetching,
+  totalLandings
 }: IAnalyticsFilters) => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { analytics } = analyticsState
+  // const isAnyAnalyticsLoading = useMemo(() => {
+  //   return (
+  //     analytics.clickStream.isFetching ||
+  //     analytics.speed_performance.isFetching ||
+  //     analytics.userBehaviourAnalysis.isFetching ||
+  //     analytics.userBehaviourAnalysisHoverEngagement.isFetching ||
+  //     analytics.userBehaviourAnalysisHeatmap.isFetching ||
+  //     analytics.userBehaviourAnalysisTimeOnPage.isFetching ||
+  //     analytics.userBehaviourAnalysisScrollDepth.isFetching ||
+  //     analytics.dropDownAnalysis.isFetching ||
+  //     analytics.reginalMap.isFetching ||
+  //     analytics.predictive_modeling.isFetching ||
+  //     analytics.dropOffByTrafficType.isFetching ||
+  //     analytics.dropOffByVisitorType.isFetching ||
+  //     analytics.dropOffOverTime.isFetching ||
+  //     analytics.dropOffPercentage.isFetching
+  //   )
+  // }, [analytics])
 
-  const {
-    earlyLandingPages,
-    isEarlyLandingPagesLoading,
-    fetchMoreEarlyLandingPages,
-    hasMoreEarlyLandingPages
-  } = useEarlyLandingPagesFetch()
-
-  const displayLandingPages = earlyLandingPages
-  const isLoadingLandingPages = isEarlyLandingPagesLoading
-
-  const sentinelRef = useRef<HTMLDivElement>(null)
-  const [isSelectOpen, setIsSelectOpen] = useState(false)
-  const observerRef = useRef<IntersectionObserver | null>(null)
-  const mutationObserverRef = useRef<MutationObserver | null>(null)
+  const observerTarget = useRef<HTMLDivElement>(null)
+  const selectContentRef = useRef<HTMLDivElement>(null)
+  const [canLoadMore, setCanLoadMore] = useState(true)
 
   useEffect(() => {
-    if (isSelectOpen && sentinelRef.current) {
-      // Clean up previous observers
-      if (observerRef.current) observerRef.current.disconnect()
-      if (mutationObserverRef.current) mutationObserverRef.current.disconnect()
+    if (isFetchingLandingPages || !canLoadMore) return
 
-      // Create new intersection observer
-      observerRef.current = new IntersectionObserver(
-        entries => {
-          if (entries[0].isIntersecting) {
-            if (!isEarlyLandingPagesLoading && hasMoreEarlyLandingPages) {
-              fetchMoreEarlyLandingPages()
-            }
-          }
-        },
-        {
-          root: document.querySelector('[data-radix-select-viewport]'),
-          threshold: 0.1,
-          rootMargin: '20px'
+    const content = selectContentRef.current
+    if (!content) return
+    const hasScrollbar = content.scrollHeight > content.clientHeight
+    if (
+      !hasScrollbar &&
+      totalLandings !== undefined &&
+      landingPages.length < totalLandings
+    ) {
+      fetchMoreLandings()
+    }
+
+    if (totalLandings !== undefined && landingPages.length >= totalLandings) {
+      setCanLoadMore(false)
+    }
+  }, [
+    landingPages,
+    isFetchingLandingPages,
+    totalLandings,
+    fetchMoreLandings,
+    canLoadMore
+  ])
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      entries => {
+        const [entry] = entries
+        if (
+          entry.isIntersecting &&
+          !isFetchingLandingPages &&
+          totalLandings !== undefined &&
+          landingPages.length < totalLandings
+        ) {
+          fetchMoreLandings()
         }
-      )
+      },
+      { threshold: 0.1 }
+    )
 
-      observerRef.current.observe(sentinelRef.current)
-
-      // Setup mutation observer to detect when dropdown closes
-      const content = document.querySelector('[data-radix-select-content]')
-      if (content) {
-        mutationObserverRef.current = new MutationObserver(mutations => {
-          for (const mutation of mutations) {
-            if (
-              mutation.type === 'attributes' &&
-              mutation.attributeName === 'data-state' &&
-              (mutation.target as HTMLElement).getAttribute('data-state') ===
-                'closed'
-            ) {
-              if (observerRef.current) observerRef.current.disconnect()
-              if (mutationObserverRef.current)
-                mutationObserverRef.current.disconnect()
-              setIsSelectOpen(false)
-            }
-          }
-        })
-
-        mutationObserverRef.current.observe(content, { attributes: true })
-      }
+    const currentTarget = observerTarget.current
+    if (currentTarget) {
+      observer.observe(currentTarget)
     }
 
     return () => {
-      if (observerRef.current) observerRef.current.disconnect()
-      if (mutationObserverRef.current) mutationObserverRef.current.disconnect()
-    }
-  }, [
-    isSelectOpen,
-    isEarlyLandingPagesLoading,
-    hasMoreEarlyLandingPages,
-    fetchMoreEarlyLandingPages
-  ])
-
-  const handleOpenChange = (open: boolean) => {
-    setIsSelectOpen(open)
-  }
-
-  // const handleOpenChange = (open: boolean) => {
-  //   if (open) {
-  //     setTimeout(() => {
-  //       if (sentinelRef.current) {
-  //         const observer = new IntersectionObserver(
-  //           entries => {
-  //             if (entries[0].isIntersecting) {
-  //               // Only use the early landing pages fetch mechanism
-  //               if (!isEarlyLandingPagesLoading && hasMoreEarlyLandingPages) {
-  //                 fetchMoreEarlyLandingPages()
-  //               }
-  //             }
-  //           },
-  //           {
-  //             root: document.querySelector('[data-radix-select-viewport]'),
-  //             threshold: 0.1,
-  //             rootMargin: '20px'
-  //           }
-  //         )
-
-  //         observer.observe(sentinelRef.current)
-
-  //         const content = document.querySelector('[data-radix-select-content]')
-  //         if (content) {
-  //           const mutationObserver = new MutationObserver(mutations => {
-  //             for (const mutation of mutations) {
-  //               if (
-  //                 mutation.type === 'attributes' &&
-  //                 mutation.attributeName === 'data-state' &&
-  //                 (mutation.target as HTMLElement).getAttribute(
-  //                   'data-state'
-  //                 ) === 'closed'
-  //               ) {
-  //                 observer.disconnect()
-  //                 mutationObserver.disconnect()
-  //               }
-  //             }
-  //           })
-
-  //           mutationObserver.observe(content, { attributes: true })
-  //         }
-  //       }
-  //     }, 500)
-  //   }
-  // }
-
-  useEffect(() => {
-    if (selectedLandingPageId) {
-      const selectedLanding = displayLandingPages.find(
-        page => page?.landingPageId === selectedLandingPageId
-      )
-
-      // If we have a selected landing page with subpages
-      if (selectedLanding?.Page?.length) {
-        const firstSubpage = selectedLanding.Page[0]
-
-        // Only update if there's no already selected subpage or the landing page changed
-        if (
-          !analytics.dropOffPercentage?.filters?.funnel_id?.pageId ||
-          analytics.dropOffPercentage?.filters?.funnel_id?.landingPageId !==
-            selectedLandingPageId
-        ) {
-          analyticsDispatch({
-            type: 'UPDATE_FUNNEL_ID_FILTER',
-            payload: {
-              funnel_id: firstSubpage
-            }
-          })
-        }
+      if (currentTarget) {
+        observer.unobserve(currentTarget)
       }
     }
   }, [
-    selectedLandingPageId,
-    displayLandingPages,
-    analyticsDispatch,
-    analytics.dropOffPercentage?.filters?.funnel_id
+    fetchMoreLandings,
+    isFetchingLandingPages,
+    totalLandings,
+    landingPages.length
   ])
 
   const getPeriodFilterStates = () => {
@@ -385,12 +317,11 @@ const AnalyticsFIlters = ({
   }
 
   const selectedLandingPage =
-    displayLandingPages?.length > 0
-      ? displayLandingPages?.find(
+    landingPages?.length > 0
+      ? landingPages?.find(
           page => page?.landingPageId === selectedLandingPageId
         )
       : null
-
   const SubPages =
     selectedLandingPage && selectedLandingPage?.Page
       ? selectedLandingPage?.Page?.map(page => {
@@ -404,68 +335,46 @@ const AnalyticsFIlters = ({
         defaultValue=''
         onValueChange={value => {
           handleSelectedlandingPageIdChange(value)
-
-          // Auto-select the first subpage when landing page changes
-          const selectedLanding = displayLandingPages.find(
-            page => page?.landingPageId === value
-          )
-
-          if (selectedLanding?.Page?.length) {
-            const firstSubpage = selectedLanding.Page[0]
-            analyticsDispatch({
-              type: 'UPDATE_FUNNEL_ID_FILTER',
-              payload: {
-                funnel_id: firstSubpage
-              }
-            })
-          }
         }}
         value={selectedLandingPageId}
-        onOpenChange={handleOpenChange}
       >
         <SelectTrigger className='w-[240px]'>
           <SelectValue placeholder='Select Landing Page' />
         </SelectTrigger>
-        <SelectContent className='w-[240px]' style={{ maxHeight: '300px' }}>
-          {isLoadingLandingPages && displayLandingPages.length === 0 ? (
-            <div className='flex items-center justify-center pt-2 text-sm text-gray-500'>
-              Loading landing pages...
-            </div>
-          ) : displayLandingPages.length > 0 ? (
-            <>
-              {/* Ensure we use defaultChecked={false} for correct checkmark behavior */}
-              {displayLandingPages.map(landingPage => (
-                <SelectItem
-                  className='truncate'
-                  key={landingPage.landingPageId}
-                  value={landingPage.landingPageId}
-                >
-                  {landingPage.name}
-                </SelectItem>
-              ))}
-
-              {/* Show loading indicator for more pages only if we already have some */}
-              {isEarlyLandingPagesLoading && (
-                <div className='py-2 text-center text-sm text-gray-500'>
-                  Loading more...
-                </div>
-              )}
-            </>
-          ) : (
-            <div className='p-4 text-sm text-gray-500'>
-              No landing pages found
+        <SelectContent className='w-[240px]' ref={selectContentRef}>
+          {landingPages.map(landingPage => (
+            <SelectItem
+              className='truncate'
+              key={landingPage.landingPageId}
+              value={landingPage.landingPageId}
+            >
+              {landingPage.name}
+            </SelectItem>
+          ))}
+          {landingPages.length === 0 && isFetching && (
+            <div className='flex items-center justify-center gap-2 pt-2'>
+              <Loader size={16} className='animate-spin text-[#BED1FF80]' />
+              <span className='text-sm text-gray-500'>
+                Loading Landing Pages
+              </span>
             </div>
           )}
 
-          {/* Sentinel element for infinite scroll */}
-          <div
-            ref={sentinelRef}
-            style={{ height: '10px' }}
-            id='load-more-sentinel'
-          />
+          {landingPages.length === 0 && !isFetching && (
+            <div className='py-2 text-center text-sm text-gray-500'>
+              No landing pages found
+            </div>
+          )}
+          <div ref={observerTarget} className='h-2 w-full'>
+            {isFetchingLandingPages && landingPages.length > 0 && (
+              <div className='flex items-center justify-center gap-2 pb-2'>
+                <Loader size={16} className='animate-spin text-[#BED1FF80]' />
+                <span className='text-sm text-gray-500'>Loading More...</span>
+              </div>
+            )}
+          </div>
         </SelectContent>
       </Select>
-
       {showSubPageDropdown && (
         <Select
           defaultValue=''
@@ -486,8 +395,16 @@ const AnalyticsFIlters = ({
             <SelectValue placeholder='Select Page' />
           </SelectTrigger>
           <SelectContent className='w-[240px]'>
-            {SubPages.length > 0 ? (
-              SubPages?.map((page: LandingSubPageData) => (
+            {!selectedLandingPageId ? (
+              <div className='py-2 text-center text-sm text-gray-500'>
+                Select Landing Page First
+              </div>
+            ) : SubPages.length === 0 ? (
+              <div className='py-2 text-center text-sm text-gray-500'>
+                No pages found for this landing page
+              </div>
+            ) : (
+              SubPages.map((page: LandingSubPageData) => (
                 <SelectItem
                   className='truncate'
                   key={page?.pageId}
@@ -496,12 +413,6 @@ const AnalyticsFIlters = ({
                   {page?.pageName || 'Untitled Page'}
                 </SelectItem>
               ))
-            ) : (
-              <div className='p-4 text-sm text-gray-500'>
-                {isSubpagesLoading
-                  ? 'Loading subpages...'
-                  : 'First Select Landing Page'}
-              </div>
             )}
           </SelectContent>
         </Select>

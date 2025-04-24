@@ -48,6 +48,7 @@ const AnalyticsHeaderInternal = ({
   analyticsType,
   hideFilters = false,
   heading,
+  landingPages,
   selectedLandingPageId,
   handleSelectedlandingPageIdChange,
   isFetching,
@@ -60,7 +61,9 @@ const AnalyticsHeaderInternal = ({
   onExportCsv,
   showExportButton,
   locationData,
-  isFetchingLandingPages
+  fetchMoreLandings,
+  isFetchingLandingPages,
+  totalLandings
 }: IAnalyticsHeaderInternal) => {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
@@ -120,14 +123,16 @@ const AnalyticsHeaderInternal = ({
       >
         <AnalyticsFIlters
           heading={heading}
+          fetchMoreLandings={fetchMoreLandings}
           analyticsType={analyticsType}
           hideFilters={hideFilters}
           handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
           isFetching={isFetching}
+          landingPages={landingPages}
           selectedLandingPageId={selectedLandingPageId}
           showSubPageDropdown={showSubPageDropdown}
-          isSubpagesLoading={false}
-          isLandingPagesLoading={!!isFetchingLandingPages}
+          isFetchingLandingPages={isFetchingLandingPages}
+          totalLandings={totalLandings}
         />
         {showFilterButton && (
           <>
