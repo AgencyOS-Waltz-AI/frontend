@@ -6,7 +6,7 @@ export const BUTTONS_PLUGIN_ID = 'gjs-blocks-buttons'
 export interface ButtonsPluginOptions {
   /**
    * Which blocks to add.
-   * @default ['link-button', 'image-button', 'modal-button']
+   * @default ['link-button', 'image-button', 'modal-button', 'accordion-button']
    */
   blocks?: string[]
 
@@ -39,16 +39,23 @@ export interface ButtonsPluginOptions {
    * @default 'Modal Button'
    */
   labelModalButton?: string
+
+  /**
+   * Accordion Button label
+   * @default 'Accordion Button'
+   */
+  labelAccordionButton?: string
 }
 
 const plugin: Plugin<ButtonsPluginOptions> = (editor, opts = {}) => {
   const config: Required<ButtonsPluginOptions> = {
-    blocks: ['link-button', 'image-button', 'modal-button'],
+    blocks: ['link-button', 'image-button', 'modal-button', 'accordion-button'],
     category: 'Basic',
     stylePrefix: 'gjs-',
     labelLinkButton: 'Link Button',
     labelImageButton: 'Image Button',
     labelModalButton: 'Modal Button',
+    labelAccordionButton: 'Accordion Button',
     ...opts
   }
 
@@ -70,7 +77,7 @@ const plugin: Plugin<ButtonsPluginOptions> = (editor, opts = {}) => {
 
       // Find the button component at the drop position
       const component = wrapper
-        .find(`[data-gjs-type="link-button"], [data-gjs-type="image-button"], [data-gjs-type="modal-button"]`)
+        .find(`[data-gjs-type="link-button"], [data-gjs-type="image-button"], [data-gjs-type="modal-button"], [data-gjs-type="accordion-button"]`)
         .pop()
       if (component) {
         editor.select(component)
@@ -81,7 +88,7 @@ const plugin: Plugin<ButtonsPluginOptions> = (editor, opts = {}) => {
   // Handle component copy/paste to ensure proper styling
   editor.on('component:clone', (component: Component) => {
     const type = component.get('type')
-    if (type === 'link-button' || type === 'image-button' || type === 'modal-button') {
+    if (type === 'link-button' || type === 'image-button' || type === 'modal-button' || type === 'accordion-button') {
       // Ensure cloned button maintains its styling
       const style = component.getStyle()
       component.setStyle(style)

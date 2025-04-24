@@ -23,7 +23,18 @@ export default function loadBlocks(
     '.modal-content__title',
     '.modal-content__close-button',
     '.modal-open-button',
-    '.modal-container'
+    '.modal-container',
+    '.accordion-container',
+    '.accordion-header',
+    '.accordion-title',
+    '.accordion-toggle-button',
+    '.accordion-content',
+    '.accordion-content-inner',
+    '.accordion-minus-img',
+    '.accordion-plus-img',
+    '.accordion-open-icon',
+    '.accordion-close-icon',
+    '.object-contain'
   ]
 
   // Set all plugin selectors as private
@@ -69,6 +80,7 @@ export default function loadBlocks(
           'data-gjs-type': 'link-button'
         },
         private: true,
+        'private-style': false,
         components: {
           type: 'text',
           content: 'Click Me',
@@ -156,7 +168,7 @@ export default function loadBlocks(
           'data-gjs-selectable': 'true'
         },
         private: true,
-        'private-style': true,
+        'private-style': false,
         traits: [
           {
             type: 'text',
@@ -306,10 +318,14 @@ export default function loadBlocks(
           class: 'modal-container'
         },
         private: true,
-        'private-style': true,
+        'private-style': false,
         style: {
           display: 'inline-block',
-          position: 'relative'
+          position: 'relative',
+          padding: '8px',
+          border: '1px dashed transparent',
+          'border-radius': '5px',
+          'min-height': '60px'
         },
         components: [
           {
@@ -321,7 +337,11 @@ export default function loadBlocks(
             },
             editable: true,
             private: true,
-            'private-style': true,
+            'private-style': false,
+            draggable: false,
+            droppable: false,
+            removable: false,
+            copyable: true,
             style: {
               display: 'inline-block',
               padding: '0.375rem 0.75rem',
@@ -358,6 +378,11 @@ export default function loadBlocks(
             attributes: {
               class: 'modal-wrapper'
             },
+            private: true,
+            'private-style': false,
+            draggable: false,
+            droppable: true,
+            removable: false,
             style: {
               display: 'none',
               position: 'fixed',
@@ -426,6 +451,9 @@ export default function loadBlocks(
                           class: 'modal-content__close-button',
                           type: 'button'
                         },
+                        draggable: false,
+                        droppable: false,
+                        removable: false,
                         style: {
                           color: '#aaa',
                           'font-size': '24px',
@@ -435,9 +463,7 @@ export default function loadBlocks(
                           cursor: 'pointer',
                           padding: '0',
                           'line-height': '1'
-                        },
-                        droppable: false,
-                        editable: false
+                        }
                       }
                     ]
                   },
@@ -500,6 +526,357 @@ export default function loadBlocks(
     }
   });
 
+  // Register Accordion Button Component
+  domc.addType('accordion-button', {
+    isComponent: el => {
+      return el.classList && el.classList.contains('accordion-container')
+    },
+    model: {
+      defaults: {
+        tagName: 'div',
+        attributes: {
+          class: 'accordion-container'
+        },
+        private: true,
+        'private-style': false,
+        traits: [
+          {
+            type: 'text',
+            name: 'title',
+            label: 'Title',
+            changeProp: true
+          },
+          {
+            type: 'text',
+            name: 'open-icon-url',
+            label: 'Custom Plus Icon URL',
+            placeholder: 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowDown.svg'
+          },
+          {
+            type: 'text',
+            name: 'close-icon-url',
+            label: 'Custom Minus Icon URL',
+            placeholder: 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowUp.svg'
+          },
+          {
+            type: 'color',
+            name: 'button-color',
+            label: 'Button Color',
+            changeProp: true
+          }
+        ],
+        style: {
+          margin: '10px 0',
+          width: '100%',
+          padding: '8px',
+          position: 'relative',
+          border: '1px dashed transparent',
+          'border-radius': '5px',
+          'min-height': '60px'
+        },
+        components: [
+          {
+            tagName: 'div',
+            attributes: {
+              class: 'accordion-header'
+            },
+            style: {
+              display: 'flex',
+              'align-items': 'center',
+              'justify-content': 'space-between',
+              padding: '10px 15px',
+              cursor: 'pointer',
+              'background-color': '#ffffff',
+              'border-radius': '5px',
+              margin: '4px'
+            },
+            components: [
+              {
+                tagName: 'span',
+                type: 'text',
+                content: 'Accordion Title',
+                attributes: {
+                  class: 'accordion-title'
+                },
+                editable: true,
+                style: {
+                  'font-weight': 'bold'
+                }
+              },
+              {
+                tagName: 'div',
+                attributes: {
+                  class: 'accordion-toggle-button',
+                },
+                style: {
+                  width: '44px',
+                  height: '44px',
+                  'min-width': '44px',
+                  'min-height': '44px',
+                  display: 'flex',
+                  'align-items': 'center',
+                  'justify-content': 'center',
+                  'background-color': '#FFFFFF',
+                  'border-radius': '50%',
+                  cursor: 'pointer'
+                },
+                components: [
+                  {
+                    tagName: 'div',
+                    attributes: {
+                      class: 'accordion-open-icon',
+                    },
+                    private: true,
+                    'private-style': false,
+                    style: {
+                      display: 'flex',
+                      width: '100%',
+                      height: '100%',
+                      'align-items': 'center',
+                      'justify-content': 'center'
+                    },
+                    components: [
+                      {
+                        tagName: 'img',
+                        type: 'image',
+                        attributes: {
+                          src: 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowDown.svg',
+                          alt: 'Open',
+                          class: 'accordion-plus-img',
+                          'data-gjs-type': 'image',
+                          'data-gjs-selectable': 'true'
+                        },
+                        editable: true,
+                        selectable: true,
+                        hoverable: true,
+                        draggable: false,
+                        private: true,
+                        'private-style': false,
+                        style: {
+                          width: '40px',
+                          height: '40px',
+                          'object-fit': 'cover',
+                          'box-sizing': 'border-box',
+                          'max-width': '100%',
+                          'max-height': '100%',
+                          display: 'block'
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    tagName: 'div',
+                    attributes: {
+                      class: 'accordion-close-icon',
+                    },
+                    private: true,
+                    'private-style': false,
+                    style: {
+                      display: 'none',
+                      width: '100%',
+                      height: '100%',
+                      'align-items': 'center',
+                      'justify-content': 'center'
+                    },
+                    components: [
+                      {
+                        tagName: 'img',
+                        type: 'image',
+                        attributes: {
+                          src: 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowUp.svg',
+                          alt: 'Close',
+                          class: 'accordion-minus-img',
+                          'data-gjs-type': 'image',
+                          'data-gjs-selectable': 'true'
+                        },
+                        editable: true,
+                        selectable: true,
+                        hoverable: true,
+                        draggable: false,
+                        private: true,
+                        'private-style': false,
+                        style: {
+                          width: '40px',
+                          height: '40px',
+                          'object-fit': 'cover',
+                          'box-sizing': 'border-box',
+                          'max-width': '100%',
+                          'max-height': '100%',
+                          display: 'block'
+                        }
+                      }
+                    ]
+                  }
+                ],
+                private: true,
+                'private-style': true
+              }
+            ]
+          },
+          {
+            tagName: 'div',
+            attributes: {
+              class: 'accordion-content'
+            },
+            style: {
+              padding: '0 15px',
+              'max-height': '0',
+              overflow: 'hidden',
+              transition: 'max-height 0.3s ease-out',
+              margin: '4px'
+            },
+            components: [
+              {
+                tagName: 'div',
+                attributes: {
+                  class: 'accordion-content-inner'
+                },
+                style: {
+                  padding: '15px 0'
+                },
+                components: [
+                  {
+                    type: 'text',
+                    content: 'This is the accordion content that will be shown or hidden when the accordion button is clicked.',
+                    editable: true
+                  }
+                ],
+                droppable: true
+              }
+            ]
+          }
+        ],
+        script: function() {
+          const header = this.querySelector('.accordion-header');
+          const content = this.querySelector('.accordion-content');
+          const toggleButton = this.querySelector('.accordion-toggle-button');
+          const contentInner = this.querySelector('.accordion-content-inner');
+          const openIcon = this.querySelector('.accordion-open-icon');
+          const closeIcon = this.querySelector('.accordion-close-icon');
+          
+          if (header && content && toggleButton && contentInner && openIcon && closeIcon) {
+            header.addEventListener('click', function() {
+              const isOpen = content.style.maxHeight !== '0px' && content.style.maxHeight !== '';
+              
+              if (isOpen) {
+                content.style.maxHeight = '0px';
+                openIcon.style.display = 'flex';
+                closeIcon.style.display = 'none';
+              } else {
+                content.style.maxHeight = contentInner.scrollHeight + 30 + 'px';
+                openIcon.style.display = 'none';
+                closeIcon.style.display = 'flex';
+              }
+            });
+
+            // Add mutation observer to adjust height when content changes
+            const heightObserver = new MutationObserver(function() {
+              if (content.style.maxHeight !== '0px' && content.style.maxHeight !== '') {
+                content.style.maxHeight = contentInner.scrollHeight + 30 + 'px';
+              }
+            });
+            
+            heightObserver.observe(contentInner, { 
+              childList: true, 
+              subtree: true, 
+              characterData: true,
+              attributes: true 
+            });
+
+            // Handle custom icons from traits
+            function updateIcons() {
+              const openIconUrl = header.parentElement.getAttribute('open-icon-url');
+              const closeIconUrl = header.parentElement.getAttribute('close-icon-url');
+              
+              const openImg = openIcon.querySelector('img');
+              const closeImg = closeIcon.querySelector('img');
+              
+              if (openIconUrl && openImg) {
+                openImg.src = openIconUrl;
+              } else if (openImg) {
+                openImg.src = 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowDown.svg';
+              }
+              
+              if (closeIconUrl && closeImg) {
+                closeImg.src = closeIconUrl;
+              } else if (closeImg) {
+                closeImg.src = 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowUp.svg';
+              }
+            }
+            
+            // Check for custom icons on load
+            updateIcons();
+            
+            // Watch for attribute changes
+            const attributeObserver = new MutationObserver(function(mutations) {
+              mutations.forEach(function(mutation) {
+                if (mutation.type === 'attributes' && 
+                   (mutation.attributeName === 'open-icon-url' || 
+                    mutation.attributeName === 'close-icon-url')) {
+                  updateIcons();
+                }
+              });
+            });
+            
+            attributeObserver.observe(header.parentElement, { attributes: true });
+          }
+        }
+      },
+      init() {
+        this.on('change:title', this.onTitleChange);
+        this.on('change:attributes:open-icon-url', this.updateOpenIcon);
+        this.on('change:attributes:close-icon-url', this.updateCloseIcon);
+        this.on('change:button-color', this.updateButtonColor);
+      },
+      onTitleChange() {
+        const title = this.get('title')
+        const header = this.components().first()
+        const titleComp = header.components().first()
+        if (titleComp) {
+          titleComp.set('content', title)
+        }
+      },
+      updateOpenIcon() {
+        const attributes = this.get('attributes');
+        if (!attributes) return;
+        
+        const url = attributes['open-icon-url'];
+        if (url) {
+          this.set('attributes', {
+            ...attributes,
+            'open-icon-url': url
+          });
+        }
+      },
+      updateCloseIcon() {
+        const attributes = this.get('attributes');
+        if (!attributes) return;
+        
+        const url = attributes['close-icon-url'];
+        if (url) {
+          this.set('attributes', {
+            ...attributes,
+            'close-icon-url': url
+          });
+        }
+      },
+      updateButtonColor() {
+        const color = this.get('button-color');
+        if (color) {
+          const header = this.components().first();
+          const toggleButton = header.components().models[1];
+          if (toggleButton) {
+            const style = toggleButton.getStyle();
+            toggleButton.setStyle({
+              ...style,
+              'background-color': color
+            });
+          }
+        }
+      }
+    }
+  });
+
   // Common block properties
   const commonBlockProps = {
     category,
@@ -555,5 +932,26 @@ export default function loadBlocks(
     media: `<svg viewBox="0 0 24 24">
       <path fill="currentColor" d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M19 19H5V5H19V19M17 8H7V6H17V8M14 17H7V15H14V17M17 12H7V10H17V12Z" />
     </svg>`
+  })
+
+  // Add Accordion Button Block after the other button blocks
+  bm.add('accordion-button', {
+    ...commonBlockProps,
+    label: opts.labelAccordionButton || 'Accordion Button',
+    content: {
+      type: 'accordion-button',
+      attributes: {
+        class: 'accordion-container',
+        'data-gjs-type': 'accordion-button',
+        'data-is-section': 'true',
+        'data-section-name': 'Accordion Section',
+        'data-section-description': 'A collapsible accordion section',
+        'data-section-type': 'accordion',
+        'data-block-id': 'accordion-button'
+      }
+    },
+    media: `<svg viewBox="0 0 24 24">
+    <path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6v-4h12v4zm0-6H6V9h12v4zm0-6H6V5h12v2z"/>
+  </svg>`
   })
 }
