@@ -13,7 +13,9 @@ export default function loadComponents(editor: Editor) {
         tagName: 'a',
         attributes: {
           class: 'link-button',
-          'data-gjs-type': 'link-button'
+          'data-gjs-type': 'link-button',
+          href: '#',
+          role: 'button'
         },
         private: true,
         'private-style': false,
@@ -98,7 +100,8 @@ export default function loadComponents(editor: Editor) {
         tagName: 'button',
         attributes: {
           class: 'image-button',
-          'data-gjs-type': 'image-button'
+          'data-gjs-type': 'image-button',
+          type: 'button'
         },
         private: true,
         'private-style': false,
@@ -425,6 +428,8 @@ export default function loadComponents(editor: Editor) {
           const closeButton = this.querySelector('.modal-content__close-button');
           
           if (button && modalWrapper && closeButton) {
+            // No text forcing here - respect user's text choices
+            
             // Ensure close button shows × character
             if (closeButton.textContent !== '×') {
               closeButton.textContent = '×';
@@ -511,9 +516,10 @@ export default function loadComponents(editor: Editor) {
         },
         components: [
           {
-            tagName: 'div',
+            tagName: 'button',
             attributes: {
-              class: 'accordion-header'
+              class: 'accordion-header',
+              type: 'button'
             },
             style: {
               display: 'flex',
@@ -542,6 +548,8 @@ export default function loadComponents(editor: Editor) {
                 tagName: 'div',
                 attributes: {
                   class: 'accordion-toggle-button',
+                  type: 'button',
+                  'aria-label': 'Toggle accordion content'
                 },
                 style: {
                   width: '44px',
