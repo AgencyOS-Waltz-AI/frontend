@@ -894,8 +894,11 @@ export default function loadBlocks(
     content: `<a class="${stylePrefix}link-button" data-gjs-type="link-button" data-is-section="true" data-section-name="Link Button Section" data-section-description="A clickable link styled as a button" data-section-type="button" data-block-id="link-button" data-gjs-custom-type="button">
       <span data-gjs-type="text">Click Me</span>
     </a>`,
-    media: `<svg viewBox="0 0 24 24">
-        <path fill="currentColor" d="M20 20.5C20 21.3 19.3 22 18.5 22H13C12.6 22 12.3 21.9 12 21.6L8 17.4L8.7 16.6C8.9 16.4 9.2 16.3 9.5 16.3H9.7L12 18V9C12 8.4 12.4 8 13 8S14 8.4 14 9V13.5L15.2 13.6L19.1 15.8C19.6 16 20 16.6 20 17.1V20.5M20 2H4C2.9 2 2 2.9 2 4V12C2 13.1 2.9 14 4 14H8V12H4V4H20V12H18V14H20C21.1 14 22 13.1 22 12V4C22 2.9 21.1 2 20 2Z" />
+    media: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <!-- Button Outline -->
+      <rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+      <!-- Arrow Inside Button (Link Indicator) -->
+      <path d="M6 12 H18 M16 10 L18 12 L16 14" stroke="currentColor" stroke-width="2" fill="none"/>
     </svg>`
   })
 
@@ -907,9 +910,14 @@ export default function loadBlocks(
       <img src="/images/homeIcon.svg" class="${stylePrefix}button-icon template-image" data-gjs-type="image" alt="Button icon" data-gjs-custom-type="button-image">
       <span data-gjs-type="text">Click me</span>
     </button>`,
-    media: `<svg viewBox="0 0 24 24">
-      <path fill="currentColor" d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/>
-      <path fill="currentColor" d="M12 7c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 3c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/>
+    media: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <!-- Button Outline -->
+      <rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+      <!-- Image Placeholder Inside Button -->
+      <rect x="6" y="9" width="12" height="6" fill="none" stroke="currentColor" stroke-width="1"/>
+      <!-- Diagonal lines to indicate an image -->
+      <line x1="6" y1="9" x2="18" y2="15" stroke="currentColor" stroke-width="1"/>
+      <line x1="6" y1="15" x2="18" y2="9" stroke="currentColor" stroke-width="1"/>
     </svg>`
   })
 
@@ -929,8 +937,14 @@ export default function loadBlocks(
         'data-block-id': 'modal-button'
       }
     },
-    media: `<svg viewBox="0 0 24 24">
-      <path fill="currentColor" d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M19 19H5V5H19V19M17 8H7V6H17V8M14 17H7V15H14V17M17 12H7V10H17V12Z" />
+    media: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+      <line x1="4" y1="8" x2="20" y2="8" stroke="currentColor" stroke-width="2"/>
+      <line x1="17" y1="5" x2="19" y2="7" stroke="currentColor" stroke-width="1"/>
+      <line x1="17" y1="7" x2="19" y2="5" stroke="currentColor" stroke-width="1"/>
+      <line x1="6" y1="10" x2="18" y2="10" stroke="currentColor" stroke-width="1"/>
+      <line x1="6" y1="12" x2="18" y2="12" stroke="currentColor" stroke-width="1"/>
+      <line x1="6" y1="14" x2="18" y2="14" stroke="currentColor" stroke-width="1"/>
     </svg>`
   })
 
@@ -951,7 +965,7 @@ export default function loadBlocks(
       }
     },
     media: `<svg viewBox="0 0 24 24">
-    <path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6v-4h12v4zm0-6H6V9h12v4zm0-6H6V5h12v2z"/>
-  </svg>`
+      <path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6v-4h12v4zm0-6H6V9h12v4zm0-6H6V5h12v2z"/>
+    </svg>`
   })
 }
