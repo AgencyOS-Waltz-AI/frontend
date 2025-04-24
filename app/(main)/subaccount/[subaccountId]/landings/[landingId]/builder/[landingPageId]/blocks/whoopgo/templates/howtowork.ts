@@ -47,17 +47,10 @@ export const howtoworkTemplate: WhoopGoTemplate = {
 
             <!-- Logo -->
             <a href="#" class="flex-shrink-0 mx-auto lg:mx-0">
-                <picture>
-                    <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//WaltzFavicon.svg"
-                        media="(min-width: 1024px)"
-                        class="w-44 h-14 min-w-44 min-h-14 template-image">
-                    <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//WaltzFavicon.svg"
-                        media="(min-width: 0px)"
-                        class="w-28 h-8 min-w-28 min-h-8 template-image">
-                    <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//WaltzFavicon.svg"
-                        alt="Whoop Go"
-                        class="w-28 h-8 md:w-44 md:h-14 min-w-28 min-h-8 md:min-w-44 md:min-h-14 template-image">
-                </picture>
+                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//WaltzFavicon.svg"
+                    alt="Whoop Go"
+                    class="w-28 h-8 md:w-44 md:h-14 min-w-28 min-h-8 md:min-w-44 md:min-h-14 template-image site-logo"
+                    attribute-for-section="true">
             </a>
 
             <!-- Desktop Navigation Links -->
@@ -83,7 +76,8 @@ export const howtoworkTemplate: WhoopGoTemplate = {
                     <a href="#">
                         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//WaltzFavicon.svg" 
                             alt="Company Logo" 
-                            class="h-12 w-40 min-h-12 min-w-40 template-image">
+                            class="h-12 w-40 min-h-12 min-w-40 template-image site-logo"
+                            attribute-for-section="true">
                     </a>
                     <label for="nav-toggle" class="cursor-pointer">
                         <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/nav-close.svg" 
@@ -395,8 +389,9 @@ export const howtoworkTemplate: WhoopGoTemplate = {
             <a href="#">
                 <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//WaltzFavicon.svg"
                     alt="Company logo"
-                    class="h-4 w-14 md:h-14 md:w-44 min-h-4 min-w-14 md:min-h-14 md:min-w-44 template-image"
-                    aria-hidden="true">
+                    class="h-4 w-14 md:h-14 md:w-44 min-h-4 min-w-14 md:min-h-14 md:min-w-44 template-image site-logo"
+                    aria-hidden="true"
+                    attribute-for-section="true">
             </a>
 
             <div class="hidden lg:flex gap-x-2 w-64 md:w-72 lg:w-80">

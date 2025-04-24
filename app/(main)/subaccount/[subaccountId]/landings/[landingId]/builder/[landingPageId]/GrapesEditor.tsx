@@ -5942,7 +5942,9 @@ export default function GrapesEditor({
             'video',
             'map',
             'link-button',
-            'image-button'
+            'image-button',
+            'modal-button',
+            'accordion-button'
           ]
           const isBasicElement = basicTypes.includes(componentType)
           const isStandalone = !component.components().length // No child components
@@ -6259,7 +6261,9 @@ export default function GrapesEditor({
           'video',
           'map',
           'link-button',
-          'image-button'
+          'image-button',
+          'modal-button',
+          'accordion-button'
         ]
         const isBasicElement =
           content &&

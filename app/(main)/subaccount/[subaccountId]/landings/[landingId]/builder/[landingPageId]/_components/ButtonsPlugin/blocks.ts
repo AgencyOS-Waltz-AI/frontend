@@ -77,7 +77,9 @@ export default function loadBlocks(
         tagName: 'a',
         attributes: {
           class: `${stylePrefix}link-button`,
-          'data-gjs-type': 'link-button'
+          'data-gjs-type': 'link-button',
+          href: '#',
+          role: 'button'
         },
         private: true,
         'private-style': false,
@@ -165,7 +167,8 @@ export default function loadBlocks(
           class: `${stylePrefix}image-button`,
           'data-gjs-type': 'image-button',
           'data-gjs-custom-type': 'button', // Custom type for identification
-          'data-gjs-selectable': 'true'
+          'data-gjs-selectable': 'true',
+          type: 'button'
         },
         private: true,
         'private-style': false,
@@ -496,10 +499,7 @@ export default function loadBlocks(
           const closeButton = this.querySelector('.modal-content__close-button');
           
           if (button && modalWrapper && closeButton) {
-            // Ensure button text is correct
-            if (button.textContent !== 'Open Modal') {
-              button.textContent = 'Open Modal';
-            }
+            // No text forcing here - respect user's text choices
             
             // Ensure close button shows × character
             if (closeButton.textContent !== '×') {
@@ -576,9 +576,10 @@ export default function loadBlocks(
         },
         components: [
           {
-            tagName: 'div',
+            tagName: 'button',
             attributes: {
-              class: 'accordion-header'
+              class: 'accordion-header',
+              type: 'button'
             },
             style: {
               display: 'flex',
@@ -607,6 +608,8 @@ export default function loadBlocks(
                 tagName: 'div',
                 attributes: {
                   class: 'accordion-toggle-button',
+                  type: 'button',
+                  'aria-label': 'Toggle accordion content'
                 },
                 style: {
                   width: '44px',
