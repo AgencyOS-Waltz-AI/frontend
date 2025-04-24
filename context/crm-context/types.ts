@@ -15,6 +15,13 @@ export interface AddFieldFormData {
   fieldPlaceholder: string
 }
 
+export enum TemplateBuildType {
+  SCRATCH = "SCRATCH",
+  AI_COPILOT = "AI_COPILOT",
+  PRE_BUILT = "PRE_BUILT"
+}
+
+export type TemplateType = `${TemplateBuildType}`;
 export interface DatePickerState {
   dateRange: {
     startDate: Date
@@ -45,6 +52,7 @@ export interface CRMState {
   isSuccessCompaignModal: boolean
   isDetailCompaignScreen: boolean
   isImportDataModal: boolean
+  createCampaignTemplateType: TemplateType
   fieldToEdit: AddFieldFormData | null
   isAddingTagModal: boolean
   datePicker: DatePickerState
@@ -99,6 +107,7 @@ export type CRMAction =
   | { type: 'SET_SUCCESS_COMPAIGN_MODAL'; payload: boolean }
   | { type: 'SET_DETAIL_COMPAIGN_SCREEN'; payload: boolean }
   | { type: 'DELETE_FIELD'; payload: string }
+  | { type: 'SET_CAMPAIGN_TEMPLATE_TYPE'; payload: TemplateBuildType}
   | {
       type: 'UPDATE_FIELD'
       payload: { oldFieldName: string; updatedField: AddFieldFormData }

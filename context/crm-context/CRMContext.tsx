@@ -16,6 +16,7 @@ export const CRMProvider = ({ children }: CRMProviderProps) => {
         const savedState = localStorage.getItem('crmState');
         return savedState ?
          { ...initialCRMState,
+          createCampaignTemplateType: JSON.parse(savedState).createCampaignTemplateType,
           isShowingCopilotSidebar : JSON.parse(savedState).isShowingCopilotSidebar, 
           templateName : JSON.parse(savedState).templateName ,
           campaignIncludedTags: JSON.parse(savedState)?.campaignIncludedTags || [],

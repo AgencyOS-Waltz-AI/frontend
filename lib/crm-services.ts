@@ -4,6 +4,7 @@ import axios from 'axios'
 import { createClient } from '@/utils/supabase/client'
 import { EmailCampaignData } from '@/utils/interfaces'
 import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { TemplateType } from '@/context/crm-context/types'
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
@@ -168,6 +169,7 @@ export const getEmailCampaignTemplates = async ({
   search,
   sort_by,
   sort_order,
+  template_type,
   tags
 }: {
   agency_user_id: number | string // Required
@@ -176,6 +178,7 @@ export const getEmailCampaignTemplates = async ({
   search?: string
   sort_by?: string
   sort_order?: string
+  template_type: string
   tags?: string[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 }): Promise<any | null> => {
@@ -185,9 +188,14 @@ export const getEmailCampaignTemplates = async ({
   if (page !== undefined) params.append('page', String(page))
   if (items_per_page !== undefined)
     params.append('items_per_page', String(items_per_page))
-  if (search) params.append('search', search)
+  if (search) {
+    params.append('search', search)
+    params.append('filter_field', 'name')
+    params.append('filter_type', 'contains')
+  }
   if (sort_by) params.append('sort_by', sort_by)
   if (sort_order) params.append('sort_order', sort_order)
+  if (template_type !== "all") params.append('template_type', template_type)
   if (tags && tags.length > 0) params.append('tags', tags.join(','))
 
   const queryString = params.toString() ? `&${params.toString()}` : ''
@@ -276,7 +284,7 @@ interface TemplatePayload {
   subject?: string
   variables?: Record<string, unknown>
   content?: string | Record<string, unknown>
-  type?: 'SCRATCH'
+  type?: TemplateType
 }
 
 interface UpdateTemplatePayload {
@@ -285,7 +293,7 @@ interface UpdateTemplatePayload {
   subject?: string
   variables?: Record<string, unknown>
   content?: string | Record<string, unknown>
-  type?: 'SCRATCH'
+  type?: TemplateType
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
