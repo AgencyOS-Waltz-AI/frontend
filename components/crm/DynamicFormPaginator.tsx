@@ -2,7 +2,12 @@ import { useState } from 'react'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const DynamicFormPaginator = ({ tagAndLeads }: any) => {
-  const formData = tagAndLeads?.[0]?.formData || {}
+  const formData = tagAndLeads
+    ? [...tagAndLeads].sort(
+        (a, b) =>
+          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+      )[0]?.formData || {}
+    : {}
   const allFields = Object.entries(formData).filter(
     ([key]) => key !== 'customFields'
   )
