@@ -504,6 +504,7 @@ model LandingPage {
   allocatedDomain            String?
   allocatedDomainPublishedAt DateTime?
   userDomainPublishedAt      DateTime?
+  pageMessages               Json?         @default("[]")
   Landing                    Landing       @relation(fields: [landingId], references: [id], onDelete: Cascade)
   Page                       Page[]
   TagAndLeads                TagAndLeads[]
@@ -592,6 +593,7 @@ model Page {
   multipleForm    Boolean       @default(false)
   shortUrl        String?
   publishedStatus Boolean?      @default(false)
+  pageContext     Json?         @default("[]")
   LandingPage     LandingPage   @relation(fields: [landingPageId], references: [landingPageId], onDelete: Cascade)
   Section         Section[]
   TagAndLeads     TagAndLeads[]
@@ -619,7 +621,7 @@ model Section {
 // Each form submission is acting as a lead
 model Leads {
   LeadsId      String     @id @default(uuid())
-  userEmail    String     @unique
+  userEmail    String
   firstName    String?
   lastName     String?
   phoneNumber  String?
