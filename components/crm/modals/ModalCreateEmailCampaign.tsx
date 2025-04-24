@@ -5,6 +5,7 @@ import Modal from '@/components/shared/Modal'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
+import { TemplateBuildType } from '@/context/crm-context/types'
 
 interface ModalCreateEmailCampaignProps {
   onClose: () => void
@@ -20,6 +21,10 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
     onClose()
     localStorage.setItem('templateContent', '')
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: false })
+    crmDispatch({
+      type: 'SET_CAMPAIGN_TEMPLATE_TYPE',
+      payload: TemplateBuildType.PRE_BUILT
+    })
     router.push('/crm/email-campaigns/templates')
   }
 
@@ -47,6 +52,10 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
             crmDispatch({
               type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
               payload: true
+            })
+            crmDispatch({
+              type: 'SET_CAMPAIGN_TEMPLATE_TYPE',
+              payload: TemplateBuildType.SCRATCH
             })
           }}
         >
@@ -90,6 +99,10 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
             crmDispatch({
               type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
               payload: true
+            })
+            crmDispatch({
+              type: 'SET_CAMPAIGN_TEMPLATE_TYPE',
+              payload: TemplateBuildType.AI_COPILOT
             })
           }}
         >

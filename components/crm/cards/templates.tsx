@@ -77,6 +77,10 @@ export default function TemplateCard({
                 size={'cta'}
                 onClick={() => {
                   crmDispatch({
+                    type: 'SET_CAMPAIGN_TEMPLATE_TYPE',
+                    payload: data.type
+                  })
+                  crmDispatch({
                     type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
                     payload: false
                   })

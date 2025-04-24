@@ -1129,16 +1129,16 @@ export default function GrapesEditor({
           css = JSON.stringify(css)
           return templateFromScratch
             ? await createTemplate({
-              agencyUserId: currentUser?.agencyUserId?.id || '',
-              name: crmState.templateName || '',
-              variables: {},
-              content: {
-                templateContent,
-                html,
-                css
-              },
-              type: 'SCRATCH'
-            })
+                agencyUserId: currentUser?.agencyUserId?.id || '',
+                name: crmState.templateName || '',
+                variables: {},
+                content: {
+                  templateContent,
+                  html,
+                  css
+                },
+                type: crmState.createCampaignTemplateType
+              })
             : await updateTemplate(templatesDetail.id, {
               agencyUserId: currentUser.agencyUserId?.id || '',
               name: templatesDetail.name || '',
@@ -1149,7 +1149,7 @@ export default function GrapesEditor({
                 html,
                 css
               },
-              type: 'SCRATCH'
+              type: crmState.createCampaignTemplateType
             })
         } catch (error) {
           console.error('Failed to serialize project data:', error)

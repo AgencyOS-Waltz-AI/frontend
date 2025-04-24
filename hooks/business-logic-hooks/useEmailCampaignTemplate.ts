@@ -8,11 +8,15 @@ import { SortingState } from '@tanstack/react-table'
 import { useCallback, useEffect, useState } from 'react'
 import { useToast } from '@/hooks/use-toast'
 import { useCRM } from '@/context/crm-context/CRMContext'
+import useDebounce from '../useDebounce'
 
 export const useEmailCampaignTemplates = () => {
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(5)
   const [totalPages, setTotalPages] = useState<number>(1)
+  const [templateType, setTemplateType] = useState<string>("all")
+  const [searchString, setSearchString] = useState<string>("")
+  const debouncedSearchString = useDebounce(searchString, 300)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [templates, setTemplates] = useState<any[]>([])
   const [isTemplatesLoaded, setIsTemplatesLoaded] = useState(false)
@@ -35,13 +39,16 @@ export const useEmailCampaignTemplates = () => {
           currentUser?.agencyUserId?.id ||
           '3d0b971c-fcf9-49a1-b90a-66cf092ac189',
         page: currentPage,
-        items_per_page: pageSize
+        items_per_page: pageSize,
+        template_type: templateType,
+        search: debouncedSearchString
       }
       const response = await getEmailCampaignTemplates(payload)
       // console.log('getEmailCampaignTemplates', response, 'response')
       setIsTemplatesLoaded(false)
-      if (response?.templates?.length === 0) {
+      if (response?.page === 1) {
         // console.log('No more templates to load')
+        setTemplates([...response.templates])
       } else {
         setTemplates([...templates, ...response.templates])
       }
@@ -51,11 +58,11 @@ export const useEmailCampaignTemplates = () => {
       setIsTemplatesLoaded(false)
       console.error(`Error fetching leads: ${error.message}`)
     }
-  }, [pageSize, currentPage, sortOrder[0]?.desc])
+  }, [pageSize, currentPage, sortOrder[0]?.desc, templateType, debouncedSearchString])
 
   useEffect(() => {
     fetchEmailCampaignTemplates()
-  }, [currentPage, pageSize, sortOrder[0]?.desc])
+  }, [currentPage, pageSize, sortOrder[0]?.desc, templateType, debouncedSearchString])
 
   const onDeleteTemplate = async (
     id: number | string | undefined
@@ -142,8 +149,13 @@ export const useEmailCampaignTemplates = () => {
     onDeleteTemplate,
     isTemplatesLoaded,
     templates,
+    setTemplates,
+    searchString,
+    setSearchString,
     currentPage,
     setCurrentPage,
+    templateType,
+    setTemplateType,
     pageSize,
     setPageSize,
     totalPages,

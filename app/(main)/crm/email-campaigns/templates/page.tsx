@@ -19,6 +19,7 @@ import ModalGetTemplateName from '@/components/crm/modals/ModalGetTemplateName'
 import { MainLoader } from '@/components/ui/loading_'
 import ModalDelete from '@/components/crm/modals/ModalDelete'
 import ModalRename from '@/components/crm/modals/ModalRename'
+import { TemplateBuildType } from '@/context/crm-context/types'
 
 interface UpdateTemplatePayload {
   agencyUserId: string
@@ -29,16 +30,32 @@ interface UpdateTemplatePayload {
   type?: 'SCRATCH'
 }
 
+interface Template {
+  id: string
+  name: string
+  subject: string
+  type: string
+  createdAt: string
+  updatedAt: string
+  agencyUserId?: string
+  content?: Record<string, unknown>
+  variables?: Record<string, unknown>
+  image?: string // Ensure image field exists or add a placeholder
+}
+
 export default function TemplatesOverview() {
   const { crmState, crmDispatch } = useCRM()
 
-  const [search, setSearch] = useState<string>('')
   const [id, setId] = useState<string>('')
   const [selectedTemplate, setSelectedTemplate] =
     useState<UpdateTemplatePayload>()
-  const [templateCategory, setTemplateCategory] = useState<string>('')
   const {
     templates,
+    setTemplates,
+    searchString,
+    setSearchString,
+    templateType,
+    setTemplateType,
     currentPage,
     setCurrentPage,
     totalPages,
@@ -47,6 +64,11 @@ export default function TemplatesOverview() {
     onRenameTemplate
   }: {
     templates: Template[]
+    setTemplates: React.Dispatch<React.SetStateAction<Template[]>>
+    searchString: string
+    setSearchString: React.Dispatch<React.SetStateAction<string>>
+    templateType: string
+    setTemplateType: React.Dispatch<React.SetStateAction<string>>
     currentPage: number
     setCurrentPage: React.Dispatch<React.SetStateAction<number>>
     pageSize: number
@@ -69,36 +91,27 @@ export default function TemplatesOverview() {
 
   const campaign_list = [
     {
-      value: 'SCRATCH',
+      value: TemplateBuildType.SCRATCH,
       name: 'From Scratch'
     },
     {
-      value: 'AI_COPILOT',
-      name: 'AI Copilot'
+      value: TemplateBuildType.AI_COPILOT,
+      name: 'With Walter AI'
     },
     {
-      value: 'PRE_BUILD',
-      name: 'Pre-built'
+      value: "all",
+      name: 'All'
     }
   ]
-
-  interface Template {
-    id: string
-    name: string
-    subject: string
-    type: string
-    createdAt: string
-    updatedAt: string
-    agencyUserId?: string
-    content?: Record<string, unknown>
-    variables?: Record<string, unknown>
-    image?: string // Ensure image field exists or add a placeholder
-  }
-
+ 
   const handleNavigateFromAI = () => {
     crmDispatch({
       type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
       payload: true
+    })
+    crmDispatch({
+      type: 'SET_CAMPAIGN_TEMPLATE_TYPE',
+      payload: TemplateBuildType.AI_COPILOT
     })
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: true })
   }
@@ -166,46 +179,52 @@ export default function TemplatesOverview() {
           </Button>
         </div>
         <div>
-          {isTemplatesLoaded ? (
-            <div className='flex min-h-screen items-center justify-center'>
-              <MainLoader />
-            </div>
-          ) : (
-            <div>
-              <div className='mt-6 flex items-center gap-3'>
-                <div className='relative w-64 md:w-72'>
-                  <Search className='absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400' />
-                  <InputShadcnui
-                    type='text'
-                    name='search'
-                    id='search-input'
-                    placeholder='Search by template'
-                    value={search}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                      setSearch?.(e.target.value)
-                    }
-                    className='h-10 rounded-3xl border-gray-200 pl-10 placeholder-[#646363] focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
-                  />
-                </div>
-                <Select
-                  defaultValue={campaign_list[0].value}
-                  onValueChange={value => {
-                    setTemplateCategory(value)
-                  }}
-                >
-                  <SelectTrigger className='w-[240px]'>
-                    <SelectValue placeholder='Select campaign type' />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {campaign_list.map(value => (
-                      <SelectItem key={value.value} value={value.value}>
-                        {value.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+          <div>
+            <div className='mt-6 flex items-center gap-3'>
+              <div className='relative w-64 md:w-72'>
+                <Search className='absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400' />
+                <InputShadcnui
+                  type='text'
+                  name='search'
+                  id='search-input'
+                  placeholder='Search by template'
+                  value={searchString}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setSearchString?.(e.target.value)
+                  }
+                  className='h-10 rounded-3xl border-gray-200 pl-10 placeholder-[#646363] focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
+                />
               </div>
-              <div className='mt-5 grid gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-5'>
+              <Select
+                defaultValue={campaign_list[2].value}
+                value={templateType}
+                onValueChange={value => {
+                  setTemplateType(value)
+                  setTemplates([])
+                  setCurrentPage(1)
+                }}
+              >
+                <SelectTrigger className='w-[240px]'>
+                  <SelectValue placeholder='Select template type' />
+                </SelectTrigger>
+                <SelectContent>
+                  {campaign_list.map(value => (
+                    <SelectItem key={value.value} value={value.value}>
+                      {value.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {isTemplatesLoaded && templates.length === 0 && (
+              <div className='flex min-h-screen items-center justify-center'>
+                <MainLoader />
+              </div>
+            )}
+
+            <div className='mt-5 grid gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-5'>
+              {!(isTemplatesLoaded && templates.length === 0) && (
                 <div
                   onClick={() => {
                     crmDispatch({
@@ -215,6 +234,10 @@ export default function TemplatesOverview() {
                     crmDispatch({
                       type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
                       payload: true
+                    })
+                    crmDispatch({
+                      type: 'SET_CAMPAIGN_TEMPLATE_TYPE',
+                      payload: TemplateBuildType.SCRATCH
                     })
                   }}
                   className='flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-lg border border-[#EDEDED] text-center'
@@ -229,36 +252,35 @@ export default function TemplatesOverview() {
                     Start From Scratch
                   </div>
                 </div>
-                {templates?.map(
-                  (item, index) =>
-                    item?.type?.includes(templateCategory) &&
-                    item?.name?.includes(search) && (
-                      <TemplateCard
-                        key={index}
-                        imageUrl={item?.image || ''}
-                        title={item?.name || ''}
-                        id={item.id}
-                        setId={setId}
-                        setSelectedTemplate={setSelectedTemplate}
-                        data={item}
-                      />
-                    )
-                )}
-              </div>
-              {totalPages > currentPage && (
-                <div className='mt-10 flex items-center justify-center'>
-                  <Button
-                    onClick={() => {
-                      setCurrentPage(currentPage + 1)
-                    }}
-                    className='flex h-[40px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'
-                  >
-                    Load More
-                  </Button>
-                </div>
               )}
+
+              {templates?.map((item, index) => (
+                <TemplateCard
+                  key={index}
+                  imageUrl={item?.image || ''}
+                  title={item?.name || ''}
+                  id={item.id}
+                  setId={setId}
+                  setSelectedTemplate={setSelectedTemplate}
+                  data={item}
+                />
+              ))}
             </div>
-          )}
+
+            {totalPages > currentPage && (
+              <div className='mt-10 flex items-center justify-center'>
+                <Button
+                  disabled={isTemplatesLoaded}
+                  onClick={() => {
+                    setCurrentPage(currentPage + 1)
+                  }}
+                  className='flex h-[40px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'
+                >
+                  Load More
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
       {crmState.isShowingTemplateNameModal && (

@@ -30,7 +30,6 @@ export default function BuilderPage() {
     try {
       const variables = await getTemplateVariables()
       setTemplateVariables(variables) // Store or use it however needed
-      console.log('Template Variables:', variables)
       setIsTemplateReady(true)
 
     } catch (error) {

@@ -1,5 +1,5 @@
 import { formatTimeForDatePicker } from '@/utils/formatDate'
-import { CRMState, CRMAction, KeywordFilter, Tag } from './types'
+import { CRMState, CRMAction, KeywordFilter, Tag, TemplateBuildType } from './types'
 import { Lead } from '@/hooks/business-logic-hooks/useLeads'
 
 export const initialCRMState: CRMState = {
@@ -41,6 +41,7 @@ export const initialCRMState: CRMState = {
   isCampaTagTypeModal: 'SET_INCLUDED_CAMPAIGN_TAGS',
   campaignIncludedTags: [] as Tag[],
   campaignExcludedTags: [] as Tag[],
+  createCampaignTemplateType: TemplateBuildType.SCRATCH,
   tags_list: [] as Tag[],
   isShowingCampaignDeleteModal: false,
   isShowingCampaignRenameModal: false,
@@ -108,6 +109,18 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
         ...state,
         isSuccessCompaignModal: action.payload
       }
+    }
+    case 'SET_CAMPAIGN_TEMPLATE_TYPE': {
+      const newState = {
+        templateName: state?.templateName,
+        campaignIncludedTags: state?.campaignIncludedTags,
+        campaignExcludedTags: state?.campaignExcludedTags,
+        isShowingCopilotSidebar: state?.isShowingCopilotSidebar,
+        createCampaignTemplateType: action.payload
+      }
+      const finalState = { ...state, createCampaignTemplateType: action.payload }
+      localStorage.setItem('crmState', JSON.stringify(newState))
+      return finalState
     }
     case 'SET_IMPORT_DATA_MODAL': {
       return {
@@ -215,6 +228,7 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
         templateName: state?.templateName,
         campaignIncludedTags: state?.campaignIncludedTags,
         campaignExcludedTags: state?.campaignExcludedTags,
+        createCampaignTemplateType: state?.createCampaignTemplateType,
         isShowingCopilotSidebar: action.payload
       }
       const finalState = { ...state, isShowingCopilotSidebar: action.payload }
@@ -236,7 +250,8 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
         templateName: action.payload,
         campaignIncludedTags: state?.campaignIncludedTags,
         campaignExcludedTags: state?.campaignExcludedTags,
-        isShowingCopilotSidebar: state?.isShowingCopilotSidebar
+        isShowingCopilotSidebar: state?.isShowingCopilotSidebar,
+        createCampaignTemplateType: state?.createCampaignTemplateType,
       }
       const finalState = { ...state, templateName: action.payload }
       localStorage.setItem('crmState', JSON.stringify(newState))
@@ -255,7 +270,8 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
         templateName: state?.templateName,
         campaignIncludedTags: action.payload.campaignIncludedTags || [],
         campaignExcludedTags: state?.campaignExcludedTags,
-        isShowingCopilotSidebar: state?.isShowingCopilotSidebar
+        isShowingCopilotSidebar: state?.isShowingCopilotSidebar,
+        createCampaignTemplateType: state?.createCampaignTemplateType,
       }
       const finalState = {
         ...state,
@@ -270,7 +286,8 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
         templateName: state?.templateName,
         campaignExcludedTags: action.payload.campaignExcludedTags || [],
         campaignIncludedTags: state?.campaignIncludedTags,
-        isShowingCopilotSidebar: state?.isShowingCopilotSidebar
+        isShowingCopilotSidebar: state?.isShowingCopilotSidebar,
+        createCampaignTemplateType: state?.createCampaignTemplateType,
       }
       const finalState = {
         ...state,
