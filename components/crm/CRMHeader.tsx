@@ -42,23 +42,6 @@ export function CRMHeader({
         </h3>
       </div>
       <div className='flex items-center gap-3'>
-        <div className='group relative inline-block'>
-          <input
-            type='file'
-            className='absolute inset-0 h-full w-full cursor-pointer opacity-0'
-            onChange={onImportContacts}
-            accept='.csv, .xlsx, .xls' // Adjust as needed for file types
-          />
-          <div className='flex h-[40px] items-center justify-center gap-[8px] whitespace-nowrap rounded-[999px] border border-solid border-neutral-100 bg-white px-4 py-3 transition-colors group-hover:border-gray-200 group-hover:bg-gray-100'>
-            <Image
-              src='https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//document-upload.svg'
-              alt='Import'
-              width={20}
-              height={20}
-            />
-            Import Contacts
-          </div>
-        </div>
 
         {/* <Button
           onClick={onAddContact}
