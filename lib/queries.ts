@@ -674,6 +674,7 @@ export const getAllLandings = async (
             ...val,
             contentJson: {},
             aiContentJson: {},
+            pageContext: [],
             shortUrl: null,
             publishedStatus: val.status || false
           })),
@@ -1552,7 +1553,7 @@ export const checkExistingLead = async (
   agencyUserId: string
 ) => {
   try {
-    const existingLead = await prisma.leads.findUnique({
+    const existingLead = await prisma.leads.findFirst({
       where: { userEmail: email, agencyUserId: agencyUserId }
     })
     return existingLead
@@ -1582,4 +1583,3 @@ export async function getAuthenticatedDomainsByAgencyId(agencyId: string) {
     }
   }
 }
-

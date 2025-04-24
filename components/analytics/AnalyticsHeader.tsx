@@ -38,6 +38,7 @@ export default function AnalyticsHeader({
   analyticsType,
   hideFilters = false,
   heading,
+  landingPages,
   selectedLandingPageId,
   handleSelectedlandingPageIdChange,
   isFetching,
@@ -45,7 +46,9 @@ export default function AnalyticsHeader({
   isClickStreamFilter = false,
   isExport = false,
   showSubPageDropdown,
-  isFetchingLandingPages
+  fetchMoreLandings,
+  isFetchingLandingPages,
+  totalLandings
 }: IAnalyticsHeader) {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
@@ -102,10 +105,12 @@ export default function AnalyticsHeader({
           hideFilters={hideFilters}
           handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
           isFetching={isFetching}
+          landingPages={landingPages}
+          fetchMoreLandings={fetchMoreLandings}
           selectedLandingPageId={selectedLandingPageId}
           showSubPageDropdown={showSubPageDropdown}
-          isSubpagesLoading={false}
-          isLandingPagesLoading={!!isFetchingLandingPages}
+          isFetchingLandingPages={isFetchingLandingPages}
+          totalLandings={totalLandings}
         />
 
         {showDateFilter && (
