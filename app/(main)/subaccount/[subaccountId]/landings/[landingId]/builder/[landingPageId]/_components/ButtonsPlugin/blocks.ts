@@ -244,7 +244,7 @@ export default function loadBlocks(
             tagName: 'img',
             attributes: {
               class: `${stylePrefix}button-icon template-image`,
-              src: '/images/homeIcon.svg',
+              src: 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//homeIcon.svg',
               alt: 'Button icon',
               'data-gjs-type': 'image',
               'data-gjs-selectable': 'false', // Prevent direct selection
@@ -301,7 +301,7 @@ export default function loadBlocks(
           const currentAttrs = imgComponent.get('attributes') || {}
           imgComponent.set('attributes', {
             ...currentAttrs,
-            src: url || '/images/homeIcon.svg',
+            src: url || 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//homeIcon.svg',
             alt: alt || 'Button icon'
           })
         }
@@ -589,7 +589,8 @@ export default function loadBlocks(
               cursor: 'pointer',
               'background-color': '#ffffff',
               'border-radius': '5px',
-              margin: '4px'
+              margin: '4px',
+              width: '100%'
             },
             components: [
               {
@@ -910,7 +911,7 @@ export default function loadBlocks(
     ...commonBlockProps,
     label: opts.labelImageButton || 'Image Button',
     content: `<button class="${stylePrefix}image-button" data-gjs-type="image-button" data-is-section="true" data-section-name="Image Button Section" data-section-description="A button with an icon and text" data-section-type="button" data-block-id="image-button" data-gjs-custom-type="button">
-      <img src="/images/homeIcon.svg" class="${stylePrefix}button-icon template-image" data-gjs-type="image" alt="Button icon" data-gjs-custom-type="button-image">
+      <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//homeIcon.svg" class="${stylePrefix}button-icon template-image" data-gjs-type="image" alt="Button icon" data-gjs-custom-type="button-image">
       <span data-gjs-type="text">Click me</span>
     </button>`,
     media: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
