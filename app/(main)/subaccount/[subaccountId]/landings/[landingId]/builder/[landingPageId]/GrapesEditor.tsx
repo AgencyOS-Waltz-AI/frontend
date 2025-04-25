@@ -99,6 +99,8 @@ interface GrapesEditorProps {
   html?: string
   openSignupModal: () => void
   currentGeneratedPage?: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setPage?: (data: any) => void
 }
 
 interface PageComponent {
@@ -207,7 +209,8 @@ export default function GrapesEditor({
   landingId,
   openSignupModal,
   html,
-  currentGeneratedPage
+  currentGeneratedPage,
+  setPage
 }: GrapesEditorProps) {
   const editorRef = useRef<Editor | null>(null)
   const selectedTagsRef = useRef<TagObject[]>([])
@@ -535,6 +538,10 @@ export default function GrapesEditor({
       console.error('Error refreshing pages list:', error)
     }
   }
+
+  useEffect(() => {
+    if(setPage) setPage(currentPage)
+  }, [currentPage])
 
   useEffect(() => {
     const fetchAgencyUser = async () => {

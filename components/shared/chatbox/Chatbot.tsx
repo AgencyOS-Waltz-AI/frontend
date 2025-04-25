@@ -20,6 +20,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
     showNewMessage: true,
     showHistory: true,
   },
+  pageDetails,
   flowHandler,
   initialData = {},
   selectedFolderName,
@@ -32,13 +33,15 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const [currentPage, setCurrentPage] = useState<string>('home')
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const chatContainerRef = useRef<HTMLDivElement>(null)
+  const [isEditModeEnabled, setIsEditModeEnabled] = useState(false);
+  const isDefaultFlow = !flowHandler;
 
   const chatbotData = {
     ...generatedResponse,
     ...initialData,
     selectedFolderName,
+    pageDetails
   };
-
   // Enhanced content handler for multi-page support
   const handleSetContent = (content: string, pageName: string = 'home') => {
     setContent(content, pageName);
@@ -56,9 +59,14 @@ const Chatbot: React.FC<ChatbotProps> = ({
     isGeneratingContent,
     isGeneratingPage,
     availablePages,
-    currentState
+    currentState,
+    resetChat,
+    isLoadingMessages
   } = useChatbot(
-    chatbotData, 
+    {
+      ...chatbotData,
+      isEditModeEnabled, // Pass the edit mode state
+    }, 
     handleSetContent, 
     setIsOpen, 
     flowHandler, 
@@ -137,6 +145,13 @@ const Chatbot: React.FC<ChatbotProps> = ({
     }
   }, [isOpen])
 
+    // Add effect to reset chat when edit mode changes
+    useEffect(() => {
+      if (resetChat) {
+        resetChat();
+      }
+    }, [isEditModeEnabled]);
+
   useEffect(() => {
     const checkIfMobile = () => {
       setIsMobile(window.innerWidth < 768)
@@ -170,6 +185,15 @@ const Chatbot: React.FC<ChatbotProps> = ({
     );
   };
 
+  // if (isLoadingMessages) {
+  //   return (
+  //     <div className="flex items-center justify-center h-full">
+  //       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+  //     </div>
+  //   );
+  // }
+
+
   const chatboxContainerClass = isIPadMini 
     ? 'flex flex-col h-full w-full bg-white md:rounded-lg md:shadow-lg overflow-hidden ipad-mini-container'
     : 'flex flex-col h-full w-full bg-white md:rounded-lg md:shadow-lg overflow-hidden';
@@ -195,9 +219,30 @@ const Chatbot: React.FC<ChatbotProps> = ({
             showNewMessage={config.showNewMessage ?? true}
             showHistory={config.showHistory ?? true}
           />
+
+            {isDefaultFlow && (
+              <div className="flex items-center gap-2 border-b px-4 py-3 bg-gray-50">
+                <label className="inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isEditModeEnabled}
+                    onChange={() => setIsEditModeEnabled(!isEditModeEnabled)}
+                    className="sr-only peer"
+                  />
+                  <div className="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2E6CFF]"></div>
+                  <span className="ml-3 text-sm font-medium text-gray-700">
+                    {isEditModeEnabled ? 'Editing Enabled' : 'Enable Editing'}
+                  </span>
+                </label>
+              </div>
+            )}
           
-          <div className={`flex-1 overflow-y-auto bg-white ${isIPadMini ? 'ipad-mini-content' : ''}`}>
-            {isMobile && isGeneratingContent ? (
+          <div className={`flex-1 overflow-y-auto bg-white max-h-[calc(100vh-95px)] max-h-[calc(100svh-95px)]`}>
+            {isLoadingMessages ? 
+            <div className="flex items-center justify-center h-full">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+          </div> :
+            isMobile && isGeneratingContent ? (
               <ChatLoadingAnimation isLoading={true} />
             ) : (
               <div className="p-4 space-y-4">
