@@ -11,6 +11,8 @@ import type {
 } from 'grapesjs'
 import grapesjs from 'grapesjs'
 import 'grapesjs/dist/css/grapes.min.css'
+import rulersPlugin from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/RulersPlugin'
+
 // import flexboxPlugin, {
 // FLEXBOX_PLUGIN_ID
 // } from '../../../subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/FlexboxPlugin'
@@ -54,6 +56,7 @@ import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import { useCRM } from '@/context/crm-context/CRMContext'
 
 import { exportEmailHtml } from '@/utils/utils'
+import { applyAllTooltips } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/utils/tooltips'
 
 declare global {
   interface Window {
@@ -482,7 +485,8 @@ export default function GrapesEditor({
           },
           editor => FormPlugin(editor),
           plugin,
-          swiperPlugin
+          swiperPlugin,
+          rulersPlugin
         ],
 
         pluginsOpts: {
@@ -572,6 +576,10 @@ export default function GrapesEditor({
       console.log("templateVariables", templateVariables);
 
       editorRef.current.on('load', () => {
+
+
+        if (!editorRef.current) return
+
         const frame = editor.Canvas.getFrameEl();
         const doc = frame.contentDocument || frame?.contentWindow?.document;
 
@@ -579,6 +587,29 @@ export default function GrapesEditor({
         if (!doc) {
           return;
         }
+
+        applyAllTooltips(editorRef.current)
+
+         // Then handle pages panel setup after a short delay
+         setTimeout(() => {
+          const rulerButton = editorRef.current?.Panels.getButton(
+            'options',
+            'toggle-rulers'
+          )
+          if (rulerButton) {
+            rulerButton.set('active', true) // The command is automatically run by the plugin's load handler
+          }
+
+          const pagesButton = editorRef.current?.Panels.getButton(
+            'views',
+            'pages-btn'
+          )
+          if (pagesButton) {
+            pagesButton.set('active', true)
+            pagesButton.trigger('run', editorRef.current)
+          }
+        }, 100)
+
         const emailList = doc.createElement('div');
         emailList.id = 'email-list';
         Object.assign(emailList.style, {
@@ -1129,16 +1160,16 @@ export default function GrapesEditor({
           css = JSON.stringify(css)
           return templateFromScratch
             ? await createTemplate({
-                agencyUserId: currentUser?.agencyUserId?.id || '',
-                name: crmState.templateName || '',
-                variables: {},
-                content: {
-                  templateContent,
-                  html,
-                  css
-                },
-                type: crmState.createCampaignTemplateType
-              })
+              agencyUserId: currentUser?.agencyUserId?.id || '',
+              name: crmState.templateName || '',
+              variables: {},
+              content: {
+                templateContent,
+                html,
+                css
+              },
+              type: 'SCRATCH'
+            })
             : await updateTemplate(templatesDetail.id, {
               agencyUserId: currentUser.agencyUserId?.id || '',
               name: templatesDetail.name || '',
@@ -1149,7 +1180,7 @@ export default function GrapesEditor({
                 html,
                 css
               },
-              type: crmState.createCampaignTemplateType
+              type: 'SCRATCH'
             })
         } catch (error) {
           console.error('Failed to serialize project data:', error)
@@ -1180,12 +1211,54 @@ export default function GrapesEditor({
       //   }
       // }
 
+      // const hideLoader = () => {
+      //   const loaderElement = document.getElementById('autosave-loader')
+      //   if (loaderElement) {
+      //     document.body.removeChild(loaderElement)
+      //   }
+      // }
+      const showLoader = () => {
+        if (document.getElementById('grapesjs-loader')) return;
+      
+        const loader = document.createElement('div');
+        loader.id = 'grapesjs-loader';
+        loader.innerHTML = `
+          <div style="
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          ">
+            <div style="
+              width: 48px;
+              height: 48px;
+              border: 5px solid #3b82f6;
+              border-top: 5px solid transparent;
+              border-radius: 50%;
+              animation: spin 1s linear infinite;
+            "></div>
+          </div>
+          <style>
+            @keyframes spin {
+              0% { transform: rotate(0deg); }
+              100% { transform: rotate(360deg); }
+            }
+          </style>
+        `;
+        document.body.appendChild(loader);
+      };
+      
       const hideLoader = () => {
-        const loaderElement = document.getElementById('autosave-loader')
-        if (loaderElement) {
-          document.body.removeChild(loaderElement)
-        }
-      }
+        const loader = document.getElementById('grapesjs-loader');
+        if (loader) loader.remove();
+      };
+      
       // Setup autosave to database
       // const autoSave = debounce(async () => {
       //   if (!editorRef.current) return
@@ -1314,50 +1387,100 @@ export default function GrapesEditor({
           //   </div>
           // `,
 
-          command: async (editor: Editor) => {
-            try {
-              const btn = editor.Panels.getButton('options', 'save-button')
-              btn?.set('active', true)
-
-              // console.log('Manual save started...')
-              const saveResult = await saveWithComponentTypes()
-
-              if (saveResult) {
-                localStorage.setItem('templateContent', '')
+          command: (editor: Editor) => {
+            const btn = editor.Panels.getButton('options', 'save-button');
+          
+            // Prevent multiple clicks
+            if (btn?.get('disabled')) return;
+          
+            // Disable the save button
+            btn?.set('disabled', true);
+            btn?.set('active', true);
+          
+            // Show loader immediately
+            showLoader();
+          
+            setTimeout(async () => {
+              try {
+                const saveResult = await saveWithComponentTypes();
+          
+                if (saveResult) {
+                  localStorage.setItem('templateContent', '');
+                  toast({
+                    title: 'Success',
+                    description: 'Templates saved successfully!',
+                    duration: 2000,
+                    className: 'border-green-500',
+                  });
+          
+                  const url = compaignEdit
+                    ? `/crm/email-campaigns/campaign-form/edit/${saveResult.id}`
+                    : `/crm/email-campaigns/campaign-form/${saveResult.id}`;
+          
+                  router.push(url);
+                } else {
+                  throw new Error('Failed to save template');
+                }
+              } catch (error) {
+                console.error('Error in manual save:', error);
                 toast({
-                  title: 'Success',
-                  description: 'Templates saved successfully!',
-                  duration: 2000,
-                  className: 'border-green-500'
-                })
-                if (compaignEdit) {
-                  router.push(
-                    `/crm/email-campaigns/campaign-form/edit/${saveResult.id}`
-                  )
-                }
-                else {
-                  router.push(
-                    `/crm/email-campaigns/campaign-form/${saveResult.id}`
-                  )
-                }
-              } else {
-                throw new Error('Failed to save template')
+                  title: 'Error',
+                  description: 'Failed to save template',
+                  variant: 'destructive',
+                  duration: 3000,
+                });
+              } finally {
+                hideLoader();
+                btn?.set('active', false);
+                btn?.set('disabled', false); // Re-enable button after save
               }
+            }, 50);
+          }
+          
+          // command: async (editor: Editor) => {
+          //   try {
+          //     const btn = editor.Panels.getButton('options', 'save-button')
+          //     btn?.set('active', true)
 
-              setTimeout(() => {
-                btn?.set('active', false)
-              }, 1000)
-            } catch (error) {
-              console.error('Error in manual save:', error)
-              toast({
-                title: 'Error',
-                description: 'Failed to save template',
-                variant: 'destructive',
-                duration: 3000
-              })
-            }
-          },
-          active: false
+          //     // console.log('Manual save started...')
+          //     const saveResult = await saveWithComponentTypes()
+
+          //     if (saveResult) {
+          //       localStorage.setItem('templateContent', '')
+          //       toast({
+          //         title: 'Success',
+          //         description: 'Templates saved successfully!',
+          //         duration: 2000,
+          //         className: 'border-green-500'
+          //       })
+          //       if (compaignEdit) {
+          //         router.push(
+          //           `/crm/email-campaigns/campaign-form/edit/${saveResult.id}`
+          //         )
+          //       }
+          //       else {
+          //         router.push(
+          //           `/crm/email-campaigns/campaign-form/${saveResult.id}`
+          //         )
+          //       }
+          //     } else {
+          //       throw new Error('Failed to save template')
+          //     }
+
+          //     setTimeout(() => {
+          //       btn?.set('active', false)
+          //     }, 1000)
+          //   } catch (error) {
+          //     console.error('Error in manual save:', error)
+          //     toast({
+          //       title: 'Error',
+          //       description: 'Failed to save template',
+          //       variant: 'destructive',
+          //       duration: 3000
+          //     })
+          //   }
+          // },
+          // active: false
         },
         {
           id: 'back-button',
