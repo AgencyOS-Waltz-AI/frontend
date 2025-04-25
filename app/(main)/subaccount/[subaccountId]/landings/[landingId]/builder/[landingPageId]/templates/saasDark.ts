@@ -544,77 +544,50 @@ export const SaasTemplateDark = {
   </section>
   
   
- 
-  
-  
 
-
-  <section class="relative bg-gray-900"
-         data-section-name="saas-dark-mobile-app" 
-         data-section-description="SaaS Mobile App Section"
-         data-is-section="true"
-         data-section-type="saas"
-  >
-    <div class="container mx-auto px-4">
-      <div class="flex flex-col lg:flex-row items-center justify-between min-h-[600px]">
-        <!-- Text Content -->
-        <div class="lg:w-1/2 py-20 lg:pr-20">
-          <h2 class="text-5xl font-bold leading-tight text-white mb-4">
-            Manage all projects from your mobile
-          </h2>
-          <p class="text-gray-200 text-lg mb-8 max-w-xl">
-            Download the app to manage your projects, keep track of the progress and complete tasks
-            without procrastinating. Stay on track and complete on time!
-          </p>
-          <div class="flex items-center gap-4">
-            <a href="#" class="h-[40px]">
-              <img 
-                src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSGooglePlayDark.svg"
-                alt="Get it on Google Play" 
-                class="h-8 template-image"
-              />
-            </a>
-            <a href="#" class="h-[40px]">
-              <img 
-                src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAppStoreDark.svg"
-                alt="Download on the App Store" 
-                class="h-8 template-image"
-              />
-            </a>
-          </div>
-        </div>
-        
-        <!-- Image Content -->
-        <div class="lg:w-1/2 lg:absolute lg:right-0 lg:top-0 lg:bottom-0 flex items-center justify-center lg:justify-end">
-          <div class="hidden lg:block relative w-full max-w-[560px] h-full">
-            <!-- Phone mockups -->
-            <img 
-              src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManage.svg" 
-              alt="Mobile mockups" 
-              class="w-full h-full template-image  lg:object-cover"
-            />
-          </div>
   
-           <div class="hidden md:block lg:hidden relative w-full max-w-[400px]">
-            <img 
-              src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManageTablet.svg" 
-              alt="Tablet mockup" 
-              class="w-full h-full object-contain template-image"
-            />
+<section class="bg-gray-900"
+  data-section-name="saas-dark-mobile-app" 
+  data-section-description="SaaS Mobile App Section"
+  data-is-section="true"
+  data-section-type="saas"
+>
+  <!-- Main Container -->
+  <div class="mx-5 pt-12 md:mx-10 md:pt-20 lg:mx-28 lg:pt-0">
+    <!-- Flex Container for Text and Image -->
+    <div class="flex flex-col lg:flex-row items-center gap-8 md:gap-12 lg:gap-8">
+      <!-- Text Section -->
+      <div class="w-full lg:w-1/2">
+        <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-50 space-y-2">Manage all projects from your mobile</h2>
+        <p class="text-base md:text-lg text-gray-300 mt-2">Download the app to manage your projects, keep track of the progress and complete tasks without procrastinating. Stay on track and complete on time!</p>
+        <!-- App Store Badges -->
+        <div class="flex justify-start gap-4 mt-12">
+          <div class="flex flex-col">
+            <p class="text-gray-300 mb-2 text-lg font-medium">Get the App</p>
+            <div class="flex gap-4">
+              <a href="#" class="flex items-center">
+                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSGooglePlayDark.svg" alt="Google Play" class="h-8 template-image">
+              </a>
+              <a href="#" class="flex items-center">
+                <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAppStoreDark.svg" alt="App Store" class="h-8 template-image">
+              </a>
+            </div>
           </div>
-  
-          <div class="md:hidden relative w-full max-w-[280px]">
-            <img 
-              src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManageMobile.svg" 
-              alt="Mobile mockup" 
-              class="w-full h-full object-contain template-image"
-            />
-          </div>
-  
         </div>
       </div>
+      <!-- Image Section -->
+      <div class="w-full lg:w-1/2">
+        <!-- Mobile -->
+        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManageMobile.svg" alt="Mobile App" class="block md:hidden w-full">
+        <!-- Tablet -->
+        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManageTablet.svg" alt="Mobile App" class="hidden md:block lg:hidden w-full">
+        <!-- Desktop -->
+        <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManage.svg" alt="Mobile App" class="hidden lg:block w-full">
+      </div>
     </div>
-  </section>
+  </div>
+</section>
+
   
   
   
@@ -770,3 +743,69 @@ export const SaasTemplateDark = {
       `,
   attributes: { class: 'fa fa-file-o' }
 }
+
+// old code for Manage all projects from your mobile
+// <section class="relative bg-gray-900"
+// data-section-name="saas-dark-mobile-app" 
+// data-section-description="SaaS Mobile App Section"
+// data-is-section="true"
+// data-section-type="saas"
+// >
+// <div class="container mx-auto px-4">
+// <div class="flex flex-col lg:flex-row items-center justify-between min-h-[600px]">
+// <!-- Text Content -->
+// <div class="lg:w-1/2 py-20 lg:pr-20">
+//  <h2 class="text-5xl font-bold leading-tight text-white mb-4">
+//    Manage all projects from your mobile
+//  </h2>
+//  <p class="text-gray-200 text-lg mb-8 max-w-xl">
+//    Download the app to manage your projects, keep track of the progress and complete tasks
+//    without procrastinating. Stay on track and complete on time!
+//  </p>
+//  <!-- App Store Badges -->
+//  <div class="flex items-center gap-4 mt-12">
+//    <div class="flex flex-col">
+//      <p class="text-gray-300 mb-2 text-lg font-medium">Get the App</p>
+//      <div class="flex gap-4">
+//        <a href="#" class="flex items-center">
+//          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSGooglePlayDark.svg" alt="Google Play" class="h-8 template-image">
+//        </a>
+//        <a href="#" class="flex items-center">
+//          <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSAppStoreDark.svg" alt="App Store" class="h-8 template-image">
+//        </a>
+//      </div>
+//    </div>
+//  </div>
+// </div>
+
+// <!-- Image Content -->
+// <div class="lg:w-1/2 lg:absolute lg:right-0 lg:top-0 lg:bottom-0 flex items-center justify-center lg:justify-end">
+//  <div class="hidden lg:block relative w-full max-w-[560px] h-full">
+//    <!-- Phone mockups -->
+//    <img 
+//      src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManage.svg" 
+//      alt="Mobile mockups" 
+//      class="w-full h-full template-image  lg:object-cover"
+//    />
+//  </div>
+
+//   <div class="hidden md:block lg:hidden relative w-full max-w-[400px]">
+//    <img 
+//      src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManageTablet.svg" 
+//      alt="Tablet mockup" 
+//      class="w-full h-full object-contain template-image"
+//    />
+//  </div>
+
+//  <div class="md:hidden relative w-full max-w-[280px]">
+//    <img 
+//      src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManageMobile.svg" 
+//      alt="Mobile mockup" 
+//      class="w-full h-full object-contain template-image"
+//    />
+//  </div>
+
+// </div>
+// </div>
+// </div>
+// </section>
