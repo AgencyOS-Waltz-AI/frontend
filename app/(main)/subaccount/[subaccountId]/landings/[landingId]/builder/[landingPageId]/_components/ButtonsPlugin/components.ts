@@ -177,7 +177,7 @@ export default function loadComponents(editor: Editor) {
             tagName: 'img',
             attributes: {
               class: 'button-icon template-image',
-              src: '/images/homeIcon.svg',
+              src: 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//homeIcon.svg',
               alt: 'Button icon',
               'data-gjs-type': 'image'
             },
@@ -229,7 +229,7 @@ export default function loadComponents(editor: Editor) {
           const currentAttrs = imgComponent.get('attributes') || {}
           imgComponent.set('attributes', {
             ...currentAttrs,
-            src: url || '/images/homeIcon.svg',
+            src: url || 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//homeIcon.svg',
             alt: alt || 'Button icon'
           })
         }
@@ -529,7 +529,8 @@ export default function loadComponents(editor: Editor) {
               cursor: 'pointer',
               'background-color': '#ffffff',
               'border-radius': '5px',
-              margin: '4px'
+              margin: '4px',
+              width: '100%'
             },
             components: [
               {
