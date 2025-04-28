@@ -60,7 +60,6 @@ export const useChatbot = (
     setMessages(chatFlow.getInitialMessages(initialData))
     // // Reset other relevant state
     setCurrentState(chatFlow.getInitialState(initialData))
-    console.log('reset chat current state =================>', currentState)
   }
 
   const sendBotMessage = async (
@@ -105,10 +104,6 @@ export const useChatbot = (
 
       if (result.newState) {
         setCurrentState(result.newState)
-        console.log(
-          'varenit selected current state =================>',
-          currentState
-        )
       }
 
       // Update available pages based on the API response
@@ -271,10 +266,6 @@ export const useChatbot = (
         sendBotMessage
       )
       setCurrentState(result.newState)
-      console.log(
-        'updated state 001 current state =================>',
-        currentState
-      )
 
       if (result.variants) {
         setHeroVariants(result.variants)
@@ -354,10 +345,6 @@ export const useChatbot = (
         ...prev,
         selectedFolderName: initialData.selectedFolderName
       }))
-      console.log(
-        'in use effect current state =================>',
-        currentState
-      )
     }
   }, [initialData.selectedFolderName])
 
@@ -420,17 +407,6 @@ export const useChatbot = (
                 currentContent: content,
                 originalPrompt: prompt
               }))
-
-              console.log(
-                'our current state Updated page context and state for:',
-                currentPageName,
-                {
-                  prompt,
-                  sections,
-                  content,
-                  freshPageContext: pageContextResult.data.pageContext
-                }
-              )
             } else {
               console.error(
                 'Failed to fetch updated page context:',
@@ -447,373 +423,9 @@ export const useChatbot = (
       ...prev,
       pageDetails: initialData.pageDetails
     }))
-    console.log(
-      'new page detailed for current state =================>',
-      currentState
-    )
-
     // Then handle page context update if needed
     updatePageData()
   }, [initialData.pageDetails])
-
-  // useEffect(() => {
-  //   const loadMessages = async () => {
-  //     setIsLoadingMessages(true);
-  //     try {
-  //       const result = await getPageMessages(initialData.pageDetails.landingPageId);
-  //       if (result.success) {
-  //         // Filter messages based on edit mode
-  //         const filteredMessages = result.data.filter((msg: any) =>
-  //           msg.editMode === initialData.isEditModeEnabled
-  //         );
-
-  //         if (filteredMessages.length === 0) {
-  //           // Get initial messages from chatFlow
-  //           const initialMessages = chatFlow.getInitialMessages(initialData);
-  //           setMessages(initialMessages);
-
-  //           // Store initial messages in DB
-  //           for (const msg of initialMessages) {
-  //             await savePageMessage(
-  //               initialData.pageDetails.landingPageId,
-  //               msg.sender,
-  //               msg.text,
-  //               initialData.isEditModeEnabled,
-  //               msg.choices,
-  //               msg.variants
-  //             );
-  //           }
-  //         } else {
-  //           // Convert existing messages to Message format
-  //           const formattedMessages = filteredMessages.map((msg: any) => ({
-  //             text: msg.message,
-  //             sender: msg.sender,
-  //             timestamp: msg.timestamp,
-  //             choices: msg.choices,
-  //             variants: msg.variants,
-  //             showVariants: !!msg.variants
-  //           }));
-
-  //           // Reconstruct state from messages
-  //           const newState = { ...currentState};
-  //           // Set page details from initialData
-  //           if (initialData.pageDetails) {
-  //             newState.pageDetails = {
-  //               ...initialData.pageDetails,
-  //               pageContext: initialData.pageDetails.pageContext || {}
-  //             };
-
-  //             // Set original prompt from pageContext if available
-  //             if (initialData.pageDetails.pageContext?.originalPrompt) {
-  //               newState.originalPrompt = initialData.pageDetails.pageContext.originalPrompt;
-  //               newState.userPrompt = initialData.pageDetails.pageContext.originalPrompt;
-  //             }
-
-  //             // Set previous sections if available
-  //             if (initialData.pageDetails.pageContext?.sectionPrompts) {
-  //               newState.previousSections = initialData.pageDetails.pageContext.sectionPrompts;
-  //             }
-
-  //             // Set current content if available
-  //             if (initialData.pageDetails.pageContext?.pageContent) {
-  //               newState.currentContent = initialData.pageDetails.pageContext.pageContent;
-  //             }
-  //           }
-  //           // Check if home page was generated by looking for specific messages
-  //           const homePageGeneratedMessage = filteredMessages.find(msg =>
-  //             msg.message.includes("I've generated the home page") ||
-  //             msg.message.includes("I've generated the landing page")
-  //           );
-
-  //           if (homePageGeneratedMessage) {
-  //             newState.conversationComplete = true;
-  //             newState.currentPage = 'home';
-
-  //             // Check website type from messages
-  //             const websiteTypeMessage = filteredMessages.find(msg =>
-  //               msg.message.toLowerCase().includes('landing page') ||
-  //               msg.message.toLowerCase().includes('single page') ||
-  //               msg.message.toLowerCase().includes('multi page')
-  //             );
-
-  //             if (websiteTypeMessage) {
-  //               if (websiteTypeMessage.message.toLowerCase().includes('landing page')) {
-  //                 newState.websiteType = 'landing';
-  //               } else if (websiteTypeMessage.message.toLowerCase().includes('single page')) {
-  //                 newState.websiteType = 'single';
-  //               } else if (websiteTypeMessage.message.toLowerCase().includes('multi page')) {
-  //                 newState.websiteType = 'multi';
-
-  //                 // For multi-page websites, check for available pages message
-  //                 const availablePagesMessage = filteredMessages.find(msg =>
-  //                   msg.message.includes("I can also create these additional pages")
-  //                 );
-
-  //                 if (availablePagesMessage) {
-  //                   // Extract available pages from the message
-  //                   const pagesMatch = availablePagesMessage.message.match(/additional pages: (.*?)\./);
-  //                   if (pagesMatch && pagesMatch[1]) {
-  //                     const pages = pagesMatch[1].split(', ').map(page => page.trim());
-  //                     newState.availablePages = pages;
-  //                     setAvailablePages(pages);
-  //                   }
-  //                 }
-  //               }
-  //             }
-  //           }
-
-  //           // Find the first user message (after initial bot message) to set as userPrompt
-  //           const userMessages = filteredMessages.filter(msg => msg.sender === 'user');
-  //           if (userMessages.length >= 2) {
-  //             newState.userPrompt = initialData?.pageDetails?.pageContext?.originalPrompt || userMessages[1].message;
-  //             console.log(newState.userPrompt, 'second message')
-  //           } else if (userMessages.length === 1) {
-  //             // Fallback to first message if second doesn't exist
-  //             newState.userPrompt = null;
-  //             console.log(newState.userPrompt, 'first message (fallback)')
-  //           }
-
-  //           // Check if conversation is complete (variants were shown)
-  //           const variantMessage = filteredMessages.find(msg => msg.variants);
-  //           if (variantMessage) {
-  //             newState.conversationComplete = true;
-  //             setHeroVariants(variantMessage.variants);
-  //           }
-
-  //           // Check if a variant was selected
-  //           const variantSelectionMessage = filteredMessages.find(msg =>
-  //             msg.message.includes("You've selected variant")
-  //           );
-  //           if (variantSelectionMessage) {
-  //             const variantId = parseInt(variantSelectionMessage.message.match(/variant (\d+)/)?.[1] || '0');
-  //             setSelectedVariantId(variantId);
-
-  //             // If variants exist, find and set the selected hero
-  //             if (variantMessage?.variants) {
-  //               const selectedVariant = variantMessage.variants.find((v: any) => v.id === variantId);
-  //               if (selectedVariant) {
-  //                 newState.selectedHero = selectedVariant.html;
-  //               }
-  //             }
-  //           }
-
-  //           // // Check website type from messages
-  //           // const websiteTypeMessage = filteredMessages.find(msg =>
-  //           //   msg.message.toLowerCase().includes('landing page') ||
-  //           //   msg.message.toLowerCase().includes('single page') ||
-  //           //   msg.message.toLowerCase().includes('multi page')
-  //           // );
-  //           // if (websiteTypeMessage) {
-  //           //   if (websiteTypeMessage.message.toLowerCase().includes('landing page')) {
-  //           //     newState.websiteType = 'landing';
-  //           //   } else if (websiteTypeMessage.message.toLowerCase().includes('single page')) {
-  //           //     newState.websiteType = 'single';
-  //           //   } else if (websiteTypeMessage.message.toLowerCase().includes('multi page')) {
-  //           //     newState.websiteType = 'multi';
-  //           //   }
-  //           // }
-
-  //           // Set edit mode if applicable
-  //           if (initialData.isEditModeEnabled) {
-  //             newState.isEditMode = true;
-  //             newState.isEditModeEnabled = true;
-  //           }
-
-  //           // Update the state
-  //           setCurrentState(newState);
-  //           console.log(formattedMessages, 'messages')
-  //           setMessages(formattedMessages);
-  //         }
-  //       } else {
-  //         // If error or no messages, use initial messages from chatFlow
-  //         setMessages(chatFlow.getInitialMessages(initialData));
-  //       }
-  //     } catch (error) {
-  //       console.error('Error loading messages:', error);
-  //       // On error, fallback to initial messages from chatFlow
-  //       setMessages(chatFlow.getInitialMessages(initialData));
-  //     }
-  //     setIsLoadingMessages(false);
-  //   };
-
-  //   if (initialData.pageDetails?.pageId) {
-  //     loadMessages();
-  //   }
-  // }, [initialData.pageDetails?.pageId, initialData.isEditModeEnabled]);
-
-  // useEffect(() => {
-  //   const loadMessages = async () => {
-  //     setIsLoadingMessages(true);
-  //     try {
-  //       const result = await getPageMessages(initialData.pageDetails.landingPageId);
-  //       if (result.success) {
-  //         const filteredMessages = result.data.filter((msg: any) =>
-  //           msg.editMode === initialData.isEditModeEnabled
-  //         );
-
-  //         if (filteredMessages.length === 0) {
-  //           const initialMessages = chatFlow.getInitialMessages(initialData);
-  //           setMessages(initialMessages);
-
-  //           for (const msg of initialMessages) {
-  //             await savePageMessage(
-  //               initialData.pageDetails.landingPageId,
-  //               msg.sender,
-  //               msg.text,
-  //               initialData.isEditModeEnabled,
-  //               msg.choices,
-  //               msg.variants
-  //             );
-  //           }
-  //         } else {
-  //           const formattedMessages = filteredMessages.map((msg: any) => ({
-  //             text: msg.message,
-  //             sender: msg.sender,
-  //             timestamp: msg.timestamp,
-  //             choices: msg.choices,
-  //             variants: msg.variants,
-  //             showVariants: !!msg.variants
-  //           }));
-
-  //           const newState = { ...currentState };
-
-  //           // First determine website type as it affects the entire flow
-  //           const websiteTypeMessage = filteredMessages.find(msg =>
-  //             msg.message.toLowerCase().includes('landing page') ||
-  //             msg.message.toLowerCase().includes('single page') ||
-  //             msg.message.toLowerCase().includes('multi page')
-  //           );
-
-  //           if (websiteTypeMessage) {
-  //             if (websiteTypeMessage.message.toLowerCase().includes('landing page')) {
-  //               newState.websiteType = 'landing';
-  //             } else if (websiteTypeMessage.message.toLowerCase().includes('single page')) {
-  //               newState.websiteType = 'single';
-  //             } else if (websiteTypeMessage.message.toLowerCase().includes('multi page')) {
-  //               newState.websiteType = 'multi';
-  //             }
-  //           }
-
-  //           // Set page details and context
-  //           if (initialData.pageDetails) {
-  //             newState.pageDetails = {
-  //               ...initialData.pageDetails,
-  //               pageContext: initialData.pageDetails.pageContext || {}
-  //             };
-
-  //             if (initialData.pageDetails.pageContext?.originalPrompt) {
-  //               newState.originalPrompt = initialData.pageDetails.pageContext.originalPrompt;
-  //               newState.userPrompt = initialData.pageDetails.pageContext.originalPrompt;
-  //             }
-
-  //             if (initialData.pageDetails.pageContext?.sectionPrompts) {
-  //               newState.previousSections = initialData.pageDetails.pageContext.sectionPrompts;
-  //             }
-
-  //             if (initialData.pageDetails.pageContext?.pageContent) {
-  //               newState.currentContent = initialData.pageDetails.pageContext.pageContent;
-  //             }
-  //           }
-
-  //           // Track generated pages
-  //           newState.generatedPages = {};
-
-  //           // Find all generated pages
-  //           const generatedPageMessages = filteredMessages.filter(msg =>
-  //             msg.message.includes("I've generated the") ||
-  //             msg.message.includes("I've generated your")
-  //           );
-
-  //           for (const pageMsg of generatedPageMessages) {
-  //             const pageName = pageMsg.message.includes('home page') ? 'home' :
-  //                            pageMsg.message.includes('landing page') ? 'home' :
-  //                            pageMsg.message.match(/generated the (\w+) page/)?.[1]?.toLowerCase();
-
-  //             if (pageName) {
-  //               newState.generatedPages[pageName] = true;
-  //             }
-  //           }
-
-  //           // Handle variants
-  //           const variantMessage = filteredMessages.find(msg => msg.variants);
-  //           if (variantMessage) {
-  //             setHeroVariants(variantMessage.variants);
-
-  //             const variantSelectionMessage = filteredMessages.find(msg =>
-  //               msg.message.includes("You've selected variant")
-  //             );
-
-  //             if (variantSelectionMessage) {
-  //               const variantId = parseInt(variantSelectionMessage.message.match(/variant (\d+)/)?.[1] || '0');
-  //               setSelectedVariantId(variantId);
-
-  //               if (variantMessage.variants) {
-  //                 const selectedVariant = variantMessage.variants.find((v: any) => v.id === variantId);
-  //                 if (selectedVariant) {
-  //                   newState.selectedHero = selectedVariant.html;
-  //                 }
-  //               }
-  //             }
-  //           }
-
-  //           // Special handling for multi-page websites
-  //           if (newState.websiteType === 'multi') {
-  //             // Set conversation complete if home page was generated
-  //             if (newState.generatedPages['home']) {
-  //               newState.conversationComplete = true;
-
-  //               // Find available pages message
-  //               const availablePagesMessage = filteredMessages.find(msg =>
-  //                 msg.message.includes("I can also create these additional pages")
-  //               );
-
-  //               if (availablePagesMessage) {
-  //                 const pagesMatch = availablePagesMessage.message.match(/additional pages: (.*?)\./);
-  //                 if (pagesMatch && pagesMatch[1]) {
-  //                   const allPages = pagesMatch[1].split(', ').map(page => page.trim().toLowerCase());
-  //                   // Filter out already generated pages
-  //                   const availablePages = allPages.filter(page => !newState.generatedPages[page]);
-  //                   newState.availablePages = availablePages;
-  //                   setAvailablePages(availablePages);
-  //                 }
-  //               }
-  //             }
-
-  //             // Set current page based on the page being viewed
-  //             if (initialData.pageDetails?.pageName) {
-  //               newState.currentPage = initialData.pageDetails.pageName.toLowerCase();
-  //             }
-  //           }
-
-  //           // Set user prompt from second message if available
-  //           const userMessages = filteredMessages.filter(msg => msg.sender === 'user');
-  //           if (userMessages.length >= 2) {
-  //             newState.userPrompt = initialData?.pageDetails?.pageContext?.originalPrompt || userMessages[1].message;
-  //           }
-
-  //           // Set edit mode if applicable
-  //           if (initialData.isEditModeEnabled) {
-  //             newState.isEditMode = true;
-  //             newState.isEditModeEnabled = true;
-  //           }
-
-  //           setCurrentState(newState);
-  //           setMessages(formattedMessages);
-  //         }
-  //       } else {
-  //         setMessages(chatFlow.getInitialMessages(initialData));
-  //       }
-  //     } catch (error) {
-  //       console.error('Error loading messages:', error);
-  //       setMessages(chatFlow.getInitialMessages(initialData));
-  //     }
-  //     setIsLoadingMessages(false);
-  //   };
-
-  //   if (initialData.pageDetails?.pageId) {
-  //     loadMessages();
-  //   }
-  // }, [initialData.pageDetails?.pageId, initialData.isEditModeEnabled]);
 
   useEffect(() => {
     const loadMessages = async () => {
@@ -880,7 +492,7 @@ export const useChatbot = (
                       'I can also create these additional pages'
                     )
                 )
-                console.log(availablePagesMessage, 'available pages match')
+                
                 if (availablePagesMessage) {
                   const pagesMatch =
                     typeof availablePagesMessage === 'object' &&
@@ -982,7 +594,6 @@ export const useChatbot = (
 
                 // 9. Set current page
                 if (initialData.pageDetails?.pageName) {
-                  console.log('setting page name')
                   newState.currentPage =
                     initialData.pageDetails.pageName.toLowerCase()
                 }
@@ -993,22 +604,7 @@ export const useChatbot = (
             }
 
             setCurrentState(newState)
-            // setCurrentState(newState)
-            console.log(
-              'coming from DB current state =================>',
-              currentState
-            )
             setMessages(formattedMessages)
-
-            // Log state for debugging
-            console.log('Multi-page website state:', {
-              websiteType: newState.websiteType,
-              conversationComplete: newState.conversationComplete,
-              generatedPages: newState.generatedPages,
-              availablePages: newState.availablePages,
-              currentPage: newState.currentPage,
-              currentEditRequest: newState.currentEditRequest
-            })
           }
         }
       } catch (error) {
@@ -1021,8 +617,6 @@ export const useChatbot = (
       loadMessages()
     }
   }, [initialData.pageDetails?.pageId, initialData.isEditModeEnabled])
-
-  console.log(currentState, 'current state')
 
   return {
     isTyping,

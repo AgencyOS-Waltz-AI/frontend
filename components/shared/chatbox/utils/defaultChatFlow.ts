@@ -150,7 +150,6 @@ export const defaultChatFlow: ChatFlowHandler = {
   },
 
   getInitialState: initialData => {
-    // console.log(initialData.pageDetails, 'initial')
     return {
       userPrompt: initialData?.user_prompt || '',
       questionsHistory: [],
@@ -293,7 +292,6 @@ export const defaultChatFlow: ChatFlowHandler = {
         await sendMessage('Processing your edit request...')
 
         // Update the section prompt in our stored prompts
-        console.log(newState.previousSections, 'previous sections')
         const updatedSectionPrompts = [...newState.previousSections]
         const sectionIndex = newState.previousSections.findIndex(section =>
           section
@@ -508,7 +506,6 @@ export const defaultChatFlow: ChatFlowHandler = {
       newState.previousSections,
       newState.currentContent || ''
     )
-    console.log('section prompts saved')
     // Generate the home page content
     const homeContent = await generateContent({
       prompts: sectionPromptsResponse.prompts,
