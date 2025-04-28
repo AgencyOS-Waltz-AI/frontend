@@ -1,16 +1,18 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { FeatureUnavailableMessage } from './EmailConfigurationNotAvailabel'
 import EmailConfigurationUsage from './EmailConfigurationUsage'
 import LimitExhausted from './LimitExhausted'
 import SendGridAuthentification from './SendGridAuthentification'
 import SubdomainAssignment from './SubdomainAssignment'
-import { getEmailCredits, EmailCredits } from '@/lib/email-services'
+import { getEmailCredits } from '@/lib/crm-services'
+import { EmailCredits } from '@/lib/email-services'
 import {
   getAgencyUserForm,
   getAuthenticatedDomainsByAgencyId
 } from '@/lib/queries'
+import CustomEmailInput from './CustomEmailInput'
 
 interface EmailConfigurationProps {
   handleUpgradeClick: () => void
@@ -23,7 +25,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
 }) => {
   const [loading, setLoading] = useState(true)
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
-  const [status, setStatus] = useState('Pending')
+  const [status, setStatus] = useState('PENDING_DNS')
   const [subDomain, setSubDomain] = useState('')
   const [loadingSubDomains, setLoadingSubDomains] = useState<boolean>(true)
 
@@ -43,24 +45,46 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
     }
   }
 
-  useEffect(() => {
-    const getAuthDomain = async () => {
+  const fetchDomainStatus = async () => {
+    try {
       const agency = await getAgencyUserForm()
       const response = await getAuthenticatedDomainsByAgencyId(
         agency.agencyUser?.agencyId || ''
       )
+
       if (response.success) {
         setStatus(response?.data?.status || '')
         setSubDomain(response?.data?.subdomain || '')
       }
       setLoadingSubDomains(false)
+    } catch (error) {
+      console.error('Error fetching domain status:', error)
+      setLoadingSubDomains(false)
     }
-    getAuthDomain()
+  }
+
+  useEffect(() => {
+    fetchDomainStatus()
   }, [])
 
   useEffect(() => {
     fetchEmailCredits()
   }, [isFeatureAvailable])
+
+  // Poll for domain status updates when in PENDING_DNS or VERIFYING state
+  useEffect(() => {
+    let intervalId: any
+
+    if (status === 'PENDING_DNS' || status === 'VERIFYING') {
+      intervalId = setInterval(fetchDomainStatus, 30000) // Poll every 30 seconds
+    }
+
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId)
+      }
+    }
+  }, [status])
 
   if (!isFeatureAvailable) {
     return (
@@ -84,30 +108,46 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
   }
 
   const isQuotaExhausted = (emailCredits?.emailRemaining ?? -1) <= 0
+  const domainVerified = status === 'VERIFIED'
+  const domainPending = status === 'PENDING_DNS'
+  const domainVerifying = status === 'VERIFYING'
+  const domainError = status === 'ERROR'
 
   // Otherwise, show the full email configuration UI
   return (
     <div className='flex flex-col gap-6'>
       {/* Only show the limit exhausted warning when quota is actually reached */}
-      {emailCredits &&isQuotaExhausted && (
+      {emailCredits && isQuotaExhausted && (
         <LimitExhausted
           title='Emails sending limit reached'
           description='You have used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit.'
         />
       )}
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
-        <div className='col-span-1 space-y-4 md:col-span-2'>
-          <SubdomainAssignment
-            loadingSubDomains={loadingSubDomains}
-            emailCredits={emailCredits}
-            status={status}
-            subDomain={subDomain}
-            fetchEmailCredits={fetchEmailCredits}
-          />
-          <SendGridAuthentification
-            status={status}
-            loadingSubDomains={loadingSubDomains}
-          />
+        <div className='h-full col-span-1 space-y-4 md:col-span-2'>
+          {domainVerified || domainVerifying || domainPending ? (
+            <>
+            <SubdomainAssignment
+              loadingSubDomains={loadingSubDomains}
+              emailCredits={emailCredits}
+              status={status}
+              subDomain={subDomain}
+              fetchEmailCredits={fetchEmailCredits}
+            />
+            <SendGridAuthentification
+              status={status}
+              loadingSubDomains={loadingSubDomains}
+            />
+          </>
+
+          ) : (
+            <div className="h-full rounded-lg border border-gray-200 p-6">
+              <CustomEmailInput 
+                onSubdomainSubmit={(subdomain) => {}}
+                onRefresh={fetchDomainStatus}
+              />
+            </div>
+          )}
         </div>
         <EmailConfigurationUsage
           status={isQuotaExhausted ? 'Need More' : 'Normal'}

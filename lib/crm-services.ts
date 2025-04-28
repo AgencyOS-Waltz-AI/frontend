@@ -833,8 +833,8 @@ export const getSenderEmails = async () => {
 export const provisionDomain = async (data: {
   agency_id: string
   agency_user_id: string
-  // subdomain?: string
-  // selector?: string
+  subdomain?: string
+  selector?: string
 }) => {
   try {
     return await makeApiRequest('/provisioning/domains', data, 'post')
