@@ -91,7 +91,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
         )}
 
         {/* Existing hero variants section */}
-        {message.sender === 'bot' && heroVariants && (
+        {/* {message.sender === 'bot' && heroVariants && (
           <div className="mt-4">
             <HeroVariantsGrid 
               variants={message.showVariants ? heroVariants : null} 
@@ -99,7 +99,25 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               selectedId={selectedVariantId}
             />
           </div>
-        )}
+        )} */}
+
+
+        {message.sender === 'bot' ? heroVariants ? (
+          <div className="mt-4">
+            <HeroVariantsGrid 
+              variants={message.showVariants ? heroVariants : null} 
+              onSelect={onVariantSelect!}
+              selectedId={selectedVariantId}
+            />
+          </div>
+        ) : message.variants ? (
+        <HeroVariantsGrid 
+        variants={message.variants} 
+        onSelect={onVariantSelect!}
+        selectedId={selectedVariantId}
+      />
+        ) : '' : ''
+      }
       </div>
     </div>
   );

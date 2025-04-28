@@ -99,6 +99,8 @@ interface GrapesEditorProps {
   html?: string
   openSignupModal: () => void
   currentGeneratedPage?: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setPage?: (data: any) => void
 }
 
 interface PageComponent {
@@ -207,7 +209,8 @@ export default function GrapesEditor({
   landingId,
   openSignupModal,
   html,
-  currentGeneratedPage
+  currentGeneratedPage,
+  setPage
 }: GrapesEditorProps) {
   const editorRef = useRef<Editor | null>(null)
   const selectedTagsRef = useRef<TagObject[]>([])
@@ -536,6 +539,10 @@ export default function GrapesEditor({
       console.error('Error refreshing pages list:', error)
     }
   }
+
+  useEffect(() => {
+    if(setPage) setPage(currentPage)
+  }, [currentPage])
 
   useEffect(() => {
     const fetchAgencyUser = async () => {
@@ -2247,31 +2254,41 @@ export default function GrapesEditor({
                     </div>
 
                     <div id="pages-list">
-                    ${(Array.isArray(pages) ? pages : [])
-                      .map(
-                        page => `
-                          <div class="group flex items-center justify-between p-2 hover:bg-[#4C515C] cursor-pointer border-b border-[1px] border-[#4C515C]" data-page-id="${page.pageId}">
-                            <span class="page-name text-white font-inter text-[14px] font-medium pl-1 flex items-center">${page?.pageName}</span>
-                            <div class="flex items-center">
-                              <span class="${page.publishedStatus ? 'text-green-500' : 'text-red-500'} text-xs mr-2">
-                                ${page.publishedStatus ? '● Published' : '● Not Published'}
-                              </span>
-                              <div class="modal-btn transition-opacity">
-                                ${createTooltip(
-                                  `<button class="options-btn text-gray-400 hover:text-white p-1" data-page-id="${page?.pageId}">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                                      <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                                    </svg>
-                                  </button>`,
-                                  'Actions',
-                                  'right'
-                                )}
+                      ${(Array.isArray(pages) ? pages : [])
+                        .map(
+                          page => `
+                            <div class="group flex items-center justify-between p-2 hover:bg-[#4C515C] cursor-pointer border-b border-[1px] border-[#4C515C] page-item" data-page-id="${page.pageId}">
+                              <span class="page-name text-white font-inter text-[14px] font-medium pl-1 flex items-center">${page?.pageName}</span>
+                              <div class="flex items-center">
+                                <span class="${page.publishedStatus ? 'text-green-500' : 'text-red-500'} text-xs mr-2 status">
+                                  ${page.publishedStatus ? '● Published' : '● Not Published'}
+                                </span>
+                                <div class="modal-btn transition-opacity">
+                                  ${createTooltip(
+                                    `<button class="options-btn text-gray-400 hover:text-white p-1" data-page-id="${page?.pageId}">
+                                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                                      </svg>
+                                    </button>`,
+                                    'Actions',
+                                    'right'
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        `
-                      )
-                      .join('')}
+                          `
+                        )
+                        .join('')}
+                        
+                      <!-- Add Custom Page+ Button -->
+                      <div id="custom-page-pill" class="custom-page-pill group flex items-center justify-between p-2 hover:bg-[#4C515C] cursor-pointer border-b border-[1px] border-[#4C515C]">
+                        <span class="text-blue-400 font-inter text-[14px] font-medium pl-1 flex items-center">
+                          <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                          </svg>
+                          Custom Page
+                        </span>
+                      </div>
                     </div>
                   </div>
                 `
@@ -2282,6 +2299,222 @@ export default function GrapesEditor({
                   if (activePageElement) {
                     activePageElement.classList.add('bg-[#4C515C]')
                   }
+                }
+
+                const customPagePill = pagesPanel.querySelector('#custom-page-pill');
+                if (customPagePill) {
+                  customPagePill.addEventListener('click', async () => {
+                    try {
+                      
+                      const existingCustomPages = Array.from(document.querySelectorAll('.page-name'))
+                        .filter(el => el.textContent?.includes('Custom Page'))
+                        .map(el => el.textContent?.trim() || '');
+                        
+                      let newPageNumber = 1;
+                      while (existingCustomPages.includes(`Custom Page ${newPageNumber}`)) {
+                        newPageNumber++;
+                      }
+                      
+                      const customPageName = `Custom Page ${newPageNumber}`;
+                      
+                      const pillText = customPagePill.querySelector('span');
+                      if (!pillText) return;
+                      const originalText = pillText.innerHTML;
+                      pillText.innerHTML = `
+                        <svg class="w-4 h-4 mr-2 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Creating...
+                      `;
+                      
+                      const homePage = (Array.isArray(pages) ? pages : []).find(
+                        p => p.pageName.toLowerCase() === 'home' || p.pageName.toLowerCase() === 'index.html'
+                      );
+                      
+                      if (!homePage || !homePage.pageId) {
+                        throw new Error('Home page not found');
+                      }
+                      
+                      const homePageData = await getPageDataById(homePage.pageId);
+                      
+                      if (!homePageData?.success || !homePageData.data) {
+                        throw new Error('Failed to load home page content');
+                      }
+                      
+                      const homeContent = typeof homePageData.data.contentJson === 'string' 
+                        ? JSON.parse(homePageData.data.contentJson) 
+                        : homePageData.data.contentJson;
+                      
+                      const projectData = JSON.parse(JSON.stringify(homeContent));
+                      
+                      const homeComponents = projectData.pages?.[0]?.frames?.[0]?.component?.components;
+                      
+                      if (!Array.isArray(homeComponents) || homeComponents.length === 0) {
+                        throw new Error('Invalid home page structure');
+                      }
+                      
+                      let navbarComponent = null;
+                      let footerComponent = null;
+                      for (let i = 0; i < homeComponents.length; i++) {
+                        const comp = homeComponents[i];
+                        if (comp.tagName === "meta" || comp.tagName === "title" || comp.tagName === "link") {
+                          continue;
+                        }
+                        
+                        if (comp.tagName === "section") {
+                          navbarComponent = comp;
+                          console.log('Found navbar component:', comp);
+                          break;
+                        }
+                      }
+                      
+                      for (let i = homeComponents.length - 1; i >= 0; i--) {
+                        const comp = homeComponents[i];
+                        if (comp.attributes && 
+                            (comp.attributes.id === 'footer' || 
+                             comp.classes && comp.classes.includes('footer-section'))) {
+                          footerComponent = comp;
+                          break;
+                        }
+                      }
+                      
+                      if (!footerComponent) {
+                        for (let i = homeComponents.length - 1; i >= 0; i--) {
+                          const comp = homeComponents[i];
+                          if (comp.tagName === "section") {
+                            footerComponent = comp;
+                            console.log('Using last section as footer:', comp);
+                            break;
+                          }
+                        }
+                      }
+                      
+                      const newComponents = [];
+                      
+                      for (let i = 0; i < homeComponents.length; i++) {
+                        const comp = homeComponents[i];
+                        if (comp.tagName === "meta" || comp.tagName === "title" || comp.tagName === "link") {
+                          newComponents.push(comp);
+                        }
+                      }
+                      
+                      if (navbarComponent) {
+                        newComponents.push(navbarComponent);
+                      }
+                      
+                      const dragDropContainer = {
+                        tagName: "section",
+                        attributes: {
+                          id: "custom-content-area",
+                          "data-section-type": "content",
+                          "data-is-section": "true",
+                          "data-section-name": "Content Section",
+                          "data-block-id": ""
+                        },
+                        classes: ["section-50", "content-section", "drag-drop-zone"],
+                        style: {
+                          "height": "400px !important",
+                          "min-height": "400px !important",
+                          "margin-top": "80px !important",
+                          "margin-bottom": "80px !important",
+                          "padding": "40px 20px !important",
+                          "background-color": "#e2e8f0 !important",
+                          "border": "4px dashed #64748b !important",
+                          "border-radius": "12px !important",
+                          "display": "block !important",
+                          "position": "relative !important",
+                          "z-index": "10 !important"
+                        },
+                        components: [
+                          {
+                            tagName: "div",
+                            attributes: { class: "container" },
+                            components: [
+                              {
+                                tagName: "div",
+                                attributes: { class: "row justify-content-center" },
+                                components: [
+                                  {
+                                    tagName: "div",
+                                    attributes: { class: "col-md-10 text-center" },
+                                    components: [
+                                      {
+                                        type: "text",
+                                        tagName: "h2",
+                                        content: "Drag & Drop to Build Your Custom Page",
+                                        style: {
+                                          "font-size": "28px",
+                                          "font-weight": "700",
+                                          "color": "#334155",
+                                          "margin-bottom": "20px"
+                                        }
+                                      },
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      };
+
+                      
+                      newComponents.push(dragDropContainer);
+                      
+                      if (footerComponent) {
+                        newComponents.push(footerComponent);
+                      }
+                        
+                      if (projectData.pages?.[0]?.frames?.[0]?.component) {
+                        projectData.pages[0].frames[0].component.components = newComponents;
+                      }
+                      
+                      editorRef.current?.setComponents(projectData.pages[0].frames[0].component.components || []);
+                      const finalProjectData = getCompleteProjectData(editorRef.current as Editor);
+                      
+                      if (!finalProjectData) {
+                        throw new Error('Failed to get project data');
+                      }
+                      
+                      const result = await saveCustomPage(
+                        landingPageDetails?.landingPageId || '',
+                        finalProjectData,
+                        customPageName,
+                        landingPageDetails?.utmParams || null,
+                        '',
+                        ''
+                      );
+                  
+                      if (result?.success) {
+                        toast({
+                          description: 'Custom page created successfully!',
+                          duration: 2000,
+                          className: 'border-green-500'
+                        });
+                        
+                        showPagesPanel();
+                      } else {
+                        throw new Error((result?.error as string) || 'Failed to create custom page');
+                      }
+                    } catch (error) {
+                      console.error('Error creating custom page:', error);
+                      toast({
+                        variant: 'destructive',
+                        description: error instanceof Error ? error.message : 'Failed to create custom page',
+                        duration: 3000
+                      });
+                      
+                      const pillText = customPagePill.querySelector('span');
+                      if (!pillText) return;
+                      pillText.innerHTML = `
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Custom Page
+                      `;
+                    }
+                  });
                 }
 
                 let currentPageId: string | null = null

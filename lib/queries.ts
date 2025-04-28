@@ -1583,3 +1583,123 @@ export async function getAuthenticatedDomainsByAgencyId(agencyId: string) {
     }
   }
 }
+
+export const updatePageContext = async (
+  pageId: string,
+  originalPrompt: string,
+  sectionPrompts: Array<string>,
+  pageContent: string
+) => {
+  try {
+    const page = await prisma.page.update({
+      where: { pageId },
+      data: {
+        pageContext: { originalPrompt, sectionPrompts, pageContent }
+      }
+    })
+    return {
+      success: true
+      // page
+    }
+  } catch (error) {
+    return {
+      success: false,
+      error
+    }
+  }
+}
+
+export const savePageMessage = async (
+  pageId: string,
+  sender: string,
+  message: string,
+  editMode: boolean,
+  choices?: Array<{ id: number; text: string }> | null,
+  variants?: Array<{ id: number; description: string; html: string }> | null
+) => {
+  try {
+    // First get existing messages
+    const page = await prisma.landingPage.findUnique({
+      where: { landingPageId: pageId },
+      select: { pageMessages: true }
+    })
+
+    // Initialize messages array - handle JSONB null/empty case
+    const existingMessages = page?.pageMessages || []
+
+    // Add new message
+    const newMessage = {
+      sender,
+      message,
+      editMode,
+      choices,
+      variants,
+      timestamp: new Date().toISOString()
+    }
+
+    // Update the page with new messages array
+    const updatedPage = await prisma.landingPage.update({
+      where: { landingPageId: pageId },
+      data: {
+        // For JSONB, we don't need JSON.stringify as Prisma handles it
+        pageMessages: Array.isArray(existingMessages)
+          ? [...existingMessages, newMessage]
+          : [newMessage]
+      }
+    })
+
+    return {
+      success: true,
+      data: updatedPage
+    }
+  } catch (error) {
+    console.error('Error saving page message:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error occurred'
+    }
+  }
+}
+
+export const getPageMessages = async (pageId: string) => {
+  try {
+    const page = await prisma.landingPage.findUnique({
+      where: { landingPageId: pageId },
+      select: { pageMessages: true }
+    })
+
+    // For JSONB, Prisma automatically handles the parsing
+    return {
+      success: true,
+      data: page?.pageMessages || []
+    }
+  } catch (error) {
+    console.error('Error fetching page messages:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error occurred',
+      data: []
+    }
+  }
+}
+
+export const getPageContext = async (pageId: string) => {
+  try {
+    const page = await prisma.page.findUnique({
+      where: { pageId }
+    })
+
+    // For JSONB, Prisma automatically handles the parsing
+    return {
+      success: true,
+      data: page
+    }
+  } catch (error) {
+    console.error('Error fetching page messages:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error occurred',
+      data: {}
+    }
+  }
+}

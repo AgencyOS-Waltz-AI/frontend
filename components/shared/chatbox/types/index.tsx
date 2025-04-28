@@ -8,13 +8,18 @@ export interface Message {
     text: string
   }>
   images?: Array<{
-    url: string;
+    url: string
     actionButton?: {
-      text: string;
-      onClick: () => void;
-    };
+      text: string
+      onClick: () => void
+    }
   }>
   showVariants?: boolean
+  variants?: Array<{
+    id: number
+    description: string
+    html: string
+  }>
 }
 
 export interface Question {
@@ -39,13 +44,12 @@ export interface ChatbotProps {
   setBlocksAnimationLoading?: (loading: boolean) => void
   containerHeight?: number
   config?: ChatbotConfig
+  pageDetails?: any
   // Add flow handler to props
   flowHandler?: ChatFlowHandler
-  initialData?: Record<string, any>;
+  initialData?: Record<string, any>
   selectedFolderName?: string
-  setIsOpenState?: (isOpen: boolean) => void;
-
-
+  setIsOpenState?: (isOpen: boolean) => void
 }
 
 // Generic state type for flow handlers
@@ -72,7 +76,7 @@ export interface ChatFlowHandler {
   analyzePrompt?: (
     state: ChatFlowState,
     sendMessage: (text: string, options?: any) => Promise<void>
-  ) => Promise<{ 
+  ) => Promise<{
     question?: string
     choices?: Array<{
       id: number
@@ -80,7 +84,7 @@ export interface ChatFlowHandler {
       html: string
     }>
     appreciation?: string
-   }>
+  }>
 
   // Handle user input
   handleUserInput: (
@@ -101,11 +105,13 @@ export interface ChatFlowHandler {
   generateVariants?: (
     state: ChatFlowState,
     sendMessage: (text: string, options?: any) => Promise<void>
-  ) => Promise<{ variants?: Array<{
-    id: number
-    description: string
-    html: string
-  }> } | null>
+  ) => Promise<{
+    variants?: Array<{
+      id: number
+      description: string
+      html: string
+    }>
+  } | null>
 
   // Handle variant selection
   handleVariantSelection: (
@@ -129,8 +135,8 @@ export interface ChatFlowHandler {
     state: ChatFlowState,
     sendMessage: (text: string, options?: any) => Promise<void>
   ) => Promise<{
-    content?: string,
-    newState?: ChatFlowState,
+    content?: string
+    newState?: ChatFlowState
     closeChat?: boolean
-  }>;
+  }>
 }

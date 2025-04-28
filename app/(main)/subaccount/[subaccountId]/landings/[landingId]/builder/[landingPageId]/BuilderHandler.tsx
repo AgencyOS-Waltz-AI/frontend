@@ -16,9 +16,13 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
   const [blocksAnimationLoading, setBlocksAnimationLoading] = useState(false)
   const [content, setContent] = useState('')
   // Track all generated pages
-  const [generatedPages, setGeneratedPages] = useState<Record<string, string>>({})
+  const [generatedPages, setGeneratedPages] = useState<Record<string, string>>(
+    {}
+  )
   // Track current active page
   const [activePage, setActivePage] = useState<string>('home')
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [pageData, setPageData] = useState<any>(null)
 
   // Enhanced content handler for multi-page support
   const handleSetContent = (newContent: string, pageName: string = 'home') => {
@@ -26,15 +30,14 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
     setGeneratedPages(prev => ({
       ...prev,
       [pageName]: newContent
-    }));
-    
-    // Update active page
-    setActivePage(pageName);
-    
-    // Update the main content for the editor
-    setContent(newContent);
-  };
+    }))
 
+    // Update active page
+    setActivePage(pageName)
+
+    // Update the main content for the editor
+    setContent(newContent)
+  }
 
   return (
     <>
@@ -81,12 +84,13 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
           throw new Error('Function not implemented.')
         }}
         currentGeneratedPage={activePage} // Pass the current page name to the editor
+        setPage={setPageData}
       />
-      
+
       {blocksAnimationLoading && Object.keys(generatedPages).length === 0 && (
         <BuildingBlocksAnimation />
       )}
-      
+
       <Chatbot
         // generatedResponse={''}
         setContent={handleSetContent}
@@ -95,8 +99,9 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
           title: `Walter AI`,
           initialOpen: true,
           showNewMessage: true,
-          showHistory: true,
+          showHistory: true
         }}
+        pageDetails={pageData}
       />
     </>
   )
