@@ -566,8 +566,10 @@ export const defaultChatFlow: ChatFlowHandler = {
     try {
       // Generate the specific page content
       const pagePromptsResponse = await sectionPrompts({
-        user_prompt:
-          newState.originalPrompt || newState.analyzedData.user_prompt,
+        user_prompt: newState.originalPrompt || 
+                    newState.analyzedData.user_prompt || 
+                    newState.pageDetails?.pageContext?.originalPrompt || 
+                    "default prompt",
         selected_hero: newState.selectedHero || '',
         page_name: pageName,
         website_type: state.websiteType
