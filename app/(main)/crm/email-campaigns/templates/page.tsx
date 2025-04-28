@@ -20,6 +20,7 @@ import { MainLoader } from '@/components/ui/loading_'
 import ModalDelete from '@/components/crm/modals/ModalDelete'
 import ModalRename from '@/components/crm/modals/ModalRename'
 import { TemplateBuildType } from '@/context/crm-context/types'
+import { NoAITemplate } from '@/components/crm/NoAITemplate'
 
 interface UpdateTemplatePayload {
   agencyUserId: string
@@ -175,7 +176,7 @@ export default function TemplatesOverview() {
             className='flex items-center gap-2 rounded-full bg-[linear-gradient(90deg,#2E6CFF,#5A41E1,#C140D1)] px-6 py-2 font-medium text-white shadow-md transition hover:opacity-90'
           >
             <Sparkles className='h-4 w-4' />
-            AI Campaign
+            Create AI Template
           </Button>
         </div>
         <div>
@@ -223,8 +224,12 @@ export default function TemplatesOverview() {
               </div>
             )}
 
+            { !isTemplatesLoaded && templates.length === 0 && templateType === TemplateBuildType.AI_COPILOT &&
+              <NoAITemplate onAdd={handleNavigateFromAI}/>
+            }
+
             <div className='mt-5 grid gap-5 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-5'>
-              {!(isTemplatesLoaded && templates.length === 0) && (
+              {!(isTemplatesLoaded && templates.length === 0) && templateType !== TemplateBuildType.AI_COPILOT && (
                 <div
                   onClick={() => {
                     crmDispatch({
