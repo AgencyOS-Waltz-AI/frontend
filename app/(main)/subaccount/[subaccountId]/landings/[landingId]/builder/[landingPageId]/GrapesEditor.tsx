@@ -219,8 +219,7 @@ export default function GrapesEditor({
   const [changeCount, setChangeCount] = useState(0)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [editorInitialized, setEditorInitialized] = useState(false)
-  const agencyIdRef = useRef<string | null>(null);
-  const tagsDisplay = ['tag 1', 'tag 2', 'tag 3', 'tag 4']
+  const agencyIdRef = useRef<string | null>(null)
 
   const { toast } = useToast()
   // Create a ref to store the URLs that can be accessed by event listeners
@@ -316,10 +315,10 @@ export default function GrapesEditor({
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const userResponse = await getCurrentUser()  
+        const userResponse = await getCurrentUser()
         const agencyId = userResponse.data?.Agency?.id
         agencyIdRef.current = agencyId || null
-  
+
         if (agencyIdRef.current && editorRef.current) {
           customImagePlugin(editorRef.current, agencyIdRef.current)
         }
@@ -333,22 +332,22 @@ export default function GrapesEditor({
   useEffect(() => {
     const refreshSession = async () => {
       try {
-        const supabase = createClient();
-        const { data, error } = await supabase.auth.getSession();
-        
+        const supabase = createClient()
+        const { data, error } = await supabase.auth.getSession()
+
         if (data?.session) {
-          await supabase.auth.refreshSession();
+          await supabase.auth.refreshSession()
         }
       } catch (error) {
-        console.error('Error refreshing session:', error);
+        console.error('Error refreshing session:', error)
       }
-    };
-  
-    refreshSession();
-    const interval = setInterval(refreshSession, 600000);
-    
-    return () => clearInterval(interval);
-  }, []);
+    }
+
+    refreshSession()
+    const interval = setInterval(refreshSession, 600000)
+
+    return () => clearInterval(interval)
+  }, [])
 
   // Move the ref to the top level of the component, outside any effects
   const isProcessingRef = useRef(false)
@@ -541,7 +540,7 @@ export default function GrapesEditor({
   }
 
   useEffect(() => {
-    if(setPage) setPage(currentPage)
+    if (setPage) setPage(currentPage)
   }, [currentPage])
 
   useEffect(() => {
@@ -1248,35 +1247,35 @@ export default function GrapesEditor({
   const windowEventListener = (e: MessageEvent) => {
     if (e.origin === window.location.origin && e?.data?.componentId) {
       if (!editorRef.current) return
-  
+
       const editor = editorRef.current
       setisLoadingNewTheme(true)
-  
+
       // Clear existing components properly
       editor.Components.clear()
       editor.Styles.clear()
-  
+
       const blockManager = editor.BlockManager
       const blocks = editor.BlockManager.getAll()
-      
+
       // Get the toggle button type from the data attribute
-      const toggleType = e.data.toggleType;
-      let targetTemplate;
-      
+      const toggleType = e.data.toggleType
+      let targetTemplate
+
       // Determine which template to switch to based on the toggle type
       if (toggleType === 'saas') {
         // Handle SaaS template toggle
         if (currentMode === 'light') {
-          targetTemplate = 'simple-saas-templates-dark';
+          targetTemplate = 'simple-saas-templates-dark'
         } else {
-          targetTemplate = 'simple-saas-templates';
+          targetTemplate = 'simple-saas-templates'
         }
       } else if (toggleType === 'business') {
         // Handle Business template toggle
         if (currentMode === 'light') {
-          targetTemplate = 'simple-template-dark';
+          targetTemplate = 'simple-template-dark'
         } else {
-          targetTemplate = 'simple-template';
+          targetTemplate = 'simple-template'
         }
       } else {
         // Fallback to detecting template based on blocks if toggleType not provided
@@ -1285,13 +1284,13 @@ export default function GrapesEditor({
             b.get('id') === 'simple-saas-templates' ||
             b.get('id') === 'simple-saas-templates-dark'
         )
-  
+
         const simpleBlock = blocks.find(
           b =>
             b.get('id') === 'simple-template' ||
             b.get('id') === 'simple-template-dark'
         )
-  
+
         if (saasBlock) {
           targetTemplate =
             currentMode === 'light'
@@ -1302,7 +1301,7 @@ export default function GrapesEditor({
             currentMode === 'light' ? 'simple-template-dark' : 'simple-template'
         }
       }
-  
+
       const block = blockManager.get(targetTemplate as string)
       if (block) {
         try {
@@ -1320,7 +1319,7 @@ export default function GrapesEditor({
         console.warn(`Template block '${targetTemplate}' not found`)
         setisLoadingNewTheme(false)
       }
-  
+
       // Toggle mode after successful template change
       currentMode = currentMode === 'dark' ? 'light' : 'dark'
     }
@@ -1477,7 +1476,7 @@ export default function GrapesEditor({
               },
               fetchTags: transformedTags
             }),
-          editor => customImagePlugin(editor,  agencyIdRef.current ?? undefined),
+          editor => customImagePlugin(editor, agencyIdRef.current ?? undefined),
           editor => new StripeButtonPlugin(editor)
         ],
 
@@ -2013,7 +2012,7 @@ export default function GrapesEditor({
           }
         }
       })
-      
+
       editorRef.current.DomComponents.addType('theme-toggle-business', {
         isComponent: function (el) {
           if (el && typeof el === 'object' && 'getAttribute' in el) {
@@ -2301,155 +2300,193 @@ export default function GrapesEditor({
                   }
                 }
 
-                const customPagePill = pagesPanel.querySelector('#custom-page-pill');
+                const customPagePill =
+                  pagesPanel.querySelector('#custom-page-pill')
                 if (customPagePill) {
                   customPagePill.addEventListener('click', async () => {
                     try {
-                      
-                      const existingCustomPages = Array.from(document.querySelectorAll('.page-name'))
+                      const existingCustomPages = Array.from(
+                        document.querySelectorAll('.page-name')
+                      )
                         .filter(el => el.textContent?.includes('Custom Page'))
-                        .map(el => el.textContent?.trim() || '');
-                        
-                      let newPageNumber = 1;
-                      while (existingCustomPages.includes(`Custom Page ${newPageNumber}`)) {
-                        newPageNumber++;
+                        .map(el => el.textContent?.trim() || '')
+
+                      let newPageNumber = 1
+                      while (
+                        existingCustomPages.includes(
+                          `Custom Page ${newPageNumber}`
+                        )
+                      ) {
+                        newPageNumber++
                       }
-                      
-                      const customPageName = `Custom Page ${newPageNumber}`;
-                      
-                      const pillText = customPagePill.querySelector('span');
-                      if (!pillText) return;
-                      const originalText = pillText.innerHTML;
+
+                      const customPageName = `Custom Page ${newPageNumber}`
+
+                      const pillText = customPagePill.querySelector('span')
+                      if (!pillText) return
+                      const originalText = pillText.innerHTML
                       pillText.innerHTML = `
                         <svg class="w-4 h-4 mr-2 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                           <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                         </svg>
                         Creating...
-                      `;
-                      
+                      `
+
                       const homePage = (Array.isArray(pages) ? pages : []).find(
-                        p => p.pageName.toLowerCase() === 'home' || p.pageName.toLowerCase() === 'index.html'
-                      );
-                      
+                        p =>
+                          p.pageName.toLowerCase() === 'home' ||
+                          p.pageName.toLowerCase() === 'index.html'
+                      )
+
                       if (!homePage || !homePage.pageId) {
-                        throw new Error('Home page not found');
+                        throw new Error('Home page not found')
                       }
-                      
-                      const homePageData = await getPageDataById(homePage.pageId);
-                      
+
+                      const homePageData = await getPageDataById(
+                        homePage.pageId
+                      )
+
                       if (!homePageData?.success || !homePageData.data) {
-                        throw new Error('Failed to load home page content');
+                        throw new Error('Failed to load home page content')
                       }
-                      
-                      const homeContent = typeof homePageData.data.contentJson === 'string' 
-                        ? JSON.parse(homePageData.data.contentJson) 
-                        : homePageData.data.contentJson;
-                      
-                      const projectData = JSON.parse(JSON.stringify(homeContent));
-                      
-                      const homeComponents = projectData.pages?.[0]?.frames?.[0]?.component?.components;
-                      
-                      if (!Array.isArray(homeComponents) || homeComponents.length === 0) {
-                        throw new Error('Invalid home page structure');
+
+                      const homeContent =
+                        typeof homePageData.data.contentJson === 'string'
+                          ? JSON.parse(homePageData.data.contentJson)
+                          : homePageData.data.contentJson
+
+                      const projectData = JSON.parse(
+                        JSON.stringify(homeContent)
+                      )
+
+                      const homeComponents =
+                        projectData.pages?.[0]?.frames?.[0]?.component
+                          ?.components
+
+                      if (
+                        !Array.isArray(homeComponents) ||
+                        homeComponents.length === 0
+                      ) {
+                        throw new Error('Invalid home page structure')
                       }
-                      
-                      let navbarComponent = null;
-                      let footerComponent = null;
+
+                      let navbarComponent = null
+                      let footerComponent = null
                       for (let i = 0; i < homeComponents.length; i++) {
-                        const comp = homeComponents[i];
-                        if (comp.tagName === "meta" || comp.tagName === "title" || comp.tagName === "link") {
-                          continue;
+                        const comp = homeComponents[i]
+                        if (
+                          comp.tagName === 'meta' ||
+                          comp.tagName === 'title' ||
+                          comp.tagName === 'link'
+                        ) {
+                          continue
                         }
-                        
-                        if (comp.tagName === "section") {
-                          navbarComponent = comp;
-                          console.log('Found navbar component:', comp);
-                          break;
+
+                        if (comp.tagName === 'section') {
+                          navbarComponent = comp
+                          console.log('Found navbar component:', comp)
+                          break
                         }
                       }
-                      
+
                       for (let i = homeComponents.length - 1; i >= 0; i--) {
-                        const comp = homeComponents[i];
-                        if (comp.attributes && 
-                            (comp.attributes.id === 'footer' || 
-                             comp.classes && comp.classes.includes('footer-section'))) {
-                          footerComponent = comp;
-                          break;
+                        const comp = homeComponents[i]
+                        if (
+                          comp.attributes &&
+                          (comp.attributes.id === 'footer' ||
+                            (comp.classes &&
+                              comp.classes.includes('footer-section')))
+                        ) {
+                          footerComponent = comp
+                          break
                         }
                       }
-                      
+
                       if (!footerComponent) {
                         for (let i = homeComponents.length - 1; i >= 0; i--) {
-                          const comp = homeComponents[i];
-                          if (comp.tagName === "section") {
-                            footerComponent = comp;
-                            console.log('Using last section as footer:', comp);
-                            break;
+                          const comp = homeComponents[i]
+                          if (comp.tagName === 'section') {
+                            footerComponent = comp
+                            console.log('Using last section as footer:', comp)
+                            break
                           }
                         }
                       }
-                      
-                      const newComponents = [];
-                      
+
+                      const newComponents = []
+
                       for (let i = 0; i < homeComponents.length; i++) {
-                        const comp = homeComponents[i];
-                        if (comp.tagName === "meta" || comp.tagName === "title" || comp.tagName === "link") {
-                          newComponents.push(comp);
+                        const comp = homeComponents[i]
+                        if (
+                          comp.tagName === 'meta' ||
+                          comp.tagName === 'title' ||
+                          comp.tagName === 'link'
+                        ) {
+                          newComponents.push(comp)
                         }
                       }
-                      
+
                       if (navbarComponent) {
-                        newComponents.push(navbarComponent);
+                        newComponents.push(navbarComponent)
                       }
-                      
+
                       const dragDropContainer = {
-                        tagName: "section",
+                        tagName: 'section',
                         attributes: {
-                          id: "custom-content-area",
-                          "data-section-type": "content",
-                          "data-is-section": "true",
-                          "data-section-name": "Content Section",
-                          "data-block-id": ""
+                          id: 'custom-content-area',
+                          'data-section-type': 'content',
+                          'data-is-section': 'true',
+                          'data-section-name': 'Content Section',
+                          'data-block-id': ''
                         },
-                        classes: ["section-50", "content-section", "drag-drop-zone"],
+                        classes: [
+                          'section-50',
+                          'content-section',
+                          'drag-drop-zone'
+                        ],
                         style: {
-                          "height": "400px !important",
-                          "min-height": "400px !important",
-                          "margin-top": "80px !important",
-                          "margin-bottom": "80px !important",
-                          "padding": "40px 20px !important",
-                          "background-color": "#e2e8f0 !important",
-                          "border": "4px dashed #64748b !important",
-                          "border-radius": "12px !important",
-                          "display": "block !important",
-                          "position": "relative !important",
-                          "z-index": "10 !important"
+                          height: '400px !important',
+                          'min-height': '400px !important',
+                          'margin-top': '80px !important',
+                          'margin-bottom': '80px !important',
+                          padding: '40px 20px !important',
+                          'background-color': '#e2e8f0 !important',
+                          border: '4px dashed #64748b !important',
+                          'border-radius': '12px !important',
+                          display: 'block !important',
+                          position: 'relative !important',
+                          'z-index': '10 !important'
                         },
                         components: [
                           {
-                            tagName: "div",
-                            attributes: { class: "container" },
+                            tagName: 'div',
+                            attributes: { class: 'container' },
                             components: [
                               {
-                                tagName: "div",
-                                attributes: { class: "row justify-content-center" },
+                                tagName: 'div',
+                                attributes: {
+                                  class: 'row justify-content-center'
+                                },
                                 components: [
                                   {
-                                    tagName: "div",
-                                    attributes: { class: "col-md-10 text-center" },
+                                    tagName: 'div',
+                                    attributes: {
+                                      class: 'col-md-10 text-center'
+                                    },
                                     components: [
                                       {
-                                        type: "text",
-                                        tagName: "h2",
-                                        content: "Drag & Drop to Build Your Custom Page",
+                                        type: 'text',
+                                        tagName: 'h2',
+                                        content:
+                                          'Drag & Drop to Build Your Custom Page',
                                         style: {
-                                          "font-size": "28px",
-                                          "font-weight": "700",
-                                          "color": "#334155",
-                                          "margin-bottom": "20px"
+                                          'font-size': '28px',
+                                          'font-weight': '700',
+                                          color: '#334155',
+                                          'margin-bottom': '20px'
                                         }
-                                      },
+                                      }
                                     ]
                                   }
                                 ]
@@ -2457,26 +2494,31 @@ export default function GrapesEditor({
                             ]
                           }
                         ]
-                      };
+                      }
 
-                      
-                      newComponents.push(dragDropContainer);
-                      
+                      newComponents.push(dragDropContainer)
+
                       if (footerComponent) {
-                        newComponents.push(footerComponent);
+                        newComponents.push(footerComponent)
                       }
-                        
+
                       if (projectData.pages?.[0]?.frames?.[0]?.component) {
-                        projectData.pages[0].frames[0].component.components = newComponents;
+                        projectData.pages[0].frames[0].component.components =
+                          newComponents
                       }
-                      
-                      editorRef.current?.setComponents(projectData.pages[0].frames[0].component.components || []);
-                      const finalProjectData = getCompleteProjectData(editorRef.current as Editor);
-                      
+
+                      editorRef.current?.setComponents(
+                        projectData.pages[0].frames[0].component.components ||
+                          []
+                      )
+                      const finalProjectData = getCompleteProjectData(
+                        editorRef.current as Editor
+                      )
+
                       if (!finalProjectData) {
-                        throw new Error('Failed to get project data');
+                        throw new Error('Failed to get project data')
                       }
-                      
+
                       const result = await saveCustomPage(
                         landingPageDetails?.landingPageId || '',
                         finalProjectData,
@@ -2484,37 +2526,43 @@ export default function GrapesEditor({
                         landingPageDetails?.utmParams || null,
                         '',
                         ''
-                      );
-                  
+                      )
+
                       if (result?.success) {
                         toast({
                           description: 'Custom page created successfully!',
                           duration: 2000,
                           className: 'border-green-500'
-                        });
-                        
-                        showPagesPanel();
+                        })
+
+                        showPagesPanel()
                       } else {
-                        throw new Error((result?.error as string) || 'Failed to create custom page');
+                        throw new Error(
+                          (result?.error as string) ||
+                            'Failed to create custom page'
+                        )
                       }
                     } catch (error) {
-                      console.error('Error creating custom page:', error);
+                      console.error('Error creating custom page:', error)
                       toast({
                         variant: 'destructive',
-                        description: error instanceof Error ? error.message : 'Failed to create custom page',
+                        description:
+                          error instanceof Error
+                            ? error.message
+                            : 'Failed to create custom page',
                         duration: 3000
-                      });
-                      
-                      const pillText = customPagePill.querySelector('span');
-                      if (!pillText) return;
+                      })
+
+                      const pillText = customPagePill.querySelector('span')
+                      if (!pillText) return
                       pillText.innerHTML = `
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                         </svg>
                         Custom Page
-                      `;
+                      `
                     }
-                  });
+                  })
                 }
 
                 let currentPageId: string | null = null
@@ -7131,6 +7179,52 @@ export default function GrapesEditor({
           container.appendChild(dropdownContainer)
 
           return container
+        }
+      })
+
+      // Add the custom picture component type
+      editor.DomComponents.addType('custom-picture', {
+        model: {
+          defaults: {
+            tagName: 'picture',
+            traits: [
+              { type: 'asset-image', label: 'WebP Source', name: 'webpSrc' },
+              { type: 'asset-image', label: 'JPEG Source', name: 'jpegSrc' },
+              { type: 'asset-image', label: 'Fallback Img', name: 'imgSrc' },
+              { type: 'text', label: 'Alt', name: 'alt' }
+            ],
+            components: [
+              {
+                tagName: 'source',
+                attributes: { srcset: '', type: 'image/webp' }
+              },
+              {
+                tagName: 'source',
+                attributes: { srcset: '', type: 'image/jpeg' }
+              },
+              { tagName: 'img', attributes: { src: '', alt: '' } }
+            ]
+          },
+          init() {
+            this.listenTo(
+              this,
+              'change:webpSrc change:jpegSrc change:imgSrc change:alt',
+              this.updateSources
+            )
+            this.updateSources()
+          },
+          updateSources() {
+            const comps = this.get('components')
+            const attrs = this.getAttributes()
+            if (comps && comps.length >= 3) {
+              comps.at(0).addAttributes({ srcset: attrs.webpSrc || '' })
+              comps.at(1).addAttributes({ srcset: attrs.jpegSrc || '' })
+              comps.at(2).addAttributes({
+                src: attrs.imgSrc || '',
+                alt: attrs.alt || ''
+              })
+            }
+          }
         }
       })
 

@@ -131,7 +131,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
         <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8 mx-auto md:justify-items-center">
             
             <div class="flex flex-col w-full">
-                <picture>
+                <picture data-gjs-type="custom-picture">
                     <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeGetConnected1.webp" type="image/webp">
                     <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeGetConnected1.jpg" type="image/jpeg">
                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeGetConnected1.jpg" 
@@ -147,7 +147,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
             </div>
 
             <div class="flex flex-col w-full">
-                <picture>
+                <picture data-gjs-type="custom-picture">
                     <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeGetConnected2.webp" type="image/webp">
                     <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeGetConnected2.jpg" type="image/jpeg">
                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeGetConnected2.jpg" 
@@ -163,7 +163,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
             </div>
 
             <div class="flex flex-col w-full text-center">
-                <picture>
+                <picture data-gjs-type="custom-picture">
                     <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeGetConnected3.webp" type="image/webp">
                     <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeGetConnected3.jpg" type="image/jpeg">
                     <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HomeGetConnected3.jpg" 
