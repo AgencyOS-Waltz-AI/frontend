@@ -1172,7 +1172,7 @@ export default function GrapesEditor({
                 html,
                 css
               },
-              type: 'SCRATCH'
+              type: crmState.createCampaignTemplateType
             })
             : await updateTemplate(templatesDetail.id, {
               agencyUserId: currentUser.agencyUserId?.id || '',
@@ -1184,7 +1184,7 @@ export default function GrapesEditor({
                 html,
                 css
               },
-              type: 'SCRATCH'
+              type: crmState.createCampaignTemplateType
             })
         } catch (error) {
           console.error('Failed to serialize project data:', error)

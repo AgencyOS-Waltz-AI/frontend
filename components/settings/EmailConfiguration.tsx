@@ -73,7 +73,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
 
   // Poll for domain status updates when in PENDING_DNS or VERIFYING state
   useEffect(() => {
-    let intervalId: any
+    let intervalId: NodeJS.Timeout
 
     if (status === 'PENDING_DNS' || status === 'VERIFYING') {
       intervalId = setInterval(fetchDomainStatus, 30000) // Poll every 30 seconds
