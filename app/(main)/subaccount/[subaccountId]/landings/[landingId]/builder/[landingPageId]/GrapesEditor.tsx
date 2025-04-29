@@ -2216,7 +2216,7 @@ export default function GrapesEditor({
                   </div>
                 </div>
               </div>
-            `
+              `
               getAllPagesByLandingId(landingPageId || '').then(pagesResult => {
                 const pages = pagesResult?.success ? pagesResult?.data : []
 
@@ -2295,12 +2295,14 @@ export default function GrapesEditor({
                 if (customPagePill) {
                   customPagePill.addEventListener('click', async () => {
                     try {
+                      isPageSwitching.current = true;
+                      
                       const existingCustomPages = Array.from(
                         document.querySelectorAll('.page-name')
                       )
                         .filter(el => el.textContent?.includes('Custom Page'))
                         .map(el => el.textContent?.trim() || '')
-
+                  
                       let newPageNumber = 1
                       while (
                         existingCustomPages.includes(
@@ -2309,9 +2311,9 @@ export default function GrapesEditor({
                       ) {
                         newPageNumber++
                       }
-
+                  
                       const customPageName = `Custom Page ${newPageNumber}`
-
+                  
                       const pillText = customPagePill.querySelector('span')
                       if (!pillText) return
                       const originalText = pillText.innerHTML
@@ -2322,45 +2324,45 @@ export default function GrapesEditor({
                         </svg>
                         Creating...
                       `
-
+                  
                       const homePage = (Array.isArray(pages) ? pages : []).find(
                         p =>
                           p.pageName.toLowerCase() === 'home' ||
                           p.pageName.toLowerCase() === 'index.html'
                       )
-
+                  
                       if (!homePage || !homePage.pageId) {
                         throw new Error('Home page not found')
                       }
-
+                  
                       const homePageData = await getPageDataById(
                         homePage.pageId
                       )
-
+                  
                       if (!homePageData?.success || !homePageData.data) {
                         throw new Error('Failed to load home page content')
                       }
-
+                  
                       const homeContent =
                         typeof homePageData.data.contentJson === 'string'
                           ? JSON.parse(homePageData.data.contentJson)
                           : homePageData.data.contentJson
-
+                  
                       const projectData = JSON.parse(
                         JSON.stringify(homeContent)
                       )
-
+                  
                       const homeComponents =
                         projectData.pages?.[0]?.frames?.[0]?.component
                           ?.components
-
+                  
                       if (
                         !Array.isArray(homeComponents) ||
                         homeComponents.length === 0
                       ) {
                         throw new Error('Invalid home page structure')
                       }
-
+                  
                       let navbarComponent = null
                       let footerComponent = null
                       for (let i = 0; i < homeComponents.length; i++) {
@@ -2372,14 +2374,14 @@ export default function GrapesEditor({
                         ) {
                           continue
                         }
-
+                  
                         if (comp.tagName === 'section') {
                           navbarComponent = comp
                           console.log('Found navbar component:', comp)
                           break
                         }
                       }
-
+                  
                       for (let i = homeComponents.length - 1; i >= 0; i--) {
                         const comp = homeComponents[i]
                         if (
@@ -2392,7 +2394,7 @@ export default function GrapesEditor({
                           break
                         }
                       }
-
+                  
                       if (!footerComponent) {
                         for (let i = homeComponents.length - 1; i >= 0; i--) {
                           const comp = homeComponents[i]
@@ -2403,9 +2405,9 @@ export default function GrapesEditor({
                           }
                         }
                       }
-
+                  
                       const newComponents = []
-
+                  
                       for (let i = 0; i < homeComponents.length; i++) {
                         const comp = homeComponents[i]
                         if (
@@ -2416,11 +2418,11 @@ export default function GrapesEditor({
                           newComponents.push(comp)
                         }
                       }
-
+                  
                       if (navbarComponent) {
                         newComponents.push(navbarComponent)
                       }
-
+                  
                       const dragDropContainer = {
                         tagName: 'section',
                         attributes: {
@@ -2485,18 +2487,20 @@ export default function GrapesEditor({
                           }
                         ]
                       }
-
+                  
                       newComponents.push(dragDropContainer)
-
+                  
                       if (footerComponent) {
                         newComponents.push(footerComponent)
                       }
-
+                  
                       if (projectData.pages?.[0]?.frames?.[0]?.component) {
                         projectData.pages[0].frames[0].component.components =
                           newComponents
                       }
-
+                  
+                      editorRef.current?.Components.clear();
+                      
                       editorRef.current?.setComponents(
                         projectData.pages[0].frames[0].component.components ||
                           []
@@ -2504,11 +2508,11 @@ export default function GrapesEditor({
                       const finalProjectData = getCompleteProjectData(
                         editorRef.current as Editor
                       )
-
+                  
                       if (!finalProjectData) {
                         throw new Error('Failed to get project data')
                       }
-
+                  
                       const result = await saveCustomPage(
                         landingPageDetails?.landingPageId || '',
                         finalProjectData,
@@ -2517,15 +2521,24 @@ export default function GrapesEditor({
                         '',
                         ''
                       )
-
+                  
                       if (result?.success) {
                         toast({
                           description: 'Custom page created successfully!',
                           duration: 2000,
                           className: 'border-green-500'
                         })
-
+                        const newPage = result?.page;
+                        if (newPage) {
+                          // Set as active page
+                          setCurrentPage(newPage)
+                          currentPageRef.current = newPage
+                        }
                         showPagesPanel()
+                        await refreshPagesList()
+                        setTimeout(() => {
+                          isPageSwitching.current = false;
+                        }, 500);
                       } else {
                         throw new Error(
                           (result?.error as string) ||
@@ -2542,7 +2555,7 @@ export default function GrapesEditor({
                             : 'Failed to create custom page',
                         duration: 3000
                       })
-
+                  
                       const pillText = customPagePill.querySelector('span')
                       if (!pillText) return
                       pillText.innerHTML = `
@@ -2551,6 +2564,8 @@ export default function GrapesEditor({
                         </svg>
                         Custom Page
                       `
+                      // Make sure to reset page switching flag in case of error
+                      isPageSwitching.current = false;
                     }
                   })
                 }

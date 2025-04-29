@@ -630,7 +630,7 @@ export async function saveCustomPage(
     )
   
 
-    return { success: true, data: result.updatedPage }
+    return { success: true, data: result.updatedPage, page: result.page }
   }
   } catch (error) {
     console.error('Error in saveCustomPage:', error)
