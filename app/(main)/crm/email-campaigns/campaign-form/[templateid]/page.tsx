@@ -145,6 +145,20 @@ export default function TemplatesOverview({ params }: any) {
   // }
 
   // console.log(localStorage.getItem('massEmail'),"massEmail")
+
+  const validateEmailFormat = (email: string): boolean => {
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+    return emailRegex.test(email)
+  }
+
+  const validateEmailList = (emails: string[]): { isValid: boolean; invalidEmails: string[] } => {
+    const invalidEmails = emails.filter(email => !validateEmailFormat(email))
+    return {
+      isValid: invalidEmails.length === 0,
+      invalidEmails
+    }
+  }
+
   const handleCompaign = async (formData: EmailCampaignData) => {
     try {
       if (formData?.name === '') {
@@ -157,14 +171,75 @@ export default function TemplatesOverview({ params }: any) {
         return
       }
 
-      // Check if at least one email or tag is selected
-      const hasEmails = formData?.send_to_emails?.length > 0
-      const hasTags = crmState?.campaignIncludedTags?.length > 0
+      const hasEmails = formData?.send_to_emails?.length > 0;
+      const hasTags = crmState?.campaignIncludedTags?.length > 0;
 
       if (!hasEmails && !hasTags) {
         toast({
           title: 'Error',
           description: 'Please select at least one email or tag.',
+          duration: 5000,
+          className: 'border-red-500'
+        })
+        return
+      }
+
+      if (formData?.send_to_emails?.length > 0) {
+        const { isValid, invalidEmails } = validateEmailList(formData.send_to_emails)
+        if (!isValid) {
+          toast({
+            title: 'Invalid Email Format',
+            description: `The following emails have invalid formats: ${invalidEmails.join(', ')}`,
+            duration: 5000,
+            className: 'border-red-500'
+          })
+          return
+        }
+      }
+
+      if (formData?.dont_send_to_emails?.length > 0) {
+        const { isValid, invalidEmails } = validateEmailList(formData.dont_send_to_emails)
+        if (!isValid) {
+          toast({
+            title: 'Invalid Email Format',
+            description: `The following emails have invalid formats: ${invalidEmails.join(', ')}`,
+            duration: 5000,
+            className: 'border-red-500'
+          })
+          return
+        }
+      }
+
+      const sendToDuplicates = formData?.send_to_emails?.filter((email: string, index: number) => 
+        formData.send_to_emails.indexOf(email) !== index
+      )
+      if (sendToDuplicates?.length > 0) {
+        toast({
+          title: 'Duplicate Emails',
+          description: `The following emails are duplicated: ${sendToDuplicates.join(', ')}`,
+          duration: 5000,
+          className: 'border-red-500'
+        })
+        return
+      }
+
+      const dontSendToDuplicates = formData?.dont_send_to_emails?.filter((email: string, index: number) => 
+        formData.dont_send_to_emails.indexOf(email) !== index
+      )
+      if (dontSendToDuplicates?.length > 0) {
+        toast({
+          title: 'Duplicate Emails',
+          description: `The following emails are duplicated: ${dontSendToDuplicates.join(', ')}`,
+          duration: 5000,
+          className: 'border-red-500'
+        })
+        return
+      }
+
+      if (!validateEmailFormat(formData?.senderEmail || '')) {
+        toast({
+          title: 'Invalid Sender Email',
+          description: 'The sender email address has an invalid format.',
           duration: 5000,
           className: 'border-red-500'
         })
@@ -282,7 +357,7 @@ export default function TemplatesOverview({ params }: any) {
   const ConfirmhandleCompaign = async () => {
     try {
       const response = await sendBulkEmails(formData)
-      console.log('response', response)
+
       if (response?.campaign_id) {
         crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
         crmDispatch({ type: 'SET_SUCCESS_COMPAIGN_MODAL', payload: true })
