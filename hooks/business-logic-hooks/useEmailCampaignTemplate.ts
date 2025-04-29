@@ -16,7 +16,7 @@ export const useEmailCampaignTemplates = () => {
   const [totalPages, setTotalPages] = useState<number>(1)
   const [templateType, setTemplateType] = useState<string>("all")
   const [searchString, setSearchString] = useState<string>("")
-  const debouncedSearchString = useDebounce(searchString, 300)
+  const debouncedSearchString = useDebounce(searchString, 500)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [templates, setTemplates] = useState<any[]>([])
   const [isTemplatesLoaded, setIsTemplatesLoaded] = useState(false)
@@ -29,7 +29,7 @@ export const useEmailCampaignTemplates = () => {
     }
   ])
 
-  const fetchEmailCampaignTemplates = useCallback(async () => {
+  const fetchEmailCampaignTemplates = useCallback(async (page?: number) => {
     setIsTemplatesLoaded(true)
 
     const currentUser = await getAgencyUser()
@@ -38,7 +38,7 @@ export const useEmailCampaignTemplates = () => {
         agency_user_id:
           currentUser?.agencyUserId?.id ||
           '3d0b971c-fcf9-49a1-b90a-66cf092ac189',
-        page: currentPage,
+        page: page ?? currentPage,
         items_per_page: pageSize,
         template_type: templateType,
         search: debouncedSearchString
@@ -62,7 +62,13 @@ export const useEmailCampaignTemplates = () => {
 
   useEffect(() => {
     fetchEmailCampaignTemplates()
-  }, [currentPage, pageSize, sortOrder[0]?.desc, templateType, debouncedSearchString])
+  }, [currentPage, pageSize, sortOrder[0]?.desc, templateType])
+
+  useEffect(() => {
+    fetchEmailCampaignTemplates(1)
+    setCurrentPage(1)
+  }, [debouncedSearchString])
+  
 
   const onDeleteTemplate = async (
     id: number | string | undefined

@@ -190,9 +190,9 @@ export default function TemplatesOverview() {
                   id='search-input'
                   placeholder='Search by template'
                   value={searchString}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>{
                     setSearchString?.(e.target.value)
-                  }
+                  }}
                   className='h-10 rounded-3xl border-gray-200 pl-10 placeholder-[#646363] focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
                 />
               </div>
@@ -218,7 +218,7 @@ export default function TemplatesOverview() {
               </Select>
             </div>
 
-            {isTemplatesLoaded && templates.length === 0 && (
+            {isTemplatesLoaded && currentPage === 1 && (
               <div className='flex min-h-screen items-center justify-center'>
                 <MainLoader />
               </div>
