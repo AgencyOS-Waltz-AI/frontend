@@ -70,6 +70,7 @@ import { applyAllTooltips, createTooltip } from './utils/tooltips'
 import { formatTimeAgo } from '@/utils/formDataConverter'
 import { createClient } from '@/utils/supabase/client'
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
+import StyleBgPlugin from './_components/StyleBgPlugin'
 
 declare global {
   interface Window {
@@ -1389,6 +1390,9 @@ export default function GrapesEditor({
         fromElement: false,
         panels: { defaults: [] }, // Avoid default panel
         // dragMode: 'translate', // 'translate', 'absolute'
+        selectorManager: {
+          componentFirst: true
+        },
         plugins: [
           // Move flexboxPlugin to be first in the list
           flexboxPlugin,
@@ -1477,7 +1481,8 @@ export default function GrapesEditor({
               fetchTags: transformedTags
             }),
           editor => customImagePlugin(editor, agencyIdRef.current ?? undefined),
-          editor => new StripeButtonPlugin(editor)
+          editor => new StripeButtonPlugin(editor),
+          StyleBgPlugin // Add the StyleBgPlugin to enable background editing
         ],
 
         pluginsOpts: {
