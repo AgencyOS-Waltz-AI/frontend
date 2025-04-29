@@ -3,6 +3,8 @@ import { createRoot, Root } from 'react-dom/client'
 import type { Editor } from 'grapesjs'
 import { AI_BUTTON_ID } from './AIConstants'
 import { registerAICommand } from './AICommands'
+import './AIPlugin.css'
+
 
 export const setupAIButton = (
   editor: Editor,
