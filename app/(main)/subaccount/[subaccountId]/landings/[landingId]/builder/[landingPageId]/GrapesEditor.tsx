@@ -635,18 +635,12 @@ export default function GrapesEditor({
     })
   }, [])
 
-  useEffect(() => {
-    if (editorRef.current && editorInitialized) {
-      editorRef.current.on('components:loaded', () => {
-        // console.log('Components loaded, setting up form field names');
-        setupFormFieldNames()
-      })
-
-      editorRef.current.on('canvas:drop', () => {
-        setTimeout(setupFormFieldNames, 300)
-      })
-    }
-  }, [setupFormFieldNames])
+  editorRef?.current?.on('canvas:update', () => {
+    setupFormFieldNames()
+  })
+  editorRef?.current?.on('component:add', () => {
+    setupFormFieldNames()
+  })
 
   useEffect(() => {
     if (!editorRef.current || !editorInitialized) return
