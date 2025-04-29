@@ -233,7 +233,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-x-16 lg:gap-8 mx-auto md:justify-items-center">
       <!-- North America Card -->
       <div class="flex flex-col w-full" role="listitem" aria-label="North America">
-        <picture>
+        <picture data-gjs-type="custom-picture">
           <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//PartnersRegion1.webp" type="image/webp">
           <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//PartnersRegion1.jpg" type="image/jpeg">
           <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//PartnersRegion1.jpg" 
@@ -267,7 +267,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
 
       <!-- European Union Card -->
       <div class="flex flex-col w-full" role="listitem" aria-label="European Union">
-        <picture>
+        <picture data-gjs-type="custom-picture">
           <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//PartnersRegion2.webp" type="image/webp">
           <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//PartnersRegion2.jpg" type="image/jpeg">
           <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//PartnersRegion2.jpg" 
@@ -301,7 +301,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
 
       <!-- Asia Card -->
       <div class="flex flex-col w-full" role="listitem" aria-label="Asia">
-        <picture>
+        <picture data-gjs-type="custom-picture">
           <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//PartnersRegion3.webp" type="image/webp">
           <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//PartnersRegion3.jpg" type="image/jpeg">
           <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//PartnersRegion3.jpg" 
@@ -335,7 +335,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
 
       <!-- Latin America Card -->
       <div class="flex flex-col w-full" role="listitem" aria-label="Latin America">
-        <picture>
+        <picture data-gjs-type="custom-picture">
           <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//PartnersRegion4.webp" type="image/webp">
           <source srcset="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//PartnersRegion4.jpg" type="image/jpeg">
           <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//PartnersRegion4.jpg" 
