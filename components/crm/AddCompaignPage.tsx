@@ -22,6 +22,7 @@ import { topUpEmailCredits } from '@/lib/email-services'
 import ModalRequestForEmailCredits from '../settings/modals/ModalRequestForEmailCredits'
 import NotLimitExhausted from '../settings/NotLimitExhausted'
 import LimitExhausted from './LimitExhausted'
+import { toast } from '@/components/ui/use-toast'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
@@ -173,8 +174,10 @@ export function AddCompaignPage({
   )
 
   const router = useRouter()
-  const isValidEmail = (email: string) =>
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  const isValidEmail = (email: string): boolean => {
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+    return emailRegex.test(email)
+  }
 
   const handleAddEmail = (
     e: React.KeyboardEvent<HTMLInputElement>,
@@ -185,7 +188,23 @@ export function AddCompaignPage({
       const input = e.currentTarget.value.trim()
 
       if (!isValidEmail(input)) {
-        alert('Invalid email format')
+        toast({
+          title: 'Invalid Email Format',
+          description: 'Please enter a valid email address.',
+          duration: 5000,
+          className: 'border-red-500'
+        })
+        return
+      }
+
+      const targetList = type === 'send' ? sendToEmails : dontSendToEmails
+      if (targetList.includes(input)) {
+        toast({
+          title: 'Duplicate Email',
+          description: 'This email address is already in the list.',
+          duration: 5000,
+          className: 'border-red-500'
+        })
         return
       }
 
