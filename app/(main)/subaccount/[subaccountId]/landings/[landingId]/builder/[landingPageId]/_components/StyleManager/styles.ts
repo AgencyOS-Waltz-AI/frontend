@@ -94,76 +94,6 @@ function initializeStyles(editor: Editor) {
     units: ['px', '%', 'em', 'rem', 'vw']
   })
 
-  // sm.addProperty('general', {
-  //   id: 'position',
-  //   name: 'Position',
-  //   property: 'position',
-  //   type: 'select',
-  //   default: 'static',
-  //   options: [
-  //     { id: 'static', label: 'Static' },
-  //     { id: 'relative', label: 'Relative' },
-  //     { id: 'absolute', label: 'Absolute' },
-  //     { id: 'fixed', label: 'Fixed' },
-  //     { id: 'sticky', label: 'Sticky' }
-  //   ]
-  // });
-  
-  // sm.addProperty('general', {
-  //   id: 'top',
-  //   name: 'Top',
-  //   property: 'top',
-  //   type: 'number',
-  //   default: 'auto',
-  //   units: ['px', '%', 'em', 'rem', 'vh'],
-  //   requires: { position: ['absolute', 'relative', 'fixed', 'sticky'] }
-  // });
-  
-  // sm.addProperty('general', {
-  //   id: 'right',
-  //   name: 'Right',
-  //   property: 'right',
-  //   type: 'number',
-  //   default: 'auto',
-  //   units: ['px', '%', 'em', 'rem', 'vw'],
-  //   requires: { position: ['absolute', 'relative', 'fixed', 'sticky'] }
-  // });
-  
-  // sm.addProperty('general', {
-  //   id: 'bottom',
-  //   name: 'Bottom',
-  //   property: 'bottom',
-  //   type: 'number',
-  //   default: 'auto',
-  //   units: ['px', '%', 'em', 'rem', 'vh'],
-  //   requires: { position: ['absolute', 'relative', 'fixed', 'sticky'] }
-  // });
-  
-  // sm.addProperty('general', {
-  //   id: 'left',
-  //   name: 'Left',
-  //   property: 'left',
-  //   type: 'number',
-  //   default: 'auto',
-  //   units: ['px', '%', 'em', 'rem', 'vw'],
-  //   requires: { position: ['absolute', 'relative', 'fixed', 'sticky'] }
-  // });
-  
-  // sm.addProperty('general', {
-  //   id: 'float',
-  //   name: 'Float',
-  //   property: 'float',
-  //   type: 'select',
-  //   default: 'none',
-  //   options: [
-  //     { id: 'none', label: 'None' },
-  //     { id: 'left', label: 'Left' },
-  //     { id: 'right', label: 'Right' }
-  //   ],
-  //   requires: { position: ['static'] }
-  // });
-
-
   // Add z-index property
   sm.addProperty('general', {
     id: 'z-index',
@@ -175,14 +105,16 @@ function initializeStyles(editor: Editor) {
     max: 1000
   })
 
-  // Add flex sector at position 1 (always visible)
+  // Note: Background sector is now handled by the StyleBgPlugin
+
+  // Add flex sector
   sm.addSector(
     'flex',
     {
       name: 'Flex',
       open: false
     },
-    { at: 1 }
+    { at: 1 } // Now at position 1 since background is removed
   )
 
   // Add properties to flex sector
@@ -280,32 +212,6 @@ function initializeStyles(editor: Editor) {
     default: '0',
     units: ['px', '%', 'em', 'rem']
   })
-
-  // Listen for style changes and update visibility
-  // editor.on(
-  //   'component:selected component:update:style',
-  //   (component: Component) => {
-  //     if (!component) return
-
-  //     const displayValue = component.getStyle().display || 'block'
-  //     const flexSector = sm.getSector('flex')
-  //     if (flexSector) {
-  //       flexSector.set('visible', displayValue === 'flex')
-  //     }
-  //   }
-  // )
-
-  // Also listen for style manager ready event
-  // editor.on('style-manager:ready', () => {
-  //   const selected = editor.getSelected()
-  //   if (selected) {
-  //     const displayValue = selected.getStyle().display || 'block'
-  //     const flexSector = sm.getSector('flex')
-  //     if (flexSector) {
-  //       flexSector.set('visible', displayValue === 'flex')
-  //     }
-  //   }
-  // })
 }
 
 export default initializeStyles
