@@ -1,15 +1,9 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { InfoIcon } from 'lucide-react'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger
-} from '@/components/ui/tooltip'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
+import CustomTooltip from '@/components/crm/CustomTooltip'
 
 interface MetricCardProps {
   title: string
@@ -34,18 +28,7 @@ const MetricCard = ({
     <div>
       <div className='flex items-center justify-between'>
         <h3 className='text-sm font-semibold text-black'>{title}</h3>
-        {tooltipText && (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger>
-                <InfoIcon className='h-4 w-4 text-[#646363]' />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{tooltipText}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        )}
+        {tooltipText && <CustomTooltip tooltipText={tooltipText} />}
       </div>
       <p className='mt-1 text-sm text-gray-500'>{dateRange}</p>
     </div>
