@@ -141,9 +141,21 @@ export const defaultChatFlow: ChatFlowHandler = {
         text: 'Hey, I am Walter. I am here to help you. What would you like to create?',
         sender: 'bot',
         choices: [
-          { id: 1, text: 'Landing Page' },
-          { id: 2, text: 'Single Page' },
-          { id: 3, text: 'Multi Page' }
+          { 
+            id: 1, 
+            text: 'Landing Page',
+            description: 'A landing page focused on converting visitors. Great for marketing campaigns or product launches.'
+          },
+          { 
+            id: 2, 
+            text: 'Single Page',
+            description: 'Everything on one scrollable page without navigation. Perfect for portfolios, simple business sites.'
+          },
+          { 
+            id: 3, 
+            text: 'Multi Page',
+            description: 'A complete website with multiple pages. Ideal for comprehensive business sites with distinct sections.'
+          }
         ]
       }
     ]
@@ -180,9 +192,21 @@ export const defaultChatFlow: ChatFlowHandler = {
         'Hey, I am Walter. I am here to help you build your page. What would you like to create?',
         {
           choices: [
-            { id: 1, text: 'Landing Page' },
-            { id: 2, text: 'Single Page' },
-            { id: 3, text: 'Multi Page' }
+            { 
+              id: 1, 
+              text: 'Landing Page',
+              description: 'A single page focused on converting visitors. Great for marketing campaigns or product launches.'
+            },
+            { 
+              id: 2, 
+              text: 'Single Page',
+              description: 'Everything on one scrollable page. Perfect for portfolios, simple business sites, or CVs.'
+            },
+            { 
+              id: 3, 
+              text: 'Multi Page',
+              description: 'A complete website with multiple pages. Ideal for comprehensive business sites with distinct sections.'
+            }
           ]
         }
       )
