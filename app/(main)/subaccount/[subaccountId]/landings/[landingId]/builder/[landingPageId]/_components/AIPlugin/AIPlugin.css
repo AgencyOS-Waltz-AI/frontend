@@ -366,20 +366,3 @@
   border-color: #ef4444;
   box-shadow: 0 0 0 1px #ef4444;
 }
-
-.ai-float-btn {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 1000;
-}
-
-/* Ensure no media queries override this for tablet */
-@media (max-width: 1024px) {
-  .ai-float-btn {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    z-index: 1000;
-  }
-}
