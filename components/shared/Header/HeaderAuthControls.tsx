@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { User } from '@prisma/client'
+import Image from 'next/image'
 
 const HeaderAuthControls = ({ user }: { user: User }) => {
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false)
@@ -46,9 +47,21 @@ const HeaderAuthControls = ({ user }: { user: User }) => {
         <DropdownMenu>
           <DropdownMenuTrigger className='flex h-full items-center space-x-3 px-2 text-sm hover:bg-gray-50'>
             <div className='my-auto flex items-center space-x-3'>
-              <div className='flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-sm font-medium text-indigo-600'>
-                {user?.email?.[0]?.toUpperCase()}
-              </div>
+              {user?.avatarUrl ? (
+                <div className='relative h-8 w-8 overflow-hidden rounded-full'>
+                  <Image 
+                    src={`${user.avatarUrl}?t=${Date.now()}`}
+                    alt="User avatar"
+                    fill
+                    className='object-cover'
+                    unoptimized
+                  />
+                </div>
+              ) : (
+                <div className='flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-sm font-medium text-indigo-600'>
+                  {user?.email?.[0]?.toUpperCase()}
+                </div>
+              )}
               <span className='text-sm font-medium text-[#646363]'>
                 {user?.email?.split('@')[0]}
               </span>
