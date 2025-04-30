@@ -1,3 +1,5 @@
+import { ExtendedLandingPage } from '@/context/analytics-context/types'
+import { LandingPage } from '@prisma/client'
 import juice from 'juice'
 import { twi } from 'tw-to-css'
 
@@ -137,3 +139,29 @@ export const getLocalStorage = (key: string) => {
   }
   return null
 }
+
+export const upsertObjectImmutable=(
+  array: ExtendedLandingPage[],
+  newObj: LandingPage,
+  key: string
+): ExtendedLandingPage[] =>{
+  const exists = array.some(item => item[key as keyof ExtendedLandingPage] === newObj[key as keyof LandingPage]);
+
+  if (!exists) {
+    // Remove object if it exists
+    return [newObj as LandingPage, ...array];
+  } else {
+    // Add new object if it doesn't exist
+    const filteredArray =  array.filter(item => item[key as keyof ExtendedLandingPage] !== newObj[key as keyof LandingPage]);
+    return [newObj,...filteredArray];
+  }
+}
+
+export const getLandingPageFromLocalStorage = (): ExtendedLandingPage | null => {
+  if (typeof window === 'undefined') {
+    return null; // Return null if not in a browser environment
+  }
+
+  const item = localStorage.getItem('landingPage');
+  return item ? JSON.parse(item) as ExtendedLandingPage : null;
+};

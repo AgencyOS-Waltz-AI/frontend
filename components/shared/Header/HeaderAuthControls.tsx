@@ -23,6 +23,7 @@ const HeaderAuthControls = ({ user }: { user: User }) => {
 
   const handleSignOut = async () => {
     setIsLoggingOut(true)
+    localStorage.removeItem('landingPage')
     await signOut()
     setIsLoggingOut(false)
   }

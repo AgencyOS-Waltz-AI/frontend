@@ -1,4 +1,5 @@
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext';
+import { ExtendedLandingPage, funnelObj } from '@/context/analytics-context/types';
 import {
   getDropOffAnalysisByTrafficType,
   getDropOffAnalysisByVisitorType,
@@ -13,8 +14,10 @@ import {  getAllLandings } from '@/lib/queries';
 // import { device_type } from '@/context/analytics-context/types';
 import { createClient } from '@/utils/supabase/client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { getLandingPageFromLocalStorage, upsertObjectImmutable } from '@/utils/utils';
 
 const useFetchDropOffAnalytics = () => {
+  const parsedLandingPageObject = getLandingPageFromLocalStorage();
   const { analyticsState, analyticsDispatch } = useAnalytics();
   const { selectedLandingPageId, landingPages, analytics } = analyticsState;
   const supabase = createClient();
@@ -45,7 +48,6 @@ const useFetchDropOffAnalytics = () => {
   const requestQueueRef = useRef<Array<() => Promise<void>>>([]);
   const processingRequestRef = useRef(false);
   const requestTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
   const selectedLandingPage = landingPages.pages.find(
         landingpage => landingpage.landingPageId === selectedLandingPageId
       )
@@ -65,7 +67,6 @@ const useFetchDropOffAnalytics = () => {
       requestTimeoutRef.current = null;
     }
   };
-
   const processQueue = useCallback(async () => {
     if (processingRequestRef.current || requestQueueRef.current.length === 0) return;
     processingRequestRef.current = true;
@@ -89,7 +90,10 @@ const useFetchDropOffAnalytics = () => {
 
     const selected = landingPages.pages.find(page => page.landingPageId === id);
     const firstSubPage = selected?.Page?.[0];
+    if (selected){
+      localStorage.setItem('landingPage', JSON.stringify(selected));
 
+    }
     if (firstSubPage) {
       analyticsDispatch({
         type: 'UPDATE_FUNNEL_ID_FILTER',
@@ -168,57 +172,6 @@ const useFetchDropOffAnalytics = () => {
     }
   }
 
-  const fetchMoreLandings = useCallback(async () => {
-    if (!hasMore || isloadMore) {
-      // console.log(
-      //   'Skipping fetch - hasMore:',
-      //   hasMore,
-      //   'isFetching:',
-      //   isFetching
-      // )
-      return
-    }
-
-    try {
-      setIsloadMore(true)
-      const { data: user } = await supabase.auth.getUser()
-
-      const { landings, totalCount } = await getAllLandings(
-        user.user?.email || '',
-        true,
-        landingPages.pageNumber,
-        5
-      )
-      if (landings.length === 0) {
-        setHasMore(false)
-        analyticsDispatch({
-          type: 'APPEND_LANDINGS',
-          payload: {
-            pages: landingPages.pages,
-            pageNumber: landingPages.pageNumber,
-            totalLandings: 0
-          }
-        })
-      } else {
-        analyticsDispatch({
-          type: 'APPEND_LANDINGS',
-          payload: {
-            pages: [...landingPages.pages, ...landings],
-            pageNumber: landingPages.pageNumber + 1,
-            totalLandings: totalCount
-          }
-        })
-        // setPage(prev => prev + 1)
-      }
-    } catch (error) {
-      console.error('Error fetching more landings:', error)
-    } finally {
-      analyticsDispatch({
-        type: 'RESET_ALL_FETCHING_STATES'
-      })
-      setIsloadMore(false)
-    }
-  }, [landingPages.pageNumber, hasMore, landingPages.pages])
 
   // const fetchDropOffOverTime = async () => {
   //   const key = 'dropOffOverTime';
@@ -399,6 +352,96 @@ const useFetchDropOffAnalytics = () => {
   //       console.error('Analytics error:', error);
   //   } 
   // };
+  const fetchMoreLandings = useCallback(async () => {
+    if (!hasMore || isloadMore) {
+      // console.log(
+      //   'Skipping fetch - hasMore:',
+      //   hasMore,
+      //   'isFetching:',
+      //   isFetching
+      // )
+      return
+    }
+
+    try {
+      setIsloadMore(true)
+      const { data: user } = await supabase.auth.getUser()
+
+      const { landings, totalCount } = await getAllLandings(
+        user.user?.email || '',
+        true,
+        landingPages.pageNumber,
+        5
+      )
+      if (landings.length === 0) {
+        setHasMore(false)
+        if (parsedLandingPageObject) {
+          const totalLandingAfter = upsertObjectImmutable(landingPages.pages, parsedLandingPageObject, "siteId");
+          analyticsDispatch({
+            type: 'APPEND_LANDINGS',
+            payload: {
+              pages: totalLandingAfter.map(page => ({
+                ...page,
+                subAccountId: page.subAccountId || ''
+              })),
+              pageNumber: landingPages.pageNumber,
+              totalLandings: 0
+            }
+          })
+        }else {
+                  analyticsDispatch({
+          type: 'APPEND_LANDINGS',
+          payload: {
+            pages: landingPages.pages,
+            pageNumber: landingPages.pageNumber,
+            totalLandings: 0
+          }
+        })
+        }
+
+      } else {
+        if (parsedLandingPageObject) {
+          const concateLanding = [...landingPages.pages, ...landings]
+          const totalLandingAfter = upsertObjectImmutable(
+            concateLanding as ExtendedLandingPage[], 
+            parsedLandingPageObject as ExtendedLandingPage, 
+            "siteId"
+          );
+
+
+          analyticsDispatch({
+            type: 'APPEND_LANDINGS',
+            payload: {
+              pages: totalLandingAfter.map(page => ({
+                ...page,
+                subAccountId: page.subAccountId || ''
+              })),
+              pageNumber: landingPages.pageNumber + 1,
+              totalLandings: totalCount
+            }
+          })
+        }else {
+          analyticsDispatch({
+            type: 'APPEND_LANDINGS',
+            payload: {
+              pages: [...landingPages.pages, ...landings],
+              pageNumber: landingPages.pageNumber + 1,
+              totalLandings: totalCount
+            }
+          })
+        }
+
+        // setPage(prev => prev + 1)
+      }
+    } catch (error) {
+      console.error('Error fetching more landings:', error)
+    } finally {
+      analyticsDispatch({
+        type: 'RESET_ALL_FETCHING_STATES'
+      })
+      setIsloadMore(false)
+    }
+  }, [landingPages.pageNumber, hasMore, landingPages.pages])
 
   const fetchLandings = useCallback(async () => {
         const { data: user } = await supabase.auth.getUser()
@@ -410,29 +453,61 @@ const useFetchDropOffAnalytics = () => {
         )
     
         if (landings.length > 0) {
-          analyticsDispatch({
-            type: 'SELECT_LANDING_PAGE',
-            payload: { selectedLandingpageId: landings[0].landingPageId }
-          })
-          analyticsDispatch({
-            type: 'SAVE_LANDINGS',
-            payload: { pages: landings, pageNumber: 2, totalLandings: totalCount }
-          })
-          if (
-            !analytics.dropOffPercentage.filters?.funnel_id?.pageId &&
-            Array.isArray(landings[0]?.Page) &&
-            landings[0]?.Page?.length > 0
-          ) {
+          if (parsedLandingPageObject) {
+            const totalLandingAfter = upsertObjectImmutable(landings as ExtendedLandingPage[], parsedLandingPageObject, "siteId");
             analyticsDispatch({
-              type: 'UPDATE_FUNNEL_ID_FILTER',
-              payload: {
-                funnel_id: {
-                  ...landings?.[0]?.Page?.[0],
-                  aiEnhanced: landings?.[0]?.Page?.[0]?.aiEnhanced || false
-                }
-              }
+              type: 'SELECT_LANDING_PAGE',
+              payload: { selectedLandingpageId: parsedLandingPageObject.landingPageId }
             })
+            analyticsDispatch({
+              type: 'SAVE_LANDINGS',
+              payload: { pages: totalLandingAfter.map(page => ({
+                ...page,
+                subAccountId: page.subAccountId || ''
+              })), pageNumber: 2, totalLandings: totalCount }
+            })
+            if (
+              !analytics.dropOffPercentage.filters?.funnel_id?.pageId &&
+              Array.isArray(parsedLandingPageObject?.Page) &&
+              parsedLandingPageObject?.Page?.length > 0
+            ) {
+              analyticsDispatch({
+                type: 'UPDATE_FUNNEL_ID_FILTER',
+                payload: {
+                  funnel_id: {
+                    ...parsedLandingPageObject?.Page?.[0] as funnelObj,
+                    aiEnhanced: landings?.[0]?.Page?.[0]?.aiEnhanced || false
+                  }
+                }
+              })
+            }
+          }else {
+            
+              analyticsDispatch({
+                type: 'SELECT_LANDING_PAGE',
+                payload: { selectedLandingpageId: landings[0].landingPageId }
+              })
+              analyticsDispatch({
+                type: 'SAVE_LANDINGS',
+                payload: { pages: landings, pageNumber: 2, totalLandings: totalCount }
+              })
+              if (
+                !analytics.dropOffPercentage.filters?.funnel_id?.pageId &&
+                Array.isArray(landings[0]?.Page) &&
+                landings[0]?.Page?.length > 0
+              ) {
+                analyticsDispatch({
+                  type: 'UPDATE_FUNNEL_ID_FILTER',
+                  payload: {
+                    funnel_id: {
+                  ...landings?.[0]?.Page?.[0],
+                      aiEnhanced: landings?.[0]?.Page?.[0]?.aiEnhanced || false
+                    }
+                  }
+                })
+              }
           }
+         
         } else {
           analyticsDispatch({
             type: 'SAVE_LANDINGS',
