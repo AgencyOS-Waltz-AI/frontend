@@ -198,30 +198,30 @@ const AccountSettingsForm: React.FC = () => {
     identity => identity.provider === LoginProviders.GOOGLE
   )
 
-  const isFacebookConnected = userProviders.data?.some(
-    identity => identity.provider === LoginProviders.FACEBOOK
-  )
+  // const isFacebookConnected = userProviders.data?.some(
+  //   identity => identity.provider === LoginProviders.FACEBOOK
+  // )
 
-  const isLinkedinConnected = userProviders.data?.some(
-    identity => identity.provider === LoginProviders.LINKEDIN
-  )
+  // const isLinkedinConnected = userProviders.data?.some(
+  //   identity => identity.provider === LoginProviders.LINKEDIN
+  // )
 
   const providerIsFetching = userProviders.toggleUserProvider.isFetching
   const selectedAuthProvider = userProviders.toggleUserProvider.selectedProvider
 
   const googleProviderIsLoading =
     providerIsFetching && selectedAuthProvider === LoginProviders.GOOGLE
-  const facebookProviderIsLoading =
-    providerIsFetching && selectedAuthProvider === LoginProviders.FACEBOOK
-  const linkedinProviderIsLoading =
-    providerIsFetching && selectedAuthProvider === LoginProviders.LINKEDIN
+  // const facebookProviderIsLoading =
+  //   providerIsFetching && selectedAuthProvider === LoginProviders.FACEBOOK
+  // const linkedinProviderIsLoading =
+  //   providerIsFetching && selectedAuthProvider === LoginProviders.LINKEDIN
 
   const googleIsTheOnlyAccount =
     isGoogleConnected && userProviders.data.length === 1
-  const facebookIsTheOnlyAccount =
-    isFacebookConnected && userProviders.data.length === 1
-  const linkedinIsTheOnlyAccount =
-    isLinkedinConnected && userProviders.data.length === 1
+  // const facebookIsTheOnlyAccount =
+  //   isFacebookConnected && userProviders.data.length === 1
+  // const linkedinIsTheOnlyAccount =
+  //   isLinkedinConnected && userProviders.data.length === 1
 
   useEffect(() => {
     return () => {
@@ -504,7 +504,7 @@ const AccountSettingsForm: React.FC = () => {
                   : 'Connect'}
             </Button>
           </div>
-          <div className='flex w-full max-w-[350px] flex-col items-center rounded-2xl border border-gray-200 p-4'>
+          {/* <div className='flex w-full max-w-[350px] flex-col items-center rounded-2xl border border-gray-200 p-4'>
             <div className='justfy-center mb-4 flex items-center gap-2'>
               <Image
                 src={'/images/facebook.svg'}
@@ -567,7 +567,7 @@ const AccountSettingsForm: React.FC = () => {
                   ? 'Connecting...'
                   : 'Connect'}
             </Button>
-          </div>
+          </div> */}
         </div>
       </FormWrapper>
 
