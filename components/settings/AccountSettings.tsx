@@ -21,6 +21,7 @@ import { LoginProviders, prettyLoginProviders } from '@/types/projectTypes'
 import { useToast } from '@/hooks/use-toast'
 import { useSettingsActions } from '@/context/settings-context/actions'
 import ModalDeleteAccount from './modals/ModalDeleteAccount'
+import { useRouter } from 'next/navigation'
 
 const AccountSettingsForm: React.FC = () => {
   const { settingsState } = useSettings()
@@ -46,6 +47,7 @@ const AccountSettingsForm: React.FC = () => {
 
   const { toast } = useToast()
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const router = useRouter()
 
   const {
     register: userRegister,
@@ -81,6 +83,7 @@ const AccountSettingsForm: React.FC = () => {
       setIsEditingNames(false)
       const finalAvatarUrl = result.avatarUrl || '/images/defaultAvatar.png'
       setAvatarPreview(`${finalAvatarUrl}?t=${Date.now()}`)
+      router.refresh()
     } else {
       toast({
         variant: 'destructive',
