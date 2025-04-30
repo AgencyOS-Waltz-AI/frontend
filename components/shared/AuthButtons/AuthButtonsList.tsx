@@ -1,6 +1,7 @@
 'use client'
 
-import { IconFacebook, IconGoogle, IconLinkedin } from '@/components/icons'
+// import { IconFacebook, IconGoogle, IconLinkedin } from '@/components/icons'
+import { IconGoogle } from '@/components/icons'
 import { signInWithPlatform } from '@/app/(main)/agency/(auth)/actions'
 import { LoginProviders } from '@/types/projectTypes'
 import ExternalAuthButton from './ExternalAuthButton'
@@ -19,14 +20,14 @@ const AuthButtonsList = () => {
           icon={IconGoogle}
           onClick={() => signInWithPlatform(LoginProviders.GOOGLE)}
         />
-        <ExternalAuthButton
+        {/* <ExternalAuthButton
           icon={IconFacebook}
           onClick={() => signInWithPlatform(LoginProviders.FACEBOOK)}
         />
         <ExternalAuthButton
           icon={IconLinkedin}
           onClick={() => signInWithPlatform(LoginProviders.LINKEDIN)}
-        />
+        /> */}
       </div>
     </>
   )
