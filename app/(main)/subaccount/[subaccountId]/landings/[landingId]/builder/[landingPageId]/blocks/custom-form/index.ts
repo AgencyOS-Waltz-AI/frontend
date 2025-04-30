@@ -86,18 +86,21 @@ export class CustomFormPlugin {
     styleEl.innerHTML = styles
     document.head.appendChild(styleEl)
 
-    let stylesAdded = false
+    // Track when styles were last added to avoid redundant operations
+    let lastStyleUpdate = 0
 
     const ensureStylesExist = () => {
-      if (stylesAdded) return
-
+      // Limit style updates to once per second
+      const now = Date.now();
+      if (now - lastStyleUpdate < 1000) return;
+      
       const cssString = this.editor.getCss() || ''
       if (!cssString.includes('custom-form-container')) {
-        stylesAdded = true
-        this.editor.setStyle(cssString + '\n' + styles)
-        setTimeout(() => {
-          stylesAdded = false
-        }, 100)
+        // Use UndoManager.skip to prevent recording this in the undo history
+        this.editor.UndoManager.skip(() => {
+          this.editor.setStyle(cssString + '\n' + styles)
+        });
+        lastStyleUpdate = now;
       }
     }
 
@@ -110,11 +113,15 @@ export class CustomFormPlugin {
       ensureStylesExist()
     })
 
+    // Reduce the number of event listeners
     this.editor.on('storage:start', ensureStylesExist)
     this.editor.on('storage:load', ensureStylesExist)
-    this.editor.on('components:loaded', ensureStylesExist)
-    this.editor.on('component:update', ensureStylesExist)
     this.editor.on('page:select', ensureStylesExist)
+    
+    // Handle components:loaded separately with a delay
+    this.editor.on('components:loaded', () => {
+      setTimeout(ensureStylesExist, 300);
+    })
   }
 }
 
