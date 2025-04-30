@@ -100,7 +100,7 @@ const EmailConfigurationUsage: React.FC<EmailConfigurationUsageProps> = () => {
               </div>
 
               <div className='flex items-center justify-between pb-2'>
-                <div className='text-base text-gray-400'>Subdomain emails</div>
+                <div className='text-base text-gray-400'>Subdomain emails used</div>
                 <div className='font-medium'>
                   {emailCredits?.senderUsed}/{emailCredits?.senderQuota}
                 </div>
@@ -112,7 +112,7 @@ const EmailConfigurationUsage: React.FC<EmailConfigurationUsageProps> = () => {
                 className='rounded-full bg-[#4F7DF3] px-8 py-3 text-base font-medium text-white transition-colors hover:bg-blue-600'
                 onClick={handleNeedMore}
               >
-                Need more
+                Get More Emails
               </button>
             </div>
           </>

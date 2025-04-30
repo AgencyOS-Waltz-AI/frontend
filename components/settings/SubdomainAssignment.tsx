@@ -11,6 +11,7 @@ import {
 } from '@/lib/email-services'
 import { useToast } from '@/hooks/use-toast'
 
+
 const SubdomainAssignment = ({
   loadingSubDomains,
   emailCredits,
@@ -72,6 +73,7 @@ const SubdomainAssignment = ({
   }
 
   const emailLimitReached = emailCredits?.senderRemaining <= 0
+  const isSubdomainProvisioned = status === 'VERIFIED'
 
   return (
     <div className='w-full rounded-lg border border-gray-200 p-6'>
@@ -94,12 +96,12 @@ const SubdomainAssignment = ({
               </div>
             </div>
             <button
-              className={`rounded-2xl ${status === 'VERIFIED' ? 'bg-[#E3F5B8] text-[#455D0B]' : 'bg-[#EDEDED] text-[#212121]'} px-4 py-1 text-xs md:text-sm lg:text-base`}
+              className={`rounded-2xl ${isSubdomainProvisioned ? 'bg-[#E3F5B8] text-[#455D0B]' : 'bg-[#FDF3B0] text-[#AF5F01]'} px-4 py-1 text-xs md:text-sm lg:text-base`}
             >
-              {status}
+              {isSubdomainProvisioned ? 'AUTHENTICATED' : 'PENDING'}
             </button>
           </div>
-          {status === 'VERIFIED' ? (
+          {isSubdomainProvisioned ? (
             <>
               <div className='item-center mt-2 flex space-x-2'>
                 <div className='text-xs text-[#646363] lg:text-sm'>
