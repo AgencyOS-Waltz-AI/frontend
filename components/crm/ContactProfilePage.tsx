@@ -97,19 +97,6 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
               <div className='text-base font-semibold md:text-lg lg:text-xl'>
                 {leadData?.userEmail || 'N/A'}
               </div>
-
-              <Button className='flex max-w-min items-center justify-between gap-[8px] rounded-[40px] border border-solid border-neutral-100 bg-[#A4DE1B] px-4 py-1 text-xs font-semibold text-green-900 lg:text-sm'>
-                Subscribed
-              </Button>
-            </div>
-            <div className='mt-1'>
-              <div className='flex items-center text-xs text-[#646363] lg:text-sm'>
-                Originated from Admin Add on Mar 25, 2025 ET
-              </div>
-              <div className='flex items-center text-xs lg:text-sm'>
-                <div className='text-[#646363]'>Opted In:</div>
-                <div className=''>on Mar 4, 2025 ET</div>
-              </div>
             </div>
             <div className='mt-5 text-base font-semibold'>
               Contact Information
@@ -149,7 +136,7 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
                   <EmailCard
                     key={index}
                     email={item?.subject}
-                    date={item?.scheduledAt}
+                    date={item?.createdAt}
                   />
                 ))
               ) : (
@@ -199,6 +186,7 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
             countType=''
             bgColor='bg-[#EEF7E8]'
             tooltipText='Percentage of links clicked - Tracks how often this contact clicks links in emails.'
+            tooltipPosition='right'
           />
         </div>
       </div>
