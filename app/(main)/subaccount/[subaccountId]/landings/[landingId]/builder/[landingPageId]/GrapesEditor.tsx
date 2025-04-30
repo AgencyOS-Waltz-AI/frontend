@@ -71,6 +71,7 @@ import { formatTimeAgo } from '@/utils/formDataConverter'
 import { createClient } from '@/utils/supabase/client'
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import StyleBgPlugin from './_components/StyleBgPlugin'
+import HeadingPlugin from './_components/HeaderPlugin'
 
 declare global {
   interface Window {
@@ -1394,6 +1395,7 @@ export default function GrapesEditor({
           AIEditPlugin,
           SectionEditPlugin,
           videoPlugin,
+          HeadingPlugin,
           editor => customFormPlugin(editor, fetchTagsCallback),
           // rtePlugin,
           editor => {
