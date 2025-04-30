@@ -38,6 +38,7 @@ interface AddContactPageProps {
 export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
   const { crmState, crmDispatch } = useCRM()
   const [agencyUserId, setAgencyUserId] = useState<string>('')
+  const [addingContact, setAddingContact] = useState<boolean>(false)
   const {
     register,
     handleSubmit,
@@ -79,6 +80,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
   }
 
   const handleFormSubmit = async (data: AddContactFormData) => {
+    setAddingContact(true)
     const emailAlreadyExists = await checkEmail(data.email)
 
     if (!emailAlreadyExists) {
@@ -93,6 +95,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
       }
       onSubmit(formDataWithTags)
     }
+    setAddingContact(false)
   }
 
   return (
@@ -325,7 +328,11 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
         )}
 
         {/* can and save button */}
-        <ActionButtons onCancel={onCancel} submitText='Add Contact' />
+        <ActionButtons
+          onCancel={onCancel}
+          submitText='Add Contact'
+          addingContact={addingContact}
+        />
       </form>
 
       {crmState.isAddingField && <AddFieldModal />}

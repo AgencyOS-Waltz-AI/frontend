@@ -1,4 +1,5 @@
 import Button from '@/components/ui/Button'
+import { Loader } from 'lucide-react'
 
 interface ActionButtonsProps {
   onCancel: () => void
@@ -6,14 +7,15 @@ interface ActionButtonsProps {
   submitText?: string
   cancelText?: string
   isSubmitDisabled?: boolean
+  addingContact: boolean
 }
 
 export function ActionButtons({
   onCancel,
-
   submitText = 'Save',
   cancelText = 'Cancel',
-  isSubmitDisabled = false
+  isSubmitDisabled = false,
+  addingContact
 }: ActionButtonsProps) {
   return (
     <div className='flex justify-start gap-3 pt-4'>
@@ -29,7 +31,7 @@ export function ActionButtons({
         disabled={isSubmitDisabled}
         className='rounded-[48px] bg-[#2E6CFF] px-4 py-2.5 text-[15px] font-medium text-white hover:bg-[#2E6CFF]/90'
       >
-        {submitText}
+        {addingContact === true ? <Loader className='animate-spin' /> : submitText}
       </Button>
     </div>
   )
