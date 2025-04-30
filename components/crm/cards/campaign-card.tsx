@@ -1,10 +1,4 @@
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger
-} from '@/components/ui/tooltip'
-import { InfoIcon } from 'lucide-react'
+import CustomTooltip from '../CustomTooltip'
 
 interface MetricCardProps {
   title: string
@@ -15,6 +9,7 @@ interface MetricCardProps {
   isPositive?: boolean
   bgColor: string
   tooltipText?: string
+  tooltipPosition?: 'left' | 'right' | 'center'
 }
 
 export const MetricCard = ({
@@ -25,24 +20,16 @@ export const MetricCard = ({
   percentage,
   isPositive = true,
   bgColor,
-  tooltipText
+  tooltipText,
+  tooltipPosition
 }: MetricCardProps) => (
-  <div className={`flex flex-col justify-between rounded-lg p-4 max-h-36 ${bgColor}`}>
+  <div
+    className={`flex max-h-36 flex-col justify-between rounded-lg p-4 ${bgColor}`}
+  >
     <div>
       <div className='flex items-center justify-between'>
         <h3 className='text-sm font-semibold text-black'>{title}</h3>
-        {tooltipText && (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger>
-                <InfoIcon className='h-4 w-4 text-gray-400' />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{tooltipText}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        )}
+        {tooltipText && <CustomTooltip tooltipText={tooltipText} position={tooltipPosition} />}
       </div>
       <p className='mt-1 text-sm text-gray-500'>
         {count} {countType}

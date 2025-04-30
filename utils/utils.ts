@@ -34,7 +34,7 @@ export const exportEmailHtml = (
   html: string | undefined,
   css: string | undefined
 ) => {
-  let inlineHTML = convertTailwindToInline(html)
+  const inlineHTML = convertTailwindToInline(html)
   let newInlineHTML = inlineHTML
 
   const idStyles = extractStyles(css, 'id')
