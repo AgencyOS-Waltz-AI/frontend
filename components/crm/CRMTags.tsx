@@ -154,7 +154,7 @@ export function CRMTags({ tagStats, loading }: any) {
         </div>
         <h2 className='mb-3 text-base font-semibold'>Send Mass Emails</h2>
         <p className='mb-3 text-sm text-white/90'>
-          Just in one minut you can send your email over all leads
+          Just in one minute you can send your email over all leads
         </p>
         <Button
           onClick={() => {
