@@ -1,5 +1,6 @@
 import { Message } from '../types';
 import { HeroVariantsGrid } from './HeroVariants';
+import CustomTooltip from '@/components/crm/CustomTooltip'
 
 
 interface ChatMessageProps {
@@ -54,9 +55,24 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               <button
                 key={choice.id}
                 onClick={() => onChoiceSelect?.(choice)}
-                className="w-full py-2 px-4 text-left bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
+                className="w-full py-2 px-4 text-left bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors relative flex items-center justify-between"
               >
                 {choice.text}
+                {choice.description && (
+                    <CustomTooltip 
+                      tooltipText={choice.description} 
+                      style={{ 
+                        width: '400px', 
+                        maxWidth: '250px',
+                        position: 'relative',
+                        transform: 'translateX(-50%)',
+                        whiteSpace: 'normal',
+                        wordBreak: 'break-word',
+                        textAlign: 'left',
+                        overflow: 'hidden'
+                      }}
+                    />
+                )}
               </button>
             ))}
           </div>
