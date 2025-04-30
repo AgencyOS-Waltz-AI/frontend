@@ -1,7 +1,7 @@
 'use client'
 import { useState, useCallback, useEffect } from 'react'
 import {
-  createFolderInS3,
+  // createFolderInS3,
   // deleteFiles,
   listAgencyFolders
   // listFolderObjects,
@@ -40,6 +40,12 @@ interface SaveImagePayload {
     image_name?: string
     alt_text?: string
   }>
+}
+
+interface CreateFolderResponse {
+  message: string;
+  bucket_name: string;
+  folder_name: string;
 }
 
 export const useImageAssets = () => {
@@ -116,16 +122,46 @@ export const useImageAssets = () => {
     }
   }, [selectedFolderName, fetchFolderAssets])
 
+  
+  const createFolderInS3 = async (
+    agency_id: string,
+    folder_name: string
+  ): Promise<CreateFolderResponse> =>{
+    try {
+     const response =  await clientApi.post('/image-generation/create-folder-in-s3', {
+        agency_id,
+        folder_name
+      })
+
+        return response.data
+    } catch (error) {
+      console.error('Error creating folder in S3:', error)
+      throw error
+    }
+  }
+
   const createFolder = useCallback(
-    async (folderName: string) => {
-      if (!agencyId) return false
+    async (folderName: string): Promise<{ success: boolean; message: string }> => {
+      if (!agencyId) return { success: false, message: 'No agency ID found' }
       try {
-        await createFolderInS3(agencyId, folderName)
-        await fetchFolders() // Refresh folder list after creation
-        return true
+        const response = await createFolderInS3(agencyId, folderName)
+        if (response?.message?.includes('already exists')) {
+          return {
+            success: false,
+            message: response.message
+          }
+        }
+        await fetchFolders()
+        return {
+          success: true,
+          message: 'Folder created successfully'
+        }
       } catch (error) {
         console.error('Error creating folder:', error)
-        return false
+        return {
+          success: false,
+          message: 'Error creating folder'
+        }
       }
     },
     [agencyId, fetchFolders]
@@ -235,7 +271,6 @@ export const useImageAssets = () => {
       fileOrBase64: File | string,
       agency_user_id: string,
       options?: { image_name?: string; alt_text?: string }
-
       // type: string
     ): Promise<UploadResponse | undefined> => {
       if (!agencyId) return undefined

@@ -73,7 +73,7 @@ export const useChatbot = (
     // await new Promise(resolve => setTimeout(resolve, 1500))
     // Save bot message to DB
     await savePageMessage(
-      initialData.pageDetails.landingPageId,
+      initialData?.pageDetails?.landingPageId,
       'bot',
       text,
       initialData.isEditModeEnabled,

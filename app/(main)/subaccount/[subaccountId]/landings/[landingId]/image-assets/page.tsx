@@ -159,7 +159,12 @@ const Images = () => {
 
   const handleCreateFolder = async (folderName: string) => {
     const response = await createFolder(folderName)
-    // console.log('create folder', response)
+    toast({
+      title: response?.success ? 'Success' : 'Error',
+      description: response.message,
+      variant: response.success ? 'default' : 'destructive',
+      duration: 3000
+    })
     setIsModalOpen(false)
   }
 
