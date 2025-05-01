@@ -126,6 +126,7 @@ model Agency {
   emailUsed            Int                   @default(0)
   senderEmailQuota     Int                   @default(0)
   emailResetDate       DateTime?
+  backgroundTasks      BackgroundTask[]
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
   SidebarOption        AgencySidebarOption[]
@@ -765,6 +766,20 @@ model AuthenticatedDomain {
   Agency Agency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
 
   @@unique([agencyId, subdomain])
+}
+
+model BackgroundTask {
+  id          String   @id @default(cuid())
+  agencyId    String
+  agency      Agency   @relation(fields: [agencyId], references: [id])
+  type        String
+  status      String   // PENDING, IN_PROGRESS, COMPLETED, FAILED
+  details     String?
+  error       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([agencyId])
 }
 
 enum DomainStatus {
