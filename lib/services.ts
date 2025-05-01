@@ -549,6 +549,7 @@ export interface AllFilesResponse {
   }[]
   total_folders: number
   total_objects: number
+  next_continuation_token?: string | null
 }
 
 interface Tag {
