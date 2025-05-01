@@ -18,6 +18,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useImageAssets } from '@/hooks/business-logic-hooks/useImageAssets'
 import { useToast } from '@/hooks/use-toast'
 import { Loader } from 'lucide-react'
+import { EmailCredits1, getEmailsMyUsage } from '@/lib/email-services'
 
 const figtree = Figtree({ subsets: ['latin'] })
 const inter = Inter({ subsets: ['latin'] })
@@ -103,7 +104,7 @@ const ImageEditor = () => {
     },
     {
       id: 'ai-brush',
-      label: 'AI Brush',
+      label: 'AI Brush ',
       icon: '/images/AIBrush.svg'
     },
     {
@@ -687,6 +688,40 @@ const ImageEditor = () => {
       canvas.renderAll()
     }
   }
+  const [loading, setLoading] = useState(true)
+  const [emailCredits, setEmailCredits] = useState<EmailCredits1 | null>(null)
+  const [showComingSoonModal, setShowComingSoonModal] = useState(false)
+
+  useEffect(() => {
+    const fetchEmailCredits = async () => {
+      setLoading(true)
+      try {
+        const credits = await getEmailsMyUsage()
+        if (credits) {
+          setEmailCredits(credits as unknown as EmailCredits1)
+        } else {
+          toast({
+            title: 'Error',
+            description: 'Failed to load email usage data',
+            variant: 'destructive'
+          })
+        }
+      } catch (error) {
+        console.error('Error fetching email credits:', error)
+        toast({
+          title: 'Error',
+          description: 'Failed to load email usage data',
+          variant: 'destructive'
+        })
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchEmailCredits()
+  }, [toast])
+
+  console.log('Email credits', emailCredits?.quotas)
 
   useEffect(() => {
     if (!canvas) return
@@ -1701,45 +1736,80 @@ const ImageEditor = () => {
       <div className='relative flex flex-1 overflow-hidden'>
         {/* Sidebar */}
         <div className='flex w-[120px] flex-col items-center gap-5 bg-white py-5'>
-          {sidebarOptions.map(option => (
-            <button
-              key={option.id}
-              className={`flex h-[64px] w-[104px] flex-col items-center gap-[4px] rounded-[8px] p-[10px] transition-all duration-200 ease-in-out hover:bg-[#F5F8FF] ${
-                activeOption === option.id
-                  ? 'bg-[#EAF0FF] text-[#2E6CFF]'
-                  : 'text-[#363538] hover:text-[#2E6CFF]'
-              }`}
-              onClick={() => {
-                setIsModalOpen(true)
-                setActiveOption(option.id)
-                setIsSettingsModalOpen(false)
-                if (option.id === 'add-text') {
-                  handleAddText()
-                } else if (option.id === 'crop') {
-                  handleCropClick()
-                } else if (option.id === 'ai-brush') {
-                  handleAIBrushClick()
-                } else if (option.id === 'ai-replace') {
-                  handleAIReplaceClick()
-                } else if (option.id === 'settings') {
-                  setIsSettingsModalOpen(true)
-                }
-              }}
-            >
-              <Image
-                src={option.icon}
-                alt={option.label}
-                width={24}
-                height={24}
-                className={`transition-all duration-200 ease-in-out ${activeOption === option.id ? 'filter-[#2E6CFF]' : ''}`}
-              />
-              <span
-                className={`${inter.className} text-center text-[10px] font-normal leading-4 transition-all duration-200 ease-in-out ${activeOption === option.id ? 'text-[#2E6CFF]' : 'text-[#363538]'}`}
-              >
-                {option.label}
-              </span>
-            </button>
-          ))}
+          {sidebarOptions.map(option => {
+            const isAIOption =
+              option.id === 'ai-brush' || option.id === 'ai-replace'
+            const isAIDisabled =
+              isAIOption &&
+              emailCredits?.quotas.imageEditing.used ===
+                emailCredits?.quotas.imageEditing.total
+
+            const isActive = activeOption === option.id
+
+            return (
+              <div key={option.id} className='group relative'>
+                {isAIDisabled && (
+                  <div className="absolute left-full top-1/2 z-10 ml-2 -translate-y-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-[10px] text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                  You’ve used all 40 edits this month. Wait for next billing cycle.
+                  </div>
+                )}
+                <button
+                  disabled={isAIDisabled}
+                  className={`flex h-[64px] w-[104px] flex-col items-center gap-[4px] rounded-[8px] p-[10px] transition-all duration-200 ease-in-out ${
+                    isAIDisabled
+                      ? 'cursor-not-allowed text-gray-400'
+                      : isActive
+                        ? 'bg-[#EAF0FF] text-[#2E6CFF]'
+                        : 'text-[#363538] hover:bg-[#F5F8FF] hover:text-[#2E6CFF]'
+                  }`}
+                  onClick={() => {
+                    if (isAIDisabled) return
+
+                    setIsModalOpen(true)
+                    setActiveOption(option.id)
+                    setIsSettingsModalOpen(false)
+
+                    if (option.id === 'add-text') {
+                      handleAddText()
+                    } else if (option.id === 'crop') {
+                      handleCropClick()
+                    } else if (option.id === 'ai-brush') {
+                      handleAIBrushClick()
+                    } else if (option.id === 'ai-replace') {
+                      handleAIReplaceClick()
+                    } else if (option.id === 'settings') {
+                      setIsSettingsModalOpen(true)
+                    }
+                  }}
+                >
+                  <Image
+                    src={option.icon}
+                    alt={option.label}
+                    width={24}
+                    height={24}
+                    className={`transition-all duration-200 ease-in-out ${
+                      isAIDisabled
+                        ? 'opacity-40 grayscale'
+                        : isActive
+                          ? 'filter-[#2E6CFF]'
+                          : ''
+                    }`}
+                  />
+                  <span
+                    className={`${inter.className} text-center text-[10px] font-normal leading-4 transition-all duration-200 ease-in-out ${
+                      isAIDisabled
+                        ? 'text-gray-400'
+                        : isActive
+                          ? 'text-[#2E6CFF]'
+                          : 'text-[#363538]'
+                    }`}
+                  >
+                    {option.label}
+                  </span>
+                </button>
+              </div>
+            )
+          })}
         </div>
 
         {/* Main Canvas */}
@@ -1845,7 +1915,7 @@ const ImageEditor = () => {
             {/* Brush Size Control */}
             <div className='mb-4'>
               <label className='mb-2 block text-sm font-medium text-gray-700'>
-                Brush size
+                Brush sizes
               </label>
               <input
                 type='range'
@@ -1920,6 +1990,16 @@ const ImageEditor = () => {
                 </>
               )}
             </button>
+            <div className="mt-1 flex items-center justify-center text-xs">
+              <div>Available {emailCredits?.quotas.imageEditing.remaining} image edits
+                </div>
+                <svg width="21" height="20" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M11.2204 6.56632C11.229 6.16405 10.9053 5.83329 10.503 5.83329C10.1008 5.83329 9.77712 6.16376 9.7855 6.56585L9.87875 11.0446C9.88581 11.3835 10.1625 11.6545 10.5015 11.6545C10.8403 11.6545 11.117 11.3838 11.1242 11.045L11.2204 6.56632Z" fill="#5C6167"/>
+<path d="M9.91039 13.909C10.0745 14.0807 10.2715 14.1666 10.5013 14.1666C10.6528 14.1666 10.7904 14.1277 10.9142 14.0499C11.0404 13.9694 11.1415 13.862 11.2172 13.7278C11.2955 13.5936 11.3346 13.4447 11.3346 13.281C11.3346 13.0394 11.2513 12.8328 11.0846 12.661C10.9205 12.4892 10.7261 12.4033 10.5013 12.4033C10.2715 12.4033 10.0745 12.4892 9.91039 12.661C9.74878 12.8328 9.66797 13.0394 9.66797 13.281C9.66797 13.5279 9.74878 13.7372 9.91039 13.909Z" fill="#5C6167"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M18.8346 9.99996C18.8346 14.6023 15.1037 18.3333 10.5013 18.3333C5.89893 18.3333 2.16797 14.6023 2.16797 9.99996C2.16797 5.39759 5.89893 1.66663 10.5013 1.66663C15.1037 1.66663 18.8346 5.39759 18.8346 9.99996ZM17.5846 9.99996C17.5846 13.912 14.4133 17.0833 10.5013 17.0833C6.58929 17.0833 3.41797 13.912 3.41797 9.99996C3.41797 6.08794 6.58929 2.91663 10.5013 2.91663C14.4133 2.91663 17.5846 6.08794 17.5846 9.99996Z" fill="#5C6167"/>
+</svg>
+
+              </div>
           </div>
         )}
 
@@ -1964,7 +2044,7 @@ const ImageEditor = () => {
                 <div className='h-[80px] w-[80px]'>
                   <Image
                     src='/images/AIBrushImage.png'
-                    alt='AI Brush'
+                    alt='AI Brush '
                     width={80}
                     height={80}
                     className='h-full w-full rounded-l-[16px] object-cover'

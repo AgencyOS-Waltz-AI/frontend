@@ -207,7 +207,9 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
             <div className='[&>div:last-child]:border-b-0 [&>div]:border-b [&>div]:border-gray-200'>
               <div className='flex items-center gap-1 py-2 text-sm font-medium'>
                 <p className='text-neutral-500'>Plan:</p>
-                <p className='text-neutral-900'>{plan || '-'}</p>
+                <p className='text-neutral-900'>
+                  {price == 9.99 ? 'Business Trial' : plan || '-'}
+                </p>
               </div>
               <div className='flex items-center justify-between'>
                 <div className='flex items-center gap-1 py-2 text-sm font-medium'>

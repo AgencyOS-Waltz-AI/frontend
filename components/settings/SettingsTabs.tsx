@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import AccountSettings from './AccountSettings'
 import PlansAndBillings from './PlansAndBillings'
+import MyUsage from './MyUsage'
 import UpgradePlan from './UpgradePlan'
 import { useUpdateEmailSuccessToast } from '@/hooks/auth/useUpdateEmailSuccessToast'
 import { useSettings } from '@/context/settings-context/SettingsContext'
@@ -15,6 +16,7 @@ export type TabValue =
   | 'plans_and_billings'
   | 'upgrade_plan'
   | 'email_configuration'
+  | 'my_usage'
 
 interface Tab {
   label: string
@@ -35,8 +37,12 @@ const tabs: Tab[] = [
     value: 'upgrade_plan'
   },
   {
-    label: 'Email Configuration',
-    value: 'email_configuration'
+    label:'Email Configuration',
+    value:'email_configuration'
+  },
+  {
+    label: 'My Usage',
+    value: 'my_usage'
   }
 ]
 
@@ -88,6 +94,9 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
           handleUpgradeClick={handleEmailUpgradeClick}
           isFeatureAvailable={isEmailFeatureAvailable}
         />
+      ),
+      my_usage: (
+        <MyUsage />
       )
     }
 
@@ -96,6 +105,10 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
 
   const filteredTabs =
     user.data.roleName === 'AGENCY_OWNER' ? tabs : tabs.slice(0, 1)
+
+    console.log("Tabs are",filteredTabs,tabs)
+
+  
 
   return (
     <div>

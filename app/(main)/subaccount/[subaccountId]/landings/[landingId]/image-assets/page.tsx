@@ -29,6 +29,7 @@ import { useToast } from '@/hooks/use-toast'
 import Chatbot from '@/components/shared/chatbox/Chatbot'
 import { imageGenerationChatFlow } from '@/components/shared/chatbox/utils/imageGenerationChatFlow'
 import Title from '@/components/ui/Title'
+import { EmailCredits1, getEmailsMyUsage } from '@/lib/email-services'
 
 interface UploadResponse {
   message: string
@@ -253,6 +254,40 @@ const Images = () => {
     const match = assets.match(/\d+/)
     return match ? parseInt(match[0], 10) : 0
   }
+  const [loading, setLoading] = useState(true)
+  const [emailCredits, setEmailCredits] = useState<EmailCredits1 | null>(null)
+  const [showComingSoonModal, setShowComingSoonModal] = useState(false)
+
+  useEffect(() => {
+    const fetchEmailCredits = async () => {
+      setLoading(true)
+      try {
+        const credits = await getEmailsMyUsage()
+        if (credits) {
+          setEmailCredits(credits as unknown as EmailCredits1)
+        } else {
+          toast({
+            title: 'Error',
+            description: 'Failed to load email usage data',
+            variant: 'destructive'
+          })
+        }
+      } catch (error) {
+        console.error('Error fetching email credits:', error)
+        toast({
+          title: 'Error',
+          description: 'Failed to load email usage data',
+          variant: 'destructive'
+        })
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchEmailCredits()
+  }, [toast])
+
+  console.log('Email credits', emailCredits?.quotas)
 
   return (
     <div className='container mx-auto flex flex-col gap-[24px] px-6 py-8'>
@@ -300,13 +335,32 @@ const Images = () => {
           </button>
 
           {/* Generate Image Button */}
-          <button
-            onClick={() => setIsChatbotVisible(true)}
-            className='flex items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-blue-500 to-pink-500 px-4 py-2 text-sm font-medium text-white transition hover:opacity-80'
-          >
-            <Sparkles size={16} />
-            Generate Image
-          </button>
+          <div className='group relative inline-block'>
+            <button
+              onClick={() => setIsChatbotVisible(true)}
+              disabled={
+                emailCredits?.quotas.imageGeneration.used ===
+                emailCredits?.quotas.imageGeneration.total
+              }
+              className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-white transition ${
+                emailCredits?.quotas.imageGeneration.used ===
+                emailCredits?.quotas.imageGeneration.total
+                  ? 'cursor-not-allowed bg-gray-400 opacity-70'
+                  : 'bg-gradient-to-r from-blue-500 to-pink-500 hover:opacity-80'
+              }`}
+            >
+              <Sparkles size={16} />
+              Generate Image
+            </button>
+
+            {emailCredits?.quotas.imageGeneration.used ===
+              emailCredits?.quotas.imageGeneration.total && (
+              <div className='absolute left-1/2 top-full z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded bg-black px-3 py-1 text-[10px] text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100'>
+                You’ve used all 40 edits this month. Wait for next billing
+                cycle.
+              </div>
+            )}
+          </div>
 
           {/* Upload Image Button */}
           <button
@@ -318,19 +372,151 @@ const Images = () => {
           </button>
         </div>
       </div>
-      <div className='relative w-[320px]'>
-        <input
-          type='text'
-          placeholder='Search by asset, folder...'
-          className='flex h-[48px] w-full items-center gap-2 rounded-full border border-gray-300 px-4 py-3 pl-10 text-sm focus:border-blue-500 focus:outline-none'
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
-        <Search
-          className='absolute left-4 top-1/2 -translate-y-1/2 transform text-gray-400'
-          size={16}
-        />
+      <div className='flex'>
+        {/* Search Input */}
+        <div className='relative w-[320px]'>
+          <input
+            type='text'
+            placeholder='Search by asset, folder...'
+            className='flex h-[48px] w-full items-center gap-2 rounded-full border border-gray-300 px-4 py-3 pl-10 text-sm focus:border-blue-500 focus:outline-none'
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+          <Search
+            className='absolute left-4 top-1/2 -translate-y-1/2 transform text-gray-400'
+            size={16}
+          />
+        </div>
+
+        {/* Email Credits Container aligned to right */}
+        <div className='ml-auto flex items-center gap-4'>
+          {emailCredits && (
+            <div
+              className={`flex items-center justify-center rounded-lg p-2 text-center text-sm ${
+                emailCredits?.quotas.imageEditing.used ===
+                emailCredits?.quotas.imageEditing.total
+                  ? 'bg-[#FFEFEB] text-[#B54128]'
+                  : 'bg-gray-100'
+              }`}
+            >
+              <div className='mx-2'>
+                {emailCredits?.quotas.imageEditing.used}/
+                {emailCredits?.quotas.imageEditing.total} AI Image Edits
+              </div>
+              {emailCredits?.quotas.imageEditing.used !==
+                emailCredits?.quotas.imageEditing.total && (
+                <div className='group relative inline-block'>
+                  <svg
+                    width='20'
+                    height='20'
+                    viewBox='0 0 20 20'
+                    fill='none'
+                    xmlns='http://www.w3.org/2000/svg'
+                    className='mr-1'
+                  >
+                    <path
+                      d='M10.7185 6.56638C10.7271 6.16411 10.4034 5.83335 10.001 5.83335C9.59883 5.83335 9.27517 6.16382 9.28354 6.56591L9.3768 11.0447C9.38386 11.3836 9.66059 11.6546 9.99955 11.6546C10.3383 11.6546 10.615 11.3838 10.6223 11.0451L10.7185 6.56638Z'
+                      fill='#5C6167'
+                    />
+                    <path
+                      d='M9.40844 13.909C9.57258 14.0808 9.76955 14.1667 9.99935 14.1667C10.1509 14.1667 10.2885 14.1278 10.4122 14.0499C10.5385 13.9694 10.6395 13.8621 10.7153 13.7279C10.7935 13.5937 10.8327 13.4447 10.8327 13.281C10.8327 13.0395 10.7493 12.8328 10.5827 12.6611C10.4185 12.4893 10.2241 12.4034 9.99935 12.4034C9.76955 12.4034 9.57258 12.4893 9.40844 12.6611C9.24682 12.8328 9.16602 13.0395 9.16602 13.281C9.16602 13.5279 9.24682 13.7373 9.40844 13.909Z'
+                      fill='#5C6167'
+                    />
+                    <path
+                      fillRule='evenodd'
+                      clipRule='evenodd'
+                      d='M18.3327 10C18.3327 14.6024 14.6017 18.3334 9.99935 18.3334C5.39698 18.3334 1.66602 14.6024 1.66602 10C1.66602 5.39765 5.39698 1.66669 9.99935 1.66669C14.6017 1.66669 18.3327 5.39765 18.3327 10ZM17.0827 10C17.0827 13.912 13.9114 17.0834 9.99935 17.0834C6.08733 17.0834 2.91602 13.912 2.91602 10C2.91602 6.088 6.08733 2.91669 9.99935 2.91669C13.9114 2.91669 17.0827 6.088 17.0827 10Z'
+                      fill='#5C6167'
+                    />
+                  </svg>
+                  <div className='absolute left-1/2 mt-2 w-max -translate-x-1/2 rounded bg-gray-800 px-2 py-1 text-sm text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100'>
+                    You can create pages.
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Duplicate box, if needed */}
+          {emailCredits && (
+            <div
+              className={`flex items-center justify-center rounded-lg p-2 text-center text-sm ${
+                emailCredits?.quotas.imageGeneration.used ===
+                emailCredits?.quotas.imageGeneration.total
+                  ? 'bg-[#FFEFEB] text-[#B54128]'
+                  : 'bg-gray-100'
+              }`}
+            >
+              <div className='mx-2'>
+                {emailCredits?.quotas.imageGeneration.used}/
+                {emailCredits?.quotas.imageGeneration.total} Images Generated
+              </div>
+              {emailCredits?.quotas.imageGeneration.used !==
+                emailCredits?.quotas.imageGeneration.total && (
+                <div className='group relative inline-block'>
+                  <svg
+                    width='20'
+                    height='20'
+                    viewBox='0 0 20 20'
+                    fill='none'
+                    xmlns='http://www.w3.org/2000/svg'
+                    className='mr-1'
+                  >
+                    <path
+                      d='M10.7185 6.56638C10.7271 6.16411 10.4034 5.83335 10.001 5.83335C9.59883 5.83335 9.27517 6.16382 9.28354 6.56591L9.3768 11.0447C9.38386 11.3836 9.66059 11.6546 9.99955 11.6546C10.3383 11.6546 10.615 11.3838 10.6223 11.0451L10.7185 6.56638Z'
+                      fill='#5C6167'
+                    />
+                    <path
+                      d='M9.40844 13.909C9.57258 14.0808 9.76955 14.1667 9.99935 14.1667C10.1509 14.1667 10.2885 14.1278 10.4122 14.0499C10.5385 13.9694 10.6395 13.8621 10.7153 13.7279C10.7935 13.5937 10.8327 13.4447 10.8327 13.281C10.8327 13.0395 10.7493 12.8328 10.5827 12.6611C10.4185 12.4893 10.2241 12.4034 9.99935 12.4034C9.76955 12.4034 9.57258 12.4893 9.40844 12.6611C9.24682 12.8328 9.16602 13.0395 9.16602 13.281C9.16602 13.5279 9.24682 13.7373 9.40844 13.909Z'
+                      fill='#5C6167'
+                    />
+                    <path
+                      fillRule='evenodd'
+                      clipRule='evenodd'
+                      d='M18.3327 10C18.3327 14.6024 14.6017 18.3334 9.99935 18.3334C5.39698 18.3334 1.66602 14.6024 1.66602 10C1.66602 5.39765 5.39698 1.66669 9.99935 1.66669C14.6017 1.66669 18.3327 5.39765 18.3327 10ZM17.0827 10C17.0827 13.912 13.9114 17.0834 9.99935 17.0834C6.08733 17.0834 2.91602 13.912 2.91602 10C2.91602 6.088 6.08733 2.91669 9.99935 2.91669C13.9114 2.91669 17.0827 6.088 17.0827 10Z'
+                      fill='#5C6167'
+                    />
+                  </svg>
+
+                  <div className='absolute left-1/2 mt-2 w-max -translate-x-1/2 rounded bg-gray-800 px-2 py-1 text-sm text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100'>
+                    You can create pages.
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
+
+      {emailCredits &&
+        (emailCredits?.quotas.imageEditing.used ===
+          emailCredits?.quotas.imageEditing.total ||
+          emailCredits?.quotas.imageGeneration.used ===
+            emailCredits?.quotas.imageGeneration.total) && (
+          <div className='flex rounded-lg bg-[#FFFAE6] p-2'>
+            <div className='mt-1'>
+              <svg
+                width='20'
+                height='18'
+                viewBox='0 0 20 18'
+                fill='none'
+                xmlns='http://www.w3.org/2000/svg'
+              >
+                <path
+                  fillRule='evenodd'
+                  clipRule='evenodd'
+                  d='M8.44392 1.01802L0.639427 14.8677C-0.111863 16.2009 0.851489 17.8496 2.38182 17.8496H17.6165C19.1285 17.8496 20.0937 16.2365 19.3789 14.9041L11.9487 1.05438C11.2033 -0.335117 9.21804 -0.355714 8.44392 1.01802ZM10.8618 6.37951C10.8722 5.89679 10.4837 5.49988 10.0009 5.49988C9.51828 5.49988 9.12989 5.89644 9.13993 6.37895L9.25184 11.7535C9.26031 12.1601 9.59239 12.4854 9.99914 12.4854C10.4057 12.4854 10.7377 12.1604 10.7464 11.754L10.8618 6.37951ZM9.28981 15.1907C9.48678 15.3968 9.72314 15.4999 9.9989 15.4999C10.1807 15.4999 10.3459 15.4532 10.4944 15.3598C10.6459 15.2632 10.7671 15.1343 10.858 14.9733C10.9519 14.8123 10.9989 14.6335 10.9989 14.4371C10.9989 14.1472 10.8989 13.8992 10.6989 13.6931C10.5019 13.487 10.2686 13.3839 9.9989 13.3839C9.72314 13.3839 9.48678 13.487 9.28981 13.6931C9.09587 13.8992 8.9989 14.1472 8.9989 14.4371C8.9989 14.7334 9.09587 14.9846 9.28981 15.1907Z'
+                  fill='#824D07'
+                />
+              </svg>
+            </div>
+            <div className='ml-2 mt-1 text-sm'>
+              You&apos;ve reached your limit for AI Image Edits and Image
+              Generation this month. Don&apos;t worry, it will reset at the
+              beginning of your next billing cycle!
+            </div>
+          </div>
+        )}
 
       <div className='relative'>
         <div

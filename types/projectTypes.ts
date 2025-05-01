@@ -122,4 +122,5 @@ export type Card = {
   monthlyPrice?: string
   yearlyPrice?: string
   isEnterprise?: boolean
+  priceNote?: string
 }
