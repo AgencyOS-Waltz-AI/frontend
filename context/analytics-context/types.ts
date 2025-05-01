@@ -40,6 +40,7 @@ export interface ExtendedLandingPage extends LandingPage {
     status: boolean
     aiEnhanced: boolean
   }>
+  subAccountId?: string
 }
 export interface funnelObj {
   pageId: string
