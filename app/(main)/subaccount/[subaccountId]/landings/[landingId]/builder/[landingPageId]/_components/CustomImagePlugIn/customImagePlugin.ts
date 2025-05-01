@@ -125,7 +125,7 @@ export default function customImagePlugin(editor: Editor, agencyId?: string) {
         // Clear the current assets
         am.remove(am.getAll().models)
         // Add all assets (existing + new)
-        am.add([...existingAssets, ...newAssets])
+        am.add([...newAssets, ...existingAssets])
         // Scroll to the bottom of the container
         container.scrollTop = container.scrollHeight
       }
