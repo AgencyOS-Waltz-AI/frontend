@@ -341,6 +341,8 @@ export const getUserBehaviourTimeOnPage = async ({
 }
 
 export const listAllAgencyFiles = async (
-  agency_id: string
+  agency_id: string,
+  page_size: number,
+  next_continuation_token: string | null
 ): Promise<AllFilesResponse | null> => 
-  makeApiRequest('/image-generation/list-all-files', { agency_id })
+  makeApiRequest('/image-generation/list-all-files', { agency_id, page_size,next_continuation_token })

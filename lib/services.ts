@@ -549,6 +549,7 @@ export interface AllFilesResponse {
   }[]
   total_folders: number
   total_objects: number
+  next_continuation_token?: string | null
 }
 
 interface Tag {
@@ -1624,7 +1625,7 @@ export const listAgencyFolders = async (
 interface ProvisionDomainPayload {
   agency_id: string
   agency_user_id: string
-  subdomain?: string
+  subdomain: string
   selector?: string
 }
 
