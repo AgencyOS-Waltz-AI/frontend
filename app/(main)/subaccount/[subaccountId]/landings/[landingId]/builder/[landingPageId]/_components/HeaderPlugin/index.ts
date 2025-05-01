@@ -101,6 +101,31 @@ const plugin: Plugin<HeadingPluginOptions> = (editor, opts = {}) => {
   // Add blocks
   loadBlocks(editor, config)
 
+  // Define all Tailwind classes used for headings
+  const headingClasses = [
+    'text-4xl', 'text-3xl', 'text-2xl', 'text-xl', 'text-lg', 'text-base',
+    'font-bold', 'mb-4', 'mb-3', 'mb-2', 'mb-1'
+  ];
+
+  // Hide all heading-related classes from Style Manager
+  headingClasses.forEach((className: string) => {
+    // Make the class private when it's added to the selector manager
+    editor.on('selector:add', selector => {
+      if (selector.getFullName() === className) {
+        selector.set('private', true);
+      }
+    });
+
+    // Also try to set existing selectors as private
+    const selector = editor.SelectorManager.getAll().filter(s => 
+      s.getFullName() === className
+    )[0];
+    
+    if (selector && typeof selector.set === 'function') {
+      selector.set('private', true);
+    }
+  });
+
   // Handle block add event to ensure proper selection
   editor.on('block:add', block => {
     // Set select property to true for heading blocks
@@ -127,12 +152,12 @@ const plugin: Plugin<HeadingPluginOptions> = (editor, opts = {}) => {
   // Make classes private
   const makePrivate = (className: string) => {
     const selector = editor.SelectorManager.get(className)
-    if (selector) {
+    if (selector && typeof selector.set === 'function') {
       selector.set('private', true)
     }
   }
 
-  // Set     component as private in selector manager
+  // Set component as private in selector manager
   editor.on('selector:add', selector => {
     const fullName = selector.getFullName()
     if (fullName.includes('heading')) {
