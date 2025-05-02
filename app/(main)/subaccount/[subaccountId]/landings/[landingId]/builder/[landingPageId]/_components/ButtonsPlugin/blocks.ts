@@ -550,12 +550,14 @@ export default function loadBlocks(
             type: 'text',
             name: 'open-icon-url',
             label: 'Custom Plus Icon URL',
+            changeProp: true, // Store as property to persist across sessions
             placeholder: 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowDown.svg'
           },
           {
             type: 'text',
             name: 'close-icon-url',
             label: 'Custom Minus Icon URL',
+            changeProp: true, // Store as property to persist across sessions
             placeholder: 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowUp.svg'
           },
           {
@@ -786,51 +788,18 @@ export default function loadBlocks(
               characterData: true,
               attributes: true 
             });
-
-            // Handle custom icons from traits
-            function updateIcons() {
-              const openIconUrl = header.parentElement.getAttribute('open-icon-url');
-              const closeIconUrl = header.parentElement.getAttribute('close-icon-url');
-              
-              const openImg = openIcon.querySelector('img');
-              const closeImg = closeIcon.querySelector('img');
-              
-              if (openIconUrl && openImg) {
-                openImg.src = openIconUrl;
-              } else if (openImg) {
-                openImg.src = 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowDown.svg';
-              }
-              
-              if (closeIconUrl && closeImg) {
-                closeImg.src = closeIconUrl;
-              } else if (closeImg) {
-                closeImg.src = 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowUp.svg';
-              }
-            }
-            
-            // Check for custom icons on load
-            updateIcons();
-            
-            // Watch for attribute changes
-            const attributeObserver = new MutationObserver(function(mutations) {
-              mutations.forEach(function(mutation) {
-                if (mutation.type === 'attributes' && 
-                   (mutation.attributeName === 'open-icon-url' || 
-                    mutation.attributeName === 'close-icon-url')) {
-                  updateIcons();
-                }
-              });
-            });
-            
-            attributeObserver.observe(header.parentElement, { attributes: true });
           }
         }
       },
       init() {
         this.on('change:title', this.onTitleChange);
-        this.on('change:attributes:open-icon-url', this.updateOpenIcon);
-        this.on('change:attributes:close-icon-url', this.updateCloseIcon);
+        this.on('change:open-icon-url', this.updateOpenIcon); // Listen to property changes
+        this.on('change:close-icon-url', this.updateCloseIcon); // Listen to property changes
         this.on('change:button-color', this.updateButtonColor);
+        
+        // Ensure images are set to trait values on component load
+        this.updateOpenIcon();
+        this.updateCloseIcon();
       },
       onTitleChange() {
         const title = this.get('title')
@@ -840,27 +809,25 @@ export default function loadBlocks(
           titleComp.set('content', title)
         }
       },
+      // Update the open icon image src when the trait changes
       updateOpenIcon() {
-        const attributes = this.get('attributes');
-        if (!attributes) return;
-        
-        const url = attributes['open-icon-url'];
-        if (url) {
-          this.set('attributes', {
-            ...attributes,
-            'open-icon-url': url
+        const openIconUrl = this.get('open-icon-url');
+        const openIconImg = this.find('.accordion-open-icon img')[0];
+        if (openIconImg) {
+          openIconImg.set('attributes', {
+            ...openIconImg.get('attributes'),
+            src: openIconUrl || 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowDown.svg'
           });
         }
       },
+      // Update the close icon image src when the trait changes
       updateCloseIcon() {
-        const attributes = this.get('attributes');
-        if (!attributes) return;
-        
-        const url = attributes['close-icon-url'];
-        if (url) {
-          this.set('attributes', {
-            ...attributes,
-            'close-icon-url': url
+        const closeIconUrl = this.get('close-icon-url');
+        const closeIconImg = this.find('.accordion-close-icon img')[0];
+        if (closeIconImg) {
+          closeIconImg.set('attributes', {
+            ...closeIconImg.get('attributes'),
+            src: closeIconUrl || 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowUp.svg'
           });
         }
       },
