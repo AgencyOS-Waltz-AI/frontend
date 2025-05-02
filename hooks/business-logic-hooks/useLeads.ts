@@ -146,15 +146,18 @@ export const useLeads = () => {
           end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
             'YYYY-MM-DDTHH:mm:ss'
           ),
-          filter_field: crmState?.crm_columns_selected.map(item => item.key),
-          filter_type: crmState?.crm_columns_selected[0]?.filter?.toLowerCase(),
-          search: crmState?.crm_columns_selected.map(item => item.value)
+          filter_field: [],
+          filter_type: undefined,
+          search: []
+          // filter_field: crmState?.crm_columns_selected.map(item => item.key),
+          // filter_type: crmState?.crm_columns_selected[0]?.filter?.toLowerCase(),
+          // search: crmState?.crm_columns_selected.map(item => item.value)
         }
-        if (selectedEmails && selectedEmails.length > 0) {
-          payload.search = selectedEmails
-          payload.filter_field = Array(selectedEmails.length).fill('userEmail')
-          payload.filter_type = 'in'
-        }
+        // if (selectedEmails && selectedEmails.length > 0) {
+        //   payload.search = selectedEmails
+        //   payload.filter_field = Array(selectedEmails.length).fill('userEmail')
+        //   payload.filter_type = 'in'
+        // }
 
         const response = await getFormLeads(payload)
         console.log('response', response)
