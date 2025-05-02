@@ -9,6 +9,7 @@ import { useChatbot } from './hooks/useChatbox'
 import { injectChatbotStyles } from './utils/styles'
 import type { ChatbotProps } from './types'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
+import StreamingProgressBar from '@/app/builder/_components/StreamingProgressBar'
 
 const Chatbot: React.FC<ChatbotProps> = ({ 
   generatedResponse = {}, 
@@ -24,7 +25,9 @@ const Chatbot: React.FC<ChatbotProps> = ({
   flowHandler,
   initialData = {},
   selectedFolderName,
-  setIsOpenState: setIsOpenProp
+  setIsOpenState: setIsOpenProp,
+  setStreamingProgress,
+  setIsStreaming
 }) => {
   const [isOpen, setIsOpen] = useState(config.initialOpen)
   const [isMobile, setIsMobile] = useState(false)
@@ -70,8 +73,10 @@ const Chatbot: React.FC<ChatbotProps> = ({
     handleSetContent, 
     setIsOpen, 
     flowHandler, 
-    setBlocksAnimationLoading
-  )
+    setBlocksAnimationLoading,
+    setStreamingProgress,
+    setIsStreaming 
+    )
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -175,7 +180,10 @@ const Chatbot: React.FC<ChatbotProps> = ({
             <button
               key={index}
               className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm hover:bg-blue-200 transition-colors"
-              onClick={() => handleUserInput(`Generate ${page} page`)}
+              onClick={() => {
+                handleUserInput(`Generate ${page} page`) 
+                setCurrentPage(page)
+              }}
             >
               {page.charAt(0).toUpperCase() + page.slice(1)}
             </button>
@@ -241,10 +249,20 @@ const Chatbot: React.FC<ChatbotProps> = ({
             {isLoadingMessages ? 
             <div className="flex items-center justify-center h-full">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-          </div> :
-            isMobile && isGeneratingContent ? (
-              <ChatLoadingAnimation isLoading={true} />
-            ) : (
+          </div> : 
+            // Only show progress bar inside chatbot when:
+            // 1. On mobile devices (any page), OR
+            // 2. When generating any page EXCEPT home page
+            (isMobile || (currentPage !== 'home')) && 
+            (isGeneratingContent || isGeneratingPage) ? (
+              <div className="h-full flex items-center justify-center p-4">
+                <StreamingProgressBar 
+                  progress={currentState.streamingProgress || 0} 
+                  isStreaming={true} 
+                  inChatMode={true}
+                />
+              </div>
+            )  : (
               <div className="p-4 space-y-4">
                 {messages.map((message, index) => (
                   <ChatMessage 

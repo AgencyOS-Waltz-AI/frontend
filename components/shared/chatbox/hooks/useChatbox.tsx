@@ -19,7 +19,9 @@ export const useChatbot = (
   onComplete?: (content: string, pageName?: string) => void,
   onClose?: (open: boolean) => void,
   flowHandler?: ChatFlowHandler,
-  setBlocksAnimationLoading?: (loading: boolean) => void
+  setBlocksAnimationLoading?: (loading: boolean) => void,
+  setStreamingProgress?: (progress: number) => void,
+  setIsStreaming?: (isStreaming: boolean) => void
 ) => {
   const chatFlow = flowHandler || defaultChatFlow
 
@@ -39,7 +41,7 @@ export const useChatbot = (
   const [currentState, setCurrentState] = useState(
     chatFlow.getInitialState(initialData)
   )
-  const [isLoadingMessages, setIsLoadingMessages] = useState(true)
+  const [isLoadingMessages, setIsLoadingMessages] = useState(!flowHandler)
   // Track when a new page is being generated
   const [isGeneratingPage, setIsGeneratingPage] = useState(false)
   // Track available pages for the website
@@ -72,14 +74,16 @@ export const useChatbot = (
     setIsTyping(true)
     // await new Promise(resolve => setTimeout(resolve, 1500))
     // Save bot message to DB
-    await savePageMessage(
-      initialData?.pageDetails?.landingPageId,
-      'bot',
-      text,
-      initialData.isEditModeEnabled,
-      options?.choices,
-      options?.variants
-    )
+    if (!flowHandler && initialData.pageDetails?.landingPageId) {
+      await savePageMessage(
+        initialData.pageDetails.landingPageId,
+        'bot',
+        text,
+        initialData.isEditModeEnabled,
+        options?.choices,
+        options?.variants
+      )
+    }
     setIsTyping(false)
     setMessages(prev => [...prev, { text, sender: 'bot', ...options }])
   }
@@ -99,7 +103,15 @@ export const useChatbot = (
       const result = await chatFlow.handleVariantSelection(
         variant,
         currentState,
-        sendBotMessage
+        sendBotMessage,
+        (progress) => {
+          setStreamingProgress?.(progress)
+          setCurrentState((prevState: any) => ({
+            ...prevState,
+            streamingProgress: progress
+          }))
+        },
+        setIsStreaming
       )
 
       if (result.newState) {
@@ -145,12 +157,14 @@ export const useChatbot = (
 
     try {
       setIsTyping(true)
-      await savePageMessage(
-        initialData.pageDetails.landingPageId,
-        'user',
-        input,
-        initialData.isEditModeEnabled
-      )
+      if (!flowHandler && initialData.pageDetails?.landingPageId) {
+        await savePageMessage(
+          initialData.pageDetails.landingPageId,
+          'user',
+          input,
+          initialData.isEditModeEnabled
+        )
+      }
 
       // Check if this is a request to generate an additional page
       const lowerInput = input.toLowerCase().trim()
@@ -173,7 +187,15 @@ export const useChatbot = (
           const result = await chatFlow.generateAdditionalPage(
             requestedPage,
             currentState,
-            sendBotMessage
+            sendBotMessage,
+            (progress) => {
+              setStreamingProgress?.(progress)
+              setCurrentState((prevState: any) => ({
+                ...prevState,
+                streamingProgress: progress
+              }))
+            },
+            setIsStreaming
           )
 
           // Update state with the new content
@@ -316,6 +338,17 @@ export const useChatbot = (
   }
 
   useEffect(() => {
+    // Check if there's a prompt from URL in the initial data
+    if (initialData?.promptFromUrl && !flowHandler) {
+      // Process it automatically after a short delay to allow the UI to render
+      setTimeout(() => {
+        // This will trigger the flow to analyze this prompt
+        handleUserInput(initialData.promptFromUrl);
+      }, 500);
+    }
+  }, []); 
+
+  useEffect(() => {
     const initializeChat = async () => {
       if (initialized.current) return
       // if (!currentState.userPrompt) return // ❗ Wait for user to enter their prompt
@@ -424,7 +457,9 @@ export const useChatbot = (
       pageDetails: initialData.pageDetails
     }))
     // Then handle page context update if needed
-    updatePageData()
+    if (!flowHandler && initialData?.pageDetails?.pageId) {
+      updatePageData()
+    }
   }, [initialData.pageDetails])
 
   useEffect(() => {
@@ -613,10 +648,17 @@ export const useChatbot = (
       setIsLoadingMessages(false)
     }
 
-    if (initialData.pageDetails?.pageId) {
+    if (!flowHandler && initialData.pageDetails?.pageId) {
       loadMessages()
     }
   }, [initialData.pageDetails?.pageId, initialData.isEditModeEnabled])
+
+  useEffect(() => {
+    // If using a custom flow handler (not the default flow), don't show loading state
+    if (flowHandler || initialData?.promptFromUrl) {
+      setIsLoadingMessages(false)
+    }
+  }, [flowHandler])
 
   return {
     isTyping,
