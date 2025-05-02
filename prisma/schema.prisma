@@ -123,8 +123,12 @@ model Agency {
   country              String
   goal                 Int                   @default(5)
   emailQuota           Int                   @default(0)
-  emailUsed            Int                   @default(0)
   senderEmailQuota     Int                   @default(0)
+  emailUsed            Int                   @default(0)
+  pagesPublished       Int                   @default(0)
+  ImagesGenerated      Int                   @default(0)
+  ImagesEdited         Int                   @default(0)
+  lpCreated            Int                   @default(0)
   emailResetDate       DateTime?
   backgroundTasks      BackgroundTask[]
   createdAt            DateTime              @default(now())
