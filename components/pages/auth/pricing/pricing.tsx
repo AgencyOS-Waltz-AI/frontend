@@ -226,7 +226,7 @@ export default function Pricing() {
                         <span className='text-4xl font-bold text-black'>
                           $9.99{' '}
                         </span>
-                        <b className='line-through'>$45.00</b>/ month{' '}
+                        <b className='line-through'>$49.99</b>/ month{' '}
                         <b>for 3 months</b>
                       </span>
                     </div>

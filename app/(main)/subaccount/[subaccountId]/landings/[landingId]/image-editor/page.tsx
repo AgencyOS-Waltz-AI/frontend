@@ -19,6 +19,10 @@ import { useImageAssets } from '@/hooks/business-logic-hooks/useImageAssets'
 import { useToast } from '@/hooks/use-toast'
 import { Loader } from 'lucide-react'
 import { EmailCredits1, getEmailsMyUsage } from '@/lib/email-services'
+import { useSettings } from '@/context/settings-context/SettingsContext'
+
+import { useSettingsActions } from '@/context/settings-context/actions'
+import { SettingsProvider } from '@/context/settings-context/SettingsContext'
 
 const figtree = Figtree({ subsets: ['latin'] })
 const inter = Inter({ subsets: ['latin'] })
@@ -691,37 +695,63 @@ const ImageEditor = () => {
   const [loading, setLoading] = useState(true)
   const [emailCredits, setEmailCredits] = useState<EmailCredits1 | null>(null)
   const [showComingSoonModal, setShowComingSoonModal] = useState(false)
+  const { settingsState } = useSettings()
+  const { fetchUserUsage } = useSettingsActions()
+  const { data: usageData } = settingsState.userUsage
 
   useEffect(() => {
-    const fetchEmailCredits = async () => {
-      setLoading(true)
-      try {
-        const credits = await getEmailsMyUsage()
-        if (credits) {
-          setEmailCredits(credits as unknown as EmailCredits1)
-        } else {
-          toast({
-            title: 'Error',
-            description: 'Failed to load email usage data',
-            variant: 'destructive'
-          })
-        }
-      } catch (error) {
-        console.error('Error fetching email credits:', error)
-        toast({
-          title: 'Error',
-          description: 'Failed to load email usage data',
-          variant: 'destructive'
-        })
-      } finally {
-        setLoading(false)
-      }
-    }
+    fetchUserUsage()
+  }, [])
 
-    fetchEmailCredits()
-  }, [toast])
+  console.log('usage data is as ', settingsState.userUsage)
 
-  console.log('Email credits', emailCredits?.quotas)
+  const imageGenerationQuota = usageData?.quotas?.imageGeneration
+  const imageEditingQuota = usageData?.quotas?.imageEditing
+  const isImageGenerationLimitReached =
+    imageGenerationQuota && imageGenerationQuota.remaining <= 0
+  const isImageEditingLimitReached =
+    imageEditingQuota && imageEditingQuota.remaining <= 0
+
+  console.log(
+    'image data is as ',
+
+    usageData,
+    imageEditingQuota,
+    imageGenerationQuota,
+    isImageEditingLimitReached,
+    isImageGenerationLimitReached
+  )
+
+  useEffect(() => {
+    // const fetchEmailCredits = async () => {
+    //   setLoading(true)
+    //   try {
+    //     const credits = await getEmailsMyUsage()
+    //     if (credits) {
+    //       setEmailCredits(credits as unknown as EmailCredits1)
+    //     } else {
+    //       toast({
+    //         title: 'Error',
+    //         description: 'Failed to load email usage data',
+    //         variant: 'destructive'
+    //       })
+    //     }
+    //   } catch (error) {
+    //     console.error('Error fetching email credits:', error)
+    //     toast({
+    //       title: 'Error',
+    //       description: 'Failed to load email usage data',
+    //       variant: 'destructive'
+    //     })
+    //   } finally {
+    //     setLoading(false)
+    //   }
+    // }
+    fetchUserUsage()
+
+    // fetchEmailCredits()
+  }, [toast, isGenerating])
+
 
   useEffect(() => {
     if (!canvas) return
@@ -1559,6 +1589,7 @@ const ImageEditor = () => {
     try {
       const folderName = searchParams.get('folderName')
       const agencyUserId = searchParams.get('agencyUserId')
+    
 
       if (!folderName || !agencyUserId) {
         toast({
@@ -1739,18 +1770,16 @@ const ImageEditor = () => {
           {sidebarOptions.map(option => {
             const isAIOption =
               option.id === 'ai-brush' || option.id === 'ai-replace'
-            const isAIDisabled =
-              isAIOption &&
-              emailCredits?.quotas.imageEditing.used ===
-                emailCredits?.quotas.imageEditing.total
+            const isAIDisabled = isAIOption && isImageEditingLimitReached
 
             const isActive = activeOption === option.id
 
             return (
               <div key={option.id} className='group relative'>
                 {isAIDisabled && (
-                  <div className="absolute left-full top-1/2 z-10 ml-2 -translate-y-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-[10px] text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                  You’ve used all 40 edits this month. Wait for next billing cycle.
+                  <div className='absolute left-full top-1/2 z-10 ml-2 -translate-y-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-[10px] text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100'>
+                    You’ve used all 40 edits this month. Wait for next billing
+                    cycle.
                   </div>
                 )}
                 <button
@@ -1990,22 +2019,46 @@ const ImageEditor = () => {
                 </>
               )}
             </button>
-            <div className="mt-1 flex items-center justify-center text-xs">
-              <div>Available {emailCredits?.quotas.imageEditing.remaining} image edits
-                </div>
-                <svg width="21" height="20" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M11.2204 6.56632C11.229 6.16405 10.9053 5.83329 10.503 5.83329C10.1008 5.83329 9.77712 6.16376 9.7855 6.56585L9.87875 11.0446C9.88581 11.3835 10.1625 11.6545 10.5015 11.6545C10.8403 11.6545 11.117 11.3838 11.1242 11.045L11.2204 6.56632Z" fill="#5C6167"/>
-<path d="M9.91039 13.909C10.0745 14.0807 10.2715 14.1666 10.5013 14.1666C10.6528 14.1666 10.7904 14.1277 10.9142 14.0499C11.0404 13.9694 11.1415 13.862 11.2172 13.7278C11.2955 13.5936 11.3346 13.4447 11.3346 13.281C11.3346 13.0394 11.2513 12.8328 11.0846 12.661C10.9205 12.4892 10.7261 12.4033 10.5013 12.4033C10.2715 12.4033 10.0745 12.4892 9.91039 12.661C9.74878 12.8328 9.66797 13.0394 9.66797 13.281C9.66797 13.5279 9.74878 13.7372 9.91039 13.909Z" fill="#5C6167"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M18.8346 9.99996C18.8346 14.6023 15.1037 18.3333 10.5013 18.3333C5.89893 18.3333 2.16797 14.6023 2.16797 9.99996C2.16797 5.39759 5.89893 1.66663 10.5013 1.66663C15.1037 1.66663 18.8346 5.39759 18.8346 9.99996ZM17.5846 9.99996C17.5846 13.912 14.4133 17.0833 10.5013 17.0833C6.58929 17.0833 3.41797 13.912 3.41797 9.99996C3.41797 6.08794 6.58929 2.91663 10.5013 2.91663C14.4133 2.91663 17.5846 6.08794 17.5846 9.99996Z" fill="#5C6167"/>
-</svg>
+            <div className='group relative mt-2 flex items-center justify-center text-xs'>
+              <div>Available {imageEditingQuota?.remaining} image edits</div>
 
+              <div className='relative ml-1'>
+                <svg
+                  width='21'
+                  height='20'
+                  viewBox='0 0 21 20'
+                  fill='none'
+                  xmlns='http://www.w3.org/2000/svg'
+                  className='cursor-pointer'
+                >
+                  <path
+                    d='M11.2204 6.56632C11.229 6.16405 10.9053 5.83329 10.503 5.83329C10.1008 5.83329 9.77712 6.16376 9.7855 6.56585L9.87875 11.0446C9.88581 11.3835 10.1625 11.6545 10.5015 11.6545C10.8403 11.6545 11.117 11.3838 11.1242 11.045L11.2204 6.56632Z'
+                    fill='#5C6167'
+                  />
+                  <path
+                    d='M9.91039 13.909C10.0745 14.0807 10.2715 14.1666 10.5013 14.1666C10.6528 14.1666 10.7904 14.1277 10.9142 14.0499C11.0404 13.9694 11.1415 13.862 11.2172 13.7278C11.2955 13.5936 11.3346 13.4447 11.3346 13.281C11.3346 13.0394 11.2513 12.8328 11.0846 12.661C10.9205 12.4892 10.7261 12.4033 10.5013 12.4033C10.2715 12.4033 10.0745 12.4892 9.91039 12.661C9.74878 12.8328 9.66797 13.0394 9.66797 13.281C9.66797 13.5279 9.74878 13.7372 9.91039 13.909Z'
+                    fill='#5C6167'
+                  />
+                  <path
+                    fillRule='evenodd'
+                    clipRule='evenodd'
+                    d='M18.8346 9.99996C18.8346 14.6023 15.1037 18.3333 10.5013 18.3333C5.89893 18.3333 2.16797 14.6023 2.16797 9.99996C2.16797 5.39759 5.89893 1.66663 10.5013 1.66663C15.1037 1.66663 18.8346 5.39759 18.8346 9.99996ZM17.5846 9.99996C17.5846 13.912 14.4133 17.0833 10.5013 17.0833C6.58929 17.0833 3.41797 13.912 3.41797 9.99996C3.41797 6.08794 6.58929 2.91663 10.5013 2.91663C14.4133 2.91663 17.5846 6.08794 17.5846 9.99996Z'
+                    fill='#5C6167'
+                  />
+                </svg>
+
+                {/* Tooltip */}
+                <div className='absolute left-1/2 top-full z-10 mt-1 w-max -translate-x-1/2 whitespace-nowrap rounded bg-gray-700 px-2 py-1 text-xs text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100'>
+                  You can avail 40 image edits
+                </div>
               </div>
+            </div>
           </div>
         )}
 
         {/* AI Brush Controls */}
         {isAIBrushMode && (
-          <div className='absolute left-[128px] top-[164px] h-[256px] w-[326px] rounded-[8px] bg-white px-4 pb-6 pt-3 shadow-lg'>
+          <div className='absolute left-[128px] top-[164px] h-[290px] w-[326px] rounded-[8px] bg-white px-4 pb-6 pt-3 shadow-lg'>
             {/* Header with close button */}
             <div className='flex justify-end'>
               <button
@@ -2138,6 +2191,40 @@ const ImageEditor = () => {
                 </>
               )}
             </button>
+            <div className='group relative mt-2 flex items-center justify-center text-xs'>
+              <div>Available {imageEditingQuota?.remaining} image edits</div>
+
+              <div className='relative ml-1'>
+                <svg
+                  width='21'
+                  height='20'
+                  viewBox='0 0 21 20'
+                  fill='none'
+                  xmlns='http://www.w3.org/2000/svg'
+                  className='cursor-pointer'
+                >
+                  <path
+                    d='M11.2204 6.56632C11.229 6.16405 10.9053 5.83329 10.503 5.83329C10.1008 5.83329 9.77712 6.16376 9.7855 6.56585L9.87875 11.0446C9.88581 11.3835 10.1625 11.6545 10.5015 11.6545C10.8403 11.6545 11.117 11.3838 11.1242 11.045L11.2204 6.56632Z'
+                    fill='#5C6167'
+                  />
+                  <path
+                    d='M9.91039 13.909C10.0745 14.0807 10.2715 14.1666 10.5013 14.1666C10.6528 14.1666 10.7904 14.1277 10.9142 14.0499C11.0404 13.9694 11.1415 13.862 11.2172 13.7278C11.2955 13.5936 11.3346 13.4447 11.3346 13.281C11.3346 13.0394 11.2513 12.8328 11.0846 12.661C10.9205 12.4892 10.7261 12.4033 10.5013 12.4033C10.2715 12.4033 10.0745 12.4892 9.91039 12.661C9.74878 12.8328 9.66797 13.0394 9.66797 13.281C9.66797 13.5279 9.74878 13.7372 9.91039 13.909Z'
+                    fill='#5C6167'
+                  />
+                  <path
+                    fillRule='evenodd'
+                    clipRule='evenodd'
+                    d='M18.8346 9.99996C18.8346 14.6023 15.1037 18.3333 10.5013 18.3333C5.89893 18.3333 2.16797 14.6023 2.16797 9.99996C2.16797 5.39759 5.89893 1.66663 10.5013 1.66663C15.1037 1.66663 18.8346 5.39759 18.8346 9.99996ZM17.5846 9.99996C17.5846 13.912 14.4133 17.0833 10.5013 17.0833C6.58929 17.0833 3.41797 13.912 3.41797 9.99996C3.41797 6.08794 6.58929 2.91663 10.5013 2.91663C14.4133 2.91663 17.5846 6.08794 17.5846 9.99996Z'
+                    fill='#5C6167'
+                  />
+                </svg>
+
+                {/* Tooltip */}
+                <div className='absolute left-1/2 top-full z-10 mt-1 w-max -translate-x-1/2 whitespace-nowrap rounded bg-gray-700 px-2 py-1 text-xs text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100'>
+                  You can avail 40 image edits
+                </div>
+              </div>
+            </div>
           </div>
         )}
 
@@ -2719,4 +2806,10 @@ const ImageEditor = () => {
   )
 }
 
-export default ImageEditor
+export default function ImageEditorWrapper() {
+  return (
+    <SettingsProvider>
+      <ImageEditor />
+    </SettingsProvider>
+  )
+}

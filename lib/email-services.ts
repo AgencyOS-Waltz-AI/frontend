@@ -113,7 +113,6 @@ export interface CreateSenderEmailResponse {
   error?: string
 }
 export interface EmailCredits {
- 
   emailQuota: number
   emailUsed: number
   emailRemaining: number

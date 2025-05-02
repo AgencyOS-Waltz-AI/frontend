@@ -2,6 +2,7 @@ import {
   getBillingInfo,
   getUserInvoices,
   getUserPlan,
+  getUserUsage,
   renewSubscription,
   ResponseGetBillingInfoData,
   updateBillingInfo,
@@ -12,6 +13,7 @@ import { useSettings } from './SettingsContext'
 import { Plan, userPlanDataInitialState } from './types'
 import {
   getSubscriptionPlans,
+  getUserPersonalInfo,
   getUserProviderIdentities,
   linkUserProvider,
   unlinkUserProvider,
@@ -627,6 +629,32 @@ export const useSettingsActions = () => {
     }
   }
 
+  const fetchUserUsage = async () => {
+    settingsDispatch({ type: 'FETCH_USER_USAGE_START' })
+
+    try {
+      const userUsageResponse = await getUserUsage()
+
+      if (userUsageResponse) {
+        settingsDispatch({
+          type: 'FETCH_USER_USAGE_SUCCESS',
+          payload: userUsageResponse
+        })
+      } else {
+        settingsDispatch({
+          type: 'FETCH_USER_USAGE_ERROR',
+          error: 'User usage data not found'
+        })
+      }
+    } catch (error) {
+      console.error('Error fetching user usage:', error)
+      settingsDispatch({
+        type: 'FETCH_USER_USAGE_ERROR',
+        error: `Error fetching user usage: ${error}`
+      })
+    }
+  }
+
   return {
     fetchUserPlan,
     fetchUserNewPlan,
@@ -646,6 +674,7 @@ export const useSettingsActions = () => {
     updateUserProfile,
     updateBillingInfoAction,
     updatePlanAction,
-    renewSubscriptionAction
+    renewSubscriptionAction,
+    fetchUserUsage
   }
 }

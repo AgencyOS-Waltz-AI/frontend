@@ -29,7 +29,9 @@ import { useToast } from '@/hooks/use-toast'
 import Chatbot from '@/components/shared/chatbox/Chatbot'
 import { imageGenerationChatFlow } from '@/components/shared/chatbox/utils/imageGenerationChatFlow'
 import Title from '@/components/ui/Title'
-import { EmailCredits1, getEmailsMyUsage } from '@/lib/email-services'
+import { useSettings } from '@/context/settings-context/SettingsContext'
+import { useSettingsActions } from '@/context/settings-context/actions'
+import { SettingsProvider } from '@/context/settings-context/SettingsContext'
 
 interface UploadResponse {
   message: string
@@ -94,6 +96,21 @@ const Images = () => {
   const [isDataLoaded, setIsDataLoaded] = useState(false)
   const [deleteType, setDeleteType] = useState<'file' | 'folder'>('file')
   const [isChatbotVisible, setIsChatbotVisible] = useState(false) // Changed from isChatbotOpen
+  const { settingsState } = useSettings()
+  const { fetchUserUsage } = useSettingsActions()
+  const { data: usageData } = settingsState.userUsage
+ 
+
+ 
+
+  // console.log(
+  //   'iamege data is as ',
+  //   usageData,
+  //   imageEditingQuota,
+  //   imageGenerationQuota,
+  //   isImageEditingLimitReached,
+  //   isImageGenerationLimitReached
+  // )
 
   const [search, setSearch] = useState('')
   const router = useRouter()
@@ -120,6 +137,10 @@ const Images = () => {
   } = useImageAssets()
 
   const MAX_FILE_SIZE_MB = 15
+
+  useEffect(() => {
+    fetchUserUsage()
+  }, [])
 
   useEffect(() => {
     const initializeData = async () => {
@@ -157,6 +178,17 @@ const Images = () => {
     }
     getUser()
   }, [])
+  const imageGenerationQuota = usageData?.quotas?.imageGeneration
+  const imageEditingQuota = usageData?.quotas?.imageEditing
+  const isImageGenerationLimitReached =
+    imageGenerationQuota && imageGenerationQuota.remaining <= 0
+  const isImageEditingLimitReached =
+    imageEditingQuota && imageEditingQuota.remaining <= 0
+  useEffect(() => {
+    if (!isAssetsLoading) {
+      fetchUserUsage()
+    }
+  }, [isAssetsLoading])
 
   const handleCreateFolder = async (folderName: string) => {
     const response = await createFolder(folderName)
@@ -254,40 +286,6 @@ const Images = () => {
     const match = assets.match(/\d+/)
     return match ? parseInt(match[0], 10) : 0
   }
-  const [loading, setLoading] = useState(true)
-  const [emailCredits, setEmailCredits] = useState<EmailCredits1 | null>(null)
-  const [showComingSoonModal, setShowComingSoonModal] = useState(false)
-
-  useEffect(() => {
-    const fetchEmailCredits = async () => {
-      setLoading(true)
-      try {
-        const credits = await getEmailsMyUsage()
-        if (credits) {
-          setEmailCredits(credits as unknown as EmailCredits1)
-        } else {
-          toast({
-            title: 'Error',
-            description: 'Failed to load email usage data',
-            variant: 'destructive'
-          })
-        }
-      } catch (error) {
-        console.error('Error fetching email credits:', error)
-        toast({
-          title: 'Error',
-          description: 'Failed to load email usage data',
-          variant: 'destructive'
-        })
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchEmailCredits()
-  }, [toast])
-
-  console.log('Email credits', emailCredits?.quotas)
 
   return (
     <div className='container mx-auto flex flex-col gap-[24px] px-6 py-8'>
@@ -339,27 +337,17 @@ const Images = () => {
             <button
               onClick={() => setIsChatbotVisible(true)}
               disabled={
-                emailCredits?.quotas.imageGeneration.used ===
-                emailCredits?.quotas.imageGeneration.total
+                isImageGenerationLimitReached || isImageEditingLimitReached
               }
               className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-white transition ${
-                emailCredits?.quotas.imageGeneration.used ===
-                emailCredits?.quotas.imageGeneration.total
+                isImageGenerationLimitReached
                   ? 'cursor-not-allowed bg-gray-400 opacity-70'
                   : 'bg-gradient-to-r from-blue-500 to-pink-500 hover:opacity-80'
               }`}
             >
               <Sparkles size={16} />
-              Generate Image
+              Generate Image 
             </button>
-
-            {emailCredits?.quotas.imageGeneration.used ===
-              emailCredits?.quotas.imageGeneration.total && (
-              <div className='absolute left-1/2 top-full z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded bg-black px-3 py-1 text-[10px] text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100'>
-                You’ve used all 40 edits this month. Wait for next billing
-                cycle.
-              </div>
-            )}
           </div>
 
           {/* Upload Image Button */}
@@ -390,21 +378,25 @@ const Images = () => {
 
         {/* Email Credits Container aligned to right */}
         <div className='ml-auto flex items-center gap-4'>
-          {emailCredits && (
+          {usageData && (
             <div
               className={`flex items-center justify-center rounded-lg p-2 text-center text-sm ${
-                emailCredits?.quotas.imageEditing.used ===
-                emailCredits?.quotas.imageEditing.total
+                isImageEditingLimitReached
                   ? 'bg-[#FFEFEB] text-[#B54128]'
                   : 'bg-gray-100'
               }`}
             >
-              <div className='mx-2'>
-                {emailCredits?.quotas.imageEditing.used}/
-                {emailCredits?.quotas.imageEditing.total} AI Image Edits
+              <div className='group relative mx-2'>
+                {imageEditingQuota?.used}/{imageEditingQuota?.total} AI Image
+                Edits
+                {isImageEditingLimitReached && (
+                  <div className='absolute bottom-full left-1/2 mb-4 w-max -translate-x-1/2 rounded bg-gray-800 px-2 py-1 text-sm text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100'>
+                    You&apos;ve used all {imageEditingQuota?.total} image edits
+                    this month. Wait for next billing cycle.
+                  </div>
+                )}
               </div>
-              {emailCredits?.quotas.imageEditing.used !==
-                emailCredits?.quotas.imageEditing.total && (
+              {!isImageEditingLimitReached && (
                 <div className='group relative inline-block'>
                   <svg
                     width='20'
@@ -430,7 +422,7 @@ const Images = () => {
                     />
                   </svg>
                   <div className='absolute left-1/2 mt-2 w-max -translate-x-1/2 rounded bg-gray-800 px-2 py-1 text-sm text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100'>
-                    You can create pages.
+                    You still have free quotas for image edits.
                   </div>
                 </div>
               )}
@@ -438,21 +430,26 @@ const Images = () => {
           )}
 
           {/* Duplicate box, if needed */}
-          {emailCredits && (
+          {usageData && (
             <div
               className={`flex items-center justify-center rounded-lg p-2 text-center text-sm ${
-                emailCredits?.quotas.imageGeneration.used ===
-                emailCredits?.quotas.imageGeneration.total
+                isImageGenerationLimitReached
                   ? 'bg-[#FFEFEB] text-[#B54128]'
                   : 'bg-gray-100'
               }`}
             >
-              <div className='mx-2'>
-                {emailCredits?.quotas.imageGeneration.used}/
-                {emailCredits?.quotas.imageGeneration.total} Images Generated
+              <div className='mx-2 group relative mx-2'>
+                {imageGenerationQuota?.used}/{imageGenerationQuota?.total}{' '}
+                Images Generated
+                {isImageGenerationLimitReached && (
+                  <div className='absolute bottom-full left-1/10 mb-4 w-max -translate-x-1/2 rounded bg-gray-800 px-2 py-1 text-sm text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100'>
+                    You&apos;ve used all {imageEditingQuota?.total} image edits
+                    this month. Wait for next billing cycle.
+                  </div>
+                )}
               </div>
-              {emailCredits?.quotas.imageGeneration.used !==
-                emailCredits?.quotas.imageGeneration.total && (
+              
+              {!isImageGenerationLimitReached && (
                 <div className='group relative inline-block'>
                   <svg
                     width='20'
@@ -478,8 +475,8 @@ const Images = () => {
                     />
                   </svg>
 
-                  <div className='absolute left-1/2 mt-2 w-max -translate-x-1/2 rounded bg-gray-800 px-2 py-1 text-sm text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100'>
-                    You can create pages.
+                  <div className='absolute -left-[180px] mt-4 w-max rounded bg-gray-800 px-2 py-1 text-sm text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100'>
+                    You still have free images quota.
                   </div>
                 </div>
               )}
@@ -488,11 +485,8 @@ const Images = () => {
         </div>
       </div>
 
-      {emailCredits &&
-        (emailCredits?.quotas.imageEditing.used ===
-          emailCredits?.quotas.imageEditing.total ||
-          emailCredits?.quotas.imageGeneration.used ===
-            emailCredits?.quotas.imageGeneration.total) && (
+      {usageData &&
+        (isImageEditingLimitReached || isImageGenerationLimitReached) && (
           <div className='flex rounded-lg bg-[#FFFAE6] p-2'>
             <div className='mt-1'>
               <svg
@@ -898,4 +892,10 @@ const Images = () => {
   )
 }
 
-export default Images
+export default function ImagesWrapper() {
+  return (
+    <SettingsProvider>
+      <Images />
+    </SettingsProvider>
+  )
+}

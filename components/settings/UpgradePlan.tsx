@@ -26,7 +26,7 @@ interface IUpgradePlanProps {
 
 const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
   const { settingsState } = useSettings()
-  const { plans, isMonthlyPayment, userPlan } = settingsState
+  const { plans, isMonthlyPayment, userPlan, userUsage } = settingsState
   const { selectAnnualPayment, selectMonthlyPayment } = useSettingsActions()
   const [isLoading, setIsLoading] = useState(false)
 
@@ -174,7 +174,7 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
             <div className='flex items-baseline'>
               <span className='text-base text-gray-700'>
                 <span className='text-4xl font-bold text-black'>$9.99 </span>
-                <b className='line-through'>$45.00</b>/ month{' '}
+                <b className='line-through'>$49.99</b>/ month{' '}
                 <b>for 3 months</b>
               </span>
             </div>
@@ -182,32 +182,17 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
 
           <button
             onClick={async () => {
-              setIsLoading(true)
-              try {
-                const response = await fetch(
-                  `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/stripe/promo-subscribe?user_id=${settingsState.user.data.userId}&isComingFromGrapes=false`
-                )
-                const data = await response.json()
-                if (data.url) {
-                  window.location.href = data.url
-                }
-              } catch (error) {
-                console.error('Error fetching Stripe checkout URL:', error)
-              } finally {
-                setIsLoading(false)
-              }
+              window.location.href = `/agency/${userUsage?.data?.agencyId}/pricing`
             }}
             className='mb-8 w-full rounded-full bg-[#4074FF] py-3 font-medium text-white transition-colors duration-200 hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:opacity-50 disabled:hover:bg-[#4074FF]'
             disabled={
               isLoading ||
-              (userPlan.data.hasSubscription &&
-                userPlan.data.status === 'active')
+              (userPlan.data.price == 9.99 && userPlan.data.status === 'active')
             }
           >
             {isLoading
               ? 'Loading...'
-              : userPlan.data.hasSubscription &&
-                  userPlan.data.status === 'active'
+              : userPlan.data.price == 9.99 && userPlan.data.status === 'active'
                 ? 'Already Subscribed'
                 : 'Subscribe Now'}
           </button>

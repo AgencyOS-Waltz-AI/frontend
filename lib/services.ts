@@ -1638,6 +1638,16 @@ export const listAgencyFolders = async (
   }
 }
 
+export const getUserUsage = async () => {
+  try {
+    const response = await api.get('/api/my-usage')
+    return response.data
+  } catch (error) {
+    console.error('Error fetching user usage:', error)
+    return null
+  }
+}
+
 // lib/api/provisionDomain.ts
 
 interface ProvisionDomainPayload {

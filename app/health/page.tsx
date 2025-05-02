@@ -1,48 +1,45 @@
 'use client'
+import Loading from '@/components/ui/loading'
+import { useSettings } from '@/context/settings-context/SettingsContext'
+import { useSettingsActions } from '@/context/settings-context/actions'
+import { useEffect } from 'react'
+import { SettingsProvider } from '@/context/settings-context/SettingsContext'
 
-import React, { useState, useTransition } from 'react'
-import { deleteUserAction } from './actions'
+export default function HealthPage() {
+  return (
+    <SettingsProvider>
+      <YourComponent />
+    </SettingsProvider>
+  )
+}
 
-export default function Health() {
-  const [pending, startTransition] = useTransition()
-  const [message, setMessage] = useState<string | null>(null)
+const YourComponent = () => {
+  const { settingsState } = useSettings()
+  const { fetchUserUsage } = useSettingsActions()
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const formData = new FormData(event.currentTarget)
-    startTransition(async () => {
-      await deleteUserAction(formData)
-      setMessage('User deletion process triggered.')
-    })
-  }
+  useEffect(() => {
+    fetchUserUsage()
+  }, [])
+
+  const { data, isFetching, error } = settingsState.userUsage
+
+  if (isFetching) return <Loading />
+  if (error) return <div>Error: {error}</div>
+  if (!data) return <div>No data available</div>
 
   return (
     <div>
-      <h1>Health Check</h1>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor='email'>Email:</label>
-          <input id='email' name='email' type='email' />
+      <h2>Your Plan: {data.plan.name}</h2>
+      <h3>Usage:</h3>
+      {Object.entries(data.quotas).map(([key, quota]) => (
+        <div key={key}>
+          <h4>{key}</h4>
+          <p>
+            Used: {quota.used} / {quota.total}
+          </p>
+          <p>Remaining: {quota.remaining}</p>
         </div>
-        <div>
-          <label htmlFor='deletionReason'>Deletion Reason:</label>
-          <input
-            id='deletionReason'
-            name='deletionReason'
-            type='text'
-            required
-          />
-        </div>
-        <button type='submit' disabled={pending}>
-          {pending ? 'Processing...' : 'Delete User'}
-        </button>
-      </form>
-      {message && (
-        <div>
-          <h2>Result:</h2>
-          <p>{message}</p>
-        </div>
-      )}
+      ))}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import clientApi from '@/utils/clientAxios'
 import { Question } from '../types'
+import api from '@/lib/matomo-axios'
 
 const API_URL = process.env.NEXT_PUBLIC_MATOMO_API_URL
 
@@ -9,9 +10,9 @@ interface GenerateHeroVariantsPayload {
 
 interface GetSectionContextPayload {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  projectData: any;
-  sectionId: string;
-  editRequest: string;
+  projectData: any
+  sectionId: string
+  editRequest: string
 }
 
 interface AnalyzeQuestionsPayload {
@@ -142,17 +143,30 @@ export const generateImage = async (payload: GenerateImagePayload) => {
     }
 
     return response.data
-  } catch (error) {
-    console.error('Error generating image:', error)
-    throw new Error('Failed to generate image')
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error('Error generating images:', error)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let errorMessage: any =
+      'I apologize, but I encountered an error generating your images.'
+
+    if (
+      error?.response?.data?.detail?.message ==
+      'Image generation quota exceeded'
+    ) {
+      errorMessage = error.response.data.detail?.message
+    }
+
+    throw new Error(errorMessage)
+    // return { newState }
   }
 }
 
 interface EditSectionPayload {
-  original_prompt?: string;
-  edit_request: string | null;
-  previous_sections?: string[];
-  questions: Question[];
+  original_prompt?: string
+  edit_request: string | null
+  previous_sections?: string[]
+  questions: Question[]
   section_html?: string
 }
 
@@ -163,14 +177,14 @@ export const editSection = async (payload: EditSectionPayload) => {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(payload)
-  });
+  })
 
   if (!response.ok) {
-    throw new Error('Failed to edit the section');
+    throw new Error('Failed to edit the section')
   }
 
-  return response.json();
-};
+  return response.json()
+}
 
 export const getSectionContext = async (payload: GetSectionContextPayload) => {
   const response = await fetch(`/api/edit/section-context`, {
@@ -179,11 +193,11 @@ export const getSectionContext = async (payload: GetSectionContextPayload) => {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(payload)
-  });
+  })
 
   if (!response.ok) {
-    throw new Error('Failed to get section context');
+    throw new Error('Failed to get section context')
   }
 
-  return response.json();
-};
+  return response.json()
+}
