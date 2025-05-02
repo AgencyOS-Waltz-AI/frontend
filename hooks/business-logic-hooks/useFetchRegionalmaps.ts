@@ -14,6 +14,7 @@ import { getLandingPageFromLocalStorage, upsertObjectImmutable } from '@/utils/u
 const useFetchRegionalMaps = () => {
   const parsedLandingPageObject = getLandingPageFromLocalStorage();
   const [isFetching, setIsFetching] = useState<boolean>(true)
+  const [isFetchingIframes, setIsFetchingIframes] = useState<boolean>(true)
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { selectedLandingPageId, landingPages, analytics } = analyticsState
   const supabase = createClient()
@@ -208,7 +209,8 @@ const useFetchRegionalMaps = () => {
   }, [supabase.auth])
 
   const fetchAllAnalytics = useCallback(async () => {
-    setIsFetching(true)
+    setIsFetchingIframes(true)
+    analyticsDispatch({type: 'RESET_IFRAMES_HEATMAP', payload: {heat_map : ""}})
     if (selectedLandingPage) {
       const { heatmapViewUrl, iframe_url } = await fetchAnalytics(
         selectedLandingPage.siteId,
@@ -224,7 +226,7 @@ const useFetchRegionalMaps = () => {
       })
     }
 
-    setIsFetching(false)
+    setIsFetchingIframes(false)
     analyticsDispatch({
       type: 'RESET_ALL_FETCHING_STATES'
     })
@@ -268,9 +270,9 @@ const useFetchRegionalMaps = () => {
         payload: response
       })
     }
-    analyticsDispatch({
-      type: 'RESET_ALL_FETCHING_STATES'
-    })
+    // analyticsDispatch({
+    //   type: 'RESET_ALL_FETCHING_STATES'
+    // })
   }
 
   const fetchRegionalIframesForFilters = async () => {
@@ -337,6 +339,7 @@ const useFetchRegionalMaps = () => {
 
   return {
     isFetching,
+    isFetchingIframes,
     handleSelectedlandingPageIdChange,
     fetchMoreLandings,
     totalLandings: landingPages.totalLandings,
