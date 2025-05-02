@@ -710,6 +710,12 @@ export type AnalyticsAction =
       }
     }
   | {
+      type: 'RESET_IFRAMES_HEATMAP'
+      payload: {
+        heat_map: string
+      }
+    }
+  | {
       type: 'SET_REGIONAL_MAP_IFRAMES'
       payload: {
         iframe_url: string

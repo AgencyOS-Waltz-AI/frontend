@@ -18,6 +18,7 @@ const AnalyticsHeatMapsDetailPage = () => {
   const {
     handleSelectedlandingPageIdChange,
     isFetching,
+    isFetchingIframes,
     fetchMoreLandings,
     totalLandings,
     isFetchingLandingPages
@@ -71,7 +72,7 @@ const AnalyticsHeatMapsDetailPage = () => {
         <div className='flex flex-col gap-4 mt-4'>
           <AnalyticsMap
             identifier='heat_map'
-            isFetching={isFetching}
+            isFetching={isFetchingIframes}
             iframes={analytics.iframe_urls}
             name='Heat Map'
             type='heatmaps'

@@ -56,6 +56,7 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
   // Effect for Speed Performance, Click Stream, and Regional Maps
   useEffect(() => {
     const fetchAnalyticsPredictions = async () => {
+      setPredictions([])
       // Skip this effect if we're dealing with a section prediction type
       if (predictionType) {
         return;
@@ -167,13 +168,13 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
         return;
       }
       setDataFetched(false);
-      setIsLoading(true);
-      
+      setPredictions([])
       try {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let allPredictions: any = [];
         
         if (predictionType === 'drop-off') {
+          setIsLoading(true);
           
           const response = await landingPageService.enhanceSectionDropOff({
             site_id: selectedLandingPage.siteId,
@@ -186,6 +187,7 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
             ...(response?.content_predictions || [])
           ];
         } else if (predictionType === 'user-behavior') {
+            setIsLoading(true);
           const userBehaviorFilters = analytics.userBehaviourAnalysisTimeOnPage.filters;
   
           const response = await landingPageService.enhanceSectionUserBehaviour({
@@ -210,7 +212,9 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
             ...(response?.performance_predictions || []),
             ...(response?.content_predictions || [])
           ];
-        } else if (predictionType === 'heat-map') {
+        } else if (predictionType === 'heat-map' && analytics.iframe_urls.heat_map) {
+          setIsLoading(true);
+
           const response = await landingPageService.enhanceSectionHeatmap({
             site_id: selectedLandingPage.siteId,
             period: analytics.userBehaviourAnalysisHeatmap.filters.period,
@@ -267,7 +271,8 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
     userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId,
     predictionType === 'user-behavior' && JSON.stringify(analytics.userBehaviourAnalysisTimeOnPage.filters),
     predictionType === 'drop-off' && JSON.stringify(analytics.dropOffOverTime.filters),
-    predictionType === 'heat-map' && JSON.stringify(analytics.userBehaviourAnalysisHeatmap.filters)
+    predictionType === 'heat-map' && JSON.stringify(analytics.userBehaviourAnalysisHeatmap.filters),
+    analytics.iframe_urls.heat_map
   ]);
   const shouldShowLoading = isLoading && !dataFetched;
   if (landingPages.isFetched && landingPages.pages.length <= 0) {

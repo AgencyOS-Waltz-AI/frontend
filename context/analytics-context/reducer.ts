@@ -157,10 +157,10 @@ export const analyticsReducer = (
             ...state.analytics.predictive_modeling,
             isFetching: false
           },
-          top5ReginalMapCountryData: {
-            ...state.analytics.top5ReginalMapCountryData,
-            isFetching: false
-          },
+          // top5ReginalMapCountryData: {
+          //   ...state.analytics.top5ReginalMapCountryData,
+          //   isFetching: false
+          // },
           dropOffByTrafficType: {
             ...state.analytics.dropOffByTrafficType,
             isFetching: false
@@ -190,7 +190,18 @@ export const analyticsReducer = (
             countries_regional_map: action.payload.countries_regional_map
           }
         }
-      }
+    }
+    case 'RESET_IFRAMES_HEATMAP':
+      return {
+        ...state,
+        analytics: {
+          ...state.analytics,
+          iframe_urls: {
+            ...state.analytics.iframe_urls,
+            heat_map: '',
+          }
+        }
+    }
     case 'UPDATE_FILTERS':
       return {
         ...state,
