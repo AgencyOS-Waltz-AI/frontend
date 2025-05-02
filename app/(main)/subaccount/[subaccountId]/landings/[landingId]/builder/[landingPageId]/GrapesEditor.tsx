@@ -292,12 +292,12 @@ export default function GrapesEditor({
   const [lastAutosaveTime, setLastAutosaveTime] = useState<Date | null>(null)
   const lastAutosaveTimeRef = useRef<Date | null>(null)
 
-  // useEffect(() => {
-  //   if (editorRef.current) {
-  //     setIsHtmlEmpty(true)
-  //     editorRef.current.setComponents(html || '')
-  //   }
-  // }, [html])
+  useEffect(() => {
+    if (editorRef.current && !currentGeneratedPage) {
+      setIsHtmlEmpty(true)
+      editorRef.current.setComponents(html || '')
+    }
+  }, [html])
 
   useEffect(() => {
     const fetchUser = async () => {

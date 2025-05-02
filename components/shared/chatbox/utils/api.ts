@@ -57,20 +57,85 @@ interface GenerateContentPayload {
   page_name?: string // Added page_name parameter
 }
 
-export const generateContent = async (payload: GenerateContentPayload) => {
-  const response = await fetch(`${API_URL}/ui-builder/generate-content`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  })
+export const generateContent = async (
+  payload: GenerateContentPayload, 
+  { 
+    onProgress, 
+    onComplete 
+  }: { 
+    onProgress?: (progress: number, sectionHtml: string, sectionIndex: number) => void, 
+    onComplete?: () => void 
+  } = {}
+) => {
+  try {
+    const response = await fetch(`${API_URL}/ui-builder/generate-content`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
 
-  if (!response.ok) {
-    throw new Error('Failed to generate content')
+    if (!response.ok) {
+      throw new Error('Failed to generate content');
+    }
+
+    if (!response.body) {
+      throw new Error('ReadableStream not supported in this browser.');
+    }
+
+    let fullHtml = '';
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+
+    let done = false;
+    
+    while (!done) {
+      const { value, done: doneReading } = await reader.read();
+      done = doneReading;
+      
+      if (done) {
+        onComplete?.();
+        break;
+      }
+      
+      const chunk = decoder.decode(value, { stream: true });
+      
+      const messages = chunk
+        .split('\n\n')
+        .filter(msg => msg.trim().startsWith('data:'));
+        
+      for (const message of messages) {
+        try {
+          const jsonStr = message.replace('data:', '').trim();
+          const data = JSON.parse(jsonStr);
+          
+          if (data.type === 'init') {
+            console.log('Data type init')
+          } else if (data.type === 'section') {
+            const { html, section_index, progress } = data;
+            fullHtml += html || '';
+            
+            if (onProgress && progress) {
+              onProgress(progress.percentage, html, section_index);
+            }
+          } else if (data.type === 'complete') {
+            if (onProgress && data.progress) {
+              onProgress(data.progress.percentage, '', 0);
+            }
+            onComplete?.();
+          }
+        } catch (e) {
+          console.error('Error parsing SSE message:', e);
+        }
+      }
+    }
+    
+    return fullHtml;
+  } catch (error) {
+    console.error('Error generating content:', error);
+    throw error;
   }
-
-  return response.text()
 }
 
 export const analyzeQuestions = async (payload: AnalyzeQuestionsPayload) => {

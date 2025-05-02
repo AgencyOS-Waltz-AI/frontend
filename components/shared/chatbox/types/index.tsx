@@ -51,6 +51,8 @@ export interface ChatbotProps {
   initialData?: Record<string, any>
   selectedFolderName?: string
   setIsOpenState?: (isOpen: boolean) => void
+  setStreamingProgress?: (progress: number) => void
+  setIsStreaming?: (isStreaming: boolean) => void
 }
 
 // Generic state type for flow handlers
@@ -116,25 +118,23 @@ export interface ChatFlowHandler {
 
   // Handle variant selection
   handleVariantSelection: (
-    variant: {
-      id: number
-      description: string
-      html: string
-    },
-    state: ChatFlowState,
-
-    sendMessage: (text: string, options?: any) => Promise<void>
+    variant: { id: number; description: string; html: string },
+    state: any,
+    sendMessage: (text: string, options?: any) => Promise<void>,
+    setStreamingProgress?: (progress: number) => void,
+    setIsStreaming?: (isStreaming: boolean) => void
   ) => Promise<{
-    content?: string
-    closeChat?: boolean
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    newState?: any
-  }>
+    content?: string;
+    closeChat?: boolean;
+    newState?: any;
+  }>;
 
   generateAdditionalPage?: (
     pageName: string,
     state: ChatFlowState,
-    sendMessage: (text: string, options?: any) => Promise<void>
+    sendMessage: (text: string, options?: any) => Promise<void>,
+    setStreamingProgress?: (progress: number) => void,
+    setIsStreaming?: (isStreaming: boolean) => void
   ) => Promise<{
     content?: string
     newState?: ChatFlowState

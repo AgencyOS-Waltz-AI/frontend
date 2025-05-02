@@ -3,19 +3,21 @@
 import { useState, useEffect, Suspense } from 'react'
 // import GrapesEditor from './_components/GrapesEditor';
 import GrapesEditor from '../(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/GrapesEditor'
-import Navbar from './_components/Navbar'
-import HeroSection from './_components/HeroSection'
-import Chatbot from './_components/chatbox/Chatbot'
+// import Navbar from './_components/Navbar'
+// import HeroSection from './_components/HeroSection'
+import Chatbot from '@/components/shared/chatbox/Chatbot'
 import BuildingBlocksAnimation from './_components/BuildingBlocksAnimation'
-import { FieldValues } from 'react-hook-form'
-import { useRouter } from 'next/navigation'
-import ModalSignup from '@/components/crm/modals/ModalSignup'
-import SigninModal from '@/components/crm/modals/ModalSignIn'
-import { addItem } from '@/lib/dexie'
+import StreamingProgressBar from './_components/StreamingProgressBar'
+// import { FieldValues } from 'react-hook-form'
+// import { useRouter } from 'next/navigation'
+// import ModalSignup from '@/components/crm/modals/ModalSignup'
+// import SigninModal from '@/components/crm/modals/ModalSignIn'
+// import { addItem } from '@/lib/dexie'
+import { useSearchParams } from 'next/navigation'
 
 function BuilderPage() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
+  // const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  // const [loading, setLoading] = useState(false)
   const [prompt, setPrompt] = useState('')
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [generatedResponse, setGeneratedResponse] = useState<any>(null)
@@ -25,7 +27,15 @@ function BuilderPage() {
   const [blocksAnimationLoading, setBlocksAnimationLoading] = useState(false)
   const [isSignupOpen, setIsSignupOpen] = useState(false)
   const [isSigninOpen, setIsSigninOpen] = useState(false)
-  const router = useRouter()
+  const [generatedPages, setGeneratedPages] = useState<Record<string, string>>(
+    {}
+  )
+  const [streamingProgress, setStreamingProgress] = useState(0)
+  const [isStreaming, setIsStreaming] = useState(false)
+  // const router = useRouter()
+
+  const searchParams = useSearchParams()
+  const promptFromUrl = searchParams.get('prompt') || "make a site";
 
   useEffect(() => {
     setViewportHeight(window.innerHeight)
@@ -52,45 +62,58 @@ function BuilderPage() {
     return () =>
       window.visualViewport?.removeEventListener('resize', handleResize)
   }, [])
+  const handleSetContent = (newContent: string, pageName: string = 'home') => {
+    // Store the content for this specific page
+    setGeneratedPages(prev => ({
+      ...prev,
+      [pageName]: newContent
+    }))
 
-  const handleSignup = async (data: FieldValues) => {
-    data = { ...data, step: 2, isComingFromGrapes: true }
-    await addItem('auth_data', data)
+    // Update active page
+    // setActivePage(pageName)
 
-    router.push('/agency/signup')
+    // Update the main content for the editor
+    console.log(newContent, 'NEW CONTENT')
+    setContent(newContent)
   }
+  // const handleSignup = async (data: FieldValues) => {
+  //   data = { ...data, step: 2, isComingFromGrapes: true }
+  //   await addItem('auth_data', data)
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    if (!prompt.trim()) return
+  //   router.push('/agency/signup')
+  // }
 
-    setLoading(true)
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/ui-builder/analyze`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            user_prompt: prompt.trim(),
-            questions: []
-          })
-        }
-      )
+  // const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  //   e.preventDefault()
+  //   if (!prompt.trim()) return
 
-      if (!response.ok) {
-        throw new Error('API request failed')
-      }
+  //   setLoading(true)
+  //   try {
+  //     const response = await fetch(
+  //       `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/ui-builder/analyze`,
+  //       {
+  //         method: 'POST',
+  //         headers: { 'Content-Type': 'application/json' },
+  //         body: JSON.stringify({
+  //           user_prompt: prompt.trim(),
+  //           questions: []
+  //         })
+  //       }
+  //     )
 
-      const apiResponse = await response.json()
-      apiResponse.user_prompt = prompt.trim()
-      setGeneratedResponse(apiResponse)
-    } catch (error) {
-      console.error('Error fetching questions:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+  //     if (!response.ok) {
+  //       throw new Error('API request failed')
+  //     }
+
+  //     const apiResponse = await response.json()
+  //     apiResponse.user_prompt = prompt.trim()
+  //     setGeneratedResponse(apiResponse)
+  //   } catch (error) {
+  //     console.error('Error fetching questions:', error)
+  //   } finally {
+  //     setLoading(false)
+  //   }
+  // }
 
   return (
     <div
@@ -99,7 +122,7 @@ function BuilderPage() {
         height: isKeyboardVisible ? `${viewportHeight}px` : '100vh'
       }}
     >
-      {generatedResponse ? (
+      {/* {generatedResponse ? (
         <div className='relative h-full w-full'>
           <div className='h-full w-full'>
             <div className='relative flex w-full flex-col items-center justify-between bg-[#2E6CFF] px-4 py-1 shadow-lg md:flex-row md:px-8'>
@@ -118,7 +141,7 @@ function BuilderPage() {
                   Sign Up
                 </button>
               </div>
-            </div>
+            </div> */}
             <GrapesEditor
               html={content}
               openSignupModal={() => {
@@ -126,15 +149,28 @@ function BuilderPage() {
                 setIsSignupOpen(true), setIsSigninOpen(false)
               }}
             />
-          </div>
+          {/* </div>
           {blocksAnimationLoading && !content && <BuildingBlocksAnimation />}
-          {generatedResponse && (
+          {generatedResponse && ( */}
+
+            {isStreaming && Object.keys(generatedPages).length === 0 && (
+                    <StreamingProgressBar progress={streamingProgress} isStreaming={isStreaming} />
+                  )}
             <Chatbot
-              generatedResponse={generatedResponse}
-              setContent={setContent}
+              generatedResponse={{promptFromUrl}}
+              setContent={handleSetContent}
               setBlocksAnimationLoading={setBlocksAnimationLoading}
+              config={{
+                title: `Walter AI`,
+                initialOpen: true,
+                showNewMessage: true,
+                showHistory: true
+              }}
+              pageDetails={''}
+              setStreamingProgress={setStreamingProgress}
+              setIsStreaming={setIsStreaming}
             />
-          )}
+          {/* )}
         </div>
       ) : (
         <div
@@ -192,7 +228,7 @@ function BuilderPage() {
             setIsSignupOpen(true), setIsSigninOpen(false)
           }}
         />
-      )}
+      )} */}
     </div>
   )
 }

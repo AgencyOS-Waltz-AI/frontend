@@ -34,6 +34,7 @@ interface UIBuilderState {
   originalPrompt: string | null
   // Add website type
   websiteType: 'landing' | 'single' | 'multi' | null
+  promptFromUrl?: string | null 
 }
 
 // Helper function to update section in content
@@ -113,6 +114,12 @@ const updateSectionInContent = (
 
 export const defaultChatFlow: ChatFlowHandler = {
   getInitialMessages: initialData => {
+    if (initialData?.promptFromUrl) {
+      return [
+        // { text: initialData.promptFromUrl, sender: 'user' },
+        // { text: 'Processing your request...', sender: 'bot' }
+      ]
+    }
     // If there's already a user prompt, return those messages
     if (initialData?.user_prompt) {
       return [
@@ -183,7 +190,8 @@ export const defaultChatFlow: ChatFlowHandler = {
       currentEditRequest: null,
       currentContent: null,
       originalPrompt: null,
-      websiteType: null
+      websiteType: null, 
+      promptFromUrl: initialData?.promptFromUrl || null  // Add this line
     } as UIBuilderState
   },
   initialize: async (state: UIBuilderState, sendMessage) => {
@@ -229,7 +237,7 @@ export const defaultChatFlow: ChatFlowHandler = {
   handleUserInput: async (input, state: UIBuilderState, sendMessage) => {
     const newState = { ...state }
 
-    if (!newState.websiteType && !state.isEditModeEnabled) {
+    if (!newState.websiteType && !state.isEditModeEnabled && !state.promptFromUrl) {
       const lowerInput = input.toLowerCase().trim()
       if (lowerInput.includes('landing') || lowerInput === '1') {
         newState.websiteType = 'landing'
@@ -281,6 +289,11 @@ export const defaultChatFlow: ChatFlowHandler = {
       newState.previousSections =
         newState.pageDetails.pageContext.sectionPrompts
       newState.currentContent = newState.pageDetails.pageContext.pageContent
+    }
+
+    if (newState.promptFromUrl) {
+      newState.websiteType = 'single';
+      newState.userPrompt = newState.promptFromUrl
     }
 
     // Handle the business description (second input)
@@ -362,12 +375,15 @@ export const defaultChatFlow: ChatFlowHandler = {
         newState.currentContent = updatedContent
         newState.generatedPages[newState.currentPage] = updatedContent
 
-        const pageUpdate = await updatePageContext(
-          newState.pageDetails.pageId,
-          newState.analyzedData.user_prompt,
-          newState.previousSections,
-          newState.currentContent
-        )
+        if (newState.pageDetails?.pageId){
+          console.log(newState.pageDetails, 'pageDetails')
+          const pageUpdate = await updatePageContext(
+            newState.pageDetails.pageId,
+            newState.analyzedData.user_prompt,
+            newState.previousSections,
+            newState.currentContent
+          )
+        }
         await sendMessage(
           "I've updated the content based on your edit request. You can now view the revised website!"
         )
@@ -414,7 +430,9 @@ export const defaultChatFlow: ChatFlowHandler = {
         const result = await defaultChatFlow.generateAdditionalPage(
           matchedPage,
           newState,
-          sendMessage
+          sendMessage,
+          // setStreamingProgress,
+          // setIsStreaming
         )
 
         if (result.content) {
@@ -493,7 +511,9 @@ export const defaultChatFlow: ChatFlowHandler = {
   handleVariantSelection: async (
     variant,
     state: UIBuilderState,
-    sendMessage
+    sendMessage,
+    setStreamingProgress,
+    setIsStreaming
   ) => {
     const newState = { ...state }
     newState.selectedHero = variant.html
@@ -524,30 +544,52 @@ export const defaultChatFlow: ChatFlowHandler = {
     // Save available pages for further generation
     // newState.availablePages = sectionPromptsResponse.available_pages || []
     newState.previousSections = sectionPromptsResponse.prompts
-    await updatePageContext(
-      newState.pageDetails.pageId,
-      newState.analyzedData.user_prompt,
-      newState.previousSections,
-      newState.currentContent || ''
-    )
+    if (newState.pageDetails?.pageId) {
+      console.log(newState.pageDetails, 'pageDetails')
+      await updatePageContext(
+        newState.pageDetails.pageId,
+        newState.analyzedData.user_prompt,
+        newState.previousSections,
+        newState.currentContent || ''
+      )
+    }
+
+    setIsStreaming?.(true)
+    setStreamingProgress?.(0)
     // Generate the home page content
-    const homeContent = await generateContent({
-      prompts: sectionPromptsResponse.prompts,
-      selected_hero: variant.html,
-      page_name: 'home'
-    })
+    const homeContent = await generateContent(
+      {
+        prompts: sectionPromptsResponse.prompts,
+        selected_hero: variant.html,
+        page_name: 'home'
+      }, 
+      {
+        onProgress: (percentage) => {
+          setStreamingProgress?.(percentage)
+        },
+        onComplete: () => {
+          setTimeout(() => {
+            setIsStreaming?.(false)
+            setStreamingProgress?.(100)
+          }, 500) // Small delay to ensure 100% is shown briefly
+        }
+      }
+    )
 
     // Save the generated home page
     newState.generatedPages['home'] = homeContent
     newState.currentContent = homeContent
     newState.currentPage = 'home'
     newState.isEditMode = true // Enable edit mode after generating home page
-    await updatePageContext(
-      newState.pageDetails.pageId,
-      newState.analyzedData.user_prompt,
-      newState.previousSections,
-      newState.currentContent
-    )
+    if (newState.pageDetails?.pageId) {
+      console.log(newState.pageDetails, 'pageDetails')
+      await updatePageContext(
+        newState.pageDetails.pageId,
+        newState.analyzedData.user_prompt,
+        newState.previousSections,
+        newState.currentContent
+      )
+    }
     // Inform user about what's been generated and what can be generated next
     if (state.websiteType === 'landing') {
       await sendMessage(
@@ -580,7 +622,9 @@ export const defaultChatFlow: ChatFlowHandler = {
   generateAdditionalPage: async (
     pageName: string,
     state: UIBuilderState,
-    sendMessage
+    sendMessage,
+    setStreamingProgress,
+    setIsStreaming
   ) => {
     const newState = { ...state }
 
@@ -596,11 +640,27 @@ export const defaultChatFlow: ChatFlowHandler = {
         website_type: state.websiteType
       })
 
-      const pageContent = await generateContent({
-        prompts: pagePromptsResponse.prompts,
-        selected_hero: newState.selectedHero || '',
-        page_name: pageName
-      })
+      setIsStreaming?.(true)
+      setStreamingProgress?.(0)
+
+      const pageContent = await generateContent(
+        {
+          prompts: pagePromptsResponse.prompts,
+          selected_hero: newState.selectedHero || '',
+          page_name: pageName
+        },
+        {
+          onProgress: (percentage) => {
+            setStreamingProgress?.(percentage)
+          },
+          onComplete: () => {
+            setTimeout(() => {
+              setIsStreaming?.(false)
+              setStreamingProgress?.(100)
+            }, 500) // Small delay to ensure 100% is shown briefly
+          }
+        }
+      )
 
       // Save the generated page
       newState.generatedPages[pageName] = pageContent

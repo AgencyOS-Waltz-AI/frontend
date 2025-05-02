@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Chatbot from '@/components/shared/chatbox/Chatbot'
 import GrapesEditor from './GrapesEditor'
 import BuildingBlocksAnimation from '@/app/builder/_components/BuildingBlocksAnimation'
+import StreamingProgressBar from '@/app/builder/_components/StreamingProgressBar'
 
 type Props = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -15,6 +16,8 @@ type Props = {
 export default function BuilderHandler({ landingPageDetails, params }: Props) {
   const [blocksAnimationLoading, setBlocksAnimationLoading] = useState(false)
   const [content, setContent] = useState('')
+  const [streamingProgress, setStreamingProgress] = useState(0)
+  const [isStreaming, setIsStreaming] = useState(false)
   // Track all generated pages
   const [generatedPages, setGeneratedPages] = useState<Record<string, string>>(
     {}
@@ -23,7 +26,19 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
   const [activePage, setActivePage] = useState<string>('home')
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [pageData, setPageData] = useState<any>(null)
+  const [isMobile, setIsMobile] = useState(false)
 
+  // Add useEffect to detect mobile
+  useEffect(() => {
+    const checkIfMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    
+    checkIfMobile()
+    window.addEventListener('resize', checkIfMobile)
+    
+    return () => window.removeEventListener('resize', checkIfMobile)
+  }, [])
   // Enhanced content handler for multi-page support
   const handleSetContent = (newContent: string, pageName: string = 'home') => {
     // Store the content for this specific page
@@ -87,8 +102,8 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         setPage={setPageData}
       />
 
-      {blocksAnimationLoading && Object.keys(generatedPages).length === 0 && (
-        <BuildingBlocksAnimation />
+      {isStreaming && !isMobile && activePage === 'home' && Object.keys(generatedPages).length === 0 && (
+        <StreamingProgressBar progress={streamingProgress} isStreaming={isStreaming} />
       )}
 
       <Chatbot
@@ -102,6 +117,8 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
           showHistory: true
         }}
         pageDetails={pageData}
+        setStreamingProgress={setStreamingProgress}
+        setIsStreaming={setIsStreaming}
       />
     </>
   )
