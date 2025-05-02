@@ -47,26 +47,6 @@ export default function loadBlocks(
     }
   })
 
-  // Prevent selectors from being shown in the Style Manager
-  editor.on('component:selected', (component: Component) => {
-    if (!component) return
-
-    const classes = component.getClasses()
-    const isPluginComponent = classes.some((cls: string) =>
-      privateCls.some((privateCls: string) =>
-        cls.includes(privateCls.replace('.', ''))
-      )
-    )
-
-    if (isPluginComponent) {
-      component.set({
-        'style-signature': `${stylePrefix}button`, // Unique signature for our plugin styles
-        private: true,
-        'private-style': true
-      })
-    }
-  })
-
   // Register Link Button Component
   domc.addType('link-button', {
     isComponent: el =>
@@ -81,7 +61,8 @@ export default function loadBlocks(
           href: '#',
           role: 'button'
         },
-        private: true,
+        // layerable: false, // Removed to allow visibility in layer manager (previously hidden)
+        // private: true, // Removed to allow "x" button to clear styles in style manager
         'private-style': false,
         components: {
           type: 'text',
@@ -127,17 +108,18 @@ export default function loadBlocks(
           'vertical-align': 'middle',
           cursor: 'pointer',
           'user-select': 'none',
-          border: '1px solid transparent',
+          // border: '1px solid transparent',
           'border-radius': '0.375rem',
           color: '#fff',
           'background-color': '#0d6efd',
-          'border-color': '#0d6efd',
+          // 'border-color': '#0d6efd',
           transition:
-            'color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out',
+            // 'color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out',
+            'color .15s ease-in-out, background-color .15s ease-in-out, box-shadow .15s ease-in-out',
           ':hover': {
             color: '#fff',
             'background-color': '#0b5ed7',
-            'border-color': '#0a58ca'
+            // 'border-color': '#0a58ca'
           }
         }
       },
@@ -170,7 +152,8 @@ export default function loadBlocks(
           'data-gjs-selectable': 'true',
           type: 'button'
         },
-        private: true,
+        // layerable: false, // Removed to allow visibility in layer manager (previously hidden)
+        // private: true, // Removed to allow "x" button to clear styles in style manager
         'private-style': false,
         traits: [
           {
@@ -226,17 +209,17 @@ export default function loadBlocks(
           'vertical-align': 'middle',
           cursor: 'pointer',
           'user-select': 'none',
-          border: '1px solid transparent',
+          // border: '1px solid transparent',
           'border-radius': '0.375rem',
           color: '#fff',
           'background-color': '#0d6efd',
-          'border-color': '#0d6efd',
+          // 'border-color': '#0d6efd',
           transition:
-            'color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out',
+            'color .15s ease-in-out, background-color .15s ease-in-out, box-shadow .15s ease-in-out',
           ':hover': {
             color: '#fff',
             'background-color': '#0b5ed7',
-            'border-color': '#0a58ca'
+            // 'border-color': '#0a58ca'
           }
         },
         components: [
@@ -320,13 +303,14 @@ export default function loadBlocks(
         attributes: {
           class: 'modal-container'
         },
-        private: true,
+        // layerable: false, // Removed to allow visibility in layer manager (previously hidden)
+        // private: true, // Removed to allow "x" button to clear styles in style manager
         'private-style': false,
         style: {
           display: 'inline-block',
           position: 'relative',
           padding: '8px',
-          border: '1px dashed transparent',
+          // border: '1px dashed transparent',
           'border-radius': '5px',
           'min-height': '60px'
         },
@@ -356,13 +340,13 @@ export default function loadBlocks(
               'vertical-align': 'middle',
               cursor: 'pointer',
               'user-select': 'none',
-              border: '1px solid transparent',
+              // border: '1px solid transparent',
               'border-radius': '0.375rem',
               color: '#fff',
               'background-color': '#dc3545', // Bootstrap danger color
-              'border-color': '#dc3545',
+              // 'border-color': '#dc3545',
               transition:
-                'color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out'
+                'color .15s ease-in-out, background-color .15s ease-in-out, box-shadow .15s ease-in-out'
             },
             components: {
               type: 'text',
@@ -408,7 +392,7 @@ export default function loadBlocks(
                   'background-color': '#fefefe',
                   margin: 'auto',
                   padding: '0',
-                  border: '1px solid #ddd',
+                  // border: '1px solid #ddd',
                   width: '80%',
                   'max-width': '800px',
                   'box-shadow': '0 4px 8px rgba(0,0,0,0.1)',
@@ -461,7 +445,7 @@ export default function loadBlocks(
                           color: '#aaa',
                           'font-size': '24px',
                           'font-weight': 'bold',
-                          border: 'none',
+                          // border: 'none',
                           'background-color': 'transparent',
                           cursor: 'pointer',
                           padding: '0',
@@ -537,7 +521,8 @@ export default function loadBlocks(
         attributes: {
           class: 'accordion-container'
         },
-        private: true,
+        // layerable: false, // Removed to allow visibility in layer manager (previously hidden)
+        // private: true, // Removed to allow "x" button to clear styles in style manager
         'private-style': false,
         traits: [
           {
@@ -572,7 +557,7 @@ export default function loadBlocks(
           width: '100%',
           padding: '8px',
           position: 'relative',
-          border: '1px dashed transparent',
+          // border: '1px dashed transparent',
           'border-radius': '5px',
           'min-height': '60px'
         },
