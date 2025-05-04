@@ -5,7 +5,8 @@ import { useSettings } from '@/context/settings-context/SettingsContext'
 import {
   billingInfoDataInitialState,
   userInvoicesPaginationDataInitialState,
-  userPlanDataInitialState
+  userPlanDataInitialState,
+  userUsageDataInitialState
 } from '@/context/settings-context/types'
 import { getUserPersonalInfo } from '@/lib/queries'
 import { useCallback, useEffect } from 'react'
@@ -17,7 +18,8 @@ const useFetchUser = () => {
     fetchUserProviders,
     fetchUserInvoices,
     fetchPlans,
-    fetchBillingInfo
+    fetchBillingInfo,
+    fetchUserUsage
   } = useSettingsActions()
 
   const fetchUser = useCallback(async () => {
@@ -45,7 +47,8 @@ const useFetchUser = () => {
           fetchBillingInfo(currentUser),
           fetchUserPlan(currentUser.userId),
           fetchUserInvoices(currentUser),
-          fetchPlans()
+          fetchPlans(),
+          fetchUserUsage()
         ])
       } else {
         settingsDispatch({
@@ -66,6 +69,10 @@ const useFetchUser = () => {
         settingsDispatch({
           type: 'FETCH_PLANS_SUCCESS',
           payload: []
+        })
+        settingsDispatch({
+          type: 'FETCH_USER_USAGE_SUCCESS',
+          payload: userUsageDataInitialState
         })
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

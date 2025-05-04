@@ -823,23 +823,41 @@ export const subscribeToPlan = async (
   isComingFromGrapes: boolean
 ): Promise<StripeSubscriptionResponse> => {
   try {
-    const response = await api.get(
-      `/stripe/subscribe?plan=${planName.toLowerCase()}&user_id=${userId}&agency_id=${agencyId}&isComingFromGrapes=${isComingFromGrapes}`
-    )
+    if (!planName || !userId || !agencyId) {
+      throw new Error(
+        'Missing required parameters: planName, userId, or agencyId'
+      )
+    }
+
+    const normalizedPlanName = planName.toLowerCase()
+
+    const baseUrl = '/stripe'
+    const queryParams = new URLSearchParams({
+      user_id: userId,
+      agency_id: agencyId,
+      isComingFromGrapes: String(isComingFromGrapes)
+    })
+
+    const endpoint =
+      normalizedPlanName === 'promo'
+        ? `${baseUrl}/promo-subscribe?${queryParams}`
+        : `${baseUrl}/subscribe?${queryParams}&plan=${normalizedPlanName}`
+
+    const response = await api.get(endpoint)
     return response.data
   } catch (error) {
-    return {
+    const errorResponse: StripeSubscriptionResponse = {
       url: '',
       error:
-        (
-          error as {
-            response?: { data?: { error?: string } }
-            message?: string
-          }
-        ).response?.data?.error ||
-        (error as Error).message ||
-        'Failed to subscribe to plan'
+        error instanceof Error
+          ? error.message
+          : typeof error === 'object' && error !== null && 'response' in error
+            ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              (error.response as any)?.data?.error || 'Unknown API error'
+            : 'Failed to subscribe to plan'
     }
+
+    return errorResponse
   }
 }
 
@@ -1616,6 +1634,16 @@ export const listAgencyFolders = async (
     return response.data
   } catch (error) {
     console.error('Error listing folders:', error)
+    return null
+  }
+}
+
+export const getUserUsage = async () => {
+  try {
+    const response = await api.get('/api/my-usage')
+    return response.data
+  } catch (error) {
+    console.error('Error fetching user usage:', error)
     return null
   }
 }

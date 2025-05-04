@@ -9,7 +9,7 @@ import {
   CardTitle
 } from '@/components/ui/card'
 import { Check } from 'lucide-react'
-import { Switch } from '@/components/ui/switch'
+// import { Switch } from '@/components/ui/switch'
 import { selfServiceCards } from '@/utils/constants'
 import { subscribeToPlan } from '@/lib/services'
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
@@ -42,6 +42,7 @@ export default function Pricing() {
     isHighlighted?: boolean
     buttonText?: string
     isEnterprise?: boolean
+    priceNote?: string
   }
 
   const handleButtonClick = async (card: PricingCard) => {
@@ -60,23 +61,36 @@ export default function Pricing() {
       if (!currentUser?.success || !currentUser?.data?.userId) {
         throw new Error('Failed to get user details')
       }
-      const planName = `${card.title.toLowerCase() === 'basic' ? 'starter' : card.title.toLowerCase()}_${isYearly ? 'yearly' : 'monthly'}`
-
-      // const planName = `${card.title.toLowerCase()}_${isYearly ? 'yearly' : 'monthly'}`
 
       const savedData = await getOneItem('auth_data')
       const isComingFromGrapes = savedData?.data?.isComingFromGrapes
 
-      const response = await subscribeToPlan(
-        planName,
-        currentUser?.data?.userId,
-        agencyId,
-        isComingFromGrapes ? true : false
-      )
-      if (response?.url) {
-        window.location.href = response.url
+      if (card.title === 'Business Trial') {
+        const response = await subscribeToPlan(
+          'promo',
+          currentUser.data.userId,
+          agencyId,
+          isComingFromGrapes ? true : false
+        )
+        if (response?.url) {
+          window.location.href = response.url
+        } else {
+          throw new Error('Failed to get subscription URL')
+        }
       } else {
-        throw new Error('Failed to get subscription URL')
+        const planName = `${card.title.toLowerCase() === 'basic' ? 'starter' : card.title.toLowerCase()}_${isYearly ? 'yearly' : 'monthly'}`
+
+        const response = await subscribeToPlan(
+          planName,
+          currentUser.data.userId,
+          agencyId,
+          isComingFromGrapes ? true : false
+        )
+        if (response?.url) {
+          window.location.href = response.url
+        } else {
+          throw new Error('Failed to get subscription URL')
+        }
       }
     } catch (error) {
       setError({
@@ -101,7 +115,7 @@ export default function Pricing() {
         </p>
 
         {/* {/ Billing Toggle /} */}
-        <div className='mb-4 mt-8 flex items-center justify-center gap-2'>
+        {/* <div className='mb-4 mt-8 flex items-center justify-center gap-2'>
           <span className={!isYearly ? 'font-medium' : 'text-gray-500'}>
             Monthly
           </span>
@@ -109,11 +123,11 @@ export default function Pricing() {
           <span className={isYearly ? 'font-medium' : 'text-gray-500'}>
             Yearly
           </span>
-        </div>
+        </div> */}
 
-        <p className='font-inter mb-6 text-[13px] font-normal leading-[24px] text-black'>
+        {/* <p className='font-inter mb-6 text-[13px] font-normal leading-[24px] text-black'>
           Save up to 20% with yearly billing
-        </p>
+        </p> */}
 
         {/* {/ Service Type Toggle /} */}
         {/* <div className='mb-12 flex justify-center'>
@@ -157,6 +171,11 @@ export default function Pricing() {
                 </div>
               )} */}
               <CardHeader className='px-6 pt-8 text-left'>
+                {card.title == 'Business Trial' && (
+                  <div className='absolute right-0 top-0 rounded-bl-2xl rounded-tr-2xl bg-[#4074FF] px-4 py-2 text-white'>
+                    Limited Time Offer
+                  </div>
+                )}
                 <CardTitle className='font-inter text-[20px] font-bold leading-[24px] text-black'>
                   {card.title}
                 </CardTitle>
@@ -200,6 +219,18 @@ export default function Pricing() {
                       </svg>
                     </div>
                   </div>
+                ) : card.title == 'Business Trial' ? (
+                  <div className='mb-6'>
+                    <div className='flex items-baseline'>
+                      <span className='text-base text-gray-700'>
+                        <span className='text-4xl font-bold text-black'>
+                          $9.99{' '}
+                        </span>
+                        <b className='line-through'>$49.99</b>/ month{' '}
+                        <b>for 3 months</b>
+                      </span>
+                    </div>
+                  </div>
                 ) : (
                   <div className='mb-4'>
                     <span className='font-inter text-[28px] font-semibold leading-[36px] tracking-[-0.72px] text-black'>
@@ -208,6 +239,11 @@ export default function Pricing() {
                     <span className='ml-1 text-sm'>
                       /{isYearly ? 'month' : 'month'}
                     </span>
+                    {card.priceNote && (
+                      <p className='mt-1 text-xs font-medium text-blue-600'>
+                        {card.priceNote}
+                      </p>
+                    )}
                   </div>
                 )}
                 <button

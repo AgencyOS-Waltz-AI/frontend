@@ -94,6 +94,9 @@ export type SettingsAction =
   | { type: 'CLEAR_SUBSCRIPTION_PLAN' }
   | { type: 'SELECT_MONTHLY_PAYMENT' }
   | { type: 'SELECT_ANNUAL_PAYMENT' }
+  | { type: 'FETCH_USER_USAGE_START' }
+  | { type: 'FETCH_USER_USAGE_SUCCESS'; payload: UserUsageData }
+  | { type: 'FETCH_USER_USAGE_ERROR'; error: string }
 
 interface UserPlanData {
   plan: string
@@ -138,6 +141,19 @@ export const billingInfoDataInitialState: BillingInfoFormData = {
   streetAddress2: '',
   state: '',
   city: ''
+}
+
+export const userUsageDataInitialState: UserUsageData = {
+  plan: { name: '' },
+  agencyId: '',
+  quotas: {
+    email: { total: 0, used: 0, remaining: 0 },
+    senderEmails: { total: 0, used: 0, remaining: 0 },
+    publishedPages: { total: 0, used: 0, remaining: 0 },
+    imageGeneration: { total: 0, used: 0, remaining: 0 },
+    imageEditing: { total: 0, used: 0, remaining: 0 },
+    landingPages: { total: 0, used: 0, remaining: 0 }
+  }
 }
 
 export const userInvoicesPaginationDataInitialState = {
@@ -244,8 +260,34 @@ export interface SettingsState {
     isFetchingNewPage: boolean
     error: string | null
   }
+  userUsage: {
+    data: UserUsageData | null
+    isFetching: boolean
+    error: string | null
+  }
   selectedSubscriptionPlan: Plan | null
   isMonthlyPayment: boolean
+}
+
+export interface QuotaItem {
+  total: number
+  used: number
+  remaining: number
+}
+
+export interface UserUsageData {
+  plan: {
+    name: string
+  }
+  agencyId: string
+  quotas: {
+    email: QuotaItem
+    senderEmails: QuotaItem
+    publishedPages: QuotaItem
+    imageGeneration: QuotaItem
+    imageEditing: QuotaItem
+    landingPages: QuotaItem
+  }
 }
 
 export const initialSettingsState: SettingsState = {
@@ -346,6 +388,11 @@ export const initialSettingsState: SettingsState = {
     pagination: userInvoicesPaginationDataInitialState,
     isFetching: true,
     isFetchingNewPage: false,
+    error: null
+  },
+  userUsage: {
+    data: null,
+    isFetching: false,
     error: null
   },
   selectedSubscriptionPlan: null,

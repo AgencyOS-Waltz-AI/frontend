@@ -282,7 +282,9 @@ const AccountSettingsForm: React.FC = () => {
                 <div className='flex items-start gap-1 text-sm font-medium'>
                   <p className='font-sm text-neutral-500'>Plan:</p>
                   <p className='text-neutral-900'>
-                    {settingsState.userPlan.data.plan || '-'}
+                    {settingsState.userPlan.data.price == 9.99
+                      ? 'Business Trial'
+                      : settingsState.userPlan.data.plan || '-'}
                   </p>
                 </div>
                 <div className='flex items-start gap-1 text-sm font-medium'>

@@ -455,6 +455,34 @@ export const settingsReducer = (
         ...state,
         isMonthlyPayment: false
       }
+    case 'FETCH_USER_USAGE_START':
+      return {
+        ...state,
+        userUsage: {
+          ...state.userUsage,
+          isFetching: true,
+          error: null
+        }
+      }
+    case 'FETCH_USER_USAGE_SUCCESS':
+      return {
+        ...state,
+        userUsage: {
+          ...state.userUsage,
+          isFetching: false,
+          data: action.payload,
+          error: null
+        }
+      }
+    case 'FETCH_USER_USAGE_ERROR':
+      return {
+        ...state,
+        userUsage: {
+          ...state.userUsage,
+          isFetching: false,
+          error: action.error
+        }
+      }
     default:
       return state
   }

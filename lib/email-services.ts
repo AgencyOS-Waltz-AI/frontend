@@ -7,7 +7,10 @@ import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 // Create axios instance with base URL from environment variable
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL || '',
-  headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': true  },
+  headers: {
+    'Content-Type': 'application/json',
+    'ngrok-skip-browser-warning': true
+  },
   timeout: 30000
 })
 
@@ -120,6 +123,41 @@ export interface EmailCredits {
   plan: string
 }
 
+export interface EmailCredits1 {
+  quotas: {
+    email: {
+      total: number
+      used: number
+      remaining: number
+    }
+    landingPages: {
+      total: number
+      used: number
+      remaining: number
+    }
+    imageGeneration: {
+      total: number
+      used: number
+      remaining: number
+    }
+    imageEditing: {
+      total: number
+      used: number
+      remaining: number
+    }
+    senderEmails: {
+      total: number
+      used: number
+      remaining: number
+    }
+    publishedPages: {
+      total: number
+      used: number
+      remaining: number
+    }
+  }
+}
+
 // Improved getAgencyId with caching
 const getAgencyId = async () => {
   const currentTime = Date.now()
@@ -152,6 +190,24 @@ export const getEmailCredits = async (): Promise<EmailCredits | null> => {
 
     const response = await makeApiRequest<EmailCredits>(
       '/api/email-credits',
+      { agencyId },
+      'get'
+    )
+
+    console.log('Get email credits response:', response)
+    return response
+  } catch (error) {
+    console.error('Error fetching email credits:', error)
+    return null
+  }
+}
+
+export const getEmailsMyUsage = async (): Promise<EmailCredits | null> => {
+  try {
+    const agencyId = await getAgencyId()
+
+    const response = await makeApiRequest<EmailCredits>(
+      '/api/my-usage',
       { agencyId },
       'get'
     )
@@ -241,7 +297,7 @@ export const getSenderEmails = async (): Promise<SenderEmail[]> => {
       { agencyId },
       'get'
     )
-    
+
     return response || []
   } catch (error) {
     console.error('Error fetching sender emails:', error)
@@ -249,10 +305,9 @@ export const getSenderEmails = async (): Promise<SenderEmail[]> => {
   }
 }
 
-
 export const topUpEmailCredits = async (
   packageType: string
-): Promise<{ success: boolean; error?: string,url?: string  }> => {
+): Promise<{ success: boolean; error?: string; url?: string }> => {
   try {
     const agencyId = await getAgencyId()
 
@@ -266,18 +321,17 @@ export const topUpEmailCredits = async (
       response || {
         success: false,
         url: '',
-        error: 'Failed to top up credits: No response from server',
+        error: 'Failed to top up credits: No response from server'
       }
     )
   } catch (error) {
     console.error('Error topping up email credits:', error)
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to top up credits',
+      error: error instanceof Error ? error.message : 'Failed to top up credits'
     }
   }
 }
-
 
 export const updateSenderEmail = async (
   id: string,

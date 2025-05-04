@@ -11,7 +11,7 @@ import { v4 as uuid } from 'uuid'
 import {
   // LayoutDashboard,
   AppWindow,
-  ChartPie,
+  // ChartPie,
   Settings,
   // ChartCandlestick,
   // Building2,
@@ -227,8 +227,14 @@ export const landingPreviews: ILandingPreview[] = [
 
 export const industriesOptions = [
   { text: 'Marketing & Advertising', value: 'Marketing & Advertising' },
-  { text: 'Financial Services (Fintech)', value: 'Financial Services (Fintech)' },
-  { text: 'Education & Learning (Edtech)', value: 'Education & Learning (Edtech)' },
+  {
+    text: 'Financial Services (Fintech)',
+    value: 'Financial Services (Fintech)'
+  },
+  {
+    text: 'Education & Learning (Edtech)',
+    value: 'Education & Learning (Edtech)'
+  },
   { text: 'Artificial Intelligence', value: 'Artificial Intelligence' },
   { text: 'E-commerce & Retail', value: 'E-commerce & Retail' },
   { text: 'Logistics & Supply Chain', value: 'Logistics & Supply Chain' },
@@ -237,7 +243,6 @@ export const industriesOptions = [
   { text: 'SaaS / Software', value: 'SaaS / Software' },
   { text: 'Media & Entertainment', value: 'Media & Entertainment' },
   { text: 'Other', value: 'Other' }
-
 ]
 
 export const employeesOptions = [
@@ -252,7 +257,10 @@ export const employeesOptions = [
 ]
 
 export const waltzAIUseOptions = [
-  { text: 'AI-Powered Web & Landing Pages', value: 'AI-Powered Web & Landing Pages' },
+  {
+    text: 'AI-Powered Web & Landing Pages',
+    value: 'AI-Powered Web & Landing Pages'
+  },
   { text: 'AI Image Generation', value: 'AI Image Generation' },
   { text: 'Analytics & AI prediction', value: 'Analytics & AI prediction' },
   { text: 'Email CRM & AI Campaigns', value: 'Email CRM & AI Campaigns' }
@@ -263,7 +271,10 @@ export const roleOptions = [
   { text: 'Product Manager', value: 'Product Manager' },
   { text: 'UI/UX Designer', value: 'UI/UX Designer' },
   { text: 'Software Developer', value: 'Software Developer' },
-  { text: 'Content Creator / Freelancer', value: 'Content Creator / Freelancer' },
+  {
+    text: 'Content Creator / Freelancer',
+    value: 'Content Creator / Freelancer'
+  },
   { text: 'Social Media Manager', value: 'Social Media Manager' },
   { text: 'Business Owner / Founder', value: 'Business Owner / Founder' },
   { text: 'Other', value: 'Other' }
@@ -878,35 +889,54 @@ export const countriesList: Record<string, string> = {
 }
 
 export const selfServiceCards: Card[] = [
+  // {
+  //   title: 'Basic',
+  //   description: 'For startups and organizations',
+  //   monthlyPrice: '$49.99',
+  //   yearlyPrice: '$41.66',
+  //   isHighlighted: false,
+  //   features: [
+  //     'Up to 10 landing page/month',
+  //     'Access to standard templates',
+  //     'Basic AI A/b testing',
+  //     'Email support',
+  //     '24/7 Live Chat Support',
+  //     '1,000 emails per month'
+  //   ]
+  // },
+  // {
+  //   title: 'Pro',
+  //   description: 'For large organizations',
+  //   monthlyPrice: '$99.99',
+  //   yearlyPrice: '$83.33',
+  //   isHighlighted: true,
+  //   features: [
+  //     'Up to 10 landing page/month',
+  //     'Access to standard templates',
+  //     'Basic AI A/b testing',
+  //     'Email support',
+  //     '24/7 Live Chat Support',
+  //     '10,000 emails/month'
+  //   ]
+  // },
   {
-    title: 'Basic',
-    description: 'For startups and organizations',
-    monthlyPrice: '$49.99',
-    yearlyPrice: '$41.66',
-    isHighlighted: false,
-    features: [
-      'Up to 10 landing page/month',
-      'Access to standard templates',
-      'Basic AI A/b testing',
-      'Email support',
-      '24/7 Live Chat Support',
-      '1,000 emails per month'
-    ]
-  },
-  {
-    title: 'Pro',
-    description: 'For large organizations',
-    monthlyPrice: '$99.99',
-    yearlyPrice: '$83.33',
+    title: 'Business Trial',
+    description: 'Automatically renews at $49.99/month after trial',
+    monthlyPrice: '$9.99',
     isHighlighted: true,
+    buttonText: 'Start Today',
     features: [
-      'Up to 10 landing page/month',
+      'Up to 12 landing page/month',
+      '1,000 emails per month',
+      '200 AI images generated',
+      '40 AI image edits',
+      '30 Published Pages',
       'Access to standard templates',
       'Basic AI A/b testing',
       'Email support',
-      '24/7 Live Chat Support',
-      '10,000 emails/month'
-    ]
+      '24/7 Live Chat Support'
+    ],
+    priceNote: 'First 3 months, then $49.99/month'
   },
   {
     title: 'Enterprise',

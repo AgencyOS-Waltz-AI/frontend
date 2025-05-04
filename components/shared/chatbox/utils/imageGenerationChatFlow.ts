@@ -100,6 +100,7 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
 
       newState.isGenerating = false
 
+
       await sendMessage(
         `Do these images fit your project? Use only the ones you need, save all images in the "${state.selectedFolderName}" folder, or generate a new image if you want to explore further.`,
         {
@@ -150,12 +151,22 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
 
       return { newState }
     } catch (error) {
-      console.error('Error generating images:', error)
-      await sendMessage(
-        'I apologize, but I encountered an error generating your images. Please try again.'
-      )
-      return { newState }
+      const err = error as { message?: string };
+      const message = err.message || String(error);
+    
+      if (message.includes('Image generation quota exceeded')) {
+        await sendMessage('I apologize, Your image generation quota exceeded.');
+        return { newState };
+      } else {
+        await sendMessage(
+          'I apologize, but I encountered an error generating your images. Please try again.'
+        );
+      }
+    
+      return { newState };
     }
+    
+    
   },
 
   handleVariantSelection: async () => {
