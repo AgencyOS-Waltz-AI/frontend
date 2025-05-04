@@ -24,31 +24,31 @@ interface GenerateImageResponse {
 }
 
 interface EditSectionPayload {
-  current_html: string;
-  section_html: string;
-  original_prompt: string;
-  section_id: string;
-  edit_request: string;
-  previous_sections: string[];
-  questions: Question[];
+  current_html: string
+  section_html: string
+  original_prompt: string
+  section_id: string
+  edit_request: string
+  previous_sections: string[]
+  questions: Question[]
 }
 
 // Update the interface to include the section_html field
 interface EditSectionResponse {
-  message: string;
-  question?: string | null;
-  choices?: Array<{ id: string, text: string }> | null;
-  enhanced_prompt?: string;
-  section_id?: string;
-  updated_section_html?: string;
-  updated_styles?: string;
-  updated_scripts?: string;
-  complete: boolean;
+  message: string
+  question?: string | null
+  choices?: Array<{ id: string; text: string }> | null
+  enhanced_prompt?: string
+  section_id?: string
+  updated_section_html?: string
+  updated_styles?: string
+  updated_scripts?: string
+  complete: boolean
   section_html?: {
-    html: string;
-    styles: string;
-    scripts: string;
-  };
+    html: string
+    styles: string
+    scripts: string
+  }
 }
 
 export const generateHeroVariants = async (
@@ -169,8 +169,9 @@ export const generateImage = async (payload: GenerateImagePayload) => {
   }
 }
 
-
-export const generateContentForTemplate = async (payload: GenerateContentPayloadForTemplate) => {
+export const generateContentForTemplate = async (
+  payload: GenerateContentPayloadForTemplate
+) => {
   const response = await fetch(`${API_URL}/email-template/generate-content`, {
     method: 'POST',
     headers: {
@@ -186,7 +187,9 @@ export const generateContentForTemplate = async (payload: GenerateContentPayload
   return response.text()
 }
 
-export const analyzeQuestionsForTemplate = async (payload: AnalyzeQuestionsPayload) => {
+export const analyzeQuestionsForTemplate = async (
+  payload: AnalyzeQuestionsPayload
+) => {
   const response = await fetch(`${API_URL}/email-template/analyze`, {
     method: 'POST',
     headers: {
@@ -202,18 +205,20 @@ export const analyzeQuestionsForTemplate = async (payload: AnalyzeQuestionsPaylo
   return response.json()
 }
 
-export const editTemplateSection = async (payload: EditSectionPayload): Promise<EditSectionResponse> => {
+export const editTemplateSection = async (
+  payload: EditSectionPayload
+): Promise<EditSectionResponse> => {
   const response = await fetch(`${API_URL}/email-template/edit-section`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(payload)
-  });
+  })
 
   if (!response.ok) {
-    throw new Error('Failed to process edit request');
+    throw new Error('Failed to process edit request')
   }
 
-  return response.json();
-};
+  return response.json()
+}

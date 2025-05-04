@@ -1,6 +1,5 @@
 import clientApi from '@/utils/clientAxios'
 import { Question } from '../types'
-import api from '@/lib/matomo-axios'
 
 const API_URL = process.env.NEXT_PUBLIC_MATOMO_API_URL
 
@@ -59,83 +58,107 @@ interface GenerateContentPayload {
 }
 
 export const generateContent = async (
-  payload: GenerateContentPayload, 
-  { 
-    onProgress, 
-    onComplete 
-  }: { 
-    onProgress?: (progress: number, sectionHtml: string, sectionIndex: number) => void, 
-    onComplete?: () => void 
+  payload: GenerateContentPayload,
+  {
+    onProgress,
+    onComplete,
+    includeAuth = true
+  }: {
+    onProgress?: (
+      progress: number,
+      sectionHtml: string,
+      sectionIndex: number
+    ) => void
+    onComplete?: () => void
+    includeAuth?: boolean
   } = {}
 ) => {
   try {
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json'
+    }
+
+    if (includeAuth) {
+      try {
+        const { createClient } = await import('@/utils/supabase/client')
+        const supabase = createClient()
+        const {
+          data: { session }
+        } = await supabase.auth.getSession()
+
+        if (session?.access_token) {
+          headers.Authorization = `Bearer ${session.access_token}`
+        }
+      } catch (error) {
+        console.error('Error setting auth token:', error)
+      }
+    }
+
     const response = await fetch(`${API_URL}/ui-builder/generate-content`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
+      headers,
       body: JSON.stringify(payload)
-    });
+    })
 
     if (!response.ok) {
-      throw new Error('Failed to generate content');
+      throw new Error('Failed to generate content')
     }
 
     if (!response.body) {
-      throw new Error('ReadableStream not supported in this browser.');
+      throw new Error('ReadableStream not supported in this browser.')
     }
 
-    let fullHtml = '';
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
+    let fullHtml = ''
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
 
-    let done = false;
-    
+    let done = false
+
     while (!done) {
-      const { value, done: doneReading } = await reader.read();
-      done = doneReading;
-      
+      const { value, done: doneReading } = await reader.read()
+      done = doneReading
+
       if (done) {
-        onComplete?.();
-        break;
+        onComplete?.()
+        break
       }
-      
-      const chunk = decoder.decode(value, { stream: true });
-      
+
+      const chunk = decoder.decode(value, { stream: true })
+
       const messages = chunk
         .split('\n\n')
-        .filter(msg => msg.trim().startsWith('data:'));
-        
+        .filter(msg => msg.trim().startsWith('data:'))
+
       for (const message of messages) {
         try {
-          const jsonStr = message.replace('data:', '').trim();
-          const data = JSON.parse(jsonStr);
-          
+          const jsonStr = message.replace('data:', '').trim()
+          const data = JSON.parse(jsonStr)
+
           if (data.type === 'init') {
             console.log('Data type init')
           } else if (data.type === 'section') {
-            const { html, section_index, progress } = data;
-            fullHtml += html || '';
-            
+            const { html, section_index, progress } = data
+            fullHtml += html || ''
+
             if (onProgress && progress) {
-              onProgress(progress.percentage, html, section_index);
+              onProgress(progress.percentage, html, section_index)
             }
           } else if (data.type === 'complete') {
             if (onProgress && data.progress) {
-              onProgress(data.progress.percentage, '', 0);
+              onProgress(data.progress.percentage, '', 0)
             }
-            onComplete?.();
+            onComplete?.()
           }
         } catch (e) {
-          console.error('Error parsing SSE message:', e);
+          console.error('Error parsing SSE message:', e)
         }
       }
     }
-    
-    return fullHtml;
+
+    return fullHtml
   } catch (error) {
-    console.error('Error generating content:', error);
-    throw error;
+    console.error('Error generating content:', error)
+    throw error
   }
 }
 
