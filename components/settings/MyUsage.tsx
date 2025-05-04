@@ -220,7 +220,7 @@ const MyUsage: React.FC = () => {
           <UsageCard title='Quota remaining' total={quotas?.email?.remaining} />
           <UsageCard
             title='Subdomain emails used'
-            total={quotas?.email?.used}
+            total={quotas?.senderEmails?.used}
           />
         </div>
         <div className='flex justify-end'>

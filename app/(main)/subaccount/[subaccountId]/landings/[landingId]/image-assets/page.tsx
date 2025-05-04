@@ -99,9 +99,6 @@ const Images = () => {
   const { settingsState } = useSettings()
   const { fetchUserUsage } = useSettingsActions()
   const { data: usageData } = settingsState.userUsage
- 
-
- 
 
   // console.log(
   //   'iamege data is as ',
@@ -178,12 +175,14 @@ const Images = () => {
     }
     getUser()
   }, [])
+
   const imageGenerationQuota = usageData?.quotas?.imageGeneration
   const imageEditingQuota = usageData?.quotas?.imageEditing
   const isImageGenerationLimitReached =
     imageGenerationQuota && imageGenerationQuota.remaining <= 0
   const isImageEditingLimitReached =
     imageEditingQuota && imageEditingQuota.remaining <= 0
+
   useEffect(() => {
     if (!isAssetsLoading) {
       fetchUserUsage()
@@ -291,7 +290,7 @@ const Images = () => {
     <div className='container mx-auto flex flex-col gap-[24px] px-6 py-8'>
       {/* Only render Chatbot when data is loaded */}
 
-      {isDataLoaded && selectedFolderName && (
+      {isDataLoaded && selectedFolderName && !isImageGenerationLimitReached && (
         <Chatbot
           config={{
             title: 'Walter',
@@ -346,7 +345,7 @@ const Images = () => {
               }`}
             >
               <Sparkles size={16} />
-              Generate Image 
+              Generate Image
             </button>
           </div>
 
@@ -438,17 +437,17 @@ const Images = () => {
                   : 'bg-gray-100'
               }`}
             >
-              <div className='mx-2 group relative mx-2'>
+              <div className='group relative mx-2'>
                 {imageGenerationQuota?.used}/{imageGenerationQuota?.total}{' '}
                 Images Generated
                 {isImageGenerationLimitReached && (
-                  <div className='absolute bottom-full left-1/10 mb-4 w-max -translate-x-1/2 rounded bg-gray-800 px-2 py-1 text-sm text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100'>
+                  <div className='left-1/10 absolute bottom-full mb-4 w-max -translate-x-1/2 rounded bg-gray-800 px-2 py-1 text-sm text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100'>
                     You&apos;ve used all {imageEditingQuota?.total} image edits
                     this month. Wait for next billing cycle.
                   </div>
                 )}
               </div>
-              
+
               {!isImageGenerationLimitReached && (
                 <div className='group relative inline-block'>
                   <svg
