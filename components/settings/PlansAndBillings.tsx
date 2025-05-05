@@ -272,7 +272,7 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
                 <p className='text-neutral-500'>Subdomains:</p>
                 <p className='text-neutral-900'>0/2</p>
               </div>
-              <div className='flex items-center justify-between py-2 text-sm font-medium'>
+              {/* <div className='flex items-center justify-between py-2 text-sm font-medium'>
                 <p className='text-neutral-500'>Visitors per month:</p>
                 <div className='flex items-center gap-2'>
                   <div className='relative h-2 w-[150px] rounded-full bg-gray-200'>
@@ -283,7 +283,7 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
                   </div>
                   <p className='text-neutral-900'>11275/35000</p>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
