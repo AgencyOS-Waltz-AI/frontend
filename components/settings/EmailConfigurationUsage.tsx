@@ -109,7 +109,7 @@ const EmailConfigurationUsage: React.FC<EmailConfigurationUsageProps> = () => {
 
             <div className='mt-8 flex justify-end'>
               <button
-                className='rounded-full bg-[#4F7DF3] px-8 py-3 text-base font-medium text-white transition-colors hover:bg-blue-600'
+                className='rounded-full border border-[#EDEDED] px-8 py-3 bg-white text-base font-medium text-[#646363] transition-colors hover:bg-[#4F7DF3] hover:text-white'
                 onClick={handleNeedMore}
               >
                 Get More Emails
