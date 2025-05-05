@@ -160,7 +160,7 @@ export default function UsersPage({
       )
     },
     {
-      accessorKey: 'tags',
+      accessorKey: 'name',
       enableSorting: true,
       header: 'Tags',
       cell: ({ row }: { row: Row<Lead> }) => (

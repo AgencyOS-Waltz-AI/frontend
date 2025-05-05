@@ -37,7 +37,7 @@ interface TbodyProps<T extends BaseRecord> {
   handleSelectAll?: (checked: boolean) => void
   handleKeywordSelect?: (keyword: string) => void
   handleEmailToggle?: (email: string) => void
-  loading?: boolean,
+  loading?: boolean
   showDateTimePickerActionBtn?: boolean
 }
 
@@ -151,7 +151,7 @@ export const Tbody = <T extends BaseRecord>({
                     header.id === 'lastName' ||
                     header.id === 'lpSource' ||
                     header.id === 'phoneNumber' ||
-                    header.id === 'tags') &&
+                    header.id === 'name') &&
                   isPopoverOpen
                     ? 'h-12 bg-blue-100 px-4 py-2 text-sm font-normal'
                     : 'h-12 px-4 py-2 text-sm font-normal'
@@ -173,7 +173,7 @@ export const Tbody = <T extends BaseRecord>({
                       header.column.id === 'lastName' ||
                       header.column.id === 'lpSource' ||
                       header.column.id === 'phoneNumber' ||
-                      header.column.id === 'tags') && (
+                      header.column.id === 'name') && (
                       <Popover
                         // open={isPopoverOpen}
                         // onOpenChange={setIsPopoverOpen}
@@ -227,7 +227,7 @@ export const Tbody = <T extends BaseRecord>({
                                         ''
                                       return lpSource.includes(term)
                                     }
-                                    if (columnId === 'tags') {
+                                    if (columnId === 'name') {
                                       return row?.tagAndLeads?.some(
                                         // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                         (tag: any) =>
@@ -334,7 +334,7 @@ export const Tbody = <T extends BaseRecord>({
                                     <span className='text-sm'>
                                       {header.column.id === 'lpSource' ? (
                                         item?.tagAndLeads?.[0]?.lpSource || '-'
-                                      ) : header.column.id === 'tags' ? (
+                                      ) : header.column.id === 'name' ? (
                                         item?.tagAndLeads?.map(
                                           // eslint-disable-next-line @typescript-eslint/no-explicit-any
                                           (tag: any, idx: number) => (
@@ -390,7 +390,11 @@ export const Tbody = <T extends BaseRecord>({
                             }}
                             className='absolute top-5 z-[100] -translate-x-[80%] transform'
                           >
-                            <CalendarWithTime showDateTimePickerActionBtn={showDateTimePickerActionBtn} />
+                            <CalendarWithTime
+                              showDateTimePickerActionBtn={
+                                showDateTimePickerActionBtn
+                              }
+                            />
                           </div>
                         )}
                       </div>
