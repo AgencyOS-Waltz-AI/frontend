@@ -872,3 +872,95 @@ export const getTemplateVariables = async () => {
     throw error
   }
 }
+
+export const getSubdomainSuggestions = async (agencyId: string) => {
+  try {
+    return await makeApiRequest('/provisioning/domains/suggestions', { agency_id: agencyId }, 'post')
+  } catch (error) {
+    console.error('Error fetching subdomain suggestions:', error)
+    throw error
+  }
+}
+
+interface DomainOperationResponse {
+  success: boolean
+  taskId?: string
+  error?: string
+  status?: string
+}
+
+export const deleteDomain = async (data: {
+  agency_id: string
+  agency_user_id: string
+}): Promise<DomainOperationResponse> => {
+  try {
+    const response = await makeApiRequest('/provisioning/domains', data, 'delete')
+    if (!response) {
+      return {
+        success: false,
+        error: 'Failed to initiate domain deletion'
+      }
+    }
+    return {
+      success: true,
+      taskId: response.task_id,
+      status: response.status
+    }
+  } catch (error) {
+    console.error('Error deleting domain:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to delete domain'
+    }
+  }
+}
+
+export const updateDomain = async (data: {
+  agency_id: string
+  agency_user_id: string
+  new_subdomain: string
+}): Promise<DomainOperationResponse> => {
+  try {
+    const response = await makeApiRequest('/provisioning/domains', data, 'put')
+    if (!response) {
+      return {
+        success: false,
+        error: 'Failed to initiate domain update'
+      }
+    }
+    return {
+      success: true,
+      taskId: response.task_id,
+      status: response.status
+    }
+  } catch (error) {
+    console.error('Error updating domain:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to update domain'
+    }
+  }
+}
+
+export const getDomainOperationStatus = async (taskId: string): Promise<DomainOperationResponse> => {
+  try {
+    const response = await makeApiRequest(`/provisioning/domains/${taskId}/status`, {}, 'get')
+    if (!response) {
+      return {
+        success: false,
+        error: 'Failed to get domain operation status'
+      }
+    }
+    return {
+      success: true,
+      status: response.status,
+      error: response.error
+    }
+  } catch (error) {
+    console.error('Error getting domain operation status:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to get domain operation status'
+    }
+  }
+}
