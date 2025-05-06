@@ -1,7 +1,11 @@
 'use client'
 
 import React, { use, useEffect, useState } from 'react'
-import { getEmailCredits, EmailCredits, topUpEmailCredits } from '@/lib/email-services'
+import {
+  getEmailCredits,
+  EmailCredits,
+  topUpEmailCredits
+} from '@/lib/email-services'
 import { useToast } from '@/hooks/use-toast'
 import Modal from '@/components/shared/Modal'
 import ModalPaymentMethod from './modals/ModalPaymentMethod'
@@ -20,17 +24,15 @@ const EmailConfigurationUsage: React.FC<EmailConfigurationUsageProps> = () => {
   const router = useRouter()
 
   // useEffect(() => {
-    const getTopupDetails = async (plan: string) => {
-      try {
-        const response = await topUpEmailCredits(plan)
+  const getTopupDetails = async (plan: string) => {
+    try {
+      const response = await topUpEmailCredits(plan)
 
-        router.push(response?.url as string);
-
-      } catch (error) {
-        console.log(error);
-
-      }
+      router.push(response?.url as string)
+    } catch (error) {
+      console.log(error)
     }
+  }
   useEffect(() => {
     const fetchEmailCredits = async () => {
       setLoading(true)
@@ -87,9 +89,7 @@ const EmailConfigurationUsage: React.FC<EmailConfigurationUsageProps> = () => {
 
               <div className='flex items-center justify-between border-b border-gray-100 pb-4'>
                 <div className='text-base text-gray-400'>Monthly Quota</div>
-                <div className='font-medium'>
-                  {emailCredits?.emailQuota}
-                </div>
+                <div className='font-medium'>{emailCredits?.emailQuota}</div>
               </div>
 
               <div className='flex items-center justify-between border-b border-gray-100 pb-4'>
@@ -100,7 +100,9 @@ const EmailConfigurationUsage: React.FC<EmailConfigurationUsageProps> = () => {
               </div>
 
               <div className='flex items-center justify-between pb-2'>
-                <div className='text-base text-gray-400'>Subdomain emails used</div>
+                <div className='text-base text-gray-400'>
+                  Subdomain emails used
+                </div>
                 <div className='font-medium'>
                   {emailCredits?.senderUsed}/{emailCredits?.senderQuota}
                 </div>
@@ -109,7 +111,7 @@ const EmailConfigurationUsage: React.FC<EmailConfigurationUsageProps> = () => {
 
             <div className='mt-8 flex justify-end'>
               <button
-                className='rounded-full border border-[#EDEDED] px-8 py-3 bg-white text-base font-medium text-[#646363] transition-colors hover:bg-[#4F7DF3] hover:text-white'
+                className='rounded-full border border-[#EDEDED] bg-white px-8 py-3 text-base font-medium text-[#646363] transition-colors hover:bg-[#4F7DF3] hover:text-white'
                 onClick={handleNeedMore}
               >
                 Get More Emails
@@ -125,7 +127,10 @@ const EmailConfigurationUsage: React.FC<EmailConfigurationUsageProps> = () => {
 
       {/* Coming Soon Modal */}
       {showComingSoonModal && (
-        <ModalRequestForEmailCredits onClose={() => setShowComingSoonModal(false)} getTopupDetails={getTopupDetails}/>
+        <ModalRequestForEmailCredits
+          onClose={() => setShowComingSoonModal(false)}
+          getTopupDetails={getTopupDetails}
+        />
         // <Modal
         //   title='Coming Soon'
         //   onClose={() => setShowComingSoonModal(false)}

@@ -692,9 +692,7 @@ const ImageEditor = () => {
       canvas.renderAll()
     }
   }
-  const [loading, setLoading] = useState(true)
-  const [emailCredits, setEmailCredits] = useState<EmailCredits1 | null>(null)
-  const [showComingSoonModal, setShowComingSoonModal] = useState(false)
+
   const { settingsState } = useSettings()
   const { fetchUserUsage } = useSettingsActions()
   const { data: usageData } = settingsState.userUsage
@@ -703,8 +701,6 @@ const ImageEditor = () => {
     fetchUserUsage()
   }, [])
 
-  console.log('usage data is as ', settingsState.userUsage)
-
   const imageGenerationQuota = usageData?.quotas?.imageGeneration
   const imageEditingQuota = usageData?.quotas?.imageEditing
   const isImageGenerationLimitReached =
@@ -712,46 +708,9 @@ const ImageEditor = () => {
   const isImageEditingLimitReached =
     imageEditingQuota && imageEditingQuota.remaining <= 0
 
-  console.log(
-    'image data is as ',
-
-    usageData,
-    imageEditingQuota,
-    imageGenerationQuota,
-    isImageEditingLimitReached,
-    isImageGenerationLimitReached
-  )
-
   useEffect(() => {
-    // const fetchEmailCredits = async () => {
-    //   setLoading(true)
-    //   try {
-    //     const credits = await getEmailsMyUsage()
-    //     if (credits) {
-    //       setEmailCredits(credits as unknown as EmailCredits1)
-    //     } else {
-    //       toast({
-    //         title: 'Error',
-    //         description: 'Failed to load email usage data',
-    //         variant: 'destructive'
-    //       })
-    //     }
-    //   } catch (error) {
-    //     console.error('Error fetching email credits:', error)
-    //     toast({
-    //       title: 'Error',
-    //       description: 'Failed to load email usage data',
-    //       variant: 'destructive'
-    //     })
-    //   } finally {
-    //     setLoading(false)
-    //   }
-    // }
     fetchUserUsage()
-
-    // fetchEmailCredits()
   }, [toast, isGenerating])
-
 
   useEffect(() => {
     if (!canvas) return
@@ -1589,7 +1548,6 @@ const ImageEditor = () => {
     try {
       const folderName = searchParams.get('folderName')
       const agencyUserId = searchParams.get('agencyUserId')
-    
 
       if (!folderName || !agencyUserId) {
         toast({
