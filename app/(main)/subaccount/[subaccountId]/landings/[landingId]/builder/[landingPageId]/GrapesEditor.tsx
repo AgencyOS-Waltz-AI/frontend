@@ -72,6 +72,7 @@ import { createClient } from '@/utils/supabase/client'
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import StyleBgPlugin from './_components/StyleBgPlugin'
 import HeadingPlugin from './_components/HeaderPlugin'
+import PricingTextPlugin from './_components/PricingTextPlugin'
 
 declare global {
   interface Window {
@@ -1606,6 +1607,9 @@ export default function GrapesEditor({
         //   custom: true
         // }
       })
+
+      // Fix pricing blocks p to be editable
+      PricingTextPlugin(editorRef.current);
 
       editorRef.current?.on('load', () => {
         // Add null check for editorRef.current
