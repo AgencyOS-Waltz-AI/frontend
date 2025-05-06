@@ -49,6 +49,11 @@ interface EmailCredits {
   plan: string
 }
 
+interface HtmlState {
+  isLoading: boolean
+  error: string | null
+}
+
 export function AddCompaignPage({
   onSubmit,
   edit,
@@ -57,16 +62,8 @@ export function AddCompaignPage({
   // handleRequestMoreEmails
   // handleRequestMoreEmails?: (data: EmailCampaignData) => Promise<void>
 }: AddCompaignFormDataProps) {
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    // reset,
-    trigger,
-    formState: { errors },
-    watch
-  } = useForm<EmailCampaignData>({
-    defaultValues: {
+  const defaultValues = useMemo(
+    (): EmailCampaignData => ({
       send_to_emails:
         templateDetail?.targetAudience?.emails ||
         (getLocalStorage('selectedEmails') !== null
@@ -88,21 +85,36 @@ export function AddCompaignPage({
       numberOfEmailsOpened: templateDetail?.numberOfEmailsOpened || 0,
       numberOfLeadsCame: templateDetail?.numberOfLeadsCame || 0,
       numberOfEmailsWhenSending: templateDetail?.numberOfEmailsWhenSending || 0,
-      campaignType: 'Email',
-      targetAudience: templateDetail?.targetAudience || {
-        emails: [],
-        exclude_tags: [],
-        exclude_emails: [],
-        tags: []
+      campaignType: 'Email' as const, // Fix for the campaignType error
+      targetAudience: {
+        emails: templateDetail?.targetAudience?.emails || [],
+        exclude_tags: templateDetail?.targetAudience?.exclude_tags || [],
+        exclude_emails: templateDetail?.targetAudience?.exclude_emails || [],
+        tags: templateDetail?.targetAudience?.tags || []
       },
       sentAt: templateDetail?.sentAt || '',
       emailCampaignTagId: templateDetail?.emailCampaignTagId || '',
       startDate: templateDetail?.startDate || '',
       agencyUserId: templateDetail?.agencyUserId || '',
       template_id: templateDetail?.template_id || '',
-      trackClick: templateDetail?.trackClick,
-      trackOpen: templateDetail?.trackOpen
-    },
+      trackClick: templateDetail?.trackClick || false,
+      trackOpen: templateDetail?.trackOpen || false,
+      variables: {},
+      contentHtml: templateDetail?.contentHtml || null,
+      content: templateDetail?.content || null
+    }),
+    [templateDetail]
+  )
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    // reset,
+    trigger,
+    formState: { errors },
+    watch
+  } = useForm<EmailCampaignData>({
+    defaultValues,
     mode: 'onChange'
   })
   const selectedTime = String(watch('scheduled'))
@@ -110,6 +122,10 @@ export function AddCompaignPage({
   const [senderEmails, setSenderEmails] = useState<string[]>([])
   const [selectedSenderEmail, setSelectedSenderEmail] = useState<string>('')
   const [showModal, setShowModal] = useState(false)
+  const [htmlState, setHtmlState] = useState<HtmlState>({
+    isLoading: true,
+    error: null
+  })
 
   useEffect(() => {
     const fetchSenderEmails = async () => {
@@ -129,9 +145,7 @@ export function AddCompaignPage({
     fetchSenderEmails()
   }, [templateDetail, setValue])
 
-  useEffect(() => {
-    // console.log('Scheduled value:', watch('scheduled'))
-  }, [watch('scheduled')])
+  useEffect(() => {}, [watch('scheduled')])
 
   const [sendToEmails, setSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.emails ||
@@ -158,20 +172,34 @@ export function AddCompaignPage({
   })
   const [editName, setEditName] = useState(false)
   const { crmState, crmDispatch } = useCRM()
-  console.log(templateDetail)
-  const __html = useMemo(
-    () =>
-      (templateDetail?.contentHtml?.html &&
-        templateDetail?.contentHtml?.html) ||
-      (templateDetail?.content?.css &&
-        templateDetail?.content?.html &&
-        exportEmailHtml(
-          JSON.parse(templateDetail?.content?.html),
-          JSON.parse(templateDetail?.content?.css)
-        )) ||
-      '',
-    [templateDetail]
-  )
+  // Keep useMemo for HTML processing/caching
+  const __html = useMemo(() => {
+    try {
+      return (
+        (templateDetail?.contentHtml?.html &&
+          templateDetail?.contentHtml?.html) ||
+        (templateDetail?.content?.css &&
+          templateDetail?.content?.html &&
+          exportEmailHtml(
+            JSON.parse(templateDetail?.content?.html),
+            JSON.parse(templateDetail?.content?.css)
+          )) ||
+        ''
+      )
+    } catch (error) {
+      console.error('Error processing HTML:', error)
+      return ''
+    }
+  }, [templateDetail])
+
+  // Handle loading state separately
+  useEffect(() => {
+    setHtmlState(prev => ({
+      ...prev,
+      isLoading: !__html,
+      error: __html ? null : 'Failed to process email template'
+    }))
+  }, [__html])
 
   const router = useRouter()
   const isValidEmail = (email: string): boolean => {
@@ -267,13 +295,11 @@ export function AddCompaignPage({
   const getTopupDetails = async (plan: string) => {
     try {
       const response = await topUpEmailCredits(plan)
-      console.log(response, 'response')
 
       router.push(response?.url as string)
     } catch (error) {
       console.log(error)
     }
-    // getTopupDetails()
   }
 
   const handleFormSubmit = async (data: EmailCampaignData) => {
@@ -815,11 +841,35 @@ export function AddCompaignPage({
           </div>
         </form>
         <div className='pointer-events-none max-h-[600px] min-h-[500px] w-full select-none'>
-          <div
-            dangerouslySetInnerHTML={{
-              __html
-            }}
-          />
+          {htmlState.isLoading ? (
+            <div className='h-full w-full animate-pulse space-y-4 rounded-lg bg-gray-50 p-4'>
+              {/* Header skeleton */}
+              <div className='h-8 w-3/4 rounded bg-gray-200'></div>
+
+              {/* Content skeleton */}
+              <div className='space-y-3'>
+                <div className='h-4 w-full rounded bg-gray-200'></div>
+                <div className='h-4 w-5/6 rounded bg-gray-200'></div>
+                <div className='h-4 w-4/6 rounded bg-gray-200'></div>
+              </div>
+
+              {/* Image placeholder skeleton */}
+              <div className='h-40 w-full rounded bg-gray-200'></div>
+
+              {/* More text skeleton */}
+              <div className='space-y-3'>
+                <div className='h-4 w-full rounded bg-gray-200'></div>
+                <div className='h-4 w-5/6 rounded bg-gray-200'></div>
+                <div className='h-4 w-4/6 rounded bg-gray-200'></div>
+              </div>
+            </div>
+          ) : (
+            <div
+              dangerouslySetInnerHTML={{
+                __html
+              }}
+            />
+          )}
         </div>
       </div>
       {showModal && (
