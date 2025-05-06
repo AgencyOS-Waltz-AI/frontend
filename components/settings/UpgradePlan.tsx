@@ -8,11 +8,26 @@ import { useMemo, useState } from 'react'
 import ModalContactUs from './modals/ModalContactUs'
 import { Plan } from '@/context/settings-context/types'
 import { useSettingsActions } from '@/context/settings-context/actions'
+import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
+import { getOneItem } from '@/lib/dexie'
+import { subscribeToPlan } from '@/lib/services'
+import { selfServiceCards } from '@/utils/constants'
 
 interface IUpgradePlanProps {
   handleOpenUpdatePlanPage: (selectedPlan: Plan) => void
 }
 
+interface PricingCard {
+  title: string
+  description: string
+  monthlyPrice?: string
+  yearlyPrice?: string
+  features: string[]
+  isHighlighted?: boolean
+  buttonText?: string
+  isEnterprise?: boolean
+  priceNote?: string
+}
 // const featureLabels: { [key: string]: string } = {
 //   crmLeads: 'CRM Leads',
 //   abTesting: 'A/B Testing',
@@ -26,14 +41,86 @@ interface IUpgradePlanProps {
 
 const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
   const { settingsState } = useSettings()
+  const [isYearly, setIsYearly] = useState(false)
+
   const { plans, isMonthlyPayment, userPlan, userUsage } = settingsState
   const { selectAnnualPayment, selectMonthlyPayment } = useSettingsActions()
   const [isLoading, setIsLoading] = useState(false)
+
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
+  const [error, setError] = useState<{ [key: string]: string }>({})
+  const [showContactModal, setShowContactModal] = useState(false)
+  const currentCards = selfServiceCards
 
   const [isContactUsFormVisible, setContactUsFormVisible] =
     useState<boolean>(false)
   const [selectedCustomPlanName, setSelectedCustomPlanName] =
     useState<string>('')
+
+  const agencyId = userUsage?.data?.agencyId
+
+  if (!agencyId) {
+    throw new Error('Agency ID is missing')
+  }
+  const [selectedPlan, setSelectedPlan] = useState<string>('')
+
+  const handleButtonClick = async (card: PricingCard) => {
+    if (card.isEnterprise) {
+      setSelectedPlan(card.title)
+      setShowContactModal(true)
+      return
+    }
+
+    try {
+      setError({})
+      setIsLoading(true)
+      setLoadingPlan(card.title)
+
+      const currentUser = await getCurrentUser()
+      if (!currentUser?.success || !currentUser?.data?.userId) {
+        throw new Error('Failed to get user details')
+      }
+
+      const savedData = await getOneItem('auth_data')
+      const isComingFromGrapes = savedData?.data?.isComingFromGrapes
+
+      if (card.title === 'Business Trial') {
+        const response = await subscribeToPlan(
+          'promo',
+          currentUser.data.userId,
+          agencyId,
+          isComingFromGrapes ? true : false
+        )
+        if (response?.url) {
+          window.location.href = response.url
+        } else {
+          throw new Error('Failed to get subscription URL')
+        }
+      } else {
+        const planName = `${card.title.toLowerCase() === 'basic' ? 'starter' : card.title.toLowerCase()}_${isYearly ? 'yearly' : 'monthly'}`
+
+        const response = await subscribeToPlan(
+          planName,
+          currentUser.data.userId,
+          agencyId,
+          isComingFromGrapes ? true : false
+        )
+        if (response?.url) {
+          window.location.href = response.url
+        } else {
+          throw new Error('Failed to get subscription URL')
+        }
+      }
+    } catch (error) {
+      setError({
+        [card.title]:
+          error instanceof Error ? error.message : 'Failed to subscribe'
+      })
+    } finally {
+      setIsLoading(false)
+      setLoadingPlan(null)
+    }
+  }
 
   // const selfPlans = useMemo(() => {
   //   return plans.data
@@ -182,7 +269,8 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
 
           <button
             onClick={async () => {
-              window.location.href = `/agency/${userUsage?.data?.agencyId}/pricing`
+              handleButtonClick(currentCards[0])
+              // window.location.href = `/agency/${userUsage?.data?.agencyId}/pricing`
             }}
             className='mb-8 w-full rounded-full bg-[#4074FF] py-3 font-medium text-white transition-colors duration-200 hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:opacity-50 disabled:hover:bg-[#4074FF]'
             disabled={
