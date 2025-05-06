@@ -73,6 +73,7 @@ import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import StyleBgPlugin from './_components/StyleBgPlugin'
 import HeadingPlugin from './_components/HeaderPlugin'
 import PricingTextPlugin from './_components/PricingTextPlugin'
+import ListItemPlugin from './_components/ListItemPlugin'
 
 declare global {
   interface Window {
@@ -1516,7 +1517,8 @@ export default function GrapesEditor({
             }),
           editor => customImagePlugin(editor, agencyIdRef.current ?? undefined),
           editor => new StripeButtonPlugin(editor),
-          StyleBgPlugin // Add the StyleBgPlugin to enable background editing
+          StyleBgPlugin, // Add the StyleBgPlugin to enable background editing
+          ListItemPlugin // Initialize the list item plugin
         ],
 
         pluginsOpts: {
@@ -7021,31 +7023,6 @@ export default function GrapesEditor({
               class: 'template-img-noremove'
             },
             name: 'Image' // This sets the label to "Image"
-          }
-        }
-      })
-
-      editor.DomComponents.addType('list-item', {
-        extend: 'default',
-        isComponent: el => el.classList?.contains('list-item'),
-        model: {
-          defaults: {
-            styles: `
-              .list-item {
-                margin-left: 20px;
-                position: relative;
-                list-style: none;
-              }
-              .list-item::before {
-                content: '•';
-                color: #000;
-                font-size: 20px;
-                position: absolute;
-                left: -20px;
-                top: 50%;
-                transform: translateY(-50%);
-              }
-            `
           }
         }
       })
