@@ -14,13 +14,13 @@ interface IModalProps {
 }
 
 export default function ModalGetCampaignName({
-  onClose,
+  onClose
   // handleSubmit
 }: IModalProps) {
   const [value, setValue] = useState<string>('')
   const navigate = useRouter()
-    const { crmDispatch } = useCRM()
-  
+  const { crmDispatch } = useCRM()
+
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const startSubmitting = () => setIsSubmitting(true)
@@ -30,7 +30,16 @@ export default function ModalGetCampaignName({
   const handleSubmitAction = async () => {
     startSubmitting()
     // await handleSubmit(value)
-    crmDispatch({ type: 'SET_IS_TEMPLATE_NAME', payload: value }) 
+    crmDispatch({ type: 'SET_IS_TEMPLATE_NAME', payload: value })
+    crmDispatch({ type: 'SET_BUILDER_LOADING', payload: true })
+    const globalLoader = document.createElement('div')
+    globalLoader.id = 'global-navigation-loader'
+    globalLoader.className =
+      'fixed inset-0 z-[9999] flex h-screen w-full items-center justify-center bg-white bg-opacity-80'
+    globalLoader.innerHTML = `
+      <div class="h-32 w-32 animate-spin rounded-full border-b-2 border-t-2 border-blue-500"></div>
+    `
+    document.body.appendChild(globalLoader)
     endSubmitting()
     navigate.push('/crm/builder')
     onClose()
@@ -56,11 +65,7 @@ export default function ModalGetCampaignName({
           onClick={handleSubmitAction}
           disabled={isSubmitting || value.trim().length <= 0}
         >
-          {isSubmitting ? (
-            <Loader className='animate-spin' />
-          ) : (
-            'Create'
-          )}
+          {isSubmitting ? <Loader className='animate-spin' /> : 'Create'}
         </Button>
       </div>
     </Modal>
