@@ -66,7 +66,7 @@ export default function CRMPage() {
         userEmail: formData.email || '',
         lpSource: 'manual-lead',
         tags:
-          formData?.tags?.map((tag: {id: string, name: string}) => ({
+          formData?.tags?.map((tag: { id: string; name: string }) => ({
             emailCampaignTagId: tag?.id,
             tagName: tag?.name
           })) || []
@@ -160,6 +160,7 @@ export default function CRMPage() {
   }
 
   const onUploadHandle = async (file: File) => {
+    console.log('file receieved is as ', file)
     if (!file) return
     try {
       setSelectedFile(prev => ({
@@ -169,10 +170,12 @@ export default function CRMPage() {
       const formData = new FormData()
       formData.append('file', file)
       const response = await createLeadFormBulk(formData)
+
       setSelectedFile(prev => ({
         ...prev,
         isUploading: false
       }))
+
       if (response.message.includes('submissions successfully')) {
         crmDispatch({
           type: 'SET_IMPORT_DATA_MODAL',
@@ -186,18 +189,35 @@ export default function CRMPage() {
         })
         fetchLeads()
         onGetStats()
+      } else if (response.errors) {
+        console.log('response.errors is as ', response.errors.error)
+        crmDispatch({
+          type: 'SET_IMPORT_DATA_MODAL',
+          payload: false
+        })
+        toast({
+          title: 'Error',
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          description: response.errors.map((err: any) => err.error).join(', '),
+          duration: 3000,
+          className: 'border-red-500 text-white bg-red-500 z-[1000]'
+        })
       }
     } catch (error) {
       setSelectedFile(prev => ({
         ...prev,
         isUploading: false
       }))
-      toast({
-        title: 'Error',
-        description: 'Something went wrong!',
-        duration: 3000,
-        className: 'border-red-500'
+      crmDispatch({
+        type: 'SET_IMPORT_DATA_MODAL',
+        payload: false
       })
+      // toast({
+      //   title: 'Error',
+      //   description: 'Something went wrong!',
+      //   duration: 3000,
+      //   className: 'border-red-500'
+      // })
       console.error('error while bulk upload:', error)
     }
   }
@@ -340,7 +360,7 @@ export default function CRMPage() {
           handleSubmit={handleCompaignType}
         />
       } */}
-      
+
       {crmState.isCompaignCreateModal && (
         <ModalCreateEmailCampaign
           onClose={() =>

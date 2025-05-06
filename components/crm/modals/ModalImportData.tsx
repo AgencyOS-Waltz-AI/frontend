@@ -9,7 +9,7 @@ interface ModalImportDataProps {
   onClose: () => void
   isUploading: boolean
   title: string
-  onReceiveFile: (file: File) => void;
+  onReceiveFile: (file: File) => void
 }
 
 const ModalImportData: React.FC<ModalImportDataProps> = ({
@@ -57,7 +57,6 @@ const ModalImportData: React.FC<ModalImportDataProps> = ({
           </div>
         </>
       )}
-
     </Modal>
   )
 }
