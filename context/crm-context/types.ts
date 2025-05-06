@@ -16,12 +16,12 @@ export interface AddFieldFormData {
 }
 
 export enum TemplateBuildType {
-  SCRATCH = "SCRATCH",
-  AI_COPILOT = "AI_COPILOT",
-  PRE_BUILT = "PRE_BUILT"
+  SCRATCH = 'SCRATCH',
+  AI_COPILOT = 'AI_COPILOT',
+  PRE_BUILT = 'PRE_BUILT'
 }
 
-export type TemplateType = `${TemplateBuildType}`;
+export type TemplateType = `${TemplateBuildType}`
 export interface DatePickerState {
   dateRange: {
     startDate: Date
@@ -76,6 +76,7 @@ export interface CRMState {
   exportInProgress: boolean
   exportSuccess: boolean
   exportError: string | null
+  isLoadingBuilder: boolean
 }
 
 export interface KeywordFilter {
@@ -107,7 +108,7 @@ export type CRMAction =
   | { type: 'SET_SUCCESS_COMPAIGN_MODAL'; payload: boolean }
   | { type: 'SET_DETAIL_COMPAIGN_SCREEN'; payload: boolean }
   | { type: 'DELETE_FIELD'; payload: string }
-  | { type: 'SET_CAMPAIGN_TEMPLATE_TYPE'; payload: TemplateBuildType}
+  | { type: 'SET_CAMPAIGN_TEMPLATE_TYPE'; payload: TemplateBuildType }
   | {
       type: 'UPDATE_FIELD'
       payload: { oldFieldName: string; updatedField: AddFieldFormData }
@@ -183,6 +184,7 @@ export type CRMAction =
   | { type: 'SET_EXPORT_IN_PROGRESS'; payload: boolean }
   | { type: 'SET_EXPORT_SUCCESS'; payload: boolean }
   | { type: 'SET_EXPORT_ERROR'; payload: string | null }
+  | { type: 'SET_BUILDER_LOADING'; payload: boolean }
 
 export interface CRMContextProps {
   crmState: CRMState
