@@ -52,9 +52,10 @@ interface AddCampaignFormData {
   [key: string]: any
 }
 
-export function EditCompaignPage(props: { campaignDetail: AddCampaignFormData ,
+export function EditCompaignPage(props: {
+  campaignDetail: AddCampaignFormData
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  campaignStats: any,
+  campaignStats: any
   onPreviewTemplate: () => void
 }) {
   const { toast } = useToast()
@@ -62,17 +63,16 @@ export function EditCompaignPage(props: { campaignDetail: AddCampaignFormData ,
   const navigate = useRouter()
   const [isShowAnalyticsModal, setIsShowAnalyticsModal] = React.useState(false)
 
-
   const handleNavigateFromAI = () => {
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: true })
     navigate.push('/crm/builder')
   }
 
-  const handleCopyToClipboard = () => {  
+  const handleCopyToClipboard = () => {
     const currentUrl = window.location.href
     setTimeout(() => {
-        setIsShowAnalyticsModal(false)
-    }, 2000);
+      setIsShowAnalyticsModal(false)
+    }, 2000)
     navigator.clipboard
       .writeText(currentUrl)
       .then(() => {
@@ -85,59 +85,76 @@ export function EditCompaignPage(props: { campaignDetail: AddCampaignFormData ,
   }
 
   const handleExportData = () => {
-    const formData = props?.campaignDetail;
-  
+    const formData = props?.campaignDetail
+
     if (!formData) {
-      alert("No campaign data available.");
-      return;
+      alert('No campaign data available.')
+      return
     }
-  
+
     // Extract required fields
-    const toEmails = formData?.targetAudience?.emails || 0;
-    const fromEmail = formData?.senderEmail || "N/A";
-    const subject = formData?.subject || "N/A";
-    const sendTime = new Date(formData?.sentAt).toLocaleString("en-US", {
-      timeZone: "America/New_York", // Convert to ET
-      year: "numeric",
-      month: "short",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: true,
-    });
-  
+    const toEmails = formData?.targetAudience?.emails || 0
+    const fromEmail = formData?.senderEmail || 'N/A'
+    const subject = formData?.subject || 'N/A'
+    const sendTime = new Date(formData?.sentAt).toLocaleString('en-US', {
+      timeZone: 'America/New_York', // Convert to ET
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true
+    })
+
     // Format CSV content
     const exportData = [
-      ["To", "From", "Subject", "Send Time", 'Open Rate' , 'Click Rate' , 'Bounce Rate' , 'Unsubscribed' , 'Total Delieveries', 'Total Clicks' ,'Total Unique Clicks' ],
-      [`${toEmails} leads`, fromEmail, subject, sendTime,
+      [
+        'To',
+        'From',
+        'Subject',
+        'Send Time',
+        'Open Rate',
+        'Click Rate',
+        'Bounce Rate',
+        'Unsubscribed',
+        'Total Delieveries',
+        'Total Clicks',
+        'Total Unique Clicks'
+      ],
+      [
+        `${toEmails} leads`,
+        fromEmail,
+        subject,
+        sendTime,
         props?.campaignStats?.open_rate || 0,
         props?.campaignStats?.bounce_rate || 0,
         props?.campaignStats?.unsubscribed_rate || 0,
         props?.campaignStats?.total_deliveries || 0,
         props?.campaignStats?.total_clicks || 0,
-        props?.campaignStats?.total_unique_clicks],
-    ];
-  
+        props?.campaignStats?.total_unique_clicks
+      ]
+    ]
+
     // Convert to CSV format
-    const formattedData = exportData.map(row => row.join(",")).join("\n");
+    const formattedData = exportData.map(row => row.join(',')).join('\n')
     const blob = new Blob([formattedData], {
-      type: "text/csv;charset=utf-8;",
-    });
-  
+      type: 'text/csv;charset=utf-8;'
+    })
+
     // Save as CSV file
-    saveAs(blob, "campaign_data.csv");
-  };
-  
+    saveAs(blob, 'campaign_data.csv')
+  }
+
   return (
     <div className='p-6'>
-      {isShowAnalyticsModal &&
+      {isShowAnalyticsModal && (
         <ModalShareCampaignAnalytics
           onClose={() => setIsShowAnalyticsModal(false)}
           link={window.location.href}
           onCopyToClipboard={handleCopyToClipboard}
         />
-      }
+      )}
       <div className='mb-3 text-xs lg:text-sm'>
         <Link href='/crm/main' className='text-[#646363]'>
           CRM
@@ -149,7 +166,9 @@ export function EditCompaignPage(props: { campaignDetail: AddCampaignFormData ,
         | <span className='text-[#2E6CFF]'>{props?.campaignDetail?.name}</span>
       </div>
       <div className='flex items-center justify-between'>
-        <div className='text-2xl font-semibold'>{props?.campaignDetail?.name}</div>
+        <div className='text-2xl font-semibold'>
+          {props?.campaignDetail?.name}
+        </div>
         <div className='flex space-x-2'>
           <Button
             type='button'
@@ -159,14 +178,18 @@ export function EditCompaignPage(props: { campaignDetail: AddCampaignFormData ,
             <Share2 size={18} />
             <div>Share Analytics</div>
           </Button>
-          <Button onClick={handleNavigateFromAI} className='flex items-center gap-2 rounded-full bg-[linear-gradient(90deg,#2E6CFF,#5A41E1,#C140D1)] px-6 py-2 font-medium text-white shadow-md transition hover:opacity-90'>
+          <Button
+            onClick={handleNavigateFromAI}
+            className='flex items-center gap-2 rounded-full bg-[linear-gradient(90deg,#2E6CFF,#5A41E1,#C140D1)] px-6 py-2 font-medium text-white shadow-md transition hover:opacity-90'
+          >
             <Sparkles className='h-4 w-4' />
             AI Campaign
           </Button>
 
-          <Button   
-          onClick={handleExportData}        
-          className='flex items-center gap-2 rounded-full bg-[#2E6CFF] px-4 text-white hover:bg-[#4169E1]/90'>
+          <Button
+            onClick={handleExportData}
+            className='flex items-center gap-2 rounded-full bg-[#2E6CFF] px-4 text-white hover:bg-[#4169E1]/90'
+          >
             <Upload className='h-5 w-5' />
             Export
           </Button>
@@ -179,10 +202,13 @@ export function EditCompaignPage(props: { campaignDetail: AddCampaignFormData ,
           <div className='max-w-min rounded-md bg-[#EAF0FF] px-3 py-0.5 text-xs text-[#2E6CFF] lg:rounded-xl lg:text-sm'>
             {props?.campaignDetail?.status === 'SENT' ? 'Sent' : 'Draft'}
           </div>
-          <div className='mt-2 text-2xl font-semibold'>{props?.campaignDetail?.senderEmail || 'Waltz Ai'}</div>
-          <Button 
+          <div className='mt-2 text-2xl font-semibold'>
+            {props?.campaignDetail?.senderEmail || 'Waltz Ai'}
+          </div>
+          <Button
             onClick={props?.onPreviewTemplate}
-            className='mt-5 flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-1.5 text-gray-700 hover:bg-[#4169E1]/90'>
+            className='mt-5 flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-1.5 text-gray-700 hover:bg-[#4169E1]/90'
+          >
             <Eye className='h-5 w-5' />
             Preview Campaign
           </Button>
@@ -190,20 +216,28 @@ export function EditCompaignPage(props: { campaignDetail: AddCampaignFormData ,
         <div className='space-y-4 text-xs lg:text-sm'>
           <div className='font-sm flex items-center justify-between'>
             <div>To</div>
-            <div className='text-base text-[#646363]'>{props?.campaignDetail?.targetAudience?.emails?.length || 1} leads</div>
+            <div className='text-base text-[#646363]'>
+              {props?.campaignDetail?.targetAudience?.emails?.length || 1} leads
+            </div>
           </div>
           <div className='font-sm flex items-center justify-between'>
             <div>From</div>
-            <div className='text-base text-[#646363]'>{props?.campaignDetail?.senderEmail || 'no-reply@email.wz.tc'}</div>
+            <div className='text-base text-[#646363]'>
+              {props?.campaignDetail?.senderEmail || 'no-reply@email.wz.tc'}
+            </div>
           </div>
           <div className='font-sm flex items-center justify-between'>
             <div>Subject</div>
-            <div className='text-base text-[#646363]'>{props?.campaignDetail?.subject || 'New Consultation'}</div>
+            <div className='text-base text-[#646363]'>
+              {props?.campaignDetail?.subject || 'New Consultation'}
+            </div>
           </div>
           <div className='font-sm flex items-center justify-between'>
             <div>Send Time</div>
             <div className='text-base text-[#646363]'>
-              {moment(props?.campaignDetail?.sendTime).format('MMM DD, YYYY - hh:mm A [ET]') || 'Mar 10, 2025 - 05:51 PM ET'}
+              {moment(props?.campaignDetail?.sendTime).format(
+                'MMM DD, YYYY - hh:mm A [ET]'
+              ) || 'Mar 10, 2025 - 05:51 PM ET'}
             </div>
           </div>
           <div className='font-sm flex items-center justify-between'>
@@ -219,10 +253,10 @@ export function EditCompaignPage(props: { campaignDetail: AddCampaignFormData ,
       <div className='grid grid-cols-1 gap-4 border-b pb-4 md:grid-cols-2 lg:grid-cols-4'>
         <MetricCard
           title='Open Rate'
-          value={props?.campaignStats?.open_rate || 0}
-          count={props?.campaignStats?.open_rate || 0}
+          value={props?.campaignStats?.total_opens || 0}
+          count={props?.campaignStats?.total_opens || 0}
           countType='opened'
-          percentage={`${props.campaignStats?.open_rate || 0}%`}
+          percentage={`${props.campaignStats?.total_opens || 0}%`}
           isPositive={true}
           bgColor='bg-[#EAF0FF]'
           tooltipText='Open Rate'
@@ -259,17 +293,17 @@ export function EditCompaignPage(props: { campaignDetail: AddCampaignFormData ,
           tooltipText='Unsubscribed'
         />
       </div>
-      <div className='mt-5 rounded-lg border border-gray-200 '>
-        <div className='border-b border-gray-200 py-3  px-5 text-base font-semibold'>
+      <div className='mt-5 rounded-lg border border-gray-200'>
+        <div className='border-b border-gray-200 px-5 py-3 text-base font-semibold'>
           General Information
         </div>
-        <div className='grid lg:grid-cols-2  gap-y-6 gap-x-8  text-xs lg:text-sm px-8 pt-3 py-4'>
+        <div className='grid gap-x-8 gap-y-6 px-8 py-4 pt-3 text-xs lg:grid-cols-2 lg:text-sm'>
           <div className='flex items-center justify-between border-b border-gray-200 py-2'>
             <div>Successful deliveries</div>
             <div>{props?.campaignStats?.total_deliveries || 0}</div>
           </div>
           <div className='flex items-center justify-between border-b border-gray-200 py-2'>
-            <div>Clicks per unique opens</div>            
+            <div>Clicks per unique opens</div>
             <div>{props?.campaignStats?.clicks_rate || 0}%</div>
           </div>
           <div className='flex items-center justify-between border-b border-gray-200 py-2'>
@@ -282,11 +316,19 @@ export function EditCompaignPage(props: { campaignDetail: AddCampaignFormData ,
           </div>
           <div className='flex items-center justify-between py-2'>
             <div>Last opened</div>
-            <div>{moment(props?.campaignStats?.last_opened).format('MMM DD, YYYY - hh:mm A [ET]')} </div>
+            <div>
+              {moment(props?.campaignStats?.last_opened).format(
+                'MMM DD, YYYY - hh:mm A [ET]'
+              )}{' '}
+            </div>
           </div>
           <div className='flex items-center justify-between py-2'>
             <div>Last clicked</div>
-            <div>{moment(props?.campaignStats?.last_clicked).format('MMM DD, YYYY - hh:mm A [ET]')} </div>
+            <div>
+              {moment(props?.campaignStats?.last_clicked).format(
+                'MMM DD, YYYY - hh:mm A [ET]'
+              )}{' '}
+            </div>
           </div>
         </div>
       </div>
