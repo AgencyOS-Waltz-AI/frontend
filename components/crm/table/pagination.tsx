@@ -12,10 +12,10 @@ import React from 'react'
 
 interface PaginationProps {
   pageSize: number
-  setPageSize: React.Dispatch<React.SetStateAction<number>>
+  setPageSize: ((value: number) => void) | React.Dispatch<React.SetStateAction<number>>
   totalPages: number
   currentPage: number
-  setCurrentPage: React.Dispatch<React.SetStateAction<number>>
+  setCurrentPage: ((value: number) => void) | React.Dispatch<React.SetStateAction<number>>
 }
 
 export const Pagination = ({
@@ -25,6 +25,26 @@ export const Pagination = ({
   currentPage,
   setCurrentPage
 }: PaginationProps) => {
+  const handlePageSizeChange = (value: string) => {
+    const newPageSize = parseInt(value)
+    setPageSize(newPageSize)
+    setCurrentPage(1)
+  }
+
+  const handlePreviousPage = () => {
+    const newPage = Math.max(currentPage - 1, 1)
+    setCurrentPage(newPage)
+  }
+
+  const handleNextPage = () => {
+    const newPage = Math.min(currentPage + 1, totalPages)
+    setCurrentPage(newPage)
+  }
+
+  const handlePageClick = (page: number) => {
+    setCurrentPage(page)
+  }
+
   return (
     <div className='my-2 flex items-center justify-between px-4 text-xs'>
       <span className='flex items-center space-x-2 text-sm text-gray-600'>
@@ -32,10 +52,7 @@ export const Pagination = ({
         <div>
           <Select
             defaultValue={pageSize?.toString()}
-            onValueChange={value => {
-              setPageSize(parseInt(value))
-              setCurrentPage(1)
-            }}
+            onValueChange={handlePageSizeChange}
           >
             <SelectTrigger className='w-[70px] border-none outline-none focus:outline-none focus:ring-0 focus:ring-offset-0'>
               <SelectValue placeholder='Page size' />
@@ -54,7 +71,7 @@ export const Pagination = ({
         {/* Prev Button */}
         <Button
           className='border-0 bg-transparent px-2 py-1 hover:bg-transparent'
-          onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+          onClick={handlePreviousPage}
         >
           <ChevronLeft className='h-4 w-4' />
         </Button>
@@ -79,7 +96,7 @@ export const Pagination = ({
                     ? 'bg-blue-100 text-gray-600'
                     : 'border border-gray-200 bg-white text-gray-600'
                 }`}
-                onClick={() => setCurrentPage(page)}
+                onClick={() => handlePageClick(page)}
               >
                 {page}
               </Button>
@@ -89,7 +106,7 @@ export const Pagination = ({
         {/* Next Button */}
         <Button
           className='border-0 bg-transparent px-2 py-1 hover:bg-transparent'
-          onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+          onClick={handleNextPage}
         >
           <ChevronRight className='h-4 w-4' />
         </Button>
