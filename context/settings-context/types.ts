@@ -312,6 +312,7 @@ export const initialSettingsState: SettingsState = {
       cardCvc: '',
       validUpTo: null,
       status: null,
+      businessTrial: false,
       createdAt: new Date(),
       updatedAt: new Date(),
       deletedAt: null,
