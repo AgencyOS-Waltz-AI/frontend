@@ -944,7 +944,7 @@ export const updateDomain = async (data: {
 
 export const getDomainOperationStatus = async (taskId: string): Promise<DomainOperationResponse> => {
   try {
-    const response = await makeApiRequest(`/provisioning/domains/${taskId}/status`, {}, 'get')
+    const response = await makeApiRequest(`/provisioning/${taskId}/status`, {}, 'get')
     if (!response) {
       return {
         success: false,
