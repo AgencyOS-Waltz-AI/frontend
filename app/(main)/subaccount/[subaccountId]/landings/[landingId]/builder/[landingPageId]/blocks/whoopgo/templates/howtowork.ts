@@ -19,7 +19,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
         <link rel="icon" type="image/svg+xml" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//WaltzFaviconNew.svg" />
 </head>
 
-<nav class="w-full bg-white border-b border-gray-100" 
+<header><nav class="w-full bg-white border-b border-gray-100" 
     data-section-name="whoopgo-home-nav"  
     data-is-section="true"
     data-section-type="whoopgo" 
@@ -106,7 +106,7 @@ export const howtoworkTemplate: WhoopGoTemplate = {
         <!-- Overlay for Hamburger Menu -->
         <div class="fixed inset-0 opacity-0 pointer-events-none peer-checked:opacity-100 peer-checked:pointer-events-auto transition-opacity duration-300 lg:hidden" style="background-color: rgba(15, 23, 42, 0.60);"></div>
     </div>
-</nav>
+</nav></header>
 
 <section data-section-name="whoopgo-howtowork-connectivity" class="relative" style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//HowToHero1.svg'); background-position: center; height: 560px;" role="banner" aria-label="Hero section">
     <div class="absolute inset-0 flex items-center">
