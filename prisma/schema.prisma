@@ -61,6 +61,7 @@ model User {
   cardCvc                    String?
   validUpTo                  DateTime?
   status                     Boolean?
+  businessTrial              Boolean?            @default(false)
   createdAt                  DateTime            @default(now())
   updatedAt                  DateTime            @updatedAt
   deletedAt                  DateTime?
@@ -123,6 +124,8 @@ model Agency {
   country              String
   goal                 Int                   @default(5)
   emailQuota           Int                   @default(0)
+  emailTopup           Int                   @default(0)
+  emailTopupUsed       Int                   @default(0)
   senderEmailQuota     Int                   @default(0)
   emailUsed            Int                   @default(0)
   pagesPublished       Int                   @default(0)
