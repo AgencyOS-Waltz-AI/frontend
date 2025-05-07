@@ -144,7 +144,7 @@ export const billingInfoDataInitialState: BillingInfoFormData = {
 }
 
 export const userUsageDataInitialState: UserUsageData = {
-  plan: { name: '' },
+  plan: { name: '', businessTrial: false },
   agencyId: '',
   quotas: {
     email: { total: 0, used: 0, remaining: 0 },
@@ -278,6 +278,7 @@ export interface QuotaItem {
 export interface UserUsageData {
   plan: {
     name: string
+    businessTrial: boolean
   }
   agencyId: string
   quotas: {
