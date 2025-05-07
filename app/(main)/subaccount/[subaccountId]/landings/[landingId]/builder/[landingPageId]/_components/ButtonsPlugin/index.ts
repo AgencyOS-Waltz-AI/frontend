@@ -6,7 +6,7 @@ export const BUTTONS_PLUGIN_ID = 'gjs-blocks-buttons'
 export interface ButtonsPluginOptions {
   /**
    * Which blocks to add.
-   * @default ['link-button', 'image-button', 'modal-button', 'accordion-button']
+   * @default ['link-button', 'social-button', 'modal-button', 'accordion-button']
    */
   blocks?: string[]
 
@@ -29,10 +29,10 @@ export interface ButtonsPluginOptions {
   labelLinkButton?: string
 
   /**
-   * Image Button label
-   * @default 'Image Button'
+   * Social Button label
+   * @default 'Social Button'
    */
-  labelImageButton?: string
+  labelSocialButton?: string
 
   /**
    * Modal Button label
@@ -49,11 +49,11 @@ export interface ButtonsPluginOptions {
 
 const plugin: Plugin<ButtonsPluginOptions> = (editor, opts = {}) => {
   const config: Required<ButtonsPluginOptions> = {
-    blocks: ['link-button', 'image-button', 'modal-button', 'accordion-button'],
+    blocks: ['link-button', 'social-button', 'modal-button', 'accordion-button'],
     category: 'Basic',
     stylePrefix: 'gjs-',
     labelLinkButton: 'Link Button',
-    labelImageButton: 'Image Button',
+    labelSocialButton: 'Social Button',
     labelModalButton: 'Modal Button',
     labelAccordionButton: 'Accordion Button',
     ...opts
@@ -77,7 +77,7 @@ const plugin: Plugin<ButtonsPluginOptions> = (editor, opts = {}) => {
 
       // Find the button component at the drop position
       const component = wrapper
-        .find(`[data-gjs-type="link-button"], [data-gjs-type="image-button"], [data-gjs-type="modal-button"], [data-gjs-type="accordion-button"]`)
+        .find(`[data-gjs-type="link-button"], [data-gjs-type="social-button"], [data-gjs-type="modal-button"], [data-gjs-type="accordion-button"]`)
         .pop()
       if (component) {
         editor.select(component)
@@ -88,7 +88,7 @@ const plugin: Plugin<ButtonsPluginOptions> = (editor, opts = {}) => {
   // Handle component copy/paste to ensure proper styling
   editor.on('component:clone', (component: Component) => {
     const type = component.get('type')
-    if (type === 'link-button' || type === 'image-button' || type === 'modal-button' || type === 'accordion-button') {
+    if (type === 'link-button' || type === 'social-button' || type === 'modal-button' || type === 'accordion-button') {
       // Ensure cloned button maintains its styling
       const style = component.getStyle()
       component.setStyle(style)

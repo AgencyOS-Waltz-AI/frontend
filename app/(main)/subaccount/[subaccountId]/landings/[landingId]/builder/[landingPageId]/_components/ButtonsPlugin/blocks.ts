@@ -12,7 +12,7 @@ export default function loadBlocks(
   // Make all plugin classes private
   const privateCls = [
     `.${stylePrefix}link-button`,
-    `.${stylePrefix}image-button`,
+    `.${stylePrefix}social-button`,
     `.${stylePrefix}modal-button`,
     `.${stylePrefix}button-icon`,
     `.${stylePrefix}block`,
@@ -34,10 +34,10 @@ export default function loadBlocks(
     '.accordion-plus-img',
     '.accordion-open-icon',
     '.accordion-close-icon',
-    '.object-contain'
+    '.object-contain',
+    `.${stylePrefix}social-icon`
   ]
 
-  // Set all plugin selectors as private
   editor.on('selector:add', selector => {
     const fullName = selector.getFullName()
     if (
@@ -61,8 +61,6 @@ export default function loadBlocks(
           href: '#',
           role: 'button'
         },
-        // layerable: false, // Removed to allow visibility in layer manager (previously hidden)
-        // private: true, // Removed to allow "x" button to clear styles in style manager
         'private-style': false,
         components: {
           type: 'text',
@@ -108,18 +106,14 @@ export default function loadBlocks(
           'vertical-align': 'middle',
           cursor: 'pointer',
           'user-select': 'none',
-          // border: '1px solid transparent',
           'border-radius': '0.375rem',
           color: '#fff',
           'background-color': '#0d6efd',
-          // 'border-color': '#0d6efd',
           transition:
-            // 'color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out',
             'color .15s ease-in-out, background-color .15s ease-in-out, box-shadow .15s ease-in-out',
           ':hover': {
             color: '#fff',
-            'background-color': '#0b5ed7',
-            // 'border-color': '#0a58ca'
+            'background-color': '#0b5ed7'
           }
         }
       },
@@ -136,25 +130,52 @@ export default function loadBlocks(
     }
   })
 
-  // Register Image Button Component
-  domc.addType('image-button', {
+  // Register Social Button Component with SVG support
+  domc.addType('social-button', {
     isComponent: el =>
-      el.tagName === 'BUTTON' &&
-      el.classList?.contains(`${stylePrefix}image-button`),
-    extend: 'button',
+      el.tagName === 'A' && el.classList?.contains(`${stylePrefix}social-button`),
+    extend: 'link',
     model: {
       defaults: {
-        tagName: 'button',
+        tagName: 'a',
         attributes: {
-          class: `${stylePrefix}image-button`,
-          'data-gjs-type': 'image-button',
-          'data-gjs-custom-type': 'button', // Custom type for identification
-          'data-gjs-selectable': 'true',
-          type: 'button'
+          class: `${stylePrefix}social-button`,
+          'data-gjs-type': 'social-button',
+          href: '#',
+          role: 'button'
         },
-        // layerable: false, // Removed to allow visibility in layer manager (previously hidden)
-        // private: true, // Removed to allow "x" button to clear styles in style manager
         'private-style': false,
+        components: [
+          {
+            tagName: 'img',
+            type: 'image', // Explicitly set as image type
+            attributes: {
+              class: `${stylePrefix}social-icon`,
+              src: 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//socialmediaicon-facebook.svg',
+              alt: 'Social icon'
+            },
+            selectable: true, // Allow selection for clicking
+            hoverable: true, // Allow hover effects
+            draggable: false,
+            removable: false,
+            style: {
+              width: '1.25rem',
+              height: '1.25rem',
+              'vertical-align': 'middle'
+              // 'margin-right' removed to ensure margins default to 0 and spacing is handled by parent's gap
+            }
+          },
+          {
+            type: 'text',
+            content: 'Follow Us',
+            draggable: false,
+            removable: false,
+            highlightable: true,
+            attributes: {
+              'data-gjs-type': 'text'
+            }
+          }
+        ],
         traits: [
           {
             type: 'text',
@@ -177,23 +198,10 @@ export default function loadBlocks(
             ]
           },
           {
-            type: 'select',
-            name: 'type',
-            options: [
-              { value: 'button' },
-              { value: 'submit' },
-              { value: 'reset' }
-            ]
-          },
-          {
             type: 'text',
-            name: 'image-url',
-            label: 'Image URL'
-          },
-          {
-            type: 'text',
-            name: 'image-alt',
-            label: 'Image Alt'
+            name: 'svg-url',
+            label: 'SVG URL',
+            changeProp: true
           }
         ],
         style: {
@@ -206,60 +214,24 @@ export default function loadBlocks(
           'font-weight': '400',
           'line-height': '1.5',
           'text-align': 'center',
+          'text-decoration': 'none',
           'vertical-align': 'middle',
           cursor: 'pointer',
           'user-select': 'none',
-          // border: '1px solid transparent',
           'border-radius': '0.375rem',
           color: '#fff',
           'background-color': '#0d6efd',
-          // 'border-color': '#0d6efd',
           transition:
             'color .15s ease-in-out, background-color .15s ease-in-out, box-shadow .15s ease-in-out',
           ':hover': {
             color: '#fff',
-            'background-color': '#0b5ed7',
-            // 'border-color': '#0a58ca'
+            'background-color': '#0b5ed7'
           }
-        },
-        components: [
-          {
-            tagName: 'img',
-            attributes: {
-              class: `${stylePrefix}button-icon template-image`,
-              src: 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//homeIcon.svg',
-              alt: 'Button icon',
-              'data-gjs-type': 'image',
-              'data-gjs-selectable': 'false', // Prevent direct selection
-              'data-gjs-hoverable': 'false', // Prevent hover effects
-              'data-gjs-custom-type': 'button-image' // Custom type for identification
-            },
-            draggable: false,
-            removable: false,
-            selectable: false,
-            hoverable: false,
-            style: {
-              width: '1.25rem',
-              height: '1.25rem',
-              'vertical-align': 'middle'
-            }
-          },
-          {
-            type: 'text',
-            content: 'Click me',
-            draggable: false,
-            removable: false,
-            highlightable: true,
-            attributes: {
-              'data-gjs-type': 'text'
-            }
-          }
-        ]
+        }
       },
       init() {
         this.on('change:title', this.onTitleChange)
-        this.on('change:attributes:image-url', this.updateImage)
-        this.on('change:attributes:image-alt', this.updateImage)
+        this.on('change:svg-url', this.updateSvg)
       },
       onTitleChange() {
         const title = this.get('title')
@@ -268,24 +240,13 @@ export default function loadBlocks(
           textComp.set('content', title)
         }
       },
-      updateImage() {
-        const attributes = this.get('attributes')
-        if (!attributes) return
-
-        const url = attributes['image-url']
-        const alt = attributes['image-alt']
-
-        const components = this.components()
-        const imgComponent = components.find(
-          comp => comp.get('tagName') === 'img'
-        )
-
-        if (imgComponent) {
-          const currentAttrs = imgComponent.get('attributes') || {}
-          imgComponent.set('attributes', {
-            ...currentAttrs,
-            src: url || 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//homeIcon.svg',
-            alt: alt || 'Button icon'
+      updateSvg() {
+        const svgUrl = this.get('svg-url')
+        const imgComp = this.components().models[0]
+        if (imgComp) {
+          imgComp.set('attributes', {
+            ...imgComp.get('attributes'),
+            src: svgUrl || 'https://example.com/default-social-icon.svg'
           })
         }
       }
@@ -303,14 +264,11 @@ export default function loadBlocks(
         attributes: {
           class: 'modal-container'
         },
-        // layerable: false, // Removed to allow visibility in layer manager (previously hidden)
-        // private: true, // Removed to allow "x" button to clear styles in style manager
         'private-style': false,
         style: {
           display: 'inline-block',
           position: 'relative',
           padding: '8px',
-          // border: '1px dashed transparent',
           'border-radius': '5px',
           'min-height': '60px'
         },
@@ -340,11 +298,9 @@ export default function loadBlocks(
               'vertical-align': 'middle',
               cursor: 'pointer',
               'user-select': 'none',
-              // border: '1px solid transparent',
               'border-radius': '0.375rem',
               color: '#fff',
-              'background-color': '#dc3545', // Bootstrap danger color
-              // 'border-color': '#dc3545',
+              'background-color': '#dc3545',
               transition:
                 'color .15s ease-in-out, background-color .15s ease-in-out, box-shadow .15s ease-in-out'
             },
@@ -392,7 +348,6 @@ export default function loadBlocks(
                   'background-color': '#fefefe',
                   margin: 'auto',
                   padding: '0',
-                  // border: '1px solid #ddd',
                   width: '80%',
                   'max-width': '800px',
                   'box-shadow': '0 4px 8px rgba(0,0,0,0.1)',
@@ -445,7 +400,6 @@ export default function loadBlocks(
                           color: '#aaa',
                           'font-size': '24px',
                           'font-weight': 'bold',
-                          // border: 'none',
                           'background-color': 'transparent',
                           cursor: 'pointer',
                           padding: '0',
@@ -483,9 +437,6 @@ export default function loadBlocks(
           const closeButton = this.querySelector('.modal-content__close-button');
           
           if (button && modalWrapper && closeButton) {
-            // No text forcing here - respect user's text choices
-            
-            // Ensure close button shows × character
             if (closeButton.textContent !== '×') {
               closeButton.textContent = '×';
             }
@@ -498,7 +449,6 @@ export default function loadBlocks(
               modalWrapper.style.display = 'none';
             });
             
-            // Close when clicking outside of modal content
             modalWrapper.addEventListener('click', function(e: MouseEvent) {
               if (e.target === modalWrapper) {
                 modalWrapper.style.display = 'none';
@@ -521,8 +471,6 @@ export default function loadBlocks(
         attributes: {
           class: 'accordion-container'
         },
-        // layerable: false, // Removed to allow visibility in layer manager (previously hidden)
-        // private: true, // Removed to allow "x" button to clear styles in style manager
         'private-style': false,
         traits: [
           {
@@ -535,14 +483,14 @@ export default function loadBlocks(
             type: 'text',
             name: 'open-icon-url',
             label: 'Custom Plus Icon URL',
-            changeProp: true, // Store as property to persist across sessions
+            changeProp: true,
             placeholder: 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowDown.svg'
           },
           {
             type: 'text',
             name: 'close-icon-url',
             label: 'Custom Minus Icon URL',
-            changeProp: true, // Store as property to persist across sessions
+            changeProp: true,
             placeholder: 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//accordionArrowUp.svg'
           },
           {
@@ -557,7 +505,6 @@ export default function loadBlocks(
           width: '100%',
           padding: '8px',
           position: 'relative',
-          // border: '1px dashed transparent',
           'border-radius': '5px',
           'min-height': '60px'
         },
@@ -760,7 +707,6 @@ export default function loadBlocks(
               }
             });
 
-            // Add mutation observer to adjust height when content changes
             const heightObserver = new MutationObserver(function() {
               if (content.style.maxHeight !== '0px' && content.style.maxHeight !== '') {
                 content.style.maxHeight = contentInner.scrollHeight + 30 + 'px';
@@ -778,11 +724,10 @@ export default function loadBlocks(
       },
       init() {
         this.on('change:title', this.onTitleChange);
-        this.on('change:open-icon-url', this.updateOpenIcon); // Listen to property changes
-        this.on('change:close-icon-url', this.updateCloseIcon); // Listen to property changes
+        this.on('change:open-icon-url', this.updateOpenIcon);
+        this.on('change:close-icon-url', this.updateCloseIcon);
         this.on('change:button-color', this.updateButtonColor);
         
-        // Ensure images are set to trait values on component load
         this.updateOpenIcon();
         this.updateCloseIcon();
       },
@@ -794,7 +739,6 @@ export default function loadBlocks(
           titleComp.set('content', title)
         }
       },
-      // Update the open icon image src when the trait changes
       updateOpenIcon() {
         const openIconUrl = this.get('open-icon-url');
         const openIconImg = this.find('.accordion-open-icon img')[0];
@@ -805,7 +749,6 @@ export default function loadBlocks(
           });
         }
       },
-      // Update the close icon image src when the trait changes
       updateCloseIcon() {
         const closeIconUrl = this.get('close-icon-url');
         const closeIconImg = this.find('.accordion-close-icon img')[0];
@@ -833,7 +776,6 @@ export default function loadBlocks(
     }
   });
 
-  // Common block properties
   const commonBlockProps = {
     category,
     select: true,
@@ -843,7 +785,6 @@ export default function loadBlocks(
     }
   }
 
-  // Link Button Block
   bm.add('link-button', {
     ...commonBlockProps,
     label: opts.labelLinkButton || 'Link Button',
@@ -851,33 +792,30 @@ export default function loadBlocks(
       <span data-gjs-type="text">Click Me</span>
     </a>`,
     media: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <!-- Button Outline -->
       <rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
-      <!-- Arrow Inside Button (Link Indicator) -->
       <path d="M6 12 H18 M16 10 L18 12 L16 14" stroke="currentColor" stroke-width="2" fill="none"/>
     </svg>`
   })
 
-  // Image Button Block
-  bm.add('image-button', {
+  bm.add('social-button', {
     ...commonBlockProps,
-    label: opts.labelImageButton || 'Image Button',
-    content: `<button class="${stylePrefix}image-button" data-gjs-type="image-button" data-is-section="true" data-section-name="Image Button Section" data-section-description="A button with an icon and text" data-section-type="button" data-block-id="image-button" data-gjs-custom-type="button">
-      <img src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//homeIcon.svg" class="${stylePrefix}button-icon template-image" data-gjs-type="image" alt="Button icon" data-gjs-custom-type="button-image">
-      <span data-gjs-type="text">Click me</span>
-    </button>`,
+    label: opts.labelSocialButton || 'Social Button',
+    content: {
+      type: 'social-button',
+      attributes: {
+        class: `${stylePrefix}social-button`,
+        'data-gjs-type': 'social-button'
+      }
+    },
     media: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <!-- Button Outline -->
       <rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
-      <!-- Image Placeholder Inside Button -->
-      <rect x="6" y="9" width="12" height="6" fill="none" stroke="currentColor" stroke-width="1"/>
-      <!-- Diagonal lines to indicate an image -->
-      <line x1="6" y1="9" x2="18" y2="15" stroke="currentColor" stroke-width="1"/>
-      <line x1="6" y1="15" x2="18" y2="9" stroke="currentColor" stroke-width="1"/>
+      <circle cx="6" cy="12" r="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="18" cy="9" r="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="18" cy="15" r="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M7.5 11.5L16.5 9M7.5 12.5L16.5 15" stroke="currentColor" stroke-width="1.5" fill="none"/>
     </svg>`
   })
 
-  // Modal Button Block
   bm.add('modal-button', {
     ...commonBlockProps,
     label: opts.labelModalButton || 'Modal Button',
@@ -904,7 +842,6 @@ export default function loadBlocks(
     </svg>`
   })
 
-  // Add Accordion Button Block after the other button blocks
   bm.add('accordion-button', {
     ...commonBlockProps,
     label: opts.labelAccordionButton || 'Accordion Button',
@@ -924,4 +861,157 @@ export default function loadBlocks(
       <path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6v-4h12v4zm0-6H6V9h12v4zm0-6H6V5h12v2z"/>
     </svg>`
   })
+
+  // Commented-out Image Button Component from reference code for future consideration
+  /*
+  domc.addType('image-button', {
+    isComponent: el =>
+      el.tagName === 'BUTTON' &&
+      el.classList?.contains(`${stylePrefix}image-button`),
+    extend: 'button',
+    model: {
+      defaults: {
+        tagName: 'button',
+        attributes: {
+          class: `${stylePrefix}image-button`,
+          'data-gjs-type': 'image-button',
+          'data-gjs-custom-type': 'button',
+          'data-gjs-selectable': 'true',
+          type: 'button'
+        },
+        'private-style': false,
+        traits: [
+          {
+            type: 'text',
+            name: 'title',
+            label: 'Title',
+            changeProp: true
+          },
+          {
+            type: 'text',
+            name: 'href',
+            label: 'Href'
+          },
+          {
+            type: 'select',
+            name: 'target',
+            label: 'Target',
+            options: [
+              { id: '_self', name: 'This Window' },
+              { id: '_blank', name: 'New Window' }
+            ]
+          },
+          {
+            type: 'select',
+            name: 'type',
+            options: [
+              { value: 'button' },
+              { value: 'submit' },
+              { value: 'reset' }
+            ]
+          },
+          {
+            type: 'text',
+            name: 'image-url',
+            label: 'Image URL'
+          },
+          {
+            type: 'text',
+            name: 'image-alt',
+            label: 'Image Alt'
+          }
+        ],
+        style: {
+          display: 'inline-flex',
+          'align-items': 'center',
+          gap: '0.5rem',
+          padding: '0.375rem 0.75rem',
+          margin: '10px',
+          'font-size': '1rem',
+          'font-weight': '400',
+          'line-height': '1.5',
+          'text-align': 'center',
+          'vertical-align': 'middle',
+          cursor: 'pointer',
+          'user-select': 'none',
+          'border-radius': '0.375rem',
+          color: '#fff',
+          'background-color': '#0d6efd',
+          transition:
+            'color .15s ease-in-out, background-color .15s ease-in-out, box-shadow .15s ease-in-out',
+          ':hover': {
+            color: '#fff',
+            'background-color': '#0b5ed7'
+          }
+        },
+        components: [
+          {
+            tagName: 'img',
+            attributes: {
+              class: `${stylePrefix}button-icon template-image`,
+              src: 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//homeIcon.svg',
+              alt: 'Button icon',
+              'data-gjs-type': 'image',
+              'data-gjs-selectable': 'false',
+              'data-gjs-hoverable': 'false',
+              'data-gjs-custom-type': 'button-image'
+            },
+            draggable: false,
+            removable: false,
+            selectable: false,
+            hoverable: false,
+            style: {
+              width: '1.25rem',
+              height: '1.25rem',
+              'vertical-align': 'middle'
+            }
+          },
+          {
+            type: 'text',
+            content: 'Click me',
+            draggable: false,
+            removable: false,
+            highlightable: true,
+            attributes: {
+              'data-gjs-type': 'text'
+            }
+          }
+        ]
+      },
+      init() {
+        this.on('change:title', this.onTitleChange)
+        this.on('change:attributes:image-url', this.updateImage)
+        this.on('change:attributes:image-alt', this.updateImage)
+      },
+      onTitleChange() {
+        const title = this.get('title')
+        const textComp = this.components().models[1]
+        if (textComp) {
+          textComp.set('content', title)
+        }
+      },
+      updateImage() {
+        const attributes = this.get('attributes')
+        if (!attributes) return
+
+        const url = attributes['image-url']
+        const alt = attributes['image-alt']
+
+        const components = this.components()
+        const imgComponent = components.find(
+          comp => comp.get('tagName') === 'img'
+        )
+
+        if (imgComponent) {
+          const currentAttrs = imgComponent.get('attributes') || {}
+          imgComponent.set('attributes', {
+            ...currentAttrs,
+            src: url || 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//homeIcon.svg',
+            alt: alt || 'Button icon'
+          })
+        }
+      }
+    }
+  })
+  */
 }
