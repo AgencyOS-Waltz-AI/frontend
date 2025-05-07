@@ -25,6 +25,9 @@ function initializeStyles(editor: Editor) {
       { id: 'inline', label: 'Inline' },
       { id: 'inline-block', label: 'Inline Block' },
       { id: 'flex', label: 'Flex' },
+      { id: 'inline-flex', label: 'Inline Flex' },
+      { id: 'grid', label: 'Grid' },
+      { id: 'inline-grid', label: 'Inline Grid' },
       { id: 'none', label: 'None' }
     ]
   })
