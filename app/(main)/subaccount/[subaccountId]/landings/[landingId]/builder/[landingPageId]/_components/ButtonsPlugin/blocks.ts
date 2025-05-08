@@ -130,7 +130,7 @@ export default function loadBlocks(
     }
   })
 
-  // Register Social Button Component with SVG support
+  // Register Social Button Component with SVG support and icon-only mode
   domc.addType('social-button', {
     isComponent: el =>
       el.tagName === 'A' && el.classList?.contains(`${stylePrefix}social-button`),
@@ -173,6 +173,9 @@ export default function loadBlocks(
             highlightable: true,
             attributes: {
               'data-gjs-type': 'text'
+            },
+            style: {
+              display: 'none' // Hidden by default for icon-only mode
             }
           }
         ],
@@ -202,6 +205,12 @@ export default function loadBlocks(
             name: 'svg-url',
             label: 'SVG URL',
             changeProp: true
+          },
+          {
+            type: 'checkbox',
+            name: 'show-text',
+            label: 'Show Text',
+            changeProp: true
           }
         ],
         style: {
@@ -210,6 +219,8 @@ export default function loadBlocks(
           gap: '0.5rem',
           padding: '0.375rem 0.75rem',
           margin: '10px',
+          // padding: '0', // Adjusted for icon-only use in footer
+          // margin: '0', // Adjusted for footer spacing
           'font-size': '1rem',
           'font-weight': '400',
           'line-height': '1.5',
@@ -232,6 +243,26 @@ export default function loadBlocks(
       init() {
         this.on('change:title', this.onTitleChange)
         this.on('change:svg-url', this.updateSvg)
+        this.on('change:show-text', this.toggleTextVisibility)
+        
+        // Get SVG URL from the data-svg-url attribute if present
+        const attrs = this.get('attributes') || {}
+        if (attrs['data-svg-url']) {
+          this.set('svg-url', attrs['data-svg-url'])
+        }
+        
+        // Set image src from data-svg-url attribute if available
+        const imgComp = this.components().models[0]
+        if (imgComp && imgComp.get('type') === 'image') {
+          const imgAttrs = imgComp.get('attributes') || {}
+          const svgUrl = attrs['data-svg-url'] || imgAttrs.src || 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//socialmediaicon-facebook.svg'
+          
+          imgComp.set('attributes', {
+            ...imgAttrs,
+            src: svgUrl,
+            alt: imgAttrs.alt || 'Social icon'
+          })
+        }
       },
       onTitleChange() {
         const title = this.get('title')
@@ -243,11 +274,18 @@ export default function loadBlocks(
       updateSvg() {
         const svgUrl = this.get('svg-url')
         const imgComp = this.components().models[0]
-        if (imgComp) {
+        if (imgComp && svgUrl) {
           imgComp.set('attributes', {
             ...imgComp.get('attributes'),
-            src: svgUrl || 'https://example.com/default-social-icon.svg'
+            src: svgUrl
           })
+        }
+      },
+      toggleTextVisibility() {
+        const showText = this.get('show-text')
+        const textComp = this.components().models[1]
+        if (textComp) {
+          textComp.setStyle({ display: showText ? 'inline' : 'none' })
         }
       }
     }
@@ -804,7 +842,12 @@ export default function loadBlocks(
       type: 'social-button',
       attributes: {
         class: `${stylePrefix}social-button`,
-        'data-gjs-type': 'social-button'
+        'data-gjs-type': 'social-button',
+        'data-svg-url': 'https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//socialmediaicon-facebook.svg',
+        'data-is-section': 'true',
+        'data-section-name': 'Social Button Section',
+        'data-section-description': 'A social media link styled as a button',
+        'data-section-type': 'social'
       }
     },
     media: `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
