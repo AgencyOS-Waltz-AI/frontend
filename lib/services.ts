@@ -515,6 +515,10 @@ export interface ListObjectsResponse {
   bucket_name: string
   folder_name: string
   path: string
+  next_continuation_token?: string
+  total_objects?: number
+  total_pages?: number
+  is_truncated?: boolean
   content: Array<{
     total_files: number
     files: Array<{
@@ -525,6 +529,7 @@ export interface ListObjectsResponse {
       last_modified: string
       type: string
       extension: string
+      alt_text?: string
     }>
   }>
 }
