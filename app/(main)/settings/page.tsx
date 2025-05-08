@@ -6,7 +6,10 @@ import useFetchUser from '@/hooks/business-logic-hooks/useFetchUser'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements } from '@stripe/react-stripe-js'
 import { useToast } from '@/hooks/use-toast'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import AlertBanner from '@/components/shared/AlertBanner'
+import { getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 
 export default function Settings() {
   const {
@@ -29,6 +32,7 @@ export default function Settings() {
   } = useFetchUser()
 
   const { toast } = useToast()
+  const [hasDomain, setHasDomain] = useState(false)
 
   const stripePromise = loadStripe(
     process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || ''
@@ -41,6 +45,17 @@ export default function Settings() {
     plansIsFetching ||
     userInvoicesAreFetching ||
     userProvidersAreFetching
+
+  useEffect(() => {
+    const checkDomain = async () => {
+      const currentUser = await getAgencyUser()
+      if (currentUser.success && currentUser.agencyUserId?.agencyId) {
+        const response = await getAuthenticatedDomainsByAgencyId(currentUser.agencyUserId.agencyId)
+        setHasDomain(response.success && !!response.data)
+      }
+    }
+    checkDomain()
+  }, [])
 
   useEffect(() => {
     if (
@@ -87,6 +102,13 @@ export default function Settings() {
   return (
     <Elements stripe={stripePromise}>
       <div className='flex-1 space-y-4 p-8 pb-32 pt-6'>
+        {!hasDomain && (
+          <AlertBanner 
+            message="Email features are inactive. Set up your domain to start sending." 
+            buttonText="Set Up Email Domain"
+            buttonLink="/settings?tab=email_configuration"
+          />
+        )}
         <SettingsTabsWrapper />
       </div>
     </Elements>

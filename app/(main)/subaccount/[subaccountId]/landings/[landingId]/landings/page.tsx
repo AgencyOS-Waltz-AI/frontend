@@ -11,6 +11,9 @@ import useDebounce from '@/hooks/useDebounce'
 import { useSettings } from '@/context/settings-context/SettingsContext'
 import { useSettingsActions } from '@/context/settings-context/actions'
 import { SettingsProvider } from '@/context/settings-context/SettingsContext'
+import AlertBanner from '@/components/shared/AlertBanner'
+import { getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 
 export default function LandingsOverview() {
   return (
@@ -23,6 +26,7 @@ export default function LandingsOverview() {
 function LandingsContent() {
   const [isModalVisible, setModalVisibility] = useState<boolean>(false)
   const [search, setSearch] = useState<string>('')
+  const [hasDomain, setHasDomain] = useState(false)
   const searchQuery = useDebounce(search, 500)
 
   const { settingsState } = useSettings()
@@ -37,6 +41,17 @@ function LandingsContent() {
     loadData()
   }, [])
 
+  useEffect(() => {
+    const checkDomain = async () => {
+      const currentUser = await getAgencyUser()
+      if (currentUser.success && currentUser.agencyUserId?.agencyId) {
+        const response = await getAuthenticatedDomainsByAgencyId(currentUser.agencyUserId.agencyId)
+        setHasDomain(response.success && !!response.data)
+      }
+    }
+    checkDomain()
+  }, [])
+
   const handleOpenModal = () => setModalVisibility(true)
   const handleCloseModal = () => setModalVisibility(false)
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -48,6 +63,14 @@ function LandingsContent() {
 
   return (
     <div className='w-full px-[30px] py-8'>
+      {!hasDomain && (
+        <AlertBanner 
+          message="Email features are inactive. Set up your domain to start sending." 
+          buttonText="Set Up Email Domain"
+          buttonLink="/settings?tab=email_configuration"
+        />
+      )}
+
       <div className='flex items-center justify-between border-b border-gray-200 pb-5'>
         <div>
           <Title
