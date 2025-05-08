@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import { CRMHeader } from '@/components/crm/CRMHeader'
 import { CRMFilter } from '@/components/crm/CRMFilter'
 import { CRMMetrics } from '@/components/crm/CRMMetrics'
@@ -100,22 +100,9 @@ export default function CRMPage() {
     }
   }
 
-  useEffect(() => {
-    onGetStats()
-  }, [
-    crmState?.datePicker.isApplyFilter,
-    crmState?.crm_columns_selected?.length
-  ])
-
-  React.useEffect(() => {
-    if (!isLoading) {
-      setInitialLoad(false)
-    }
-  }, [isLoading])
-
-  const onGetStats = async () => {
+  const onGetStats = useCallback(async () => {
+    setStatsLoading(true)
     try {
-      setStatsLoading(true)
       const currentUser = await getAgencyUser()
       const response = await getFormLeadsStats({
         agency_user_id: currentUser?.agencyUserId?.id || '',
@@ -139,7 +126,21 @@ export default function CRMPage() {
       console.error(error)
       setStatsLoading(false)
     }
-  }
+  }, [crmState?.datePicker.isApplyFilter, crmState?.crm_columns_selected?.length])
+
+  useEffect(() => {
+    onGetStats()
+  }, [
+    crmState?.datePicker.isApplyFilter,
+    crmState?.crm_columns_selected?.length,
+    onGetStats
+  ])
+
+  useEffect(() => {
+    if (!isLoading) {
+      setInitialLoad(false)
+    }
+  }, [isLoading])
 
   const onImportContactsHandler = (
     event: React.ChangeEvent<HTMLInputElement>
@@ -296,7 +297,7 @@ export default function CRMPage() {
             <Check size={64} strokeWidth={4} className="text-[#BFC5CC] mb-2" />
             <div className="mt-6 text-2xl font-bold text-[#181C32] text-center">Complete Your Setup</div>
             <div className="mt-2 text-base text-[#5E6278] text-center max-w-md">
-              You're one step away. Configure your agency's email to start sending campaigns.
+              You&apos;re one step away. Configure your agency&apos;s email to start sending campaigns.
             </div>
             <a
               href="/settings?tab=email_configuration"
