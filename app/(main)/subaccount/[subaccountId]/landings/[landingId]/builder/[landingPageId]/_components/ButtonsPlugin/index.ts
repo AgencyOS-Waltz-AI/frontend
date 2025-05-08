@@ -1,53 +1,57 @@
 import type { Plugin, Component } from 'grapesjs'
 import loadBlocks from './blocks'
 
+// Defines a unique identifier for the buttons plugin to avoid naming conflicts
 export const BUTTONS_PLUGIN_ID = 'gjs-blocks-buttons'
 
+// Describes the configuration options available for customizing the buttons plugin
 export interface ButtonsPluginOptions {
   /**
-   * Which blocks to add.
+   * Specifies the list of button block types to include in the editor
    * @default ['link-button', 'social-button', 'modal-button', 'accordion-button']
    */
   blocks?: string[]
 
   /**
-   * Blocks category name
+   * Sets the category name under which the blocks appear in the block manager
    * @default 'Basic'
    */
   category?: string
 
   /**
-   * Classes prefix
+   * Defines a prefix for CSS classes to ensure unique styling within the editor
    * @default 'gjs-'
    */
   stylePrefix?: string
 
   /**
-   * Link Button label
+   * Customizes the display label for the link button block in the UI
    * @default 'Link Button'
    */
   labelLinkButton?: string
 
   /**
-   * Social Button label
+   * Customizes the display label for the social button block in the UI
    * @default 'Social Button'
    */
   labelSocialButton?: string
 
   /**
-   * Modal Button label
+   * Customizes the display label for the modal button block in the UI
    * @default 'Modal Button'
    */
   labelModalButton?: string
 
   /**
-   * Accordion Button label
+   * Customizes the display label for the accordion button block in the UI
    * @default 'Accordion Button'
    */
   labelAccordionButton?: string
 }
 
+// Initializes the GrapesJS plugin to integrate custom button blocks into the editor
 const plugin: Plugin<ButtonsPluginOptions> = (editor, opts = {}) => {
+  // Combines default configuration with user-provided options, ensuring all properties are defined
   const config: Required<ButtonsPluginOptions> = {
     blocks: ['link-button', 'social-button', 'modal-button', 'accordion-button'],
     category: 'Basic',
@@ -59,37 +63,38 @@ const plugin: Plugin<ButtonsPluginOptions> = (editor, opts = {}) => {
     ...opts
   }
 
-  // Load blocks and register components
+  // Registers the custom button blocks and their components within the GrapesJS editor
   loadBlocks(editor, config)
 
-  // Handle block add event to ensure proper selection
+  // Listens for the 'block:add' event to automatically select a block when it’s added
   editor.on('block:add', block => {
-    // Set select property to true for all blocks
+    // Enables immediate selection of the newly added block for user convenience
     block.set('select', true)
   })
 
-  // Handle canvas drop event to ensure proper selection
+  // Listens for the 'canvas:drop' event to select a dropped button component
   editor.on('canvas:drop', () => {
-    // After a short delay, find the component at the drop position and select it
+    // Introduces a brief delay to ensure the component is fully rendered before selection
     setTimeout(() => {
       const wrapper = editor.getWrapper()
-      if (!wrapper) return
+      if (!wrapper) return // Exits early if the editor’s wrapper isn’t available
 
-      // Find the button component at the drop position
+      // Searches for the most recently added button component and selects it
       const component = wrapper
         .find(`[data-gjs-type="link-button"], [data-gjs-type="social-button"], [data-gjs-type="modal-button"], [data-gjs-type="accordion-button"]`)
         .pop()
       if (component) {
-        editor.select(component)
+        editor.select(component) // Highlights the dropped component for editing
       }
-    }, 100)
+    }, 100) // 100ms delay ensures DOM updates are complete
   })
 
-  // Handle component copy/paste to ensure proper styling
+  // Listens for the 'component:clone' event to preserve styling on cloned button components
   editor.on('component:clone', (component: Component) => {
     const type = component.get('type')
+    // Checks if the cloned component is one of the custom button types
     if (type === 'link-button' || type === 'social-button' || type === 'modal-button' || type === 'accordion-button') {
-      // Ensure cloned button maintains its styling
+      // Retrieves and reapplies the original styles to maintain visual consistency
       const style = component.getStyle()
       component.setStyle(style)
     }
