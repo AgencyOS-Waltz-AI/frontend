@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { CRMHeader } from '@/components/crm/CRMHeader'
 import { CRMFilter } from '@/components/crm/CRMFilter'
 import { CRMMetrics } from '@/components/crm/CRMMetrics'
@@ -22,11 +22,15 @@ import { clearSelectedEmails } from '@/utils/utils'
 import moment from 'moment'
 import { getAgencyUser } from '../../agency/(auth)/actions'
 import ModalImportData from '@/components/crm/modals/ModalImportData'
+import AlertBanner from '@/components/shared/AlertBanner'
+import { getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
+import { Check } from 'lucide-react'
 
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
   const { toast } = useToast()
   const { leads, agencyUserId, isLoading, fetchLeads } = useLeads()
+  const [hasDomain, setHasDomain] = useState(false)
 
   const [initialLoad, setInitialLoad] = React.useState(true)
   const [statsLoading, setStatsLoading] = React.useState(false)
@@ -42,6 +46,17 @@ export default function CRMPage() {
     tagStats: []
   })
   const hasData = leads.length > 0
+
+  useEffect(() => {
+    const checkDomain = async () => {
+      const currentUser = await getAgencyUser()
+      if (currentUser.success && currentUser.agencyUserId?.agencyId) {
+        const response = await getAuthenticatedDomainsByAgencyId(currentUser.agencyUserId.agencyId)
+        setHasDomain(response.success && !!response.data)
+      }
+    }
+    checkDomain()
+  }, [])
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleAddContact = async (formData: any) => {
@@ -245,6 +260,14 @@ export default function CRMPage() {
   if (!hasData && !isLoading && !statsLoading) {
     return (
       <div className='p-6'>
+        {!hasDomain && (
+          <AlertBanner 
+            message="Email features are inactive. Set up your domain to start sending." 
+            buttonText="Set Up Email Domain"
+            buttonLink="/settings?tab=email_configuration"
+          />
+        )}
+
         <CRMHeader
           onSendEmail={() => {
             clearSelectedEmails()
@@ -268,45 +291,64 @@ export default function CRMPage() {
           }
           onImportContacts={onImportContactsHandler}
         />
-        <CRMFilter title='CRM' />
-        <NoDataCrm
-          onAddContact={() =>
-            crmDispatch({ type: 'SET_IS_ADDING_CONTACT', payload: true })
-          }
-        />
 
-        {crmState.isCompaignCreateModal && (
-          <ModalCreateEmailCampaign
-            onClose={() =>
-              crmDispatch({
-                type: 'SET_IS_COMPAIGN_CREATE_MODAL',
-                payload: false
-              })
-            }
-          />
-        )}
-        {crmState.isShowingTemplateNameModal && (
-          <ModalGetCampaignName
-            onClose={() =>
-              crmDispatch({
-                type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
-                payload: false
-              })
-            }
-          />
-        )}
-        {crmState.isImportDataModal && (
-          <ModalImportData
-            onClose={() => {
-              crmDispatch({
-                type: 'SET_IMPORT_DATA_MODAL',
-                payload: false
-              })
-            }}
-            isUploading={selectedFile.isUploading}
-            title='Import Contacts'
-            onReceiveFile={(file: File) => onUploadHandle(file)}
-          />
+        {!hasDomain ? (
+          <div className="flex flex-col min-h-[60vh] items-center justify-center py-10">
+            <Check size={64} strokeWidth={4} className="text-[#BFC5CC] mb-2" />
+            <div className="mt-6 text-2xl font-bold text-[#181C32] text-center">Complete Your Setup</div>
+            <div className="mt-2 text-base text-[#5E6278] text-center max-w-md">
+              You're one step away. Configure your agency's email to start sending campaigns.
+            </div>
+            <a
+              href="/settings?tab=email_configuration"
+              className="mt-6 inline-block rounded-full bg-[#3B22FF] px-8 py-3 text-white font-semibold text-base shadow-sm hover:bg-[#2a17b1] transition-colors"
+            >
+              Configure Email Now
+            </a>
+          </div>
+        ) : (
+          <>
+            <CRMFilter title='CRM' />
+            <NoDataCrm
+              onAddContact={() =>
+                crmDispatch({ type: 'SET_IS_ADDING_CONTACT', payload: true })
+              }
+            />
+
+            {crmState.isCompaignCreateModal && (
+              <ModalCreateEmailCampaign
+                onClose={() =>
+                  crmDispatch({
+                    type: 'SET_IS_COMPAIGN_CREATE_MODAL',
+                    payload: false
+                  })
+                }
+              />
+            )}
+            {crmState.isShowingTemplateNameModal && (
+              <ModalGetCampaignName
+                onClose={() =>
+                  crmDispatch({
+                    type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL',
+                    payload: false
+                  })
+                }
+              />
+            )}
+            {crmState.isImportDataModal && (
+              <ModalImportData
+                onClose={() => {
+                  crmDispatch({
+                    type: 'SET_IMPORT_DATA_MODAL',
+                    payload: false
+                  })
+                }}
+                isUploading={selectedFile.isUploading}
+                title='Import Contacts'
+                onReceiveFile={(file: File) => onUploadHandle(file)}
+              />
+            )}
+          </>
         )}
       </div>
     )
@@ -314,6 +356,14 @@ export default function CRMPage() {
 
   return (
     <div className='p-6'>
+      {!hasDomain && (
+        <AlertBanner 
+          message="Email features are inactive. Set up your domain to start sending." 
+          buttonText="Set Up Email Domain"
+          buttonLink="/settings?tab=email_configuration"
+        />
+      )}
+
       <CRMHeader
         onSendEmail={() => {
           clearSelectedEmails()
