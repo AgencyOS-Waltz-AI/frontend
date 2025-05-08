@@ -59,11 +59,6 @@ export const useImageAssets = () => {
   const [selectedFolderName, setSelectedFolderName] = useState<string | null>(
     null
   )
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [nextContinuationToken, setNextContinuationToken] = useState<string | null>(null);
-  const [isPaginationLoading, setIsPaginationLoading] = useState(false);
-  const PAGE_SIZE = 10;
 
   useEffect(() => {
     const getAgencyId = async () => {
@@ -96,11 +91,12 @@ export const useImageAssets = () => {
   }, [agencyId])
 
   const fetchFolderAssets = useCallback(
-    async (folderName: string, continuationToken?: string | null) => {
-      if (!agencyId || !folderName) return 
+    async (folderName: string) => {
+      if (!agencyId || !folderName) return
+
       setIsAssetsLoading(true)
       try {
-        const response = await listFolderObjects(agencyId, folderName, continuationToken);
+        const response = await listFolderObjects(agencyId, folderName)
         setFolderAssets(response || null)
       } catch (error) {
         console.error('Error fetching folder assets:', error)
@@ -119,6 +115,12 @@ export const useImageAssets = () => {
     }
   }, [agencyId, fetchFolders])
 
+  // Fetch assets only when folder changes
+  useEffect(() => {
+    if (selectedFolderName) {
+      fetchFolderAssets(selectedFolderName)
+    }
+  }, [selectedFolderName, fetchFolderAssets])
 
   
   const createFolderInS3 = async (
@@ -452,31 +454,20 @@ export const useImageAssets = () => {
 
   const listFolderObjects = async (
     agency_id: string,
-    folder_name: string,
-    continuationToken?: string | null
+    folder_name: string
   ): Promise<ListObjectsResponse | null> => {
     try {
-      setIsPaginationLoading(true);
       const response = await clientApi.post<ListObjectsResponse>(
         '/image-generation/list-objects',
         {
           agency_id,
-          folder_name,
-          page_size: PAGE_SIZE,
-          next_continuation_token: continuationToken
+          folder_name
         }
-      );
-
-      if (response?.data?.total_pages) {
-        setTotalPages(response?.data?.total_pages);
-      }      
-      setNextContinuationToken(response?.data?.next_continuation_token || null);
+      )
       return response.data
     } catch (error) {
       console.error('Error listing folder objects:', error)
       return null
-    } finally {
-      setIsPaginationLoading(false);
     }
   }
 
@@ -584,18 +575,6 @@ export const useImageAssets = () => {
     [agencyId, fetchFolders, selectedFolderName]
   )
 
-  const handleNextPage = useCallback(async () => {
-    if (!selectedFolderName || !nextContinuationToken || isPaginationLoading) return;
-    setCurrentPage(prev => prev + 1);
-    await fetchFolderAssets(selectedFolderName, nextContinuationToken);
-  }, [selectedFolderName, nextContinuationToken, isPaginationLoading]);
-  
-  const handlePrevPage = useCallback(async () => {
-    if (!selectedFolderName || currentPage <= 1 || isPaginationLoading) return;
-    setCurrentPage(prev => prev - 1);
-    await fetchFolderAssets(selectedFolderName);
-  }, [selectedFolderName, currentPage, isPaginationLoading]);
-
   const saveImageToS3 = async (payload: SaveImagePayload): Promise<void> => {
     try {
       const response = await clientApi.post(
@@ -627,14 +606,6 @@ export const useImageAssets = () => {
     replaceTextInImage,
     removeObjectFromImage,
     handleSaveImage,
-    handleDeleteFolder,
-    currentPage,
-    totalPages,
-    handleNextPage,
-    handlePrevPage,
-    hasNextPage: !!nextContinuationToken,
-    isPaginationLoading,
-    setCurrentPage,
-    setNextContinuationToken
+    handleDeleteFolder
   }
 }

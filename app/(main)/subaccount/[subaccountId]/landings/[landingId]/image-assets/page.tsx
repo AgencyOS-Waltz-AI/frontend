@@ -8,8 +8,8 @@ import {
   ArrowRight,
   ArrowLeft,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
+  // ChevronLeft,
+  // ChevronRight,
   ChevronUp,
   Search,
   Loader
@@ -130,16 +130,7 @@ const Images = () => {
     handleRenameFolder,
     fetchFolderAssets,
     handleDeleteFolder,
-    handleSaveImage,
-    handleNextPage,
-    handlePrevPage,
-    hasNextPage,
-    totalPages,
-    isPaginationLoading,
-    currentPage,
-    setCurrentPage,
-    setNextContinuationToken
-
+    handleSaveImage
   } = useImageAssets()
 
   const MAX_FILE_SIZE_MB = 15
@@ -185,14 +176,6 @@ const Images = () => {
     getUser()
   }, [])
 
-
-  useEffect(() => {
-    if (selectedFolderName) {
-      setCurrentPage(1); // Reset to first page when folder changes
-      setNextContinuationToken(null); // Reset continuation token
-      fetchFolderAssets(selectedFolderName);
-    }
-  }, [selectedFolderName]);
   const imageGenerationQuota = usageData?.quotas?.imageGeneration
   const imageEditingQuota = usageData?.quotas?.imageEditing
   const isImageGenerationLimitReached =
@@ -786,59 +769,6 @@ const Images = () => {
             </button>
           </div>
         </div> */}
-          <div className='flex items-center justify-between p-4 text-sm text-gray-600'>
-            <div>
-              Items per page: <span className='font-medium'>10</span>
-            </div>
-            <div className='flex items-center gap-2'>
-              <button
-                className='rounded-md p-2 hover:bg-gray-100 disabled:opacity-50'
-                onClick={handlePrevPage}
-                disabled={currentPage === 1 || isPaginationLoading}
-              >
-                <ChevronLeft size={16} />
-              </button>
-              
-              {/* Show current page */}
-              <button className='h-[24px] min-w-[24px] rounded-md bg-blue-100 px-2 font-medium text-blue-600'>
-                {currentPage}
-              </button>
-              
-              {/* Show ellipsis and last page if there are more pages */}
-              {totalPages > 2 && currentPage < totalPages - 1 && (
-                <>
-                  <span>...</span>
-                  <button 
-                    className='h-[24px] min-w-[24px] rounded-md hover:bg-gray-100 px-2'
-                    onClick={() => {
-                      if (selectedFolderName) {
-                        setCurrentPage(totalPages);
-                        fetchFolderAssets(selectedFolderName);
-                      }
-                    }}
-                  >
-                    {totalPages}
-                  </button>
-                </>
-              )}
-              
-              {/* Next page button */}
-              <button
-                className='rounded-md p-2 hover:bg-gray-100 disabled:opacity-50'
-                onClick={handleNextPage}
-                disabled={!hasNextPage || isPaginationLoading}
-              >
-                <ChevronRight size={16} />
-              </button>
-              
-              {/* Loading indicator */}
-              {isPaginationLoading && (
-                <div className="ml-2">
-                  <Loader className='h-4 w-4 animate-spin text-blue-500' />
-                </div>
-              )}
-            </div>
-          </div>
       </div>
       {isModalOpen && (
         <ImagesModal
