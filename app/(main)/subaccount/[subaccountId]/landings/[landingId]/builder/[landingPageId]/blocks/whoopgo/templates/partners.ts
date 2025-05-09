@@ -32,7 +32,7 @@ export const partnerTemplate: WhoopGoTemplate = {
         <link rel="icon" type="image/svg+xml" href="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//WaltzFaviconNew.svg" />
 </head>
 
-<header><nav class="w-full bg-white border-b border-gray-100" 
+<nav class="w-full bg-white border-b border-gray-100" 
     data-section-name="whoopgo-home-nav"  
     data-is-section="true"
     data-section-type="whoopgo" 
@@ -119,7 +119,7 @@ export const partnerTemplate: WhoopGoTemplate = {
         <!-- Overlay for Hamburger Menu -->
         <div class="fixed inset-0 opacity-0 pointer-events-none peer-checked:opacity-100 peer-checked:pointer-events-auto transition-opacity duration-300 lg:hidden" style="background-color: rgba(15, 23, 42, 0.60);"></div>
     </div>
-</nav></header>
+</nav>
 
 
 <section data-section-name="whoopgo-partners-connectivity" class="relative " style="background-image: url('https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//PartenersConnectivity.svg');  background-size: cover; background-position:center ; height:560px;">

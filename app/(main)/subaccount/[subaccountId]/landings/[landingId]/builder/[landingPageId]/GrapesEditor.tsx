@@ -2143,179 +2143,22 @@ export default function GrapesEditor({
 
       const blockManager = editorRef.current.BlockManager
 
-      // 1. Set up caching mechanism for templates
-      const templateCache = new Map();
-
-      // 2. Register template blocks with minimal content
       templates.forEach(template => {
-        // Store the full template content in cache
-        templateCache.set(template.id, template.content);
-        
-        // Register block with placeholder content
+        const tagName =
+          blockTypes[template.id]?.tagName || 'Template Section Block'
         blockManager.add(template.id, {
           label: template.label,
           category: template.category,
-          content: `<div class="template-placeholder" data-template-id="${template.id}"></div>`,
+          content: template.content,
+          // attributes: template.attributes
           attributes: {
             ...template.attributes,
-            tagName: blockTypes[template.id]?.tagName || 'Template Section Block',
-            'data-section-name': blockTypes[template.id]?.tagName || 'Template Section Block',
-            'data-template-id': template.id
+            tagName: tagName,
+            'data-section-name': tagName
+            // 'data-tag-name': tagName // Add tagName to the template attributes
           }
-        });
-      });
-      
-      editorRef.current.on('block:drag:start', block => {
-        const templateId = block.get('attributes')?.['data-template-id'];
-        if (templateId && templateCache.has(templateId)) {
-          // Set up the actual content for this drag operation
-          block.set('content', `<div class="template-placeholder" data-template-id="${templateId}"></div>`);
-        }
-      });
-      
-      // When a template is dropped, start progressive rendering
-      editorRef.current.on('component:add', component => {
-        const templateId = component.getAttributes?.()?.['data-template-id'];
-        
-        if (templateId && templateCache.has(templateId)) {
-          // Create a unique identifier for this specific template instance
-          const templateInstanceId = `template-${Date.now()}`;
-          
-          // IMPORTANT: Create and append the loader BEFORE any template processing
-          // This ensures it appears immediately when the component is added
-          const loadingEl = document.createElement('div');
-          loadingEl.id = `template-loading-${templateInstanceId}`;
-          loadingEl.style.position = 'fixed';
-          loadingEl.style.top = '0';
-          loadingEl.style.left = '0';
-          loadingEl.style.width = '100%';
-          loadingEl.style.height = '100%';
-          loadingEl.style.zIndex = '100000';
-          loadingEl.style.pointerEvents = 'all';
-          loadingEl.innerHTML = `
-            <div class="fixed inset-0 flex items-center justify-center" style="background-color: rgba(0,0,0,0.7);">
-              <div class="bg-black/80 p-4 rounded-lg flex items-center">
-                <div class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-                <div class="ml-3 text-white font-medium text-base">Loading template...</div>
-              </div>
-            </div>
-          `;
-          
-          document.body.appendChild(loadingEl);
-          
-          // Force browser to render the loader immediately
-          void loadingEl.offsetWidth;
-          
-          // Mark this component with the template instance ID 
-          component.addAttributes({ 'data-template-instance': templateInstanceId });
-          
-          // Schedule the template processing in the next event loop tick
-          // This gives the browser time to render the loader first
-          setTimeout(() => {
-            // Get template content and prepare it
-            const fullContent = templateCache.get(templateId);
-            const tempDiv = document.createElement('div');
-            tempDiv.innerHTML = fullContent;
-            
-            const sections = tempDiv.querySelectorAll('section, header, footer');
-            const sectionElements = sections.length > 0 ? Array.from(sections) : [tempDiv];
-            
-            const wrapperHtml = `<div id="template-wrapper-${templateInstanceId}" 
-                                     data-template-instance="${templateInstanceId}" 
-                                     class="template-wrapper">
-                                 </div>`;
-            
-            // Replace the component with our wrapper
-            component.replaceWith(wrapperHtml);
-            component.set('replaced', true);
-            
-            // Wait a bit to ensure the wrapper is properly in the DOM
-            setTimeout(() => {
-              const wrapperElement = editorRef?.current?.Components?.getWrapper()?.find(
-                `#template-wrapper-${templateInstanceId}`
-              )?.[0];
-              
-              if (!wrapperElement) {
-                console.error("Couldn't find wrapper element");
-                removeLoader(templateInstanceId);
-                return;
-              }
-              
-              let sectionsAdded = 0;
-              
-              function renderNextSection() {
-                if (sectionsAdded >= sectionElements.length) {
-                  // All done - remove the loader
-                  removeLoader(templateInstanceId);
-                  return;
-                }
-                
-                const section = sectionElements[sectionsAdded];
-                const sectionHtml = section.outerHTML || section.innerHTML;
-                
-                const wrappedHtml = sectionHtml.replace(/<(section|header|footer)([^>]*)>/g, 
-                    `<$1$2 data-template-instance="${templateInstanceId}">`);
-                
-                wrapperElement?.append(wrappedHtml);
-                
-                sectionsAdded++;
-                
-                // Schedule the next section render
-                setTimeout(() => {
-                  scrollToSection(templateInstanceId);
-                  setTimeout(renderNextSection, 300);
-                }, 150);
-              }
-              
-              function removeLoader(instanceId: string) {
-                try {
-                  const loader = document.getElementById(`template-loading-${instanceId}`);
-                  if (loader && loader.parentNode) {
-                    loader.parentNode.removeChild(loader);
-                  }
-                } catch (err) {
-                  console.error("Error removing loader:", err);
-                }
-              }
-              
-              function scrollToSection(instanceId: string) {
-                const frame = editorRef?.current?.Canvas.getFrameEl();
-                if (!frame || !frame.contentDocument || !frame.contentWindow) return;
-                
-                const sections = Array.from(
-                  frame.contentDocument.querySelectorAll(`[data-template-instance="${instanceId}"]`)
-                );
-                
-                if (sections.length === 0) return;
-                
-                const lastSection = sections[sections.length - 1] as HTMLElement;
-                
-                lastSection.style.transition = 'box-shadow 0.5s ease-in-out';
-                lastSection.style.boxShadow = '0 0 0 3px rgba(59, 130, 246, 0.5)';
-                
-                setTimeout(() => {
-                  lastSection.style.boxShadow = 'none';
-                }, 1000);
-                
-                frame.contentWindow.scrollTo({
-                  top: lastSection.offsetTop - 80,
-                  behavior: 'smooth'
-                });
-              }
-              
-              // Start rendering the sections
-              renderNextSection();
-            }, 50);
-          }, 10); // Very small delay to ensure loader is displayed first
-        }
-      });
-      
-      // Also clean up on window close
-      window.addEventListener('beforeunload', () => {
-        document.querySelectorAll('[id^="template-loading-"]').forEach(el => {
-          document.body.removeChild(el);
-        });
-      });      
+        })
+      })
 
       editorRef.current.on('block:drag:stop', component => {
         componentId = component?.ccid
