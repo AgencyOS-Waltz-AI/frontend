@@ -358,22 +358,6 @@ export async function verifySignUpOTP(email: string, token: string) {
     if (user.roleName === 'AGENCY_OWNER' && user.Agency?.id) {
       try {
         const createFolderResponse = await createAgencyFolder(user.Agency.id)
-
-        // uncomment when need to allow user wihout payment
-        // // Add domain provisioning for new agencies
-        // if (user.AgencyUser && user.AgencyUser.id) {
-        //   try {
-        //     const domainResponse = await provisionDomain({
-        //       agency_id: user.Agency.id,
-        //       agency_user_id: user.userId
-        //     })
-
-        //     console.log('Domain provisioning started successfully:', domainResponse)
-        //   } catch (domainError) {
-        //     console.error('Error provisioning domain:', domainError)
-        //     // Don't fail the signup process if domain provisioning fails
-        //   }
-        // }
         // console.log('createFolderResponse==>', createFolderResponse)
       } catch (folderError) {
         console.error('Error creating folder:', folderError)
