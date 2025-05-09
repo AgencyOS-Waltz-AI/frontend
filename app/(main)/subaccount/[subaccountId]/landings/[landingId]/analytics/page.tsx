@@ -78,20 +78,13 @@ const Analytics = () => {
 
   return (
     <div className='flex-1'>
-      <AnalyticsHeaderInternal
-        analyticsType='dropDownAnalysis'
-        heading='Analytics'
-        isFetching={landingPages.isFetching}
-        selectedLandingPageId={selectedLandingPageId}
-        fetchMoreLandings={fetchMoreLandings}
-        handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
-        landingPages={landingPages.pages}
-        showFilterButton={true}
-        isDropOffAnalysisFilter={true}
-        showSubPageDropdown={true}
-        totalLandings={totalLandings}
-        isFetchingLandingPages={isFetchingLandingPages}
-      />
+          <AnalyticsHeaderInternal
+          analyticsType='dropDownAnalysis'
+          heading='Drop Off Analysis'
+          showFilterButton
+          isDropOffAnalysisFilter
+          isFetching={landingPages.isFetching}
+        />
 
       {landingPages.isFetching ? (
         <div className='my-8 text-center'>

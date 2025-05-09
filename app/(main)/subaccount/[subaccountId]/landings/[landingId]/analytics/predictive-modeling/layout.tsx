@@ -28,16 +28,12 @@ const PredictiveModelingLayout = ({
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
       <div>
-        <AnalyticsHeaderInternal
-          fetchMoreLandings={fetchMoreLandings}
+          <AnalyticsHeaderInternal
           analyticsType='predictive_modeling'
           heading='Predictive/Historical analysis'
+          showFilterButton
+          isDropOffAnalysisFilter
           isFetching={landingPages.isFetching}
-          selectedLandingPageId={selectedLandingPageId}
-          handleSelectedlandingPageIdChange={() => {}}
-          landingPages={landingPages.pages}
-          totalLandings={totalLandings}
-          isFetchingLandingPages={isFetchingLandingPages}
         />
         <EmptyLandingPage
           isCreateLandingModalOpen={isCreateLandingModalOpen}
@@ -50,19 +46,14 @@ const PredictiveModelingLayout = ({
 
   return (
     <div className='flex-1 mt-4'>
-      <AnalyticsHeaderInternal
-        fetchMoreLandings={fetchMoreLandings}
-        analyticsType='predictive_modeling'
-        heading='Predictive/Historical analysis'
-        isFetching={landingPages.isFetching}
-        selectedLandingPageId={selectedLandingPageId}
-        isPredictiveModellingFilter={true}
-        handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
-        landingPages={landingPages.pages}
-        showFilterButton={true}
-        totalLandings={totalLandings}
-        isFetchingLandingPages={isFetchingLandingPages}
-      />
+          <AnalyticsHeaderInternal
+          analyticsType='predictive_modeling'
+          heading='Predictive/Historical analysis'
+          showFilterButton
+          isDropOffAnalysisFilter
+          isFetching={landingPages.isFetching}
+
+        />
 
       {landingPages.isFetching ? (
         <div className='my-8 text-center'>

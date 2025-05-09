@@ -157,19 +157,12 @@ const AnalyticsUserBehaviourDetailPage = () => {
   return (
     <div className='flex-1'>
       <div>
-        <AnalyticsHeaderInternal
-          fetchMoreLandings={fetchMoreLandings}
+      <AnalyticsHeaderInternal
           analyticsType='userBehaviourAnalysis'
           heading='User Behaviour Analysis'
+          showFilterButton
+          isDropOffAnalysisFilter
           isFetching={landingPages.isFetching}
-          selectedLandingPageId={selectedLandingPageId}
-          handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
-          landingPages={landingPages.pages}
-          isUserBehaviourFilter={true}
-          showFilterButton={true}
-          showSubPageDropdown={true}
-          totalLandings={totalLandings}
-          isFetchingLandingPages={isFetchingLandingPages}
         />
       </div>
 

@@ -47,7 +47,11 @@ export const analyticsReducer = (
     case 'SELECT_LANDING_PAGE':
       return {
         ...state,
-        selectedLandingPageId: action.payload.selectedLandingpageId,
+        // selectedLandingPageId: action.payload.selectedLandingpageId,
+        commonFilters: {
+          ...state.commonFilters,
+          ...action.payload
+        },
         analytics: {
           ...state.analytics,
           clickStream: {
@@ -795,6 +799,14 @@ export const analyticsReducer = (
           }
         }
       }
+    // case 'UPDATE_COMMON_FILTERS':
+    //   return {
+    //     ...state,
+    //     commonFilters: {
+    //       ...state.commonFilters,
+    //       ...action.payload
+    //     }
+    //   }  
 
     default:
       return state

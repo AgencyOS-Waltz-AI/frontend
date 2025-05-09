@@ -2,16 +2,14 @@
 import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
-// import HoverEngagementGraph from '@/components/analytics/user-behaviour/HoverEngagementGraph'
 import TimeOnPageGraph from '@/components/analytics/user-behaviour/TimeOnPageGraph'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import useFetchDropOffAnalytics from '@/hooks/business-logic-hooks/useFetchDropOffAnalytics'
 import {
   ResponseDropOffByTrafficType,
   ResponseDropOffByVisitorType
 } from '@/lib/services'
 
-import React from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 // import DropOffRateChart from '@/components/analytics/drop-off/DropOffRateChart'
 // import DropOffAnalysisPercentage from '@/components/analytics/drop-off/DropOffPercentage'
 import { MainLoader } from '@/components/ui/loading_'
@@ -19,11 +17,19 @@ import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLand
 import { EmptyLandingPage } from '@/components/ui/EmptyLandingPage'
 // import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 // import TopClickedAreasGraph from '@/components/analytics/graphs/ClickStreamTopClickedAreasGraph'
+import { getDropOffAnalysisByTrafficType, getDropOffAnalysisByVisitorType } from '@/lib/client-services'
+import { CommonFilters } from '@/context/analytics-context/types'
+
 
 const AnalyticsDropOffDetailPage = () => {
-  const { analyticsState } = useAnalytics()
+  const { analyticsState, analyticsDispatch  } = useAnalytics()
 
-  const { landingPages, selectedLandingPageId, analytics } = analyticsState
+  // const { landingPages, selectedLandingPageId, analytics } = analyticsState
+  // const { landingPages, analytics, commonFilters, selectedLandingPageId } = analyticsState
+  const { landingPages, commonFilters, analytics } = analyticsState
+  const { selectedLandingPageId, period } = commonFilters as CommonFilters
+
+
   const {
     dropOffByTrafficType,
     dropOffByVisitorType,
@@ -33,37 +39,115 @@ const AnalyticsDropOffDetailPage = () => {
   } = analytics
   // const { clickStreamAnalyticData, isFetching } = analytics.clickStream
   const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
-  const {
-    handleSelectedlandingPageIdChange,
-    fetchMoreLandings,
-    totalLandings,
-    isFetchingLandingPages
-  } = useFetchDropOffAnalytics()
+  const [updatingComponent, setUpdatingComponent] = useState<string | null>(null)
 
-  const mapTrafficSourcesToResponse = (data: ResponseDropOffByTrafficType) => {
+  const handleDeviceTypeChange = useCallback((componentType: string, device_type: string) => {
+  setUpdatingComponent(componentType)
+  }, [])
+
+
+  const mapTrafficSourcesToResponse = useCallback((data: ResponseDropOffByTrafficType) => {
     return data?.traffic_sources?.map(source => ({
       [source.traffic_type]: source.data.exit_rate
     }))
-  }
+  }, [])
 
-  const mapVisitorTypesToResponse = (data: ResponseDropOffByVisitorType) => {
+  const mapVisitorTypesToResponse = useCallback((data: ResponseDropOffByVisitorType) => {
     return data?.visitor_types?.map(visitor => ({
       [visitor.visitor_type]: visitor?.data?.exit_rate
     }))
-  }
+  }, [])
+
+
+  const handleAnalyticsProcess = useCallback(async () => {
+    const selected = landingPages.pages.find(lp => lp.landingPageId === selectedLandingPageId)
+    if (!selected) return
+
+    const trafficFilters = analytics.dropDownAnalysis?.filters || {}
+    const { user_segment, traffic_source, kpi } = trafficFilters
+
+    const commonPayload = {
+      site_id: selected.siteId,
+      period,
+      ...(user_segment && { user_segment }),
+      ...(traffic_source && { traffic_source }),
+      ...(kpi && { kpi })
+    }
+
+    try {
+      // For initial load or filter changes
+      if (updatingComponent === null) {
+        const [trafficData, visitorData] = await Promise.all([
+          getDropOffAnalysisByTrafficType({
+            ...commonPayload,
+            device_type: analyticsState.analytics.dropOffByTrafficType.filters.device_type
+          }),
+          getDropOffAnalysisByVisitorType({
+            ...commonPayload,
+            device_type: analyticsState.analytics.dropOffByVisitorType.filters.device_type
+          })
+        ])
+
+        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA', payload: trafficData })
+        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA', payload: visitorData })
+        return
+      }
+
+      // For device type changes
+      if (updatingComponent === 'dropOffByTrafficType') {
+        const trafficData = await getDropOffAnalysisByTrafficType({
+          ...commonPayload,
+          device_type: analyticsState.analytics.dropOffByTrafficType.filters.device_type
+        })
+        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA', payload: trafficData })
+      }
+
+      if (updatingComponent === 'dropOffByVisitorType') {
+        const visitorData = await getDropOffAnalysisByVisitorType({
+          ...commonPayload,
+          device_type: analyticsState.analytics.dropOffByVisitorType.filters.device_type
+        })
+        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA', payload: visitorData })
+      }
+    } catch (error) {
+      console.error('Error fetching analytics:', error)
+    } finally {
+      analyticsDispatch({ type: 'RESET_ALL_FETCHING_STATES' })
+      setUpdatingComponent(null)
+    }
+  }, [
+    selectedLandingPageId,
+    period,
+    analytics.dropDownAnalysis?.filters,
+    analyticsState.analytics.dropOffByTrafficType.filters.device_type,
+    analyticsState.analytics.dropOffByVisitorType.filters.device_type,
+    updatingComponent,
+  ])
+  
+
+  useEffect(() => {
+    if (!selectedLandingPageId) return;
+    const ignore = false
+    if (selectedLandingPageId) {
+      setUpdatingComponent(null)
+      handleAnalyticsProcess()
+    }
+
+    return () => {
+        if (!ignore) {
+        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA', payload: null });
+        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA', payload: null });
+        }
+    };
+  }, [period, updatingComponent]);
+  
 
   if (landingPages.isFetched && landingPages?.pages?.length <= 0) {
     return (
       <div>
         <AnalyticsHeader
-          fetchMoreLandings={fetchMoreLandings}
           heading='Drop Off Analysis'
-          isFetching={landingPages.isFetching}
-          selectedLandingPageId={selectedLandingPageId}
-          handleSelectedlandingPageIdChange={() => {}}
-          landingPages={landingPages.pages}
-          totalLandings={totalLandings}
-          isFetchingLandingPages={isFetchingLandingPages}
+          onFiltersChange={handleAnalyticsProcess}
         />
         <EmptyLandingPage
           isCreateLandingModalOpen={isCreateLandingModalOpen}
@@ -76,20 +160,15 @@ const AnalyticsDropOffDetailPage = () => {
 
   return (
     <div className='flex-1'>
-      <AnalyticsHeaderInternal
-        analyticsType='dropDownAnalysis'
-        heading='Drop Off Analysis'
-        fetchMoreLandings={fetchMoreLandings}
-        isFetching={landingPages.isFetching}
-        selectedLandingPageId={selectedLandingPageId}
-        handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
-        landingPages={landingPages.pages}
-        showFilterButton={true}
-        isDropOffAnalysisFilter={true}
-        showSubPageDropdown={true}
-        totalLandings={totalLandings}
-        isFetchingLandingPages={isFetchingLandingPages}
-      />
+        <AnalyticsHeaderInternal
+          analyticsType='dropDownAnalysis'
+          heading='Drop Off Analysis'
+          showFilterButton
+          isDropOffAnalysisFilter
+          isFetching={landingPages.isFetching}
+          onFiltersChange={handleAnalyticsProcess}
+
+        />
 
       {landingPages.isFetching ? (
         <div className='my-8 text-center'>
@@ -129,6 +208,7 @@ const AnalyticsDropOffDetailPage = () => {
                   : []
               }
               title='Drop Off by Traffic Type'
+              onDeviceTypeChange={handleDeviceTypeChange}
             />
             <TimeOnPageGraph
               analyticsType='dropOffByVisitorType'
@@ -139,6 +219,7 @@ const AnalyticsDropOffDetailPage = () => {
               }
               totalExitCount={dropOffByVisitorType?.data?.total_exit_count || 0}
               title='Drop Off by Device Type'
+              onDeviceTypeChange={handleDeviceTypeChange}
             />
           </div>
           {/* <div className='mt-8 grid grid-cols-1 gap-8'>

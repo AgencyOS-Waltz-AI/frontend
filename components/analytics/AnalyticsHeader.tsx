@@ -21,12 +21,13 @@ interface IAnalyticsHeader {
   hideFilters?: boolean
   analyticsType?: analyticsType
   heading: string
-  landingPages: (LandingPage & { subAccountId: string })[]
-  selectedLandingPageId: string
-  handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
-  isFetching: boolean
+  landingPages?: (LandingPage & { subAccountId: string })[]
+  selectedLandingPageId?: string
+  handleSelectedlandingPageIdChange?: (selectedLandingPageId: string) => void
+  isFetching?: boolean
   showDateFilter?: boolean
-  fetchMoreLandings: () => Promise<void>
+  fetchMoreLandings?: () => Promise<void>
+  onFiltersChange?: () => void
   isClickStreamFilter?: boolean
   isExport?: boolean | false
   showSubPageDropdown?: boolean
@@ -36,19 +37,20 @@ interface IAnalyticsHeader {
 
 export default function AnalyticsHeader({
   analyticsType,
-  hideFilters = false,
+  // hideFilters = false,
   heading,
-  landingPages,
-  selectedLandingPageId,
-  handleSelectedlandingPageIdChange,
-  isFetching,
+  // landingPages,
+  // selectedLandingPageId,
+  // handleSelectedlandingPageIdChange,
+  // isFetching,
   showDateFilter = false,
   isClickStreamFilter = false,
   isExport = false,
   showSubPageDropdown,
-  fetchMoreLandings,
-  isFetchingLandingPages,
-  totalLandings
+  // fetchMoreLandings,
+  // isFetchingLandingPages,
+  // totalLandings,
+  onFiltersChange
 }: IAnalyticsHeader) {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
@@ -100,17 +102,10 @@ export default function AnalyticsHeader({
         className='item-center mt-4 flex gap-4'
         style={{ alignItems: 'center' }}
       >
-        <AnalyticsFIlters
+          <AnalyticsFIlters
           analyticsType={analyticsType}
-          hideFilters={hideFilters}
-          handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
-          isFetching={isFetching}
-          landingPages={landingPages}
-          fetchMoreLandings={fetchMoreLandings}
-          selectedLandingPageId={selectedLandingPageId}
           showSubPageDropdown={showSubPageDropdown}
-          isFetchingLandingPages={isFetchingLandingPages}
-          totalLandings={totalLandings}
+          onFiltersChange={onFiltersChange}
         />
 
         {showDateFilter && (

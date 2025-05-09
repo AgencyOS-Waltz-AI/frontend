@@ -1,11 +1,10 @@
 'use client'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import useFetchImpactOnEngagement from '@/hooks/business-logic-hooks/useFetchImpactOnEngagement'
 import dynamic from 'next/dynamic'
 import React, { useEffect, useMemo } from 'react'
 import {
   formatImpactOnEngagementData,
-  device_type
+  device_type,
 } from '@/context/analytics-context/types'
 import HeaderWithToggleGroup from '@/components/shared/Header/HeaderWithToggleGroup'
 import { MainLoader } from '@/components/ui/loading_'
@@ -15,12 +14,17 @@ const Chart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
 interface ImpactOnEngagementGraphProps {
   title?: string
+  onFiltersChange?: () => void
+  isFetching?: boolean
+  onDeviceTypeChange?: (componentType: string, device_type: string) => void
+
 }
 
 const ImpactOnEngagementGraph = ({
-  title = 'Impact on User Engagement'
+  title = 'Impact on User Engagement',
+  isFetching,
+  onDeviceTypeChange
 }: ImpactOnEngagementGraphProps) => {
-  const { isFetching } = useFetchImpactOnEngagement()
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { impact_on_user_engagement } = analyticsState.analytics
 
@@ -39,6 +43,9 @@ const ImpactOnEngagementGraph = ({
         filters: { device_type }
       }
     })
+
+    onDeviceTypeChange?.('impact_on_user_engagement', device_type)
+
   }
 
   const { series, options } = useMemo(

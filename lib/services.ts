@@ -53,9 +53,9 @@ export interface LocationData {
   name: string
 }
 
-type Countries = LocationData
-type States = LocationData
-type Cities = LocationData
+export type Countries = LocationData
+export type States = LocationData
+export type Cities = LocationData
 
 export interface ResponseGetBillingInfo {
   status: string
@@ -173,7 +173,7 @@ interface PageSpeedPerformancepayload {
   user_segment?: string
 }
 
-interface RegionalMapPayload {
+export interface RegionalMapPayload {
   site_id: number
   period: string
   device_type: string
@@ -182,7 +182,7 @@ interface RegionalMapPayload {
   location_type: string
   location: string
 }
-interface PageImpactOnUserEngagementPayload {
+export interface PageImpactOnUserEngagementPayload {
   site_id: number
   period: string
   device_type: string
@@ -192,7 +192,7 @@ interface PageImpactOnUserEngagementPayload {
   user_segment?: string
 }
 
-type RegionalMapTop5CountriesPayload = Omit<
+export type RegionalMapTop5CountriesPayload = Omit<
   RegionalMapPayload,
   'location' | 'location_type'
 >
@@ -1074,7 +1074,7 @@ export const getPageSpeedPerformance = async ({
   }
 }
 
-interface ImpactOnUserEngagementResponse {
+export interface ImpactOnUserEngagementResponse {
   countries: {
     world_wide: {
       [key: string]: {

@@ -9,11 +9,14 @@ import {
 } from '@/components/ui/table'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import React from 'react'
+interface AnalyticsTop5CountriesProps {
+  isFetchingTopCountries?: boolean
 
-const AnalyticsTop5CountriesTable = () => {
+}
+
+const AnalyticsTop5CountriesTable = ({isFetchingTopCountries}: AnalyticsTop5CountriesProps) => {
   const { analyticsState } = useAnalytics()
-  const { data, isFetching } =
-    analyticsState.analytics.top5ReginalMapCountryData
+  const { data } = analyticsState.analytics.top5ReginalMapCountryData
   return (
     <div className='mx-auto w-full'>
       <h3 className='mb-4 text-lg font-semibold'>Top 5 countries</h3>
@@ -29,7 +32,7 @@ const AnalyticsTop5CountriesTable = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isFetching
+            {isFetchingTopCountries
               ? Array.from({ length: 5 }).map((_, index) => (
                   <TableRow key={index}>
                     <TableCell>
@@ -55,7 +58,7 @@ const AnalyticsTop5CountriesTable = () => {
           </TableBody>
         </Table>
 
-        {!isFetching && data.length <= 0 && (
+        {!isFetchingTopCountries && data.length <= 0 && (
           <h1 className='text-center'>No data found</h1>
         )}
       </div>

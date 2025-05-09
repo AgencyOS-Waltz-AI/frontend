@@ -91,7 +91,7 @@ const useFetchSpeedPerformance = () => {
             }
           })
         }else {
-                  analyticsDispatch({
+          analyticsDispatch({
           type: 'APPEND_LANDINGS',
           payload: {
             pages: landingPages.pages,
