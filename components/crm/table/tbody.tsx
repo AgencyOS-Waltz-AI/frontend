@@ -51,8 +51,8 @@ interface TbodyProps<T extends BaseRecord> {
   paginationLoading?: boolean
   loading?: boolean
   showDateTimePickerActionBtn?: boolean
-  setFilterField: (field: string) => void
-  loadMorePopover: boolean
+  setFilterField?: (field: string) => void
+  loadMorePopover?: boolean
 }
 
 export const Tbody = <T extends BaseRecord>({
@@ -219,7 +219,7 @@ export const Tbody = <T extends BaseRecord>({
 
                                 // Pass search term back to parent
                                 setSearchTerm?.(term)
-                                setFilterField(columnId)
+                                setFilterField?.(columnId)
                               }}
                               className='mb-2 h-9 rounded-3xl border-gray-200 pl-10 placeholder-gray-200 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
                             />

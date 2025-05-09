@@ -36,8 +36,8 @@ interface DataTableProps<T extends BaseRecord> {
     setVisibleCount: any
     visibleCount?: number
     setPaginationLoading: React.Dispatch<React.SetStateAction<boolean>>
-    pageSize: number
-    setPageSize: React.Dispatch<React.SetStateAction<number>>
+    pageSize?: number
+    setPageSize?: React.Dispatch<React.SetStateAction<number>>
     totalPages: number
     currentPage: number
     setCurrentPage: React.Dispatch<React.SetStateAction<number>>
@@ -64,8 +64,8 @@ interface DataTableProps<T extends BaseRecord> {
   setFormattedDateRange?: (dateRange: string) => void
   showHeader?: boolean
   showDateTimePickerActionBtn?: boolean
-  setFilterField: (field: string) => void
-  loadMorePopover: boolean
+  setFilterField?: (field: string) => void
+  loadMorePopover?: boolean
 }
 
 export default function DataTable<T extends BaseRecord>({

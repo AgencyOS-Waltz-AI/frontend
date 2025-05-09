@@ -11,8 +11,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import React from 'react'
 
 interface PaginationProps {
-  pageSize: number
-  setPageSize:
+  pageSize?: number
+  setPageSize?:
     | ((value: number) => void)
     | React.Dispatch<React.SetStateAction<number>>
   totalPages: number
@@ -43,7 +43,7 @@ export const Pagination = ({
 }: PaginationProps) => {
   const handlePageSizeChange = (value: string) => {
     const newPageSize = parseInt(value)
-    setPageSize(newPageSize)
+    setPageSize?.(newPageSize)
     setCurrentPage(1)
   }
 
