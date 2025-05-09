@@ -77,12 +77,12 @@ export default function loadBlocks(
         },
         traits: [
           // Editable properties in the editor
-          {
-            type: 'text',
-            name: 'title',
-            label: 'Title',
-            changeProp: true // Updates component on change
-          },
+          // {
+          //   type: 'text',
+          //   name: 'title',
+          //   label: 'Title',
+          //   changeProp: true // Updates component on change
+          // },
           {
             type: 'text',
             name: 'href',
@@ -125,15 +125,15 @@ export default function loadBlocks(
       // Sets up event listeners for the component
       init() {
         this.on('change:title', this.onTitleChange) // Updates text when title changes
-      },
-      // Updates the inner text content based on the title trait
-      onTitleChange() {
-        const title = this.get('title')
-        const textComp = this.components().first()
-        if (textComp) {
-          textComp.set('content', title) // Syncs title with displayed text
-        }
       }
+      // Updates the inner text content based on the title trait
+      // onTitleChange() {
+      //   const title = this.get('title')
+      //   const textComp = this.components().first()
+      //   if (textComp) {
+      //     textComp.set('content', title) // Syncs title with displayed text
+      //   }
+      // }
     }
   })
 
@@ -189,12 +189,12 @@ export default function loadBlocks(
         ],
         traits: [
           // Editable properties in the editor
-          {
-            type: 'text',
-            name: 'title',
-            label: 'Title',
-            changeProp: true // Updates component on change
-          },
+          // {
+          //   type: 'text',
+          //   name: 'title',
+          //   label: 'Title',
+          //   changeProp: true // Updates component on change
+          // },
           {
             type: 'text',
             name: 'href',
@@ -253,7 +253,7 @@ export default function loadBlocks(
       },
       // Sets up event listeners and initial configuration
       init() {
-        this.on('change:title', this.onTitleChange) // Updates text
+        // this.on('change:title', this.onTitleChange) // Updates text
         this.on('change:svg-url', this.updateSvg) // Updates icon
         this.on('change:show-text', this.toggleTextVisibility) // Toggles text
         
@@ -276,13 +276,13 @@ export default function loadBlocks(
         }
       },
       // Updates the text content when the title trait changes
-      onTitleChange() {
-        const title = this.get('title')
-        const textComp = this.components().models[1]
-        if (textComp) {
-          textComp.set('content', title)
-        }
-      },
+      // onTitleChange() {
+      //   const title = this.get('title')
+      //   const textComp = this.components().models[1]
+      //   if (textComp) {
+      //     textComp.set('content', title)
+      //   }
+      // },
       // Updates the icon source when the SVG URL trait changes
       updateSvg() {
         const svgUrl = this.get('svg-url')
