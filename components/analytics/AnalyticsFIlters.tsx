@@ -36,15 +36,14 @@ const AnalyticsFilters = ({
   const observerTarget = useRef<HTMLDivElement>(null)
   const selectContentRef = useRef<HTMLDivElement>(null)
   const [isInitialMount, setIsInitialMount] = useState(true)
-  const isLoadingMore = useRef(false);
-
   
   const SubPages = selectedLandingPageId ?
     landingPages.pages.find(lp => lp.landingPageId === selectedLandingPageId)?.Page || [] : []
 
 
   const fetchLandings = useCallback(async () => {
-    const { data: user } = await supabase.auth.getUser()
+    if(!landingPages?.pages?.length){
+       const { data: user } = await supabase.auth.getUser()
     const { landings, totalCount } = await getAllLandings(
       user.user?.email || '',
       true,
@@ -80,13 +79,13 @@ const AnalyticsFilters = ({
         payload: { pages: [], pageNumber: 1, totalLandings: totalCount }
       })
     }
+    } 
   }, [supabase.auth])
 
   const fetchMoreLandings = useCallback(async () => {
     if (!hasMore || isloadMore) return
     try {
       setIsloadMore(true)
-      isLoadingMore.current = true; 
       const { data: user } = await supabase.auth.getUser()
       const { landings, totalCount } = await getAllLandings(
         user.user?.email || '',

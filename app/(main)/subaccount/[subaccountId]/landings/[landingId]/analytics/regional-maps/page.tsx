@@ -22,37 +22,12 @@ const AnalyticsRegionalMapDetailPage = () => {
   const [isFetchingTopCountries, setIsFetchingTopCountries] = useState(true)
   const selectedLandingPage = landingPages.pages.find(lp => lp.landingPageId === selectedLandingPageId)
 
-  const fetchAllHeatmapData = useCallback(async () => {
-    if (!selectedLandingPage) return
-
-    setIsFetching(true)
-
-    try {
-      if(funnel_id?.siteHsrId && period) {
-      const getHeatMapResponse  = await getHeatMap(selectedLandingPage?.siteId, funnel_id?.siteHsrId)
-      const getRegionalMapResponse =  await getRegionalMapCountriesIframe(selectedLandingPage?.siteId, period)
-
-      if(getHeatMapResponse && getRegionalMapResponse)
-      analyticsDispatch({
-        type: 'SET_IFRAMES',
-        payload: {
-          heat_map: getHeatMapResponse?.heatmapViewUrl,
-          countries_regional_map: getRegionalMapResponse?.iframe_url
-        }
-      })
-    }
-    } catch (error) {
-      console.error('Error fetching iframe data:', error)
-    } finally {
-      setIsFetching(false)
-      analyticsDispatch({ type: 'RESET_ALL_FETCHING_STATES' })
-    }
-  }, [selectedLandingPage, funnel_id?.siteHsrId])
 
   const fetchRegionalMap = useCallback(async () => {
     if (!selectedLandingPage) return
 
     try {
+       setIsFetching(true)
       const data = await getRegionalMapData({
         site_id: selectedLandingPage.siteId,
         ...analytics.reginalMap.filters,
@@ -67,8 +42,9 @@ const AnalyticsRegionalMapDetailPage = () => {
       console.error('Error fetching regional map:', error)
     } finally {
       analyticsDispatch({ type: 'RESET_ALL_FETCHING_STATES' })
+      setIsFetching(false)
     }
-  }, [selectedLandingPage, analytics.reginalMap.filters])
+  }, [selectedLandingPage, analytics.reginalMap.filters,period])
 
   const fetchTop5Countries = async () => {
     if (!selectedLandingPage || !period) return
@@ -99,7 +75,6 @@ const AnalyticsRegionalMapDetailPage = () => {
 
     fetchRegionalMap()
     fetchTop5Countries()
-    fetchAllHeatmapData()
    }, [
     period,
     analytics.reginalMap.filters,
@@ -114,16 +89,9 @@ const AnalyticsRegionalMapDetailPage = () => {
   }, [analytics.reginalMap.filters])
 
   useEffect(() => {
-    const ignore = false
-    if (selectedLandingPageId) {
-      handleAnalyticsProcess()
-    }
     return () => {
-      if(!ignore){
-      analyticsDispatch({ type: 'SET_IFRAMES', payload: { heat_map: '', countries_regional_map: '' } })
       analyticsDispatch({ type: 'SET_REGIONAL_MAP_DATA', payload: [] })
       analyticsDispatch({ type: 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA', payload: [] })
-      }
   }
   }, [period])
 

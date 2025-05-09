@@ -378,20 +378,13 @@ import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
   useEffect(() => {
     if (selectedLandingPageId) {
       handleAnalyticsProcess()
+      setUpdatingComponent(null)
     }
   }, [analytics.speed_performance.filters, analytics.impact_on_user_engagement.filters])
 
   useEffect(() => {
-    const ignore = false
-    if (selectedLandingPageId) {
-      setUpdatingComponent(null)
-      handleAnalyticsProcess()
-    }
-    return () => {
-      if (!ignore) {
-        analyticsDispatch({ type: 'SET_SPEED_PERFORMACE_DATA', payload: { cumulativeData: null, datewiseData: [], continents: [] } })
-      }
-    }
+  analyticsDispatch({ type: 'SET_SPEED_PERFORMACE_DATA', payload: { cumulativeData: null, datewiseData: [], continents: [] } })
+
   }, [analytics.speed_performance.filters])
   
 

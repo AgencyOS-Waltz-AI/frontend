@@ -127,21 +127,23 @@ const AnalyticsDropOffDetailPage = () => {
 
   useEffect(() => {
     if (!selectedLandingPageId) return;
-    const ignore = false
     if (selectedLandingPageId) {
       setUpdatingComponent(null)
       handleAnalyticsProcess()
     }
-
-    return () => {
-        if (!ignore) {
-        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA', payload: null });
-        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA', payload: null });
-        }
-    };
-  }, [period, updatingComponent]);
+  }, [analytics.dropDownAnalysis?.filters,]);
   
 
+    useEffect(() => {
+    if (!selectedLandingPageId) return;
+
+    return () => {
+        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA', payload: null });
+        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA', payload: null });
+    };
+  }, []);
+
+  
   if (landingPages.isFetched && landingPages?.pages?.length <= 0) {
     return (
       <div>
@@ -170,7 +172,7 @@ const AnalyticsDropOffDetailPage = () => {
 
         />
 
-      {landingPages.isFetching ? (
+      {landingPages.isFetching  ? (
         <div className='my-8 text-center'>
           <MainLoader/>
         </div>
