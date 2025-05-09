@@ -1,9 +1,8 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Row } from '@tanstack/react-table'
-import { useState } from 'react'
 import ConfirmDeleteModal from '../../modals/ConfirmDeleteLead'
 import { Eye, MoreVertical, Trash2 } from 'lucide-react'
 import {
@@ -30,6 +29,8 @@ export default function UsersPage({
   tableClassName
 }: UsersPageProps) {
   const { crmState, crmDispatch } = useCRM()
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [visibleCount, setVisibleCount] = useState<any>(5)
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null)
   const { toast } = useToast()
@@ -44,7 +45,19 @@ export default function UsersPage({
     setSortOrder,
     sortOrder,
     isLoading,
-    fetchLeads
+    searchLeadsResult,
+    searchTerm,
+    setSearchTerm,
+    onShowMore,
+    total,
+    searchLoading,
+    isPaginationClicked,
+    setIsPaginationClicked,
+    setPaginationLoading,
+    paginationLoading,
+    fetchLeads,
+    setFilterField,
+    loadMorePopover
   } = useLeads()
 
   const {
@@ -52,18 +65,19 @@ export default function UsersPage({
     selectedUsers,
     selectedKeywords,
     hiddenColumns,
-    searchTerm,
+    // searchTerm,
     isPopoverOpen,
     filteredUsers,
+    filteredSearchUsers,
     filteredEmails,
-    setSearchTerm,
+    // setSearchTerm,
     setIsPopoverOpen,
     handleEmailToggle,
     handleKeywordSelect,
     removeKeyword,
     handleSelectAll,
     toggleColumnVisibility
-  } = useUserDetail(leads)
+  } = useUserDetail(leads, searchLeadsResult)
 
   const handleDeleteLead = async (leadId: string) => {
     try {
@@ -275,8 +289,42 @@ export default function UsersPage({
 
   if (isLoading) {
     return (
-      <div className='flex h-[400px] items-center justify-center'>
-        <div className='h-32 w-32 animate-spin rounded-full border-b-2 border-t-2 border-blue-500'></div>
+      <div className='p-4'>
+        <div className='overflow-x-auto'>
+          <table className='min-w-full divide-y divide-gray-200'>
+            <thead>
+              <tr>
+                {[
+                  'Email',
+                  'First Name',
+                  'Last Name',
+                  'Source',
+                  'Phone Number',
+                  'Tags'
+                ].map(header => (
+                  <th
+                    key={header}
+                    scope='col'
+                    className='bg-gray-50 px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500'
+                  >
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className='divide-y divide-gray-200 bg-white'>
+              {Array.from({ length: 5 }).map((_, index) => (
+                <tr key={index}>
+                  {Array.from({ length: 6 }).map((__, cellIndex) => (
+                    <td key={cellIndex} className='px-6 py-4'>
+                      <div className='h-4 w-3/4 animate-pulse rounded bg-gray-200'></div>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     )
   }
@@ -295,6 +343,17 @@ export default function UsersPage({
           handleEmailToggle={handleEmailToggle}
           toggleColumnVisibility={toggleColumnVisibility}
           filteredEmails={filteredEmails}
+          filteredSearchUsers={filteredSearchUsers}
+          isLoading={isLoading}
+          isPaginationClicked={isPaginationClicked}
+          setIsPaginationClicked={setIsPaginationClicked}
+          searchLoading={searchLoading}
+          onShowMore={onShowMore}
+          setVisibleCount={setVisibleCount}
+          setPaginationLoading={setPaginationLoading}
+          paginationLoading={paginationLoading}
+          visibleCount={visibleCount}
+          total={total}
           setIsPopoverOpen={setIsPopoverOpen}
           isPopoverOpen={isPopoverOpen}
           selectedEmails={selectedEmails}
@@ -303,7 +362,14 @@ export default function UsersPage({
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
           hiddenColumns={hiddenColumns}
+          setFilterField={setFilterField}
+          loadMorePopover={loadMorePopover}
           pagination={{
+            setIsPaginationClicked,
+            isPaginationClicked,
+            setVisibleCount,
+            setPaginationLoading,
+            visibleCount,
             currentPage,
             setCurrentPage,
             totalPages,

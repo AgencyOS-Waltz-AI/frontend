@@ -21,6 +21,7 @@ import CalendarWithTime from '../DateTimePicker'
 // import { saveAs } from 'file-saver'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
+import { InfiniteScrollList } from '@/components/crm/table/InfinteScrollList'
 
 interface TbodyProps<T extends BaseRecord> {
   visibleColumns: ColumnDef<T, unknown>[]
@@ -37,8 +38,21 @@ interface TbodyProps<T extends BaseRecord> {
   handleSelectAll?: (checked: boolean) => void
   handleKeywordSelect?: (keyword: string) => void
   handleEmailToggle?: (email: string) => void
+  onShowMore?: () => void
+  total?: number
+  isLoading?: boolean
+  searchLoading?: boolean
+  filteredSearchUsers?: T[]
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setIsPaginationClicked?: any
+  isPaginationClicked?: boolean
+  setVisibleCount?: React.Dispatch<React.SetStateAction<number>>
+  visibleCount?: number
+  paginationLoading?: boolean
   loading?: boolean
   showDateTimePickerActionBtn?: boolean
+  setFilterField: (field: string) => void
+  loadMorePopover: boolean
 }
 
 export const Tbody = <T extends BaseRecord>({
@@ -47,7 +61,7 @@ export const Tbody = <T extends BaseRecord>({
   sorting,
   setSorting,
   // searchTerm,
-  // setSearchTerm,
+  setSearchTerm,
   isPopoverOpen,
   // setIsPopoverOpen,
   setFormattedDateRange,
@@ -57,7 +71,19 @@ export const Tbody = <T extends BaseRecord>({
   // handleKeywordSelect,
   handleEmailToggle,
   loading,
-  showDateTimePickerActionBtn
+  showDateTimePickerActionBtn,
+  // isLoading,
+  onShowMore,
+  total,
+  searchLoading,
+  filteredSearchUsers,
+  isPaginationClicked,
+  setIsPaginationClicked,
+  paginationLoading,
+  setVisibleCount,
+  visibleCount,
+  setFilterField,
+  loadMorePopover
 }: TbodyProps<T>) => {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState<boolean>(false)
 
@@ -80,51 +106,6 @@ export const Tbody = <T extends BaseRecord>({
   const { crmState } = useCRM()
   const { dateRange } = crmState.datePicker
 
-  // if (crmState.exportData) {
-  //   crmDispatch({
-  //     type: 'SET_EXPORT_DATA_STATUS',
-  //     payload: false
-  //   })
-  //   const headers = visibleColumns
-  //     .map(col => (typeof col.header === 'string' ? col.header.trim() : ''))
-  //     .join('  ')
-
-  //     const allRows = getRowModel().rows
-  //     const exportRows = selectedEmails?.length
-  //       ? allRows.filter(row => {
-  //           const email = row.getValue('userEmail') as string
-  //           return selectedEmails.includes(email)
-  //         })
-  //       : allRows
-
-  //     const rows = exportRows.map(row =>
-  //     visibleColumns
-  //       .map(col => {
-  //         if ('accessorKey' in col && typeof col.accessorKey === 'string') {
-  //           const value = row.getValue(col.accessorKey as string)
-
-  //           if (Array.isArray(value)) {
-  //             return value.join(' | ')
-  //           }
-
-  //           return typeof value === 'string' || typeof value === 'number'
-  //             ? value.toString().trim()
-  //             : ''
-  //         }
-  //         return ''
-  //       })
-  //       .join('  ')
-  //   )
-
-  //   const formattedData = [headers, ...rows].join('\n').replace(/^\s+/gm, '')
-
-  //   const blob = new Blob([formattedData], {
-  //     type: 'text/plain;charset=utf-8;'
-  //   })
-
-  //   saveAs(blob, 'table_data.csv')
-  // }
-
   useEffect(() => {
     let selectedRange = ''
 
@@ -135,6 +116,20 @@ export const Tbody = <T extends BaseRecord>({
 
     setFormattedDateRange?.(selectedRange)
   }, [dateRange])
+
+  useEffect(() => {
+    const activeColumn = Object.keys(searchTerms).find(key => searchTerms[key])
+    if (activeColumn) {
+      const term = searchTerms[activeColumn].toLowerCase()
+      const filtered = paginatedData.filter(item => {
+        const value = String(item[activeColumn as keyof T] ?? '').toLowerCase()
+        return value.includes(term)
+      })
+      setFilteredRows(filtered)
+    } else {
+      setFilteredRows([])
+    }
+  }, [searchTerms, paginatedData])
 
   return (
     <table className='w-full border-collapse text-left'>
@@ -151,7 +146,7 @@ export const Tbody = <T extends BaseRecord>({
                     header.id === 'lastName' ||
                     header.id === 'lpSource' ||
                     header.id === 'phoneNumber' ||
-                    header.id === 'name') &&
+                    header.id === 'tags') &&
                   isPopoverOpen
                     ? 'h-12 bg-blue-100 px-4 py-2 text-sm font-normal'
                     : 'h-12 px-4 py-2 text-sm font-normal'
@@ -175,8 +170,6 @@ export const Tbody = <T extends BaseRecord>({
                       header.column.id === 'phoneNumber' ||
                       header.column.id === 'name') && (
                       <Popover
-                        // open={isPopoverOpen}
-                        // onOpenChange={setIsPopoverOpen}
                         open={!!openPopovers[header.column.id]}
                         onOpenChange={open =>
                           setOpenPopovers(prev => ({
@@ -186,13 +179,13 @@ export const Tbody = <T extends BaseRecord>({
                         }
                       >
                         <PopoverTrigger asChild>
-                          {/* <Filter
+                          <Filter
                             className={`h-4 w-4 cursor-pointer ${
                               openPopovers[header.column.id]
                                 ? 'fill-blue-500 text-blue-500'
                                 : 'text-gray-500 hover:text-black'
                             }`}
-                          /> */}
+                          />
                         </PopoverTrigger>
                         <PopoverContent
                           align='end'
@@ -207,168 +200,212 @@ export const Tbody = <T extends BaseRecord>({
                               id='search-input'
                               placeholder='Search'
                               value={searchTerms[header.column.id] ?? ''}
-                              // onChange={(
-                              //   e: React.ChangeEvent<HTMLInputElement>
-                              // ) => setSearchTerm?.(e.target.value)}
-                              onChange={e => {
-                                const term = e.target.value.toLowerCase().trim()
+                              onChange={(
+                                e: React.ChangeEvent<HTMLInputElement>
+                              ) => {
                                 const columnId = header.column.id
+                                const term = e.target.value.trim()
+
+                                // Reset visibleCount to initial value
+                                setVisibleCount?.(5)
+                                if (isPaginationClicked) {
+                                  setIsPaginationClicked?.(false)
+                                }
+                                // Update local input tracking
                                 setSearchTerms(prev => ({
                                   ...prev,
                                   [columnId]: term
                                 }))
 
-                                if (term && header.column.id) {
-                                  const filtered = paginatedData.filter(row => {
-                                    const columnId = header.column.id
-                                    if (columnId === 'lpSource') {
-                                      const lpSource =
-                                        row?.tagAndLeads?.[0]?.lpSource?.toLowerCase() ??
-                                        ''
-                                      return lpSource.includes(term)
-                                    }
-                                    if (columnId === 'name') {
-                                      return row?.tagAndLeads?.some(
-                                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                        (tag: any) =>
-                                          tag?.emailCampaignTag?.name
-                                            ?.toLowerCase()
-                                            .includes(term)
-                                      )
-                                    }
-                                    const rawValue = row[columnId as keyof T]
-                                    const value =
-                                      typeof rawValue === 'string'
-                                        ? rawValue.toLowerCase()
-                                        : rawValue?.toString().toLowerCase()
-
-                                    return value?.includes(term)
-                                  })
-
-                                  setFilteredRows(filtered)
-                                } else {
-                                  setFilteredRows([])
-                                }
+                                // Pass search term back to parent
+                                setSearchTerm?.(term)
+                                setFilterField(columnId)
                               }}
-                              // onKeyDown={e => {
-                              //   if (e.key === 'Enter' && searchTerm?.trim()) {
-                              //     handleKeywordSelect?.(searchTerm?.trim())
-                              //   }
-                              // }}
                               className='mb-2 h-9 rounded-3xl border-gray-200 pl-10 placeholder-gray-200 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
                             />
                           </div>
 
-                          {searchTerms[header.column.id] && (
-                            <div>
-                              <hr className='mb-4 w-full border-gray-200' />
-                              <div className='max-h-40 space-y-2 overflow-y-auto px-4'>
-                                {(searchTerms[header.column.id]
-                                  ? filteredRows
-                                  : paginatedData
-                                ).length > 0 && (
-                                  <div className='flex items-center space-x-2'>
-                                    <Checkbox
-                                      checked={(searchTerms[header.column.id]
-                                        ? filteredRows
-                                        : paginatedData
-                                      ).every(item =>
-                                        selectedEmails?.includes(item.userEmail)
-                                      )}
-                                      onCheckedChange={e => {
-                                        const isChecked = e as boolean
-                                        if (searchTerms[header.column.id]) {
-                                          const emailsToToggle =
-                                            filteredRows.map(
-                                              item => item.userEmail
+                          {searchLoading ? (
+                            <div className='space-y-2 px-4'>
+                              {[1, 2, 3, 4, 5].map(item => (
+                                <div
+                                  key={item}
+                                  className='flex items-center space-x-2 py-1'
+                                >
+                                  <div className='h-4 w-4 animate-pulse rounded bg-gray-200' />
+                                  <div className='h-4 w-48 animate-pulse rounded bg-gray-200' />
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <InfiniteScrollList
+                              hasMore={(visibleCount ?? 0) < (total || 0)}
+                              onLoadMore={() => {
+                                if (
+                                  !loadMorePopover &&
+                                  (visibleCount ?? 0) < (total || 0)
+                                ) {
+                                  console.log('inside the if condition')
+                                  setVisibleCount?.(prev => (prev ?? 0) + 5)
+                                  onShowMore?.()
+                                }
+                              }}
+                              isInitialLoading={
+                                searchLoading && !loadMorePopover
+                              }
+                            >
+                              {searchTerms[header.column.id] && (
+                                <div className='px-4'>
+                                  <hr className='mb-4 w-full border-gray-200' />
+                                  {((filteredSearchUsers &&
+                                    filteredSearchUsers?.length > 0) ||
+                                    paginatedData.length > 0) && (
+                                    <>
+                                      <div className='mb-2 flex items-center space-x-2'>
+                                        <Checkbox
+                                          checked={(searchTerms?.[
+                                            header.column.id
+                                          ] &&
+                                          (filteredSearchUsers?.length ?? 0) > 0
+                                            ? filteredSearchUsers || []
+                                            : paginatedData || []
+                                          ).every(item =>
+                                            selectedEmails?.includes(
+                                              item.userEmail
                                             )
+                                          )}
+                                          onCheckedChange={e => {
+                                            const isChecked = e as boolean
+                                            if (searchTerms[header.column.id]) {
+                                              const emailsToToggle =
+                                                filteredSearchUsers?.map(
+                                                  item => item.userEmail
+                                                ) || []
 
-                                          if (isChecked) {
-                                            emailsToToggle.forEach(email => {
-                                              if (
-                                                !selectedEmails?.includes(email)
-                                              ) {
-                                                handleEmailToggle?.(email)
-                                              }
-                                            })
-                                          } else {
-                                            // console.log(
-                                            //   'Unselecting all filtered rows...'
-                                            // )
-                                            // Unselect all filtered rows
-                                            emailsToToggle.forEach(email => {
-                                              if (
-                                                selectedEmails?.includes(email)
-                                              ) {
-                                                // console.log(
-                                                //   `Unselecting email: ${email}`
-                                                // )
-                                                handleEmailToggle?.(email)
-                                              }
-                                            })
-                                          }
-                                        }
-                                      }}
-                                      className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
-                                    />
-                                    <span className='text-sm'>Select All</span>
-                                  </div>
-                                )}
-                                {(searchTerms[header.column.id]
-                                  ? filteredRows
-                                  : paginatedData
-                                )?.map((item, index) => (
-                                  <div
-                                    key={index}
-                                    className='flex items-center space-x-2'
-                                  >
-                                    <Checkbox
-                                      className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
-                                      checked={selectedEmails?.includes(
-                                        item.userEmail
-                                      )}
-                                      onCheckedChange={() =>
-                                        handleEmailToggle?.(item.userEmail)
-                                      }
-                                    />
-                                    <span className='text-sm'>
-                                      {header.column.id === 'lpSource' ? (
-                                        item?.tagAndLeads?.[0]?.lpSource || '-'
-                                      ) : header.column.id === 'name' ? (
-                                        item?.tagAndLeads?.map(
-                                          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                          (tag: any, idx: number) => (
-                                            <span
-                                              key={idx}
-                                              className='whitespace-nowrap rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'
-                                            >
-                                              {tag?.emailCampaignTag?.name ||
-                                                'N/A'}
-                                            </span>
-                                          )
-                                        )
-                                      ) : (
-                                        <span
-                                          className='max-w-[200px] truncate text-sm text-gray-500'
-                                          title={
-                                            item[header.column.id as keyof T] ||
-                                            '-'
-                                          }
-                                        >
-                                          {item[header.column.id as keyof T]
-                                            ?.length > 25
-                                            ? `${item[header.column.id as keyof T]?.substring(0, 25)}...`
-                                            : item[
-                                                header.column.id as keyof T
-                                              ] || '-'}
+                                              emailsToToggle.forEach(email => {
+                                                if (
+                                                  isChecked !==
+                                                  selectedEmails?.includes(
+                                                    email
+                                                  )
+                                                ) {
+                                                  handleEmailToggle?.(email)
+                                                }
+                                              })
+                                            }
+                                          }}
+                                          className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+                                        />
+                                        <span className='text-sm'>
+                                          Select All
                                         </span>
+                                      </div>
+                                      {(searchTerms[header.column.id] &&
+                                      filteredSearchUsers &&
+                                      filteredSearchUsers.length > 0
+                                        ? filteredSearchUsers
+                                        : []
+                                      ).map((item, index) => (
+                                        <div
+                                          key={index}
+                                          className='flex items-center space-x-2 py-1'
+                                        >
+                                          <Checkbox
+                                            className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+                                            checked={selectedEmails?.includes(
+                                              item.userEmail
+                                            )}
+                                            onCheckedChange={() =>
+                                              handleEmailToggle?.(
+                                                item.userEmail
+                                              )
+                                            }
+                                          />
+                                          <span className='text-sm'>
+                                            {header.column.id === 'lpSource' ? (
+                                              item?.tagAndLeads?.[0]
+                                                ?.lpSource || '-'
+                                            ) : header.column.id === 'name' ? (
+                                              item?.tagAndLeads?.map(
+                                                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                                (tag: any, idx: number) => (
+                                                  <span
+                                                    key={idx}
+                                                    className='whitespace-nowrap rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'
+                                                  >
+                                                    {tag?.emailCampaignTag
+                                                      ?.name || 'N/A'}
+                                                  </span>
+                                                )
+                                              )
+                                            ) : (
+                                              <span
+                                                className='max-w-[200px] truncate text-sm text-gray-500'
+                                                title={
+                                                  item[
+                                                    header.column.id as keyof T
+                                                  ] || '-'
+                                                }
+                                              >
+                                                {item[
+                                                  header.column.id as keyof T
+                                                ]?.length > 25
+                                                  ? `${item[header.column.id as keyof T]?.substring(0, 25)}...`
+                                                  : item[
+                                                      header.column
+                                                        .id as keyof T
+                                                    ] || '-'}
+                                              </span>
+                                            )}
+                                          </span>
+                                        </div>
+                                      ))}
+
+                                      {/* Inside the InfiniteScrollList, after your main content */}
+                                      {loadMorePopover && (
+                                        <>
+                                          {/* Skeleton loader for loading more */}
+                                          <div className='space-y-2 px-4'>
+                                            {[1, 2, 3].map(item => (
+                                              <div
+                                                key={item}
+                                                className='flex items-center space-x-2 py-1'
+                                              >
+                                                <div className='h-4 w-4 animate-pulse rounded bg-gray-200' />
+                                                <div className='h-4 w-48 animate-pulse rounded bg-gray-200' />
+                                              </div>
+                                            ))}
+                                          </div>
+                                          <div className='py-2 text-center text-sm text-gray-500'>
+                                            Loading more...
+                                          </div>
+                                        </>
                                       )}
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
+                                    </>
+                                  )}
+                                </div>
+                              )}
+                            </InfiniteScrollList>
+                          )}
+                          {/* Add this at the bottom of the PopoverContent */}
+                          {!searchLoading && (
+                            <div className='flex justify-end px-4 py-2 text-sm text-gray-500'>
+                              {filteredSearchUsers?.length}/{total}
                             </div>
                           )}
+                          <style>{`
+                            @keyframes spin-slow {
+                              0% {
+                                transform: rotate(0deg);
+                              }
+                              100% {
+                                transform: rotate(360deg);
+                              }
+                            }
+                            .animate-spin-slow {
+                              animation: spin-slow 1.5s linear infinite;
+                            }
+                          `}</style>
                         </PopoverContent>
                       </Popover>
                     )}
@@ -431,15 +468,18 @@ export const Tbody = <T extends BaseRecord>({
         ))}
       </thead>
       <tbody>
-        {loading ? (
-          <tr>
-            <td
-              colSpan={visibleColumns.length}
-              className='py-4 text-center text-gray-500'
-            >
-              Data is loading..
-            </td>
-          </tr>
+        {loading || paginationLoading || searchLoading ? (
+          Array.from({ length: 5 }).map((_, index) => (
+            <tr key={index} className='border-b'>
+              {Array.from({ length: visibleColumns.length }).map(
+                (_, cellIndex) => (
+                  <td key={cellIndex} className='px-4 py-3'>
+                    <div className='h-4 w-full animate-pulse rounded bg-gray-200'></div>
+                  </td>
+                )
+              )}
+            </tr>
+          ))
         ) : getRowModel().rows.length > 0 ? (
           getRowModel().rows.map(row => (
             <tr

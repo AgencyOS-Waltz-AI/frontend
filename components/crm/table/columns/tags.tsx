@@ -27,6 +27,8 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
   const { crmState, crmDispatch } = useCRM()
   const [selectedTags, setSelectedTags] = useState<ITag[]>([])
   const [tagToDelete, setTagToDelete] = useState<string | null>(null)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [visibleCount, setVisibleCount] = useState<any>(5)
   const [tagToRename, setTagToRename] = useState<string>('')
 
   const {
@@ -93,14 +95,14 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
       id: 'select',
       header: () => (
         <Checkbox
-          className="border-gray-400 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white"
+          className='border-gray-400 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
           checked={selectedTags.length === tags?.length && tags?.length > 0}
           onCheckedChange={handleSelectAll}
         />
       ),
       cell: ({ row }: { row: Row<ITag> }) => (
         <Checkbox
-          className="border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white"
+          className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
           checked={isSelected(row.original.id)}
           onCheckedChange={() => toggleSelect(row.original)}
         />
@@ -111,7 +113,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
       accessorKey: 'name',
       header: 'Tag Name',
       cell: ({ row }: { row: Row<ITag> }) => (
-        <span className="rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]">
+        <span className='rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'>
           {row.original.name}
         </span>
       ),
@@ -127,7 +129,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
       accessorKey: 'createdDate',
       header: 'Created Date',
       cell: ({ row }: { row: Row<ITag> }) => (
-        <span className="text-xs">
+        <span className='text-xs'>
           {row.original.createdAt
             ? moment(row.original.createdAt).format('MMM D, YYYY hh:mm a')
             : '-'}
@@ -139,22 +141,22 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
       accessorKey: 'actions',
       header: '',
       cell: ({ row }) => (
-        <div className="group relative cursor-pointer text-[#646363]">
-          <Image src={'/images/dots-v.svg'} alt="dots" width={20} height={20} />
-          <div className="absolute right-0 z-10 mt-0 hidden w-40 whitespace-nowrap rounded-md border bg-gray-100 py-2 text-xs shadow-lg group-hover:block 2xl:text-sm">
+        <div className='group relative cursor-pointer text-[#646363]'>
+          <Image src={'/images/dots-v.svg'} alt='dots' width={20} height={20} />
+          <div className='absolute right-0 z-10 mt-0 hidden w-40 whitespace-nowrap rounded-md border bg-gray-100 py-2 text-xs shadow-lg group-hover:block 2xl:text-sm'>
             <div
               onClick={() => {
                 setTagToRename(row.original.id)
                 toggleModal('rename')
               }}
-              className="flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10"
+              className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
             >
               <Pencil size={20} />
               <div>Rename</div>
             </div>
             <div
               onClick={() => onSendEmailHandler(row.original)}
-              className="flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10"
+              className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
             >
               <Mail size={20} />
               <div>Send Email</div>
@@ -164,7 +166,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
                 setTagToDelete(row.original.id)
                 toggleModal('delete')
               }}
-              className="flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10"
+              className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
             >
               <Trash2 size={20} />
               <div>Delete</div>
@@ -178,29 +180,34 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
 
   return (
     <>
-    <div className="mt-6 relative">
+      <div className='relative mt-6'>
         {/* Loader Overlay */}
         {isLoading && (
-        <div className="absolute inset-0 flex items-center justify-center z-10 bg-white bg-opacity-50">
+          <div className='absolute inset-0 z-10 flex items-center justify-center bg-white bg-opacity-50'>
             {/* You can replace this div with an animated spinner or any custom loader */}
-          <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+            <div className='h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent' />
           </div>
         )}
 
-      {error && <div className='mb-2 text-red-500'>Error: {error}</div>}
+        {error && <div className='mb-2 text-red-500'>Error: {error}</div>}
         <DataTable
           columns={tagColumns}
           visibleColumns={tagColumns}
+          visibleCount={visibleCount}
           filteredData={tags}
-          title="Tags"
+          title='Tags'
           selectedData={selectedTags}
           setSearchTerm={setSearchTerm}
           pagination={{
             currentPage,
             setCurrentPage,
             totalPages,
-            pageSize,
-            setPageSize
+            setPageSize,
+            setIsPaginationClicked: () => { },
+            isPaginationClicked: false,
+            setVisibleCount: () => { },
+            setPaginationLoading: () => { },
+            visibleCount: 0
           }}
           sorting={sortOrder}
           setSorting={setSortOrder}
