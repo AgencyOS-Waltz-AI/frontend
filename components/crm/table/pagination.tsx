@@ -27,6 +27,9 @@ interface PaginationProps {
   setVisibleCount?: any
   visibleCount?: number
   setPaginationLoading?: React.Dispatch<React.SetStateAction<boolean>>
+  setIsSearchingInPopover?: (field: boolean) => void
+  setSearchTerm?: (field: string) => void,
+  setSearchLeadsResult?: (field: []) => void,
 }
 
 export const Pagination = ({
@@ -37,14 +40,31 @@ export const Pagination = ({
   setCurrentPage,
   setIsPaginationClicked,
   // isPaginationClicked,
-  // setVisibleCount,
+  setVisibleCount,
   setPaginationLoading,
+  setIsSearchingInPopover,
+  setSearchLeadsResult,
+  setSearchTerm,
   // visibleCount
 }: PaginationProps) => {
   const handlePageSizeChange = (value: string) => {
     const newPageSize = parseInt(value)
     setPageSize?.(newPageSize)
     setCurrentPage(1)
+    setIsPaginationClicked?.(true)
+    setPaginationLoading?.(true)
+    setVisibleCount(newPageSize)
+    setIsSearchingInPopover?.(true)
+
+    // Reset search state completely
+    if (setSearchTerm) {
+      setSearchTerm('') // Clear the search term
+    }
+
+    // Reset search results
+    if (setSearchLeadsResult) {
+      setSearchLeadsResult([])
+    }
   }
 
   return (

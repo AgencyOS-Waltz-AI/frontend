@@ -57,7 +57,9 @@ export default function UsersPage({
     paginationLoading,
     fetchLeads,
     setFilterField,
-    loadMorePopover
+    loadMorePopover,
+    setIsSearchingInPopover,
+    setSearchLeadsResult
   } = useLeads()
 
   const {
@@ -364,6 +366,8 @@ export default function UsersPage({
           hiddenColumns={hiddenColumns}
           setFilterField={setFilterField}
           loadMorePopover={loadMorePopover}
+          setIsSearchingInPopover={setIsSearchingInPopover}
+          setSearchLeadsResult={setSearchLeadsResult}
           pagination={{
             setIsPaginationClicked,
             isPaginationClicked,

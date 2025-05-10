@@ -66,6 +66,7 @@ export const useLeads = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [agencyUserId, setAgencyUserId] = useState<string>('')
   const [isExporting, setIsExporting] = useState<boolean>(false)
+  const [isSearchingInPopover, setIsSearchingInPopover] = useState(false);
   const [sortOrder, setSortOrder] = useState<SortingState>([
     {
       desc: true,
@@ -101,18 +102,12 @@ export const useLeads = () => {
         setAgencyUserId(agencyUser)
 
         const page1 = isPaginationClicked ? currentPage : searchCurrentPage
-
         const page2 =
           debouncedSearchTerm.length > 0 ? searchCurrentPage : currentPage
         const search = crmState?.crm_columns_selected.map(item => item.value)
         const filter_field = crmState?.crm_columns_selected.map(
           item => item.key
         )
-        console.log('filter field: ', filter_field)
-        console.log('search: ', search)
-        console.log('debounce search term: ', debouncedSearchTerm)
-        console.log('state filter field: ', filterField)
-        console.log('crm selected fields: ', crmState?.crm_columns_selected)
 
         const payload = {
           agency_user_id: agencyUser,
@@ -143,7 +138,7 @@ export const useLeads = () => {
                 ? [debouncedSearchTerm]
                 : []
         }
-        console.log('payload: ', payload)
+        // console.log('payload: ', payload)
 
         if (
           !debouncedSearchTerm &&
@@ -154,21 +149,22 @@ export const useLeads = () => {
         }
 
         const response = await getFormLeads(payload)
-        console.log('response: ', response)
+        // console.log('response: ', response)
 
-        if (isShowMoreClicked) {
-          console.log('isShowMoreClicked', isShowMoreClicked)
-        } else {
-          setLeads(response.leads || [])
-          setTotalPages(response.total_pages || 1)
-        }
+        // if (isShowMoreClicked) {
+        //   console.log('isShowMoreClicked', isShowMoreClicked)
+        // } else {
+        //   setLeads(response.leads || [])
+        //   setTotalPages(response.total_pages || 1)
+        // }
 
         if (isPaginationClicked || searchTerm?.length == 0) {
           setLeads(response.leads || [])
           setTotalPages(response.total_pages || 1)
+          // setSearchLeadsResult([])
         }
 
-        if (!isPaginationClicked && debouncedSearchTerm.length > 0) {
+        if ((!isPaginationClicked || isSearchingInPopover) && debouncedSearchTerm.length > 0) {
           setSearchLeadsResult(prev =>
             append ? [...prev, ...(response.leads || [])] : response.leads || []
           )
@@ -200,7 +196,8 @@ export const useLeads = () => {
       currentPage,
       pageSize,
       sortOrder,
-      crmState,
+      crmState?.datePicker.isApplyFilter,
+      crmState?.crm_columns_selected,
       isPaginationClicked
     ]
   )
@@ -285,7 +282,7 @@ export const useLeads = () => {
         // }
 
         const response = await getFormLeads(payload)
-        console.log('response', response)
+        // console.log('response', response)
 
         // Handle the CSV response
         if (response) {
@@ -369,6 +366,8 @@ export const useLeads = () => {
     isLoading,
     exportLeads,
     isExporting,
-    fetchLeads
+    fetchLeads,
+    setIsSearchingInPopover,
+    setSearchLeadsResult
   }
 }

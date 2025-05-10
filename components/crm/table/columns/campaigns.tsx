@@ -332,6 +332,7 @@ export default function CampaignsPage() {
         sorting={sortOrder}
         setSorting={setSortOrder}
         loading={isCampaignLoaded}
+        tableType="campaigns"
       />
       {/* )} */}
     </div>

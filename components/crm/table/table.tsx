@@ -66,6 +66,9 @@ interface DataTableProps<T extends BaseRecord> {
   showDateTimePickerActionBtn?: boolean
   setFilterField?: (field: string) => void
   loadMorePopover?: boolean
+  tableType?: 'leads' | 'tags' | 'campaigns';
+  setIsSearchingInPopover?: (field: boolean) => void
+  setSearchLeadsResult?: (field: []) => void
 }
 
 export default function DataTable<T extends BaseRecord>({
@@ -108,7 +111,10 @@ export default function DataTable<T extends BaseRecord>({
   setVisibleCount,
   visibleCount,
   setFilterField,
-  loadMorePopover
+  loadMorePopover,
+  tableType = 'leads',
+  setIsSearchingInPopover,
+  setSearchLeadsResult
 }: DataTableProps<T>) {
   return (
     <div className={cn('mt-4', className)}>
@@ -156,6 +162,9 @@ export default function DataTable<T extends BaseRecord>({
           showDateTimePickerActionBtn={showDateTimePickerActionBtn}
           setFilterField={setFilterField}
           loadMorePopover={loadMorePopover}
+          tableType={tableType}
+          pageSize={pagination?.pageSize}
+          // setIsSearchingInPopover={setIsSearchingInPopover}
         />
 
         <Pagination
@@ -169,6 +178,9 @@ export default function DataTable<T extends BaseRecord>({
           totalPages={pagination?.totalPages}
           currentPage={pagination?.currentPage}
           setCurrentPage={pagination?.setCurrentPage}
+          setIsSearchingInPopover={setIsSearchingInPopover}
+          setSearchTerm={setSearchTerm}
+          setSearchLeadsResult={setSearchLeadsResult}
         />
       </div>
     </div>

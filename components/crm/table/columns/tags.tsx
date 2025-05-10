@@ -214,6 +214,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
           onBulkDelete={handleBulkDelete}
           setFormattedDateRange={setFormattedDateRange}
           showDateTimePickerActionBtn={false}
+          tableType="tags"
         />
 
         {/* Modals */}
