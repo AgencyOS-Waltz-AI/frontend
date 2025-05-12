@@ -87,7 +87,7 @@ export const Tbody = <T extends BaseRecord>({
   setFilterField,
   loadMorePopover,
   tableType = 'leads',
-  pageSize,
+  pageSize
 }: TbodyProps<T>) => {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState<boolean>(false)
 
@@ -222,16 +222,18 @@ export const Tbody = <T extends BaseRecord>({
                                   const columnId = header.column.id
                                   const term = e.target.value.trim()
                                   setVisibleCount?.(pageSize || 5)
-                                  if (isPaginationClicked) {
-                                    // setIsPaginationClicked?.(false)
-                                  }
-                                  // Update local input tracking
-                                  setSearchTerms(prev => ({
-                                    ...prev,
-                                    [columnId]: term
-                                  }))
 
-                                  // Pass search term back to parent
+                                  const updatedSearchTerms = { ...searchTerms }
+                                  Object.keys(updatedSearchTerms).forEach(
+                                    key => {
+                                      if (key !== columnId) {
+                                        updatedSearchTerms[key] = ''
+                                      }
+                                    }
+                                  )
+
+                                  updatedSearchTerms[columnId] = term
+                                  setSearchTerms(updatedSearchTerms)
                                   setSearchTerm?.(term)
                                   setFilterField?.(columnId)
                                 }}
@@ -409,7 +411,7 @@ export const Tbody = <T extends BaseRecord>({
                               </InfiniteScrollList>
                             )}
                             {/* Add this at the bottom of the PopoverContent */}
-                            {!searchLoading && (
+                            {!searchLoading && filteredSearchUsers && (
                               <div className='flex justify-end px-4 py-2 text-sm text-gray-500'>
                                 {filteredSearchUsers?.length}/{total}
                               </div>

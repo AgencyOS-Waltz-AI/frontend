@@ -73,7 +73,7 @@ export const useLeads = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [agencyUserId, setAgencyUserId] = useState<string>('')
   const [isExporting, setIsExporting] = useState<boolean>(false)
-  const [isSearchingInPopover, setIsSearchingInPopover] = useState(false);
+  const [isSearchingInPopover, setIsSearchingInPopover] = useState(false)
   const [sortOrder, setSortOrder] = useState<SortingState>([
     {
       desc: true,
@@ -100,7 +100,84 @@ export const useLeads = () => {
     return () => clearTimeout(handler)
   }, [searchTerm])
 
-  const fetchLeads = useCallback(
+  const fetchLeads = useCallback(async () => {
+    try {
+      const currentUser = await getAgencyUser()
+      const agencyUser = currentUser?.agencyUserId?.id
+      if (!agencyUser) throw new Error('No agency user ID found')
+      setAgencyUserId(agencyUser)
+
+      const page1 = isPaginationClicked ? currentPage : searchCurrentPage
+      const page2 =
+        debouncedSearchTerm.length > 0 ? searchCurrentPage : currentPage
+      const search = crmState?.crm_columns_selected.map(item => item.value)
+      const filter_field = crmState?.crm_columns_selected.map(item => item.key)
+
+      const payload = {
+        agency_user_id: agencyUser,
+        page: currentPage,
+        items_per_page: pageSize,
+        sort_by: sortOrder[0]?.id || '',
+        sort_order: sortOrder[0]?.desc ? 'desc' : 'asc',
+        tags: [],
+        export: false,
+        start_date: moment(
+          crmState?.datePicker?.dateRange[0]?.startDate
+        ).format('YYYY-MM-DDTHH:mm:ss'),
+        end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
+          'YYYY-MM-DDTHH:mm:ss'
+        ),
+        filter_field: filterField
+          ? [filterField]
+          : debouncedSearchTerm
+            ? ['userEmail']
+            : [],
+        filter_type:
+          crmState?.crm_columns_selected[0]?.filter?.toLowerCase() ||
+          'contains',
+        search:
+          search?.length > 0
+            ? search
+            : debouncedSearchTerm
+              ? [debouncedSearchTerm]
+              : []
+      }
+
+      if (!debouncedSearchTerm && !isPaginationClicked && !paginationLoading) {
+        setIsLoading(true)
+      }
+
+      const response = await getFormLeads(payload)
+
+      if (
+        isPaginationClicked ||
+        searchTerm?.length == 0 ||
+        debouncedSearchTerm.length > 0
+      ) {
+        setLeads(response.leads || [])
+        setTotalPages(response.total_pages || 1)
+      }
+
+      setTotal(response.total || 0)
+      setTotalPages(response.total_pages || 1)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
+      console.error(`Error fetching leads: ${err.message}`)
+    } finally {
+      setPaginationLoading(false)
+      setIsLoading(false)
+    }
+  }, [
+    debouncedSearchTerm,
+    currentPage,
+    pageSize,
+    sortOrder,
+    crmState?.datePicker.isApplyFilter,
+    crmState?.crm_columns_selected,
+    isPaginationClicked
+  ])
+
+  const fetchLeadsForPopover = useCallback(
     async (append = false) => {
       try {
         const currentUser = await getAgencyUser()
@@ -118,7 +195,7 @@ export const useLeads = () => {
 
         const payload = {
           agency_user_id: agencyUser,
-          page: page1,
+          page: searchCurrentPage,
           items_per_page: pageSize,
           sort_by: sortOrder[0]?.id || '',
           sort_order: sortOrder[0]?.desc ? 'desc' : 'asc',
@@ -145,7 +222,6 @@ export const useLeads = () => {
                 ? [debouncedSearchTerm]
                 : []
         }
-        // console.log('payload: ', payload)
 
         if (
           !debouncedSearchTerm &&
@@ -156,38 +232,18 @@ export const useLeads = () => {
         }
 
         const response = await getFormLeads(payload)
-        // console.log('response: ', response)
 
-        // if (isShowMoreClicked) {
-        //   console.log('isShowMoreClicked', isShowMoreClicked)
-        // } else {
-        //   setLeads(response.leads || [])
-        //   setTotalPages(response.total_pages || 1)
-        // }
+        setSearchLeadsResult(prev =>
+          append ? [...prev, ...(response?.leads || [])] : response?.leads || []
+        )
 
-        if (isPaginationClicked || searchTerm?.length == 0) {
-          setLeads(response.leads || [])
-          setTotalPages(response.total_pages || 1)
-          // setSearchLeadsResult([])
-        }
-
-        if ((!isPaginationClicked || isSearchingInPopover) && debouncedSearchTerm.length > 0) {
-          setSearchLeadsResult(prev =>
-            append ? [...prev, ...(response.leads || [])] : response.leads || []
-          )
-        }
-        // else {
-        //   setLeads(response.leads || [])
-        //   setTotalPages(response.total_pages || 1)
-        // }
-
-        setTotal(response.total || 0)
-        setTotalPages(response.total_pages || 1)
+        setTotal(response?.total || 0)
+        setTotalPages(response?.total_pages || 1)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (err: any) {
         console.error(`Error fetching leads: ${err.message}`)
       } finally {
-        setIsShowMoreClicked(false) // reset
+        setIsShowMoreClicked(false)
         setPaginationLoading(false)
         setLoadMorePopover(false)
         if (debouncedSearchTerm.length > 0) {
@@ -197,43 +253,25 @@ export const useLeads = () => {
         }
       }
     },
-    [
-      debouncedSearchTerm,
-      searchCurrentPage,
-      currentPage,
-      pageSize,
-      sortOrder,
-      crmState?.datePicker.isApplyFilter,
-      crmState?.crm_columns_selected,
-      isPaginationClicked
-    ]
+    [debouncedSearchTerm, searchCurrentPage, pageSize]
   )
 
   useEffect(() => {
-    // Handle search scenarios
-    if (debouncedSearchTerm.length > 0) {
-      fetchLeads(searchCurrentPage > 1)
-      return
-    }
+    fetchLeads()
+  }, [currentPage, sortOrder, pageSize])
 
-    // Handle non-search scenarios
-    if (currentPage > 1) {
-      fetchLeads(true)
-    } else {
-      fetchLeads(false)
+  // For search
+  useEffect(() => {
+    if (debouncedSearchTerm.length > 0) {
+      fetchLeads()
+      fetchLeadsForPopover(searchCurrentPage > 1)
     }
-  }, [
-    debouncedSearchTerm,
-    searchCurrentPage,
-    currentPage,
-    sortOrder,
-    fetchLeads
-  ])
+  }, [debouncedSearchTerm, searchCurrentPage])
 
   const onShowMore = useCallback(() => {
     if (debouncedSearchTerm.length > 0) {
-      setIsShowMoreClicked(true) // 👈 this tells fetchLeads it came from ShowMore
-      setIsPaginationClicked(false) // 🔑 Ensure it's not treated as main pagination
+      setIsShowMoreClicked(true)
+      setIsPaginationClicked(false)
       setLoadMorePopover(true)
       setSearchCurrentPage(prev => prev + 1)
     }
@@ -289,7 +327,6 @@ export const useLeads = () => {
         // }
 
         const response = await getFormLeads(payload)
-        // console.log('response', response)
 
         // Handle the CSV response
         if (response) {
