@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { getPaginatedTags } from '@/lib/crm-services'
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
+// import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 export interface ITag {
   id: string
@@ -37,9 +38,9 @@ export const useTags = () => {
     try {
       setIsLoading(true)
       setError(null)
-      const currentUser = await getCurrentUser()
+      const agencyUser = getAgencyUserData()
       const agencyUserId =
-        currentUser?.data?.AgencyUser?.id ||
+      agencyUser?.id ||
         '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
 
       // console.log(currentUser, agencyUserId)

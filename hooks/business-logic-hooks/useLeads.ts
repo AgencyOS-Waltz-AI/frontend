@@ -259,7 +259,7 @@ export const useLeads = () => {
           type: 'SET_EXPORT_IN_PROGRESS',
           payload: true
         })
-        const currentUser = await getAgencyUser()
+        const currentUser = getAgencyUser()
         if (!currentUser?.agencyUserId?.id) {
           throw new Error('No agency user ID found')
         }

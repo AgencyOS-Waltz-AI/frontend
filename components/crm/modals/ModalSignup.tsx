@@ -117,10 +117,9 @@ export default function SignupModal({
       }
       return
     }
-
     // Regular signup flow
-    const { success } = await checkEmailExistence(data.email)
-    if (success) {
+    const response = await checkEmailExistence(data.email)
+    if (response?.success) {
       handleSubmit(data)
     }
   }

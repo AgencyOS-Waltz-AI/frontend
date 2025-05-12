@@ -179,7 +179,7 @@ export default function LandingList({
           landingId,
           subAccountId,
           user.email as string,
-          user.id,
+          user.userId,
         )
 
         if (newLanding) {
