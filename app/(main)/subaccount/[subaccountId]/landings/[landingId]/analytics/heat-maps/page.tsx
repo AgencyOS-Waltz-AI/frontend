@@ -8,7 +8,7 @@ import { MainLoader } from '@/components/ui/loading_'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { CommonFilters } from '@/context/analytics-context/types'
 import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
-import { getHeatMap, getRegionalMapCountriesIframe, getRegionalMapData, getRegionalMapTopFiveCountries } from '@/lib/client-services'
+import { getHeatMap } from '@/lib/client-services'
 // import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 // import { speedPerformancePredictionData } from '@/utils/constants'
 
@@ -56,7 +56,6 @@ const AnalyticsHeatMapsDetailPage = () => {
     selectedLandingPageId,
     period,
     analytics.reginalMap.filters,
-    analyticsState.analytics.reginalMap.filters.device_type,
     analyticsState.analytics.reginalMap.filters.device_type])
 
   useEffect(() => {

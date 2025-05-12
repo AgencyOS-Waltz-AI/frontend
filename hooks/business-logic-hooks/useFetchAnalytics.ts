@@ -488,8 +488,10 @@ const useFetchAnalytics = () => {
       const deviceTypeMapping = {
         [device_type.mobile]: 'smartphone',
         [device_type.desktop]: 'desktop',
-        [device_type.tab]: 'tablet'
-      }
+        [device_type.tab]: 'tablet',
+        [device_type.smartPhone]: 'smartphone'
+      } as const
+      
       const response = await getPredictiveModeling(
         {
           site_id: selectedLandingPage?.siteId || -1,

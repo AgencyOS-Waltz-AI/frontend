@@ -277,7 +277,8 @@ export interface RegionalPrediction {
 export enum device_type {
   desktop = 'desktop',
   tab = 'tablet',
-  mobile = 'mobile'
+  mobile = 'mobile',
+  smartPhone = 'smartphone'
 }
 
 export interface SpeedPerformanceFilter {
@@ -381,25 +382,25 @@ export interface PredictiveModelingState {
 export interface DropOffByTrafficTypeFilter {
   site_id?: number
   period?: string
-  device_type?: string
+  device_type?: device_type
 }
 
 export const dropOffByTrafficTypeInitialState: DropOffByTrafficTypeFilter = {
   site_id: 267,
   period: 'last 7 days',
-  device_type: 'desktop'
+  device_type: device_type.desktop
 }
 
 export interface DropOffByVisitorTypeFilter {
   site_id?: number
   period?: string
-  device_type?: string
+  device_type?: device_type
 }
 
 export const dropOffByVisitorTypeInitialState: DropOffByVisitorTypeFilter = {
   site_id: 267,
   period: 'last 7 days',
-  device_type: 'desktop'
+  device_type: device_type.desktop
 }
 
 // Payload interface

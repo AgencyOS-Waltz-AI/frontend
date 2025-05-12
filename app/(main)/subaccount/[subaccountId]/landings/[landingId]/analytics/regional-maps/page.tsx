@@ -9,7 +9,7 @@ import { MainLoader } from '@/components/ui/loading_'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { CommonFilters } from '@/context/analytics-context/types'
 import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
-import { getHeatMap, getRegionalMapCountriesIframe, getRegionalMapData, getRegionalMapTopFiveCountries } from '@/lib/client-services'
+import { getRegionalMapData, getRegionalMapTopFiveCountries } from '@/lib/client-services'
 import React, { useCallback, useEffect, useState } from 'react'
 
 const AnalyticsRegionalMapDetailPage = () => {
@@ -17,7 +17,7 @@ const AnalyticsRegionalMapDetailPage = () => {
 
   const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
   const { landingPages, commonFilters, analytics } = analyticsState
-  const { selectedLandingPageId, period, funnel_id } = commonFilters as CommonFilters
+  const { selectedLandingPageId, period } = commonFilters as CommonFilters
   const [isFetching, setIsFetching] = useState(true)
   const [isFetchingTopCountries, setIsFetchingTopCountries] = useState(true)
   const selectedLandingPage = landingPages.pages.find(lp => lp.landingPageId === selectedLandingPageId)
@@ -76,9 +76,9 @@ const AnalyticsRegionalMapDetailPage = () => {
     fetchRegionalMap()
     fetchTop5Countries()
    }, [
+    selectedLandingPageId,
     period,
     analytics.reginalMap.filters,
-    analyticsState.analytics.reginalMap.filters.device_type,
     analyticsState.analytics.reginalMap.filters.device_type,
   ])
 
@@ -86,7 +86,7 @@ const AnalyticsRegionalMapDetailPage = () => {
     if (selectedLandingPageId) {
       handleAnalyticsProcess()
     }
-  }, [analytics.reginalMap.filters])
+  }, [analytics.reginalMap.filters, period])
 
   useEffect(() => {
     return () => {

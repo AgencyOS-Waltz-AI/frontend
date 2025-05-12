@@ -1,4 +1,3 @@
-
 'use-client'
 import React, { useEffect, useState } from 'react'
 import PredictionCard, { IPredictionCard } from './PredictionCard'
@@ -6,7 +5,7 @@ import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { predictionBgColors, predictionIconColors } from '@/utils/constants'
 import { landingPageService } from '@/lib/ai-generation-axios'
 import { MainLoader } from '@/components/ui/loading_'
-import { CommonFilters } from '@/context/analytics-context/types'
+import { CommonFilters, device_type } from '@/context/analytics-context/types'
 
 interface IPredictionObject {
   title: string
@@ -93,6 +92,10 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
           })
           allPredictions = response.predictions
         }
+        else {
+          setDataFetched(true);
+          setIsLoading(false)
+        }
         const mappedPredictions = allPredictions.map(
           (prediction: IPredictionObject, index: number) => ({
             heading: prediction.title,
@@ -114,9 +117,9 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
       }
     }
     if(window.location.pathname.includes('/analytics/speed-performance') ||  window.location.pathname.includes('/analytics/regional-maps') || window.location.pathname.includes('/analytics/click-stream')) {
-    fetchAnalyticsPredictions()}
+      fetchAnalyticsPredictions()}
   }, [
-    predictionType,
+    // predictionType,
     // userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId,
     selectedLandingPageId,
     // userBehaviourAnalysisHoverEngagement?.filters?.funnel_id?.pageId,
@@ -143,12 +146,14 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
         let allPredictions: any = [];
         
         if (predictionType === 'drop-off') {
+
           setIsLoading(true);
           
           const response = await landingPageService.enhanceSectionDropOff({
             site_id: selectedLandingPage.siteId,
             period: period,
-            device_type: analytics.dropOffOverTime.filters.device_type
+            device_type: analytics.dropOffOverTime.filters.device_type  === device_type.smartPhone ? 
+            'mobile'  :  analytics.dropOffOverTime.filters.device_type
           });
           
           allPredictions = [
@@ -156,6 +161,7 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
             ...(response?.content_predictions || [])
           ];
         } else if (predictionType === 'user-behavior') {
+
             setIsLoading(true);
           const userBehaviorFilters = analytics.userBehaviourAnalysisTimeOnPage.filters;
   
@@ -182,6 +188,7 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
             ...(response?.content_predictions || [])
           ];
         } else if (predictionType === 'heat-map' && analytics.iframe_urls.heat_map) {
+
           setIsLoading(true);
 
           const response = await landingPageService.enhanceSectionHeatmap({
@@ -206,6 +213,9 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
             ...(response?.performance_predictions || []),
             ...(response?.content_predictions || [])
           ];
+        }else{
+          setDataFetched(true);
+          setIsLoading(false)
         }
 
         
@@ -227,10 +237,14 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
         setPredictions([]);
       } finally {
         // setDataFetched(true);
-        setIsLoading(false);
+        setDataFetched(true);
+        setIsLoading(false)
       }
     };
-    if(predictionType === 'drop-off' || predictionType === 'user-behavior' ||(predictionType === 'heat-map' && analytics.iframe_urls.heat_map)){fetchSectionPredictions()};
+    if(predictionType === 'drop-off' || predictionType === 'user-behavior' || (predictionType === 'heat-map'))
+      {fetchSectionPredictions()
+
+      };
   }, [
     predictionType,
     // selectedLandingPage?.siteId,
@@ -249,7 +263,7 @@ useEffect(() => {
     setDataFetched(true);
   }
 }, [predictions]);
-  const shouldShowLoading = isLoading|| !dataFetched;
+  const shouldShowLoading = isLoading || !dataFetched;
   return (
     <div className={`w-full rounded-md border p-5 pt-0`}>
       <h1 className={`${isClickStream ? 'mt-[19px]' : ''} py-4 text-2xl font-bold`}>

@@ -34,7 +34,7 @@ import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
   const [isFetchingSpeedPerformance, setSpeedPerformanceIFetching] = useState<boolean>(true)
   const [updatingComponent, setUpdatingComponent] = useState<string | null>(null)
     
-  const handleDeviceTypeChange = (componentType: string, device_type: string) => {
+  const handleDeviceTypeChange = (componentType: string) => {
     setUpdatingComponent(componentType)
   }
 

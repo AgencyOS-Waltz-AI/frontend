@@ -50,16 +50,16 @@ const HeaderWithToggleGroup = ({
               }
             />
           </ToggleGroupItem>
-          <ToggleGroupItem value={device_type.mobile}>
+          <ToggleGroupItem value={device_type.smartPhone}>
             <Smartphone
               className='!h-6 !w-6'
               fill={
-                deviceType === device_type.mobile
+                deviceType === device_type.smartPhone
                   ? 'rgba(46, 108, 255, 1)'
                   : 'none'
               }
               stroke={
-                deviceType === device_type.mobile
+                deviceType ===  device_type.smartPhone
                   ? 'rgba(46, 108, 255, 1)'
                   : '#64748b'
               }

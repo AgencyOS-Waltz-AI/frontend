@@ -502,10 +502,10 @@ export const desktopFields = {
     },
     {
       label: 'Mobile',
-      value: device_type.mobile
+      value: device_type.smartPhone
     }
   ],
-  metaData: ['desktop', 'tab', 'tablet', 'mobile', 'device type']
+  metaData: ['desktop', 'tab', 'tablet', 'mobile', 'smartPhone','device type']
 }
 
 export const userSegmentsFields = {

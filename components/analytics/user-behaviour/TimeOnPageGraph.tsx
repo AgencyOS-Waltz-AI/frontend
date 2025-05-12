@@ -225,7 +225,7 @@ const TimeOnPageGraph = React.memo(
           onDeviceChange={handleFilterChange}
           // isLoading={isFetching}
         />
-        {isFetching || !data.length? (
+        {isFetching || !data.length ? (
           <div className='aspect-video w-full'>
             <div className='flex h-full w-full items-center justify-center'>
               <MainLoader />

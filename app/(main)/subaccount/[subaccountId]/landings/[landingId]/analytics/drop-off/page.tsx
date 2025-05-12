@@ -41,7 +41,7 @@ const AnalyticsDropOffDetailPage = () => {
   const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
   const [updatingComponent, setUpdatingComponent] = useState<string | null>(null)
 
-  const handleDeviceTypeChange = useCallback((componentType: string, device_type: string) => {
+  const handleDeviceTypeChange = useCallback((componentType: string) => {
   setUpdatingComponent(componentType)
   }, [])
 
@@ -110,7 +110,15 @@ const AnalyticsDropOffDetailPage = () => {
         analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA', payload: visitorData })
       }
     } catch (error) {
-      console.error('Error fetching analytics:', error)
+      console.error('Error fetching analytics:', updatingComponent,  error)
+      if (updatingComponent === null) {
+        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA', payload: null })
+        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA', payload: null })
+      } else if (updatingComponent === 'dropOffByTrafficType') {
+        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA', payload: null })
+      } else if (updatingComponent === 'dropOffByVisitorType') {
+        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA', payload: null })
+      }
     } finally {
       analyticsDispatch({ type: 'RESET_ALL_FETCHING_STATES' })
       setUpdatingComponent(null)
@@ -131,9 +139,7 @@ const AnalyticsDropOffDetailPage = () => {
       setUpdatingComponent(null)
       handleAnalyticsProcess()
     }
-  }, [analytics.dropDownAnalysis?.filters,]);
-  
-
+  }, [analytics.dropDownAnalysis?.filters, updatingComponent]);
     useEffect(() => {
     if (!selectedLandingPageId) return;
 
