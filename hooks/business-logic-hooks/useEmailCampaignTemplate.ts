@@ -1,4 +1,4 @@
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import {
   deleteTemplate,
   getEmailCampaignTemplates,

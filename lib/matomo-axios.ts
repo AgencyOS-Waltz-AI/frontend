@@ -5,8 +5,7 @@ import axios from 'axios'
 import { cookies } from 'next/headers'
 
 const cookie = cookies().getAll()
-
-const authToken = cookie.find(c => c.name.includes('auth-token'))
+const sbAccessToken = cookie.find(c => c.name.includes('sb-access-token'))?.value || ''
 
 // Create axios instance with default config
 const api = axios.create({
@@ -16,26 +15,30 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json'
-  }
+  },
+  withCredentials: true
 })
 
 // Request interceptor
 api.interceptors.request.use(
   async config => {
-    const supabase = createClient()
-    const {
-      data: { session }
-    } = await supabase.auth.getSession()
-
-    if (session?.access_token) {
-      config.headers.Authorization = `Bearer ${session.access_token}`
-    } else if (authToken) {
-      const access_token = Buffer.from(
-        authToken.value.replace('base64-', '') as string,
-        'base64'
-      ).toString('utf-8')
-      config.headers.Authorization = `Bearer ${JSON.parse(access_token)?.access_token}`
+    if(sbAccessToken){
+      config.headers.Authorization = `Bearer ${sbAccessToken}`
     }
+    // const supabase = createClient()
+    // const {
+    //   data: { session }
+    // } = await supabase.auth.getSession()
+
+    // if (session?.access_token) {
+    //   config.headers.Authorization = `Bearer ${session.access_token}`
+    // } else if (authToken) {
+    //   const access_token = Buffer.from(
+    //     authToken.value.replace('base64-', '') as string,
+    //     'base64'
+    //   ).toString('utf-8')
+    //   config.headers.Authorization = `Bearer ${JSON.parse(access_token)?.access_token}`
+    // }
     return config
   },
   error => {

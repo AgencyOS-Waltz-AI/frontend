@@ -1,6 +1,7 @@
 import { createClient } from '@/utils/supabase/client'
 import axios, { AxiosInstance } from 'axios'
 import { getPageContentAfterAIGeneration } from './queries'
+import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
 
 // Create API instances for different services
 const matomoApi = axios.create({
@@ -19,14 +20,7 @@ const publishApi = axios.create({
 const setupAuthInterceptor = (instance: AxiosInstance) => {
   instance.interceptors.request.use(
     async config => {
-      const token = localStorage.getItem('token')
-      if (!token) {
-        const supabase = createClient()
-        const supabaseToken = (await supabase.auth.getSession()).data.session
-          ?.access_token
-        localStorage.setItem('token', supabaseToken || '')
-      }
-      config.headers.Authorization = `Bearer ${localStorage.getItem('token')}`
+      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
       return config
     },
     error => Promise.reject(error)

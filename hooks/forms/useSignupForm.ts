@@ -1,4 +1,6 @@
 import { checkEmail, signup } from '@/app/(main)/agency/(auth)/actions'
+import { signUp } from '@/lib/auth-service'
+import { getUserByEmail } from '@/lib/user-service'
 import { employeesOptions, industriesOptions } from '@/utils/constants'
 import { convertToFormData } from '@/utils/formDataConverter'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -111,25 +113,57 @@ export const useSignupFormFirstStep = () => {
     })
   }
 
-  const checkEmailExistence = async (email: string) => {
+  const checkEmailExistence = async (
+    email: string
+  ): Promise<{ success: boolean } | undefined> => {
     setIsLoading(true)
 
-    const formData = convertToFormData({ email })
+    // const formData = convertToFormData({ email })
 
-    const response = await checkEmail(formData)
-
-    if (response?.error) {
-      setError('email', {
-        type: 'custom',
-        message: response.error
-      })
-
+    // const response = await checkEmail(formData)
+    try {
+      const user = await getUserByEmail(email)
       setIsLoading(false)
-      return { success: false }
-    }
+      if (user.userId) {
+        setError('email', {
+          type: 'custom',
+          message: 'Email is already associated with an existing account'
+        })
+        return {
+          success: false
+        }
+      }
+    } catch (error: any) {
+      console.log(error.message, 'error from getUserByEmail')
+      if (error?.message?.toLowerCase().includes('user not found')) {
+        setIsLoading(false)
+        return {
+          success: true
+        }
+      } else {
+        setError('email', {
+          type: 'custom',
+          message: error.message
+        })
+        return {
+          success: false
+        }
+      }
 
-    setIsLoading(false)
-    return { success: true }
+      // return { success: false }
+    }
+    // if (response?.error) {
+    //   setError('email', {
+    //     type: 'custom',
+    //     message: response.error
+    //   })
+
+    //   setIsLoading(false)
+    //   return { success: false }
+    // }
+
+    // setIsLoading(false)
+    // return { success: true }
   }
 
   return {
@@ -166,24 +200,39 @@ export const useSignupFormThirdStep = () => {
     setIsLoading(true)
 
     const combinedData = { ...firstStepData, ...inputData }
+    console.log(combinedData, 'combinedData in useSignupForm')
     const formData = convertToFormData(combinedData)
+    console.log(formData.get('email'), 'email')
+    console.log(formData.get('firstName'), 'firstName')
+    console.log(formData.get('lastName'), 'lastName')
+    try {
+      const response = await signUp(formData)
+      console.log(response, 'response from signup')
+      setIsLoading(false)
 
-    const response = await signup(formData)
-
-    if (response?.error) {
-      // setError('employees', { type: 'custom', message: response.error })
-      // Check if response.error is already a string, it will be used as is, if it'snot a string - convert it to a string representation
+      return response
+    } catch (error) {
+      setIsLoading(false)
       setError('employees', {
         type: 'custom',
         message:
-          typeof response.error === 'string'
-            ? response.error
-            : JSON.stringify(response.error || {})
+          error instanceof Error && typeof error.message === 'string'
+            ? error.message
+            : 'Sign-up failed'
       })
     }
+    // if (response?.error) {
+    //   // setError('employees', { type: 'custom', message: response.error })
+    //   // Check if response.error is already a string, it will be used as is, if it'snot a string - convert it to a string representation
+    //   setError('employees', {
+    //     type: 'custom',
+    //     message:
+    //       typeof response.error === 'string'
+    //         ? response.error
+    //         : JSON.stringify(response.error || {})
+    //   })
+    // }
 
-    setIsLoading(false)
-    return response
     // return {success: true}
   }
 

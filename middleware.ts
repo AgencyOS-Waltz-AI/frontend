@@ -23,24 +23,29 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/agency/signin', request.url));
   }
 
+
   //Allow access to public routes without authentication
   if (publicRoutes.includes(pathname)) {
     return NextResponse.next(); // No auth check for public routes
   }
 
-  // Validate session using Supabase
-  const response = await updateSession(request);
-
+  const accessToken = await request.cookies.get('sb-access-token')?.value
+ 
   // If authentication fails, redirect to sign-in
-  if (!response) {
+  if (!accessToken) {
     // console.log("User not authenticated. Redirecting to '/agency/signin'...");
     return NextResponse.redirect(new URL('/agency/signin', request.url));
   }
 
-  response.headers.set('Accept-Encoding', 'gzip, deflate, br');
-  response.headers.set('Transfer-Encoding', 'chunked');
+  NextResponse.next().headers.set('Accept-Encoding', 'gzip, deflate, br');
+  NextResponse.next().headers.set('Transfer-Encoding', 'chunked');
 
-  return response; // Proceed with authenticated request
+  return NextResponse.next()
+
+  // response.headers.set('Accept-Encoding', 'gzip, deflate, br');
+  // response.headers.set('Transfer-Encoding', 'chunked');
+
+  // return response; // Proceed with authenticated request
 }
 
 //Ensure middleware applies correctly

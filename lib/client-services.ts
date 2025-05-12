@@ -26,23 +26,19 @@ import {
   ResponseUserBehaviourTimeOnPage
 } from './services'
 import axios from 'axios'
-import { createClient } from '@/utils/supabase/client'
+import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
   headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,
   timeout: 60000
 })
 
 api.interceptors.request.use(async config => {
   try {
-    const supabase = createClient()
-    const {
-      data: { session }
-    } = await supabase.auth.getSession()
-
-    if (session?.access_token) {
-      config.headers.Authorization = `Bearer ${session.access_token}`
+    if (getUserAccessToken()){
+      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
     }
   } catch (error) {
     console.error('Error setting Matomo API token:', error)

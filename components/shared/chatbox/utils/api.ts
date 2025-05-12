@@ -97,7 +97,8 @@ export const generateContent = async (
     const response = await fetch(`${API_URL}/ui-builder/generate-content`, {
       method: 'POST',
       headers,
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      credentials: "include"
     })
 
     if (!response.ok) {

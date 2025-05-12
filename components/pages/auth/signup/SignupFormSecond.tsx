@@ -66,7 +66,7 @@ export default function SignupFormSecond({
       showCompanyForm: false
     }
     const response = await onSubmit(firstStepData, combinedData)
-    if (response.success) {
+    if (response?.success) {
       moveToThirdStep(combinedData)
     }
   }

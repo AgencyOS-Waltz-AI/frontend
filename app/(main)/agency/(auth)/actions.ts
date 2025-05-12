@@ -16,6 +16,8 @@ import { createAgencyFolder, createStripeCustomer } from '@/lib/services'
 import { RoleName } from '@prisma/client'
 import { encryptEmail } from '@/utils/encryption'
 import { v4 as uuidv4 } from 'uuid'
+import { provisionDomain } from '@/lib/crm-services'
+import {signOut as supabaseSignOut} from '@/lib/auth-service'
 
 interface PasswordUpdateBody {
   password: string
@@ -262,9 +264,13 @@ export async function signup(formData: FormData) {
 }
 
 export async function signOut() {
-  const supabase = createClient()
-  await supabase.auth.signOut()
-  redirect('/agency/signin')
+  try {
+    await supabaseSignOut()
+    redirect('/agency/signin')
+  } catch (error) {
+    console.error(error)
+  }
+  
 }
 
 export async function checkEmail(formData: FormData) {

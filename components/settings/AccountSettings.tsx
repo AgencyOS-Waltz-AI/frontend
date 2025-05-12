@@ -290,7 +290,7 @@ const AccountSettingsForm: React.FC = () => {
                 <div className='flex items-start gap-1 text-sm font-medium'>
                   <p className='font-sm text-neutral-500'>Created:</p>
                   <p className='text-neutral-900'>
-                    {formatDate(settingsState.user.data.createdAt) || '-'}
+                    {settingsState?.user?.data?.createdAt ? formatDate(new Date(settingsState.user.data.createdAt)) : '-'}
                   </p>
                 </div>
               </div>

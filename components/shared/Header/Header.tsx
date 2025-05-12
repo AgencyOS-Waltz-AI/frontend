@@ -1,16 +1,31 @@
+'use client'
 import Link from 'next/link'
 import Image from 'next/image'
 import React from 'react'
 import logo from '@/public/images/waltzlogo.svg'
-import { createClient } from '@/utils/supabase/server'
-import prisma from '@/prisma/prisma-client'
+// import { createClient } from '@/utils/supabase/server'
+// import prisma from '@/prisma/prisma-client'
 
 import HeaderGuestControls from './HeaderGuestControls'
 import HeaderAuthControls from './HeaderAuthControls'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 // import { usePathname } from 'next/navigation'
 
-export default async function BuilderHeader() {
-  const supabase = createClient()
+export default function BuilderHeader() {
+  // const [user, setUser] = React.useState(null)
+  const user = getUserData()
+  // const supabase = createClient()
+  // React.useEffect(() => {
+  //   const user = getUser()
+
+  //   if (user) {
+  //     try {
+  //       setUser(user)
+  //     } catch (error) {
+  //       console.error('Invalid user data in localStorage:', error)
+  //     }
+  //   }
+  // }, [])
   // const pathname = usePathname()
 
   //   const hiddenPaths = ['/signin', '/signup', '/forgotpassword', '/verifyemail'];
@@ -19,17 +34,17 @@ export default async function BuilderHeader() {
   //   const showHeader = hiddenPaths.some(path => pathname.includes(path));
   //   console.log("showHeader", showHeader)
   // if (showHeader) return
-  const {
-    data: { user: authUser }
-  } = await supabase.auth.getUser()
+  // const {
+  //   data: { user: authUser }
+  // } = await supabase.auth.getUser()
 
-  const user = authUser?.email
-    ? await prisma.user.findUnique({
-        where: {
-          email: authUser.email
-        }
-      })
-    : null
+  // const user = authUser?.email
+  //   ? await prisma.user.findUnique({
+  //       where: {
+  //         email: authUser.email
+  //       }
+  //     })
+  //   : null
 
   return (
     <nav className='h-[8vh] w-full border-b border-gray-200 bg-white'>

@@ -2,19 +2,17 @@ import {
   getBillingInfo,
   getUserInvoices,
   getUserPlan,
-  getUserUsage,
   renewSubscription,
   ResponseGetBillingInfoData,
   updateBillingInfo,
   updatePaymentDetails,
   updateUserPlan
-} from '@/lib/services'
+} from '@/lib/strip-service'
 import { useSettings } from './SettingsContext'
 import { Plan, userPlanDataInitialState } from './types'
 import {
   getSubscriptionPlans,
-  getUserPersonalInfo,
-  getUserProviderIdentities,
+  // getUserPersonalInfo,
   linkUserProvider,
   unlinkUserProvider,
   updateCompanyProfileInfo,
@@ -27,6 +25,8 @@ import { FieldValues } from 'react-hook-form'
 import { LoginProviders } from '@/types/projectTypes'
 import { UserIdentity } from '@supabase/supabase-js'
 import { uploadAvatar } from '@/lib/avatarUpload'
+import { getUserProviderIdentities } from '@/app/(main)/agency/(auth)/helper'
+import { getUserUsage } from '@/lib/user-service'
 
 interface DisconnectResponse {
   success: boolean
@@ -250,11 +250,11 @@ export const useSettingsActions = () => {
   const fetchUserProviders = async () => {
     settingsDispatch({ type: 'FETCH_USER_PROVIDERS_START' })
 
-    const { identitiesData, error } = await getUserProviderIdentities()
+    const identitiesData = getUserProviderIdentities()
     if (!identitiesData) {
       settingsDispatch({
         type: 'FETCH_USER_PROVIDERS_ERROR',
-        error: `An error occured during getting providers: ${error}`
+        error: `An error occured during getting providers`
       })
       return
     }
@@ -296,10 +296,10 @@ export const useSettingsActions = () => {
     }
   }
 
-  const fetchBillingInfo = async (user: User) => {
+  const fetchBillingInfo = async (user: User): Promise<void> => {
     settingsDispatch({ type: 'FETCH_BILLING_INFO_START' })
 
-    const billingResponse = await getBillingInfo(user.userId, user.email)
+    const billingResponse = await getBillingInfo(user.userId, user.email, user.stripeCustomerId)
     if (billingResponse) {
       const {
         first_name,

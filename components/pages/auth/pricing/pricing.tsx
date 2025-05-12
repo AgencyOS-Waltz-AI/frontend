@@ -11,7 +11,7 @@ import {
 import { Check } from 'lucide-react'
 // import { Switch } from '@/components/ui/switch'
 import { selfServiceCards } from '@/utils/constants'
-import { subscribeToPlan } from '@/lib/services'
+import { subscribeToPlan } from '@/lib/strip-service'
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { useParams } from 'next/navigation'
 import ModalContactUs from '@/components/settings/modals/ModalContactUs'

@@ -1,3 +1,4 @@
+'use client'
 // useSigninForm.ts
 import { emailLogin } from '@/app/(main)/agency/(auth)/actions'
 import { convertToFormData } from '@/utils/formDataConverter'
@@ -6,6 +7,9 @@ import { FieldValues, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useState } from 'react'
 import { useOTPForm } from './useOTPForm'
+import { signInWithEmail } from '@/lib/auth-service'
+import { DEFAULT_LANDING_ID, DEFAULT_SUBACCOUNT_ID } from '@/utils/constants'
+import { useRouter } from 'next/navigation'
 
 export const signinFormSchema = z.object({
   email: z.string().email({ message: 'Enter a valid email' }),
@@ -18,6 +22,7 @@ export const signinFormSchema = z.object({
 export type SigninFormValues = z.infer<typeof signinFormSchema>
 
 export const useSigninForm = () => {
+  const router = useRouter()
   const [isLoading, setIsLoading] = useState(false)
   const { resendSignupOTP } = useOTPForm()
 
@@ -35,16 +40,54 @@ export const useSigninForm = () => {
   const onSubmit = async (inputData: FieldValues, goToOtp: () => void) => {
     setIsLoading(true)
 
-    const formData = convertToFormData(inputData)
-    const response = await emailLogin(formData)
+    try {
+      const response = await signInWithEmail({
+        email: inputData.email,
+        password: inputData.password
+      })
+      if (response) {
+        localStorage.setItem('user', JSON.stringify(response))
 
-    if (response?.error) {
-      if (response.error.toLowerCase().includes('not confirmed')) {
-        goToOtp()
-        resendSignupOTP(inputData.email)
+        let subaccountId = DEFAULT_SUBACCOUNT_ID
+        let landingId = DEFAULT_LANDING_ID
+        if (response.agencyUser.Permissions.length > 0 && response.landingId) {
+          subaccountId = response.agencyUser.Permissions[0].subAccountId
+          landingId = response.landingId
+        }
+        const redirectUrl = `/subaccount/${subaccountId}/landings/${landingId}/landings`
+        router.push(redirectUrl)
       }
-      setError('password', { type: 'custom', message: response.error })
+    } catch (error: any) {
+      console.error('Error during login:', error.message)
+      if (
+        error.message
+          .toLowerCase()
+          .includes('invalid login credentials'.toLowerCase())
+      ) {
+        setError('password', { type: 'custom', message: error.message })
+      } else if (
+        error.message.toLowerCase().includes('user not found'.toLowerCase())
+      ) {
+        setError('password', { type: 'custom', message: error.message })
+      } else {
+        setError('password', {
+          type: 'custom',
+          message: 'Something went wrong.'
+        })
+      }
     }
+
+    // router.push('/crm/main')
+    // const formData = convertToFormData(inputData)
+    // const response = await emailLogin(formData)
+
+    // if (response?.error) {
+    //   if (response.error.toLowerCase().includes('not confirmed')) {
+    //     goToOtp()
+    //     resendSignupOTP(inputData.email)
+    //   }
+    //   setError('password', { type: 'custom', message: response.error })
+    // }
 
     setIsLoading(false)
   }

@@ -8,10 +8,11 @@ import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
 import Link from 'next/link'
 import { PasswordValidation } from '@/components/shared/PasswordValidation/PasswordValidation'
 import React, { useEffect } from 'react'
-import { checkInvitation, signup } from '@/app/(main)/agency/(auth)/actions'
+// import { /*checkInvitation,*/ signup } from '@/app/(main)/agency/(auth)/actions'
 import { convertToFormData } from '@/utils/formDataConverter'
 import { decryptEmail } from '@/utils/encryption'
 import { useSearchParams } from 'next/navigation'
+import { checkInvitation, signUp } from '@/lib/auth-service'
 
 interface ISignupFormFirstProps {
   moveToSecondStep: (data: FieldValues) => void
@@ -87,21 +88,21 @@ export default function SignupFormFirst({
       }
       const formData = convertToFormData(signupData)
 
-      const response = await signup(formData)
+      const response = await signUp(formData)
       if (response.success) {
         moveToSecondStep(signupData)
       } else {
         setError('root', {
           type: 'manual',
-          message: typeof response.error === 'string' ? response.error : 'An error occurred'
+          message: typeof response?.error === 'string' ? response.error : 'Something went wrong'
         })
       }
       return
     }
   
     // Regular signup flow
-    const { success } = await checkEmailExistence(data.email)
-    if (success) {
+    const response = await checkEmailExistence(data.email)
+    if (response?.success) {
       moveToSecondStep(data)
     }
   }

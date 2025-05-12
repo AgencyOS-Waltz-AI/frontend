@@ -345,16 +345,16 @@ export const createLanding = async (
 
 export const getSubscriptionPlans = async () => {
   try {
-    const supabase = createClient()
+    // const supabase = createClient()
 
-    const {
-      data: { user },
-      error: authError
-    } = await supabase.auth.getUser()
+    // const {
+    //   data: { user },
+    //   error: authError
+    // } = await supabase.auth.getUser()
 
-    if (authError || !user || !user.email) {
-      return null
-    }
+    // if (authError || !user || !user.email) {
+    //   return null
+    // }
 
     const allPlans = await prisma.plan.findMany()
 
@@ -463,25 +463,25 @@ export const updateCompanyProfileInfo = async (
   return { success: true, error: '' }
 }
 
-export const getUserProviderIdentities = async (): Promise<{
-  identitiesData: UserIdentity[] | null
-  error: AuthError | null
-}> => {
-  const supabase = createClient()
-  const {
-    data: { user }
-  } = await supabase.auth.getUser()
+// export const getUserProviderIdentities = async (): Promise<{
+//   identitiesData: UserIdentity[] | null
+//   error: AuthError | null
+// }> => {
+//   const supabase = createClient()
+//   const {
+//     data: { user }
+//   } = await supabase.auth.getUser()
 
-  if (!user) {
-    throw new Error('User not authenticated')
-  }
+//   if (!user) {
+//     throw new Error('User not authenticated')
+//   }
 
-  const { data, error } = await supabase.auth.getUserIdentities()
+//   const { data, error } = await supabase.auth.getUserIdentities()
 
-  const identitiesData = data?.identities || null
+//   const identitiesData = data?.identities || null
 
-  return { identitiesData, error }
-}
+//   return { identitiesData, error }
+// }
 
 export const linkUserProvider = async (provider: LoginProviders) => {
   const supabase = createClient()
@@ -1001,12 +1001,14 @@ export const DuplicateLanding = async (
 export const createlandingPage = async (
   name: string,
   landingId: string,
-  subAccountId: string,
-  email: string
+  subAccountId: string | undefined,
+  email: string,
+  userId?: string,
 ) => {
-  let subId: string = subAccountId
-  let agencyId: string = ''
+  let subId = subAccountId
+  let agencyId = ''
   // Keep existing subaccount logic
+  console.log('in the first')
   if (!subAccountId) {
     const existingAgencySubAccount = await prisma.user.findUnique({
       where: { email },
@@ -1021,21 +1023,21 @@ export const createlandingPage = async (
         }
       }
     })
+    console.log(existingAgencySubAccount,'existingAgencySubAccount')
     subId = existingAgencySubAccount?.Agency?.SubAccount[0].id || ''
-    agencyId = existingAgencySubAccount?.Agency?.id || ''
+    agencyId = existingAgencySubAccount?.Agency?.id || ""
   }
-
+  console.log('in the second')
   const { idSite } = await motomoCreateSite(name)
 
   // Get user for the relationship
-  const user = await prisma.user.findUnique({
-    where: { email },
-    select: { userId: true }
-  })
 
-  if (!user) throw new Error('User not found')
+
+  if (!userId) throw new Error('User not found')
   // new code to include userId ends
-
+  console.log('in the third')
+  console.log(subId,'subId')
+  console.log(agencyId, 'agencyId')
   const response = await prisma.landingPage.create({
     data: {
       landingPageId: v4(),
@@ -1088,7 +1090,7 @@ export const createlandingPage = async (
             // Connect via the AgencyUser relation rather than directly to User
             AgencyUser: {
               connect: {
-                userId: user.userId
+                userId: userId
               }
             }
           }
@@ -1121,6 +1123,7 @@ export const createlandingPage = async (
       }
     }
   })
+  console.log('in the fourth')
   const newLandingPage = await getSingleLandingPage(response.landingPageId)
   return newLandingPage
 }
@@ -1435,20 +1438,20 @@ export const getPageContentAfterAIGeneration = async (
   return parsedContent
 }
 
-export const setStripeCustomerId = async (stripeCustomerId: string) => {
-  const supabase = createClient()
+export const setStripeCustomerId = async (stripeCustomerId: string, userEmail: string) => {
+  // const supabase = createClient()
 
-  const {
-    data: { user },
-    error: authError
-  } = await supabase.auth.getUser()
+  // const {
+  //   data: { user },
+  //   error: authError
+  // } = await supabase.auth.getUser()
 
-  if (authError || !user || !user.email) {
-    return { success: false, error: 'User not authenticated' }
-  }
+  // if (authError || !user || !user.email) {
+  //   return { success: false, error: 'User not authenticated' }
+  // }
 
   const updatedUser = await prisma.user.update({
-    where: { email: user.email },
+    where: { email: userEmail },
     data: { stripeCustomerId }
   })
 
@@ -1459,33 +1462,33 @@ export const setStripeCustomerId = async (stripeCustomerId: string) => {
   return { success: true, error: '' }
 }
 
-export const getStripeCustomerId = async () => {
-  const supabase = createClient()
+// export const getStripeCustomerId = async () => {
+//   const supabase = createClient()
 
-  const {
-    data: { user },
-    error: authError
-  } = await supabase.auth.getUser()
+//   const {
+//     data: { user },
+//     error: authError
+//   } = await supabase.auth.getUser()
 
-  if (authError || !user || !user.email) {
-    return { success: false, error: 'User not authenticated' }
-  }
+//   if (authError || !user || !user.email) {
+//     return { success: false, error: 'User not authenticated' }
+//   }
 
-  const foundUser = await prisma.user.findUnique({
-    where: { email: user.email },
-    select: { stripeCustomerId: true }
-  })
+//   const foundUser = await prisma.user.findUnique({
+//     where: { email: user.email },
+//     select: { stripeCustomerId: true }
+//   })
 
-  if (!foundUser || !foundUser.stripeCustomerId) {
-    return { success: false, error: 'User or stripeCustomerId not found' }
-  }
+//   if (!foundUser || !foundUser.stripeCustomerId) {
+//     return { success: false, error: 'User or stripeCustomerId not found' }
+//   }
 
-  return {
-    success: true,
-    stripeCustomerId: foundUser.stripeCustomerId,
-    error: ''
-  }
-}
+//   return {
+//     success: true,
+//     stripeCustomerId: foundUser.stripeCustomerId,
+//     error: ''
+//   }
+// }
 
 export const getAgencyUserForm = async () => {
   const supabase = createClient()

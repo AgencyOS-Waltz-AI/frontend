@@ -1,4 +1,4 @@
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { createLeadForm, getFormLeads } from '@/lib/crm-services'
 import { SortingState } from '@tanstack/react-table'

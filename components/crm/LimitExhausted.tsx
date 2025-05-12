@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import React, { useEffect, useState } from 'react'
 import Button from '../ui/Button'
-import { getUserPersonalInfo } from '@/lib/queries'
+// import { getUserPersonalInfo } from '@/lib/queries'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 
 const LimitExhausted = ({
     title,
@@ -19,7 +20,7 @@ const LimitExhausted = ({
     useEffect(() => {
         const fetchUserRole = async () => {
             try {
-                const userInfo = await getUserPersonalInfo()
+                const userInfo =  getUserData()
                 setIsOwner(userInfo?.roleName === 'AGENCY_OWNER')
             } catch (error) {
                 console.error('Error fetching user role:', error)

@@ -9,8 +9,9 @@ import {
   DropOffAnalysisResponse
 } from '@/context/analytics-context/types'
 import api from './matomo-axios'
-import { getStripeCustomerId, setStripeCustomerId } from './queries'
+import { setStripeCustomerId } from './queries'
 import { IContactUsFormData } from '@/hooks/forms/useContactUsForm'
+import apiClient from './axiosInstance'
 
 interface ApiResponse {
   detail: Array<{
@@ -594,186 +595,6 @@ export const getMatomoSite = async (
   }
 }
 
-export const createStripeCustomer = async (
-  userId: string,
-  userEmail: string
-): Promise<ResponseCreateStripeCustomer | null> => {
-  try {
-    const response = await api.post<ResponseCreateStripeCustomer>(
-      `/stripe/create-customer`,
-      {
-        user_id: userId,
-        user_email: userEmail
-      }
-    )
-    return response.data
-  } catch (error) {
-    // console.log('error creating stripe customer', error)
-    throw new Error(`Error creating customer: ${error}`)
-  }
-}
-
-export const updatePaymentDetails = async (
-  userId: string,
-  paymentMethodId: string
-): Promise<ResponseCreateStripeCustomer | null> => {
-  try {
-    const response = await api.post<ResponseCreateStripeCustomer>(
-      `/stripe/update-payment-details/${userId}`,
-      {
-        payment_method_id: paymentMethodId
-      }
-    )
-    return response.data
-  } catch (error) {
-    console.error('Updating payment details error: ', error)
-    throw new Error(`Updating payment details error: ${error}`)
-  }
-}
-
-export const getUserPlan = async (userId: string) => {
-  try {
-    const response = await api.get<ResponseGetUserPlan>(
-      `/stripe/plan/${userId}`
-    )
-    return response.data
-  } catch (error) {
-    throw new Error(`Getting user plan error: ${error}`)
-  }
-}
-
-export const updateUserPlan = async (
-  userId: string,
-  planType: string,
-  period: string
-) => {
-  try {
-    const response = await api.get<ResponseGetPlanUpdate>(
-      `/stripe/update-plan/${userId}`,
-      {
-        params: {
-          plan_type: planType,
-          period
-        }
-      }
-    )
-    return response.data
-  } catch (error) {
-    throw new Error(`Update plan error: ${error}`)
-  }
-}
-
-export const getUserInvoices = async (
-  userId: string,
-  page: number = 1,
-  limit: number = 10
-) => {
-  try {
-    const response = await api.get<ResponseGetUserInovices>(
-      `/stripe/invoices/${userId}`,
-      {
-        params: { page, limit }
-      }
-    )
-    return response.data
-  } catch (error) {
-    throw new Error(`Getting user invoices error: ${error}`)
-  }
-}
-
-export const getBillingInfo = async (
-  userId: string,
-  email: string
-): Promise<ResponseGetBillingInfo | undefined | null> => {
-  try {
-    const getStripeCustomerIdResponse = await getStripeCustomerId()
-    if (!getStripeCustomerIdResponse.success) {
-      const stripeCustomerResponse = await createStripeCustomer(userId, email)
-
-      if (!stripeCustomerResponse) {
-        console.error("Couldn't create Stripe customer")
-        return null
-      }
-
-      const { customerId } = stripeCustomerResponse
-      const updateStripeCustomerIdResponse =
-        await setStripeCustomerId(customerId)
-
-      if (updateStripeCustomerIdResponse.success) {
-        const response = await api.get<ResponseGetBillingInfo>(
-          `/stripe/billing-info/${userId}`
-        )
-        return response.data
-      } else {
-        throw new Error(updateStripeCustomerIdResponse.error)
-      }
-    } else if (
-      getStripeCustomerIdResponse.success &&
-      getStripeCustomerIdResponse.stripeCustomerId
-    ) {
-      const response = await api.get<ResponseGetBillingInfo>(
-        `/stripe/billing-info/${userId}`
-      )
-      return response.data
-    } else {
-      throw new Error(
-        getStripeCustomerIdResponse?.error || 'Something went wrong'
-      )
-    }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    throw new Error('Getting billing info error:', error)
-  }
-}
-
-export const updateBillingInfo = async (
-  userId: string,
-  {
-    first_name,
-    last_name,
-    zip_code,
-    country,
-    state,
-    city,
-    street_address,
-    street_address_2
-  }: ResponseGetBillingInfoData
-): Promise<ResponseGetBillingInfo | null> => {
-  try {
-    const response = await api.post<ResponseGetBillingInfo>(
-      `/stripe/update-billing-info/${userId}`,
-      {
-        first_name,
-        last_name,
-        zip_code,
-        country,
-        state,
-        city,
-        street_address,
-        street_address_2
-      }
-    )
-    return response.data
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    throw new Error('Updating billing info error:', error)
-  }
-}
-
-export const cancelSubscription = async (
-  userId: string
-): Promise<ResponseCancelSubscription | null> => {
-  try {
-    const response = await api.post<ResponseCancelSubscription>(
-      `/stripe/cancel-subscription/${userId}`
-    )
-    return response.data
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    throw new Error('Cancelling subscription error:', error)
-  }
-}
-
 export const sendContactUsData = async (
   userId: string,
   data: IContactUsFormData
@@ -797,67 +618,6 @@ export const sendContactUsData = async (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     throw new Error('Sending contact us data error:', error)
-  }
-}
-
-export const provideSubscriptionCancellationReason = async (
-  subscriptionId: string,
-  reason: string
-): Promise<ResponseProvideSubscriptionCancellationReason | null> => {
-  try {
-    const response = await api.put<ResponseCancelSubscription>(
-      `/stripe/update-cancellation-reason/${subscriptionId}`,
-      { reason }
-    )
-    return response.data
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    throw new Error('Updating cancellation reason error:', error)
-  }
-}
-
-export const subscribeToPlan = async (
-  planName: string,
-  userId: string,
-  agencyId: string,
-  isComingFromGrapes: boolean
-): Promise<StripeSubscriptionResponse> => {
-  try {
-    if (!planName || !userId || !agencyId) {
-      throw new Error(
-        'Missing required parameters: planName, userId, or agencyId'
-      )
-    }
-
-    const normalizedPlanName = planName.toLowerCase()
-
-    const baseUrl = '/stripe'
-    const queryParams = new URLSearchParams({
-      user_id: userId,
-      agency_id: agencyId,
-      isComingFromGrapes: String(isComingFromGrapes)
-    })
-
-    const endpoint =
-      normalizedPlanName === 'promo'
-        ? `${baseUrl}/promo-subscribe?${queryParams}`
-        : `${baseUrl}/subscribe?${queryParams}&plan=${normalizedPlanName}`
-
-    const response = await api.get(endpoint)
-    return response.data
-  } catch (error) {
-    const errorResponse: StripeSubscriptionResponse = {
-      url: '',
-      error:
-        error instanceof Error
-          ? error.message
-          : typeof error === 'object' && error !== null && 'response' in error
-            ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              (error.response as any)?.data?.error || 'Unknown API error'
-            : 'Failed to subscribe to plan'
-    }
-
-    return errorResponse
   }
 }
 
@@ -1523,6 +1283,25 @@ export const getDropOffOverTime = async ({
   }
 }
 
+export const createStripeCustomer = async (
+  userId: string,
+  userEmail: string
+): Promise<ResponseCreateStripeCustomer | null> => {
+  try {
+    const response = await apiClient.post<ResponseCreateStripeCustomer>(
+      `/stripe/create-customer`,
+      {
+        user_id: userId,
+        user_email: userEmail
+      }
+    )
+    return response.data
+  } catch (error) {
+    // console.log('error creating stripe customer', error)
+    throw new Error(`Error creating customer: ${JSON.stringify(error)}`)
+  }
+}
+
 export const getDropOffPercentage = async ({
   site_id = 267,
   funnel_id = -1,
@@ -1683,19 +1462,5 @@ export const provisionDomain = async (
   } catch (error) {
     console.error('Error provisioning domain:', error)
     return null
-  }
-}
-
-export const renewSubscription = async (
-  userId: string
-): Promise<ResponseRenewSubscription | null> => {
-  try {
-    const response = await api.post<ResponseRenewSubscription>(
-      `/stripe/renew-subscription/${userId}`
-    )
-    return response.data
-  } catch (error) {
-    console.error('Error renewing subscription:', error)
-    throw error
   }
 }

@@ -20,7 +20,7 @@ import {
 import ModalGetCampaignName from '@/components/crm/modals/ModalGetTemplateName'
 import { clearSelectedEmails } from '@/utils/utils'
 import moment from 'moment'
-import { getAgencyUser } from '../../agency/(auth)/actions'
+import { getAgencyUser } from '../../agency/(auth)/helper'
 import ModalImportData from '@/components/crm/modals/ModalImportData'
 import AlertBanner from '@/components/shared/AlertBanner'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/queries'

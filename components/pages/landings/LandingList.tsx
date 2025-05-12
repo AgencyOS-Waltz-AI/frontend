@@ -22,6 +22,7 @@ import { LandingPage } from '@prisma/client'
 import ModalCreateLanding from './modals/ModalCreateLanding'
 import useFetchUser from '@/hooks/useFetchUser'
 import { MainLoader } from '@/components/ui/loading_'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 // import axios from 'axios'
 
 const landingDialogs: {
@@ -83,6 +84,8 @@ export default function LandingList({
     (LandingPage & { subAccountId: string })[]
   >([])
   const [isSearchFetching, setIsSearchFetching] = useState<boolean>(false)
+  const user = getUserData()
+
   const openDialog = (type: dialogInfo) => {
     setDialogInfo(type)
   }
@@ -97,7 +100,6 @@ export default function LandingList({
   }
   const fetchLandings = async () => {
     setIsFetching(true)
-    const user = await getUser()
     try {
       if (user !== null) {
         const response = await getAllLandings(
@@ -168,14 +170,16 @@ export default function LandingList({
   }, [searchQuery])
 
   const handleCreateLandingPage = async (name: string) => {
+    const landingId = landings[0]?.landingId
+    const subAccountId = landings[0]?.subAccountId 
     try {
-      const user = await getUser()
       if (user !== null) {
         const newLanding = await createlandingPage(
           name,
-          landings[0]?.landingId,
-          landings[0]?.subAccountId,
-          user.email as string
+          landingId,
+          subAccountId,
+          user.email as string,
+          user.id,
         )
 
         if (newLanding) {

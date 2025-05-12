@@ -84,7 +84,8 @@ export const generateContent = async (payload: GenerateContentPayload) => {
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    credentials: "include"
   })
 
   if (!response.ok) {
@@ -177,7 +178,8 @@ export const generateContentForTemplate = async (
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    credentials: "include"
   })
 
   if (!response.ok) {

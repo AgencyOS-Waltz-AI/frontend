@@ -1,29 +1,24 @@
 'use client'
 
 import axios from 'axios'
-import { createClient } from '@/utils/supabase/client'
 import { EmailCampaignData } from '@/utils/interfaces'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser, getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
 import { TemplateType } from '@/context/crm-context/types'
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
   headers: {
     'Content-Type': 'application/json',
-    'ngrok-skip-browser-warning': true
+    'ngrok-skip-browser-warning': true,
   },
-  timeout: 60000
+  timeout: 60000,
+  withCredentials: true
 })
 
 api.interceptors.request.use(async config => {
   try {
-    const supabase = createClient()
-    const {
-      data: { session }
-    } = await supabase.auth.getSession()
-
-    if (session?.access_token) {
-      config.headers.Authorization = `Bearer ${session.access_token}`
+    if (getUserAccessToken()) {
+      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
     }
   } catch (error) {
     console.error('Error setting Matomo API token:', error)

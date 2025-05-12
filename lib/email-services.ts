@@ -1,8 +1,7 @@
 'use client'
 
 import axios from 'axios'
-import { createClient } from '@/utils/supabase/client'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser, getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
 
 // Create axios instance with base URL from environment variable
 const api = axios.create({
@@ -11,19 +10,15 @@ const api = axios.create({
     'Content-Type': 'application/json',
     'ngrok-skip-browser-warning': true
   },
-  timeout: 30000
+  timeout: 30000,
+  withCredentials: true
 })
 
 // Add auth token to all requests
 api.interceptors.request.use(async config => {
   try {
-    const supabase = createClient()
-    const {
-      data: { session }
-    } = await supabase.auth.getSession()
-
-    if (session?.access_token) {
-      config.headers.Authorization = `Bearer ${session.access_token}`
+    if (getUserAccessToken()) {
+      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
     }
   } catch (error) {
     console.error('Error setting API token:', error)

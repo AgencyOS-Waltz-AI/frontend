@@ -1,4 +1,4 @@
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import {
   deleteCampaign,
   getEmailCampaigns,
@@ -30,7 +30,7 @@ export const useEmailCampaigns = () => {
       setIsCampaignLoaded(true)
       const currentUser = await getAgencyUser()
       const payload = {
-        agency_user_id: currentUser.agencyUserId?.id || '',
+        agency_user_id: currentUser?.agencyUserId?.id || '',
         page: currentPage,
         items_per_page: pageSize,
         sort_by: sortOrder[0]?.id || '',
