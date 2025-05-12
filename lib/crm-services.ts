@@ -964,3 +964,13 @@ export const getDomainOperationStatus = async (taskId: string): Promise<DomainOp
     }
   }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const updateLead = async (leadId: string, data: any) => {
+  try {
+    return await makeApiRequest(`/form/leads/${leadId}`, data, 'put')
+  } catch (error) {
+    console.error('Error updating lead:', error)
+    throw error
+  }
+}

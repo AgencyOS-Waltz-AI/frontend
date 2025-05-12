@@ -12,12 +12,19 @@ export type Lead = {
   firstName?: string | null
   lastName?: string | null
   phoneNumber?: string | null
+  areaCode?: string | null
   formName?: string | null
   typeOf: string
-
+  companyName?: string | null
+  zip?: string | null
+  country?: string | null
+  state?: string | null
+  city?: string | null
+  streetAddress?: string | null
   completedNoConversion: boolean
   createdAt: string
   updatedAt?: string | null
+  fields?: any[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   tagAndLeads: any // Assuming this is an array of objects with tag names
 }

@@ -33,9 +33,11 @@ interface AddContactFormData {
 interface AddContactPageProps {
   onSubmit: (data: AddContactFormData) => Promise<void>
   onCancel: () => void
+  initialData?: AddContactFormData
+  isEdit?: boolean
 }
 
-export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
+export function AddContactPage({ onSubmit, onCancel, initialData, isEdit }: AddContactPageProps) {
   const { crmState, crmDispatch } = useCRM()
   const [agencyUserId, setAgencyUserId] = useState<string>('')
   const [addingContact, setAddingContact] = useState<boolean>(false)
@@ -44,7 +46,8 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
     handleSubmit,
     formState: { errors },
     setError,
-    clearErrors
+    clearErrors,
+    reset
   } = useForm<AddContactFormData>()
 
   useEffect(() => {
@@ -56,6 +59,12 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
     }
     fetchAgencyUser()
   }, [])
+
+  useEffect(() => {
+    if (initialData && isEdit) {
+      reset(initialData)
+    }
+  }, [initialData, isEdit, reset])
 
   const handleAddField = () => {
     crmDispatch({ type: 'SET_IS_ADDING_FIELD', payload: true })
@@ -81,9 +90,16 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
 
   const handleFormSubmit = async (data: AddContactFormData) => {
     setAddingContact(true)
-    const emailAlreadyExists = await checkEmail(data.email)
+    try {
+      // Only check email if we're not in edit mode
+      if (!isEdit) {
+        const emailAlreadyExists = await checkEmail(data.email)
+        if (emailAlreadyExists) {
+          setAddingContact(false)
+          return
+        }
+      }
 
-    if (!emailAlreadyExists) {
       const areaCode = data?.areaCode?.startsWith('+')
         ? data.areaCode
         : `+${data.areaCode}`
@@ -93,9 +109,13 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
         tags: crmState.selectedTags,
         fields: crmState.customFields
       }
-      onSubmit(formDataWithTags)
+
+      await onSubmit(formDataWithTags)
+    } catch (error) {
+      console.error('Error submitting form:', error)
+    } finally {
+      setAddingContact(false)
     }
-    setAddingContact(false)
   }
 
   return (
@@ -105,11 +125,11 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
           CRM
         </div>
         <span className='text-gray-500'>|</span>
-        <span className='text-[#2E6CFF]'>Add a new contact</span>
+        <span className='text-[#2E6CFF]'>{isEdit ? 'Edit contact' : 'Add a new contact'}</span>
       </div>
 
       <h1 className='mb-6 text-[24px] font-semibold leading-[120%] tracking-[-0.02em]'>
-        Add a new contact
+        {isEdit ? 'Edit contact' : 'Add a new contact'}
       </h1>
 
       <form
@@ -330,7 +350,7 @@ export function AddContactPage({ onSubmit, onCancel }: AddContactPageProps) {
         {/* can and save button */}
         <ActionButtons
           onCancel={onCancel}
-          submitText='Add Contact'
+          submitText={isEdit ? 'Save Changes' : 'Add Contact'}
           addingContact={addingContact}
         />
       </form>
