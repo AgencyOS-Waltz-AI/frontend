@@ -10,8 +10,8 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu.tsx'
 import {
-  ChevronDown
-  // , Plus
+  ChevronDown,
+  Pencil
 } from 'lucide-react'
 // import EmailCard from './cards/email-card'
 import { useCRM } from '@/context/crm-context/CRMContext'
@@ -20,6 +20,7 @@ import { Lead } from '@/hooks/business-logic-hooks/useLeads'
 import EmailCard from './cards/email-card'
 import ModalGetCampaignName from './modals/ModalGetTemplateName'
 import DynamicFormPaginator from './DynamicFormPaginator'
+import { useRouter } from 'next/navigation'
 
 type ContactProfileProps = {
   id: string
@@ -28,6 +29,7 @@ type ContactProfileProps = {
 
 export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
   const { crmState, crmDispatch } = useCRM()
+  const router = useRouter()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [emailCompaigns, setEmailCompaigns] = useState<any>([])
   const [selectedTimeframe, setSelectedTimeframe] = useState('This week')
@@ -60,6 +62,11 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
   }, [leadData])
   // console.log(emailCompaigns, 'emailCompaigns')
   // console.log(leadData, 'leadData')
+
+  const handleEditContact = () => {
+    router.push(`/crm/leads/${leadData.leadsId}/edit`)
+  }
+
   return (
     <div className='p-6'>
       <div className='flex items-center justify-between'>
@@ -89,8 +96,15 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
       <hr className='border-0.5 my-4 border-gray-200' />
       <div className='grid lg:grid-cols-2 gap-4'>
         <div className='mt-5 rounded-lg border border-gray-200'>
-          <div className='border-b border-gray-200 px-5 py-3 text-base font-semibold'>
-            General Information
+          <div className='border-b border-gray-200 px-5 py-3 text-base font-semibold flex justify-between items-center'>
+            <div>General Information</div>
+            <Button
+              onClick={handleEditContact}
+              className='flex items-center gap-2 text-blue-500 hover:text-blue-600 bg-transparent p-0 hover:bg-transparent'
+            >
+              <Pencil size={16} />
+              Edit
+            </Button>
           </div>
           <div className='px-5'>
             <div className='mt-4 flex items-center justify-between'>

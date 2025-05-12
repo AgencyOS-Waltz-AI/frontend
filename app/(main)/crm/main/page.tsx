@@ -15,7 +15,8 @@ import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 import {
   createLeadForm,
   createLeadFormBulk,
-  getFormLeadsStats
+  getFormLeadsStats,
+  updateLead
 } from '@/lib/crm-services'
 import ModalGetCampaignName from '@/components/crm/modals/ModalGetTemplateName'
 import { clearSelectedEmails } from '@/utils/utils'
@@ -25,12 +26,14 @@ import ModalImportData from '@/components/crm/modals/ModalImportData'
 import AlertBanner from '@/components/shared/AlertBanner'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
 import { Check } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
   const { toast } = useToast()
   const { leads, agencyUserId, isLoading, fetchLeads } = useLeads()
   const [hasDomain, setHasDomain] = useState(false)
+  const router = useRouter()
 
   const [initialLoad, setInitialLoad] = React.useState(true)
   const [statsLoading, setStatsLoading] = React.useState(false)
@@ -255,9 +258,9 @@ export default function CRMPage() {
     return (
       <AddContactPage
         onSubmit={handleAddContact}
-        onCancel={() =>
+        onCancel={() => {
           crmDispatch({ type: 'SET_IS_ADDING_CONTACT', payload: false })
-        }
+        }}
       />
     )
   }
