@@ -268,6 +268,15 @@ export const useLeads = () => {
     }
   }, [debouncedSearchTerm, searchCurrentPage])
 
+  useEffect(() => {
+    if (debouncedSearchTerm === '') {
+      setIsLoading(true);
+      fetchLeads();
+      setSearchLoading(false);
+      setSearchLeadsResult([]);
+    }
+  }, [debouncedSearchTerm]);
+
   const onShowMore = useCallback(() => {
     if (debouncedSearchTerm.length > 0) {
       setIsShowMoreClicked(true)
