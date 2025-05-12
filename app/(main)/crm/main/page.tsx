@@ -53,7 +53,7 @@ export default function CRMPage() {
   useEffect(() => {
     const checkDomain = async () => {
       const currentUser = await getAgencyUser()
-      if (currentUser.success && currentUser.agencyUserId?.agencyId) {
+      if (currentUser?.success && currentUser.agencyUserId?.agencyId) {
         const response = await getAuthenticatedDomainsByAgencyId(
           currentUser.agencyUserId.agencyId
         )
