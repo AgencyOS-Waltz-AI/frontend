@@ -57,8 +57,7 @@ export const initialCRMState: CRMState = {
   exportInProgress: false,
   exportSuccess: false,
   exportError: null,
-  isLoadingBuilder: false,
-  editLeadData: null
+  isLoadingBuilder: false
 }
 
 export function crmReducer(state: CRMState, action: CRMAction): CRMState {
@@ -364,11 +363,6 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
       return {
         ...state,
         isLoadingBuilder: action.payload
-      }
-    case 'SET_EDIT_LEAD_DATA':
-      return {
-        ...state,
-        editLeadData: action.payload
       }
 
     default:

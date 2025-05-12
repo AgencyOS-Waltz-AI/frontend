@@ -10,6 +10,8 @@ export const signInWithEmail = async (payload: {
     const response = await apiClient.post('/auth/login', payload)
     console.log(response, 'response from login')
     return response.data // Return only the relevant data
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.log(error, 'error')
     // Handle and propagate the error
@@ -34,6 +36,8 @@ export const signOut = async () => {
     const response = await apiClient.post('/auth/logout')
     removeUser()
     return response
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     if (error.response) {
       // The request was made, and the server responded with a status code outside 2xx
@@ -52,6 +56,8 @@ export const signUp = async (formData: FormData) => {
   try {
     const response = await apiClient.post('/auth/sign-up', formData)
     return response.data
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     if (error.response) {
       // The request was made, and the server responded with a status code outside 2xx
@@ -72,6 +78,8 @@ export const checkInvitation = async (email: string) => {
       `/user/agency-user/by-invited-email/${email}`
     )
     return response.data
+  
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     if (error.response) {
       // The request was made, and the server responded with a status code outside 2xx
@@ -92,6 +100,8 @@ export const resendOTP = async (email: string) => {
   try {
     const response = await apiClient.post(`/auth/resend-otp`, { email })
     return response.data
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     if (error.response) {
       // The request was made, and the server responded with a status code outside 2xx
@@ -110,6 +120,8 @@ export const verifySignUpOTP = async (data: { email: string; otp: string }) => {
   try {
     const response = await apiClient.post(`/auth/verify-otp`, data)
     return response.data
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     if (error.response) {
       // The request was made, and the server responded with a status code outside 2xx
