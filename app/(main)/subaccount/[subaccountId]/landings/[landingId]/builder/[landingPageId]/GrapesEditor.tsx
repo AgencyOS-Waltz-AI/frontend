@@ -38,7 +38,7 @@ import FormPlugin from './_components/FormsPlugin'
 import { templates } from './templates'
 import { landingPageService } from '@/lib/ai-generation-axios'
 import { createHeatMap, updateMotomoSite } from '@/lib/services'
-import { AddIdHsrToPage, getAgencyUserForm } from '@/lib/queries'
+import { AddIdHsrToPage, /*getAgencyUserForm */} from '@/lib/queries'
 import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
 import { useRouter } from 'next/navigation'
 import Loading from '@/components/ui/loading'
@@ -74,6 +74,7 @@ import StyleBgPlugin from './_components/StyleBgPlugin'
 import HeadingPlugin from './_components/HeaderPlugin'
 import PricingTextPlugin from './_components/PricingTextPlugin'
 import ListItemPlugin from './_components/ListItemPlugin'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 
 declare global {
   interface Window {
@@ -216,6 +217,7 @@ export default function GrapesEditor({
   currentGeneratedPage,
   setPage
 }: GrapesEditorProps) {
+  console.log("landingPageDetails", landingPageDetails)
   const editorRef = useRef<Editor | null>(null)
   const selectedTagsRef = useRef<TagObject[]>([])
   const [isLoadingNewTheme, setisLoadingNewTheme] = useState(false)
@@ -550,9 +552,9 @@ export default function GrapesEditor({
   useEffect(() => {
     const fetchAgencyUser = async () => {
       try {
-        const { agencyUser } = await getAgencyUserForm()
-        saveToLocalStorage('agencyUserId', agencyUser?.id)
-        agencyUserRef.current = agencyUser as AgencyUser
+        const agencyUser =  getAgencyUser()
+        saveToLocalStorage('agencyUserId', agencyUser?.agencyUserId?.id)
+        agencyUserRef.current = agencyUser?.agencyUserId as AgencyUser
       } catch (error) {
         console.error('Error fetching user:', error)
       }

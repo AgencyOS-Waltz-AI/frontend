@@ -2,9 +2,8 @@
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { fetchAnalytics, getAllLandings } from '@/lib/queries'
 import { ExtendedLandingPage, funnelObj } from '@/context/analytics-context/types'
+import { getRegionalMapData } from '@/lib/client-services'
 import {
-  getRegionalMapData,
-  getRegionalMapTopFiveCountries,
   getRegionalMapCountriesIframe
 } from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
@@ -20,7 +19,7 @@ const useFetchRegionalMaps = () => {
   const supabase = createClient()
   const [hasMore, setHasMore] = useState(true)
   const [isloadMore, setIsloadMore] = useState(false)
- 
+
   const selectedLandingPage = landingPages.pages.find(
     landingpage => landingpage.landingPageId === selectedLandingPageId
   )
@@ -81,7 +80,7 @@ const useFetchRegionalMaps = () => {
         if (parsedLandingPageObject) {
           const totalLandingAfter = upsertObjectImmutable(landingPages.pages, parsedLandingPageObject, "siteId");
           analyticsDispatch({
-            type: 'APPEND_LANDINGS', 
+            type: 'APPEND_LANDINGS',
             payload: {
               pages: totalLandingAfter.map(page => ({
                 ...page,
@@ -92,21 +91,21 @@ const useFetchRegionalMaps = () => {
             }
           })
         }else {
-                  analyticsDispatch({
-          type: 'APPEND_LANDINGS',
-          payload: {
-            pages: landingPages.pages,
-            pageNumber: landingPages.pageNumber,
-            totalLandings: 0
-          }
-        })
+          analyticsDispatch({
+            type: 'APPEND_LANDINGS',
+            payload: {
+              pages: landingPages.pages,
+              pageNumber: landingPages.pageNumber,
+              totalLandings: 0
+            }
+          })
         }
       } else {
         if (parsedLandingPageObject) {
           const concateLanding = [...landingPages.pages, ...landings]
           const totalLandingAfter = upsertObjectImmutable(
-            concateLanding as ExtendedLandingPage[], 
-            parsedLandingPageObject as ExtendedLandingPage, 
+            concateLanding as ExtendedLandingPage[],
+            parsedLandingPageObject as ExtendedLandingPage,
             "siteId"
           );
           analyticsDispatch({
@@ -158,20 +157,20 @@ const useFetchRegionalMaps = () => {
         analyticsDispatch({
           type: 'SAVE_LANDINGS',
           payload: { pages: totalLandingAfter.map(page => ({
-            ...page,
-            subAccountId: page.subAccountId || ''
+              ...page,
+              subAccountId: page.subAccountId || ''
           })), pageNumber: 2, totalLandings: totalCount }
         })
       
       }else {
-      analyticsDispatch({
-        type: 'SELECT_LANDING_PAGE',
-        payload: { selectedLandingpageId: landings[0].landingPageId }
-      })
-      analyticsDispatch({
-        type: 'SAVE_LANDINGS',
-        payload: { pages: landings, pageNumber: 2, totalLandings: totalCount }
-      })
+        analyticsDispatch({
+          type: 'SELECT_LANDING_PAGE',
+          payload: { selectedLandingpageId: landings[0].landingPageId }
+        })
+        analyticsDispatch({
+          type: 'SAVE_LANDINGS',
+          payload: { pages: landings, pageNumber: 2, totalLandings: totalCount }
+        })
       }
       if (
         !analytics.dropOffPercentage.filters?.funnel_id?.pageId &&
@@ -257,19 +256,19 @@ const useFetchRegionalMaps = () => {
     const { device_type, period, traffic_source, user_segment } =
       analytics.reginalMap.filters
 
-    const response = await getRegionalMapTopFiveCountries({
-      site_id: selectedLandingPage?.siteId || -1,
-      device_type,
-      period,
-      traffic_source,
-      user_segment
-    })
-    if (response?.length >= 0) {
-      analyticsDispatch({
-        type: 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA',
-        payload: response
-      })
-    }
+    // const response = await getRegionalMapTopFiveCountries({
+    //   site_id: selectedLandingPage?.siteId || -1,
+    //   device_type,
+    //   period,
+    //   traffic_source,
+    //   user_segment
+    // })
+    // if (response?.length >= 0) {
+    //   analyticsDispatch({
+    //     type: 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA',
+    //     payload: response
+    //   })
+    // }
     // analyticsDispatch({
     //   type: 'RESET_ALL_FETCHING_STATES'
     // })

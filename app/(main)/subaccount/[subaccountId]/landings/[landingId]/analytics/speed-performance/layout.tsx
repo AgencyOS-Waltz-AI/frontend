@@ -10,8 +10,8 @@ import SpeedPerformanceBarGraph from '@/components/analytics/graphs/SpeedPerform
 import TimeToFirstByteGraph from '@/components/analytics/graphs/TimeToFirstByteGraph'
 import ImpactOnEngagementGraph from '@/components/analytics/graphs/ImpactOnEngagementGraph'
 import { CommonFilters, ContinentsData, ContinentUserImpatchOnEngagementData, Graph, ImpactOnUserEngagementCumulativeData } from '@/context/analytics-context/types'
-import { getPageImpactOnUserEngagement, getPageSpeedPerformance } from '@/lib/client-services'
-import { getAllCountries, getAllStates, getAllCities, LocationData } from '@/lib/services'
+import { getPageImpactOnUserEngagement, getPageSpeedPerformance,getAllCountries, getAllStates, getAllCities,} from '@/lib/client-services'
+import {  LocationData } from '@/lib/services'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 
 
@@ -383,8 +383,19 @@ import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
   }, [analytics.speed_performance.filters, analytics.impact_on_user_engagement.filters])
 
   useEffect(() => {
-  analyticsDispatch({ type: 'SET_SPEED_PERFORMACE_DATA', payload: { cumulativeData: null, datewiseData: [], continents: [] } })
-
+    const ignore = false
+    if (selectedLandingPageId) {
+      setUpdatingComponent(null)
+      handleAnalyticsProcess()
+    }
+    return () => {
+      if (!ignore) {
+        analyticsDispatch({
+          type: 'SET_SPEED_PERFORMACE_DATA',
+          payload: { cumulativeData: null, datewiseData: [], continents: [] }
+        })
+      }
+    }
   }, [analytics.speed_performance.filters])
   
 

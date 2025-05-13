@@ -7,7 +7,8 @@ import Input from '@/components/ui/Input'
 import { Loader } from 'lucide-react'
 import { updateDomain } from '@/lib/crm-services'
 import { useToast } from '@/hooks/use-toast'
-import { getAgencyUserForm } from '@/lib/queries'
+// import { getAgencyUserForm } from '@/lib/queries'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface ModalEditDomainProps {
   onClose: () => void
@@ -52,10 +53,10 @@ export default function ModalEditDomain({
     }
     setIsSubmitting(true)
     try {
-      const agencyUser = await getAgencyUserForm()
+      const agencyUser =  getAgencyUserData()
       const response = await updateDomain({
-        agency_id: agencyUser.agencyUser?.agencyId || '',
-        agency_user_id: agencyUser.agencyUser?.userId || '',
+        agency_id: agencyUser?.agencyId || '',
+        agency_user_id: agencyUser?.id || '',
         new_subdomain: subdomain
       })
 

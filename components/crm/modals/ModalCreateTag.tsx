@@ -8,6 +8,7 @@ import FormSelect from '@/components/ui/Forms/FormSelect'
 import { createTagWithLeads, getLeadsByAgencyUser } from '@/lib/crm-services'
 import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { Loader } from 'lucide-react'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface CreateTagForm {
   tagName: string
@@ -39,10 +40,9 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
   useEffect(() => {
     async function fetchLeads() {
       try {
-        const currentUser = await getCurrentUser()
+        const currentUser = getAgencyUserData()
 
-        const agencyUserId = currentUser?.data?.AgencyUser?.id ||
-          '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
+        const agencyUserId = currentUser?.id || ""
 
         const response = await getLeadsByAgencyUser(agencyUserId)
         if (response && response.leads) {
@@ -66,9 +66,8 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
     try {
       setIsSubmitting(true)
 
-      const currentUser = await getCurrentUser()
-      const agencyUserId = currentUser?.data?.AgencyUser?.id ||
-        '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
+      const currentUser = getAgencyUserData()
+      const agencyUserId = currentUser?.id|| ''
 
       const payload = {
         name: data.tagName,

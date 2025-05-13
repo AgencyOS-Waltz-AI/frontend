@@ -32,6 +32,7 @@ import Title from '@/components/ui/Title'
 import { useSettings } from '@/context/settings-context/SettingsContext'
 import { useSettingsActions } from '@/context/settings-context/actions'
 import { SettingsProvider } from '@/context/settings-context/SettingsContext'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface UploadResponse {
   message: string
@@ -65,9 +66,9 @@ interface User {
     id: string
     AgencyUser: {
       id: string
-      userId: string
+      userId?: string
       agencyId: string
-      roleName: RoleName
+      roleName?: RoleName
     }[]
   }
 }
@@ -159,17 +160,22 @@ const Images = () => {
   }, [folders, selectedFolderName])
 
   useEffect(() => {
-    const getUser = async () => {
-      const response = await getCurrentUser()
-      if (response.success && response.data) {
+    const getUser = () => {
+      const response = getAgencyUserData()
+      if (response) {
         setCurrentUser({
-          id: response.data.userId,
-          Agency: response.data.Agency
-            ? {
-                id: response.data.Agency.id,
-                AgencyUser: response.data.Agency.AgencyUser
-              }
-            : undefined
+          id: response?.userId,
+          Agency: {
+            id: response.agencyId,
+            AgencyUser: [
+              {
+                id: response?.id,
+                userId: response.userId,
+                agencyId: response.agencyId,
+                roleName: response.roleName
+              },
+            ],
+          },
         })
       }
     }
@@ -328,7 +334,7 @@ const Images = () => {
             className='flex items-center gap-2 whitespace-nowrap rounded-full border bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100'
           >
             <FolderPlus size={16} />
-            Add Folder
+            Add Folder 
           </button>
 
           {/* Generate Image Button */}

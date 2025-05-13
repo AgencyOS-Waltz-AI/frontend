@@ -9,10 +9,11 @@ import { v4 } from 'uuid'
 import {
   // createHeatMap,
   // getMatomoSite,
-  motomoCreateSite,
+  // motomoCreateSite,
   ResponseGetCountriesIframe,
   ResponseGetHeatMap
 } from './services'
+import { motomoCreateSite } from './matomo-service'
 import { AuthError, UserIdentity } from '@supabase/supabase-js'
 import axios from 'axios'
 import { getHeatMap, getRegionalMapCountriesIframe } from './client-services'
@@ -1004,11 +1005,11 @@ export const createlandingPage = async (
   subAccountId: string | undefined,
   email: string,
   userId?: string,
+  idSite?: number
 ) => {
   let subId = subAccountId
   let agencyId = ''
   // Keep existing subaccount logic
-  console.log('in the first')
   if (!subAccountId) {
     const existingAgencySubAccount = await prisma.user.findUnique({
       where: { email },
@@ -1023,21 +1024,16 @@ export const createlandingPage = async (
         }
       }
     })
-    console.log(existingAgencySubAccount,'existingAgencySubAccount')
     subId = existingAgencySubAccount?.Agency?.SubAccount[0].id || ''
     agencyId = existingAgencySubAccount?.Agency?.id || ""
   }
-  console.log('in the second')
-  const { idSite } = await motomoCreateSite(name)
-
+ 
   // Get user for the relationship
-
+  if(!idSite) throw new Error('idSite required')
 
   if (!userId) throw new Error('User not found')
   // new code to include userId ends
-  console.log('in the third')
-  console.log(subId,'subId')
-  console.log(agencyId, 'agencyId')
+ 
   const response = await prisma.landingPage.create({
     data: {
       landingPageId: v4(),
@@ -1123,7 +1119,6 @@ export const createlandingPage = async (
       }
     }
   })
-  console.log('in the fourth')
   const newLandingPage = await getSingleLandingPage(response.landingPageId)
   return newLandingPage
 }

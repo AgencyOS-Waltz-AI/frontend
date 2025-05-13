@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import useFetchUser from '@/hooks/useFetchUser'
-import { createlandingPage } from '@/lib/queries'
+import { createlandingPage } from '@/lib/landing-service'
+// import { createlandingPage } from '@/lib/queries'
 
 export const useCreateLandingPage = () => {
   const params = useParams()

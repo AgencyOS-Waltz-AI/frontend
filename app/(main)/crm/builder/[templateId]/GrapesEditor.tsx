@@ -51,7 +51,7 @@ import {
   updateEmailCampaign,
   updateTemplate
 } from '@/lib/crm-services'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+// import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 
 import { useCRM } from '@/context/crm-context/CRMContext'
 
@@ -60,6 +60,7 @@ import { exportEmailHtml } from '@/utils/utils'
 import AIEditPlugin from '@/lib/ai-edit-plugin'
 import GrapejsDropers from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/GrapejsDropers'
 import { applyAllTooltips } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/utils/tooltips'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 declare global {
   interface Window {
@@ -1126,7 +1127,7 @@ export default function GrapesEditor({
 
           // const templateContent =
           // const templateContent = inlineCSS(html, css)
-          const currentUser = await getAgencyUser()
+          const currentUser = await getAgencyUserData()
           const templateContent = JSON.stringify(content)
           let html = editor.getHtml()
           let css = editor.getCss()
@@ -1164,7 +1165,7 @@ export default function GrapesEditor({
           css = JSON.stringify(css)
           return templateFromScratch
             ? await createTemplate({
-              agencyUserId: currentUser?.agencyUserId?.id || '',
+              agencyUserId: currentUser?.id || '',
               name: crmState.templateName || '',
               variables: {},
               content: {
@@ -1175,7 +1176,7 @@ export default function GrapesEditor({
               type: crmState.createCampaignTemplateType
             })
             : await updateTemplate(templatesDetail.id, {
-              agencyUserId: currentUser.agencyUserId?.id || '',
+              agencyUserId: currentUser?.id || '',
               name: templatesDetail.name || '',
               subject: templatesDetail.subject || '',
               variables: {},

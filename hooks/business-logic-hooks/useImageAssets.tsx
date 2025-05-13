@@ -9,9 +9,10 @@ import {
   // renameFolder,
   // saveImageToS3
 } from '@/lib/services'
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
+// import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { ListObjectsResponse } from '@/lib/services'
 import clientApi from '@/utils/clientAxios'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface Folder {
   folder_name: string
@@ -62,9 +63,9 @@ export const useImageAssets = () => {
 
   useEffect(() => {
     const getAgencyId = async () => {
-      const response = await getCurrentUser()
-      if (response.success && response.data?.Agency?.id) {
-        setAgencyId(response.data.Agency.id)
+      const response = getAgencyUserData()
+      if (response && response?.agencyId) {
+        setAgencyId(response?.agencyId)
       }
     }
     getAgencyId()

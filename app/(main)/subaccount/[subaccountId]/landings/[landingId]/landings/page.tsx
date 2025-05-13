@@ -14,6 +14,7 @@ import { SettingsProvider } from '@/context/settings-context/SettingsContext'
 import AlertBanner from '@/components/shared/AlertBanner'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
 import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 export default function LandingsOverview() {
   return (
@@ -43,9 +44,11 @@ function LandingsContent() {
 
   useEffect(() => {
     const checkDomain = async () => {
-      const currentUser = await getAgencyUser()
-      if (currentUser.success && currentUser.agencyUserId?.agencyId) {
-        const response = await getAuthenticatedDomainsByAgencyId(currentUser.agencyUserId.agencyId)
+      const agencyUser = getAgencyUserData()
+      if (agencyUser && agencyUser?.agencyId) {
+        const response = await getAuthenticatedDomainsByAgencyId(
+          agencyUser?.agencyId
+        )
         setHasDomain(response.success && !!response.data)
       }
     }
@@ -64,7 +67,7 @@ function LandingsContent() {
   return (
     <div className='w-full px-[30px] py-8'>
       {!hasDomain && (
-        <AlertBanner 
+        <AlertBanner
           message="Email features are inactive. Set up your domain to start sending." 
           buttonText="Set Up Email Domain"
           buttonLink="/settings?tab=email_configuration"

@@ -21,7 +21,7 @@ import {
 import ModalGetCampaignName from '@/components/crm/modals/ModalGetTemplateName'
 import { clearSelectedEmails } from '@/utils/utils'
 import moment from 'moment'
-import { getAgencyUser } from '../../agency/(auth)/helper'
+import { getAgencyUser, getAgencyUserData } from '../../agency/(auth)/helper'
 import ModalImportData from '@/components/crm/modals/ModalImportData'
 import AlertBanner from '@/components/shared/AlertBanner'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
@@ -108,9 +108,9 @@ export default function CRMPage() {
   const onGetStats = useCallback(async () => {
     setStatsLoading(true)
     try {
-      const currentUser = await getAgencyUser()
+      const agencyUser = getAgencyUserData()
       const response = await getFormLeadsStats({
-        agency_user_id: currentUser?.agencyUserId?.id || '',
+        agency_user_id: agencyUser?.id || '',
         start_date: moment(
           crmState?.datePicker?.dateRange[0]?.startDate
         ).format('YYYY-MM-DDTHH:mm:ss'),

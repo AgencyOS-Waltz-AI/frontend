@@ -12,7 +12,7 @@ import ModalDuplicateLanding from './modals/ModalDuplicateLanding'
 import ModalMoveToFolder from './modals/ModalMoveToFolder'
 import ModalRenameLanding from './modals/ModalRenameLanding'
 import {
-  createlandingPage,
+  // createlandingPage,
   DeleteLanding,
   DuplicateLanding,
   getAllLandings,
@@ -23,6 +23,7 @@ import ModalCreateLanding from './modals/ModalCreateLanding'
 import useFetchUser from '@/hooks/useFetchUser'
 import { MainLoader } from '@/components/ui/loading_'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
+import { createlandingPage } from '@/lib/landing-service'
 // import axios from 'axios'
 
 const landingDialogs: {
@@ -187,7 +188,7 @@ export default function LandingList({
         }
       }
     } catch (err) {
-      // console.log(err)
+      console.error(err)
     }
   }
 

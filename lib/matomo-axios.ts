@@ -1,11 +1,11 @@
 /* eslint-disable no-useless-catch */
-'use server'
+import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
 import { createClient } from '@/utils/supabase/server'
 import axios from 'axios'
-import { cookies } from 'next/headers'
+// import { cookies } from 'next/headers'
 
-const cookie = cookies().getAll()
-const sbAccessToken = cookie.find(c => c.name.includes('sb-access-token'))?.value || ''
+// const cookie = cookies().getAll()
+// const sbAccessToken = cookie.find(c => c.name.includes('sb-access-token'))?.value || ''
 
 // Create axios instance with default config
 const api = axios.create({
@@ -21,7 +21,10 @@ const api = axios.create({
 
 // Request interceptor
 api.interceptors.request.use(
+
   async config => {
+    const sbAccessToken= getUserAccessToken()
+
     if(sbAccessToken){
       config.headers.Authorization = `Bearer ${sbAccessToken}`
     }

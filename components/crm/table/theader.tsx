@@ -40,7 +40,7 @@ export const TableHeader = <T,>({
   const { exportLeads, isExporting } = useLeads()
   // const hasCleared = useRef(false)
 
-  const data = () => {
+  const getData = () => {
     // if (!hasCleared.current) {
     //   console.log('inside if')
     //   localStorage.removeItem('selectedEmails')
@@ -55,6 +55,8 @@ export const TableHeader = <T,>({
     }
   }
 
+  const data = getData()
+
   const handleExportLeads = async () => {
     try {
       crmDispatch({
@@ -62,7 +64,7 @@ export const TableHeader = <T,>({
         payload: true
       })
 
-      await exportLeads(data())
+      await exportLeads(data)
 
       crmDispatch({
         type: 'SET_EXPORT_DATA_STATUS',

@@ -1,4 +1,3 @@
-'use server'
 import {
   type DatewiseData,
   type CumulativeData,
@@ -9,7 +8,7 @@ import {
   DropOffAnalysisResponse
 } from '@/context/analytics-context/types'
 import api from './matomo-axios'
-import { setStripeCustomerId } from './queries'
+// import { setStripeCustomerId } from './queries'
 import { IContactUsFormData } from '@/hooks/forms/useContactUsForm'
 import apiClient from './axiosInstance'
 
@@ -621,26 +620,6 @@ export const sendContactUsData = async (
   }
 }
 
-export const motomoCreateSite = async (
-  site_name: string = '',
-  timezone: string = 'UTC'
-): Promise<ResponseCreateMatomoSite> => {
-  try {
-    const response = await api.post<ResponseCreateMatomoSite>(
-      '/matomo/create-site',
-      {
-        site_name,
-        timezone
-      }
-    )
-    // console.log('matomo response ===>', response.data)
-
-    return response.data
-  } catch (error) {
-    console.log(error)
-    return { idSite: -1 }
-  }
-}
 
 export const updateMotomoSite = async (
   site_id: number | string,
@@ -970,46 +949,46 @@ export const getDropOffAnalysis = async ({
   }
 }
 
-export const getRegionalMapData = async ({
-  site_id = -1,
-  period = 'last month',
-  device_type = 'desktop',
-  location_type = '',
-  location = '',
-  user_segment = 'new',
-  traffic_source = 'direct'
-}: RegionalMapPayload): Promise<ResponseRegionalMapData[] | null> => {
-  try {
-    // console.log('getRegionalMapData payload', {
-    //   site_id,
-    //   period,
-    //   device_type,
-    //   location_type,
-    //   location,
-    //   user_segment,
-    //   traffic_source
-    // })
+// export const getRegionalMapData = async ({
+//   site_id = -1,
+//   period = 'last month',
+//   device_type = 'desktop',
+//   location_type = '',
+//   location = '',
+//   user_segment = 'new',
+//   traffic_source = 'direct'
+// }: RegionalMapPayload): Promise<ResponseRegionalMapData[] | null> => {
+//   try {
+//     // console.log('getRegionalMapData payload', {
+//     //   site_id,
+//     //   period,
+//     //   device_type,
+//     //   location_type,
+//     //   location,
+//     //   user_segment,
+//     //   traffic_source
+//     // })
 
-    const payload = {
-      site_id,
-      period,
-      device_type,
-      ...(location_type ? { location_type } : { location_type: 'worldwide' }),
-      ...(location && { location }),
-      ...(user_segment ? { user_segment } : { user_segment: 'new' }),
-      ...(traffic_source ? { traffic_source } : { traffic_source: 'direct' })
-    }
-    const response = await api.post<ResponseRegionalMapData[]>(
-      '/regional-map/regional-map-data',
-      payload
-    )
-    // console.log('response', response)
-    return response.data
-  } catch (error) {
-    console.log(error)
-    return null
-  }
-}
+//     const payload = {
+//       site_id,
+//       period,
+//       device_type,
+//       ...(location_type ? { location_type } : { location_type: 'worldwide' }),
+//       ...(location && { location }),
+//       ...(user_segment ? { user_segment } : { user_segment: 'new' }),
+//       ...(traffic_source ? { traffic_source } : { traffic_source: 'direct' })
+//     }
+//     const response = await api.post<ResponseRegionalMapData[]>(
+//       '/regional-map/regional-map-data',
+//       payload
+//     )
+//     // console.log('response', response)
+//     return response.data
+//   } catch (error) {
+//     console.log(error)
+//     return null
+//   }
+// }
 
 interface Prediction {
   date: string

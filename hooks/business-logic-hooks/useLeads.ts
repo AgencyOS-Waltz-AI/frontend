@@ -180,7 +180,7 @@ export const useLeads = () => {
   const fetchLeadsForPopover = useCallback(
     async (append = false) => {
       try {
-        const currentUser = await getAgencyUser()
+        const currentUser = getAgencyUser()
         const agencyUser = currentUser?.agencyUserId?.id
         if (!agencyUser) throw new Error('No agency user ID found')
         setAgencyUserId(agencyUser)

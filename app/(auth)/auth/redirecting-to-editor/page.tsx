@@ -6,12 +6,12 @@ import { emailLoginTemp } from '@/app/(main)/agency/(auth)/actions'
 import { deleteItem, getOneItem } from '@/lib/dexie'
 import {
   createLanding,
-  createlandingPage,
   getLandingOfUser
 } from '@/lib/queries'
 import { Suspense } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import { saveLandingPage } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
+import { createlandingPage } from '@/lib/landing-service'
 
 function TempRedirectHandler() {
   const router = useRouter()

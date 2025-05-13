@@ -7,7 +7,8 @@ import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
 const matomoApi = axios.create({
   // baseURL: 'https://dev.matomo-wrapper.waltz-ai.com',
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
-  headers: { 'Content-Type': 'application/json' }
+  headers: { 'Content-Type': 'application/json' },
+  withCredentials: true
 })
 
 const publishApi = axios.create({

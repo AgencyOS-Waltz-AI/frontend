@@ -9,10 +9,11 @@ import SubdomainAssignment from './SubdomainAssignment'
 import { getEmailCredits } from '@/lib/crm-services'
 import { EmailCredits } from '@/lib/email-services'
 import {
-  getAgencyUserForm,
+  // getAgencyUserForm,
   getAuthenticatedDomainsByAgencyId
 } from '@/lib/queries'
 import CustomEmailInput from './CustomEmailInput'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface EmailConfigurationProps {
   handleUpgradeClick: () => void
@@ -51,9 +52,9 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
 
   const fetchDomainStatus = async () => {
     try {
-      const agency = await getAgencyUserForm()
+      const agencyUser = getAgencyUserData()
       const response = await getAuthenticatedDomainsByAgencyId(
-        agency.agencyUser?.agencyId || ''
+        agencyUser?.agencyId || ''
       )
 
       if (response.success) {

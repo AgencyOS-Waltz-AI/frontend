@@ -9,8 +9,10 @@ import { useToast } from '@/hooks/use-toast'
 import { useEffect, useState } from 'react'
 import AlertBanner from '@/components/shared/AlertBanner'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+// import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import { useSettingsWebSocket } from '@/hooks/useSettingsWebSocket'
+// import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUserData } from '../agency/(auth)/helper'
 
 export default function Settings() {
   const {
@@ -50,9 +52,11 @@ export default function Settings() {
 
   useEffect(() => {
     const checkDomain = async () => {
-      const currentUser = await getAgencyUser()
-      if (currentUser.success && currentUser.agencyUserId?.agencyId) {
-        const response = await getAuthenticatedDomainsByAgencyId(currentUser.agencyUserId.agencyId)
+      const agencyUser = getAgencyUserData()
+      if (agencyUser && agencyUser?.agencyId) {
+        const response = await getAuthenticatedDomainsByAgencyId(
+          agencyUser?.agencyId
+        )
         setHasDomain(response.success && !!response.data)
       }
     }
@@ -116,7 +120,7 @@ export default function Settings() {
     <Elements stripe={stripePromise}>
       <div className='flex-1 space-y-4 p-8 pb-32 pt-6'>
         {!hasDomain && (
-          <AlertBanner 
+          <AlertBanner
             message="Email features are inactive. Set up your domain to start sending." 
             buttonText="Set Up Email Domain"
             buttonLink="/settings?tab=email_configuration"
