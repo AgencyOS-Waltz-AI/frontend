@@ -3,7 +3,7 @@ import Button from '@/components/ui/Button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Search, Settings, X } from 'lucide-react'
 import Image from 'next/image'
-import React, { useRef } from 'react'
+import React from 'react'
 import { ColumnDef } from '@tanstack/react-table'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
 import { CRMFilter } from '../CRMFilter'
@@ -38,14 +38,15 @@ export const TableHeader = <T,>({
 }: TableHeaderProps<T>) => {
   const { crmDispatch } = useCRM()
   const { exportLeads, isExporting } = useLeads()
-  const hasCleared = useRef(false)
+  // const hasCleared = useRef(false)
 
   const data = () => {
-    if (!hasCleared.current) {
-      localStorage.removeItem('selectedEmails')
-      hasCleared.current = true
-      return []
-    }
+    // if (!hasCleared.current) {
+    //   console.log('inside if')
+    //   localStorage.removeItem('selectedEmails')
+    //   hasCleared.current = true
+    //   return []
+    // }
     try {
       return JSON.parse(localStorage.getItem('selectedEmails') || '[]')
     } catch (e) {
