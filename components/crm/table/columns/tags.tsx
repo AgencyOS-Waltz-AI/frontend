@@ -27,6 +27,8 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
   const { crmState, crmDispatch } = useCRM()
   const [selectedTags, setSelectedTags] = useState<ITag[]>([])
   const [tagToDelete, setTagToDelete] = useState<string | null>(null)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [visibleCount, setVisibleCount] = useState<any>(5)
   const [tagToRename, setTagToRename] = useState<string>('')
 
   const {
@@ -154,7 +156,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
             </div>
             <div
               onClick={() => onSendEmailHandler(row.original)}
-              className="flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10"
+              className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
             >
               <Mail size={20} />
               <div>Send Email</div>
@@ -178,35 +180,41 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
 
   return (
     <>
-    <div className="mt-6 relative">
+      <div className='relative mt-6'>
         {/* Loader Overlay */}
         {isLoading && (
-        <div className="absolute inset-0 flex items-center justify-center z-10 bg-white bg-opacity-50">
+          <div className='absolute inset-0 z-10 flex items-center justify-center bg-white bg-opacity-50'>
             {/* You can replace this div with an animated spinner or any custom loader */}
-          <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+            <div className='h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent' />
           </div>
         )}
 
-      {error && <div className='mb-2 text-red-500'>Error: {error}</div>}
+        {error && <div className='mb-2 text-red-500'>Error: {error}</div>}
         <DataTable
           columns={tagColumns}
           visibleColumns={tagColumns}
+          visibleCount={visibleCount}
           filteredData={tags}
-          title="Tags"
+          title='Tags'
           selectedData={selectedTags}
           setSearchTerm={setSearchTerm}
           pagination={{
             currentPage,
             setCurrentPage,
             totalPages,
-            pageSize,
-            setPageSize
+            setPageSize,
+            setIsPaginationClicked: () => { },
+            isPaginationClicked: false,
+            setVisibleCount: () => { },
+            setPaginationLoading: () => { },
+            visibleCount: 0
           }}
           sorting={sortOrder}
           setSorting={setSortOrder}
           onBulkDelete={handleBulkDelete}
           setFormattedDateRange={setFormattedDateRange}
           showDateTimePickerActionBtn={false}
+          tableType="tags"
         />
 
         {/* Modals */}

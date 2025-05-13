@@ -61,9 +61,11 @@ export default function LeadsTableCore({
     removeKeyword,
     handleSelectAll,
     toggleColumnVisibility
-  } = useUserDetail(leads)
+  } = useUserDetail(leads, [])
 
   const [initialized, setInitialized] = useState(false)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [visibleCount, setVisibleCount] = useState<any>(5)
 
   useEffect(() => {
     if (!initialized && initialSelectedEmails.length > 0) {
@@ -265,7 +267,9 @@ export default function LeadsTableCore({
         columns={columns}
         visibleColumns={visibleColumns}
         filteredData={filteredData ?? []}
-        title=''
+        visibleCount={visibleCount}
+        title='Leads'
+        // title=""
         handleSelectAll={handleSelectAll}
         removeKeyword={removeKeyword}
         handleKeywordSelect={handleKeywordSelect}
@@ -285,7 +289,11 @@ export default function LeadsTableCore({
           setCurrentPage,
           totalPages,
           pageSize,
-          setPageSize
+          setPageSize,
+          setIsPaginationClicked: () => {},
+          isPaginationClicked: false,
+          setVisibleCount: () => {},
+          setPaginationLoading: () => {}
         }}
         sorting={sortOrder}
         setSorting={setSortOrder}

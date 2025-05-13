@@ -23,6 +23,8 @@ export default function CampaignsPage() {
   const { crmState, crmDispatch } = useCRM()
   const [searchTerm, setSearchTerm] = useState<string>('')
   const [id, setId] = useState<string | number | undefined>(undefined)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [visibleCount, setVisibleCount] = useState<any>(5)
   const [renameField, setRenameField] = useState<EmailCampaignData>()
   const [selectedCampaigns, setSelectedCampaigns] = useState<
     EmailCampaignData[]
@@ -111,7 +113,9 @@ export default function CampaignsPage() {
               statusColors[status] || 'bg-gray-100 text-gray-700'
             }`}
           >
-            {status === 'in_progress' ? 'Scheduled' : status?.charAt(0).toUpperCase() + status?.slice(1)}
+            {status === 'in_progress'
+              ? 'Scheduled'
+              : status?.charAt(0).toUpperCase() + status?.slice(1)}
           </span>
         )
       }
@@ -156,7 +160,9 @@ export default function CampaignsPage() {
             {row.original.scheduled === false ? (
               <Button
                 type='button'
-                onClick={() => navigate.push(`/crm/email-campaigns/view/${row.original.id}`)}
+                onClick={() =>
+                  navigate.push(`/crm/email-campaigns/view/${row.original.id}`)
+                }
                 className='flex items-center space-x-2 rounded-[48px] border border-gray-200 bg-white px-4 py-2 text-[14px] text-sm font-medium text-gray-700 hover:bg-gray-50'
               >
                 <Image
@@ -245,23 +251,23 @@ export default function CampaignsPage() {
         )
       : emailCampaigns
 
-      const handleCopyToClipboard = (id: string | number | undefined) => {
-        if (!id) return
-      
-        const currentUrl = window.location.href
-        const urlWithId = `${currentUrl}/view/${id}`
-      
-        navigator.clipboard
-          .writeText(urlWithId)
-          .then(() => {
-            toast({
-              description: 'Campaign link copied to clipboard',
-              duration: 3000
-            })
-          })
-          .catch(err => console.error('Failed to copy:', err))
-      }
-      
+  const handleCopyToClipboard = (id: string | number | undefined) => {
+    if (!id) return
+
+    const currentUrl = window.location.href
+    const urlWithId = `${currentUrl}/view/${id}`
+
+    navigator.clipboard
+      .writeText(urlWithId)
+      .then(() => {
+        toast({
+          description: 'Campaign link copied to clipboard',
+          duration: 3000
+        })
+      })
+      .catch(err => console.error('Failed to copy:', err))
+  }
+
   return (
     <div className=''>
       {crmState.isShowingCampaignDeleteModal && (
@@ -302,25 +308,32 @@ export default function CampaignsPage() {
           <MainLoader />
         </div>
       ) : ( */}
-        <DataTable
-          columns={campaignColumns}
-          visibleColumns={campaignColumns}
-          filteredData={filteredData ?? []}
-          title='Campaigns'
-          selectedData={selectedCampaigns}
-          setSearchTerm={setSearchTerm}
-          searchTerm={searchTerm}
-          pagination={{
-            currentPage,
-            setCurrentPage,
-            totalPages,
-            pageSize,
-            setPageSize
-          }}
-          sorting={sortOrder}
-          setSorting={setSortOrder}
-          loading={isCampaignLoaded}
-        />
+      <DataTable
+        columns={campaignColumns}
+        visibleColumns={campaignColumns}
+        visibleCount={visibleCount}
+        filteredData={filteredData ?? []}
+        title='Campaigns'
+        selectedData={selectedCampaigns}
+        setSearchTerm={setSearchTerm}
+        searchTerm={searchTerm}
+        pagination={{
+          currentPage,
+          setCurrentPage,
+          totalPages,
+          pageSize,
+          setPageSize,
+          setIsPaginationClicked: () => {},
+          isPaginationClicked: false,
+          setVisibleCount: () => {},
+          setPaginationLoading: () => {},
+          visibleCount: 0
+        }}
+        sorting={sortOrder}
+        setSorting={setSortOrder}
+        loading={isCampaignLoaded}
+        tableType="campaigns"
+      />
       {/* )} */}
     </div>
   )

@@ -29,20 +29,47 @@ interface DataTableProps<T extends BaseRecord> {
   selectedKeywords?: string[]
   removeKeyword?: (keyword: string) => void
   pagination: {
-    pageSize: number
-    setPageSize: React.Dispatch<React.SetStateAction<number>>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    setIsPaginationClicked: any
+    isPaginationClicked: boolean
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    setVisibleCount: any
+    visibleCount?: number
+    setPaginationLoading: React.Dispatch<React.SetStateAction<boolean>>
+    pageSize?: number
+    setPageSize?: React.Dispatch<React.SetStateAction<number>>
     totalPages: number
     currentPage: number
     setCurrentPage: React.Dispatch<React.SetStateAction<number>>
   }
+  // setFormattedDateRange?: (dateRange: string) => void,
+  onShowMore?: (callback?: () => void) => void
+  total?: number
+  isLoading?: boolean
+  searchLoading?: boolean
+  filteredSearchUsers?: T[]
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setIsPaginationClicked?: any
+  isPaginationClicked?: boolean
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setVisibleCount?: any
+  visibleCount: number
+  setPaginationLoading?: React.Dispatch<React.SetStateAction<boolean>>
+  paginationLoading?: boolean
   setSorting: React.Dispatch<React.SetStateAction<SortingState>>
   sorting: SortingState
   loading?: boolean
   className?: string
   onBulkDelete?: (selectedData: T[]) => Promise<void>
   setFormattedDateRange?: (dateRange: string) => void
-  showHeader?: boolean,
+  showHeader?: boolean
   showDateTimePickerActionBtn?: boolean
+  setFilterField?: (field: string) => void
+  loadMorePopover?: boolean
+  tableType?: 'leads' | 'tags' | 'campaigns'
+  setIsSearchingInPopover?: (field: boolean) => void
+  setSearchLeadsResult?: (field: []) => void
+  setSearchCurrentPage?: (field: number) => void
 }
 
 export default function DataTable<T extends BaseRecord>({
@@ -72,7 +99,23 @@ export default function DataTable<T extends BaseRecord>({
   onBulkDelete,
   setFormattedDateRange,
   showHeader = true,
-  showDateTimePickerActionBtn
+  showDateTimePickerActionBtn,
+  onShowMore,
+  total,
+  isLoading,
+  searchLoading,
+  filteredSearchUsers,
+  setIsPaginationClicked,
+  isPaginationClicked,
+  setPaginationLoading,
+  paginationLoading,
+  setVisibleCount,
+  visibleCount,
+  setFilterField,
+  loadMorePopover,
+  tableType = 'leads',
+  setIsSearchingInPopover,
+  setSearchLeadsResult
 }: DataTableProps<T>) {
   return (
     <div className={cn('mt-4', className)}>
@@ -93,6 +136,16 @@ export default function DataTable<T extends BaseRecord>({
       <div className='rounded-lg border mt-5'>
         <Tbody
           visibleColumns={visibleColumns}
+          filteredSearchUsers={filteredSearchUsers}
+          searchLoading={searchLoading}
+          onShowMore={onShowMore}
+          paginationLoading={paginationLoading}
+          total={total}
+          isLoading={isLoading}
+          isPaginationClicked={isPaginationClicked}
+          setIsPaginationClicked={setIsPaginationClicked}
+          setVisibleCount={setVisibleCount}
+          visibleCount={visibleCount}
           paginatedData={filteredData}
           sorting={sorting}
           setSorting={setSorting}
@@ -108,14 +161,27 @@ export default function DataTable<T extends BaseRecord>({
           loading={loading}
           setFormattedDateRange={setFormattedDateRange}
           showDateTimePickerActionBtn={showDateTimePickerActionBtn}
+          setFilterField={setFilterField}
+          loadMorePopover={loadMorePopover}
+          tableType={tableType}
+          pageSize={pagination?.pageSize}
+          // setIsSearchingInPopover={setIsSearchingInPopover}
         />
 
         <Pagination
           pageSize={pagination?.pageSize}
+          isPaginationClicked={isPaginationClicked}
+          setIsPaginationClicked={setIsPaginationClicked}
+          setVisibleCount={setVisibleCount}
+          setPaginationLoading={setPaginationLoading}
+          visibleCount={visibleCount}
           setPageSize={pagination?.setPageSize}
           totalPages={pagination?.totalPages}
           currentPage={pagination?.currentPage}
           setCurrentPage={pagination?.setCurrentPage}
+          setIsSearchingInPopover={setIsSearchingInPopover}
+          setSearchTerm={setSearchTerm}
+          setSearchLeadsResult={setSearchLeadsResult}
         />
       </div>
     </div>
