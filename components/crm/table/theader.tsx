@@ -53,7 +53,7 @@ export const TableHeader = <T,>({
       console.error('Error parsing selected emails:', e)
       return []
     }
-  })()
+  }
 
   const handleExportLeads = async () => {
     try {
@@ -62,7 +62,7 @@ export const TableHeader = <T,>({
         payload: true
       })
 
-      await exportLeads(data)
+      await exportLeads(data())
 
       crmDispatch({
         type: 'SET_EXPORT_DATA_STATUS',
