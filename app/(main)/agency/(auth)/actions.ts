@@ -135,6 +135,9 @@ export async function signup(formData: FormData) {
 
     if (isInvitedUser) {
       await prisma.$transaction(async tx => {
+        const agencyId = formData.get('agencyId') as string
+
+        const subscriptionId = await checkAgencySubscription(agencyId, tx)
         const createdUser = await tx.user.create({
           data: {
             email,
@@ -144,7 +147,8 @@ export async function signup(formData: FormData) {
             companyName: formData.get('companyName') as string,
             industry: formData.get('industry') as string,
             numOfEmployees: formData.get('employees') as string,
-            roleName: 'SUBACCOUNT_USER' as RoleName
+            roleName: 'SUBACCOUNT_USER' as RoleName,
+            subscriptionId
           }
         })
 
@@ -923,6 +927,40 @@ export const getAgencyUser = async () => {
   }
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function checkAgencySubscription(agencyId: string, tx?: any) {
+  try {
+    const prismaClient = tx || prisma
+
+    const agency = await prismaClient.agency.findUnique({
+      where: { id: agencyId },
+      include: {
+        SubscriptionPlan: {
+          select: { subscriptionId: true }
+        }
+      }
+    })
+
+    if (agency?.SubscriptionPlan?.subscriptionId) {
+      return agency.SubscriptionPlan.subscriptionId
+    }
+
+    const existingAgencyUser = await prismaClient.user.findFirst({
+      where: { agencyId },
+      select: { subscriptionId: true }
+    })
+
+    if (existingAgencyUser?.subscriptionId) {
+      return existingAgencyUser.subscriptionId
+    }
+
+    return undefined
+  } catch (error) {
+    console.error('Error checking agency subscription:', error)
+    return undefined
+  }
+}
+
 export async function deleteUser(email: string, deletionReason: string) {
   try {
     const supabaseAdmin = createAdminClient()
@@ -1075,7 +1113,8 @@ export async function deleteUser(email: string, deletionReason: string) {
     }
 
     if (supabaseUserId) {
-      const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(supabaseUserId)
+      const { error: deleteError } =
+        await supabaseAdmin.auth.admin.deleteUser(supabaseUserId)
       if (deleteError) {
         return {
           success: false,
