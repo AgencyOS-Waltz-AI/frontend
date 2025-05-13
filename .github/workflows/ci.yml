@@ -1,0 +1,54 @@
+name: NextJs CI Pipeline
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - staging
+      - pre-prod
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 
+
+    environment:
+      name:
+        ${{ github.base_ref == 'main' && 'NextJs-Production' || github.base_ref == 'pre-prod' && 'NextJs-PreProd' || github.base_ref == 'staging' && 'NextJs-Testing' || 'NextJs-Development' }}
+
+    steps:
+      # Checkout the repository
+      - name: Checkout code
+        uses: actions/checkout@v3
+      # Build Docker images
+      - name: Build Docker image
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY:
+            ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          NEXT_PUBLIC_REDIRECT_URL: ${{ vars.NEXT_PUBLIC_REDIRECT_URL }}
+          NEXT_OAUTH_REDIRECT_URL: ${{ vars.NEXT_OAUTH_REDIRECT_URL }}
+          NODE_ENV: ${{ vars.NODE_ENV }}
+          NEXT_PUBLIC_MATOMO_API_URL: ${{ vars.NEXT_PUBLIC_MATOMO_API_URL }}
+          NEXT_PUBLIC_BACKEND_API_URL: ${{ vars.NEXT_PUBLIC_BACKEND_API_URL }}
+          NEXT_PUBLIC_DOMAIN: ${{ vars.NEXT_PUBLIC_DOMAIN }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
+        run: |
+          echo "Building the Docker image..."
+          docker build \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY \
+            --build-arg DATABASE_URL=$DATABASE_URL \
+            --build-arg DIRECT_URL=$DIRECT_URL \
+            --build-arg NEXT_PUBLIC_REDIRECT_URL=$NEXT_PUBLIC_REDIRECT_URL \
+            --build-arg NEXT_OAUTH_REDIRECT_URL=$NEXT_OAUTH_REDIRECT_URL \
+            --build-arg NODE_ENV=$NODE_ENV \
+            --build-arg NEXT_PUBLIC_MATOMO_API_URL=$NEXT_PUBLIC_MATOMO_API_URL \
+            --build-arg NEXT_PUBLIC_DOMAIN=$NEXT_PUBLIC_DOMAIN \
+            --build-arg SUPABASE_SECRET_KEY=$SUPABASE_SECRET_KEY \
+            --build-arg NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY \
+            --build-arg NEXT_PUBLIC_BACKEND_API_URL=$NEXT_PUBLIC_BACKEND_API_URL .
