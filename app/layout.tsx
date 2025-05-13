@@ -5,6 +5,7 @@ import React from 'react'
 import { Toaster } from '@/components/ui/toaster'
 import UrlChecker from '@/components/shared/UrlChecker'
 import { QueryProvider } from '@/providers/query/query-provider'
+import { WebSocketProvider } from '@/context/websocket-context/WebSocketContext'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -26,9 +27,11 @@ export default function RootLayout({
       </head>
       <body className={`${inter.className} antialiased`}>
         <QueryProvider>
-          <main className='min-h-screen'>{children}</main>
-          <Toaster />
-          <UrlChecker />
+          <WebSocketProvider>
+            <main className='min-h-screen'>{children}</main>
+            <Toaster />
+            <UrlChecker />
+          </WebSocketProvider>
         </QueryProvider>
       </body>
     </html>

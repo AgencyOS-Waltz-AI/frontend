@@ -17,11 +17,15 @@ import CustomEmailInput from './CustomEmailInput'
 interface EmailConfigurationProps {
   handleUpgradeClick: () => void
   isFeatureAvailable: boolean
+  domainStatus?: 'pending' | 'verified' | 'failed'
+  sendgridStatus?: 'pending' | 'verified' | 'failed'
 }
 
 const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
   handleUpgradeClick,
-  isFeatureAvailable
+  isFeatureAvailable,
+  domainStatus,
+  sendgridStatus
 }) => {
   const [loading, setLoading] = useState(true)
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
@@ -70,6 +74,23 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
   useEffect(() => {
     fetchEmailCredits()
   }, [isFeatureAvailable])
+
+  // Update status based on WebSocket updates
+  useEffect(() => {
+    if (domainStatus) {
+      switch (domainStatus) {
+        case 'pending':
+          setStatus('PENDING_DNS')
+          break
+        case 'verified':
+          setStatus('VERIFIED')
+          break
+        case 'failed':
+          setStatus('ERROR')
+          break
+      }
+    }
+  }, [domainStatus])
 
   // Poll for domain status updates when in PENDING_DNS or VERIFYING state
   useEffect(() => {
@@ -139,6 +160,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
             <SendGridAuthentification
               status={status}
               loadingSubDomains={loadingSubDomains}
+              sendgridStatus={sendgridStatus}
             />
           </>
 

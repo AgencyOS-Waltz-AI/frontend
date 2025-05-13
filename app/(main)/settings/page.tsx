@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 import AlertBanner from '@/components/shared/AlertBanner'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
 import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { useSettingsWebSocket } from '@/hooks/useSettingsWebSocket'
 
 export default function Settings() {
   const {
@@ -33,6 +34,7 @@ export default function Settings() {
 
   const { toast } = useToast()
   const [hasDomain, setHasDomain] = useState(false)
+  const { domainStatus, sendgridStatus, error, isConnected, handleMessage } = useSettingsWebSocket()
 
   const stripePromise = loadStripe(
     process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || ''
@@ -56,6 +58,17 @@ export default function Settings() {
     }
     checkDomain()
   }, [])
+
+  useEffect(() => {
+    if (error) {
+      toast({
+        title: 'Error',
+        description: error,
+        variant: 'destructive',
+        duration: 5000
+      })
+    }
+  }, [error, toast])
 
   useEffect(() => {
     if (
@@ -109,8 +122,18 @@ export default function Settings() {
             buttonLink="/settings?tab=email_configuration"
           />
         )}
-        <SettingsTabsWrapper />
+        {!isConnected && (
+          <AlertBanner
+            message="Real-time updates are currently unavailable. Please refresh the page to see the latest status."
+            variant="warning"
+          />
+        )}
+        <SettingsTabsWrapper 
+          domainStatus={domainStatus}
+          sendgridStatus={sendgridStatus}
+        />
       </div>
     </Elements>
   )
 }
+
