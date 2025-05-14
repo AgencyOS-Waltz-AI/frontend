@@ -5,7 +5,7 @@ import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { predictionBgColors, predictionIconColors } from '@/utils/constants'
 import { landingPageService } from '@/lib/ai-generation-axios'
 import { MainLoader } from '@/components/ui/loading_'
-import { CommonFilters, device_type } from '@/context/analytics-context/types'
+import { CommonFilters } from '@/context/analytics-context/types'
 
 interface IPredictionObject {
   title: string
@@ -152,8 +152,7 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
           const response = await landingPageService.enhanceSectionDropOff({
             site_id: selectedLandingPage.siteId,
             period: period,
-            device_type: analytics.dropOffOverTime.filters.device_type  === device_type.smartPhone ? 
-            'mobile'  :  analytics.dropOffOverTime.filters.device_type
+            device_type: analytics.dropOffOverTime.filters.device_type,
           });
           
           allPredictions = [

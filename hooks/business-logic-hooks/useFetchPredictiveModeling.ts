@@ -153,9 +153,8 @@ const useFetchPredictiveModeling = () => {
     const deviceTypeMapping = {
       [device_type.mobile]: 'smartphone',
       [device_type.desktop]: 'desktop',
-      [device_type.tab]: 'tablet',
-      [device_type.smartPhone]: 'smartphone'
-    } as const
+      [device_type.tab]: 'tablet'
+    }
 
     const response = await getPredictiveModeling({
       // site_id: selectedLandingPage?.siteId || -1,

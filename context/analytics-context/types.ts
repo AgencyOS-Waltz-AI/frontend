@@ -66,7 +66,7 @@ export const defaultFunnelObj: funnelObj = {
   aiEnhanced: false
 }
 // Define a common device type
-export type DeviceType = 'desktop' | 'smartphone' | 'tablet'
+export type DeviceType = 'desktop' | 'mobile' | 'tablet'
 
 export interface AnalyticsState {
   landingPages: {
@@ -278,7 +278,6 @@ export enum device_type {
   desktop = 'desktop',
   tab = 'tablet',
   mobile = 'mobile',
-  smartPhone = 'smartphone'
 }
 
 export interface SpeedPerformanceFilter {
