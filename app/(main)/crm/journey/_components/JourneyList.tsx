@@ -1,7 +1,7 @@
 'use client'
 
 import JourneyCard from './JourneyCard'
-// import { JourneyPagination } from './Pagination'
+import { JourneyPagination } from './Pagination'
 import { Journey } from '../_components/types'
 import { useState } from 'react'
 
@@ -63,13 +63,13 @@ const JourneyList = () => {
       {visibleJourneys.map(journey => (
         <JourneyCard key={journey.id} journey={journey} />
       ))}
-      {/* <JourneyPagination
+      <JourneyPagination
         pageSize={pageSize}
         setPageSize={setPageSize}
         totalPages={totalPages}
         currentPage={currentPage}
         setCurrentPage={setCurrentPage}
-      /> */}
+      />
     </div>
   )
 }
