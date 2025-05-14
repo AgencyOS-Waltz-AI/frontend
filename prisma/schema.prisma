@@ -37,8 +37,20 @@ model AgencyUser {
   EmailTemplate      EmailTemplate[]
   Leads              Leads[]              @relation("AgencyUserToLeads")
   Asset              Asset[]
+  BrandRepository    BrandRepository[]
 
   @@index([userId])
+}
+
+model BrandRepository {
+  id           String      @id @default(uuid())
+  brandName    String
+  styleAssets  Json?
+  fontAssets   Json?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime?
+  AgencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id])
+  agencyUserId String?
 }
 
 model User {
