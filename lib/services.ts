@@ -506,7 +506,7 @@ interface Folder {
   path: string
 }
 
-interface FolderResponse {
+export interface FolderResponse {
   folders: Folder[]
   total_folders: number
 }
@@ -515,6 +515,10 @@ export interface ListObjectsResponse {
   bucket_name: string
   folder_name: string
   path: string
+  next_continuation_token?: string
+  total_objects?: number
+  total_pages?: number
+  is_truncated?: boolean
   content: Array<{
     total_files: number
     files: Array<{
@@ -525,6 +529,7 @@ export interface ListObjectsResponse {
       last_modified: string
       type: string
       extension: string
+      alt_text?: string
     }>
   }>
 }
@@ -1379,22 +1384,7 @@ export const createFolderInS3 = async (
   }
 }
 
-export const listAgencyFolders = async (
-  agency_id: string
-): Promise<FolderResponse | null> => {
-  try {
-    const response = await api.post<FolderResponse>(
-      '/image-generation/list-folders',
-      {
-        agency_id
-      }
-    )
-    return response.data
-  } catch (error) {
-    console.error('Error listing folders:', error)
-    return null
-  }
-}
+
 
 export const getUserUsage = async () => {
   try {
