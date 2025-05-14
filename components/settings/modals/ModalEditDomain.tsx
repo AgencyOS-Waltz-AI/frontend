@@ -56,7 +56,7 @@ export default function ModalEditDomain({
       const agencyUser =  getAgencyUserData()
       const response = await updateDomain({
         agency_id: agencyUser?.agencyId || '',
-        agency_user_id: agencyUser?.id || '',
+        agency_user_id: agencyUser?.userId || '',
         new_subdomain: subdomain
       })
 

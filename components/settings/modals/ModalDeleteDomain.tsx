@@ -27,7 +27,7 @@ export default function ModalDeleteDomain({
       const agencyUser = getAgencyUserData()
       const response = await deleteDomain({
         agency_id: agencyUser?.agencyId || '',
-        agency_user_id: agencyUser?.id || ''
+        agency_user_id: agencyUser?.userId || ''
       })
 
       if (!response || !response.taskId) {

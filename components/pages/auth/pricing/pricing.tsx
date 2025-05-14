@@ -12,10 +12,11 @@ import { Check } from 'lucide-react'
 // import { Switch } from '@/components/ui/switch'
 import { selfServiceCards } from '@/utils/constants'
 import { subscribeToPlan } from '@/lib/strip-service'
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
+import { getUserByAgencyId } from '@/app/(main)/agency/(auth)/actions'
 import { useParams } from 'next/navigation'
 import ModalContactUs from '@/components/settings/modals/ModalContactUs'
 import { getOneItem } from '@/lib/dexie'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 export default function Pricing() {
   const [isYearly, setIsYearly] = useState(false)
@@ -57,7 +58,7 @@ export default function Pricing() {
       setIsLoading(true)
       setLoadingPlan(card.title)
 
-      const currentUser = await getCurrentUser()
+      const currentUser = await getUserByAgencyId(agencyId)
       if (!currentUser?.success || !currentUser?.data?.userId) {
         throw new Error('Failed to get user details')
       }
@@ -68,7 +69,7 @@ export default function Pricing() {
       if (card.title === 'Business Trial') {
         const response = await subscribeToPlan(
           'promo',
-          currentUser.data.userId,
+          currentUser?.data?.userId,
           agencyId,
           isComingFromGrapes ? true : false
         )
@@ -82,7 +83,7 @@ export default function Pricing() {
 
         const response = await subscribeToPlan(
           planName,
-          currentUser.data.userId,
+          currentUser?.data?.userId,
           agencyId,
           isComingFromGrapes ? true : false
         )

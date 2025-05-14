@@ -10,12 +10,11 @@ import {
 import { analyticsPeriodFilterStates } from '@/utils/constants'
 import { analyticsType} from '@/context/analytics-context/types'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { createClient } from '@/utils/supabase/client'
 import { Loader } from 'lucide-react'
 import { getAllLandings } from '@/lib/queries';
 import debounce from 'lodash/debounce'
+import { getAgencyUserData, getUserData } from '@/app/(main)/agency/(auth)/helper'
 
-const supabase = createClient()
 
 const AnalyticsFilters = ({
   analyticsType,
@@ -36,16 +35,18 @@ const AnalyticsFilters = ({
   const observerTarget = useRef<HTMLDivElement>(null)
   const selectContentRef = useRef<HTMLDivElement>(null)
   const [isInitialMount, setIsInitialMount] = useState(true)
-  
   const SubPages = selectedLandingPageId ?
     landingPages.pages.find(lp => lp.landingPageId === selectedLandingPageId)?.Page || [] : []
+
+  console.log("Landing pages1223",landingPages)
 
 
   const fetchLandings = useCallback(async () => {
     if(!landingPages?.pages?.length){
-       const { data: user } = await supabase.auth.getUser()
-    const { landings, totalCount } = await getAllLandings(
-      user.user?.email || '',
+
+      const userData = getUserData();
+      const { landings, totalCount } = await getAllLandings(
+      userData?.email || '',
       true,
       1,
       5
@@ -53,6 +54,8 @@ const AnalyticsFilters = ({
 
 
     if (landings.length > 0) {
+      console.log("kANDINGS ARE AS",landingPages)
+
       analyticsDispatch({
         type: 'SELECT_LANDING_PAGE',
         payload: {
@@ -80,15 +83,15 @@ const AnalyticsFilters = ({
       })
     }
     } 
-  }, [supabase.auth])
+  }, [])
 
   const fetchMoreLandings = useCallback(async () => {
     if (!hasMore || isloadMore) return
     try {
       setIsloadMore(true)
-      const { data: user } = await supabase.auth.getUser()
+      const userData = getUserData();
       const { landings, totalCount } = await getAllLandings(
-        user.user?.email || '',
+        userData?.email || '',
         true,
         landingPages.pageNumber,
         5
@@ -198,7 +201,7 @@ useEffect(() => {
         onOpenChange={setIsOpen}
       >
         <SelectTrigger className='w-[240px]'>
-          <SelectValue placeholder='Select Landing Page' />
+          <SelectValue placeholder='Select Landing Page ' />
         </SelectTrigger>
         <SelectContent className='w-[240px]' ref={selectContentRef}>
           {landingPages.pages.map(page => (

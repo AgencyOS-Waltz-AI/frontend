@@ -17,7 +17,7 @@ import { RoleName } from '@prisma/client'
 import { encryptEmail } from '@/utils/encryption'
 import { v4 as uuidv4 } from 'uuid'
 import { provisionDomain } from '@/lib/crm-services'
-import {signOut as supabaseSignOut} from '@/lib/auth-service'
+import { signOut as supabaseSignOut } from '@/lib/auth-service'
 
 interface PasswordUpdateBody {
   password: string
@@ -881,6 +881,60 @@ export async function getCurrentUser() {
       data: {
         ...user,
         authUser // Include Supabase auth data if needed
+      }
+    }
+  } catch (error) {
+    console.error('Error getting current user:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to get user data'
+    }
+  }
+}
+export async function getUserByAgencyId(agencyId: string) {
+  try {
+    const user = await prisma.user.findFirst({
+      where: {
+        agencyId: agencyId
+      },
+      include: {
+        AgencyUser: {
+          select: {
+            id: true,
+            userId: true,
+            agencyId: true
+          }
+        },
+        Agency: {
+          select: {
+            id: true,
+            name: true,
+            AgencyUser: {
+              select: {
+                id: true,
+                agencyId: true,
+                userId: true,
+                roleName: true
+              }
+            }
+          }
+        }
+      }
+    })
+
+    if (!user) {
+      return {
+        success: false,
+        error: 'User not found in database'
+      }
+    }
+
+    // console.log('current user data', data)
+
+    return {
+      success: true,
+      data: {
+        ...user,
       }
     }
   } catch (error) {
