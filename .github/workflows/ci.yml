@@ -1,4 +1,4 @@
-name: NextJs CI Pipeline
+name: ci-checks
 
 on:
   pull_request:
@@ -9,8 +9,9 @@ on:
       - main
 
 jobs:
-  build-and-deploy:
+  ci-checks:
     runs-on: ubuntu-latest
+    name: ci-checks
     timeout-minutes: 15 
 
     environment:
@@ -25,8 +26,7 @@ jobs:
       - name: Build Docker image
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY:
-            ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
           NEXT_PUBLIC_REDIRECT_URL: ${{ vars.NEXT_PUBLIC_REDIRECT_URL }}
@@ -39,7 +39,7 @@ jobs:
           NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
         run: |
           echo "Building the Docker image..."
-          docker build \
+          docker build -t ${{ github.repository }}:${{ github.sha }} \
             --build-arg NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
             --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY \
             --build-arg DATABASE_URL=$DATABASE_URL \
