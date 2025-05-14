@@ -9,7 +9,7 @@ import { MainLoader } from '@/components/ui/loading_'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { CommonFilters } from '@/context/analytics-context/types'
 import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
-import { getRegionalMapData, getRegionalMapTopFiveCountries } from '@/lib/client-services'
+import { getRegionalMapCountriesIframe, getRegionalMapData, getRegionalMapTopFiveCountries } from '@/lib/client-services'
 import React, { useCallback, useEffect, useState } from 'react'
 
 const AnalyticsRegionalMapDetailPage = () => {
@@ -71,10 +71,44 @@ const AnalyticsRegionalMapDetailPage = () => {
       analyticsDispatch({ type: 'RESET_ALL_FETCHING_STATES' })
     }
   }
+
+  const fetchRegionalIframesForFilters = async () => {
+    if (!selectedLandingPage || !period) return
+    try {
+      const response = await getRegionalMapCountriesIframe(
+        selectedLandingPage?.siteId || -1,
+        period
+      )
+
+      if (response && response.iframe_url) {
+        analyticsDispatch({
+          type: 'SET_REGIONAL_MAP_IFRAMES',
+          payload: {
+            iframe_url: response.iframe_url
+          }
+        })
+      }
+    } catch (error) {
+      console.error('Error fetching regional iframes:', error)
+      analyticsDispatch({
+        type: 'SET_REGIONAL_MAP_IFRAMES',
+        payload: {
+          iframe_url: ''
+        }
+      })
+    } finally {
+      setIsFetching(false)
+      analyticsDispatch({
+        type: 'RESET_ALL_FETCHING_STATES'
+      })
+    }
+  }
+
   const handleAnalyticsProcess = useCallback(async () => {
 
     fetchRegionalMap()
     fetchTop5Countries()
+    fetchRegionalIframesForFilters()
    }, [
     selectedLandingPageId,
     period,

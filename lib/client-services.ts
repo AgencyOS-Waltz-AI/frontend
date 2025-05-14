@@ -172,10 +172,10 @@ export const getRegionalMapData = async (
       site_id: payload.site_id || -1,
       period: payload.period || 'last month',
       device_type: payload.device_type || 'desktop',
-      location_type: payload.location_type || 'worldwide',
+      ...(payload.location_type && { location_type: payload.location_type}),
       ...(payload.location && { location: payload.location }),
-      user_segment: payload.user_segment || 'new',
-      traffic_source: payload.traffic_source || 'direct'
+      ...(payload.user_segment && { user_segment: payload.user_segment }),
+      ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
     },
     signal
   )
