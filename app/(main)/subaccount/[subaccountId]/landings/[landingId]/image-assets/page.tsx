@@ -8,8 +8,8 @@ import {
   ArrowRight,
   ArrowLeft,
   ChevronDown,
-  // ChevronLeft,
-  // ChevronRight,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Search,
   Loader
@@ -130,7 +130,16 @@ const Images = () => {
     handleRenameFolder,
     fetchFolderAssets,
     handleDeleteFolder,
-    handleSaveImage
+    handleSaveImage,
+    handleNextPage,
+    handlePrevPage,
+    paginationTokens,
+    totalPages,
+    isPaginationLoading,
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
   } = useImageAssets()
 
   const MAX_FILE_SIZE_MB = 15
@@ -175,6 +184,7 @@ const Images = () => {
     }
     getUser()
   }, [])
+
 
   const imageGenerationQuota = usageData?.quotas?.imageGeneration
   const imageEditingQuota = usageData?.quotas?.imageEditing
@@ -740,35 +750,76 @@ const Images = () => {
         )}
 
         {/* Pagination */}
-        {/* <div className='flex items-center justify-between p-4 text-sm text-gray-600'>
-          <div>
-            Items per page: <span className='font-medium'>10</span>
+
+      <div className='flex items-center justify-between p-4 text-sm text-gray-600'>
+      {/* <div>
+        Items per page: <span className='font-medium'>10</span>
+      </div> */}
+      <div className='flex items-center gap-2'>
+        <label htmlFor='page-size' className='text-sm text-gray-700'>Items per page:</label>
+        <select
+          id='page-size'
+          className='rounded-md border px-2 py-1 text-sm text-gray-700'
+          value={pageSize}
+          onChange={(e) => {
+            const newSize = parseInt(e.target.value, 10);
+            setPageSize(newSize);
+            setCurrentPage(1);
+          }}
+        >
+          <option value={10}>10</option>
+          <option value={20}>20</option>
+          <option value={50}>50</option>
+        </select>
+        </div>
+            <div className='flex items-center gap-2'>
+              <button
+                className='rounded-md p-2 hover:bg-gray-100 disabled:opacity-50'
+                onClick={handlePrevPage}
+                disabled={currentPage <= 1 || isPaginationLoading}
+                >
+                <ChevronLeft size={16} />
+              </button>
+
+              {/* Current page */}
+              <button className='h-[24px] min-w-[24px] rounded-md bg-blue-100 px-2 font-medium text-blue-600'>
+                {currentPage}
+              </button>
+
+              {/* Show ellipsis and last page */}
+              {totalPages > 2 && currentPage < totalPages - 1 && (
+                <>
+                  <span>...</span>
+                  <button 
+                    className='h-[24px] min-w-[24px] rounded-md hover:bg-gray-100 px-2'
+                    onClick={() => {
+                      setCurrentPage(totalPages);
+                      const lastToken = paginationTokens[totalPages - 1]?.next_continuation_token || null;
+                      if(selectedFolderName){
+                        fetchFolderAssets(selectedFolderName, lastToken);
+                      }
+                    }}
+                  >
+                    {totalPages}
+                  </button>
+                </>
+              )}
+
+              <button
+                className='rounded-md p-2 hover:bg-gray-100 disabled:opacity-50'
+                onClick={handleNextPage}
+                disabled={currentPage >= totalPages || isPaginationLoading}
+              >
+                <ChevronRight size={16} />
+              </button>
+              {/* Loading indicator */}
+              {isPaginationLoading && (
+                <div className="ml-2">
+                  <Loader className='h-4 w-4 animate-spin text-blue-500' />
+                </div>
+              )}
+            </div>
           </div>
-          <div className='flex items-center gap-2'>
-            <button
-              className='rounded-md p-2 hover:bg-gray-100 disabled:opacity-50'
-              disabled
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <button className='h-[24px] w-[24px] rounded-md bg-blue-100 font-medium text-blue-600'>
-              1
-            </button>
-            <button className='h-[24px] w-[24px] rounded-md hover:bg-gray-100'>
-              2
-            </button>
-            <button className='h-[24px] w-[24px] rounded-md hover:bg-gray-100'>
-              3
-            </button>
-            <span>...</span>
-            <button className='h-[24px] w-[24px] rounded-md hover:bg-gray-100'>
-              10
-            </button>
-            <button className='h-[24px] w-[24px] rounded-md hover:bg-gray-100'>
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        </div> */}
       </div>
       {isModalOpen && (
         <ImagesModal
