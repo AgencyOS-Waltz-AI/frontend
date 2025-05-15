@@ -46,7 +46,7 @@ import { blockTypes, landingPageWithPages } from './_actions/types'
 import { WhoopGoBlockManager } from './blocks/whoopgo'
 import GrapejsDropers from './_components/GrapejsDropers'
 import useFetchUser from '@/hooks/useFetchUser'
-import { optimizeImage } from './utils/browserImageOptimizer'
+// import { optimizeImage } from './utils/browserImageOptimizer'
 import { JsonValue } from '@prisma/client/runtime/library'
 import buttonsPlugin from './_components/ButtonsPlugin'
 import customImagePlugin from './_components/CustomImagePlugIn/customImagePlugin'
@@ -74,6 +74,7 @@ import StyleBgPlugin from './_components/StyleBgPlugin'
 import HeadingPlugin from './_components/HeaderPlugin'
 import PricingTextPlugin from './_components/PricingTextPlugin'
 import ListItemPlugin from './_components/ListItemPlugin'
+import { uploadImageToBucket } from '@/lib/templatesImageUpload'
 
 declare global {
   interface Window {
@@ -1582,10 +1583,11 @@ export default function GrapesEditor({
               }
 
               try {
-                const optimizedImage = await optimizeImage(file)
+                // const optimizedImage = await optimizeImage(file)
+                const imageUrl = await uploadImageToBucket(file, file.name)
 
                 optimizedImages.push({
-                  src: optimizedImage.base64,
+                  src: imageUrl,
                   name: file.name,
                   type: 'image',
                   height: 0, // Will be set when loaded
