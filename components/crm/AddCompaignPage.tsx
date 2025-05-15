@@ -302,6 +302,10 @@ export function AddCompaignPage({
     router.push('/settings?tab=email_configuration')
   }
 
+  const handleSettingNavigate = () => {
+    router.push('/settings?tab=email_configuration')
+  }
+
   const handleFormSubmit = async (data: EmailCampaignData) => {
     const formData = {
       ...data,
@@ -312,7 +316,7 @@ export function AddCompaignPage({
 
   useEffect(() => {
     trigger('scheduled')
-  }, [])
+  }, [trigger])
 
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
   // Calculate total emails to be sent
@@ -344,8 +348,8 @@ export function AddCompaignPage({
       hasNotLimitExhausted = totalEmailsToSend > emailCredits.emailRemaining
     }
 
-    return hasLimitExhausted || hasNotLimitExhausted
-  }, [emailCredits, totalEmailsToSend])
+    return hasLimitExhausted || hasNotLimitExhausted || senderEmails.length === 0
+  }, [emailCredits, totalEmailsToSend, senderEmails])
 
   // Fetch email credits
   useEffect(() => {
@@ -564,7 +568,7 @@ export function AddCompaignPage({
                 <div>Upload from tags</div>
               </div>
               {/* Show LimitExhausted or NotLimitExhausted based on credits */}
-              {emailCredits && (
+              {emailCredits && emailCredits.plan && (
                 <>
                   {emailCredits.emailRemaining <= 0 ? (
                     <LimitExhausted
@@ -657,8 +661,8 @@ export function AddCompaignPage({
                 </span>
               )} */}
             </div>
-            {/* <LimitExhausted title='No available email addresses' description={<>You haven't added any emails. Please navigate to 
-              <span className="font-semibold"> Settings Settings → Email Configuration</span> to add your email addresses.</>} buttonText='Go to email configuration' handleClick={handleClick} /> */}
+
+            {/* <LimitExhausted title='No available email addresses'  handleClick={handleClick} /> */}
             <div>
               <label className='mb-2 block text-sm font-medium text-gray-700'>
                 Email
@@ -688,6 +692,15 @@ export function AddCompaignPage({
                 </span>
               )}
             </div>
+            {senderEmails.length === 0 && (
+              <LimitExhausted
+                title='No available email addresses'
+                description={<>You haven&apos;t added any emails. Please navigate to 
+                <span className="font-semibold"> Settings Settings → Email Configuration</span> to add your email addresses.</>} 
+                buttonText='Go to email configuration'
+                handleClick={handleSettingNavigate}
+              />
+            )}
             <div className='mt-5'>
               <div className='text-xl font-semibold'>
                 What is the subject line for this email ?
