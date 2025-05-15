@@ -49,6 +49,7 @@ model BrandRepository {
   fontAssets   Json?
   createdAt    DateTime    @default(now())
   updatedAt    DateTime?
+  createdBy    String?
   AgencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id])
   agencyUserId String?
 }
