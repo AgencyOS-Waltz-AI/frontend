@@ -41,6 +41,9 @@ export interface ExtendedLandingPage extends LandingPage {
     aiEnhanced: boolean
   }>
   subAccountId?: string
+  siteId: number
+  landingPageId: string
+  name: string
 }
 export interface funnelObj {
   pageId: string
@@ -63,7 +66,7 @@ export const defaultFunnelObj: funnelObj = {
   aiEnhanced: false
 }
 // Define a common device type
-export type DeviceType = 'desktop' | 'smartphone' | 'tablet'
+export type DeviceType = 'desktop' | 'mobile' | 'tablet'
 
 export interface AnalyticsState {
   landingPages: {
@@ -73,7 +76,13 @@ export interface AnalyticsState {
     pageNumber: number
     totalLandings?: number
   }
-  selectedLandingPageId: string
+  selectedLandingPageId?: string
+  commonFilters: {
+    selectedLandingPageId: string
+    period: string
+    funnel_id: funnelObj | null
+    device_type: string;
+  }
   analytics: {
     iframe_urls: {
       heat_map: string
@@ -372,25 +381,25 @@ export interface PredictiveModelingState {
 export interface DropOffByTrafficTypeFilter {
   site_id?: number
   period?: string
-  device_type?: string
+  device_type?: device_type
 }
 
 export const dropOffByTrafficTypeInitialState: DropOffByTrafficTypeFilter = {
   site_id: 267,
   period: 'last 7 days',
-  device_type: 'desktop'
+  device_type: device_type.desktop
 }
 
 export interface DropOffByVisitorTypeFilter {
   site_id?: number
   period?: string
-  device_type?: string
+  device_type?: device_type
 }
 
 export const dropOffByVisitorTypeInitialState: DropOffByVisitorTypeFilter = {
   site_id: 267,
   period: 'last 7 days',
-  device_type: 'desktop'
+  device_type: device_type.desktop
 }
 
 // Payload interface
@@ -547,6 +556,15 @@ export const defaultLandingSubPage: LandingSubPageData = {
   siteHsrId: 0,
   funnelId: 0
 }
+
+export interface CommonFilters {
+  selectedLandingPageId?: string
+  funnel_id?: funnelObj
+  period?: string
+  device_type?: string
+  [key: string]: unknown
+}
+
 export const initialAnalyticsState: AnalyticsState = {
   landingPages: {
     isFetching: true,
@@ -555,7 +573,13 @@ export const initialAnalyticsState: AnalyticsState = {
     pageNumber: 1,
     totalLandings: 0
   },
-  selectedLandingPageId: '',
+  // selectedLandingPageId: '',
+  commonFilters: {
+    selectedLandingPageId: '',
+    period: 'last month',
+    funnel_id: null,
+    device_type: 'desktop'
+  },
   analytics: {
     iframe_urls: {
       heat_map: '',
@@ -697,10 +721,12 @@ export type AnalyticsAction =
         totalLandings?: number
       }
     }
-  | {
-      type: 'SELECT_LANDING_PAGE'
-      payload: { selectedLandingpageId: string }
-    }
+  |
+  {
+    type: 'SELECT_LANDING_PAGE'
+    payload: CommonFilters
+  }
+
   | {
       type: 'SET_IFRAMES'
       payload: {
@@ -896,6 +922,8 @@ export type AnalyticsAction =
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       payload: any | []
     }
+  |  
+  { type: 'UPDATE_COMMON_FILTERS'; payload: Partial<AnalyticsState['commonFilters']> }
 
 export type analyticsType =
   | 'speed_performance'

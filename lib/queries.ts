@@ -8,15 +8,14 @@ import { Page, Prisma, Product, StripeMode, LandingPage } from '@prisma/client'
 import { v4 } from 'uuid'
 import {
   // createHeatMap,
-  getHeatMap,
   // getMatomoSite,
-  getRegionalMapCountriesIframe,
   motomoCreateSite,
   ResponseGetCountriesIframe,
   ResponseGetHeatMap
 } from './services'
 import { AuthError, UserIdentity } from '@supabase/supabase-js'
 import axios from 'axios'
+import { getHeatMap, getRegionalMapCountriesIframe } from './client-services'
 
 export const saveActivityLogsNotification = async ({
   agencyId,

@@ -7,10 +7,16 @@ import {
 } from '@/context/analytics-context/types'
 import {
   AllFilesResponse,
+  CountryRegionalMapData,
+  ImpactOnUserEngagementResponse,
+  PageImpactOnUserEngagementPayload,
+  RegionalMapTop5CountriesPayload,
   ResponseClickStreams,
   ResponseDropDownAnalysis,
   ResponseDropOffByTrafficType,
   ResponseDropOffByVisitorType,
+  ResponseGetCountriesIframe,
+  ResponseGetHeatMap,
   ResponseRegionalMapData,
   ResponseSpeedPerformance,
   ResponseUserBehaviourAnalysis,
@@ -162,10 +168,10 @@ export const getRegionalMapData = async (
       site_id: payload.site_id || -1,
       period: payload.period || 'last month',
       device_type: payload.device_type || 'desktop',
-      location_type: payload.location_type || 'worldwide',
+      ...(payload.location_type && { location_type: payload.location_type}),
       ...(payload.location && { location: payload.location }),
-      user_segment: payload.user_segment || 'new',
-      traffic_source: payload.traffic_source || 'direct'
+      ...(payload.user_segment && { user_segment: payload.user_segment }),
+      ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
     },
     signal
   )
@@ -229,7 +235,10 @@ export const getDropOffAnalysisByTrafficType = async (
   makeApiRequest('/drop-off-analysis/drop-off-by-traffic-type', {
     site_id: payload.site_id || -1,
     period: payload.period || 'last month',
-    device_type: payload.device_type || 'desktop'
+    device_type: payload.device_type || 'desktop',
+    ...(payload.user_segment && { user_segment: payload.user_segment }),
+    ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
+    ...(payload.kpi && { kpi: payload.kpi })
   }, signal)
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -241,7 +250,10 @@ export const getDropOffAnalysisByVisitorType = async (
   makeApiRequest('/drop-off-analysis/drop-off-by-visitor-type', {
     site_id: payload.site_id || -1,
     period: payload.period || 'last 7 days',
-    device_type: payload.device_type || 'desktop'
+    device_type: payload.device_type || 'desktop',
+    ...(payload.user_segment && { user_segment: payload.user_segment }),
+    ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
+    ...(payload.kpi && { kpi: payload.kpi })
   }, signal)
 
 export const getUserBehaviourScrollDepth = async ({
@@ -346,3 +358,89 @@ export const listAllAgencyFiles = async (
   next_continuation_token: string | null
 ): Promise<AllFilesResponse | null> => 
   makeApiRequest('/image-generation/list-all-files', { agency_id, page_size,next_continuation_token })
+
+  export const getRegionalMapTopFiveCountries = async ({
+    site_id = -1,
+    period = 'last 7 days',
+    device_type = '',
+    traffic_source = '',
+    user_segment = ''
+  }: RegionalMapTop5CountriesPayload): Promise<CountryRegionalMapData[]> => {
+    try {
+      const payload = {
+        site_id,
+        period,
+        device_type,
+        ...(traffic_source && { traffic_source }),
+        ...(user_segment && { user_segment })
+      }
+      return makeApiRequest('/regional-map/top-five-countries', payload)
+
+    } catch (error) {
+      console.log(error)
+      return []
+    }
+  }
+
+  export const getHeatMap = async (
+    idSite: string | number,
+    idSiteHsr: string | number
+  ): Promise<ResponseGetHeatMap | null> => {
+    try {
+      return makeApiRequest('/heatmap/get-heatmap', {
+        site_id: idSite,
+        id_site_hsr: idSiteHsr
+      })
+
+    } catch (error) {
+      console.log(error)
+      return null
+    }
+  }
+
+  export const getRegionalMapCountriesIframe = async (
+    site_id: string | number,
+    period: string,
+    date: string = 'today'
+  ): Promise<ResponseGetCountriesIframe | null> => {
+    try {
+
+      return makeApiRequest('/regional-map/countries-iframe',  {
+        site_id,
+        period,
+        date
+      })
+
+    } catch (error) {
+      console.log(error)
+      return null
+    }
+  }
+
+
+  export const getPageImpactOnUserEngagement = async ({
+    site_id = -1,
+    period = 'last month',
+    device_type = 'desktop',
+    traffic_source = '',
+    location_type = '',
+    locations = [],
+    user_segment = ''
+  }: PageImpactOnUserEngagementPayload): Promise<ImpactOnUserEngagementResponse | null> => {
+    try {
+      return makeApiRequest('/speed-performance/user-engagement-impact', {
+        site_id,
+        period,
+        device_type,
+        traffic_source,
+        location_type,
+        locations,
+        user_segment
+      })
+
+    } catch (error) {
+      console.log(error)
+      // return null
+      throw error
+    }
+  }

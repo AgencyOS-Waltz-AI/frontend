@@ -1,6 +1,5 @@
 'use client'
-import React from 'react'
-import { useState, useCallback } from 'react'
+import React, { useState, useCallback } from 'react'
 import { ISidebarLink } from '@/types/projectTypes'
 import { sidebarLinks } from '@/utils/constants'
 import Link from 'next/link'
@@ -141,20 +140,24 @@ export function AppSidebar() {
           <SidebarMenuSub>
             {link.subLinks.map(subLink => (
               <SidebarMenuSubItem key={subLink.id}>
-                <SidebarMenuSubButton
-                  href={getFullPath(subLink)}
-                  className={
-                    isSubLinkExactlyActive(subLink)
-                      ? 'text-[#2E6CFF]'
-                      : ''
-                  }
-                >
-                  {subLink.icon &&
-                    React.createElement(subLink.icon, {
-                      className: `mr-2 h-4 w-4 ${isSubLinkExactlyActive(subLink) ? 'text-[#2E6CFF]' : 'text-foreground'}`
-                    })}
-                  <span>{subLink.title}</span>
-                </SidebarMenuSubButton>
+                <Link href={getFullPath(subLink)} passHref>
+                  <SidebarMenuSubButton
+                    asChild
+                    className={
+                      isSubLinkExactlyActive(subLink)
+                        ? 'text-[#2E6CFF]'
+                        : ''
+                    }
+                  >
+                    <span className='flex items-center'>
+                      {subLink.icon &&
+                        React.createElement(subLink.icon, {
+                          className: `mr-2 h-4 w-4 ${isSubLinkExactlyActive(subLink) ? 'text-[#2E6CFF]' : 'text-foreground'}`
+                        })}
+                      <span>{subLink.title}</span>
+                    </span>
+                  </SidebarMenuSubButton>
+                </Link>
               </SidebarMenuSubItem>
             ))}
           </SidebarMenuSub>

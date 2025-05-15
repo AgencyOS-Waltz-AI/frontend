@@ -24,6 +24,8 @@ interface TimeOnPageGraphProps {
   title: string
   totalExitCount?: number
   distributionTitle?: string
+  onDeviceTypeChange?: (componentType: string, device_type: string) => void
+
 }
 
 interface ChartDataItem {
@@ -38,11 +40,11 @@ const TimeOnPageGraph = React.memo(
     analyticsType,
     title,
     totalExitCount,
-    distributionTitle
+    distributionTitle,
+    onDeviceTypeChange
   }: TimeOnPageGraphProps) => {
     const { analyticsState, analyticsDispatch } = useAnalytics()
     const { filters, isFetching } = analyticsState.analytics[analyticsType]
-
     // Process data into a consistent format
     const processedData = React.useMemo((): ChartDataItem[] => {
       try {
@@ -149,6 +151,7 @@ const TimeOnPageGraph = React.memo(
           filters: { device_type }
         }
       })
+      onDeviceTypeChange?.(analyticsType, device_type)
     }
 
     const renderChart = () => {
@@ -222,7 +225,7 @@ const TimeOnPageGraph = React.memo(
           onDeviceChange={handleFilterChange}
           // isLoading={isFetching}
         />
-        {isFetching ? (
+        {isFetching || !data.length? (
           <div className='aspect-video w-full'>
             <div className='flex h-full w-full items-center justify-center'>
               <MainLoader />

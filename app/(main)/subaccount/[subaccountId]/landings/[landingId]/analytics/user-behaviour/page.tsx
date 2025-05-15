@@ -27,7 +27,7 @@ const AnalyticsUserBehaviourDetailPage = () => {
   const { userBehaviourAnalysisTimeOnPage } = analyticsState.analytics
 
   const {
-    handleSelectedlandingPageIdChange,
+    // handleSelectedlandingPageIdChange,
     fetchMoreLandings,
     totalLandings,
     isFetchingLandingPages,
@@ -157,19 +157,12 @@ const AnalyticsUserBehaviourDetailPage = () => {
   return (
     <div className='flex-1'>
       <div>
-        <AnalyticsHeaderInternal
-          fetchMoreLandings={fetchMoreLandings}
+      <AnalyticsHeaderInternal
           analyticsType='userBehaviourAnalysis'
           heading='User Behaviour Analysis'
+          showFilterButton
+          isDropOffAnalysisFilter
           isFetching={landingPages.isFetching}
-          selectedLandingPageId={selectedLandingPageId}
-          handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
-          landingPages={landingPages.pages}
-          isUserBehaviourFilter={true}
-          showFilterButton={true}
-          showSubPageDropdown={true}
-          totalLandings={totalLandings}
-          isFetchingLandingPages={isFetchingLandingPages}
         />
       </div>
 
@@ -214,10 +207,7 @@ const AnalyticsUserBehaviourDetailPage = () => {
           </div>
           <div className='mt-4'>
             <div className='mb-4'>
-            <AiPrediction 
-            isClickStream={true}
-            predictionType='user-behavior'
-            /> 
+              <AiPrediction isClickStream={true} predictionType='user-behavior' />
             </div>
             <ScrollDepthGraph
               IsAiPredictionPart={true}

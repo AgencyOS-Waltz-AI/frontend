@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState, useCallback } from 'react'
 import {
   Select,
   SelectContent,
@@ -6,439 +6,260 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-// import { LandingPage } from '@prisma/client'
-import { analyticsType } from '@/context/analytics-context/types'
 import { analyticsPeriodFilterStates } from '@/utils/constants'
+import { analyticsType} from '@/context/analytics-context/types'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { LandingPage } from '@prisma/client'
+import { createClient } from '@/utils/supabase/client'
 import { Loader } from 'lucide-react'
+import { getAllLandings } from '@/lib/queries';
+import debounce from 'lodash/debounce'
 
-// import { SlidersHorizontal } from 'lucide-react'
-export interface LandingSubPageData {
-  pageId: string
-  pageName: string
-  pageDescription: string
-  landingPageId: string
-  siteHsrId: number
-  funnelId: number
-  status: boolean
-  aiEnhanced: boolean
-}
-export interface ExtendedLandingPage extends LandingPage {
-  Page?: Array<{
-    pageId: string
-    pageName: string
-    pageDescription: string
-    landingPageId: string
-    siteHsrId: number
-    funnelId: number
-    status: boolean
-    aiEnhanced: boolean
-  }>
-}
+const supabase = createClient()
 
-interface IAnalyticsFilters {
-  heading?: string
-  hideFilters: boolean
-  analyticsType?: analyticsType
-  landingPages: ExtendedLandingPage[]
-  selectedLandingPageId: string
-  handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
-  isFetching: boolean
-  showSubPageDropdown?: boolean
-  fetchMoreLandings: () => Promise<void>
-  isFetchingLandingPages?: boolean
-  totalLandings?: number
-}
-
-const AnalyticsFIlters = ({
-  hideFilters,
+const AnalyticsFilters = ({
   analyticsType,
-  heading,
-  handleSelectedlandingPageIdChange,
-  landingPages,
-  selectedLandingPageId,
   showSubPageDropdown = true,
-  fetchMoreLandings,
-  isFetchingLandingPages,
-  isFetching,
-  totalLandings
-}: IAnalyticsFilters) => {
+  onFiltersChange
+  
+}: {
+  analyticsType?: analyticsType
+  showSubPageDropdown?: boolean
+  onFiltersChange?: () => void
+}) => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
-  const { analytics } = analyticsState
-
+  const { landingPages, commonFilters } = analyticsState
+  const { selectedLandingPageId, period, funnel_id } = commonFilters
+  const [isloadMore, setIsloadMore] = useState(false)
+  const [hasMore, setHasMore] = useState(true)
+  const [isOpen, setIsOpen] = useState(false)
   const observerTarget = useRef<HTMLDivElement>(null)
   const selectContentRef = useRef<HTMLDivElement>(null)
-  const [canLoadMore, setCanLoadMore] = useState(true)
-  const [isOpen, setIsOpen] = useState(false)
+  const [isInitialMount, setIsInitialMount] = useState(true)
+  
+  const SubPages = selectedLandingPageId ?
+    landingPages.pages.find(lp => lp.landingPageId === selectedLandingPageId)?.Page || [] : []
 
-  const checkAndLoadMore = () => {
-    if (isFetchingLandingPages || !canLoadMore) return
 
-    const content = selectContentRef.current
-    if (!content) return
-
-    const hasScrollbar = content.scrollHeight > content.clientHeight
-    if (
-      !hasScrollbar &&
-      totalLandings !== undefined &&
-      landingPages.length < totalLandings
-    ) {
-      fetchMoreLandings()
-    }
-  }
-
-  useEffect(() => {
-    if (isFetchingLandingPages || !canLoadMore) return
-
-    const content = selectContentRef.current
-    if (!content) return
-    const hasScrollbar = content.scrollHeight > content.clientHeight
-    if (
-      !hasScrollbar &&
-      totalLandings !== undefined &&
-      landingPages.length < totalLandings
-    ) {
-      fetchMoreLandings()
-    }
-
-    if (totalLandings !== undefined && landingPages.length >= totalLandings) {
-      setCanLoadMore(false)
-    }
-  }, [
-    landingPages,
-    isFetchingLandingPages,
-    totalLandings,
-    fetchMoreLandings,
-    canLoadMore
-  ])
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      entries => {
-        const [entry] = entries
-        if (
-          entry.isIntersecting &&
-          !isFetchingLandingPages &&
-          totalLandings !== undefined &&
-          landingPages.length < totalLandings
-        ) {
-          fetchMoreLandings()
-        }
-      },
-      { threshold: 0.1 }
+  const fetchLandings = useCallback(async () => {
+    if(!landingPages?.pages?.length){
+       const { data: user } = await supabase.auth.getUser()
+    const { landings, totalCount } = await getAllLandings(
+      user.user?.email || '',
+      true,
+      1,
+      5
     )
 
-    const currentTarget = observerTarget.current
-    if (currentTarget) {
-      observer.observe(currentTarget)
-    }
 
-    return () => {
-      if (currentTarget) {
-        observer.unobserve(currentTarget)
-      }
+    if (landings.length > 0) {
+      analyticsDispatch({
+        type: 'SELECT_LANDING_PAGE',
+        payload: {
+          selectedLandingPageId: selectedLandingPageId ? selectedLandingPageId : landings[0]?.landingPageId,
+          // funnel_id: funnel_id ? funnel_id : landings[0]?.Page?.[0] || null
+          funnel_id: funnel_id ? funnel_id : landings[0]?.Page?.[0] ? {
+            ...landings[0]?.Page?.[0],
+            aiEnhanced: landings[0]?.Page?.[0]?.aiEnhanced ?? false
+          } : undefined
+        }
+      })
+
+      analyticsDispatch({
+        type: 'SAVE_LANDINGS',
+        payload: {
+          pages: landings.map(p => ({ ...p, subAccountId: p.subAccountId || '' })),
+          pageNumber: 2,
+          totalLandings: totalCount
+        }
+      })
+    } else {
+      analyticsDispatch({
+        type: 'SAVE_LANDINGS',
+        payload: { pages: [], pageNumber: 1, totalLandings: totalCount }
+      })
     }
-  }, [
-    fetchMoreLandings,
-    isFetchingLandingPages,
-    totalLandings,
-    landingPages.length
-  ])
+    } 
+  }, [supabase.auth])
+
+  const fetchMoreLandings = useCallback(async () => {
+    if (!hasMore || isloadMore) return
+    try {
+      setIsloadMore(true)
+      const { data: user } = await supabase.auth.getUser()
+      const { landings, totalCount } = await getAllLandings(
+        user.user?.email || '',
+        true,
+        landingPages.pageNumber,
+        5
+      )
+      if (landings.length === 0) {
+        setHasMore(false)
+      } else {
+        analyticsDispatch({
+          type: 'APPEND_LANDINGS',
+          payload: {
+            pages: [...landingPages.pages, ...landings].map(p => ({ ...p, subAccountId: p.subAccountId || '' })),
+            pageNumber: landingPages.pageNumber + 1,
+            totalLandings: totalCount
+          }
+        })
+      }
+    } catch (err) {
+      console.error('Error fetching more landings:', err)
+    } finally {
+      setIsloadMore(false)
+    }
+  }, [landingPages, isloadMore, hasMore])
+
+  useEffect(() => { fetchLandings() }, [])
+
+  const debouncedFiltersChange = useCallback(
+    debounce((callback) => {
+      callback()
+    }, 300),
+    []
+  )
+
+
 
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(checkAndLoadMore, 100)
+    const observer = new IntersectionObserver(entries => {
+      const [entry] = entries
+      if (entry.isIntersecting) fetchMoreLandings()
+    }, { threshold: 0.1 })
+  
+    const current = observerTarget.current
+    if (current) observer.observe(current)
+    return () => {
+      if (current) observer.unobserve(current)
     }
-  }, [isOpen])
+}, [fetchMoreLandings, hasMore, isloadMore])
 
-  const getPeriodFilterStates = () => {
-    if (
-      analyticsType === 'predictive_modeling' &&
-      heading === 'Predictive/Historical analysis'
-    ) {
-      return analyticsPeriodFilterStates
-    }
-    return analyticsPeriodFilterStates.filter(period => period !== 'last year')
+  const handleSelectedLandingPageIdChange = async (id: string) => {
+    const selected = landingPages.pages.find(p => p.landingPageId === id)
+    const firstSubPage = selected?.Page?.[0]
+
+
+      analyticsDispatch({
+        type: 'SELECT_LANDING_PAGE',
+        payload: {
+          selectedLandingPageId: id,
+          funnel_id: firstSubPage
+        }
+      })
+
   }
 
   const handlePeriodChange = (value: string) => {
-    let payload = null
-
-    if (analyticsType === 'reginalMap') {
+    if (!analyticsType) return
       analyticsDispatch({
-        type: 'UPDATE_FILTERS',
+      type: 'SELECT_LANDING_PAGE',
         payload: {
-          graphType: 'reginalMap',
-          filters: { period: value }
-        }
-      })
-    }
-
-    if (analyticsType === 'userBehaviourAnalysisHeatmap') {
-      analyticsDispatch({
-        type: 'UPDATE_FILTERS',
-        payload: {
-          graphType: 'userBehaviourAnalysisHeatmap',
-          filters: { period: value }
-        }
-      })
-    }
-
-    if (analyticsType === 'speed_performance')
-      payload = {
-        graphType: analyticsType,
-        filters: { period: value }
+        period: value
       }
-    if (analyticsType === 'clickStream')
-      payload = {
-        graphType: analyticsType,
-        filters: { period: value }
-      }
-    if (analyticsType === 'userBehaviourAnalysis') {
-      payload = {
-        graphType: analyticsType,
-        filters: { period: value }
-      }
-      analyticsDispatch({
-        type: 'UPDATE_FILTERS',
-        payload: {
-          graphType: 'userBehaviourAnalysisHoverEngagement',
-          filters: { period: value }
-        }
-      })
-      analyticsDispatch({
-        type: 'UPDATE_FILTERS',
-        payload: {
-          graphType: 'userBehaviourAnalysisHeatmap',
-          filters: { period: value }
-        }
-      })
-      analyticsDispatch({
-        type: 'UPDATE_FILTERS',
-        payload: {
-          graphType: 'userBehaviourAnalysisTimeOnPage',
-          filters: { period: value }
-        }
-      })
-      analyticsDispatch({
-        type: 'UPDATE_FILTERS',
-        payload: {
-          graphType: 'userBehaviourAnalysisScrollDepth',
-          filters: { period: value }
-        }
-      })
-    }
-    if (analyticsType === 'predictive_modeling')
-      payload = {
-        graphType: analyticsType,
-        filters: { period: value }
-      }
-
-    if (analyticsType === 'dropDownAnalysis') {
-      if (heading === 'Analytics') {
-        analyticsDispatch({
-          type: 'UPDATE_FILTERS',
-          payload: {
-            graphType: 'reginalMap',
-            filters: { period: value }
-          }
-        })
-
-        analyticsDispatch({
-          type: 'UPDATE_FILTERS',
-          payload: {
-            graphType: 'speed_performance',
-            filters: { period: value }
-          }
-        })
-        analyticsDispatch({
-          type: 'UPDATE_FILTERS',
-          payload: {
-            graphType: 'userBehaviourAnalysis',
-            filters: { period: value }
-          }
-        })
-
-        analyticsDispatch({
-          type: 'UPDATE_FILTERS',
-          payload: {
-            graphType: 'predictive_modeling',
-            filters: { period: value }
-          }
-        })
-
-        analyticsDispatch({
-          type: 'UPDATE_FILTERS',
-          payload: {
-            graphType: 'clickStream',
-            filters: { period: value }
-          }
-        })
-      }
-
-      payload = {
-        graphType: analyticsType,
-        filters: { period: value }
-      }
-      analyticsDispatch({
-        type: 'UPDATE_FILTERS',
-        payload: {
-          graphType: 'dropOffOverTime',
-          filters: { period: value }
-        }
-      })
-      analyticsDispatch({
-        type: 'UPDATE_FILTERS',
-        payload: {
-          graphType: 'dropOffByTrafficType',
-          filters: { period: value }
-        }
-      })
-
-      analyticsDispatch({
-        type: 'UPDATE_FILTERS',
-        payload: {
-          graphType: 'dropOffByVisitorType',
-          filters: { period: value }
-        }
-      })
-
-      analyticsDispatch({
-        type: 'UPDATE_FILTERS',
-        payload: {
-          graphType: 'dropOffPercentage',
-          filters: { period: value }
-        }
-      })
-    }
-
-    if (payload && analyticsType) {
-      analyticsDispatch({
-        type: 'UPDATE_FILTERS',
-        payload
-      })
-    }
+    })
   }
 
-  const selectedLandingPage =
-    landingPages?.length > 0
-      ? landingPages?.find(
-          page => page?.landingPageId === selectedLandingPageId
-        )
-      : null
-  const SubPages =
-    selectedLandingPage && selectedLandingPage?.Page
-      ? selectedLandingPage?.Page?.map(page => {
-          return page
-        })
-      : []
+
+useEffect(() => {
+  if (isInitialMount) {
+    setIsInitialMount(false)
+    return
+  }
+
+  if (onFiltersChange && selectedLandingPageId && (period || funnel_id?.pageId)) {
+    debouncedFiltersChange(onFiltersChange)
+  }
+}, [period, funnel_id?.pageId, selectedLandingPageId])
+
+  const getPeriodFilterStates = () => {
+    return analyticsPeriodFilterStates.filter(period => period !== 'last year')
+  }
+
+
+  useEffect(() => {
+    if (
+      isOpen &&
+      landingPages?.pages?.length &&
+      typeof landingPages.totalLandings === 'number' &&
+      landingPages.pages.length < landingPages.totalLandings
+    ) {
+      fetchMoreLandings()
+    }
+  }, [isOpen])
 
   return (
     <div className='flex items-center gap-2 py-4'>
       <Select
-        defaultValue=''
-        onValueChange={value => {
-          handleSelectedlandingPageIdChange(value)
-        }}
         value={selectedLandingPageId}
-        onOpenChange={open => {
-          setIsOpen(open)
-        }}
+        onValueChange={handleSelectedLandingPageIdChange}
+        onOpenChange={setIsOpen}
       >
         <SelectTrigger className='w-[240px]'>
           <SelectValue placeholder='Select Landing Page' />
         </SelectTrigger>
         <SelectContent className='w-[240px]' ref={selectContentRef}>
-          {landingPages.map(landingPage => (
-            <SelectItem
-              className='truncate'
-              key={landingPage.landingPageId}
-              value={landingPage.landingPageId}
-            >
-              {landingPage.name}
-            </SelectItem>
-          ))}
-          {landingPages.length === 0 && isFetching && (
-            <div className='flex items-center justify-center gap-2 pt-2'>
-              <Loader size={16} className='animate-spin text-[#BED1FF80]' />
-              <span className='text-sm text-gray-500'>
-                Loading Landing Pages
-              </span>
-            </div>
-          )}
-
-          {landingPages.length === 0 && !isFetching && (
-            <div className='py-2 text-center text-sm text-gray-500'>
-              No landing pages found
-            </div>
-          )}
+          {landingPages?.pages.map(page => (
+            <SelectItem key={page.landingPageId} value={page.landingPageId}>
+              {page?.name}
+                </SelectItem>
+              ))}
           <div ref={observerTarget} className='h-2 w-full'>
-            {isFetchingLandingPages && landingPages.length > 0 && (
+            {isloadMore && (
               <div className='flex items-center justify-center gap-2 pb-2'>
                 <Loader size={16} className='animate-spin text-[#BED1FF80]' />
                 <span className='text-sm text-gray-500'>Loading More...</span>
-              </div>
-            )}
-          </div>
+                </div>
+              )}
+            </div>
         </SelectContent>
       </Select>
+
       {showSubPageDropdown && (
         <Select
-          defaultValue=''
           onValueChange={value => {
-            const selectedPage = SubPages?.find(page => page?.pageId === value)
+            const selectedPage = SubPages.find(page => page.pageId === value)
             if (selectedPage) {
+
               analyticsDispatch({
-                type: 'UPDATE_FUNNEL_ID_FILTER',
+                type: 'SELECT_LANDING_PAGE',
                 payload: {
                   funnel_id: selectedPage
                 }
               })
             }
           }}
-          value={analytics.dropOffPercentage?.filters?.funnel_id?.pageId || ''}
+          value={funnel_id?.pageId || ''}
+          
         >
           <SelectTrigger className='w-[240px]'>
             <SelectValue placeholder='Select Page' />
           </SelectTrigger>
           <SelectContent className='w-[240px]'>
             {!selectedLandingPageId ? (
-              <div className='py-2 text-center text-sm text-gray-500'>
-                Select Landing Page First
-              </div>
+              <div className='py-2 text-center text-sm text-gray-500'>Select Landing Page First</div>
             ) : SubPages.length === 0 ? (
-              <div className='py-2 text-center text-sm text-gray-500'>
-                No pages found for this landing page
-              </div>
+              <div className='py-2 text-center text-sm text-gray-500'>No pages found</div>
             ) : (
-              SubPages.map((page: LandingSubPageData) => (
-                <SelectItem
-                  className='truncate'
-                  key={page?.pageId}
-                  value={page?.pageId?.toString()}
-                >
-                  {page?.pageName || 'Untitled Page'}
-                </SelectItem>
+              SubPages.map(page => (
+                <SelectItem key={page.pageId} value={page.pageId}>{page.pageName}</SelectItem>
               ))
             )}
           </SelectContent>
         </Select>
       )}
-      {!hideFilters && analyticsType && (
+
+      {analyticsType && (
         <Select
-          defaultValue={analyticsPeriodFilterStates[1]}
+          value={period}
           onValueChange={handlePeriodChange}
-          value={analytics[analyticsType].filters.period}
         >
           <SelectTrigger className='w-[240px]'>
             <SelectValue placeholder='Period' />
           </SelectTrigger>
           <SelectContent>
             {getPeriodFilterStates().map(value => (
-              <SelectItem key={value} value={value}>
-                {value}
-              </SelectItem>
+              <SelectItem key={value} value={value}>{value}</SelectItem>
             ))}
           </SelectContent>
         </Select>
@@ -447,4 +268,4 @@ const AnalyticsFIlters = ({
   )
 }
 
-export default AnalyticsFIlters
+export default AnalyticsFilters

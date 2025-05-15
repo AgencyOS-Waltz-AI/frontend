@@ -1,4 +1,3 @@
-import { type LandingPage } from '@prisma/client'
 import AnalyticsFIlters from './AnalyticsFIlters'
 import { analyticsType } from '@/context/analytics-context/types'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
@@ -16,21 +15,16 @@ interface IAnalyticsHeaderInternal {
   hideFilters?: boolean
   analyticsType?: analyticsType
   heading: string
-  landingPages: (LandingPage & { subAccountId: string })[]
-  selectedLandingPageId: string
-  handleSelectedlandingPageIdChange: (selectedLandingPageId: string) => void
-  isFetching: boolean
   isUserBehaviourFilter?: boolean
   showFilterButton?: boolean
   isSpeedPerformanceFilter?: boolean
   isPredictiveModellingFilter?: boolean
   isDropOffAnalysisFilter?: boolean
   showSubPageDropdown?: boolean
+  isFetching: boolean
   onExportCsv?: () => void
+  onFiltersChange?: () => void
   showExportButton?: boolean
-  fetchMoreLandings: () => Promise<void>
-  isFetchingLandingPages?: boolean
-  totalLandings?: number
   locationData?: {
     loading: boolean
     states: ILocation[]
@@ -43,27 +37,20 @@ interface ILocation {
   name: string
   code: string
 }
-
 const AnalyticsHeaderInternal = ({
   analyticsType,
-  hideFilters = false,
   heading,
-  landingPages,
-  selectedLandingPageId,
-  handleSelectedlandingPageIdChange,
-  isFetching,
   isUserBehaviourFilter,
   isPredictiveModellingFilter,
   showFilterButton,
+  isFetching,
   isSpeedPerformanceFilter,
   isDropOffAnalysisFilter,
   showSubPageDropdown,
   onExportCsv,
   showExportButton,
   locationData,
-  fetchMoreLandings,
-  isFetchingLandingPages,
-  totalLandings
+  onFiltersChange
 }: IAnalyticsHeaderInternal) => {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)
@@ -122,17 +109,9 @@ const AnalyticsHeaderInternal = ({
         style={{ alignItems: 'center' }}
       >
         <AnalyticsFIlters
-          heading={heading}
-          fetchMoreLandings={fetchMoreLandings}
           analyticsType={analyticsType}
-          hideFilters={hideFilters}
-          handleSelectedlandingPageIdChange={handleSelectedlandingPageIdChange}
-          isFetching={isFetching}
-          landingPages={landingPages}
-          selectedLandingPageId={selectedLandingPageId}
           showSubPageDropdown={showSubPageDropdown}
-          isFetchingLandingPages={isFetchingLandingPages}
-          totalLandings={totalLandings}
+          onFiltersChange={onFiltersChange}
         />
         {showFilterButton && (
           <>

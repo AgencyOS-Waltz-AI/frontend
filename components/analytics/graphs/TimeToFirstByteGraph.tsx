@@ -18,18 +18,21 @@ interface TimeToFirstByteGraphProps {
   title?: string
   showExploreButton?: boolean
   isFetching?: boolean
+  isFetchingSpeedPerformance?: boolean
+  onDeviceTypeChange?: (componentType: string, device_type: string) => void
 }
 
 const TimeToFirstByteGraph = ({
   datewiseData,
   title = 'Time to First Byte (TTFB)',
-  isFetching = false
+  isFetchingSpeedPerformance,
+  onDeviceTypeChange
 }: TimeToFirstByteGraphProps) => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { filters, continents } = analyticsState.analytics.speed_performance
 
   const showNoDataMessage =
-    !isFetching &&
+    !isFetchingSpeedPerformance &&
     continents.length === 0 &&
     (!datewiseData || datewiseData.length === 0)
 
@@ -41,6 +44,8 @@ const TimeToFirstByteGraph = ({
         filters: { device_type }
       }
     })
+    onDeviceTypeChange?.('speed_performance', device_type)
+
   }
 
   const { series, options } = useMemo(
@@ -80,7 +85,7 @@ const TimeToFirstByteGraph = ({
       />
       {/* <div className='aspect-video w-full'> */}
       <div className='h-[400px] w-full'>
-        {isFetching ? (
+        {isFetchingSpeedPerformance ? (
           <div className='flex h-full w-full items-center justify-center'>
             <MainLoader />
           </div>

@@ -35,6 +35,8 @@ interface SpeedPerformanceProps {
   headerClassName?: string
   contentClassName?: string
   imageUrl?: string
+  isFetchingSpeedPerformance?: boolean
+  onDeviceTypeChange?: (componentType: string, device_type: string) => void
 }
 
 const SpeedPerformanceBarGraph = ({
@@ -46,7 +48,9 @@ const SpeedPerformanceBarGraph = ({
   showInfo = true,
   className = 'rounded-lg border border-slate-200 bg-white p-5 shadow-sm',
   headerClassName = 'border-slate-250 flex items-center gap-2 border-b pb-4',
-  imageUrl = '/images/speedperformancelogo.svg'
+  imageUrl = '/images/speedperformancelogo.svg',
+  isFetchingSpeedPerformance,
+  onDeviceTypeChange
 }: SpeedPerformanceProps) => {
   const params = useParams()
   const isMobile = useIsMobile()
@@ -89,7 +93,7 @@ const SpeedPerformanceBarGraph = ({
   const showNoDataMessage =
     !isFetching &&
     (continents.length === 0
-      ? !cumulativeData || series.length === 0
+      ? !cumulativeData || series?.length === 0
       : series.length === 0)
 
   const handleFilterChange = (device_type: device_type) => {
@@ -100,6 +104,9 @@ const SpeedPerformanceBarGraph = ({
         filters: { device_type }
       }
     })
+
+    onDeviceTypeChange?.('speed_performance', device_type)
+
   }
 
   return (
@@ -194,7 +201,7 @@ const SpeedPerformanceBarGraph = ({
       />
 
       <div className='aspect-video w-full'>
-        {isFetching ? (
+        {isFetchingSpeedPerformance ? (
           <div className='flex h-full w-full items-center justify-center'>
             <MainLoader />
           </div>
