@@ -93,8 +93,9 @@ export const Pagination = ({
         {/* Prev Button */}
         <Button
           className='border-0 bg-transparent px-2 py-1 hover:bg-transparent'
+          disabled={currentPage === 1}
           onClick={() => {
-            setCurrentPage(Math.min(currentPage + 1, totalPages))
+            setCurrentPage(Math.min(currentPage - 1, totalPages))
             setIsPaginationClicked?.(true)
             setPaginationLoading?.(true)
           }}
@@ -137,6 +138,7 @@ export const Pagination = ({
         {/* Next Button */}
         <Button
           className='border-0 bg-transparent px-2 py-1 hover:bg-transparent'
+          disabled={currentPage === totalPages}
           onClick={() => {
             setCurrentPage(Math.min(currentPage + 1, totalPages))
             setIsPaginationClicked?.(true)
