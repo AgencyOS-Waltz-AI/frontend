@@ -10,6 +10,7 @@ import { useOTPForm } from './useOTPForm'
 import { signInWithEmail } from '@/lib/auth-service'
 import { DEFAULT_LANDING_ID, DEFAULT_SUBACCOUNT_ID } from '@/utils/constants'
 import { useRouter } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 
 export const signinFormSchema = z.object({
   email: z.string().email({ message: 'Enter a valid email' }),
@@ -23,6 +24,7 @@ export type SigninFormValues = z.infer<typeof signinFormSchema>
 
 export const useSigninForm = () => {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [isLoading, setIsLoading] = useState(false)
   const { resendSignupOTP } = useOTPForm()
 
@@ -47,6 +49,13 @@ export const useSigninForm = () => {
       })
       if (response) {
         localStorage.setItem('user', JSON.stringify(response))
+
+        const plansParam = searchParams.get('plans')
+        if (plansParam === 'purchase') {
+          // Redirect to settings with active-plans=true
+          router.push('/settings?tab=upgrade_plan')
+          return
+        }
 
         let subaccountId = DEFAULT_SUBACCOUNT_ID
         let landingId = DEFAULT_LANDING_ID

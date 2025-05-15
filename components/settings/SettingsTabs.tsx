@@ -64,11 +64,13 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
 
   useEffect(() => {
     const tabParam = searchParams.get('tab')
-    setActiveTab(
-      tabParam === 'email_configuration'
-        ? 'email_configuration'
-        : 'account_settings'
-    )
+    if (tabParam === 'email_configuration') {
+      setActiveTab('email_configuration')
+    } else if (tabParam === 'upgrade_plan') {
+      setActiveTab('upgrade_plan')
+    } else {
+      setActiveTab('account_settings')
+    }
   }, [searchParams])
 
   const [activeTab, setActiveTab] = useState<TabValue>('account_settings')
