@@ -148,6 +148,7 @@ model Agency {
   EmailCampaignTags    EmailCampaignTag[]
   AuthenticatedDomains AuthenticatedDomain[]
   SenderEmail          SenderEmail[]
+  CustomField CustomField[]
 }
 
 model SubAccount {
@@ -656,6 +657,22 @@ model Leads {
   leadToTag TagAndLeads[] @relation("LeadToTagAndLeads")
 }
 
+model CustomField {
+  id            String                    @id @default(uuid())
+  name          String
+  type          CustomFieldType
+  description   String?
+  createdMethod CustomFieldCreatedMethod
+  agencyId      String
+  Agency        Agency                    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime?                  @updatedAt
+  deletedAt     DateTime?
+
+
+  @@index([agencyId])
+}
+
 model Asset {
   assetId      String     @id @default(uuid())
   s3filePath   String     @unique
@@ -909,4 +926,17 @@ enum CampaignStatus {
 enum StripeMode {
   TEST
   LIVE
+}
+
+enum CustomFieldType {
+  String
+  Boolean
+  Number
+  Selector
+  Date
+}
+
+enum CustomFieldCreatedMethod {
+  System
+  Custom
 }
