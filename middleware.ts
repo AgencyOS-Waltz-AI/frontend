@@ -28,12 +28,12 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next() // No auth check for public routes
   }
 
-  // const accessToken = await request.cookies.get('sb-access-token')?.value
+  const accessToken = await request.cookies.get('sb-access-token')?.value
 
-  // // If authentication fails, redirect to sign-in
-  // if (!accessToken) {
-  //   return NextResponse.redirect(new URL('/agency/signin', request.url));
-  // }
+  // If authentication fails, redirect to sign-in
+  if (!accessToken) {
+    return NextResponse.redirect(new URL('/agency/signin', request.url))
+  }
 
   NextResponse.next().headers.set('Accept-Encoding', 'gzip, deflate, br')
   NextResponse.next().headers.set('Transfer-Encoding', 'chunked')
