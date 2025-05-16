@@ -6,6 +6,8 @@ import { FieldValues, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useState } from 'react'
 import { useOTPForm } from './useOTPForm'
+import { useRouter } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 
 export const signinFormSchema = z.object({
   email: z.string().email({ message: 'Enter a valid email' }),
@@ -18,6 +20,8 @@ export const signinFormSchema = z.object({
 export type SigninFormValues = z.infer<typeof signinFormSchema>
 
 export const useSigninForm = () => {
+  const router = useRouter()
+  const searchParams = useSearchParams()
   const [isLoading, setIsLoading] = useState(false)
   const { resendSignupOTP } = useOTPForm()
 
@@ -37,6 +41,13 @@ export const useSigninForm = () => {
 
     const formData = convertToFormData(inputData)
     const response = await emailLogin(formData)
+
+    const plansParam = searchParams.get('plans')
+        if (plansParam === 'purchase') {
+          // Redirect to settings with active-plans=true
+          router.push('/settings?tab=upgrade_plan')
+          return
+        }
 
     if (response?.error) {
       if (response.error.toLowerCase().includes('not confirmed')) {
