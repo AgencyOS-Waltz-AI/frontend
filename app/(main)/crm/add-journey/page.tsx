@@ -1,4 +1,3 @@
-// app/(main)/crm/add-journey/page.tsx
 import AddJourneyForm from './_components/AddJourneyForm';
 
 export default function AddJourneyPage() {
@@ -7,4 +6,4 @@ export default function AddJourneyPage() {
       <AddJourneyForm />
     </div>
   );
-}
+} 

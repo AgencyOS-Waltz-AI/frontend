@@ -1,8 +1,5 @@
-// app/(main)/crm/add-journey/layout.tsx
 import React from 'react'
 import type { Metadata } from 'next'
-// import { SidebarProvider } from '@/components/ui/sidebar';
-// import { AppSidebar } from '@/components/ui/app-sidebar';
 import { CRMProvider } from '@/context/crm-context/CRMContext'
 import AddJourneyHeader from './_components/AddJourneyHeader'
 

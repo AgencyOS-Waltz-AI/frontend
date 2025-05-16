@@ -3,8 +3,6 @@
 import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import logo from '@/public/images/waltz-ai-logo.svg'
-import arrowleft from '@/public/images/arrow-left-journey.svg'
 
 const AddJourneyHeader = () => {
   return (
@@ -15,8 +13,8 @@ const AddJourneyHeader = () => {
             <Link href='/crm/journey' className='flex items-center'>
               <div className='flex items-center justify-center rounded-full border-2 border-[#EDEDED] px-2 py-2'>
                 <Image
-                  src={arrowleft}
-                  alt='Waltz AI'
+                  src={'/images/arrow-left-journey.svg'}
+                  alt='Back Arrow'
                   width={60}
                   height={30}
                   className='h-[30px]'
@@ -26,7 +24,7 @@ const AddJourneyHeader = () => {
             </Link>
 
             <Image
-              src={logo}
+              src={'/images/waltz-ai-logo.svg'}
               alt='Waltz AI'
               width={60}
               height={30}
