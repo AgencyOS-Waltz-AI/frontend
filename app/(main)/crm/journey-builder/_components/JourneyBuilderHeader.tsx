@@ -49,7 +49,7 @@ const JourneyBuilderHeader = () => {
 
           <div className='flex h-full items-center gap-3'>
             <Image
-              src={'/images/undo.svg'}
+              src={'/images/Undo.svg'}
               alt='Undo'
               width={60}
               height={30}
@@ -58,7 +58,7 @@ const JourneyBuilderHeader = () => {
             />
 
             <Image
-              src={'/images/redo.svg'}
+              src={'/images/Redo.svg'}
               alt='Redo'
               width={60}
               height={30}
