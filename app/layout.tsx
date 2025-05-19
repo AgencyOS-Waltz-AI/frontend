@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster'
 import UrlChecker from '@/components/shared/UrlChecker'
 import { QueryProvider } from '@/providers/query/query-provider'
 import { WebSocketProvider } from '@/context/websocket-context/WebSocketContext'
+import ChatbotWrapper from '@/components/shared/chatbox/ChatbotWrapper'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -29,6 +30,7 @@ export default function RootLayout({
         <QueryProvider>
           <WebSocketProvider>
             <main className='min-h-screen'>{children}</main>
+            <ChatbotWrapper />
             <Toaster />
             <UrlChecker />
           </WebSocketProvider>

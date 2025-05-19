@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Message, ChatFlowHandler } from '../types'
 import { defaultChatFlow } from '../utils/defaultChatFlow'
+import { useRouter } from 'next/navigation';
 import {
   imageGenerationChatFlow,
   ImageGenerationState
@@ -24,7 +25,7 @@ export const useChatbot = (
   setIsStreaming?: (isStreaming: boolean) => void
 ) => {
   const chatFlow = flowHandler || defaultChatFlow
-
+  const router = useRouter()
   const [isTyping, setIsTyping] = useState(false)
   const [messages, setMessages] = useState<Message[]>(
     chatFlow.getInitialMessages(initialData)
@@ -99,8 +100,11 @@ export const useChatbot = (
       setIsTyping(true)
       setIsGeneratingContent(true)
       setBlocksAnimationLoading?.(true)
+      
+     let result:any
 
-      const result = await chatFlow.handleVariantSelection(
+     if(chatFlow.handleVariantSelection){
+        result = await chatFlow.handleVariantSelection(
         variant,
         currentState,
         sendBotMessage,
@@ -113,17 +117,18 @@ export const useChatbot = (
         },
         setIsStreaming
       )
+     }
 
-      if (result.newState) {
+      if (result?.newState) {
         setCurrentState(result.newState)
       }
 
       // Update available pages based on the API response
-      if (result.newState?.availablePages) {
+      if (result?.newState?.availablePages) {
         setAvailablePages(result.newState.availablePages)
       }
 
-      if (result.content && onComplete) {
+      if (result?.content && onComplete) {
         // Pass the home page content to parent component
         onComplete(result.content, 'home')
       }
@@ -131,7 +136,7 @@ export const useChatbot = (
       // Update the current state with the new one that includes generated pages
       setCurrentState(result.newState || currentState)
 
-      if (result.closeChat && onClose) {
+      if (result?.closeChat && onClose) {
         onClose(false)
       }
 
@@ -291,6 +296,10 @@ export const useChatbot = (
 
       if (result.variants) {
         setHeroVariants(result.variants)
+      }
+
+      if (result.navigateTo) {
+        router.push(result.navigateTo)
       }
 
       // Check for available pages in the response

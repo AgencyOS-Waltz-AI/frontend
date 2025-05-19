@@ -103,6 +103,7 @@ export interface ChatFlowHandler {
     }> | null
     content?: string
     sectionScripts?: string
+    navigateTo?: string
   }>
 
   generateVariants?: (
@@ -117,7 +118,7 @@ export interface ChatFlowHandler {
   } | null>
 
   // Handle variant selection
-  handleVariantSelection: (
+  handleVariantSelection?: (
     variant: { id: number; description: string; html: string },
     state: any,
     sendMessage: (text: string, options?: any) => Promise<void>,
