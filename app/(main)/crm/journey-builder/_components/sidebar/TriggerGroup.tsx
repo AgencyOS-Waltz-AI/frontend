@@ -1,0 +1,40 @@
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ItemCard } from './ItemCard';
+
+interface TriggerGroupProps {
+  title: string;
+  items: Array<{
+    id: string;
+    label: string;
+    icon: JSX.Element;
+  }>;
+  initialExpanded?: boolean;
+}
+
+export const TriggerGroup = ({ title, items, initialExpanded = true }: TriggerGroupProps) => {
+  const [expanded, setExpanded] = useState(initialExpanded);
+
+  return (
+    <div className={`${title !== 'CONTACT' ? 'mt-4' : 'mb-4'}`}>
+      <div 
+        className="flex items-center justify-between text-gray-700 font-medium mb-2 cursor-pointer"
+        onClick={() => setExpanded(!expanded)}
+      >
+        <span>{title}</span>
+        {expanded ? (
+          <ChevronUp className="h-5 w-5" />
+        ) : (
+          <ChevronDown className="h-5 w-5" />
+        )}
+      </div>
+      {expanded && (
+        <ul className="space-y-3">
+          {items.map(item => (
+            <ItemCard key={item.id} item={item} />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
