@@ -2,7 +2,7 @@
 
 import axios from 'axios'
 import { EmailCampaignData } from '@/utils/interfaces'
-import { getAgencyUser, getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
+import { getAgencyUser, getUserAccessToken, getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { TemplateType } from '@/context/crm-context/types'
 
 const api = axios.create({
@@ -805,10 +805,10 @@ export const getAudienceGrowth = async ({
 
 export const getSenderEmails = async () => {
   try {
-    const currentUser = await getAgencyUser()
+    const currentUser = getUserData();
 
-    const agencyId = await currentUser?.agencyUserId?.agencyId
-
+    const agencyId = currentUser?.agencyId
+   
     if (!agencyId) {
       throw new Error('Agency ID not found for the current user')
     }

@@ -7,7 +7,7 @@ export const createlandingPage = async (
   landingId: string,
 ) => {
   try {
-    await motomoCreateSite(name)
+    // await motomoCreateSite(name)
     const response = await createNewLandingPage(
       name,
       landingId,

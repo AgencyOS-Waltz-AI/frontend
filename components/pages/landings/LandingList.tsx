@@ -163,7 +163,8 @@ export default function LandingList({
       return
     }
     setIsSearchFetching(true)
-    const user = await getUser()
+    // const user = await getUser()
+    const user=getUserData();
     try {
       if (user !== null) {
         const response = await getAllLandingPages(

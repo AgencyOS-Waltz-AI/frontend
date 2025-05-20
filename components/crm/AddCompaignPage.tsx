@@ -24,6 +24,7 @@ import ModalRequestForEmailCredits from '../settings/modals/ModalRequestForEmail
 import NotLimitExhausted from '../settings/NotLimitExhausted'
 import LimitExhausted from './LimitExhausted'
 import { toast } from '@/components/ui/use-toast'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
@@ -372,7 +373,7 @@ export function AddCompaignPage({
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const userData = await getAgencyUser()
+        const userData = getUserData()
         setUser(userData)
       } catch (error) {
         console.error('Error fetching user:', error)
@@ -382,8 +383,9 @@ export function AddCompaignPage({
   }, [])
 
   const isEmailFeatureAvailable = useMemo(() => {
-    return user?.data?.subscriptionStatus === 'ACTIVE'
-  }, [user?.data?.subscriptionStatus])
+
+    return user?.subscriptionStatus === 'ACTIVE'
+  }, [user?.subscriptionStatus])
 
   return (
     <div className='p-6'>
