@@ -2,6 +2,7 @@ export const RULES = [
   {
     id: 'if-else',
     label: 'If/Else',
+    type: 'ruleNode' as const,
     icon: (
       <svg
         xmlns='http://www.w3.org/2000/svg'
@@ -22,6 +23,7 @@ export const RULES = [
   {
     id: 'ab-split',
     label: 'A/B Split',
+    type: 'ruleNode' as const,
     icon: (
       <svg
         xmlns='http://www.w3.org/2000/svg'
@@ -42,6 +44,7 @@ export const RULES = [
   {
     id: 'wait-for-trigger',
     label: 'Wait for trigger',
+    type: 'ruleNode' as const,
     icon: (
       <svg
         xmlns='http://www.w3.org/2000/svg'
@@ -62,6 +65,7 @@ export const RULES = [
   {
     id: 'time-delay',
     label: 'Time delay',
+    type: 'ruleNode' as const,
     icon: (
       <svg
         xmlns='http://www.w3.org/2000/svg'
