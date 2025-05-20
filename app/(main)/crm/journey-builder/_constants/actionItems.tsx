@@ -2,6 +2,7 @@ export const ACTIONS = [
   {
     id: 'send-email',
     label: 'Send an email',
+    type: 'actionNode' as const,
     icon: (
       <svg
         xmlns='http://www.w3.org/2000/svg'
@@ -22,6 +23,7 @@ export const ACTIONS = [
   {
     id: 'tag-untag',
     label: 'Tag/Untag',
+    type: 'actionNode' as const,
     icon: (
       <svg
         xmlns='http://www.w3.org/2000/svg'
@@ -46,6 +48,7 @@ export const ACTIONS = [
   {
     id: 'unsubscribe',
     label: 'Unsubscribe',
+    type: 'actionNode' as const,
     icon: (
       <svg
         xmlns='http://www.w3.org/2000/svg'

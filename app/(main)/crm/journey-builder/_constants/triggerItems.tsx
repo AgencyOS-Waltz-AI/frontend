@@ -5,6 +5,7 @@ export const TRIGGERS = [
       {
         id: 'contact-added',
         label: 'Contact added to list',
+        type: 'triggerNode' as const,
         icon: (
           <svg
             xmlns='http://www.w3.org/2000/svg'
@@ -31,6 +32,7 @@ export const TRIGGERS = [
       {
         id: 'user-submit-form',
         label: 'User submit a form',
+        type: 'triggerNode' as const,
         icon: (
           <svg
             xmlns='http://www.w3.org/2000/svg'
@@ -57,6 +59,7 @@ export const TRIGGERS = [
       {
         id: 'tag-added-removed',
         label: 'Tag added/removed',
+        type: 'triggerNode' as const,
         icon: (
           <svg
             xmlns='http://www.w3.org/2000/svg'
@@ -86,6 +89,7 @@ export const TRIGGERS = [
       {
         id: 'email-opened',
         label: 'Email opened',
+        type: 'triggerNode' as const,
         icon: (
           <svg
             xmlns='http://www.w3.org/2000/svg'
@@ -106,6 +110,7 @@ export const TRIGGERS = [
       {
         id: 'email-not-opened',
         label: 'Email not opened',
+        type: 'triggerNode' as const,
         icon: (
           <svg
             xmlns='http://www.w3.org/2000/svg'
@@ -127,6 +132,7 @@ export const TRIGGERS = [
       {
         id: 'link-clicked',
         label: 'Link clicked in an email',
+        type: 'triggerNode' as const,
         icon: (
           <svg
             xmlns='http://www.w3.org/2000/svg'
@@ -153,6 +159,7 @@ export const TRIGGERS = [
       {
         id: 'email-replied',
         label: 'Email replied',
+        type: 'triggerNode' as const,
         icon: (
           <svg
             xmlns='http://www.w3.org/2000/svg'
@@ -174,6 +181,7 @@ export const TRIGGERS = [
       {
         id: 'email-not-delivered',
         label: 'Email not delivered',
+        type: 'triggerNode' as const,
         icon: (
           <svg
             xmlns='http://www.w3.org/2000/svg'
@@ -195,6 +203,7 @@ export const TRIGGERS = [
       {
         id: 'unsubscribed',
         label: 'Unsubscribed from emails',
+        type: 'triggerNode' as const,
         icon: (
           <svg
             xmlns='http://www.w3.org/2000/svg'

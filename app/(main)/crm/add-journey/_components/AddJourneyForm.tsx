@@ -11,7 +11,7 @@ const AddJourneyForm = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    router.push('/crm/journey')
+    router.push('/crm/journey-builder')
   }
 
   return (
