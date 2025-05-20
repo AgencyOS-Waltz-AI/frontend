@@ -9,12 +9,10 @@ import { useSettingsActions } from '@/context/settings-context/actions'
 
 interface SettingsTabsWrapperProps {
   domainStatus?: 'pending' | 'verified' | 'failed'
-  sendgridStatus?: 'pending' | 'verified' | 'failed'
 }
 
 const SettingsTabsWrapper: React.FC<SettingsTabsWrapperProps> = ({
-  domainStatus,
-  sendgridStatus
+  domainStatus
 }) => {
   const { selectSubscriptionPlan, clearSelectedSubscriptionPlan } =
     useSettingsActions()
@@ -41,7 +39,6 @@ const SettingsTabsWrapper: React.FC<SettingsTabsWrapperProps> = ({
       <SettingsTabs 
         handleOpenUpdatePlanPage={handleOpenUpdatePlanPage}
         domainStatus={domainStatus}
-        sendgridStatus={sendgridStatus}
       />
     </>
   ) : (

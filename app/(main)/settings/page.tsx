@@ -34,7 +34,7 @@ export default function Settings() {
 
   const { toast } = useToast()
   const [hasDomain, setHasDomain] = useState(false)
-  const { domainStatus, sendgridStatus, error, isConnected, handleMessage } = useSettingsWebSocket()
+  const { domainStatus, error, isConnected, handleMessage } = useSettingsWebSocket()
 
   const stripePromise = loadStripe(
     process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || ''
@@ -130,7 +130,6 @@ export default function Settings() {
         )}
         <SettingsTabsWrapper 
           domainStatus={domainStatus}
-          sendgridStatus={sendgridStatus}
         />
       </div>
     </Elements>

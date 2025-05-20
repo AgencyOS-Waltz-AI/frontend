@@ -11,6 +11,7 @@ import { useCRM } from '@/context/crm-context/CRMContext'
 import { exportEmailHtml, getLocalStorage } from '@/utils/utils'
 import { EmailCampaignData } from '@/utils/interfaces'
 import { getSenderEmails, getEmailCredits } from '@/lib/crm-services'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import {
   Select,
   SelectContent,
@@ -31,6 +32,7 @@ interface AddCompaignFormDataProps {
   edit?: boolean
   campaignStartModal?: boolean
 }
+
 
 interface Tag {
   id: string
@@ -126,6 +128,8 @@ export function AddCompaignPage({
     isLoading: true,
     error: null
   })
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [user, setUser] = useState<any>(null)
 
   useEffect(() => {
     const fetchSenderEmails = async () => {
@@ -361,6 +365,22 @@ export function AddCompaignPage({
     fetchEmailCredits()
   }, [])
 
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const userData = await getAgencyUser()
+        setUser(userData)
+      } catch (error) {
+        console.error('Error fetching user:', error)
+      }
+    }
+    fetchUser()
+  }, [])
+
+  const isEmailFeatureAvailable = useMemo(() => {
+    return user?.data?.subscriptionStatus === 'ACTIVE'
+  }, [user?.data?.subscriptionStatus])
+
   return (
     <div className='p-6'>
       <div className='mb-3 text-xs lg:text-sm'>
@@ -564,7 +584,14 @@ export function AddCompaignPage({
                 <div>Upload from tags</div>
               </div>
               {/* Show LimitExhausted or NotLimitExhausted based on credits */}
-              {emailCredits && emailCredits.plan && (
+              {!isEmailFeatureAvailable ? (
+                <LimitExhausted
+                  title='Email campaign sending'
+                  description='You need an active subscription to send email campaigns. Please upgrade your plan to continue.'
+                  buttonText='Upgrade Plan'
+                  handleClick={handleSettingNavigate}
+                />
+              ) : emailCredits && emailCredits?.plan && (
                 <>
                   {emailCredits.emailRemaining <= 0 ? (
                     <LimitExhausted

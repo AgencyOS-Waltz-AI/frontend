@@ -18,14 +18,12 @@ interface EmailConfigurationProps {
   handleUpgradeClick: () => void
   isFeatureAvailable: boolean
   domainStatus?: 'pending' | 'verified' | 'failed'
-  sendgridStatus?: 'pending' | 'verified' | 'failed'
 }
 
 const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
   handleUpgradeClick,
   isFeatureAvailable,
-  domainStatus,
-  sendgridStatus
+  domainStatus
 }) => {
   const [loading, setLoading] = useState(true)
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
@@ -135,6 +133,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
   const domainVerifying = status === 'VERIFYING'
   const domainError = status === 'ERROR'
 
+
   // Otherwise, show the full email configuration UI
   return (
     <div className='flex flex-col gap-6'>
@@ -160,7 +159,6 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
             <SendGridAuthentification
               status={status}
               loadingSubDomains={loadingSubDomains}
-              sendgridStatus={sendgridStatus}
             />
           </>
 

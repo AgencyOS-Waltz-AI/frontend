@@ -4,17 +4,15 @@ import React from 'react'
 interface SendGridAuthentificationProps {
   status: string
   loadingSubDomains: boolean
-  sendgridStatus?: 'pending' | 'verified' | 'failed'
 }
 
 const SendGridAuthentification: React.FC<SendGridAuthentificationProps> = ({
   status,
-  loadingSubDomains,
-  sendgridStatus
+  loadingSubDomains
 }) => {
   const getStatusDisplay = () => {
-    if (sendgridStatus) {
-      switch (sendgridStatus) {
+    if (status) {
+      switch (status) {
         case 'pending':
           return {
             text: 'Pending',
