@@ -7,24 +7,18 @@ interface DomainStatusPayload {
   message?: string
 }
 
-interface SendGridStatusPayload {
-  status: 'pending' | 'verified' | 'failed'
-  message?: string
-}
-
 interface SettingsWebSocketMessage extends WebSocketMessage {
-  type: 'domain_status' | 'sendgrid_status' | 'error'
-  payload: DomainStatusPayload | SendGridStatusPayload
+  type: 'domain_status' | 'error'
+  payload: DomainStatusPayload
 }
 
 export const useSettingsWebSocket = () => {
   const { isConnected, addMessageHandler, removeMessageHandler } = useWebSocket()
   const [domainStatus, setDomainStatus] = useState<'pending' | 'verified' | 'failed'>('pending')
-  const [sendgridStatus, setSendgridStatus] = useState<'pending' | 'verified' | 'failed'>('pending')
   const [error, setError] = useState<string | null>(null)
 
   const handleMessage = useCallback((message: WebSocketMessage) => {
-    if (message.type !== 'domain_status' && message.type !== 'sendgrid_status' && message.type !== 'error') {
+    if (message.type !== 'domain_status' && message.type !== 'error') {
       return
     }
 
@@ -36,13 +30,6 @@ export const useSettingsWebSocket = () => {
         setDomainStatus(domainPayload.status)
         if (domainPayload.message) {
           setError(domainPayload.message)
-        }
-        break
-      case 'sendgrid_status':
-        const sendgridPayload = settingsMessage.payload as SendGridStatusPayload
-        setSendgridStatus(sendgridPayload.status)
-        if (sendgridPayload.message) {
-          setError(sendgridPayload.message)
         }
         break
       case 'error':
@@ -62,7 +49,6 @@ export const useSettingsWebSocket = () => {
 
   return {
     domainStatus,
-    sendgridStatus,
     error,
     isConnected,
     handleMessage

@@ -4,7 +4,7 @@ import React, { createContext, useContext, useEffect, useRef, useCallback } from
 import { createClient } from '@/utils/supabase/client'
 
 export interface WebSocketMessage {
-  type: 'auth' | 'auth_status' | 'error' | 'ping' | 'pong' | 'subscribe' | 'domain_status' | 'sendgrid_status'
+  type: 'auth' | 'auth_status' | 'error' | 'ping' | 'pong' | 'subscribe' | 'domain_status'
   payload: any
   timestamp?: string
   error?: string
@@ -38,93 +38,188 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         return
       }
 
-      const wsUrl = new URL(process.env.NEXT_PUBLIC_WEBSOCKET_URL || 'ws://localhost:8000/ws')
-      const ws = new WebSocket(wsUrl.toString())
+      const wsUrl = process.env.NEXT_PUBLIC_WEBSOCKET_URL || 'ws://localhost:8000/ws'
 
-      ws.onopen = () => {
-        console.log('WebSocket connected, sending authentication')
-        ws.send(JSON.stringify({
-          type: 'auth',
-          payload: {
-            token: session.access_token
-          },
-          timestamp: new Date().toISOString()
-        }))
+      if (!wsUrl) {
+        console.error('WebSocket URL not configured. Please set NEXT_PUBLIC_WEBSOCKET_URL environment variable.')
+        return
       }
 
-      ws.onmessage = (event) => {
-        try {
-          const message = JSON.parse(event.data) as WebSocketMessage
-          
-          switch (message.type) {
-            case 'auth_status':
-              if (message.payload.is_authenticated) {
-                console.log('WebSocket authenticated')
-                setIsConnected(true)
-                reconnectAttemptsRef.current = 0
-                
-                pingIntervalRef.current = setInterval(() => {
-                  if (ws.readyState === WebSocket.OPEN) {
-                    ws.send(JSON.stringify({
-                      type: 'ping',
-                      payload: {},
-                      timestamp: new Date().toISOString()
-                    }))
-                  }
-                }, 25000)
-              } else {
-                console.error('WebSocket authentication failed')
-                ws.close()
-              }
-              break
-              
-            case 'error':
-              console.error('WebSocket error:', message.error)
-              if (message.payload === 'auth_failed') {
-                ws.close()
-              }
-              break
-              
-            case 'pong':
-              break
-
-            default:
-              messageHandlersRef.current.forEach(handler => {
-                try {
-                  handler(message)
-                } catch (error) {
-                  console.error('Error in message handler:', error)
-                }
-              })
-          }
-        } catch (error) {
-          console.error('Error parsing WebSocket message:', error)
-        }
+      if (wsRef.current) {
+        wsRef.current.close()
+        wsRef.current = null
       }
 
-      ws.onerror = (error) => {
-        console.error('WebSocket error:', error)
-        setIsConnected(false)
-      }
-
-      ws.onclose = () => {
-        console.log('WebSocket disconnected')
-        setIsConnected(false)
-        clearInterval(pingIntervalRef.current)
+      try {
+        console.log('Attempting to create WebSocket connection with URL:', wsUrl)
+        const ws = new WebSocket(wsUrl)
+        console.log('WebSocket object created successfully')
         
-        if (reconnectAttemptsRef.current < MAX_RECONNECT_ATTEMPTS) {
-          reconnectAttemptsRef.current += 1
-          const delay = Math.min(1000 * Math.pow(2, reconnectAttemptsRef.current), 30000)
-          console.log(`Attempting to reconnect in ${delay}ms (attempt ${reconnectAttemptsRef.current})`)
-          setTimeout(() => {
-            connect()
-          }, delay)
-        } else {
-          console.error('Max reconnection attempts reached')
+        // Add immediate error handler
+        ws.onerror = (error) => {
+          console.error('Initial WebSocket error:', {
+            error: error instanceof Error ? error.message : error,
+            url: wsUrl,
+            readyState: ws.readyState
+          })
         }
-      }
 
-      wsRef.current = ws
+        const connectionTimeout = setTimeout(() => {
+          if (ws.readyState !== WebSocket.OPEN) {
+            console.error('WebSocket connection timeout after 5 seconds')
+            ws.close()
+          }
+        }, 5000)
+
+        let retryCount = 0
+        const maxRetries = 3
+        const retryDelay = 1000
+
+        const tryConnect = () => {
+          if (retryCount >= maxRetries) {
+            console.error('Max retry attempts reached')
+            return
+          }
+
+          if (ws.readyState === WebSocket.CLOSED) {
+            console.log(`Retrying connection (attempt ${retryCount + 1}/${maxRetries})`)
+            retryCount++
+            setTimeout(() => {
+              console.log('Creating new WebSocket connection...')
+
+              try{
+                const newWs = new WebSocket(wsUrl)
+
+                wsRef.current = newWs
+                setupWebSocketHandlers(newWs)
+              }catch(error){
+                console.error('Error creating new WebSocket connection:', error)
+                return
+              }
+
+            }, retryDelay)
+          }
+        }
+
+        const setupWebSocketHandlers = (websocket: WebSocket) => {
+          websocket.onopen = () => {
+            clearTimeout(connectionTimeout)
+            console.log('WebSocket connection opened successfully')
+            console.log('WebSocket readyState:', websocket.readyState)
+            console.log('WebSocket protocol:', websocket.protocol)
+            console.log('WebSocket extensions:', websocket.extensions)
+            console.log('Sending authentication message...')
+            const authMessage: WebSocketMessage = {
+              type: 'auth',
+              payload: {
+                token: session.access_token
+              },
+              timestamp: new Date().toISOString()
+            }
+            console.log('Auth message:', JSON.stringify(authMessage, null, 2))
+            try {
+              websocket.send(JSON.stringify(authMessage))
+              console.log('Auth message sent successfully')
+            } catch (error) {
+              console.error('Error sending auth message:', error)
+            }
+          }
+
+          websocket.onerror = (error) => {
+            clearTimeout(connectionTimeout)
+            console.error('WebSocket error details:', {
+              error: error instanceof Error ? error.message : error,
+              errorType: error instanceof Error ? error.constructor.name : typeof error,
+              errorStack: error instanceof Error ? error.stack : undefined,
+              readyState: websocket.readyState,
+              url: websocket.url,
+              protocol: websocket.protocol,
+              extensions: websocket.extensions,
+              timestamp: new Date().toISOString(),
+              session: session ? 'present' : 'missing',
+              token: session?.access_token ? 'present' : 'missing'
+            })
+            setIsConnected(false)
+            // tryConnect()
+          }
+
+          websocket.onclose = (event) => {
+            clearTimeout(connectionTimeout)
+            console.log('WebSocket disconnected:', {
+              code: event.code,
+              reason: event.reason,
+              wasClean: event.wasClean,
+              readyState: websocket.readyState,
+              timestamp: new Date().toISOString()
+            })
+            setIsConnected(false)
+            clearInterval(pingIntervalRef.current)
+            // tryConnect()
+          }
+
+          websocket.onmessage = (event) => {
+            try {
+              const message = JSON.parse(event.data) as WebSocketMessage
+              console.log('Received WebSocket message:', message.type)
+              
+              switch (message.type) {
+                case 'auth_status':
+                  if (message.payload.is_authenticated) {
+                    console.log('WebSocket authenticated successfully')
+                    setIsConnected(true)
+                    reconnectAttemptsRef.current = 0
+                    
+                    if (pingIntervalRef.current) {
+                      clearInterval(pingIntervalRef.current)
+                    }
+                    
+                    pingIntervalRef.current = setInterval(() => {
+                      if (websocket.readyState === WebSocket.OPEN) {
+                        websocket.send(JSON.stringify({
+                          type: 'ping',
+                          payload: {},
+                          timestamp: new Date().toISOString()
+                        }))
+                      }
+                    }, 25000)
+                  } else {
+                    console.error('WebSocket authentication failed:', message.payload)
+                    websocket.close()
+                  }
+                  break
+                  
+                case 'error':
+                  console.error('WebSocket error:', message.error, message.payload)
+                  if (message.payload === 'auth_failed') {
+                    websocket.close()
+                  }
+                  break
+                  
+                case 'pong':
+                  console.log('Received pong from server')
+                  break
+
+                default:
+                  messageHandlersRef.current.forEach(handler => {
+                    try {
+                      handler(message)
+                    } catch (error) {
+                      console.error('Error in message handler:', error)
+                    }
+                  })
+              }
+            } catch (error) {
+              console.error('Error parsing WebSocket message:', error, event.data)
+            }
+          }
+        }
+
+        setupWebSocketHandlers(ws)
+        wsRef.current = ws
+      } catch (error) {
+        console.error('Error establishing WebSocket connection:', error)
+        setIsConnected(false)
+      }
     } catch (error) {
       console.error('Error establishing WebSocket connection:', error)
       setIsConnected(false)

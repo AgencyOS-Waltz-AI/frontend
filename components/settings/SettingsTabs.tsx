@@ -49,13 +49,11 @@ const tabs: Tab[] = [
 interface ISettingsTabsProps {
   handleOpenUpdatePlanPage: (selectedPlan: Plan) => void
   domainStatus?: 'pending' | 'verified' | 'failed'
-  sendgridStatus?: 'pending' | 'verified' | 'failed'
 }
 
 const SettingsTabs: React.FC<ISettingsTabsProps> = ({
   handleOpenUpdatePlanPage,
-  domainStatus,
-  sendgridStatus
+  domainStatus
 }: ISettingsTabsProps) => {
   useUpdateEmailSuccessToast()
   const { settingsState } = useSettings()
@@ -100,7 +98,6 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
           handleUpgradeClick={handleEmailUpgradeClick}
           isFeatureAvailable={isEmailFeatureAvailable}
           domainStatus={domainStatus}
-          sendgridStatus={sendgridStatus}
         />
       ),
       my_usage: (
