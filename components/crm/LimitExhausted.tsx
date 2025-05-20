@@ -1,7 +1,6 @@
 import Image from 'next/image'
 import React, { useEffect, useState } from 'react'
 import Button from '../ui/Button'
-// import { getUserPersonalInfo } from '@/lib/queries'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 
 const LimitExhausted = ({

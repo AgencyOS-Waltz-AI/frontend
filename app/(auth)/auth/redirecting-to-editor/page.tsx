@@ -4,14 +4,9 @@ import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { emailLoginTemp } from '@/app/(main)/agency/(auth)/actions'
 import { deleteItem, getOneItem } from '@/lib/dexie'
-import {
-  createLanding,
-  getLandingOfUser
-} from '@/lib/queries'
 import { Suspense } from 'react'
-import { v4 as uuidv4 } from 'uuid'
 import { saveLandingPage } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
-import { createlandingPage } from '@/lib/landing-service'
+import { createlandingPage,getLandingOfUser, createLanding } from '@/lib/landing-service'
 
 function TempRedirectHandler() {
   const router = useRouter()
@@ -126,25 +121,12 @@ function TempRedirectHandler() {
         if (subAccount && Array.isArray(subAccount) && subAccount[0]?.id) {
           landing = await getLandingOfUser(subAccount[0].id)
           if (!landing) {
-            landing = await createLanding(
-              {
-                id: uuidv4(),
-                name: `Landing ${new Date().toISOString()}`,
-                SubAccount: {
-                  connect: {
-                    id: subAccount[0].id
-                  }
-                }
-              },
-              email
-            )
+            landing = await createLanding(subAccount[0].id)
           }
 
           const createdLandingPage = await createlandingPage(
             `Landing Page ${new Date().toISOString()}`,
             landing.id,
-            subAccount[0].id,
-            email
           )
 
           const savedDate = await getOneItem('grapesEditor_content')

@@ -7,12 +7,7 @@ import {
   imageGenerationChatFlow,
   ImageGenerationState
 } from '../utils/imageGenerationChatFlow'
-import {
-  getPageMessages,
-  savePageMessage,
-  updatePageContext,
-  getPageContext
-} from '@/lib/queries'
+import { getPageMessages,updatePageContext,savePageMessage } from '@/lib/message-service'
 
 export const useChatbot = (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -68,26 +63,33 @@ export const useChatbot = (
   const sendBotMessage = async (
     text: string,
     options: {
-      choices?: Array<{ id: number; text: string }>
-      variants?: Array<{ id: number; description: string; html: string }>
+      choices?: Array<{ id: number; text: string }>;
+      variants?: Array<{ id: number; description: string; html: string }>;
     } = {}
   ) => {
-    setIsTyping(true)
-    // await new Promise(resolve => setTimeout(resolve, 1500))
-    // Save bot message to DB
-    if (!flowHandler && initialData.pageDetails?.landingPageId) {
-      await savePageMessage(
-        initialData.pageDetails.landingPageId,
-        'bot',
-        text,
-        initialData.isEditModeEnabled,
-        options?.choices,
-        options?.variants
-      )
+    setIsTyping(true);
+  
+    try {
+      // Save bot message to DB
+      if (!flowHandler && initialData.pageDetails?.landingPageId) {
+        await savePageMessage(
+          initialData.pageDetails.landingPageId,
+          'bot',
+          text,
+          initialData.isEditModeEnabled,
+          options?.choices,
+          options?.variants
+        );
+      }
+    } catch (error: any) {
+      console.error('Failed to send bot message:', error);
+      // Optionally show error to user or track it
+    } finally {
+      setIsTyping(false);
+      setMessages(prev => [...prev, { text, sender: 'bot', ...options }]);
     }
-    setIsTyping(false)
-    setMessages(prev => [...prev, { text, sender: 'bot', ...options }])
-  }
+  };
+  
 
   const handleVariantSelect = async (variant: {
     id: number
@@ -419,43 +421,87 @@ export const useChatbot = (
 
           // Only update if we have all necessary data
           if (prompt && sections && content) {
-            // Update the page context for the new page
-            await updatePageContext(
-              initialData.pageDetails.pageId,
-              prompt,
-              sections,
-              content
-            )
+            try {
+              // Update the page context for the new page
+              const updateContext = await updatePageContext(
+                initialData.pageDetails.pageId,
+                prompt,
+                sections,
+                content
+              );
             const pageContextResult = await initialData.pageDetails.pageId
 
-            if (pageContextResult.success && pageContextResult.data) {
-              // Update the current state with fresh data
-              setCurrentState((prev: any) => ({
-                ...prev,
-                pageDetails: {
-                  ...prev.pageDetails,
-                  ...initialData.pageDetails,
-                  pageContext: pageContextResult.data.pageContext || {}
-                },
-                // Preserve other important state properties
-                websiteType: prev.websiteType,
-                conversationComplete: prev.conversationComplete,
-                generatedPages: prev.generatedPages,
-                availablePages: prev.availablePages,
-                currentPage: currentPageName,
-                // Update content-related properties with fresh data
-                userPrompt: prompt,
-                previousSections: sections,
-                currentContent: content,
-                originalPrompt: prompt
-              }))
-            } else {
-              console.error(
-                'Failed to fetch updated page context:',
-                pageContextResult.error
-              )
+          
+              if (updateContext.success && pageContextResult.data) {
+                // Update the current state with fresh data
+                setCurrentState((prev: any) => ({
+                  ...prev,
+                  pageDetails: {
+                    ...prev.pageDetails,
+                    ...initialData.pageDetails,
+                    pageContext: pageContextResult.data.pageContext || {}
+                  },
+                  // Preserve other important state properties
+                  websiteType: prev.websiteType,
+                  conversationComplete: prev.conversationComplete,
+                  generatedPages: prev.generatedPages,
+                  availablePages: prev.availablePages,
+                  currentPage: currentPageName,
+                  // Update content-related properties with fresh data
+                  userPrompt: prompt,
+                  previousSections: sections,
+                  currentContent: content,
+                  originalPrompt: prompt
+                }));
+              } else {
+                console.error(
+                  'Failed to fetch updated page context:',
+                  pageContextResult.error
+                );
+              }
+            } catch (error: any) {
+              console.error('Error during page context update:', error.message || error);
             }
           }
+          
+          // if (prompt && sections && content) {
+          //   // Update the page context for the new page
+          //   await updatePageContext(
+          //     initialData.pageDetails.pageId,
+          //     prompt,
+          //     sections,
+          //     content
+          //   )
+          //   const pageContextResult = await initialData.pageDetails.pageId
+
+          //   if (pageContextResult.success && pageContextResult.data) {
+          //     // Update the current state with fresh data
+          //     setCurrentState((prev: any) => ({
+          //       ...prev,
+          //       pageDetails: {
+          //         ...prev.pageDetails,
+          //         ...initialData.pageDetails,
+          //         pageContext: pageContextResult.data.pageContext || {}
+          //       },
+          //       // Preserve other important state properties
+          //       websiteType: prev.websiteType,
+          //       conversationComplete: prev.conversationComplete,
+          //       generatedPages: prev.generatedPages,
+          //       availablePages: prev.availablePages,
+          //       currentPage: currentPageName,
+          //       // Update content-related properties with fresh data
+          //       userPrompt: prompt,
+          //       previousSections: sections,
+          //       currentContent: content,
+          //       originalPrompt: prompt
+          //     }))
+          //   } else {
+          //     console.error(
+          //       'Failed to fetch updated page context:',
+          //       pageContextResult.error
+          //     )
+          //   }
+          // }
         }
       }
     }

@@ -9,7 +9,6 @@ import {
   userPlanDataInitialState,
   userUsageDataInitialState
 } from '@/context/settings-context/types'
-// import { getUserPersonalInfo } from '@/lib/queries'
 import { useCallback, useEffect } from 'react'
 
 const useFetchUser = () => {

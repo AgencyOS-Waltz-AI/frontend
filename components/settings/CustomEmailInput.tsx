@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react'
 import { Info, Lightbulb } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { provisionDomain, getSubdomainSuggestions } from '@/lib/crm-services'
-// import { getAgencyUserForm } from '@/lib/queries'
 import {
   Tooltip,
   TooltipContent,

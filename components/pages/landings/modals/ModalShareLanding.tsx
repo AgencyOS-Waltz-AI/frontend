@@ -4,7 +4,7 @@ import * as React from 'react'
 import Modal from '@/components/shared/Modal'
 import { Copy, Share2 } from 'lucide-react'
 import Button from '@/components/ui/Button'
-import { getLandingPageUrl } from '@/lib/queries'
+import { getLandingPageUrl } from '@/lib/landing-service'
 import { useState, useEffect } from 'react'
 
 interface IModalProps {
@@ -19,7 +19,12 @@ export default function ModalSharelanding({ onClose, landingPageId }: IModalProp
     const fetchUrl = async () => {
       try {
         const fetchedUrl = await getLandingPageUrl(landingPageId)
-        setUrl(fetchedUrl)
+        
+        if(fetchedUrl)
+        {
+          setUrl(fetchedUrl)
+        }
+        else setUrl(null)
       } catch (error) {
         console.error('Error fetching landing page URL:', error)
         setUrl(null)

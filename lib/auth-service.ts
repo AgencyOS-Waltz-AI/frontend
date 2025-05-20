@@ -1,6 +1,7 @@
 'use client'
 import { removeUser } from '@/app/(main)/agency/(auth)/helper'
 import apiClient from './axiosInstance'
+import { handleApiError } from '@/utils/utils'
 
 export const signInWithEmail = async (payload: {
   email: string
@@ -10,23 +11,9 @@ export const signInWithEmail = async (payload: {
     const response = await apiClient.post('/auth/login', payload)
     console.log(response, 'response from login')
     return response.data // Return only the relevant data
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    console.log(error, 'error')
-    // Handle and propagate the error
-    if (error.response) {
-      // The request was made, and the server responded with a status code outside 2xx
-      throw new Error(
-        error.response.data?.detail?.replace(/401:|500:|404:/g, '') ||
-          'Login failed.'
-      )
-    } else if (error.request) {
-      // The request was made, but no response was received
-      throw new Error('Something went wrong')
-    } else {
-      // Something else happened while making the request
-      throw new Error(error.message || 'Something went wrong')
-    }
+  } catch (error) {
+    handleApiError(error, 'Log-in failed');
+
   }
 }
 
@@ -35,18 +22,10 @@ export const signOut = async () => {
     const response = await apiClient.post('/auth/logout')
     removeUser()
     return response
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    if (error.response) {
-      // The request was made, and the server responded with a status code outside 2xx
-      throw new Error(error.response.data?.detail || 'Logout failed.')
-    } else if (error.request) {
-      // The request was made, but no response was received
-      throw new Error('Something went wrong')
-    } else {
-      // Something else happened while making the request
-      throw new Error(error.message || 'Something went wrong')
-    }
+
+  } catch (error) {
+    handleApiError(error, 'Log out Failed');
+
   }
 }
 
@@ -54,18 +33,9 @@ export const signUp = async (formData: FormData) => {
   try {
     const response = await apiClient.post('/auth/sign-up', formData)
     return response.data
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    if (error.response) {
-      // The request was made, and the server responded with a status code outside 2xx
-      throw new Error(error.response.data?.detail || 'Sign-up failed.')
-    } else if (error.request) {
-      // The request was made, but no response was received
-      throw new Error('Something went wrong')
-    } else {
-      // Something else happened while making the request
-      throw new Error(error.message || 'Something went wrong')
-    }
+  } catch (error) {
+    handleApiError(error, 'Sign-up failed');
+
   }
 }
 
@@ -75,20 +45,8 @@ export const checkInvitation = async (email: string) => {
       `/user/agency-user/by-invited-email/${email}`
     )
     return response.data
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    if (error.response) {
-      // The request was made, and the server responded with a status code outside 2xx
-      throw new Error(
-        error.response.data?.detail || 'Error during checkInvitation'
-      )
-    } else if (error.request) {
-      // The request was made, but no response was received
-      throw new Error('Something went wrong.')
-    } else {
-      // Something else happened while making the request
-      throw new Error(error.message || 'Something went wrong')
-    }
+  } catch (error) {
+    handleApiError(error, 'Error during checkInvitation');
   }
 }
 
@@ -96,18 +54,10 @@ export const resendOTP = async (email: string) => {
   try {
     const response = await apiClient.post(`/auth/resend-otp`, { email })
     return response.data
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    if (error.response) {
-      // The request was made, and the server responded with a status code outside 2xx
-      throw new Error(error.response.data?.detail || 'Error during resend OTP')
-    } else if (error.request) {
-      // The request was made, but no response was received
-      throw new Error('Something went wrong.')
-    } else {
-      // Something else happened while making the request
-      throw new Error(error.message || 'Something went wrong')
-    }
+
+  } catch (error) {
+    handleApiError(error, 'Error during resend OTP');
+
   }
 }
 
@@ -115,17 +65,44 @@ export const verifySignUpOTP = async (data: { email: string; otp: string }) => {
   try {
     const response = await apiClient.post(`/auth/verify-otp`, data)
     return response.data
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    if (error.response) {
-      // The request was made, and the server responded with a status code outside 2xx
-      throw new Error(error.response.data?.detail || 'Error during send OTP')
-    } else if (error.request) {
-      // The request was made, but no response was received
-      throw new Error('Something went wrong.')
-    } else {
-      // Something else happened while making the request
-      throw new Error(error.message || 'Something went wrong')
-    }
+  } catch (error) {
+      handleApiError(error, 'Error during send OTP');
   }
+}
+
+export const updatePassword = async (oldPassword: string, newPassword: string) => {
+  try {
+    const payload = {
+      old_password: oldPassword,
+      new_password: newPassword
+    }
+
+    const response = await apiClient.post(`/auth/update-password`, payload)
+    return response.data
+  } catch (error) {
+    handleApiError(error, 'Error Updating Password');
+
+  }
+}
+
+
+export const updateEmail =async(newEmail:"string",password:"string")=>{
+const payload={
+  new_email:newEmail,
+  current_password:password
+}
+  try {
+    const response = await apiClient.post('/auth/update-email', payload);
+    return { success: true, data: response };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error('Error unlinking user provider:', error);
+    const message =
+      error.response?.data?.detail?.replace(/401:|500:|404:/g, '') ||
+      error.response?.data?.message ||
+      'Failed to unlink user provider';
+
+    return { success: false, unlinkError: message };
+  }
+
 }

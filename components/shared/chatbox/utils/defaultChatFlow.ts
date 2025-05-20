@@ -6,8 +6,7 @@ import {
   sectionPrompts,
   editSection
 } from './api'
-import { getAllPagesByLandingId } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
-import { updatePageContext, getPageContext } from '@/lib/queries'
+  import { updatePageContext } from '@/lib/message-service'
 
 interface UIBuilderState {
   userPrompt: string

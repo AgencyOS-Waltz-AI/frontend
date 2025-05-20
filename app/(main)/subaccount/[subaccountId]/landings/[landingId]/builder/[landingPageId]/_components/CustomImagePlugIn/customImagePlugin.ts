@@ -1,4 +1,4 @@
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { listAllAgencyFiles } from '@/lib/client-services'
 import type { Asset, Editor } from 'grapesjs'
 
@@ -208,8 +208,8 @@ export default function customImagePlugin(editor: Editor, agencyId?: string) {
         const file = (e.target as HTMLInputElement).files?.[0]
         if (file) {
           try {
-            const userResponse = await getCurrentUser()
-            const agencyId = userResponse.data?.Agency?.id
+            const userResponse = getUserData()
+            const agencyId = userResponse?.agencyId
             
             if (!agencyId) {
               console.error('No agency ID found')

@@ -1,5 +1,7 @@
 import apiClient from './axiosInstance'
-import { setStripeCustomerId } from './queries'
+// import { setStripeCustomerId } from './queries'
+import { updateUserInfo } from './user-service'
+import { handleApiError } from '@/utils/utils'
 
 export interface ResponseGetBillingInfo {
   status: string
@@ -136,10 +138,12 @@ export const getBillingInfo = async (
       }
 
       const { customerId } = stripeCustomerResponse
-      const updateStripeCustomerIdResponse = await setStripeCustomerId(
-        customerId,
-        email
-      )
+
+      const updateStripeCustomerIdResponse = await updateUserInfo({
+        stripeCustomerId: customerId,
+        // email: email
+      });
+      
 
       if (updateStripeCustomerIdResponse.success) {
         const response = await apiClient.get<ResponseGetBillingInfo>(
@@ -354,3 +358,43 @@ export const renewSubscription = async (
     throw error
   }
 }
+
+export const getStripeKeys = async () => {
+  try {
+    const response = await apiClient.get('/stripe/get-keys')
+    return response.data
+    
+  } catch (error) {
+    handleApiError(error, 'Fetching Stripe Keys Failed');
+
+  }
+}
+
+export const updateStripeKeys = async () => {
+  try {
+    const response = await apiClient.put('/stripe/update-keys')
+    return response.data
+
+  } catch (error) {
+    handleApiError(error, 'Error updating stripe keys.');
+  }
+}
+
+export const getSubscriptionPlans = async () => {
+  try {
+    const response = await apiClient.get('/stripe/subscription-plans');
+    return response.data.data;
+  } catch (error) {
+    handleApiError(error, 'Failed to get subscription plan');
+  }
+};
+
+export const fetchStripeProduct = async (stripeProductId: string) => {
+  try {
+    const response = await apiClient.get(`/stripe/fetch-stripe-product/${stripeProductId}`);
+    return response.data;
+  } catch (error) {
+    handleApiError(error, 'Error Fetching Stripe Product');
+
+  }
+};

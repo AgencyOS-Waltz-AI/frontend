@@ -1,5 +1,5 @@
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { getAllLandings } from '@/lib/queries'
 import {
   getUserBehaviourAnalysis,
   getUserBehaviourHeatmap,
@@ -7,8 +7,9 @@ import {
   getUserBehaviourTimeOnPage,
   getUserBehaviourScrollDepth
 } from '@/lib/client-services'
-import { fetchAnalytics  } from '@/lib/queries'
+import { getAllLandingPages } from '@/lib/landing-service'
 import { createClient } from '@/utils/supabase/client'
+import { fetchAnalytics } from '@/lib/client-services'
 // import { elements } from 'chart.js'
 import { useCallback, useEffect, useState } from 'react'
 
@@ -70,10 +71,10 @@ const useFetchUserBehaviourAnalytics = () => {
 
     try {
       setIsloadMore(true)
-      const { data: user } = await supabase.auth.getUser()
+      // const { data: user } = await supabase.auth.getUser()
+      const user =getUserData();
 
-      const { landings, totalCount } = await getAllLandings(
-        user.user?.email || '',
+      const { landings, totalCount } = await getAllLandingPages(
         true,
         landingPages.pageNumber,
         5
@@ -107,9 +108,10 @@ const useFetchUserBehaviourAnalytics = () => {
   }, [landingPages.pageNumber, hasMore, landingPages.pages])
 
   const fetchLandings = useCallback(async () => {
-    const { data: user } = await supabase.auth.getUser()
-    const { landings, totalCount } = await getAllLandings(
-      user.user?.email || '',
+    // const { data: user } = await supabase.auth.getUser()
+    const user =getUserData();
+
+    const { landings, totalCount } = await getAllLandingPages(
       true,
       1,
       5

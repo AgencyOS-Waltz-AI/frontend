@@ -7,11 +7,11 @@ import { Loader, X } from 'lucide-react'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Control, FieldValues, useForm, useWatch } from 'react-hook-form'
 import { getTagsByAgencyUser } from '@/lib/crm-services'
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import FormSelect from '@/components/ui/Forms/FormSelect'
 import ModalLeadsTable from './ModalLeadsTable'
 import { bulkAssignTagsToLeads } from '@/lib/crm-services'
 import { useToast } from '@/hooks/use-toast'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 // import { is } from 'date-fns/locale'
 
 interface IModalProps {
@@ -47,9 +47,8 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
   useEffect(() => {
     async function fetchTags() {
       try {
-        const currentUser = await getCurrentUser()
-        const agencyUserId =
-          currentUser?.data?.AgencyUser?.id || '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
+        const agencyUser = getAgencyUserData()
+        const agencyUserId = agencyUser?.id || ""
         const response = await getTagsByAgencyUser(agencyUserId)
         if (response && Array.isArray(response.tags)) {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any

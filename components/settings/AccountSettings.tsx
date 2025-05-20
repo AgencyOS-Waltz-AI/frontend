@@ -147,15 +147,26 @@ const AccountSettingsForm: React.FC = () => {
     setAvatarPreview(previewUrl)
   }
   const handleConnect = async (provider: LoginProviders) => {
-    const { data, error } = await connectUserProvider(provider)
-
-    if (data && data.url) {
-      window.location.href = data.url
-    } else {
-      console.error(`Connect error for ${provider}:`, error)
+    const result = await connectUserProvider(provider)
+    if (!result?.data?.url) {
+      console.error('No response from connectUserProvider')
       toast({
         variant: 'destructive',
-        description: `Connect error for ${provider}: ${error}`,
+        description: `Connect error for ${provider}`,
+        duration: 5000
+      })
+      return
+    }
+
+    const { data } = result
+   
+    if (data && data?.url) {
+      window.location.href = data.url
+    } else {
+      console.error(`Connect error for ${provider}`)
+      toast({
+        variant: 'destructive',
+        description: `Connect error for ${provider}`,
         duration: 5000
       })
     }

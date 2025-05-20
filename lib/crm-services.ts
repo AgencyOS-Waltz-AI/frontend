@@ -293,6 +293,7 @@ interface UpdateTemplatePayload {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const createTemplate = async (
+
   formData: TemplatePayload
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<any | null> => {
@@ -967,5 +968,32 @@ export const updateLead = async (leadId: string, data: any) => {
   } catch (error) {
     console.error('Error updating lead:', error)
     throw error
+  }
+}
+
+
+export const checkExistingLead = async (
+  email: string,
+  agency_user_id: string
+) => {
+  try {
+    const payload = { email, agency_user_id }
+
+    const response = await makeApiRequest(
+      '/landing/leads/check',
+      payload,
+      'post'
+    )
+
+    return response
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(
+      'checkExistingLead error:',
+      error.response?.data?.detail?.replace(/401:|500:|404:/g, '') ||
+        error.message ||
+        'Check Lead Failed'
+    )
+    return
   }
 }

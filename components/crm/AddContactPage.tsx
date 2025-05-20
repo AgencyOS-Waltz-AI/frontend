@@ -10,13 +10,10 @@ import { ActionButtons } from './CrmActionsButton'
 import { CustomFieldsSection } from './CustomFieldsSection'
 import { TagsSection } from './TagsSection'
 import { CustomFieldsList } from './CustomFieldsList'
-import { 
-  checkExistingLead, 
-  // getAgencyUserForm 
-} from '@/lib/queries'
 import { X } from 'lucide-react'
 import { AddTagModal } from './AddTagModal'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
+import { checkExistingLead } from '@/lib/crm-services'
 
 interface AddContactFormData {
   email: string
@@ -76,6 +73,7 @@ export function AddContactPage({ onSubmit, onCancel, initialData, isEdit }: AddC
 
   const checkEmail = async (email: string) => {
     if (email) {
+     
       const existingLead = await checkExistingLead(email, agencyUserId)
       if (existingLead) {
         setError('email', {

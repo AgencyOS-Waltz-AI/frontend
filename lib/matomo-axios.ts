@@ -1,6 +1,5 @@
 /* eslint-disable no-useless-catch */
 import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
-import { createClient } from '@/utils/supabase/server'
 import axios from 'axios'
 // import { cookies } from 'next/headers'
 
@@ -188,44 +187,44 @@ api.interceptors.request.use(
 //     }
 //   },
 // };
-interface TemplatePublishBody {
-  projectData: unknown // Replace with proper GrapesJS project data type if available
-  subdomain: string
-  siteId: string
-}
+// interface TemplatePublishBody {
+//   projectData: unknown // Replace with proper GrapesJS project data type if available
+//   subdomain: string
+//   siteId: string
+// }
 
-interface PublishResponse {
-  message: string
-  url: {
-    customDomain: string
-    cloudfrontUrl: string
-  }
-  folderNumber: number
-}
+// interface PublishResponse {
+//   message: string
+//   url: {
+//     customDomain: string
+//     cloudfrontUrl: string
+//   }
+//   folderNumber: number
+// }
 
-export const publishTemplate = async (
-  body: TemplatePublishBody
-): Promise<PublishResponse> => {
-  const { data } = await api.post<PublishResponse>(
-    '/template/publish-template',
-    body
-  )
-  return data
-}
+// export const publishTemplate = async (
+//   body: TemplatePublishBody
+// ): Promise<PublishResponse> => {
+//   const { data } = await api.post<PublishResponse>(
+//     '/template/publish-template',
+//     body
+//   )
+//   return data
+// }
 
-interface TemplatePreviewBody {
-  content: string
-  // Add any other required properties for preview
-}
+// interface TemplatePreviewBody {
+//   content: string
+//   // Add any other required properties for preview
+// }
 
-export const previewTemplate = async (body: TemplatePreviewBody) => {
-  try {
-    const { data } = await api.post('/template/preview-template', body)
-    return data
-  } catch (error) {
-    console.error('Preview error:', error)
-    throw error
-  }
-}
+// export const previewTemplate = async (body: TemplatePreviewBody) => {
+//   try {
+//     const { data } = await api.post('/template/preview-template', body)
+//     return data
+//   } catch (error) {
+//     console.error('Preview error:', error)
+//     throw error
+//   }
+// }
 
 export default api

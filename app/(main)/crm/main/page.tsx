@@ -24,9 +24,9 @@ import moment from 'moment'
 import { getAgencyUser, getAgencyUserData } from '../../agency/(auth)/helper'
 import ModalImportData from '@/components/crm/modals/ModalImportData'
 import AlertBanner from '@/components/shared/AlertBanner'
-import { getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
 import { Check } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
 
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
@@ -57,7 +57,9 @@ export default function CRMPage() {
         const response = await getAuthenticatedDomainsByAgencyId(
           currentUser.agencyUserId.agencyId
         )
-        setHasDomain(response.success && !!response.data)
+        if(response){
+          setHasDomain(response?.success && !!response?.data)
+        }
       }
     }
     checkDomain()

@@ -1,5 +1,4 @@
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { fetchAnalytics, getAllLandings } from '@/lib/queries'
 import { device_type } from '@/context/analytics-context/types'
 import { createClient } from '@/utils/supabase/client'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -11,6 +10,9 @@ import {
   getRegionalMapData,
   getUserBehaviourAnalysis
 } from '@/lib/client-services'
+import { getAllLandingPages } from '@/lib/landing-service'
+import { fetchAnalytics } from '@/lib/client-services'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 
 const useFetchAnalytics = () => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
@@ -177,10 +179,10 @@ const useFetchAnalytics = () => {
 
     try {
       setIsloadMore(true)
-      const { data: user } = await supabase.auth.getUser()
+      // const { data: user } = await supabase.auth.getUser()
+      const user=getUserData();
 
-      const { landings, totalCount } = await getAllLandings(
-        user.user?.email || '',
+      const { landings, totalCount } = await getAllLandingPages(
         true,
         landingPages.pageNumber,
         5
@@ -217,9 +219,10 @@ const useFetchAnalytics = () => {
   }, [landingPages.pageNumber, hasMore, landingPages.pages])
 
   const fetchLandings = useCallback(async () => {
-    const { data: user } = await supabase.auth.getUser()
-    const { landings, totalCount } = await getAllLandings(
-      user.user?.email || '',
+    // const { data: user } = await supabase.auth.getUser()
+    const user = getUserData();
+
+    const { landings, totalCount } = await getAllLandingPages(
       true,
       1,
       5

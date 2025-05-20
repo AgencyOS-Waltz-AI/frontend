@@ -8,12 +8,12 @@ import { useMemo, useState } from 'react'
 import ModalContactUs from './modals/ModalContactUs'
 import { Plan } from '@/context/settings-context/types'
 import { useSettingsActions } from '@/context/settings-context/actions'
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { getOneItem } from '@/lib/dexie'
 import { subscribeToPlan } from '@/lib/strip-service'
 import { selfServiceCards } from '@/utils/constants'
 import ToggleSwitch from '../ui/ToggleSwitch'
 import Button from '../ui/Button'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface IUpgradePlanProps {
   handleOpenUpdatePlanPage: (selectedPlan: Plan) => void
@@ -127,8 +127,8 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
       setIsLoading(true)
       setLoadingPlan(card.title)
 
-      const currentUser = await getCurrentUser()
-      if (!currentUser?.success || !currentUser?.data?.userId) {
+      const currentUser = getUserData();
+      if (!currentUser?.userId) {
         throw new Error('Failed to get user details')
       }
 
@@ -138,7 +138,7 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
       if (card.title === 'Business Trial') {
         const response = await subscribeToPlan(
           'promo',
-          currentUser.data.userId,
+          currentUser.userId,
           agencyId,
           isComingFromGrapes ? true : false
         )
@@ -152,7 +152,7 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
 
         const response = await subscribeToPlan(
           planName,
-          currentUser.data.userId,
+          currentUser.userId,
           agencyId,
           isComingFromGrapes ? true : false
         )
@@ -368,7 +368,7 @@ const UpgradePlan = ({ handleOpenUpdatePlanPage }: IUpgradePlanProps) => {
                     ? 'Loading...'
                     : isBusinessTrialActive || isBusinessTrialEnded
                       ? 'Already Subscribed'
-                      : 'Subscribe Now'}
+                      : 'Subscribe Now '}
                 </button>
 
                 <h3 className='mb-4 text-2xl font-bold'>Features</h3>

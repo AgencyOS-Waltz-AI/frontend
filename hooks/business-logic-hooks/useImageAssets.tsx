@@ -1,6 +1,5 @@
 'use client'
 import { useState, useCallback, useEffect } from 'react'
-// import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { ListObjectsResponse } from '@/lib/services'
 import clientApi from '@/utils/clientAxios'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'

@@ -7,7 +7,7 @@ import {
   ImpactOnUserEngagementCumulativeData,
   DropOffAnalysisResponse
 } from '@/context/analytics-context/types'
-import api from './matomo-axios'
+// import api from './matomo-axios'
 // import { setStripeCustomerId } from './queries'
 import { IContactUsFormData } from '@/hooks/forms/useContactUsForm'
 import apiClient from './axiosInstance'
@@ -575,7 +575,7 @@ export const getAgencyUserTags = async (
   agencyUserId: string
 ): Promise<TagsResponse | null> => {
   try {
-    const response = await api.get<TagsResponse>(
+    const response = await apiClient.get<TagsResponse>(
       `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/email-campaign-tags/agency-user/${agencyUserId}`
     )
     return response.data
@@ -589,7 +589,7 @@ export const getMatomoSite = async (
   idSite: number = 40
 ): Promise<ResponseGetMatomoSite | null> => {
   try {
-    const response = await api.get<ResponseGetMatomoSite>(
+    const response = await apiClient.get<ResponseGetMatomoSite>(
       `/matomo/get-site/${idSite}`
     )
     return response.data
@@ -604,7 +604,7 @@ export const sendContactUsData = async (
   data: IContactUsFormData
 ): Promise<ResponseSendContactUsData | null> => {
   try {
-    const response = await api.post<ResponseSendContactUsData>(
+    const response = await apiClient.post<ResponseSendContactUsData>(
       `/settings/contact-us-form`,
       {
         user_id: userId,
@@ -633,7 +633,7 @@ export const updateMotomoSite = async (
   urls: string
 ): Promise<ApiResponse> => {
   try {
-    const response = await api.put<ApiResponse>(
+    const response = await apiClient.put<ApiResponse>(
       `/matomo/update-site/${site_id}`,
       {
         site_name,
@@ -662,7 +662,7 @@ export const getRegionalMapTopFiveCountries = async ({
       ...(traffic_source && { traffic_source }),
       ...(user_segment && { user_segment })
     }
-    const response = await api.post<CountryRegionalMapData[]>(
+    const response = await apiClient.post<CountryRegionalMapData[]>(
       'regional-map/top-five-countries',
       payload
     )
@@ -684,7 +684,7 @@ export const getRegionalMapCountriesIframe = async (
     //   period,
     //   date
     // })
-    const response = await api.post<ResponseGetCountriesIframe>(
+    const response = await apiClient.post<ResponseGetCountriesIframe>(
       'regional-map/countries-iframe',
       {
         site_id,
@@ -706,7 +706,7 @@ export const getHeatMap = async (
 ): Promise<ResponseGetHeatMap | null> => {
   try {
     // console.log('Fetching heatmap with:', { idSite, idSiteHsr })
-    const response = await api.post<ResponseGetHeatMap>('heatmap/get-heatmap', {
+    const response = await apiClient.post<ResponseGetHeatMap>('heatmap/get-heatmap', {
       site_id: idSite,
       id_site_hsr: idSiteHsr
     })
@@ -726,7 +726,7 @@ export const createHeatMap = async (
   pageId: string
 ): Promise<ResponseCreateHeatMap | null> => {
   try {
-    const response = await api.post<ResponseCreateHeatMap>(
+    const response = await apiClient.post<ResponseCreateHeatMap>(
       'heatmap/create-heatmap',
       {
         site_id: idSite,
@@ -760,7 +760,7 @@ export const getClickStreamVisitDetails = async ({
     //   type
     // }
     // console.log('getClickStreamVisitDetails payload:', payload)
-    const response = await api.post<ResponseClickStreams>(
+    const response = await apiClient.post<ResponseClickStreams>(
       '/clickstream/visit-details',
       {
         site_id,
@@ -788,7 +788,7 @@ export const getPageSpeedPerformance = async ({
   locations = []
 }: PageSpeedPerformancepayload): Promise<ResponseSpeedPerformance | null> => {
   try {
-    const response = await api.post<ResponseSpeedPerformance>(
+    const response = await apiClient.post<ResponseSpeedPerformance>(
       '/speed-performance/page-performance',
       {
         site_id,
@@ -840,7 +840,7 @@ export const getPageImpactOnUserEngagement = async ({
   user_segment = ''
 }: PageImpactOnUserEngagementPayload): Promise<ImpactOnUserEngagementResponse | null> => {
   try {
-    const response = await api.post<ImpactOnUserEngagementResponse>(
+    const response = await apiClient.post<ImpactOnUserEngagementResponse>(
       '/speed-performance/user-engagement-impact',
       {
         site_id,
@@ -881,7 +881,7 @@ export const getPageUserEngagementImpact = async ({
       ...(user_segment && { user_segment }),
       ...(traffic_source && { traffic_source })
     }
-    const response = await api.post<ResponseUserBehaviourAnalysis[]>(
+    const response = await apiClient.post<ResponseUserBehaviourAnalysis[]>(
       '/user-behaviours-analysis/users-per-time',
       payload
     )
@@ -913,7 +913,7 @@ export const getUserBehaviourAnalysis = async ({
       ...(user_segment && { user_segment }),
       ...(traffic_source && { traffic_source })
     }
-    const response = await api.post<ResponseUserBehaviourAnalysis[]>(
+    const response = await apiClient.post<ResponseUserBehaviourAnalysis[]>(
       '/user-behaviours-analysis/users-per-time',
       payload
     )
@@ -943,7 +943,7 @@ export const getDropOffAnalysis = async ({
       ...(user_segment && { user_segment }),
       ...(kpi && { kpi })
     }
-    const response = await api.post<ResponseDropDownAnalysis[]>(
+    const response = await apiClient.post<ResponseDropDownAnalysis[]>(
       '/drop-off-analysis/drop-off-percentage',
       payload
     )
@@ -1040,7 +1040,7 @@ export const getPredictiveModeling = async ({
     //   site_id,
     //   filters
     // })
-    const response = await api.post<PredictiveModelingResponse>(
+    const response = await apiClient.post<PredictiveModelingResponse>(
       `/matomo/dropoff-ai/predict/nb_visits/${site_id}`,
       filters
       // {
@@ -1090,7 +1090,7 @@ export const getUserBehaviourScrollDepth = async ({
       ...(traffic_source && { traffic_source })
     }
     // console.log('payload', payload)
-    const response = await api.post<ResponseUserBehaviourScrollDepth>(
+    const response = await apiClient.post<ResponseUserBehaviourScrollDepth>(
       '/user-behaviours-analysis/scroll-depth',
       payload
     )
@@ -1122,7 +1122,7 @@ export const getUserBehaviourHoverEngagement = async ({
       ...(traffic_source && { traffic_source })
     }
 
-    const response = await api.post<ResponseUserBehaviourHoverEngagement>(
+    const response = await apiClient.post<ResponseUserBehaviourHoverEngagement>(
       '/user-behaviours-analysis/hover-engagement-data',
       payload
     )
@@ -1157,7 +1157,7 @@ export const getUserBehaviourHeatmap = async ({
       ...(traffic_source && { traffic_source })
     }
 
-    const response = await api.post<ResponseUserBehaviourHeatmap>(
+    const response = await apiClient.post<ResponseUserBehaviourHeatmap>(
       '/user-behaviours-analysis/most-clicked-elements',
       payload
     )
@@ -1187,7 +1187,7 @@ export const getUserBehaviourTimeOnPage = async ({
       ...(traffic_source && { traffic_source })
     }
 
-    const response = await api.post<ResponseUserBehaviourTimeOnPage>(
+    const response = await apiClient.post<ResponseUserBehaviourTimeOnPage>(
       '/user-behaviours-analysis/users-per-time',
       payload
     )
@@ -1209,7 +1209,7 @@ export const getDropOffAnalysisByTrafficType = async ({
       period,
       device_type
     }
-    const response = await api.post<ResponseDropOffByTrafficType>(
+    const response = await apiClient.post<ResponseDropOffByTrafficType>(
       '/drop-off-analysis/drop-off-by-traffic-type',
       payload
     )
@@ -1226,7 +1226,7 @@ export const getDropOffAnalysisByVisitorType = async ({
   device_type = 'desktop'
 }: DropOffAnalysisByVisitorTypePayload): Promise<ResponseDropOffByVisitorType | null> => {
   try {
-    const response = await api.post<ResponseDropOffByVisitorType>(
+    const response = await apiClient.post<ResponseDropOffByVisitorType>(
       '/drop-off-analysis/drop-off-by-visitor-type',
       {
         site_id,
@@ -1256,7 +1256,7 @@ export const getDropOffOverTime = async ({
       ...(traffic_source && { traffic_source }),
       ...(kpi && { kpi })
     }
-    const response = await api.post<DropOffAnalysisResponse>(
+    const response = await apiClient.post<DropOffAnalysisResponse>(
       '/drop-off-analysis/drop-off-over-time',
       payload
     )
@@ -1306,7 +1306,7 @@ export const getDropOffPercentage = async ({
       ...(kpi && { kpi })
     }
     // console.log('payload in drop off percent', payload)
-    const response = await api.post<DropOffPercentageStep[]>(
+    const response = await apiClient.post<DropOffPercentageStep[]>(
       'drop-off-analysis/drop-off-percentage',
       payload
     )
@@ -1319,7 +1319,7 @@ export const getDropOffPercentage = async ({
 
 export const SaveFormData = async (payload: saveFormPayload) => {
   try {
-    await api.post('form/submit', {
+    await apiClient.post('form/submit', {
       ...payload
     })
   } catch (error) {
@@ -1329,7 +1329,7 @@ export const SaveFormData = async (payload: saveFormPayload) => {
 
 export const getAllCountries = async (): Promise<Countries[] | null> => {
   try {
-    const response = await api.get<Countries[]>(`/filter/countries`)
+    const response = await apiClient.get<Countries[]>(`/filter/countries`)
     return response.data
   } catch (error) {
     console.log(error)
@@ -1339,7 +1339,7 @@ export const getAllCountries = async (): Promise<Countries[] | null> => {
 
 export const getAllStates = async (): Promise<States[] | null> => {
   try {
-    const response = await api.get<States[]>(`/filter/states`)
+    const response = await apiClient.get<States[]>(`/filter/states`)
     return response.data
   } catch (error) {
     console.log(error)
@@ -1349,7 +1349,7 @@ export const getAllStates = async (): Promise<States[] | null> => {
 
 export const getAllCities = async (): Promise<Cities[] | null> => {
   try {
-    const response = await api.get<Cities[]>(`/filter/cities`)
+    const response = await apiClient.get<Cities[]>(`/filter/cities`)
     return response.data
   } catch (error) {
     console.log(error)
@@ -1359,7 +1359,7 @@ export const getAllCities = async (): Promise<Cities[] | null> => {
 
 export const createAgencyFolder = async (agency_id: string): Promise<void> => {
   try {
-    await api.post('/image-generation/create-agency-folder', {
+    await apiClient.post('/image-generation/create-agency-folder', {
       agency_id
     })
   } catch (error) {
@@ -1374,7 +1374,7 @@ export const createFolderInS3 = async (
 ): Promise<void> => {
   // console.log('agency_id createFolderInS3', agency_id)
   try {
-    await api.post('/image-generation/create-folder-in-s3', {
+    await apiClient.post('/image-generation/create-folder-in-s3', {
       agency_id,
       folder_name
     })
@@ -1388,7 +1388,7 @@ export const createFolderInS3 = async (
 
 export const getUserUsage = async () => {
   try {
-    const response = await api.get('/api/my-usage')
+    const response = await apiClient.get('/api/my-usage')
     return response.data
   } catch (error) {
     console.error('Error fetching user usage:', error)
@@ -1417,7 +1417,7 @@ export const provisionDomain = async (
   payload: ProvisionDomainPayload
 ): Promise<ProvisionDomainResponse | null> => {
   try {
-    const response = await api.post<ProvisionDomainResponse>(
+    const response = await apiClient.post<ProvisionDomainResponse>(
       `/provisioning/domains`,
       payload,
       {
@@ -1430,6 +1430,20 @@ export const provisionDomain = async (
     return response.data
   } catch (error) {
     console.error('Error provisioning domain:', error)
+    return null
+  }
+}
+
+export const getAuthenticatedDomainsByAgencyId = async (
+  agencyId: string
+): Promise<ProvisionDomainResponse | null> => {
+  try {
+    const response = await apiClient.get<ProvisionDomainResponse>(
+      `/authenticated-domains/get-by-agency-id/${agencyId}`,
+    )
+    return response.data
+  } catch (error) {
+    console.error('Error while fetching authenticated domains', error)
     return null
   }
 }

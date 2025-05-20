@@ -38,7 +38,7 @@ import FormPlugin from './_components/FormsPlugin'
 import { templates } from './templates'
 import { landingPageService } from '@/lib/ai-generation-axios'
 import { createHeatMap, updateMotomoSite } from '@/lib/services'
-import { AddIdHsrToPage, /*getAgencyUserForm */} from '@/lib/queries'
+import { updatePage } from '@/lib/pages-service'
 import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
 import { useRouter } from 'next/navigation'
 import Loading from '@/components/ui/loading'
@@ -69,12 +69,11 @@ import AIEditPlugin from '@/lib/ai-edit-plugin'
 import { applyAllTooltips, createTooltip } from './utils/tooltips'
 import { formatTimeAgo } from '@/utils/formDataConverter'
 import { createClient } from '@/utils/supabase/client'
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import StyleBgPlugin from './_components/StyleBgPlugin'
 import HeadingPlugin from './_components/HeaderPlugin'
 import PricingTextPlugin from './_components/PricingTextPlugin'
 import ListItemPlugin from './_components/ListItemPlugin'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
+import { getAgencyUser, getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { uploadImageToBucket } from '@/lib/templatesImageUpload'
 
 declare global {
@@ -322,8 +321,8 @@ export default function GrapesEditor({
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const userResponse = await getCurrentUser()
-        const agencyId = userResponse.data?.Agency?.id
+        const userResponse = getUserData()
+        const agencyId = userResponse?.agencyId
         agencyIdRef.current = agencyId || null
 
         if (agencyIdRef.current && editorRef.current) {
@@ -4428,11 +4427,12 @@ export default function GrapesEditor({
                                           //   'createHeatMapResponse',
                                           //   createHeatMapResponse
                                           // )
-                                          return AddIdHsrToPage(
+                                          return updatePage(
                                             currentPageRef.current?.pageId ||
                                               '',
-                                            createHeatMapResponse?.idSiteHsr ||
+                                          { siteHsrId: createHeatMapResponse?.idSiteHsr ||
                                               -1
+                                          }
                                           )
                                         })
                                         .then(addIdHsrResponse => {

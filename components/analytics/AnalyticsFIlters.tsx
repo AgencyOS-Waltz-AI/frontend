@@ -11,9 +11,9 @@ import { analyticsPeriodFilterStates } from '@/utils/constants'
 import { analyticsType} from '@/context/analytics-context/types'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { Loader } from 'lucide-react'
-import { getAllLandings } from '@/lib/queries';
 import debounce from 'lodash/debounce'
 import { getAgencyUserData, getUserData } from '@/app/(main)/agency/(auth)/helper'
+import { getAllLandingPages } from '@/lib/landing-service'
 
 
 const AnalyticsFilters = ({
@@ -45,8 +45,7 @@ const AnalyticsFilters = ({
     if(!landingPages?.pages?.length){
 
       const userData = getUserData();
-      const { landings, totalCount } = await getAllLandings(
-      userData?.email || '',
+      const { landings, totalCount } = await getAllLandingPages(
       true,
       1,
       5
@@ -71,7 +70,8 @@ const AnalyticsFilters = ({
       analyticsDispatch({
         type: 'SAVE_LANDINGS',
         payload: {
-          pages: landings.map(p => ({ ...p, subAccountId: p.subAccountId || '' })),
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          pages: landings.map((p:any) => ({ ...p, subAccountId: p.subAccountId || '' })),
           pageNumber: 2,
           totalLandings: totalCount
         }
@@ -90,8 +90,7 @@ const AnalyticsFilters = ({
     try {
       setIsloadMore(true)
       const userData = getUserData();
-      const { landings, totalCount } = await getAllLandings(
-        userData?.email || '',
+      const { landings, totalCount } = await getAllLandingPages(
         true,
         landingPages.pageNumber,
         5

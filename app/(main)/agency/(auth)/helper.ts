@@ -93,3 +93,18 @@ export const getAgencyUser = (): IgetAgencyUserResponse | null => {
     error: ''
   }
 }
+
+export const updateAvatar = (url: string) => {
+  const storedData = localStorage.getItem('user')
+  if (!storedData) return
+
+  try {
+    const parsedData = JSON.parse(storedData)
+    if (parsedData?.userInfo?.user) {
+      parsedData.userInfo.user.avatarUrl = url
+      localStorage.setItem('user', JSON.stringify(parsedData))
+    }
+  } catch (error) {
+    console.error('Failed to update avatar URL:', error)
+  }
+}

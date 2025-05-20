@@ -165,3 +165,18 @@ export const getLandingPageFromLocalStorage = (): ExtendedLandingPage | null => 
   const item = localStorage.getItem('landingPage');
   return item ? JSON.parse(item) as ExtendedLandingPage : null;
 };
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const handleApiError = (error: any, defaultMessage = 'Something went wrong') => {
+  console.log(error, 'error');
+
+  if (error.response) {
+    throw new Error(
+      error.response.data?.detail?.replace(/401:|500:|404:/g, '') || defaultMessage
+    );
+  } else if (error.request) {
+    throw new Error('No response from server');
+  } else {
+    throw new Error(error.message || defaultMessage);
+  }
+};

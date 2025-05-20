@@ -10,14 +10,6 @@ import {
 } from '@/lib/strip-service'
 import { useSettings } from './SettingsContext'
 import { Plan, userPlanDataInitialState } from './types'
-import {
-  getSubscriptionPlans,
-  // getUserPersonalInfo,
-  linkUserProvider,
-  unlinkUserProvider,
-  updateCompanyProfileInfo,
-  updateUserPersonalInfo
-} from '@/lib/queries'
 import { User } from '@prisma/client'
 import { StripeElements, Stripe } from '@stripe/stripe-js'
 import { CardNumberElement } from '@stripe/react-stripe-js'
@@ -25,8 +17,12 @@ import { FieldValues } from 'react-hook-form'
 import { LoginProviders } from '@/types/projectTypes'
 import { UserIdentity } from '@supabase/supabase-js'
 import { uploadAvatar } from '@/lib/avatarUpload'
-import { getUserProviderIdentities } from '@/app/(main)/agency/(auth)/helper'
-import { getUserUsage } from '@/lib/user-service'
+import { getUserProviderIdentities, updateAvatar } from '@/app/(main)/agency/(auth)/helper'
+import { getSubscriptionPlans } from '@/lib/strip-service'
+import { getUserUsage,updateUserInfo,
+  linkUserProvider,
+  unlinkUserProvider
+} from '@/lib/user-service'
 
 interface DisconnectResponse {
   success: boolean
@@ -189,7 +185,7 @@ export const useSettingsActions = () => {
 
     settingsDispatch({
       type: 'FETCH_PLANS_SUCCESS',
-      payload: plansResponse.map(plan => ({
+      payload: (plansResponse as any[]).map(plan => ({
         id: plan.id,
         name: plan.name,
         features: plan.features,
@@ -392,13 +388,14 @@ export const useSettingsActions = () => {
 
   const connectUserProvider = async (provider: LoginProviders) => {
     settingsDispatch({ type: 'TOGGLE_USER_PROVIDER_START', payload: provider })
-
-    const result = await linkUserProvider(provider)
-
-    if (result.error || !result.data?.url) {
+    const payload={provider:provider}
+    
+    
+    const result = await linkUserProvider(payload)
+    if (result && (result.data.error || !result.data?.url)) {
       settingsDispatch({
         type: 'TOGGLE_USER_PROVIDER_ERROR',
-        error: `Connect error for ${provider}: ${result.error}`
+        error: `Connect error for ${provider}: ${result.data.error}`
       })
     }
     return result
@@ -453,11 +450,17 @@ export const useSettingsActions = () => {
   ): Promise<UpdateCompanyProfileResponse> => {
     settingsDispatch({ type: 'UPDATE_COMPANY_PROFILE_START' })
 
-    const response = await updateCompanyProfileInfo(
-      data.companyName,
-      data.industry,
-      data.employees
-    )
+    // const response = await updateCompanyProfileInfo(
+    //   data.companyName,
+    //   data.industry,
+    //   data.employees
+    // )
+    const response = await updateUserInfo({
+      companyName: data.companyName,
+      industry: data.industry,
+      numOfEmployees: data.employees, 
+    });
+    
 
     if (response.success) {
       settingsDispatch({
@@ -493,11 +496,17 @@ export const useSettingsActions = () => {
       }
     }
 
-    const response = await updateUserPersonalInfo(
-      data.firstName,
-      data.lastName,
-      avatarUrl
-    )
+    // const response = await updateUserPersonalInfo(
+    //   data.firstName,
+    //   data.lastName,
+    //   avatarUrl
+    // )
+    const response = await updateUserInfo({
+      firstName: data.firstName,
+      lastName: data.lastName,
+      avatarUrl: avatarUrl,
+    });
+    
 
     if (response.success) {
       settingsDispatch({
@@ -508,6 +517,10 @@ export const useSettingsActions = () => {
           avatarUrl
         }
       })
+      if(response.data.avatarUrl)
+      {
+        updateAvatar(response.data.avatarUrl);
+      }
       return { success: true, avatarUrl }
     } else {
       settingsDispatch({ type: 'UPDATE_NAMES_ERROR', error: response.error })

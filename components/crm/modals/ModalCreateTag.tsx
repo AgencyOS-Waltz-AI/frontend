@@ -6,7 +6,6 @@ import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
 import FormSelect from '@/components/ui/Forms/FormSelect'
 import { createTagWithLeads, getLeadsByAgencyUser } from '@/lib/crm-services'
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { Loader } from 'lucide-react'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 

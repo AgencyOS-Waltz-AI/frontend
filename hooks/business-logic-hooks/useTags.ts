@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
 import { getPaginatedTags } from '@/lib/crm-services'
-// import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 export interface ITag {

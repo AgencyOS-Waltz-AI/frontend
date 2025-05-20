@@ -1,10 +1,6 @@
 import type { Editor } from 'grapesjs'
-import {
-  updateStripeKeys,
-  getStripeKeys,
-  fetchStripeProduct
-} from '@/lib/queries'
-import { createClient } from '@/utils/supabase/client'
+import { getStripeKeys,updateStripeKeys,fetchStripeProduct } from '@/lib/strip-service'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface StripeKeys {
   test_publish_key?: string
@@ -240,12 +236,8 @@ export class StripeTraits {
             const component = this.model.target
             if (!component) return
 
-            const supabase = createClient()
-            const { data, error } = await supabase.auth.getUser()
-
-            if (error || !data || !data.user || !data.user.email) return
-
-            const result = await getStripeKeys(data.user.email)
+  
+            const result = await getStripeKeys()
             // console.log('result', result)
             if (result.success && result.data) {
               const keys = result.data as StripeKeys
@@ -312,19 +304,14 @@ export class StripeTraits {
               .getTrait('live_private_key')
               ?.getValue()
 
-            const supabase = createClient()
-            const { data, error } = await supabase.auth.getUser()
-
-            if (error || !data || !data.user || !data.user.email) {
+          
+            const currentUser=getUserData();
+            if(!currentUser||!currentUser.email)
+            {
               throw new Error('User not authenticated')
             }
 
-            const result = await updateStripeKeys(data.user.email, {
-              test_publish_key: testPublishKey || '',
-              test_private_key: testSecretKey || '',
-              live_publish_key: livePublishKey || '',
-              live_private_key: livePrivateKey || ''
-            })
+            const result = await updateStripeKeys();
 
             if (result.success) {
               alert('Stripe keys saved successfully!')
@@ -587,10 +574,9 @@ export class StripeTraits {
               return
             }
 
-            const supabase = createClient()
-            const { data, error } = await supabase.auth.getUser()
-
-            if (error || !data || !data.user || !data.user.email) {
+         
+            const currentUser = getUserData()
+            if (!currentUser || !currentUser.email) {
               throw new Error('User not authenticated')
             }
 
@@ -599,11 +585,9 @@ export class StripeTraits {
             // console.log("IS LIVE MODE",isLiveMode)
 
             // Update the user's stripe_mode before fetching the product
-            await updateStripeKeys(data.user.email, {
-              stripe_mode: isLiveMode ? 'LIVE' : 'TEST'
-            })
+            await updateStripeKeys();
 
-            const result = await fetchStripeProduct(data.user.email, productId)
+            const result = await fetchStripeProduct(productId)
 
             // console.log('result', result)
 

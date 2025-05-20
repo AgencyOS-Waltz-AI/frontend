@@ -6,7 +6,6 @@ import Button from '@/components/ui/Button'
 import { Loader } from 'lucide-react'
 import { deleteDomain } from '@/lib/crm-services'
 import { useToast } from '@/hooks/use-toast'
-// import { getAgencyUserForm } from '@/lib/queries'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface ModalDeleteDomainProps {
@@ -45,7 +44,7 @@ export default function ModalDeleteDomain({
       console.error('Error deleting domain:', error)
       toast({
         title: 'Error',
-        description: 'Something went wrong while deleting the domain',
+        description: 'Something went wrong while deleting the domain',       
         variant: 'destructive'
       })
     } finally {

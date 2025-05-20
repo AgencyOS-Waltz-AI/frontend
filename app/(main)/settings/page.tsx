@@ -8,11 +8,11 @@ import { Elements } from '@stripe/react-stripe-js'
 import { useToast } from '@/hooks/use-toast'
 import { useEffect, useState } from 'react'
 import AlertBanner from '@/components/shared/AlertBanner'
-import { getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
 // import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import { useSettingsWebSocket } from '@/hooks/useSettingsWebSocket'
 // import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import { getAgencyUserData } from '../agency/(auth)/helper'
+import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
 
 export default function Settings() {
   const {
@@ -57,7 +57,9 @@ export default function Settings() {
         const response = await getAuthenticatedDomainsByAgencyId(
           agencyUser?.agencyId
         )
-        setHasDomain(response.success && !!response.data)
+        if(response){
+          setHasDomain(response.success && !!response.data)
+        }
       }
     }
     checkDomain()

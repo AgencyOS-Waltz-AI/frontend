@@ -1,6 +1,6 @@
 import { createClient } from '@/utils/supabase/client'
 import axios, { AxiosInstance } from 'axios'
-import { getPageContentAfterAIGeneration } from './queries'
+// import { getPageContentAfterAIGeneration } from './queries'
 import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
 
 // Create API instances for different services
@@ -183,20 +183,20 @@ const landingPageService = {
 
     // Only fetch from Supabase if the API call was successful (status 200)
     if (status === 200) {
-      try {
-        const updatedContent = await getPageContentAfterAIGeneration(
-          params.page_id,
-          params.landing_page_id
-        )
+      // try {
+        // const updatedContent = await getPageContentAfterAIGeneration(
+        //   params.page_id,
+        //   params.landing_page_id
+        // )
 
         return {
           ...data,
-          ...updatedContent // This will include contentJson, aiContentJson, and aiEnhanced
+          // ...updatedContent // This will include contentJson, aiContentJson, and aiEnhanced
         }
-      } catch (error) {
-        console.error('Error fetching updated content from Supabase:', error)
-        throw error
-      }
+      // } catch (error) {
+      //   console.error('Error fetching updated content from Supabase:', error)
+      //   throw error
+      // }
     }
 
     throw new Error('Failed to generate AI content')

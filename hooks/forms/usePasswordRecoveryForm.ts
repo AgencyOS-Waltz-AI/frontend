@@ -4,7 +4,10 @@ import { FieldValues, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useState } from 'react'
 import { passwordSchema } from './useSignupForm'
-import { sendResetPasswordEmail, updatePassword } from '@/app/(main)/agency/(auth)/actions'
+import { sendResetPasswordEmail, 
+  // updatePassword 
+  
+} from '@/app/(main)/agency/(auth)/actions'
 import { useRouter } from 'next/navigation'
 
 export const passwordRecoveryEmailFormSchema = z.object({
@@ -131,61 +134,61 @@ export const usePasswordRecoveryForm = () => {
     //   return;
     // }
 
-    const accessToken = getQueryParam("access_token")
-    const refreshToken = getQueryParam("refresh_token")
-    const errorAccessDenied = getQueryParam("error");
+    // const accessToken = getQueryParam("access_token")
+    // const refreshToken = getQueryParam("refresh_token")
+    // const errorAccessDenied = getQueryParam("error");
 
 
-    if (errorAccessDenied === "access_denied") {
-      setError('newPassword', { 
-        type: 'manual',
-        message: 'Access denied. Please request a new password reset link.' 
-      })
-      setIsLoading(false)
-      return
-    }
+    // if (errorAccessDenied === "access_denied") {
+    //   setError('newPassword', { 
+    //     type: 'manual',
+    //     message: 'Access denied. Please request a new password reset link.' 
+    //   })
+    //   setIsLoading(false)
+    //   return
+    // }
     
-    if (!accessToken || !refreshToken) {
-      setError('newPassword', { 
-        type: 'manual',
-        message: 'Invalid reset link' 
-      });
-      setIsLoading(false);
-      return;
-    }
+    // if (!accessToken || !refreshToken) {
+    //   setError('newPassword', { 
+    //     type: 'manual',
+    //     message: 'Invalid reset link' 
+    //   });
+    //   setIsLoading(false);
+    //   return;
+    // }
 
-    try {
-      const response = await updatePassword({
-        password: inputData.newPassword,
-        accessToken,
-        refreshToken
-      })
+    // try {
+    //   const response = await updatePassword({
+    //     password: inputData.newPassword,
+    //     accessToken,
+    //     refreshToken
+    //   })
 
-      if (!response.success) {
-        setError('newPassword', { 
-          type: 'manual',
-          message: response.message 
-        })
-        setIsLoading(false)
-        return
-      }
+    //   if (!response.success) {
+    //     setError('newPassword', { 
+    //       type: 'manual',
+    //       message: response.message 
+    //     })
+    //     setIsLoading(false)
+    //     return
+    //   }
 
-      setSuccessMessage('Password updated successfully! Redirecting...')
+    //   setSuccessMessage('Password updated successfully! Redirecting...')
 
-      // Handle success (e.g., redirect to login)
-      // router.push('/agency/signin')
-      setTimeout(() => {
-        router.push('/agency/signIn')
-      }, 2000) // Redirect after 2 seconds
-    } catch (error) {
-      // console.log("error", error)
-      setError('newPassword', { 
-        type: 'manual',
-        message: 'Something went wrong'
-      })
-    }
+    //   // Handle success (e.g., redirect to login)
+    //   // router.push('/agency/signin')
+    //   setTimeout(() => {
+    //     router.push('/agency/signin')
+    //   }, 2000) // Redirect after 2 seconds
+    // } catch (error) {
+    //   // console.log("error", error)
+    //   setError('newPassword', { 
+    //     type: 'manual',
+    //     message: 'Something went wrong'
+    //   })
+    // }
 
-    setIsLoading(false)
+    // setIsLoading(false)
   
   }
 

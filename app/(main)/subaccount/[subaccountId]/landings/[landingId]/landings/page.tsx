@@ -12,9 +12,9 @@ import { useSettings } from '@/context/settings-context/SettingsContext'
 import { useSettingsActions } from '@/context/settings-context/actions'
 import { SettingsProvider } from '@/context/settings-context/SettingsContext'
 import AlertBanner from '@/components/shared/AlertBanner'
-import { getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
 import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
+import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
 
 export default function LandingsOverview() {
   return (
@@ -49,7 +49,9 @@ function LandingsContent() {
         const response = await getAuthenticatedDomainsByAgencyId(
           agencyUser?.agencyId
         )
-        setHasDomain(response.success && !!response.data)
+        if(response){
+          setHasDomain(response.success && !!response.data)
+        }
       }
     }
     checkDomain()

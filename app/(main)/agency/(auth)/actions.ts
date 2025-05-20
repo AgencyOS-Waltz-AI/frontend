@@ -16,7 +16,6 @@ import { createAgencyFolder, createStripeCustomer } from '@/lib/services'
 import { RoleName } from '@prisma/client'
 import { encryptEmail } from '@/utils/encryption'
 import { v4 as uuidv4 } from 'uuid'
-import { provisionDomain } from '@/lib/crm-services'
 import { signOut as supabaseSignOut } from '@/lib/auth-service'
 
 interface PasswordUpdateBody {
@@ -816,81 +815,81 @@ export async function checkInvitation(email: string) {
   }
 }
 
-export async function getCurrentUser() {
-  try {
-    const supabase = createClient()
+// export async function getCurrentUser() {
+//   try {
+//     const supabase = createClient()
 
-    // Get current session user
-    const {
-      data: { user: authUser },
-      error: authError
-    } = await supabase.auth.getUser()
+//     // Get current session user
+//     const {
+//       data: { user: authUser },
+//       error: authError
+//     } = await supabase.auth.getUser()
 
-    if (authError || !authUser) {
-      return {
-        success: false,
-        error: authError?.message || 'Not authenticated'
-      }
-    }
+//     if (authError || !authUser) {
+//       return {
+//         success: false,
+//         error: authError?.message || 'Not authenticated'
+//       }
+//     }
 
-    const user = await prisma.user.findUnique({
-      where: {
-        email: authUser.email
-      },
-      include: {
-        AgencyUser: {
-          select: {
-            id: true,
-            userId: true,
-            agencyId: true
-          }
-        },
-        Agency: {
-          select: {
-            id: true,
-            name: true,
-            AgencyUser: {
-              select: {
-                id: true,
-                agencyId: true,
-                userId: true,
-                roleName: true
-              }
-            }
-          }
-        }
-      }
-    })
+//     const user = await prisma.user.findUnique({
+//       where: {
+//         email: authUser.email
+//       },
+//       include: {
+//         AgencyUser: {
+//           select: {
+//             id: true,
+//             userId: true,
+//             agencyId: true
+//           }
+//         },
+//         Agency: {
+//           select: {
+//             id: true,
+//             name: true,
+//             AgencyUser: {
+//               select: {
+//                 id: true,
+//                 agencyId: true,
+//                 userId: true,
+//                 roleName: true
+//               }
+//             }
+//           }
+//         }
+//       }
+//     })
 
-    if (!user) {
-      return {
-        success: false,
-        error: 'User not found in database'
-      }
-    }
+//     if (!user) {
+//       return {
+//         success: false,
+//         error: 'User not found in database'
+//       }
+//     }
 
-    const data = {
-      ...user,
-      authUser // Include Supabase auth data if needed
-    }
+//     const data = {
+//       ...user,
+//       authUser // Include Supabase auth data if needed
+//     }
 
-    // console.log('current user data', data)
+//     // console.log('current user data', data)
 
-    return {
-      success: true,
-      data: {
-        ...user,
-        authUser // Include Supabase auth data if needed
-      }
-    }
-  } catch (error) {
-    console.error('Error getting current user:', error)
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Failed to get user data'
-    }
-  }
-}
+//     return {
+//       success: true,
+//       data: {
+//         ...user,
+//         authUser // Include Supabase auth data if needed
+//       }
+//     }
+//   } catch (error) {
+//     console.error('Error getting current user:', error)
+//     return {
+//       success: false,
+//       error: error instanceof Error ? error.message : 'Failed to get user data'
+//     }
+//   }
+// }
 export async function getUserByAgencyId(agencyId: string) {
   try {
     const user = await prisma.user.findFirst({

@@ -3,7 +3,7 @@ import Button from '@/components/ui/Button'
 import FormInput from '@/components/ui/Forms/FormInput'
 import { useChangePasswordForm } from '@/hooks/forms/useChangePasswordForm'
 import { useToast } from '@/hooks/use-toast'
-import { updatePassword } from '@/lib/queries'
+import { updatePassword } from '@/lib/auth-service'
 import { Eye, SquareCheck } from 'lucide-react'
 import { useState } from 'react'
 
@@ -52,25 +52,32 @@ const ModalChangePassword = ({ onClose }: IModalChangePassword) => {
   const { toast } = useToast()
   const [isLoading, setIsLoading] = useState(false)
 
-  const handleSubmit = onSubmit(async data => {
-    setIsLoading(true)
-    const response = await updatePassword(data.oldPassword, data.newPassword2)
-    if (response.success) {
+  const handleSubmit = onSubmit(async (data) => {
+    setIsLoading(true);
+    try {
+      const response = await updatePassword(data.oldPassword, data.newPassword2);
+  
       toast({
         variant: 'default',
         description: 'Password has been changed successfully',
-        duration: 5000
-      })
-      onClose()
-    } else {
+        duration: 5000,
+      });
+      onClose();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      setIsLoading(false);
+      // onClose();
+
       toast({
         variant: 'destructive',
-        description: response?.error || 'Something went wrong',
-        duration: 5000
-      })
+        description: error.message || 'Something went wrong',
+        duration: 5000,
+      });
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false)
-  })
+  });
+  
 
   const allChecksPass =
     Object.values(passwordChecks.newPassword1).every(Boolean) &&

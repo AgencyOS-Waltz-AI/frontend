@@ -1,4 +1,5 @@
-import api from "./matomo-axios"
+// import api from "./matomo-axios"
+import apiClient from "./axiosInstance"
 
 interface ResponseCreateMatomoSite {
     idSite: number
@@ -9,7 +10,7 @@ export const motomoCreateSite = async (
   timezone: string = 'UTC'
 ): Promise<ResponseCreateMatomoSite> => {
   try {
-    const response = await api.post<ResponseCreateMatomoSite>(
+    const response = await apiClient.post<ResponseCreateMatomoSite>(
       '/matomo/create-site',
       {
         site_name,

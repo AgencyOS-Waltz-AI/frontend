@@ -8,12 +8,9 @@ import SendGridAuthentification from './SendGridAuthentification'
 import SubdomainAssignment from './SubdomainAssignment'
 import { getEmailCredits } from '@/lib/crm-services'
 import { EmailCredits } from '@/lib/email-services'
-import {
-  // getAgencyUserForm,
-  getAuthenticatedDomainsByAgencyId
-} from '@/lib/queries'
 import CustomEmailInput from './CustomEmailInput'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
+import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
 
 interface EmailConfigurationProps {
   handleUpgradeClick: () => void
@@ -55,7 +52,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
         agencyUser?.agencyId || ''
       )
 
-      if (response.success) {
+      if (response?.success) {
         setStatus(response?.data?.status || '')
         setSubDomain(response?.data?.subdomain || '')
       }

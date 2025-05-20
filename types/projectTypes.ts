@@ -1,5 +1,4 @@
 import { Prisma } from '@prisma/client'
-import { getMedia } from '@/lib/queries'
 import React from 'react'
 import { FC } from 'react'
 
@@ -99,7 +98,7 @@ export type HeaderLevel = keyof typeof defaultHeadingFontSize
 
 export type UpsertLandingPage = Prisma.LandingPageCreateWithoutLandingInput
 
-export type GetMediaFiles = Prisma.PromiseReturnType<typeof getMedia>
+// export type GetMediaFiles = Prisma.PromiseReturnType<typeof getMedia>
 
 export type AssetSearchState = {
   search?: string
