@@ -88,7 +88,7 @@ export const duplicateLanding = async (
 export const getAllLandingPages = async (
   isRequiredPagination: boolean = false,
   page_number: number = 1,
-  page_size: number = 5,
+  pageSize: number = 5,
   searchTitle?: string
 ) => {
   try {
@@ -96,7 +96,7 @@ export const getAllLandingPages = async (
       params: {
         isRequiredPagination,
         page_number,
-        page_size,
+        pageSize,
         ...(searchTitle && { searchTitle }) 
       }
     })

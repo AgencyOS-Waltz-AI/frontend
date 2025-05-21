@@ -85,6 +85,35 @@ export const updatePassword = async (oldPassword: string, newPassword: string) =
   }
 }
 
+export const resetPasswordByAccessToken = async (newPassword: string, accessToken: string,refreshToken:string) => {
+  try {
+    const payload = {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      passowrd: newPassword
+    }
+
+    const response = await apiClient.post(`/auth/update-password-by-access-token`, payload)
+    return response.data
+  } catch (error) {
+    handleApiError(error, 'Error Updating Password');
+
+  }
+}
+
+export const sendResetPasswordEmail = async (email: string) => {
+  try {
+    const payload = {
+    email
+    }
+
+    const response = await apiClient.post(`/auth/reset-password`, payload)
+    return response.data
+  } catch (error) {
+    handleApiError(error, 'Error Sending Email');
+
+  }
+}
 
 export const updateEmail =async(newEmail:"string",password:"string")=>{
 const payload={
