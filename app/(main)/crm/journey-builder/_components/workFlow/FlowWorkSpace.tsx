@@ -1,14 +1,10 @@
 'use client'
 
 import React, { useRef, useEffect } from 'react'
-import ReactFlow, {
-  Background,
-  Controls,
-  BackgroundVariant
-} from 'reactflow'
+import ReactFlow, { Background, Controls, BackgroundVariant } from 'reactflow'
 import 'reactflow/dist/style.css'
 
-// Import custom components and hooks
+// Custom Components
 import {
   TriggerNode,
   RuleNode,
@@ -16,6 +12,7 @@ import {
   ExitNode,
   CustomEdge
 } from './CustomNodes'
+import EmptyCanvas from './EmptyCanvas'
 import { useFlowState } from '@/hooks/journey/useFlowState'
 import { useEdgeInteractions } from '@/hooks/journey/useEdgeInterations'
 import { useDragAndDrop } from '@/hooks/journey/useDragAndDrop'
@@ -35,7 +32,7 @@ const edgeTypes = {
 
 const FlowWorkspace = () => {
   const reactFlowWrapper = useRef<HTMLDivElement>(null)
-  
+
   // Use our custom hooks
   const {
     nodes,
@@ -52,12 +49,12 @@ const FlowWorkspace = () => {
     updateEdgeMidpoints,
     onConnect,
     resetEdgeStyles
-  } = useFlowState();
+  } = useFlowState()
 
-  const { onEdgeClick } = useEdgeInteractions({ 
-    setDropTargetEdge, 
-    setEdges 
-  });
+  const { onEdgeClick } = useEdgeInteractions({
+    setDropTargetEdge,
+    setEdges
+  })
 
   const { onDrop, onDragOver, onDragEnd } = useDragAndDrop({
     reactFlowInstance,
@@ -68,16 +65,16 @@ const FlowWorkspace = () => {
     dropTargetEdge,
     edgeMidpoints,
     resetEdgeStyles
-  });
+  })
 
   // Update edge midpoints when nodes or edges change
   useEffect(() => {
-    updateEdgeMidpoints();
-  }, [nodes, edges, updateEdgeMidpoints]);
+    updateEdgeMidpoints()
+  }, [nodes, edges, updateEdgeMidpoints])
 
   return (
-    <div 
-      className='relative h-full flex-1' 
+    <div
+      className='relative h-full flex-1'
       ref={reactFlowWrapper}
       onDragEnd={onDragEnd}
     >
@@ -91,17 +88,20 @@ const FlowWorkspace = () => {
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onInit={setReactFlowInstance}
-        onDrop={(event) => onDrop(event, reactFlowWrapper)}
+        onDrop={event => onDrop(event, reactFlowWrapper)}
         onDragOver={onDragOver}
         defaultViewport={{ x: 0, y: 0, zoom: 1 }}
         minZoom={0.2}
         maxZoom={4}
-        fitView
+        nodesDraggable={false}
         style={{ width: '100%', height: '100%' }}
       >
         <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
         <Controls />
       </ReactFlow>
+
+      {/* Render empty state outside ReactFlow but inside wrapper when no nodes exist */}
+      {nodes.length === 0 && <EmptyCanvas />}
     </div>
   )
 }
