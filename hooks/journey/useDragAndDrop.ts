@@ -30,6 +30,7 @@ export function useDragAndDrop({
   resetEdgeStyles
 }: DragAndDropProps) {
   const { toast } = useToast()
+  const VERTICAL_GAP = 300
 
   // Helper to handle drops on an edge
   const handleDropOnEdge = useCallback(
@@ -47,18 +48,47 @@ export function useDragAndDrop({
       const targetNode = nodes.find(n => n.id === edge.target)
 
       if (sourceNode && targetNode) {
-        // Position the new node between source and target, using stored midpoints
-        if (edgeMidpoints[edge.id]) {
-          newNode.position = {
-            x: edgeMidpoints[edge.id].x - 200, // Offset for node center
-            y: edgeMidpoints[edge.id].y - 60 // Offset for node center
-          }
-        } else {
-          // Fallback to simple midpoint calc
-          const middleX = (sourceNode.position.x + targetNode.position.x) / 2
-          const middleY = (sourceNode.position.y + targetNode.position.y) / 2
+        // Calculate the center x position (accounting for different widths)
+        const nodeWidth =
+          sourceNode.type === 'triggerNode'
+            ? 400
+            : sourceNode.type === 'exitNode'
+              ? 120
+              : 400
+        const newNodeWidth =
+          item.type === 'triggerNode'
+            ? 400
+            : item.type === 'exitNode'
+              ? 120
+              : 400
+        const xOffset = (nodeWidth - newNodeWidth) / 2
+        const centerX = sourceNode.position.x + xOffset
 
-          newNode.position = { x: middleX, y: middleY }
+        // Create a copy of all nodes for modification
+        const updatedNodes = [...nodes]
+
+        // Insert y-position for the new node (halfway between source and target)
+        const insertY = (sourceNode.position.y + targetNode.position.y) / 2
+
+        // Sort nodes by vertical position to determine which ones to move
+        updatedNodes.sort((a, b) => a.position.y - b.position.y)
+
+        // Update positions of all nodes
+        updatedNodes.forEach(node => {
+          // If node is above or at the insertion point, move it up
+          if (node.position.y <= insertY) {
+            node.position.y -= VERTICAL_GAP / 2
+          }
+          // If node is below the insertion point, move it down
+          else {
+            node.position.y += VERTICAL_GAP / 2
+          }
+        })
+
+        // Position the new node in the middle
+        newNode.position = {
+          x: centerX,
+          y: insertY
         }
 
         // Create two new edges
@@ -83,8 +113,8 @@ export function useDragAndDrop({
             .concat([sourceToNewEdge, newToTargetEdge])
         )
 
-        // Add the new node
-        setNodes(nds => [...nds, newNode])
+        // Update all node positions and add the new node
+        setNodes(() => [...updatedNodes, newNode])
 
         // Reset styles
         resetEdgeStyles()
@@ -142,8 +172,8 @@ export function useDragAndDrop({
           id: `exit-${Date.now()}`,
           type: 'exitNode',
           position: {
-            x: position.x,
-            y: position.y + 250
+            x: position.x + 140,
+            y: position.y + VERTICAL_GAP
           },
           data: { label: 'Exit' }
         }

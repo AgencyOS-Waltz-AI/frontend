@@ -20,7 +20,7 @@ export function useFlowState() {
   // Handle connections between nodes
   const onConnect = useCallback(
     (params: Connection) => {
-      setEdges(eds => addEdge({ ...params, type: 'customEdge' }, eds));
+      // setEdges(eds => addEdge({ ...params, type: 'customEdge' }, eds));
     },
     [setEdges]
   );

@@ -15,6 +15,7 @@ import { cn } from '@/lib/classMerge'
 interface ModalContentProps {
   type: JourneyModalType
   onClose: () => void
+  source?: 'journeyPage' | 'journeyBuilder'
 }
 
 const contentMap = {
@@ -38,12 +39,17 @@ const contentMap = {
   }
 }
 
-const JourneyModal: React.FC<ModalContentProps> = ({ type, onClose }) => {
+const JourneyModal: React.FC<ModalContentProps> = ({
+  type,
+  onClose,
+  source = 'journeyPage'
+}) => {
   const [journeyName, setJourneyName] = useState('')
   if (!type) return null
 
   const isEdit = type === 'editName'
   const modalProps = !isEdit ? contentMap[type] : null
+  const isJourneyBuilder = source === 'journeyBuilder'
 
   return (
     <Dialog open onOpenChange={onClose}>
@@ -90,7 +96,7 @@ const JourneyModal: React.FC<ModalContentProps> = ({ type, onClose }) => {
                 className='rounded-[40px] px-4'
                 onClick={onClose}
               >
-                Cancel
+                {isJourneyBuilder ? 'Back to editor' : 'Cancel'}
               </Button>
               <Button
                 variant={type !== 'deactivate' ? 'plainBlue' : undefined}
@@ -106,6 +112,7 @@ const JourneyModal: React.FC<ModalContentProps> = ({ type, onClose }) => {
           </>
         ) : (
           <>
+            {/* Edit name form content */}
             <div className='mt-4'>
               <Input
                 id='journeyName'
@@ -124,7 +131,7 @@ const JourneyModal: React.FC<ModalContentProps> = ({ type, onClose }) => {
                 className='rounded-[40px] px-4'
                 onClick={onClose}
               >
-                Cancel
+                {isJourneyBuilder ? 'Back to editor' : 'Cancel'}
               </Button>
               <Button variant='plainBlue' className='rounded-[40px]'>
                 Update

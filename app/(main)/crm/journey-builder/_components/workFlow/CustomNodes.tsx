@@ -28,7 +28,7 @@ export const TriggerNode: React.FC<NodeProps> = ({ data }) => (
         </svg>
       </div>
       <div className='flex-1'>
-        <div className='flex items-center justify-between border-b p-4'>
+        <div className='flex items-center justify-between p-2'>
           <h3 className='text-lg font-medium text-gray-800'>{data.label}</h3>
           <button className='text-gray-400 hover:text-gray-600'>
             <svg
@@ -44,11 +44,16 @@ export const TriggerNode: React.FC<NodeProps> = ({ data }) => (
             </svg>
           </button>
         </div>
-        <div className='p-4 text-sm text-gray-500'>
+        <div className='p-2 text-sm text-gray-500'>
           {data.details || 'Filter details here'}
         </div>
       </div>
     </div>
+    <Handle
+      type='target'
+      position={Position.Top}
+      style={{ top: -8, background: '#ddd', width: 16, height: 16 }}
+    />
     <Handle
       type='source'
       position={Position.Bottom}
@@ -60,7 +65,7 @@ export const TriggerNode: React.FC<NodeProps> = ({ data }) => (
 export const RuleNode: React.FC<NodeProps> = ({ data }) => (
   <div className='w-[400px] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm'>
     <div className='flex'>
-      <div className='flex w-[70px] items-center justify-center bg-[#FFF7EF] py-6'>
+      <div className='flex w-[70px] items-center justify-center bg-[#FFF7EF] py-4'>
         <svg
           width='28'
           height='28'
@@ -128,7 +133,7 @@ export const ActionNode: React.FC<NodeProps> = ({ data }) => (
         </svg>
       </div>
       <div className='flex-1'>
-        <div className='flex items-center justify-between border-b p-4'>
+        <div className='flex items-center justify-between p-2'>
           <h3 className='text-lg font-medium text-gray-800'>{data.label}</h3>
           <button className='text-gray-400 hover:text-gray-600'>
             <svg
@@ -144,7 +149,7 @@ export const ActionNode: React.FC<NodeProps> = ({ data }) => (
             </svg>
           </button>
         </div>
-        <div className='p-4 text-sm text-gray-500'>
+        <div className='p-2 text-sm text-gray-500'>
           {data.details || 'Filter details here'}
         </div>
       </div>
@@ -209,10 +214,10 @@ export const CustomEdge: React.FC<EdgeProps> = ({
       />
       {/* Larger plus button with a bigger hit area */}
       <svg
-        x={centerX - 20}
-        y={centerY - 20}
-        width='40'
-        height='40'
+        x={centerX - 25}
+        y={centerY - 25}
+        width='50'
+        height='50'
         viewBox='0 0 40 40'
         className='edge-button'
       >
