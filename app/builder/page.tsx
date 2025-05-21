@@ -8,11 +8,11 @@ import GrapesEditor from '../(main)/subaccount/[subaccountId]/landings/[landingI
 import Chatbot from '@/components/shared/chatbox/Chatbot'
 import BuildingBlocksAnimation from './_components/BuildingBlocksAnimation'
 import StreamingProgressBar from './_components/StreamingProgressBar'
-// import { FieldValues } from 'react-hook-form'
-// import { useRouter } from 'next/navigation'
-// import ModalSignup from '@/components/crm/modals/ModalSignup'
-// import SigninModal from '@/components/crm/modals/ModalSignIn'
-// import { addItem } from '@/lib/dexie'
+import { FieldValues } from 'react-hook-form'
+import { useRouter } from 'next/navigation'
+import ModalSignup from '@/components/crm/modals/ModalSignup'
+import SigninModal from '@/components/crm/modals/ModalSignIn'
+import { addItem } from '@/lib/dexie'
 import { useSearchParams } from 'next/navigation'
 
 function BuilderPage() {
@@ -32,7 +32,7 @@ function BuilderPage() {
   )
   const [streamingProgress, setStreamingProgress] = useState(0)
   const [isStreaming, setIsStreaming] = useState(false)
-  // const router = useRouter()
+  const router = useRouter()
 
   const searchParams = useSearchParams()
   const promptFromUrl = searchParams.get('prompt') || "make a site";
@@ -76,12 +76,12 @@ function BuilderPage() {
     console.log(newContent, 'NEW CONTENT')
     setContent(newContent)
   }
-  // const handleSignup = async (data: FieldValues) => {
-  //   data = { ...data, step: 2, isComingFromGrapes: true }
-  //   await addItem('auth_data', data)
+  const handleSignup = async (data: FieldValues) => {
+    data = { ...data, step: 2, isComingFromGrapes: true }
+    await addItem('auth_data', data)
 
-  //   router.push('/agency/signup')
-  // }
+    router.push('/agency/signup')
+  }
 
   // const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
   //   e.preventDefault()
@@ -122,9 +122,9 @@ function BuilderPage() {
         height: isKeyboardVisible ? `${viewportHeight}px` : '100vh'
       }}
     >
-      {/* {generatedResponse ? (
-        <div className='relative h-full w-full'>
-          <div className='h-full w-full'>
+      {promptFromUrl && (
+        // <div className='relative h-full w-full'>
+        //   <div className='h-full w-full'>
             <div className='relative flex w-full flex-col items-center justify-between bg-[#2E6CFF] px-4 py-1 shadow-lg md:flex-row md:px-8'>
               <div className='flex items-center space-x-3'>
                 <p className='text-md font-medium text-white md:text-lg'>
@@ -141,7 +141,8 @@ function BuilderPage() {
                   Sign Up
                 </button>
               </div>
-            </div> */}
+            </div> 
+            )}
             <GrapesEditor
               html={content}
               openSignupModal={() => {
@@ -210,6 +211,7 @@ function BuilderPage() {
           )}
         </div>
       )}
+        */}
       {isSignupOpen && (
         <ModalSignup
           onClose={() => setIsSignupOpen(false)}
@@ -228,7 +230,7 @@ function BuilderPage() {
             setIsSignupOpen(true), setIsSigninOpen(false)
           }}
         />
-      )} */}
+      )} 
     </div>
   )
 }
