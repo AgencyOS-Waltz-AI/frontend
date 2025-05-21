@@ -75,6 +75,7 @@ import PricingTextPlugin from './_components/PricingTextPlugin'
 import ListItemPlugin from './_components/ListItemPlugin'
 import { getAgencyUser, getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { uploadImageToBucket } from '@/lib/templatesImageUpload'
+import PasteSanitizerPlugin from './_components/PasteSanitizerPlugin'
 
 declare global {
   interface Window {
@@ -1437,6 +1438,7 @@ export default function GrapesEditor({
           SectionEditPlugin,
           videoPlugin,
           HeadingPlugin,
+          PasteSanitizerPlugin, // Enable paste sanitization for text and heading blocks
           editor => customFormPlugin(editor, fetchTagsCallback),
           // rtePlugin,
           editor => {
