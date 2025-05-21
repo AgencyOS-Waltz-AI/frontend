@@ -7,14 +7,16 @@ const LimitExhausted = ({
     title,
     description,
     buttonText,
-    handleClick
+    handleClick,
+    isAgencyOwner = false
 }: {
     title: string
     description: string | React.ReactNode
     buttonText: string
+    isAgencyOwner?: boolean
     handleClick?: () => void
 }) => {
-    const [isOwner, setIsOwner] = useState<boolean>(false)
+    const [isOwner, setIsOwner] = useState<boolean>(isAgencyOwner)
 
     useEffect(() => {
         const fetchUserRole = async () => {
@@ -26,7 +28,8 @@ const LimitExhausted = ({
             }
         }
 
-        fetchUserRole()
+        if (!isAgencyOwner)
+            fetchUserRole()
     }, [])
 
     // Customize description based on user role

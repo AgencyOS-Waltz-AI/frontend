@@ -1,6 +1,7 @@
 'use server'
 
 import prisma from '@/prisma/prisma-client'
+import { createClient } from '@/utils/supabase/server'
 import { Prisma } from '@prisma/client'
 
 
@@ -93,3 +94,25 @@ type ExtendedLandingPage = Prisma.LandingPageGetPayload<{
     Page: true
   }
 }> & { email: string; subAccountId: string }
+
+
+export const getUserPersonalInfo = async () => {
+  try {
+    const supabase = createClient()
+    const {
+      data: { user }
+    } = await supabase.auth.getUser()
+    if (!user) {
+      return null
+    }
+
+    const currentUser = await prisma.user.findUnique({
+      where: { email: user.email }
+    })
+
+    return currentUser
+  } catch (error) {
+    //console.log('Getting user personal info error:', error)
+    throw new Error('Getting user personal info error:', error as Error)
+  }
+}
