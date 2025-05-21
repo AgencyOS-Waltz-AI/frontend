@@ -4,6 +4,7 @@ import JourneyCard from './JourneyCard'
 import { JourneyPagination } from './Pagination'
 import { Journey } from '../_components/types'
 import { useState } from 'react'
+import JourneyEmptyState from './JourneyEmptyState'
 
 const dummyJourneys: Journey[] = [
   {
@@ -57,6 +58,12 @@ const JourneyList = () => {
   const startIndex = (currentPage - 1) * pageSize
   const visibleJourneys = dummyJourneys.slice(startIndex, startIndex + pageSize)
   const totalPages = Math.ceil(dummyJourneys.length / pageSize)
+
+  const isEmpty = dummyJourneys?.length === 0
+
+  if (isEmpty) {
+    return <JourneyEmptyState />
+  }
 
   return (
     <div className='space-y-4'>
