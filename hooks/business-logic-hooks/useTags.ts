@@ -14,7 +14,7 @@ export const useTags = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
   const [currentPage, setCurrentPage] = useState<number>(1)
-  const [pageSize, setPageSize] = useState<number>(10)
+  const [pageSize, setPageSize] = useState<number>(5)
   const [totalPages, setTotalPages] = useState<number>(1)
   const [searchTerm, setSearchTerm] = useState<string>('')
   const [sortOrder, setSortOrder] = useState<{ id: string; desc: boolean }[]>([
