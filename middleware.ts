@@ -11,6 +11,7 @@ const publicRoutes: string[] = [
   '/health',
   '/builder',
   '/account-deleted',
+  '/marketing-page-v2',
   '/marketing-page'
 ]
 
