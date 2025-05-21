@@ -53,7 +53,7 @@ export const Pagination = ({
     setCurrentPage(1)
     setIsPaginationClicked?.(true)
     setPaginationLoading?.(true)
-    setVisibleCount(newPageSize)
+    setVisibleCount?.(newPageSize)
     setIsSearchingInPopover?.(true)
     // Reset search state completely
     if (setSearchTerm) {
@@ -136,7 +136,7 @@ export const Pagination = ({
         {/* Next Button */}
         <Button
           className='border-0 bg-transparent px-2 py-1 hover:bg-transparent'
-          disabled={currentPage === totalPages}
+          disabled={currentPage === totalPages || !totalPages}
           onClick={() => {
             setCurrentPage(Math.min(currentPage + 1, totalPages))
             setIsPaginationClicked?.(true)
