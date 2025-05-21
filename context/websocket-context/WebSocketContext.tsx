@@ -51,9 +51,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       }
 
       try {
-        console.log('Attempting to create WebSocket connection with URL:', wsUrl)
         const ws = new WebSocket(wsUrl)
-        console.log('WebSocket object created successfully')
         
         // Add immediate error handler
         ws.onerror = (error) => {
@@ -85,8 +83,6 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             console.log(`Retrying connection (attempt ${retryCount + 1}/${maxRetries})`)
             retryCount++
             setTimeout(() => {
-              console.log('Creating new WebSocket connection...')
-
               try{
                 const newWs = new WebSocket(wsUrl)
 
@@ -104,11 +100,6 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const setupWebSocketHandlers = (websocket: WebSocket) => {
           websocket.onopen = () => {
             clearTimeout(connectionTimeout)
-            console.log('WebSocket connection opened successfully')
-            console.log('WebSocket readyState:', websocket.readyState)
-            console.log('WebSocket protocol:', websocket.protocol)
-            console.log('WebSocket extensions:', websocket.extensions)
-            console.log('Sending authentication message...')
             const authMessage: WebSocketMessage = {
               type: 'auth',
               payload: {
@@ -116,10 +107,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               },
               timestamp: new Date().toISOString()
             }
-            console.log('Auth message:', JSON.stringify(authMessage, null, 2))
             try {
               websocket.send(JSON.stringify(authMessage))
-              console.log('Auth message sent successfully')
             } catch (error) {
               console.error('Error sending auth message:', error)
             }
@@ -160,12 +149,10 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           websocket.onmessage = (event) => {
             try {
               const message = JSON.parse(event.data) as WebSocketMessage
-              console.log('Received WebSocket message:', message.type)
               
               switch (message.type) {
                 case 'auth_status':
                   if (message.payload.is_authenticated) {
-                    console.log('WebSocket authenticated successfully')
                     setIsConnected(true)
                     reconnectAttemptsRef.current = 0
                     
@@ -196,7 +183,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                   break
                   
                 case 'pong':
-                  console.log('Received pong from server')
+                  console.log('Received handshake message from websocket server')
                   break
 
                 default:
