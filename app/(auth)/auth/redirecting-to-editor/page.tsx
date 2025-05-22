@@ -20,87 +20,6 @@ function TempRedirectHandler() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    //OPTIMIZATING THE BELOW CODE TO TAKE LESS TIME
-    // async function processRedirect() {
-    //   try {
-    //     setIsLoading(true)
-    //     const savedData = await getOneItem('auth_data')
-    //     const savedEditorContent = await getOneItem('grapesEditor_content')
-
-    //     if (!savedData || !savedData.data) {
-    //       setError('No login credentials found')
-    //       setIsLoading(false)
-    //       return
-    //     }
-
-    //     const { email, password } = savedData.data
-
-    //     if (!email || !password) {
-    //       setError('Missing email or password in stored credentials')
-    //       setIsLoading(false)
-    //       return
-    //     }
-
-    //     const subAccount = await emailLoginTemp(email, password)
-
-    //     if (!subAccount || !Array.isArray(subAccount) || !subAccount[0]?.id) {
-    //       setError('Failed to retrieve account information')
-    //       setIsLoading(false)
-    //       return
-    //     }
-
-    //     const subAccountId = subAccount[0].id
-
-    //     const [landing] = await Promise.all([getLandingOfUser(subAccountId)])
-
-    //     const finalLanding =
-    //       landing ||
-    //       (await createLanding(
-    //         {
-    //           id: uuidv4(),
-    //           name: `Landing ${new Date().toISOString()}`,
-    //           SubAccount: { connect: { id: subAccountId } }
-    //         },
-    //         email
-    //       ))
-
-    //     const createdLandingPage = await createlandingPage(
-    //       `Landing Page ${new Date().toISOString()}`,
-    //       finalLanding.id,
-    //       subAccountId,
-    //       email
-    //     )
-
-    //     const url = `/subaccount/${subAccountId}/landings/${finalLanding.id}/builder/${createdLandingPage?.landingPageId}`
-
-    //     setIsLoading(false)
-    //     router.push(url)
-
-    //     setTimeout(async () => {
-    //       try {
-    //         await saveLandingPage(
-    //           createdLandingPage?.landingPageId || '',
-    //           createdLandingPage?.Page[0].pageId || '',
-    //           savedEditorContent?.data
-    //         )
-
-    //         await Promise.all([
-    //           deleteItem('auth_data'),
-    //           deleteItem('grapesEditor_content')
-    //         ])
-    //       } catch (error) {
-    //         console.error('Background operation error:', error)
-    //       }
-    //     }, 0)
-    //   } catch (err) {
-    //     console.error('Error in redirect flow:', err)
-    //     setError(
-    //       err instanceof Error ? err.message : 'An unknown error occurred'
-    //     )
-    //     setIsLoading(false)
-    //   }
-    // }
-
     async function processRedirect() {
       try {
         const savedData = await getOneItem('auth_data')
@@ -200,20 +119,10 @@ function TempRedirectHandler() {
   }
 
   if (error) {
-    return (
-      <div className='flex min-h-screen items-center justify-center'>
-        <div className='text-center text-red-600'>
-          <h2 className='mb-2 text-xl font-bold'>Authentication Error</h2>
-          <p>{error}</p>
-          <button
-            className='mt-4 rounded bg-blue-600 px-4 py-2 text-white'
-            onClick={() => router.push('/login')}
-          >
-            Go to Login
-          </button>
-        </div>
-      </div>
-    )
+    console.log(error)
+    deleteItem('auth_data')
+    deleteItem('grapesEditor_content')
+    router.push('/agency/signin')
   }
 
   return null

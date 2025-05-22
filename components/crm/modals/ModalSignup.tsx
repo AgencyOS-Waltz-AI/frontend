@@ -155,7 +155,11 @@ export default function SignupModal({
   // }
 
   return (
-    <Modal title='Sign Up Today' onClose={onClose}>
+    <Modal
+      title='Sign Up Today'
+      onClose={onClose}
+      className='max-h-[90vh] overflow-y-auto'
+    >
       <form
         onSubmit={e => {
           e.preventDefault()
