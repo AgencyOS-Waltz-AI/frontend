@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Button from '../ui/Button'
 import FormWrapper from './FormWrapper'
-import { Pen, X } from 'lucide-react'
+import { Pen, X, ChevronUp, ChevronDown } from 'lucide-react'
 import FormInput from '../ui/Forms/FormInput'
 import { useEffect, useState } from 'react'
 import { useBillingInfoForm } from '@/hooks/forms/useBillingInfoForm'
@@ -14,6 +14,7 @@ import { useToast } from '@/hooks/use-toast'
 import Invoices from './Invoices'
 import ModalCancelSubscription from './modals/ModalCancelSubscription'
 import { useSettingsActions } from '@/context/settings-context/actions'
+import { CreditsAutoCharge } from '../billing/credit-auto-charge'
 
 interface IPlansAndBillingsProps {
   handleTabChange: (tabValue: TabValue) => void
@@ -50,6 +51,7 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
     setIsRenewSubscriptionReminderVisible
   ] = useState(!autoRenews && !!cancelAt && !nextCharge)
   const [isRenewingSubscription, setIsRenewingSubscription] = useState(false)
+  const [isBillingInfoCollapsed, setIsBillingInfoCollapsed] = useState(false)
 
   const { register, errors, onSubmit } = useBillingInfoForm({
     firstName: firstName,
@@ -299,127 +301,141 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
           </Button>
         </div>
       </FormWrapper>
-      <FormWrapper title='Billing Information'>
-        <form onSubmit={handleEditInfo}>
-          <div className='flex items-start justify-between gap-6'>
-            <div className='flex w-full max-w-[530px] flex-col gap-4'>
-              <FormInput
-                type={'text'}
-                placeholder='John'
-                label='First Name'
-                {...register('firstName')}
-                id='settings-firstName-input'
-                variant='plain'
-                labelClassName='font-normal text-grey-900 mb-1'
-                error={errors.firstName?.message}
-                disabled={!isEditingInfo || isUpdatingBillingInfo}
-              />
+
+      {/* Auto recharge credits */}
+      {/* TODO: Integrate with backend */}
+      <CreditsAutoCharge />
+      {/* TODO: Integrate with backend */}
+
+      <div className="border rounded-lg overflow-hidden">
+        <div className="p-4 bg-white flex items-center justify-between cursor-pointer" onClick={() => setIsBillingInfoCollapsed(v => !v)}>
+          <h3 className="text-lg font-medium">Billing Information</h3>
+          {isBillingInfoCollapsed ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
+        </div>
+        {!isBillingInfoCollapsed && (
+          <div className="p-4 border-t">
+            <form onSubmit={handleEditInfo}>
               <div className='flex items-start justify-between gap-6'>
-                <FormInput
-                  type={'text'}
-                  placeholder='T5T 2P7'
-                  label='ZIP'
-                  {...register('zip')}
-                  id='settings-zip-input'
-                  variant='plain'
-                  labelClassName='font-normal text-grey-900 mb-1'
-                  wrapperClassName='w-full'
-                  error={errors.zip?.message}
-                  disabled={!isEditingInfo || isUpdatingBillingInfo}
-                />
-                <FormInput
-                  type={'text'}
-                  placeholder='Canada'
-                  label='Country'
-                  {...register('country')}
-                  id='settings-country-input'
-                  variant='plain'
-                  labelClassName='font-normal text-grey-900 mb-1'
-                  wrapperClassName='w-full'
-                  error={errors.country?.message}
-                  disabled={!isEditingInfo || isUpdatingBillingInfo}
-                />
+                <div className='flex w-full max-w-[530px] flex-col gap-4'>
+                  <FormInput
+                    type={'text'}
+                    placeholder='John'
+                    label='First Name'
+                    {...register('firstName')}
+                    id='settings-firstName-input'
+                    variant='plain'
+                    labelClassName='font-normal text-grey-900 mb-1'
+                    error={errors.firstName?.message}
+                    disabled={!isEditingInfo || isUpdatingBillingInfo}
+                  />
+                  <div className='flex items-start justify-between gap-6'>
+                    <FormInput
+                      type={'text'}
+                      placeholder='T5T 2P7'
+                      label='ZIP'
+                      {...register('zip')}
+                      id='settings-zip-input'
+                      variant='plain'
+                      labelClassName='font-normal text-grey-900 mb-1'
+                      wrapperClassName='w-full'
+                      error={errors.zip?.message}
+                      disabled={!isEditingInfo || isUpdatingBillingInfo}
+                    />
+                    <FormInput
+                      type={'text'}
+                      placeholder='Canada'
+                      label='Country'
+                      {...register('country')}
+                      id='settings-country-input'
+                      variant='plain'
+                      labelClassName='font-normal text-grey-900 mb-1'
+                      wrapperClassName='w-full'
+                      error={errors.country?.message}
+                      disabled={!isEditingInfo || isUpdatingBillingInfo}
+                    />
+                  </div>
+                  <FormInput
+                    type={'text'}
+                    placeholder='1636 Altadore Ave SW'
+                    label='Street Address'
+                    {...register('streetAddress')}
+                    id='settings-streetAddress-input'
+                    variant='plain'
+                    labelClassName='font-normal text-grey-900 mb-1'
+                    error={errors.streetAddress?.message}
+                    disabled={!isEditingInfo || isUpdatingBillingInfo}
+                  />
+                </div>
+                <div className='flex w-full max-w-[530px] flex-col gap-4'>
+                  <FormInput
+                    type={'text'}
+                    placeholder='Doe'
+                    label='Last Name'
+                    {...register('lastName')}
+                    id='settings-lastName-input'
+                    variant='plain'
+                    labelClassName='font-normal text-grey-900 mb-1'
+                    error={errors.lastName?.message}
+                    disabled={!isEditingInfo || isUpdatingBillingInfo}
+                  />
+                  <div className='flex items-start justify-between gap-6'>
+                    <FormInput
+                      type={'text'}
+                      placeholder='Alberta'
+                      label='State'
+                      {...register('state')}
+                      id='settings-state-input'
+                      variant='plain'
+                      labelClassName='font-normal text-grey-900 mb-1'
+                      wrapperClassName='w-full'
+                      error={errors.state?.message}
+                      disabled={!isEditingInfo || isUpdatingBillingInfo}
+                    />
+                    <FormInput
+                      type={'text'}
+                      placeholder='Edmonton'
+                      label='City'
+                      {...register('city')}
+                      id='settings-city-input'
+                      variant='plain'
+                      labelClassName='font-normal text-grey-900 mb-1'
+                      wrapperClassName='w-full'
+                      error={errors.city?.message}
+                      disabled={!isEditingInfo || isUpdatingBillingInfo}
+                    />
+                  </div>
+                  <FormInput
+                    type={'text'}
+                    placeholder='Apt 123'
+                    label='Street Address 2'
+                    {...register('streetAddress2')}
+                    id='settings-streetAddress2-input'
+                    variant='plain'
+                    labelClassName='font-normal text-grey-900 mb-1'
+                    error={errors.streetAddress2?.message}
+                    disabled={!isEditingInfo || isUpdatingBillingInfo}
+                  />
+                </div>
               </div>
-              <FormInput
-                type={'text'}
-                placeholder='1636 Altadore Ave SW'
-                label='Street Address'
-                {...register('streetAddress')}
-                id='settings-streetAddress-input'
-                variant='plain'
-                labelClassName='font-normal text-grey-900 mb-1'
-                error={errors.streetAddress?.message}
-                disabled={!isEditingInfo || isUpdatingBillingInfo}
-              />
-            </div>
-            <div className='flex w-full max-w-[530px] flex-col gap-4'>
-              <FormInput
-                type={'text'}
-                placeholder='Doe'
-                label='Last Name'
-                {...register('lastName')}
-                id='settings-lastName-input'
-                variant='plain'
-                labelClassName='font-normal text-grey-900 mb-1'
-                error={errors.lastName?.message}
-                disabled={!isEditingInfo || isUpdatingBillingInfo}
-              />
-              <div className='flex items-start justify-between gap-6'>
-                <FormInput
-                  type={'text'}
-                  placeholder='Alberta'
-                  label='State'
-                  {...register('state')}
-                  id='settings-state-input'
-                  variant='plain'
-                  labelClassName='font-normal text-grey-900 mb-1'
-                  wrapperClassName='w-full'
-                  error={errors.state?.message}
-                  disabled={!isEditingInfo || isUpdatingBillingInfo}
-                />
-                <FormInput
-                  type={'text'}
-                  placeholder='Edmonton'
-                  label='City'
-                  {...register('city')}
-                  id='settings-city-input'
-                  variant='plain'
-                  labelClassName='font-normal text-grey-900 mb-1'
-                  wrapperClassName='w-full'
-                  error={errors.city?.message}
-                  disabled={!isEditingInfo || isUpdatingBillingInfo}
-                />
+              <div className='mt-8 flex items-center justify-end'>
+                <Button
+                  variant={isEditingInfo ? 'plainBlue' : 'plain'}
+                  size='plain'
+                  type='submit'
+                  className='w-full max-w-[120px]'
+                  disabled={isUpdatingBillingInfo}
+                >
+                  {isEditingInfo
+                    ? isUpdatingBillingInfo
+                      ? 'Saving...'
+                      : 'Save'
+                    : 'Edit'}
+                </Button>
               </div>
-              <FormInput
-                type={'text'}
-                placeholder='Apt 123'
-                label='Street Address 2'
-                {...register('streetAddress2')}
-                id='settings-streetAddress2-input'
-                variant='plain'
-                labelClassName='font-normal text-grey-900 mb-1'
-                error={errors.streetAddress2?.message}
-                disabled={!isEditingInfo || isUpdatingBillingInfo}
-              />
-            </div>
+            </form>
           </div>
-          <div className='mt-8 flex items-center justify-end'>
-            <Button
-              variant={isEditingInfo ? 'plainBlue' : 'plain'}
-              size='plain'
-              type='submit'
-              className='w-full max-w-[120px]'
-              disabled={isUpdatingBillingInfo}
-            >
-              {isEditingInfo
-                ? isUpdatingBillingInfo
-                  ? 'Saving...'
-                  : 'Save'
-                : 'Edit'}
-            </Button>
-          </div>
-        </form>
-      </FormWrapper>
+        )}
+      </div>
       <Invoices />
 
       {isEditingPaymentDetails && (
