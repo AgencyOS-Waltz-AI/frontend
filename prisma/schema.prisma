@@ -88,6 +88,7 @@ model User {
   aiUsageIntent              String[]
   businessRole               String?
   AgencyUser                 AgencyUser?
+  creditUsageLogs            CreditUsageLog[]
   Agency                     Agency?             @relation(fields: [agencyId], references: [id], onDelete: Cascade)
   role                       Role?               @relation("UserRole", fields: [roleName], references: [roleName])
   SubscriptionPlan           SubscriptionPlan?   @relation(fields: [subscriptionId], references: [subscriptionId])
@@ -148,8 +149,9 @@ model Agency {
   EmailCampaignTags    EmailCampaignTag[]
   AuthenticatedDomains AuthenticatedDomain[]
   SenderEmail          SenderEmail[]
-  CustomField CustomField[]
-  Journey           Journey[]             @relation("AgencyJourney")
+  CustomField          CustomField[]
+  Journey              Journey[]             @relation("AgencyJourney")
+  creditWallet         CreditWallet?
 }
 
 model SubAccount {
@@ -357,61 +359,20 @@ model Ticket {
   @@index([customerId])
 }
 
+
 model Journey {
-  id            String       @id @default(cuid())
-  name          String
-  steps         Step[]
-  agencyId  String?
-  Agency         Agency?         @relation("AgencyJourney",fields: [agencyId], references: [id], onDelete: Cascade)
-  createdAt     DateTime     @default(now())
-  status      Status      @default(ACTIVE)
-  updatedAt     DateTime     @default(now()) @updatedAt
-
-  startedCount Int?         @default(0)
-  completedCount Int?       @default(0)
-
-
-  @@unique([name, agencyId])
-}
-
-model Step {
-  id            String       @id @default(cuid())
-  journeyId     String
-  journey       Journey      @relation(fields: [journeyId], references: [id], onDelete: Cascade)
-  order         Int
-
-  logicLookupId String
-  logicLookup   JourneyLookup @relation("StepLogic", fields: [logicLookupId], references: [id])
-
-  config        Json?
-
-  // Linear flow (used for TRIGGER and ACTION)
-  nextStepId    String?
-  nextStep      Step?        @relation("NextStep", fields: [nextStepId], references: [id])
-  nextForStep  Step[]       @relation("NextStep")
-
-  // Conditional flow (used for RULE)
-  trueStepId    String?
-  trueStep      Step?        @relation("TrueStep", fields: [trueStepId], references: [id])
-  trueForSteps  Step[]       @relation("TrueStep")
-
-  falseStepId   String?
-  falseForSteps Step[]     @relation("FalseStep")
-  falseStep     Step?        @relation("FalseStep", fields: [falseStepId], references: [id])
-
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-}
-
-model JourneyLookup {
-  id        String       @id @default(cuid())
-  name      String
-  type      StepType     // TRIGGER | ACTION | RULE
-  category  TriggerCategory?
-  config    Json?        // Template (structure example, e.g. {"delay": "number", "unit": "minutes"})
-  createdAt DateTime     @default(now())
-
-  steps     Step[]       @relation("StepLogic")
+  id             String   @id @default(cuid())
+  name           String
+  agencyId       String
+  createdAt      DateTime @default(now())
+  status         Status   @default(DRAFTED)
+  updatedAt      DateTime @default(now()) @updatedAt
+  startedCount   Int?     @default(0)
+  completedCount Int?     @default(0)
+  activeCount    Int?     @default(0)
+  startedAt      DateTime?
+  Agency         Agency?  @relation("AgencyJourney", fields: [agencyId], references: [id], onDelete: Cascade)
+  steps          Json?
 }
 
 
@@ -551,16 +512,18 @@ model AddOns {
 
 model PaymentTransaction {
   transactionId    String           @id @default(uuid())
-  subscriptionId   String
+  subscriptionId   String?
   amount           Float
   currency         String
   status           Boolean
+  credits          Int?
+  transactionType  TransactionType     @default(SUBSCRIPTION)
   createdAt        DateTime         @default(now())
   updatedAt        DateTime?
   deletedAt        DateTime?
   agencyUserId     String
   AgencyUser       AgencyUser       @relation(fields: [agencyUserId], references: [userId])
-  SubscriptionPlan SubscriptionPlan @relation(fields: [subscriptionId], references: [subscriptionId])
+  SubscriptionPlan SubscriptionPlan? @relation(fields: [subscriptionId], references: [subscriptionId])
 }
 
 model LandingPage {
@@ -878,6 +841,37 @@ model BackgroundTask {
   @@index([agencyId])
 }
 
+model CreditWallet {
+  id                   String   @id @default(uuid())
+  agencyId             String   @unique 
+  baseCredit           Int      @default(0)
+  extraCredit          Int      @default(0)
+  baseCreditUsed       Int      @default(0)
+  extraCreditUsed      Int      @default(0)   
+  autoRechargeEnabled  Boolean  @default(false)
+  rechargeThreshold    Int      @default(100)
+  rechargeAmount       Int      @default(500)
+  monthlySpendCap      Decimal  @default(500.00) @db.Decimal(10, 2)
+  allowExcessCharges   Boolean  @default(false)
+  monthlyRechargeTotal Decimal  @default(0.00) @db.Decimal(10, 2)
+  lastMonthlyReset     DateTime?
+  Agency               Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  creditUsageLogs      CreditUsageLog[]
+}
+
+model CreditUsageLog {
+  id             String   @id @default(uuid())
+  creditWalletId String
+  userId         String
+  feature        String
+  subFeature     String?
+  creditsUsed    Int
+  usedAt         DateTime @default(now())
+  CreditWallet   CreditWallet   @relation(fields: [creditWalletId], references: [id], onDelete: Cascade)
+  User           User     @relation(fields: [userId], references: [userId])
+  campaignId     String?
+}
+
 enum DomainStatus {
   PENDING_DNS
   VERIFYING
@@ -1000,20 +994,16 @@ enum CustomFieldCreatedMethod {
   Custom
 }
 
-enum StepType {
-  TRIGGER
-  ACTION
-  RULE
-}
-
-enum TriggerCategory {
-  EVENT_BASED
-  TIME_BASED
-  BEHAVIOR_BASED
-}
-
 enum Status  {
-  PENDING
+  PAUSED
+  DRAFTED
   ACTIVE
   INACTIVE
+}
+
+enum TransactionType {
+  SUBSCRIPTION
+  CREDIT_PURCHASE
+  AUTO_RECHARGE
+  ONE_TIME_CHARGE
 }
