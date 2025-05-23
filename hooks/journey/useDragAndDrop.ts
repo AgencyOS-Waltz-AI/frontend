@@ -31,6 +31,7 @@ export function useDragAndDrop({
 }: DragAndDropProps) {
   const { toast } = useToast()
   const VERTICAL_GAP = 300
+  const TRIGGER_PLACEHOLDER_ID = 'trigger-placeholder'
 
   // Helper to handle drops on an edge
   const handleDropOnEdge = useCallback(
@@ -146,54 +147,8 @@ export function useDragAndDrop({
         y: event.clientY - reactFlowBounds.top
       })
 
-      // CASE 1: If there are no nodes, add first trigger and exit
-      if (nodes.length === 0) {
-        // Check if it's a trigger
-        if (item.type !== 'triggerNode') {
-          toast({
-            variant: 'destructive',
-            title: 'Invalid Action',
-            description:
-              'Journey must start with a trigger. Please add a trigger first.'
-          })
-          return
-        }
-
-        // Create trigger node
-        const triggerNode: Node = {
-          id: `${item.id}-${Date.now()}`,
-          type: 'triggerNode',
-          position,
-          data: { label: item.label }
-        }
-
-        // Create exit node below the trigger
-        const exitNode: Node = {
-          id: `exit-${Date.now()}`,
-          type: 'exitNode',
-          position: {
-            x: position.x + 140,
-            y: position.y + VERTICAL_GAP
-          },
-          data: { label: 'Exit' }
-        }
-
-        // Create connecting edge
-        const edge: Edge = {
-          id: `edge-${triggerNode.id}-${exitNode.id}`,
-          source: triggerNode.id,
-          target: exitNode.id,
-          type: 'customEdge'
-        }
-
-        // Add nodes and edge
-        setNodes(() => [triggerNode, exitNode])
-        setEdges(() => [edge])
-
-        return
-      }
-
-      // CASE 2: Check if dropping near a plus button by checking all edge midpoints
+      // CHANGE PRIORITY: First check if dropping near a plus button
+      // CASE 1: Check if dropping near a plus button by checking all edge midpoints
       const DETECTION_RADIUS = 100 // pixels - more forgiving drop area
 
       // If we have a specific edge highlighted, use that preferentially
@@ -220,7 +175,126 @@ export function useDragAndDrop({
         }
       }
 
-      // CASE 3: If not dropping near an edge, show a message
+      // CASE 2: Now check if dropping on the trigger placeholder
+      const triggerPlaceholder = nodes.find(
+        n => n.id === TRIGGER_PLACEHOLDER_ID
+      )
+
+      if (triggerPlaceholder) {
+        // Only allow trigger nodes in the placeholder
+        if (item.type !== 'triggerNode') {
+          toast({
+            variant: 'destructive',
+            title: 'Invalid Action',
+            description: 'Please add a trigger node in this placeholder.'
+          })
+          return
+        }
+
+        // Find the node below the placeholder (should be the first non-placeholder node)
+        const nextNode = nodes.find(n => n.id !== TRIGGER_PLACEHOLDER_ID)
+        if (!nextNode) return
+
+        // Create trigger node
+        const triggerNode: Node = {
+          id: `${item.id}-${Date.now()}`,
+          type: 'triggerNode',
+          position: {
+            x: triggerPlaceholder.position.x,
+            y: triggerPlaceholder.position.y
+          },
+          data: { label: item.label }
+        }
+
+        // Create connecting edge
+        const edge: Edge = {
+          id: `edge-${triggerNode.id}-${nextNode.id}`,
+          source: triggerNode.id,
+          target: nextNode.id,
+          type: 'customEdge'
+        }
+
+        // Add trigger and edge, remove placeholder
+        setNodes(nds =>
+          nds.filter(n => n.id !== TRIGGER_PLACEHOLDER_ID).concat(triggerNode)
+        )
+        setEdges(eds => eds.concat(edge))
+
+        return
+      }
+
+      // CASE 3: If there are no nodes, add first node and exit
+      if (nodes.length === 0) {
+        // Create first node
+        const firstNode: Node = {
+          id: `${item.id}-${Date.now()}`,
+          type: item.type,
+          position,
+          data: { label: item.label }
+        }
+
+        // Create exit node below the first node
+        const exitNode: Node = {
+          id: `exit-${Date.now()}`,
+          type: 'exitNode',
+          position: {
+            x: position.x + 140,
+            y: position.y + VERTICAL_GAP
+          },
+          data: { label: 'Exit' }
+        }
+
+        // If not starting with a trigger, add a placeholder above
+        const newNodes = [firstNode, exitNode]
+        const newEdges = [
+          {
+            id: `edge-${firstNode.id}-${exitNode.id}`,
+            source: firstNode.id,
+            target: exitNode.id,
+            type: 'customEdge'
+          }
+        ]
+
+        if (item.type !== 'triggerNode') {
+          // Add placeholder above
+          const placeholder: Node = {
+            id: TRIGGER_PLACEHOLDER_ID,
+            type: 'triggerNode',
+            position: {
+              x: position.x,
+              y: position.y - VERTICAL_GAP
+            },
+            data: {
+              label: 'Add trigger here',
+              isPlaceholder: true
+            },
+            style: {
+              width: 400,
+              height: 100,
+              borderRadius: 12,
+              backgroundColor: 'rgba(224, 231, 255, 0.7)',
+              border: '2px dashed #3b82f6',
+              color: '#3b82f6',
+              fontSize: '32px',
+              fontWeight: 'normal',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: 'none'
+            }
+          }
+
+          newNodes.unshift(placeholder) // Add at the beginning
+        }
+
+        // Add nodes and edges
+        setNodes(() => newNodes)
+        setEdges(() => newEdges)
+
+        return
+      }
+
+      // If we got here, not dropping near any edge or placeholder
       toast({
         variant: 'destructive',
         title: 'Invalid Drop Location',

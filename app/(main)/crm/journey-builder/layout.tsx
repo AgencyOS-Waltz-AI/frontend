@@ -2,6 +2,7 @@ import React from 'react'
 import type { Metadata } from 'next'
 import { CRMProvider } from '@/context/crm-context/CRMContext'
 import JourneyBuilderHeader from './_components/JourneyBuilderHeader'
+import { JourneyProvider } from '@/context/journey-builder/JourneyBuilder'
 
 export const metadata: Metadata = {
   title: 'Create Journey - Waltz AI',
@@ -14,11 +15,13 @@ export default function AddJourneyLayout({
   children: React.ReactNode
 }>) {
   return (
-    <div className='flex h-full flex-col'>
-      <JourneyBuilderHeader />
-      <CRMProvider>
-        <div className='flex-1 overflow-auto'>{children}</div>
-      </CRMProvider>
-    </div>
+    <JourneyProvider>
+      <div className='flex h-full flex-col'>
+        <JourneyBuilderHeader />
+        <CRMProvider>
+          <div className='flex-1 overflow-auto'>{children}</div>
+        </CRMProvider>
+      </div>
+    </JourneyProvider>
   )
 }

@@ -1,21 +1,14 @@
-'use client'
+// 3. Refactor FlowWorkspace to use the context
+// app/(main)/crm/journey-builder/_components/workFlow/FlowWorkSpace.tsx
+import React, { useRef } from 'react';
+import ReactFlow, { Background, Controls, BackgroundVariant } from 'reactflow';
+import 'reactflow/dist/style.css';
 
-import React, { useRef, useEffect } from 'react'
-import ReactFlow, { Background, Controls, BackgroundVariant } from 'reactflow'
-import 'reactflow/dist/style.css'
-
-// Custom Components
-import {
-  TriggerNode,
-  RuleNode,
-  ActionNode,
-  ExitNode,
-  CustomEdge
-} from './CustomNodes'
-import EmptyCanvas from './EmptyCanvas'
-import { useFlowState } from '@/hooks/journey/useFlowState'
-import { useEdgeInteractions } from '@/hooks/journey/useEdgeInterations'
-import { useDragAndDrop } from '@/hooks/journey/useDragAndDrop'
+import { TriggerNode, RuleNode, ActionNode, ExitNode, CustomEdge } from './CustomNodes';
+import EmptyCanvas from './EmptyCanvas';
+import { useJourney } from '@/context/journey-builder/JourneyBuilder';
+import { useEdgeInteractions } from '@/hooks/journey/useEdgeInterations';
+import { useDragAndDrop } from '@/hooks/journey/useDragAndDrop';
 
 // Register custom node types
 const nodeTypes = {
@@ -23,17 +16,17 @@ const nodeTypes = {
   ruleNode: RuleNode,
   actionNode: ActionNode,
   exitNode: ExitNode
-}
+};
 
 // Register custom edge types
 const edgeTypes = {
   customEdge: CustomEdge
-}
+};
 
 const FlowWorkspace = () => {
-  const reactFlowWrapper = useRef<HTMLDivElement>(null)
+  const reactFlowWrapper = useRef<HTMLDivElement>(null);
 
-  // Use our custom hooks
+  // Use the Journey context instead of useFlowState
   const {
     nodes,
     edges,
@@ -46,15 +39,16 @@ const FlowWorkspace = () => {
     dropTargetEdge,
     setDropTargetEdge,
     edgeMidpoints,
-    updateEdgeMidpoints,
+    // updateEdgeMidpoints,
     onConnect,
     resetEdgeStyles
-  } = useFlowState()
+  } = useJourney();
 
+  // These hooks now need to use context values
   const { onEdgeClick } = useEdgeInteractions({
     setDropTargetEdge,
     setEdges
-  })
+  });
 
   const { onDrop, onDragOver, onDragEnd } = useDragAndDrop({
     reactFlowInstance,
@@ -65,12 +59,7 @@ const FlowWorkspace = () => {
     dropTargetEdge,
     edgeMidpoints,
     resetEdgeStyles
-  })
-
-  // Update edge midpoints when nodes or edges change
-  useEffect(() => {
-    updateEdgeMidpoints()
-  }, [nodes, edges, updateEdgeMidpoints])
+  });
 
   return (
     <div
@@ -103,7 +92,7 @@ const FlowWorkspace = () => {
       {/* Render empty state outside ReactFlow but inside wrapper when no nodes exist */}
       {nodes.length === 0 && <EmptyCanvas />}
     </div>
-  )
-}
+  );
+};
 
-export default FlowWorkspace
+export default FlowWorkspace;
