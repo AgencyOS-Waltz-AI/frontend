@@ -1,3 +1,4 @@
+import { el } from 'date-fns/locale'
 import { ChatFlowHandler, Question } from '../types'
 import {
   generateHeroVariants,
@@ -34,7 +35,8 @@ interface UIBuilderState {
   originalPrompt: string | null
   // Add website type
   websiteType: 'landing' | 'single' | 'multi' | null
-  promptFromUrl?: string | null 
+  promptFromUrl?: string | null
+  navFlag?: boolean | null
 }
 
 // Helper function to update section in content
@@ -148,20 +150,23 @@ export const defaultChatFlow: ChatFlowHandler = {
         text: 'Hey, I am Walter. I am here to help you. What would you like to create?',
         sender: 'bot',
         choices: [
-          { 
-            id: 1, 
+          {
+            id: 1,
             text: 'Landing Page',
-            description: 'A landing page focused on converting visitors. Great for marketing campaigns or product launches.'
+            description:
+              'A landing page focused on converting visitors. Great for marketing campaigns or product launches.'
           },
-          { 
-            id: 2, 
+          {
+            id: 2,
             text: 'Single Page',
-            description: 'Everything on one scrollable page without navigation. Perfect for portfolios, simple business sites.'
+            description:
+              'Everything on one scrollable page without navigation. Perfect for portfolios, simple business sites.'
           },
-          { 
-            id: 3, 
+          {
+            id: 3,
             text: 'Multi Page',
-            description: 'A complete website with multiple pages. Ideal for comprehensive business sites with distinct sections.'
+            description:
+              'A complete website with multiple pages. Ideal for comprehensive business sites with distinct sections.'
           }
         ]
       }
@@ -190,30 +195,35 @@ export const defaultChatFlow: ChatFlowHandler = {
       currentEditRequest: null,
       currentContent: null,
       originalPrompt: null,
-      websiteType: null, 
-      promptFromUrl: initialData?.promptFromUrl || null  // Add this line
+      websiteType: null,
+      promptFromUrl: initialData?.promptFromUrl || null, // Add this line
+      navFlag: false
     } as UIBuilderState
   },
+
   initialize: async (state: UIBuilderState, sendMessage) => {
     if (!state.websiteType) {
       await sendMessage(
         'Hey, I am Walter. I am here to help you build your page. What would you like to create?',
         {
           choices: [
-            { 
-              id: 1, 
+            {
+              id: 1,
               text: 'Landing Page',
-              description: 'A single page focused on converting visitors. Great for marketing campaigns or product launches.'
+              description:
+                'A single page focused on converting visitors. Great for marketing campaigns or product launches.'
             },
-            { 
-              id: 2, 
+            {
+              id: 2,
               text: 'Single Page',
-              description: 'Everything on one scrollable page. Perfect for portfolios, simple business sites, or CVs.'
+              description:
+                'Everything on one scrollable page. Perfect for portfolios, simple business sites, or CVs.'
             },
-            { 
-              id: 3, 
+            {
+              id: 3,
               text: 'Multi Page',
-              description: 'A complete website with multiple pages. Ideal for comprehensive business sites with distinct sections.'
+              description:
+                'A complete website with multiple pages. Ideal for comprehensive business sites with distinct sections.'
             }
           ]
         }
@@ -236,8 +246,11 @@ export const defaultChatFlow: ChatFlowHandler = {
 
   handleUserInput: async (input, state: UIBuilderState, sendMessage) => {
     const newState = { ...state }
-
-    if (!newState.websiteType && !state.isEditModeEnabled && !state.promptFromUrl) {
+    if (
+      !newState.websiteType &&
+      !state.isEditModeEnabled &&
+      !state.promptFromUrl
+    ) {
       const lowerInput = input.toLowerCase().trim()
       if (lowerInput.includes('landing') || lowerInput === '1') {
         newState.websiteType = 'landing'
@@ -292,7 +305,7 @@ export const defaultChatFlow: ChatFlowHandler = {
     }
 
     if (newState.promptFromUrl) {
-      newState.websiteType = 'single';
+      newState.websiteType = 'single'
       newState.userPrompt = newState.promptFromUrl
     }
 
@@ -305,7 +318,7 @@ export const defaultChatFlow: ChatFlowHandler = {
     if (newState.isEditMode) {
       if (!newState.currentEditRequest) {
         newState.currentEditRequest = input
-        await sendMessage(`I'll help you with your edit request.`)
+        await sendMessage(`Analyzing your request.`)
       } else if (newState.currentQuestion) {
         newState.editQuestions.push({
           q: newState.currentQuestion,
@@ -320,6 +333,14 @@ export const defaultChatFlow: ChatFlowHandler = {
         previous_sections: newState.previousSections,
         questions: newState.editQuestions
       })
+
+      if (response.type === 'navigation' && response.status === 200) {
+        await sendMessage(response.message)
+        return { newState, navigateTo: response.result }
+      } else if (response.type === 'navigation' && response.status === 404) {
+        await sendMessage(response.result)
+        return { newState }
+      }
 
       if (response.appreciation) {
         await sendMessage(response.appreciation)
@@ -375,7 +396,7 @@ export const defaultChatFlow: ChatFlowHandler = {
         newState.currentContent = updatedContent
         newState.generatedPages[newState.currentPage] = updatedContent
 
-        if (newState.pageDetails?.pageId){
+        if (newState.pageDetails?.pageId) {
           console.log(newState.pageDetails, 'pageDetails')
           const pageUpdate = await updatePageContext(
             newState.pageDetails.pageId,
@@ -430,7 +451,7 @@ export const defaultChatFlow: ChatFlowHandler = {
         const result = await defaultChatFlow.generateAdditionalPage(
           matchedPage,
           newState,
-          sendMessage,
+          sendMessage
           // setStreamingProgress,
           // setIsStreaming
         )
@@ -457,11 +478,28 @@ export const defaultChatFlow: ChatFlowHandler = {
       ]
     }
 
+    if (newState.navFlag) {
+      console.log(newState.userPrompt, 'USERRRRRRR')
+      newState.questionsHistory = []
+      newState.userPrompt = input
+    }
+
     const analyzedData = await analyzeQuestions({
       user_prompt: newState.userPrompt,
       questions: newState.questionsHistory,
       website_type: state.websiteType || ''
     })
+
+    if (analyzedData.type === 'navigation' && analyzedData.status === 200) {
+      await sendMessage(analyzedData.message)
+      return { newState, navigateTo: analyzedData.result }
+    } else if (
+      analyzedData.type === 'navigation' &&
+      analyzedData.status === 404
+    ) {
+      await sendMessage(analyzedData.result)
+      return { newState }
+    }
 
     newState.analyzedData = analyzedData
 
@@ -479,6 +517,8 @@ export const defaultChatFlow: ChatFlowHandler = {
       })
     } else {
       newState.conversationComplete = true
+      // newState.questionsHistory = []
+      newState.navFlag = true
 
       await sendMessage(
         'Generating Some Variants about your provided information...'
@@ -491,6 +531,17 @@ export const defaultChatFlow: ChatFlowHandler = {
         "I've generated 4 variants. Please select the one you prefer:",
         { showVariants: true, variants }
       )
+
+      if (analyzedData.type === 'navigation' && analyzedData.status == 200) {
+        await sendMessage(analyzedData.message)
+        return { newState, variants, navigateTo: analyzedData.result }
+      } else if (
+        analyzedData.type === 'navigation' &&
+        analyzedData.status == 404
+      ) {
+        await sendMessage(analyzedData.result)
+        return { newState, variants }
+      }
 
       return {
         newState,
@@ -516,6 +567,7 @@ export const defaultChatFlow: ChatFlowHandler = {
     setIsStreaming
   ) => {
     const newState = { ...state }
+    console.log({ newState }, 'initial state')
     newState.selectedHero = variant.html
     newState.originalPrompt = newState.analyzedData.user_prompt
 
@@ -554,6 +606,8 @@ export const defaultChatFlow: ChatFlowHandler = {
       )
     }
 
+    console.log({ newState }, 'newState')
+
     setIsStreaming?.(true)
     setStreamingProgress?.(0)
     // Generate the home page content
@@ -562,9 +616,9 @@ export const defaultChatFlow: ChatFlowHandler = {
         prompts: sectionPromptsResponse.prompts,
         selected_hero: variant.html,
         page_name: 'home'
-      }, 
+      },
       {
-        onProgress: (percentage) => {
+        onProgress: percentage => {
           setStreamingProgress?.(percentage)
         },
         onComplete: () => {
@@ -631,10 +685,11 @@ export const defaultChatFlow: ChatFlowHandler = {
     try {
       // Generate the specific page content
       const pagePromptsResponse = await sectionPrompts({
-        user_prompt: newState.originalPrompt || 
-                    newState.analyzedData.user_prompt || 
-                    newState.pageDetails?.pageContext?.originalPrompt || 
-                    "default prompt",
+        user_prompt:
+          newState.originalPrompt ||
+          newState.analyzedData.user_prompt ||
+          newState.pageDetails?.pageContext?.originalPrompt ||
+          'default prompt',
         selected_hero: newState.selectedHero || '',
         page_name: pageName,
         website_type: state.websiteType
@@ -650,7 +705,7 @@ export const defaultChatFlow: ChatFlowHandler = {
           page_name: pageName
         },
         {
-          onProgress: (percentage) => {
+          onProgress: percentage => {
             setStreamingProgress?.(percentage)
           },
           onComplete: () => {

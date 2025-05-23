@@ -46,6 +46,9 @@ interface GenerateImageResponse {
   message: string
   image_urls: string[]
   count: number
+  type?: string
+  result?: string
+  status?: number
 }
 
 export const imageGenerationChatFlow: ChatFlowHandler = {
@@ -83,7 +86,7 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
     try {
       newState.userPrompt = input
 
-      await sendMessage('Here we go! Working on those images as we speak.', {
+      await sendMessage('Analyzing your request.', {
         isGenerating: true // Pass loading state to message
       })
 
@@ -100,6 +103,13 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
 
       newState.isGenerating = false
 
+      if (response.type === 'navigation' && response.status === 200) {
+        await sendMessage(response.message)
+        return { newState, navigateTo: response.result }
+      } else if (response.type === 'navigation' && response.status === 404) {
+        await sendMessage(response.result || 'No route found')
+        return { newState }
+      }
 
       await sendMessage(
         `Do these images fit your project? Use only the ones you need, save all images in the "${state.selectedFolderName}" folder, or generate a new image if you want to explore further.`,
@@ -151,22 +161,20 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
 
       return { newState }
     } catch (error) {
-      const err = error as { message?: string };
-      const message = err.message || String(error);
-    
+      const err = error as { message?: string }
+      const message = err.message || String(error)
+
       if (message.includes('Image generation quota exceeded')) {
-        await sendMessage('I apologize, Your image generation quota exceeded.');
-        return { newState };
+        await sendMessage('I apologize, Your image generation quota exceeded.')
+        return { newState }
       } else {
         await sendMessage(
           'I apologize, but I encountered an error generating your images. Please try again.'
-        );
+        )
       }
-    
-      return { newState };
+
+      return { newState }
     }
-    
-    
   },
 
   handleVariantSelection: async () => {

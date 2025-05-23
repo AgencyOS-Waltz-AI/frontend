@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Message, ChatFlowHandler } from '../types'
 import { defaultChatFlow } from '../utils/defaultChatFlow'
+import { useRouter } from 'next/navigation'
 import {
   imageGenerationChatFlow,
   ImageGenerationState
@@ -12,6 +13,18 @@ import {
   updatePageContext,
   getPageContext
 } from '@/lib/queries'
+import { clearAgencyIdCache } from '@/lib/email-services'
+import { log } from 'console'
+
+interface ChatMessage {
+  message: string
+  text: string
+  sender: string
+  editMode: boolean
+  timestamp: string
+  choices?: Array<{ id: number; text: string }>
+  variants?: Array<{ id: number; description: string; html: string }>
+}
 
 export const useChatbot = (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -24,7 +37,7 @@ export const useChatbot = (
   setIsStreaming?: (isStreaming: boolean) => void
 ) => {
   const chatFlow = flowHandler || defaultChatFlow
-
+  const router = useRouter()
   const [isTyping, setIsTyping] = useState(false)
   const [messages, setMessages] = useState<Message[]>(
     chatFlow.getInitialMessages(initialData)
@@ -100,26 +113,30 @@ export const useChatbot = (
       setIsGeneratingContent(true)
       setBlocksAnimationLoading?.(true)
 
-      const result = await chatFlow.handleVariantSelection(
-        variant,
-        currentState,
-        sendBotMessage,
-        (progress) => {
-          setStreamingProgress?.(progress)
-          setCurrentState((prevState: any) => ({
-            ...prevState,
-            streamingProgress: progress
-          }))
-        },
-        setIsStreaming
-      )
+      let result: any
 
-      if (result.newState) {
+      if (chatFlow.handleVariantSelection) {
+        result = await chatFlow.handleVariantSelection(
+          variant,
+          currentState,
+          sendBotMessage,
+          progress => {
+            setStreamingProgress?.(progress)
+            setCurrentState((prevState: any) => ({
+              ...prevState,
+              streamingProgress: progress
+            }))
+          },
+          setIsStreaming
+        )
+      }
+
+      if (result?.newState) {
         setCurrentState(result.newState)
       }
 
       // Update available pages based on the API response
-      if (result.newState?.availablePages) {
+      if (result?.newState?.availablePages) {
         setAvailablePages(result.newState.availablePages)
       }
 
@@ -127,7 +144,7 @@ export const useChatbot = (
         setCurrentState(result.newState)
       }
 
-      if (result.content && onComplete) {
+      if (result?.content && onComplete) {
         // Pass the home page content to parent component
         onComplete(result.content, 'home')
       }
@@ -135,7 +152,7 @@ export const useChatbot = (
       // Update the current state with the new one that includes generated pages
       setCurrentState(result.newState || currentState)
 
-      if (result.closeChat && onClose) {
+      if (result?.closeChat && onClose) {
         onClose(false)
       }
 
@@ -192,7 +209,7 @@ export const useChatbot = (
             requestedPage,
             currentState,
             sendBotMessage,
-            (progress) => {
+            progress => {
               setStreamingProgress?.(progress)
               setCurrentState((prevState: any) => ({
                 ...prevState,
@@ -297,6 +314,10 @@ export const useChatbot = (
         setHeroVariants(result.variants)
       }
 
+      if (result.navigateTo) {
+        router.push(result.navigateTo)
+      }
+
       // Check for available pages in the response
       if (result.newState?.availablePages) {
         setAvailablePages(result.newState.availablePages)
@@ -347,10 +368,10 @@ export const useChatbot = (
       // Process it automatically after a short delay to allow the UI to render
       setTimeout(() => {
         // This will trigger the flow to analyze this prompt
-        handleUserInput(initialData.promptFromUrl);
-      }, 500);
+        handleUserInput(initialData.promptFromUrl)
+      }, 500)
     }
-  }, []); 
+  }, [])
 
   useEffect(() => {
     const initializeChat = async () => {
@@ -473,6 +494,7 @@ export const useChatbot = (
         const result = await getPageMessages(
           initialData.pageDetails.landingPageId
         )
+
         if (result.success) {
           const filteredMessages = Array.isArray(result.data)
             ? result.data.filter(
@@ -490,8 +512,6 @@ export const useChatbot = (
               showVariants: !!msg.variants
             }))
 
-            // const newState = { ...currentState }
-
             // Start with current state and immediately set pageDetails
             const newState = {
               ...currentState,
@@ -502,21 +522,53 @@ export const useChatbot = (
               }
             }
 
-            // 1. First check if this is a multi-page website
-            const websiteTypeMessage = filteredMessages.find((msg: any) =>
-              msg.message.toLowerCase().includes('multi page')
-            )
+            // Determine website type and conversation state
+            const websiteTypeMessage = filteredMessages.find(
+              (msg: any) =>
+                msg.message?.toLowerCase().includes('multi page') ||
+                msg.message?.toLowerCase().includes('landing page') ||
+                msg.message?.toLowerCase().includes('single page')
+            ) as ChatMessage | undefined
 
             if (websiteTypeMessage) {
-              // Set website type
-              newState.websiteType = 'multi'
+              // Set correct website type based on message
+              if (
+                websiteTypeMessage?.message.toLowerCase().includes('multi page')
+              ) {
+                newState.websiteType = 'multi'
+              } else if (
+                websiteTypeMessage?.message
+                  .toLowerCase()
+                  .includes('landing page')
+              ) {
+                newState.websiteType = 'landing'
+              } else if (
+                websiteTypeMessage?.message
+                  .toLowerCase()
+                  .includes('single page')
+              ) {
+                newState.websiteType = 'single'
+              }
 
-              // 2. Initialize tracking of generated pages
+              // Initialize tracking of generated pages
               newState.generatedPages = {}
 
-              // 3. Check for home page generation
-              const homePageMessage = filteredMessages.find((msg: any) =>
-                msg.message.includes("I've generated the home page")
+              // Find user's initial prompt
+              const userMessages = filteredMessages.filter(
+                (msg: any) => msg && msg.sender === 'user'
+              )
+              const userPromptMessage = userMessages[1] // Get second user message
+
+              if (userPromptMessage) {
+                newState.userPrompt = (userPromptMessage as any).message
+                newState.originalPrompt = (userPromptMessage as any).message
+              }
+
+              // Check for home page generation
+              const homePageMessage = filteredMessages.find(
+                (msg: any) =>
+                  msg.message.includes("I've generated the home page") ||
+                  msg.message.includes("I've generated the landing page")
               )
 
               if (homePageMessage) {
@@ -524,120 +576,94 @@ export const useChatbot = (
                 newState.generatedPages['home'] = true
                 newState.conversationComplete = true
 
-                // 4. Get available pages list
-                const availablePagesMessage = filteredMessages.find(
-                  (msg: any) =>
-                    msg.message.includes(
-                      'I can also create these additional pages'
-                    )
-                )
-                
-                if (availablePagesMessage) {
-                  const pagesMatch =
-                    typeof availablePagesMessage === 'object' &&
-                    availablePagesMessage !== null &&
-                    'message' in availablePagesMessage
-                      ? typeof availablePagesMessage.message === 'string'
-                        ? availablePagesMessage.message.match(
-                            /additional pages for your website: ([^.]+)/
-                          )
-                        : null
-                      : null
-
-                  if (pagesMatch && pagesMatch[1]) {
-                    // Get all possible pages
-                    const allPages = pagesMatch[1]
-                      .split(', ')
-                      .map((page: any) => page.trim().toLowerCase())
-
-                    // 5. Check which pages have been generated
-                    allPages.forEach((page: any) => {
-                      const pageGenerated = filteredMessages.some((msg: any) =>
-                        msg.message
-                          .toLowerCase()
-                          .includes(`generated the ${page} page`)
+                // Get available pages list for multi-page sites
+                if (newState.websiteType === 'multi') {
+                  const availablePagesMessage = filteredMessages.find(
+                    (msg: any) =>
+                      msg.message.includes(
+                        'I can also create these additional pages'
                       )
-                      if (pageGenerated) {
-                        newState.generatedPages[page] = true
-                      }
-                    })
+                  )
 
-                    // 6. Set available pages (not yet generated)
-                    const availablePages = allPages.filter(
-                      (page: any) => !newState.generatedPages[page]
+                  if (availablePagesMessage) {
+                    const pagesMatch = (
+                      availablePagesMessage as any
+                    ).message.match(
+                      /additional pages for your website: ([^.]+)/
                     )
-                    newState.availablePages = availablePages
-                    setAvailablePages(availablePages)
+
+                    if (pagesMatch && pagesMatch[1]) {
+                      const allPages = pagesMatch[1]
+                        .split(', ')
+                        .map((page: any) => page.trim().toLowerCase())
+
+                      // Check which pages have been generated
+                      allPages.forEach((page: any) => {
+                        const pageGenerated = filteredMessages.some(
+                          (msg: any) =>
+                            msg.message
+                              .toLowerCase()
+                              .includes(`generated the ${page} page`)
+                        )
+                        if (pageGenerated) {
+                          newState.generatedPages[page] = true
+                        }
+                      })
+
+                      // Set available pages (not yet generated)
+                      const availablePages = allPages.filter(
+                        (page: any) => !newState.generatedPages[page]
+                      )
+                      newState.availablePages = availablePages
+                      setAvailablePages(availablePages)
+                    }
                   }
                 }
 
-                // 7. Set variant information if available
+                // Restore variant selection state
                 const variantMessage = filteredMessages.find(
-                  (msg: any) => msg.variants
-                )
-                if (
-                  variantMessage &&
-                  typeof variantMessage === 'object' &&
-                  'variants' in variantMessage
-                ) {
-                  setHeroVariants(
-                    Array.isArray(variantMessage?.variants)
-                      ? (variantMessage.variants as any)
-                      : null
-                  )
+                  (msg: any) => msg?.variants
+                ) as ChatMessage | undefined
+                if (variantMessage?.variants) {
+                  setHeroVariants(variantMessage.variants)
+
                   const variantSelectionMessage = filteredMessages.find(
                     (msg: any) =>
                       msg.message.includes("You've selected variant")
-                  )
+                  ) as ChatMessage | undefined
 
-                  if (variantSelectionMessage && variantMessage.variants) {
+                  if (variantSelectionMessage) {
                     const variantId = parseInt(
-                      typeof variantSelectionMessage === 'object' &&
-                        variantSelectionMessage !== null &&
-                        'message' in variantSelectionMessage &&
-                        typeof variantSelectionMessage.message === 'string'
-                        ? variantSelectionMessage.message.match(
-                            /variant (\d+)/
-                          )?.[1] || '0'
-                        : '0'
+                      variantSelectionMessage.message.match(
+                        /variant (\d+)/
+                      )?.[1] || '0'
                     )
                     setSelectedVariantId(variantId)
-                    const selectedVariant = Array.isArray(
-                      variantMessage.variants
+
+                    const selectedVariant = variantMessage.variants.find(
+                      (v: any) => v.id === variantId
                     )
-                      ? variantMessage.variants.find(
-                          (v: any) => v.id === variantId
-                        )
-                      : null
-                    if (
-                      selectedVariant &&
-                      typeof selectedVariant === 'object' &&
-                      'html' in selectedVariant
-                    ) {
+                    if (selectedVariant?.html) {
                       newState.selectedHero = selectedVariant.html
                     }
                   }
                 }
 
-                // 8. Set user prompt and page context
+                // Restore page context and content
                 if (initialData.pageDetails?.pageContext) {
-                  newState.originalPrompt =
-                    initialData.pageDetails.pageContext.originalPrompt
-                  newState.userPrompt =
-                    initialData.pageDetails.pageContext.originalPrompt
                   newState.previousSections =
-                    initialData.pageDetails.pageContext.sectionPrompts
+                    initialData.pageDetails.pageContext.sectionPrompts || []
                   newState.currentContent =
                     initialData.pageDetails.pageContext.pageContent
-                }
-
-                // 9. Set current page
-                if (initialData.pageDetails?.pageName) {
                   newState.currentPage =
-                    initialData.pageDetails.pageName.toLowerCase()
+                    initialData.pageDetails.pageName?.toLowerCase() || 'home'
                 }
 
-                // 10. Reset edit mode state to ensure pills show
+                // Check if we're in edit mode
+                const editModeMessage = filteredMessages.find((msg: any) =>
+                  msg.message.includes("what changes you'd like to make")
+                )
+                newState.isEditMode = !!editModeMessage
                 newState.currentEditRequest = null
               }
             }
