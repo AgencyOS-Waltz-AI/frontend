@@ -122,11 +122,31 @@ const config: Config = {
           to: {
             height: '0'
           }
+        },
+        'circle-completion': {
+          '0%': {
+            strokeDashoffset: '251.2'
+          },
+          '100%': {
+            strokeDashoffset: '0'
+          }
+        },
+        'checkmark': {
+          '0%': {
+            opacity: '0',
+            transform: 'scale(0)'
+          },
+          '100%': {
+            opacity: '1',
+            transform: 'scale(1)'
+          }
         }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
-        'accordion-up': 'accordion-up 0.2s ease-out'
+        'accordion-up': 'accordion-up 0.2s ease-out',
+        'circle-completion': 'circle-completion 1s ease-in-out forwards',
+        'checkmark': 'checkmark 0.5s ease-in-out 0.7s forwards'
       }
     },
     container: {
