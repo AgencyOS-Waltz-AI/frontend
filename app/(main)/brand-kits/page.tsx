@@ -7,6 +7,7 @@ import Button from '@/components/ui/Button'
 import SearchInput from '@/components/shared/SearchInput'
 import { EmptyBrandKitPage } from '@/components/ui/empty-brand-kit-page'
 import CreateBrandkitModal from '@/components/brands-kit/modals/create-brandkit-modal'
+import BrandKitCard from '@/components/brands-kit/cards/brandkit-card'
 
 // Search section component
 const SearchSection = ({
@@ -16,7 +17,6 @@ const SearchSection = ({
 }) => (
   <div className='mt-6 flex w-full flex-col items-center gap-3 pb-5 sm:flex-row sm:items-start'>
     <div>
-      {/* <p className='my-1 text-sm font-medium text-[#646363]'>Search by:</p> */}
       <SearchInput
         iconPosition='start'
         placeholder='Search Brand Kits'
@@ -45,6 +45,10 @@ const BrandsKitPage = () => {
   >([])
   const handleCreateBrandkitPage = (name: string) => {
     // Implementation for creating brand kit page
+    setBrandKitList([
+      ...brandKitList,
+      { name, colors: ['#7AE5A4', '#F95252', '#3E39E5'] }
+    ])
   }
 
   const isBrandKitListEmpty = brandKitList.length === 0
@@ -86,8 +90,11 @@ const BrandsKitPage = () => {
           handleCreateBrandkitPage={handleCreateBrandkitPage}
         />
       ) : (
-        // Kits will be shown here
-        <></>
+        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'>
+          {brandKitList.map((brandKit, id) => (
+            <BrandKitCard key={id} {...brandKit} />
+          ))}
+        </div>
       )}
 
       {brandKitModalOpen && (
