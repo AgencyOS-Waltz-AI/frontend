@@ -18,6 +18,7 @@ import { Share2Icon, Tally1Icon, Copy } from 'lucide-react'
 import { ColorSelector } from '@/components/brands-kit/color-picker/color-selector'
 import { TextStyles } from '@/components/brands-kit/text-styles/text-styles'
 import { SocialHandlesSection } from '@/components/brands-kit/social-handles/social-handles-section'
+import CustomFontsContainer from '@/components/brands-kit/custom-fonts/custom-fonts-container'
 
 export default function Page({ params }: { params: { id: string } }) {
   const { id } = params
@@ -60,12 +61,18 @@ export default function Page({ params }: { params: { id: string } }) {
           </h3>
         </div>
         <div className='flex items-center gap-3'>
-          <Button onClick={() => setIsShareOpen(true)} className='flex items-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100'>
+          <Button
+            onClick={() => setIsShareOpen(true)}
+            className='flex items-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100'
+          >
             <Share2Icon size={15} />
             Share
           </Button>
 
-          <Button onClick={() => setIsDeleteOpen(true)} className='w-84 rounded-full bg-[#EB0004] px-4 py-2 text-sm font-medium text-white hover:bg-red-700'>
+          <Button
+            onClick={() => setIsDeleteOpen(true)}
+            className='w-84 rounded-full bg-[#EB0004] px-4 py-2 text-sm font-medium text-white hover:bg-red-700'
+          >
             Delete
           </Button>
         </div>
@@ -127,7 +134,7 @@ export default function Page({ params }: { params: { id: string } }) {
           <SocialHandlesSection />
         </TabsContent>
         <TabsContent value='fonts' className='space-y-8'>
-          <h1>Fonts Section will appear here</h1>
+          <CustomFontsContainer />
         </TabsContent>
       </Tabs>
     </div>
