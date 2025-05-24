@@ -6,11 +6,13 @@ import Image from 'next/image'
 import Button from '@/components/ui/Button'
 import JourneyModal from '../../journey/_components/JourneyModal'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
+import HelpSidebar from './helpSideBar/HelpSidebar'
 
 // Define modal types to keep track of which modal to show
 type ModalType = 'none' | 'editName' | 'activate'
 
 const JourneyBuilderHeader = () => {
+  const [isHelpOpen, setIsHelpOpen] = useState(false)
   const [modalType, setModalType] = useState<ModalType>('none')
   const { nodes } = useJourney()
 
@@ -54,6 +56,10 @@ const JourneyBuilderHeader = () => {
       return
     }
     window.location.href = '/crm/journey'
+  }
+
+  const handleHelpClick = () => {
+    setIsHelpOpen(prev => !prev)
   }
 
   return (
@@ -123,7 +129,7 @@ const JourneyBuilderHeader = () => {
 
             {/* Right section with action buttons */}
             <div className='flex h-full items-center gap-3'>
-              <Button variant='secondary' className='rounded-[40px] px-4 py-2'>
+              <Button variant='secondary' className='rounded-[40px] px-4 py-2' onClick={handleHelpClick}>
                 Help
               </Button>
               <Button
@@ -147,6 +153,7 @@ const JourneyBuilderHeader = () => {
           source='journeyBuilder' // Add this prop to indicate the source
         />
       )}
+      {isHelpOpen && <HelpSidebar open={isHelpOpen} onOpenChange={handleHelpClick} />}
     </>
   )
 }
