@@ -18,6 +18,7 @@ import { Share2Icon, Tally1Icon, Copy } from 'lucide-react'
 import { ColorSelector } from '@/components/brands-kit/color-picker/color-selector'
 import { TextStyles } from '@/components/brands-kit/text-styles/text-styles'
 import { SocialHandlesSection } from '@/components/brands-kit/social-handles/social-handles-section'
+import BrandVoice from '@/components/brands-kit/brand-voice/brand-voice-container'
 import CustomFontsContainer from '@/components/brands-kit/custom-fonts/custom-fonts-container'
 
 export default function Page({ params }: { params: { id: string } }) {
@@ -46,7 +47,6 @@ export default function Page({ params }: { params: { id: string } }) {
           <BreadcrumbSeparator>
             <Tally1Icon />
           </BreadcrumbSeparator>
-
           <BreadcrumbItem>
             <BreadcrumbPage className='text-ui-plainBlue'>{id}</BreadcrumbPage>
           </BreadcrumbItem>
@@ -119,7 +119,6 @@ export default function Page({ params }: { params: { id: string } }) {
           >
             Styles
           </TabsTrigger>
-
           <TabsTrigger
             value='fonts'
             className='relative bg-transparent after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-transparent data-[state=active]:text-ui-blue data-[state=active]:shadow-none data-[state=active]:after:bg-blue-300'
@@ -131,6 +130,7 @@ export default function Page({ params }: { params: { id: string } }) {
           <LogotypesSection />
           <ColorSelector />
           <TextStyles />
+          <BrandVoice />
           <SocialHandlesSection />
         </TabsContent>
         <TabsContent value='fonts' className='space-y-8'>

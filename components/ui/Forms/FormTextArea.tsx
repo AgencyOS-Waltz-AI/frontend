@@ -18,6 +18,8 @@ export interface IFormTextAreaProps extends VariantProps<typeof inputStyles> {
   errorWrapperClassName?: string
   isDummy?: boolean
   rows?: number
+  value?: string
+  onChange?: React.ChangeEventHandler<HTMLTextAreaElement>
 }
 
 const FormTextArea = React.forwardRef<HTMLTextAreaElement, IFormTextAreaProps>(
