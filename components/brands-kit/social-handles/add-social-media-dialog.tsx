@@ -1,0 +1,150 @@
+'use client'
+
+import { ChangeEvent, useState } from 'react'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog'
+import Button from '@/components/ui/Button'
+import Label from '@/components/ui/Label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
+import { SocialIconUploader } from './social-icon-uploader'
+import type { SocialMedia } from './social-handles-section'
+import { cn } from '@/lib/classMerge'
+
+interface AddSocialMediaDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onAdd: (socialMedia: SocialMedia) => void
+}
+
+const SOCIAL_PLATFORMS = [
+  'Twitter',
+  'Facebook',
+  'Instagram',
+  'LinkedIn',
+  'YouTube',
+  'TikTok',
+  'Pinterest',
+  'Other'
+]
+
+export function AddSocialMediaDialog({
+  open,
+  onOpenChange,
+  onAdd
+}: AddSocialMediaDialogProps) {
+  const [platform, setPlatform] = useState<string>('')
+  const [url, setUrl] = useState<string>('')
+  const [customIcon, setCustomIcon] = useState<boolean>(false)
+  const [iconUrl, setIconUrl] = useState<string>('')
+
+  const handleIconUpload = (uploadedIconUrl: string) => {
+    setIconUrl(uploadedIconUrl)
+    setCustomIcon(true)
+  }
+
+  const handleSubmit = () => {
+    if (!platform || !url) return
+
+    const newSocialMedia: SocialMedia = {
+      id: crypto.randomUUID(),
+      platform,
+      url,
+      customIcon,
+      iconUrl: customIcon ? iconUrl : undefined
+    }
+
+    onAdd(newSocialMedia)
+    resetForm()
+  }
+
+  const resetForm = () => {
+    setPlatform('')
+    setUrl('')
+    setCustomIcon(false)
+    setIconUrl('')
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={newOpen => {
+        if (!newOpen) resetForm()
+        onOpenChange(newOpen)
+      }}
+    >
+      <DialogContent className='w-[560px] sm:max-w-md'>
+        <DialogHeader>
+          <DialogTitle>Add Social Media</DialogTitle>
+        </DialogHeader>
+
+        <div className='space-y-6 py-4'>
+          <div className='space-y-2'>
+            <Label
+              text='Select Social Media'
+              className='text-sm font-semibold text-[#1D2126]'
+            />
+            <Select value={platform} onValueChange={setPlatform}>
+              <SelectTrigger id='social-platform'>
+                <SelectValue placeholder='Select from list' />
+              </SelectTrigger>
+              <SelectContent>
+                {SOCIAL_PLATFORMS.map(platform => (
+                  <SelectItem key={platform} value={platform}>
+                    {platform}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className='space-y-2'>
+            <Label
+              text='Enter your Account URL'
+              className='text-sm font-semibold text-[#1D2126]'
+            />
+
+            <input
+              placeholder='Put your Link here'
+              className={cn(
+                'w-full rounded-xl border border-[#EAECF2] bg-transparent bg-white py-3 pl-2.5 pr-4 text-sm font-normal text-[#1D2126] outline-none focus:border-blue-500'
+              )}
+              value={url}
+              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                setUrl(e.target.value)
+              }
+              type={'url'}
+              name={''}
+            />
+          </div>
+
+          <div className='space-y-2'>
+            <Label
+              text='Upload Social Media Icon'
+              className='text-sm font-semibold text-[#1D2126]'
+            />
+            <SocialIconUploader onIconUpload={handleIconUpload} />
+          </div>
+
+          <div className='flex justify-end'>
+            <Button
+              onClick={handleSubmit}
+              disabled={!platform || !url}
+              className='float-right mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
+            >
+              Add Social Media
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

@@ -17,6 +17,7 @@ import { useState } from 'react'
 import { Share2Icon, Tally1Icon, Copy } from 'lucide-react'
 import { ColorSelector } from '@/components/brands-kit/color-picker/color-selector'
 import { TextStyles } from '@/components/brands-kit/text-styles/text-styles'
+import { SocialHandlesSection } from '@/components/brands-kit/social-handles/social-handles-section'
 
 export default function Page({ params }: { params: { id: string } }) {
   const { id } = params
@@ -123,6 +124,7 @@ export default function Page({ params }: { params: { id: string } }) {
           <LogotypesSection />
           <ColorSelector />
           <TextStyles />
+          <SocialHandlesSection />
         </TabsContent>
         <TabsContent value='fonts' className='space-y-8'>
           <h1>Fonts Section will appear here</h1>

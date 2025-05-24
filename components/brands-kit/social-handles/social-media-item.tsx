@@ -1,0 +1,88 @@
+'use client'
+
+import Image from 'next/image'
+import { MoreVertical, Trash, ExternalLink } from 'lucide-react'
+import { useState } from 'react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import type { SocialMedia } from './social-handles-section'
+
+// Default social media icons
+const socialIcons: Record<string, string> = {
+  twitter: '/social-icons/twitter.png',
+  facebook: '/social-icons/facebook.png',
+  instagram: '/social-icons/instagram.png',
+  linkedin: '/social-icons/linkedin.png',
+  youtube: '/social-icons/youtube.png',
+  tiktok: '/social-icons/tiktok.png',
+  pinterest: '/social-icons/pinterest.png'
+}
+
+interface SocialMediaItemProps {
+  socialMedia: SocialMedia
+  onDelete: (id: string) => void
+}
+
+export function SocialMediaItem({
+  socialMedia,
+  onDelete
+}: SocialMediaItemProps) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  // Get the appropriate icon
+  const iconSrc =
+    socialMedia.customIcon && socialMedia.iconUrl
+      ? socialMedia.iconUrl
+      : socialIcons[socialMedia.platform.toLowerCase()] ||
+        '/social-icons/default.png'
+
+  const handleVisitLink = () => {
+    window.open(socialMedia.url, '_blank', 'noopener,noreferrer')
+  }
+
+  return (
+    <div className='h-[135px] w-[135px] overflow-hidden rounded-lg border bg-white'>
+      <div className='relative flex h-full flex-col items-center justify-center p-2'>
+        <div className='absolute right-1 top-1'>
+          <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+            <DropdownMenuTrigger asChild>
+              <button className='rounded-md p-1 hover:bg-slate-100'>
+                <MoreVertical className='h-4 w-4 text-slate-600' />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align='end' className='w-40'>
+              <DropdownMenuItem onClick={handleVisitLink}>
+                <ExternalLink className='mr-2 h-4 w-4' />
+                Visit
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onDelete(socialMedia.id)}
+                className='text-red-500 focus:text-red-500'
+              >
+                <Trash className='mr-2 h-4 w-4' />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <div className='mb-2 flex h-10 w-10 items-center justify-center'>
+          <Image
+            src={iconSrc || '/placeholder.svg'}
+            alt={socialMedia.platform}
+            width={40}
+            height={40}
+            className='max-h-full max-w-full object-contain'
+          />
+        </div>
+        <p className='text-center text-xs font-medium'>
+          {socialMedia.platform}
+        </p>
+      </div>
+    </div>
+  )
+}
