@@ -6,6 +6,7 @@ import { LogoItem } from './logo-item'
 import Button from '@/components/ui/Button'
 import { Plus } from 'lucide-react'
 import { RenameLogoDialog } from './rename-logo-dialog'
+import ActionModal from '../modals/action-brandkit-modal'
 
 export type Logo = {
   id: string
@@ -17,6 +18,9 @@ export type Logo = {
 export function LogotypesSection() {
   const [logos, setLogos] = useState<Logo[]>([])
   const [logoToDelete, setLogoToDelete] = useState<Logo | null>(null)
+  const [logoToRename, setLogoToRename] = useState<Logo | null>(null)
+  const [renameDialogOpen, setRenameDialogOpen] = useState(false)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
   const handleLogoUpload = (newLogo: Logo) => {
     setLogos(prev => [...prev, newLogo])
@@ -26,13 +30,18 @@ export function LogotypesSection() {
     if (logoToDelete) {
       setLogos(prev => prev.filter(logo => logo.id !== logoToDelete.id))
     }
+    setDeleteDialogOpen(false)
     setLogoToDelete(null)
   }
 
-  const openRenameDialog = (logo: Logo) => {}
+  const openRenameDialog = (logo: Logo) => {
+    setLogoToRename(logo)
+    setRenameDialogOpen(true)
+  }
 
   const openDeleteDialog = (logo: Logo) => {
     setLogoToDelete(logo)
+    setDeleteDialogOpen(true)
   }
 
   return (
@@ -68,6 +77,39 @@ export function LogotypesSection() {
           </div>
         )}
       </div>
+
+      <RenameLogoDialog
+        open={renameDialogOpen}
+        logo={logoToRename}
+        onOpenChange={setRenameDialogOpen}
+        onRename={(id, newName) => {
+          setLogos(prev =>
+            prev.map(logo =>
+              logo.id === id ? { ...logo, name: newName } : logo
+            )
+          )
+          setRenameDialogOpen(false)
+        }}
+      />
+
+      {deleteDialogOpen && logoToDelete && (
+        <ActionModal
+          onClose={() => setDeleteDialogOpen(false)}
+          handleSubmit={handleLogoDelete}
+          title='Delete this asset?'
+          description={
+            <>
+              You&apos;re about to delete
+              <span className='font-medium text-gray-800'>
+                {logoToDelete.name}
+              </span>
+              . This is permanent and can not be undone.
+            </>
+          }
+          actionLabel='Delete'
+          isDestructive
+        />
+      )}
     </div>
   )
 }

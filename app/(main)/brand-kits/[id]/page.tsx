@@ -1,6 +1,7 @@
 'use client'
 
 import { LogotypesSection } from '@/components/brands-kit/logotypes/logotypes-section'
+import ActionModal from '@/components/brands-kit/modals/action-brandkit-modal'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,15 +13,21 @@ import {
 import Button from '@/components/ui/Button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import Title from '@/components/ui/Title'
-import { Share2Icon, Tally1Icon } from 'lucide-react'
+import { useState } from 'react'
+import { Share2Icon, Tally1Icon, Copy } from 'lucide-react'
 import { ColorSelector } from '@/components/brands-kit/color-picker/color-selector'
 import { TextStyles } from '@/components/brands-kit/text-styles/text-styles'
 
 export default function Page({ params }: { params: { id: string } }) {
   const { id } = params
 
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [isShareOpen, setIsShareOpen] = useState(false)
+
   const handleDelete = () => {
     console.log(`Deleting Brand Kit: ${id}`)
+    setIsDeleteOpen(false)
+    setIsShareOpen(false)
   }
 
   const handleShare = () => {
@@ -52,16 +59,49 @@ export default function Page({ params }: { params: { id: string } }) {
           </h3>
         </div>
         <div className='flex items-center gap-3'>
-          <Button className='flex items-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100'>
+          <Button onClick={() => setIsShareOpen(true)} className='flex items-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100'>
             <Share2Icon size={15} />
             Share
           </Button>
 
-          <Button className='w-84 rounded-full bg-[#EB0004] px-4 py-2 text-sm font-medium text-white hover:bg-red-700'>
+          <Button onClick={() => setIsDeleteOpen(true)} className='w-84 rounded-full bg-[#EB0004] px-4 py-2 text-sm font-medium text-white hover:bg-red-700'>
             Delete
           </Button>
         </div>
       </div>
+
+      {isDeleteOpen && (
+        <ActionModal
+          onClose={() => setIsDeleteOpen(false)}
+          handleSubmit={handleDelete}
+          title='Delete this Brand Kit?'
+          description={
+            <>
+              You&apos;re about to delete{' '}
+              <span className='font-medium text-gray-800'>{id}</span>. This is
+              permanent and can not be undone.
+            </>
+          }
+          actionLabel='Delete'
+          isDestructive
+        />
+      )}
+
+      {isShareOpen && (
+        <ActionModal
+          onClose={() => setIsShareOpen(false)}
+          handleSubmit={handleShare}
+          title='Share your Brand Kit'
+          description='Anyone in agency can use it.'
+          // actionLabel="Copy Link"
+          actionLabel={
+            <span className='flex items-center gap-2'>
+              <Copy className='h-4 w-4' />
+              Copy Link
+            </span>
+          }
+        />
+      )}
 
       <Tabs defaultValue='styles' className='w-full'>
         <TabsList className='w-full justify-start overflow-x-auto rounded-none border-b bg-transparent'>
