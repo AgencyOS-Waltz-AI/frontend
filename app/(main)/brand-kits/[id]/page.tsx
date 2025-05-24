@@ -13,6 +13,8 @@ import Button from '@/components/ui/Button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import Title from '@/components/ui/Title'
 import { Share2Icon, Tally1Icon } from 'lucide-react'
+import { ColorSelector } from '@/components/brands-kit/color-picker/color-selector'
+import { TextStyles } from '@/components/brands-kit/text-styles/text-styles'
 
 export default function Page({ params }: { params: { id: string } }) {
   const { id } = params
@@ -79,6 +81,8 @@ export default function Page({ params }: { params: { id: string } }) {
         </TabsList>
         <TabsContent value='styles' className='space-y-8'>
           <LogotypesSection />
+          <ColorSelector />
+          <TextStyles />
         </TabsContent>
         <TabsContent value='fonts' className='space-y-8'>
           <h1>Fonts Section will appear here</h1>
