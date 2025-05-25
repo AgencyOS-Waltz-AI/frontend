@@ -57,7 +57,6 @@ const JourneyModal: React.FC<ModalContentProps> = ({
         hideCloseButton
         className='!rounded-[16px] sm:max-w-[500px]'
       >
-        {/* Custom Close Button */}
         <button
           onClick={onClose}
           className='absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 transition hover:bg-gray-200'

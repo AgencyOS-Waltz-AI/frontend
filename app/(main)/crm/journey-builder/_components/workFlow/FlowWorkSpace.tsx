@@ -1,32 +1,46 @@
-// 3. Refactor FlowWorkspace to use the context
-// app/(main)/crm/journey-builder/_components/workFlow/FlowWorkSpace.tsx
-import React, { useRef } from 'react';
-import ReactFlow, { Background, Controls, BackgroundVariant } from 'reactflow';
-import 'reactflow/dist/style.css';
+import React, { useRef, useEffect } from 'react'
+import ReactFlow, { Background, Controls, BackgroundVariant } from 'reactflow'
+import 'reactflow/dist/style.css'
+import { useAutoLayout } from '@/hooks/journey/useAutoLayout'
 
-import { TriggerNode, RuleNode, ActionNode, ExitNode, CustomEdge } from './CustomNodes';
-import EmptyCanvas from './EmptyCanvas';
-import { useJourney } from '@/context/journey-builder/JourneyBuilder';
-import { useEdgeInteractions } from '@/hooks/journey/useEdgeInterations';
-import { useDragAndDrop } from '@/hooks/journey/useDragAndDrop';
+import {
+  TriggerNode,
+  RuleNode,
+  ActionNode,
+  ExitNode,
+  CustomEdge
+} from './CustomNodes'
+import EmptyCanvas from './EmptyCanvas'
+import { useJourney } from '@/context/journey-builder/JourneyBuilder'
+import { useEdgeInteractions } from '@/hooks/journey/useEdgeInterations'
+import { useDragAndDrop } from '@/hooks/journey/useDragAndDrop'
 
-// Register custom node types
 const nodeTypes = {
   triggerNode: TriggerNode,
   ruleNode: RuleNode,
   actionNode: ActionNode,
   exitNode: ExitNode
-};
+}
 
-// Register custom edge types
 const edgeTypes = {
   customEdge: CustomEdge
-};
+}
+
+const customSpacing = {
+  rankdir: 'TB',
+  ranksep: 150,
+  nodesep: 400,
+  marginx: 150,
+  marginy: 100,
+  nodeWidth: 400,
+  exitWidth: 120,
+  branchSeparation: 600
+}
 
 const FlowWorkspace = () => {
-  const reactFlowWrapper = useRef<HTMLDivElement>(null);
+  const reactFlowWrapper = useRef<HTMLDivElement>(null)
+  const { getLayoutedElements } = useAutoLayout(customSpacing)
 
-  // Use the Journey context instead of useFlowState
   const {
     nodes,
     edges,
@@ -39,16 +53,14 @@ const FlowWorkspace = () => {
     dropTargetEdge,
     setDropTargetEdge,
     edgeMidpoints,
-    // updateEdgeMidpoints,
     onConnect,
     resetEdgeStyles
-  } = useJourney();
+  } = useJourney()
 
-  // These hooks now need to use context values
   const { onEdgeClick } = useEdgeInteractions({
     setDropTargetEdge,
     setEdges
-  });
+  })
 
   const { onDrop, onDragOver, onDragEnd } = useDragAndDrop({
     reactFlowInstance,
@@ -59,7 +71,28 @@ const FlowWorkspace = () => {
     dropTargetEdge,
     edgeMidpoints,
     resetEdgeStyles
-  });
+  })
+
+  useEffect(() => {
+    let isLayouting = false
+
+    const applyLayout = async () => {
+      if (isLayouting || nodes.length === 0) return
+
+      isLayouting = true
+      try {
+        const { nodes: layoutedNodes, edges: layoutedEdges } =
+          await getLayoutedElements(nodes, edges)
+
+        setNodes([...layoutedNodes])
+        setEdges([...layoutedEdges])
+      } finally {
+        isLayouting = false
+      }
+    }
+
+    applyLayout()
+  }, [nodes.length, edges.length])
 
   return (
     <div
@@ -82,17 +115,16 @@ const FlowWorkspace = () => {
         defaultViewport={{ x: 0, y: 0, zoom: 1 }}
         minZoom={0.2}
         maxZoom={4}
-        nodesDraggable={false}
+        nodesDraggable={true}
         style={{ width: '100%', height: '100%' }}
       >
         <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
         <Controls />
       </ReactFlow>
 
-      {/* Render empty state outside ReactFlow but inside wrapper when no nodes exist */}
       {nodes.length === 0 && <EmptyCanvas />}
     </div>
-  );
-};
+  )
+}
 
-export default FlowWorkspace;
+export default FlowWorkspace

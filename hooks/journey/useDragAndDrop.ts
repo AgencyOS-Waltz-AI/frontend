@@ -33,95 +33,199 @@ export function useDragAndDrop({
   const VERTICAL_GAP = 300
   const TRIGGER_PLACEHOLDER_ID = 'trigger-placeholder'
 
-  // Helper to handle drops on an edge
   const handleDropOnEdge = useCallback(
     (edge: Edge, position: { x: number; y: number }, item: DroppedItem) => {
-      // Create the new node
+      const BRANCH_OFFSET = 400
+      const VERTICAL_NODE_SPACING = 120
+
       const newNode: Node = {
         id: `${item.id}-${Date.now()}`,
         type: item.type,
-        position,
+        position: position,
         data: { label: item.label }
       }
 
-      // Find source and target nodes of the edge
       const sourceNode = nodes.find(n => n.id === edge.source)
       const targetNode = nodes.find(n => n.id === edge.target)
 
-      if (sourceNode && targetNode) {
-        // Calculate the center x position (accounting for different widths)
-        const nodeWidth =
-          sourceNode.type === 'triggerNode'
-            ? 400
-            : sourceNode.type === 'exitNode'
-              ? 120
-              : 400
-        const newNodeWidth =
-          item.type === 'triggerNode'
-            ? 400
-            : item.type === 'exitNode'
-              ? 120
-              : 400
-        const xOffset = (nodeWidth - newNodeWidth) / 2
-        const centerX = sourceNode.position.x + xOffset
+      if (!sourceNode || !targetNode) return
 
-        // Create a copy of all nodes for modification
-        const updatedNodes = [...nodes]
+      const isIfElseNode =
+        item.type === 'ruleNode' &&
+        (item.id.toLowerCase().includes('if') ||
+          item.label.toLowerCase().includes('if'))
 
-        // Insert y-position for the new node (halfway between source and target)
-        const insertY = (sourceNode.position.y + targetNode.position.y) / 2
-
-        // Sort nodes by vertical position to determine which ones to move
-        updatedNodes.sort((a, b) => a.position.y - b.position.y)
-
-        // Update positions of all nodes
-        updatedNodes.forEach(node => {
-          // If node is above or at the insertion point, move it up
-          if (node.position.y <= insertY) {
-            node.position.y -= VERTICAL_GAP / 2
-          }
-          // If node is below the insertion point, move it down
-          else {
-            node.position.y += VERTICAL_GAP / 2
-          }
-        })
-
-        // Position the new node in the middle
+      if (isIfElseNode) {
         newNode.position = {
-          x: centerX,
-          y: insertY
+          x: sourceNode.position.x,
+          y: sourceNode.position.y + VERTICAL_NODE_SPACING
         }
 
-        // Create two new edges
-        const sourceToNewEdge: Edge = {
-          id: `edge-${sourceNode.id}-${newNode.id}`,
-          source: sourceNode.id,
-          target: newNode.id,
-          type: 'customEdge'
+        const yesNode = {
+          ...targetNode,
+          id: targetNode.id,
+          position: {
+            x: sourceNode.position.x - BRANCH_OFFSET,
+            y: newNode.position.y + VERTICAL_NODE_SPACING
+          }
         }
 
-        const newToTargetEdge: Edge = {
-          id: `edge-${newNode.id}-${targetNode.id}`,
-          source: newNode.id,
-          target: targetNode.id,
-          type: 'customEdge'
+        const noNode = {
+          id: `exit-${Date.now()}`,
+          type: 'exitNode',
+          position: {
+            x: sourceNode.position.x + BRANCH_OFFSET,
+            y: newNode.position.y + VERTICAL_NODE_SPACING
+          },
+          data: { label: 'Exit' }
         }
 
-        // Remove the old edge and add the new ones
+        const newEdges = [
+          {
+            id: `edge-${sourceNode.id}-${newNode.id}`,
+            source: sourceNode.id,
+            target: newNode.id,
+            type: 'customEdge',
+            data: {
+              ...edge.data, // Preserve existing edge data
+              source: sourceNode.id,
+              target: newNode.id
+            }
+          },
+          // Yes branch edge
+          {
+            id: `edge-${newNode.id}-${yesNode.id}`,
+            source: newNode.id,
+            target: yesNode.id,
+            type: 'customEdge',
+            data: {
+              labelType: 'yes',
+              branchType: 'yes',
+              source: newNode.id,
+              target: yesNode.id
+            }
+          },
+          // No branch edge
+          {
+            id: `edge-${newNode.id}-${noNode.id}`,
+            source: newNode.id,
+            target: noNode.id,
+            type: 'customEdge',
+            data: {
+              labelType: 'no',
+              branchType: 'no',
+              source: newNode.id,
+              target: noNode.id
+            }
+          }
+        ]
+
+        // Preserve any existing edges from the target node and their data
+        const targetOutgoingEdges = edges.filter(
+          e => e.source === targetNode.id
+        )
+        const updatedOutgoingEdges = targetOutgoingEdges.map(e => ({
+          ...e,
+          source: yesNode.id,
+          data: {
+            ...e.data, // Preserve all existing edge data
+            source: yesNode.id
+          }
+        }))
+
         setEdges(eds =>
           eds
-            .filter(e => e.id !== edge.id)
-            .concat([sourceToNewEdge, newToTargetEdge])
+            .filter(e => e.id !== edge.id && !targetOutgoingEdges.includes(e))
+            .concat(newEdges)
+            .concat(updatedOutgoingEdges)
         )
 
-        // Update all node positions and add the new node
-        setNodes(() => [...updatedNodes, newNode])
+        setNodes(nds => {
+          const otherNodes = nds.filter(n => n.id !== targetNode.id)
+          return [...otherNodes, newNode, yesNode, noNode]
+        })
+      } else {
+        // For non-If/Else nodes, maintain branch alignment
+        const branchType = edge.data?.branchType
+        const isInBranch = branchType === 'yes' || branchType === 'no'
 
-        // Reset styles
-        resetEdgeStyles()
+        // Find the root If/Else node by traversing up
+        const getRootIfElse = (currentEdge: Edge): Node | null => {
+          const currentSource = nodes.find(n => n.id === currentEdge.source)
+          if (!currentSource) return null
+
+          if (currentSource.type === 'ruleNode') return currentSource
+
+          const parentEdge = edges.find(e => e.target === currentSource.id)
+          if (!parentEdge) return null
+
+          return getRootIfElse(parentEdge)
+        }
+
+        const rootIfElseNode = getRootIfElse(edge)
+
+        // Calculate position based on branch
+        let newX = sourceNode.position.x
+        if (rootIfElseNode && isInBranch) {
+          newX =
+            branchType === 'yes'
+              ? rootIfElseNode.position.x - BRANCH_OFFSET
+              : rootIfElseNode.position.x + BRANCH_OFFSET
+        }
+
+        // Position new node with consistent spacing
+        newNode.position = {
+          x: newX,
+          y: sourceNode.position.y + VERTICAL_NODE_SPACING
+        }
+
+        // Update target node position
+        const updatedTargetNode = {
+          ...targetNode,
+          position: {
+            x: newX,
+            y: newNode.position.y + VERTICAL_NODE_SPACING
+          }
+        }
+
+        // Create edges maintaining branch style
+        const newEdges = [
+          {
+            id: `edge-${sourceNode.id}-${newNode.id}`,
+            source: sourceNode.id,
+            target: newNode.id,
+            type: 'customEdge',
+            data: {
+              ...edge.data,
+              source: sourceNode.id,
+              target: newNode.id
+            }
+          },
+          {
+            id: `edge-${newNode.id}-${updatedTargetNode.id}`,
+            source: newNode.id,
+            target: updatedTargetNode.id,
+            type: 'customEdge',
+            data: {
+              ...edge.data,
+              source: newNode.id,
+              target: updatedTargetNode.id
+            }
+          }
+        ]
+
+        setEdges(eds => eds.filter(e => e.id !== edge.id).concat(newEdges))
+        setNodes(nds => {
+          const updatedNodes = nds.map(n =>
+            n.id === targetNode.id ? updatedTargetNode : n
+          )
+          return [...updatedNodes, newNode]
+        })
       }
+
+      resetEdgeStyles()
     },
-    [nodes, edgeMidpoints, setNodes, setEdges, resetEdgeStyles]
+    [nodes, edges, setNodes, setEdges, resetEdgeStyles]
   )
 
   // Handle drop event to add a new node
@@ -147,18 +251,15 @@ export function useDragAndDrop({
         y: event.clientY - reactFlowBounds.top
       })
 
-      // CHANGE PRIORITY: First check if dropping near a plus button
-      // CASE 1: Check if dropping near a plus button by checking all edge midpoints
-      const DETECTION_RADIUS = 100 // pixels - more forgiving drop area
+      // CASE 1: Check if dropping near a plus icon
+      const DETECTION_RADIUS = 100
 
-      // If we have a specific edge highlighted, use that preferentially
+      // If we have a specific edge highlighted
       if (dropTargetEdge) {
-        // Use the already selected edge
         handleDropOnEdge(dropTargetEdge, position, item)
         return
       }
 
-      // Otherwise, check if we're dropping near any edge center
       for (const [edgeId, midpoint] of Object.entries(edgeMidpoints)) {
         const distance = Math.sqrt(
           Math.pow(position.x - midpoint.x, 2) +
@@ -166,7 +267,6 @@ export function useDragAndDrop({
         )
 
         if (distance <= DETECTION_RADIUS) {
-          // We're near a plus button, treat it as a drop on that edge
           const edge = edges.find(e => e.id === edgeId)
           if (edge) {
             handleDropOnEdge(edge, position, item)
@@ -181,7 +281,6 @@ export function useDragAndDrop({
       )
 
       if (triggerPlaceholder) {
-        // Only allow trigger nodes in the placeholder
         if (item.type !== 'triggerNode') {
           toast({
             variant: 'destructive',
@@ -191,7 +290,6 @@ export function useDragAndDrop({
           return
         }
 
-        // Find the node below the placeholder (should be the first non-placeholder node)
         const nextNode = nodes.find(n => n.id !== TRIGGER_PLACEHOLDER_ID)
         if (!nextNode) return
 
@@ -225,6 +323,12 @@ export function useDragAndDrop({
 
       // CASE 3: If there are no nodes, add first node and exit
       if (nodes.length === 0) {
+        // Check if the item is an If/Else node
+        const isIfElseNode =
+          item.type === 'ruleNode' &&
+          (item.id.toLowerCase().includes('if') ||
+            item.label.toLowerCase().includes('if'))
+
         // Create first node
         const firstNode: Node = {
           id: `${item.id}-${Date.now()}`,
@@ -233,30 +337,74 @@ export function useDragAndDrop({
           data: { label: item.label }
         }
 
-        // Create exit node below the first node
-        const exitNode: Node = {
-          id: `exit-${Date.now()}`,
-          type: 'exitNode',
-          position: {
-            x: position.x + 140,
-            y: position.y + VERTICAL_GAP
-          },
-          data: { label: 'Exit' }
+        let newNodes = []
+        let newEdges = []
+
+        // If it's an If/Else node, create two exit nodes (for Yes/No paths)
+        if (isIfElseNode) {
+          // Exit nodes with wider spacing
+          const yesExitNode: Node = {
+            id: `exit-yes-${Date.now()}`,
+            type: 'exitNode',
+            position: {
+              x: position.x - 220,
+              y: position.y + VERTICAL_GAP
+            },
+            data: { label: 'Exit' }
+          }
+
+          const noExitNode: Node = {
+            id: `exit-no-${Date.now()}`,
+            type: 'exitNode',
+            position: {
+              x: position.x + 220,
+              y: position.y + VERTICAL_GAP
+            },
+            data: { label: 'Exit' }
+          }
+
+          newNodes = [firstNode, yesExitNode, noExitNode]
+
+          newEdges = [
+            {
+              id: `edge-yes-${firstNode.id}-${yesExitNode.id}`,
+              source: firstNode.id,
+              target: yesExitNode.id,
+              type: 'customEdge',
+              data: { labelType: 'yes' }
+            },
+            {
+              id: `edge-no-${firstNode.id}-${noExitNode.id}`,
+              source: firstNode.id,
+              target: noExitNode.id,
+              type: 'customEdge',
+              data: { labelType: 'no' }
+            }
+          ]
+        } else {
+          const exitNode: Node = {
+            id: `exit-${Date.now()}`,
+            type: 'exitNode',
+            position: {
+              x: position.x + 140,
+              y: position.y + VERTICAL_GAP
+            },
+            data: { label: 'Exit' }
+          }
+
+          newNodes = [firstNode, exitNode]
+          newEdges = [
+            {
+              id: `edge-${firstNode.id}-${exitNode.id}`,
+              source: firstNode.id,
+              target: exitNode.id,
+              type: 'customEdge'
+            }
+          ]
         }
 
         // If not starting with a trigger, add a placeholder above
-        const newNodes = [firstNode, exitNode]
-        const newEdges = [
-          {
-            id: `edge-${firstNode.id}-${exitNode.id}`,
-            source: firstNode.id,
-            target: exitNode.id,
-            type: 'customEdge'
-          }
-        ]
-
         if (item.type !== 'triggerNode') {
-          // Add placeholder above
           const placeholder: Node = {
             id: TRIGGER_PLACEHOLDER_ID,
             type: 'triggerNode',
@@ -284,17 +432,15 @@ export function useDragAndDrop({
             }
           }
 
-          newNodes.unshift(placeholder) // Add at the beginning
+          newNodes.unshift(placeholder)
         }
 
-        // Add nodes and edges
         setNodes(() => newNodes)
         setEdges(() => newEdges)
 
         return
       }
 
-      // If we got here, not dropping near any edge or placeholder
       toast({
         variant: 'destructive',
         title: 'Invalid Drop Location',
@@ -320,7 +466,6 @@ export function useDragAndDrop({
     event.dataTransfer.dropEffect = 'move'
   }, [])
 
-  // Reset the highlighted edge when drag operation ends
   const onDragEnd = useCallback(() => {
     if (dropTargetEdge) {
       resetEdgeStyles()

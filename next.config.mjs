@@ -1,6 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
+  webpack: config => {
+    // Ensure web workers work properly
+    config.resolve.fallback = {
+      ...config.resolve.fallback,
+      'web-worker': false
+    }
+    return config
+  },
   images: {
     remotePatterns: [
       {
