@@ -1,11 +1,11 @@
-import JourneySideBar from "./_components/SideBar";
-import JourneyWorkSpace from "./_components/JourneyWorkSpace";
+import JourneySideBar from './_components/SideBar'
+import JourneyWorkSpace from './_components/JourneyWorkSpace'
 
 export default function AddJourneyPage() {
   return (
-    <div className="h-[calc(100vh-8vh)] flex">
-        <JourneySideBar />
-        <JourneyWorkSpace />
+    <div className='flex h-[calc(100vh-8vh)]'>
+      <JourneySideBar />
+      <JourneyWorkSpace />
     </div>
-  );
-} 
+  )
+}

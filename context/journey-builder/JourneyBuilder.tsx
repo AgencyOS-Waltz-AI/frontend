@@ -19,8 +19,14 @@ import {
   addEdge
 } from 'reactflow'
 import { FlowState, FlowActions } from '@/hooks/journey/useFlowState'
+import { NodeSettings } from '@/types/nodeSettings'
 
-type JourneyContextType = FlowState & FlowActions
+type JourneyContextType = FlowState &
+  FlowActions & {
+    selectedNode: Node | null
+    setSelectedNode: (node: Node | null) => void
+    updateNodeSettings: (nodeId: string, settings: NodeSettings) => void
+  }
 const JourneyContext = createContext<JourneyContextType | null>(null)
 
 export function JourneyProvider({ children }: { children: React.ReactNode }) {
@@ -32,6 +38,14 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
   const [edgeMidpoints, setEdgeMidpoints] = useState<
     Record<string, { x: number; y: number }>
   >({})
+  const [selectedNode, setSelectedNode] = useState<Node | null>(null)
+
+  console.log('Context selectedNode: ', selectedNode)
+
+  const handleSetSelectedNode = (node: Node | null) => {
+    console.log('Setting node: ', node)
+    setSelectedNode(node)
+  }
 
   const onNodesChange = useCallback((changes: NodeChange[]) => {
     setNodes(nds => applyNodeChanges(changes, nds))
@@ -82,6 +96,19 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     updateEdgeMidpoints()
   }, [nodes, edges, updateEdgeMidpoints])
 
+  const updateNodeSettings = useCallback(
+    (nodeId: string, settings: NodeSettings) => {
+      setNodes(nodes =>
+        nodes.map(node =>
+          node.id === nodeId
+            ? { ...node, data: { ...node.data, settings } }
+            : node
+        )
+      )
+    },
+    []
+  )
+
   const value = {
     nodes,
     edges,
@@ -97,7 +124,10 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     updateEdgeMidpoints,
     onConnect,
     resetEdgeStyles,
-    setEdgeMidpoints
+    setEdgeMidpoints,
+    selectedNode,
+    setSelectedNode: handleSetSelectedNode,
+    updateNodeSettings
   }
 
   return (

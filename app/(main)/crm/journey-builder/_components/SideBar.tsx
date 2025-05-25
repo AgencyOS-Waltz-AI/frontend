@@ -4,13 +4,24 @@ import React, { useState } from 'react'
 import JourneyBuilderSearchBar from './sidebar/SearchBar'
 import TabButton from './sidebar/TabButton'
 import ItemList from './sidebar/ItemList'
+import { useJourney } from '@/context/journey-builder/JourneyBuilder'
+import { NodeSettingsSidebar } from './setting-sidebar/NodeSettingsSidebar'
 
 const JourneySideBar = () => {
+  const { selectedNode } = useJourney()
   const [search, setSearch] = useState('')
   const [activeTab, setActiveTab] = useState<'Triggers' | 'Actions' | 'Rules'>(
     'Triggers'
   )
 
+  // If a node is selected, show settings instead of the default sidebar
+  if (selectedNode) {
+    return (
+      <NodeSettingsSidebar />
+    )
+  }
+
+  // Default sidebar with triggers/actions/rules
   return (
     <div className='flex h-full flex-[30%] flex-col border-r bg-white'>
       <JourneyBuilderSearchBar
