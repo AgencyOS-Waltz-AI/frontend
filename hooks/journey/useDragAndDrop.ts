@@ -365,20 +365,31 @@ export function useDragAndDrop({
 
           newNodes = [firstNode, yesExitNode, noExitNode]
 
+          // Update the edges with proper data for Yes/No branches
           newEdges = [
             {
               id: `edge-yes-${firstNode.id}-${yesExitNode.id}`,
               source: firstNode.id,
               target: yesExitNode.id,
               type: 'customEdge',
-              data: { labelType: 'yes' }
+              data: {
+                labelType: 'yes',
+                branchType: 'yes',
+                source: firstNode.id,
+                target: yesExitNode.id
+              }
             },
             {
               id: `edge-no-${firstNode.id}-${noExitNode.id}`,
               source: firstNode.id,
               target: noExitNode.id,
               type: 'customEdge',
-              data: { labelType: 'no' }
+              data: {
+                labelType: 'no',
+                branchType: 'no',
+                source: firstNode.id,
+                target: noExitNode.id
+              }
             }
           ]
         } else {
@@ -386,7 +397,7 @@ export function useDragAndDrop({
             id: `exit-${Date.now()}`,
             type: 'exitNode',
             position: {
-              x: position.x + 140,
+              x: position.x,
               y: position.y + VERTICAL_GAP
             },
             data: { label: 'Exit' }

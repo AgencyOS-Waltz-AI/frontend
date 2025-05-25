@@ -31,18 +31,18 @@ export const useAutoLayout = (spacing = defaultSpacing) => {
   const getLayoutedElements = async (nodes: Node[], edges: Edge[]) => {
     if (!nodes.length) return { nodes, edges }
 
-    // Log the serialized flow structure
-    // console.log(
-    //   'Flow Structure:',
-    //   JSON.stringify(serializeFlow(nodes, edges), null, 2)
-    // )
+    // Separate trigger placeholder from other nodes
+    const triggerPlaceholder = nodes.find(n => n.id === 'trigger-placeholder')
+    const otherNodes = nodes.filter(n => n.id !== 'trigger-placeholder')
 
-    const elkNodes = nodes.map(node => {
+    // Only proceed with layout if we have nodes other than placeholder
+    if (!otherNodes.length) return { nodes, edges }
+
+    const elkNodes = otherNodes.map(node => {
       const isIfElse =
         node.type === 'ruleNode' &&
         node.data?.label?.toLowerCase().includes('if')
 
-      // Ports for if/else nodes
       const ports = isIfElse
         ? [
             { id: `${node.id}-yes`, properties: { side: 'EAST' } },
@@ -96,8 +96,9 @@ export const useAutoLayout = (spacing = defaultSpacing) => {
 
     const layoutedGraph = await elk.layout(elkGraph)
 
+    // Get the layouted nodes
     const layoutedNodes = layoutedGraph.children!.map(node => {
-      const originalNode = nodes.find(n => n.id === node.id)!
+      const originalNode = otherNodes.find(n => n.id === node.id)!
       return {
         ...originalNode,
         position: {
@@ -106,6 +107,22 @@ export const useAutoLayout = (spacing = defaultSpacing) => {
         }
       }
     })
+
+    // If we have a trigger placeholder, position it above the first node
+    if (triggerPlaceholder && layoutedNodes.length > 0) {
+      const firstNode = layoutedNodes[0]
+      const placeholderNode = {
+        ...triggerPlaceholder,
+        position: {
+          x: firstNode.position.x,
+          y: firstNode.position.y - spacing.ranksep
+        }
+      }
+      return { 
+        nodes: [placeholderNode, ...layoutedNodes],
+        edges 
+      }
+    }
 
     return { nodes: layoutedNodes, edges }
   }
