@@ -1,5 +1,14 @@
-import React from 'react'
-import { Handle, Position, EdgeProps, NodeProps } from 'reactflow'
+'use client'
+import React, { useRef } from 'react'
+import {
+  Handle,
+  Position,
+  EdgeProps,
+  NodeProps,
+  getBezierPath,
+  EdgeLabelRenderer
+} from 'reactflow'
+import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 
 // Trigger Node
 export const TriggerNode = ({ data }: NodeProps) => {
@@ -236,43 +245,113 @@ export const ExitNode: React.FC<NodeProps> = () => (
 )
 
 // Edge
-export const CustomEdge: React.FC<EdgeProps> = ({
+export const CustomEdge = ({
   id,
   sourceX,
   sourceY,
   targetX,
-  targetY
-}) => {
-  const centerX = (sourceX + targetX) / 2
-  const centerY = (sourceY + targetY) / 2
+  targetY,
+  sourcePosition,
+  targetPosition,
+  data,
+  style = {},
+  markerEnd
+}: EdgeProps) => {
+  const [edgePath, labelX, labelY] = getBezierPath({
+    sourceX,
+    sourceY,
+    sourcePosition,
+    targetX,
+    targetY,
+    targetPosition
+  })
+
+  const { setDropTargetEdge } = useJourney()
+  const edgeRef = useRef<SVGPathElement>(null)
+
+  const onEdgeMouseEnter = () => {
+    if (edgeRef.current) {
+      edgeRef.current.style.stroke = '#3b82f6'
+      edgeRef.current.style.strokeWidth = '3px'
+    }
+  }
+
+  const onEdgeMouseLeave = () => {
+    if (edgeRef.current) {
+      edgeRef.current.style.stroke = '#b1b1b7'
+      edgeRef.current.style.strokeWidth = '2px'
+    }
+  }
+
+  const onButtonMouseEnter = () => {
+    setDropTargetEdge({ id, source: data?.source, target: data?.target })
+  }
+
+  const onButtonMouseLeave = () => {
+    setDropTargetEdge(null)
+  }
 
   return (
     <>
+      {/* Base Edge Path */}
       <path
         id={id}
-        d={`M${sourceX},${sourceY} L${targetX},${targetY}`}
-        stroke='#CBD5E1'
-        strokeWidth={2}
-        fill='none'
+        ref={edgeRef}
+        style={{
+          stroke: '#b1b1b7',
+          strokeWidth: 2,
+          ...style
+        }}
+        className='react-flow__edge-path'
+        d={edgePath}
+        markerEnd={markerEnd}
+        onMouseEnter={onEdgeMouseEnter}
+        onMouseLeave={onEdgeMouseLeave}
       />
-      {/* Larger plus button with a bigger hit area */}
-      <svg
-        x={centerX - 25}
-        y={centerY - 25}
-        width='50'
-        height='50'
-        viewBox='0 0 40 40'
-        className='edge-button'
-      >
-        <circle
-          cx='20'
-          cy='20'
-          r='20'
-          fill='#2563EB'
-          className='cursor-pointer'
-        />
-        <path d='M12,20 L28,20 M20,12 L20,28' stroke='white' strokeWidth={4} />
-      </svg>
+
+      {/* Yes/No Label for If/Else branches */}
+      {data?.labelType && data?.source?.includes('if-else') && (
+        <EdgeLabelRenderer>
+          <div
+            style={{
+              position: 'absolute',
+              transform: `translate(-50%, -50%) translate(${labelX}px,${labelY - 30}px)`,
+              fontSize: 14,
+              zIndex: 1000,
+              pointerEvents: 'none',
+              padding: '2px 8px',
+              borderRadius: '12px',
+              background: data.labelType === 'yes' ? '#10b981' : '#ef4444',
+              color: 'white',
+              fontWeight: 500
+            }}
+            className='nodrag nopan'
+          >
+            {data.labelType === 'yes' ? 'Yes' : 'No'}
+          </div>
+        </EdgeLabelRenderer>
+      )}
+
+      {/* Plus Button */}
+      <EdgeLabelRenderer>
+        <div
+          style={{
+            position: 'absolute',
+            transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
+            zIndex: 1000
+          }}
+          className='nodrag nopan'
+          onMouseEnter={onButtonMouseEnter}
+          onMouseLeave={onButtonMouseLeave}
+        >
+          <button
+            className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-blue-500 text-2xl text-white'
+            aria-label='Add item'
+          >
+            +
+          </button>
+        </div>
+      </EdgeLabelRenderer>
     </>
   )
 }

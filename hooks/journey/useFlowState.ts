@@ -7,12 +7,8 @@ import {
   ReactFlowInstance,
   NodeChange,
   EdgeChange
-  // applyNodeChanges,
-  // applyEdgeChanges,
-  // addEdge
 } from 'reactflow'
 
-// Create types for our state
 export interface FlowState {
   nodes: Node[]
   edges: Edge[]
@@ -21,7 +17,6 @@ export interface FlowState {
   edgeMidpoints: Record<string, { x: number; y: number }>
 }
 
-// Create types for our actions
 export interface FlowActions {
   setNodes: (updater: React.SetStateAction<Node[]>) => void
   setEdges: (updater: React.SetStateAction<Edge[]>) => void

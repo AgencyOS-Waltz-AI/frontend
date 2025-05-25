@@ -145,7 +145,6 @@ const JourneyBuilderHeader = () => {
         </div>
       </nav>
 
-      {/* Conditionally render the modal based on the modalType */}
       {modalType !== 'none' && (
         <JourneyModal
           type={modalType === 'editName' ? 'editName' : 'activate'}
