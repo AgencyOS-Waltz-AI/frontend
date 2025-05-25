@@ -6,6 +6,7 @@ import { Plus, Send, ChevronDown, ChevronUp } from 'lucide-react'
 import Title from '@/components/ui/Title'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import Image from 'next/image'
+import { useRouter } from "next/navigation"
 interface CRMHeaderProps {
   onAddContact: () => void
   onSendEmail?: () => void
@@ -32,6 +33,8 @@ export function CRMHeader({
       setIsDropdownVisible(false)
     }, 100)
   }
+
+   const router = useRouter();
 
   return (
     <div className='flex items-center justify-between border-b border-gray-200 pb-5'>
@@ -77,14 +80,10 @@ export function CRMHeader({
           {isDropdownVisible && (
             <div className='absolute left-0 z-10 mt-2 w-48 rounded-md border border-neutral-100 bg-[#F6F6F6] shadow-lg'>
               <ul className='py-2'>
+
                 <li
                   className='flex cursor-pointer items-center gap-2 px-4 py-2 text-sm text-[#646363] hover:bg-gray-100'
-                  onClick={() => {
-                    crmDispatch({
-                      type: 'SET_IMPORT_DATA_MODAL',
-                      payload: true
-                    })
-                  }}
+                  onClick={() => router.push("./import-contacts")}
                 >
                   <Image
                 src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/document-upload.svg"
@@ -94,6 +93,7 @@ export function CRMHeader({
               />
                   Import Contacts
                 </li>
+              
                 <li
                   className='flex cursor-pointer items-center gap-2 px-4 py-2 text-sm text-[#646363] hover:bg-gray-100'
                   onClick={onAddContact}

@@ -1,13 +1,8 @@
-import { Lead } from '@/hooks/business-logic-hooks/useLeads'
+import type React from "react"
+import type { Lead } from "@/hooks/business-logic-hooks/useLeads"
 
-export type FieldType =
-  | 'text'
-  | 'dateTime'
-  | 'dateRange'
-  | 'number'
-  | 'location'
-  | 'link'
-  | 'image'
+export type FieldType = "text" | "dateTime" | "dateRange" | "number" | "location" | "link" | "image"
+
 export interface AddFieldFormData {
   fieldType: FieldType
   fieldName: string
@@ -16,12 +11,13 @@ export interface AddFieldFormData {
 }
 
 export enum TemplateBuildType {
-  SCRATCH = 'SCRATCH',
-  AI_COPILOT = 'AI_COPILOT',
-  PRE_BUILT = 'PRE_BUILT'
+  SCRATCH = "SCRATCH",
+  AI_COPILOT = "AI_COPILOT",
+  PRE_BUILT = "PRE_BUILT",
 }
 
 export type TemplateType = `${TemplateBuildType}`
+
 export interface DatePickerState {
   dateRange: {
     startDate: Date
@@ -38,6 +34,26 @@ export interface Tag {
   name: string
   leadsCount?: number
 }
+
+// Import related types
+export type ImportStep = "upload" | "map" | "preview"
+
+export interface ColumnMapping {
+  columnName: string
+  sampleData: string
+  mappedTo: string | null
+  status: "unmapped" | "mapped" | "skipped"
+}
+
+export interface ImportState {
+  currentStep: ImportStep
+  file: File | null
+  importOption: "new" | "existing"
+  error: string | null
+  columnMappings: ColumnMapping[]
+  isImporting: boolean
+}
+
 export interface CRMState {
   isAddingContact: boolean
   isAddingField: boolean
@@ -77,6 +93,7 @@ export interface CRMState {
   exportSuccess: boolean
   exportError: string | null
   isLoadingBuilder: boolean
+
 }
 
 export interface KeywordFilter {
@@ -87,106 +104,139 @@ export interface KeywordFilter {
 }
 
 export type CRMAction =
-  | { type: 'SET_IS_ADDING_CONTACT'; payload: boolean }
-  | { type: 'SET_IS_ADDING_FIELD'; payload: boolean }
+  | { type: "SET_IS_ADDING_CONTACT"; payload: boolean }
+  | { type: "SET_IS_ADDING_FIELD"; payload: boolean }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  | { type: 'ADD_CONTACT'; payload: any }
+  | { type: "ADD_CONTACT"; payload: any }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  | { type: 'ADD_FIELD'; payload: AddFieldFormData }
+  | { type: "ADD_FIELD"; payload: AddFieldFormData }
   | {
-      type: 'CRM_FILTERS'
+      type: "CRM_FILTERS"
       payload: {
         crm_columns_selected: KeywordFilter[]
         selected_columns: string[]
       }
     }
-  | { type: 'SET_COMPAIGN_TYPE_MODAL'; payload: boolean }
-  | { type: 'SET_IMPORT_DATA_MODAL'; payload: boolean }
-  | { type: 'SET_IS_COMPAIGN_CREATE_MODAL'; payload: boolean }
-  | { type: 'SET_COMPAIGN_TEMPLATE_MODAL'; payload: boolean }
-  | { type: 'SET_START_COMPAIGN_MODAL'; payload: boolean }
-  | { type: 'SET_SUCCESS_COMPAIGN_MODAL'; payload: boolean }
-  | { type: 'SET_DETAIL_COMPAIGN_SCREEN'; payload: boolean }
-  | { type: 'DELETE_FIELD'; payload: string }
-  | { type: 'SET_CAMPAIGN_TEMPLATE_TYPE'; payload: TemplateBuildType }
+  | { type: "SET_COMPAIGN_TYPE_MODAL"; payload: boolean }
+  | { type: "SET_IMPORT_DATA_MODAL"; payload: boolean }
+  | { type: "SET_IS_COMPAIGN_CREATE_MODAL"; payload: boolean }
+  | { type: "SET_COMPAIGN_TEMPLATE_MODAL"; payload: boolean }
+  | { type: "SET_START_COMPAIGN_MODAL"; payload: boolean }
+  | { type: "SET_SUCCESS_COMPAIGN_MODAL"; payload: boolean }
+  | { type: "SET_DETAIL_COMPAIGN_SCREEN"; payload: boolean }
+  | { type: "DELETE_FIELD"; payload: string }
+  | { type: "SET_CAMPAIGN_TEMPLATE_TYPE"; payload: TemplateBuildType }
   | {
-      type: 'UPDATE_FIELD'
+      type: "UPDATE_FIELD"
       payload: { oldFieldName: string; updatedField: AddFieldFormData }
     }
-  | { type: 'SET_FIELD_TO_EDIT'; payload: AddFieldFormData | null }
-  | { type: 'SET_IS_APPLY_FILTER'; payload: boolean }
-  | { type: 'SET_IS_ADDING_TAG_MODAL'; payload: boolean }
+  | { type: "SET_FIELD_TO_EDIT"; payload: AddFieldFormData | null }
+  | { type: "SET_IS_APPLY_FILTER"; payload: boolean }
+  | { type: "SET_IS_ADDING_TAG_MODAL"; payload: boolean }
   | {
-      type: 'TEMP_CRM_FILTERS'
+      type: "TEMP_CRM_FILTERS"
       payload: {
         temp_column_selected: { [key: string]: KeywordFilter }
       }
     }
   | {
-      type: 'SET_DATE_RANGE'
+      type: "SET_DATE_RANGE"
       payload: {
         startDate: Date
         endDate: Date
       }
     }
-  | { type: 'SET_TIME_FROM'; payload: string | null }
-  | { type: 'SET_TIME_TO'; payload: string | null }
+  | { type: "SET_TIME_FROM"; payload: string | null }
+  | { type: "SET_TIME_TO"; payload: string | null }
   | {
-      type: 'CONTACT_PROFILE_DETAIL_SCREEN_DATA'
+      type: "CONTACT_PROFILE_DETAIL_SCREEN_DATA"
       payload: {
         isContatProfileDetail?: Lead
       }
     }
   | {
-      type: 'SET_SELECTED_TAGS'
+      type: "SET_SELECTED_TAGS"
       payload: {
         selectedTags: Tag[]
       }
     }
-  | { type: 'SET_IS_SHOWING_COPILOT_SIDEBAR'; payload: boolean }
+  | { type: "SET_IS_SHOWING_COPILOT_SIDEBAR"; payload: boolean }
   | {
-      type: 'SET_EXPORT_DATA_STATUS'
+      type: "SET_EXPORT_DATA_STATUS"
       payload: boolean
     }
-  | { type: 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL'; payload: boolean }
-  | { type: 'SET_IS_TEMPLATE_NAME'; payload: string }
+  | { type: "SET_IS_SHOWING_TEMPLATE_NAME_MODAL"; payload: boolean }
+  | { type: "SET_IS_TEMPLATE_NAME"; payload: string }
   | {
-      type: 'SET_CAMPAIGN_TAG_MODAL'
+      type: "SET_CAMPAIGN_TAG_MODAL"
       payload: {
         isShowingCampaignTagModal: boolean
         isCampaTagTypeModal: string
       }
     }
   | {
-      type: 'SET_CAMPAIGN_INCLUDED_TAGS'
+      type: "SET_CAMPAIGN_INCLUDED_TAGS"
       payload: {
         campaignIncludedTags: Tag[]
       }
     }
   | {
-      type: 'SET_CAMPAIGN_EXCLUDED_TAGS'
+      type: "SET_CAMPAIGN_EXCLUDED_TAGS"
       payload: {
         campaignExcludedTags: Tag[]
       }
     }
   | {
-      type: 'SET_TAGS_LIST'
+      type: "SET_TAGS_LIST"
       payload: {
         tags_list: Tag[]
       }
     }
-  | { type: 'SET_IS_SHOWING_CAMPAIGN_RENAME_MODAL'; payload: boolean }
-  | { type: 'SET_IS_SHOWING_CAMPAIGN_DELETE_MODAL'; payload: boolean }
-  | { type: 'SET_IS_SHOWING_TEMPLATE_RENAME_MODAL'; payload: boolean }
-  | { type: 'SET_IS_SHOWING_TEMPLATE_DELETE_MODAL'; payload: boolean }
-  | { type: 'SET_DATE_FILTER'; payload: boolean }
-  | { type: 'SET_TEMP_RENAME'; payload: string }
-  | { type: 'SET_EXPORT_IN_PROGRESS'; payload: boolean }
-  | { type: 'SET_EXPORT_SUCCESS'; payload: boolean }
-  | { type: 'SET_EXPORT_ERROR'; payload: string | null }
-  | { type: 'SET_BUILDER_LOADING'; payload: boolean }
+  | { type: "SET_IS_SHOWING_CAMPAIGN_RENAME_MODAL"; payload: boolean }
+  | { type: "SET_IS_SHOWING_CAMPAIGN_DELETE_MODAL"; payload: boolean }
+  | { type: "SET_IS_SHOWING_TEMPLATE_RENAME_MODAL"; payload: boolean }
+  | { type: "SET_IS_SHOWING_TEMPLATE_DELETE_MODAL"; payload: boolean }
+  | { type: "SET_DATE_FILTER"; payload: boolean }
+  | { type: "SET_TEMP_RENAME"; payload: string }
+  | { type: "SET_EXPORT_IN_PROGRESS"; payload: boolean }
+  | { type: "SET_EXPORT_SUCCESS"; payload: boolean }
+  | { type: "SET_EXPORT_ERROR"; payload: string | null }
+  | { type: "SET_BUILDER_LOADING"; payload: boolean }
+
+  // Import related actions
+  | { type: "SET_IMPORT_STEP"; payload: ImportStep }
+  | { type: "SET_IMPORT_FILE"; payload: File | null }
+  | { type: "SET_IMPORT_OPTION"; payload: "new" | "existing" }
+  | { type: "SET_IMPORT_ERROR"; payload: string | null }
+  | { type: "SET_IMPORT_COLUMN_MAPPINGS"; payload: ColumnMapping[] }
+  | { type: "SET_IMPORT_LOADING"; payload: boolean }
+  | { type: "RESET_IMPORT_STATE" }
 
 export interface CRMContextProps {
   crmState: CRMState
   crmDispatch: React.Dispatch<CRMAction>
+}
+
+type Step = "upload" | "map" | "preview"
+
+interface ImportContextType {
+  // State
+  currentStep: Step
+  file: File | null
+  importOption: "new" | "existing"
+  error: string | null
+  columnMappings: any[]
+
+  // Actions
+  setCurrentStep: (step: Step) => void
+  setFile: (file: File | null) => void
+  setImportOption: (option: "new" | "existing") => void
+  setError: (error: string | null) => void
+  setColumnMappings: (mappings: any[]) => void
+
+  // Helper functions
+  validateFile: (file: File) => boolean
+  handleStepClick: (step: Step) => void
+  handleNext: () => void
+  handleRemoveFile: () => void
 }

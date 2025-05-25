@@ -1,0 +1,15 @@
+import { ImportContacts } from "@/components/crm/ImportContacts"
+
+export default function ImportContactsPage() {
+  return (
+    <div className="container mx-auto py-6">
+      <div className="flex items-center text-sm text-gray-600 mb-4">
+        <span>CRM</span>
+        <span className="mx-2">|</span>
+        <span className="text-blue-500">Upload CSV</span>
+      </div>
+
+      <ImportContacts  />
+    </div>
+  )
+}
