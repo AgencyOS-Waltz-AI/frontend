@@ -20,6 +20,7 @@ import { TextStyles } from '@/components/brands-kit/text-styles/text-styles'
 import { SocialHandlesSection } from '@/components/brands-kit/social-handles/social-handles-section'
 import BrandVoice from '@/components/brands-kit/brand-voice/brand-voice-container'
 import CustomFontsContainer from '@/components/brands-kit/custom-fonts/custom-fonts-container'
+import TaglineContainer from '@/components/brands-kit/tagline/tagline-container'
 
 export default function Page({ params }: { params: { id: string } }) {
   const { id } = params
@@ -131,6 +132,7 @@ export default function Page({ params }: { params: { id: string } }) {
           <ColorSelector />
           <TextStyles />
           <BrandVoice />
+          <TaglineContainer />
           <SocialHandlesSection />
         </TabsContent>
         <TabsContent value='fonts' className='space-y-8'>
