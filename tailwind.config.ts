@@ -52,7 +52,11 @@ const config: Config = {
           marine: '#3762D0',
           plainBlue: '#2E6CFF',
           cinnabar: '#EA4335',
-          solitude: '#EAF0FF'
+          solitude: '#EAF0FF',
+          orange:'#FE6434'
+        },
+        heading:{
+           black:'#1D2126'
         },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',

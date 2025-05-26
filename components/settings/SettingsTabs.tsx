@@ -10,9 +10,11 @@ import { useSettings } from '@/context/settings-context/SettingsContext'
 import { Plan } from '@/context/settings-context/types'
 import EmailConfiguration from './EmailConfiguration'
 import { useSearchParams } from 'next/navigation'
+import CreditDetailsWorkspace from './CreditDetailsWorkspace'
 
 export type TabValue =
   | 'account_settings'
+  | 'workspace_usage'
   | 'plans_and_billings'
   | 'upgrade_plan'
   | 'email_configuration'
@@ -27,6 +29,10 @@ const tabs: Tab[] = [
   {
     label: 'Account Settings',
     value: 'account_settings'
+  },
+  {
+    label:'Workspace Usage',
+    value:'workspace_usage'
   },
   {
     label: 'Plans & Billings',
@@ -89,6 +95,9 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
       account_settings: <AccountSettings />,
       plans_and_billings: (
         <PlansAndBillings handleTabChange={handleTabChange} />
+      ),
+      workspace_usage:(
+       <CreditDetailsWorkspace  />
       ),
       upgrade_plan: (
         <UpgradePlan handleOpenUpdatePlanPage={handleOpenUpdatePlanPage} />
