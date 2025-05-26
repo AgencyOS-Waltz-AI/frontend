@@ -6,6 +6,7 @@ import {
   DialogContent,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { useRouter, useSearchParams } from 'next/navigation';
 
 import CreditDetailsPopup from './CreditDetailsPopup'
 type UsageInfo = {
@@ -20,6 +21,8 @@ type HoverPosition = {
 export default function CreditDetailsBars() {
   const [hoverPosition, setHoverPosition] = useState<HoverPosition>(null)
   const [hoverInfo, setHoverInfo] = useState<UsageInfo | null>(null)
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
   const creditData = {
     available: 234,
@@ -81,6 +84,14 @@ export default function CreditDetailsBars() {
     setHoverPosition(null)
     setHoverInfo(null)
   }
+
+  const handleGetMoreCredit= () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('view', 'credits');
+    router.push(`?${params.toString()}`);
+    console.log("Get Credits") 
+  };
+
   return (
     <>
       <div className='w-full rounded-[8px] border border-[#D3D6DA] bg-white p-6 shadow-sm'>
@@ -127,7 +138,7 @@ export default function CreditDetailsBars() {
               <CreditDetailsPopup />
               </DialogContent>
             </Dialog>
-            <button className='h-[40px] w-[156px] rounded-[28px] bg-ui-orange text-[12px] font-semibold text-[#FFFFFF] md:mt-0 lg:mt-3 xl:mt-0 xl:text-[14px]'>
+            <button onClick={handleGetMoreCredit} className='h-[40px] w-[156px] rounded-[28px] bg-ui-orange text-[12px] font-semibold text-[#FFFFFF] md:mt-0 lg:mt-3 xl:mt-0 xl:text-[14px]'>
               Get More Credits
             </button>
           </div>
