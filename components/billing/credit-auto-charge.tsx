@@ -14,6 +14,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import CoinsIcon from "@/components/icons/CoinsIcon"
 
 interface CreditsAutoChargeProps {
@@ -103,7 +109,16 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
             <div className="space-y-2">
               <div className="flex items-center gap-1">
                 <Label text="Recharge threshold" className="text-black mb-0" />
-                <Info className="h-4 w-4 text-gray-400" />
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <Info className="h-4 w-4 text-gray-400" />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      The credit balance level that triggers an automatic top-up when reached
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
               </div>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -126,7 +141,16 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
             <div className="space-y-2">
               <div className="flex items-center gap-1">
                 <Label text="Recharged amount" className="text-black mb-0" />
-                <Info className="h-4 w-4 text-gray-400" />
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <Info className="h-4 w-4 text-gray-400" />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      The number of credits added automatically when the balance hits the recharge threshold
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
               </div>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -149,7 +173,16 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
             <div className="space-y-2">
               <div className="flex items-center gap-1">
                 <Label text="Monthly spend cap" className="text-black mb-0" />
-                <Info className="h-4 w-4 text-gray-400" />
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <Info className="h-4 w-4 text-gray-400" />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      The maximum total amount you allow to be spent on recharges within a single month
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
               </div>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -171,20 +204,20 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
           </div>
 
           <div className="bg-gray-50 p-4 rounded-md">
-            <div className="flex items-center justify-between">
-              <div>
+            <div>
+              <div className="flex items-center justify-between">
                 <h4 className="font-medium">Allow charges above Recharge amount to complete actions</h4>
-                <p className="text-sm text-gray-500 mt-1">
-                  If checked we can exceed the &quot;Recharge Amount&quot; (but not the Monthly Cap) for a single, scheduled action.
-                  If unchecked, actions that cost more than recharge amount will be paused.
-                </p>
+                <Switch
+                  checked={settings.allowExceedRechargeAmount}
+                  onCheckedChange={(checked) => setSettings({ ...settings, allowExceedRechargeAmount: checked })}
+                  disabled={!settings.enabled}
+                  className="data-[state=checked]:bg-orange-500 ml-4"
+                />  
               </div>
-              <Switch
-                checked={settings.allowExceedRechargeAmount}
-                onCheckedChange={(checked) => setSettings({ ...settings, allowExceedRechargeAmount: checked })}
-                disabled={!settings.enabled}
-                className="data-[state=checked]:bg-orange-500"
-              />
+              <p className="text-sm text-gray-500 mt-1">
+                If checked we can exceed the &quot;Recharge Amount&quot; (but not the Monthly Cap) for a single, scheduled action.
+                If unchecked, actions that cost more than recharge amount will be paused.
+              </p>
             </div>
           </div>
 
