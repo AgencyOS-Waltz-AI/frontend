@@ -9,65 +9,161 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import Link from 'next/link'
+import { useState } from 'react'
+import ActionModal from '@/components/brands-kit/modals/action-brandkit-modal'
+import CreateBrandkitModal from '@/components/brands-kit/modals/create-brandkit-modal'
+import { deleteBrandRepository, updateBrandRepositoryName } from '@/lib/brand-repo-services'
 
 interface BrandKitCardProps {
+  id: string
   name: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  styleAssets?: Record<string, any> | null
   colors: string[]
-  onEdit?: () => void
-  onDelete?: () => void
+  onEdit?: (id: string, newName: string) => void
+  onDelete?: (id: string) => void
 }
 
 export default function BrandKitCard({
+  id,
   name,
+  styleAssets,
   colors,
   onEdit,
   onDelete
 }: BrandKitCardProps) {
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  // Use styleAssets.brandName if it exists, otherwise use the original name
+  const displayName = styleAssets?.brandName || name
+
+  const handleDeleteClick = () => {
+    setIsDeleteModalOpen(true)
+  }
+
+  const handleEditClick = () => {
+    setIsEditModalOpen(true)
+  }
+
+  const handleDeleteConfirm = async () => {
+    setIsDeleting(true)
+    try {
+      const result = await deleteBrandRepository(id)
+      if (result) {
+        // If there's an onDelete callback, call it with the id
+        if (onDelete) {
+          onDelete(id)
+        }
+        // Otherwise, we could refresh the page or show a message
+        else {
+          window.location.reload()
+        }
+      }
+    } catch (error) {
+      console.error('Error deleting brand kit:', error)
+    } finally {
+      setIsDeleting(false)
+      setIsDeleteModalOpen(false)
+    }
+  }
+
+  const handleEditSubmit = async (newName: string) => {
+    try {
+      const result = await updateBrandRepositoryName(id, newName)
+      if (result) {
+        // If there's an onEdit callback, call it with the id and new name
+        if (onEdit) {
+          onEdit(id, newName)
+        }
+        // Otherwise, we could refresh the page or show a message
+        else {
+          window.location.reload()
+        }
+      }
+    } catch (error) {
+      console.error('Error updating brand kit:', error)
+    }
+  }
+
   return (
-    <div className='space-y-2'>
-      <Card className='w-[320px] overflow-hidden rounded-sm border-2 border-[#EFF2F9]'>
-        <CardContent className='relative p-6'>
-          <div className='absolute right-2 top-2'>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className='flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F4F5] p-1 shadow-sm hover:bg-[#E4E4E7]'>
-                  <MoreVertical className='h-4 w-4 text-gray-600' />
-                </button>
-              </DropdownMenuTrigger>
+    <>
+      <div className='space-y-2'>
+        <Card className='w-[320px] overflow-hidden rounded-sm border-2 border-[#EFF2F9]'>
+          <CardContent className='relative p-6'>
+            <div className='absolute right-2 top-2'>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className='flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F4F5] p-1 shadow-sm hover:bg-[#E4E4E7]'>
+                    <MoreVertical className='h-4 w-4 text-gray-600' />
+                  </button>
+                </DropdownMenuTrigger>
 
-              <DropdownMenuContent align='end' className='w-40'>
-                <Link href={`/brand-kits/${name}`}>
-                  <DropdownMenuItem>
-                    <ExternalLink className='mr-2 h-4 w-4' />
-                    View
+                <DropdownMenuContent align='end' className='w-40'>
+                  <Link href={`/brand-kits/${id}`}>
+                    <DropdownMenuItem>
+                      <ExternalLink className='mr-2 h-4 w-4' />
+                      View
+                    </DropdownMenuItem>
+                  </Link>
+
+                  <DropdownMenuItem onClick={handleEditClick}>
+                    <Edit className='mr-2 h-4 w-4' />
+                    Edit
                   </DropdownMenuItem>
-                </Link>
+                  <DropdownMenuItem 
+                    className='text-red-500 focus:text-red-500'
+                    onClick={handleDeleteClick}
+                  >
+                    <Trash className='mr-2 h-4 w-4' />
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
 
-                <DropdownMenuItem>
-                  <Edit className='mr-2 h-4 w-4' />
-                  Edit
-                </DropdownMenuItem>
-                <DropdownMenuItem className='text-red-500 focus:text-red-500'>
-                  <Trash className='mr-2 h-4 w-4' />
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+            <div className='flex items-center justify-center gap-4 py-10'>
+              {colors.map((color, index) => (
+                <div
+                  key={index}
+                  className='h-12 w-12 rounded-full'
+                  style={{ backgroundColor: color }}
+                  aria-label={`Brand color ${index + 1}`}
+                />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+        <h3 className='text-base font-semibold'>{displayName}</h3>
+      </div>
 
-          <div className='flex items-center justify-center gap-4 py-10'>
-            {colors.map((color, index) => (
-              <div
-                key={index}
-                className='h-12 w-12 rounded-full'
-                style={{ backgroundColor: color }}
-                aria-label={`Brand color ${index + 1}`}
-              />
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-      <h3 className='text-base font-semibold'>{name}</h3>
-    </div>
+      {isDeleteModalOpen && (
+        <ActionModal
+          onClose={() => setIsDeleteModalOpen(false)}
+          handleSubmit={handleDeleteConfirm}
+          title='Delete this Brand Kit?'
+          description={
+            <>
+              You&apos;re about to delete{' '}
+              <span className='font-medium text-gray-800'>{displayName}</span>. This is
+              permanent and cannot be undone.
+            </>
+          }
+          actionLabel='Delete'
+          isDestructive={true}
+        />
+      )}
+
+      {isEditModalOpen && (
+        <CreateBrandkitModal
+          onClose={() => setIsEditModalOpen(false)}
+          handleSubmit={handleEditSubmit}
+          mode='edit'
+          initialValue={displayName}
+          brandId={id}
+        />
+      )}
+    </>
   )
 }

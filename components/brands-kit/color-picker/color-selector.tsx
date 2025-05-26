@@ -1,17 +1,36 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { ColorPicker } from "./color-picker"
 import { ColorCircle } from "./color-circle"
 import { Plus } from "lucide-react"
 
 type ColorType = "primary" | "secondary"
 
-export function ColorSelector() {
+interface ColorSelectorProps {
+  initialColors?: {
+    primary?: string[];
+    secondary?: string[];
+  } | null;
+}
+
+export function ColorSelector({ initialColors }: ColorSelectorProps) {
   const [primaryColors, setPrimaryColors] = useState<string[]>([])
   const [secondaryColors, setSecondaryColors] = useState<string[]>([])
   const [isPickerOpen, setIsPickerOpen] = useState(false)
   const [activeColorType, setActiveColorType] = useState<ColorType>("primary")
+
+  // Initialize with data from props if available
+  useEffect(() => {
+    if (initialColors) {
+      if (initialColors.primary && Array.isArray(initialColors.primary)) {
+        setPrimaryColors(initialColors.primary)
+      }
+      if (initialColors.secondary && Array.isArray(initialColors.secondary)) {
+        setSecondaryColors(initialColors.secondary)
+      }
+    }
+  }, [initialColors])
 
   const handleAddColor = (colorType: ColorType) => {
     if (

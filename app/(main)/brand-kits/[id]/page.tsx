@@ -13,29 +13,97 @@ import {
 import Button from '@/components/ui/Button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import Title from '@/components/ui/Title'
-import { useState } from 'react'
-import { Share2Icon, Tally1Icon, Copy } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Share2Icon, Tally1Icon, Copy, Loader } from 'lucide-react'
 import { ColorSelector } from '@/components/brands-kit/color-picker/color-selector'
 import { TextStyles } from '@/components/brands-kit/text-styles/text-styles'
 import { SocialHandlesSection } from '@/components/brands-kit/social-handles/social-handles-section'
 import BrandVoice from '@/components/brands-kit/brand-voice/brand-voice-container'
 import CustomFontsContainer from '@/components/brands-kit/custom-fonts/custom-fonts-container'
 import TaglineContainer from '@/components/brands-kit/tagline/tagline-container'
+import { fetchBrandRepositoryById, deleteBrandRepository, BrandRepositoryResponse } from '@/lib/brand-repo-services'
+import { useRouter } from 'next/navigation'
 
 export default function Page({ params }: { params: { id: string } }) {
   const { id } = params
+  const router = useRouter()
 
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [isShareOpen, setIsShareOpen] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [repository, setRepository] = useState<BrandRepositoryResponse | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
-  const handleDelete = () => {
-    console.log(`Deleting Brand Kit: ${id}`)
+  // Fetch repository data when component mounts
+  useEffect(() => {
+    const loadRepository = async () => {
+      setLoading(true)
+      setError(null)
+      
+      try {
+        const repo = await fetchBrandRepositoryById(id)
+        
+        if (repo) {
+          setRepository(repo)
+        } else {
+          setError('Repository not found')
+        }
+      } catch (err) {
+        console.error('Error loading repository:', err)
+        setError('Failed to load brand kit')
+      } finally {
+        setLoading(false)
+      }
+    }
+    
+    loadRepository()
+  }, [id])
+
+  const handleDelete = async () => {
+    setLoading(true)
+    const success = await deleteBrandRepository(id)
+    
+    if (success) {
+      // Navigate back to the main brand kits page
+      router.push('/brand-kits')
+    } else {
+      setLoading(false)
+    }
+    
     setIsDeleteOpen(false)
-    setIsShareOpen(false)
   }
 
   const handleShare = () => {
+    // Implementation for sharing functionality
     console.log(`Sharing Brand Kit: ${id}`)
+    setIsShareOpen(false)
+  }
+
+  if (loading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader className="h-8 w-8 animate-spin text-blue-500" />
+      </div>
+    )
+  }
+
+  if (error || !repository) {
+    return (
+      <div className="flex h-screen w-full flex-col items-center justify-center">
+        <h2 className="text-2xl font-semibold text-gray-800">
+          {error || 'Brand kit not found'}
+        </h2>
+        <p className="mt-2 text-gray-600">
+          The brand kit you are looking for does not exist or you do not have access to it.
+        </p>
+        <Button 
+          onClick={() => router.push('/brand-kits')}
+          className="mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700"
+        >
+          Go Back to Brand Kits
+        </Button>
+      </div>
+    )
   }
 
   return (
@@ -49,14 +117,14 @@ export default function Page({ params }: { params: { id: string } }) {
             <Tally1Icon />
           </BreadcrumbSeparator>
           <BreadcrumbItem>
-            <BreadcrumbPage className='text-ui-plainBlue'>{id}</BreadcrumbPage>
+            <BreadcrumbPage className='text-ui-plainBlue'>{repository.brandName}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
 
       <div className='flex items-center justify-between border-b border-gray-200 pb-5'>
         <div>
-          <Title tag='h2' text={id} className='text-2xl leading-[56px]' />
+          <Title tag='h2' text={repository.brandName} className='text-2xl leading-[56px]' />
           <h3 className='mt-1 text-sm text-ui-plainGrey'>
             Manage your brand assets in easy way
           </h3>
@@ -87,7 +155,7 @@ export default function Page({ params }: { params: { id: string } }) {
           description={
             <>
               You&apos;re about to delete{' '}
-              <span className='font-medium text-gray-800'>{id}</span>. This is
+              <span className='font-medium text-gray-800'>{repository.brandName}</span>. This is
               permanent and can not be undone.
             </>
           }
@@ -102,7 +170,6 @@ export default function Page({ params }: { params: { id: string } }) {
           handleSubmit={handleShare}
           title='Share your Brand Kit'
           description='Anyone in agency can use it.'
-          // actionLabel="Copy Link"
           actionLabel={
             <span className='flex items-center gap-2'>
               <Copy className='h-4 w-4' />
@@ -129,14 +196,18 @@ export default function Page({ params }: { params: { id: string } }) {
         </TabsList>
         <TabsContent value='styles' className='space-y-8'>
           <LogotypesSection />
-          <ColorSelector />
+          <ColorSelector 
+            initialColors={repository.styleAssets?.colors} 
+          />
           <TextStyles />
           <BrandVoice />
           <TaglineContainer />
           <SocialHandlesSection />
         </TabsContent>
         <TabsContent value='fonts' className='space-y-8'>
-          <CustomFontsContainer />
+          <CustomFontsContainer 
+            initialFonts={repository.fontAssets?.fonts}
+          />
         </TabsContent>
       </Tabs>
     </div>
