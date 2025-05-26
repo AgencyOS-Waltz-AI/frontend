@@ -33,6 +33,7 @@ export async function middleware(request: NextRequest) {
   // Validate session using Supabase
   const response = await updateSession(request)
 
+
   // If authentication fails, redirect to sign-in
   if (!response) {
     // console.log("User not authenticated. Redirecting to '/agency/signin'...");
