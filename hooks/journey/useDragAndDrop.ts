@@ -31,18 +31,66 @@ export function useDragAndDrop({
 }: DragAndDropProps) {
   const { toast } = useToast()
   const VERTICAL_GAP = 300
+  const BRANCH_OFFSET = 400
+  const VERTICAL_NODE_SPACING = 120
   const TRIGGER_PLACEHOLDER_ID = 'trigger-placeholder'
+
+  // Helper function to check if node is an exit node
+  const isExitNode = (nodeId: string) => {
+    const node = nodes.find(n => n.id === nodeId)
+    return node?.type === 'exitNode'
+  }
+
+  // Helper function to check if edge is part of an if/else branch
+  const isIfElseBranchEdge = (edge: Edge) => {
+    const sourceNode = nodes.find(n => n.id === edge.source)
+    return (
+      sourceNode?.type === 'ruleNode' &&
+      sourceNode.data?.label?.toLowerCase().includes('if') &&
+      (edge.data?.branchType === 'yes' || edge.data?.branchType === 'no')
+    )
+  }
+
+  // Helper function to check if we can add node to this edge
+  const canAddNodeToEdge = (edge: Edge) => {
+    const sourceNode = nodes.find(n => n.id === edge.source)
+    // const targetNode = nodes.find(n => n.id === edge.target)
+
+    // If the source is an if/else node and the edge is not a yes/no branch edge
+    if (
+      sourceNode?.type === 'ruleNode' &&
+      sourceNode.data?.label?.toLowerCase().includes('if') &&
+      !edge.data?.branchType
+    ) {
+      // Don't allow adding nodes to the edge immediately after if/else
+      return false
+    }
+
+    if (isIfElseBranchEdge(edge)) {
+      // For yes/no branches, only allow adding if target is an exit node
+      return isExitNode(edge.target)
+    }
+
+    // Check if there's already a node connected to this edge
+    const hasConnectedNode = edges.some(
+      e =>
+        (e.source === edge.source && e.target !== edge.target) ||
+        (e.target === edge.target && e.source !== edge.source)
+    )
+
+    return !hasConnectedNode
+  }
 
   const handleDropOnEdge = useCallback(
     (edge: Edge, position: { x: number; y: number }, item: DroppedItem) => {
-      const BRANCH_OFFSET = 400
-      const VERTICAL_NODE_SPACING = 120
-
-      const newNode: Node = {
-        id: `${item.id}-${Date.now()}`,
-        type: item.type,
-        position: position,
-        data: { label: item.label }
+      // Check if we can add node to this edge
+      if (!canAddNodeToEdge(edge)) {
+        toast({
+          variant: 'destructive',
+          title: 'Invalid Action',
+          description: 'Cannot add nodes between if/else branch and its action.'
+        })
+        return
       }
 
       const sourceNode = nodes.find(n => n.id === edge.source)
@@ -56,20 +104,36 @@ export function useDragAndDrop({
           item.label.toLowerCase().includes('if'))
 
       if (isIfElseNode) {
-        newNode.position = {
-          x: sourceNode.position.x,
-          y: sourceNode.position.y + VERTICAL_NODE_SPACING
+        // Handle If/Else node creation
+        const newNode: Node = {
+          id: `${item.id}-${Date.now()}`,
+          type: item.type,
+          position: {
+            x: sourceNode.position.x,
+            y: sourceNode.position.y + VERTICAL_NODE_SPACING
+          },
+          data: {
+            label: item.label,
+            // Add specific styling for if/else node
+            style: {
+              backgroundColor: '#FDF4ED', // Light orange background
+              border: '1px solid #F8B88B', // Orange border
+              borderRadius: '8px',
+              padding: '12px'
+            }
+          }
         }
 
+        // Position yes branch (left side)
         const yesNode = {
           ...targetNode,
-          id: targetNode.id,
           position: {
             x: sourceNode.position.x - BRANCH_OFFSET,
             y: newNode.position.y + VERTICAL_NODE_SPACING
           }
         }
 
+        // Position no branch (right side)
         const noNode = {
           id: `exit-${Date.now()}`,
           type: 'exitNode',
@@ -80,6 +144,7 @@ export function useDragAndDrop({
           data: { label: 'Exit' }
         }
 
+        // Create edges with proper styling
         const newEdges = [
           {
             id: `edge-${sourceNode.id}-${newNode.id}`,
@@ -87,12 +152,12 @@ export function useDragAndDrop({
             target: newNode.id,
             type: 'customEdge',
             data: {
-              ...edge.data, // Preserve existing edge data
+              ...edge.data,
               source: sourceNode.id,
               target: newNode.id
             }
           },
-          // Yes branch edge
+          // Yes branch edge with green label
           {
             id: `edge-${newNode.id}-${yesNode.id}`,
             source: newNode.id,
@@ -102,10 +167,20 @@ export function useDragAndDrop({
               labelType: 'yes',
               branchType: 'yes',
               source: newNode.id,
-              target: yesNode.id
+              target: yesNode.id,
+              style: {
+                label: {
+                  fill: '#10B981', // Green color
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  padding: '4px 8px',
+                  backgroundColor: '#ECFDF5',
+                  borderRadius: '12px'
+                }
+              }
             }
           },
-          // No branch edge
+          // No branch edge with red label
           {
             id: `edge-${newNode.id}-${noNode.id}`,
             source: newNode.id,
@@ -115,12 +190,22 @@ export function useDragAndDrop({
               labelType: 'no',
               branchType: 'no',
               source: newNode.id,
-              target: noNode.id
+              target: noNode.id,
+              style: {
+                label: {
+                  fill: '#EF4444', // Red color
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  padding: '4px 8px',
+                  backgroundColor: '#FEF2F2',
+                  borderRadius: '12px'
+                }
+              }
             }
           }
         ]
 
-        // Preserve any existing edges from the target node and their data
+        // Preserve existing edges from target node
         const targetOutgoingEdges = edges.filter(
           e => e.source === targetNode.id
         )
@@ -128,7 +213,7 @@ export function useDragAndDrop({
           ...e,
           source: yesNode.id,
           data: {
-            ...e.data, // Preserve all existing edge data
+            ...e.data,
             source: yesNode.id
           }
         }))
@@ -174,9 +259,14 @@ export function useDragAndDrop({
         }
 
         // Position new node with consistent spacing
-        newNode.position = {
-          x: newX,
-          y: sourceNode.position.y + VERTICAL_NODE_SPACING
+        const newNode: Node = {
+          id: `${item.id}-${Date.now()}`,
+          type: item.type,
+          position: {
+            x: newX,
+            y: sourceNode.position.y + VERTICAL_NODE_SPACING
+          },
+          data: { label: item.label }
         }
 
         // Update target node position
@@ -225,7 +315,7 @@ export function useDragAndDrop({
 
       resetEdgeStyles()
     },
-    [nodes, edges, setNodes, setEdges, resetEdgeStyles]
+    [nodes, edges, setNodes, setEdges, resetEdgeStyles, toast]
   )
 
   // Handle drop event to add a new node
@@ -483,5 +573,10 @@ export function useDragAndDrop({
     }
   }, [dropTargetEdge, resetEdgeStyles])
 
-  return { onDrop, onDragOver, onDragEnd }
+  return {
+    onDrop,
+    onDragOver,
+    onDragEnd,
+    handleDropOnEdge
+  }
 }
