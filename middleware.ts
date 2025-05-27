@@ -32,11 +32,11 @@ export async function middleware(request: NextRequest) {
 
   // Validate session using Supabase
   const response = await updateSession(request)
-  const accessToken = await request.cookies.get('sb-access-token')?.value
+  
 
 
   // If authentication fails, redirect to sign-in
-  if (!accessToken) {
+  if (!response) {
     return NextResponse.redirect(new URL('/agency/signin', request.url))
   }
 
