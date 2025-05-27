@@ -24,7 +24,9 @@ import {
   Share2,
   Trash,
   Image,
-  PencilLine
+  PencilLine,
+  Apple,
+  Palette
 } from 'lucide-react'
 import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
 import { device_type } from '@/context/analytics-context/types'
@@ -159,6 +161,12 @@ export const sidebarLinks: ISidebarLink[] = [
         id: uuid()
       }
     ]
+  },
+  {
+    title: 'Brand kits',
+    path: 'brand-kits',
+    id: uuid(),
+    icon: Palette
   },
   {
     title: 'Settings',

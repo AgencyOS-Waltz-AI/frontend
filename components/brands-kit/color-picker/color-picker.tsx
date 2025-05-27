@@ -1,0 +1,294 @@
+'use client'
+
+import Button from '@/components/ui/Button'
+import type React from 'react'
+
+import { useState, useRef, useEffect } from 'react'
+
+interface ColorPickerProps {
+  onSelect: (color: string) => void
+  onCancel: () => void
+}
+
+export function ColorPicker({ onSelect, onCancel }: ColorPickerProps) {
+  const [color, setColor] = useState('#FF0000')
+  const [hexValue, setHexValue] = useState('FF0000')
+  const [rgbValues, setRgbValues] = useState({ r: 255, g: 0, b: 0 })
+
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const sliderRef = useRef<HTMLCanvasElement>(null)
+  const pickerCircleRef = useRef<HTMLDivElement>(null)
+  const sliderThumbRef = useRef<HTMLDivElement>(null)
+
+  // Initialize the color picker canvas
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const slider = sliderRef.current
+
+    if (canvas && slider) {
+      const canvasContext = canvas.getContext('2d')
+      const sliderContext = slider.getContext('2d')
+
+      if (canvasContext && sliderContext) {
+        // Draw the color gradient
+        const gradientH = canvasContext.createLinearGradient(
+          0,
+          0,
+          canvas.width,
+          0
+        )
+        gradientH.addColorStop(0, '#fff')
+        gradientH.addColorStop(1, '#ff0000')
+        canvasContext.fillStyle = gradientH
+        canvasContext.fillRect(0, 0, canvas.width, canvas.height)
+
+        const gradientV = canvasContext.createLinearGradient(
+          0,
+          0,
+          0,
+          canvas.height
+        )
+        gradientV.addColorStop(0, 'rgba(0,0,0,0)')
+        gradientV.addColorStop(1, '#000')
+        canvasContext.fillStyle = gradientV
+        canvasContext.fillRect(0, 0, canvas.width, canvas.height)
+
+        // Draw the hue slider
+        const hueGradient = sliderContext.createLinearGradient(
+          0,
+          0,
+          slider.width,
+          0
+        )
+        hueGradient.addColorStop(0, '#ff0000')
+        hueGradient.addColorStop(1 / 6, '#ffff00')
+        hueGradient.addColorStop(2 / 6, '#00ff00')
+        hueGradient.addColorStop(3 / 6, '#00ffff')
+        hueGradient.addColorStop(4 / 6, '#0000ff')
+        hueGradient.addColorStop(5 / 6, '#ff00ff')
+        hueGradient.addColorStop(1, '#ff0000')
+        sliderContext.fillStyle = hueGradient
+        sliderContext.fillRect(0, 0, slider.width, slider.height)
+      }
+    }
+  }, [])
+
+  // Update the color picker when the hue changes
+  const updateColorPicker = (hue: string) => {
+    const canvas = canvasRef.current
+    if (canvas) {
+      const context = canvas.getContext('2d')
+      if (context) {
+        context.clearRect(0, 0, canvas.width, canvas.height)
+
+        const gradientH = context.createLinearGradient(0, 0, canvas.width, 0)
+        gradientH.addColorStop(0, '#fff')
+        gradientH.addColorStop(1, hue)
+        context.fillStyle = gradientH
+        context.fillRect(0, 0, canvas.width, canvas.height)
+
+        const gradientV = context.createLinearGradient(0, 0, 0, canvas.height)
+        gradientV.addColorStop(0, 'rgba(0,0,0,0)')
+        gradientV.addColorStop(1, '#000')
+        context.fillStyle = gradientV
+        context.fillRect(0, 0, canvas.width, canvas.height)
+      }
+    }
+  }
+
+  // Handle color picker canvas click
+  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current
+    const pickerCircle = pickerCircleRef.current
+
+    if (canvas && pickerCircle) {
+      const rect = canvas.getBoundingClientRect()
+      const x = Math.max(0, Math.min(canvas.width, e.clientX - rect.left))
+      const y = Math.max(0, Math.min(canvas.height, e.clientY - rect.top))
+
+      pickerCircle.style.left = `${x}px`
+      pickerCircle.style.top = `${y}px`
+
+      const context = canvas.getContext('2d')
+      if (context) {
+        const imageData = context.getImageData(x, y, 1, 1).data
+        const r = imageData[0]
+        const g = imageData[1]
+        const b = imageData[2]
+
+        const hex = `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`
+        setColor(hex)
+        setHexValue(hex.substring(1).toUpperCase())
+        setRgbValues({ r, g, b })
+      }
+    }
+  }
+
+  // Handle hue slider click
+  const handleSliderClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const slider = sliderRef.current
+    const sliderThumb = sliderThumbRef.current
+
+    if (slider && sliderThumb) {
+      const rect = slider.getBoundingClientRect()
+      const x = Math.max(0, Math.min(slider.width, e.clientX - rect.left))
+
+      sliderThumb.style.left = `${x}px`
+
+      const context = slider.getContext('2d')
+      if (context) {
+        const imageData = context.getImageData(x, 0, 1, 1).data
+        const r = imageData[0]
+        const g = imageData[1]
+        const b = imageData[2]
+
+        const hue = `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`
+        updateColorPicker(hue)
+      }
+    }
+  }
+
+  // Handle hex input change
+  const handleHexChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value
+      .replace(/[^0-9A-Fa-f]/g, '')
+      .substring(0, 6)
+      .toUpperCase()
+    setHexValue(value)
+
+    if (value.length === 6) {
+      const hex = `#${value}`
+      setColor(hex)
+
+      // Convert hex to RGB
+      const r = Number.parseInt(value.substring(0, 2), 16)
+      const g = Number.parseInt(value.substring(2, 4), 16)
+      const b = Number.parseInt(value.substring(4, 6), 16)
+      setRgbValues({ r, g, b })
+    }
+  }
+
+  // Handle RGB input change
+  const handleRgbChange = (channel: 'r' | 'g' | 'b', value: string) => {
+    const numValue = Math.max(0, Math.min(255, Number.parseInt(value) || 0))
+    const newRgb = { ...rgbValues, [channel]: numValue }
+    setRgbValues(newRgb)
+
+    const hex = `#${newRgb.r.toString(16).padStart(2, '0')}${newRgb.g.toString(16).padStart(2, '0')}${newRgb.b.toString(16).padStart(2, '0')}`
+    setColor(hex)
+    setHexValue(hex.substring(1).toUpperCase())
+  }
+
+  return (
+    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/40'>
+      <div className=' w-[420px] rounded-2xl bg-white p-6 shadow-2xl flex flex-col items-end'>
+        <div className='relative mb-6 w-full flex justify-center'>
+          <canvas
+            ref={canvasRef}
+            width={319}
+            height={238}
+            className='rounded-lg w-full max-w-[450px] h-[238px] bg-white shadow-sm'
+            onClick={handleCanvasClick}
+            style={{ display: 'block' }}
+          />
+          <div
+            ref={pickerCircleRef}
+            className='pointer-events-none absolute h-8 w-8 rounded-full border-4 border-white shadow-lg'
+            style={{
+              left: '50%',
+              top: '50%',
+              backgroundColor: color,
+              transform: 'translate(-50%, -50%)',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
+            }}
+          />
+        </div>
+
+        <div className='relative mb-6 w-full flex justify-center'>
+          <canvas
+            ref={sliderRef}
+            width={450}
+            height={100}
+            className='rounded-lg w-full max-w-[420px] h-6 bg-white shadow-sm'
+            onClick={handleSliderClick}
+            style={{ display: 'block' }}
+          />
+          <div
+            ref={sliderThumbRef}
+            className='pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 h-6 w-6 rounded-full border-4 border-white  shadow-lg'
+            style={{ left: '2', boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}
+          />
+        </div>
+
+        <div className='mb-8 w-full flex flex-row gap-4 items-end'>
+          <div className='flex-1'>
+            <label className='mb-2 block text-sm font-semibold text-gray-700'>Hex</label>
+            <div className='relative'>
+              <span className='absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400 font-semibold text-xs'>#</span>
+              <input
+                type='text'
+                value={hexValue}
+                onChange={handleHexChange}
+                className='w-full h-10 rounded-xl border border-gray-300 py-2 pl-7 pr-3 text-base font-Inter focus:outline-none focus:ring-2 focus:ring-gray-300 bg-white shadow-sm'
+                style={{ boxSizing: 'border-box' }}
+              />
+            </div>
+          </div>
+          <div className='flex-1'>
+            <label className='mb-2 block text-sm font-semibold text-gray-700'>R</label>
+            <input
+              type='number'
+              min='0'
+              max='255'
+              value={rgbValues.r}
+              onChange={e => handleRgbChange('r', e.target.value)}
+              className='w-full h-10 rounded-xl border border-gray-300 px-3 py-2 text-base font-mono focus:outline-none focus:ring-2 focus:ring-gray-300 bg-white shadow-sm'
+              style={{ boxSizing: 'border-box' }}
+            />
+          </div>
+          <div className='flex-1'>
+            <label className='mb-2 block text-sm font-semibold text-gray-700'>G</label>
+            <input
+              type='number'
+              min='0'
+              max='255'
+              value={rgbValues.g}
+              onChange={e => handleRgbChange('g', e.target.value)}
+              className='w-full h-10 rounded-xl border border-gray-300 px-3 py-2 text-base font-mono focus:outline-none focus:ring-2 focus:ring-gray-300 bg-white shadow-sm'
+              style={{ boxSizing: 'border-box' }}
+            />
+          </div>
+          <div className='flex-1'>
+            <label className='mb-2 block text-sm font-semibold text-gray-700'>B</label>
+            <input
+              type='number'
+              min='0'
+              max='255'
+              value={rgbValues.b}
+              onChange={e => handleRgbChange('b', e.target.value)}
+              className='w-full h-10 rounded-xl border border-gray-300 px-3 py-2 text-base font-mono focus:outline-none focus:ring-2 focus:ring-gray-300 bg-white shadow-sm'
+              style={{ boxSizing: 'border-box' }}
+            />
+          </div>
+        </div>
+
+        <div className='flex w-md justify-start gap-3 mt-2 ml-30 align-items-end'>
+          <button
+            type='button'
+            onClick={onCancel}
+            className='rounded-full border border-gray-300 bg-gray-50 px-6 py-2 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-100 transition-colors h-10 min-w-[80px]'
+          >
+            Cancel
+          </button>
+          <button
+            type='button'
+            onClick={() => onSelect(color)}
+            className='rounded-full bg-blue-600 px-6 py-2 text-base font-medium text-white shadow-sm hover:bg-blue-700 transition-colors h-10 min-w-[80px]'
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
