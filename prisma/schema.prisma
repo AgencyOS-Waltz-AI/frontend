@@ -88,6 +88,7 @@ model User {
   aiUsageIntent              String[]
   businessRole               String?
   AgencyUser                 AgencyUser?
+  creditUsageLogs            CreditUsageLog[]
   Agency                     Agency?             @relation(fields: [agencyId], references: [id], onDelete: Cascade)
   role                       Role?               @relation("UserRole", fields: [roleName], references: [roleName])
   SubscriptionPlan           SubscriptionPlan?   @relation(fields: [subscriptionId], references: [subscriptionId])
@@ -160,6 +161,7 @@ model Agency {
   AuthenticatedDomains AuthenticatedDomain[]
   SenderEmail          SenderEmail[]
   Journey           Journey[]             @relation("AgencyJourney")
+  creditWallet       CreditWallet?
 }
 
 model SubAccount {
@@ -509,16 +511,18 @@ model AddOns {
 
 model PaymentTransaction {
   transactionId    String           @id @default(uuid())
-  subscriptionId   String
+  subscriptionId   String?
   amount           Float
   currency         String
   status           Boolean
+  credits          Int?
+  transactionType  TransactionType     @default(SUBSCRIPTION)
   createdAt        DateTime         @default(now())
   updatedAt        DateTime?
   deletedAt        DateTime?
   agencyUserId     String
   AgencyUser       AgencyUser       @relation(fields: [agencyUserId], references: [userId])
-  SubscriptionPlan SubscriptionPlan @relation(fields: [subscriptionId], references: [subscriptionId])
+  SubscriptionPlan SubscriptionPlan? @relation(fields: [subscriptionId], references: [subscriptionId])
 }
 
 model LandingPage {
@@ -820,6 +824,41 @@ model BackgroundTask {
   @@index([agencyId])
 }
 
+model CreditWallet {
+  id                   String   @id @default(uuid())
+  agencyId             String   @unique 
+  baseCredit           Int      @default(0)
+  extraCredit          Int      @default(0)
+  baseCreditUsed       Int      @default(0)
+  extraCreditUsed      Int      @default(0)   
+  autoRechargeEnabled  Boolean  @default(false)
+  rechargeThreshold    Int      @default(100)
+  rechargeAmount       Int      @default(500)
+  monthlySpendCap      Decimal  @default(500.00) @db.Decimal(10, 2)
+  allowExcessCharges   Boolean  @default(false)
+  monthlyRechargeTotal Decimal  @default(0.00) @db.Decimal(10, 2)
+  lastMonthlyReset     DateTime?
+  Agency               Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  creditUsageLogs      CreditUsageLog[]
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model CreditUsageLog {
+  id             String   @id @default(uuid())
+  creditWalletId String
+  userId         String
+  feature        String
+  subFeature     String?
+  creditsUsed    Int
+  usedAt         DateTime @default(now())
+  CreditWallet   CreditWallet   @relation(fields: [creditWalletId], references: [id], onDelete: Cascade)
+  User           User     @relation(fields: [userId], references: [userId])
+  campaignId     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
 enum DomainStatus {
   PENDING_DNS
   VERIFYING
@@ -935,4 +974,11 @@ enum Status  {
   DRAFTED
   ACTIVE
   INACTIVE
+}
+
+enum TransactionType {
+  SUBSCRIPTION
+  CREDIT_PURCHASE
+  AUTO_RECHARGE
+  ONE_TIME_CHARGE
 }
