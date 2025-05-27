@@ -1,8 +1,8 @@
 export interface BaseNodeSettings {
   type: string
-}
-
-export interface ContactAddedToListSettings extends BaseNodeSettings {
+  }
+  
+  export interface ContactAddedToListSettings extends BaseNodeSettings {
   type: 'contact_added_to_list'
   listId: string
 }
@@ -142,9 +142,9 @@ export interface ActionSettings {
     | ABSplitSettings
     | WaitForTriggerSettings
     | TimeDelaySettings
-}
-
-export interface TriggerSettings {
+  }
+  
+  export interface TriggerSettings {
   triggerType:
     | 'contact_added_to_list'
     | 'form_submission'
@@ -171,6 +171,6 @@ export interface TriggerSettings {
     | SpecificDateSettings
     | DelayedAfterActionSettings
     | RecurringScheduleSettings
-}
-
+  }
+  
 export type NodeSettings = TriggerSettings | ActionSettings

@@ -26,6 +26,12 @@ type JourneyContextType = FlowState &
     selectedNode: Node | null
     setSelectedNode: (node: Node | null) => void
     updateNodeSettings: (nodeId: string, settings: NodeSettings) => void
+    isDragging: boolean
+    setIsDragging: (isDragging: boolean) => void
+    selectedItem: { id: string; type: string; label: string } | null
+    setSelectedItem: (
+      item: { id: string; type: string; label: string } | null
+    ) => void
   }
 const JourneyContext = createContext<JourneyContextType | null>(null)
 
@@ -39,6 +45,12 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     Record<string, { x: number; y: number }>
   >({})
   const [selectedNode, setSelectedNode] = useState<Node | null>(null)
+  const [isDragging, setIsDragging] = useState(false)
+  const [selectedItem, setSelectedItem] = useState<{
+    id: string
+    type: string
+    label: string
+  } | null>(null)
 
   console.log('Context selectedNode: ', selectedNode)
 
@@ -127,7 +139,11 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     setEdgeMidpoints,
     selectedNode,
     setSelectedNode: handleSetSelectedNode,
-    updateNodeSettings
+    updateNodeSettings,
+    isDragging,
+    setIsDragging,
+    selectedItem,
+    setSelectedItem
   }
 
   return (

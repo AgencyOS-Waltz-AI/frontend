@@ -1,15 +1,13 @@
 import React, { useRef, useEffect } from 'react'
 import ReactFlow, { Background, Controls, BackgroundVariant } from 'reactflow'
 import 'reactflow/dist/style.css'
-import { useAutoLayout } from '@/hooks/journey/useAutoLayout'
+import { useAutoLayout } from '@/hooks/journey/auto-layout/useAutoLayout'
 
-import {
-  TriggerNode,
-  RuleNode,
-  ActionNode,
-  ExitNode,
-  CustomEdge
-} from './CustomNodes'
+import { TriggerNode } from './custom-nodes/TriggerNode'
+import { ActionNode } from './custom-nodes/ActionNode'
+import { RuleNode } from './custom-nodes/RuleNode'
+import { ExitNode } from './custom-nodes/ExitNode'
+import { CustomEdge } from './custom-edge/CustomEdge'
 import EmptyCanvas from './EmptyCanvas'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import { useEdgeInteractions } from '@/hooks/journey/useEdgeInterations'
@@ -22,9 +20,9 @@ const nodeTypes = {
   exitNode: ExitNode
 }
 
-const edgeTypes = {
-  customEdge: CustomEdge
-}
+// const edgeTypes = {
+//   customEdge: CustomEdge
+// }
 
 const customSpacing = {
   rankdir: 'TB',
@@ -34,7 +32,7 @@ const customSpacing = {
   marginy: 100,
   nodeWidth: 400,
   exitWidth: 120,
-  branchSeparation: 600
+  branchSeparation: 400
 }
 
 const FlowWorkspace = () => {
@@ -54,7 +52,8 @@ const FlowWorkspace = () => {
     setDropTargetEdge,
     edgeMidpoints,
     onConnect,
-    resetEdgeStyles
+    resetEdgeStyles,
+    setIsDragging
   } = useJourney()
 
   const { onEdgeClick } = useEdgeInteractions({
@@ -62,7 +61,24 @@ const FlowWorkspace = () => {
     setEdges
   })
 
-  const { onDrop, onDragOver, onDragEnd } = useDragAndDrop({
+  const handleDragOver = (event: React.DragEvent) => {
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'move'
+    setIsDragging(true)
+  }
+
+  const handleDragEnd = () => {
+    setIsDragging(false)
+    if (dropTargetEdge) {
+      resetEdgeStyles()
+    }
+  }
+
+  const {
+    onDrop,
+    onDragOver: originalDragOver,
+    handleDropOnEdge
+  } = useDragAndDrop({
     reactFlowInstance,
     nodes,
     edges,
@@ -98,7 +114,7 @@ const FlowWorkspace = () => {
     <div
       className='relative h-full flex-1'
       ref={reactFlowWrapper}
-      onDragEnd={onDragEnd}
+      onDragEnd={handleDragEnd}
     >
       <ReactFlow
         nodes={nodes}
@@ -108,10 +124,20 @@ const FlowWorkspace = () => {
         onConnect={onConnect}
         onEdgeClick={onEdgeClick}
         nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
+        edgeTypes={{
+          customEdge: props => (
+            <CustomEdge {...props} handleDropOnEdge={handleDropOnEdge} />
+          )
+        }}
         onInit={setReactFlowInstance}
-        onDrop={event => onDrop(event, reactFlowWrapper)}
-        onDragOver={onDragOver}
+        onDrop={event => {
+          onDrop(event, reactFlowWrapper)
+          setIsDragging(false)
+        }}
+        onDragOver={event => {
+          handleDragOver(event)
+          originalDragOver(event)
+        }}
         defaultViewport={{ x: 0, y: 0, zoom: 1 }}
         minZoom={0.2}
         maxZoom={4}

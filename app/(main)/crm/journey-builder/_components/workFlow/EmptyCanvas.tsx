@@ -4,7 +4,7 @@ import Image from 'next/image'
 
 const EmptyCanvasState = () => {
   return (
-    <div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-start mt-10'>
+    <div className='pointer-events-none absolute inset-0 mt-10 flex flex-col items-center justify-start'>
       {/* Container for blue area and slider with proper positioning */}
       <div className='relative mb-20 flex items-center justify-center'>
         {/* Blue dashed area with lightning icon */}
