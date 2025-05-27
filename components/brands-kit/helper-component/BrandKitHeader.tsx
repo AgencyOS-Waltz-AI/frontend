@@ -31,7 +31,7 @@ function DeleteModal({ open, onClose, onConfirm, id }: { open: boolean, onClose:
       title='Delete this Brand Kit?'
       description={<>You&apos;re about to delete <span className='font-medium text-gray-800'>{id}</span>. This is permanent and can not be undone.</>}
       actionLabel='Delete'
-      isDestructive
+      variant='delete'
     />
   ) : null
 }

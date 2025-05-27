@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { MoreVertical, Trash, ExternalLink } from 'lucide-react'
+import { MoreVertical, Trash, ExternalLink, Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import {
   DropdownMenu,
@@ -25,20 +25,20 @@ const socialIcons: Record<string, string> = {
 interface SocialMediaItemProps {
   socialMedia: SocialMedia
   onDelete: (id: string) => void
+  loading: boolean
+  setLoading: (loading: boolean) => void
 }
 
 export function SocialMediaItem({
   socialMedia,
-  onDelete
+  onDelete,
+  loading,
+  setLoading
 }: SocialMediaItemProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   // Get the appropriate icon
-  const iconSrc =
-    socialMedia.customIcon && socialMedia.iconUrl
-      ? socialMedia.iconUrl
-      : socialIcons[socialMedia.platform.toLowerCase()] ||
-        '/social-icons/default.png'
+  const iconSrc = socialIcons[socialMedia?.platform?.toLowerCase()]
 
   const handleVisitLink = () => {
     window.open(socialMedia.url, '_blank', 'noopener,noreferrer')
@@ -50,9 +50,13 @@ export function SocialMediaItem({
         <div className='absolute right-1 top-1'>
           <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <DropdownMenuTrigger asChild>
-              <button className='rounded-md p-1 hover:bg-slate-100'>
-                <MoreVertical className='h-4 w-4 text-slate-600' />
-              </button>
+              {loading ? (
+                <Loader2 className='h-4 w-4 animate-spin' />
+              ) : (
+                <button className='rounded-md p-1 hover:bg-slate-100'>
+                  <MoreVertical className='h-4 w-4 text-slate-600' />
+                </button>
+              )}
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end' className='w-40'>
               <DropdownMenuItem onClick={handleVisitLink}>
@@ -60,7 +64,7 @@ export function SocialMediaItem({
                 Visit
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => onDelete(socialMedia.id)}
+                onClick={() => onDelete(socialMedia.url ?? '')}
                 className='text-red-500 focus:text-red-500'
               >
                 <Trash className='mr-2 h-4 w-4' />
@@ -72,13 +76,14 @@ export function SocialMediaItem({
 
         <div className='mb-2 flex h-10 w-10 items-center justify-center'>
           <Image
-            src={iconSrc || '/placeholder.svg'}
+            src={socialMedia.url || '/placeholder.svg'}
             alt={socialMedia.platform}
             width={40}
             height={40}
             className='max-h-full max-w-full object-contain'
           />
         </div>
+
         <p className='text-center text-xs font-medium'>
           {socialMedia.platform}
         </p>

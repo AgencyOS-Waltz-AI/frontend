@@ -89,8 +89,8 @@ export default function BrandKitCard({
 
   return (
     <>
-      <div className='space-y-2'>
-        <Card className='w-[320px] overflow-hidden rounded-sm border-2 border-[#EFF2F9]'>
+      <div className='space-y-2 w-full sm:max-w-xs'>
+        <Card className='w-full overflow-hidden rounded-sm border-2 border-[#EFF2F9]'>
           <CardContent className='relative p-6'>
             <div className='absolute right-2 top-2'>
               <DropdownMenu>
@@ -99,7 +99,6 @@ export default function BrandKitCard({
                     <MoreVertical className='h-4 w-4 text-gray-600' />
                   </button>
                 </DropdownMenuTrigger>
-
                 <DropdownMenuContent align='end' className='w-40'>
                   <Link href={`/brand-kits/${id}`}>
                     <DropdownMenuItem>
@@ -107,7 +106,6 @@ export default function BrandKitCard({
                       View
                     </DropdownMenuItem>
                   </Link>
-
                   <DropdownMenuItem onClick={handleEditClick}>
                     <Edit className='mr-2 h-4 w-4' />
                     Edit
@@ -151,7 +149,7 @@ export default function BrandKitCard({
             </>
           }
           actionLabel='Delete'
-          isDestructive={true}
+          variant="delete"
         />
       )}
 

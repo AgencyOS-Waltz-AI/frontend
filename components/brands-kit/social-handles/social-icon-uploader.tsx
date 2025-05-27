@@ -6,7 +6,7 @@ import { CloudUpload, X } from 'lucide-react'
 import { cn } from '@/lib/classMerge'
 
 interface SocialIconUploaderProps {
-  onIconUpload: (iconUrl: string) => void
+  onIconUpload: (icon: File | null) => void
 }
 
 export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
@@ -31,7 +31,7 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
 
         const url = URL.createObjectURL(file)
         setPreviewUrl(url)
-        onIconUpload(url)
+        onIconUpload(file)
       }
     },
     [onIconUpload]
@@ -52,7 +52,7 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
 
   const removeImage = () => {
     setPreviewUrl(null)
-    onIconUpload('') // Optionally notify parent that image was removed
+    onIconUpload(null) // Optionally notify parent that image was removed
   }
 
   if (previewUrl) {

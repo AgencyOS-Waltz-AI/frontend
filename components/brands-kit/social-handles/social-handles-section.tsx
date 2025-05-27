@@ -1,29 +1,75 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SocialMediaItem } from './social-media-item'
 import { AddSocialMediaDialog } from './add-social-media-dialog'
 import { Plus } from 'lucide-react'
+import { updateBrandRepository } from '@/lib/brand-repo-services'
+import { useBrandKit } from '@/context/brands-kit/brandskit-context'
 
 export type SocialMedia = {
-  id: string
   platform: string
-  url: string
-  iconUrl?: string
-  customIcon?: boolean
+  accountUrl: string
+  url?: string
 }
 
 export function SocialHandlesSection() {
   const [socialMedias, setSocialMedias] = useState<SocialMedia[]>([])
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+  const [loading, setLoading] = useState(false)
 
-  const handleAddSocialMedia = (newSocialMedia: SocialMedia) => {
-    setSocialMedias(prev => [...prev, newSocialMedia])
-    setIsAddDialogOpen(false)
+  const { brandKitId, repository } = useBrandKit()
+
+  useEffect(() => {
+    if (repository?.styleAssets?.social_handles) {
+      setSocialMedias(repository?.styleAssets?.social_handles)
+    }
+  }, [repository, brandKitId])
+
+  const handleAddSocialMedia = async (
+    newSocialMedia: SocialMedia,
+    icon: File | null
+  ) => {
+    try {
+      setLoading(true)
+      const response = await updateBrandRepository(
+        brandKitId ?? '',
+        {
+          icon_metadata: {
+            ...newSocialMedia
+          }
+        },
+        undefined,
+        icon
+      )
+
+      if (response?.styleAssets?.social_handles) {
+        setSocialMedias(response?.styleAssets?.social_handles)
+      }
+
+      setIsAddDialogOpen(false)
+    } catch (error) {
+      console.error(error)
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const handleDeleteSocialMedia = (id: string) => {
-    setSocialMedias(prev => prev.filter(social => social.id !== id))
+  const handleDeleteSocialMedia = async (id: string) => {
+    try {
+      setLoading(true)
+      const newSocialMedias = socialMedias.filter(social => social.url !== id)
+      const response = await updateBrandRepository(brandKitId ?? '', {
+        social_handles: newSocialMedias
+      })
+      if (response?.styleAssets?.social_handles) {
+        setSocialMedias(response?.styleAssets?.social_handles)
+      }
+    } catch (error) {
+      console.error(error)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -42,11 +88,13 @@ export function SocialHandlesSection() {
         </p>
 
         <div className='flex flex-wrap gap-4'>
-          {socialMedias.map(social => (
+          {socialMedias.map((social, id) => (
             <SocialMediaItem
-              key={social.id}
+              key={id}
               socialMedia={social}
               onDelete={handleDeleteSocialMedia}
+              loading={loading}
+              setLoading={setLoading}
             />
           ))}
 
@@ -74,6 +122,7 @@ export function SocialHandlesSection() {
         open={isAddDialogOpen}
         onOpenChange={setIsAddDialogOpen}
         onAdd={handleAddSocialMedia}
+        loading={loading}
       />
     </div>
   )

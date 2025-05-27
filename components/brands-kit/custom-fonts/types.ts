@@ -15,13 +15,13 @@ export interface FontConfigFormProps {
   fontName: string
   onSave: (fontConfig: Omit<FontFile, 'id' | 'name' | 'file'>) => void
   onCancel: () => void
+  currentFont: FontFile | null
+  loading: boolean
 }
 
 export type FontFile = {
   id: string
   name: string
-  file: File | null
-  url?: string
   family: string
   weight: string
   style: string

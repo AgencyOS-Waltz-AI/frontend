@@ -4,34 +4,34 @@ import axios from "axios"
 
 // Define interfaces based on the schema
 export interface UserResponse {
-  userId: string;
-  firstName?: string;
-  lastName?: string;
-  email: string;
+  userId: string
+  firstName?: string
+  lastName?: string
+  email: string
 }
 
 export interface AgencyUserResponse {
-  id: string;
-  userId: string;
-  agencyId: string;
-  roleName: string;
-  user?: UserResponse;
+  id: string
+  userId: string
+  agencyId: string
+  roleName: string
+  user?: UserResponse
 }
 
 export interface BrandRepositoryResponse {
-  id: string;
-  brandName: string;
-  createdAt: string;
-  updatedAt?: string;
-  createdBy?: string;
-  agencyUserId?: string;
-  styleAssets?: Record<string, any>;
-  fontAssets?: Record<string, any>;
-  AgencyUser?: AgencyUserResponse;
+  id: string
+  brandName: string
+  createdAt: string
+  updatedAt?: string
+  createdBy?: string
+  agencyUserId?: string
+  styleAssets?: Record<string, any>
+  fontAssets?: Record<string, any>
+  AgencyUser?: AgencyUserResponse
 }
 
 export interface BrandRepositoryCreateRequest {
-  brandName: string;
+  brandName: string
 }
 
 const api = axios.create({
@@ -130,7 +130,9 @@ api.interceptors.request.use(async config => {
  * @param brandName Name of the brand repository to create
  * @returns The created brand repository or null if there was an error
  */
-export const createBrandRepository = async (brandName: string): Promise<BrandRepositoryResponse | null> => {
+export const createBrandRepository = async (
+  brandName: string
+): Promise<BrandRepositoryResponse | null> => {
   try {
     const payload: BrandRepositoryCreateRequest = { brandName }
     const response = await makeApiRequest(
@@ -138,11 +140,11 @@ export const createBrandRepository = async (brandName: string): Promise<BrandRep
       payload,
       'post'
     )
-    
+
     if (response) {
       showToast('Brand kit created successfully', true)
     }
-    
+
     return response
   } catch (error) {
     console.error('Error creating brand repository:', error)
@@ -154,14 +156,16 @@ export const createBrandRepository = async (brandName: string): Promise<BrandRep
  * Fetches all brand repositories for the current user
  * @returns Array of brand repositories or empty array if there was an error
  */
-export const fetchBrandRepositories = async (): Promise<BrandRepositoryResponse[]> => {
+export const fetchBrandRepositories = async (): Promise<
+  BrandRepositoryResponse[]
+> => {
   try {
     const response = await makeApiRequest(
       '/brand-repository/repositories',
       {},
       'get'
     )
-    
+
     return response || []
   } catch (error) {
     console.error('Error fetching brand repositories:', error)
@@ -174,14 +178,16 @@ export const fetchBrandRepositories = async (): Promise<BrandRepositoryResponse[
  * @param repoId ID of the repository to fetch
  * @returns The brand repository or null if not found or error
  */
-export const fetchBrandRepositoryById = async (repoId: string): Promise<BrandRepositoryResponse | null> => {
+export const fetchBrandRepositoryById = async (
+  repoId: string
+): Promise<BrandRepositoryResponse | null> => {
   try {
     const response = await makeApiRequest(
       `/brand-repository/repositories/${repoId}`,
       {},
       'get'
     )
-    
+
     return response
   } catch (error) {
     console.error(`Error fetching brand repository with ID ${repoId}:`, error)
@@ -194,24 +200,81 @@ export const fetchBrandRepositoryById = async (repoId: string): Promise<BrandRep
  * @param repoId ID of the repository to delete
  * @returns The deleted repository if successful, null otherwise
  */
-export const deleteBrandRepository = async (repoId: string): Promise<BrandRepositoryResponse | null> => {
-    try {
-      const response = await makeApiRequest(
-        `/brand-repository/delete/${repoId}`,
-        {},
-        'delete'
-      )
-      
-      if (response) {
-        showToast('Brand kit deleted successfully', true)
-      }
-      
-      return response
-    } catch (error) {
-      console.error(`Error deleting brand repository with ID ${repoId}:`, error)
-      return null
+export const deleteBrandRepository = async (
+  repoId: string
+): Promise<BrandRepositoryResponse | null> => {
+  try {
+    const response = await makeApiRequest(
+      `/brand-repository/delete/${repoId}`,
+      {},
+      'delete'
+    )
+
+    if (response) {
+      showToast('Brand kit deleted successfully', true)
     }
+
+    return response
+  } catch (error) {
+    console.error(`Error deleting brand repository with ID ${repoId}:`, error)
+    return null
   }
+}
+
+/**
+ * Updates a brand repository's style assets
+ * @param repoId ID of the repository to update
+ * @param styleAssets Style assets to update
+ * @param logo Logo to update
+ * @param icon Icon to add
+ * @returns The updated repository if successful, null otherwise
+ */
+export const updateBrandRepository = async (
+  repoId: string,
+  styleAssets: Record<string, any>,
+  logo?: File,
+  icon?: File | null,
+  fontAssets?: Record<string, any>
+): Promise<BrandRepositoryResponse | null> => {
+  try {
+    // For updating just the style assets through the JSON payload
+    const formData = new FormData()
+
+    formData.append('style_assets', JSON.stringify(styleAssets))
+    if (fontAssets) {
+      formData.append('font_assets', JSON.stringify(fontAssets))
+    }
+
+    if (logo) {
+      formData.append('logo', logo)
+    }
+
+    if (icon) {
+      formData.append('social_icon', icon)
+    }
+
+    // Custom headers for form data
+    const headers = {
+      'Content-Type': 'multipart/form-data'
+    }
+
+    const response = await makeApiRequest(
+      `/brand-repository/update/${repoId}`,
+      formData,
+      'put',
+      headers
+    )
+
+    if (response) {
+      showToast('Brand kit updated successfully', true)
+    }
+
+    return response
+  } catch (error) {
+    console.error(`Error updating brand repository with ID ${repoId}:`, error)
+    return null
+  }
+}
 
 /**
  * Updates a brand repository's style assets
@@ -219,115 +282,80 @@ export const deleteBrandRepository = async (repoId: string): Promise<BrandReposi
  * @param styleAssets Style assets to update
  * @returns The updated repository if successful, null otherwise
  */
-export const updateBrandRepository = async (
-    repoId: string, 
-    styleAssets: Record<string, any>
-  ): Promise<BrandRepositoryResponse | null> => {
-    try {
-      // For updating just the style assets through the JSON payload
-      const formData = new FormData();
-      formData.append('style_assets', JSON.stringify(styleAssets));
-      
-      // Custom headers for form data
-      const headers = {
-        'Content-Type': 'multipart/form-data'
-      };
-      
-      const response = await makeApiRequest(
-        `/brand-repository/update/${repoId}`,
-        formData,
-        'put',
-        headers
-      );
-      
-      if (response) {
-        showToast('Brand kit updated successfully', true);
-      }
-      
-      return response;
-    } catch (error) {
-      console.error(`Error updating brand repository with ID ${repoId}:`, error);
-      return null;
-    }
-  }
-  
-  /**
- * Updates a brand repository's style assets
- * @param repoId ID of the repository to update
- * @param styleAssets Style assets to update
- * @returns The updated repository if successful, null otherwise
- */
 export const updateBrandRepositoryStyleAssets = async (
-    repoId: string, 
-    styleAssets: Record<string, any>
-  ): Promise<BrandRepositoryResponse | null> => {
-    try {
-      // For updating just the style assets through the JSON payload
-      const formData = new FormData();
-      formData.append('style_assets', JSON.stringify(styleAssets));
-      
-      // Custom headers for form data
-      const headers = {
-        'Content-Type': 'multipart/form-data'
-      };
-      
-      const response = await makeApiRequest(
-        `/brand-repository/update/${repoId}`,
-        formData,
-        'put',
-        headers
-      );
-      
-      if (response) {
-        showToast('Brand kit updated successfully', true);
-      }
-      
-      return response;
-    } catch (error) {
-      console.error(`Error updating brand repository with ID ${repoId}:`, error);
-      return null;
+  repoId: string,
+  styleAssets: Record<string, any>
+): Promise<BrandRepositoryResponse | null> => {
+  try {
+    // For updating just the style assets through the JSON payload
+    const formData = new FormData()
+    formData.append('style_assets', JSON.stringify(styleAssets))
+
+    // Custom headers for form data
+    const headers = {
+      'Content-Type': 'multipart/form-data'
     }
+
+    const response = await makeApiRequest(
+      `/brand-repository/update/${repoId}`,
+      formData,
+      'put',
+      headers
+    )
+
+    if (response) {
+      showToast('Brand kit updated successfully', true)
+    }
+
+    return response
+  } catch (error) {
+    console.error(`Error updating brand repository with ID ${repoId}:`, error)
+    return null
   }
-  
-  /**
+}
+
+/**
  * Updates a brand repository's name
  * @param repoId ID of the repository to update
  * @param brandName New name for the repository
  * @returns The updated repository if successful, null otherwise
  */
 export const updateBrandRepositoryName = async (
-    repoId: string,
-    brandName: string
-  ): Promise<BrandRepositoryResponse | null> => {
-    try {
-      // The update API expects FormData
-      const formData = new FormData();
-      
-      // Add the brandName as part of style_assets
-      const styleAssets = {
-        brandName: brandName
-      };
-      formData.append('style_assets', JSON.stringify(styleAssets));
-      
-      // Since we're sending FormData, we need appropriate headers
-      const headers = {
-        'Content-Type': 'multipart/form-data'
-      };
-      
-      const response = await makeApiRequest(
-        `/brand-repository/update/${repoId}`,
-        formData,
-        'put',
-        headers
-      );
-      
-      if (response) {
-        showToast('Brand kit renamed successfully', true);
-      }
-      
-      return response;
-    } catch (error) {
-      console.error(`Error updating brand repository name with ID ${repoId}:`, error);
-      return null;
+  repoId: string,
+  brandName: string
+): Promise<BrandRepositoryResponse | null> => {
+  try {
+    // The update API expects FormData
+    const formData = new FormData()
+
+    // Add the brandName as part of style_assets
+    const styleAssets = {
+      brandName: brandName
     }
+    formData.append('style_assets', JSON.stringify(styleAssets))
+
+    // Since we're sending FormData, we need appropriate headers
+    const headers = {
+      'Content-Type': 'multipart/form-data'
+    }
+
+    const response = await makeApiRequest(
+      `/brand-repository/update/${repoId}`,
+      formData,
+      'put',
+      headers
+    )
+
+    if (response) {
+      showToast('Brand kit renamed successfully', true)
+    }
+
+    return response
+  } catch (error) {
+    console.error(
+      `Error updating brand repository name with ID ${repoId}:`,
+      error
+    )
+    return null
   }
+}
