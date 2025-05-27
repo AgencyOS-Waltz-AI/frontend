@@ -1,0 +1,174 @@
+import React, { useState } from 'react'
+import { MoveLeft } from 'lucide-react'
+import Input from '@/components/ui/Input'
+import Button from '@/components/ui/Button'
+import { Badge } from '@/components/ui/badge'
+import { Card } from '@/components/ui/card'
+import Image from 'next/image'
+import { useRouter, useSearchParams } from 'next/navigation';
+
+
+const creditOptions = [
+  { package: "offer_1", credits: 500, cost: 5 },
+  { package: "offer_2", credits: 1200, cost: 10 },
+  { package: "offer_3", credits: 2800, cost: 20, recommended: true },
+  { package: "offer_4", credits: 4200, cost: 30 },
+  { package: "offer_5", credits: 5800, cost: 40 }
+]
+
+type PurchaseDetails = {
+  package?: string | null
+  credits: number
+  cost: number
+}
+
+const GetMoreCredits: React.FC = () => {
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
+  const [customCredits, setCustomCredits] = useState<string>('')
+  const [purchaseDetails, setPurchaseDetails] = useState<PurchaseDetails | null>(null)
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const costFromCustom = parseInt(customCredits || '0', 10) / 100
+
+  const handleCreditChange = (value: string) => {
+    if (value === '') {
+      setCustomCredits('')
+      setSelectedIndex(null)
+      setPurchaseDetails(null)
+      return
+    }
+    const numericString = value.replace(/[^\d]/g, '')
+    const numericValue = parseInt(numericString, 10)
+    if (!isNaN(numericValue) || numericString === '') {
+      setCustomCredits(numericString)
+      setSelectedIndex(null)
+      setPurchaseDetails({
+        package: null,
+        credits: numericValue || 0,
+        cost: (numericValue || 0) / 100,
+      })
+    }
+  }
+
+  const handleBackToSettings = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('view');
+    router.push(`?${params.toString()}`);
+  };
+
+  const handleSelectPackage = (index: number) => {
+    const option = creditOptions[index]
+    setSelectedIndex(index)
+    setCustomCredits('')
+    setPurchaseDetails({
+      package: option.package,
+      credits: option.credits,
+      cost: option.cost,
+    })
+  }
+
+  const handleBuyNow = () => {
+    if (!purchaseDetails) {
+      alert('Please select or enter credits to buy.')
+      return
+    }
+    console.log('Buying credits:', purchaseDetails)
+  }
+
+  return (
+    <div className='flex flex-col md:flex-row w-full'>
+      <div className='w-full md:w-3/5'>
+        <Button onClick={handleBackToSettings} className='flex gap-2 m-5 bg-transparent hover:bg-transparent items-center'>
+          <MoveLeft width={16} />
+          <span className='text-[13px] leading-5'>Back</span>
+        </Button>
+        <h3 className='text-[24px] leading-8 font-[700] m-5'>Get more credits easily!</h3>
+        <p className='leading-6 text-[16px] m-5 text-[#5C6167]'>Use them to create, design and edit with Walter.</p>
+        <div className='w-full space-y-6 p-5'>
+          <Card className='space-y-4 rounded-xl p-4'>
+            <h2 className='text-lg font-semibold'>Custom credit amount</h2>
+            <div className='flex flex-col sm:flex-row sm:flex-wrap items-end gap-3'>
+              <div className='flex-1 w-full sm:w-auto'>
+                <label htmlFor='credits'>Credits</label>
+                <Input
+                  id='credits'
+                  name='credits'
+                  placeholder='300'
+                  value={customCredits}
+                  onChange={handleCreditChange}
+                  type='text'
+                  className='border-grey-400 h-[40px] rounded-md border bg-white text-[14px] focus:border-[#FE6434]'
+                />
+              </div>
+              <div className='flex-1 w-full sm:w-auto'>
+                <label htmlFor='cost'>Cost</label>
+                <Input
+                  id='cost'
+                  name='cost'
+                  placeholder='0.00'
+                  value={`$ ${costFromCustom}`}
+                  onChange={handleCreditChange}
+                  type='text'
+                  className='border-grey-400 h-[40px] rounded-md border bg-white text-[14px] focus:border-[#FE6434]'
+                />
+              </div>
+              <Button
+                onClick={handleBuyNow}
+                className='w-full sm:w-[100px] rounded-2xl bg-orange-500 px-5 py-2 text-[14px] leading-[20px] text-white hover:bg-orange-600'
+              >
+                Buy Now
+              </Button>
+            </div>
+          </Card>
+
+          <div className='space-y-3'>
+            {creditOptions.map((option, index) => (
+              <Card
+                key={option.package}
+                onClick={() => handleSelectPackage(index)}
+                className={`flex flex-col sm:flex-row cursor-pointer items-start sm:items-center justify-between rounded-xl p-4 transition-all ${
+                  selectedIndex === index
+                    ? 'border-orange-500 bg-white'
+                    : 'border-transparent bg-gray-100'
+                }`}
+              >
+                <div className='flex items-center gap-3'>
+                  <div className='h-3 w-3 rounded-full bg-orange-500' />
+                  <span className='text-sm font-medium'>
+                    {option.credits} Credits
+                  </span>
+                </div>
+
+                <div className='flex items-center gap-3 mt-2 sm:mt-0'>
+                  {option.recommended && (
+                    <Badge className='ml-2 bg-orange-100 text-[#FE6434] hover:bg-orange-100 hover:text-[#FE6434]'>
+                      Recommended
+                    </Badge>
+                  )}
+                  <Button
+                    variant='ghost'
+                    className='rounded-full bg-orange-500 px-4 py-1 text-sm font-medium text-white hover:bg-orange-600'
+                  >
+                    ${option.cost.toFixed(2)}
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className='w-full md:w-2/5 bg-gradient-to-br from-[#F6F4F8] via-[#FCEEE0F7] to-[#FFECB9] flex justify-center items-center p-5'>
+        <Image
+          src="/images/Bill.png"
+          alt='Receipt image'
+          width={350}
+          height={350}
+          className='max-w-[350px] w-[70%] md:w-[70%]'
+        />
+      </div>
+    </div>
+  )
+}
+
+export default GetMoreCredits
