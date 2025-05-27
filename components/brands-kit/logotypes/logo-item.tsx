@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import { MoreVertical, Trash, Edit } from 'lucide-react'
-import type { Logo } from './logotypes-section'
 import { formatFileSize } from '@/lib/format-utils'
+import { Logo } from './types'
 
 import {
   DropdownMenu,
@@ -14,9 +14,9 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 interface LogoItemProps {
-  logo: Logo
+  logo: string
   onDelete: (id: string) => void
-  onRename: (logo: Logo) => void
+  onRename: (logo: string) => void
 }
 
 export function LogoItem({ logo, onDelete, onRename }: LogoItemProps) {
@@ -25,8 +25,8 @@ export function LogoItem({ logo, onDelete, onRename }: LogoItemProps) {
       <div className='group relative h-[170px] w-[170px]'>
         <div className='flex aspect-square w-full items-center justify-center overflow-hidden bg-none p-4'>
           <Image
-            src={logo.url || '/placeholder.svg'}
-            alt={logo.name}
+            src={logo || '/placeholder.svg'}
+            alt={logo}
             width={120}
             height={120}
             className='max-h-full max-w-full items-center justify-center object-contain'
@@ -45,7 +45,7 @@ export function LogoItem({ logo, onDelete, onRename }: LogoItemProps) {
                 Edit
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => onDelete(logo.id)}
+                onClick={() => onDelete(logo)}
                 className='text-red-500 focus:text-red-500'
               >
                 <Trash className='mr-2 h-4 w-4' />
@@ -56,12 +56,12 @@ export function LogoItem({ logo, onDelete, onRename }: LogoItemProps) {
         </div>
       </div>
       <div className='p-3'>
-        <p className='truncate text-sm font-medium' title={logo.name}>
+        {/* <p className='truncate text-sm font-medium' title={logo.name}>
           {logo.name}
-        </p>
-        <p className='mt-2 text-xs text-slate-500'>
+        </p> */}
+        {/* <p className='mt-2 text-xs text-slate-500'>
           {formatFileSize(logo.size)}
-        </p>
+        </p> */}
       </div>
     </div>
   )

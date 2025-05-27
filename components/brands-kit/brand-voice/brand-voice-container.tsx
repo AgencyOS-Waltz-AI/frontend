@@ -1,12 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import BrandVoiceHeader from "./brand-voice-header"
 import BrandVoiceDescription from "./brand-voice-description"
 import BrandVoiceForm from "./brand-voice-form"
 import BrandVoiceList from "./brand-voice-list"
 import Button from "@/components/ui/Button"
 import { Plus } from "lucide-react"
+import { useBrandKit } from "@/context/brands-kit/brandskit-context"
+import { updateBrandRepository } from "@/lib/brand-repo-services"
 
 export type BrandVoice = {
   id: string
@@ -16,33 +18,46 @@ export type BrandVoice = {
 
 export default function BrandVoiceContainer() {
   const [showForm, setShowForm] = useState(false)
-  const [brandVoices, setBrandVoices] = useState<BrandVoice[]>([])
-  const [editingVoice, setEditingVoice] = useState<BrandVoice | null>(null)
+  const [brandVoice, setBrandVoice] = useState<string>()
+  const [editingVoice, setEditingVoice] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+
+  const { repository, brandKitId } = useBrandKit()
+
+  useEffect(() => {
+    if (repository?.styleAssets?.brandVoice) {
+      setBrandVoice(repository?.styleAssets?.brandVoice)
+    }
+  }, [repository])
 
   const handleAddVoice = () => {
     setShowForm(true)
     setEditingVoice(null)
   }
 
-  const handleSaveVoice = (voice: BrandVoice) => {
-    if (editingVoice) {
-      // Update existing voice
-      setBrandVoices(brandVoices.map((v) => (v.id === editingVoice.id ? voice : v)))
-    } else {
-      // Add new voice
-      setBrandVoices([...brandVoices, voice])
-    }
+  const handleSaveVoice = (voice: string) => {
+    setBrandVoice(voice)
     setShowForm(false)
     setEditingVoice(null)
   }
 
-  const handleEditVoice = (voice: BrandVoice) => {
+  const handleEditVoice = (voice: string) => {
     setEditingVoice(voice)
     setShowForm(true)
   }
 
-  const handleDeleteVoice = (id: string) => {
-    setBrandVoices(brandVoices.filter((voice) => voice.id !== id))
+  const handleDeleteVoice = async () => {
+    setLoading(true)
+    try {
+      const response = await updateBrandRepository(brandKitId ?? '', {
+        brandVoice: ''
+      })
+      setBrandVoice("")
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleCancel = () => {
@@ -57,9 +72,9 @@ export default function BrandVoiceContainer() {
         <BrandVoiceDescription />
 
         {showForm ? (
-          <BrandVoiceForm onSave={handleSaveVoice} onCancel={handleCancel} editingVoice={editingVoice} />
-        ) : brandVoices.length > 0 ? (
-          <BrandVoiceList voices={brandVoices} onEdit={handleEditVoice} onDelete={handleDeleteVoice} />
+          <BrandVoiceForm onSave={handleSaveVoice} onCancel={handleCancel} editingVoice={editingVoice} loading={loading} setLoading={setLoading} />
+        ) : brandVoice ? (
+          <BrandVoiceList voice={brandVoice} onEdit={handleEditVoice} onDelete={handleDeleteVoice} loading={loading} />
         ) : (
           <Button
             variant="secondary"

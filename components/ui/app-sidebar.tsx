@@ -43,7 +43,10 @@ export function AppSidebar() {
           : `${basePath}/${link.path.split('/')[1]}`
       }
 
-      if (link.path === 'image-assets' || link.path?.startsWith('image-assets/')) {
+      if (
+        link.path === 'image-assets' ||
+        link.path?.startsWith('image-assets/')
+      ) {
         const basePath = `/subaccount/${params.subAccountId || defaultSubAccountId}/landings/${params.landingId || defaultLandingId}/image-assets`
         return link.path === 'image-assets'
           ? basePath
@@ -72,23 +75,28 @@ export function AppSidebar() {
 
   const isLinkActive = useCallback(
     (link: ISidebarLink) => {
-      const fullPath = getFullPath(link);
+      const fullPath = getFullPath(link)
       // Check for exact match or if it's the current active section
-      return pathname === fullPath || 
-        (pathname.startsWith(fullPath) && !pathname.includes('/image-assets') && link.path === 'landings') ||
-        (pathname.includes('/image-assets') && link.path === 'image-assets');
+      return (
+        pathname === fullPath ||
+        (pathname.startsWith(fullPath) &&
+          !pathname.includes('/image-assets') &&
+          link.path === 'landings') ||
+        (pathname.includes('/image-assets') && link.path === 'image-assets') ||
+        pathname.startsWith(fullPath + '/')
+      )
     },
     [pathname, getFullPath]
-  );
+  )
 
   // Helper for sub-links to determine if exactly active
   const isSubLinkExactlyActive = useCallback(
     (subLink: ISidebarLink) => {
-      const fullPath = getFullPath(subLink);
-      return pathname === fullPath;
+      const fullPath = getFullPath(subLink)
+      return pathname === fullPath
     },
     [pathname, getFullPath]
-  );
+  )
 
   const toggleSubmenu = (linkId: string) => {
     setOpenMenus(prev => ({
@@ -108,7 +116,7 @@ export function AppSidebar() {
             <Link href={getFullPath(link)} className='flex items-center gap-2'>
               {link.icon &&
                 React.createElement(link.icon, {
-                  className: `h-4 w-4 ${isLinkActive(link) ? 'text-[#2E6CFF]' : 'text-foreground'}`
+                  className: `h-4 w-4 ${isLinkActive(link) ? 'text-[#FE6434]' : 'text-foreground'}`
                 })}
               <span
                 className={`${
@@ -144,9 +152,7 @@ export function AppSidebar() {
                   <SidebarMenuSubButton
                     asChild
                     className={
-                      isSubLinkExactlyActive(subLink)
-                        ? 'text-[#2E6CFF]'
-                        : ''
+                      isSubLinkExactlyActive(subLink) ? 'text-[#2E6CFF]' : ''
                     }
                   >
                     <span className='flex items-center'>

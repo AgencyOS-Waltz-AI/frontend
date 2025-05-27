@@ -1,6 +1,7 @@
 'use client'
 
 import Button from '@/components/ui/Button'
+import { Loader2 } from 'lucide-react'
 import type React from 'react'
 
 import { useState, useRef, useEffect } from 'react'
@@ -8,9 +9,10 @@ import { useState, useRef, useEffect } from 'react'
 interface ColorPickerProps {
   onSelect: (color: string) => void
   onCancel: () => void
+  loading: boolean
 }
 
-export function ColorPicker({ onSelect, onCancel }: ColorPickerProps) {
+export function ColorPicker({ onSelect, onCancel, loading }: ColorPickerProps) {
   const [color, setColor] = useState('#FF0000')
   const [hexValue, setHexValue] = useState('FF0000')
   const [rgbValues, setRgbValues] = useState({ r: 255, g: 0, b: 0 })
@@ -20,7 +22,7 @@ export function ColorPicker({ onSelect, onCancel }: ColorPickerProps) {
   const pickerCircleRef = useRef<HTMLDivElement>(null)
   const sliderThumbRef = useRef<HTMLDivElement>(null)
 
-  // Initialize the color picker canvas
+
   useEffect(() => {
     const canvas = canvasRef.current
     const slider = sliderRef.current
@@ -30,7 +32,7 @@ export function ColorPicker({ onSelect, onCancel }: ColorPickerProps) {
       const sliderContext = slider.getContext('2d')
 
       if (canvasContext && sliderContext) {
-        // Draw the color gradient
+ 
         const gradientH = canvasContext.createLinearGradient(
           0,
           0,
@@ -53,7 +55,7 @@ export function ColorPicker({ onSelect, onCancel }: ColorPickerProps) {
         canvasContext.fillStyle = gradientV
         canvasContext.fillRect(0, 0, canvas.width, canvas.height)
 
-        // Draw the hue slider
+
         const hueGradient = sliderContext.createLinearGradient(
           0,
           0,
@@ -73,7 +75,7 @@ export function ColorPicker({ onSelect, onCancel }: ColorPickerProps) {
     }
   }, [])
 
-  // Update the color picker when the hue changes
+
   const updateColorPicker = (hue: string) => {
     const canvas = canvasRef.current
     if (canvas) {
@@ -96,22 +98,25 @@ export function ColorPicker({ onSelect, onCancel }: ColorPickerProps) {
     }
   }
 
-  // Handle color picker canvas click
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handleCanvasInteraction = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current
     const pickerCircle = pickerCircleRef.current
 
     if (canvas && pickerCircle) {
       const rect = canvas.getBoundingClientRect()
-      const x = Math.max(0, Math.min(canvas.width, e.clientX - rect.left))
-      const y = Math.max(0, Math.min(canvas.height, e.clientY - rect.top))
 
-      pickerCircle.style.left = `${x}px`
-      pickerCircle.style.top = `${y}px`
+      const scaleX = canvas.width / rect.width
+      const scaleY = canvas.height / rect.height
+      const x = Math.max(0, Math.min(canvas.width - 1, (clientX - rect.left) * scaleX))
+      const y = Math.max(0, Math.min(canvas.height - 1, (clientY - rect.top) * scaleY))
+
+   
+      pickerCircle.style.left = `${((x / canvas.width) * rect.width)}px`
+      pickerCircle.style.top = `${((y / canvas.height) * rect.height)}px`
 
       const context = canvas.getContext('2d')
       if (context) {
-        const imageData = context.getImageData(x, y, 1, 1).data
+        const imageData = context.getImageData(Math.round(x), Math.round(y), 1, 1).data
         const r = imageData[0]
         const g = imageData[1]
         const b = imageData[2]
@@ -124,7 +129,22 @@ export function ColorPicker({ onSelect, onCancel }: ColorPickerProps) {
     }
   }
 
-  // Handle hue slider click
+
+  const handleCanvasMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    e.preventDefault()
+    handleCanvasInteraction(e.clientX, e.clientY)
+    const moveHandler = (moveEvent: MouseEvent) => {
+      handleCanvasInteraction(moveEvent.clientX, moveEvent.clientY)
+    }
+    const upHandler = () => {
+      window.removeEventListener('mousemove', moveHandler)
+      window.removeEventListener('mouseup', upHandler)
+    }
+    window.addEventListener('mousemove', moveHandler)
+    window.addEventListener('mouseup', upHandler)
+  }
+
+
   const handleSliderClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const slider = sliderRef.current
     const sliderThumb = sliderThumbRef.current
@@ -148,7 +168,7 @@ export function ColorPicker({ onSelect, onCancel }: ColorPickerProps) {
     }
   }
 
-  // Handle hex input change
+
   const handleHexChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
       .replace(/[^0-9A-Fa-f]/g, '')
@@ -160,7 +180,7 @@ export function ColorPicker({ onSelect, onCancel }: ColorPickerProps) {
       const hex = `#${value}`
       setColor(hex)
 
-      // Convert hex to RGB
+   
       const r = Number.parseInt(value.substring(0, 2), 16)
       const g = Number.parseInt(value.substring(2, 4), 16)
       const b = Number.parseInt(value.substring(4, 6), 16)
@@ -168,7 +188,7 @@ export function ColorPicker({ onSelect, onCancel }: ColorPickerProps) {
     }
   }
 
-  // Handle RGB input change
+
   const handleRgbChange = (channel: 'r' | 'g' | 'b', value: string) => {
     const numValue = Math.max(0, Math.min(255, Number.parseInt(value) || 0))
     const newRgb = { ...rgbValues, [channel]: numValue }
@@ -188,8 +208,8 @@ export function ColorPicker({ onSelect, onCancel }: ColorPickerProps) {
             width={319}
             height={238}
             className='rounded-lg w-full max-w-[450px] h-[238px] bg-white shadow-sm'
-            onClick={handleCanvasClick}
-            style={{ display: 'block' }}
+            onMouseDown={handleCanvasMouseDown}
+            style={{ display: 'block', touchAction: 'none' }}
           />
           <div
             ref={pickerCircleRef}
@@ -282,10 +302,11 @@ export function ColorPicker({ onSelect, onCancel }: ColorPickerProps) {
           </button>
           <button
             type='button'
+            disabled={loading}
             onClick={() => onSelect(color)}
-            className='rounded-full bg-blue-600 px-6 py-2 text-base font-medium text-white shadow-sm hover:bg-blue-700 transition-colors h-10 min-w-[80px]'
+            className='rounded-full bg-blue-600 px-6 py-2 text-base font-medium text-white shadow-sm hover:bg-blue-700 transition-colors h-10 min-w-[80px] flex items-center justify-center'
           >
-            Save
+            {loading ? <Loader2 className='w-4 h-4 animate-spin' /> : 'Save'}
           </button>
         </div>
       </div>

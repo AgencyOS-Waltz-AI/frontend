@@ -12,7 +12,7 @@ interface ActionModalProps {
   title: string
   description: React.ReactNode
   actionLabel: string | React.ReactNode
-  isDestructive?: boolean
+  variant?: 'delete' | 'share'
   actionColor?: string
 }
 
@@ -22,7 +22,7 @@ export default function ActionModal({
   title,
   description,
   actionLabel,
-  isDestructive = false,
+  variant,
   actionColor
 }: ActionModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -47,7 +47,7 @@ export default function ActionModal({
         <Button
           className={cn(
             'rounded-full px-6 py-2 text-sm font-medium',
-            isDestructive
+            variant === 'delete'
               ? 'bg-[#EA4335] text-white hover:bg-red-600'
               : 'bg-[#0073FF] text-white hover:bg-blue-700',
             actionColor && 'bg-[${actionColor}]'

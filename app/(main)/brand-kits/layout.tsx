@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Header from '@/components/shared/Header/Header'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/ui/app-sidebar'
+import { BrandKitProvider } from '@/context/brands-kit/brandskit-context'
 
 export const metadata: Metadata = {
   title: 'Brand Kits - Waltz AI',
@@ -17,11 +18,13 @@ export default function BrandKitsLayout({
   return (
     <div className='flex h-full flex-col'>
       <div className='flex h-full flex-col'>
-        <Header />
-        <SidebarProvider>
-          <AppSidebar />
-          <div className='h-[92vh] flex-1 overflow-auto'>{children}</div>
-        </SidebarProvider>
+        <BrandKitProvider>
+          <Header />
+          <SidebarProvider>
+            <AppSidebar />
+            <div className='h-[92vh] flex-1 overflow-auto'>{children}</div>
+          </SidebarProvider>
+        </BrandKitProvider>
       </div>
     </div>
   )

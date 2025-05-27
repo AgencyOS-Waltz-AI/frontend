@@ -1,8 +1,11 @@
-"use client"
+'use client'
 
-import { useState, useEffect } from "react"
-import Button from "@/components/ui/Button"
-import Textarea from "@/components/ui/Forms/FormTextArea"
+import { useState, useEffect, useContext } from 'react'
+import Button from '@/components/ui/Button'
+import Textarea from '@/components/ui/Forms/FormTextArea'
+import { updateBrandRepository } from '@/lib/brand-repo-services'
+import { useBrandKit } from '@/context/brands-kit/brandskit-context'
+import { Loader2 } from 'lucide-react'
 
 export interface Tagline {
   id: string
@@ -10,61 +13,71 @@ export interface Tagline {
 }
 
 interface TaglineFormProps {
-  onSave: (tagline: Tagline) => void
+  onSave: (tagline: string) => void
   onCancel: () => void
-  editingTagline: Tagline | null
+  editingTagline: string | null
+  loading: boolean
+  setLoading: (loading: boolean) => void
 }
 
-export default function TaglineForm({ onSave, onCancel, editingTagline }: TaglineFormProps) {
-  const [text, setText] = useState(editingTagline?.title || "")
+export default function TaglineForm({
+  onSave,
+  onCancel,
+  editingTagline,
+  loading,
+  setLoading
+}: TaglineFormProps) {
+  const [text, setText] = useState(editingTagline || '')
   const maxLength = 500
 
-  useEffect(() => {
-    if (editingTagline) {
-      setText(editingTagline.title)
+  const { brandKitId } = useBrandKit()
+
+  const handleSave = async () => {
+    if (!text.trim() || loading) return
+    setLoading(true)
+
+    try {
+      const response = await updateBrandRepository(brandKitId ?? '', {
+        tagline: text.trim()
+      })
+      onSave(response?.styleAssets?.tagline?.trim())
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setLoading(false)
     }
-  }, [editingTagline])
-
-  const handleSave = () => {
-    if (!text.trim()) return
-
-    onSave({
-      id: editingTagline?.id || Date.now().toString(),
-      title: text.trim(),
-      // description: "",
-    })
   }
 
   return (
-    <div className="max-w-[640px] w-full px-2 sm:px-0">
-      <div className="mb-4">
+    <div className='w-full max-w-[640px] px-2 sm:px-0'>
+      <div className='mb-4'>
         <Textarea
-          placeholder="Your tagline here"
-          id="tagline-title"
-          className="resize-none min-h-[86px] w-full max-w-[640px] border border-[#EAECF2] rounded-[8px] p-[12px] text-[16px] font-inter text-[#111827] focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb] outline-none transition-colors bg-transparent"
+          placeholder='Your tagline here'
+          id='tagline-title'
+          className='font-inter min-h-[86px] w-full max-w-[640px] resize-none rounded-[8px] border border-[#EAECF2] bg-transparent p-[12px] text-[16px] text-[#111827] outline-none transition-colors focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb]'
           value={text}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
             if (e.target.value.length <= maxLength) setText(e.target.value)
           }}
         />
-        <div className="text-right text-sm text-gray-500">
+        <div className='text-right text-sm text-gray-500'>
           {text.length}/{maxLength}
         </div>
       </div>
-      <div className="flex flex-col sm:flex-row justify-end gap-2 mt-4">
+      <div className='mt-4 flex flex-col justify-end gap-2 sm:flex-row'>
         <Button
-          variant="secondary"
+          variant='secondary'
           onClick={onCancel}
-          className="rounded-full border border-[#2563eb] text-[#2563eb] font-medium bg-white hover:bg-blue-50 px-6 py-2 w-full sm:w-auto"
+          className='w-full rounded-full border border-[#2563eb] bg-white px-6 py-2 font-medium text-[#2563eb] hover:bg-blue-50 sm:w-auto'
         >
           Cancel
         </Button>
         <Button
           onClick={handleSave}
-          disabled={!text.trim()}
-          className="rounded-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-medium px-6 py-2 w-full sm:w-auto"
+          disabled={!text.trim() || loading}
+          className='w-full rounded-full bg-[#2563eb] px-6 py-2 font-medium text-white hover:bg-[#1d4ed8] sm:w-auto'
         >
-          Save
+          {loading ? <Loader2 className='h-4 w-4 animate-spin' /> : 'Save'}
         </Button>
       </div>
     </div>

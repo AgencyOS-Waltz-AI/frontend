@@ -19,11 +19,13 @@ import {
 import { SocialIconUploader } from './social-icon-uploader'
 import type { SocialMedia } from './social-handles-section'
 import { cn } from '@/lib/classMerge'
+import { Loader2 } from 'lucide-react'
 
 interface AddSocialMediaDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onAdd: (socialMedia: SocialMedia) => void
+  onAdd: (socialMedia: SocialMedia, icon: File | null) => void
+  loading: boolean
 }
 
 const SOCIAL_PLATFORMS = [
@@ -40,15 +42,17 @@ const SOCIAL_PLATFORMS = [
 export function AddSocialMediaDialog({
   open,
   onOpenChange,
-  onAdd
+  onAdd,
+  loading
 }: AddSocialMediaDialogProps) {
   const [platform, setPlatform] = useState<string>('')
   const [url, setUrl] = useState<string>('')
+  const [icon, setIcon] = useState<File | null>(null)
   const [customIcon, setCustomIcon] = useState<boolean>(false)
   const [iconUrl, setIconUrl] = useState<string>('')
 
-  const handleIconUpload = (uploadedIconUrl: string) => {
-    setIconUrl(uploadedIconUrl)
+  const handleIconUpload = (uploadedIcon: File | null) => {
+    setIcon(uploadedIcon)
     setCustomIcon(true)
   }
 
@@ -56,14 +60,11 @@ export function AddSocialMediaDialog({
     if (!platform || !url) return
 
     const newSocialMedia: SocialMedia = {
-      id: crypto.randomUUID(),
       platform,
-      url,
-      customIcon,
-      iconUrl: customIcon ? iconUrl : undefined
+      accountUrl: url,
     }
 
-    onAdd(newSocialMedia)
+    onAdd(newSocialMedia, icon)
     resetForm()
   }
 
@@ -140,7 +141,7 @@ export function AddSocialMediaDialog({
               disabled={!platform || !url}
               className='mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
             >
-              Add Social Media
+              {loading ? <Loader2 className='h-4 w-4 animate-spin' /> : 'Add Social Media'}
             </Button>
           </div>
         </div>

@@ -1,40 +1,58 @@
-"use client"
+'use client'
 
-import { useState } from "react"
-import TaglineHeader from "./tagline-header"
-import TaglineDescription from "./tagline-description"
-import TaglineForm, { Tagline } from "./tagline-form"
-import TaglineList from "./tagline-list"
-import Button from "@/components/ui/Button"
-import { Plus } from "lucide-react"
+import { useEffect, useState } from 'react'
+import TaglineHeader from './tagline-header'
+import TaglineDescription from './tagline-description'
+import TaglineForm, { Tagline } from './tagline-form'
+import TaglineList from './tagline-list'
+import Button from '@/components/ui/Button'
+import { Plus } from 'lucide-react'
+import { useBrandKit } from '@/context/brands-kit/brandskit-context'
+import { deleteBrandRepository, updateBrandRepository } from '@/lib/brand-repo-services'
 
 export default function TaglineContainer() {
   const [showForm, setShowForm] = useState(false)
-  const [taglines, setTaglines] = useState<Tagline[]>([])
-  const [editingTagline, setEditingTagline] = useState<Tagline | null>(null)
+  const [tagline, setTagline] = useState<string>()
+  const [loading, setLoading] = useState(false)
+  const [editingTagline, setEditingTagline] = useState<string | null>(null)
+
+  const { repository, brandKitId } = useBrandKit()
+
+  useEffect(() => {
+    if (repository?.styleAssets?.tagline) {
+      setTagline(repository?.styleAssets?.tagline)
+    }
+  }, [repository])
 
   const handleAddTagline = () => {
     setShowForm(true)
     setEditingTagline(null)
   }
 
-  const handleSaveTagline = (tagline: Tagline) => {
-    if (editingTagline) {
-      setTaglines(taglines.map((t) => (t.id === editingTagline.id ? tagline : t)))
-    } else {
-      setTaglines([...taglines, tagline])
-    }
+  const handleSaveTagline = (tagline: string) => {
+    setTagline(tagline)
+
     setShowForm(false)
     setEditingTagline(null)
   }
 
-  const handleEditTagline = (tagline: Tagline) => {
+  const handleEditTagline = (tagline: string) => {
     setEditingTagline(tagline)
     setShowForm(true)
   }
 
-  const handleDeleteTagline = (id: string) => {
-    setTaglines(taglines.filter((tagline) => tagline.id !== id))
+  const handleDeleteTagline = async () => {
+    setLoading(true)
+    try {
+      const response = await updateBrandRepository(brandKitId ?? '', {
+        tagline: ''
+      })
+      setTagline("")
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleCancel = () => {
@@ -43,25 +61,36 @@ export default function TaglineContainer() {
   }
 
   return (
-    <div className="border rounded-lg overflow-hidden">
+    <div className='overflow-hidden rounded-lg border'>
       <TaglineHeader />
-      <div className="p-6 space-y-6">
+      <div className='space-y-6 p-6'>
         <TaglineDescription />
         {showForm ? (
-          <TaglineForm onSave={handleSaveTagline} onCancel={handleCancel} editingTagline={editingTagline} />
-        ) : taglines.length > 0 ? (
-          <TaglineList taglines={taglines} onEdit={handleEditTagline} onDelete={handleDeleteTagline} />
+          <TaglineForm
+            onSave={handleSaveTagline}
+            onCancel={handleCancel}
+            editingTagline={editingTagline}
+            loading={loading}
+            setLoading={setLoading}
+          />
+        ) : tagline ? (
+          <TaglineList
+            tagline={tagline}
+            onEdit={handleEditTagline}
+            onDelete={handleDeleteTagline}
+            loading={loading}
+          />
         ) : (
           <Button
-            variant="secondary"
+            variant='secondary'
             onClick={handleAddTagline}
-            className="flex items-center gap-2 rounded-full border border-gray-300 text-gray-600 font-medium bg-white hover:bg-gray-50 px-6 py-2"
+            className='flex items-center gap-2 rounded-full border border-gray-300 bg-white px-6 py-2 font-medium text-gray-600 hover:bg-gray-50'
           >
-            <Plus className="h-5 w-5" />
+            <Plus className='h-5 w-5' />
             Add Your Tagline
           </Button>
         )}
       </div>
     </div>
   )
-} 
+}

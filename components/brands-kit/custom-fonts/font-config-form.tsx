@@ -12,16 +12,25 @@ import {
 import FontSelect from './font-select'
 import { FontConfigFormProps } from './types'
 import FieldWrapper from './field-wrapper'
+import { Loader2 } from 'lucide-react'
 
 export default function FontConfigForm({
   fontName,
   onSave,
-  onCancel
+  onCancel,
+  currentFont,
+  loading
 }: FontConfigFormProps) {
-  const [family, setFamily] = useState(DEFAULT_VALUES.family)
-  const [weight, setWeight] = useState(DEFAULT_VALUES.weight)
-  const [style, setStyle] = useState(DEFAULT_VALUES.style)
-  const [fallback, setFallback] = useState(DEFAULT_VALUES.fallback)
+  const [family, setFamily] = useState(
+    currentFont?.family || DEFAULT_VALUES.family
+  )
+  const [weight, setWeight] = useState(
+    currentFont?.weight || DEFAULT_VALUES.weight
+  )
+  const [style, setStyle] = useState(currentFont?.style || DEFAULT_VALUES.style)
+  const [fallback, setFallback] = useState(
+    currentFont?.fallback || DEFAULT_VALUES.fallback
+  )
 
   const handleSave = () => {
     onSave({
@@ -44,7 +53,11 @@ export default function FontConfigForm({
             value={family}
             onValueChange={setFamily}
             placeholder='Select font family'
-            options={FONT_FAMILY_OPTIONS}
+            options={
+              currentFont?.family
+                ? [{ value: currentFont.family, label: currentFont.family }]
+                : FONT_FAMILY_OPTIONS
+            }
           />
         </FieldWrapper>
 
@@ -53,7 +66,11 @@ export default function FontConfigForm({
             value={weight}
             onValueChange={setWeight}
             placeholder='Select font weight'
-            options={FONT_WEIGHT_OPTIONS}
+            options={
+              currentFont?.weight
+                ? [{ value: currentFont.weight, label: currentFont.weight }]
+                : FONT_WEIGHT_OPTIONS
+            }
           />
         </FieldWrapper>
 
@@ -62,7 +79,11 @@ export default function FontConfigForm({
             value={style}
             onValueChange={setStyle}
             placeholder='Select font style'
-            options={FONT_STYLE_OPTIONS}
+            options={
+              currentFont?.style
+                ? [{ value: currentFont.style, label: currentFont.style }]
+                : FONT_STYLE_OPTIONS
+            }
           />
         </FieldWrapper>
       </div>
@@ -85,7 +106,7 @@ export default function FontConfigForm({
           onClick={handleSave}
           className='float-right mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
         >
-          Save
+          {loading ? <Loader2 className='h-4 w-4 animate-spin' /> : 'Save'}
         </Button>
       </div>
     </div>

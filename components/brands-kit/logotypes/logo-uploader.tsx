@@ -3,15 +3,16 @@
 import { useCallback } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { cn } from '@/lib/classMerge'
-import type { Logo } from './logotypes-section'
-import { UploadCloud } from 'lucide-react'
+import { Loader2, UploadCloud } from 'lucide-react'
+import { Logo } from './types'
 
 interface LogoUploaderProps {
-  onLogoUpload: (logo: Logo) => void
+  onLogoUpload: (logo: File) => void
   className?: string
+  loading: boolean
 }
 
-export function LogoUploader({ onLogoUpload, className }: LogoUploaderProps) {
+export function LogoUploader({ onLogoUpload, className, loading }: LogoUploaderProps) {
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
       if (acceptedFiles.length > 0) {
@@ -28,16 +29,16 @@ export function LogoUploader({ onLogoUpload, className }: LogoUploaderProps) {
           return
         }
 
-        const url = URL.createObjectURL(file)
+        // const url = URL.createObjectURL(file)
 
-        const newLogo: Logo = {
-          id: crypto.randomUUID(),
-          name: file.name,
-          url: url,
-          size: file.size
-        }
+        // const newLogo: Logo = {
+        //   id: crypto.randomUUID(),
+        //   name: file.name,
+        //   url: url,
+        //   size: file.size
+        // }
 
-        onLogoUpload(newLogo)
+        onLogoUpload(file)
       }
     },
     [onLogoUpload]
@@ -62,10 +63,14 @@ export function LogoUploader({ onLogoUpload, className }: LogoUploaderProps) {
         className
       )}
     >
-      <input {...getInputProps()} />
+      <input {...getInputProps()} disabled={loading}/>
       <div className='flex flex-col items-center'>
         <div className='mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#E9F3FF]'>
-          <UploadCloud />
+          {loading ? (
+            <Loader2 className='h-4 w-4 animate-spin' />
+          ) : (
+            <UploadCloud className='h-4 w-4' />
+          )}
         </div>
         <div className='text-center'>
           <div className='font-inter text-[16px] font-medium leading-[24px] text-[#1D2126]'>
