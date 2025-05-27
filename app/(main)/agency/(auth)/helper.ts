@@ -108,3 +108,20 @@ export const updateAvatar = (url: string) => {
     console.error('Failed to update avatar URL:', error)
   }
 }
+
+export const updateSubscriptionStatus = (subscriptionStatus: string) => {
+  const storedData = localStorage.getItem('user')
+  if (!storedData) return
+
+  try {
+    const parsedData = JSON.parse(storedData)
+
+    if (parsedData?.userInfo?.user) {
+      parsedData.userInfo.user.subscriptionStatus = subscriptionStatus
+
+      localStorage.setItem('user', JSON.stringify(parsedData))
+    }
+  } catch (error) {
+    console.error('Failed to update user data:', error)
+  }
+}

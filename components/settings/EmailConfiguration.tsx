@@ -9,8 +9,10 @@ import SubdomainAssignment from './SubdomainAssignment'
 import { getEmailCredits } from '@/lib/crm-services'
 import { EmailCredits } from '@/lib/email-services'
 import CustomEmailInput from './CustomEmailInput'
-import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
+import { getAgencyUserData, getUserData, updateSubscriptionStatus } from '@/app/(main)/agency/(auth)/helper'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
+import { getSubscriptionPlans } from '@/lib/strip-service'
+import { getUserByEmail } from '@/lib/user-service'
 
 interface EmailConfigurationProps {
   handleUpgradeClick: () => void
@@ -28,6 +30,8 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
   const [status, setStatus] = useState('PENDING_DNS')
   const [subDomain, setSubDomain] = useState('')
   const [loadingSubDomains, setLoadingSubDomains] = useState<boolean>(true)
+  const [subscriptionStatus, setSubscriptionStatus] = useState<string>('')
+
 
   const fetchEmailCredits = async () => {
     if (isFeatureAvailable) {
@@ -63,7 +67,27 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
     }
   }
 
+  const getSubscriptionStatus=async()=>{
+    try {
+      const user = getUserData()
+      if(user?.email)
+      {
+        const response = await getUserByEmail(user?.email);
+        if(response?.subscriptionStatus)
+        {
+          setSubscriptionStatus(response.subscriptionStatus)
+          updateSubscriptionStatus(response?.subscriptionStatus)
+        }
+      }
+      
+    } catch (error) {
+      console.error(error);
+      
+    }
+  }
+
   useEffect(() => {
+    getSubscriptionStatus();
     fetchDomainStatus()
   }, [])
 
@@ -104,7 +128,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
     }
   }, [status])
 
-  if (!isFeatureAvailable) {
+  if (!isFeatureAvailable && subscriptionStatus !== 'ACTIVE') {
     return (
       <div className='flex flex-col gap-6'>
         <FeatureUnavailableMessage

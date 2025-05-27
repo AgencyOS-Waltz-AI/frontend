@@ -205,7 +205,6 @@ export default function LandingList({
 
   const handleCreateLandingPage = async (name: string) => {
     const landingId = landings[0]?.landingId
-    const subAccountId = landings[0]?.subAccountId
     try {
       if (user !== null) {
         const newLanding = await createlandingPage(
@@ -219,6 +218,12 @@ export default function LandingList({
       }
     } catch (err) {
       console.error(err)
+      toast({
+        title: 'Error',
+        description: err instanceof Error ? err.message : 'An unexpected error occurred.',        
+        variant: 'destructive'
+      })
+    
     }
   }
 
@@ -283,14 +288,13 @@ export default function LandingList({
 
         Duplicate: async () => {
           try {
-            console.log("Value is as",dialogInfo?.landingPageId)
             const duplicatedLanding = await duplicateLanding(
               dialogInfo?.landingPageId || '')
               if(duplicatedLanding && duplicatedLanding)
               {
               setlandings(prevLandings => [
+                duplicatedLanding,
                 ...prevLandings,
-                duplicatedLanding
               ]);
             }
 
