@@ -11,7 +11,6 @@ import { getPageUserEngagementImpact } from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
 import { useCallback, useEffect, useState } from 'react'
 import { getAllLandingPages } from '@/lib/landing-service'
-import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 
 const useFetchSpeedPerformance = () => {
   const parsedLandingPageObject = getLandingPageFromLocalStorage()
@@ -68,9 +67,6 @@ const useFetchSpeedPerformance = () => {
 
     try {
       setIsloadMore(true)
-      // const { data: user } = await supabase.auth.getUser()
-      const user =getUserData();
-
       const { landings, totalCount } = await getAllLandingPages(
         true,
         landingPages.pageNumber,
@@ -152,8 +148,6 @@ const useFetchSpeedPerformance = () => {
   }, [landingPages.pageNumber, hasMore, landingPages.pages])
 
   const fetchLandings = useCallback(async () => {
-    // const { data: user } = await supabase.auth.getUser()
-    const user =getUserData();
     const { landings, totalCount } = await getAllLandingPages(
       true,
       1,

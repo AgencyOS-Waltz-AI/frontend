@@ -21,7 +21,7 @@ export const useAudienceGrowth = () => {
 
   const fetchAudienceGrowth = useCallback(async () => {
     try {
-      const currentUser = await getAgencyUser()
+      const currentUser = getAgencyUser()
       if (!currentUser?.agencyUserId?.id) {
         throw new Error('No agency user ID found')
       }

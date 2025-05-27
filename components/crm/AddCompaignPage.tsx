@@ -23,8 +23,7 @@ import ModalRequestForEmailCredits from '../settings/modals/ModalRequestForEmail
 import NotLimitExhausted from '../settings/NotLimitExhausted'
 import LimitExhausted from './LimitExhausted'
 import { toast } from '@/components/ui/use-toast'
-import { getUserPersonalInfo } from '@/lib/queries'
-import { User } from '@prisma/client'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
@@ -134,22 +133,19 @@ export function AddCompaignPage({
     error: null
   })
   const [isLoading, setIsLoading] = useState(true)
-  const [user, setUser] = useState<User | null>(null)
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
-
+  const user = getUserData()
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true)
       try {
-        const [emails, userData, credits] = await Promise.all([
+        const [emails, credits] = await Promise.all([
           getSenderEmails(),
-          getUserPersonalInfo(),
           getEmailCredits()
         ])
         
         const emailList = emails.map((emailObj: EmailObject) => emailObj.email)
         setSenderEmails(emailList)
-        setUser(userData)
         setEmailCredits(credits as EmailCredits)
         
         const defaultEmail = templateDetail?.senderEmail || emailList[0] || ''

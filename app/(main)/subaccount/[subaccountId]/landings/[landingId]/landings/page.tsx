@@ -12,7 +12,6 @@ import { useSettings } from '@/context/settings-context/SettingsContext'
 import { useSettingsActions } from '@/context/settings-context/actions'
 import { SettingsProvider } from '@/context/settings-context/SettingsContext'
 import AlertBanner from '@/components/shared/AlertBanner'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
 

@@ -6,8 +6,8 @@ import { AddContactPage } from '@/components/crm/AddContactPage'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { getSingleLead, updateLead } from '@/lib/crm-services'
 import { Lead } from '@/hooks/business-logic-hooks/useLeads'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import { useToast } from '@/hooks/use-toast'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 
 export default function EditContactPage() {
   const params = useParams()
@@ -22,8 +22,8 @@ export default function EditContactPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const currentUser = await getAgencyUser()
-        if (currentUser.success && currentUser.agencyUserId?.id) {
+        const currentUser = getAgencyUser()
+        if (currentUser?.success && currentUser?.agencyUserId?.id) {
           setAgencyUserId(currentUser.agencyUserId.id)
         }
 

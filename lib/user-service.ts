@@ -81,6 +81,29 @@ export const unlinkUserProvider = async (identity: UserIdentity) => {
   }
 };
 
+export const deleteUser = async (email: string, reason: string) => {
+  const payload = {
+    data: {
+      email,
+      deletion_reason: reason
+    }
+  }
+
+  try {
+    const response = await apiClient.delete('/user/delete-user', payload);
+    return response.data
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error('Error deleting user:', error);
+    const message =
+      error.response?.data?.detail?.replace(/401:|500:|404:/g, '') ||
+      error.response?.data?.message ||
+      'Failed to unlink user provider';
+
+    return { success: false, unlinkError: message };
+  }
+};
+
 export const getMedia = async (agencyId: string) => {
   try {
     const response = await apiClient.get(`/user/media/${agencyId}`);

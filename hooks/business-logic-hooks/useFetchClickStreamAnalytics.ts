@@ -55,7 +55,6 @@ const useFetchClickStreamAnalytics = () => {
 
     try {
       setIsloadMore(true)
-      // const { data: user } = await supabase.auth.getUser()
       const user=getUserData();
 
       const { landings, totalCount } = await getAllLandingPages(
@@ -92,8 +91,7 @@ const useFetchClickStreamAnalytics = () => {
   }, [landingPages.pageNumber, hasMore, landingPages.pages])
 
   const fetchLandings = useCallback(async () => {
-    // const { data: user } = await supabase.auth.getUser()
-    const user=getUserData();
+    const user = getUserData();
     const { landings, totalCount } = await getAllLandingPages(
       true,
       1,

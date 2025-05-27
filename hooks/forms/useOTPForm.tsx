@@ -1,4 +1,3 @@
-import { emailLogin } from '@/app/(main)/agency/(auth)/actions'
 import { convertToFormData } from '@/utils/formDataConverter'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
@@ -14,18 +13,6 @@ export const OTPFormSchema = z.object({
 
 export type OTPFormValues = z.infer<typeof OTPFormSchema>
 
-// Define the expected response type from verifySignUpOTP
-interface VerifyOTPResponse {
-  success: boolean;
-  error?: string;
-  agencyId?: string;
-  subaccountId?: string;
-  landingId?: string;
-  session?: {
-    access_token: string;
-    refresh_token: string;
-  };
-}
 
 export const useOTPForm = () => {
   const [isLoading, setIsLoading] = useState(false)

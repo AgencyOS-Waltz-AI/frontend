@@ -163,7 +163,7 @@ const getAgencyId = async () => {
   }
 
   try {
-    const currentUser = await getAgencyUser()
+    const currentUser = getAgencyUser()
     if (!currentUser?.agencyUserId) {
       throw new Error('No agency user found')
     }

@@ -9,8 +9,7 @@ import { useSearchParams } from 'next/navigation'
 import { useSignupFormFirstStep } from '@/hooks/forms/useSignupForm'
 import { decryptEmail } from '@/utils/encryption'
 import { FieldValues } from 'react-hook-form'
-import { checkInvitation, signup } from '@/app/(main)/agency/(auth)/actions'
-import { convertToFormData } from '@/utils/formDataConverter'
+// import { convertToFormData } from '@/utils/formDataConverter'
 import { PasswordValidation } from '@/components/shared/PasswordValidation/PasswordValidation'
 import Link from 'next/link'
 import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
@@ -90,38 +89,38 @@ export default function SignupModal({
 
   const handleCheckEmail = async (data: FieldValues) => {
     // First check if user is invited
-    const invitation = await checkInvitation(data.email)
-    if (invitation?.success && invitation.data) {
-      const signupData = {
-        ...data,
-        isInvitedUser: true,
-        agencyId: invitation.data.agencyId,
-        roleName: 'SUBACCOUNT_USER',
-        companyName: invitation.data?.companyName,
-        industry: invitation.data?.industry,
-        employees: invitation.data?.employees
-      }
-      const formData = convertToFormData(signupData)
+    // const invitation = await checkInvitation(data.email)
+    // if (invitation?.success && invitation.data) {
+    //   const signupData = {
+    //     ...data,
+    //     isInvitedUser: true,
+    //     agencyId: invitation.data.agencyId,
+    //     roleName: 'SUBACCOUNT_USER',
+    //     companyName: invitation.data?.companyName,
+    //     industry: invitation.data?.industry,
+    //     employees: invitation.data?.employees
+    //   }
+    //   const formData = convertToFormData(signupData)
 
-      const response = await signup(formData)
-      if (response.success) {
-        handleSubmit(signupData)
-      } else {
-        setError('root', {
-          type: 'manual',
-          message:
-            typeof response.error === 'string'
-              ? response.error
-              : 'An error occurred'
-        })
-      }
-      return
-    }
-    // Regular signup flow
-    const response = await checkEmailExistence(data.email)
-    if (response?.success) {
-      handleSubmit(data)
-    }
+    //   const response = await signup(formData)
+    //   if (response.success) {
+    //     handleSubmit(signupData)
+    //   } else {
+    //     setError('root', {
+    //       type: 'manual',
+    //       message:
+    //         typeof response.error === 'string'
+    //           ? response.error
+    //           : 'An error occurred'
+    //     })
+    //   }
+    //   return
+    // }
+    // // Regular signup flow
+    // const response = await checkEmailExistence(data.email)
+    // if (response?.success) {
+    //   handleSubmit(data)
+    // }
   }
   // const [email, setEmail] = useState('')
   // const [password, setPassword] = useState('')

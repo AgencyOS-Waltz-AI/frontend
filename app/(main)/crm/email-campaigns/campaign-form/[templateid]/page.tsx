@@ -37,7 +37,7 @@ export default function TemplatesOverview({ params }: any) {
   }, [])
 
   const onGetTagsList = async () => {
-    const currentUser = await getAgencyUser()
+    const currentUser = getAgencyUser()
     if (!currentUser?.agencyUserId?.id) {
       throw new Error('No agency user ID found')
     }
@@ -288,7 +288,7 @@ export default function TemplatesOverview({ params }: any) {
         return
       }
       setIsCampaignStartModal(true)
-      const currentUser = await getAgencyUser()
+      const currentUser = getAgencyUser()
       const content =
         templateDetail?.content === 'string'
           ? JSON.parse(templateDetail?.content)

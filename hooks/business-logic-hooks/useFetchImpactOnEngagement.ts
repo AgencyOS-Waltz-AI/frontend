@@ -1,4 +1,3 @@
-import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import {
   ContinentUserImpatchOnEngagementData,
@@ -43,10 +42,6 @@ const useFetchImpactOnEngagement = () => {
 
     try {
       setIsloadMore(true)
-      // const { data: user } = await supabase.auth.getUser()
-      const user =getUserData();
-
-
       const { landings, totalCount } = await getAllLandingPages(
         true,
         landingPages.pageNumber,
@@ -81,9 +76,6 @@ const useFetchImpactOnEngagement = () => {
   }, [landingPages.pageNumber, hasMore, landingPages.pages])
 
   const fetchLandings = useCallback(async () => {
-    // const { data: user } = await supabase.auth.getUser()
-    const user =getUserData();
-
     const { landings, totalCount } = await getAllLandingPages(
       true,
       1,

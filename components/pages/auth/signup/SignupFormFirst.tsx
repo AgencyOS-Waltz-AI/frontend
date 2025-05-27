@@ -8,9 +8,8 @@ import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
 import Link from 'next/link'
 import { PasswordValidation } from '@/components/shared/PasswordValidation/PasswordValidation'
 import React, { useEffect } from 'react'
-// import { /*checkInvitation,*/ signup } from '@/app/(main)/agency/(auth)/actions'
 import { convertToFormData } from '@/utils/formDataConverter'
-import { decryptEmail } from '@/utils/encryption'
+import { decryptEmailParams } from '@/utils/encryption'
 import { useSearchParams } from 'next/navigation'
 import { checkInvitation, signUp } from '@/lib/auth-service'
 
@@ -23,6 +22,7 @@ export default function SignupFormFirst({
 }: ISignupFormFirstProps) {
   const searchParams = useSearchParams()
   const encryptedEmailParam = searchParams.get('user')
+  const [_email, _setEmail] = React.useState<string>("")
   const { isLoading, register, errors, checkEmailExistence, watch, setError, setValue } =
     useSignupFormFirstStep()
 
@@ -48,13 +48,17 @@ export default function SignupFormFirst({
     }
   }, [password, confirmPassword, setError])
 
+  const decryptEmail = async (encryptedString: string) => {
+    const decryptedString = await decryptEmailParams(encryptedString)
+    _setEmail(decryptedString)
+  }
+
   useEffect(() => {
     if (encryptedEmailParam) {
       try {
-        const encryptedData = JSON.parse(decodeURIComponent(encryptedEmailParam))
-        const decryptedEmail = decryptEmail(encryptedData)
         // Set the email field and disable it
-        setValue('email', decryptedEmail, { 
+        decryptEmail(encryptedEmailParam)
+        setValue('email', _email, { 
           shouldValidate: true,
           shouldDirty: true 
         })
@@ -62,7 +66,7 @@ export default function SignupFormFirst({
         console.error('Error decrypting email:', error)
       }
     }
-  }, [encryptedEmailParam, setValue])
+  }, [encryptedEmailParam, _email, setValue])
 
   const validations = {
     minLength: password?.length >= 8,

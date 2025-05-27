@@ -842,7 +842,7 @@ export const provisionDomain = async (data: {
 
 export const getEmailCredits = async () => {
   try {
-    const currentUser = await getAgencyUser()
+    const currentUser = getAgencyUser()
     const agencyId = currentUser?.agencyUserId?.agencyId
 
     if (!agencyId) {

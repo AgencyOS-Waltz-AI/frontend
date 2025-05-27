@@ -179,7 +179,6 @@ const useFetchAnalytics = () => {
 
     try {
       setIsloadMore(true)
-      // const { data: user } = await supabase.auth.getUser()
       const user=getUserData();
 
       const { landings, totalCount } = await getAllLandingPages(
@@ -219,7 +218,6 @@ const useFetchAnalytics = () => {
   }, [landingPages.pageNumber, hasMore, landingPages.pages])
 
   const fetchLandings = useCallback(async () => {
-    // const { data: user } = await supabase.auth.getUser()
     const user = getUserData();
 
     const { landings, totalCount } = await getAllLandingPages(

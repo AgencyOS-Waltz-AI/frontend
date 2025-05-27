@@ -1,6 +1,5 @@
 'use client'
 // useSigninForm.ts
-import { emailLogin } from '@/app/(main)/agency/(auth)/actions'
 import { convertToFormData } from '@/utils/formDataConverter'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { FieldValues, useForm } from 'react-hook-form'
@@ -85,18 +84,6 @@ export const useSigninForm = () => {
         })
       }
     }
-
-    // router.push('/crm/main')
-    // const formData = convertToFormData(inputData)
-    // const response = await emailLogin(formData)
-
-    // if (response?.error) {
-    //   if (response.error.toLowerCase().includes('not confirmed')) {
-    //     goToOtp()
-    //     resendSignupOTP(inputData.email)
-    //   }
-    //   setError('password', { type: 'custom', message: response.error })
-    // }
 
     setIsLoading(false)
   }

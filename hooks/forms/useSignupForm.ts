@@ -1,4 +1,3 @@
-import { checkEmail, signup } from '@/app/(main)/agency/(auth)/actions'
 import { signUp } from '@/lib/auth-service'
 import { getUserByEmail } from '@/lib/user-service'
 import { employeesOptions, industriesOptions } from '@/utils/constants'
@@ -118,9 +117,6 @@ export const useSignupFormFirstStep = () => {
   ): Promise<{ success: boolean } | undefined> => {
     setIsLoading(true)
 
-    // const formData = convertToFormData({ email })
-
-    // const response = await checkEmail(formData)
     try {
       const user = await getUserByEmail(email)
       setIsLoading(false)
@@ -207,7 +203,6 @@ export const useSignupFormThirdStep = () => {
     console.log(formData.get('lastName'), 'lastName')
     try {
       const response = await signUp(formData)
-      console.log(response, 'response from signup')
       setIsLoading(false)
 
       return response

@@ -4,7 +4,6 @@ import { FieldValues, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useState } from 'react'
 import { passwordSchema } from './useSignupForm'
-// import { sendResetPasswordEmail, updatePassword } from '@/app/(main)/agency/(auth)/actions'
 import { useRouter } from 'next/navigation'
 import { resetPasswordByAccessToken, sendResetPasswordEmail } from '@/lib/auth-service'
 
@@ -45,42 +44,6 @@ export const usePasswordRecoveryEmailForm = () => {
     resolver: zodResolver(passwordRecoveryEmailFormSchema)
   })
 
-  // console.log("inputDatao")
-
-
-  // const onSubmit = async (inputData: FieldValues) => {
-  //   // setIsLoading(true)
-
-  //   // const formData = convertToFormData(inputData)
-  //   // const response = await emailLogin(formData)
-
-  //   // if (response?.error) {
-  //   //   setError('email', { type: 'custom', message: response.error })
-  //   // }
-  //   // console.log(inputData)
-
-  //   // setIsLoading(false)
-
-  //   // console.log('Submitting data:', inputData);
-  //   setIsLoading(true);
-
-  //   const response = await sendResetPasswordEmail(inputData.email);
-  //   // console.log("response in funct", response)
-    
-  //   if (!response.success) {
-  //     setError('email', { 
-  //       type: 'manual',
-  //       message: response.message || 'Something went wrong'
-  //     });
-  //     setSuccessMessage('');
-  //     setIsLoading(false);
-  //     return;
-  //   }
-
-  //   setSuccessMessage(response.message);
-  //   setIsLoading(false);
-  //   // handleGoToOTP?.();
-  // }
   const onSubmit = async (inputData: FieldValues) => {
     setIsLoading(true);
     setSuccessMessage('');

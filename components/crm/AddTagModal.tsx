@@ -25,7 +25,7 @@ export function AddTagModal({ onClose }: AddTagModalProps) {
   useEffect(() => {
       (async () => {
       setIsLoading(true)
-      const currentUser = await getAgencyUser()
+      const currentUser = getAgencyUser()
       if (currentUser?.agencyUserId?.id) {
         const payload = {
           agency_user_id: currentUser.agencyUserId.id,

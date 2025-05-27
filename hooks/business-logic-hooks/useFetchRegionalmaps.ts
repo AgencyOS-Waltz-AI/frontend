@@ -8,7 +8,6 @@ import {
 import { createClient } from '@/utils/supabase/client'
 import { useCallback, useEffect, useState } from 'react'
 import { getLandingPageFromLocalStorage, upsertObjectImmutable } from '@/utils/utils';
-import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { fetchAnalytics } from '@/lib/client-services'
 import { getAllLandingPages } from '@/lib/landing-service'
 
@@ -69,10 +68,6 @@ const useFetchRegionalMaps = () => {
 
     try {
       setIsloadMore(true)
-      // const { data: user } = await supabase.auth.getUser()
-      const user =getUserData();
-
-
       const { landings, totalCount } = await getAllLandingPages(
         true,
         landingPages.pageNumber,
@@ -142,9 +137,6 @@ const useFetchRegionalMaps = () => {
   }, [landingPages.pageNumber, hasMore, landingPages.pages])
 
   const fetchLandings = useCallback(async () => {
-    // const { data: user } = await supabase.auth.getUser()
-    const user =getUserData();
-
     const { landings, totalCount } = await getAllLandingPages(
       true,
       1,

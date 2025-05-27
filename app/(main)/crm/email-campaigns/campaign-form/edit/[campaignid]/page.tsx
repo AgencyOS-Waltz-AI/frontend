@@ -35,7 +35,7 @@ export default function TemplatesOverview({ params }: any) {
   const onGetCampaignDetail = async () => {
     try {
       setIsCampaginLoaded(true)
-      const currentUser = await getAgencyUser()
+      const currentUser = getAgencyUser()
       if (!currentUser?.agencyUserId?.id) {
         throw new Error('No agency user ID found')
       }
@@ -129,7 +129,7 @@ export default function TemplatesOverview({ params }: any) {
       }
 
       setIsCampaignStartModal(true)
-      const currentUser = await getAgencyUser()
+      const currentUser = getAgencyUser()
       formData = {
         name: formData?.name || 'Test Campaign',
         description: 'This is a test email campaign',
