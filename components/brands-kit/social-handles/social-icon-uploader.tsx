@@ -89,12 +89,12 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
         <div className='mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100'>
           <CloudUpload className='h-6 w-6 text-blue-500' />
         </div>
-        <h3 className='mb-1 text-base font-medium'>
-          Upload Icon For Social Media
-        </h3>
-        <p className='text-sm text-slate-500'>
-          SVG, PNG, JPG or GIF (max. 15MB)
-        </p>
+        <h3 className='mb-1 text-sm sm:text-base font-medium text-[#1D2126] text-center'>
+  Upload Icon For Social Media
+</h3>
+<p className='text-xs sm:text-sm text-slate-500 text-center'>
+  SVG, PNG, JPG or GIF (max. 15MB)
+</p>
       </div>
     </div>
   )

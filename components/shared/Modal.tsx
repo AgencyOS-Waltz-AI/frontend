@@ -26,14 +26,10 @@ export default function Modal({
 
   React.useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose()
-      }
+      if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', handleEscape)
-    return () => {
-      window.removeEventListener('keydown', handleEscape)
-    }
+    return () => window.removeEventListener('keydown', handleEscape)
   }, [onClose])
 
   React.useEffect(() => {
@@ -43,16 +39,17 @@ export default function Modal({
       }
     }
     window.addEventListener('mousedown', handleClickOutside)
-    return () => {
-      window.removeEventListener('mousedown', handleClickOutside)
-    }
+    return () => window.removeEventListener('mousedown', handleClickOutside)
   }, [onClose])
 
   return (
-    <div className='z-[999] fixed left-0 top-0 flex h-screen w-screen items-center justify-center bg-black bg-opacity-50'>
+    <div className='z-[999] fixed left-0 top-[-31px] flex h-[105%] w-screen items-center justify-center bg-black bg-opacity-50 p-4 sm:p-6'>
       <div
         ref={modalRef}
-        className={`min-w-[600px] rounded-2xl bg-white p-6 ${className}`}
+        className={cn(
+          'w-full max-w-[600px] sm:p-6 p-4 rounded-2xl bg-white max-h-[90vh] overflow-y-auto',
+          className
+        )}
       >
         <div
           className={cn(

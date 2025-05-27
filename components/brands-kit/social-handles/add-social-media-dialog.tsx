@@ -82,7 +82,7 @@ export function AddSocialMediaDialog({
         onOpenChange(newOpen)
       }}
     >
-      <DialogContent className='w-[560px] sm:max-w-md'>
+      <DialogContent className="w-[calc(100%-2rem)] max-w-[560px] sm:w-full sm:mx-0 sm:p-6 p-4 max-h-[90vh] overflow-y-auto rounded-2xl">
         <DialogHeader>
           <DialogTitle>Add Social Media</DialogTitle>
         </DialogHeader>
@@ -106,23 +106,23 @@ export function AddSocialMediaDialog({
               </SelectContent>
             </Select>
           </div>
+
           <div className='space-y-2'>
             <Label
               text='Enter your Account URL'
               className='text-sm font-semibold text-[#1D2126]'
             />
-
             <input
               placeholder='Put your Link here'
               className={cn(
-                'w-full rounded-xl border border-[#EAECF2] bg-transparent bg-white py-3 pl-2.5 pr-4 text-sm font-normal text-[#1D2126] outline-none focus:border-blue-500'
+                'w-full rounded-xl border border-[#EAECF2] bg-white py-3 pl-2.5 pr-4 text-sm font-normal text-[#1D2126] outline-none focus:border-blue-500'
               )}
               value={url}
               onChange={(e: ChangeEvent<HTMLInputElement>) =>
                 setUrl(e.target.value)
               }
-              type={'url'}
-              name={''}
+              type='url'
+              name='social-url'
             />
           </div>
 
@@ -138,7 +138,7 @@ export function AddSocialMediaDialog({
             <Button
               onClick={handleSubmit}
               disabled={!platform || !url}
-              className='float-right mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
+              className='mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
             >
               Add Social Media
             </Button>
