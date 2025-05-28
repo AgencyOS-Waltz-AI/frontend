@@ -1,7 +1,5 @@
 'use client'
 
-import { useCallback } from 'react'
-import BrandKitHeader from '@/components/brands-kit/helper-component/BrandKitHeader'
 import ActionModal from '@/components/brands-kit/modals/action-brandkit-modal'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import Title from '@/components/ui/Title'
@@ -18,7 +16,8 @@ import ActionButton from '@/components/brands-kit/buttons/action-button'
 import BrandkitTabs from '@/components/brands-kit/tabs/brandkit-tabs'
 import {
   fetchBrandRepositoryById,
-  deleteBrandRepository
+  deleteBrandRepository,
+  shareBrandRepository,
 } from '@/lib/brand-repo-services'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
@@ -49,6 +48,8 @@ export default function Page({ params }: { params: { id: string } }) {
   const [loading, setLoading] = useState(true)
 
   const [error, setError] = useState<string | null>(null)
+  const [isSharing, setIsSharing] = useState(false);
+  const [shareUrl, setShareUrl] = useState('');
 
   // Fetch repository data when component mounts
   useEffect(() => {
@@ -89,11 +90,26 @@ export default function Page({ params }: { params: { id: string } }) {
     setIsDeleteOpen(false)
   }
 
-  const handleShare = () => {
-    // Implementation for sharing functionality
-    console.log(`Sharing Brand Kit: ${id}`)
-    setIsShareOpen(false)
-  }
+  const handleShare = async () => {
+    setIsSharing(true);
+    try {
+      const shareResponse = await shareBrandRepository(id);
+      
+      if (shareResponse) {
+        const baseUrl = window.location.origin;
+        const fullShareUrl = `${baseUrl}${shareResponse.share_url}`;
+        
+        setShareUrl(fullShareUrl);
+        
+        await navigator.clipboard.writeText(fullShareUrl);
+        
+      }
+    } catch (error) {
+      console.error('Error sharing brand kit:', error);
+    } finally {
+      setIsSharing(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -166,16 +182,46 @@ export default function Page({ params }: { params: { id: string } }) {
 
       {shareModal.isOpen && (
         <ActionModal
-          onClose={shareModal.close}
-          handleSubmit={handleShare}
+          onClose={() => {
+            setIsShareOpen(false);
+            setShareUrl('');
+          }}
+          handleSubmit={shareUrl ? async () => {
+            await navigator.clipboard.writeText(shareUrl);
+          } : handleShare}
           title='Share your Brand Kit'
-          description='Anyone in agency can use it.'
-          variant='share'
+          description={
+            shareUrl ? (
+              <div className="mt-2">
+                <p className="mb-2">Anyone with this link can use it:</p>
+                <div className="flex items-center gap-2 rounded-md border border-gray-200 bg-gray-50 p-2">
+                  <input 
+                    type="text" 
+                    value={shareUrl} 
+                    readOnly 
+                    className="w-full bg-transparent text-sm outline-none" 
+                  />
+                </div>
+              </div>
+            ) : 'Generate a shareable link to give others access to this brand kit.'
+          }
           actionLabel={
-            <span className='flex items-center gap-2'>
-              <Copy className='h-4 w-4' />
-              Copy Link
-            </span>
+            isSharing ? (
+              <span className="flex items-center gap-2">
+                <Loader className="h-4 w-4 animate-spin" />
+                Generating...
+              </span>
+            ) : shareUrl ? (
+              <span className="flex items-center gap-2">
+                <Copy className="h-4 w-4" />
+                Copy Link
+              </span>
+            ) : (
+              <span className="flex items-center gap-2">
+                <Share2Icon className="h-4 w-4" />
+                Generate Link
+              </span>
+            )
           }
         />
       )}

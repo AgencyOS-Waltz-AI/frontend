@@ -321,41 +321,87 @@ export const updateBrandRepositoryStyleAssets = async (
  * @returns The updated repository if successful, null otherwise
  */
 export const updateBrandRepositoryName = async (
-  repoId: string,
-  brandName: string
+    repoId: string,
+    brandName: string
+  ): Promise<BrandRepositoryResponse | null> => {
+    try {
+      // The update API expects FormData
+      const formData = new FormData();
+      
+      // Add the brandName as part of style_assets
+      const styleAssets = {
+        brandName: brandName
+      };
+      formData.append('style_assets', JSON.stringify(styleAssets));
+      
+      // Since we're sending FormData, we need appropriate headers
+      const headers = {
+        'Content-Type': 'multipart/form-data'
+      };
+      
+      const response = await makeApiRequest(
+        `/brand-repository/update/${repoId}`,
+        formData,
+        'put',
+        headers
+      );
+      
+      if (response) {
+        showToast('Brand kit renamed successfully', true);
+      }
+      
+      return response;
+    } catch (error) {
+      console.error(`Error updating brand repository name with ID ${repoId}:`, error);
+      return null;
+    }
+  }
+
+  /**
+ * Generate a share link for a brand repository
+ * @param repoId ID of the repository to share
+ * @returns Object containing the share_url if successful, null otherwise
+ */
+export const shareBrandRepository = async (
+  repoId: string
+): Promise<{ share_url: string } | null> => {
+  try {
+    const response = await makeApiRequest(
+      `/brand-repository/share/${repoId}`,
+      {},
+      'post'
+    );
+    
+    if (response) {
+      showToast('Share link generated successfully', true);
+    }
+    
+    return response;
+  } catch (error) {
+    console.error(`Error sharing brand repository with ID ${repoId}:`, error);
+    showToast('Failed to generate share link', false);
+    return null;
+  }
+}
+
+/**
+ * Access a shared brand repository using a token
+ * @param token The sharing token for the repository
+ * @returns The accessed brand repository or null if there was an error
+ */
+export const accessSharedBrandRepository = async (
+  token: string
 ): Promise<BrandRepositoryResponse | null> => {
   try {
-    // The update API expects FormData
-    const formData = new FormData()
-
-    // Add the brandName as part of style_assets
-    const styleAssets = {
-      brandName: brandName
-    }
-    formData.append('style_assets', JSON.stringify(styleAssets))
-
-    // Since we're sending FormData, we need appropriate headers
-    const headers = {
-      'Content-Type': 'multipart/form-data'
-    }
-
     const response = await makeApiRequest(
-      `/brand-repository/update/${repoId}`,
-      formData,
-      'put',
-      headers
+      `/brand-repository/shared/${token}`,
+      {},
+      'get'
     )
-
-    if (response) {
-      showToast('Brand kit renamed successfully', true)
-    }
-
+    
     return response
   } catch (error) {
-    console.error(
-      `Error updating brand repository name with ID ${repoId}:`,
-      error
-    )
+    console.error('Error accessing shared repository:', error)
     return null
   }
 }
