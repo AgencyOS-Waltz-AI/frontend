@@ -53,6 +53,7 @@ export interface ChatbotProps {
   setIsOpenState?: (isOpen: boolean) => void
   setStreamingProgress?: (progress: number) => void
   setIsStreaming?: (isStreaming: boolean) => void
+  setIsGeneratingSectionPrompts?: (isGenerating: boolean) => void
 }
 
 // Generic state type for flow handlers
@@ -123,7 +124,8 @@ export interface ChatFlowHandler {
     state: any,
     sendMessage: (text: string, options?: any) => Promise<void>,
     setStreamingProgress?: (progress: number) => void,
-    setIsStreaming?: (isStreaming: boolean) => void
+    setIsStreaming?: (isStreaming: boolean) => void,
+    setIsGeneratingSectionPrompts?: (isGenerating: boolean) => void
   ) => Promise<{
     content?: string;
     closeChat?: boolean;

@@ -5,6 +5,7 @@ import Chatbot from '@/components/shared/chatbox/Chatbot'
 import GrapesEditor from './GrapesEditor'
 import BuildingBlocksAnimation from '@/app/builder/_components/BuildingBlocksAnimation'
 import StreamingProgressBar from '@/app/builder/_components/StreamingProgressBar'
+import SectionPromptLoader from '@/components/shared/chatbox/components/SectionPromptLoader'
 
 type Props = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -27,6 +28,8 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [pageData, setPageData] = useState<any>(null)
   const [isMobile, setIsMobile] = useState(false)
+  const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] = useState(false)
+
 
   // Add useEffect to detect mobile
   useEffect(() => {
@@ -105,6 +108,13 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
       {isStreaming && !isMobile && activePage === 'home' && Object.keys(generatedPages).length === 0 && (
         <StreamingProgressBar progress={streamingProgress} isStreaming={isStreaming} />
       )}
+      {isGeneratingSectionPrompts && !isMobile && activePage === 'home' && Object.keys(generatedPages).length === 0 && (
+      <div className="absolute inset-0 z-40 flex lg:items-center lg:justify-start items-center justify-center bg-white/90 backdrop-blur-sm">
+        <div className="w-10/12 max-w-3xl flex flex-col items-center lg:mt-20 lg:ml-20">
+          <SectionPromptLoader isLoading={true} />
+        </div>
+      </div>
+    )}
 
       <Chatbot
         // generatedResponse={''}
@@ -119,6 +129,7 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         pageDetails={pageData}
         setStreamingProgress={setStreamingProgress}
         setIsStreaming={setIsStreaming}
+        setIsGeneratingSectionPrompts={setIsGeneratingSectionPrompts} 
       />
     </>
   )

@@ -143,6 +143,11 @@ export const generateContent = async (
             if (onProgress && progress) {
               onProgress(progress.percentage, html, section_index)
             }
+          } else if (data.type === 'progress') {
+            // Handle the new progress-only update type
+            if (onProgress && data.progress) {
+              onProgress(data.progress.percentage, '', 0)
+            }
           } else if (data.type === 'complete') {
             if (onProgress && data.progress) {
               onProgress(data.progress.percentage, '', 0)
