@@ -9,7 +9,7 @@ export const updatePageContext = async (
     pageContent: string
   ) => {
     try {
-      const response = await apiClient.post('/landing/pages/update-context', {
+      const response = await apiClient.post('/landing-page/pages/update-context', {
         page_id: pageId,
         original_prompt: originalPrompt,
         section_prompts: sectionPrompts,
@@ -24,7 +24,7 @@ export const updatePageContext = async (
   
   export const getPageMessages = async (landingPageId: string) => {
     try {
-      const response = await apiClient.get(`/landing/landing-page/page-messages/${landingPageId}`);
+      const response = await apiClient.get(`/landing-page/page-messages/${landingPageId}`);
       return response.data; 
       
     } catch (error) {
@@ -50,7 +50,7 @@ export const updatePageContext = async (
         choices: choices ?? [],
         variants: variants ?? []
       };
-      const response = await apiClient.post('/landing/landing-page/page-messages', payload);
+      const response = await apiClient.post('/landing-page/page-messages', payload);
       return response.data;
     } catch (error) {
       handleApiError(error, 'Failed to save page message');

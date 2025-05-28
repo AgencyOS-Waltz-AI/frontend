@@ -38,7 +38,7 @@ export const createNewLandingPage = async (
   landing_page_id:string
 ) => {
   try {
-    const response = await apiClient.post( '/landing/landing-page/create', {
+    const response = await apiClient.post( '/landing-page/create', {
       name,
       landing_page_id,
     })
@@ -53,7 +53,7 @@ export const getSingleLanding = async (
 ) => {
   try {
     console.log("single landing is called",landing_page_id)
-    const response = await apiClient.get( `/landing/landing-page/${landing_page_id}`, {
+    const response = await apiClient.get(`/landing-page/${landing_page_id}`, {
       params: { landing_page_id}
     })
     return response.data
@@ -69,7 +69,7 @@ export const duplicateLanding = async (
 ) => {
   try {
     const response = await apiClient.post(
-      `/landing/landing-page/duplicate`,
+      `/landing-page/duplicate`,
       {}, 
       {
         params: { landing_page_id }, 
@@ -120,7 +120,7 @@ export const deleteLandingPage = async (
   try {
     // const landing_page_id = 2222
     const response = await apiClient.delete(
-      `/landing/landing-page/${landing_page_id}`,
+      `/landing-page/${landing_page_id}`,
       {
         params: { landing_page_id, subAccountId }
       }
@@ -147,7 +147,7 @@ export const renameLanding = async (
 ) => {
   try {
     const response = await apiClient.put(
-      `/landing/landing-page/${landingPageId}/rename`,
+      `/landing-page/${landingPageId}/rename`,
       {
         new_name: newName
       }
@@ -163,7 +163,7 @@ export const renameLanding = async (
 export const getLandingPageUrl = async (landingPageId: string) => {
   try {
     const response = await apiClient.get(
-      `/landing/landing-page/${landingPageId}/url`
+      `/landing-page/${landingPageId}/url`
     );
     return response?.data;
   } catch (error) {

@@ -980,7 +980,7 @@ export const checkExistingLead = async (
     const payload = { email, agency_user_id }
 
     const response = await makeApiRequest(
-      '/landing/leads/check',
+      '/landing-page/leads/check',
       payload,
       'post'
     )
