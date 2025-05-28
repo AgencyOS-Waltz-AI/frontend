@@ -19,7 +19,7 @@ const usageColors: Record<string, string> = {
   'Image generation': '#F9AE55',
   'Image editing': '#FF7D61',
   'Object removal': '#BC8EFE',
-  'Email sending': '#C2E966'
+  'Email': '#C2E966'
 }
 
 const rawCreditData = {
@@ -32,7 +32,7 @@ const rawCreditData = {
     { type: 'Image generation', credits: 130 },
     { type: 'Image editing', credits: 138 },
     { type: 'Object removal', credits: 153 },
-    { type: 'Email sending', credits: 153 }
+    { type: 'Email', credits: 153 }
   ]
 }
 
@@ -177,7 +177,7 @@ export default function CreditDetailsBars() {
 
           {hoverPosition && hoverInfo && (
             <div
-              className='absolute z-50 flex h-[58px] w-[116px] items-center justify-center rounded bg-[#353A41] text-sm text-white shadow-lg'
+              className='absolute z-50 flex h-[58px] w-[140px] items-center justify-center rounded bg-[#353A41] text-[12px] text-white shadow-lg'
               style={{
                 left: `${hoverPosition.x}px`,
                 top: '-65px',
