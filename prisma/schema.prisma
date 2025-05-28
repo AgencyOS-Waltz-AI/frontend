@@ -24,8 +24,9 @@ model AgencyUser {
   agency             Agency               @relation(fields: [agencyId], references: [id])
   role               Role                 @relation(fields: [roleName], references: [roleName])
   user               User                 @relation(fields: [userId], references: [userId])
-  Landing            Landing[]
-  Notification       Notification[]
+  Landing            Landing[]            @relation("AgencyUser")
+  LandingRelation    Landing[]            @relation("AgencyUserRelation")
+  Notification       Notification[] 
   PaymentTransaction PaymentTransaction[]
   Permissions        Permissions[]
   SystemLog          SystemLog[]
@@ -87,7 +88,7 @@ model User {
   subscriptionStatus         SubscriptionStatus?
   aiUsageIntent              String[]
   businessRole               String?
-  AgencyUser                 AgencyUser?
+  AgencyUser                 AgencyUser[]
   creditUsageLogs            CreditUsageLog[]
   Agency                     Agency?             @relation(fields: [agencyId], references: [id], onDelete: Cascade)
   role                       Role?               @relation("UserRole", fields: [roleName], references: [roleName])
@@ -568,11 +569,14 @@ model Landing {
   subAccountId  String
   liveProducts  String?       @default("[]")
   domain        String?
-  agencyUserId  String?
   ClassName     ClassName[]
-  AgencyUser    AgencyUser?   @relation(fields: [agencyUserId], references: [userId], onDelete: Cascade)
+  agencyUserId  String?
+  AgencyUser    AgencyUser?   @relation("AgencyUser", fields: [agencyUserId], references: [userId], onDelete: Cascade)
   SubAccount    SubAccount    @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
   LandingPages  LandingPage[]
+
+  agencyuserId  String?
+  AgencyUserRelation    AgencyUser?   @relation("AgencyUserRelation", fields: [agencyuserId], references: [id], onDelete: Cascade)
 
   @@index([subAccountId])
   @@index([agencyUserId])
@@ -711,7 +715,7 @@ model Asset {
 
 model Invitation {
   id       String           @id @default(uuid())
-  email    String           @unique
+  email    String          
   agencyId String
   status   InvitationStatus @default(PENDING)
   roleName RoleName         @default(SUBACCOUNT_USER)
