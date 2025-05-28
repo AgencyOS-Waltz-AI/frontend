@@ -2,28 +2,28 @@ import { TextStyleCategory } from './type'
 
 export const FONT_SETTINGS = {
   heading: {
-    family: 'Inter',
+    family: 'Instrument Sans',
     weight: 'Regular',
     size: 40,
     letterSpacing: 120,
     lineHeight: 48
   },
   subheading: {
-    family: 'Inter',
+    family: 'Instrument Sans',
     weight: 'Regular',
     size: 24,
     letterSpacing: 100,
     lineHeight: 32
   },
   body: {
-    family: 'Inter',
+    family: 'Instrument Sans',
     weight: 'Regular',
     size: 16,
     letterSpacing: 100,
     lineHeight: 24
   },
   buttons: {
-    family: 'Inter',
+    family: 'Instrument Sans',
     weight: 'Medium',
     size: 14,
     letterSpacing: 100,

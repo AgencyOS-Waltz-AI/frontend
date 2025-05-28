@@ -16,7 +16,8 @@ export type SocialMedia = {
 export function SocialHandlesSection() {
   const [socialMedias, setSocialMedias] = useState<SocialMedia[]>([])
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [loadingItem, setLoadingItem] = useState<string | null>(null)
+  const [addLoading, setAddLoading] = useState(false)
 
   const { brandKitId, repository } = useBrandKit()
 
@@ -31,7 +32,7 @@ export function SocialHandlesSection() {
     icon: File | null
   ) => {
     try {
-      setLoading(true)
+      setAddLoading(true)
       const response = await updateBrandRepository(
         brandKitId ?? '',
         {
@@ -51,13 +52,12 @@ export function SocialHandlesSection() {
     } catch (error) {
       console.error(error)
     } finally {
-      setLoading(false)
+      setAddLoading(false)
     }
   }
 
   const handleDeleteSocialMedia = async (id: string) => {
     try {
-      setLoading(true)
       const newSocialMedias = socialMedias.filter(social => social.url !== id)
       const response = await updateBrandRepository(brandKitId ?? '', {
         social_handles: newSocialMedias
@@ -68,7 +68,7 @@ export function SocialHandlesSection() {
     } catch (error) {
       console.error(error)
     } finally {
-      setLoading(false)
+      setLoadingItem(null)
     }
   }
 
@@ -93,8 +93,8 @@ export function SocialHandlesSection() {
               key={id}
               socialMedia={social}
               onDelete={handleDeleteSocialMedia}
-              loading={loading}
-              setLoading={setLoading}
+              isLoading={loadingItem === social.url}
+              setLoadingItem={setLoadingItem}
             />
           ))}
 
@@ -122,7 +122,7 @@ export function SocialHandlesSection() {
         open={isAddDialogOpen}
         onOpenChange={setIsAddDialogOpen}
         onAdd={handleAddSocialMedia}
-        loading={loading}
+        loading={addLoading}
       />
     </div>
   )

@@ -24,7 +24,7 @@ export default function BrandVoiceList({
         style={{
           width: '100%',
           maxWidth: '312px',
-          height: '48px',
+          height: 'auto',
           borderRadius: '8px',
           border: '1px solid #D3D6DA',
           padding: '10px',
@@ -41,7 +41,6 @@ export default function BrandVoiceList({
             className='h-8 w-8'
           >
             <Pencil className='h-4 w-4' />
-            <span className='sr-only'>Edit</span>
           </Button>
           <Button
             variant='ghost'
@@ -54,18 +53,17 @@ export default function BrandVoiceList({
             ) : (
               <Trash2 className='h-4 w-4' />
             )}
-            <span className='sr-only'>Delete</span>
           </Button>
         </div>
       </div>
 
-      <Button
+      {/* <Button
         variant='default'
         className='mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[#2563eb] px-6 py-2 font-medium text-white hover:bg-[#1d4ed8] sm:w-auto'
       >
         <Wand2 className='h-5 w-5' />
         Try Your Brand Voice In Builder
-      </Button>
+      </Button> */}
     </div>
   )
 }

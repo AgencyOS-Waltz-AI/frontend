@@ -3,9 +3,9 @@ import { Logo } from './types'
 import { LogoItem } from './logo-item'
 
 type Props = {
-  logo: string
-  onDelete: (logo: string) => void
-  onRename: (logo: string) => void
+  logo: Logo
+  onDelete: (logo: Logo) => void
+  onRename: (logo: Logo) => void
 }
 
 const ListLogos = ({ logo, onDelete, onRename }: Props) => {

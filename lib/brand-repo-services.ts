@@ -328,11 +328,8 @@ export const updateBrandRepositoryName = async (
     // The update API expects FormData
     const formData = new FormData()
 
-    // Add the brandName as part of style_assets
-    const styleAssets = {
-      brandName: brandName
-    }
-    formData.append('style_assets', JSON.stringify(styleAssets))
+    
+    formData.append('brand_name', brandName)
 
     // Since we're sending FormData, we need appropriate headers
     const headers = {

@@ -16,16 +16,16 @@ export default function BrandKitsLayout({
   children: React.ReactNode
 }>) {
   return (
-    <div className='flex h-full flex-col'>
+    <BrandKitProvider>
       <div className='flex h-full flex-col'>
-        <BrandKitProvider>
+        <div className='flex h-full flex-col'>
           <Header />
           <SidebarProvider>
             <AppSidebar />
             <div className='h-[92vh] flex-1 overflow-auto'>{children}</div>
           </SidebarProvider>
-        </BrandKitProvider>
+        </div>
       </div>
-    </div>
+    </BrandKitProvider>
   )
 }

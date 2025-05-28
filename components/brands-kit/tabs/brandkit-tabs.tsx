@@ -16,13 +16,13 @@ const BrandkitTabs = () => {
       <TabsList className='w-full justify-start overflow-x-auto rounded-none border-b bg-transparent'>
         <TabsTrigger
           value='styles'
-          className='relative bg-transparent after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-transparent data-[state=active]:text-ui-blue data-[state=active]:shadow-none data-[state=active]:after:bg-blue-300'
+          className='relative top-1 bg-transparent after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-transparent data-[state=active]:text-ui-blue data-[state=active]:shadow-none data-[state=active]:after:bg-blue-300'
         >
           Styles
         </TabsTrigger>
         <TabsTrigger
           value='fonts'
-          className='relative bg-transparent after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-transparent data-[state=active]:text-ui-blue data-[state=active]:shadow-none data-[state=active]:after:bg-blue-300'
+          className='relative top-1 bg-transparent after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-transparent data-[state=active]:text-ui-blue data-[state=active]:shadow-none data-[state=active]:after:bg-blue-300'
         >
           Fonts
         </TabsTrigger>

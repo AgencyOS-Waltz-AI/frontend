@@ -25,23 +25,21 @@ const socialIcons: Record<string, string> = {
 interface SocialMediaItemProps {
   socialMedia: SocialMedia
   onDelete: (id: string) => void
-  loading: boolean
-  setLoading: (loading: boolean) => void
+  isLoading: boolean
+  setLoadingItem: (id: string | null) => void
 }
 
 export function SocialMediaItem({
   socialMedia,
   onDelete,
-  loading,
-  setLoading
+  isLoading,
+  setLoadingItem
 }: SocialMediaItemProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-
-  // Get the appropriate icon
   const iconSrc = socialIcons[socialMedia?.platform?.toLowerCase()]
 
   const handleVisitLink = () => {
-    window.open(socialMedia.url, '_blank', 'noopener,noreferrer')
+    window.open(socialMedia.accountUrl, '_blank', 'noopener,noreferrer')
   }
 
   return (
@@ -50,7 +48,7 @@ export function SocialMediaItem({
         <div className='absolute right-1 top-1'>
           <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <DropdownMenuTrigger asChild>
-              {loading ? (
+              {isLoading ? (
                 <Loader2 className='h-4 w-4 animate-spin' />
               ) : (
                 <button className='rounded-md p-1 hover:bg-slate-100'>
@@ -64,7 +62,10 @@ export function SocialMediaItem({
                 Visit
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => onDelete(socialMedia.url ?? '')}
+                onClick={() => {
+                  setLoadingItem(socialMedia.url ?? null)
+                  onDelete(socialMedia.url ?? '')
+                }}
                 className='text-red-500 focus:text-red-500'
               >
                 <Trash className='mr-2 h-4 w-4' />

@@ -11,14 +11,13 @@ import ActionButton from '@/components/brands-kit/buttons/action-button'
 import BrandkitTabs from '@/components/brands-kit/tabs/brandkit-tabs'
 import {
   fetchBrandRepositoryById,
-  deleteBrandRepository,
+  deleteBrandRepository
 } from '@/lib/brand-repo-services'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/sidebarButton'
 import { useBrandKit } from '@/context/brands-kit/brandskit-context'
-import { BrandKit } from '@/components/brands-kit/types'
 
 export default function Page({ params }: { params: { id: string } }) {
   const { id } = params
@@ -36,7 +35,7 @@ export default function Page({ params }: { params: { id: string } }) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [isShareOpen, setIsShareOpen] = useState(false)
   const [loading, setLoading] = useState(true)
-  
+
   const [error, setError] = useState<string | null>(null)
 
   // Fetch repository data when component mounts
@@ -112,11 +111,18 @@ export default function Page({ params }: { params: { id: string } }) {
     )
   }
 
+  // replace the last index of the path with the brand name
+  const breadcrumbPath = path.split('/').slice(0, -1).join('/')
+  const newPath = `${breadcrumbPath}/${repository.brandName}`
+
   return (
     <div className='w-full space-y-8 px-4 py-6 sm:px-6 md:px-10 lg:px-[30px] lg:py-8'>
-      <GenericBreadcrumb path={path} />
+      <GenericBreadcrumb path={newPath} />
 
-      <PageHeader title={repository?.brandName ?? ''} description='Manage your brand assets in easy way'>
+      <PageHeader
+        title={repository?.brandName ?? ''}
+        description='Manage your brand assets in easy way'
+      >
         <div className='flex items-center gap-3'>
           <ActionButton
             label='Share'

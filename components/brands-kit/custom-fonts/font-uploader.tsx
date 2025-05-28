@@ -1,21 +1,23 @@
 'use client'
 
 import type React from 'react'
-
 import { useState, useRef } from 'react'
-import { Upload, UploadCloud } from 'lucide-react'
+import { UploadCloud } from 'lucide-react'
 
 interface FontUploaderProps {
   onFileSelected: (file: File) => void
   onCancel: () => void
+  fileInputRefGlobal?: React.RefObject<HTMLInputElement>
 }
 
 export default function FontUploader({
   onFileSelected,
-  onCancel
+  onCancel,
+  fileInputRefGlobal
 }: FontUploaderProps) {
   const [isDragging, setIsDragging] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const localFileInputRef = useRef<HTMLInputElement>(null)
+  const fileInputRef = fileInputRefGlobal || localFileInputRef
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
@@ -44,8 +46,7 @@ export default function FontUploader({
   }
 
   const handleFile = (file: File) => {
-    // Check if file is a font file
-    const validExtensions = ['.ttf', '.otf', '.eot', '.woff', '.woff2']
+    const validExtensions = ['.ttf', '.otf', '.woff']
     const fileExtension = file.name
       .substring(file.name.lastIndexOf('.'))
       .toLowerCase()
@@ -53,7 +54,7 @@ export default function FontUploader({
     if (validExtensions.includes(fileExtension)) {
       onFileSelected(file)
     } else {
-      alert('Please upload a valid font file (TTF, OTF, EOT, WOFF, or WOFF2)')
+      alert('Please upload a valid font file (TTF, OTF, or WOFF)')
     }
   }
 
@@ -78,7 +79,7 @@ export default function FontUploader({
           type='file'
           ref={fileInputRef}
           onChange={handleFileInput}
-          accept='.ttf,.otf,.eot,.woff,.woff2'
+          accept='.ttf,.otf,.woff'
           className='hidden'
         />
         <div className='flex flex-col items-center'>
@@ -90,7 +91,7 @@ export default function FontUploader({
               Add a font or just drag and drop one
             </div>
             <div className='font-inter mt-1 text-[12px] leading-[22px] text-[#9BA2AB]'>
-              TTF, OTF, EOT, WOFF or WOFF2 (max. 15MB)
+              TTF, OTF or WOFF (max. 15MB)
             </div>
           </div>
         </div>

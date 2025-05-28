@@ -40,7 +40,6 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: {
-      'image/svg+xml': ['.svg'],
       'image/png': ['.png'],
       'image/jpeg': ['.jpg', '.jpeg'],
       'image/gif': ['.gif']

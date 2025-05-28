@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback } from 'react'
+import { RefObject, useCallback } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { cn } from '@/lib/classMerge'
 import { Loader2, UploadCloud } from 'lucide-react'
@@ -10,9 +10,15 @@ interface LogoUploaderProps {
   onLogoUpload: (logo: File) => void
   className?: string
   loading: boolean
+  fileInputRef: RefObject<HTMLInputElement>
 }
 
-export function LogoUploader({ onLogoUpload, className, loading }: LogoUploaderProps) {
+export function LogoUploader({
+  onLogoUpload,
+  className,
+  loading,
+  fileInputRef
+}: LogoUploaderProps) {
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
       if (acceptedFiles.length > 0) {
@@ -29,14 +35,7 @@ export function LogoUploader({ onLogoUpload, className, loading }: LogoUploaderP
           return
         }
 
-        // const url = URL.createObjectURL(file)
 
-        // const newLogo: Logo = {
-        //   id: crypto.randomUUID(),
-        //   name: file.name,
-        //   url: url,
-        //   size: file.size
-        // }
 
         onLogoUpload(file)
       }
@@ -47,7 +46,7 @@ export function LogoUploader({ onLogoUpload, className, loading }: LogoUploaderP
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: {
-      'image/svg+xml': ['.svg'],
+      'image/gif': ['.gif'],
       'image/png': ['.png'],
       'image/jpeg': ['.jpg', '.jpeg']
     },
@@ -63,7 +62,7 @@ export function LogoUploader({ onLogoUpload, className, loading }: LogoUploaderP
         className
       )}
     >
-      <input {...getInputProps()} disabled={loading}/>
+      <input {...getInputProps()} disabled={loading} ref={fileInputRef} />
       <div className='flex flex-col items-center'>
         <div className='mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#E9F3FF]'>
           {loading ? (
