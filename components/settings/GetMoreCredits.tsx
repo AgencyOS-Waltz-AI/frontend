@@ -25,15 +25,15 @@ type PurchaseDetails = {
 const GetMoreCredits: React.FC = () => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [customCredits, setCustomCredits] = useState<string>('')
+  const [customCost, setCustomCost] = useState<string>('')
   const [purchaseDetails, setPurchaseDetails] = useState<PurchaseDetails | null>(null)
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const costFromCustom = parseInt(customCredits || '0', 10) / 100
-
   const handleCreditChange = (value: string) => {
     if (value === '') {
       setCustomCredits('')
+      setCustomCost('')
       setSelectedIndex(null)
       setPurchaseDetails(null)
       return
@@ -42,11 +42,41 @@ const GetMoreCredits: React.FC = () => {
     const numericValue = parseInt(numericString, 10)
     if (!isNaN(numericValue) || numericString === '') {
       setCustomCredits(numericString)
+      setCustomCost((numericValue / 100).toString())
       setSelectedIndex(null)
       setPurchaseDetails({
         package: null,
         credits: numericValue || 0,
         cost: (numericValue || 0) / 100,
+      })
+    }
+  }
+
+  const handleCostChange = (value: string) => {
+    const numericString = value
+      .replace(/[^\d.]/g, '')               // Remove invalid characters
+      .replace(/^(\d*\.\d{0,2}).*$/, '$1')  // Allow only two decimals
+      .replace(/^([^\.]*\.[^\.]*)\..*$/, '$1') // Remove any second dot
+
+    const numericValue = parseFloat(numericString)
+
+    if (value === '') {
+      setCustomCost('')
+      setCustomCredits('')
+      setSelectedIndex(null)
+      setPurchaseDetails(null)
+      return
+    }
+
+    if (!isNaN(numericValue)) {
+      const credits = Math.floor(numericValue * 100)
+      setCustomCost(numericString)
+      setCustomCredits(credits.toString())
+      setSelectedIndex(null)
+      setPurchaseDetails({
+        package: null,
+        credits,
+        cost: numericValue,
       })
     }
   }
@@ -61,6 +91,8 @@ const GetMoreCredits: React.FC = () => {
     const option = creditOptions[index]
     setSelectedIndex(index)
     setCustomCredits('')
+    setCustomCost(option.cost.toString())
+    setCustomCredits(option.credits.toString())
     setPurchaseDetails({
       package: option.package,
       credits: option.credits,
@@ -101,17 +133,18 @@ const GetMoreCredits: React.FC = () => {
                   className='border-grey-400 h-[40px] rounded-md border bg-white text-[14px] focus:border-[#FE6434]'
                 />
               </div>
-              <div className='flex-1 w-full sm:w-auto'>
+              <div className='flex-1 w-full sm:w-auto relative'>
                 <label htmlFor='cost'>Cost</label>
                 <Input
                   id='cost'
                   name='cost'
-                  placeholder='0.00'
-                  value={`$ ${costFromCustom}`}
-                  onChange={handleCreditChange}
+                  placeholder='3'
+                  value={customCost}
+                  onChange={handleCostChange}
                   type='text'
-                  className='border-grey-400 h-[40px] rounded-md border bg-white text-[14px] focus:border-[#FE6434]'
+                  className='border-grey-400 h-[40px] pl-6 rounded-md border bg-white text-[14px] text-[#1D2126] focus:border-[#FE6434]'
                 />
+                <span className="absolute left-3 top-[67%] -translate-y-1/2 text-[#5C6167] text-[14px]">$</span>
               </div>
               <Button
                 onClick={handleBuyNow}
