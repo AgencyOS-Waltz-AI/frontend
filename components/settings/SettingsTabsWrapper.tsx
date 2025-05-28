@@ -6,6 +6,7 @@ import PlanUpdate from './PlanUpdate'
 import { useState } from 'react'
 import { Plan } from '@/context/settings-context/types'
 import { useSettingsActions } from '@/context/settings-context/actions'
+import Button from '../ui/Button'
 
 interface SettingsTabsWrapperProps {
   domainStatus?: 'pending' | 'verified' | 'failed'
@@ -30,11 +31,16 @@ const SettingsTabsWrapper: React.FC<SettingsTabsWrapperProps> = ({
 
   return !isUpdatePlanPage ? (
     <>
-      <div className='border-b border-gray-200 pb-5'>
-        <Title tag='h2' text='Settings' className='text-2xl leading-[56px]' />
-        <h3 className='mt-1 text-sm text-ui-plainGrey'>
-          Control your profile setup and integrations.
-        </h3>
+      <div className='w-full h-[70px] flex items-center justify-between mb-8'>
+        <div className='flex flex-col'>
+          <h2 className='text-[29px] font-[600] text-[#000000]'>Workspace Settings</h2>
+          <h3 className='text-[14px] text-ui-plainGrey'>
+            Control your profile setup and integrations
+          </h3>
+        </div>
+        <Button className='h-[50px] bg-[#FE6434] hover:bg-[#FE6434] rounded-3xl px-6 py-3'>
+          <p className='text-white text-[16px] font-[600]'>Upgrade Plan</p>
+        </Button>
       </div>
       <SettingsTabs 
         handleOpenUpdatePlanPage={handleOpenUpdatePlanPage}

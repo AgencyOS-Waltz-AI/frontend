@@ -133,7 +133,7 @@ const CreditDetailsTable = () => {
 
   return (
     <div className='mt-[24px] w-full'>
-      <h2 className='text-[16px] font-semibold text-[#000000]'>Log</h2>
+      <h2 className='text-[16px] font-semibold text-[#000000]'>Logs</h2>
       <div className='mt-[12px] flex w-full gap-5'>
         <div className='relative'>
           <input
