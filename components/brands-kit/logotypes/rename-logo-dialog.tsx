@@ -8,9 +8,9 @@ import { cn } from '@/lib/classMerge'
 import { Logo } from './types'
 interface RenameLogoDialogProps {
   open: boolean
-  logo: string | null
+  logo: Logo | null
   onOpenChange: (open: boolean) => void
-  onRename: (logoId: string, newName: string) => void | Promise<void>
+  onRename: (logo: Logo, newName: string) => void | Promise<void>
 }
 
 export function RenameLogoDialog({
@@ -24,7 +24,7 @@ export function RenameLogoDialog({
 
   useEffect(() => {
     if (logo) {
-      setValue(logo)
+      setValue(logo.name.split('.')[0])
     }
   }, [logo])
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import FontUploader from './font-uploader'
 import FontConfigForm from './font-config-form'
 import CustomFontsHeader from './custom-fonts-header'
@@ -9,6 +9,7 @@ import opentype from 'opentype.js'
 import { handleFontUpload } from './helper'
 import { updateBrandRepository } from '@/lib/brand-repo-services'
 import { useBrandKit } from '@/context/brands-kit/brandskit-context'
+import { Loader2 } from 'lucide-react'
 
 interface CustomFontsContainerProps {
   initialFonts?: FontFile[] | null
@@ -21,55 +22,16 @@ export default function CustomFontsContainer({
   const [currentFont, setCurrentFont] = useState<FontFile | null>(null)
   const [isAddingNew, setIsAddingNew] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [deletingFontId, setDeletingFontId] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const { brandKitId, repository } = useBrandKit()
-
-  useEffect(() => {
-    if (repository?.fontAssets?.fontConfigs) {
-      setFonts((repository?.fontAssets?.fontConfigs))
-    }
-  }, [repository])
-
-  // Initialize with data from props if available
-  useEffect(() => {
-    if (
-      initialFonts &&
-      Array.isArray(initialFonts) &&
-      initialFonts.length > 0
-    ) {
-      // Convert any server format to client format if needed
-      const formattedFonts = initialFonts.map(font => {
-        // Ensure each font has an id
-        return {
-          ...font,
-          id: font.id || Date.now().toString()
-        }
-      })
-
-      setFonts(formattedFonts)
-    }
-  }, [initialFonts])
+  const { brandKitId, repository, setRepository } = useBrandKit()
 
   const handleAddNew = () => {
     setIsAddingNew(true)
     setCurrentFont(null)
+    fileInputRef.current?.click()
   }
-
-  // const handleFileSelected = (file: File) => {
-  //   try {
-  //     setCurrentFont({
-  //       id: Date.now().toString(),
-  //       name: file.name,
-  //       file: file,
-  //       family: 'Inter',
-  //       weight: 'Inter',
-  //       style: 'Normal',
-  //       fallback: 'Inter'
-  //     })
-  //   } catch (err: any) {
-  //     console.error('Font parse error:', err)
-  //   }
-  // }
 
   const handleFileSelected = (file: File) => {
     try {
@@ -95,6 +57,7 @@ export default function CustomFontsContainer({
             style: style,
             fallback: 'Inter'
           })
+          setIsAddingNew(true)
         } catch (err) {
           console.error('Font parse error:', err)
         }
@@ -115,16 +78,23 @@ export default function CustomFontsContainer({
         ...fontConfig
       }
 
+      let payload = {}
+      if (repository?.fontAssets) {
+        payload = [...repository?.fontAssets?.fontConfigs, updatedFont]
+      } else {
+        payload = [updatedFont]
+      }
+
       try {
         const response = await updateBrandRepository(
           brandKitId ?? '',
           {},
           undefined,
           undefined,
-          { fontConfigs: [...fonts, updatedFont] }
+          { fontConfigs: payload }
         )
         if (response?.fontAssets?.fontConfigs) {
-          setFonts(response?.fontAssets?.fontConfigs)
+          setRepository(response)
         }
       } catch (err) {
         console.error('Error updating font:', err)
@@ -142,21 +112,43 @@ export default function CustomFontsContainer({
     setIsAddingNew(false)
   }
 
-  // Function to delete an existing font
-  const handleDeleteFont = (fontId: string) => {
-    setFonts(fonts.filter(font => font.id !== fontId))
+  const handleDeleteFont = async (fontId: string) => {
+    setDeletingFontId(fontId)
+    try {
+      const response = await updateBrandRepository(
+        brandKitId ?? '',
+        {},
+        undefined,
+        undefined,
+        {
+          fontConfigs: (
+            repository?.fontAssets?.fontConfigs as FontFile[]
+          )?.filter(font => font.id !== fontId)
+        }
+      )
+      if (response?.fontAssets?.fontConfigs) {
+        setRepository(response)
+      }
+    } catch (err) {
+      console.error('Error deleting font:', err)
+    } finally {
+      setDeletingFontId(null)
+    }
   }
 
   return (
     <div className='w-full overflow-hidden rounded-xl border border-[#EAECF2] bg-white'>
-      <CustomFontsHeader onAddNew={handleAddNew} />
+      <CustomFontsHeader
+        fileInputRef={fileInputRef}
+        onFileSelected={handleFileSelected}
+      />
 
       {/* Existing fonts display */}
-      {fonts.length > 0 && (
+      {repository?.fontAssets?.fontConfigs?.length > 0 && (
         <div className='border-b p-6'>
           <h3 className='mb-4 text-[16px] font-medium'>Your Custom Fonts</h3>
           <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
-            {fonts.map(font => (
+            {(repository?.fontAssets?.fontConfigs as FontFile[])?.map(font => (
               <div
                 key={font.id}
                 className='flex items-center justify-between rounded-lg border border-gray-200 p-3'
@@ -171,7 +163,11 @@ export default function CustomFontsContainer({
                   onClick={() => handleDeleteFont(font.id)}
                   className='text-sm text-red-500 hover:text-red-700'
                 >
-                  Delete
+                  {deletingFontId === font.id ? (
+                    <Loader2 className='h-4 w-4 animate-spin' />
+                  ) : (
+                    'Delete'
+                  )}
                 </button>
               </div>
             ))}
@@ -186,7 +182,7 @@ export default function CustomFontsContainer({
           </h2>
           <p className='text-[14px] text-gray-600'>
             Add custom fonts to your font list. For maximum browser support,
-            upload in TTF, OTF, EOT and WOFF formats.
+            upload in TTF, OTF and WOFF formats.
           </p>
         </div>
       </div>
@@ -203,6 +199,7 @@ export default function CustomFontsContainer({
           <FontUploader
             onFileSelected={handleFileSelected}
             onCancel={handleCancel}
+            fileInputRefGlobal={fileInputRef}
           />
         )}
       </div>

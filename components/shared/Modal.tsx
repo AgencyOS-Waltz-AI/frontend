@@ -49,7 +49,7 @@ export default function Modal({
   }, [onClose])
 
   return (
-    <div className='fixed left-0 top-0 z-[999] flex h-screen w-screen items-center justify-center bg-black bg-opacity-50'>
+    <div className='fixed left-0 top-[-32px] z-[999] flex h-[105%] w-screen items-center justify-center bg-black bg-opacity-50'>
       <div
         ref={modalRef}
         className={`w-[95%] max-w-[600px] rounded-2xl bg-white p-6 ${className}`}

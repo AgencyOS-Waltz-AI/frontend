@@ -12,7 +12,11 @@ import Link from 'next/link'
 import { useState } from 'react'
 import ActionModal from '@/components/brands-kit/modals/action-brandkit-modal'
 import CreateBrandkitModal from '@/components/brands-kit/modals/create-brandkit-modal'
-import { deleteBrandRepository, updateBrandRepositoryName } from '@/lib/brand-repo-services'
+import {
+  deleteBrandRepository,
+  updateBrandRepositoryName
+} from '@/lib/brand-repo-services'
+import { useBrandKits } from '@/hooks/brands-repo/use-brandkits'
 
 interface BrandKitCardProps {
   id: string
@@ -29,12 +33,13 @@ export default function BrandKitCard({
   name,
   styleAssets,
   colors,
-  onEdit,
-  onDelete
+  onEdit
 }: BrandKitCardProps) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+
+  const { handleDeleteBrandKit } = useBrandKits()
 
   // Use styleAssets.brandName if it exists, otherwise use the original name
   const displayName = styleAssets?.brandName || name
@@ -50,17 +55,8 @@ export default function BrandKitCard({
   const handleDeleteConfirm = async () => {
     setIsDeleting(true)
     try {
-      const result = await deleteBrandRepository(id)
-      if (result) {
-        // If there's an onDelete callback, call it with the id
-        if (onDelete) {
-          onDelete(id)
-        }
-        // Otherwise, we could refresh the page or show a message
-        else {
-          window.location.reload()
-        }
-      }
+      await handleDeleteBrandKit(id)
+      window.location.reload()
     } catch (error) {
       console.error('Error deleting brand kit:', error)
     } finally {
@@ -89,7 +85,7 @@ export default function BrandKitCard({
 
   return (
     <>
-      <div className='space-y-2 w-full sm:max-w-xs'>
+      <div className='w-full space-y-2 sm:max-w-xs'>
         <Card className='w-full overflow-hidden rounded-sm border-2 border-[#EFF2F9]'>
           <CardContent className='relative p-6'>
             <div className='absolute right-2 top-2'>
@@ -110,7 +106,7 @@ export default function BrandKitCard({
                     <Edit className='mr-2 h-4 w-4' />
                     Edit
                   </DropdownMenuItem>
-                  <DropdownMenuItem 
+                  <DropdownMenuItem
                     className='text-red-500 focus:text-red-500'
                     onClick={handleDeleteClick}
                   >
@@ -144,12 +140,12 @@ export default function BrandKitCard({
           description={
             <>
               You&apos;re about to delete{' '}
-              <span className='font-medium text-gray-800'>{displayName}</span>. This is
-              permanent and cannot be undone.
+              <span className='font-medium text-gray-800'>{displayName}</span>.
+              This is permanent and cannot be undone.
             </>
           }
           actionLabel='Delete'
-          variant="delete"
+          variant='delete'
         />
       )}
 

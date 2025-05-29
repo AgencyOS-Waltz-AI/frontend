@@ -43,7 +43,6 @@ export default function TaglineList({
             className='h-8 w-8'
           >
             <Pencil className='h-4 w-4' />
-            <span className='sr-only'>Edit</span>
           </Button>
           <Button
             variant='ghost'
@@ -56,7 +55,6 @@ export default function TaglineList({
             ) : (
               <Trash2 className='h-4 w-4' />
             )}
-            <span className='sr-only'>Delete</span>
           </Button>
         </div>
       </div>

@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/classMerge'
-import React, { useState, useEffect } from 'react'
+import React from 'react'
 import BrandKitHeader from '@/components/brands-kit/helper-component/BrandKitHeader'
 import SearchInput from '@/components/shared/SearchInput'
 import { EmptyBrandKitPage } from '@/components/ui/empty-brand-kit-page'
@@ -10,123 +10,22 @@ import CreateBrandkitModal from '@/components/brands-kit/modals/create-brandkit-
 import PageHeader from '@/components/shared/Header/PageHeader'
 import Button from '@/components/ui/Button'
 import { Plus } from 'lucide-react'
-import {
-  createBrandRepository,
-  fetchBrandRepositories,
-  deleteBrandRepository,
-  updateBrandRepositoryName
-} from '@/lib/brand-repo-services'
 import BrandKitCard from '@/components/brands-kit/cards/brandkit-card'
 import Title from '@/components/ui/Title'
+import { useBrandKits } from '@/hooks/brands-repo/use-brandkits'
 
 const BrandsKitPage = () => {
-  const [brandKitModalOpen, setBrandKitModalOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [brandKitList, setBrandKitList] = useState<
-    {
-      id: string
-      name: string
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      styleAssets?: Record<string, any> | null
-      colors: string[]
-    }[]
-  >([])
+  const {
+    brandKitModalOpen,
+    loading,
+    brandKitList,
+    filteredBrandKits,
+    isBrandKitListEmpty,
+    handleOpenModal,
+    handleSearchChange,
+    handleCreateBrandKit,
+  } = useBrandKits()
 
-  const defaultColors = ['#7AE5A4', '#F95252', '#3E39E5']
-
-  // Fetch brand kits when component mounts
-  useEffect(() => {
-    const loadBrandKits = async () => {
-      try {
-        const repositories = await fetchBrandRepositories()
-        console.log({ repositories })
-
-        // Map the API response to the format expected by the component
-        const formattedKits = repositories.map(repo => ({
-          id: repo.id,
-          name: repo.brandName,
-          styleAssets: repo.styleAssets || null,
-          colors: defaultColors
-        }))
-
-        setBrandKitList(formattedKits)
-      } catch (error) {
-        console.error('Failed to fetch brand kits:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    loadBrandKits()
-  }, [])
-
-  const handleOpenModal = () => setBrandKitModalOpen(!brandKitModalOpen)
-
-  // Filter brand kits by search query if one exists
-  const filteredBrandKits = searchQuery.trim()
-    ? brandKitList.filter(kit => {
-        const displayName = kit.styleAssets?.brandName || kit.name
-        return displayName.toLowerCase().includes(searchQuery.toLowerCase())
-      })
-    : brandKitList
-
-  const isBrandKitListEmpty = filteredBrandKits.length === 0
-
-  // Handle deleting a brand kit from the list
-  const handleDeleteBrandKit = async (id: string) => {
-    try {
-      const response = await deleteBrandRepository(id)
-      if (response) {
-        setBrandKitList(brandKitList.filter(kit => kit.id !== id))
-      }
-    } catch (error) {
-      console.error('Failed to delete brand kit:', error)
-    }
-  }
-
-  // Handle editing a brand kit in the list
-  const handleEditBrandKit = async (id: string, newName: string) => {
-    try {
-      const response = await updateBrandRepositoryName(id, newName)
-      if (response) {
-        setBrandKitList(
-          brandKitList.map(kit => {
-            if (kit.id === id) {
-              // Update the styleAssets with the new name
-              const updatedStyleAssets = {
-                ...(kit.styleAssets || {}),
-                brandName: newName
-              }
-              return { ...kit, styleAssets: updatedStyleAssets, name: newName }
-            }
-            return kit
-          })
-        )
-      }
-    } catch (error) {
-      console.error('Failed to update brand kit:', error)
-    }
-  }
-
-  const handleCreateBrandkitPage = async (name: string) => {
-    const response = await createBrandRepository(name)
-
-    if (response) {
-      // Add the new repository to the list
-      setBrandKitList([
-        ...brandKitList,
-        {
-          id: response.id,
-          name: response.brandName,
-          styleAssets: response.styleAssets,
-          colors: defaultColors
-        }
-      ])
-      // Close the modal after successful creation
-      setBrandKitModalOpen(false)
-    }
-  }
 
   return (
     <div className='w-full px-[30px] py-8'>
@@ -159,7 +58,7 @@ const BrandsKitPage = () => {
       <SearchInput
         iconPosition='start'
         placeholder='Search Brand Kits'
-        onChange={e => setSearchQuery(e.target.value)}
+        onChange={e => handleSearchChange(e.target.value)}
         wrapperClassName={cn(
           'w-full max-w-[300px] rounded-xl bg-white border border-[#EAECF2]',
           'xl:max-w-[400px]'
@@ -174,7 +73,7 @@ const BrandsKitPage = () => {
         <EmptyBrandKitPage
           isCreateBrandkitModalOpen={brandKitModalOpen}
           handleOpenModal={handleOpenModal}
-          handleCreateBrandkitPage={handleCreateBrandkitPage}
+          handleCreateBrandkitPage={handleCreateBrandKit}
         />
       ) : isBrandKitListEmpty ? (
         <div className='flex flex-col items-center justify-center py-12'>
@@ -191,8 +90,6 @@ const BrandsKitPage = () => {
               name={brandKit.name}
               styleAssets={brandKit.styleAssets}
               colors={brandKit.colors}
-              onDelete={handleDeleteBrandKit}
-              onEdit={handleEditBrandKit}
             />
           ))}
         </div>
@@ -201,7 +98,9 @@ const BrandsKitPage = () => {
       {brandKitModalOpen && (
         <CreateBrandkitModal
           mode='create'
-          handleSubmit={handleCreateBrandkitPage}
+          handleSubmit={async (name: string) => {
+            await handleCreateBrandKit(name)
+          }}
           onClose={handleOpenModal}
         />
       )}

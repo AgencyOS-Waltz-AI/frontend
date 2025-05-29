@@ -14,9 +14,9 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 interface LogoItemProps {
-  logo: string
-  onDelete: (id: string) => void
-  onRename: (logo: string) => void
+  logo: Logo
+  onDelete: (logo: Logo) => void
+  onRename: (logo: Logo) => void
 }
 
 export function LogoItem({ logo, onDelete, onRename }: LogoItemProps) {
@@ -25,8 +25,8 @@ export function LogoItem({ logo, onDelete, onRename }: LogoItemProps) {
       <div className='group relative h-[170px] w-[170px]'>
         <div className='flex aspect-square w-full items-center justify-center overflow-hidden bg-none p-4'>
           <Image
-            src={logo || '/placeholder.svg'}
-            alt={logo}
+            src={logo.url || '/placeholder.svg'}
+            alt={logo.name}
             width={120}
             height={120}
             className='max-h-full max-w-full items-center justify-center object-contain'
@@ -56,12 +56,12 @@ export function LogoItem({ logo, onDelete, onRename }: LogoItemProps) {
         </div>
       </div>
       <div className='p-3'>
-        {/* <p className='truncate text-sm font-medium' title={logo.name}>
+        <p className='truncate text-sm font-medium' title={logo.name}>
           {logo.name}
-        </p> */}
-        {/* <p className='mt-2 text-xs text-slate-500'>
+        </p>
+        <p className='mt-2 text-xs text-slate-500'>
           {formatFileSize(logo.size)}
-        </p> */}
+        </p>
       </div>
     </div>
   )

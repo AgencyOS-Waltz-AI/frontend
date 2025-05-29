@@ -17,14 +17,13 @@ import BrandkitTabs from '@/components/brands-kit/tabs/brandkit-tabs'
 import {
   fetchBrandRepositoryById,
   deleteBrandRepository,
-  shareBrandRepository,
+  shareBrandRepository
 } from '@/lib/brand-repo-services'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/sidebarButton'
 import { useBrandKit } from '@/context/brands-kit/brandskit-context'
-import { BrandKit } from '@/components/brands-kit/types'
 import { useBrandKitActions } from '@/components/brands-kit/hooks/useBrandkitActions'
 import { LogotypesSection } from '@/components/brands-kit/logotypes/logotypes-section'
 import GenericBreadcrumb from '@/components/shared/Breadcrumbs/GenericBreadcrumb'
@@ -48,8 +47,8 @@ export default function Page({ params }: { params: { id: string } }) {
   const [loading, setLoading] = useState(true)
 
   const [error, setError] = useState<string | null>(null)
-  const [isSharing, setIsSharing] = useState(false);
-  const [shareUrl, setShareUrl] = useState('');
+  const [isSharing, setIsSharing] = useState(false)
+  const [shareUrl, setShareUrl] = useState('')
 
   // Fetch repository data when component mounts
   useEffect(() => {
@@ -91,25 +90,24 @@ export default function Page({ params }: { params: { id: string } }) {
   }
 
   const handleShare = async () => {
-    setIsSharing(true);
+    setIsSharing(true)
     try {
-      const shareResponse = await shareBrandRepository(id);
-      
+      const shareResponse = await shareBrandRepository(id)
+
       if (shareResponse) {
-        const baseUrl = window.location.origin;
-        const fullShareUrl = `${baseUrl}${shareResponse.share_url}`;
-        
-        setShareUrl(fullShareUrl);
-        
-        await navigator.clipboard.writeText(fullShareUrl);
-        
+        const baseUrl = window.location.origin
+        const fullShareUrl = `${baseUrl}${shareResponse.share_url}`
+
+        setShareUrl(fullShareUrl)
+
+        await navigator.clipboard.writeText(fullShareUrl)
       }
     } catch (error) {
-      console.error('Error sharing brand kit:', error);
+      console.error('Error sharing brand kit:', error)
     } finally {
-      setIsSharing(false);
+      setIsSharing(false)
     }
-  };
+  }
 
   if (loading) {
     return (
@@ -139,9 +137,13 @@ export default function Page({ params }: { params: { id: string } }) {
     )
   }
 
+  // replace the last index of the path with the brand name
+  const breadcrumbPath = path.split('/').slice(0, -1).join('/')
+  const newPath = `${breadcrumbPath}/${repository.brandName}`
+
   return (
     <div className='w-full space-y-8 px-4 py-6 sm:px-6 md:px-10 lg:px-[30px] lg:py-8'>
-      <GenericBreadcrumb path={path} />
+      <GenericBreadcrumb path={newPath} />
 
       <PageHeader
         title={repository?.brandName ?? ''}
@@ -183,42 +185,49 @@ export default function Page({ params }: { params: { id: string } }) {
       {shareModal.isOpen && (
         <ActionModal
           onClose={() => {
-            setIsShareOpen(false);
-            setShareUrl('');
+            setIsShareOpen(false)
+            setShareUrl('')
+            shareModal.close()
           }}
-          handleSubmit={shareUrl ? async () => {
-            await navigator.clipboard.writeText(shareUrl);
-          } : handleShare}
+          handleSubmit={
+            shareUrl
+              ? async () => {
+                  await navigator.clipboard.writeText(shareUrl)
+                }
+              : handleShare
+          }
           title='Share your Brand Kit'
           description={
             shareUrl ? (
-              <div className="mt-2">
-                <p className="mb-2">Anyone with this link can use it:</p>
-                <div className="flex items-center gap-2 rounded-md border border-gray-200 bg-gray-50 p-2">
-                  <input 
-                    type="text" 
-                    value={shareUrl} 
-                    readOnly 
-                    className="w-full bg-transparent text-sm outline-none" 
+              <div className='mt-2'>
+                <p className='mb-2'>Anyone with this link can use it:</p>
+                <div className='flex items-center gap-2 rounded-md border border-gray-200 bg-gray-50 p-2'>
+                  <input
+                    type='text'
+                    value={shareUrl}
+                    readOnly
+                    className='w-full bg-transparent text-sm outline-none'
                   />
                 </div>
               </div>
-            ) : 'Generate a shareable link to give others access to this brand kit.'
+            ) : (
+              'Generate a shareable link to give others access to this brand kit.'
+            )
           }
           actionLabel={
             isSharing ? (
-              <span className="flex items-center gap-2">
-                <Loader className="h-4 w-4 animate-spin" />
+              <span className='flex items-center gap-2'>
+                <Loader className='h-4 w-4 animate-spin' />
                 Generating...
               </span>
             ) : shareUrl ? (
-              <span className="flex items-center gap-2">
-                <Copy className="h-4 w-4" />
+              <span className='flex items-center gap-2'>
+                <Copy className='h-4 w-4' />
                 Copy Link
               </span>
             ) : (
-              <span className="flex items-center gap-2">
-                <Share2Icon className="h-4 w-4" />
+              <span className='flex items-center gap-2'>
+                <Share2Icon className='h-4 w-4' />
                 Generate Link
               </span>
             )
@@ -226,33 +235,7 @@ export default function Page({ params }: { params: { id: string } }) {
         />
       )}
 
-      <Tabs defaultValue='styles' className='w-full'>
-        <TabsList className='w-full justify-start overflow-x-auto rounded-none border-b bg-transparent'>
-          <TabsTrigger
-            value='styles'
-            className='relative bg-transparent after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-transparent data-[state=active]:text-ui-blue data-[state=active]:shadow-none data-[state=active]:after:bg-blue-300'
-          >
-            Styles
-          </TabsTrigger>
-          <TabsTrigger
-            value='fonts'
-            className='relative bg-transparent after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-transparent data-[state=active]:text-ui-blue data-[state=active]:shadow-none data-[state=active]:after:bg-blue-300'
-          >
-            Fonts
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value='styles' className='space-y-8'>
-          <LogotypesSection />
-          <ColorSelector initialColors={repository.styleAssets?.colors} />
-          <TextStyles />
-          <BrandVoice />
-          <TaglineContainer />
-          <SocialHandlesSection />
-        </TabsContent>
-        <TabsContent value='fonts' className='space-y-8'>
-          <CustomFontsContainer initialFonts={repository.fontAssets?.fonts} />
-        </TabsContent>
-      </Tabs>
+      <BrandkitTabs />
     </div>
   )
 }

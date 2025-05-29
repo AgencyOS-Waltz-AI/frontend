@@ -47,6 +47,7 @@ export function AddSocialMediaDialog({
 }: AddSocialMediaDialogProps) {
   const [platform, setPlatform] = useState<string>('')
   const [url, setUrl] = useState<string>('')
+  const [urlError, setUrlError] = useState<string>('')
   const [icon, setIcon] = useState<File | null>(null)
   const [customIcon, setCustomIcon] = useState<boolean>(false)
   const [iconUrl, setIconUrl] = useState<string>('')
@@ -56,8 +57,20 @@ export function AddSocialMediaDialog({
     setCustomIcon(true)
   }
 
+
+  const validateUrl = (value: string) => {
+    try {
+      new URL(value)
+      setUrlError('')
+      return true
+    } catch {
+      setUrlError('Please enter a valid URL')
+      return false
+    }
+  }
+
   const handleSubmit = () => {
-    if (!platform || !url) return
+    if (!platform || !url  || !validateUrl(url)) return
 
     const newSocialMedia: SocialMedia = {
       platform,
@@ -71,6 +84,7 @@ export function AddSocialMediaDialog({
   const resetForm = () => {
     setPlatform('')
     setUrl('')
+    setUrlError('')
     setCustomIcon(false)
     setIconUrl('')
   }
@@ -107,7 +121,8 @@ export function AddSocialMediaDialog({
               </SelectContent>
             </Select>
           </div>
-          <div className='space-y-2'>
+
+<div className='space-y-2'>
             <Label
               text='Enter your Account URL'
               className='text-sm font-semibold text-[#1D2126]'
@@ -116,15 +131,19 @@ export function AddSocialMediaDialog({
             <input
               placeholder='Put your Link here'
               className={cn(
-                'w-full rounded-xl border border-[#EAECF2] bg-transparent bg-white py-3 pl-2.5 pr-4 text-sm font-normal text-[#1D2126] outline-none focus:border-blue-500'
+                'w-full rounded-xl border',
+                urlError ? 'border-red-500' : 'border-[#EAECF2]',
+                'bg-white py-3 pl-2.5 pr-4 text-sm font-normal text-[#1D2126] outline-none focus:border-blue-500'
               )}
               value={url}
-              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+              onChange={(e: ChangeEvent<HTMLInputElement>) => {
                 setUrl(e.target.value)
-              }
-              type={'url'}
-              name={''}
+                validateUrl(e.target.value)
+              }}
+              type='url'
+              name='social-url'
             />
+            {urlError && <p className='text-sm text-red-500'>{urlError}</p>}
           </div>
 
           <div className='space-y-2'>
@@ -138,8 +157,8 @@ export function AddSocialMediaDialog({
           <div className='flex justify-end'>
             <Button
               onClick={handleSubmit}
-              disabled={!platform || !url}
-              className='float-right mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
+              disabled={!platform || !url || !!urlError}
+              className='mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
             >
               {loading ? <Loader2 className='h-4 w-4 animate-spin' /> : 'Add Social Media'}
             </Button>

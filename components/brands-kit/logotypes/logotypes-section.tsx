@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LogoUploader } from './logo-uploader'
 import { LogoItem } from './logo-item'
 import Button from '@/components/ui/Button'
@@ -13,12 +13,13 @@ import { updateBrandRepository } from '@/lib/brand-repo-services'
 import { useBrandKit } from '@/context/brands-kit/brandskit-context'
 
 export function LogotypesSection() {
-  const [logo, setLogo] = useState<string>()
-  const [logoToDelete, setLogoToDelete] = useState<string | null>(null)
-  const [logoToRename, setLogoToRename] = useState<string | null>(null)
+  const [logo, setLogo] = useState<Logo>()
+  const [logoToDelete, setLogoToDelete] = useState<Logo | null>(null)
+  const [logoToRename, setLogoToRename] = useState<Logo | null>(null)
   const [renameDialogOpen, setRenameDialogOpen] = useState(false)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [loading, setLoading] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const { repository, brandKitId } = useBrandKit()
 
@@ -29,16 +30,15 @@ export function LogotypesSection() {
   }, [repository])
 
   const handleLogoUpload = async (newLogo: File) => {
-    // setLogos([newLogo])
     setLoading(true)
-    
+
     try {
-      // upload logo by passing it as file in update repo api
-      
-
-      const response = await updateBrandRepository(brandKitId ?? '', {}, newLogo)
+      const response = await updateBrandRepository(
+        brandKitId ?? '',
+        {},
+        newLogo
+      )
       setLogo(response?.styleAssets?.logo)
-
     } catch (error) {
       console.error(error)
     } finally {
@@ -51,7 +51,12 @@ export function LogotypesSection() {
       setLoading(true)
       if (logoToDelete) {
         const response = await updateBrandRepository(brandKitId ?? '', {
-          logo: ""
+          logo: {
+            id: '',
+            url: '',
+            name: '',
+            size: null
+          }
         })
         setLogo(response?.styleAssets?.logo)
       }
@@ -64,14 +69,36 @@ export function LogotypesSection() {
     }
   }
 
-  const openRenameDialog = (logo: string) => {
+  const handleLogoRename = async (logo: Logo, newName: string) => {
+    try {
+      setLoading(true)
+
+      const response = await updateBrandRepository(brandKitId ?? '', {
+        logo: { ...logo, name: `${newName}.${logo.name.split('.')[1]}` }
+      })
+      setLogo(response?.styleAssets?.logo)
+      setRenameDialogOpen(false)
+    } catch (error) {
+      console.error(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const openRenameDialog = (logo: Logo) => {
     setLogoToRename(logo)
     setRenameDialogOpen(true)
   }
 
-  const openDeleteDialog = (logo: string) => {
+  const openDeleteDialog = (logo: Logo) => {
     setLogoToDelete(logo)
     setDeleteDialogOpen(true)
+  }
+
+  const handleAddNewClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click() // Trigger file input click
+    }
   }
 
   return (
@@ -80,9 +107,10 @@ export function LogotypesSection() {
         <h1 className='font-inter text-[18px] font-bold leading-[32px] text-[#1D2126]'>
           Logotypes
         </h1>
-        {!logo && (
+        {!logo?.id && (
           <Button
             variant='default'
+            onClick={handleAddNewClick}
             className='flex items-center gap-2 rounded-full border bg-white px-5 py-2 text-[13px] font-medium text-[#5C6167] shadow-none hover:bg-[#F5F8FF]'
           >
             <Plus className='h-5 w-5' />
@@ -92,8 +120,12 @@ export function LogotypesSection() {
       </div>
 
       <div className='p-4'>
-        {!logo ? (
-          <LogoUploader onLogoUpload={handleLogoUpload} loading={loading} />
+        {!logo?.id ? (
+          <LogoUploader
+            onLogoUpload={handleLogoUpload}
+            loading={loading}
+            fileInputRef={fileInputRef}
+          />
         ) : (
           <ListLogos
             logo={logo}
@@ -107,10 +139,7 @@ export function LogotypesSection() {
         open={renameDialogOpen}
         logo={logoToRename}
         onOpenChange={setRenameDialogOpen}
-        onRename={(id, newName) => {
-          setLogo(newName)
-          setRenameDialogOpen(false)
-        }}
+        onRename={handleLogoRename}
       />
 
       {deleteDialogOpen && logoToDelete && (
@@ -121,11 +150,8 @@ export function LogotypesSection() {
           description={
             <>
               You&apos;re about to delete
-              <span className='font-medium text-gray-800'>
-                {/* {logoToDelete.slice(0, 10)}... */}
-                {" "}your logo
-              </span>
-              . This is permanent and can not be undone.
+              <span className='font-medium text-gray-800'>your logo</span>. This
+              is permanent and can not be undone.
             </>
           }
           actionLabel='Delete'
