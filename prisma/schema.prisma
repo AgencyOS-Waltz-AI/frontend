@@ -549,6 +549,8 @@ model LandingPage {
   Landing                    Landing       @relation(fields: [landingId], references: [id], onDelete: Cascade)
   Page                       Page[]
   TagAndLeads                TagAndLeads[]
+  isVariant                  Boolean?      @default(false)
+  
 
   @@index([landingId])
 }
