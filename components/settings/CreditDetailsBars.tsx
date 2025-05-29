@@ -86,7 +86,7 @@ export default function CreditDetailsBars() {
   return (
     <div className='w-full rounded-[8px] border border-[#D3D6DA] bg-white p-6 shadow-sm'>
       {/* Header */}
-      <div className='flex md:flex-col lg:flex-row'>
+      <div className='flex flex-col lg:flex-row'>
         <div className='mb-4 flex flex-col md:flex-row md:items-start xl:items-center'>
           <div className='mr-4 h-[50px] w-[50px] rounded-full bg-[#EAF0FF] p-4 lg:h-[56px] lg:w-[56px]'>
             <Image
@@ -112,7 +112,7 @@ export default function CreditDetailsBars() {
             </div>
           </div>
         </div>
-        <div className='flex flex-row md:space-x-2 lg:ml-auto lg:flex-col lg:space-x-4 xl:flex-row'>
+        <div className='flex flex-col gap-2 md:space-x-2 lg:ml-auto lg:flex-col lg:space-x-4 xl:flex-row'>
           <Dialog>
             <DialogTrigger
               className='rounded-[28px] border-[1px] border-[#D3D6DA]'
@@ -122,7 +122,7 @@ export default function CreditDetailsBars() {
                 What Can Credits Buy?
               </button>
             </DialogTrigger>
-            <DialogContent className='rounded-[16px] bg-[#FFFFFF] sm:max-w-[560px] xl:top-[calc(50%-385px)] xl:translate-y-0'>
+            <DialogContent className='rounded-[16px] bg-[#FFFFFF] sm:max-w-[560px] max-h-[80vh] overflow-y-auto md:top-[46%] md:translate-y-[-70%] mt-16'>
               <CreditDetailsPopup />
             </DialogContent>
           </Dialog>

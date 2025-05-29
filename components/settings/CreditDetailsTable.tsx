@@ -33,44 +33,43 @@ const CreditDetailsTable = () => {
   }
 
   const columns: ColumnDef<LogEntry>[] = [
-    {
-      accessorKey: 'teamMember',
-      header: 'TEAM MEMBER',
-      enableSorting: false,
-      enableColumnFilter: false,
+   {
+  accessorKey: 'teamMember',
+  header: 'TEAM MEMBER',
+  enableSorting: false,
+  enableColumnFilter: false,
+  cell: ({ row }) => {
+    const name = row.getValue('teamMember') as string
+    const isOwner = row.original.isOwner
+    const initials = name
+      .split(' ')
+      .map(n => n[0])
+      .join('')
 
-      cell: ({ row }) => {
-        const name = row.getValue('teamMember') as string
-        const isOwner = row.original.isOwner
-        const initials = name
-          .split(' ')
-          .map(n => n[0])
-          .join('')
-
-        return (
-          <div className='flex items-center justify-between'>
-            <div className='flex items-center gap-3'>
-              <Avatar className='h-8 w-8 rounded-full'>
-                <AvatarImage
-                  src={`/avatars/${name.toLowerCase().replace(/\s+/g, '-')}.png`}
-                />
-                <AvatarFallback className='bg-[#FFF0EB] text-[#FE6434]'>
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-              <span className=''>{name}</span>
-            </div>
-            <div className='flex items-center gap-1'>
-              {isOwner && (
-                <span className='rounded-[6px] bg-[#DBDEE1] px-2 py-0.5 text-[14px] font-normal text-[#42474D]'>
-                  Owner
-                </span>
-              )}
-            </div>
+    return (
+      <div className='flex items-start xl:items-center gap-3'>
+        <Avatar className='xl:h-8 xl:w-8 w-5 h-5 rounded-full flex-shrink-0'>
+          <AvatarImage
+            src={`/avatars/${name.toLowerCase().replace(/\s+/g, '-')}.png`}
+          />
+          <AvatarFallback className='bg-[#FFF0EB] text-[#FE6434]'>
+            {initials}
+          </AvatarFallback>
+        </Avatar>
+        <div className='min-w-0 flex-1'> {/* This is the key container */}
+          <div className='flex flex-col xl:flex-row xl:items-center xl:justify-between gap-1'>
+            <span className='truncate block'>{name}</span>
+            {isOwner && (
+              <span className='rounded-[6px] bg-[#DBDEE1] px-2 py-0.5 xl:text-[14px] lg:text-[12px] text-[10px] font-normal text-[#42474D] whitespace-nowrap text-center'>
+                Owner
+              </span>
+            )}
           </div>
-        )
-      }
-    },
+        </div>
+      </div>
+    )
+  }
+},
     {
       accessorKey: 'operation',
       header: 'OPERATION'
@@ -134,7 +133,7 @@ const CreditDetailsTable = () => {
   return (
     <div className='mt-[24px] w-full'>
       <h2 className='text-[16px] font-semibold text-[#000000]'>Logs</h2>
-      <div className='mt-[12px] flex w-full gap-5'>
+      <div className='mt-[12px] flex flex-wrap w-full gap-5'>
         <div className='relative'>
           <input
             type='text'

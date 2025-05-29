@@ -38,7 +38,7 @@ const SettingsTabsWrapper: React.FC<SettingsTabsWrapperProps> = ({
             Control your profile setup and integrations
           </h3>
         </div>
-        <Button className='h-[50px] bg-[#FE6434] hover:bg-[#FE6434] rounded-3xl px-6 py-3'>
+        <Button className='h-[50px] bg-ui-orange hover:bg-ui-orange rounded-3xl px-6 py-3'>
           <p className='text-white text-[16px] font-[600]'>Upgrade Plan</p>
         </Button>
       </div>

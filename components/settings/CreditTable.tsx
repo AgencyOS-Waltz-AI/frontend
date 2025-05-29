@@ -57,12 +57,12 @@ export function CreditTable<TData, TValue>({
 
   return (
     <>
-      <div className='mt-[16px] rounded-[16px] border-[1px] border-[#D3D6DA]'>
+      <div className='mt-[16px] rounded-[16px] border-[1px] border-[#D3D6DA] overflow-hidden'>
         {/* Table */}
         <Table className=''>
           <TableHeader>
             {table.getHeaderGroups().map(headerGroup => (
-              <TableRow key={headerGroup.id}>
+              <TableRow key={headerGroup.id}> 
                 {headerGroup.headers.map((header, index) => {
                   return (
                     <TableHead
@@ -70,13 +70,13 @@ export function CreditTable<TData, TValue>({
                       className={`border-tl-[2px] h-[36px] bg-[#F9FAFA] text-[12px] font-medium text-[#9BA2AB] ${index == 0 ? 'rounded-tl-[16px]' : ''} ${index == headerGroup?.headers?.length - 1 ? 'rounded-tr-[16px]' : ''}`}
                     >
                       <div className='flex items-center justify-between'>
-                        <div>
+                        <div className='truncate'>
                           {flexRender(
                             header.column.columnDef.header,
                             header.getContext()
                           )}
                         </div>
-                        <div className='flex items-center gap-5'>
+                        <div className='flex items-center lg:gap-5 gap-2' >
                           {/* Filter Icon - Separate click handler */}
                           <span
                             className='flex cursor-pointer items-center'
@@ -95,7 +95,7 @@ export function CreditTable<TData, TValue>({
                                 alt='filter'
                                 width={20}
                                 height={20}
-                                className='h-5 w-5'
+                                className='lg:h-5 lg:w-5 w-7 h-7'
                               />
                             )}
                           </span>
@@ -113,7 +113,7 @@ export function CreditTable<TData, TValue>({
                                     alt='sorted asc'
                                     width={20}
                                     height={20}
-                                    className='h-5 w-5'
+                                    className='lg:h-5 lg:w-5 w-7 h-7'
                                   />
                                 ),
                                 desc: (
@@ -122,7 +122,7 @@ export function CreditTable<TData, TValue>({
                                     alt='sorted desc'
                                     width={20}
                                     height={20}
-                                    className='h-5 w-5 rotate-180'
+                                    className='lg:h-5 lg:w-5 w-7 h-7 rotate-180'
                                   />
                                 )
                               }[header.column.getIsSorted() as string] ?? (
@@ -131,7 +131,7 @@ export function CreditTable<TData, TValue>({
                                   alt='sort'
                                   width={20}
                                   height={20}
-                                  className='h-5 w-5 opacity-50'
+                                  className='lg:h-5 lg:w-5 w-7 h-7 opacity-50'
                                 />
                               ))}
                           </span>
@@ -143,7 +143,7 @@ export function CreditTable<TData, TValue>({
               </TableRow>
             ))}
           </TableHeader>
-          <TableBody className='text-[14px] font-normal text-[#1D2126]'>
+          <TableBody className='lg:text-[14px] text-[12px] font-normal text-[#1D2126] '>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map(row => (
                 <TableRow
@@ -152,7 +152,7 @@ export function CreditTable<TData, TValue>({
                   className='rounded-b-[16px]'
                 >
                   {row.getVisibleCells().map(cell => (
-                    <TableCell key={cell.id}>
+                    <TableCell key={cell.id} className='truncate'>
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()
