@@ -1,109 +1,65 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
-import { Edit, Copy, Trash2 } from 'lucide-react'
+import { useDeleteJourney, useDuplicateJourney } from '@/hooks/useJourneys'
+import ActionButtons from './ActionButtons'
+import MenuDropdown from './MenuDropdown'
+import DeleteModal from './DeleteModal'
+import JourneyModal from './journey-modal/JourneyModal'
 import { JourneyModalType } from './types'
-import JourneyModal from './JourneyModal'
 
-const JourneyActions = () => {
+interface JourneyActionsProps {
+  journeyId: string
+  journeyName: string
+  status: string
+}
+
+const JourneyActions = ({ journeyId, journeyName, status }: JourneyActionsProps) => {
   const [modalType, setModalType] = useState<JourneyModalType>(null)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const { mutate: deleteJourney, isLoading: isDeleting } = useDeleteJourney()
+  const { mutate: duplicateJourney, isLoading: isDuplicating } = useDuplicateJourney()
+
+  const handleDelete = () => {
+    deleteJourney(journeyId, {
+      onSuccess: () => setShowDeleteModal(false),
+      onError: error => console.error('Failed to delete journey:', error)
+    })
+  }
+
+  const handleDuplicate = () => {
+    duplicateJourney(journeyId, {
+      onError: error => console.error('Failed to duplicate journey:', error)
+    })
+  }
 
   return (
     <>
       <div className='flex items-center gap-3'>
-        {/* Play button */}
-        <div
-          className='h-5 w-5 cursor-pointer'
-          onClick={() => setModalType('activate')}
-        >
-          <Image
-            src='/images/play.svg'
-            alt='Activate Journey'
-            width={20}
-            height={20}
-          />
-        </div>
-
-        {/* Pause button */}
-        <div
-          className='h-5 w-5 cursor-pointer'
-          onClick={() => setModalType('pause')}
-        >
-          <Image
-            src='/images/pause.svg'
-            alt='Pause Journey'
-            width={16}
-            height={16}
-          />
-        </div>
-
-        {/* Deactivate button */}
-        <div
-          className='h-5 w-5 cursor-pointer'
-          onClick={() => setModalType('deactivate')}
-        >
-          <Image
-            src='/images/stop.svg'
-            alt='Deactivate Journey'
-            width={20}
-            height={20}
-          />
-        </div>
-
-        {/* Disabled Play button */}
-        <div className='h-5 w-5 cursor-not-allowed opacity-50'>
-          <Image
-            src='/images/playLight.svg'
-            alt='Activation Disabled'
-            width={20}
-            height={20}
-          />
-        </div>
-
-        {/* Menu dropdown */}
-        <DropdownMenu>
-          <DropdownMenuTrigger>
-            <div className='h-5 w-5 cursor-pointer'>
-              <Image
-                src='/images/menuIcons.svg'
-                alt='Menu'
-                width={20}
-                height={20}
-              />
-            </div>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align='end' className='w-52'>
-            {/* Edit */}
-            <DropdownMenuItem
-              className='cursor-pointer'
-              onClick={() => setModalType('editName')}
-            >
-              <Edit className='mr-2 h-4 w-4' />
-              <span>Edit name</span>
-            </DropdownMenuItem>
-
-            <DropdownMenuItem className='cursor-pointer'>
-              <Copy className='mr-2 h-4 w-4' />
-              <span>Duplicate</span>
-            </DropdownMenuItem>
-
-            <DropdownMenuItem className='cursor-pointer'>
-              <Trash2 className='mr-2 h-4 w-4' />
-              <span>delete journey</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <ActionButtons status={status} setModalType={setModalType} />
+        <MenuDropdown
+          onEdit={() => setModalType('editName')}
+          onDuplicate={handleDuplicate}
+          onDelete={() => setShowDeleteModal(true)}
+          isDuplicating={isDuplicating}
+        />
       </div>
 
-      {/* Modal rendering */}
-      <JourneyModal type={modalType} onClose={() => setModalType(null)} />
+      {showDeleteModal && (
+        <DeleteModal
+          journeyName={journeyName}
+          onClose={() => setShowDeleteModal(false)}
+          onDelete={handleDelete}
+          isDeleting={isDeleting}
+        />
+      )}
+
+      <JourneyModal
+        type={modalType}
+        onClose={() => setModalType(null)}
+        journeyId={journeyId}
+        currentName={journeyName}
+      />
     </>
   )
 }

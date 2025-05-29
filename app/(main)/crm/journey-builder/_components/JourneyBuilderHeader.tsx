@@ -2,13 +2,11 @@
 
 import React, { useState } from 'react'
 import Image from 'next/image'
-// import Link from 'next/link'
 import Button from '@/components/ui/Button'
-import JourneyModal from '../../journey/_components/JourneyModal'
+import JourneyModal from '../../journey/_components/journey-modal/JourneyModal'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import HelpSidebar from './helpSideBar/HelpSidebar'
 
-// Define modal types to keep track of which modal to show
 type ModalType = 'none' | 'editName' | 'activate'
 
 const JourneyBuilderHeader = () => {
@@ -129,7 +127,11 @@ const JourneyBuilderHeader = () => {
 
             {/* Right section with action buttons */}
             <div className='flex h-full items-center gap-3'>
-              <Button variant='secondary' className='rounded-[40px] px-4 py-2' onClick={handleHelpClick}>
+              <Button
+                variant='secondary'
+                className='rounded-[40px] px-4 py-2'
+                onClick={handleHelpClick}
+              >
                 Help
               </Button>
               <Button
@@ -149,10 +151,12 @@ const JourneyBuilderHeader = () => {
         <JourneyModal
           type={modalType === 'editName' ? 'editName' : 'activate'}
           onClose={handleCloseModal}
-          source='journeyBuilder' // Add this prop to indicate the source
+          source='journeyBuilder'
         />
       )}
-      {isHelpOpen && <HelpSidebar open={isHelpOpen} onOpenChange={handleHelpClick} />}
+      {isHelpOpen && (
+        <HelpSidebar open={isHelpOpen} onOpenChange={handleHelpClick} />
+      )}
     </>
   )
 }

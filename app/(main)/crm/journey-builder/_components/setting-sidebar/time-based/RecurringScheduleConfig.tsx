@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import {
   Select,
   SelectContent,
@@ -8,11 +8,15 @@ import {
 } from '@/components/ui/select'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import { Info, X } from 'lucide-react'
+import { FilterGroup } from '../modals/contact-filters/types'
+import { ContactFiltersModal } from '../modals/contact-filters/ContactFiltersModal'
+import { useNodeFilters } from '@/hooks/journey/use-node-filters/useNodeFilters'
 
 interface RecurringScheduleSettings {
   type: 'recurring_schedule'
   frequency: 'daily' | 'weekly' | 'monthly'
   timing: string
+  filterGroups?: FilterGroup[]
 }
 
 interface RecurringScheduleConfigProps {
@@ -21,11 +25,9 @@ interface RecurringScheduleConfigProps {
   onClose: () => void
 }
 
-export const RecurringScheduleConfig: React.FC<RecurringScheduleConfigProps> = ({
-  nodeId,
-  initialSettings,
-  onClose
-}) => {
+export const RecurringScheduleConfig: React.FC<
+  RecurringScheduleConfigProps
+> = ({ nodeId, initialSettings, onClose }) => {
   const { updateNodeSettings } = useJourney()
   const [settings, setSettings] = React.useState<RecurringScheduleSettings>(
     initialSettings || {
@@ -35,7 +37,23 @@ export const RecurringScheduleConfig: React.FC<RecurringScheduleConfigProps> = (
     }
   )
 
-  const handleSettingsChange = (newSettings: Partial<RecurringScheduleSettings>) => {
+  const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false)
+  const { updateFiltersForNode } = useNodeFilters(nodeId, settings.filterGroups)
+
+  const handleFiltersApply = (filters: FilterGroup[]) => {
+    updateFiltersForNode(nodeId, filters)
+    const newSettings = { ...settings, filterGroups: filters }
+    setSettings(newSettings)
+    updateNodeSettings(nodeId, {
+      triggerType: 'specific_date',
+      configuration: newSettings
+    })
+    setIsFiltersModalOpen(false)
+  }
+
+  const handleSettingsChange = (
+    newSettings: Partial<RecurringScheduleSettings>
+  ) => {
     const updatedSettings = {
       ...settings,
       ...newSettings
@@ -55,19 +73,19 @@ export const RecurringScheduleConfig: React.FC<RecurringScheduleConfigProps> = (
           <div className='flex items-center gap-3'>
             <div className='flex h-12 w-12 items-center justify-center rounded-full bg-pink-100'>
               <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
+                width='24'
+                height='24'
+                viewBox='0 0 24 24'
+                fill='none'
+                xmlns='http://www.w3.org/2000/svg'
               >
                 <path
-                  d="M8 2V5M16 2V5M3.5 9.09H20.5M21 8.5V17C21 20 19.5 22 16 22H8C4.5 22 3 20 3 17V8.5C3 5.5 4.5 3.5 8 3.5H16C19.5 3.5 21 5.5 21 8.5Z"
-                  stroke="#9E1D4C"
-                  strokeWidth="1.5"
-                  strokeMiterlimit="10"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  d='M8 2V5M16 2V5M3.5 9.09H20.5M21 8.5V17C21 20 19.5 22 16 22H8C4.5 22 3 20 3 17V8.5C3 5.5 4.5 3.5 8 3.5H16C19.5 3.5 21 5.5 21 8.5Z'
+                  stroke='#9E1D4C'
+                  strokeWidth='1.5'
+                  strokeMiterlimit='10'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
                 />
               </svg>
             </div>
@@ -91,7 +109,8 @@ export const RecurringScheduleConfig: React.FC<RecurringScheduleConfigProps> = (
       <div className='flex-1 overflow-y-auto p-6'>
         <div className='space-y-6'>
           <p className='text-base text-gray-600'>
-            Triggers the journey to run repeatedly at specified regular intervals, such as daily, weekly, or monthly.
+            Triggers the journey to run repeatedly at specified regular
+            intervals, such as daily, weekly, or monthly.
           </p>
 
           <div className='space-y-4'>
@@ -99,9 +118,9 @@ export const RecurringScheduleConfig: React.FC<RecurringScheduleConfigProps> = (
               <label className='mb-2 block text-base font-medium text-gray-700'>
                 Frequency
               </label>
-              <Select 
-                value={settings.frequency} 
-                onValueChange={(value: 'daily' | 'weekly' | 'monthly') => 
+              <Select
+                value={settings.frequency}
+                onValueChange={(value: 'daily' | 'weekly' | 'monthly') =>
                   handleSettingsChange({ frequency: value })
                 }
               >
@@ -120,9 +139,9 @@ export const RecurringScheduleConfig: React.FC<RecurringScheduleConfigProps> = (
               <label className='mb-2 block text-base font-medium text-gray-700'>
                 Timing
               </label>
-              <Select 
-                value={settings.timing} 
-                onValueChange={(value) => handleSettingsChange({ timing: value })}
+              <Select
+                value={settings.timing}
+                onValueChange={value => handleSettingsChange({ timing: value })}
               >
                 <SelectTrigger>
                   <SelectValue placeholder='Select' />
@@ -139,19 +158,34 @@ export const RecurringScheduleConfig: React.FC<RecurringScheduleConfigProps> = (
             <div className='rounded-lg border border-gray-200 p-4'>
               <div className='flex items-center justify-between'>
                 <div className='flex items-center gap-2'>
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                    <path d="M2.5 6.66667H17.5M6.66667 10H13.3333M9.16667 13.3333H10.8333" 
-                      stroke="currentColor" strokeWidth="1.67" strokeLinecap="round"/>
+                  <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
+                    <path
+                      d='M2.5 6.66667H17.5M6.66667 10H13.3333M9.16667 13.3333H10.8333'
+                      stroke='currentColor'
+                      strokeWidth='1.67'
+                      strokeLinecap='round'
+                    />
                   </svg>
-                  <span className='font-medium text-gray-900'>Contact filters</span>
+                  <span className='font-medium text-gray-900'>
+                    Contact filters
+                  </span>
                 </div>
-                <button className='rounded-md bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700'>
-                  Add
+                <button
+                  onClick={() => setIsFiltersModalOpen(true)}
+                  className='rounded-md bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700'
+                >
+                  {(settings.filterGroups || []).length > 0 ? 'Edit' : 'Add'}
                 </button>
               </div>
               <p className='mt-1 text-sm text-gray-600'>
                 Define the contacts to include in your automation using filters.
               </p>
+
+              {(settings.filterGroups || []).length > 0 && (
+                <div className='mt-2 text-sm text-gray-600'>
+                  {(settings.filterGroups || []).length} filter group(s) applied
+                </div>
+              )}
             </div>
 
             {/* Info Box */}
@@ -162,7 +196,9 @@ export const RecurringScheduleConfig: React.FC<RecurringScheduleConfigProps> = (
                 </div>
                 <div className='ml-3'>
                   <p className='text-sm text-blue-700'>
-                    Set up filters for recurring schedule. Contacts matching these filters will take the Yes branch. Everyone else will take the No branch.
+                    Set up filters for recurring schedule. Contacts matching
+                    these filters will take the Yes branch. Everyone else will
+                    take the No branch.
                   </p>
                 </div>
               </div>
@@ -188,6 +224,13 @@ export const RecurringScheduleConfig: React.FC<RecurringScheduleConfigProps> = (
           </button>
         </div>
       </div>
+
+      <ContactFiltersModal
+        isOpen={isFiltersModalOpen}
+        onClose={() => setIsFiltersModalOpen(false)}
+        onApply={handleFiltersApply}
+        initialFilters={settings.filterGroups}
+      />
     </div>
   )
 }

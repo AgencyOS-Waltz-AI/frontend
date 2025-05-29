@@ -1,38 +1,31 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { ButtonSchadcnui } from '@/components/ui/ButtonSchadcnui'
+import { useCreateJourney } from '@/hooks/useJourneys'
+import LeftSection from './LeftSection'
 
 const AddJourneyForm = () => {
   const [journeyName, setJourneyName] = useState('')
   const router = useRouter()
+  const { mutate: createJourney, isLoading } = useCreateJourney()
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    router.push('/crm/journey-builder')
+    createJourney(journeyName.trim(), {
+      onSuccess: () => {
+        router.push('/crm/journey-builder')
+      },
+      onError: error => {
+        console.error('Failed to create journey:', error)
+      }
+    })
   }
 
   return (
     <div className='flex h-full w-full flex-col md:flex-row'>
-      {/* Left side with explanation and journey flow diagram */}
-      <div className='flex w-full flex-col justify-center bg-[#D9E2EF] p-6 md:w-1/2 md:p-8'>
-        <h1 className='mb-4 text-xl font-bold md:text-2xl'>Build journey</h1>
-        <p className='mb-6 text-gray-600 md:mb-8'>
-          Customer journeys are personalized automated workflows that launch as
-          soon as your contacts meet the criteria you&apos;ve defined.
-        </p>
-        <div className='mt-4 md:mt-8'>
-          <Image
-            src='/images/journeyMain.png'
-            alt='Journey Flow Diagram'
-            width={500}
-            height={400}
-            className='w-full'
-          />
-        </div>
-      </div>
+      <LeftSection />
 
       {/* Right side with form */}
       <div className='flex w-full flex-col justify-center p-6 md:w-1/2 md:p-8'>
@@ -73,10 +66,10 @@ const AddJourneyForm = () => {
             <div className='mt-8'>
               <ButtonSchadcnui
                 type='submit'
-                disabled={!journeyName.trim()}
+                disabled={!journeyName.trim() || isLoading}
                 className='rounded-[48px] bg-[#2E6CFF] px-6 py-2 text-white hover:bg-blue-700'
               >
-                Build Journey
+                {isLoading ? 'Creating...' : 'Build Journey'}
               </ButtonSchadcnui>
             </div>
           </form>

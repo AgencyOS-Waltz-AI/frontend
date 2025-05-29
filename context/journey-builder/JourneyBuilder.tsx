@@ -52,10 +52,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     label: string
   } | null>(null)
 
-  console.log('Context selectedNode: ', selectedNode)
-
   const handleSetSelectedNode = (node: Node | null) => {
-    console.log('Setting node: ', node)
     setSelectedNode(node)
   }
 

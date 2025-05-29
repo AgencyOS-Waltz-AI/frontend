@@ -9,8 +9,8 @@ export interface JourneyStats {
 export interface Journey {
   id: string
   title: string
-  startDate: string
-  status: JourneyStatus
+  startDate: string | null
+  status: string
   stats: JourneyStats
 }
 

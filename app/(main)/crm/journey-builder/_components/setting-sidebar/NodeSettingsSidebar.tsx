@@ -1,33 +1,31 @@
 import React from 'react'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import { ContactAddedToListConfig } from './contact/ContactAddedToListConfig'
-import { FormSubmissionConfig } from './contact/FormSubmissionConfig'
-import { TagAddedRemovedConfig } from './contact/TagAddedAndRemovedConfig'
-import { EmailOpenedConfig } from './email-activity/EmailOpenedConfig'
-import { EmailNotOpenedConfig } from './email-activity/EmailNotOpenedConfig'
-import { EmailLinkClickedConfig } from './email-activity/EmailLinkClickedConfig'
-import { EmailRepliedConfig } from './email-activity/EmailRepliedConfig'
-import { EmailNotDeliveredConfig } from './email-activity/EmailNotDeliveredConfig'
-import { EmailUnsubscribedConfig } from './email-activity/EmailUnsubscribedConfig'
+import { FormSubmissionConfig } from './contact/form-submission/FormSubmissionConfig'
+import { TagAddedRemovedConfig } from './contact/tag-added-removed/TagAddedAndRemovedConfig'
+import { EmailOpenedConfig } from './email-activity/email-opened-config/EmailOpenedConfig'
+import { EmailNotOpenedConfig } from './email-activity/email-not-opened-config/EmailNotOpenedConfig'
+import { EmailLinkClickedConfig } from './email-activity/email-link-clicked-config/EmailLinkClickedConfig'
+import { EmailRepliedConfig } from './email-activity/email-replied-config/EmailRepliedConfig'
+import { EmailNotDeliveredConfig } from './email-activity/email-not-delivered-config/EmailNotDeliveredConfig'
+import { EmailUnsubscribedConfig } from './email-activity/email-unsubscribed-config/EmailUnsubscribedConfig'
 import { SpecificDateConfig } from './time-based/SpecificDateConfig'
 import { DelayedAfterActionConfig } from './time-based/DelayedAfterActionConfig'
 import { RecurringScheduleConfig } from './time-based/RecurringScheduleConfig'
 import { SendEmailConfig } from './actions/SendEmailConfig'
 import { TagUntagConfig } from './actions/TagUntagConfig'
 import { UnsubscribeConfig } from './actions/UnsubscribeConfig'
-import { IfElseConfig } from './rules/IfElseConfig'
+import { IfElseConfig } from './rules/if-else-config/IfElseConfig'
 import { ABSplitConfig } from './rules/ABSplitConfig'
 import { WaitForTriggerConfig } from './rules/WaitForTriggerConfig'
 import { TimeDelayConfig } from './rules/TimeDelayConfig'
 
 export const NodeSettingsSidebar: React.FC = () => {
   const { selectedNode, setSelectedNode } = useJourney()
-  console.log('selected Node: ', selectedNode)
 
   if (!selectedNode) return null
 
   const renderNodeSettings = () => {
-    // Use label to determine which config to show
     switch (selectedNode?.data?.label) {
       case 'Contact added to list':
         return (
@@ -182,12 +180,13 @@ export const NodeSettingsSidebar: React.FC = () => {
           />
         )
       default:
+        setSelectedNode(null)
         return null
     }
   }
 
   return (
-    <div className='w-96 border-l border-gray-200 bg-white'>
+    <div className='flex-[30%] border-l border-gray-200 bg-white'>
       <div className='h-full overflow-y-auto'>{renderNodeSettings()}</div>
     </div>
   )

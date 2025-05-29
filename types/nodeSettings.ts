@@ -96,7 +96,7 @@ export interface UnsubscribeSettings {
 export interface Condition {
   field: string
   operator: string
-  value: string
+  value: string[]
 }
 
 export interface IfElseSettings {
