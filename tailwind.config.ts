@@ -53,10 +53,12 @@ const config: Config = {
           plainBlue: '#2E6CFF',
           cinnabar: '#EA4335',
           solitude: '#EAF0FF',
-          orange:'#FE6434'
+          // orange:'#FE6434'
+          orange:'#FF6600'
         },
         heading:{
-           black:'#1D2126'
+           black:'#1D2126',
+           lightblack:'#5C6167'
         },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
