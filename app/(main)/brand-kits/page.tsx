@@ -28,7 +28,7 @@ const BrandsKitPage = () => {
 
 
   return (
-    <div className='w-full px-[30px] py-8'>
+    <div className='w-full px-[30px] py-8 space-y-4'>
       <div className='flex items-center justify-between border-b border-gray-200 pb-5'>
         <div>
           <Title
