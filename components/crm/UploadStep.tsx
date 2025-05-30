@@ -4,16 +4,17 @@ import type React from "react"
 import { useRef, useState, type ChangeEvent } from "react"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import Label  from "@/components/ui/Label"
-import { FileIcon, HelpCircle, X, AlertCircle, Upload } from "lucide-react"
+import { FileIcon, X, AlertCircle } from "lucide-react"
 import Link from "next/link"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useImport } from "@/context/crm-context/importContactsContext"
+import Image from "next/image"
 
 export function UploadStep() {
-  const { file, importOption, error, setFile, setImportOption, setError, validateFile } = useImport()
+  const { file, importOption, error,setColumnMappings,setCustomFields, setCurrentStep, setFile, setImportOption, setError, validateFile } = useImport()
 
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [isDragOver, setIsDragOver] = useState(false)
+  const [isDragOver, setIsDragOver] = useState<boolean>(false)
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -72,6 +73,9 @@ export function UploadStep() {
     e.stopPropagation()
     setFile(null)
     setError(null)
+    setColumnMappings([])
+    setCustomFields([])
+    setCurrentStep("upload")
     if (fileInputRef.current) {
       fileInputRef.current.value = ""
     }
@@ -86,8 +90,9 @@ export function UploadStep() {
         </Alert>
       )}
 
-      <div className="bg-blue-50 p-4 rounded-lg flex items-start gap-3">
-        <HelpCircle className="text-blue-500 mt-0.5" size={18} />
+      <div className="bg-blue-50 p-4 rounded-lg flex items-center gap-2">
+        {/* <HelpCircle className="text-blue-500 mt-0.5" size={18} /> */}
+        <Image src="/images/help-icon.svg" alt="help" width={20} height={20} className="mt-1" />
         <div>
           <span className="text-sm text-gray-700">Need help?</span>{" "}
           <Link href="#" className="text-sm text-blue-500 hover:underline">
@@ -105,17 +110,17 @@ export function UploadStep() {
         >
           <div className="flex items-center space-x-2">
             <RadioGroupItem value="new" id="new" className="text-blue-600" />
-            <Label text="Add new contacts"/>
+            <Label text="Add new contacts" className="mb-0 text-dark"/>
           </div>
           <div className="flex items-center space-x-2">
             <RadioGroupItem value="existing" id="existing" />
-            <Label text="Make adjustments to existing contacts"/>
+            <Label className="mb-0 text-dark" text="Make adjustments to existing contacts"/>
           </div>
         </RadioGroup>
       </div>
 
       <div
-        className={`border-2 border-dashed rounded-lg p-8 cursor-pointer flex flex-col items-center justify-center min-h-[200px] transition-colors ${
+        className={`border-2 border-dashed border-red-100 rounded-lg h-[280px] cursor-pointer flex flex-col items-center justify-center min-h-[200px] transition-colors ${
           isDragOver
             ? "border-blue-400 bg-blue-50"
             : file
@@ -131,12 +136,13 @@ export function UploadStep() {
         {!file ? (
           <>
             <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
-              <Upload className="h-8 w-8 text-blue-500" />
+              {/* <Upload className="h-8 w-8 text-blue-500" /> */}
+              <Image src="/images/upload-icon.png" alt="upload" width={100} height={100} />
             </div>
             <p className="text-gray-700 mb-1 font-medium">
               {isDragOver ? "Drop your file here" : "Drop a file or click to browse"}
             </p>
-            <p className="text-gray-500 text-sm">Max file size: 200 MB (CSV only)</p>
+            <p className="text-gray-500 text-sm">Max file size: 5MB (CSV only)</p>
           </>
         ) : (
           <div className="flex items-center justify-center w-full">

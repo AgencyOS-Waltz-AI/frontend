@@ -1,6 +1,8 @@
 "use client"
 
 import { createContext, useContext, useState, type ReactNode } from "react"
+import { CustomField } from "@/context/crm-context/types"
+
 
 type Step = "upload" | "map" | "preview"
 
@@ -11,6 +13,8 @@ interface ImportContextType {
   importOption: "new" | "existing"
   error: string | null
   columnMappings: any[]
+  customFields: CustomField[]
+  isLoading: boolean
 
   // Actions
   setCurrentStep: (step: Step) => void
@@ -18,13 +22,18 @@ interface ImportContextType {
   setImportOption: (option: "new" | "existing") => void
   setError: (error: string | null) => void
   setColumnMappings: (mappings: any[]) => void
+  setCustomFields: (fields: CustomField[]) => void 
+  setIsLoading: (loading: boolean) => void
 
   // Helper functions
   validateFile: (file: File) => boolean
   handleStepClick: (step: Step) => void
   handleNext: () => void
+  handleBack: () => void
   handleRemoveFile: () => void
 }
+
+
 
 const ImportContext = createContext<ImportContextType | undefined>(undefined)
 
@@ -34,18 +43,35 @@ export function ImportProvider({ children }: { children: ReactNode }) {
   const [importOption, setImportOption] = useState<"new" | "existing">("new")
   const [error, setError] = useState<string | null>(null)
   const [columnMappings, setColumnMappings] = useState<any[]>([])
+  const [customFields, setCustomFields] = useState<CustomField[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+
 
   const validateFile = (file: File): boolean => {
-    const fileExtension = file.name.split(".").pop()?.toLowerCase()
-
+    const fileExtension = file.name.split(".").pop()?.toLowerCase();
+    const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+  
+    // Check file extension
     if (fileExtension !== "csv") {
-      setError("Only CSV files are allowed. Please upload a file with .csv extension.")
-      return false
+      setError("Only CSV files are allowed. Please upload a file with .csv extension.");
+      return false;
     }
+  
+    // Check file size
+    if (file.size > maxSize) {
+      const fileSizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+      setError(`File size exceeds 5MB limit. Your file is ${fileSizeInMB}MB`);
+      return false;
+    }
+  
+    setError(null);
+    return true;
+  };
 
-    setError(null)
-    return true
-  }
+
+
+
+
 
   const handleStepClick = (step: Step) => {
     if (
@@ -57,11 +83,20 @@ export function ImportProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  
+
   const handleNext = () => {
     if (currentStep === "upload" && file) {
       setCurrentStep("map")
     } else if (currentStep === "map") {
       setCurrentStep("preview")
+    }
+  }
+  const handleBack = () => {
+    if (currentStep === "preview") {
+      setCurrentStep("map")
+    } else if (currentStep === "map") {
+      setCurrentStep("upload")
     }
   }
 
@@ -70,6 +105,7 @@ export function ImportProvider({ children }: { children: ReactNode }) {
     setError(null)
   }
 
+
   const value: ImportContextType = {
     // State
     currentStep,
@@ -77,6 +113,8 @@ export function ImportProvider({ children }: { children: ReactNode }) {
     importOption,
     error,
     columnMappings,
+    customFields,
+    isLoading,
 
     // Actions
     setCurrentStep,
@@ -84,11 +122,14 @@ export function ImportProvider({ children }: { children: ReactNode }) {
     setImportOption,
     setError,
     setColumnMappings,
+    setCustomFields,
+    setIsLoading,
 
     // Helper functions
     validateFile,
     handleStepClick,
     handleNext,
+    handleBack,
     handleRemoveFile,
   }
 

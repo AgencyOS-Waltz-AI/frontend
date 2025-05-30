@@ -29,14 +29,14 @@ router.push("./import-contacts")
       <div className='mt-6 flex gap-4'>
           <Button
         variant="ghost"
-        className="flex items-center gap-2 rounded-full border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50"
+        className="flex items-center justify-center gap-2 rounded-full border border-gray-300 w-[189px] h-[48px] text-gray-700 hover:bg-gray-50"
         onClick={handleImportContacts}
 >
        <FileUp className="h-4 w-4"/>Import Contacts
         </Button>
       <Button
           onClick={onAddContact}
-          className='flex items-center gap-2 rounded-full bg-[#2E6CFF] px-4 py-4 text-white hover:bg-blue-600'
+          className='flex items-center justify-center gap-2 rounded-full bg-[#2E6CFF] w-[189px] h-[48px] text-white hover:bg-blue-600'
         >
       
           <PlusIcon className='h-4 w-4'/> Add Contact

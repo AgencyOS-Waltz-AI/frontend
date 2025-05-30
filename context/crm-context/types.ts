@@ -237,6 +237,75 @@ interface ImportContextType {
   // Helper functions
   validateFile: (file: File) => boolean
   handleStepClick: (step: Step) => void
+  handleBack: () => void
   handleNext: () => void
   handleRemoveFile: () => void
+}
+
+export type ColumnStatus = "unmapped" | "mapped" | "skipped"
+// MAP Contacts Types 
+export type Column = {
+  columnName: string;
+  sampleData: string;
+  mappedTo: string | null;
+  status: ColumnStatus;
+}
+
+//enum for custom fields types
+export enum CustomFieldType {
+  String = "String",
+  Boolean = "Boolean",
+  Number = "Number",
+  Selector = "Selector",
+  Date = "Date"
+}
+
+interface FieldTypeInfo {
+  label: string;
+  value: CustomFieldType;
+}
+
+// Map enum values to display information
+export const FIELD_TYPE_OPTIONS: FieldTypeInfo[] = [
+  {
+    label: "String",
+    value: CustomFieldType.String,
+
+  },
+  {
+    label: "Boolean",
+    value: CustomFieldType.Boolean,
+
+  },
+  {
+    label: "Number",
+    value: CustomFieldType.Number,
+
+  },
+  {
+    label: "Dropdown",
+    value: CustomFieldType.Selector,
+
+  },
+  {
+    label: "Date",
+    value: CustomFieldType.Date,
+
+  }
+];
+
+export interface CustomField {
+  type: string
+  name: string
+  description: string
+  isActive: boolean
+  created_method: string
+  validation: Record<string, unknown>
+}
+
+// Add to your existing context interface
+export interface CRMContextType {
+  // ... existing types
+  customFields: CustomField[]
+  setCustomFields: (fields: CustomField[]) => void
 }

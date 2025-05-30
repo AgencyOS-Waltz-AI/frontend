@@ -3,7 +3,9 @@
 import axios from 'axios'
 import { EmailCampaignData } from '@/utils/interfaces'
 import { getAgencyUser, getUserAccessToken, getUserData } from '@/app/(main)/agency/(auth)/helper'
-import { TemplateType } from '@/context/crm-context/types'
+import { ColumnMapping, TemplateType } from '@/context/crm-context/types'
+import apiClient from './axiosInstance'
+import { handleApiError } from '@/utils/utils'
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
@@ -1001,6 +1003,102 @@ export const checkExistingLead = async (
   }
 }
 
+// CREATE CUSTOM FIELD API -- POST API 
+
+interface CustomFieldPayload {
+  type: string
+  name: string
+  description: string
+}
+
+export const createCustomField = async (
+  payload: CustomFieldPayload,
+  setIsLoading: (creating: boolean) => void
+) => {
+  try {
+    setIsLoading(true)
+    const response = await apiClient.post('/custom-fields/', payload)
+    return response.data
+  } catch (error) {
+    handleApiError(error, 'Failed to create custom field')
+  } finally {
+    setIsLoading(false)
+  }
+}
+
+
+
+interface CustomField {
+  type: string
+  name: string
+  description: string
+  isActive: boolean
+  created_method: string
+  validation: Record<string, unknown>
+  // add other fields as per your API response
+}
+
+interface CustomFieldsResponse {
+  data: CustomField[]
+  total: number
+  page: number
+  items_per_page: number
+}
+
+// GET CUSTOM FIELDS 
+
+export const getCustomFields = async (params: {
+  page: number
+  items_per_page: number
+  sort_order: 'asc' | 'desc'
+}, setIsLoading: (loading: boolean) => void) => {
+  try {
+    setIsLoading(true)
+    const response = await apiClient.get<CustomFieldsResponse>('/custom-fields/', { params })
+    return response.data
+  } catch (error) {
+    handleApiError(error, 'Failed to fetch custom fields')
+    return null
+  } finally {
+    setIsLoading(false)
+  }
+}
+
+
+export const ImportContacts = async (
+  file: File, 
+  columnMappings: ColumnMapping[],
+  setIsLoading: (importing: boolean) => void
+) => {
+  try {
+    setIsLoading(true)
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const payload = {
+      column_mappings: columnMappings.map(column => ({
+        columnName: column.columnName,
+        mappedTo: column.mappedTo,
+        skipped: column.status === 'skipped'
+      }))
+    };
+
+    formData.append('mappings', JSON.stringify(payload));
+
+    const response = await apiClient.post('/form/submit/bulk/mapped', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+
+    return response.data;
+  } catch (error) {
+    handleApiError(error, 'Failed to import contacts');
+    return null;
+  } finally {
+    setIsLoading(false)
+  }
+}
 interface GetPaginatedCustomFieldsParams {
   page: number
   items_per_page: number

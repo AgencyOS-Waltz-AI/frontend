@@ -6,28 +6,76 @@ import { StepIndicator } from "@/components/crm/StepIndicator"
 import { UploadStep } from "@/components/crm/UploadStep"
 import { PreviewStep } from "./PreviewStep"
 import { MapColumnsStep } from "./MapColumns"
-
+import { ImportContacts } from "@/lib/crm-services"
+import { useState } from "react"
+import { Loader2 } from "lucide-react"
+import { useRouter } from 'next/navigation';
+import { useToast } from "@/hooks/use-toast" 
 
 export interface ImportContactsProps {
+  
   onComplete?: (data: Record<string, unknown>) => void
 }
 
 export function ImportContactsContent({ onComplete }: ImportContactsProps) {
-  const { currentStep, file, handleNext } = useImport()
-
-  const handleComplete = () => {
-    if (onComplete) {
-      onComplete({ message: "Import completed successfully" })
+  const router = useRouter();
+  const { toast } = useToast();
+  const { currentStep, file, columnMappings, handleNext, handleBack } = useImport()
+  const [loading, setIsLoading] = useState(false);
+  const handleFileImport = async () => {
+    setIsLoading(true);
+    console.log("columnMappings for preview==>", columnMappings)
+  
+    try {
+      if (!file || !columnMappings) {
+        console.error('File or column mappings missing');
+        toast({
+          variant: "destructive",
+          title: "Import Failed",
+          description: "File or column mappings are missing. Please try again.",
+        });
+        return;
+      }
+  
+      const response = await ImportContacts(file, columnMappings, setIsLoading);
+      
+      if (response?.success) {
+        toast({
+          title: "Success",
+          description: "Contacts imported successfully!",
+          className: "bg-green-50 border-green-200 text-green-600", 
+          duration: 3000,
+        });
+        router.push('/crm/main');
+      } else {
+        toast({
+          variant: "default",
+          title: "Error",
+          description:"Failed to import Contact, Please Try again!",
+          className: "bg-red-50 border-red-200 text-red-600",
+        });
+      }
+    } catch (error) {
+      console.error('Import failed:', error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "An error occurred while importing contacts.",
+        className: "bg-red-50 border-red-200 text-red-600",
+      });
+    } finally {
+      setIsLoading(false);
     }
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
+    <div className="py-2">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold mb-2">Import Contacts</h1>
-        <p className="text-gray-600">
+        <h1 className="text-2xl font-semibold mb-1">Import Contacts</h1>
+        <p className="text-gray-800">
           Make sure your file is properly formatted to help avoid errors and speed up the import process.
         </p>
+        <div className="my-4"><hr /></div>
       </div>
 
       <StepIndicator />
@@ -37,19 +85,48 @@ export function ImportContactsContent({ onComplete }: ImportContactsProps) {
       {currentStep === "preview" && <PreviewStep />}
 
       <div className="mt-8 flex justify-end">
-        {currentStep === "preview" ? (
-          <Button onClick={handleComplete} className="bg-blue-600 hover:bg-blue-700 text-white px-8">
-            Complete Import
-          </Button>
-        ) : (
-          <Button
-            onClick={handleNext}
-            disabled={currentStep === "upload" && !file}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-8"
-          >
-            Next
-          </Button>
-        )}
+      {currentStep === "preview" ? (
+    <div className="flex gap-2">
+    <Button onClick={handleBack} className="hover:bg-gray-100 rounded-full px-5 bg-white">
+      Back
+    </Button>
+    <Button 
+  onClick={handleFileImport} 
+  disabled={loading}
+  className="rounded-full w-[120px] h-[40px] bg-blue-600 text-white hover:bg-blue-500"
+>
+  {loading ? (
+    <div className="w-full flex items-center justify-center">
+      <Loader2 className="h-6 w-6 animate-spin" />
+    </div>
+  ) : (
+    'Start Import'
+  )}
+</Button>
+  </div>
+) : (
+  <div className="flex gap-2">
+    {currentStep !== "upload" && (
+      <Button 
+        onClick={handleBack} 
+        className="hover:bg-gray-100 rounded-full px-5 bg-white"
+      >
+        Back
+      </Button>
+    )}
+    <Button 
+      onClick={handleNext} 
+      className={`rounded-full w-[120px] h-[48px] ${
+        !file 
+          ? "bg-gray-300 hover:bg-gray-500" 
+          : "bg-blue-600 hover:bg-blue-700"
+      } text-white`}
+      disabled={!file}
+    >
+      Next
+    </Button>
+  </div>
+)}
       </div>
     </div>
   )
