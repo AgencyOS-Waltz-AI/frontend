@@ -17,6 +17,157 @@ body {
 
 @layer base {
   :root {
+    /* Project Design System Variables */
+    --Text-Title: #FFF;
+    --Text-Error: #F36B6D;
+    
+    /* Primary Color System */
+    --primary-50: #fff0eb;
+    --primary-100: #FFCFC0;
+    --primary-200: #FFB8A2;
+    --primary-300: #FE9777;
+    --primary-400: #FE835D;
+    --primary-500: #FE6434;
+    --primary-600: #E75B2F;
+    --primary-700: #B44725;
+    --primary-800: #612614;
+    --primary-900: #3C1C12;
+    
+    /* Gray Color System */
+    --gray-0: #FFFFFF;
+    --gray-10: #F9FAFA;
+    --gray-20: #F4F5F6;
+    --gray-30: #ECEDEF;
+    --gray-40: #E3E5E8;
+    --gray-50: #DBDEE1;
+    --gray-100: #D3D6DA;
+    --gray-200: #B7BCC2;
+    --gray-300: #9BA2AB;
+    --gray-400: #7E8893;
+    --gray-500: #5C6167;
+    --gray-600: #42474D;
+    --gray-700: #353A41;
+    --gray-800: #2D3239;
+    --gray-900: #1D2126;
+    
+    /* Blue Color System */
+    --blue-50: #E5F1FF;
+    --blue-100: #CCE3FF;
+    --blue-200: #66ABFF;
+    --blue-300: #338FFF;
+    --blue-400: #0073FF;
+    --blue-500: #0050B2;
+    --blue-600: #002E66;
+    --blue-700: #001C3D;
+    
+    /* Green Color System */
+    --green-50: #EBF9ED;
+    --green-100: #D7F4DC;
+    --green-200: #88DD96;
+    --green-300: #60D273;
+    --green-400: #35BC4B;
+    --green-500: #278B38;
+    --green-600: #165020;
+    --green-700: #08220C;
+    
+    /* Yellow Color System */
+    --yellow-50: #FFFAE6;
+    --yellow-100: #FFF0B3;
+    --yellow-200: #FBE888;
+    --yellow-300: #FFE14D;
+    --yellow-400: #FFD024;
+    --yellow-500: #FFAD20;
+    --yellow-600: #824D07;
+    --yellow-700: #331D01;
+    
+    /* Red Color System */
+    --red-50: #FFF1F1;
+    --red-100: #FDE6E6;
+    --red-200: #F79698;
+    --red-300: #F36B6D;
+    --red-400: #EE2B2F;
+    --red-500: #EB0004;
+    --red-600: #A50003;
+    --red-700: #8F0002;
+    --red-800: #661300;
+    --red-900: #2E0901;
+    
+    /* Purple Color System */
+    --purple-50: #ECE9FB;
+    --purple-100: #D9D3F8;
+    --purple-200: #A496ED;
+    --purple-300: #8B78EC;
+    --purple-400: #6851DB;
+    --purple-500: #412DA8;
+    --purple-600: #291D68;
+    --purple-700: #1A1439;
+    
+    /* Teal Color System */
+    --teal-50: #E5FCFF;
+    --teal-100: #CCFAFF;
+    --teal-200: #9EF5FF;
+    --teal-300: #6BF0FF;
+    --teal-400: #3AEBFF;
+    --teal-500: #00D3EB;
+    --teal-600: #008E9E;
+    --teal-700: #002529;
+    
+    /* Base Colors */
+    --white: #FFFFFF;
+    --black: #000000;
+    
+    /* Spacing System */
+    --spacing-1: 4px;
+    --spacing-2: 8px;
+    --spacing-3: 12px;
+    --spacing-4: 16px;
+    --spacing-5: 20px;
+    --spacing-6: 24px;
+    --spacing-7: 28px;
+    --spacing-8: 32px;
+    --spacing-9: 36px;
+    --spacing-10: 40px;
+    --spacing-11: 44px;
+    --spacing-12: 48px;
+    --spacing-14: 56px;
+    --spacing-16: 64px;
+    --spacing-20: 80px;
+    --spacing-24: 96px;
+    --spacing-28: 112px;
+    --spacing-32: 128px;
+    --spacing-36: 144px;
+    --spacing-40: 160px;
+    --spacing-44: 176px;
+    --spacing-48: 192px;
+    --spacing-52: 208px;
+    --spacing-56: 224px;
+    --spacing-60: 240px;
+    --spacing-64: 256px;
+    --spacing-72: 288px;
+    --spacing-80: 320px;
+    --spacing-96: 384px;
+    
+    /* Radius System */
+    --radius-none: 0;
+    --radius-sm: 2px;
+    --radius-4: 4px;
+    --radius-md: 6px;
+    --radius-8: 8px;
+    --radius-12: 12px;
+    --radius-16: 16px;
+    --radius-20: 20px;
+    --radius-24: 24px;
+    --radius-28: 28px;
+    
+    /* Shadow System */
+    --Shadow-default: rgba(61, 14, 0, 0.13);
+    --Shadow-S100: rgba(61, 14, 0, 0.20);
+    --Shadow-S200: rgba(61, 14, 0, 0.17);
+    --Shadow-S300: rgba(61, 14, 0, 0.15);
+    --Shadow-S400: rgba(61, 14, 0, 0.15);
+    --Shadow-S500: rgba(61, 14, 0, 0.15);
+    
+    /* ShadCN Variables */
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
@@ -52,6 +203,151 @@ body {
     --sidebar-ring: 220 76% 48%;
   }
   .dark {
+    /* Project Design System Variables - Dark Mode */
+    --Text-Title: #FFF;
+    --Text-Error: #F36B6D;
+    
+    /* Primary colors stay the same in dark mode */
+    --primary-50: #fff0eb;
+    --primary-100: #FFCFC0;
+    --primary-200: #FFB8A2;
+    --primary-300: #FE9777;
+    --primary-400: #FE835D;
+    --primary-500: #FE6434;
+    --primary-600: #E75B2F;
+    --primary-700: #B44725;
+    --primary-800: #612614;
+    --primary-900: #3C1C12;
+    
+    /* Gray colors may need adjustments for dark mode, but keeping same for now */
+    --gray-0: #FFFFFF;
+    --gray-10: #F9FAFA;
+    --gray-20: #F4F5F6;
+    --gray-30: #ECEDEF;
+    --gray-40: #E3E5E8;
+    --gray-50: #DBDEE1;
+    --gray-100: #D3D6DA;
+    --gray-200: #B7BCC2;
+    --gray-300: #9BA2AB;
+    --gray-400: #7E8893;
+    --gray-500: #5C6167;
+    --gray-600: #42474D;
+    --gray-700: #353A41;
+    --gray-800: #2D3239;
+    --gray-900: #1D2126;
+    
+    /* Other color systems stay the same */
+    --blue-50: #E5F1FF;
+    --blue-100: #CCE3FF;
+    --blue-200: #66ABFF;
+    --blue-300: #338FFF;
+    --blue-400: #0073FF;
+    --blue-500: #0050B2;
+    --blue-600: #002E66;
+    --blue-700: #001C3D;
+    
+    --green-50: #EBF9ED;
+    --green-100: #D7F4DC;
+    --green-200: #88DD96;
+    --green-300: #60D273;
+    --green-400: #35BC4B;
+    --green-500: #278B38;
+    --green-600: #165020;
+    --green-700: #08220C;
+    
+    --yellow-50: #FFFAE6;
+    --yellow-100: #FFF0B3;
+    --yellow-200: #FBE888;
+    --yellow-300: #FFE14D;
+    --yellow-400: #FFD024;
+    --yellow-500: #FFAD20;
+    --yellow-600: #824D07;
+    --yellow-700: #331D01;
+    
+    --red-50: #FFF1F1;
+    --red-100: #FDE6E6;
+    --red-200: #F79698;
+    --red-300: #F36B6D;
+    --red-400: #EE2B2F;
+    --red-500: #EB0004;
+    --red-600: #A50003;
+    --red-700: #8F0002;
+    --red-800: #661300;
+    --red-900: #2E0901;
+    
+    --purple-50: #ECE9FB;
+    --purple-100: #D9D3F8;
+    --purple-200: #A496ED;
+    --purple-300: #8B78EC;
+    --purple-400: #6851DB;
+    --purple-500: #412DA8;
+    --purple-600: #291D68;
+    --purple-700: #1A1439;
+    
+    --teal-50: #E5FCFF;
+    --teal-100: #CCFAFF;
+    --teal-200: #9EF5FF;
+    --teal-300: #6BF0FF;
+    --teal-400: #3AEBFF;
+    --teal-500: #00D3EB;
+    --teal-600: #008E9E;
+    --teal-700: #002529;
+    
+    /* Base colors stay the same */
+    --white: #FFFFFF;
+    --black: #000000;
+    
+    /* Spacing and radius systems stay the same in dark mode */
+    --spacing-1: 4px;
+    --spacing-2: 8px;
+    --spacing-3: 12px;
+    --spacing-4: 16px;
+    --spacing-5: 20px;
+    --spacing-6: 24px;
+    --spacing-7: 28px;
+    --spacing-8: 32px;
+    --spacing-9: 36px;
+    --spacing-10: 40px;
+    --spacing-11: 44px;
+    --spacing-12: 48px;
+    --spacing-14: 56px;
+    --spacing-16: 64px;
+    --spacing-20: 80px;
+    --spacing-24: 96px;
+    --spacing-28: 112px;
+    --spacing-32: 128px;
+    --spacing-36: 144px;
+    --spacing-40: 160px;
+    --spacing-44: 176px;
+    --spacing-48: 192px;
+    --spacing-52: 208px;
+    --spacing-56: 224px;
+    --spacing-60: 240px;
+    --spacing-64: 256px;
+    --spacing-72: 288px;
+    --spacing-80: 320px;
+    --spacing-96: 384px;
+    
+    --radius-none: 0;
+    --radius-sm: 2px;
+    --radius-4: 4px;
+    --radius-md: 6px;
+    --radius-8: 8px;
+    --radius-12: 12px;
+    --radius-16: 16px;
+    --radius-20: 20px;
+    --radius-24: 24px;
+    --radius-28: 28px;
+    
+    /* Shadow System - same in dark mode */
+    --Shadow-default: rgba(61, 14, 0, 0.13);
+    --Shadow-S100: rgba(61, 14, 0, 0.20);
+    --Shadow-S200: rgba(61, 14, 0, 0.17);
+    --Shadow-S300: rgba(61, 14, 0, 0.15);
+    --Shadow-S400: rgba(61, 14, 0, 0.15);
+    --Shadow-S500: rgba(61, 14, 0, 0.15);
+    
+    /* ShadCN Variables - Dark Mode */
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
     --card: 222.2 84% 4.9%;
@@ -184,10 +480,8 @@ body {
 .copilotKitWindow {
   height: 94.7% !important;
   max-height: none !important; /* Remove max-height constraint */
-  min-height: auto !important; /* Ensure min-height doesn’t interfere */
+  min-height: auto !important; /* Ensure min-height doesn't interfere */
 }
-
-
 
 /* @layer components {
   .custom-date-range .rdrStartEdge,
@@ -218,6 +512,122 @@ body {
   }
 } */
 
-/* * {
-  border: 1px solid red;
-} */
+@layer components {
+  /* Typography Classes */
+  .display-1 {
+    font-family: Inter, sans-serif;
+    font-size: 72px;
+    font-style: normal;
+    font-weight: 800;
+    line-height: 104px;
+    color: var(--Text-Title, #FFF);
+  }
+  
+  .display-2 {
+    font-family: Inter, sans-serif;
+    font-size: 64px;
+    font-style: normal;
+    font-weight: 800;
+    line-height: 88px;
+    color: var(--Text-Title, #FFF);
+  }
+  
+  .display-3 {
+    font-family: Inter, sans-serif;
+    font-size: 56px;
+    font-style: normal;
+    font-weight: 800;
+    line-height: 72px;
+    color: var(--Text-Title, #FFF);
+  }
+  
+  .heading-1 {
+    font-family: Inter, sans-serif;
+    font-size: 48px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 64px;
+    color: var(--Text-Title, #FFF);
+  }
+  
+  .heading-2 {
+    font-family: Inter, sans-serif;
+    font-size: 40px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 56px;
+    color: var(--Text-Title, #FFF);
+  }
+  
+  .heading-3 {
+    font-family: Inter, sans-serif;
+    font-size: 36px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 48px;
+    color: var(--Text-Title, #FFF);
+  }
+  
+  .heading-4 {
+    font-family: Inter, sans-serif;
+    font-size: 32px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 44px;
+    color: var(--Text-Title, #FFF);
+  }
+  
+  .heading-5 {
+    font-family: Inter, sans-serif;
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 32px;
+    color: var(--Text-Title, #FFF);
+  }
+  
+  .heading-6 {
+    font-family: Inter, sans-serif;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 28px;
+    color: var(--Text-Title, #FFF);
+  }
+  
+  .error-caption {
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 18px;
+    color: var(--Text-Error, #F36B6D);
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+  }
+  
+  /* Shadow Utility Classes */
+  .shadow-s100 {
+    box-shadow: 0px 1px 1px 0px var(--Shadow-S100, rgba(61, 14, 0, 0.20)), 
+                0px 0px 1px 0px var(--Shadow-default, rgba(61, 14, 0, 0.13));
+  }
+  
+  .shadow-s200 {
+    box-shadow: 0px 3px 5px 0px var(--Shadow-S200, rgba(61, 14, 0, 0.17)), 
+                0px 0px 1px 0px var(--Shadow-default, rgba(61, 14, 0, 0.13));
+  }
+  
+  .shadow-s300 {
+    box-shadow: 0px 8px 12px 0px var(--Shadow-S300, rgba(61, 14, 0, 0.15)), 
+                0px 0px 1px 0px var(--Shadow-default, rgba(61, 14, 0, 0.13));
+  }
+  
+  .shadow-s400 {
+    box-shadow: 0px 10px 18px 0px var(--Shadow-S400, rgba(61, 14, 0, 0.15)), 
+                0px 0px 1px 0px var(--Shadow-default, rgba(61, 14, 0, 0.13));
+  }
+  
+  .shadow-s500 {
+    box-shadow: 0px 18px 28px 0px var(--Shadow-S500, rgba(61, 14, 0, 0.15)), 
+                0px 0px 1px 0px var(--Shadow-default, rgba(61, 14, 0, 0.13));
+  }
+}
+

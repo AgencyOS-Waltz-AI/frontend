@@ -19,16 +19,147 @@ const config: Config = {
         "2xl": "1400px"
       },
       fontFamily: {
-        montserrat: ['Montserrat', 'sans-serif']
+        montserrat: ['Montserrat', 'sans-serif'],
+        // inter: ['Inter', 'sans-serif']
       },
       spacing: {
-        18: '4.5rem'
+        // Project spacing system
+        1: '4px',
+        2: '8px',
+        3: '12px',
+        // 4: '16px', // Already exists in Tailwind
+        5: '20px',
+        6: '24px',
+        7: '28px',
+        // 8: '32px', // Already exists in Tailwind
+        9: '36px',
+        10: '40px',
+        11: '44px',
+        // 12: '48px', // Already exists in Tailwind
+        14: '56px',
+        16: '64px',
+        18: '4.5rem', // Keep existing custom value
+        // 20: '80px', // Already exists in Tailwind
+        // 24: '96px', // Already exists in Tailwind
+        28: '112px',
+        // 32: '128px', // Already exists in Tailwind
+        // 36: '144px', // Already exists in Tailwind
+        40: '160px',
+        44: '176px',
+        48: '192px',
+        52: '208px',
+        56: '224px',
+        60: '240px',
+        64: '256px',
+        72: '288px',
+        80: '320px',
+        96: '384px'
       },
       colors: {
-        customBrown: 'rgb(47,42,39)',
+        // Project Color Palette
+        primary: {
+          50: '#fff0eb',
+          100: '#FFCFC0',
+          200: '#FFB8A2',
+          300: '#FE9777',
+          400: '#FE835D',
+          500: '#FE6434',
+          600: '#E75B2F',
+          700: '#B44725',
+          800: '#612614',
+          900: '#3C1C12'
+        },
+        gray: {
+          0: '#FFFFFF',
+          10: '#F9FAFA',
+          20: '#F4F5F6',
+          30: '#ECEDEF',
+          40: '#E3E5E8',
+          50: '#DBDEE1',
+          100: '#D3D6DA',
+          200: '#B7BCC2',
+          300: '#9BA2AB',
+          400: '#7E8893',
+          500: '#5C6167',
+          600: '#42474D',
+          700: '#353A41',
+          800: '#2D3239',
+          900: '#1D2126',
+          custom:'#D3D6DA'
+        },
         blue: {
+          50: '#E5F1FF',
+          100: '#CCE3FF',
+          200: '#66ABFF',
+          300: '#338FFF',
+          400: '#0073FF',
+          500: '#0050B2',
+          600: '#002E66',
+          700: '#001C3D',
+          // Existing custom values
           custom: '#3376B7'
         },
+        green: {
+          50: '#EBF9ED',
+          100: '#D7F4DC',
+          200: '#88DD96',
+          300: '#60D273',
+          400: '#35BC4B',
+          500: '#278B38',
+          600: '#165020',
+          700: '#08220C'
+        },
+        yellow: {
+          50: '#FFFAE6',
+          100: '#FFF0B3',
+          200: '#FBE888',
+          300: '#FFE14D',
+          400: '#FFD024',
+          500: '#FFAD20',
+          600: '#824D07',
+          700: '#331D01'
+        },
+        red: {
+          50: '#FFF1F1',
+          100: '#FDE6E6',
+          200: '#F79698',
+          300: '#F36B6D',
+          400: '#EE2B2F',
+          500: '#EB0004',
+          600: '#A50003',
+          700: '#8F0002',
+          800: '#661300',
+          900: '#2E0901'
+        },
+        purple: {
+          50: '#ECE9FB',
+          100: '#D9D3F8',
+          200: '#A496ED',
+          300: '#8B78EC',
+          400: '#6851DB',
+          500: '#412DA8',
+          600: '#291D68',
+          700: '#1A1439'
+        },
+        teal: {
+          50: '#E5FCFF',
+          100: '#CCFAFF',
+          200: '#9EF5FF',
+          300: '#6BF0FF',
+          400: '#3AEBFF',
+          500: '#00D3EB',
+          600: '#008E9E',
+          700: '#002529'
+        },
+        // Base colors
+        white: '#FFFFFF',
+        black: '#000000',
+        
+        // Text color variables
+        'text-title': '#FFF',
+        'text-error': '#F36B6D',
+        
+        // Legacy/existing colors - keeping for backward compatibility
         menubar: {
           'selected-menu-bg': '#EAF0FF',
           'selected-menu': '#2E6CFF'
@@ -60,6 +191,7 @@ const config: Config = {
            black:'#1D2126',
            lightblack:'#5C6167'
         },
+        // ShadCN colors
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
@@ -70,10 +202,11 @@ const config: Config = {
           DEFAULT: 'hsl(var(--popover))',
           foreground: 'hsl(var(--popover-foreground))'
         },
-        primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))'
-        },
+        // primary is defined above in project colors
+        // primary: {
+        //   DEFAULT: 'hsl(var(--primary))',
+        //   foreground: 'hsl(var(--primary-foreground))'
+        // },
         muted: {
           DEFAULT: 'hsl(var(--muted))',
           foreground: 'hsl(var(--muted-foreground))'
@@ -108,9 +241,50 @@ const config: Config = {
         }
       },
       borderRadius: {
+        // Project radius system
+        'none': '0',
+        'sm': '2px',
+        '4': '4px',
+        // 'md': '6px', // Keep existing for ShadCN compatibility
+        '8': '8px',
+        '12': '12px',
+        '16': '16px',
+        '20': '20px',
+        '24': '24px',
+        '28': '28px',
+        // Existing ShadCN values
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)'
+        // sm: 'calc(var(--radius) - 4px)' // Commented to use custom 2px
+      },
+      boxShadow: {
+        // Project shadow system
+        's100': '0px 1px 1px 0px rgba(61, 14, 0, 0.20), 0px 0px 1px 0px rgba(61, 14, 0, 0.13)',
+        's200': '0px 3px 5px 0px rgba(61, 14, 0, 0.17), 0px 0px 1px 0px rgba(61, 14, 0, 0.13)',
+        's300': '0px 8px 12px 0px rgba(61, 14, 0, 0.15), 0px 0px 1px 0px rgba(61, 14, 0, 0.13)',
+        's400': '0px 10px 18px 0px rgba(61, 14, 0, 0.15), 0px 0px 1px 0px rgba(61, 14, 0, 0.13)',
+        's500': '0px 18px 28px 0px rgba(61, 14, 0, 0.15), 0px 0px 1px 0px rgba(61, 14, 0, 0.13)',
+        'text-error': '0px 4px 4px rgba(0, 0, 0, 0.25)'
+      },
+      fontSize: {
+        // Project Typography System
+        'display-1': ['72px', { lineHeight: '104px', fontWeight: '800' }],
+        'display-2': ['64px', { lineHeight: '88px', fontWeight: '800' }],
+        'display-3': ['56px', { lineHeight: '72px', fontWeight: '800' }],
+        'h1': ['48px', { lineHeight: '64px', fontWeight: '700' }],
+        'h2': ['40px', { lineHeight: '56px', fontWeight: '700' }],
+        'h3': ['36px', { lineHeight: '48px', fontWeight: '700' }],
+        'h3-lighter': ['36px', { lineHeight: '48px', fontWeight: '600' }],
+        'h4': ['32px', { lineHeight: '44px', fontWeight: '700' }],
+        'h5': ['24px', { lineHeight: '32px', fontWeight: '700' }],
+        'h6': ['18px', { lineHeight: '28px', fontWeight: '700' }],
+        'title': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'offer': ['14px', { lineHeight: '16px', fontWeight: '400' }],
+        'regular': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'regular-bolder': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'regular-normal': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'error-caption': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'subtitle': ['13px', { lineHeight: '20px', fontWeight: '600' }]
       },
       keyframes: {
         'accordion-down': {
