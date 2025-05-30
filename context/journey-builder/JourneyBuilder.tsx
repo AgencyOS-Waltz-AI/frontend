@@ -19,7 +19,7 @@ import {
   addEdge
 } from 'reactflow'
 import { FlowState, FlowActions } from '@/hooks/journey/useFlowState'
-import { NodeSettings } from '@/types/nodeSettings'
+import { NodeSettings } from '@/types/journeyNodeConfigs'
 
 interface JourneyData {
   id: string
@@ -182,7 +182,6 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     journeyId: string,
     journeyName: string
   ): JourneyPayload => {
-    console.log('nodes: ', nodes)
     const formattedNodes = nodes.map(node => ({
       id: node.id,
       type: node.type || 'default',
@@ -202,7 +201,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       if (sourceNode) {
         sourceNode.next = {
           ...sourceNode.next,
-          [edge.type || 'default']: edge.target
+          'default': edge.target
         }
       }
     })

@@ -63,7 +63,6 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
   const handleActivate = () => {
     if (journeyId && journeyName) {
       const payload = prepareJourneyPayload(nodes, edges, journeyId, journeyName)
-      console.log('payload: ', payload)
       
       updateJourney(
         {

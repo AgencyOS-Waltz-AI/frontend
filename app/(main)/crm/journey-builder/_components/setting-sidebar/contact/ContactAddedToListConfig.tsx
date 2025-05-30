@@ -7,7 +7,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
-import { ContactAddedToListSettings } from '@/types/nodeSettings'
+import { ContactAddedToListSettings } from '@/types/journeyNodeConfigs'
 import { Info, X } from 'lucide-react'
 
 interface ContactAddedToListConfigProps {

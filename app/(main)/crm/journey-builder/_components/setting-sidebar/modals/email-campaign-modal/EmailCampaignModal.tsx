@@ -18,12 +18,6 @@ import { MainLoader } from '@/components/ui/loading_'
 import { TemplateBuildType } from '@/context/crm-context/types'
 import { NoAITemplate } from '@/components/crm/NoAITemplate'
 import Button from '@/components/ui/Button'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
 
 interface EmailCampaignModalProps {
   open: boolean
@@ -48,7 +42,6 @@ export default function EmailCampaignModal({ open, onClose, onSelect }: EmailCam
     totalPages,
     isTemplatesLoaded
   } = useEmailCampaignTemplates()
-  console.log('templates: ', templates)
 
   const campaign_list = [
     {
@@ -77,20 +70,24 @@ export default function EmailCampaignModal({ open, onClose, onSelect }: EmailCam
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: true })
   }
 
+  if (!open) return null;
+
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-[80vw] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <div className="flex items-center justify-between">
-            <DialogTitle className="text-2xl font-semibold">Select template</DialogTitle>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full">
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-          <p className="text-gray-600 mt-2">
-            Select an email template to use as is or create with Walter. You can also start from scratch.
-          </p>
-        </DialogHeader>
+    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
+      <div className='w-[1288px] rounded-[16px] bg-white p-6'>
+        <div className="flex items-center justify-between">
+          <h2 className="text-2xl font-semibold">Select template</h2>
+          <button 
+            onClick={onClose} 
+            className="p-2 hover:bg-gray-100 rounded-full"
+            type="button"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <p className="text-gray-600 mt-2">
+          Select an email template to use as is or create with Walter. You can also start from scratch.
+        </p>
 
         <div className="mt-6">
           <div className="flex items-center gap-3">
@@ -210,7 +207,7 @@ export default function EmailCampaignModal({ open, onClose, onSelect }: EmailCam
             </div>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </div>
   )
 }

@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Info, X } from 'lucide-react'
-import { WaitForTriggerSettings } from '@/types/nodeSettings'
+import { WaitForTriggerSettings } from '@/types/journeyNodeConfigs'
 
 interface WaitForTriggerConfigProps {
   nodeId: string

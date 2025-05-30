@@ -51,7 +51,7 @@ export const SenderSection= ({
         </label>
         <input
           type='text'
-          value={settings.sender.name}
+          value={settings?.sender?.name}
           onChange={(e) => onSenderNameChange(e.target.value)}
           placeholder='John Doe'
           className='w-full rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 focus:border-blue-500 focus:outline-none'
