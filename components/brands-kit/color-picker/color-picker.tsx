@@ -32,7 +32,7 @@ export function ColorPicker({ onSelect, onCancel, loading }: ColorPickerProps) {
       const sliderContext = slider.getContext('2d')
 
       if (canvasContext && sliderContext) {
- 
+
         const gradientH = canvasContext.createLinearGradient(
           0,
           0,
@@ -110,7 +110,7 @@ export function ColorPicker({ onSelect, onCancel, loading }: ColorPickerProps) {
       const x = Math.max(0, Math.min(canvas.width - 1, (clientX - rect.left) * scaleX))
       const y = Math.max(0, Math.min(canvas.height - 1, (clientY - rect.top) * scaleY))
 
-   
+
       pickerCircle.style.left = `${((x / canvas.width) * rect.width)}px`
       pickerCircle.style.top = `${((y / canvas.height) * rect.height)}px`
 
@@ -148,8 +148,10 @@ export function ColorPicker({ onSelect, onCancel, loading }: ColorPickerProps) {
   const handleSliderClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const slider = sliderRef.current
     const sliderThumb = sliderThumbRef.current
+    const pickerCircle = pickerCircleRef.current
+    const canvas = canvasRef.current
 
-    if (slider && sliderThumb) {
+    if (slider && sliderThumb && canvas) {
       const rect = slider.getBoundingClientRect()
       const x = Math.max(0, Math.min(slider.width, e.clientX - rect.left))
 
@@ -157,15 +159,73 @@ export function ColorPicker({ onSelect, onCancel, loading }: ColorPickerProps) {
 
       const context = slider.getContext('2d')
       if (context) {
-        const imageData = context.getImageData(x, 0, 1, 1).data
+        const imageData = context.getImageData(Math.round(x), 1, 1, 1).data
         const r = imageData[0]
         const g = imageData[1]
         const b = imageData[2]
 
         const hue = `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`
         updateColorPicker(hue)
+
+        // Update color based on current picker position
+        if (pickerCircle) {
+          const canvasRect = canvas.getBoundingClientRect();
+          const pickerStyle = window.getComputedStyle(pickerCircle);
+
+          // Get current picker position
+          const pickerX = parseFloat(pickerStyle.left) || canvasRect.width / 2;
+          const pickerY = parseFloat(pickerStyle.top) || canvasRect.height / 2;
+
+          // Calculate relative position within canvas
+          const relX = pickerX / canvasRect.width;
+          const relY = pickerY / canvasRect.height;
+
+          // Get color at that position
+          const canvasContext = canvas.getContext('2d');
+          if (canvasContext) {
+            // Need to update canvas first with new hue before getting pixel data
+            setTimeout(() => {
+              // Get updated color at current picker position
+              const pixelX = Math.round(relX * canvas.width);
+              const pixelY = Math.round(relY * canvas.height);
+
+              const pixelData = canvasContext.getImageData(pixelX, pixelY, 1, 1).data;
+              const newR = pixelData[0];
+              const newG = pixelData[1];
+              const newB = pixelData[2];
+
+              const newHex = `#${newR.toString(16).padStart(2, '0')}${newG.toString(16).padStart(2, '0')}${newB.toString(16).padStart(2, '0')}`;
+              setColor(newHex);
+              setHexValue(newHex.substring(1).toUpperCase());
+              setRgbValues({ r: newR, g: newG, b: newB });
+            }, 0);
+          }
+        }
       }
     }
+  }
+
+  // Add slider drag functionality for better UX
+  const handleSliderMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    e.preventDefault();
+    handleSliderClick(e);
+
+    const moveHandler = (moveEvent: MouseEvent) => {
+      const sliderEvent = {
+        ...e,
+        clientX: moveEvent.clientX,
+        clientY: moveEvent.clientY
+      } as React.MouseEvent<HTMLCanvasElement>;
+      handleSliderClick(sliderEvent);
+    };
+
+    const upHandler = () => {
+      window.removeEventListener('mousemove', moveHandler);
+      window.removeEventListener('mouseup', upHandler);
+    };
+
+    window.addEventListener('mousemove', moveHandler);
+    window.addEventListener('mouseup', upHandler);
   }
 
 
@@ -180,7 +240,7 @@ export function ColorPicker({ onSelect, onCancel, loading }: ColorPickerProps) {
       const hex = `#${value}`
       setColor(hex)
 
-   
+
       const r = Number.parseInt(value.substring(0, 2), 16)
       const g = Number.parseInt(value.substring(2, 4), 16)
       const b = Number.parseInt(value.substring(4, 6), 16)
@@ -231,12 +291,13 @@ export function ColorPicker({ onSelect, onCancel, loading }: ColorPickerProps) {
             height={100}
             className='rounded-lg w-full max-w-[420px] h-6 bg-white shadow-sm'
             onClick={handleSliderClick}
-            style={{ display: 'block' }}
+            onMouseDown={handleSliderMouseDown}
+            style={{ display: 'block', cursor: 'pointer' }}
           />
           <div
             ref={sliderThumbRef}
-            className='pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 h-6 w-6 rounded-full border-4 border-white  shadow-lg'
-            style={{ left: '2', boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}
+            className='pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 h-6 w-6 rounded-full border-4 border-white shadow-lg'
+            style={{ left: '2px', boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}
           />
         </div>
 

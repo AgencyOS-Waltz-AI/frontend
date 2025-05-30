@@ -21,8 +21,7 @@ export const useBrandKits = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [loading, setLoading] = useState(true)
   const [brandKitList, setBrandKitList] = useState<BrandKit[]>([])
-  console.log({brandKitList})
-
+  
   useEffect(() => {
     const loadBrandKits = async () => {
       try {
@@ -55,8 +54,9 @@ export const useBrandKits = () => {
 
   const isBrandKitListEmpty = filteredBrandKits.length === 0
 
-  const handleOpenModal = () => setBrandKitModalOpen(!brandKitModalOpen)
-  const handleCloseModal = () => setBrandKitModalOpen(false)
+  // Update these functions to be more explicit and avoid toggling
+  const openModal = () => setBrandKitModalOpen(true)
+  const closeModal = () => setBrandKitModalOpen(false)
 
   const handleSearchChange = (query: string) => setSearchQuery(query)
 
@@ -76,7 +76,7 @@ export const useBrandKits = () => {
           }
         ])
         // Close the modal after successful creation
-        handleCloseModal()
+        closeModal()
         return response
       }
       return false
@@ -133,8 +133,8 @@ export const useBrandKits = () => {
     brandKitList,
     filteredBrandKits,
     isBrandKitListEmpty,
-    handleOpenModal,
-    handleCloseModal,
+    openModal, // Changed from handleOpenModal
+    closeModal, // Changed from handleCloseModal
     handleSearchChange,
     handleCreateBrandKit,
     handleDeleteBrandKit,
