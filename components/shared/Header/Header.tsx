@@ -1,10 +1,11 @@
 'use client'
 import Link from 'next/link'
 import Image from 'next/image'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import logo from '@/public/images/waltzlogo.svg'
 // import { createClient } from '@/utils/supabase/server'
 // import prisma from '@/prisma/prisma-client'
+import { User } from '@prisma/client'
 
 import HeaderGuestControls from './HeaderGuestControls'
 import HeaderAuthControls from './HeaderAuthControls'
@@ -12,8 +13,13 @@ import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 // import { usePathname } from 'next/navigation'
 
 export default function BuilderHeader() {
+  const [user, setUser] = useState<User | null>(null)
+
+  useEffect(() => {
+    setUser(getUserData())
+  }, [])
   // const [user, setUser] = React.useState(null)
-  const user = getUserData()
+  // const user = getUserData()
   // const supabase = createClient()
   // React.useEffect(() => {
   //   const user = getUser()
