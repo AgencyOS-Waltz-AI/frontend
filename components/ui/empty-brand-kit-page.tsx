@@ -3,10 +3,13 @@ import Image from 'next/image'
 import Button from '@/components/ui/Button'
 import CreateBrandkitModal from '../brands-kit/modals/create-brandkit-modal'
 import { Plus } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+
 interface EmptyBrandKitPageProps {
   isCreateBrandkitModalOpen: boolean
   handleOpenModal: () => void
-  handleCreateBrandkitPage: (name: string) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  handleCreateBrandkitPage: (name: string) => Promise<any>
 }
 
 export const EmptyBrandKitPage: React.FC<EmptyBrandKitPageProps> = ({
@@ -14,6 +17,15 @@ export const EmptyBrandKitPage: React.FC<EmptyBrandKitPageProps> = ({
   handleOpenModal,
   handleCreateBrandkitPage
 }) => {
+  const router = useRouter()
+
+  const handleSubmit = async (name: string) => {
+    const result = await handleCreateBrandkitPage(name)
+    if (result && result.id) {
+      router.push(`/brand-kits/${result.id}`)
+    }
+  }
+
   return (
     <div className='flex flex-col items-center justify-center rounded-xl py-16'>
       <div className='my-12'>
@@ -40,6 +52,14 @@ export const EmptyBrandKitPage: React.FC<EmptyBrandKitPageProps> = ({
       >
         <Plus className='h-4 w-4 sm:h-5 sm:w-5' /> Create New Brand Kit
       </Button>
+
+      {isCreateBrandkitModalOpen && (
+        <CreateBrandkitModal
+          mode='create'
+          handleSubmit={handleSubmit}
+          onClose={handleOpenModal}
+        />
+      )}
     </div>
   )
 }
