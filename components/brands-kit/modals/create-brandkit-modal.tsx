@@ -1,12 +1,10 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
 import { Loader } from 'lucide-react'
 import { cn } from '@/lib/classMerge'
-import { useRouter } from 'next/navigation'
-import { createBrandRepository, BrandRepositoryResponse } from '@/lib/brand-repo-services'
 
 interface IModalProps {
   onClose: () => void
@@ -24,52 +22,52 @@ export default function CreateBrandkitModal({
   initialValue = '',
   brandId
 }: IModalProps) {
-  const router = useRouter()
   const [value, setValue] = useState<string>(initialValue)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Update the value if initialValue changes
   useEffect(() => {
     setValue(initialValue)
   }, [initialValue])
 
-  const startSubmitting = () => {
-    setIsSubmitting(true)
-    setError(null)
-  }
-  
-  const endSubmitting = () => setIsSubmitting(false)
+  // Use a stable reference to the onClose function
+  const handleClose = useCallback(() => {
+    if (!isSubmitting) {
+      onClose()
+    }
+  }, [onClose, isSubmitting])
 
-  const handleSubmitAction = async () => {
+  const handleSubmitAction = async (e: React.MouseEvent) => {
+    e.preventDefault() // Prevent default behavior
+    e.stopPropagation() // Stop event propagation
+    
     if (value.trim().length === 0) return;
     
-    startSubmitting()
-    
-    if (mode === 'create') {
-      try {
-        const response = await createBrandRepository(value)
-        if (response && response.id) {
-          router.push(`/brand-kits/${response.id}`)
-          onClose()
-          return
-        } else {
-          setError("Failed to create brand kit. Please try again.")
-          endSubmitting()
-        }
-      } catch (error) {
-        console.error('Error creating brand kit:', error)
-        setError("An error occurred while creating the brand kit.")
-        endSubmitting()
-      }
-    } else {
-      try {
-        await handleSubmit(value)
-        onClose()
-      } catch (error) {
-        console.error('Error submitting form:', error)
-        setError("An error occurred. Please try again.")
-        endSubmitting()
-      }
+    try {
+      setIsSubmitting(true)
+      setError(null)
+      
+      await handleSubmit(value)
+      
+      // The parent component will handle closing the modal
+    } catch (error) {
+      console.error('Error submitting form:', error)
+      setError("An error occurred. Please try again.")
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setValue(e.target.value)
+    if (error) setError(null)
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    e.stopPropagation()
+    if (e.key === 'Enter' && !isSubmitting && value.trim().length > 0) {
+      e.preventDefault()
+      handleSubmitAction(e as unknown as React.MouseEvent)
     }
   }
 
@@ -81,7 +79,7 @@ export default function CreateBrandkitModal({
   const buttonLabel = isEditMode ? 'Rename' : 'Create'
 
   return (
-    <Modal title={title} onClose={onClose}>
+    <Modal title={title} onClose={handleClose}>
       <div className='px-1'>
         <p className='mb-6 text-sm font-medium text-[#646363]'>
           {description}
@@ -103,14 +101,11 @@ export default function CreateBrandkitModal({
           )}
           name='create-brandkit'
           value={value}
-          onChange={e => setValue(e.target.value)}
+          onChange={handleInputChange}
+          onKeyDown={handleKeyDown}
           disabled={isSubmitting}
           id='create-brand-kit-input'
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !isSubmitting && value.trim().length > 0) {
-              handleSubmitAction();
-            }
-          }}
+          autoFocus
         />
         
         {error && (
@@ -120,7 +115,7 @@ export default function CreateBrandkitModal({
         <Button
           variant='cta'
           size='cta'
-          className='float-right mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
+          className='float-right mt-6 rounded-full bg-blue-500 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
           onClick={handleSubmitAction}
           disabled={isSubmitting || value.trim().length === 0}
         >

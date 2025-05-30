@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/classMerge'
-import React from 'react'
+import React, { useState } from 'react'
 import { EmptyBrandKitPage } from '@/components/ui/empty-brand-kit-page'
 import { useRouter } from 'next/navigation'
 
@@ -16,27 +16,30 @@ import { createBrandRepository } from '@/lib/brand-repo-services'
 
 const BrandsKitPage = () => {
   const router = useRouter()
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  
   const {
-    brandKitModalOpen,
     loading,
     brandKitList,
     filteredBrandKits,
     isBrandKitListEmpty,
-    handleOpenModal,
-    handleCloseModal,
     handleSearchChange,
   } = useBrandKits()
 
+  const openModal = () => setIsModalOpen(true)
+  const closeModal = () => setIsModalOpen(false)
+
   const handleCreateBrandKit = async (name: string) => {
     try {
-      // Call API directly for faster response
       const response = await createBrandRepository(name)
       
       if (response && response.id) {
-        // Immediately redirect to the new brand kit page
-        router.push(`/brand-kits/${response.id}`)
-        // Close the modal
-        handleCloseModal()
+        closeModal()
+        
+        setTimeout(() => {
+          router.push(`/brand-kits/${response.id}`)
+        }, 100)
+        
         return response
       }
       return false
@@ -60,7 +63,7 @@ const BrandsKitPage = () => {
             'text-sm sm:text-base',
             'transition duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
           )}
-          onClick={handleOpenModal}
+          onClick={openModal}
         >
           <Plus className='h-4 w-4 sm:h-5 sm:w-5' />
           Create New Brand Kit
@@ -83,9 +86,7 @@ const BrandsKitPage = () => {
         </div>
       ) : brandKitList.length === 0 ? (
         <EmptyBrandKitPage
-          isCreateBrandkitModalOpen={brandKitModalOpen}
-          handleOpenModal={handleOpenModal}
-          handleCreateBrandkitPage={handleCreateBrandKit}
+          handleOpenModal={openModal}
         />
       ) : isBrandKitListEmpty ? (
         <div className='flex flex-col items-center justify-center py-12'>
@@ -107,11 +108,11 @@ const BrandsKitPage = () => {
         </div>
       )}
 
-      {brandKitModalOpen && (
+      {isModalOpen && (
         <CreateBrandkitModal
           mode='create'
           handleSubmit={handleCreateBrandKit}
-          onClose={handleOpenModal}
+          onClose={closeModal}
         />
       )}
     </div>
