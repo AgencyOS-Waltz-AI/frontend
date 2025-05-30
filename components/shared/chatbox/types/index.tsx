@@ -5,7 +5,7 @@ export interface Message {
   sender: 'user' | 'bot'
   choices?: Array<{
     id: number
-    text: string,
+    text: string
     description?: string
   }>
   images?: Array<{
@@ -54,6 +54,7 @@ export interface ChatbotProps {
   setStreamingProgress?: (progress: number) => void
   setIsStreaming?: (isStreaming: boolean) => void
   setIsGeneratingSectionPrompts?: (isGenerating: boolean) => void
+  agencyUserId?: string
 }
 
 // Generic state type for flow handlers
@@ -127,10 +128,10 @@ export interface ChatFlowHandler {
     setIsStreaming?: (isStreaming: boolean) => void,
     setIsGeneratingSectionPrompts?: (isGenerating: boolean) => void
   ) => Promise<{
-    content?: string;
-    closeChat?: boolean;
-    newState?: any;
-  }>;
+    content?: string
+    closeChat?: boolean
+    newState?: any
+  }>
 
   generateAdditionalPage?: (
     pageName: string,

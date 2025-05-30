@@ -1,20 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect, useRef } from 'react'
-import { Message, ChatFlowHandler } from '../types'
-import { defaultChatFlow } from '../utils/defaultChatFlow'
+import {
+  getPageMessages,
+  savePageMessage,
+  updatePageContext
+} from '@/lib/queries'
 import { useRouter } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import { ChatFlowHandler, Message } from '../types'
+import { defaultChatFlow } from '../utils/defaultChatFlow'
 import {
   imageGenerationChatFlow,
   ImageGenerationState
 } from '../utils/imageGenerationChatFlow'
-import {
-  getPageMessages,
-  savePageMessage,
-  updatePageContext,
-  getPageContext
-} from '@/lib/queries'
-import { clearAgencyIdCache } from '@/lib/email-services'
-import { log } from 'console'
 
 interface ChatMessage {
   message: string
@@ -35,7 +32,8 @@ export const useChatbot = (
   setBlocksAnimationLoading?: (loading: boolean) => void,
   setStreamingProgress?: (progress: number) => void,
   setIsStreaming?: (isStreaming: boolean) => void,
-  setIsGeneratingSectionPromptsExternal?: (isGenerating: boolean) => void
+  setIsGeneratingSectionPromptsExternal?: (isGenerating: boolean) => void,
+  agencyUserId?: string
 ) => {
   const chatFlow = flowHandler || defaultChatFlow
   const router = useRouter()
@@ -60,10 +58,19 @@ export const useChatbot = (
   const [isGeneratingPage, setIsGeneratingPage] = useState(false)
   // Track available pages for the website
   const [availablePages, setAvailablePages] = useState<string[]>([])
-  const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] = useState(false);
-
+  const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] =
+    useState(false)
 
   const initialized = useRef(false)
+
+  useEffect(() => {
+    if (agencyUserId) {
+      setCurrentState((prev: ImageGenerationState) => ({
+        ...prev,
+        agencyUserId
+      }))
+    }
+  }, [agencyUserId])
 
   const handleChoiceSelect = async (choice: { id: number; text: string }) => {
     // Add the selected choice as a user message
@@ -396,15 +403,16 @@ export const useChatbot = (
       initialized.current = true
       // Check if the flowHandler is imageGenerationChatFlow
       const isImageGeneration = flowHandler === imageGenerationChatFlow
+      const updatedState = { ...currentState, agencyUserId }
       if (isImageGeneration) {
         setIsTyping(true)
-        await chatFlow.initialize(currentState, sendBotMessage)
+        await chatFlow.initialize(updatedState, sendBotMessage)
         setIsTyping(false)
       } else {
         // For other flows, wait for user prompt
         if (!currentState.userPrompt) return
         setIsTyping(true)
-        await chatFlow.initialize(currentState, sendBotMessage)
+        await chatFlow.initialize(updatedState, sendBotMessage)
         setIsTyping(false)
       }
     }
