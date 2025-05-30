@@ -846,16 +846,19 @@ model CreditWallet {
   baseCreditUsed       Int      @default(0)
   extraCreditUsed      Int      @default(0)   
   autoRechargeEnabled  Boolean  @default(false)
-  rechargeThreshold    Int      @default(100)
+  rechargeThreshold    Int      @default(20)
   rechargeAmount       Int      @default(500)
   monthlySpendCap      Decimal  @default(500.00) @db.Decimal(10, 2)
   allowExcessCharges   Boolean  @default(false)
   monthlyRechargeTotal Decimal  @default(0.00) @db.Decimal(10, 2)
   lastMonthlyReset     DateTime?
+  notificationCooldownMinutes Int @default(60)
+  lastNotificationSent DateTime?
+  emailNotificationsEnabled Boolean @default(true)
   Agency               Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
   creditUsageLogs      CreditUsageLog[]
   createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
+  updatedAt            DateTime @default(now()) @updatedAt
 }
 
 model CreditUsageLog {
