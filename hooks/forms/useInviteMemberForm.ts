@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { inviteTeamMembers } from '@/app/(main)/agency/(auth)/actions'
+// import { inviteTeamMembers } from '@/app/(main)/agency/(auth)/actions'
+import { inviteTeamMembers } from '@/lib/auth-service'
 import { useRouter } from 'next/navigation'
 import { useParams } from 'next/navigation'
 import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
@@ -61,7 +62,8 @@ export const useInviteTeamForm = () => {
   const onSubmit = async (data: InviteTeamFormData) => {
     setIsLoading(true)
     try {
-      const result = (await inviteTeamMembers(data, agencyId)) as InviteTeamResponse
+      const emailList = data.emails.map(item => item.email)
+      const result = (await inviteTeamMembers(emailList)) as InviteTeamResponse
       if (!result.success) {
         setError('root', {
           type: 'manual',

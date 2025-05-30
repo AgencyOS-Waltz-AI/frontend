@@ -135,3 +135,16 @@ const payload={
   }
 
 }
+
+export const inviteTeamMembers = async (emails: string[]) => {
+  try {
+    const payload = {
+      emails,
+    };
+
+    const response = await apiClient.post(`/invitations/send-invite`, payload);
+    return response.data;
+  } catch (error) {
+    handleApiError(error, 'Error Sending Invites');
+  }
+};

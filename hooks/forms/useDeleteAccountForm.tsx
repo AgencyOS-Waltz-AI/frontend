@@ -76,7 +76,9 @@ export const useDeletionReasonForm = (
           ? `Other: ${data.otherReason}`
           : data.reasonOfDeletion
       const response = await deleteUser(email, reasonOfDeletion)
-      successCb()
+      if (response.success) {
+        successCb()
+      }
     } catch (error) {
       console.log(error)
       errorCb(error as string)
