@@ -5,15 +5,14 @@ import Button from '@/components/ui/Button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import Image from 'next/image'
-import { useRouter, useSearchParams } from 'next/navigation';
-
+import { useRouter, useSearchParams } from 'next/navigation'
 
 const creditOptions = [
-  { package: "offer_1", credits: 500, cost: 5 },
-  { package: "offer_2", credits: 1200, cost: 10 },
-  { package: "offer_3", credits: 2800, cost: 20, recommended: true },
-  { package: "offer_4", credits: 4200, cost: 30 },
-  { package: "offer_5", credits: 5800, cost: 40 }
+  { package: 'offer_1', credits: 500, cost: 5 },
+  { package: 'offer_2', credits: 1200, cost: 10 },
+  { package: 'offer_3', credits: 2800, cost: 20, recommended: true },
+  { package: 'offer_4', credits: 4200, cost: 30 },
+  { package: 'offer_5', credits: 5800, cost: 40 }
 ]
 
 type PurchaseDetails = {
@@ -25,9 +24,10 @@ type PurchaseDetails = {
 const GetMoreCredits: React.FC = () => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const [customCredits, setCustomCredits] = useState<string>('')
-  const [purchaseDetails, setPurchaseDetails] = useState<PurchaseDetails | null>(null)
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const [purchaseDetails, setPurchaseDetails] =
+    useState<PurchaseDetails | null>(null)
+  const router = useRouter()
+  const searchParams = useSearchParams()
 
   const costFromCustom = parseInt(customCredits || '0', 10) / 100
 
@@ -46,16 +46,17 @@ const GetMoreCredits: React.FC = () => {
       setPurchaseDetails({
         package: null,
         credits: numericValue || 0,
-        cost: (numericValue || 0) / 100,
+        cost: (numericValue || 0) / 100
       })
     }
   }
 
   const handleBackToSettings = () => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete('view');
-    router.push(`?${params.toString()}`);
-  };
+    const params = new URLSearchParams(searchParams.toString())
+    params.delete('view')
+    params.set('tab', 'workspace')
+    router.push(`?${params.toString()}`)
+  }
 
   const handleSelectPackage = (index: number) => {
     const option = creditOptions[index]
@@ -64,7 +65,7 @@ const GetMoreCredits: React.FC = () => {
     setPurchaseDetails({
       package: option.package,
       credits: option.credits,
-      cost: option.cost,
+      cost: option.cost
     })
   }
 
@@ -77,19 +78,26 @@ const GetMoreCredits: React.FC = () => {
   }
 
   return (
-    <div className='flex flex-col md:flex-row w-full'>
+    <div className='flex w-full flex-col md:flex-row'>
       <div className='w-full md:w-3/5'>
-        <Button onClick={handleBackToSettings} className='flex gap-2 m-5 bg-transparent hover:bg-transparent items-center'>
+        <Button
+          onClick={handleBackToSettings}
+          className='m-5 flex items-center gap-2 bg-transparent hover:bg-transparent'
+        >
           <MoveLeft width={16} />
           <span className='text-[13px] leading-5'>Back</span>
         </Button>
-        <h3 className='text-[24px] leading-8 font-[700] m-5'>Get more credits easily!</h3>
-        <p className='leading-6 text-[16px] m-5 text-[#5C6167]'>Use them to create, design and edit with Walter.</p>
+        <h3 className='m-5 text-[24px] font-[700] leading-8'>
+          Get more credits easily!
+        </h3>
+        <p className='m-5 text-[16px] leading-6 text-[#5C6167]'>
+          Use them to create, design and edit with Walter.
+        </p>
         <div className='w-full space-y-6 p-5'>
           <Card className='space-y-4 rounded-xl p-4'>
             <h2 className='text-lg font-semibold'>Custom credit amount</h2>
-            <div className='flex flex-col sm:flex-row sm:flex-wrap items-end gap-3'>
-              <div className='flex-1 w-full sm:w-auto'>
+            <div className='flex flex-col items-end gap-3 sm:flex-row sm:flex-wrap'>
+              <div className='w-full flex-1 sm:w-auto'>
                 <label htmlFor='credits'>Credits</label>
                 <Input
                   id='credits'
@@ -101,7 +109,7 @@ const GetMoreCredits: React.FC = () => {
                   className='border-grey-400 h-[40px] rounded-md border bg-white text-[14px] focus:border-[#FE6434]'
                 />
               </div>
-              <div className='flex-1 w-full sm:w-auto'>
+              <div className='w-full flex-1 sm:w-auto'>
                 <label htmlFor='cost'>Cost</label>
                 <Input
                   id='cost'
@@ -115,7 +123,7 @@ const GetMoreCredits: React.FC = () => {
               </div>
               <Button
                 onClick={handleBuyNow}
-                className='w-full sm:w-[100px] rounded-2xl bg-orange-500 px-5 py-2 text-[14px] leading-[20px] text-white hover:bg-orange-600'
+                className='w-full rounded-2xl bg-orange-500 px-5 py-2 text-[14px] leading-[20px] text-white hover:bg-orange-600 sm:w-[100px]'
               >
                 Buy Now
               </Button>
@@ -127,7 +135,7 @@ const GetMoreCredits: React.FC = () => {
               <Card
                 key={option.package}
                 onClick={() => handleSelectPackage(index)}
-                className={`flex flex-col sm:flex-row cursor-pointer items-start sm:items-center justify-between rounded-xl p-4 transition-all ${
+                className={`flex cursor-pointer flex-col items-start justify-between rounded-xl p-4 transition-all sm:flex-row sm:items-center ${
                   selectedIndex === index
                     ? 'border-orange-500 bg-white'
                     : 'border-transparent bg-gray-100'
@@ -140,7 +148,7 @@ const GetMoreCredits: React.FC = () => {
                   </span>
                 </div>
 
-                <div className='flex items-center gap-3 mt-2 sm:mt-0'>
+                <div className='mt-2 flex items-center gap-3 sm:mt-0'>
                   {option.recommended && (
                     <Badge className='ml-2 bg-orange-100 text-[#FE6434] hover:bg-orange-100 hover:text-[#FE6434]'>
                       Recommended
@@ -158,13 +166,13 @@ const GetMoreCredits: React.FC = () => {
           </div>
         </div>
       </div>
-      <div className='w-full md:w-2/5 bg-gradient-to-br from-[#F6F4F8] via-[#FCEEE0F7] to-[#FFECB9] flex justify-center items-center p-5'>
+      <div className='flex w-full items-center justify-center bg-gradient-to-br from-[#F6F4F8] via-[#FCEEE0F7] to-[#FFECB9] p-5 md:w-2/5'>
         <Image
-          src="/images/Bill.png"
+          src='/images/Bill.png'
           alt='Receipt image'
           width={350}
           height={350}
-          className='max-w-[350px] w-[70%] md:w-[70%]'
+          className='w-[70%] max-w-[350px] md:w-[70%]'
         />
       </div>
     </div>

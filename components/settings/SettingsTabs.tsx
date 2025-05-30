@@ -31,8 +31,8 @@ const tabs: Tab[] = [
     value: 'account_settings'
   },
   {
-    label:'Workspace Usage',
-    value:'workspace_usage'
+    label: 'Workspace Usage',
+    value: 'workspace_usage'
   },
   {
     label: 'Plans & Billings',
@@ -43,8 +43,8 @@ const tabs: Tab[] = [
     value: 'upgrade_plan'
   },
   {
-    label:'Email Configuration',
-    value:'email_configuration'
+    label: 'Email Configuration',
+    value: 'email_configuration'
   },
   {
     label: 'My Usage',
@@ -72,6 +72,8 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
       setActiveTab('email_configuration')
     } else if (tabParam === 'upgrade_plan') {
       setActiveTab('upgrade_plan')
+    } else if (tabParam === 'workspace') {
+      setActiveTab('workspace_usage')
     } else {
       setActiveTab('account_settings')
     }
@@ -96,9 +98,7 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
       plans_and_billings: (
         <PlansAndBillings handleTabChange={handleTabChange} />
       ),
-      workspace_usage:(
-       <CreditDetailsWorkspace  />
-      ),
+      workspace_usage: <CreditDetailsWorkspace />,
       upgrade_plan: (
         <UpgradePlan handleOpenUpdatePlanPage={handleOpenUpdatePlanPage} />
       ),
@@ -109,9 +109,7 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
           domainStatus={domainStatus}
         />
       ),
-      my_usage: (
-        <MyUsage />
-      )
+      my_usage: <MyUsage />
     }
 
     return <div className='mt-6'>{tabContent[activeTab]}</div>
@@ -120,9 +118,7 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
   const filteredTabs =
     user.data.roleName === 'AGENCY_OWNER' ? tabs : tabs.slice(0, 1)
 
-    console.log("Tabs are",filteredTabs,tabs)
-
-  
+  console.log('Tabs are', filteredTabs, tabs)
 
   return (
     <div>
@@ -132,7 +128,7 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
             <div
               key={tab.value}
               onClick={() => handleTabChange(tab.value)}
-              className='relative top-[1px] cursor-pointer p-4 text-sm font-medium transition-colors text-heading-lightblack hover:text-heading-black data-[state=active]:border-b-[3px] data-[state=active]:border-ui-orange data-[state=active]:text-heading-black data-[state=active]:text-[14px] data-[state=active]:font-semibold'
+              className='text-heading-lightblack hover:text-heading-black data-[state=active]:border-ui-orange data-[state=active]:text-heading-black relative top-[1px] cursor-pointer p-4 text-sm font-medium transition-colors data-[state=active]:border-b-[3px] data-[state=active]:text-[14px] data-[state=active]:font-semibold'
               data-state={activeTab === tab.value ? 'active' : 'inactive'}
             >
               {tab.label}
