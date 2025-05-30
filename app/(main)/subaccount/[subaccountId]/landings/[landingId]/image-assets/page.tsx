@@ -301,6 +301,8 @@ const Images = () => {
 
   const agencyUserId = currentUser?.Agency?.AgencyUser?.[0].id
 
+  console.log('agencyUserId', agencyUserId)
+
   return (
     <div className='container mx-auto flex flex-col gap-[24px] px-6 py-8'>
       {/* Only render Chatbot when data is loaded */}
