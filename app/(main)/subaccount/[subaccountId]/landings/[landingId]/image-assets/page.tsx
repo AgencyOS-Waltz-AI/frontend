@@ -786,29 +786,28 @@ const Images = () => {
                 <ChevronLeft size={16} />
               </button>
 
-              {/* Current page */}
-              <button className='h-[24px] min-w-[24px] rounded-md bg-blue-100 px-2 font-medium text-blue-600'>
-                {currentPage}
-              </button>
 
-              {/* Show ellipsis and last page */}
-              {totalPages > 2 && currentPage < totalPages - 1 && (
-                <>
-                  <span>...</span>
-                  <button 
-                    className='h-[24px] min-w-[24px] rounded-md hover:bg-gray-100 px-2'
+            {totalPages > 0 &&
+              [...Array(totalPages)].map((_, index) => {
+                const page = index + 1;
+                return (
+                  <button
+                    key={index}
+                    className={`h-[24px] min-w-[24px] rounded-md px-2 ${currentPage === page ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-100'
+                      }`}
+                    disabled={isPaginationLoading || page === currentPage}
                     onClick={() => {
-                      setCurrentPage(totalPages);
-                      const lastToken = paginationTokens[totalPages - 1]?.next_continuation_token || null;
-                      if(selectedFolderName){
-                        fetchFolderAssets(selectedFolderName, lastToken);
+                      setCurrentPage(page);
+                      const token = paginationTokens[page - 1]?.next_continuation_token || null;
+                      if (selectedFolderName) {
+                        fetchFolderAssets(selectedFolderName, token);
                       }
                     }}
                   >
-                    {totalPages}
+                    {page}
                   </button>
-                </>
-              )}
+                );
+              })}
               <button
                 className='rounded-md p-2 hover:bg-gray-100 disabled:opacity-50'
                 onClick={handleNextPage}
@@ -816,14 +815,8 @@ const Images = () => {
               >
                 <ChevronRight size={16} />
               </button>
-              {/* Loading indicator */}
-              {isPaginationLoading && (
-                <div className="ml-2">
-                  <Loader className='h-4 w-4 animate-spin text-blue-500' />
-                </div>
-              )}
-            </div>
           </div>
+        </div>
       </div>
       {isModalOpen && (
         <ImagesModal
