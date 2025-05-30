@@ -45,8 +45,10 @@ export const useCustomFields = () => {
         sort_order
       })
       
-      setCustomFields(response.data)
-      setTotalPages(response.meta.total_pages)
+      if(response?.data) { 
+        setCustomFields(response.data)
+        setTotalPages(response.meta.total_pages)
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'An unknown error occurred')
     } finally {

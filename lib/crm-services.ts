@@ -1034,7 +1034,7 @@ export const getPaginatedCustomFields = async (
     if (sort_by) queryParams.append('sort_by', sort_by)
     if (sort_order) queryParams.append('sort_order', sort_order)
 
-    const endpoint = `/custom-fields?${queryParams.toString()}`
+    const endpoint = `/custom-fields/?${queryParams.toString()}`
     const response = await makeApiRequest(endpoint, {}, 'get')
     return response
   } catch (error) {
