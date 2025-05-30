@@ -49,8 +49,12 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
     const newSettings = { ...settings, filterGroups: filters }
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
+      nodeId,
       triggerType: 'specific_date',
-      configuration: newSettings
+      dateType: newSettings.triggerType,
+      dateTime: newSettings.dateTime,
+      timezone: newSettings.timezone,
+      filterGroups: newSettings.filterGroups
     })
     setIsFiltersModalOpen(false)
   }
@@ -64,8 +68,12 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
     }
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
+      nodeId,
       triggerType: 'specific_date',
-      configuration: newSettings
+      dateType: newSettings.triggerType,
+      dateTime: newSettings.dateTime,
+      timezone: newSettings.timezone,
+      filterGroups: newSettings.filterGroups
     })
   }
 
@@ -76,8 +84,12 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
     }
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
+      nodeId,
       triggerType: 'specific_date',
-      configuration: newSettings
+      dateType: settings.triggerType,
+      dateTime: newSettings.dateTime,
+      timezone: settings.timezone,
+      filterGroups: settings.filterGroups
     })
   }
 
@@ -88,8 +100,12 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
     }
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
+      nodeId,
       triggerType: 'specific_date',
-      configuration: newSettings
+      dateType: settings.triggerType,
+      dateTime: settings.dateTime,
+      timezone: newSettings.timezone,
+      filterGroups: settings.filterGroups
     })
   }
 

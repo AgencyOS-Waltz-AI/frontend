@@ -45,8 +45,11 @@ export const RecurringScheduleConfig: React.FC<
     const newSettings = { ...settings, filterGroups: filters }
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
-      triggerType: 'specific_date',
-      configuration: newSettings
+      nodeId,
+      triggerType: 'recurring_schedule',
+      frequency: newSettings.frequency,
+      timing: newSettings.timing,
+      filterGroups: newSettings.filterGroups
     })
     setIsFiltersModalOpen(false)
   }
@@ -60,8 +63,11 @@ export const RecurringScheduleConfig: React.FC<
     }
     setSettings(updatedSettings)
     updateNodeSettings(nodeId, {
+      nodeId,
       triggerType: 'recurring_schedule',
-      configuration: updatedSettings
+      frequency: updatedSettings.frequency,
+      timing: updatedSettings.timing,
+      filterGroups: updatedSettings.filterGroups
     })
   }
 

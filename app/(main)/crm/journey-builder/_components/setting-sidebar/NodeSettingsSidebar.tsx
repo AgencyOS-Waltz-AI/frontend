@@ -12,7 +12,7 @@ import { EmailUnsubscribedConfig } from './email-activity/email-unsubscribed-con
 import { SpecificDateConfig } from './time-based/SpecificDateConfig'
 import { DelayedAfterActionConfig } from './time-based/DelayedAfterActionConfig'
 import { RecurringScheduleConfig } from './time-based/RecurringScheduleConfig'
-import { SendEmailConfig } from './actions/SendEmailConfig'
+import { SendEmailConfig } from './actions/send-email-config/SendEmailConfig'
 import { TagUntagConfig } from './actions/TagUntagConfig'
 import { UnsubscribeConfig } from './actions/UnsubscribeConfig'
 import { IfElseConfig } from './rules/if-else-config/IfElseConfig'

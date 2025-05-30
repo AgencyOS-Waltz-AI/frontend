@@ -14,8 +14,9 @@ const AddJourneyForm = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     createJourney(journeyName.trim(), {
-      onSuccess: () => {
-        router.push('/crm/journey-builder')
+      onSuccess: (data) => {
+        console.log('data of journey: ', data)
+        router.push(`/crm/journey-builder/${data.id}`)
       },
       onError: error => {
         console.error('Failed to create journey:', error)

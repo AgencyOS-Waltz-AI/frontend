@@ -46,8 +46,11 @@ export const EmailLinkClickedConfig: React.FC<EmailLinkClickedConfigProps> = ({
     const updatedSettings = { ...settings, ...newSettings }
     setSettings(updatedSettings)
     updateNodeSettings(nodeId, {
+      nodeId,
       triggerType: 'email_link_clicked',
-      configuration: updatedSettings
+      emailCampaignId: updatedSettings.emailCampaignId,
+      url: updatedSettings.url,
+      filterGroups: updatedSettings.filterGroups
     })
   }
 

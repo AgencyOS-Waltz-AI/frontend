@@ -2,6 +2,7 @@ import React from 'react'
 import Button from '@/components/ui/Button'
 import { cn } from '@/lib/classMerge'
 import { useUpdateJourney } from '@/hooks/useJourneys'
+import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 
 interface ModalActionsProps {
   isEdit: boolean
@@ -23,8 +24,8 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
   journeyId,
   journeyName
 }) => {
-  const { mutate: updateJourney, isLoading } = useUpdateJourney()
-  console.log('type: ', type)
+  const { mutate: updateJourney, isLoading: isActivating } = useUpdateJourney()
+  const { nodes, edges, prepareJourneyPayload } = useJourney()
 
   const handleEditSubmit = () => {
     if (!journeyId || !journeyName?.trim()) return
@@ -59,6 +60,38 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
     )
   }
 
+  const handleActivate = () => {
+    if (journeyId && journeyName) {
+      const payload = prepareJourneyPayload(nodes, edges, journeyId, journeyName)
+      console.log('payload: ', payload)
+      
+      updateJourney(
+        {
+          journeyId,
+          data: payload
+        },
+        {
+          onSuccess: () => {
+            onClose()
+          }
+        }
+      )
+    }
+  }
+
+  if (type === 'activate') {
+    return (
+      <div className="flex justify-end gap-3">
+        <Button variant="ghost" className='rounded-[48px] px-6 py-2' onClick={onClose} disabled={isActivating}>
+          Cancel
+        </Button>
+        <Button variant="primary" className='rounded-[48px] px-6 py-2' onClick={handleActivate} disabled={isActivating}>
+          {isActivating ? 'Activating...' : 'Activate'}
+        </Button>
+      </div>
+    )
+  }
+
   if (isEdit) {
     return (
       <div className='flex justify-end gap-4'>
@@ -70,10 +103,10 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
         </button>
         <button
           onClick={handleEditSubmit}
-          disabled={isLoading}
+          disabled={isActivating}
           className='rounded-full bg-blue-600 px-6 py-2 text-white hover:bg-blue-700 disabled:opacity-50'
         >
-          {isLoading ? 'Updating...' : 'Update'}
+          {isActivating ? 'Updating...' : 'Update'}
         </button>
       </div>
     )
@@ -91,9 +124,9 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
           type === 'deactivate' && 'bg-[#FF5C39] text-white hover:bg-[#e25432]'
         )}
         onClick={handleStatusUpdate}
-        disabled={isLoading}
+        disabled={isActivating}
       >
-        {isLoading ? 'Updating...' : modalProps?.confirmText}
+        {isActivating ? 'Updating...' : modalProps?.confirmText}
       </Button>
     </div>
   )

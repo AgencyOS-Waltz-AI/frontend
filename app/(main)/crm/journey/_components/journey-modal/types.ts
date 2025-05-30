@@ -1,12 +1,7 @@
-export type JourneyModalType =
-  | 'activate'
-  | 'pause'
-  | 'deactivate'
-  | 'editName'
-  | null
+export type ModalType = 'create' | 'delete' | 'duplicate' | 'editName' | 'activate' | 'pause' | 'deactivate'
 
 export interface ModalContentProps {
-  type: JourneyModalType
+  type: ModalType | null
   onClose: () => void
   source?: 'journeyPage' | 'journeyBuilder'
   journeyId?: string

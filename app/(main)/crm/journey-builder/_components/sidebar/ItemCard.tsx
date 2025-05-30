@@ -1,11 +1,12 @@
 import React from 'react'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
+import Image from 'next/image'
 
 interface ItemCardProps {
   item: {
     id: string
     label: string
-    icon: JSX.Element
+    icon: string
     type: 'triggerNode' | 'actionNode' | 'ruleNode' | 'exitNode' // Add type property
   }
 }
@@ -47,7 +48,12 @@ export const ItemCard = ({ item }: ItemCardProps) => {
       } px-4 py-3 shadow-sm hover:bg-gray-50`}
     >
       <div className='flex items-center gap-3'>
-        {item.icon}
+        <Image 
+          src={item.icon}
+          alt={item.label}
+          width={25}
+          height={25}
+        />
         <span className='font-medium'>{item.label}</span>
       </div>
       <div className='text-gray-400'>

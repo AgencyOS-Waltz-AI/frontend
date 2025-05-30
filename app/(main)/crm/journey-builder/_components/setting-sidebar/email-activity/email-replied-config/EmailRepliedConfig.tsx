@@ -43,7 +43,9 @@ export const EmailRepliedConfig: React.FC<EmailRepliedConfigProps> = ({
     setSettings(updatedSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'email_replied',
-      configuration: updatedSettings
+      nodeId,
+      emailCampaignId: updatedSettings.emailCampaignId,
+      filterGroups: updatedSettings.filterGroups
     })
   }
 

@@ -5,16 +5,19 @@ import { Header } from './Header'
 import { TagSelector } from './TagSelector'
 import { FilterSection } from './FilterSection'
 import { Footer } from './Footer'
+import { useTags } from '@/hooks/business-logic-hooks/useTags'
 
 export const TagAddedRemovedConfig: React.FC<TagAddedRemovedConfigProps> = ({
   nodeId,
   initialSettings,
   onClose
 }) => {
+  const { tags, isLoading } = useTags()
   const { settings, handleTagChange, handleActionChange } = useTagSettings(
     nodeId,
     initialSettings
   )
+  console.log('tags: ', tags)
 
   return (
     <div className='flex h-full flex-col'>
@@ -33,6 +36,8 @@ export const TagAddedRemovedConfig: React.FC<TagAddedRemovedConfigProps> = ({
               action={settings.action}
               onTagChange={handleTagChange}
               onActionChange={handleActionChange}
+              tags={tags}
+              isLoading={isLoading}
             />
             <FilterSection nodeId={nodeId} />
           </div>

@@ -11,12 +11,14 @@ interface DragAndDropProps {
   dropTargetEdge: Edge | null
   edgeMidpoints: Record<string, { x: number; y: number }>
   resetEdgeStyles: () => void
+  setSelectedNode: (node: Node | null) => void
 }
 
 interface DroppedItem {
   id: string
   type: string
   label: string
+  icon: string
 }
 
 export function useDragAndDrop({
@@ -27,7 +29,8 @@ export function useDragAndDrop({
   setEdges,
   dropTargetEdge,
   edgeMidpoints,
-  resetEdgeStyles
+  resetEdgeStyles,
+  setSelectedNode
 }: DragAndDropProps) {
   const { toast } = useToast()
   const VERTICAL_GAP = 300
@@ -114,6 +117,7 @@ export function useDragAndDrop({
           },
           data: {
             label: item.label,
+            icon: item.icon,
             // Add specific styling for if/else node
             style: {
               backgroundColor: '#FDF4ED', // Light orange background
@@ -227,7 +231,9 @@ export function useDragAndDrop({
 
         setNodes(nds => {
           const otherNodes = nds.filter(n => n.id !== targetNode.id)
-          return [...otherNodes, newNode, yesNode, noNode]
+          const updatedNodes = [...otherNodes, newNode, yesNode, noNode]
+          setSelectedNode(newNode)
+          return updatedNodes
         })
       } else {
         // For non-If/Else nodes, maintain branch alignment
@@ -266,7 +272,7 @@ export function useDragAndDrop({
             x: newX,
             y: sourceNode.position.y + VERTICAL_NODE_SPACING
           },
-          data: { label: item.label }
+          data: { label: item.label, icon: item.icon }
         }
 
         // Update target node position
@@ -309,13 +315,15 @@ export function useDragAndDrop({
           const updatedNodes = nds.map(n =>
             n.id === targetNode.id ? updatedTargetNode : n
           )
-          return [...updatedNodes, newNode]
+          const finalNodes = [...updatedNodes, newNode]
+          setSelectedNode(newNode)
+          return finalNodes
         })
       }
 
       resetEdgeStyles()
     },
-    [nodes, edges, setNodes, setEdges, resetEdgeStyles, toast]
+    [nodes, edges, setNodes, setEdges, resetEdgeStyles, toast, setSelectedNode]
   )
 
   // Handle drop event to add a new node
@@ -391,7 +399,7 @@ export function useDragAndDrop({
             x: triggerPlaceholder.position.x,
             y: triggerPlaceholder.position.y
           },
-          data: { label: item.label }
+          data: { label: item.label, icon: item.icon }
         }
 
         // Create connecting edge
@@ -407,6 +415,8 @@ export function useDragAndDrop({
           nds.filter(n => n.id !== TRIGGER_PLACEHOLDER_ID).concat(triggerNode)
         )
         setEdges(eds => eds.concat(edge))
+
+        setSelectedNode(triggerNode)
 
         return
       }
@@ -424,7 +434,7 @@ export function useDragAndDrop({
           id: `${item.id}-${Date.now()}`,
           type: item.type,
           position,
-          data: { label: item.label }
+          data: { label: item.label, icon: item.icon }
         }
 
         let newNodes = []
@@ -539,6 +549,8 @@ export function useDragAndDrop({
         setNodes(() => newNodes)
         setEdges(() => newEdges)
 
+        setSelectedNode(firstNode)
+
         return
       }
 
@@ -558,7 +570,8 @@ export function useDragAndDrop({
       setNodes,
       setEdges,
       handleDropOnEdge,
-      toast
+      toast,
+      setSelectedNode
     ]
   )
 

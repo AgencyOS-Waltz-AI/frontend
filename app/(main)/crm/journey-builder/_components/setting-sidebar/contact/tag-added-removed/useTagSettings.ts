@@ -23,7 +23,9 @@ export const useTagSettings = (
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'tag_added_removed',
-      configuration: newSettings
+      nodeId,
+      tagId: newSettings.tagId,
+      tagAction: newSettings.action
     })
   }
 
@@ -32,7 +34,9 @@ export const useTagSettings = (
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'tag_added_removed',
-      configuration: newSettings
+      nodeId,
+      tagId: newSettings.tagId,
+      tagAction: action
     })
   }
 
@@ -41,7 +45,9 @@ export const useTagSettings = (
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'tag_added_removed',
-      configuration: newSettings
+      nodeId,
+      tagId: newSettings.tagId,
+      tagAction: newSettings.action
     })
     setIsFiltersModalOpen(false)
   }

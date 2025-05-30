@@ -50,7 +50,10 @@ export const EmailNotOpenedConfig: React.FC<EmailNotOpenedConfigProps> = ({
     setSettings(updatedSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'email_not_opened',
-      configuration: updatedSettings
+      nodeId,
+      emailCampaignId: updatedSettings.emailCampaignId,
+      waitTime: updatedSettings.waitTime,
+      waitTimeUnit: updatedSettings.waitTimeUnit
     })
   }
 

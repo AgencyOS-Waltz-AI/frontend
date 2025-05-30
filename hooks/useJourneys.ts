@@ -4,7 +4,8 @@ import {
   createJourney,
   deleteJourney,
   duplicateJourney,
-  updateJourney
+  updateJourney,
+  getJourneyById
 } from '@/lib/journey-services'
 
 export const useJourneys = (
@@ -74,5 +75,15 @@ export const useUpdateJourney = () => {
     onSuccess: () => {
       queryClient.invalidateQueries(['journeys'])
     }
+  })
+}
+
+export const useJourneyById = (journeyId: string) => {
+  return useQuery({
+    queryKey: ['journey', journeyId],
+    queryFn: () => getJourneyById(journeyId),
+    enabled: !!journeyId,
+    cacheTime: 300000,
+    refetchOnWindowFocus: false
   })
 }

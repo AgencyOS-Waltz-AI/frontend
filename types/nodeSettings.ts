@@ -126,51 +126,17 @@ export interface TimeDelaySettings {
 }
 
 export interface ActionSettings {
-  actionType:
-    | 'send_email'
-    | 'tag_untag'
-    | 'unsubscribe'
-    | 'if_else'
-    | 'ab_split'
-    | 'wait_for_trigger'
-    | 'time_delay'
-  configuration:
-    | SendEmailSettings
-    | TagUntagSettings
-    | UnsubscribeSettings
-    | IfElseSettings
-    | ABSplitSettings
-    | WaitForTriggerSettings
-    | TimeDelaySettings
-  }
-  
-  export interface TriggerSettings {
-  triggerType:
-    | 'contact_added_to_list'
-    | 'form_submission'
-    | 'email_opened'
-    | 'email_not_opened'
-    | 'email_link_clicked'
-    | 'email_replied'
-    | 'tag_added_removed'
-    | 'email_not_delivered'
-    | 'email_unsubscribed'
-    | 'specific_date'
-    | 'delayed_after_action'
-    | 'recurring_schedule'
-  configuration:
-    | ContactAddedToListSettings
-    | FormSubmissionSettings
-    | TagAddedRemovedSettings
-    | EmailOpenedSettings
-    | EmailNotOpenedSettings
-    | EmailLinkClickedSettings
-    | EmailRepliedSettings
-    | EmailNotDeliveredSettings
-    | EmailUnsubscribedSettings
-    | SpecificDateSettings
-    | DelayedAfterActionSettings
-    | RecurringScheduleSettings
-  }
-  
+  actionType: string
+  nodeId: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any
+}
+
+export interface TriggerSettings {
+  triggerType: string
+  nodeId: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any
+}
+
 export type NodeSettings = TriggerSettings | ActionSettings

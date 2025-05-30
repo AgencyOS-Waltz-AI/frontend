@@ -43,7 +43,9 @@ export const TagUntagConfig: React.FC<TagUntagConfigProps> = ({
     setSettings(updatedSettings)
     updateNodeSettings(nodeId, {
       actionType: 'tag_untag',
-      configuration: updatedSettings
+      nodeId,
+      tagId: updatedSettings.tagId,
+      action: updatedSettings.action
     })
   }
 

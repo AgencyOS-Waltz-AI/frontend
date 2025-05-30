@@ -43,7 +43,9 @@ export const EmailUnsubscribedConfig: React.FC<
     setSettings(updatedSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'email_unsubscribed',
-      configuration: updatedSettings
+      nodeId,
+      emailCampaignId: updatedSettings.emailCampaignId,
+      filterGroups: updatedSettings.filterGroups
     })
   }
 

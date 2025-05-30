@@ -24,7 +24,9 @@ export const useFormSubmission = (
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'form_submission',
-      configuration: newSettings
+      nodeId,
+      formId: newSettings.formId,
+      filterGroups: newSettings.filterGroups
     })
   }
 

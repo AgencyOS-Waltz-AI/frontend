@@ -21,6 +21,59 @@ import {
 import { FlowState, FlowActions } from '@/hooks/journey/useFlowState'
 import { NodeSettings } from '@/types/nodeSettings'
 
+interface JourneyData {
+  id: string
+  name: string
+  status: string
+  startedAt: string | null
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  steps: any | null
+  initialTriggers: string[]
+  createdAt: string
+  updatedAt: string
+}
+
+interface JourneyNode {
+  id: string
+  type: string
+  label: string
+  nodeType?: string
+  position: {
+    x: number
+    y: number
+  }
+  settings: NodeSettings
+  next: {
+    [key: string]: string
+  }
+}
+
+interface JourneyEdge {
+  id: string
+  source: string
+  target: string
+  type: string
+}
+
+interface JourneyPayload {
+  id: string
+  name: string
+  description: string
+  status: string
+  steps: {
+    nodes: JourneyNode[]
+    edges: JourneyEdge[]
+  }
+  initialTriggers: string[]
+}
+
+type PrepareJourneyPayload = (
+  nodes: Node[],
+  edges: Edge[],
+  journeyId: string,
+  journeyName: string
+) => JourneyPayload
+
 type JourneyContextType = FlowState &
   FlowActions & {
     selectedNode: Node | null
@@ -32,6 +85,9 @@ type JourneyContextType = FlowState &
     setSelectedItem: (
       item: { id: string; type: string; label: string } | null
     ) => void
+    journeyData: JourneyData | null
+    setJourneyData: (data: JourneyData | null) => void
+    prepareJourneyPayload: PrepareJourneyPayload
   }
 const JourneyContext = createContext<JourneyContextType | null>(null)
 
@@ -51,6 +107,8 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     type: string
     label: string
   } | null>(null)
+  const [journeyName, setJourneyName] = useState<string>('')
+  const [journeyData, setJourneyData] = useState<JourneyData | null>(null)
 
   const handleSetSelectedNode = (node: Node | null) => {
     setSelectedNode(node)
@@ -118,6 +176,61 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     []
   )
 
+  const prepareJourneyPayload = (
+    nodes: Node[],
+    edges: Edge[],
+    journeyId: string,
+    journeyName: string
+  ): JourneyPayload => {
+    console.log('nodes: ', nodes)
+    const formattedNodes = nodes.map(node => ({
+      id: node.id,
+      type: node.type || 'default',
+      label: node.data?.label || '',
+      nodeType: node.data?.settings?.triggerType?.toUpperCase() || node.data?.settings?.actionType?.toUpperCase() || node.data?.settings?.ruleType?.toUpperCase() || '',
+      position: node.position,
+      settings: {
+        nodeId: node.id,
+        ...(node.data?.settings || {})
+      },
+      next: {}
+    })) as JourneyNode[]
+
+    // Build the "next" connections for each node
+    edges.forEach(edge => {
+      const sourceNode = formattedNodes.find(n => n.id === edge.source)
+      if (sourceNode) {
+        sourceNode.next = {
+          ...sourceNode.next,
+          [edge.type || 'default']: edge.target
+        }
+      }
+    })
+
+    // Get initial triggers
+    const initialTriggers = formattedNodes
+      .filter(node => node.type === 'triggerNode')
+      .map(node => node.nodeType)
+      .filter((trigger): trigger is string => !!trigger)
+
+    return {
+      id: journeyId,
+      name: journeyName,
+      description: 'Journey created in CRM Plus',
+      status: 'ACTIVE', // Set to ACTIVE when activating
+      steps: {
+        nodes: formattedNodes,
+        edges: edges.map(edge => ({
+          id: edge.id,
+          source: edge.source,
+          target: edge.target,
+          type: edge.type || 'default'
+        }))
+      },
+      initialTriggers
+    }
+  }
+
   const value = {
     nodes,
     edges,
@@ -140,7 +253,12 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     isDragging,
     setIsDragging,
     selectedItem,
-    setSelectedItem
+    setSelectedItem,
+    journeyName,
+    setJourneyName,
+    journeyData,
+    setJourneyData,
+    prepareJourneyPayload
   }
 
   return (

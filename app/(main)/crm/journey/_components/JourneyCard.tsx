@@ -3,6 +3,7 @@ import JourneyStatusBadge from './JourneyStatusBadge'
 import JourneyStats from './JourneyStats'
 import JourneyActions from './JourneyActions'
 import Image from 'next/image'
+import Link from 'next/link'
 
 interface Props {
   journey: Journey
@@ -12,7 +13,14 @@ const JourneyCard = ({ journey }: Props) => {
   return (
     <div className='grid grid-cols-3 items-center rounded-[16px] border bg-white p-4 shadow-sm'>
       <div className='flex flex-col gap-2'>
-        <p className='font-medium text-blue-600'>{journey.title}</p>
+        <p className='font-medium'>
+          <Link 
+            href={`/crm/journey-builder/${journey.id}`}
+            className='text-blue-600 hover:cursor-pointer hover:underline'
+          >
+            {journey.title}
+          </Link>
+        </p>
         <div className='flex items-center gap-1 text-sm text-gray-500'>
           {journey.startDate ? (
             <>

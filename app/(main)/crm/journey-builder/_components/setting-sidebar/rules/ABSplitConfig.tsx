@@ -34,8 +34,9 @@ export const ABSplitConfig: React.FC<ABSplitConfigProps> = ({
     }
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
+      nodeId,
       actionType: 'ab_split',
-      configuration: newSettings
+      splitPercentage: newSettings.splitPercentage
     })
   }
 

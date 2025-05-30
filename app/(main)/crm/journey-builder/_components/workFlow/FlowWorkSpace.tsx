@@ -20,10 +20,6 @@ const nodeTypes = {
   exitNode: ExitNode
 }
 
-// const edgeTypes = {
-//   customEdge: CustomEdge
-// }
-
 const customSpacing = {
   rankdir: 'TB',
   ranksep: 150,
@@ -53,7 +49,8 @@ const FlowWorkspace = () => {
     edgeMidpoints,
     onConnect,
     resetEdgeStyles,
-    setIsDragging
+    setIsDragging,
+    setSelectedNode
   } = useJourney()
 
   const { onEdgeClick } = useEdgeInteractions({
@@ -86,7 +83,8 @@ const FlowWorkspace = () => {
     setEdges,
     dropTargetEdge,
     edgeMidpoints,
-    resetEdgeStyles
+    resetEdgeStyles,
+    setSelectedNode
   })
 
   useEffect(() => {

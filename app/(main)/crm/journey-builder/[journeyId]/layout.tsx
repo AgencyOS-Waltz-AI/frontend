@@ -1,7 +1,7 @@
 import React from 'react'
 import type { Metadata } from 'next'
 import { CRMProvider } from '@/context/crm-context/CRMContext'
-import JourneyBuilderHeader from './_components/JourneyBuilderHeader'
+import JourneyBuilderHeader from '../_components/journey-builder-header/JourneyBuilderHeader'
 import { JourneyProvider } from '@/context/journey-builder/JourneyBuilder'
 
 export const metadata: Metadata = {

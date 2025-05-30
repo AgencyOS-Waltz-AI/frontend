@@ -8,7 +8,7 @@ interface TriggerGroupProps {
     id: string
     label: string
     type: 'triggerNode' | 'ruleNode' | 'actionNode' | 'exitNode'
-    icon: JSX.Element
+    icon: string
   }>
   initialExpanded?: boolean
 }

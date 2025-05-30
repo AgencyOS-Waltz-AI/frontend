@@ -47,8 +47,12 @@ export const DelayedAfterActionConfig: React.FC<
     const newSettings = { ...settings, filterGroups: filters }
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
-      triggerType: 'specific_date',
-      configuration: newSettings
+      nodeId,
+      triggerType: 'delayed_after_action',
+      actionType: newSettings.actionType,
+      delayDuration: newSettings.delayDuration,
+      delayUnit: newSettings.delayUnit,
+      filterGroups: newSettings.filterGroups
     })
     setIsFiltersModalOpen(false)
   }
@@ -62,8 +66,12 @@ export const DelayedAfterActionConfig: React.FC<
     }
     setSettings(updatedSettings)
     updateNodeSettings(nodeId, {
+      nodeId,
       triggerType: 'delayed_after_action',
-      configuration: updatedSettings
+      actionType: updatedSettings.actionType,
+      delayDuration: updatedSettings.delayDuration,
+      delayUnit: updatedSettings.delayUnit,
+      filterGroups: updatedSettings.filterGroups
     })
   }
 

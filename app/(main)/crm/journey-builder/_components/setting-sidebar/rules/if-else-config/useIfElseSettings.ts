@@ -30,11 +30,9 @@ export const useIfElseSettings = (
     )
 
     updateNodeSettings(nodeId, {
+      nodeId,
       actionType: 'if_else',
-      configuration: {
-        type: 'if_else',
-        conditions: flattenedConditions
-      }
+      conditions: flattenedConditions
     })
     onClose?.()
   }

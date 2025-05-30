@@ -44,8 +44,11 @@ export const EmailNotDeliveredConfig: React.FC<
     const updatedSettings = { ...settings, ...newSettings }
     setSettings(updatedSettings)
     updateNodeSettings(nodeId, {
+      nodeId,
       triggerType: 'email_not_delivered',
-      configuration: updatedSettings
+      emailCampaignId: updatedSettings.emailCampaignId,
+      bounceType: updatedSettings.bounceType,
+      filterGroups: updatedSettings.filterGroups
     })
   }
 

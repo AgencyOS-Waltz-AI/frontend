@@ -72,3 +72,12 @@ export const updateJourney = async (
     handleApiError(error, 'Error updating journey')
   }
 }
+
+export const getJourneyById = async (journeyId: string) => {
+  try {
+    const response = await apiClient.get(`/journey/get-by-id/${journeyId}`)
+    return response.data
+  } catch (error) {
+    handleApiError(error, 'Error fetching journey')
+  }
+}

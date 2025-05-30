@@ -34,12 +34,6 @@ interface AddCompaignFormDataProps {
 }
 
 
-interface Tag {
-  id: string
-  name: string
-  leadsCount?: number
-}
-
 interface EmailCredits {
   emailQuota: number
   emailUsed: number

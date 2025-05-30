@@ -6,53 +6,65 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
+import { ITag } from '@/hooks/business-logic-hooks/useTags'
 
 interface TagSelectorProps {
   tagId: string
   action: 'added' | 'removed'
   onTagChange: (tagId: string) => void
   onActionChange: (action: 'added' | 'removed') => void
+  tags: ITag[]
+  isLoading: boolean
 }
 
 export const TagSelector: React.FC<TagSelectorProps> = ({
   tagId,
   action,
   onTagChange,
-  onActionChange
+  onActionChange,
+  tags,
+  isLoading
 }) => (
-  <>
+  <div className='space-y-4'>
     <div>
-      <label className='mb-2 block text-base font-medium text-gray-700'>
-        Tag
-      </label>
-      <Select value={tagId} onValueChange={onTagChange}>
-        <SelectTrigger>
-          <SelectValue placeholder='Select tag or create new one' />
+      <h3 className='mb-4 text-lg font-medium text-gray-900'>
+        Which tag would you like to track?
+      </h3>
+      <Select
+        value={tagId}
+        onValueChange={onTagChange}
+        disabled={isLoading}
+      >
+        <SelectTrigger className='w-full'>
+          <SelectValue placeholder='Select a tag' />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value='tag1'>VIP Customer</SelectItem>
-          <SelectItem value='tag2'>Newsletter Subscriber</SelectItem>
-          <SelectItem value='tag3'>High Value</SelectItem>
+          {isLoading ? (
+            <SelectItem value="loading" disabled>
+              Loading tags...
+            </SelectItem>
+          ) : tags?.map((tag) => (
+            <SelectItem key={tag.id} value={tag.id}>
+              {tag.name}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
-      <p className='mt-1 text-sm text-gray-600'>
-        The tag added to a contact
-      </p>
     </div>
 
     <div>
-      <label className='mb-2 block text-base font-medium text-gray-700'>
-        Action
-      </label>
+      <h3 className='mb-4 text-lg font-medium text-gray-900'>
+        When should this trigger?
+      </h3>
       <Select value={action} onValueChange={onActionChange}>
-        <SelectTrigger>
-          <SelectValue placeholder='Select' />
+        <SelectTrigger className='w-full'>
+          <SelectValue placeholder='Select when to trigger' />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value='added'>Tag is added</SelectItem>
-          <SelectItem value='removed'>Tag is removed</SelectItem>
+          <SelectItem value='added'>When tag is added</SelectItem>
+          <SelectItem value='removed'>When tag is removed</SelectItem>
         </SelectContent>
       </Select>
     </div>
-  </>
+  </div>
 )
