@@ -37,6 +37,9 @@ const buttonStyles = cva([''], {
       primary: [
         'border-gray-300 focus:border-[#2E6CFF] focus:ring-1 focus:ring-[#2E6CFF] bg-[#2E6CFF] text-white border rounded-[40px]'
       ],
+      orange: [
+        'bg-primary-500 text-white font-inter text-base font-semibold text-center capitalize border border-primary-500 transition ease-in-out hover:bg-primary-500/90 focus:ring-2 focus:ring-primary-500/50 rounded-[28px] disabled:opacity-50 disabled:cursor-not-allowed'
+      ],
       secondary: [
         'border-[#EDEDED]',
         'focus:border-[#EDEDED]',
@@ -46,6 +49,14 @@ const buttonStyles = cva([''], {
         'text-gray-500',
         'border',
         'rounded-[40px]'
+      ],
+      back: [
+        'text-gray-500',
+        'hover:text-gray-700',
+        'transition-colors',
+        'bg-transparent',
+        'border-none',
+        'p-0'
       ],
 
       clear: ['']
@@ -65,6 +76,7 @@ const buttonStyles = cva([''], {
       black: ['px-6', 'py-4', 'rounded-lg'],
       plain: ['py-3 px-5 rounded-[40px]'],
       primary: ['px-6', 'py-4'],
+      orange: ['py-3', 'px-6'],
       secondary: ['px-6', 'py-4', 'rounded-[40px]'],
 
       clear: ['']
