@@ -370,6 +370,7 @@ model Journey {
   startedAt      DateTime?
   Agency         Agency?  @relation("AgencyJourney", fields: [agencyId], references: [id], onDelete: Cascade)
   steps          Json?
+  initialTriggers JourneyTriggerTypes[]
 }
 
 
@@ -1013,3 +1014,17 @@ enum TransactionType {
   ONE_TIME_CHARGE
 }
 
+enum JourneyTriggerTypes {
+  FORM_SUBMISSION
+  TAG_ADDED_REMOVED
+  CONTACT_ADDED
+  EMAIL_OPENED
+  EMAIL_BOUNCED
+  EMAIL_UNSUBSCRIBED
+  LINK_CLICKED
+  EMAIL_NOT_OPENED
+  EMAIL_REPLIED
+  SPECIFIC_DATE
+  DELAYED_AFTER_ACTION
+  RECURRING_SCHEDULE
+}
