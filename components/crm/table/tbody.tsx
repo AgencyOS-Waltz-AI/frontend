@@ -14,7 +14,7 @@ import {
 } from '@tanstack/react-table'
 import Image from 'next/image'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Filter, Search } from 'lucide-react'
+import { Filter, Search, SlidersHorizontal } from 'lucide-react'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
 import { BaseRecord } from '@refinedev/core'
 import CalendarWithTime from '../DateTimePicker'
@@ -53,7 +53,7 @@ interface TbodyProps<T extends BaseRecord> {
   showDateTimePickerActionBtn?: boolean
   setFilterField?: (field: string) => void
   loadMorePopover?: boolean
-  tableType?: 'leads' | 'tags' | 'campaigns'
+  tableType?: 'leads' | 'tags' | 'campaigns' | 'customFields'
   pageSize?: number
 }
 
@@ -96,6 +96,17 @@ export const Tbody = <T extends BaseRecord>({
     data: paginatedData,
     state: { sorting },
     onSortingChange: setSorting,
+    onColumnFiltersChange: updater => {
+      // Extract column ID from filter updates
+      if (typeof updater === 'function') {
+        const newState = updater([])
+        if (newState.length > 0) {
+          setFilterField?.(newState[0].id)
+        }
+      } else if (updater.length > 0) {
+        setFilterField?.(updater[0].id)
+      }
+    },
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     initialState: {
@@ -107,6 +118,12 @@ export const Tbody = <T extends BaseRecord>({
   )
   const [searchTerms, setSearchTerms] = useState<{ [key: string]: string }>({})
   const [filteredRows, setFilteredRows] = useState<T[]>([])
+  const [visibleColumnsState, setVisibleColumnsState] = useState<{
+    [key: string]: boolean
+  }>({})
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [allColumns, setAllColumns] = useState<any[]>([])
   const { crmState } = useCRM()
   const { dateRange } = crmState.datePicker
 
@@ -141,10 +158,19 @@ export const Tbody = <T extends BaseRecord>({
       // Clear local search terms
       setSearchTerms({})
 
-      // Close any open popovers
       setOpenPopovers({})
     }
   }, [searchTerm])
+
+  useEffect(() => {
+    if (tableType === 'customFields') {
+      setAllColumns(
+        getHeaderGroups()[0].headers.filter(
+          header => header.id !== 'select' && header.id !== 'actions'
+        )
+      )
+    }
+  }, [tableType])
 
   return (
     <table className='w-full border-collapse text-left'>
@@ -383,55 +409,126 @@ export const Tbody = <T extends BaseRecord>({
                                             </span>
                                           </div>
                                         ))}
-
-                                        {/* Inside the InfiniteScrollList, after your main content */}
-                                        {loadMorePopover && (
-                                          <>
-                                            {/* Skeleton loader for loading more */}
-                                            <div className='space-y-2 px-4'>
-                                              {[1, 2, 3].map(item => (
-                                                <div
-                                                  key={item}
-                                                  className='flex items-center space-x-2 py-1'
-                                                >
-                                                  <div className='h-4 w-4 animate-pulse rounded bg-gray-200' />
-                                                  <div className='h-4 w-48 animate-pulse rounded bg-gray-200' />
-                                                </div>
-                                              ))}
-                                            </div>
-                                            <div className='py-2 text-center text-sm text-gray-500'>
-                                              Loading more...
-                                            </div>
-                                          </>
-                                        )}
                                       </>
                                     )}
                                   </div>
                                 )}
                               </InfiniteScrollList>
                             )}
-                            {/* Add this at the bottom of the PopoverContent */}
-                            {!searchLoading && filteredSearchUsers && (
-                              <div className='flex justify-end px-4 py-2 text-sm text-gray-500'>
-                                {filteredSearchUsers?.length}/{total}
-                              </div>
-                            )}
-                            <style>{`
-                            @keyframes spin-slow {
-                              0% {
-                                transform: rotate(0deg);
-                              }
-                              100% {
-                                transform: rotate(360deg);
-                              }
-                            }
-                            .animate-spin-slow {
-                              animation: spin-slow 1.5s linear infinite;
-                            }
-                          `}</style>
                           </PopoverContent>
                         </Popover>
                       )}
+
+                    {/* Custom Fields table filter */}
+                    {tableType === 'customFields' && (
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          {header.id !== 'select' &&
+                            header.id !== 'actions' && (
+                              <SlidersHorizontal
+                                className={`h-4 w-4 cursor-pointer ${
+                                  openPopovers[header.column.id]
+                                    ? 'fill-blue-500 text-blue-500'
+                                    : 'text-gray-500 hover:text-black'
+                                }`}
+                              />
+                            )}
+                        </PopoverTrigger>
+                        <PopoverContent className='w-56 p-2'>
+                          <div className='space-y-2'>
+                            <div className='mb-2 flex items-center space-x-2 border-b pb-2'>
+                              <Checkbox
+                                id='select-all-columns'
+                                checked={Object.values(
+                                  visibleColumnsState
+                                ).every(v => v !== false)}
+                                disabled={Object.values(
+                                  visibleColumnsState
+                                ).every(v => v !== false)}
+                                onCheckedChange={checked => {
+                                  // Only allow checking (not unchecking) when disabled
+                                  if (
+                                    Object.values(visibleColumnsState).every(
+                                      v => v !== false
+                                    )
+                                  ) {
+                                    return
+                                  }
+
+                                  // Create new state with all columns set to the same value
+                                  const newState: { [key: string]: boolean } =
+                                    {}
+                                  allColumns.forEach(header => {
+                                    newState[header.id] = !!checked
+                                  })
+                                  setVisibleColumnsState(newState)
+
+                                  // Update visibility for all columns
+                                  allColumns.forEach(header => {
+                                    const actualColumn =
+                                      getHeaderGroups()[0].headers.find(
+                                        h => h.id === header.id
+                                      )?.column || header.column
+
+                                    actualColumn.toggleVisibility(!!checked)
+                                  })
+                                }}
+                                className='data-[disabled=true]:opacity-50'
+                              />
+                              <label
+                                htmlFor='select-all-columns'
+                                className={`cursor-pointer text-sm font-medium ${
+                                  Object.values(visibleColumnsState).every(
+                                    v => v !== false
+                                  )
+                                    ? 'opacity-50'
+                                    : ''
+                                }`}
+                              >
+                                Select All
+                              </label>
+                            </div>
+                            {(allColumns.length > 0
+                              ? allColumns
+                              : getHeaderGroups()[0].headers
+                            ).map(header => (
+                              <div
+                                key={header.id}
+                                className='flex items-center space-x-2'
+                              >
+                                <Checkbox
+                                  id={`column-${header.id}`}
+                                  checked={
+                                    visibleColumnsState[header.id] !== false
+                                  }
+                                  onCheckedChange={checked => {
+                                    setVisibleColumnsState(prev => ({
+                                      ...prev,
+                                      [header.id]: !!checked
+                                    }))
+
+                                    // If allColumns is being used, we need to find the actual column
+                                    const actualColumn =
+                                      getHeaderGroups()[0].headers.find(
+                                        h => h.id === header.id
+                                      )?.column || header.column
+
+                                    actualColumn.toggleVisibility(!!checked)
+                                  }}
+                                />
+                                <label
+                                  htmlFor={`column-${header.id}`}
+                                  className='cursor-pointer text-sm'
+                                >
+                                  {header.column.columnDef.header?.toString()}
+                                </label>
+                              </div>
+                            ))}
+                          </div>
+                        </PopoverContent>
+                      </Popover>
+                    )}
+
                     {header.column.id === 'createdDate' && (
                       <div className='relative'>
                         <div>

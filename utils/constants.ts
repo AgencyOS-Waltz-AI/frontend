@@ -159,6 +159,11 @@ export const sidebarLinks: ISidebarLink[] = [
         title: 'Tags',
         path: 'crm/tags',
         id: uuid()
+      },
+      {
+        title: 'Custom Fields',
+        path: 'crm/custom-fields',
+        id: uuid()
       }
     ]
   },
@@ -1056,4 +1061,18 @@ export const filedFilterOptions = [
   { type: 'ENDS_WITH', label: 'Ends With' },
   { type: 'IS_NULL', label: 'Is Blank' },
   { type: 'IS_NOT_NULL', label: 'Is Not Blank' }
+]
+
+export const customFieldTypeOptions = [
+  { text: 'Boolean', value: 'Boolean' },
+  { text: 'Date', value: 'Date' },
+  { text: 'Dropdown', value: 'Dropdown' },
+  { text: 'Number', value: 'Number' },
+  { text: 'Selector', value: 'Selector' },
+  { text: 'String', value: 'String' }
+]
+
+export const customFieldCreatedMethodOptions = [
+  { text: 'Custom', value: 'Custom' },
+  { text: 'System', value: 'System' }
 ]

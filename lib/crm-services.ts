@@ -56,7 +56,7 @@ const makeApiRequest = async (
   endpoint: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   payload: any,
-  method: 'get' | 'post' | 'put' | 'delete',
+  method: 'get' | 'post' | 'put' | 'patch' | 'delete',
   customHeaders?: Record<string, string>
 ) => {
   const config = {
@@ -78,6 +78,9 @@ const makeApiRequest = async (
         break
       case 'put':
         response = await api.put(endpoint, payload, config)
+        break
+      case 'patch':
+        response = await api.patch(endpoint, payload, config)
         break
       case 'delete':
         response = await api.delete(endpoint, { ...config, data: payload }) // DELETE may need `data`
@@ -808,7 +811,7 @@ export const getSenderEmails = async () => {
     const currentUser = getUserData();
 
     const agencyId = currentUser?.agencyId
-   
+
     if (!agencyId) {
       throw new Error('Agency ID not found for the current user')
     }
@@ -995,5 +998,100 @@ export const checkExistingLead = async (
         'Check Lead Failed'
     )
     return
+  }
+}
+
+interface GetPaginatedCustomFieldsParams {
+  page: number
+  items_per_page: number
+  name?: string
+  type?: string
+  created_method?: string
+  sort_by?: string
+  sort_order?: string
+}
+
+export const getPaginatedCustomFields = async (
+  params: GetPaginatedCustomFieldsParams
+) => {
+  try {
+    const {
+      page,
+      items_per_page,
+      name,
+      type,
+      created_method,
+      sort_by,
+      sort_order
+    } = params
+    const queryParams = new URLSearchParams()
+    queryParams.append('page', String(page))
+    queryParams.append('items_per_page', String(items_per_page))
+    if (name) queryParams.append('name', name)
+    if (type && type !== 'all') queryParams.append('type', type)
+    if (created_method && created_method !== 'all')
+      queryParams.append('created_method', created_method)
+    if (sort_by) queryParams.append('sort_by', sort_by)
+    if (sort_order) queryParams.append('sort_order', sort_order)
+
+    const endpoint = `/custom-fields?${queryParams.toString()}`
+    const response = await makeApiRequest(endpoint, {}, 'get')
+    return response
+  } catch (error) {
+    console.error('Error fetching paginated tags:', error)
+    throw error
+  }
+}
+
+interface CreateCustomFieldPayload {
+  name: string
+  description?: string
+  type: string
+  created_method: string
+  isActive: boolean
+  validation: unknown
+}
+
+export interface UpdateCustomFieldPayload {
+  name?: string
+  description?: string
+  type?: string
+  created_method?: string
+  isActive?: boolean
+  validation?: unknown
+}
+
+export const createCustomFields = async (payload: CreateCustomFieldPayload) => {
+  try {
+    const response = await makeApiRequest('/custom-fields/', payload, 'post')
+    return response
+  } catch (error) {
+    console.error('Error creating tag with leads:', error)
+    throw error
+  }
+}
+
+export const updateCustomFields = async (
+  customFieldId: string,
+  data: UpdateCustomFieldPayload
+) => {
+  try {
+    return await makeApiRequest(
+      `/custom-fields/${customFieldId}`,
+      data,
+      'patch'
+    )
+  } catch (error) {
+    console.error('Error updating tag:', error)
+    throw error
+  }
+}
+
+export const deleteCustomFields = async (customFieldId: string) => {
+  try {
+    return await makeApiRequest(`/custom-fields/${customFieldId}`, {}, 'delete')
+  } catch (error) {
+    console.error('Error deleting tags:', error)
+    throw error
   }
 }

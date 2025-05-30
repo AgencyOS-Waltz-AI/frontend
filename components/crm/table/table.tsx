@@ -17,6 +17,10 @@ interface DataTableProps<T extends BaseRecord> {
   visibleColumns?: ColumnDef<T, unknown>[]
   searchTerm?: string
   setSearchTerm?: (term: string) => void
+  searchType?: string
+  setSearchType?: (type: string) => void
+  searchCreatedMethod?: string
+  setSearchCreatedMethod?: (createdMethod: string) => void
   isPopoverOpen?: boolean
   setIsPopoverOpen?: (isOpen: boolean) => void
   filteredEmails?: string[]
@@ -66,7 +70,7 @@ interface DataTableProps<T extends BaseRecord> {
   showDateTimePickerActionBtn?: boolean
   setFilterField?: (field: string) => void
   loadMorePopover?: boolean
-  tableType?: 'leads' | 'tags' | 'campaigns';
+  tableType?: 'leads' | 'tags' | 'campaigns' | 'customFields'
   setIsSearchingInPopover?: (field: boolean) => void
   setSearchLeadsResult?: (field: []) => void
 }
@@ -79,6 +83,10 @@ export default function DataTable<T extends BaseRecord>({
   hiddenColumns,
   searchTerm,
   setSearchTerm,
+  searchType,
+  setSearchType,
+  searchCreatedMethod,
+  setSearchCreatedMethod,
   isPopoverOpen,
   setIsPopoverOpen,
   filteredEmails,
@@ -128,6 +136,10 @@ export default function DataTable<T extends BaseRecord>({
           removeKeyword={removeKeyword}
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
+          searchType={searchType}
+          setSearchType={setSearchType}
+          searchCreatedMethod={searchCreatedMethod}
+          setSearchCreatedMethod={setSearchCreatedMethod}
           title={title}
           onBulkDelete={onBulkDelete}
         />
