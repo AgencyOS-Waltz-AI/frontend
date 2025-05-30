@@ -5,6 +5,7 @@ import React from 'react'
 import BrandKitHeader from '@/components/brands-kit/helper-component/BrandKitHeader'
 import SearchInput from '@/components/shared/SearchInput'
 import { EmptyBrandKitPage } from '@/components/ui/empty-brand-kit-page'
+import { useRouter } from 'next/navigation'
 
 import CreateBrandkitModal from '@/components/brands-kit/modals/create-brandkit-modal'
 import PageHeader from '@/components/shared/Header/PageHeader'
@@ -13,8 +14,10 @@ import { Plus } from 'lucide-react'
 import BrandKitCard from '@/components/brands-kit/cards/brandkit-card'
 import Title from '@/components/ui/Title'
 import { useBrandKits } from '@/hooks/brands-repo/use-brandkits'
+import { createBrandRepository } from '@/lib/brand-repo-services'
 
 const BrandsKitPage = () => {
+  const router = useRouter()
   const {
     brandKitModalOpen,
     loading,
@@ -22,10 +25,28 @@ const BrandsKitPage = () => {
     filteredBrandKits,
     isBrandKitListEmpty,
     handleOpenModal,
+    handleCloseModal,
     handleSearchChange,
-    handleCreateBrandKit,
   } = useBrandKits()
 
+  const handleCreateBrandKit = async (name: string) => {
+    try {
+      // Call API directly for faster response
+      const response = await createBrandRepository(name)
+      
+      if (response && response.id) {
+        // Immediately redirect to the new brand kit page
+        router.push(`/brand-kits/${response.id}`)
+        // Close the modal
+        handleCloseModal()
+        return response
+      }
+      return false
+    } catch (error) {
+      console.error('Failed to create brand kit:', error)
+      return false
+    }
+  }
 
   return (
     <div className='w-full px-[30px] py-8 space-y-4'>
@@ -98,9 +119,7 @@ const BrandsKitPage = () => {
       {brandKitModalOpen && (
         <CreateBrandkitModal
           mode='create'
-          handleSubmit={async (name: string) => {
-            await handleCreateBrandKit(name)
-          }}
+          handleSubmit={handleCreateBrandKit}
           onClose={handleOpenModal}
         />
       )}

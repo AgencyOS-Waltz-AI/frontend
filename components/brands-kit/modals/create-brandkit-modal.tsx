@@ -5,10 +5,13 @@ import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
 import { Loader } from 'lucide-react'
 import { cn } from '@/lib/classMerge'
+import { useRouter } from 'next/navigation'
+import { createBrandRepository, BrandRepositoryResponse } from '@/lib/brand-repo-services'
 
 interface IModalProps {
   onClose: () => void
-  handleSubmit: (name: string) => void | Promise<void>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  handleSubmit: (name: string) => Promise<any> | void
   mode?: 'create' | 'edit'
   initialValue?: string
   brandId?: string
@@ -21,22 +24,53 @@ export default function CreateBrandkitModal({
   initialValue = '',
   brandId
 }: IModalProps) {
+  const router = useRouter()
   const [value, setValue] = useState<string>(initialValue)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  // Update the value if initialValue changes
   useEffect(() => {
     setValue(initialValue)
   }, [initialValue])
 
-  const startSubmitting = () => setIsSubmitting(true)
+  const startSubmitting = () => {
+    setIsSubmitting(true)
+    setError(null)
+  }
+  
   const endSubmitting = () => setIsSubmitting(false)
 
   const handleSubmitAction = async () => {
+    if (value.trim().length === 0) return;
+    
     startSubmitting()
-    await handleSubmit(value)
-    endSubmitting()
-    onClose()
+    
+    if (mode === 'create') {
+      try {
+        const response = await createBrandRepository(value)
+        if (response && response.id) {
+          router.push(`/brand-kits/${response.id}`)
+          onClose()
+          return
+        } else {
+          setError("Failed to create brand kit. Please try again.")
+          endSubmitting()
+        }
+      } catch (error) {
+        console.error('Error creating brand kit:', error)
+        setError("An error occurred while creating the brand kit.")
+        endSubmitting()
+      }
+    } else {
+      try {
+        await handleSubmit(value)
+        onClose()
+      } catch (error) {
+        console.error('Error submitting form:', error)
+        setError("An error occurred. Please try again.")
+        endSubmitting()
+      }
+    }
   }
 
   const isEditMode = mode === 'edit'
@@ -64,14 +98,24 @@ export default function CreateBrandkitModal({
           type='text'
           placeholder='Enter name'
           className={cn(
-            'w-full rounded-xl border border-[#EAECF2] bg-transparent bg-white py-3 pl-2.5 pr-4 text-base font-medium outline-none focus:border-blue-500'
+            'w-full rounded-xl border border-[#EAECF2] bg-transparent bg-white py-3 pl-2.5 pr-4 text-base font-medium outline-none focus:border-blue-500',
+            error ? 'border-red-500' : ''
           )}
           name='create-brandkit'
           value={value}
           onChange={e => setValue(e.target.value)}
           disabled={isSubmitting}
           id='create-brand-kit-input'
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !isSubmitting && value.trim().length > 0) {
+              handleSubmitAction();
+            }
+          }}
         />
+        
+        {error && (
+          <p className='mt-2 text-sm text-red-500'>{error}</p>
+        )}
 
         <Button
           variant='cta'

@@ -77,7 +77,7 @@ export const useBrandKits = () => {
         ])
         // Close the modal after successful creation
         handleCloseModal()
-        return true
+        return response
       }
       return false
     } catch (error) {
