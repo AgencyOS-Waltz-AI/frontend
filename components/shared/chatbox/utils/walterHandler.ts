@@ -68,17 +68,15 @@ export const walterHandler: ChatFlowHandler = {
         role: 'assistant',
         content: response.answer
       })
-      if (response.type === 'navigation') {
+      if (response.type === 'navigation' && response.status === 200) {
         await sendMessage(response.message)
         return { newState, navigateTo: response.result }
         
       }
-      if (response.status === 404) {
-        return { newState, navigateTo: response.result }
+      if (response.type === 'navigation' && response.status === 404) {
+        await sendMessage(response.result || 'No route found')
       }
-      await sendMessage(response.result)
 
-      
       return { newState }
     } catch (error) {
       newState.isGenerating = false
