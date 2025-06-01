@@ -15,31 +15,22 @@ export const SendEmailConfig: React.FC<SendEmailConfigProps> = ({
   onClose
 }) => {
   const {
-    showTemplate,
-    setShowTemplate,
     isEmailModalOpen,
     setIsEmailModalOpen,
     settings,
     handleSettingsChange,
     senderEmails,
     selectedSenderEmail,
-    setSelectedSenderEmail
+    setSelectedSenderEmail,
+    selectedTemplate,
+    handleTemplateSelect,
+    handleTemplateDelete
   } = useEmailConfig(nodeId, initialSettings)
 
   const user = getUserData()
   const isEmailFeatureAvailable = user?.subscriptionStatus === 'ACTIVE'
   const handleSettingNavigate = () => {
     window.location.href = '/settings?tab=email_configuration'
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleTemplateSelect = (template: any) => {
-    handleSettingsChange({
-      templateId: template.id,
-      subject: template.subject || settings.subject
-    })
-    setShowTemplate(true)
-    setIsEmailModalOpen(false)
   }
 
   return (
@@ -49,8 +40,9 @@ export const SendEmailConfig: React.FC<SendEmailConfigProps> = ({
       <div className='flex-1 overflow-y-auto p-6'>
         <div className='space-y-6'>
           <TemplateSection
-            showTemplate={showTemplate}
             setIsEmailModalOpen={setIsEmailModalOpen}
+            selectedTemplate={selectedTemplate}
+            onDelete={handleTemplateDelete}
           />
 
           <div className='space-y-4'>
@@ -60,10 +52,10 @@ export const SendEmailConfig: React.FC<SendEmailConfigProps> = ({
               senderEmails={senderEmails}
               onSenderEmailChange={(value) => {
                 setSelectedSenderEmail(value)
-                handleSettingsChange({ sender: { ...settings.sender, email: value } })
+                handleSettingsChange({ fromEmail: value })
               }}
               onSenderNameChange={(value) =>
-                handleSettingsChange({ sender: { ...settings.sender, name: value } })
+                handleSettingsChange({ fromName: value })
               }
             />
 

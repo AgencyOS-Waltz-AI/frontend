@@ -55,9 +55,9 @@ export const FilterConditionComponent: React.FC<FilterConditionProps> = ({
 
       {!isEmailType && (
         <ValuesInput
-          values={condition.values}
+          values={condition.values ?? []}
           onUpdate={values => onUpdate('values', values)}
-          />
+        />
       )}
 
       <button onClick={onRemove} className='text-gray-500 hover:text-gray-700'>

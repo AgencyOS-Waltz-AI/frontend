@@ -16,7 +16,7 @@ export interface FilterCondition {
   [key: string]: string | number | FilterValue[] | undefined
   field: string
   operator: string
-  values: FilterValue[]
+  values?: FilterValue[]
   timeOperator?: string
   timeValue?: string
   timeUnit?: string

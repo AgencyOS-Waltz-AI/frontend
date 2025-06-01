@@ -1,16 +1,22 @@
 import React from 'react'
 import { Info } from 'lucide-react'
 import { ContactFiltersModal } from '../../modals/contact-filters/ContactFiltersModal'
-import { useTagSettings } from './useTagSettings'
+import { TagSettings } from './types'
+import { FilterGroup } from '../../modals/contact-filters/types'
 
-export const FilterSection: React.FC<{ nodeId: string }> = ({ nodeId }) => {
-  const {
-    settings,
-    isFiltersModalOpen,
-    setIsFiltersModalOpen,
-    handleFiltersApply
-  } = useTagSettings(nodeId)
+interface FilterSectionProps {
+  settings: TagSettings
+  isFiltersModalOpen: boolean
+  setIsFiltersModalOpen: (isOpen: boolean) => void
+  handleFiltersApply: (filters: FilterGroup[]) => void
+}
 
+export const FilterSection: React.FC<FilterSectionProps> = ({
+  settings,
+  isFiltersModalOpen,
+  setIsFiltersModalOpen,
+  handleFiltersApply
+}) => {
   return (
     <>
       <div className='rounded-lg border border-gray-200 p-4'>

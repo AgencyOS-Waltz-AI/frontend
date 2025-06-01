@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import { TagSettings } from './types'
 import { FilterGroup } from '../../modals/contact-filters/types'
@@ -9,6 +9,7 @@ export const useTagSettings = (
 ) => {
   const { updateNodeSettings } = useJourney()
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false)
+
   const [settings, setSettings] = useState<TagSettings>(
     initialSettings || {
       type: 'tag_added_removed',
@@ -18,46 +19,53 @@ export const useTagSettings = (
     }
   )
 
+  const [tempSettings, setTempSettings] = useState<TagSettings>(settings)
+
+  // Add this useEffect to debug state changes
+  useEffect(() => {
+    console.log('tempSettings updated:', tempSettings)
+  }, [tempSettings])
+
   const handleTagChange = (tagId: string) => {
-    const newSettings = { ...settings, tagId }
-    setSettings(newSettings)
-    updateNodeSettings(nodeId, {
-      triggerType: 'tag_added_removed',
-      nodeId,
-      tagId: newSettings.tagId,
-      tagAction: newSettings.action
-    })
+    setTempSettings(prev => ({ ...prev, tagId }))
   }
 
   const handleActionChange = (action: 'added' | 'removed') => {
-    const newSettings = { ...settings, action }
-    setSettings(newSettings)
-    updateNodeSettings(nodeId, {
-      triggerType: 'tag_added_removed',
-      nodeId,
-      tagId: newSettings.tagId,
-      tagAction: action
-    })
+    setTempSettings(prev => ({ ...prev, action }))
   }
 
   const handleFiltersApply = (filters: FilterGroup[]) => {
-    const newSettings = { ...settings, filterGroups: filters }
-    setSettings(newSettings)
-    updateNodeSettings(nodeId, {
-      triggerType: 'tag_added_removed',
-      nodeId,
-      tagId: newSettings.tagId,
-      tagAction: newSettings.action
-    })
+    const newSettings = {
+      ...tempSettings,
+      filterGroups: filters
+    }
+    setTempSettings(newSettings)
     setIsFiltersModalOpen(false)
   }
 
+  const handleSave = () => {
+    setSettings(tempSettings)
+    updateNodeSettings(nodeId, {
+      triggerType: 'tag_added_removed',
+      nodeId,
+      tagId: tempSettings.tagId,
+      action: tempSettings.action,
+      filterGroups: tempSettings.filterGroups
+    })
+  }
+
+  const handleCancel = () => {
+    setTempSettings(settings)
+  }
+
   return {
-    settings,
+    settings: tempSettings,
     isFiltersModalOpen,
     setIsFiltersModalOpen,
     handleTagChange,
     handleActionChange,
-    handleFiltersApply
+    handleFiltersApply,
+    handleSave,
+    handleCancel
   }
 }

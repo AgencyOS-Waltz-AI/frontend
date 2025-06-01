@@ -1,6 +1,6 @@
 import React from 'react'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
-import { ContactAddedToListConfig } from './contact/ContactAddedToListConfig'
+import { ContactAddedToListConfig } from './contact/contact-added-to-list/ContactAddedToListConfig'
 import { FormSubmissionConfig } from './contact/form-submission/FormSubmissionConfig'
 import { TagAddedRemovedConfig } from './contact/tag-added-removed/TagAddedAndRemovedConfig'
 import { EmailOpenedConfig } from './email-activity/email-opened-config/EmailOpenedConfig'
@@ -22,8 +22,9 @@ import { TimeDelayConfig } from './rules/TimeDelayConfig'
 
 export const NodeSettingsSidebar: React.FC = () => {
   const { selectedNode, setSelectedNode } = useJourney()
-
+  
   if (!selectedNode) return null
+
 
   const renderNodeSettings = () => {
     switch (selectedNode?.data?.label) {
@@ -31,7 +32,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <ContactAddedToListConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -47,7 +48,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <TagAddedRemovedConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -127,7 +128,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <SendEmailConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )

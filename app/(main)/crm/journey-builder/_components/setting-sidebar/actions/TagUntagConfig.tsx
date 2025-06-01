@@ -13,6 +13,8 @@ interface TagUntagSettings {
   type: 'tag_untag'
   tagId: string
   action: 'added' | 'removed'
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  filterGroups: any
 }
 
 interface TagUntagConfigProps {
@@ -31,7 +33,8 @@ export const TagUntagConfig: React.FC<TagUntagConfigProps> = ({
     initialSettings || {
       type: 'tag_untag',
       tagId: '',
-      action: 'added'
+      action: 'added',
+      filterGroups: []
     }
   )
 

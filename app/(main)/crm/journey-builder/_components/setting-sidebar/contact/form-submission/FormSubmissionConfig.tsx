@@ -1,10 +1,10 @@
 import React from 'react'
 import { FormSubmissionConfigProps } from './types'
 import { useFormSubmission } from './useFormSubmission'
-import { Header } from './Header'
+import { Header } from '../components/Header'
 import { FormSelector } from './FormSelector'
 import { FilterSection } from './FilterSection'
-import { Footer } from './Footer'
+import { Footer } from '../components/Footer'
 import { ContactFiltersModal } from '../../modals/contact-filters/ContactFiltersModal'
 import { useNodeFilters } from '@/hooks/journey/use-node-filters/useNodeFilters'
 import Button from '@/components/ui/Button'
@@ -37,7 +37,12 @@ export const FormSubmissionConfig: React.FC<FormSubmissionConfigProps> = ({
   return (
     <>
       <div className='flex h-full flex-col'>
-        <Header nodeId={nodeId} onClose={onClose} />
+        <Header
+          nodeId={nodeId}
+          title='User submit a form'
+          icon='/images/user-tick.svg'
+          onClose={onClose}
+        />
 
         <div className='flex-1 overflow-y-auto p-6'>
           <div className='space-y-6'>
@@ -59,7 +64,13 @@ export const FormSubmissionConfig: React.FC<FormSubmissionConfigProps> = ({
           </div>
         </div>
 
-        <Footer onClose={onClose} />
+        <Footer
+          onClose={onClose}
+          onSave={() => {
+            // Add any save logic here if needed
+            onClose()
+          }}
+        />
       </div>
 
       <Button onClick={() => setIsFiltersModalOpen(true)}>

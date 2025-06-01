@@ -4,11 +4,9 @@ export interface EmailObject {
   
   export interface SendEmailSettings {
     type: 'send_email'
+    fromEmail: string
+    fromName: string
     templateId: string
-    sender: {
-      email: string
-      name: string
-    }
     subject: string
   }
   
@@ -16,4 +14,12 @@ export interface EmailObject {
     nodeId: string
     initialSettings?: SendEmailSettings
     onClose: () => void
+  }
+
+  export interface EmailTemplate {
+    id: string;
+    name: string;
+    subject?: string;
+    image?: string;
+    content?: string;
   }

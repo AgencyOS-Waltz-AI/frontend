@@ -1,10 +1,10 @@
 import React from 'react'
 import { TagAddedRemovedConfigProps } from './types'
 import { useTagSettings } from './useTagSettings'
-import { Header } from './Header'
+import { Header } from '../components/Header'
 import { TagSelector } from './TagSelector'
 import { FilterSection } from './FilterSection'
-import { Footer } from './Footer'
+import { Footer } from '../components/Footer'
 import { useTags } from '@/hooks/business-logic-hooks/useTags'
 
 export const TagAddedRemovedConfig: React.FC<TagAddedRemovedConfigProps> = ({
@@ -13,15 +13,28 @@ export const TagAddedRemovedConfig: React.FC<TagAddedRemovedConfigProps> = ({
   onClose
 }) => {
   const { tags, isLoading } = useTags()
-  const { settings, handleTagChange, handleActionChange } = useTagSettings(
-    nodeId,
-    initialSettings
-  )
-  console.log('tags: ', tags)
+  const {
+    settings,
+    handleTagChange,
+    handleActionChange,
+    handleSave,
+    handleCancel,
+    isFiltersModalOpen,
+    setIsFiltersModalOpen,
+    handleFiltersApply
+  } = useTagSettings(nodeId, initialSettings)
 
   return (
     <div className='flex h-full flex-col'>
-      <Header nodeId={nodeId} onClose={onClose} />
+      <Header
+        nodeId={nodeId}
+        title='Tag added and removed'
+        icon='/images/tag.svg'
+        onClose={() => {
+          handleCancel()
+          onClose()
+        }}
+      />
 
       <div className='flex-1 overflow-y-auto p-6'>
         <div className='space-y-6'>
@@ -39,12 +52,26 @@ export const TagAddedRemovedConfig: React.FC<TagAddedRemovedConfigProps> = ({
               tags={tags}
               isLoading={isLoading}
             />
-            <FilterSection nodeId={nodeId} />
+            <FilterSection
+              settings={settings}
+              isFiltersModalOpen={isFiltersModalOpen}
+              setIsFiltersModalOpen={setIsFiltersModalOpen}
+              handleFiltersApply={handleFiltersApply}
+            />
           </div>
         </div>
       </div>
 
-      <Footer onClose={onClose} />
+      <Footer
+        onClose={() => {
+          handleCancel()
+          onClose()
+        }}
+        onSave={() => {
+          handleSave()
+          onClose()
+        }}
+      />
     </div>
   )
 }

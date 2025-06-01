@@ -3,8 +3,8 @@ export interface BaseNodeSettings {
   }
   
   export interface ContactAddedToListSettings extends BaseNodeSettings {
-  type: 'contact_added_to_list'
-  listId: string
+  type: 'contact_added'
+  listIds: string[]
 }
 
 export interface FormSubmissionSettings {

@@ -186,11 +186,16 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       id: node.id,
       type: node.type || 'default',
       label: node.data?.label || '',
-      nodeType: node.data?.settings?.triggerType?.toUpperCase() || node.data?.settings?.actionType?.toUpperCase() || node.data?.settings?.ruleType?.toUpperCase() || '',
+      nodeType:
+        node.data?.settings?.triggerType?.toUpperCase() ||
+        node.data?.settings?.actionType?.toUpperCase() ||
+        node.data?.settings?.ruleType?.toUpperCase() ||
+        '',
+      icon: node.data?.icon,
       position: node.position,
       settings: {
         nodeId: node.id,
-        ...(node.data?.settings || {})
+        ...(node.data?.settings || {}),
       },
       next: {}
     })) as JourneyNode[]
@@ -201,7 +206,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       if (sourceNode) {
         sourceNode.next = {
           ...sourceNode.next,
-          'default': edge.target
+          default: edge.target
         }
       }
     })

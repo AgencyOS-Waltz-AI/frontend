@@ -1,8 +1,8 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { SendEmailSettings } from './types'
 
 interface SenderSectionProps {
-  settings: SendEmailSettings
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  settings: any
   selectedSenderEmail: string
   senderEmails: string[]
   onSenderEmailChange: (value: string) => void
@@ -15,8 +15,8 @@ export const SenderSection= ({
   senderEmails,
   onSenderEmailChange,
   onSenderNameChange
-}: SenderSectionProps) => (
-  <div className='space-y-4'>
+}: SenderSectionProps) => {
+  return(<div className='space-y-4'>
     <h3 className='mb-4 text-lg font-medium text-gray-900'>
       Who is sending this email?
     </h3>
@@ -51,7 +51,7 @@ export const SenderSection= ({
         </label>
         <input
           type='text'
-          value={settings?.sender?.name}
+          value={settings?.fromName}
           onChange={(e) => onSenderNameChange(e.target.value)}
           placeholder='John Doe'
           className='w-full rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 focus:border-blue-500 focus:outline-none'
@@ -59,4 +59,5 @@ export const SenderSection= ({
       </div>
     </div>
   </div>
-)
+  )
+}

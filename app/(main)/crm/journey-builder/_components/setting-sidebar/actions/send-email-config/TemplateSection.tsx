@@ -1,17 +1,20 @@
-import { Eye, PenLine, Trash } from 'lucide-react'
+import Image from 'next/image'
 
 interface TemplateSectionProps {
-  showTemplate: boolean
   setIsEmailModalOpen: (value: boolean) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  selectedTemplate: any
+  onDelete: () => void
 }
 
 export const TemplateSection = ({
-  showTemplate,
-  setIsEmailModalOpen
-}: TemplateSectionProps) => (
-  <div>
+  setIsEmailModalOpen,
+  selectedTemplate,
+  onDelete
+}: TemplateSectionProps) => {
+  return(<div>
     <h3 className='text-lg font-medium text-gray-900'>Email</h3>
-    {!showTemplate ? (
+    {!selectedTemplate ? (
       <div className='mt-2 rounded-lg bg-gray-50 p-8'>
         <div className='flex flex-col items-center justify-center text-center'>
           <img
@@ -32,19 +35,35 @@ export const TemplateSection = ({
       </div>
     ) : (
       <div className='mt-2 rounded-lg border border-gray-200 bg-white p-4'>
-        <div className='flex items-center justify-end space-x-2 mb-4'>
-          <button className='text-gray-400 hover:text-gray-600'>
-            <Eye className='h-5 w-5' />
-          </button>
-          <button className='text-gray-400 hover:text-gray-600'>
-            <PenLine className='h-5 w-5' />
-          </button>
-          <button className='text-gray-400 hover:text-gray-600'>
-            <Trash className='h-5 w-5' />
-          </button>
+        <div className='flex items-center justify-between mb-4'>
+          <h4 className="font-medium">{selectedTemplate?.name}</h4>
+          <div className='flex space-x-2'>
+            <button className='text-gray-400 hover:text-gray-600' onClick={() => setIsEmailModalOpen(true)}>
+              <Image src='/images/edit-template.svg' alt='Edit' width={20} height={20} />
+            </button>
+            <button className='text-gray-400 hover:text-gray-600'>
+              <Image src='/images/eye.svg' alt='Preview' width={20} height={20} />
+            </button>
+            <button 
+              className='text-gray-400 hover:text-gray-600'
+              onClick={onDelete}
+            >
+              <Image src='/images/trash.svg' alt='Delete' width={20} height={20} />
+            </button>
+          </div>
         </div>
-        <div className='h-48 bg-gray-50 rounded-lg'></div>
+        <div className='h-48 bg-gray-50 rounded-lg'>
+          {selectedTemplate?.image && (
+            <Image 
+              src={selectedTemplate.image} 
+              alt={selectedTemplate.name}
+              layout="fill"
+              objectFit="cover"
+              className="rounded-lg"
+            />
+          )}
+        </div>
       </div>
     )}
-  </div>
-)
+  </div>)
+}
