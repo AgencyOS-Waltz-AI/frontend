@@ -704,6 +704,13 @@ model Asset {
   s3filePath   String     @unique
   altText      String?
   agencyUser   AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  imageName    String?
+  preGenerated Boolean    @default(false)
+  imageCategory String?
+  prompt       String?
+  aspectRatio  String?
+  imageQuality String?
+  format      String?
 
   @@index([agencyUserId])
 }
