@@ -28,18 +28,8 @@ const YourComponent = () => {
   if (!data) return <div>No data available</div>
 
   return (
-    <div>
-      <h2>Your Plan: {data.plan.name}</h2>
-      <h3>Usage:</h3>
-      {Object.entries(data.quotas).map(([key, quota]) => (
-        <div key={key}>
-          <h4>{key}</h4>
-          <p>
-            Used: {quota.used} / {quota.total}
-          </p>
-          <p>Remaining: {quota.remaining}</p>
-        </div>
-      ))}
-    </div>
+    <p>
+      status: healthy
+    </p>
   )
 }
