@@ -11,13 +11,26 @@ import HeaderGuestControls from './HeaderGuestControls'
 import HeaderAuthControls from './HeaderAuthControls'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 // import { usePathname } from 'next/navigation'
+import { useCredits } from "@/context/credits-context/Credits-context";
+
 
 export default function BuilderHeader() {
+
+  // const [creditsSummary, setCreditsSummary] = useState<CreditsSummary>({
+  //   total_available: 0,
+  //   total_used: 0,
+  //   remaining: 0,
+  //   feature_usage: {}
+  // })
+
   const [user, setUser] = useState<User | null>(null)
+  const { creditsSummary, loading, error, fetchCreditsSummary } = useCredits();
 
   useEffect(() => {
-    setUser(getUserData())
-  }, [])
+    setUser(getUserData());
+    fetchCreditsSummary(); 
+    console.log("creditsSummary in header", creditsSummary)
+  }, []);
   // const [user, setUser] = React.useState(null)
   // const user = getUserData()
   // const supabase = createClient()
@@ -71,7 +84,7 @@ export default function BuilderHeader() {
               </div>
             </Link>
           </div>
-          {user ? <HeaderAuthControls user={user} /> : <HeaderGuestControls />}
+          {user ? <HeaderAuthControls user={user} remainingCredits={creditsSummary?.remaining} /> : <HeaderGuestControls />}
         </div>
       </div>
     </nav>

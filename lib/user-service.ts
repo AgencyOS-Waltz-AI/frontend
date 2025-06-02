@@ -13,7 +13,7 @@ interface UpdateUserPayload {
 
 export const getUserUsage = async () => {
   try {
-    const response = await apiClient.get('/api/my-usage')
+    const response = await apiClient.get('/credit/my-usage')
     return response.data
   } catch (error) {
     console.error('Error fetching user usage:', error)

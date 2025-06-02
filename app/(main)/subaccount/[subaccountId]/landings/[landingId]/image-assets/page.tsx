@@ -391,7 +391,7 @@ const Images = () => {
         </div>
 
         {/* Email Credits Container aligned to right */}
-        <div className='ml-auto flex items-center gap-4'>
+        {/* <div className='ml-auto flex items-center gap-4'>
           {usageData && (
             <div
               className={`flex items-center justify-center rounded-lg p-2 text-center text-sm ${
@@ -443,7 +443,6 @@ const Images = () => {
             </div>
           )}
 
-          {/* Duplicate box, if needed */}
           {usageData && (
             <div
               className={`flex items-center justify-center rounded-lg p-2 text-center text-sm ${
@@ -496,7 +495,7 @@ const Images = () => {
               )}
             </div>
           )}
-        </div>
+        </div> */}
       </div>
 
       {usageData &&

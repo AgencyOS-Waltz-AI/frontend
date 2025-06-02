@@ -202,7 +202,7 @@ export const getEmailsMyUsage = async (): Promise<EmailCredits | null> => {
     const agencyId = await getAgencyId()
 
     const response = await makeApiRequest<EmailCredits>(
-      '/api/my-usage',
+      '/credit/my-usage',
       { agencyId },
       'get'
     )

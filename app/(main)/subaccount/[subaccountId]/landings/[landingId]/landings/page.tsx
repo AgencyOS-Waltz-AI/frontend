@@ -117,7 +117,7 @@ function LandingsContent() {
           />
         </div>
 
-        {hasQuotaData && (
+        {/* {hasQuotaData && (
           <div
             className={`ml-auto mt-8 flex rounded-lg p-2 text-sm ${
               isLimitReached ? 'bg-[#FFEFEB] text-[#B54128]' : 'bg-gray-100'
@@ -158,7 +158,7 @@ function LandingsContent() {
               </div>
             )}
           </div>
-        )}
+        )} */}
       </div>
 
       {isLimitReached && (
