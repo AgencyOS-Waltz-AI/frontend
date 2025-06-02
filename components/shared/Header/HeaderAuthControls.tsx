@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react'
 // import { Bell, Search, ChevronDown } from 'lucide-react'
 import { ChevronDown } from 'lucide-react'
-// import Link from 'next/link'
 import { signOut } from '@/lib/auth-service'
 
 import {
@@ -87,9 +86,9 @@ const HeaderAuthControls = ({ user, remainingCredits }: { user: User, remainingC
             <div className='my-auto flex items-center space-x-3'>
               {user?.avatarUrl ? (
                 <div className='relative h-8 w-8 overflow-hidden rounded-full'>
-                  <Image 
+                  <Image
                     src={`${user.avatarUrl}?t=${Date.now()}`}
-                    alt="User avatar"
+                    alt='User avatar'
                     fill
                     className='object-cover'
                     unoptimized

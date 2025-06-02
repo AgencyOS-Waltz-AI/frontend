@@ -49,6 +49,7 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
   };
 
   editor.on('component:selected', (component: GrapesJSComponent) => {
+    if (!component) return;
 
     const tagName = component.get('tagName')
     const parent = component.parent()
@@ -68,6 +69,24 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
           command: 'ai-edit-command',
           label: 'AI',
           attributes: { title: 'Edit with AI' }
+        },
+        {
+          id: 'ai-credits',
+          command: () => { },
+          label: `
+                <div class="inline-flex items-center gap-1.5 bg-transparent border border-white/50 rounded-[8px] h-5 min-w-[44px] justify-center">
+                   <img 
+                      src="/images/buildericon.png" 
+                      alt="credits" 
+                      className="w-[16px] h-[16px]"
+                    />
+                  <span class="text-xs text-white font-medium leading-none opacity-90">30</span>
+                </div>
+          `,
+          tooltip: 'AI Credits Left',
+          attributes: {
+            class: 'ai-credit-badge gjs-toolbar-item'
+          }
         }
       ]);
     }
@@ -107,7 +126,7 @@ const AIEditPlugin = (editor: GrapesJSEditor, opts: Partial<AIEditOptions> = {})
         <div id="ai-edit-status" style="margin-bottom:15px;color:#673AB7;display:none;"></div>
         <div style="display:flex;justify-content:flex-end;gap:10px;">
           <button id="ai-edit-cancel" style="padding:8px 12px;border:1px solid #ddd;background:#f5f5f5;border-radius:3px;cursor:pointer;">Cancel</button>
-          <button id="ai-edit-submit" style="padding:8px 12px;border:none;background:#673AB7;color:white;border-radius:3px;cursor:pointer;">Update</button>
+          <button id="ai-edit-submit" style="padding:8px 12px;border:none;background:#673AB7;color:white;border-radius:3px;cursor:pointer;">Update For 30 Credits</button>
         </div>
       </div>
     `;

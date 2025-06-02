@@ -24,6 +24,7 @@ import NotLimitExhausted from '../settings/NotLimitExhausted'
 import LimitExhausted from './LimitExhausted'
 import { toast } from '@/components/ui/use-toast'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
+import NotificationBar from '../shared/NotificationBar'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
@@ -32,7 +33,6 @@ interface AddCompaignFormDataProps {
   edit?: boolean
   campaignStartModal?: boolean
 }
-
 
 interface EmailCredits {
   emailQuota: number
@@ -137,11 +137,11 @@ export function AddCompaignPage({
           getSenderEmails(),
           getEmailCredits()
         ])
-        
+
         const emailList = emails.map((emailObj: EmailObject) => emailObj.email)
         setSenderEmails(emailList)
         setEmailCredits(credits as EmailCredits)
-        
+
         const defaultEmail = templateDetail?.senderEmail || emailList[0] || ''
         setSelectedSenderEmail(defaultEmail)
         setValue('senderEmail', defaultEmail)
@@ -355,7 +355,9 @@ export function AddCompaignPage({
       hasNotLimitExhausted = totalEmailsToSend > emailCredits.emailRemaining
     }
 
-    return hasLimitExhausted || hasNotLimitExhausted || senderEmails.length === 0
+    return (
+      hasLimitExhausted || hasNotLimitExhausted || senderEmails.length === 0
+    )
   }, [emailCredits, totalEmailsToSend, senderEmails])
 
   const isEmailFeatureAvailable = useMemo(() => {
@@ -368,7 +370,9 @@ export function AddCompaignPage({
         <div className='flex h-[calc(100vh-200px)] items-center justify-center'>
           <div className='flex flex-col items-center space-y-4'>
             <Loader className='h-8 w-8 animate-spin text-[#2E6CFF]' />
-            <div className='text-sm text-gray-500'>Loading campaign form...</div>
+            <div className='text-sm text-gray-500'>
+              Loading campaign form...
+            </div>
           </div>
         </div>
       ) : (
@@ -450,8 +454,8 @@ export function AddCompaignPage({
                     Who are you sending this email to?
                   </div>
                   <div className='text-xs text-[#646363] lg:text-sm'>
-                    Provide email addresses, which will be using for email marketing
-                    campaign.
+                    Provide email addresses, which will be using for email
+                    marketing campaign.
                   </div>
                 </div>
 
@@ -581,35 +585,38 @@ export function AddCompaignPage({
                       isAgencyOwner={user?.roleName === 'AGENCY_OWNER'}
                       handleClick={handleSettingNavigate}
                     />
-                  ) : emailCredits && emailCredits?.emailQuota > 0 && (
-                    <>
-                      {emailCredits.emailRemaining <= 0 ? (
-                        <LimitExhausted
-                          title='Email campaign sending'
-                          description='You have used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit.'
-                          buttonText='Request more emails'
-                          isAgencyOwner={user?.roleName === 'AGENCY_OWNER'}
-                          handleClick={handleSettingNavigate}
-                        />
-                      ) : totalEmailsToSend > emailCredits.emailRemaining ? (
-                        <NotLimitExhausted
-                          title='Emails sending limit reached'
-                          description={
-                            <>
-                              You currently have{' '}
-                              <span className='font-semibold'>
-                                {emailCredits.emailRemaining} out of{' '}
-                                {emailCredits.emailQuota}
-                              </span>{' '}
-                              emails available for sending. Your planned campaign
-                              exceeds this limit.
-                            </>
-                          }
-                          buttonText='Request more emails'
-                          handleClick={handleSettingNavigate}
-                        />
-                      ) : null}
-                    </>
+                  ) : (
+                    emailCredits &&
+                    emailCredits?.emailQuota > 0 && (
+                      <>
+                        {emailCredits.emailRemaining <= 0 ? (
+                          <LimitExhausted
+                            title='Email campaign sending'
+                            description='You have used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit.'
+                            buttonText='Request more emails'
+                            isAgencyOwner={user?.roleName === 'AGENCY_OWNER'}
+                            handleClick={handleSettingNavigate}
+                          />
+                        ) : totalEmailsToSend > emailCredits.emailRemaining ? (
+                          <NotLimitExhausted
+                            title='Emails sending limit reached'
+                            description={
+                              <>
+                                You currently have{' '}
+                                <span className='font-semibold'>
+                                  {emailCredits.emailRemaining} out of{' '}
+                                  {emailCredits.emailQuota}
+                                </span>{' '}
+                                emails available for sending. Your planned
+                                campaign exceeds this limit.
+                              </>
+                            }
+                            buttonText='Request more emails'
+                            handleClick={handleSettingNavigate}
+                          />
+                        ) : null}
+                      </>
+                    )
                   )}
                   <div className='my-2 flex flex-wrap gap-x-3 gap-y-3'>
                     {crmState?.campaignExcludedTags?.map((item, index) => (
@@ -638,13 +645,41 @@ export function AddCompaignPage({
                   </div>
                 </div>
 
+                <NotificationBar
+                  mainMessage="You've reached your credits"
+                  message='You’ve used up your credits this month. To continue sending emails, please get extra credits or wait for the next billing cycle.'
+                  buttonText='Get More Credits'
+                  buttonLink='/settings?view=credits'
+                />
+
+                <NotificationBar
+                  variant='info'
+                  mainMessage='Email campaign sending'
+                  message='You currently have 18 out of 50 credits available for sending. Your planned campaign exceeds this limit.'
+                  buttonText='Get More Credits'
+                  buttonLink='/settings?view=credits'
+                />
+
+                <NotificationBar
+                  mainMessage="You've reached your credits"
+                  message='You’ve used up your credits this month. To continue sending emails, please contact agency owner.'
+                />
+
+                <NotificationBar
+                  mainMessage='No available email addresses'
+                  message="You haven't added any emails. Please navigate to 
+                  Settings → Email Configuration to add your email addresses."
+                  buttonText='Go to email configuration'
+                  buttonLink='/settings?view=credits'
+                />
+
                 <div className='mt-5'>
                   <div className='text-xl font-semibold'>
                     Who is sending this email?
                   </div>
                   <div className='text-xs text-[#646363] lg:text-sm'>
-                    Provide information about the account that will be used to send
-                    emails.
+                    Provide information about the account that will be used to
+                    send emails.
                   </div>
                 </div>
 
@@ -693,8 +728,16 @@ export function AddCompaignPage({
                 {isEmailFeatureAvailable && senderEmails.length === 0 && (
                   <LimitExhausted
                     title='No available email addresses'
-                    description={<>You haven&apos;t added any emails. Please navigate to 
-                    <span className="font-semibold"> Settings Settings → Email Configuration</span> to add your email addresses.</>} 
+                    description={
+                      <>
+                        You haven&apos;t added any emails. Please navigate to
+                        <span className='font-semibold'>
+                          {' '}
+                          Settings Settings → Email Configuration
+                        </span>{' '}
+                        to add your email addresses.
+                      </>
+                    }
                     buttonText='Go to email configuration'
                     handleClick={handleSettingNavigate}
                   />
@@ -709,7 +752,9 @@ export function AddCompaignPage({
                     Subject
                   </label>
                   <input
-                    {...register('subject', { required: 'Subject is required' })}
+                    {...register('subject', {
+                      required: 'Subject is required'
+                    })}
                     className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
                     placeholder='Add Subject of your Email'
                   />
@@ -772,7 +817,9 @@ export function AddCompaignPage({
                   )}
                 </div>
                 <div className='mt-5'>
-                  <div className='text-xl font-semibold'>Settings & Tracking</div>
+                  <div className='text-xl font-semibold'>
+                    Settings & Tracking
+                  </div>
                 </div>
                 <div className='space-y-2'>
                   <div className='space-y-2'>
@@ -792,8 +839,8 @@ export function AddCompaignPage({
                           Track clicks
                         </label>
                         <div className='text-xs lg:text-sm'>
-                          Discover which email links were clicked, how many times
-                          they were clicked, and who did the clicking.
+                          Discover which email links were clicked, how many
+                          times they were clicked, and who did the clicking.
                         </div>
                       </div>
                     </div>
@@ -813,9 +860,9 @@ export function AddCompaignPage({
                           Track opens
                         </label>
                         <div className='text-xs lg:text-sm'>
-                          Discover who opens your emails by tracking the number of
-                          times an invisible web beacon embedded in the email is
-                          downloaded.
+                          Discover who opens your emails by tracking the number
+                          of times an invisible web beacon embedded in the email
+                          is downloaded.
                         </div>
                       </div>
                     </div>

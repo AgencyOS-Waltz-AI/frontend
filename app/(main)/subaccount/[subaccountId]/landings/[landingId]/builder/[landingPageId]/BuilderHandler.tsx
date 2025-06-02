@@ -82,7 +82,9 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
           .gjs-toolbar-items {
         display: flex;
         align-items: center;
-      }
+        margin-right:27px;
+      },
+
         `}
       </style>
 

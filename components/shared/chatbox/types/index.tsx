@@ -5,8 +5,9 @@ export interface Message {
   sender: 'user' | 'bot'
   choices?: Array<{
     id: number
-    text: string,
+    text: string
     description?: string
+    tooltip?: string
   }>
   images?: Array<{
     url: string

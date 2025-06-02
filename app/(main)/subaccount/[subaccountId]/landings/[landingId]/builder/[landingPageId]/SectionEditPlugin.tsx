@@ -1,4 +1,7 @@
+
 import { editSection, getSectionContext } from '@/components/shared/chatbox/utils/api'
+import { icons } from 'lucide-react'
+import { createRoot } from 'react-dom/client'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default (editor: any) => {
@@ -47,7 +50,7 @@ export default (editor: any) => {
           <div id="error-message" class="hidden mb-4 text-red-500 text-sm"></div>
           <div class="flex justify-end gap-2">
             <button id="cancel-edit" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md">Cancel</button>
-            <button id="submit-edit" class="px-4 py-2 bg-blue-600 text-white rounded-md">Submit</button>
+            <button id="submit-edit" class="px-4 py-2 bg-blue-600 text-white rounded-md">Submit for 30 credits</button>
           </div>
         </div>
       `
@@ -216,28 +219,28 @@ export default (editor: any) => {
         // If edits are complete and we have section HTML
         if (response.complete && response.section_html) {
           const selectedComponent = editor.getSelected()
-        
+
           // First update the HTML content
           selectedComponent.replaceWith(response.section_html.html)
-        
+
           // Handle styles - add them to the editor's CSS manager instead of document head
           if (response.section_html.styles) {
             // Remove any existing styles for this section
             const styleId = `section-${state.sectionId}-styles`
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const existingRules = editor.Css.getAll().filter((rule: any) => 
+            const existingRules = editor.Css.getAll().filter((rule: any) =>
               rule.get('selectorsAdd')?.includes(styleId)
             );
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             existingRules.forEach((rule: any) => editor.Css.remove(rule));
-        
+
             // Add the new styles to the editor's CSS manager
             editor.Css.addRules(response.section_html.styles);
-            
+
             // Force editor to re-render styles
             editor.refresh();
           }
-        
+
           // Execute scripts after a short delay
           if (response.section_html.scripts) {
             setTimeout(() => {
@@ -249,7 +252,7 @@ export default (editor: any) => {
               }
             }, 300)
           }
-        
+
           closeModal()
           return true // Complete
         }
@@ -261,24 +264,24 @@ export default (editor: any) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const getCompleteProjectData = () => {
         if (!editor) return null;
-      
+
         const baseProjectData = editor.getProjectData();
-      
+
         // Get CSS with specific options
         const css = editor.getCss({
           avoidProtected: true,
           keepUnusedStyles: false,
           clearStyles: true
         });
-      
+
         // Get clean HTML
         const html = editor.getHtml({
           cleanId: true
         });
-      
+
         return {
           ...baseProjectData,
-          css: css || '', 
+          css: css || '',
           html: html || ''
         };
       };
@@ -337,19 +340,19 @@ export default (editor: any) => {
               const selectedComponent = editor.getSelected();
               // console.log("SELECTED COMPONENT", selectedComponent);
               if (!selectedComponent) throw new Error('No section selected');
-            
+
               // Get the HTML content
               const sectionHtml = selectedComponent.toHTML();
-              
+
               // Extract section ID
               const sectionIdMatch = sectionHtml.match(/id=['"](.*?)['"]/)
               state.sectionId = sectionIdMatch ? sectionIdMatch[1] : '';
-            
+
               // Get CSS rules
               const cssRules = new Set();
               // Keep track of processed classes to avoid duplicates
               const processedClasses = new Set();
-              
+
               // Function to get component CSS rules
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
               const getComponentCSSRules = (component: any) => {
@@ -358,45 +361,45 @@ export default (editor: any) => {
                   ...component.getStyle(), // Direct styles
                   ...component.get('style'), // Style attribute
                 };
-                
+
                 // Get classes from the component
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                const classes = component.getClasses().filter((cls: any) => 
+                const classes = component.getClasses().filter((cls: any) =>
                   typeof cls === 'string' ? true : !cls.private
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 ).map((cls: any) => typeof cls === 'string' ? cls : cls.name);
-            
+
                 // Process each class
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 classes.forEach((className: any) => {
                   if (className && !processedClasses.has(className)) {
                     processedClasses.add(className);
-                                        // Get styles for this class from the editor's CSS rules
+                    // Get styles for this class from the editor's CSS rules
                     const rule = editor.Css.getRule(`.${className}`);
                     if (rule) {
                       cssRules.add(rule.toCSS());
                     }
                   }
                 });
-            
+
                 // Add component-specific styles
                 if (Object.keys(styles).length) {
                   const selectors = [];
-                  
+
                   // Add ID selector if exists
                   const id = component.get('id');
                   if (id) selectors.push(`#${id}`);
-                  
+
                   // Add class selectors
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   classes.forEach((className: any) => {
                     if (className) selectors.push(`.${className}`);
                   });
-                  
+
                   // Add tag selector as fallback
                   const tagName = component.get('tagName');
                   if (tagName) selectors.push(tagName.toLowerCase());
-                  
+
                   if (selectors.length) {
                     const styleStr = Object.entries(styles)
                       .map(([prop, value]) => `${prop}: ${value};`)
@@ -404,13 +407,13 @@ export default (editor: any) => {
                     cssRules.add(`${selectors.join(', ')} { ${styleStr} }`);
                   }
                 }
-            
+
                 // Get any custom CSS
                 const customCSS = component.get('custom-css');
                 if (customCSS) {
                   cssRules.add(customCSS);
                 }
-            
+
                 // Process child components recursively
                 const children = component.components();
                 if (children && children.length) {
@@ -418,10 +421,10 @@ export default (editor: any) => {
                   children.forEach((child: any) => getComponentCSSRules(child));
                 }
               };
-            
+
               // Get CSS rules for the selected component and its children
               getComponentCSSRules(selectedComponent);
-            
+
               // Get any component-type default styles
               const componentType = selectedComponent.get('type');
               const defaultStyles = editor.DomComponents.getType(componentType)?.model?.prototype?.defaults?.style;
@@ -434,7 +437,7 @@ export default (editor: any) => {
                   cssRules.add(`${selector} { ${styleStr} }`);
                 });
               }
-            
+
               // Combine HTML and CSS
               state.sectionHtml = `
                 <style>
@@ -442,30 +445,30 @@ export default (editor: any) => {
                 </style>
                 ${sectionHtml}
               `;
-              
+
               // console.log('Processed Classes:', Array.from(processedClasses));
               // console.log('Collected CSS Rules:', Array.from(cssRules));
               // console.log('Final sectionHtml:', state.sectionHtml);
-              
+
               // Get context for the section edit
               try {
                 if (statusTextEl) {
                   statusTextEl.textContent = 'Analyzing page context...';
                 }
-                
+
                 const projectData = getCompleteProjectData();
-                
+
                 if (projectData) {
                   const contextResponse = await getSectionContext({
                     projectData,
                     sectionId: state.sectionId,
                     editRequest: state.currentEditRequest
                   });
-                  
+
                   if (contextResponse.success) {
                     // Save the context prompts for later use
                     state.contextPrompts = contextResponse.contextPrompts;
-                    
+
                     // Show a message about the section being analyzed
                     if (contextResponse.sectionDescription) {
                       showResponseMessage(`I understand this is a ${contextResponse.sectionDescription}. I'll help you make the changes you requested.`);
@@ -552,6 +555,27 @@ export default (editor: any) => {
             command: 'section-edit',
             label: 'AI+',
             tooltip: 'Edit with AI'
+          },
+          {
+            id: 'ai-credits',
+            command: () => { },
+            label: `
+     
+                <div class="inline-flex items-center gap-1.5 bg-transparent border border-white/50 rounded-[8px] h-5 min-w-[44px] justify-center">
+                   <img 
+                                    src="/images/buildericon.png" 
+                                    alt="credits" 
+                                    className="w-[16px] h-[16px]"
+                                  />
+                  <span class="text-xs text-white font-medium leading-none">30</span>
+             
+              </div>
+            `,
+            tooltip: 'AI Credits Left',
+            attributes: {
+              class: 'ai-credit-badge gjs-toolbar-item',
+
+            }
           }
         ])
       }
