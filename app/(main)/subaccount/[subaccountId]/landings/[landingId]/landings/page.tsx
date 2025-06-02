@@ -27,6 +27,7 @@ function LandingsContent() {
   const [isModalVisible, setModalVisibility] = useState<boolean>(false)
   const [search, setSearch] = useState<string>('')
   const [hasDomain, setHasDomain] = useState(false)
+  const [isDomainLoading, setIsDomainLoading] = useState(true);
   const searchQuery = useDebounce(search, 500)
 
   const { settingsState } = useSettings()
@@ -50,6 +51,7 @@ function LandingsContent() {
         )
         if(response){
           setHasDomain(response.success && !!response.data)
+          setIsDomainLoading(false)
         }
       }
     }
@@ -67,7 +69,7 @@ function LandingsContent() {
 
   return (
     <div className='w-full px-[30px] py-8'>
-      {!hasDomain && (
+      {!isDomainLoading && !hasDomain && (
         <AlertBanner
           message="Email features are inactive. Set up your domain to start sending." 
           buttonText="Set Up Email Domain"
