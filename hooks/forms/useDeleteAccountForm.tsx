@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useState } from 'react'
 import { deleteUser } from '@/lib/user-service'
-// import { deleteUser } from '@/app/(main)/agency/(auth)/actions'
 
 export const DeleteAccountConfirmSchema = z.object({
   confirm: z.string().refine(val => val === 'DELETE', {
