@@ -103,6 +103,13 @@ export default function FontConfigForm({
 
       <div className='flex justify-end gap-2 pt-4'>
         <Button
+          onClick={onCancel}
+          disabled={loading}
+          className='float-right mt-6 rounded-full bg-gray-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-gray-700'
+        >
+          Cancel
+        </Button>
+        <Button
           onClick={handleSave}
           disabled={loading}
           className='float-right mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
