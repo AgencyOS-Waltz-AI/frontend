@@ -3,6 +3,7 @@
 import type React from 'react'
 import { useState, useRef } from 'react'
 import { UploadCloud } from 'lucide-react'
+import { useToast } from '@/hooks/use-toast'
 
 interface FontUploaderProps {
   onFileSelected: (file: File) => void
@@ -18,6 +19,7 @@ export default function FontUploader({
   const [isDragging, setIsDragging] = useState(false)
   const localFileInputRef = useRef<HTMLInputElement>(null)
   const fileInputRef = fileInputRefGlobal || localFileInputRef
+  const { toast } = useToast()
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
@@ -43,6 +45,10 @@ export default function FontUploader({
       const file = e.target.files[0]
       handleFile(file)
     }
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
   }
 
   const handleFile = (file: File) => {
@@ -51,11 +57,23 @@ export default function FontUploader({
       .substring(file.name.lastIndexOf('.'))
       .toLowerCase()
 
-    if (validExtensions.includes(fileExtension)) {
-      onFileSelected(file)
-    } else {
+    const maxSizeInBytes = 15 * 1024 * 1024 // 15MB in bytes
+
+    if (!validExtensions.includes(fileExtension)) {
       alert('Please upload a valid font file (TTF, OTF, or WOFF)')
+      return
     }
+
+    if (file.size > maxSizeInBytes) {
+      toast({
+        title: 'File size exceeds 15MB limit',
+        description: 'Please upload a file smaller than 15MB',
+        variant: 'destructive'
+      })
+      return
+    }
+
+    onFileSelected(file)
   }
 
   const handleButtonClick = () => {
