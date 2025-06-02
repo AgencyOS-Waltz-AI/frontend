@@ -54,10 +54,6 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
   };
 
 
-  useEffect(() => {
-    fetchCreditsSummary();
-  }, []);
-
   return (
     <CreditsContext.Provider
       value={{

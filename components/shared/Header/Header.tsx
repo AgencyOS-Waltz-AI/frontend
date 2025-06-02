@@ -24,13 +24,23 @@ export default function BuilderHeader() {
   // })
 
   const [user, setUser] = useState<User | null>(null)
-  const { creditsSummary, loading, error, fetchCreditsSummary } = useCredits();
+  const { creditsSummary, fetchCreditsSummary } = useCredits();
 
   useEffect(() => {
-    setUser(getUserData());
-    fetchCreditsSummary(); 
-    console.log("creditsSummary in header", creditsSummary)
+    const userData = getUserData();
+    console.log("userData in header", userData);
+    if (userData) {
+      setUser(userData);
+    }
   }, []);
+
+  useEffect(() => {
+    if (user) {
+      fetchCreditsSummary();
+      console.log("creditsSummary in header", creditsSummary);
+    }
+  }, [user]);
+
   // const [user, setUser] = React.useState(null)
   // const user = getUserData()
   // const supabase = createClient()
