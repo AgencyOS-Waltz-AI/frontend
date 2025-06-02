@@ -26,6 +26,8 @@ export default function BuilderHeader() {
   const [user, setUser] = useState<User | null>(null)
   const { creditsSummary, fetchCreditsSummary } = useCredits();
 
+  
+
   useEffect(() => {
     const userData = getUserData();
     console.log("userData in header", userData);
@@ -33,6 +35,8 @@ export default function BuilderHeader() {
       setUser(userData);
     }
   }, []);
+
+
 
   useEffect(() => {
     if (user) {
