@@ -1,5 +1,6 @@
 import clientApi from '@/utils/clientAxios'
 import { Question } from '../types'
+import apiClient from '@/lib/axiosInstance'
 
 const API_URL = process.env.NEXT_PUBLIC_MATOMO_API_URL
 
@@ -307,19 +308,8 @@ interface WalterResponse {
 
 export const callWalterAPI = async (payload: WalterAPIPayload): Promise<WalterResponse> => {
   try {
-    const response = await fetch(`${API_URL}/knowledge-base/navigate`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    })
-
-    if (!response.ok) {
-      throw new Error('Failed to get response from Walter AI')
-    }
-
-    return response.json()
+    const response = await apiClient.post('/knowledge-base/navigate', payload)
+    return response?.data
   } catch (error) {
     console.error('Error calling Walter AI:', error)
     throw error
