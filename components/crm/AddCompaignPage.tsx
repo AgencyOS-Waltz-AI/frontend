@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import Button from '@/components/ui/Button'
 import Link from 'next/link'
@@ -8,6 +8,7 @@ import { CloudUpload, Loader, PenLine, X } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
+import { useCredits } from '@/context/credits-context/Credits-context'
 import { exportEmailHtml, getLocalStorage } from '@/utils/utils'
 import { EmailCampaignData } from '@/utils/interfaces'
 import { getSenderEmails, getEmailCredits } from '@/lib/crm-services'
@@ -129,6 +130,12 @@ export function AddCompaignPage({
   const [isLoading, setIsLoading] = useState(true)
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
   const user = getUserData()
+  const { creditsSummary, fetchCreditsSummary } = useCredits()
+
+  useEffect(() => {
+    fetchCreditsSummary()
+  }, [])
+
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true)
@@ -304,10 +311,6 @@ export function AddCompaignPage({
     } catch (error) {
       console.log(error)
     }
-  }
-
-  const handleRequestMoreEmails = () => {
-    router.push('/settings?tab=email_configuration')
   }
 
   const handleSettingNavigate = () => {
@@ -645,33 +648,62 @@ export function AddCompaignPage({
                   </div>
                 </div>
 
-                <NotificationBar
-                  mainMessage="You've reached your credits"
-                  message='You’ve used up your credits this month. To continue sending emails, please get extra credits or wait for the next billing cycle.'
-                  buttonText='Get More Credits'
-                  buttonLink='/settings?view=credits'
-                />
-
-                <NotificationBar
-                  variant='info'
-                  mainMessage='Email campaign sending'
-                  message='You currently have 18 out of 50 credits available for sending. Your planned campaign exceeds this limit.'
-                  buttonText='Get More Credits'
-                  buttonLink='/settings?view=credits'
-                />
-
-                <NotificationBar
-                  mainMessage="You've reached your credits"
-                  message='You’ve used up your credits this month. To continue sending emails, please contact agency owner.'
-                />
-
-                <NotificationBar
-                  mainMessage='No available email addresses'
-                  message="You haven't added any emails. Please navigate to 
-                  Settings → Email Configuration to add your email addresses."
-                  buttonText='Go to email configuration'
-                  buttonLink='/settings?view=credits'
-                />
+                {creditsSummary?.total_used === 0 ? (
+                  <NotificationBar
+                    mainMessage="You've reached your credits"
+                    message={
+                      <>
+                        You’ve used up your credits this month. To continue
+                        sending emails,
+                        {user?.roleName === 'AGENCY_OWNER' ? (
+                          <>
+                            {' '}
+                            please get extra credits or wait for the next
+                            billing cycle.
+                          </>
+                        ) : (
+                          <> please contact agency owner.</>
+                        )}
+                      </>
+                    }
+                    buttonText={
+                      user?.roleName === 'AGENCY_OWNER'
+                        ? 'Get More Credits'
+                        : undefined
+                    }
+                    buttonLink={
+                      user?.roleName === 'AGENCY_OWNER'
+                        ? '/settings?view=credits'
+                        : undefined
+                    }
+                  />
+                ) : (
+                  <NotificationBar
+                    variant='info'
+                    mainMessage='Email campaign sending'
+                    message={
+                      <>
+                        You currently have{' '}
+                        <span className='font-semibold'>
+                          {creditsSummary?.remaining} out of{' '}
+                          {creditsSummary?.total_available}
+                        </span>{' '}
+                        credits available for sending. Your planned campaign
+                        exceeds this limit.
+                      </>
+                    }
+                    buttonText={
+                      user?.roleName === 'AGENCY_OWNER'
+                        ? 'Get More Credits'
+                        : undefined
+                    }
+                    buttonLink={
+                      user?.roleName === 'AGENCY_OWNER'
+                        ? '/settings?view=credits'
+                        : undefined
+                    }
+                  />
+                )}
 
                 <div className='mt-5'>
                   <div className='text-xl font-semibold'>
@@ -725,23 +757,25 @@ export function AddCompaignPage({
                     </span>
                   )}
                 </div>
+
                 {isEmailFeatureAvailable && senderEmails.length === 0 && (
-                  <LimitExhausted
-                    title='No available email addresses'
-                    description={
+                  <NotificationBar
+                    mainMessage='No available email addresses'
+                    message={
                       <>
                         You haven&apos;t added any emails. Please navigate to
                         <span className='font-semibold'>
                           {' '}
-                          Settings Settings → Email Configuration
+                          Settings → Email Configuration
                         </span>{' '}
                         to add your email addresses.
                       </>
                     }
                     buttonText='Go to email configuration'
-                    handleClick={handleSettingNavigate}
+                    buttonLink='/settings?tab=email_configuration'
                   />
                 )}
+
                 <div className='mt-5'>
                   <div className='text-xl font-semibold'>
                     What is the subject line for this email ?

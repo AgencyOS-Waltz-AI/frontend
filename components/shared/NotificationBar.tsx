@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 interface NotificationBarProps {
-  message: string
+  message: string | React.ReactNode
   mainMessage?: string
   className?: string
   buttonText?: string
@@ -52,7 +52,7 @@ const NotificationBar: React.FC<NotificationBarProps> = ({
           height='20'
           fill='none'
           viewBox='0 0 20 20'
-          className='text-[#1D5BBF]'
+          className='rotate-180 text-[#1D5BBF]'
         >
           <path
             fill='currentColor'
@@ -82,7 +82,7 @@ const NotificationBar: React.FC<NotificationBarProps> = ({
             {message}
           </div>
           {buttonText && buttonLink && (
-            <div className='mt-4'>
+            <div className='mt-3'>
               <Link
                 href={buttonLink}
                 className='inline-block rounded-full border border-[#D3D6DA] bg-white px-4 py-1 text-[13px] font-semibold text-[#5C6167] hover:bg-gray-100'

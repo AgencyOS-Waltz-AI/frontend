@@ -97,7 +97,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
       `}
     >
       {isOpen ? (
-        <div className="flex h-[100dvh] w-full flex-col bg-white md:h-[calc(100vh-40px)] md:mt-[40px] md:w-[480px] md:rounded-lg md:shadow-lg">
+        <div className="flex rounded-none h-[100dvh] w-full flex-col bg-white md:h-[calc(100vh-40px)] md:mt-[40px] md:w-[480px]  md:shadow-lg">
           <ChatHeader
             onClose={() => handleSetIsOpen(false)}
             className="flex-none border-b"

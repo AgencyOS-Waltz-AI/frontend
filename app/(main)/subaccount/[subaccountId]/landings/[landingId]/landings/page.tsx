@@ -11,6 +11,7 @@ import useDebounce from '@/hooks/useDebounce'
 import { useSettings } from '@/context/settings-context/SettingsContext'
 import { useSettingsActions } from '@/context/settings-context/actions'
 import { SettingsProvider } from '@/context/settings-context/SettingsContext'
+import { useCredits } from '@/context/credits-context/Credits-context'
 import AlertBanner from '@/components/shared/AlertBanner'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
@@ -28,12 +29,18 @@ function LandingsContent() {
   const [isModalVisible, setModalVisibility] = useState<boolean>(false)
   const [search, setSearch] = useState<string>('')
   const [hasDomain, setHasDomain] = useState(false)
-  const [isDomainLoading, setIsDomainLoading] = useState(true);
+  const [isDomainLoading, setIsDomainLoading] = useState(true)
   const searchQuery = useDebounce(search, 500)
 
   const { settingsState } = useSettings()
   const { fetchUserUsage } = useSettingsActions()
   const { data: usageData } = settingsState.userUsage
+
+  const { creditsSummary, fetchCreditsSummary } = useCredits()
+
+  useEffect(() => {
+    fetchCreditsSummary()
+  }, [])
 
   useEffect(() => {
     const loadData = async () => {
@@ -162,11 +169,13 @@ function LandingsContent() {
         )} */}
       </div>
 
-      <NotificationBar
-        message="You've reached your credits for this month! Don't worry, it will reset at the beginning of your next billing cycle or you can get more credits anytime."
-        buttonText='Get More Credits'
-        buttonLink='/settings?view=credits'
-      />
+      {creditsSummary?.total_used === 0 && (
+        <NotificationBar
+          message="You've reached your credits for this month! Don't worry, it will reset at the beginning of your next billing cycle or you can get more credits anytime."
+          buttonText='Get More Credits'
+          buttonLink='/settings?view=credits'
+        />
+      )}
 
       {/* {isFetching && !usageData && (
         <div className='my-4 flex justify-center'>

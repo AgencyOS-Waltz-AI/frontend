@@ -46,13 +46,13 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
         />
       </div>
       <div
-        className={`max-w-[80%] rounded-lg px-4 py-2 ${
+        className={`max-w-[90%] rounded-lg px-4 py-2 ${
           message.sender === 'user'
             ? 'bg-[#2E6CFF] text-white'
             : 'bg-[#F3F4F6] text-gray-900'
         }`}
       >
-        <p className="text-[16px] mb-4">{message.text}</p>
+        <p className="text-[16px] font-normal mb-4">{message.text}</p>
 
         {message.sender === 'bot' && message.choices && message.choices.length > 0 && (
           <div className="flex flex-col gap-2">
@@ -60,10 +60,10 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               <div key={choice.id} className="relative">
                 <button
                   onClick={() => onChoiceSelect?.(choice)}
-                  className="w-full py-2 px-4 text-left bg-white rounded-lg  relative flex items-center justify-between group shadow-sm hover:shadow-md cursor-pointer "
+                  className="w-full h-[40px] py-2 px-4 text-left bg-white rounded-lg  relative flex items-center justify-between group shadow-sm hover:shadow-md cursor-pointer "
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-[16px] mx-2 font-medium text-gray-900">{choice.text}</span>
+                    <span className="text-[16px] mx-2 font-semibold text-gray-900">{choice.text}</span>
                   
                        {choice.tooltip && (
                           <TooltipProvider>
