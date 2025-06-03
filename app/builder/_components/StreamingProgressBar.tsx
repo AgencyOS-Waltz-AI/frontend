@@ -1,75 +1,129 @@
 'use client'
 
 import { useEffect, useState, useRef } from 'react'
-import anime from 'animejs'
-
+import Image from 'next/image'
 interface StreamingProgressBarProps {
   progress: number
   isStreaming: boolean
-  inChatMode?: boolean // New prop to determine if displayed inside chat
+  inChatMode?: boolean
 }
 
 const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({ 
   progress = 0, 
   isStreaming = false,
-  inChatMode = false // Default to full-screen mode
+  inChatMode = false 
 }) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const progressTextRef = useRef<HTMLDivElement>(null)
+  const progressBarRef = useRef<HTMLDivElement>(null)
   const [displayedProgress, setDisplayedProgress] = useState(0)
+  const [targetProgress, setTargetProgress] = useState(0)
+  const intervalRef = useRef<NodeJS.Timeout | null>(null)
+  const receivedCompleteRef = useRef(false)
   
+  // Debug log for backend data
+  useEffect(() => {
+    console.log(`Backend progress: ${progress}%, isStreaming: ${isStreaming}`)
+  }, [progress, isStreaming])
+  
+  // Effect to update target progress when progress prop changes
   useEffect(() => {
     if (!isStreaming) return
     
-    const targetProgress = progress || 0
+    // If we've received 100%, this is the final "complete" message
+    if (progress === 100) {
+      receivedCompleteRef.current = true
+      setTargetProgress(100)
+      return
+    }
     
-    // Animate progress number counting up
-    anime({
-      targets: progressTextRef.current,
-      innerHTML: [displayedProgress, targetProgress],
-      easing: 'easeInOutExpo',
-      round: 1, // Round to whole number
-      duration: 800,
-      update: function() {
-        if (progressTextRef.current) {
-          progressTextRef.current.innerHTML = `${Math.round(parseFloat(progressTextRef.current.innerHTML))}%`
+    // Cap progress at 99% until we receive the complete message
+    const newTarget = Math.min(progress, 99)
+    
+    // Don't go backward
+    if (newTarget <= targetProgress) {
+      return
+    }
+    
+    console.log(`Setting new target progress: ${newTarget}%`)
+    setTargetProgress(newTarget)
+  }, [progress, isStreaming, targetProgress])
+  
+  // Effect to start or manage the counter animation
+  useEffect(() => {
+    // Clear any existing interval
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current)
+      intervalRef.current = null
+    }
+    
+    // If we've reached the target, nothing to do
+    if (displayedProgress >= targetProgress) {
+      return
+    }
+        
+    // Create a new interval that increments by 1 every second
+    intervalRef.current = setInterval(() => {
+      setDisplayedProgress(prev => {
+        // Calculate next value (cap at target)
+        const next = Math.min(prev + 1, targetProgress)
+        
+        // If we've reached the target, clear the interval
+        if (next >= targetProgress && intervalRef.current) {
+          clearInterval(intervalRef.current)
+          intervalRef.current = null
         }
-      }
-    })
+        
+        return next
+      })
+    }, 1000) // Exactly 1 second per increment
     
-    // Update state
-    setDisplayedProgress(targetProgress)
-    
-    // Animate progress bar
-    if (containerRef.current) {
-      const progressBar = containerRef.current.querySelector('.progress-bar') as HTMLElement
-      if (progressBar) {
-        anime({
-          targets: progressBar,
-          width: `${targetProgress}%`,
-          easing: 'easeInOutQuad',
-          duration: 800
-        })
+    // Cleanup
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current)
       }
     }
-  }, [progress, isStreaming])
+  }, [targetProgress, displayedProgress])
+  
+  // Effect to update the DOM elements when displayedProgress changes
+  useEffect(() => {
+    // Update the text display
+    if (progressTextRef.current) {
+      progressTextRef.current.textContent = `${displayedProgress}%`
+    }
+    
+    // Update the progress bar
+    if (progressBarRef.current) {
+      progressBarRef.current.style.width = `${displayedProgress}%`
+    }
+  }, [displayedProgress])
+  
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current)
+      }
+    }
+  }, [])
   
   if (!isStreaming) return null
   
   // Different styling for in-chat mode vs full-screen
   const containerClassName = inChatMode
     ? "relative w-full h-full flex flex-col items-center justify-center bg-white/95 backdrop-blur-sm rounded-lg shadow-md p-4"
-    : "absolute inset-0 z-40 flex flex-col items-center justify-center bg-white/90 backdrop-blur-sm"
+    : "absolute inset-0 z-40 flex lg:items-center lg:justify-start items-center justify-center bg-white/90 backdrop-blur-sm"
   
   // Different styling for content area
   const contentClassName = inChatMode
     ? "w-full flex flex-col items-center"
-    : "w-10/12 max-w-3xl flex flex-col items-center"
+    : "w-10/12 max-w-3xl flex flex-col items-center lg:mt-20 lg:ml-20"
   
   // Adjust title size for in-chat mode
   const titleClassName = inChatMode
-    ? "text-xl font-bold text-blue-600 mb-2"
-    : "text-2xl font-bold text-blue-600 mb-4"
+    ? "text-xl font-bold text-[#FF6600] mb-2"
+    : "text-2xl font-bold text-[#FF6600] mb-4"
   
   // Adjust description text for in-chat mode
   const descriptionClassName = inChatMode
@@ -90,7 +144,17 @@ const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({
       }}
     >
       <div className={contentClassName}>
-        <h2 className={titleClassName}>Building Your Website</h2>
+        <div className="flex items-center justify-center mb-2">
+        <div className="flex items-center">
+            <Image 
+              src="/images/waltz-logo-orange-black.svg" 
+              alt="Waltz AI" 
+              width={inChatMode ? 120 : 160} 
+              height={inChatMode ? 40 : 50}
+              className="mb-2" 
+            />
+          </div>
+        </div>
         <p className={descriptionClassName}>
           We are generating your content in real-time. This should only take a minute or two.
         </p>
@@ -98,15 +162,19 @@ const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({
         {/* Progress indicator */}
         <div className="w-full mb-2 flex justify-between items-center">
           <span className="text-gray-600 text-sm">Progress</span>
-          <div ref={progressTextRef} className="text-blue-600 font-bold">0%</div>
+          <div ref={progressTextRef} className="text-[#FF6600] font-bold">0%</div>
         </div>
         
         {/* Progress bar container */}
         <div className="w-full h-6 bg-gray-200 rounded-full overflow-hidden shadow-inner">
           {/* Actual progress bar with gradient */}
           <div 
-            className="progress-bar h-full rounded-full bg-gradient-to-r from-blue-400 to-blue-600"
-            style={{ width: '0%', transition: 'width 0.8s ease-in-out' }}
+            ref={progressBarRef}
+            className="progress-bar h-full rounded-full"
+            style={{ 
+              width: '0%',
+              background: 'linear-gradient(to right, #FF7733, #FF6600)'
+            }}
           ></div>
         </div>
         
@@ -123,8 +191,8 @@ const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({
               <div 
                 key={index} 
                 className={`px-3 py-2 rounded-md text-center text-sm ${
-                  progress >= item.percent 
-                    ? 'bg-blue-100 text-blue-700 border border-blue-300' 
+                  displayedProgress >= item.percent 
+                    ? 'bg-[#FFF0E6] text-[#E65C00] border border-[#FFCBB3]' 
                     : 'bg-gray-100 text-gray-500 border border-gray-300'
                 }`}
               >
@@ -136,7 +204,7 @@ const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({
         
         {/* Footer text - adjust for in-chat mode */}
         <p className={`text-gray-500 ${inChatMode ? 'mt-4' : 'mt-8'} italic text-xs`}>
-          Creating a high-quality page takes a little time, but its worth the wait!
+          Creating a high-quality page takes a little time, but it&apos;s worth the wait!
         </p>
       </div>
     </div>

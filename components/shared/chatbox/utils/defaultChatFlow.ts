@@ -563,7 +563,8 @@ export const defaultChatFlow: ChatFlowHandler = {
     state: UIBuilderState,
     sendMessage,
     setStreamingProgress,
-    setIsStreaming
+    setIsStreaming,
+    setIsGeneratingSectionPrompts
   ) => {
     const newState = { ...state }
     console.log({ newState }, 'initial state')
@@ -578,7 +579,7 @@ export const defaultChatFlow: ChatFlowHandler = {
     } else {
       await sendMessage('Generating the home page for your website...')
     }
-
+    setIsGeneratingSectionPrompts?.(true)
     // Generate home page first
     const sectionPromptsResponse = await sectionPrompts({
       user_prompt: newState.originalPrompt || newState.userPrompt,
@@ -586,6 +587,7 @@ export const defaultChatFlow: ChatFlowHandler = {
       page_name: 'home',
       website_type: state.websiteType
     })
+    setIsGeneratingSectionPrompts?.(false)
     // Only save available pages if it's a multi-page website
     newState.availablePages =
       newState.websiteType === 'multi'

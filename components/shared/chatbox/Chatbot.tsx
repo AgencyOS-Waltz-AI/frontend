@@ -10,6 +10,7 @@ import { injectChatbotStyles } from './utils/styles'
 import type { ChatbotProps } from './types'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
 import StreamingProgressBar from '@/app/builder/_components/StreamingProgressBar'
+import SectionPromptLoader from './components/SectionPromptLoader'
 
 const Chatbot: React.FC<ChatbotProps> = ({ 
   generatedResponse = {}, 
@@ -27,7 +28,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
   selectedFolderName,
   setIsOpenState: setIsOpenProp,
   setStreamingProgress,
-  setIsStreaming
+  setIsStreaming,
+  setIsGeneratingSectionPrompts
 }) => {
   const [isOpen, setIsOpen] = useState(config.initialOpen)
   const [isMobile, setIsMobile] = useState(false)
@@ -61,6 +63,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
     selectedVariantId,
     isGeneratingContent,
     isGeneratingPage,
+    isGeneratingSectionPrompts: isGeneratingSectionPromptsInternal,
     availablePages,
     currentState,
     resetChat,
@@ -75,7 +78,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
     flowHandler, 
     setBlocksAnimationLoading,
     setStreamingProgress,
-    setIsStreaming 
+    setIsStreaming,
+    setIsGeneratingSectionPrompts
     )
 
   const scrollToBottom = () => {
@@ -246,23 +250,24 @@ const Chatbot: React.FC<ChatbotProps> = ({
             )}
           
           <div className={`flex-1 overflow-y-auto bg-white max-h-[calc(100vh-95px)] max-h-[calc(100svh-95px)]`}>
-            {isLoadingMessages ? 
+          {isLoadingMessages ? 
             <div className="flex items-center justify-center h-full">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-          </div> : 
-            // Only show progress bar inside chatbot when:
-            // 1. On mobile devices (any page), OR
-            // 2. When generating any page EXCEPT home page
-            (isMobile || (currentPage !== 'home')) && 
-            (isGeneratingContent || isGeneratingPage) ? (
-              <div className="h-full flex items-center justify-center p-4">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+            </div> 
+          : (isMobile || (currentPage !== 'home')) && 
+            (isGeneratingSectionPromptsInternal || isGeneratingContent || isGeneratingPage) ? (
+            <div className="h-full flex items-center justify-center p-4">
+              {isGeneratingSectionPromptsInternal ? (
+                <SectionPromptLoader isLoading={true} />
+              ) : (
                 <StreamingProgressBar 
                   progress={currentState.streamingProgress || 0} 
                   isStreaming={true} 
                   inChatMode={true}
                 />
-              </div>
-            )  : (
+              )}
+            </div>
+          ) : (
               <div className="p-4 space-y-4">
                 {messages.map((message, index) => (
                   <ChatMessage 

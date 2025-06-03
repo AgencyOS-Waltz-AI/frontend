@@ -28,7 +28,8 @@ export const useChatbot = (
   flowHandler?: ChatFlowHandler,
   setBlocksAnimationLoading?: (loading: boolean) => void,
   setStreamingProgress?: (progress: number) => void,
-  setIsStreaming?: (isStreaming: boolean) => void
+  setIsStreaming?: (isStreaming: boolean) => void,
+  setIsGeneratingSectionPromptsExternal?: (isGenerating: boolean) => void
 ) => {
   const chatFlow = flowHandler || defaultChatFlow
   const router = useRouter()
@@ -53,6 +54,8 @@ export const useChatbot = (
   const [isGeneratingPage, setIsGeneratingPage] = useState(false)
   // Track available pages for the website
   const [availablePages, setAvailablePages] = useState<string[]>([])
+  const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] = useState(false);
+
 
   const initialized = useRef(false)
 
@@ -113,24 +116,34 @@ export const useChatbot = (
       setIsTyping(true)
       setIsGeneratingContent(true)
       setBlocksAnimationLoading?.(true)
-      
-     let result:any
+
+      let result: any
+
+      setIsGeneratingSectionPrompts(true)
+      setIsGeneratingSectionPromptsExternal?.(true)
 
      if(chatFlow.handleVariantSelection){
         result = await chatFlow.handleVariantSelection(
-        variant,
-        currentState,
-        sendBotMessage,
-        (progress) => {
-          setStreamingProgress?.(progress)
-          setCurrentState((prevState: any) => ({
-            ...prevState,
-            streamingProgress: progress
-          }))
-        },
-        setIsStreaming
-      )
-     }
+          variant,
+          currentState,
+          sendBotMessage,
+          progress => {
+            setStreamingProgress?.(progress)
+            setCurrentState((prevState: any) => ({
+              ...prevState,
+              streamingProgress: progress
+            }))
+          },
+          setIsStreaming,
+          (isGenerating: boolean) => {
+            setIsGeneratingSectionPrompts(isGenerating)
+            setIsGeneratingSectionPromptsExternal?.(isGenerating)
+          }
+        )
+      }
+
+      setIsGeneratingSectionPrompts(false)
+      setIsGeneratingSectionPromptsExternal?.(false)
 
       if (result?.newState) {
         setCurrentState(result.newState)
@@ -160,6 +173,8 @@ export const useChatbot = (
       console.error('Error processing variant selection:', error)
       setIsTyping(false)
       setIsGeneratingContent(false)
+      setIsGeneratingSectionPrompts(false)
+      setIsGeneratingSectionPromptsExternal?.(false)
       setBlocksAnimationLoading?.(false)
       await sendBotMessage(
         'I apologize, but I encountered an error. Please try again.'
@@ -742,6 +757,7 @@ export const useChatbot = (
     isGeneratingContent,
     handleImageSelect,
     isGeneratingPage,
+    isGeneratingSectionPrompts,
     availablePages,
     currentState,
     resetChat,
