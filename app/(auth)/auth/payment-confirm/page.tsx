@@ -52,15 +52,23 @@ function PaymentSuccessAnimation() {
 
 function PaymentConfirmHandler() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const agencyId = searchParams.get('agency')
   
   useEffect(() => {
     // Show payment success animation for 3 seconds then redirect
     const timer = setTimeout(() => {
-      router.push('/auth/redirecting-to-editor')
+      if (agencyId) {
+        // If we have an agency ID, redirect to invite members page
+        router.push(`/agency/${agencyId}/invite-members`)
+      } else {
+        // Default redirect without agency ID
+        router.push('/auth/redirecting-to-editor')
+      }
     }, 3000)
 
     return () => clearTimeout(timer)
-  }, [router])
+  }, [router, agencyId])
 
   return (
     <div
