@@ -169,7 +169,7 @@ function LandingsContent() {
         )} */}
       </div>
 
-      {creditsSummary?.total_used === 0 && (
+      {creditsSummary?.remaining === 0 && (
         <NotificationBar
           message="You've reached your credits for this month! Don't worry, it will reset at the beginning of your next billing cycle or you can get more credits anytime."
           buttonText='Get More Credits'

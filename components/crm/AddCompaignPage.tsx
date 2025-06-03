@@ -648,7 +648,7 @@ export function AddCompaignPage({
                   </div>
                 </div>
 
-                {creditsSummary?.total_used === 0 ? (
+                {creditsSummary?.remaining === 0 ? (
                   <NotificationBar
                     mainMessage="You've reached your credits"
                     message={
