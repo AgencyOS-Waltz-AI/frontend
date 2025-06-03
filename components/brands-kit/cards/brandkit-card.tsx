@@ -16,7 +16,9 @@ import {
   deleteBrandRepository,
   updateBrandRepositoryName
 } from '@/lib/brand-repo-services'
-import { useBrandKits } from '@/hooks/brands-repo/use-brandkits'
+import { BrandKit, useBrandKits } from '@/hooks/brands-repo/use-brandkits'
+import { useToast } from '@/hooks/use-toast'
+import { checkIfBrandRepoNameAlreadyExist } from '@/utils/brandkit'
 
 interface BrandKitCardProps {
   id: string
@@ -26,6 +28,7 @@ interface BrandKitCardProps {
   colors: string[]
   onEdit?: (id: string, newName: string) => void
   onDelete?: (id: string) => void
+  brandKitList: BrandKit[]
 }
 
 export default function BrandKitCard({
@@ -33,13 +36,15 @@ export default function BrandKitCard({
   name,
   styleAssets,
   colors,
-  onEdit
+  onEdit,
+  brandKitList
 }: BrandKitCardProps) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
 
   const { handleDeleteBrandKit } = useBrandKits()
+  const { toast } = useToast()
 
   // Use styleAssets.brandName if it exists, otherwise use the original name
   const displayName = styleAssets?.brandName || name
@@ -67,6 +72,18 @@ export default function BrandKitCard({
 
   const handleEditSubmit = async (newName: string) => {
     try {
+      const nameExists = checkIfBrandRepoNameAlreadyExist(newName, brandKitList)
+      if (nameExists) {
+        console.error('A brand kit with this name already exists')
+        toast({
+          title: 'Name already exist.',
+          description:
+            'Brand repo with this name aleady exist. please try with another name',
+          variant: 'destructive'
+        })
+        setIsEditModalOpen(false)
+        return
+      }
       const result = await updateBrandRepositoryName(id, newName)
       if (result) {
         // If there's an onEdit callback, call it with the id and new name

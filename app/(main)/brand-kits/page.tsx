@@ -13,33 +13,50 @@ import { Plus } from 'lucide-react'
 import BrandKitCard from '@/components/brands-kit/cards/brandkit-card'
 import { useBrandKits } from '@/hooks/brands-repo/use-brandkits'
 import { createBrandRepository } from '@/lib/brand-repo-services'
+import { useToast } from '@/hooks/use-toast'
+import { checkIfBrandRepoNameAlreadyExist } from '@/utils/brandkit'
 
 const BrandsKitPage = () => {
   const router = useRouter()
   const [isModalOpen, setIsModalOpen] = useState(false)
-  
+
   const {
     loading,
     brandKitList,
     filteredBrandKits,
     isBrandKitListEmpty,
-    handleSearchChange,
+    handleSearchChange
   } = useBrandKits()
+
+  const { toast } = useToast()
 
   const openModal = () => setIsModalOpen(true)
   const closeModal = () => setIsModalOpen(false)
 
   const handleCreateBrandKit = async (name: string) => {
     try {
+      const nameExists = checkIfBrandRepoNameAlreadyExist(name, brandKitList)
+      if (nameExists) {
+        console.error('A brand kit with this name already exists')
+        toast({
+          title: 'Name already exist.',
+          description:
+            'Brand repo with this name aleady exist. please try with another name',
+          variant: 'destructive'
+        })
+        closeModal()
+        return
+      }
+
       const response = await createBrandRepository(name)
-      
+
       if (response && response.id) {
         closeModal()
-        
+
         setTimeout(() => {
           router.push(`/brand-kits/${response.id}`)
         }, 100)
-        
+
         return response
       }
       return false
@@ -85,9 +102,7 @@ const BrandsKitPage = () => {
           <div className='h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent'></div>
         </div>
       ) : brandKitList.length === 0 ? (
-        <EmptyBrandKitPage
-          handleOpenModal={openModal}
-        />
+        <EmptyBrandKitPage handleOpenModal={openModal} />
       ) : isBrandKitListEmpty ? (
         <div className='flex flex-col items-center justify-center py-12'>
           <p className='text-lg font-medium text-gray-500'>
@@ -103,6 +118,7 @@ const BrandsKitPage = () => {
               name={brandKit.name}
               styleAssets={brandKit.styleAssets}
               colors={brandKit.colors}
+              brandKitList={brandKitList}
             />
           ))}
         </div>
