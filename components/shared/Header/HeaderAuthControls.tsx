@@ -43,19 +43,21 @@ const HeaderAuthControls = ({ user, remainingCredits }: { user: User, remainingC
     <div className='flex h-full items-center space-x-6'>
       {!!remainingCredits && (
         <Popover>
-          <PopoverTrigger>
-            <Button variant="clear" className="hover:bg-[#E3E5E8] bg-transparent rounded-[3rem] flex items-center px-5 py-2">
-              <Image src="/images/CreditsIconFill.svg" alt="Credits Image" width={20} height={20} className='w-[20px] h-[20px] object-cover'/>
-              <p className="text-[#5C6167] pl-2">{remainingCredits}</p>
-            </Button>
+          <PopoverTrigger asChild>
+            <div className="data-[state=open]:bg-[#E3E5E8] hover:bg-[#E3E5E8] rounded-[3rem]">
+              <Button variant="clear" className="bg-transparent flex items-center px-5 py-2">
+                <Image src="/images/CreditsIconFill.svg" alt="Credits Image" width={15} height={15} className='w-[15px] h-[15px] object-cover'/>
+                <p className="text-[#5C6167] pl-2 text-[14px] leading-[24px]">{remainingCredits}</p>
+              </Button>
+            </div>
           </PopoverTrigger>
-          <PopoverContent align="start" className='flex p-6 w-[340px] rounded-2xl'>
+          <PopoverContent align="start" className='flex mt-2 p-6 w-[340px] rounded-2xl border-0 [box-shadow:-4px_4px_7px_rgba(0,0,0,0.1),2px_-2px_5px_rgba(0,0,0,0.05)]'>
             <div className='flex flex-col gap-2 w-full'>
               <p className='font-semibold text-[16px] leading-[24px]'>Pro Plan</p>
               <div className='bg-[#FFF0EB] w-full h-12 rounded-lg flex justify-between items-center px-2'>
                 <div className='flex gap-1'>
-                  <Image src="/images/CreditsIconHolllow.svg" alt="Credits Image" width={15} height={15} className='w-[16px] h-[16px] object-cover'/>
-                  <p className='text-[#FE6434] text-[12px] leading-[18px]'>{remainingCredits} available credits</p>
+                  <Image src="/images/CreditsIconHolllow.svg" alt="Credits Image" width={15} height={15} className='w-[15px] h-[15px] object-cover'/>
+                  <p className='text-[#FE6434] pl-2 text-[12px] leading-[18px]'>{remainingCredits} available credits</p>
                 </div>
                 <Button onClick={handleGetMoreCredit} variant="clear" className='font-semibold text-[12px] leading-[20px] px-4 py-2 rounded-[3rem] bg-[#FE6434] text-white'>
                   Get More

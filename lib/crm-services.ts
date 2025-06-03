@@ -854,7 +854,7 @@ export const getEmailCredits = async () => {
       throw new Error('Agency ID not found for the current user')
     }
 
-    return await makeApiRequest('/api/email-credits', { agencyId }, 'get')
+    return await makeApiRequest('/credit/email-credits', { agencyId }, 'get')
   } catch (error) {
     console.error('Error fetching email credits:', error)
     throw error

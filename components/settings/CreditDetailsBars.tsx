@@ -37,6 +37,29 @@ const usageColors: Record<string, string> = {
   'Object removal': '#BC8EFE',
   'Emails': '#C2E966'
 }
+const legendData = [
+  {
+    type: 'Page generation',
+    color: '#739DFF'
+  },
+  {
+    type: 'Image generation',
+    color: '#F9AE55'
+  },
+  {
+    type: 'Image editing',
+    color: '#FF7D61'
+  },
+  {
+    type: 'Object removal',
+    color: '#BC8EFE'
+  },
+  {
+    type: 'Emails',
+    color: '#C2E966'
+  }
+];
+
 
 export default function CreditDetailsBars() {
   const [hoverPosition, setHoverPosition] = useState<HoverPosition>(null)
@@ -45,7 +68,7 @@ export default function CreditDetailsBars() {
   const searchParams = useSearchParams()
   const { settingsState } = useSettings()
   const [userCreditsSummary, setCreditsSummary] = useState<CreditsSummary | null>(null)
-  const { creditsSummary, loading, error, fetchCreditsSummary } = useCredits();
+  const { creditsSummary } = useCredits();
 
   
 
@@ -56,11 +79,26 @@ export default function CreditDetailsBars() {
 
 
   const calculateDaysUntilNextBilling = (nextChargeDate: string) => {
-    const today = new Date();
-    const nextBillingDate = new Date(nextChargeDate);
-    const diffTime = nextBillingDate.getTime() - today.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
+    if (!nextChargeDate) {
+      return null; 
+    }
+  
+    try {
+      const today = new Date();
+      console.log("nextChargeDate", nextChargeDate);
+      const nextBillingDate = new Date(Number(nextChargeDate));
+      
+      if (isNaN(nextBillingDate.getTime())) {
+        return null;
+      }
+  
+      const diffTime = nextBillingDate.getTime() - today.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      return diffDays;
+    } catch (error) {
+      console.error('Error calculating next billing date:', error);
+      return null;
+    }
   };
   
   const daysUntilBilling = calculateDaysUntilNextBilling(nextCharge);
@@ -187,11 +225,13 @@ export default function CreditDetailsBars() {
                 Credits Used: {userCreditsSummary?.used}
               </p>
             </div>
-            <div className='ml-5 mt-0 rounded-[6px] border-[1px] border-[#66ABFF] px-4 lg:ml-0 lg:mt-5 xl:ml-6 xl:mt-0'>
-              <h4 className='py-1 text-[14px] font-normal xl:text-[16px]'>
-                <p>Renew in {daysUntilBilling} Days</p>
-              </h4>
-            </div>
+            {daysUntilBilling && (
+                <div className='ml-5 mt-0 rounded-[6px] border-[1px] border-[#66ABFF] px-4 lg:ml-0 lg:mt-5 xl:ml-6 xl:mt-0'>
+                  <h4 className='py-1 text-[14px] font-normal xl:text-[16px]'>
+                    <p>Renew in {daysUntilBilling} Days</p>
+                  </h4>
+                </div>
+            )}
           </div>
         </div>
         <div className='flex flex-col gap-2 md:space-x-2 lg:ml-auto lg:flex-col lg:space-x-4 xl:flex-row'>
@@ -204,7 +244,7 @@ export default function CreditDetailsBars() {
                 What Can Credits Buy?
               </button>
             </DialogTrigger>
-            <DialogContent className='rounded-[16px] bg-[#FFFFFF] sm:max-w-[560px] max-h-[80vh] overflow-y-auto md:top-[46%] md:translate-y-[-70%] mt-16'>
+            <DialogContent className='rounded-[16px] bg-[#FFFFFF] sm:max-w-[560px] max-h-[80vh] overflow-y-auto  md:translate-y-[-70%] md:mt-[86px] [&>button]:hidden'>
               <CreditDetailsPopup />
             </DialogContent>
           </Dialog>
@@ -240,7 +280,7 @@ export default function CreditDetailsBars() {
           })}
           {remainingCredits > 0 && (
             <div
-              className={`h-full rounded-r-[8px]`}
+              className={`h-full ${userCreditsSummary?.available === userCreditsSummary?.total ? 'rounded-md' : 'rounded-r-md'}`}
               style={{
                 width: `${remainingPercentage}%`,
                 backgroundColor: '#EDEDED',
@@ -282,7 +322,7 @@ export default function CreditDetailsBars() {
 
       {/* Legend */}
       <div className='mt-[16px] flex flex-wrap gap-x-3 xl:gap-x-6'>
-        {activeServices.map(item => (
+        {legendData.map(item => (
           <div key={item.type} className='flex items-center'>
             <div
               className='mr-2 h-3 w-3 rounded-full'

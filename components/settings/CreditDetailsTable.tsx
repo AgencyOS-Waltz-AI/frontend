@@ -177,15 +177,15 @@ const CreditDetailsTable = () => {
 
     return (
       <div className='flex items-start xl:items-center gap-3'>
-        <Avatar className='xl:h-8 xl:w-8 w-5 h-5 rounded-full flex-shrink-0'>
+        <Avatar className='xl:h-8 xl:w-8 w-7 h-7 rounded-full flex-shrink-0'>
           <AvatarImage
             src={`/avatars/${name.toLowerCase().replace(/\s+/g, '-')}.png`}
           />
-          <AvatarFallback className='bg-[#FFF0EB] text-[#FE6434]'>
+          <AvatarFallback className='bg-[#FFF0EB] text-[#FE6434] text-xs xl:text-sm font-semibold'>
             {initials}
           </AvatarFallback>
         </Avatar>
-        <div className='min-w-0 flex-1'> {/* This is the key container */}
+        <div className='min-w-0 flex-1'>
           <div className='flex flex-col xl:flex-row xl:items-center xl:justify-between gap-1'>
             <span className='truncate block'>{name}</span>
             {isOwner && (

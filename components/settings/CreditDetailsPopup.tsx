@@ -6,7 +6,6 @@ import {
   DialogTitle,
   DialogClose
 } from "@/components/ui/dialog"
-
 const CreditDetailsPopup = () => {
   const creditItems = [
     {
@@ -40,15 +39,36 @@ const CreditDetailsPopup = () => {
       cost: '0.1 credit per email'
     }
   ]
-
   return (
     <div>
         <DialogHeader>
-          <DialogTitle className='text-[18px] font-semibold text-heading-black lg:text-[20px]'>
+          <DialogTitle className='flex items-center justify-between text-[18px] font-semibold text-heading-black lg:text-[20px]'>
             What Can Credits Buy?
+            <DialogClose asChild>
+            <button
+              className='flex w-[28px] h-[28px] cursor-pointer items-center justify-center rounded-full bg-[#F4F5F6] outline-none border-none'
+              aria-label="Close dialog"
+            >
+              <svg
+                xmlns='http://www.w3.org/2000/svg'
+                width='24'
+                height='24'
+                viewBox='0 0 24 24'
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='2'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                className='lucide lucide-x text-[#5C6167] md:w-[24px] md:h-[24px] w-[20px] h-[20px]'
+              >
+                <path d='M18 6 6 18' />
+                <path d='m6 6 12 12' />
+              </svg>
+            </button>
+            </DialogClose>
           </DialogTitle>
           <DialogDescription>
-            <p className='text-[14px] font-normal text-[#5C6167]'>
+            <p className='md:text-[14px] text-[12px] font-normal text-[#5C6167] max-w-[350px] md:max-w-full text-start'>
               Spend your credits on any feature you like. Each action has its own cost.
             </p>
             {creditItems.map((item, index) => (
@@ -82,18 +102,17 @@ const CreditDetailsPopup = () => {
                       </span>
                     )}
                   </div>
-                  <p className='max-w-[360px] pt-[4px] text-[12px] font-normal leading-[18px] text-[#5C6167]'>
+                  <p className='md:max-w-[360px] max-w-[340px] text-start pt-[4px] text-[12px] font-normal leading-[18px] text-[#5C6167]'>
                     {item.description}
                   </p>
                 </div>
-                <span className='text-[14px] font-medium text-[#1D2126]'>
+                <span className='whitespace-nowrap md:text-[14px] text-[12px] font-medium text-[#1D2126]'>
                   {item.cost}
                 </span>
               </div>
             ))}
           </DialogDescription>
         </DialogHeader>
-
         {/* Custom Close Button */}
         <div className='flex justify-end pt-4'>
           <DialogClose asChild>
@@ -105,5 +124,4 @@ const CreditDetailsPopup = () => {
     </div>
   )
 }
-
 export default CreditDetailsPopup
