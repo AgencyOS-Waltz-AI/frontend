@@ -184,7 +184,7 @@ export const getEmailCredits = async (): Promise<EmailCredits | null> => {
     const agencyId = await getAgencyId()
 
     const response = await makeApiRequest<EmailCredits>(
-      '/api/email-credits',
+      '/credit/email-credits',
       { agencyId },
       'get'
     )
@@ -307,7 +307,7 @@ export const topUpEmailCredits = async (
     const agencyId = await getAgencyId()
 
     const response = await makeApiRequest<{ success: boolean; error?: string }>(
-      '/api/email-credits/top-up',
+      '/credit/email-credits/top-up',
       { package: packageType, agencyId },
       'post'
     )
