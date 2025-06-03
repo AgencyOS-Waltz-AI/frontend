@@ -5,6 +5,8 @@ export default function (editor: Editor, opts: Required<PluginOptions>) {
   const bm = editor.BlockManager
   const { category, blocks, stylePrefix, flexGrid, rowHeight, addBasicStyle } =
     opts
+
+  console.log("===== opts" ,opts)
   const clsRow = `${stylePrefix}row`
   const clsCell = `${stylePrefix}cell`
 

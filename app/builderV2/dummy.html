@@ -1,0 +1,1212 @@
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    .header-section {
+        width: 100%;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1000;
+        background-color: #2c1810;
+        transition: all 0.3s ease 0s;
+    }
+    .header-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 15px 20px;
+    }
+    .header-logo {
+        color: #ff6b35;
+        font-size: 24px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .header-nav {
+        display: flex;
+        align-items: center;
+    }
+    .header-nav-links {
+        display: flex;
+        list-style: none;
+        gap: 25px;
+        margin-right: 30px;
+    }
+    .header-nav-link {
+        color: #fff;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease 0s;
+    }
+    .header-nav-link:hover {
+        color: #ff6b35;
+    }
+    .header-nav-link.active {
+        color: #ff6b35;
+        font-weight: 700;
+    }
+    .header-btn {
+        text-decoration: none;
+        background-color: #ff6b35;
+        color: #2c1810;
+        padding: 10px 20px;
+        border-radius: 5px;
+        font-weight: 600;
+        transition: all 0.3s ease 0s;
+    }
+    .header-btn:hover {
+        background-color: #fff;
+        color: #2c1810;
+    }
+    .header-mobile-toggle {
+        display: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+    .header-mobile-toggle span {
+        display: block;
+        width: 25px;
+        height: 3px;
+        background-color: #fff;
+        margin: 5px 0;
+        transition: all 0.3s ease 0s;
+    }
+    @media screen and (max-width: 768px) {
+        .header-nav {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background-color: #2c1810;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease 0s;
+        }
+        .header-nav.active {
+            left: 0;
+        }
+        .header-nav-links {
+            flex-direction: column;
+            text-align: center;
+            gap: 30px;
+            margin-right: 0;
+        }
+        .header-mobile-toggle {
+            display: block;
+            z-index: 1001;
+        }
+        .header-mobile-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        .header-mobile-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .header-mobile-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+    }
+</style><section class="section-0 header-section">
+
+
+<div class="header-container">
+    <a href="#" class="header-logo">De Grill House</a>
+    
+    <nav class="header-nav">
+        <ul class="header-nav-links">
+            <li><a href="#" class="header-nav-link active">Home</a></li>
+            <li><a href="#about" class="header-nav-link">About</a></li>
+            <li><a href="#services" class="header-nav-link">Services</a></li>
+            <li><a href="#features" class="header-nav-link">Features</a></li>
+            <li><a href="#contact" class="header-nav-link">Contact</a></li>
+        </ul>
+        <a href="#contact" class="header-btn">Book Now</a>
+    </nav>
+
+    <div class="header-mobile-toggle">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+</div>
+
+
+</section><script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const header = document.querySelector('.header-section');
+        const mobileToggle = document.querySelector('.header-mobile-toggle');
+        const nav = document.querySelector('.header-nav');
+        const navLinks = document.querySelectorAll('.header-nav-link');
+
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 50) {
+                header.style.backgroundColor = '#2c1810';
+                header.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+            } else {
+                header.style.backgroundColor = '#2c1810';
+                header.style.boxShadow = 'none';
+            }
+        });
+
+        mobileToggle.addEventListener('click', function() {
+            nav.classList.toggle('active');
+            mobileToggle.classList.toggle('active');
+        });
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                navLinks.forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                nav.classList.remove('active');
+                mobileToggle.classList.remove('active');
+            });
+        });
+    });
+</script><style>
+    .hero-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 60% 40%;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #2c1810 0%, #4a2c22 100%);
+        color: #fff;
+        padding: 2rem;
+        gap: 1rem;
+        overflow: hidden;
+    }
+
+    .hero-content {
+        grid-column: 1 / 2;
+        grid-row: 2 / 3;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: start;
+        z-index: 2;
+        padding: 2rem;
+    }
+
+    .hero-image {
+        grid-column: 1 / 3;
+        grid-row: 1 / 2;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        top: 0;
+        left: 0;
+        filter: brightness(0.7);
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: #ff6b35;
+        margin-bottom: 1rem;
+        line-height: 1.2;
+    }
+
+    .hero-subtitle {
+        font-size: 1.25rem;
+        color: #e0e0e0;
+        margin-bottom: 2rem;
+        max-width: 600px;
+    }
+
+    .hero-cta {
+        background-color: #ff6b35;
+        color: #ffffff;
+        padding: 12px 24px;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: bold;
+        transition: all 0.3s ease 0s;
+    }
+
+    .hero-cta:hover {
+        background-color: #ff8b5e;
+        transform: scale(1.05);
+    }
+
+    @media screen and (max-width: 768px) {
+        .hero-section {
+            grid-template-columns: 1fr;
+            grid-template-rows: auto;
+        }
+
+        .hero-content {
+            grid-column: 1 / 2;
+            grid-row: 2 / 3;
+            padding: 1rem;
+        }
+
+        .hero-image {
+            grid-column: 1 / 2;
+            grid-row: 1 / 2;
+            height: 300px;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1rem;
+        }
+    }
+</style>
+            <section id="hero" class="section-2 hero-section hero-variant-3">
+
+
+<div class="hero-image">
+    <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?q=80&w=2826&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Grilled Burger">
+</div>
+
+<div class="hero-content">
+    <h1 class="hero-title">De Grill House</h1>
+    <p class="hero-subtitle">Experience the ultimate burger journey with our signature grilled masterpieces. Crafted with passion, seasoned to perfection, and served with a side of pure culinary delight.</p>
+    <a href="#contact" class="hero-cta">Get in Touch</a>
+</div>
+</section>
+            <script></script><style>
+    .about-section {
+        background-color: #2c1810;
+        color: #ffffff;
+        padding: 4rem 2rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        align-items: center;
+    }
+
+    .about-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .about-title {
+        font-size: 3rem;
+        color: #ff6b35;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .about-description {
+        line-height: 1.6;
+        font-size: 1.1rem;
+        color: #e0e0e0;
+    }
+
+    .about-highlights {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .highlight-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #ff6b35;
+    }
+
+    .highlight-icon {
+        font-size: 1.5rem;
+    }
+
+    .about-image {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        border-radius: 12px;
+        transition: all 0.3s ease 0s;
+    }
+
+    .about-image:hover {
+        transform: scale(1.02);
+    }
+
+    .about-cta {
+        display: inline-block;
+        background-color: #ff6b35;
+        color: #2c1810;
+        padding: 0.75rem 1.5rem;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        margin-top: 1.5rem;
+        transition: all 0.3s ease 0s;
+    }
+
+    .about-cta:hover {
+        background-color: #ffffff;
+        color: #2c1810;
+    }
+
+    @media screen and (max-width: 768px) {
+        .about-section {
+            grid-template-columns: 1fr;
+            text-align: center;
+        }
+
+        .about-highlights {
+            justify-content: center;
+        }
+
+        .about-image {
+            height: 300px;
+        }
+    }
+</style><section id="about" class="section-2 section-section about-section">
+
+
+<div class="about-content">
+    <h2 class="about-title">Our Culinary Journey</h2>
+    <p class="about-description">
+        At De Grill House, we believe in crafting premium burgers that tell a story. Our passion for exceptional ingredients and meticulous preparation transforms every burger into a culinary masterpiece. We source locally, grill with precision, and serve with pride.
+    </p>
+    <div class="about-highlights">
+        <div class="highlight-item">
+            <i class="fas fa-fire highlight-icon"></i>
+            <span>Premium Ingredients</span>
+        </div>
+        <div class="highlight-item">
+            <i class="fas fa-utensils highlight-icon"></i>
+            <span>Artisan Craftsmanship</span>
+        </div>
+    </div>
+    <a href="#contact" class="about-cta">Get to Know Us</a>
+</div>
+
+<div>
+    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4" alt="De Grill House Kitchen" class="about-image">
+</div>
+</section><script>
+document.addEventListener('DOMContentLoaded', function() {
+    const highlights = document.querySelectorAll('.highlight-item');
+    highlights.forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.05)';
+        });
+        item.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+        });
+    });
+});
+</script><style>
+    #features {
+        background-color: #2c1810;
+        color: #fff;
+        padding: 4rem 2rem;
+        font-family: 'Arial', sans-serif;
+    }
+    .features-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 3rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    .feature-block {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        background-color: rgba(255, 107, 53, 0.1);
+        padding: 2rem;
+        border-radius: 12px;
+        transition: all 0.3s ease 0s;
+    }
+    .feature-block:hover {
+        transform: scale(1.02);
+        box-shadow: 0 10px 20px rgba(255, 107, 53, 0.2);
+    }
+    .feature-image {
+        flex: 1;
+        max-width: 50%;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .feature-image img {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+    }
+    .feature-content {
+        flex: 1;
+        padding: 0 1rem;
+    }
+    .feature-content h3 {
+        color: #ff6b35;
+        margin-bottom: 1rem;
+        font-size: 1.8rem;
+    }
+    .feature-content p {
+        line-height: 1.6;
+        color: #e0e0e0;
+    }
+    .view-more {
+        display: inline-block;
+        margin-top: 1rem;
+        color: #ff6b35;
+        text-decoration: none;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .view-more:hover {
+        text-decoration: underline;
+    }
+    @media (max-width: 768px) {
+        .feature-block {
+            flex-direction: column;
+            text-align: center;
+        }
+        .feature-image, .feature-content {
+            max-width: 100%;
+        }
+        .feature-image img {
+            height: 250px;
+        }
+    }
+</style><section id="features" class="section-3 section-section">
+
+
+<div class="features-grid">
+    <div class="feature-block">
+        <div class="feature-image">
+            <img src="https://images.unsplash.com/photo-1529193591184-1ece049c09df?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Locally Sourced Ingredients">
+        </div>
+        <div class="feature-content">
+            <h3>Locally Sourced Ingredients</h3>
+            <p>At De Grill House, we believe in supporting local farmers and delivering the freshest ingredients. Every cut of meat, every vegetable is carefully selected from local producers to ensure maximum flavor and quality.</p>
+            <a href="" class="view-more">Learn More</a>
+        </div>
+    </div>
+
+    <div class="feature-block">
+        <div class="feature-content">
+            <h3>Master Grilling Techniques</h3>
+            <p>Our chefs are passionate about perfecting the art of grilling. Using traditional and innovative techniques, we lock in flavors and create dishes that are smoky, tender, and absolutely delicious.</p>
+            <a href="" class="view-more">Explore Techniques</a>
+        </div>
+        <div class="feature-image">
+            <img src="https://images.unsplash.com/photo-1555939594-58639d380bae?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Grilling Techniques">
+        </div>
+    </div>
+
+    <div class="feature-block">
+        <div class="feature-image">
+            <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Custom Burger Creation">
+        </div>
+        <div class="feature-content">
+            <h3>Custom Burger Creation</h3>
+            <p>Unleash your inner chef! Our unique burger bar allows you to craft your perfect burger from premium meats, homemade sauces, and an array of fresh, locally sourced toppings.</p>
+            <a href="" class="view-more">Design Your Burger</a>
+        </div>
+    </div>
+</div>
+
+
+</section><script>
+    document.querySelectorAll('.view-more').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const featureBlock = this.closest('.feature-block');
+            featureBlock.classList.toggle('expanded');
+        });
+    });
+</script><style>
+    .contact-section {
+        background-color: #f4f4f4;
+        padding: 4rem 2rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        color: #4a2c22;
+        font-family: 'Arial', sans-serif;
+    }
+
+    .contact-info {
+        background-color: #4a2c22;
+        color: #e0e0e0;
+        padding: 2rem;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .contact-info h2 {
+        margin-bottom: 1.5rem;
+        font-size: 2rem;
+    }
+
+    .contact-details {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .contact-details div {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .contact-details i {
+        font-size: 1.5rem;
+        color: #e0e0e0;
+    }
+
+    .reservation-form {
+        background-color: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .reservation-form h2 {
+        text-align: center;
+        margin-bottom: 1.5rem;
+        color: #4a2c22;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #4a2c22;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        transition: all 0.3s ease 0s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #4a2c22;
+        box-shadow: 0 0 5px rgba(74,44,34,0.3);
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 1rem;
+        background-color: #4a2c22;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.3s ease 0s;
+    }
+
+    .submit-btn:hover {
+        background-color: #6a4c3b;
+    }
+
+    .map-container {
+        width: 100%;
+        height: 300px;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .map-container iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    @media screen and (max-width: 768px) {
+        .contact-section {
+            grid-template-columns: 1fr;
+        }
+    }
+</style><section id="contact" class="section-4 section-section contact-section">
+
+
+<div class="contact-info">
+    <h2>Contact Sapore Italiano</h2>
+    <div class="contact-details">
+        <div>
+            <i class="fas fa-map-marker"></i>
+            <span>123 Culinary Lane, Gourmet City</span>
+        </div>
+        <div>
+            <i class="fas fa-phone"></i>
+            <span>(555) 123-4567</span>
+        </div>
+        <div>
+            <i class="fas fa-envelope"></i>
+            <span>reservations@saporeitalianorestaurant.com</span>
+        </div>
+    </div>
+</div>
+
+<div class="reservation-form">
+    <h2>Make a Reservation</h2>
+    <form>
+        <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" required>
+        </div>
+        <div class="form-group">
+            <label for="guests">Number of Guests</label>
+            <select id="guests" required>
+                <option value="">Select Guests</option>
+                <option value="1">1 Person</option>
+                <option value="2">2 People</option>
+                <option value="3">3 People</option>
+                <option value="4">4 People</option>
+                <option value="5+">5+ People</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="date">Date</label>
+            <input type="date" id="date" required>
+        </div>
+        <div class="form-group">
+            <label for="message">Special Requests</label>
+            <textarea id="message" rows="4"></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Book Table</button>
+    </form>
+</div>
+</section><script>
+document.querySelector('form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    alert('Reservation request submitted! We will contact you soon.');
+});
+</script><style>
+    #testimonials {
+        background-color: #2c1810;
+        color: #fff;
+        padding: 4rem 2rem;
+        text-align: center;
+    }
+
+    .testimonials-container h2 {
+        color: #ff6b35;
+        margin-bottom: 2rem;
+        font-size: 2.5rem;
+    }
+
+    .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+
+    .testimonial-card {
+        background-color: rgba(255, 107, 53, 0.1);
+        border-radius: 10px;
+        padding: 2rem;
+        position: relative;
+        transition: all 0.3s ease 0s;
+    }
+
+    .testimonial-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .testimonial-quote-icon {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        color: #ff6b35;
+        font-size: 2rem;
+        opacity: 0.5;
+    }
+
+    .testimonial-text {
+        font-style: italic;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    .testimonial-profile {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .testimonial-avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .testimonial-details h4 {
+        color: #ff6b35;
+        margin-bottom: 0.5rem;
+    }
+
+    .testimonial-rating {
+        color: #ffd700;
+    }
+
+    @media screen and (max-width: 768px) {
+        .testimonials-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style><section id="testimonials" class="section-5 section-section">
+<div class="testimonials-container">
+    <h2>What Our Customers Say</h2>
+    <div class="testimonials-grid">
+        <div class="testimonial-card">
+            <i class="fas fa-quote-left testimonial-quote-icon"></i>
+            <p class="testimonial-text">The most incredible dining experience I've ever had! The flavors are absolutely mind-blowing and the atmosphere is warm and inviting.</p>
+            <div class="testimonial-profile">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330" alt="Emily Rodriguez" class="testimonial-avatar">
+                <div class="testimonial-details">
+                    <h4>Emily Rodriguez</h4>
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <i class="fas fa-quote-left testimonial-quote-icon"></i>
+            <p class="testimonial-text">Perfect date night spot! The chef's special was absolutely phenomenal, and the service was impeccable.</p>
+            <div class="testimonial-profile">
+                <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1a" alt="Michael Chen" class="testimonial-avatar">
+                <div class="testimonial-details">
+                    <h4>Michael Chen</h4>
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-card">
+            <i class="fas fa-quote-left testimonial-quote-icon"></i>
+            <p class="testimonial-text">As a food critic, I've dined everywhere, but this restaurant truly stands out. The culinary creativity is unmatched!</p>
+            <div class="testimonial-profile">
+                <img src="https://images.unsplash.com/photo-1534751516642-a1af1ef26a56" alt="Sarah Thompson" class="testimonial-avatar">
+                <div class="testimonial-details">
+                    <h4>Sarah Thompson</h4>
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+</section><script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const testimonialCards = document.querySelectorAll('.testimonial-card');
+        
+        testimonialCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.05)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+    });
+</script><style>
+    #gallery {
+        background-color: #4a2c22;
+        padding: 4rem 2rem;
+        color: #ffffff;
+    }
+
+    .gallery-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        grid-gap: 1rem;
+        grid-auto-flow: dense;
+    }
+
+    .gallery-item {
+        position: relative;
+        overflow: hidden;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+
+    .gallery-item:hover img {
+        transform: scale(1.1);
+    }
+
+    .gallery-item.wide {
+        grid-column: span 2;
+    }
+
+    .gallery-item.tall {
+        grid-row: span 2;
+    }
+
+    .lightbox {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .lightbox-content {
+        max-width: 90%;
+        max-height: 90%;
+        position: relative;
+    }
+
+    .lightbox-content img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .close-lightbox {
+        position: absolute;
+        top: -40px;
+        right: 0;
+        color: #ffffff;
+        font-size: 2rem;
+        cursor: pointer;
+    }
+
+    @media screen and (max-width: 768px) {
+        .gallery-container {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+
+        .gallery-item.wide,
+        .gallery-item.tall {
+            grid-column: span 1;
+            grid-row: span 1;
+        }
+    }
+</style><section id="gallery" class="section-6 section-section">
+
+
+<div class="gallery-container">
+    <div class="gallery-item wide">
+        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=1965&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Restaurant Interior">
+    </div>
+    <div class="gallery-item tall">
+        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=1965&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Gourmet Burger">
+    </div>
+    <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=1965&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Dining Experience">
+    </div>
+    <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=1965&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Chef Preparing Dish">
+    </div>
+</div>
+
+<div class="lightbox">
+    <div class="lightbox-content">
+        <span class="close-lightbox">&times;</span>
+        <img src="" alt="Lightbox Image">
+    </div>
+</div>
+
+
+</section><script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const galleryItems = document.querySelectorAll('.gallery-item img');
+        const lightbox = document.querySelector('.lightbox');
+        const lightboxImg = document.querySelector('.lightbox-content img');
+        const closeLightbox = document.querySelector('.close-lightbox');
+
+        galleryItems.forEach(item => {
+            item.addEventListener('click', () => {
+                lightboxImg.src = item.src;
+                lightbox.style.display = 'flex';
+            });
+        });
+
+        closeLightbox.addEventListener('click', () => {
+            lightbox.style.display = 'none';
+        });
+
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+                lightbox.style.display = 'none';
+            }
+        });
+    });
+</script><style>
+#hours-location {
+    background-color: #2c1810;
+    color: #e0e0e0;
+    padding: 4rem 0;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.section-header h2 {
+    color: #e0e0e0;
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.location-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.hours-card, .address-card, .map-card {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 2rem;
+    text-align: center;
+}
+
+.hours-card i, .address-card i {
+    font-size: 3rem;
+    color: #e0e0e0;
+    margin-bottom: 1rem;
+}
+
+.hours-details p {
+    margin: 0.5rem 0;
+}
+
+.contact-link {
+    color: #e0e0e0;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 1rem;
+    transition: color 0.3s ease;
+}
+
+.contact-link:hover {
+    color: #f0f0f0;
+}
+
+@media (max-width: 768px) {
+    .location-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style><section id="hours-location" class="section-7 section-section">
+<div class="container">
+    <div class="section-header">
+        <h2>Hours & Location</h2>
+        <p>Find us and plan your visit</p>
+    </div>
+    <div class="location-grid">
+        <div class="hours-card">
+            <i class="fas fa-clock"></i>
+            <h3>Operating Hours</h3>
+            <div class="hours-details">
+                <p>Monday - Thursday: 11am - 9pm</p>
+                <p>Friday - Saturday: 11am - 11pm</p>
+                <p>Sunday: 12pm - 8pm</p>
+            </div>
+        </div>
+        <div class="address-card">
+            <i class="fas fa-map-marker-alt"></i>
+            <h3>Our Location</h3>
+            <address>
+                123 Culinary Street<br>
+                Foodville, Taste State 54321
+            </address>
+            <a href="tel:+15551234567" class="contact-link">
+                <i class="fas fa-phone"></i> (555) 123-4567
+            </a>
+        </div>
+        <div class="map-card">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=..." 
+                width="100%" 
+                height="300" 
+                style="border:0;" 
+                allowfullscreen="" 
+                loading="lazy">
+            </iframe>
+        </div>
+    </div>
+</div>
+</section><script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.hours-card, .address-card, .map-card');
+    
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.05)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+        });
+    });
+});
+</script><style>
+    .footer-section {
+        background-color: #2c2c2c;
+        color: #ffffff;
+        padding: 4rem 2rem;
+        font-family: 'Arial', sans-serif;
+    }
+    .footer-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    .footer-column h4 {
+        color: #ff6b35;
+        margin-bottom: 1rem;
+        font-weight: bold;
+    }
+    .footer-column ul {
+        list-style: none;
+        padding: 0;
+    }
+    .footer-column ul li {
+        margin-bottom: 0.5rem;
+    }
+    .footer-column ul li a {
+        color: #ffffff;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+    .footer-column ul li a:hover {
+        color: #ff6b35;
+    }
+    .social-icons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    .social-icons a {
+        color: #ffffff;
+        font-size: 1.5rem;
+        transition: color 0.3s ease;
+    }
+    .social-icons a:hover {
+        color: #ff6b35;
+    }
+    .footer-bottom {
+        text-align: center;
+        padding-top: 2rem;
+        border-top: 1px solid #444;
+        margin-top: 2rem;
+    }
+    @media (max-width: 768px) {
+        .footer-container {
+            grid-template-columns: 1fr;
+        }
+    }
+</style><section id="footer" class="section-999 footer-section">
+
+
+<div class="footer-container">
+    <div class="footer-column">
+        <h4>De Grill House</h4>
+        <p>Serving delicious grilled burgers and creating memorable dining experiences since 2010.</p>
+        <div class="social-icons">
+            <a href="https://facebook.com" target="_blank"><i class="fab fa-facebook"></i></a>
+            <a href="https://instagram.com" target="_blank"><i class="fab fa-instagram"></i></a>
+            <a href="https://twitter.com" target="_blank"><i class="fab fa-twitter"></i></a>
+        </div>
+    </div>
+
+    <div class="footer-column">
+        <h4>Quick Links</h4>
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#menu">Menu</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </div>
+
+    <div class="footer-column">
+        <h4>Contact Info</h4>
+        <ul>
+            <li>123 Grill Street</li>
+            <li>Foodville, FL 12345</li>
+            <li>Phone: (555) 123-4567</li>
+            <li>Email: info@degrillhouse.com</li>
+        </ul>
+    </div>
+
+    <div class="footer-column">
+        <h4>Hours of Operation</h4>
+        <ul>
+            <li>Mon-Thu: 11am - 9pm</li>
+            <li>Fri-Sat: 11am - 11pm</li>
+            <li>Sunday: 12pm - 8pm</li>
+        </ul>
+    </div>
+</div>
+
+<div class="footer-bottom">
+    <p>&copy; 2023 De Grill House. All Rights Reserved.</p>
+</div>
+
+
+</section>

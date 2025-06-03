@@ -76,6 +76,7 @@ import ListItemPlugin from './_components/ListItemPlugin'
 import { getAgencyUser, getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { uploadImageToBucket } from '@/lib/templatesImageUpload'
 import PasteSanitizerPlugin from './_components/PasteSanitizerPlugin'
+import { initializeFunnelTracking } from './_components/FunnelTrackingSystem'
 
 declare global {
   interface Window {
@@ -1617,6 +1618,25 @@ export default function GrapesEditor({
       // Fix pricing blocks p to be editable
       PricingTextPlugin(editorRef.current);
 
+      // Initialize the Funnel Tracking System
+      const funnelTracker = initializeFunnelTracking(editorRef.current, {
+        autoAssignIds: true,
+        warnOnMissingIds: true,
+        trackableTypes: [
+          'button',
+          'link-button', 
+          'social-button',
+          'modal-button',
+          'accordion-button',
+          'input',
+          'form',
+          'custom-form',
+          'link'
+        ]
+      });
+
+      console.log('Funnel Tracking System initialized with', funnelTracker.getTrackableComponents().length, 'trackable components');
+
       editorRef.current?.on('load', () => {
         // Add null check for editorRef.current
         if (!editorRef.current) return
@@ -1700,16 +1720,6 @@ export default function GrapesEditor({
                 name: 'page_id',
                 label: 'Page Id',
                 value: currentPageRef.current?.pageId,
-                attributes: {
-                  disabled: true,
-                  hidden: true
-                }
-              },
-              {
-                type: 'text',
-                name: 'agency_user_id',
-                label: 'Agency User Id',
-                value: agencyUserRef.current?.id,
                 attributes: {
                   disabled: true,
                   hidden: true
@@ -6337,50 +6347,6 @@ export default function GrapesEditor({
 
         // Update positions for all sections
         updateSectionPositions(editor)
-        // // Handle section attributes based on component type
-        // if (isComplexBlock(blockId)) {
-        //   // For complex blocks (sections, layouts, etc)
-        //   component.addAttributes({
-        //     'data-block-id': blockId,
-        //     'data-section-name': blockMetadata?.name || 'Unknown Section',
-        //     'data-section-description':
-        //       blockMetadata?.description || 'No description available',
-        //     'data-section-category': blockMetadata?.category || 'Uncategorized',
-        //     'data-is-section': 'true'
-        //   })
-        // } else {
-        //   // For simple elements (text, image, etc)
-        //   component.addAttributes({
-        //     'data-block-id': blockId,
-        //     'data-element-name': blockMetadata?.name || component.get('type'),
-        //     'data-element-description':
-        //       blockMetadata?.description ||
-        //       `Basic ${component.get('type')} element`,
-        //     'data-is-section': 'false'
-        //   })
-        // }
-
-        // // Update positions for all top-level components
-        // const wrapper = editor.getWrapper()
-        // if (!wrapper) return
-
-        // const topLevelComponents = wrapper
-        //   .components()
-        //   .filter((comp: Component) => {
-        //     const compParent = comp.parent()
-        //     return (
-        //       Boolean(compParent) &&
-        //       (compParent?.get('tagName') === 'wrapper' ||
-        //         compParent?.get('tagName') === 'body')
-        //     )
-        //   })
-
-        // // Update positions
-        // topLevelComponents.forEach((comp: Component, index: number) => {
-        //   comp.addAttributes({
-        //     'data-section-position': (index + 1).toString()
-        //   })
-        // })
       })
 
       // Helper function to update section positions

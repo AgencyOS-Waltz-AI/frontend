@@ -293,7 +293,7 @@ const plugin: Plugin<PluginOptions> = (editor, opts = {}) => {
   })
 
   // Add this to your plugin initialization
-  editor.on('component:selected', component => {
+  editor.on('component:selected', (component: Component) => {
     // Skip processing for components without getClasses method
     if (typeof component.getClasses !== 'function') {
       return

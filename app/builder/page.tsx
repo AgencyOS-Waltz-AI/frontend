@@ -36,6 +36,7 @@ function BuilderPage() {
 
   const searchParams = useSearchParams()
   const promptFromUrl = searchParams.get('prompt') || "make a site";
+  console.log('promptFromUrl', promptFromUrl)
 
   useEffect(() => {
     setViewportHeight(window.innerHeight)
