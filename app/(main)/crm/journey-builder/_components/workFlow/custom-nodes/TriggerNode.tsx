@@ -1,10 +1,16 @@
 'use client'
-import React from 'react'
-import { Handle, Position, NodeProps } from 'reactflow'
+import React, { useState, useRef, useEffect } from 'react'
+import { Handle, Position, NodeProps,Node,Edge } from 'reactflow'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import Image from 'next/image'
+import { ToolTip } from './TootlTip'
+import { handleDeleteHelper, handleDuplicateHelper } from '../helpers'
+import { edgeServerPages } from 'next/dist/build/webpack/plugins/pages-manifest-plugin'
+
 export const TriggerNode = ({ data, id }: NodeProps) => {
-  const { setSelectedNode } = useJourney()
+  const { setSelectedNode,nodes,setNodes,edges,setEdges } = useJourney()
+  const [showTooltip, setShowTooltip] = useState(false)
+
   const handleClick = () => {
     setSelectedNode({
       id,
@@ -13,6 +19,17 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
       position: { x: 0, y: 0 }
     })
   }
+
+  const handleDuplicate = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    handleDuplicateHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip)
+  }
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    handleDeleteHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip)
+  }
+ 
+
 
   if (data?.isPlaceholder) {
     return (
@@ -52,10 +69,11 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
       </div>
     )
   }
+
   return (
     <div
       onClick={handleClick}
-      className='w-[400px] cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm'
+      className='relative w-[400px] cursor-pointer overflow-visible rounded-lg border border-gray-200 bg-white shadow-sm'
     >
       <div className='flex'>
         <div className='flex w-[70px] items-center justify-center bg-[#FEF1F5] py-6'>
@@ -67,9 +85,15 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
           />
         </div>
         <div className='flex-1'>
-          <div className='flex items-center justify-between p-2'>
+          <div className='relative flex items-center justify-between p-2'>
             <h3 className='text-lg font-medium text-gray-800'>{data?.label}</h3>
-            <button className='text-gray-400 hover:text-gray-600'>
+            <button
+              className='text-gray-400 hover:text-gray-600'
+              onClick={e => {
+                e.stopPropagation()
+                setShowTooltip(prev => !prev)
+              }}
+            >
               <svg
                 width='20'
                 height='20'
@@ -82,6 +106,10 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
                 <circle cx='19' cy='12' r='2' fill='currentColor' />
               </svg>
             </button>
+
+            {showTooltip && (
+             <ToolTip onDuplicate={handleDuplicate} onDelete={handleDelete}/>
+            )}
           </div>
           <div className='p-2 text-sm text-gray-500'>
             {data?.details || 'Filter details here'}

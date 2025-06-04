@@ -1,10 +1,14 @@
 'use client'
-import React from 'react'
-import { Handle, Position, NodeProps } from 'reactflow'
+import React, { useState } from 'react'
+import { Handle, Position, NodeProps,Node,Edge } from 'reactflow'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import Image from 'next/image'
+import { ToolTip } from './TootlTip'
+import { handleDeleteHelper, handleDuplicateHelper } from '../helpers'
 export const ActionNode: React.FC<NodeProps> = ({ data, id }) => {
-  const { setSelectedNode } = useJourney()
+  const { setSelectedNode,nodes,setNodes,edges,setEdges } = useJourney()
+  const [showTooltip, setShowTooltip] = useState(false)
+
   const handleClick = () => {
     setSelectedNode({
       id,
@@ -12,6 +16,14 @@ export const ActionNode: React.FC<NodeProps> = ({ data, id }) => {
       data,
       position: { x: 0, y: 0 }
     })
+  }
+  const handleDuplicate = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    handleDuplicateHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip)
+  }
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    handleDeleteHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip)
   }
   return (
     <div
@@ -30,7 +42,11 @@ export const ActionNode: React.FC<NodeProps> = ({ data, id }) => {
         <div className='flex-1'>
           <div className='flex items-center justify-between p-2'>
             <h3 className='text-lg font-medium text-gray-800'>{data?.label}</h3>
-            <button className='text-gray-400 hover:text-gray-600'>
+            <button className='text-gray-400 hover:text-gray-600'
+             onClick={e => {
+              e.stopPropagation()
+              setShowTooltip(prev => !prev)
+            }}>
               <svg
                 width='20'
                 height='20'
@@ -43,6 +59,9 @@ export const ActionNode: React.FC<NodeProps> = ({ data, id }) => {
                 <circle cx='19' cy='12' r='2' fill='currentColor' />
               </svg>
             </button>
+            {showTooltip && (
+             <ToolTip onDuplicate={handleDuplicate} onDelete={handleDelete}/>
+            )}
           </div>
           <div className='p-2 text-sm text-gray-500'>
             {data?.details || 'Filter details here'}

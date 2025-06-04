@@ -11,46 +11,52 @@ interface Props {
 
 const JourneyCard = ({ journey }: Props) => {
   return (
-    <div className='grid grid-cols-3 items-center rounded-[16px] border bg-white p-4 shadow-sm'>
-      <div className='flex flex-col gap-2'>
-        <p className='font-medium'>
-          <Link 
-            href={`/crm/journey-builder/${journey.id}`}
-            className='text-blue-600 hover:cursor-pointer hover:underline'
-          >
-            {journey.title}
-          </Link>
-        </p>
-        <div className='flex items-center gap-1 text-sm text-gray-500'>
-          {journey.startDate ? (
-            <>
-              <Image
-                src='/images/journeyCalendar.svg'
-                alt='Calendar'
-                width={16}
-                height={16}
-              />
-              <p>Start date: {journey.startDate}</p>
-            </>
-          ) : (
-            <p>Journey Not Started</p>
-          )}
-        </div>
-        <div>
-          <JourneyStatusBadge status={journey.status} />
-        </div>
+   
+    <div className='grid grid-cols-4 items-center gap-4 rounded-[16px] border bg-white p-4 shadow-sm'>
+    <div className='flex flex-col gap-2 break-words'>
+      <p className='font-medium'>
+        <Link
+          href={`/crm/journey-builder/${journey.id}`}
+          className='text-blue-600 hover:cursor-pointer hover:underline'
+        >
+          {journey.title}
+        </Link>
+      </p>
+      <div className='flex flex-wrap items-start gap-1 text-sm text-gray-500'>
+        {journey.startDate ? (
+          <>
+            <Image
+              src='/images/journeyCalendar.svg'
+              alt='Calendar'
+              width={16}
+              height={16}
+            />
+            <p className='whitespace-normal break-words'>
+              Start date: {journey.startDate}
+            </p>
+          </>
+        ) : (
+          <p className='whitespace-normal break-words'>Journey Not Started</p>
+        )}
       </div>
-      <div className='flex justify-center'>
-        <JourneyStats stats={journey.stats} />
-      </div>
-      <div className='flex justify-end'>
-        <JourneyActions
-          journeyId={journey.id}
-          journeyName={journey.title}
-          status={journey.status}
-        />
+      <div>
+        <JourneyStatusBadge status={journey.status} />
       </div>
     </div>
+  
+    <div className='col-span-2 flex justify-center'>
+      <JourneyStats stats={journey.stats} />
+    </div>
+  
+    <div className='flex justify-end'>
+      <JourneyActions
+        journeyId={journey.id}
+        journeyName={journey.title}
+        status={journey.status}
+      />
+    </div>
+  </div>
+  
   )
 }
 
