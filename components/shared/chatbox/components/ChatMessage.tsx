@@ -101,7 +101,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                           </TooltipTrigger>
                           <TooltipContent 
                             side="right"
-                            className="max-w-[300px] p-2 text-sm bg-white border border-gray-200 rounded-md shadow-lg"
+                            className="max-w-[300px] text-gray-500 p-2 text-sm bg-white border border-gray-200 rounded-md shadow-lg"
                           >
                             <p>{choice.description || choice.tooltip}</p>
                           </TooltipContent>
