@@ -170,19 +170,15 @@ export const generateContent = async (
 }
 
 export const analyzeQuestions = async (payload: AnalyzeQuestionsPayload) => {
-  const response = await fetch(`${API_URL}/ui-builder/analyze`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  })
-
-  if (!response.ok) {
-    throw new Error('Failed to analyze questions')
+  try {
+    const response = await apiClient.post(
+      '/ui-builder/analyze',
+      JSON.stringify(payload)
+    )
+    return response.data
+  } catch (err) {
+    console.error('error calling analyze api:', err)
   }
-
-  return response.json()
 }
 
 export const sectionPrompts = async (
