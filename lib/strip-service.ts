@@ -370,11 +370,16 @@ export const getStripeKeys = async () => {
   }
 }
 
-export const updateStripeKeys = async () => {
+export const updateStripeKeys = async (payload: {
+  test_publish_key?: string;
+  test_private_key?: string;
+  live_publish_key?: string;
+  live_private_key?: string;
+  stripe_mode?:string;
+}) => {
   try {
-    const response = await apiClient.put('/stripe/update-keys')
-    return response.data
-
+    const response = await apiClient.put('/stripe/update-keys', payload);
+    return response.data;
   } catch (error) {
     handleApiError(error, 'Error updating stripe keys.');
   }

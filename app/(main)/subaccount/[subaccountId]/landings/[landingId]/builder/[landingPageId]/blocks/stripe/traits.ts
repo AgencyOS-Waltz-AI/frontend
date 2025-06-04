@@ -311,7 +311,12 @@ export class StripeTraits {
               throw new Error('User not authenticated')
             }
 
-            const result = await updateStripeKeys();
+            const result = await updateStripeKeys({
+              test_publish_key: testPublishKey || '',
+              test_private_key: testSecretKey || '',
+              live_publish_key: livePublishKey || '',
+              live_private_key: livePrivateKey || ''
+           } );
 
             if (result.success) {
               alert('Stripe keys saved successfully!')
@@ -585,7 +590,9 @@ export class StripeTraits {
             // console.log("IS LIVE MODE",isLiveMode)
 
             // Update the user's stripe_mode before fetching the product
-            await updateStripeKeys();
+            await updateStripeKeys({
+              stripe_mode: isLiveMode ? 'LIVE' : 'TEST'
+            });
 
             const result = await fetchStripeProduct(productId)
 
