@@ -10,15 +10,19 @@ const convertTailwindToInline = (html: string | undefined) => {
   })
 }
 
-const extractStyles = (css: string | undefined, type: 'id' | 'class'): Record<string, string> => {
+const extractStyles = (
+  css: string | undefined,
+  type: 'id' | 'class'
+): Record<string, string> => {
   if (!css) return {}
 
   const styles: Record<string, string> = {}
 
   // Regular expression for extracting styles based on 'id' or 'class' selectors
-  const regex = type === 'id'
-    ? /#([a-zA-Z0-9_-]+)\s*{([^}]*)}/g
-    : /\.([a-zA-Z0-9_-]+)\s*{([^}]*)}/g
+  const regex =
+    type === 'id'
+      ? /#([a-zA-Z0-9_-]+)\s*{([^}]*)}/g
+      : /\.([a-zA-Z0-9_-]+)\s*{([^}]*)}/g
 
   let match
   while ((match = regex.exec(css)) !== null) {
@@ -109,25 +113,31 @@ export const convertInternalCssToInline = (html: string, css: string) => {
     applyStyleTags: true,
     preserveMediaQueries: true, // Keeps media queries
     preserveImportant: true
-  });
+  })
 
   // Fix unsupported styles for emails
   const unsupportedStyles = [
-    { prop: "position: fixed", replacement: "" }, // Remove fixed positioning
-    { prop: "position: absolute", replacement: "position: relative; top: 0; left: 0" }, // Remove absolute positioning
-    { prop: "display: flex", replacement: "display: table; vertical-align: middle;" }, // Change flex to table
-    { prop: "justify-content: center", replacement: "text-align: center;" }, // Center align elements
-    { prop: "align-items: center", replacement: "vertical-align: middle;" }, // Adjust alignment
-    { prop: "background-image", replacement: "" }, // Remove background images (Gmail strips them)
-  ];
+    { prop: 'position: fixed', replacement: '' }, // Remove fixed positioning
+    {
+      prop: 'position: absolute',
+      replacement: 'position: relative; top: 0; left: 0'
+    }, // Remove absolute positioning
+    {
+      prop: 'display: flex',
+      replacement: 'display: table; vertical-align: middle;'
+    }, // Change flex to table
+    { prop: 'justify-content: center', replacement: 'text-align: center;' }, // Center align elements
+    { prop: 'align-items: center', replacement: 'vertical-align: middle;' }, // Adjust alignment
+    { prop: 'background-image', replacement: '' } // Remove background images (Gmail strips them)
+  ]
 
   unsupportedStyles.forEach(({ prop, replacement }) => {
-    const regex = new RegExp(prop, "g");
-    inlinedHtml = inlinedHtml.replace(regex, replacement);
-  });
+    const regex = new RegExp(prop, 'g')
+    inlinedHtml = inlinedHtml.replace(regex, replacement)
+  })
 
-  return inlinedHtml;
-};
+  return inlinedHtml
+}
 
 export const clearSelectedEmails = () => {
   localStorage.removeItem('selectedEmails')
@@ -140,43 +150,64 @@ export const getLocalStorage = (key: string) => {
   return null
 }
 
-export const upsertObjectImmutable=(
+export const upsertObjectImmutable = (
   array: ExtendedLandingPage[],
   newObj: LandingPage,
   key: string
-): ExtendedLandingPage[] =>{
-  const exists = array.some(item => item[key as keyof ExtendedLandingPage] === newObj[key as keyof LandingPage]);
+): ExtendedLandingPage[] => {
+  const exists = array.some(
+    item =>
+      item[key as keyof ExtendedLandingPage] ===
+      newObj[key as keyof LandingPage]
+  )
 
   if (!exists) {
     // Remove object if it exists
-    return [newObj as LandingPage, ...array];
+    return [newObj as LandingPage, ...array]
   } else {
     // Add new object if it doesn't exist
-    const filteredArray =  array.filter(item => item[key as keyof ExtendedLandingPage] !== newObj[key as keyof LandingPage]);
-    return [newObj,...filteredArray];
+    const filteredArray = array.filter(
+      item =>
+        item[key as keyof ExtendedLandingPage] !==
+        newObj[key as keyof LandingPage]
+    )
+    return [newObj, ...filteredArray]
   }
 }
 
-export const getLandingPageFromLocalStorage = (): ExtendedLandingPage | null => {
-  if (typeof window === 'undefined') {
-    return null; // Return null if not in a browser environment
+export const getLandingPageFromLocalStorage =
+  (): ExtendedLandingPage | null => {
+    if (typeof window === 'undefined') {
+      return null // Return null if not in a browser environment
+    }
+
+    const item = localStorage.getItem('landingPage')
+    return item ? (JSON.parse(item) as ExtendedLandingPage) : null
   }
 
-  const item = localStorage.getItem('landingPage');
-  return item ? JSON.parse(item) as ExtendedLandingPage : null;
-};
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const handleApiError = (error: any, defaultMessage = 'Something went wrong') => {
-  console.log(error, 'error');
+export const handleApiError = (
+  error: any,
+  defaultMessage = 'Something went wrong'
+) => {
+  console.log(error, 'error')
 
   if (error.response) {
     throw new Error(
-      error.response.data?.detail?.replace(/401:|500:|404:/g, '') || defaultMessage
-    );
+      error.response.data?.detail?.replace(/401:|500:|404:/g, '') ||
+        defaultMessage
+    )
   } else if (error.request) {
-    throw new Error('No response from server');
+    throw new Error('No response from server')
   } else {
-    throw new Error(error.message || defaultMessage);
+    throw new Error(error.message || defaultMessage)
   }
-};
+}
+
+export const formatPercentage = (percentage: number): string => {
+  const rounded = Math.round(percentage * 10) / 10
+  if (rounded % 1 === 0) {
+    return rounded.toString()
+  }
+  return rounded.toFixed(1)
+}

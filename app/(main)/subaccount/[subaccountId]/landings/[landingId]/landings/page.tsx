@@ -16,6 +16,14 @@ import AlertBanner from '@/components/shared/AlertBanner'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
 import NotificationBar from '@/components/shared/NotificationBar'
+import {
+  getUsagePercentage,
+  isQuotaLimitReached,
+  isQuotaValid,
+  isQuotaWarningThreshold,
+  Quota
+} from '@/utils/quotas'
+import { formatPercentage } from '@/utils/utils'
 
 export default function LandingsOverview() {
   return (
@@ -23,6 +31,49 @@ export default function LandingsOverview() {
       <LandingsContent />
     </SettingsProvider>
   )
+}
+
+const getWarningMessage = (
+  pageQuota: Quota | undefined,
+  threshold: number = 85
+): {
+  message: string
+  isLimitReached: boolean
+  buttonText: string
+  buttonLink: string
+} | null => {
+  if (!isQuotaValid(pageQuota)) {
+    return null
+  }
+
+  if (pageQuota.total === 0) {
+    return {
+      message:
+        'You have no Web Pages credits available. Upgrade your plan to start creating.',
+      isLimitReached: true,
+      buttonText: 'Upgrade Plan',
+      buttonLink: '/settings?view=credits'
+    }
+  }
+
+  const percentage = getUsagePercentage(pageQuota)
+  if (isQuotaLimitReached(pageQuota)) {
+    return {
+      message: `You've reached your credit limit for this month! Don't worry, it will reset at the beginning of your next billing cycle or you can get more credits anytime.`,
+      isLimitReached: true,
+      buttonText: 'Get More Credits',
+      buttonLink: '/settings?view=credits'
+    }
+  } else if (isQuotaWarningThreshold(pageQuota, threshold)) {
+    return {
+      message: `You've reached ${formatPercentage(percentage)}% of your Web Pages limit this month. Don't worry, it will reset at the beginning of your next billing cycle!`,
+      isLimitReached: false,
+      buttonText: 'Get More Credits',
+      buttonLink: '/settings?view=credits'
+    }
+  }
+
+  return null
 }
 
 function LandingsContent() {
@@ -72,8 +123,7 @@ function LandingsContent() {
     setSearch(e.target.value)
 
   const pageQuota = usageData?.quotas?.landingPages
-  const isLimitReached = pageQuota && pageQuota.remaining <= 0
-  const hasQuotaData = !!pageQuota
+  const warning = getWarningMessage(pageQuota)
 
   return (
     <div className='w-full px-[30px] py-8'>
@@ -169,13 +219,16 @@ function LandingsContent() {
         )} */}
       </div>
 
-      {creditsSummary?.remaining === 0 && (
+      {warning && (
         <NotificationBar
-          message="You've reached your credits for this month! Don't worry, it will reset at the beginning of your next billing cycle or you can get more credits anytime."
-          buttonText='Get More Credits'
-          buttonLink='/settings?view=credits'
+          message={warning.message}
+          buttonText={warning.buttonText}
+          buttonLink={warning.buttonLink}
+          variant={warning.isLimitReached ? 'error' : 'warning'}
         />
       )}
+
+      {}
 
       {/* {isFetching && !usageData && (
         <div className='my-4 flex justify-center'>

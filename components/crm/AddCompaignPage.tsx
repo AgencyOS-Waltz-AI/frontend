@@ -9,7 +9,11 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { useCredits } from '@/context/credits-context/Credits-context'
-import { exportEmailHtml, getLocalStorage } from '@/utils/utils'
+import {
+  exportEmailHtml,
+  formatPercentage,
+  getLocalStorage
+} from '@/utils/utils'
 import { EmailCampaignData } from '@/utils/interfaces'
 import { getSenderEmails, getEmailCredits } from '@/lib/crm-services'
 import {
@@ -19,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '../ui/select'
-import { topUpEmailCredits } from '@/lib/email-services'
+import { clearAgencyIdCache, topUpEmailCredits } from '@/lib/email-services'
 import ModalRequestForEmailCredits from '../settings/modals/ModalRequestForEmailCredits'
 import NotLimitExhausted from '../settings/NotLimitExhausted'
 import LimitExhausted from './LimitExhausted'
@@ -53,6 +57,108 @@ interface HtmlState {
 
 interface EmailObject {
   email: string
+}
+
+const isEmailCreditsValid = (
+  credits: EmailCredits | null
+): credits is EmailCredits =>
+  !!credits &&
+  typeof credits.emailQuota === 'number' &&
+  typeof credits.emailUsed === 'number' &&
+  typeof credits.emailRemaining === 'number' &&
+  credits.emailQuota >= 0
+
+const getEmailCreditsUsagePercentage = (credits: EmailCredits): number => {
+  if (credits.emailQuota === 0) return 0
+  return (credits.emailUsed / credits.emailQuota) * 100
+}
+
+const getEmailCreditsMessage = (
+  emailCredits: EmailCredits | null,
+  totalEmailsToSend: number,
+  senderEmails: string[],
+  isEmailFeatureAvailable: boolean,
+  threshold: number = 85
+): {
+  message: string
+  mainMessage?: string
+  variant: 'warning' | 'error' | 'info'
+  buttonText?: string
+  buttonLink?: string
+} | null => {
+  if (!isEmailFeatureAvailable) {
+    return {
+      mainMessage: 'Email Feature Unavailable',
+      message:
+        'You need an active subscription to send email campaigns. Please upgrade your plan to continue.',
+      variant: 'error',
+      buttonText: 'Upgrade Plan',
+      buttonLink: '/settings?tab=email_configuration'
+    }
+  }
+
+  if (senderEmails.length === 0) {
+    return {
+      mainMessage: 'No Available Email Addresses',
+      message:
+        "You haven't added any sender email addresses. Navigate to Settings → Email Configuration to add them.",
+      variant: 'info',
+      buttonText: 'Go to Email Configuration',
+      buttonLink: '/settings?tab=email_configuration'
+    }
+  }
+
+  if (!isEmailCreditsValid(emailCredits)) {
+    return {
+      mainMessage: 'Invalid Email Credits Data',
+      message: 'Unable to load email credits. Please contact support.',
+      variant: 'error'
+    }
+  }
+
+  if (emailCredits.emailQuota === 0) {
+    return {
+      mainMessage: 'No Email Credits Available',
+      message:
+        'You have no email credits available. Upgrade your plan to start sending emails.',
+      variant: 'error',
+      buttonText: 'Get More Credits',
+      buttonLink: '/settings?view=credits'
+    }
+  }
+
+  if (emailCredits.emailRemaining <= 0) {
+    return {
+      mainMessage: 'Email Credits Exhausted',
+      message: `You've used all ${emailCredits.emailQuota} email credits this month. Request more credits or wait for the next billing cycle.`,
+      variant: 'error',
+      buttonText: 'Request More Credits',
+      buttonLink: '/settings?view=credits'
+    }
+  }
+
+  if (totalEmailsToSend > emailCredits.emailRemaining) {
+    return {
+      mainMessage: 'Insufficient Email Credits',
+      message: `You have ${emailCredits.emailRemaining} out of ${emailCredits.emailQuota} email credits available, but your campaign requires ${totalEmailsToSend} emails. Request more credits to proceed.`,
+      variant: 'warning',
+      buttonText: 'Request More Credits',
+      buttonLink: '/settings?view=credits'
+    }
+  }
+
+  const usagePercentage = getEmailCreditsUsagePercentage(emailCredits)
+  if (usagePercentage >= threshold) {
+    return {
+      mainMessage: 'High Email Credits Usage',
+      message: `You've reached ${formatPercentage(usagePercentage)}% of your ${emailCredits.emailQuota} email credits this month. Consider adding more credits to avoid running out.`,
+      variant: 'warning',
+      buttonText: 'Get More Credits',
+      buttonLink: '/settings?view=credits'
+    }
+  }
+
+  return null
 }
 
 export function AddCompaignPage({
@@ -347,25 +453,33 @@ export function AddCompaignPage({
     return total
   }, [sendToEmails, crmState?.campaignIncludedTags, dontSendToEmails])
 
-  // Check if form should be disabled
-  const isFormDisabled = useMemo(() => {
-    // Check if email limit conditions are met
-    let hasLimitExhausted = false
-    let hasNotLimitExhausted = false
-
-    if (emailCredits) {
-      hasLimitExhausted = emailCredits.emailRemaining <= 0
-      hasNotLimitExhausted = totalEmailsToSend > emailCredits.emailRemaining
-    }
-
-    return (
-      hasLimitExhausted || hasNotLimitExhausted || senderEmails.length === 0
-    )
-  }, [emailCredits, totalEmailsToSend, senderEmails])
-
   const isEmailFeatureAvailable = useMemo(() => {
     return user?.subscriptionStatus === 'ACTIVE'
   }, [user?.subscriptionStatus])
+
+  // Check if form should be disabled
+  const isFormDisabled = useMemo(() => {
+    if (
+      !isEmailFeatureAvailable ||
+      senderEmails.length === 0 ||
+      !isEmailCreditsValid(emailCredits)
+    ) {
+      return true
+    }
+    return (
+      emailCredits.emailQuota === 0 ||
+      emailCredits.emailRemaining <= 0 ||
+      totalEmailsToSend > emailCredits.emailRemaining
+    )
+  }, [emailCredits, totalEmailsToSend, senderEmails, isEmailFeatureAvailable])
+
+  const notification = getEmailCreditsMessage(
+    emailCredits,
+    totalEmailsToSend,
+    senderEmails,
+    isEmailFeatureAvailable,
+    85
+  )
 
   return (
     <div className='p-6'>
@@ -451,6 +565,15 @@ export function AddCompaignPage({
               onSubmit={handleSubmit(handleFormSubmit)}
               className='max-w-2xl space-y-6'
             >
+              {notification && (
+                <NotificationBar
+                  mainMessage={notification.mainMessage}
+                  message={notification.message}
+                  variant={notification.variant}
+                  buttonText={notification.buttonText}
+                  buttonLink={notification.buttonLink}
+                />
+              )}
               <div className='grid grid-cols-1 gap-4'>
                 <div>
                   <div className='text-xl font-semibold'>
@@ -580,47 +703,6 @@ export function AddCompaignPage({
                     <CloudUpload size={20} />
                     <div>Upload from tags</div>
                   </div>
-                  {!isEmailFeatureAvailable ? (
-                    <LimitExhausted
-                      title='Email campaign sending'
-                      description='You need an active subscription to send email campaigns. Please upgrade your plan to continue.'
-                      buttonText='Upgrade Plan'
-                      isAgencyOwner={user?.roleName === 'AGENCY_OWNER'}
-                      handleClick={handleSettingNavigate}
-                    />
-                  ) : (
-                    emailCredits &&
-                    emailCredits?.emailQuota > 0 && (
-                      <>
-                        {emailCredits.emailRemaining <= 0 ? (
-                          <LimitExhausted
-                            title='Email campaign sending'
-                            description='You have used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit.'
-                            buttonText='Request more emails'
-                            isAgencyOwner={user?.roleName === 'AGENCY_OWNER'}
-                            handleClick={handleSettingNavigate}
-                          />
-                        ) : totalEmailsToSend > emailCredits.emailRemaining ? (
-                          <NotLimitExhausted
-                            title='Emails sending limit reached'
-                            description={
-                              <>
-                                You currently have{' '}
-                                <span className='font-semibold'>
-                                  {emailCredits.emailRemaining} out of{' '}
-                                  {emailCredits.emailQuota}
-                                </span>{' '}
-                                emails available for sending. Your planned
-                                campaign exceeds this limit.
-                              </>
-                            }
-                            buttonText='Request more emails'
-                            handleClick={handleSettingNavigate}
-                          />
-                        ) : null}
-                      </>
-                    )
-                  )}
                   <div className='my-2 flex flex-wrap gap-x-3 gap-y-3'>
                     {crmState?.campaignExcludedTags?.map((item, index) => (
                       <button
@@ -647,63 +729,6 @@ export function AddCompaignPage({
                     ))}
                   </div>
                 </div>
-
-                {creditsSummary?.remaining === 0 ? (
-                  <NotificationBar
-                    mainMessage="You've reached your credits"
-                    message={
-                      <>
-                        You’ve used up your credits this month. To continue
-                        sending emails,
-                        {user?.roleName === 'AGENCY_OWNER' ? (
-                          <>
-                            {' '}
-                            please get extra credits or wait for the next
-                            billing cycle.
-                          </>
-                        ) : (
-                          <> please contact agency owner.</>
-                        )}
-                      </>
-                    }
-                    buttonText={
-                      user?.roleName === 'AGENCY_OWNER'
-                        ? 'Get More Credits'
-                        : undefined
-                    }
-                    buttonLink={
-                      user?.roleName === 'AGENCY_OWNER'
-                        ? '/settings?view=credits'
-                        : undefined
-                    }
-                  />
-                ) : (
-                  <NotificationBar
-                    variant='info'
-                    mainMessage='Email campaign sending'
-                    message={
-                      <>
-                        You currently have{' '}
-                        <span className='font-semibold'>
-                          {creditsSummary?.remaining} out of{' '}
-                          {creditsSummary?.total_available}
-                        </span>{' '}
-                        credits available for sending. Your planned campaign
-                        exceeds this limit.
-                      </>
-                    }
-                    buttonText={
-                      user?.roleName === 'AGENCY_OWNER'
-                        ? 'Get More Credits'
-                        : undefined
-                    }
-                    buttonLink={
-                      user?.roleName === 'AGENCY_OWNER'
-                        ? '/settings?view=credits'
-                        : undefined
-                    }
-                  />
-                )}
 
                 <div className='mt-5'>
                   <div className='text-xl font-semibold'>
@@ -757,25 +782,6 @@ export function AddCompaignPage({
                     </span>
                   )}
                 </div>
-
-                {isEmailFeatureAvailable && senderEmails.length === 0 && (
-                  <NotificationBar
-                    mainMessage='No available email addresses'
-                    message={
-                      <>
-                        You haven&apos;t added any emails. Please navigate to
-                        <span className='font-semibold'>
-                          {' '}
-                          Settings → Email Configuration
-                        </span>{' '}
-                        to add your email addresses.
-                      </>
-                    }
-                    buttonText='Go to email configuration'
-                    buttonLink='/settings?tab=email_configuration'
-                  />
-                )}
-
                 <div className='mt-5'>
                   <div className='text-xl font-semibold'>
                     What is the subject line for this email ?
