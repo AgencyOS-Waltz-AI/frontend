@@ -23,7 +23,7 @@ export default function CRMLayout({
         <Header />
         <SidebarProvider>
           <AppSidebar />
-          <ToastProvider /> /
+          <ToastProvider /> 
           <CRMProvider>
             <div className='h-[92vh] flex-1 overflow-auto'>{children}</div>
           </CRMProvider>

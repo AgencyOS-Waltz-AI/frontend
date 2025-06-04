@@ -1,18 +1,17 @@
-import { FormInput, Mail, Home,Type, MessageSquare, Phone, Tag, User } from "lucide-react"
+
+import { Clipboard, ClipboardList, GitFork, Mail, MessageCircleMore, PhoneIcon, User, UserCog } from "lucide-react"
+
 
 // Available fields to map to
 export const AVAILABLE_FIELDS = [
-  // { id: "name", label: "Name", icon: <User className="h-4 w-4 mr-2" /> },
-  { id: "email", label: "Email", icon: <Mail className="h-4 w-4 mr-2" /> },
-  { id: "firstName", label: "First Name", icon: <User className="h-4 w-4 mr-2" /> },
-  { id: "lastName", label: "Last Name", icon: <User className="h-4 w-4 mr-2" /> },
-  { id: "phone", label: "Phone Number", icon: <Phone className="h-4 w-4 mr-2" /> },
-  { id: "message", label: "Message", icon: <MessageSquare className="h-4 w-4 mr-2" /> },
-  { id: "source", label: "Source", icon: <FormInput className="h-4 w-4 mr-2" /> },
-  { id: "type", label: "Type", icon: <FormInput className="h-4 w-4 mr-2" /> },
-  { id: "tags", label: "Tags", icon: <Tag className="h-4 w-4 mr-2" /> },
-  { id: "form", label: "Form", icon: <Tag className="h-4 w-4 mr-2" /> },
-
+  { id: "form", label: "Form", icon: <ClipboardList className="w-4 h-4 text-gray-500"/>  },
+  { id: "source", label: "Source", icon: <GitFork className="w-4 h-4 text-gray-500"/>  },
+  { id: "type", label: "Type", icon: <UserCog className="w-4 h-4 text-gray-500"/> },
+  { id: "email", label: "Email", icon:   <Mail className="w-4 h-4 text-gray-500"/>  },
+  { id: "firstName", label: "First Name", icon: <User className="w-4 h-4 text-gray-500"/> },
+  { id: "lastName", label: "Last Name", icon: <User className="w-4 h-4 text-gray-500"/>  },
+  { id: "message", label: "Message", icon: <MessageCircleMore className="w-4 h-4 text-gray-500"/> },
+  { id: "phone", label: "Phone Number", icon: <PhoneIcon className="w-4 h-4 text-gray-500"/> },
 ]
 
 // Table heads 

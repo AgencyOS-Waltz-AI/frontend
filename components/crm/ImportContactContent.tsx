@@ -93,7 +93,7 @@ export function ImportContactsContent({ onComplete }: ImportContactsProps) {
     <Button 
   onClick={handleFileImport} 
   disabled={loading}
-  className="rounded-full w-[120px] h-[38px] bg-primary-500 text-white hover:bg-secondary-hover"
+  className="rounded-full w-[120px] h-[38px] bg-primary-500 text-white hover:bg-primary-600"
 >
   {loading ? (
     <div className="w-full flex items-center justify-center">
@@ -109,14 +109,14 @@ export function ImportContactsContent({ onComplete }: ImportContactsProps) {
     {currentStep !== "upload" && (
       <Button 
         onClick={handleBack} 
-        className="hover:bg-gray-100 rounded-full border border-gray-30 w-[120px] h-[40px] border border-gray-30 bg-white"
+        className="hover:bg-gray-100 rounded-full w-[120px] h-[40px] border border-gray-30 bg-white"
       >
         Back
       </Button>
     )}
     <Button 
       onClick={handleNext} 
-      className={`rounded-full w-[120px] h-[40px] ${
+      className={`rounded-full w-[120px] h-[40px] hover:bg-primary-600 ${
         !file 
           ? "bg-gray-300" 
           : "bg-primary-500"

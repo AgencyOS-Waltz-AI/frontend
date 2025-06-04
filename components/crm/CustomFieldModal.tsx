@@ -96,10 +96,10 @@ export function CustomFieldModal({ isOpen, onClose, onSubmit }: CustomFieldModal
         </div>
 
         <div className="flex justify-end gap-3 mt-6">
-          <Button variant="ghost" onClick={onClose} className="outline outline-1 outline-gray-300 rounded-full">
+          <Button variant="ghost" onClick={onClose} className="outline w-[120px] h-[40px] outline-1 outline-gray-300 rounded-full">
             Cancel
           </Button>
-          <Button className="bg-blue-600 text-white px-4 rounded-full" onClick={handleCreate}>
+          <Button className="bg-primary-500 w-[120px] h-[40px] hover:bg-primary-600 text-white px-4 rounded-full" onClick={handleCreate}>
           {isLoading ? (
         <div className="w-full flex items-center justify-center">
           <Loader2 className="h-6 w-6 animate-spin" />

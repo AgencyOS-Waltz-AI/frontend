@@ -1,11 +1,13 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Loader2, Search } from "lucide-react"
+import { FilePlus2, ListCheck, Loader2, Search } from "lucide-react"
 import { AVAILABLE_FIELDS } from "@/constants/data"
 import { CustomFieldModal } from "@/components/crm/CustomFieldModal"
 import { useState } from "react"
 import { createCustomField, getCustomFields } from "@/lib/crm-services"
 import { useImport } from "@/context/crm-context/importContactsContext"
 import { useToast } from "@/hooks/use-toast"  // Add this import
+import { CustomSelectItem } from "@/components/ui/CustomSelectItem"
+import React from "react"
 
 interface FieldSelectorProps {
   value: string
@@ -66,13 +68,13 @@ export function FieldSelector({ value, onValueChange, disabled }: FieldSelectorP
         onValueChange={(value) => onValueChange(value || null)}
         disabled={disabled}
       >
-        <SelectTrigger className="w-full">
+        <SelectTrigger className="w-full focus:ring-1 focus:ring-primary-500 focus:ring-offset-0 focus:outline-none">
   
-          <SelectValue placeholder="Field Map to" />
+          <SelectValue placeholder="Field Map to"/>
         </SelectTrigger>
         <SelectContent>
           <div className="flex items-center px-1 pb-2">
-            <div className="flex w-full items-center space-x-2 rounded-md border border-gray-200 px-3 py-2">
+            <div className="flex w-full items-center space-x-2 rounded-full border border-gray-200 px-3 py-2">
               <Search className="h-4 w-4 text-gray-500" />
               <input
                 className="flex w-full rounded-full bg-transparent text-sm outline-none placeholder:text-gray-500 disabled:cursor-not-allowed disabled:opacity-50"
@@ -82,47 +84,53 @@ export function FieldSelector({ value, onValueChange, disabled }: FieldSelectorP
           </div>
 
           {AVAILABLE_FIELDS.map((field) => (
-            <SelectItem key={field.id} value={field.id}>
-              <div className="flex items-center text-sm">
-                {field.icon}
-                {field.label}
-              </div>
-            </SelectItem>
-          ))}
-          <div className="px-1 py-2">
+        <CustomSelectItem key={field.id} value={field.id} className="group hover:bg-primary-50 focus:bg-primary-50">
+          <div className="flex items-center text-sm gap-2">
+            {React.cloneElement(field.icon, {
+        className: "w-4 h-4 text-gray-500 group-hover:text-primary-500 transition-colors duration-150",
+      })}
+      {field.label}
+          </div>
+        </CustomSelectItem>
+      ))}
+          <div className="py-1">
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t border-gray-200" />
               </div>
             </div>
           </div>
-          <div className="px-3 py-2">
-            <div className="font-semibold text-sm">Custom Fields</div>
-            <div>
+          <div className="py-2">
+            <div className="font-semibold text-sm pl-2">Custom Fields</div>
+            <div className="py-2">
         
             {isLoading ? (
-    <div className="flex items-center justify-center py-4">
-      <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
-    </div>
-  ) : (
-    /* custom fields */
-    customFields.map((field) => (
-      <SelectItem key={field.name} value={field.name}>
-        <div className="flex items-center text-sm">
-          {field.name}
-        </div>
-      </SelectItem>
-    ))
-  )}
+              <div className="flex items-center justify-center py-4">
+                <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
+              </div>
+            ) : (
+              /* custom fields */
+              customFields.map((field) => (
+                <CustomSelectItem key={field.name} value={field.name} className="group hover:bg-primary-50 focus:bg-primary-50">
+              <div className="flex items-center text-sm gap-1">
+                {React.cloneElement( <FilePlus2 className="w-4 h-4 text-gray-500"/>, {
+        className: "w-4 h-4 text-gray-500 group-hover:text-primary-500 transition-colors duration-150",
+      })}
+               
+                {field.name}
+              </div>
+            </CustomSelectItem>
+              ))
+            )}
             </div>
             <button 
-              className="text-blue-600 hover:text-blue-700 text-sm mt-1 cursor-pointer"
+              className="text-primary-500 hover:text-blue-700 text-xs font-bold mt-1 cursor-pointer pl-2"
               onClick={(e) => {
                 e.preventDefault()
                 setIsCustomFieldModalOpen(true)
               }}
             >
-              Add new custom field
+              Create new custom field
             </button>
           </div>
         </SelectContent>

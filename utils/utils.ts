@@ -2,6 +2,8 @@ import { ExtendedLandingPage } from '@/context/analytics-context/types'
 import { LandingPage } from '@prisma/client'
 import juice from 'juice'
 import { twi } from 'tw-to-css'
+import { type ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
 
 const convertTailwindToInline = (html: string | undefined) => {
   return html?.replace(/class="([^"]*)"/g, (match, classNames) => {
@@ -150,6 +152,9 @@ export const getLocalStorage = (key: string) => {
   return null
 }
 
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 export const upsertObjectImmutable = (
   array: ExtendedLandingPage[],
   newObj: LandingPage,
