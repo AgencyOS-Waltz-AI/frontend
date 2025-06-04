@@ -52,7 +52,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             : 'bg-[#F3F4F6] text-gray-900'
         }`}
       >
-        <p className="text-[16px] font-normal mb-4">{message.text}</p>
+        <p className="text-[16px] font-normal ">{message.text}</p>
 
         {message.sender === 'bot' && message.choices && message.choices.length > 0 && (
           <div className="flex flex-col gap-2">
@@ -69,15 +69,10 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                           <TooltipProvider>
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <div className="flex items-center gap-1 px-1  rounded-[8px] border border-[#E8B1A4]  transition-colors">
-                                  <Image 
-                                    src="/images/chatM.png" 
-                                    alt="credits" 
-                                    width={16}
-                                    height={16}
-                                    className="w-[16px] h-[16px]"
-                                  />
-                                  <span className="text-[#C1665E] text-[14px] font-medium">
+                                <div className="flex items-center gap-1 px-1  rounded-[8px] border border-[#FE6434]  transition-colors">
+                                <Image src="/images/CreditsIconFill.svg" alt="Credits Image" width={15} height={15} className='w-[15px] h-[15px] object-cover'/>
+
+                                  <span className="text-[#FE6434] text-[14px] font-medium">
                                     {choice.tooltip.split(":")[1].trim().split(" ")[0]}
                                   </span>
                                 </div>

@@ -56,31 +56,34 @@ export const ChatInput: React.FC<ChatInputProps> = ({ onSend, className, disable
   }, [input]);
 
   return (
-    <div style={{ height: '72px' }} className={`border-t bg-white p-3  ${className || ''}`}>
-    <div className="flex items-center gap-2 mt-[6px]">
-    <textarea
+    <div   className={`border-t bg-white${className || ''} min-h-[72px]`}>
+  <div className="flex items-center justify-center mt-[6px]">
+
+<textarea
   ref={textareaRef}
   value={input}
   onChange={handleInput}
   onKeyDown={handleKeyPress}
   placeholder={placeholder}
   disabled={disabled}
-          className={`flex-1 rounded-lg border-none px-4 py-2 focus:outline-none resize-none ${disabled ? 'bg-gray-100 text-gray-500' : 'bg-white placeholder-gray-500'} ${textareaHeight}`}
+  className={`flex-1 text-left text-base leading-[24px] rounded-lg border-none px-4 pt-[17px] focus:outline-none resize-none
+    ${disabled ? 'bg-gray-100 text-gray-500' : 'bg-white placeholder-gray-500'} ${textareaHeight}`}
 />
 
-      <button
-        onClick={handleSend}
-        disabled={disabled || !input.trim()}
-        className={`flex items-center mr-[-3px]  mb-[18px] justify-center ${!input.trim() || disabled ? 'opacity-100' : 'opacity-100'}`}
-      >
-        <img 
-          src="/images/send-button.svg" 
-          alt="Send"
-          width={24}
-          height={24}
-        />
-      </button>
-    </div>
+  <button
+    onClick={handleSend}
+    disabled={disabled || !input.trim()}
+    className="flex items-center justify-center"
+  >
+    <img 
+      src="/images/send-button.svg" 
+      alt="Send"
+      width={24}
+      height={24}
+    />
+  </button>
+</div>
+
   </div>
   
   );

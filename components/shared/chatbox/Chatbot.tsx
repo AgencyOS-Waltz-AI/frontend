@@ -34,12 +34,15 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const [isOpen, setIsOpen] = useState(config.initialOpen)
   const [isMobile, setIsMobile] = useState(false)
   const [isIPadMini, setIsIPadMini] = useState(false)
+  const [isTablet, setIsTablet] = useState(false)
   const [keyboardVisible, setKeyboardVisible] = useState(false)
   const [currentPage, setCurrentPage] = useState<string>('home')
+  const [windowWidth, setWindowWidth] = useState(0)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const chatContainerRef = useRef<HTMLDivElement>(null)
   const [isEditModeEnabled, setIsEditModeEnabled] = useState(false);
   const isDefaultFlow = !flowHandler;
+  const [isLaptop, setIsLaptop] = useState(false)
 
   const chatbotData = {
     ...generatedResponse,
@@ -110,6 +113,22 @@ const Chatbot: React.FC<ChatbotProps> = ({
     return isIPadMiniPortrait || isIPadMiniLandscape;
   };
 
+  // Update the device detection logic
+  useEffect(() => {
+    const checkDeviceType = () => {
+      const width = window.innerWidth;
+      setWindowWidth(width);
+      setIsMobile(width < 768);
+      setIsTablet(width >= 768 && width <= 1024);
+      setIsLaptop(width >= 1024);
+      setIsIPadMini(detectIPadMini());
+    }
+    
+    checkDeviceType();
+    window.addEventListener('resize', checkDeviceType);
+    return () => window.removeEventListener('resize', checkDeviceType);
+  }, []);
+
   useEffect(() => {
     const handleResize = () => {
       if (window.visualViewport) {
@@ -120,8 +139,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
           chatContainerRef.current.style.height = `${window.visualViewport.height}px`
         }
       }
-      
-      setIsIPadMini(detectIPadMini());
     }
 
     if (window.visualViewport) {
@@ -161,17 +178,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
       }
     }, [isEditModeEnabled]);
 
-  useEffect(() => {
-    const checkIfMobile = () => {
-      setIsMobile(window.innerWidth < 768)
-    }
-    
-    checkIfMobile()
-    window.addEventListener('resize', checkIfMobile)
-    
-    return () => window.removeEventListener('resize', checkIfMobile)
-  }, [])
-
   // Generate suggestions for available pages
   const getPageSuggestions = () => {
     if (!availablePages || availablePages.length === 0) return null;
@@ -205,10 +211,12 @@ const Chatbot: React.FC<ChatbotProps> = ({
   //   );
   // }
 
-
-  const chatboxContainerClass = isIPadMini 
-    ? 'flex flex-col h-full w-full bg-white md:rounded-lg md:shadow-lg overflow-hidden ipad-mini-container'
-    : 'flex flex-col h-full w-full bg-white md:rounded-lg md:shadow-lg overflow-hidden';
+  const chatboxContainerClass = `
+    flex flex-col 
+    ${isLaptop ? 'h-full' : ((windowWidth >= 768 && windowWidth <= 820) ? 'h-[104%]' : 'h-[106%]')}
+    w-full bg-white md:rounded-lg md:shadow-lg overflow-hidden
+    ${isIPadMini ? 'ipad-mini-container' : ''}
+  `.trim();
 
   return (
     <div 
