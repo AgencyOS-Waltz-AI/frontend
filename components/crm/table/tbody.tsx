@@ -340,7 +340,7 @@ export const Tbody = <T extends BaseRecord>({
                                                 )
                                               }
                                             }}
-                                            className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+                                            className='border-gray-300 data-[state=checked]:bg-primary-500 data-[state=checked]:text-primary-800'
                                           />
                                           <span className='text-sm'>
                                             Select All
@@ -357,7 +357,7 @@ export const Tbody = <T extends BaseRecord>({
                                             className='flex items-center space-x-2 py-1'
                                           >
                                             <Checkbox
-                                              className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+                                             className='border-gray-300 data-[state=checked]:bg-orange-500 data-[state=checked]:text-white'
                                               checked={selectedEmails?.includes(
                                                 item.userEmail
                                               )}
@@ -515,6 +515,7 @@ export const Tbody = <T extends BaseRecord>({
 
                                     actualColumn.toggleVisibility(!!checked)
                                   }}
+                                  className='data-[state=checked]:bg-orange-500'
                                 />
                                 <label
                                   htmlFor={`column-${header.id}`}
@@ -594,7 +595,7 @@ export const Tbody = <T extends BaseRecord>({
               {Array.from({ length: visibleColumns.length }).map(
                 (_, cellIndex) => (
                   <td key={cellIndex} className='px-4 py-3'>
-                    <div className='h-4 w-full animate-pulse rounded bg-gray-200'></div>
+                    <div className='h-4 w-full animate-pulse rounded '></div>
                   </td>
                 )
               )}
@@ -604,7 +605,7 @@ export const Tbody = <T extends BaseRecord>({
           getRowModel().rows.map(row => (
             <tr
               key={row.id}
-              className='h-12 border-b border-t text-sm hover:bg-gray-100'
+              className='h-12 border-b border-t text-sm hover:bg-gray-30'
             >
               {row.getVisibleCells().map(cell => (
                 <td key={cell.id} className='px-4 py-2 text-[#212121]'>

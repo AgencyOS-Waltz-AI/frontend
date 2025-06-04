@@ -6,7 +6,7 @@ export default function ImportContactsPage() {
       <div className="flex items-center text-sm text-gray-600 mb-4">
         <span>CRM</span>
         <span className="mx-2">|</span>
-        <span className="text-blue-600">Import Contacts</span>
+        <span className="text-primary-500">Import Contacts</span>
       </div>
      
 

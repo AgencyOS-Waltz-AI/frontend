@@ -1,7 +1,7 @@
 "use client"
 
 import { useImport } from "@/context/crm-context/importContactsContext"
-import {Column} from "@/context/crm-context/types"
+
 
 export function PreviewStep() {
   const { columnMappings } = useImport()
@@ -23,10 +23,12 @@ export function PreviewStep() {
   const contactCount = mappedColumns[0]?.sampleData.length || 0;
 
   return (
-    <div className="overflow-x-auto">
-           <p className="pb-2 text-sm"><strong>{contactCount} contacts </strong> are ready for import</p>
-      <table className="min-w-full divide-y divide-gray-200 border border-gray-200">
-        <thead className="bg-gray-50">
+    <>
+    <p className="pb-2 text-sm"><strong>{contactCount} contacts </strong> are ready for import</p>
+    <div className="overflow-x-auto outline outline-1 outline-gray-50 rounded-lg">
+       
+      <table className="w-full divide-y divide-gray-200">
+        <thead className="bg-gray-30">
           <tr>
             {mappedColumns.map((column, index) => (
               <th 
@@ -45,10 +47,10 @@ export function PreviewStep() {
               {mappedColumns.map((column, colIndex) => (
                   <td 
                   key={colIndex}
-                  className="px-6 py-4 whitespace-nowrap text-xs text-gray-500"
+                  className="px-6 py-4 whitespace-nowrap text-xs text-gray-500 hover:text-gray-30"
                 >
                   {column.header.toLowerCase() === 'tags' ? (
-                    <span className="bg-[#E0F4FF] text-blue-900 block w-[50px] h-[24px] text-center py-1 rounded-full">
+                    <span className="bg-primary-50  block w-[50px] h-[24px] text-center py-1 rounded-full">
                       {column.sampleData[rowIndex] || 'N/A'}
                     </span>
                   ) : (
@@ -61,6 +63,7 @@ export function PreviewStep() {
         </tbody>
       </table>
     </div>
+    </>
   )
 }
 

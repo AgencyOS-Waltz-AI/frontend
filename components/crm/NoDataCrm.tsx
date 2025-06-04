@@ -36,7 +36,7 @@ router.push("./import-contacts")
         </Button>
       <Button
           onClick={onAddContact}
-          className='flex items-center justify-center gap-2 rounded-full bg-[#2E6CFF] w-[189px] h-[48px] text-white hover:bg-blue-600'
+          className='flex items-center justify-center gap-2 rounded-full bg-primary-500 w-[189px] h-[48px] text-white hover:bg-blue-600'
         >
       
           <PlusIcon className='h-4 w-4'/> Add Contact

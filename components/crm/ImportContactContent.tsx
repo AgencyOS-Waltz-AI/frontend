@@ -87,13 +87,13 @@ export function ImportContactsContent({ onComplete }: ImportContactsProps) {
       <div className="mt-8 flex justify-end">
       {currentStep === "preview" ? (
     <div className="flex gap-2">
-    <Button onClick={handleBack} className="hover:bg-gray-100 rounded-full px-5 bg-white">
+    <Button onClick={handleBack} className="hover:bg-gray-100 rounded-full border border-gray-30 w-[120px] h-[40px] border border-gray-30 bg-white">
       Back
     </Button>
     <Button 
   onClick={handleFileImport} 
   disabled={loading}
-  className="rounded-full w-[120px] h-[40px] bg-blue-600 text-white hover:bg-blue-500"
+  className="rounded-full w-[120px] h-[38px] bg-primary-500 text-white hover:bg-secondary-hover"
 >
   {loading ? (
     <div className="w-full flex items-center justify-center">
@@ -109,17 +109,17 @@ export function ImportContactsContent({ onComplete }: ImportContactsProps) {
     {currentStep !== "upload" && (
       <Button 
         onClick={handleBack} 
-        className="hover:bg-gray-100 rounded-full px-5 bg-white"
+        className="hover:bg-gray-100 rounded-full border border-gray-30 w-[120px] h-[40px] border border-gray-30 bg-white"
       >
         Back
       </Button>
     )}
     <Button 
       onClick={handleNext} 
-      className={`rounded-full w-[120px] h-[48px] ${
+      className={`rounded-full w-[120px] h-[40px] ${
         !file 
-          ? "bg-gray-300 hover:bg-gray-500" 
-          : "bg-blue-600 hover:bg-blue-700"
+          ? "bg-gray-300" 
+          : "bg-primary-500"
       } text-white`}
       disabled={!file}
     >

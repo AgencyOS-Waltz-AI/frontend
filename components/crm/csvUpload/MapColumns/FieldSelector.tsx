@@ -67,7 +67,7 @@ export function FieldSelector({ value, onValueChange, disabled }: FieldSelectorP
         disabled={disabled}
       >
         <SelectTrigger className="w-full">
-          
+  
           <SelectValue placeholder="Field Map to" />
         </SelectTrigger>
         <SelectContent>
@@ -75,11 +75,12 @@ export function FieldSelector({ value, onValueChange, disabled }: FieldSelectorP
             <div className="flex w-full items-center space-x-2 rounded-md border border-gray-200 px-3 py-2">
               <Search className="h-4 w-4 text-gray-500" />
               <input
-                className="flex w-full bg-transparent text-sm outline-none placeholder:text-gray-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full rounded-full bg-transparent text-sm outline-none placeholder:text-gray-500 disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="Search..."
               />
             </div>
           </div>
+
           {AVAILABLE_FIELDS.map((field) => (
             <SelectItem key={field.id} value={field.id}>
               <div className="flex items-center text-sm">

@@ -18,7 +18,7 @@ export function TableRow({ column, index, onFieldMapping, onSkipColumn }: TableR
   const { customFields } = useImport()
 
   return (
-    <tr className="hover:bg-gray-50">
+    <tr className="hover:bg-gray-20">
       <td className="pl-4 whitespace-nowrap text-sm">
         <StatusIcon status={column.status} />
       </td>
@@ -31,7 +31,7 @@ export function TableRow({ column, index, onFieldMapping, onSkipColumn }: TableR
       <td className="whitespace-nowrap text-center">
         <Image src="/images/arrow-right.svg" alt="" width={22} height={16}/>
       </td>
-      <td className="px-2 py-2 whitespace-nowrap">
+      <td className="px-2 py-1 whitespace-nowrap">
         <FieldSelector
           value={column.mappedTo || ""}
           onValueChange={(value) => onFieldMapping(index, value)}
