@@ -83,9 +83,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
     return () => window.removeEventListener('resize', checkIfMobile)
   }, [])
 
-  const chatTitle = isEditing ? "Editing Website" : "Walter AI";
-
-
   return (
     <div
       className={`
@@ -101,8 +98,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
           <ChatHeader
             onClose={() => handleSetIsOpen(false)}
             className="flex-none border-b"
-            // title={config.title || "Default Title"}
-            title={chatTitle}
+            title={config.title || "Walter AI"}
             showNewMessage={config.showNewMessage ?? true}
             showHistory={config.showHistory ?? true}
           />
