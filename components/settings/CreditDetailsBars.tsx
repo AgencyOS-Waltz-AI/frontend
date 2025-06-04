@@ -86,7 +86,7 @@ export default function CreditDetailsBars() {
     try {
       const today = new Date();
       console.log("nextChargeDate", nextChargeDate);
-      const nextBillingDate = new Date(Number(nextChargeDate));
+      const nextBillingDate = new Date((nextChargeDate));
       
       if (isNaN(nextBillingDate.getTime())) {
         return null;

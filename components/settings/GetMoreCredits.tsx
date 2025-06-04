@@ -31,23 +31,24 @@ const GetMoreCredits: React.FC = () => {
   const searchParams = useSearchParams();
 
   const handleCreditChange = (value: string) => {
-    if (value === '') {
-      setCustomCredits('')
-      setCustomCost('')
+    // If empty, reset all values
+    if (value === "") {
+      setCustomCredits("")
+      setCustomCost("")
       setSelectedIndex(null)
       setPurchaseDetails(null)
       return
     }
-    const numericString = value.replace(/[^\d]/g, '')
-    const numericValue = parseInt(numericString, 10)
-    if (!isNaN(numericValue) || numericString === '') {
-      setCustomCredits(numericString)
+    // Check if the input contains only digits
+    if (/^\d+$/.test(value)) {
+      const numericValue = Number.parseInt(value, 10)
+      setCustomCredits(value)
       setCustomCost((numericValue / 100).toString())
       setSelectedIndex(null)
       setPurchaseDetails({
         package: null,
-        credits: numericValue || 0,
-        cost: (numericValue || 0) / 100,
+        credits: numericValue,
+        cost: numericValue / 100,
       })
     }
   }
