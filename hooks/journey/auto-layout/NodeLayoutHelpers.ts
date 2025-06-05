@@ -1,12 +1,13 @@
 import { Node, Edge } from 'reactflow'
 import { ElkNode, ElkEdge, SpacingConfig } from './types'
 
-export const createElkNode = (
-  node: Node,
-  spacing: SpacingConfig
-): ElkNode => {
+export const createElkNode = (node: Node, spacing: SpacingConfig): ElkNode => {
   const isIfElse =
     node.type === 'ruleNode' && node.data?.label?.toLowerCase().includes('if')
+  const isABSplit =
+    node.type === 'ruleNode' &&
+    (node.data?.label?.toLowerCase().includes('ab split') ||
+      node.data?.label?.toLowerCase().includes('a/b split'))
 
   const ports = isIfElse
     ? [
@@ -25,7 +26,24 @@ export const createElkNode = (
           }
         }
       ]
-    : []
+    : isABSplit
+      ? [
+          {
+            id: `${node.id}-a`,
+            properties: {
+              'port.side': 'EAST',
+              'port.constraints': 'FIXED_SIDE'
+            }
+          },
+          {
+            id: `${node.id}-b`,
+            properties: {
+              'port.side': 'WEST',
+              'port.constraints': 'FIXED_SIDE'
+            }
+          }
+        ]
+      : []
 
   return {
     id: node.id,
@@ -43,17 +61,24 @@ export const createElkEdge = (edge: Edge, nodes: Node[]): ElkEdge => {
   const isIfElse =
     sourceNode?.type === 'ruleNode' &&
     sourceNode.data?.label?.toLowerCase().includes('if')
+  const isABSplit =
+    sourceNode?.type === 'ruleNode' &&
+    (sourceNode.data?.label?.toLowerCase().includes('ab split') ||
+      sourceNode.data?.label?.toLowerCase().includes('a/b split'))
 
   const sourcePort = isIfElse
     ? `${edge.source}-${edge.data?.labelType}`
-    : undefined
+    : isABSplit
+      ? `${edge.source}-${edge.data?.labelType}`
+      : undefined
 
   return {
     id: edge.id,
     sources: [sourcePort || edge.source],
     targets: [edge.target],
     properties: {
-      'elk.layered.priority': edge.data?.labelType === 'yes' ? 1 : 0
+      'elk.layered.priority':
+        edge.data?.labelType === 'yes' || edge.data?.labelType === 'a' ? 1 : 0
     }
   }
 }

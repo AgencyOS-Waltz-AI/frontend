@@ -14,7 +14,6 @@ import { useNodeFilters } from '@/hooks/journey/use-node-filters/useNodeFilters'
 
 interface SpecificDateSettings {
   type: 'specific_date'
-  triggerType: 'birthday' | 'anniversary' | 'custom'
   dateTime: string
   timezone: string
   filterGroups?: FilterGroup[]
@@ -35,7 +34,6 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
   const [settings, setSettings] = React.useState<SpecificDateSettings>(
     initialSettings || {
       type: 'specific_date',
-      triggerType: 'birthday',
       dateTime: '',
       timezone: '(GMT-4:00) New York'
     }
@@ -51,30 +49,11 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
     updateNodeSettings(nodeId, {
       nodeId,
       triggerType: 'specific_date',
-      dateType: newSettings.triggerType,
-      dateTime: newSettings.dateTime,
+      dateTime: "2025-06-05T03:30:00Z",
       timezone: newSettings.timezone,
       filterGroups: newSettings.filterGroups
     })
     setIsFiltersModalOpen(false)
-  }
-
-  const handleTriggerTypeChange = (
-    triggerType: 'birthday' | 'anniversary' | 'custom'
-  ) => {
-    const newSettings = {
-      ...settings,
-      triggerType
-    }
-    setSettings(newSettings)
-    updateNodeSettings(nodeId, {
-      nodeId,
-      triggerType: 'specific_date',
-      dateType: newSettings.triggerType,
-      dateTime: newSettings.dateTime,
-      timezone: newSettings.timezone,
-      filterGroups: newSettings.filterGroups
-    })
   }
 
   const handleDateTimeChange = (dateTime: string) => {
@@ -86,8 +65,7 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
     updateNodeSettings(nodeId, {
       nodeId,
       triggerType: 'specific_date',
-      dateType: settings.triggerType,
-      dateTime: newSettings.dateTime,
+      dateTime: "2025-06-05T03:30:00Z",
       timezone: settings.timezone,
       filterGroups: settings.filterGroups
     })
@@ -102,8 +80,7 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
     updateNodeSettings(nodeId, {
       nodeId,
       triggerType: 'specific_date',
-      dateType: settings.triggerType,
-      dateTime: settings.dateTime,
+      dateTime: "2025-06-05T03:30:00Z",
       timezone: newSettings.timezone,
       filterGroups: settings.filterGroups
     })
@@ -161,25 +138,6 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
           <div className='space-y-4'>
             <div>
               <label className='mb-2 block text-base font-medium text-gray-700'>
-                Trigger type
-              </label>
-              <Select
-                value={settings.triggerType}
-                onValueChange={handleTriggerTypeChange}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder='Select' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='birthday'>Birthday</SelectItem>
-                  <SelectItem value='anniversary'>Anniversary</SelectItem>
-                  <SelectItem value='custom'>Custom Date</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <label className='mb-2 block text-base font-medium text-gray-700'>
                 Date & Time
               </label>
               <div className='relative'>
@@ -210,6 +168,9 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
                 <SelectContent>
                   <SelectItem value='(GMT-4:00) New York'>
                     (GMT-4:00) New York
+                  </SelectItem>
+                  <SelectItem value='(GMT+5:00) Pakistan'>
+                    (GMT+5:00) Pakistan
                   </SelectItem>
                   {/* Add more timezone options */}
                 </SelectContent>

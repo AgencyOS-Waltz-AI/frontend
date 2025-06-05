@@ -26,10 +26,6 @@ export const JourneyBuilderHeader = () => {
     }
   }, [journey, setJourneyData])
 
-  // const handleCloseModal = () => {
-  //   setModalType('none')
-  // }
-
   const handleHelpClick = () => {
     setIsHelpOpen(prev => !prev)
   }

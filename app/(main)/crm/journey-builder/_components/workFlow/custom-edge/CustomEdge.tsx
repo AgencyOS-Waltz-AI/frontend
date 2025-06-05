@@ -2,7 +2,7 @@
 import React, { useRef } from 'react'
 import { EdgeProps, getBezierPath, EdgeLabelRenderer, Edge } from 'reactflow'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
-import { canAddNodeToEdge, isDirectlyConnectedToIfElse } from './edgeHelpers'
+import { canAddNodeToEdge, isDirectlyConnectedToBranch } from './edgeHelpers'
 
 export const CustomEdge = ({
   id,
@@ -74,7 +74,7 @@ export const CustomEdge = ({
     data
   })
   const showBranchLabel =
-    data?.branchType && isDirectlyConnectedToIfElse(nodes, source)
+    data?.branchType && isDirectlyConnectedToBranch(nodes, source)
 
   const onPlaceholderClick = () => {
     if (selectedItem) {
@@ -109,7 +109,7 @@ export const CustomEdge = ({
         onMouseLeave={onEdgeMouseLeave}
       />
 
-      {/* Yes/No Label for If/Else branches */}
+      {/* Yes/No/A/B Label for branch edges */}
       {showBranchLabel && (
         <EdgeLabelRenderer>
           <div
@@ -120,19 +120,44 @@ export const CustomEdge = ({
               }px)`,
               fontSize: 12,
               fontWeight: 500,
-              color: data.branchType === 'yes' ? '#10b981' : '#ef4444',
+              color:
+                data.branchType === 'yes'
+                  ? '#10b981'
+                  : data.branchType === 'no'
+                    ? '#ef4444'
+                    : data.branchType === 'a'
+                      ? '#3B82F6'
+                      : data.branchType === 'b'
+                        ? '#A78BFA'
+                        : 'black',
               background: 'white',
               padding: '2px 8px',
               borderRadius: '4px',
               border: `1px solid ${
-                data.branchType === 'yes' ? '#10b981' : '#ef4444'
+                data.branchType === 'yes'
+                  ? '#10b981'
+                  : data.branchType === 'no'
+                    ? '#ef4444'
+                    : data.branchType === 'a'
+                      ? '#3B82F6'
+                      : data.branchType === 'b'
+                        ? '#A78BFA'
+                        : 'black'
               }`,
               zIndex: 1000,
               pointerEvents: 'none'
             }}
             className='nodrag nopan'
           >
-            {data.branchType === 'yes' ? 'Yes' : 'No'}
+            {data.branchType === 'yes'
+              ? 'Yes'
+              : data.branchType === 'no'
+                ? 'No'
+                : data.branchType === 'a'
+                  ? 'A'
+                  : data.branchType === 'b'
+                    ? 'B'
+                    : ''}
           </div>
         </EdgeLabelRenderer>
       )}

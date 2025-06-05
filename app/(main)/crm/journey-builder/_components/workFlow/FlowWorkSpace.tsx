@@ -42,6 +42,8 @@ const FlowWorkspace = () => {
   const journeyId = params.journeyId as string
   const { data: journey, isLoading } = useJourneyById(journeyId)
 
+  console.log(journey)
+
   const {
     nodes,
     edges,
@@ -164,7 +166,7 @@ const FlowWorkspace = () => {
             defaultViewport={{ x: 0, y: 0, zoom: 1 }}
             minZoom={0.2}
             maxZoom={4}
-            nodesDraggable={true}
+            nodesDraggable={false}
             style={{ width: '100%', height: '100%' }}
           >
             <Background variant={BackgroundVariant.Dots} gap={12} size={1} />

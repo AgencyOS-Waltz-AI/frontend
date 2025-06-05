@@ -93,7 +93,6 @@ export const UnsubscribeConfig: React.FC<UnsubscribeConfigProps> = ({
               <Select 
                 value={settings.action} 
                 onValueChange={() => {}}
-                disabled
               >
                 <SelectTrigger>
                   <SelectValue placeholder='Unsubscribe' />

@@ -19,10 +19,10 @@ const LeftSection: React.FC<LeftSectionProps> = ({
   onEditClick
 }) => {
   const handleBack = () => {
-    if (canActivate) {
-      setModalType('activate')
-      return
-    }
+    // if (canActivate) {
+    //   setModalType('activate')
+    //   return
+    // }
     window.location.href = '/crm/journey'
   }
 

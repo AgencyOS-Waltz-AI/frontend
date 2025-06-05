@@ -13,7 +13,7 @@ import { ContactFiltersModal } from '../../modals/contact-filters/ContactFilters
 interface EmailOpenedSettings {
   type: 'email_opened'
   emailCampaignId: string
-  filters: FilterGroup[]
+  filterGroups: FilterGroup[]
 }
 
 interface EmailOpenedConfigProps {
@@ -32,13 +32,13 @@ export const EmailOpenedConfig: React.FC<EmailOpenedConfigProps> = ({
     initialSettings || {
       type: 'email_opened',
       emailCampaignId: '',
-      filters: []
+      filterGroups: []
     }
   )
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false)
   const { getFiltersForNode, updateFiltersForNode } = useNodeFilters(
     nodeId,
-    settings.filters
+    settings.filterGroups
   )
 
   const handleSettingsUpdate = (newSettings: Partial<EmailOpenedSettings>) => {
@@ -48,19 +48,19 @@ export const EmailOpenedConfig: React.FC<EmailOpenedConfigProps> = ({
       triggerType: 'email_opened',
       nodeId,
       emailCampaignId: updatedSettings.emailCampaignId,
-      filters: updatedSettings.filters
+      filterGroups: updatedSettings.filterGroups
     })
   }
 
   const handleFiltersApply = (filters: FilterGroup[]) => {
     updateFiltersForNode(nodeId, filters)
-    handleSettingsUpdate({ filters })
+    handleSettingsUpdate({ filterGroups: filters })
     setIsFiltersModalOpen(false)
   }
 
   const handleDeleteFilters = () => {
     updateFiltersForNode(nodeId, [])
-    handleSettingsUpdate({ filters: [] })
+    handleSettingsUpdate({ filterGroups: [] })
   }
 
   return (
@@ -88,7 +88,7 @@ export const EmailOpenedConfig: React.FC<EmailOpenedConfigProps> = ({
             />
 
             <ContactFiltersSection
-              filterGroups={settings.filters}
+              filterGroups={settings.filterGroups}
               onEditClick={() => setIsFiltersModalOpen(true)}
               onDeleteClick={handleDeleteFilters}
             />

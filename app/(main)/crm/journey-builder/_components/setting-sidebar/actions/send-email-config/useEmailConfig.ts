@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { getSenderEmails, getEmailCredits } from '@/lib/crm-services'
+import { getSenderEmails } from '@/lib/crm-services'
 import { SendEmailSettings, EmailObject } from './types'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 
@@ -64,7 +64,7 @@ export const useEmailConfig = (nodeId: string, initialSettings?: SendEmailSettin
     const fetchData = async () => {
       setIsLoading(true)
       try {
-        const [emails] = await Promise.all([getSenderEmails(), getEmailCredits()])
+        const [emails] = await Promise.all([getSenderEmails()])
         
         if (emails && Array.isArray(emails)) {
           const emailList = emails.map((emailObj: EmailObject) => emailObj.email)

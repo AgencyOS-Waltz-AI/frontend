@@ -914,7 +914,7 @@ export function AddCompaignPage({
               <div className='flex justify-start gap-3 pt-4'>
                 <Button
                   type='submit'
-                  disabled={isFormDisabled}
+                  // disabled={isFormDisabled}
                   className={`flex min-w-40 items-center justify-center rounded-[48px] px-4 py-2.5 text-[15px] font-medium text-white ${
                     isFormDisabled
                       ? 'cursor-not-allowed bg-gray-400'

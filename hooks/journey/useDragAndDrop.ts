@@ -19,6 +19,7 @@ interface DroppedItem {
   type: string
   label: string
   icon: string
+  nodeType: string
 }
 
 export function useDragAndDrop({
@@ -44,13 +45,18 @@ export function useDragAndDrop({
     return node?.type === 'exitNode'
   }
 
-  // Helper function to check if edge is part of an if/else branch
-  const isIfElseBranchEdge = (edge: Edge) => {
+  // Helper function to check if edge is part of an if/else or A/B split branch
+  const isBranchEdge = (edge: Edge) => {
     const sourceNode = nodes.find(n => n.id === edge.source)
     return (
       sourceNode?.type === 'ruleNode' &&
-      sourceNode.data?.label?.toLowerCase().includes('if') &&
-      (edge.data?.branchType === 'yes' || edge.data?.branchType === 'no')
+      (sourceNode.data?.label?.toLowerCase().includes('if') ||
+        sourceNode.data?.label?.toLowerCase().includes('ab split') ||
+        sourceNode.data?.label?.toLowerCase().includes('a/b split')) &&
+      (edge.data?.branchType === 'yes' ||
+        edge.data?.branchType === 'no' ||
+        edge.data?.branchType === 'a' ||
+        edge.data?.branchType === 'b')
     )
   }
 
@@ -59,18 +65,20 @@ export function useDragAndDrop({
     const sourceNode = nodes.find(n => n.id === edge.source)
     // const targetNode = nodes.find(n => n.id === edge.target)
 
-    // If the source is an if/else node and the edge is not a yes/no branch edge
+    // If the source is a rule node and the edge is not a branch edge
     if (
       sourceNode?.type === 'ruleNode' &&
-      sourceNode.data?.label?.toLowerCase().includes('if') &&
+      (sourceNode.data?.label?.toLowerCase().includes('if') ||
+        sourceNode.data?.label?.toLowerCase().includes('ab split') ||
+        sourceNode.data?.label?.toLowerCase().includes('a/b split')) &&
       !edge.data?.branchType
     ) {
-      // Don't allow adding nodes to the edge immediately after if/else
+      // Don't allow adding nodes to the edge immediately after rule node
       return false
     }
 
-    if (isIfElseBranchEdge(edge)) {
-      // For yes/no branches, only allow adding if target is an exit node
+    if (isBranchEdge(edge)) {
+      // For branch edges, only allow adding if target is an exit node
       return isExitNode(edge.target)
     }
 
@@ -91,7 +99,7 @@ export function useDragAndDrop({
         toast({
           variant: 'destructive',
           title: 'Invalid Action',
-          description: 'Cannot add nodes between if/else branch and its action.'
+          description: 'Cannot add nodes between branch and its action.'
         })
         return
       }
@@ -106,6 +114,11 @@ export function useDragAndDrop({
         (item.id.toLowerCase().includes('if') ||
           item.label.toLowerCase().includes('if'))
 
+      const isABSplitNode =
+        item.type === 'ruleNode' &&
+        (item.id.toLowerCase().includes('ab-split') ||
+          item.label.toLowerCase().includes('A/B Split'))
+
       if (isIfElseNode) {
         // Handle If/Else node creation
         const newNode: Node = {
@@ -118,6 +131,7 @@ export function useDragAndDrop({
           data: {
             label: item.label,
             icon: item.icon,
+            nodeType: item.nodeType,
             // Add specific styling for if/else node
             style: {
               backgroundColor: '#FDF4ED', // Light orange background
@@ -235,12 +249,142 @@ export function useDragAndDrop({
           setSelectedNode(newNode)
           return updatedNodes
         })
+      } else if (isABSplitNode) {
+        // Handle A/B Split node creation
+        const newNode: Node = {
+          id: `${item.id}-${Date.now()}`,
+          type: item.type,
+          position: {
+            x: sourceNode.position.x,
+            y: sourceNode.position.y + VERTICAL_NODE_SPACING
+          },
+          data: {
+            label: item.label,
+            icon: item.icon,
+            nodeType: item.nodeType,
+            // Add specific styling for A/B Split node
+            style: {
+              backgroundColor: '#FDF4ED', // Light orange background
+              border: '1px solid #F8B88B', // Orange border
+              borderRadius: '8px',
+              padding: '12px'
+            }
+          }
+        }
+
+        // Position A branch (left side)
+        const aNode = {
+          ...targetNode,
+          position: {
+            x: sourceNode.position.x - BRANCH_OFFSET,
+            y: newNode.position.y + VERTICAL_NODE_SPACING
+          }
+        }
+
+        // Position B branch (right side)
+        const bNode = {
+          id: `exit-${Date.now()}`,
+          type: 'exitNode',
+          position: {
+            x: sourceNode.position.x + BRANCH_OFFSET,
+            y: newNode.position.y + VERTICAL_NODE_SPACING
+          },
+          data: { label: 'Exit' }
+        }
+
+        // Create edges with proper styling
+        const newEdges = [
+          {
+            id: `edge-${sourceNode.id}-${newNode.id}`,
+            source: sourceNode.id,
+            target: newNode.id,
+            type: 'customEdge',
+            data: {
+              ...edge.data,
+              source: sourceNode.id,
+              target: newNode.id
+            }
+          },
+          // A branch edge with green label
+          {
+            id: `edge-${newNode.id}-${aNode.id}`,
+            source: newNode.id,
+            target: aNode.id,
+            type: 'customEdge',
+            data: {
+              labelType: 'a',
+              branchType: 'a',
+              source: newNode.id,
+              target: aNode.id,
+              style: {
+                label: {
+                  fill: '#10B981', // Green color
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  padding: '4px 8px',
+                  backgroundColor: '#ECFDF5',
+                  borderRadius: '12px'
+                }
+              }
+            }
+          },
+          // B branch edge with red label
+          {
+            id: `edge-${newNode.id}-${bNode.id}`,
+            source: newNode.id,
+            target: bNode.id,
+            type: 'customEdge',
+            data: {
+              labelType: 'b',
+              branchType: 'b',
+              source: newNode.id,
+              target: bNode.id,
+              style: {
+                label: {
+                  fill: '#EF4444', // Red color
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  padding: '4px 8px',
+                  backgroundColor: '#FEF2F2',
+                  borderRadius: '12px'
+                }
+              }
+            }
+          }
+        ]
+
+        // Preserve existing edges from target node
+        const targetOutgoingEdges = edges.filter(
+          e => e.source === targetNode.id
+        )
+        const updatedOutgoingEdges = targetOutgoingEdges.map(e => ({
+          ...e,
+          source: aNode.id,
+          data: {
+            ...e.data,
+            source: bNode.id
+          }
+        }))
+
+        setEdges(eds =>
+          eds
+            .filter(e => e.id !== edge.id && !targetOutgoingEdges.includes(e))
+            .concat(newEdges)
+            .concat(updatedOutgoingEdges)
+        )
+
+        setNodes(nds => {
+          const otherNodes = nds.filter(n => n.id !== targetNode.id)
+          const updatedNodes = [...otherNodes, newNode, aNode, bNode]
+          setSelectedNode(newNode)
+          return updatedNodes
+        })
       } else {
-        // For non-If/Else nodes, maintain branch alignment
+        // For non-If/Else or non-A/B Split nodes, maintain branch alignment
         const branchType = edge.data?.branchType
         const isInBranch = branchType === 'yes' || branchType === 'no'
 
-        // Find the root If/Else node by traversing up
+        // Find the root If/Else or A/B Split node by traversing up
         const getRootIfElse = (currentEdge: Edge): Node | null => {
           const currentSource = nodes.find(n => n.id === currentEdge.source)
           if (!currentSource) return null
@@ -272,7 +416,7 @@ export function useDragAndDrop({
             x: newX,
             y: sourceNode.position.y + VERTICAL_NODE_SPACING
           },
-          data: { label: item.label, icon: item.icon }
+          data: { label: item.label, icon: item.icon, nodeType: item.nodeType }
         }
 
         // Update target node position
@@ -399,7 +543,7 @@ export function useDragAndDrop({
             x: triggerPlaceholder.position.x,
             y: triggerPlaceholder.position.y
           },
-          data: { label: item.label, icon: item.icon }
+          data: { label: item.label, icon: item.icon, nodeType: item.nodeType }
         }
 
         // Create connecting edge
@@ -434,7 +578,7 @@ export function useDragAndDrop({
           id: `${item.id}-${Date.now()}`,
           type: item.type,
           position,
-          data: { label: item.label, icon: item.icon }
+          data: { label: item.label, icon: item.icon, nodeType: item.nodeType }
         }
 
         let newNodes = []

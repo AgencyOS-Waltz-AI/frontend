@@ -31,7 +31,7 @@ export interface EmailNotOpenedSettings {
 }
 
 export interface EmailLinkClickedSettings {
-  type: 'email_link_clicked'
+  type: 'link_clicked'
   emailCampaignId: string
   url: string
 }
@@ -139,4 +139,11 @@ export interface TriggerSettings {
   [key: string]: any
 }
 
-export type NodeSettings = TriggerSettings | ActionSettings
+export interface RuleSettings {
+  ruleType: string
+  nodeId: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any
+}
+
+export type NodeSettings = TriggerSettings | ActionSettings | RuleSettings

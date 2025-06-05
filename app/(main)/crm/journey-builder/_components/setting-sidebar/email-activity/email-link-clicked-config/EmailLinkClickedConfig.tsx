@@ -11,7 +11,7 @@ import { Footer } from '../components/Footer'
 import { ContactFiltersModal } from '../../modals/contact-filters/ContactFiltersModal'
 
 interface EmailLinkClickedSettings {
-  type: 'email_link_clicked'
+  type: 'link_clicked'
   emailCampaignId: string
   url: string
   filterGroups?: FilterGroup[]
@@ -31,7 +31,7 @@ export const EmailLinkClickedConfig: React.FC<EmailLinkClickedConfigProps> = ({
   const { updateNodeSettings } = useJourney()
   const [settings, setSettings] = React.useState<EmailLinkClickedSettings>(
     initialSettings || {
-      type: 'email_link_clicked',
+      type: 'link_clicked',
       emailCampaignId: '',
       url: '',
       filterGroups: []
@@ -47,7 +47,7 @@ export const EmailLinkClickedConfig: React.FC<EmailLinkClickedConfigProps> = ({
     setSettings(updatedSettings)
     updateNodeSettings(nodeId, {
       nodeId,
-      triggerType: 'email_link_clicked',
+      triggerType: 'link_clicked',
       emailCampaignId: updatedSettings.emailCampaignId,
       url: updatedSettings.url,
       filterGroups: updatedSettings.filterGroups
@@ -73,7 +73,7 @@ export const EmailLinkClickedConfig: React.FC<EmailLinkClickedConfigProps> = ({
       viewBox='0 0 24 24'
       fill='none'
     >
-      {/* Your SVG path for link clicked icon */}
+      {/* SVG path for link clicked icon */}
     </svg>
   )
 

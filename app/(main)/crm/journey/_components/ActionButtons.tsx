@@ -76,7 +76,7 @@ const ActionButtons = ({ status, setModalType }: ActionButtonsProps) => {
         </>
       )
 
-    case 'DEACTIVATED':
+    case 'INACTIVE':
       return (
         <div
           className='h-5 w-5 cursor-pointer'

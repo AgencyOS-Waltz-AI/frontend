@@ -182,31 +182,60 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     journeyId: string,
     journeyName: string
   ): JourneyPayload => {
-    const formattedNodes = nodes.map(node => ({
-      id: node.id,
-      type: node.type || 'default',
-      label: node.data?.label || '',
-      nodeType:
-        node.data?.settings?.triggerType?.toUpperCase() ||
-        node.data?.settings?.actionType?.toUpperCase() ||
-        node.data?.settings?.ruleType?.toUpperCase() ||
-        '',
-      icon: node.data?.icon,
-      position: node.position,
-      settings: {
-        nodeId: node.id,
-        ...(node.data?.settings || {}),
-      },
-      next: {}
-    })) as JourneyNode[]
+    const formattedNodes = nodes.map(node => {
+      return {
+        id: node.id,
+        type: node.type || 'default',
+        label: node.data?.label || '',
+        nodeType: node.data?.nodeType || 'EXIT',
+        icon: node.data?.icon || "",
+        position: node.position,
+        settings: {
+          nodeId: node.id,
+          ...(node.data?.settings || {})
+        },
+        next: {}
+      }
+    }) as JourneyNode[]
 
     // Build the "next" connections for each node
     edges.forEach(edge => {
       const sourceNode = formattedNodes.find(n => n.id === edge.source)
       if (sourceNode) {
-        sourceNode.next = {
-          ...sourceNode.next,
-          default: edge.target
+        // For A/B Split nodes, use A/B keys
+        if (
+          sourceNode.label === 'A/B Split' ||
+          sourceNode.nodeType === 'AB_SPLIT' ||
+          (sourceNode.settings && sourceNode.settings.ruleType === 'ab_split')
+        ) {
+          const branchType = edge.data?.branchType
+          if (branchType === 'a' || branchType === 'b') {
+            const branchKey = branchType === 'a' ? 'A' : 'B'
+            sourceNode.next = {
+              ...sourceNode.next,
+              [branchKey]: edge.target
+            }
+          }
+          // For If/Else nodes, use Yes/No keys
+        } else if (
+          sourceNode.label === 'If/Else' ||
+          sourceNode.nodeType === 'IF/ELSE' ||
+          (sourceNode.settings && sourceNode.settings.ruleType === 'if_else')
+        ) {
+          const branchType = edge.data?.branchType
+          if (branchType === 'yes' || branchType === 'no') {
+            const branchKey = branchType === 'yes' ? 'Yes' : 'No'
+            sourceNode.next = {
+              ...sourceNode.next,
+              [branchKey]: edge.target
+            }
+          }
+        } else {
+          // Default for other nodes
+          sourceNode.next = {
+            ...sourceNode.next,
+            default: edge.target
+          }
         }
       }
     })

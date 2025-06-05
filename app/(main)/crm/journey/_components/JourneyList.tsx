@@ -20,6 +20,8 @@ const JourneyList = () => {
     status
   })
 
+  // console.log(data)
+
   const debouncedSetPageSize = useCallback(
     debounce((newSize: number) => {
       setPageSize(newSize)

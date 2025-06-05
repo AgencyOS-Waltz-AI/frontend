@@ -45,7 +45,7 @@ export const formatNodes = (journeyNodes: Node[]) => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getNodeDetails = (settings: any) => {
   if (settings.triggerType === 'tag_added_removed') {
-    return `When tag is ${settings.tagAction}`
+    return `When tag is ${settings.action}`
   }
   if (settings.actionType === 'send_email') {
     return `Subject: ${settings.subject}`

@@ -3,6 +3,7 @@ import Button from '@/components/ui/Button'
 import { cn } from '@/lib/classMerge'
 import { useUpdateJourney } from '@/hooks/useJourneys'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
+import { toast } from '@/hooks/use-toast'
 
 interface ModalActionsProps {
   isEdit: boolean
@@ -44,7 +45,7 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
     const statusMap = {
       pause: 'PAUSED',
       activate: 'ACTIVE',
-      deactivate: 'DEACTIVATED'
+      deactivate: 'INACTIVE'
     }
 
     const status = statusMap[type as keyof typeof statusMap]
@@ -61,31 +62,57 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
   }
 
   const handleActivate = () => {
-    if (journeyId && journeyName) {
-      const payload = prepareJourneyPayload(nodes, edges, journeyId, journeyName)
+    if (!journeyId) return
+
+    const payload = isJourneyBuilder
+      ? prepareJourneyPayload(nodes, edges, journeyId, journeyName!)
+      : { status: 'ACTIVE' }
+
       console.log('payload: ', payload)
-      
-      updateJourney(
-        {
-          journeyId,
-          data: payload
+
+    updateJourney(
+      {
+        journeyId,
+        data: payload
+      },
+      {
+        onSuccess: () => {
+          toast({
+            description: 'Journey activated successfully',
+            variant: 'default',
+            duration: 3000
+          })
+          onClose()
         },
-        {
-          onSuccess: () => {
-            onClose()
-          }
+        onError: error => {
+          toast({
+            description: 'Failed to activate journey',
+            variant: 'destructive',
+            duration: 3000
+          })
+          console.error('Failed to activate journey:', error)
         }
-      )
-    }
+      }
+    )
   }
 
   if (type === 'activate') {
     return (
-      <div className="flex justify-end gap-3">
-        <Button variant="ghost" className='rounded-[48px] px-6 py-2' onClick={onClose} disabled={isActivating}>
+      <div className='flex justify-end gap-3'>
+        <Button
+          variant='ghost'
+          className='rounded-[48px] px-6 py-2'
+          onClick={onClose}
+          disabled={isActivating}
+        >
           Cancel
         </Button>
-        <Button variant="primary" className='rounded-[48px] px-6 py-2' onClick={handleActivate} disabled={isActivating}>
+        <Button
+          variant='primary'
+          className='rounded-[48px] px-6 py-2'
+          onClick={handleActivate}
+          disabled={isActivating}
+        >
           {isActivating ? 'Activating...' : 'Activate'}
         </Button>
       </div>

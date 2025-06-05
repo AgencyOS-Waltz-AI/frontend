@@ -3,24 +3,28 @@ export const RULES = [
     id: 'if-else',
     label: 'If/Else',
     type: 'ruleNode' as const,
-    icon: '/images/fork.svg'
+    icon: '/images/fork.svg',
+    nodeType: 'IF_ELSE'
   },
   {
     id: 'ab-split',
     label: 'A/B Split',
     type: 'ruleNode' as const,
-    icon: '/images/fork.svg'
+    icon: '/images/fork.svg',
+    nodeType: 'AB_SPLIT'
   },
   {
     id: 'wait-for-trigger',
     label: 'Wait for trigger',
     type: 'ruleNode' as const,
-    icon: '/images/pause-circle.svg'
+    icon: '/images/pause-circle.svg',
+    nodeType: 'WAIT_FOR_TRIGGER'
   },
   {
     id: 'time-delay',
     label: 'Time delay',
     type: 'ruleNode' as const,
-    icon: '/images/clock-rule.svg'
+    icon: '/images/clock-rule.svg',
+    nodeType: 'TIME_DELAY'
   }
 ];
