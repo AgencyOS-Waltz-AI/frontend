@@ -38,4 +38,32 @@ export const getCreditsSummary = async () => {
      return null
    }
  }
- 
+
+export interface CreditSettings {
+  autoRechargeEnabled: boolean
+  rechargeThreshold: number
+  rechargeAmount: number
+  monthlySpendCap: number
+  allowExcessCharges: boolean
+  emailNotificationsEnabled: boolean
+}
+
+export const getCreditSettings = async () => {
+  try {
+    const response = await apiClient.get('/credit-settings')
+    return response.data
+  } catch (error) {
+    console.error('Error fetching credit settings:', error)
+    return null
+  }
+}
+
+export const updateCreditSettings = async (settings: CreditSettings) => {
+  try {
+    const response = await apiClient.put('/credit-settings', settings)
+    return response.data
+  } catch (error) {
+    console.error('Error updating credit settings:', error)
+    throw error
+  }
+}

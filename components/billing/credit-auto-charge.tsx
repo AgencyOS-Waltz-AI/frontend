@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Info, DollarSign, ChevronUp, ChevronDown } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 import Button from "@/components/ui/Button"
@@ -21,6 +21,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import CoinsIcon from "@/components/icons/CoinsIcon"
+import { useToast } from "@/hooks/use-toast"
+import { getCreditSettings, updateCreditSettings, type CreditSettings } from "@/lib/credits-service"
+import Loader from "@/components/ui/loader"
 
 interface CreditsAutoChargeProps {
   onSave?: (settings: AutoChargeSettings) => void
@@ -36,24 +39,61 @@ export interface AutoChargeSettings {
 }
 
 export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
+  const { toast } = useToast()
   const [isCollapsed, setIsCollapsed] = useState(false)
   const [showConfirmationModal, setShowConfirmationModal] = useState(false)
   const [pendingSettings, setPendingSettings] = useState<AutoChargeSettings | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const [isInitialLoading, setIsInitialLoading] = useState(true)
 
   const [settings, setSettings] = useState<AutoChargeSettings>({
     enabled: false,
-    rechargeThreshold: 300,
+    rechargeThreshold: 20,
     rechargedAmount: 300,
     monthlySpendCap: 300,
     allowExceedRechargeAmount: false,
     requiredConfirmation: false,
   })
 
+  const isSaveButtonDisabled = settings.enabled && !settings.requiredConfirmation
+
+  useEffect(() => {
+    const loadInitialSettings = async () => {
+      try {
+        const data = await getCreditSettings()
+        if (data) {
+          setSettings({
+            enabled: data.autoRechargeEnabled,
+            rechargeThreshold: data.rechargeThreshold,
+            rechargedAmount: data.rechargeAmount,
+            monthlySpendCap: Number(data.monthlySpendCap),
+            allowExceedRechargeAmount: data.allowExcessCharges,
+            requiredConfirmation: data.emailNotificationsEnabled,
+          })
+        }
+      } catch (error) {
+        console.error('Error loading credit settings:', error)
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'There was an error loading your preferences. Please refresh the page.',
+          duration: 4000,
+        })
+      } finally {
+        setIsInitialLoading(false)
+      }
+    }
+
+    loadInitialSettings()
+  }, [])
+
   const handleToggleAutoRecharge = (enabled: boolean) => {
     if (enabled !== settings.enabled) {
       setPendingSettings({
         ...settings,
         enabled,
+        allowExceedRechargeAmount: enabled ? settings.allowExceedRechargeAmount : false,
+        requiredConfirmation: enabled ? settings.requiredConfirmation : false,
       })
       setShowConfirmationModal(true)
     }
@@ -64,6 +104,14 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
       setSettings(pendingSettings)
       setShowConfirmationModal(false)
       setPendingSettings(null)
+      toast({
+        variant: 'default',
+        title: pendingSettings.enabled ? 'Auto-recharge enabled' : 'Auto-recharge disabled',
+        description: pendingSettings.enabled
+          ? 'Your credits will be automatically recharged when they fall below the threshold.'
+          : 'Your credits will no longer be automatically recharged.',
+        duration: 3000,
+      })
     }
   }
 
@@ -72,14 +120,56 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
     setPendingSettings(null)
   }
 
-  const handleSaveChanges = () => {
-    if (onSave) {
-      onSave(settings)
+  const handleSaveChanges = async () => {
+    try {
+      setIsLoading(true)
+      const settingsToUpdate: CreditSettings = {
+        autoRechargeEnabled: settings.enabled,
+        rechargeThreshold: settings.rechargeThreshold,
+        rechargeAmount: settings.rechargedAmount,
+        monthlySpendCap: settings.monthlySpendCap,
+        allowExcessCharges: settings.allowExceedRechargeAmount,
+        emailNotificationsEnabled: settings.requiredConfirmation,
+      }
+
+      await updateCreditSettings(settingsToUpdate)
+      toast({
+        variant: 'default',
+        title: 'Success',
+        description: 'Your auto-recharge preferences have been saved.',
+        duration: 3000,
+      })
+      if (onSave) {
+        onSave(settings)
+      }
+    } catch (error) {
+      console.error('Error updating settings:', error)
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'There was an error saving your preferences. Please try again.',
+        duration: 4000,
+      })
+    } finally {
+      setIsLoading(false)
     }
   }
 
   const toggleCollapse = () => {
     setIsCollapsed(!isCollapsed)
+  }
+
+  if (isInitialLoading) {
+    return (
+      <div className="border rounded-lg overflow-hidden">
+        <div className="p-4 bg-white flex items-center justify-between">
+          <h3 className="text-lg font-medium">Credits Auto Recharge</h3>
+        </div>
+        <div className="p-8 flex items-center justify-center">
+          <Loader size="medium" />
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -243,8 +333,9 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
             <Button
               onClick={handleSaveChanges}
               className="bg-orange-500 hover:bg-orange-600 text-white rounded-full px-5"
+              disabled={isLoading || isSaveButtonDisabled}
             >
-              Save Changes
+              {isLoading ? 'Saving...' : 'Save Changes'}
             </Button>
           </div>
         </div>
