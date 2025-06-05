@@ -899,6 +899,20 @@ model CreditUsageLog {
   updatedAt      DateTime @updatedAt
 }
 
+model AnthropicAPILog {
+  id             String   @id @default(uuid())
+  model          String
+  inputTokens    Int
+  outputTokens   Int
+  inputCost      Decimal  @db.Decimal(10, 6)
+  outputCost     Decimal  @db.Decimal(10, 6)
+  totalCost      Decimal  @db.Decimal(10, 6)
+  feature        String
+  createdAt      DateTime @default(now())
+  inputMessage   String?
+  outputResponse String?
+}
+
 enum DomainStatus {
   PENDING_DNS
   VERIFYING
