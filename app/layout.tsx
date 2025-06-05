@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import React from 'react'
-import { Toaster } from '@/components/ui/toaster'
+import ConditionalToaster from '@/components/ui/conditional-toaster'
 import UrlChecker from '@/components/shared/UrlChecker'
 import { QueryProvider } from '@/providers/query/query-provider'
 import { WebSocketProvider } from '@/context/websocket-context/WebSocketContext'
@@ -31,7 +31,7 @@ export default function RootLayout({
           <WebSocketProvider>
             <main className='min-h-screen'>{children}</main>
             <ChatbotWrapper />
-            <Toaster />
+            <ConditionalToaster />
             <UrlChecker />
           </WebSocketProvider>
         </QueryProvider>
