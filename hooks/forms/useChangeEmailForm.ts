@@ -34,7 +34,7 @@ export const useChangeEmailForm = (
       if (response.success) {
         successCb()
       } else {
-        errorCb(response.unlinkError||"Error updatimg email")
+        errorCb(response.error || "Error updating email")
       }
     } catch (error) {
       console.log(error)

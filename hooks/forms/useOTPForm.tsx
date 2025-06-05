@@ -24,38 +24,60 @@ export const useOTPForm = () => {
     formState: { errors },
     handleSubmit,
     reset,
-    setError
+    setError,
+    watch
   } = useForm({
     resolver: zodResolver(OTPFormSchema)
   })
 
-  const onSubmitVerifySignUpOTP = async (email: string, token: string, firstStepData: FieldValues) => {
+  const onSubmitVerifySignUpOTP = async (email: string, token: string, firstStepData: FieldValues, onSuccess?: () => void) => {
     setIsLoading(true)
 
     try {
+      console.log('Submitting OTP verification for:', email)
       const response = await verifySignUpOTP({email, otp: token})
+      
       if(response){
+        console.log('OTP verification successful')
+        // Store the user session data
         localStorage.setItem('user', JSON.stringify(response))
-        const subaccountId = response.agencyUser?.Permissions[0]?.subAccountId || DEFAULT_SUBACCOUNT_ID
-        const landingId = response.landingId || DEFAULT_LANDING_ID
+        
+        // In the new flow, we use the callback to move to the next step
+        if (onSuccess) {
+          setIsLoading(false)
+          console.log('Calling onSuccess callback')
+          onSuccess()
+          return {...response, success: true}
+        }
+        
+        // Legacy flow for backward compatibility
+        console.log('Using legacy flow navigation')
+        // Check if user has complete agency setup
+        if (response.agencyUser && response.agencyUser.Permissions && response.agencyUser.Permissions.length > 0) {
+          const subaccountId = response.agencyUser.Permissions[0].subAccountId || DEFAULT_SUBACCOUNT_ID
+          const landingId = response.landingId || DEFAULT_LANDING_ID
 
-        const redirectUrl = `/subaccount/${subaccountId}/landings/${landingId}/landings`
-        router.push(redirectUrl)
-
-        if (firstStepData?.isInvitedUser && firstStepData?.agencyId) {
-          // Invited users go to the subaccount landings path
-          router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
+          if (firstStepData?.isInvitedUser && firstStepData?.agencyId) {
+            // Invited users go to the subaccount landings path
+            router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
+          } else {
+            // Regular users go to pricing
+            router.push(`/agency/${response?.agencyUser?.agencyId}/pricing`)
+          }
         } else {
-          // Regular users go to pricing
-          router.push(`/agency/${response?.agencyUser?.agencyId}/pricing`)
+          // User doesn't have complete setup yet, this shouldn't happen in legacy flow
+          // but handle it gracefully
+          console.warn('User does not have complete agency setup after OTP verification')
         }
       }
 
+      setIsLoading(false)
       return {...response, success: true}
     } catch (error) {
+      console.error('OTP verification failed:', error)
       setIsLoading(false)
-      setError('otp', { type: 'custom', message: error instanceof Error && typeof error.message === 'string'? error.message: "Something went wrong" })
-      setIsLoading(false)
+      const errorMessage = error instanceof Error && typeof error.message === 'string' ? error.message : "Something went wrong"
+      setError('otp', { type: 'custom', message: errorMessage })
       return { success: false }
     }
   }
@@ -87,6 +109,7 @@ export const useOTPForm = () => {
     onSubmitVerifySignUpOTP,
     resendSignupOTP,
     reset,
-    successMessage
+    successMessage,
+    watch
   }
 }

@@ -421,7 +421,7 @@ export const useSettingsActions = () => {
     const { unlinkError } = await unlinkUserProvider(identity)
 
     if (unlinkError) {
-      const errorMsg = `Disconnect error for ${provider}: ${unlinkError.message}`
+      const errorMsg = `Disconnect error for ${provider}: ${unlinkError}`
 
       settingsDispatch({
         type: 'TOGGLE_USER_PROVIDER_ERROR',
@@ -475,9 +475,9 @@ export const useSettingsActions = () => {
     } else {
       settingsDispatch({
         type: 'UPDATE_COMPANY_PROFILE_ERROR',
-        error: response.error
+        error: response.error || 'Unknown error occurred'
       })
-      return { success: false, error: response.error }
+      return { success: false, error: response.error || 'Unknown error occurred' }
     }
   }
 
@@ -523,8 +523,8 @@ export const useSettingsActions = () => {
       }
       return { success: true, avatarUrl }
     } else {
-      settingsDispatch({ type: 'UPDATE_NAMES_ERROR', error: response.error })
-      return { success: false, error: response.error, avatarUrl }
+      settingsDispatch({ type: 'UPDATE_NAMES_ERROR', error: response.error || 'Unknown error occurred' })
+      return { success: false, error: response.error || 'Unknown error occurred', avatarUrl }
     }
   }
 

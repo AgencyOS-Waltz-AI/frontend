@@ -73,6 +73,20 @@ interface ResponseGetUserInovices {
 interface StripeSubscriptionResponse {
   url: string
   error?: string
+  clientSecret?: string
+  requires_action?: boolean
+  client_secret?: string
+  subscription_id?: string
+  success?: boolean
+  message?: string
+}
+
+export interface CreatePaymentIntentRequest {
+  planName: string
+  userId: string
+  agencyId: string
+  isComingFromGrapes: boolean
+  paymentMethodId?: string
 }
 
 export interface ResponseCancelSubscription {
@@ -140,10 +154,9 @@ export const getBillingInfo = async (
       const { customerId } = stripeCustomerResponse
 
       const updateStripeCustomerIdResponse = await updateUserInfo({
-        stripeCustomerId: customerId,
+        stripeCustomerId: customerId
         // email: email
-      });
-      
+      })
 
       if (updateStripeCustomerIdResponse.success) {
         const response = await apiClient.get<ResponseGetBillingInfo>(
@@ -239,6 +252,45 @@ export const subscribeToPlan = async (
     }
 
     return errorResponse
+  }
+}
+
+// Create Payment Intent for subscription
+export const createPaymentIntent = async (
+  request: CreatePaymentIntentRequest
+): Promise<StripeSubscriptionResponse> => {
+  try {
+    const { planName, userId, agencyId, isComingFromGrapes } = request
+
+    if (!planName || !userId || !agencyId) {
+      throw new Error(
+        'Missing required parameters: planName, userId, or agencyId'
+      )
+    }
+
+    const normalizedPlanName = planName.toLowerCase()
+    const baseUrl = '/stripe'
+
+    const payload = {
+      user_id: userId,
+      agency_id: agencyId,
+      plan: normalizedPlanName,
+      isComingFromGrapes: String(isComingFromGrapes)
+    }
+
+    const endpoint =
+      normalizedPlanName === 'promo'
+        ? `${baseUrl}/setup-intent`
+        : `${baseUrl}/setup-intent`
+
+    const response = await apiClient.post(endpoint, payload)
+    return response.data
+  } catch (error: unknown) {
+    console.error('Error creating payment intent:', error)
+    return {
+      url: '',
+      error: error instanceof Error ? error.message : 'Failed to create payment intent'
+    }
   }
 }
 
@@ -363,10 +415,8 @@ export const getStripeKeys = async () => {
   try {
     const response = await apiClient.get('/stripe/get-keys')
     return response.data
-    
   } catch (error) {
-    handleApiError(error, 'Fetching Stripe Keys Failed');
-
+    handleApiError(error, 'Fetching Stripe Keys Failed')
   }
 }
 
@@ -381,25 +431,57 @@ export const updateStripeKeys = async (payload: {
     const response = await apiClient.put('/stripe/update-keys', payload);
     return response.data;
   } catch (error) {
-    handleApiError(error, 'Error updating stripe keys.');
+    handleApiError(error, 'Error updating stripe keys.')
   }
 }
 
 export const getSubscriptionPlans = async () => {
   try {
-    const response = await apiClient.get('/stripe/subscription-plans');
-    return response.data.data;
+    const response = await apiClient.get('/stripe/subscription-plans')
+    return response.data.data
   } catch (error) {
-    handleApiError(error, 'Failed to get subscription plan');
+    handleApiError(error, 'Failed to get subscription plan')
   }
-};
+}
 
 export const fetchStripeProduct = async (stripeProductId: string) => {
   try {
-    const response = await apiClient.get(`/stripe/fetch-stripe-product/${stripeProductId}`);
-    return response.data;
+    const response = await apiClient.get(
+      `/stripe/fetch-stripe-product/${stripeProductId}`
+    )
+    return response.data
   } catch (error) {
-    handleApiError(error, 'Error Fetching Stripe Product');
-
+    handleApiError(error, 'Error Fetching Stripe Product')
   }
-};
+}
+
+export const createSubscription = async ({
+  paymentMethodId,
+  userId,
+  agencyId,
+  planName,
+  isYearly
+}: {
+  paymentMethodId: string
+  userId: string
+  agencyId: string
+  planName: string
+  isYearly: boolean
+}): Promise<StripeSubscriptionResponse> => {
+  try {
+    const response = await apiClient.post('/stripe/create-subscription', {
+      payment_method_id: paymentMethodId,
+      user_id: userId,
+      agency_id: agencyId,
+      plan: planName,
+      yearly: isYearly
+    })
+    return response.data
+  } catch (error: unknown) {
+    console.error('Error creating subscription:', error)
+    return {
+      url: '',
+      error: error instanceof Error ? error.message : 'Failed to create subscription'
+    }
+  }
+}

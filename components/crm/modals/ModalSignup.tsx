@@ -9,10 +9,10 @@ import { useSearchParams } from 'next/navigation'
 import { useSignupFormFirstStep } from '@/hooks/forms/useSignupForm'
 import { decryptEmail } from '@/utils/encryption'
 import { FieldValues } from 'react-hook-form'
-// import { convertToFormData } from '@/utils/formDataConverter'
 import { PasswordValidation } from '@/components/shared/PasswordValidation/PasswordValidation'
 import Link from 'next/link'
 import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
+import { checkEmailStatus, initialSignup } from '@/lib/auth-service'
 
 interface IModalProps {
   onClose: () => void
@@ -31,7 +31,6 @@ export default function SignupModal({
     isLoading,
     register,
     errors,
-    checkEmailExistence,
     watch,
     setError,
     setValue
@@ -40,25 +39,15 @@ export default function SignupModal({
   const password = watch('password')
   const confirmPassword = watch('confirmPassword')
   const email = watch('email')
-  const isFormValid =
-    email && password && confirmPassword && !errors.confirmPassword?.message
-
-  useEffect(() => {
-    if (confirmPassword) {
-      if (password !== confirmPassword) {
-        setError('confirmPassword', {
-          type: 'manual',
-          message: "Passwords don't match"
-        })
-      } else {
-        // Clear the error when passwords match
-        setError('confirmPassword', {
-          type: 'manual',
-          message: ''
-        })
-      }
-    }
-  }, [password, confirmPassword, setError])
+  
+  // Form validation: check all criteria explicitly
+  const isFormValid = email && 
+                     password && 
+                     confirmPassword &&
+                     password === confirmPassword && // Passwords must match
+                     !errors.email?.message &&
+                     !errors.password?.message &&
+                     !errors.confirmPassword?.message
 
   useEffect(() => {
     if (encryptedEmailParam) {
@@ -78,49 +67,83 @@ export default function SignupModal({
     }
   }, [encryptedEmailParam, setValue])
 
-  const validations = {
-    minLength: password?.length >= 8,
-    hasUpperAndLowerCase: /(?=.*[A-Z])(?=.*[a-z])/.test(password || ''),
-    hasNumberAndSpecialChar:
-      /^(?=.*\d)(?=.*[!@#$%^&*()_\-+={}|;:'",<.>/?]).+$/.test(password || ''),
-    passwordsMatch:
-      password === confirmPassword && password !== undefined && password !== ''
-  }
-
   const handleCheckEmail = async (data: FieldValues) => {
-    // First check if user is invited
-    // const invitation = await checkInvitation(data.email)
-    // if (invitation?.success && invitation.data) {
-    //   const signupData = {
-    //     ...data,
-    //     isInvitedUser: true,
-    //     agencyId: invitation.data.agencyId,
-    //     roleName: 'SUBACCOUNT_USER',
-    //     companyName: invitation.data?.companyName,
-    //     industry: invitation.data?.industry,
-    //     employees: invitation.data?.employees
-    //   }
-    //   const formData = convertToFormData(signupData)
+    try {
+      // Single API call to check email status (combines invitation + existence check)
+      const emailStatus = await checkEmailStatus(data.email)
+      
+      if (!emailStatus.success) {
+        // Email already exists
+        if (emailStatus.type === 'exists') {
+          setError('email', {
+            type: 'custom',
+            message: emailStatus.message
+          })
+          return
+        }
+        
+        // Other error
+        setError('root', {
+          type: 'manual',
+          message: emailStatus.message || 'Something went wrong'
+        })
+        return
+      }
+      
+      // Handle invited user
+      if (emailStatus.type === 'invited' && emailStatus.data) {
+        const signupData = {
+          ...data,
+          isInvitedUser: true,
+          agencyId: emailStatus.data.agencyId,
+          roleName: 'SUBACCOUNT_USER',
+          // Don't include companyName here - it will be set properly in the company form
+          industry: emailStatus.data.industry,
+          employees: emailStatus.data.employees
+        }
 
-    //   const response = await signup(formData)
-    //   if (response.success) {
-    //     handleSubmit(signupData)
-    //   } else {
-    //     setError('root', {
-    //       type: 'manual',
-    //       message:
-    //         typeof response.error === 'string'
-    //           ? response.error
-    //           : 'An error occurred'
-    //     })
-    //   }
-    //   return
-    // }
-    // // Regular signup flow
-    // const response = await checkEmailExistence(data.email)
-    // if (response?.success) {
-    //   handleSubmit(data)
-    // }
+        const response = await initialSignup({
+          email: data.email,
+          password: data.password,
+          agencyId: emailStatus.data.agencyId
+        })
+        
+        if (response?.success) {
+          handleSubmit(signupData)
+        } else {
+          setError('root', {
+            type: 'manual',
+            message:
+              typeof response?.error === 'string'
+                ? response.error
+                : 'An error occurred'
+          })
+        }
+        return
+      }
+      
+      // Handle regular user (email available)
+      if (emailStatus.type === 'available') {
+        const response = await initialSignup({
+          email: data.email,
+          password: data.password
+        })
+        
+        if (response?.success) {
+          handleSubmit(data)
+        } else {
+          setError('root', {
+            type: 'manual',
+            message: 'Failed to create account. Please try again.'
+          })
+        }
+      }
+    } catch (error) {
+      setError('root', {
+        type: 'manual',
+        message: 'An error occurred. Please try again.'
+      })
+    }
   }
   // const [email, setEmail] = useState('')
   // const [password, setPassword] = useState('')
@@ -204,8 +227,14 @@ export default function SignupModal({
         />
 
         <div className='mt-2'>
-          {password && <PasswordValidation validations={validations} />}
+          {password && <PasswordValidation password={password} />}
         </div>
+        
+        {errors.root?.message && (
+          <div className='mt-3 text-sm text-red-500'>
+            {errors.root.message}
+          </div>
+        )}
         {/* <p className='mb-5 mt-3 text-sm'>
         Password must contain at least 8 characters, including a number and a
         special character

@@ -8,7 +8,6 @@ import { Mail } from 'lucide-react'
 import { FieldValues } from 'react-hook-form'
 import { SubmitHandler } from 'react-hook-form'
 
-
 interface IPasswordRecoveryEmailFormProps {
   handleGoToOTP: () => void
 }
@@ -17,32 +16,34 @@ interface IPasswordRecoveryEmailFormProps {
 //   email: string;
 // }
 
-
 const PasswordRecoveryEmailForm = ({
   handleGoToOTP
 }: IPasswordRecoveryEmailFormProps) => {
   const {
     register,
     errors,
-     onSubmit,
+    onSubmit,
     handleSubmit,
     isLoading,
     successMessage
   } = usePasswordRecoveryEmailForm()
 
-  const handleFormSubmit = async (data:  { email: string }) => {
-   const response =  await onSubmit(data); // Call the onSubmit logic
-   // console.log( response)
+  const handleFormSubmit = async (data: { email: string }) => {
+    //  const response =
+    await onSubmit(data) // Call the onSubmit logic
+    // console.log( response)
     // toast({
     //   description: 'Email has been sent for password reset.',
     //   duration: 3000,
     // });
-    handleGoToOTP(); // Move to OTP input step
-  };
-  
+    handleGoToOTP() // Move to OTP input step
+  }
 
   return (
-    <form onSubmit={handleSubmit(handleFormSubmit  as SubmitHandler<FieldValues> )} className='mt-12'>
+    <form
+      onSubmit={handleSubmit(handleFormSubmit as SubmitHandler<FieldValues>)}
+      className='mt-12'
+    >
       <FormInput
         type='email'
         variant='primary'
@@ -56,13 +57,11 @@ const PasswordRecoveryEmailForm = ({
         disabled={isLoading}
       />
       {successMessage && (
-        <p className="mt-1 text-sm text-green-500">
-          {successMessage}
-        </p>
+        <p className='mt-1 text-sm text-green-500'>{successMessage}</p>
       )}
       <Button
         type='submit'
-        variant='primary'
+        variant='orange'
         size='primary'
         className='mt-7 w-full'
         disabled={isLoading}

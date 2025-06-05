@@ -9,36 +9,35 @@ datasource db {
 }
 
 model AgencyUser {
-  id                                       String               @id @default(uuid())
-  userId                                   String               @unique
-  agencyId                                 String
-  createdAt                                DateTime             @default(now())
-  updatedAt                                DateTime             @updatedAt
-  test_publish_key                         String?
-  test_private_key                         String?
-  live_publish_key                         String?
-  live_private_key                         String?
-  checkout_message                         String?
-  stripe_mode                              StripeMode           @default(TEST)
-  roleName                                 RoleName
-  agency                                   Agency               @relation(fields: [agencyId], references: [id])
-  role                                     Role                 @relation(fields: [roleName], references: [roleName])
-  user                                     User                 @relation(fields: [userId], references: [userId])
-  Asset                                    Asset[]
-  AudienceGrowth                           AudienceGrowth[]
-  BrandRepository                          BrandRepository[]
-  EmailCampaigns                           EmailCampaign[]
-  EmailCampaignTags                        EmailCampaignTag[]
-  EmailTemplate                            EmailTemplate[]
-  Landing                                  Landing[]
-  Landing_Landing_agencyuserIdToAgencyUser Landing[]            @relation("Landing_agencyuserIdToAgencyUser")
-  Leads                                    Leads[]              @relation("AgencyUserToLeads")
-  Notification                             Notification[]
-  PaymentTransaction                       PaymentTransaction[]
-  Permissions                              Permissions[]
-  Product                                  Product[]
-  SystemLog                                SystemLog[]
-  Ticket                                   Ticket[]
+  id                 String               @id @default(uuid())
+  userId             String               @unique
+  agencyId           String
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  roleName           RoleName
+  checkout_message   String?
+  live_private_key   String?
+  live_publish_key   String?
+  stripe_mode        StripeMode           @default(TEST)
+  test_private_key   String?
+  test_publish_key   String?
+  agency             Agency               @relation(fields: [agencyId], references: [id])
+  role               Role                 @relation(fields: [roleName], references: [roleName])
+  user               User                 @relation(fields: [userId], references: [userId])
+  Asset              Asset[]
+  AudienceGrowth     AudienceGrowth[]
+  BrandRepository    BrandRepository[]
+  EmailCampaigns     EmailCampaign[]
+  EmailCampaignTags  EmailCampaignTag[]
+  EmailTemplate      EmailTemplate[]
+  Landing            Landing[]
+  Leads              Leads[]              @relation("AgencyUserToLeads")
+  Notification       Notification[]
+  PaymentTransaction PaymentTransaction[]
+  Permissions        Permissions[]
+  Product            Product[]
+  SystemLog          SystemLog[]
+  Ticket             Ticket[]
 
   @@index([userId])
 }
@@ -50,8 +49,8 @@ model BrandRepository {
   fontAssets   Json?
   createdAt    DateTime    @default(now())
   updatedAt    DateTime?
-  createdBy    String?
   agencyUserId String?
+  createdBy    String?
   AgencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id])
 }
 
@@ -75,7 +74,6 @@ model User {
   cardCvc                    String?
   validUpTo                  DateTime?
   status                     Boolean?
-  businessTrial              Boolean?            @default(false)
   createdAt                  DateTime            @default(now())
   updatedAt                  DateTime            @updatedAt
   deletedAt                  DateTime?
@@ -88,6 +86,7 @@ model User {
   subscriptionStatus         SubscriptionStatus?
   aiUsageIntent              String[]
   businessRole               String?
+  businessTrial              Boolean?            @default(false)
   AgencyUser                 AgencyUser?
   creditUsageLogs            CreditUsageLog[]
   Agency                     Agency?             @relation(fields: [agencyId], references: [id], onDelete: Cascade)
@@ -114,8 +113,6 @@ model Agency {
   id                   String                @id @default(uuid())
   connectAccountId     String?               @default("")
   customerId           String                @default("")
-  s3BucketName         String                @default("")
-  cloudfrontUrl        String                @default("")
   name                 String
   agencyLogo           String
   companyEmail         String
@@ -127,21 +124,22 @@ model Agency {
   state                String
   country              String
   goal                 Int                   @default(5)
-  emailQuota           Int                   @default(0)
-  emailTopup           Int                   @default(0)
-  emailTopupUsed       Int                   @default(0)
-  senderEmailQuota     Int                   @default(0)
-  emailUsed            Int                   @default(0)
-  pagesPublished       Int                   @default(0)
-  ImagesGenerated      Int                   @default(0)
-  ImagesEdited         Int                   @default(0)
-  lpCreated            Int                   @default(0)
-  emailResetDate       DateTime?
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
+  s3BucketName         String                @default("")
+  cloudfrontUrl        String                @default("")
+  emailQuota           Int                   @default(0)
+  emailResetDate       DateTime?
+  emailUsed            Int                   @default(0)
+  senderEmailQuota     Int                   @default(0)
+  ImagesEdited         Int                   @default(0)
+  ImagesGenerated      Int                   @default(0)
+  lpCreated            Int                   @default(0)
+  pagesPublished       Int                   @default(0)
+  emailTopup           Int                   @default(0)
+  emailTopupUsed       Int                   @default(0)
   SidebarOption        AgencySidebarOption[]
   AgencyUser           AgencyUser[]
-  assets               Asset[]
   AuthenticatedDomains AuthenticatedDomain[]
   backgroundTasks      BackgroundTask[]
   creditWallet         CreditWallet?
@@ -212,11 +210,11 @@ model TemplateVariable {
 model EmailCampaignTag {
   id             String          @id @default(uuid())
   name           String
-  description    String?
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   agencyUserId   String?
   agencyId       String?
+  description    String?
   EmailCampaigns EmailCampaign[]
   Agency         Agency?         @relation(fields: [agencyId], references: [id], onDelete: Cascade)
   AgencyUser     AgencyUser?     @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
@@ -283,30 +281,30 @@ model EmailCampaign {
   id                        String            @id @default(uuid())
   name                      String
   description               String?
-  subject                   String
-  variables                 Json?
-  content                   Json              @default("{}")
-  contentHtml               Json              @default("{}")
-  scheduled                 Boolean
-  scheduledAt               DateTime?
-  isSentAll                 Boolean
-  status                    CampaignStatus    @default(DRAFT)
-  trackClick                Boolean           @default(false)
-  trackOpen                 Boolean           @default(false)
-  numberOfEmailsOpened      Int               @default(0)
-  numberOfLeadsCame         Int               @default(0)
-  numberOfEmailsWhenSending Int               @default(0)
-  senderEmail               String            @default("no-reply@email.wz.tc")
-  senderName                String            @default("")
-  campaignType              CampaignType      @default(Email)
-  targetAudience            Json
-  sentAt                    DateTime?
   createdAt                 DateTime          @default(now())
   updatedAt                 DateTime          @updatedAt
   agencyUserId              String
   emailCampaignTagId        String?
-  startDate                 DateTime
+  campaignType              CampaignType      @default(Email)
+  content                   Json              @default("{}")
   endDate                   DateTime?
+  isSentAll                 Boolean
+  numberOfEmailsWhenSending Int               @default(0)
+  sentAt                    DateTime?
+  startDate                 DateTime
+  status                    CampaignStatus    @default(DRAFT)
+  subject                   String
+  targetAudience            Json
+  variables                 Json?
+  numberOfEmailsOpened      Int               @default(0)
+  numberOfLeadsCame         Int               @default(0)
+  scheduled                 Boolean
+  scheduledAt               DateTime?
+  trackClick                Boolean           @default(false)
+  trackOpen                 Boolean           @default(false)
+  senderEmail               String            @default("no-reply@email.wz.tc")
+  senderName                String            @default("")
+  contentHtml               Json              @default("{}")
   AgencyUser                AgencyUser        @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
   EmailCampaignTag          EmailCampaignTag? @relation(fields: [emailCampaignTagId], references: [id])
 
@@ -482,13 +480,13 @@ model Plan {
   name            String             @db.VarChar(255)
   features        Json
   basePrice       String             @db.VarChar(255)
-  monthlyCost     Decimal?           @db.Decimal(10, 2)
-  annualCost      Decimal?           @db.Decimal(10, 2)
-  description     String?
   stripeProductId String             @db.VarChar(255)
   active          Boolean?           @default(true)
   createdAt       DateTime?          @default(now()) @db.Timestamptz(6)
   updatedAt       DateTime?          @default(now()) @updatedAt @db.Timestamptz(6)
+  annualCost      Decimal?           @db.Decimal(10, 2)
+  description     String?
+  monthlyCost     Decimal?           @db.Decimal(10, 2)
   subscriptions   SubscriptionPlan[]
 }
 
@@ -555,24 +553,22 @@ model LandingPage {
 }
 
 model Landing {
-  id                                          String        @id @default("e64ca8b5-9a28-4573-a5fa-77c661bc483f")
-  name                                        String
-  createdAt                                   DateTime      @default(now())
-  updatedAt                                   DateTime      @updatedAt
-  description                                 String?
-  published                                   Boolean       @default(false)
-  subDomainName                               String?       @unique
-  favicon                                     String?
-  subAccountId                                String
-  liveProducts                                String?       @default("[]")
-  domain                                      String?
-  agencyUserId                                String?
-  agencyuserId                                String?
-  ClassName                                   ClassName[]
-  AgencyUser                                  AgencyUser?   @relation(fields: [agencyUserId], references: [userId], onDelete: Cascade)
-  AgencyUser_Landing_agencyuserIdToAgencyUser AgencyUser?   @relation("Landing_agencyuserIdToAgencyUser", fields: [agencyuserId], references: [id], onDelete: Cascade)
-  SubAccount                                  SubAccount    @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
-  LandingPages                                LandingPage[]
+  id            String        @id @default("e64ca8b5-9a28-4573-a5fa-77c661bc483f")
+  name          String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  description   String?
+  published     Boolean       @default(false)
+  subDomainName String?       @unique
+  favicon       String?
+  subAccountId  String
+  liveProducts  String?       @default("[]")
+  domain        String?
+  agencyUserId  String?
+  ClassName     ClassName[]
+  AgencyUser    AgencyUser?   @relation(fields: [agencyUserId], references: [userId], onDelete: Cascade)
+  SubAccount    SubAccount    @relation(fields: [subAccountId], references: [id], onDelete: Cascade)
+  LandingPages  LandingPage[]
 
   @@index([subAccountId])
   @@index([agencyUserId])
@@ -665,14 +661,14 @@ model Section {
 model Leads {
   LeadsId      String        @id @default(uuid())
   userEmail    String
-  firstName    String?
-  lastName     String?
-  phoneNumber  String?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime?
   deletedAt    DateTime?
   typeOf       FormType      @default(Lead)
   agencyUserId String
+  firstName    String?
+  lastName     String?
+  phoneNumber  String?
   agencyUsers  AgencyUser    @relation("AgencyUserToLeads", fields: [agencyUserId], references: [id])
   leadToTag    TagAndLeads[] @relation("LeadToTagAndLeads")
 }
@@ -687,49 +683,30 @@ model CustomField {
   createdAt     DateTime                 @default(now())
   updatedAt     DateTime?                @updatedAt
   deletedAt     DateTime?
+  isActive      Boolean                  @default(true)
+  validation    String?
   Agency        Agency                   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
 
   @@index([agencyId])
 }
 
 model Asset {
-  assetId      String      @id @default(uuid())
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  assetId      String     @id @default(uuid())
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
   deletedAt    DateTime?
-  agencyUserId String?
-  agencyId     String?
-  name         String?
-  totalFiles   Int         @default(0)
-  agency       Agency?     @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  agencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id])
-  files        AssetFile[]
+  mediaType    String?
+  agencyUserId String
+  s3filePath   String     @unique
+  altText      String?
+  agencyUser   AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
 
-  @@index([agencyId])
   @@index([agencyUserId])
-}
-
-model AssetFile {
-  id        String    @id @default(uuid())
-  url       String
-  name      String
-  size      Int
-  type      String
-  extension String
-  alt       String?
-  metadata  Json?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
-  assetId   String
-  asset     Asset     @relation(fields: [assetId], references: [assetId], onDelete: Cascade)
-
-  @@index([assetId])
 }
 
 model Invitation {
   id       String           @id @default(uuid())
-  email    String
+  email    String           @unique
   agencyId String
   status   InvitationStatus @default(PENDING)
   roleName RoleName         @default(SUBACCOUNT_USER)
@@ -848,23 +825,26 @@ model BackgroundTask {
 }
 
 model CreditWallet {
-  id                   String           @id @default(uuid())
-  agencyId             String           @unique
-  baseCredit           Int              @default(0)
-  extraCredit          Int              @default(0)
-  baseCreditUsed       Int              @default(0)
-  extraCreditUsed      Int              @default(0)
-  autoRechargeEnabled  Boolean          @default(false)
-  rechargeThreshold    Int              @default(100)
-  rechargeAmount       Int              @default(500)
-  monthlySpendCap      Decimal          @default(500.00) @db.Decimal(10, 2)
-  allowExcessCharges   Boolean          @default(false)
-  monthlyRechargeTotal Decimal          @default(0.00) @db.Decimal(10, 2)
-  lastMonthlyReset     DateTime?
-  createdAt            DateTime         @default(now())
-  updatedAt            DateTime         @updatedAt
-  creditUsageLogs      CreditUsageLog[]
-  Agency               Agency           @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  id                          String           @id @default(uuid())
+  agencyId                    String           @unique
+  baseCredit                  Int              @default(0)
+  extraCredit                 Int              @default(0)
+  baseCreditUsed              Int              @default(0)
+  extraCreditUsed             Int              @default(0)
+  autoRechargeEnabled         Boolean          @default(false)
+  rechargeThreshold           Int              @default(20)
+  rechargeAmount              Int              @default(500)
+  monthlySpendCap             Decimal          @default(500.00) @db.Decimal(10, 2)
+  allowExcessCharges          Boolean          @default(false)
+  monthlyRechargeTotal        Decimal          @default(0.00) @db.Decimal(10, 2)
+  lastMonthlyReset            DateTime?
+  createdAt                   DateTime         @default(now())
+  updatedAt                   DateTime         @default(now()) @updatedAt
+  emailNotificationsEnabled   Boolean          @default(true)
+  lastNotificationSent        DateTime?
+  notificationCooldownMinutes Int              @default(60)
+  creditUsageLogs             CreditUsageLog[]
+  Agency                      Agency           @relation(fields: [agencyId], references: [id], onDelete: Cascade)
 }
 
 model CreditUsageLog {
@@ -1008,6 +988,7 @@ enum CustomFieldType {
   Number
   Selector
   Date
+  DropDown
 }
 
 enum CustomFieldCreatedMethod {

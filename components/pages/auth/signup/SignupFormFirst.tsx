@@ -11,7 +11,7 @@ import React, { useEffect } from 'react'
 import { convertToFormData } from '@/utils/formDataConverter'
 import { decryptEmailParams } from '@/utils/encryption'
 import { useSearchParams } from 'next/navigation'
-import { checkInvitation, signUp } from '@/lib/auth-service'
+import { checkEmailStatus, initialSignup } from '@/lib/auth-service'
 
 interface ISignupFormFirstProps {
   moveToSecondStep: (data: FieldValues) => void
@@ -22,31 +22,30 @@ export default function SignupFormFirst({
 }: ISignupFormFirstProps) {
   const searchParams = useSearchParams()
   const encryptedEmailParam = searchParams.get('user')
-  const [_email, _setEmail] = React.useState<string>("")
-  const { isLoading, register, errors, checkEmailExistence, watch, setError, setValue } =
-    useSignupFormFirstStep()
+  const [_email, _setEmail] = React.useState<string>('')
+
+  const {
+    isLoading,
+    register,
+    errors,
+    watch,
+    setError,
+    setValue,
+    handleSubmit
+  } = useSignupFormFirstStep()
 
   const password = watch('password')
   const confirmPassword = watch('confirmPassword')
   const email = watch('email')
-  const isFormValid = email && password && confirmPassword && !errors.confirmPassword?.message
-
-  useEffect(() => {
-    if (confirmPassword) {
-      if (password !== confirmPassword) {
-        setError('confirmPassword', {
-          type: 'manual',
-          message: "Passwords don't match"
-        })
-      } else {
-        // Clear the error when passwords match
-        setError('confirmPassword', {
-          type: 'manual',
-          message: ''
-        })
-      }
-    }
-  }, [password, confirmPassword, setError])
+  
+  // Form validation: check all criteria explicitly
+  const isFormValid = email && 
+                     password && 
+                     confirmPassword &&
+                     password === confirmPassword && // Passwords must match
+                     !errors.email?.message &&
+                     !errors.password?.message &&
+                     !errors.confirmPassword?.message
 
   const decryptEmail = async (encryptedString: string) => {
     const decryptedString = await decryptEmailParams(encryptedString)
@@ -58,9 +57,9 @@ export default function SignupFormFirst({
       try {
         // Set the email field and disable it
         decryptEmail(encryptedEmailParam)
-        setValue('email', _email, { 
+        setValue('email', _email, {
           shouldValidate: true,
-          shouldDirty: true 
+          shouldDirty: true
         })
       } catch (error) {
         console.error('Error decrypting email:', error)
@@ -68,60 +67,93 @@ export default function SignupFormFirst({
     }
   }, [encryptedEmailParam, _email, setValue])
 
-  const validations = {
-    minLength: password?.length >= 8,
-    hasUpperAndLowerCase: /(?=.*[A-Z])(?=.*[a-z])/.test(password || ''),
-    hasNumberAndSpecialChar:
-      /^(?=.*\d)(?=.*[!@#$%^&*()_\-+={}|;:'",<.>/?]).+$/.test(password || ''),
-    passwordsMatch:
-      password === confirmPassword && password !== undefined && password !== ''
-  }
-
   const handleCheckEmail = async (data: FieldValues) => {
-    // First check if user is invited
-    const invitation = await checkInvitation(data.email)    
-    if (invitation?.success && invitation.data) {
-      const signupData = {
-        ...data,
-        isInvitedUser: true,
-        agencyId: invitation.data.agencyId,
-        roleName: 'SUBACCOUNT_USER',
-        companyName: invitation.data?.companyName,
-        industry: invitation.data?.industry,
-        employees: invitation.data?.employees 
-      }
-      const formData = convertToFormData(signupData)
-
-      const response = await signUp(formData)
-      if (response.success) {
-        moveToSecondStep(signupData)
-      } else {
+    try {
+      
+      // Single API call to check email status (combines invitation + existence check)
+      const emailStatus = await checkEmailStatus(data.email)
+      
+      if (!emailStatus) {
         setError('root', {
           type: 'manual',
-          message: typeof response?.error === 'string' ? response.error : 'Something went wrong'
+          message: 'Failed to check email status. Please try again.'
         })
+        return
       }
-      return
-    }
-  
-    // Regular signup flow
-    const response = await checkEmailExistence(data.email)
-    if (response?.success) {
-      moveToSecondStep(data)
+
+      if (!emailStatus.success) {
+        if (emailStatus.type === 'exists') {
+          setError('email', {
+            type: 'custom',
+            message: emailStatus.message
+          })
+          return
+        }
+        setError('root', {
+          type: 'manual',
+          message: emailStatus.message || 'Something went wrong'
+        })
+        return
+      }
+      if (emailStatus.type === 'invited' && emailStatus.data) {
+        const signupData = {
+          ...data,
+          isInvitedUser: true,
+          agencyId: emailStatus.data.agencyId,
+          roleName: 'SUBACCOUNT_USER',
+          companyName: emailStatus.data.companyName,
+          industry: emailStatus.data.industry,
+          employees: emailStatus.data.employees
+        }
+
+        const response = await initialSignup({
+          email: data.email,
+          password: data.password,
+          agencyId: emailStatus.data.agencyId
+        })
+        
+        if (response?.success) {
+          moveToSecondStep(signupData)
+        } else {
+          setError('root', {
+            type: 'manual',
+            message:
+              typeof response?.error === 'string'
+                ? response.error
+                : 'Something went wrong'
+          })
+        }
+        return
+      }
+      if (emailStatus.type === 'available') {
+        const response = await initialSignup({
+          email: data.email,
+          password: data.password
+        })
+        
+        if (response?.success) {
+          moveToSecondStep(data)
+        } else {
+          setError('root', {
+            type: 'manual',
+            message: response?.message || 'Failed to create account. Please try again.'
+          })
+        }
+      }
+    } catch (error: unknown) {
+      console.error('Error during signup:', error)
+      const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred'
+      setError('root', {
+        type: 'manual',
+        message: errorMessage
+      })
     }
   }
 
   return (
     <>
       <form
-        onSubmit={e => {
-          e.preventDefault()
-          handleCheckEmail({
-            email: watch('email'),
-            password: watch('password'),
-            confirmPassword: watch('confirmPassword')
-          })
-        }}
+        onSubmit={handleSubmit(handleCheckEmail)}
       >
         <FormInput
           type='email'
@@ -163,10 +195,18 @@ export default function SignupFormFirst({
           disabled={isLoading}
         />
 
-        <div className="mt-2">
-          {password && <PasswordValidation validations={validations} />}
+        <div className='mt-2'>
+          {password && <PasswordValidation password={password} />}
         </div>
-          {/* <p className='mb-5 mt-3 text-sm'>
+        
+        {/* Display root errors */}
+        {errors.root?.message && (
+          <div className='mt-3 text-sm text-red-600'>
+            {errors.root.message}
+          </div>
+        )}
+        
+        {/* <p className='mb-5 mt-3 text-sm'>
         Password must contain at least 8 characters, including a number and a
         special character
       </p> */}
@@ -179,16 +219,16 @@ export default function SignupFormFirst({
           disabled={isLoading}
         /> */}
         <Button
-          variant='primary'
+          variant='orange'
           size='primary'
           className='mt-7 w-full'
           type='submit'
-          disabled={isLoading || !isFormValid}
+          disabled={isLoading}
         >
-          Continue
+          {isLoading ? 'Processing...' : 'Continue'}
         </Button>
 
-        <AuthButtonsList/> 
+        <AuthButtonsList />
       </form>
       {/* <div className='flex items-center justify-center gap-2 text-center'>
         <p className='text-gray-500'>Already have an account?</p>
@@ -200,19 +240,23 @@ export default function SignupFormFirst({
           Log in
         </Link>
       </div> */}
-        <div className='mt-6 flex flex-col items-start gap-3'>
+      <div className='mt-6 flex flex-col items-start gap-3'>
         <p className='text-sm text-gray-500'>
           By continuing, you agree with{' '}
-          <Link href="#" className='text-[#2E6CFF] underline'>Terms of Use</Link>
-          {' '}&{' '}
-          <Link href="#" className='text-[#2E6CFF] underline'>Privacy Policy</Link>
+          <Link href='#' className='text-[#FE6434] underline'>
+            Terms of Use
+          </Link>{' '}
+          &{' '}
+          <Link href='#' className='text-[#FE6434] underline'>
+            Privacy Policy
+          </Link>
         </p>
 
         <div className='flex items-center gap-2'>
           <p className='text-sm text-gray-500'>Already have an account?</p>
           <Link
             href='/agency/signin'
-            className='text-sm font-medium text-[#2E6CFF]  underline'
+            className='text-sm font-medium text-[#FE6434] underline'
           >
             Sign in
           </Link>

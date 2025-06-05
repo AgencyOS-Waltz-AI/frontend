@@ -159,13 +159,13 @@ body {
     --radius-24: 24px;
     --radius-28: 28px;
     
-    /* Shadow System */
-    --Shadow-default: rgba(61, 14, 0, 0.13);
-    --Shadow-S100: rgba(61, 14, 0, 0.20);
-    --Shadow-S200: rgba(61, 14, 0, 0.17);
-    --Shadow-S300: rgba(61, 14, 0, 0.15);
-    --Shadow-S400: rgba(61, 14, 0, 0.15);
-    --Shadow-S500: rgba(61, 14, 0, 0.15);
+    /* Shadow System - Colors only */
+    --shadow-default: rgba(61, 14, 0, 0.13);
+    --shadow-s100: rgba(61, 14, 0, 0.20);
+    --shadow-s200: rgba(61, 14, 0, 0.17);
+    --shadow-s300: rgba(61, 14, 0, 0.15);
+    --shadow-s400: rgba(61, 14, 0, 0.15);
+    --shadow-s500: rgba(61, 14, 0, 0.15);
     
     /* ShadCN Variables */
     --background: 0 0% 100%;
@@ -340,12 +340,12 @@ body {
     --radius-28: 28px;
     
     /* Shadow System - same in dark mode */
-    --Shadow-default: rgba(61, 14, 0, 0.13);
-    --Shadow-S100: rgba(61, 14, 0, 0.20);
-    --Shadow-S200: rgba(61, 14, 0, 0.17);
-    --Shadow-S300: rgba(61, 14, 0, 0.15);
-    --Shadow-S400: rgba(61, 14, 0, 0.15);
-    --Shadow-S500: rgba(61, 14, 0, 0.15);
+    --shadow-default: rgba(61, 14, 0, 0.13);
+    --shadow-s100: rgba(61, 14, 0, 0.20);
+    --shadow-s200: rgba(61, 14, 0, 0.17);
+    --shadow-s300: rgba(61, 14, 0, 0.15);
+    --shadow-s400: rgba(61, 14, 0, 0.15);
+    --shadow-s500: rgba(61, 14, 0, 0.15);
     
     /* ShadCN Variables - Dark Mode */
     --background: 222.2 84% 4.9%;
@@ -515,7 +515,7 @@ body {
 @layer components {
   /* Typography Classes */
   .display-1 {
-    font-family: Inter, sans-serif;
+    /* font-family: Inter, sans-serif; */
     font-size: 72px;
     font-style: normal;
     font-weight: 800;
@@ -524,7 +524,7 @@ body {
   }
   
   .display-2 {
-    font-family: Inter, sans-serif;
+    /* font-family: Inter, sans-serif; */
     font-size: 64px;
     font-style: normal;
     font-weight: 800;
@@ -533,7 +533,7 @@ body {
   }
   
   .display-3 {
-    font-family: Inter, sans-serif;
+    /* font-family: Inter, sans-serif; */
     font-size: 56px;
     font-style: normal;
     font-weight: 800;
@@ -542,7 +542,7 @@ body {
   }
   
   .heading-1 {
-    font-family: Inter, sans-serif;
+    /* font-family: Inter, sans-serif; */
     font-size: 48px;
     font-style: normal;
     font-weight: 700;
@@ -551,7 +551,7 @@ body {
   }
   
   .heading-2 {
-    font-family: Inter, sans-serif;
+    /* font-family: Inter, sans-serif; */
     font-size: 40px;
     font-style: normal;
     font-weight: 700;
@@ -560,7 +560,7 @@ body {
   }
   
   .heading-3 {
-    font-family: Inter, sans-serif;
+    /* font-family: Inter, sans-serif; */
     font-size: 36px;
     font-style: normal;
     font-weight: 700;
@@ -569,7 +569,7 @@ body {
   }
   
   .heading-4 {
-    font-family: Inter, sans-serif;
+    /* font-family: Inter, sans-serif; */
     font-size: 32px;
     font-style: normal;
     font-weight: 700;
@@ -578,7 +578,7 @@ body {
   }
   
   .heading-5 {
-    font-family: Inter, sans-serif;
+    /* font-family: Inter, sans-serif; */
     font-size: 24px;
     font-style: normal;
     font-weight: 700;
@@ -587,7 +587,7 @@ body {
   }
   
   .heading-6 {
-    font-family: Inter, sans-serif;
+    /* font-family: Inter, sans-serif; */
     font-size: 18px;
     font-style: normal;
     font-weight: 700;
@@ -603,31 +603,4 @@ body {
     color: var(--Text-Error, #F36B6D);
     text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
   }
-  
-  /* Shadow Utility Classes */
-  .shadow-s100 {
-    box-shadow: 0px 1px 1px 0px var(--Shadow-S100, rgba(61, 14, 0, 0.20)), 
-                0px 0px 1px 0px var(--Shadow-default, rgba(61, 14, 0, 0.13));
-  }
-  
-  .shadow-s200 {
-    box-shadow: 0px 3px 5px 0px var(--Shadow-S200, rgba(61, 14, 0, 0.17)), 
-                0px 0px 1px 0px var(--Shadow-default, rgba(61, 14, 0, 0.13));
-  }
-  
-  .shadow-s300 {
-    box-shadow: 0px 8px 12px 0px var(--Shadow-S300, rgba(61, 14, 0, 0.15)), 
-                0px 0px 1px 0px var(--Shadow-default, rgba(61, 14, 0, 0.13));
-  }
-  
-  .shadow-s400 {
-    box-shadow: 0px 10px 18px 0px var(--Shadow-S400, rgba(61, 14, 0, 0.15)), 
-                0px 0px 1px 0px var(--Shadow-default, rgba(61, 14, 0, 0.13));
-  }
-  
-  .shadow-s500 {
-    box-shadow: 0px 18px 28px 0px var(--Shadow-S500, rgba(61, 14, 0, 0.15)), 
-                0px 0px 1px 0px var(--Shadow-default, rgba(61, 14, 0, 0.13));
-  }
 }
-

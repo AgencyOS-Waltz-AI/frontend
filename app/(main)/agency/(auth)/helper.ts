@@ -13,7 +13,10 @@ interface IgetAgencyUserResponse {
   }
   error: string
 }
-
+export interface InviteUserData {
+  subaccountId: string
+  landingId: string
+}
 interface IgetUserObjectResponse {
   agencyIds: string[]
   agencyUser: AgencyUser & { Permissions: Array<Permissions> }
@@ -41,7 +44,9 @@ export const removeUserObject = () => {
 
 export const getUserAccessToken = () => {
   const userObject = getUserObject()
-  if (!userObject) return null
+  if (!userObject || !userObject.userInfo || !userObject.userInfo.session) {
+    return null
+  }
 
   return userObject.userInfo.session.access_token
 }

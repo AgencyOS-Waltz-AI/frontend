@@ -5,8 +5,17 @@ import {
 } from '@/app/(main)/agency/(auth)/helper'
 import axios, { InternalAxiosRequestConfig } from 'axios'
 
-const noAuthEndpoints = ['/auth/login', '/auth/sign-up']
-const multipartRoutes = ['/auth/sign-up']
+const noAuthEndpoints = [
+  '/auth/login', 
+  '/auth/sign-up', 
+  '/auth/check-email',
+  '/auth/initial-signup',
+  '/auth/verify-otp',
+  '/auth/complete-signup',
+  '/auth/complete-signup-debug',
+  '/auth/resend-otp'
+]
+const multipartRoutes = ['/auth/sign-up', '/auth/initial-signup', '/auth/complete-signup']
 
 const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,

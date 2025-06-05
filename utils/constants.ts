@@ -939,22 +939,38 @@ export const selfServiceCards: Card[] = [
   // },
   {
     title: 'Business Trial',
-    description: 'Automatically renews at $49.99/month after trial',
+    description: 'Automatically renews at $49.99/month after 3 months',
     monthlyPrice: '$9.99',
-    isHighlighted: true,
+    yearlyPrice: '$499.90',
+    isHighlighted: false,
     buttonText: 'Start Today',
     features: [
-      'Up to 12 landing page/month',
-      '1,000 emails per month',
-      '200 AI images generated',
-      '40 AI image edits',
-      '30 Published Pages',
+      '2,800 credits',
+      'Up to 10 landing pages/month',
       'Access to standard templates',
       'Basic AI A/b testing',
       'Email support',
       '24/7 Live Chat Support'
     ],
-    priceNote: 'First 3 months, then $49.99/month'
+    // priceNote: 'First 3 months, then $49.99/month'
+    priceNote: 'for 3 months'
+  },
+  {
+    title: 'Pro',
+    description: 'For large organizations',
+    monthlyPrice: '$99.99',
+    yearlyPrice: '$999.90',
+    isHighlighted: false,
+    buttonText: 'Start Today',
+    features: [
+      '2,800 credits',
+      'Up to 10 landing pages/month',
+      'Access to standard templates',
+      'Basic AI A/b testing',
+      'Email support',
+      '24/7 Live Chat Support'
+    ],
+    // priceNote: 'First 3 months, then $49.99/month'
   },
   {
     title: 'Enterprise',
@@ -971,6 +987,7 @@ export const selfServiceCards: Card[] = [
   }
 ]
 
+
 export const managedServiceCards: Card[] = [
   {
     title: 'Enterprise',
@@ -985,7 +1002,7 @@ export const managedServiceCards: Card[] = [
       'Email support',
       '24/7 Live Chat Support'
     ],
-    isHighlighted: true
+    isHighlighted: false
   },
   {
     title: 'White Label',

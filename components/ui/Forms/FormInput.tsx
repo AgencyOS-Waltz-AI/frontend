@@ -65,7 +65,7 @@ const FormInput = React.forwardRef<HTMLInputElement, IFormInputProps>(
             placeholder={placeholder}
             className={cn(
               inputStyles({ variant }),
-              'w-full',
+              'w-full border-[#d3d6da] focus:border-[#b8bbc0] focus:ring-[#d3d6da]/30',
               className,
               disabled && 'cursor-not-allowed opacity-50',
               !!Icon && 'pr-12'
@@ -85,7 +85,7 @@ const FormInput = React.forwardRef<HTMLInputElement, IFormInputProps>(
           <div
             className={cn(
               inputStyles({ variant }),
-              'w-full',
+              'w-full border-[#d3d6da] focus:border-[#b8bbc0] focus:ring-[#d3d6da]/30',
               className,
               'cursor-not-allowed opacity-50'
             )}
