@@ -64,11 +64,11 @@ export default function Modal({
               <Title
                 tag='h3'
                 text={title}
-                className='text-darkGray mr-3 !text-2xl'
+                className='text-gray-900 mr-3 !text-xl'
               />
             </div>
           )}
-          <button onClick={onClose}>
+          <button className='text-gray-500 bg-gray-20 rounded-full p-1' onClick={onClose}>
             <X />
           </button>
         </div>

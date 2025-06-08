@@ -123,12 +123,12 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
   return (
     <div>
       <div className='mt-4'>
-        <div className='flex items-center border-b border-gray-200'>
+        <div className='flex items-center border-b border-gray-200 max-w-full overflow-x-auto overflow-y-hidden'>
           {filteredTabs.map(tab => (
             <div
               key={tab.value}
               onClick={() => handleTabChange(tab.value)}
-              className='text-heading-lightblack hover:text-heading-black data-[state=active]:border-ui-orange data-[state=active]:text-heading-black relative top-[1px] cursor-pointer p-4 text-sm font-medium transition-colors data-[state=active]:border-b-[3px] data-[state=active]:text-[14px] data-[state=active]:font-semibold'
+              className='text-gray-500 whitespace-nowrap hover:text-gray-900 data-[state=active]:border-ui-orange data-[state=active]:text-gray-900 relative top-[1px] cursor-pointer p-4 text-sm font-regular transition-colors data-[state=active]:font-medium data-[state=active]:border-b-[3px] data-[state=active]:text-[14px] data-[state=active]:font-semibold'
               data-state={activeTab === tab.value ? 'active' : 'inactive'}
             >
               {tab.label}

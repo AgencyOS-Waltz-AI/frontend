@@ -31,18 +31,25 @@ const SettingsTabsWrapper: React.FC<SettingsTabsWrapperProps> = ({
 
   return !isUpdatePlanPage ? (
     <>
-      <div className='w-full h-[70px] flex items-center justify-between mb-8'>
-        <div className='flex flex-col'>
-          <h2 className='text-[29px] font-[600] text-[#000000]'>Workspace Settings</h2>
-          <h3 className='text-[14px] text-ui-plainGrey'>
+      <div className='mb-8 flex flex-wrap min-h-[70px] w-full items-center gap-4 justify-between'>
+        <div className='flex flex-col '>
+          <h2 className='text-[24px] font-[600] text-gray-900'>
+            Workspace Settings
+          </h2>
+          <h3 className='text-[14px] text-gray-500'>
             Control your profile setup and integrations
           </h3>
         </div>
-        <Button className='h-[50px] bg-ui-orange hover:bg-ui-orange rounded-3xl px-6 py-3'>
-          <p className='text-white text-[16px] font-[600]'>Upgrade Plan</p>
+        <Button
+          variant='plainOrange'
+          size='plain'
+          type='submit'
+          className='w-full max-w-[150px]'
+        >
+          Upgrade Plan
         </Button>
       </div>
-      <SettingsTabs 
+      <SettingsTabs
         handleOpenUpdatePlanPage={handleOpenUpdatePlanPage}
         domainStatus={domainStatus}
       />

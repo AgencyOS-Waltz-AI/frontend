@@ -106,13 +106,12 @@ const ModalDeleteAccount: React.FC<IModalDeleteAccountProps> = ({
 
   const renderButton = () =>
     isFirstStepVisible ? (
-      <Button className='mt-10' variant='oppositeDanger' size='plain'>
+      <Button variant='oppositeDanger' size='plain'>
         Delete Account
       </Button>
     ) : (
       <Button
-        className='mt-10'
-        variant='plainBlue'
+        variant='plainOrange'
         size='plain'
         disabled={isLoading}
       >
@@ -129,7 +128,18 @@ const ModalDeleteAccount: React.FC<IModalDeleteAccountProps> = ({
           This action can not be undone.
         </p>
         {isFirstStepVisible ? renderFirstStep() : renderSecondStep()}
-        <div className='flex items-center justify-end'>{renderButton()}</div>
+        <div className='flex items-center justify-end gap-4 mt-5'>
+          <Button
+            onClick={onClose}
+            variant='plainOrangeOutlined'
+            className='w-full max-w-[110px]'
+            size='plain'
+            disabled={isLoading}
+          >
+            Cancel
+          </Button>
+          {renderButton()}
+        </div>
       </form>
     </Modal>
   )

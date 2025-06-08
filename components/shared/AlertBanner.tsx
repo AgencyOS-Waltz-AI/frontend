@@ -20,7 +20,7 @@ const AlertBanner: React.FC<AlertBannerProps> = ({
   const textColor = variant === 'warning' ? 'text-[#824D07]' : 'text-gray-800';
 
   return (
-    <div className={`mb-4 flex items-center justify-between rounded-lg ${bgColor} p-2 ${className}`}>
+    <div className={`mb-4 flex items-center flex-wrap gap-2 justify-between rounded-lg ${bgColor} p-2 ${className}`}>
       <div className='flex items-center'>
         <div className='mt-1'>
           <svg

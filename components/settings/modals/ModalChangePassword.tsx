@@ -52,32 +52,31 @@ const ModalChangePassword = ({ onClose }: IModalChangePassword) => {
   const { toast } = useToast()
   const [isLoading, setIsLoading] = useState(false)
 
-  const handleSubmit = onSubmit(async (data) => {
-    setIsLoading(true);
+  const handleSubmit = onSubmit(async data => {
+    setIsLoading(true)
     try {
-      const response = await updatePassword(data.oldPassword, data.newPassword2);
-  
+      const response = await updatePassword(data.oldPassword, data.newPassword2)
+
       toast({
         variant: 'default',
         description: 'Password has been changed successfully',
-        duration: 5000,
-      });
-      onClose();
+        duration: 5000
+      })
+      onClose()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
-      setIsLoading(false);
+      setIsLoading(false)
       // onClose();
 
       toast({
         variant: 'destructive',
         description: error.message || 'Something went wrong',
-        duration: 5000,
-      });
+        duration: 5000
+      })
     } finally {
-      setIsLoading(false);
+      setIsLoading(false)
     }
-  });
-  
+  })
 
   const allChecksPass =
     Object.values(passwordChecks.newPassword1).every(Boolean) &&
@@ -143,10 +142,19 @@ const ModalChangePassword = ({ onClose }: IModalChangePassword) => {
           ))}
         </div>
 
-        <div className='mt-10 flex justify-end'>
+        <div className='mt-10 flex justify-end gap-4'>
+          <Button
+            onClick={onClose}
+            variant='plainOrangeOutlined'
+            className='w-full max-w-[110px]'
+            size='plain'
+            disabled={isLoading}
+          >
+            Cancel
+          </Button>
           <Button
             onClick={handleSubmit}
-            variant='plainBlue'
+            variant='plainOrange'
             className='w-full max-w-[110px]'
             size='plain'
             disabled={!allChecksPass || isLoading}

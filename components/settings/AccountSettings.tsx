@@ -159,7 +159,7 @@ const AccountSettingsForm: React.FC = () => {
     }
 
     const { data } = result
-   
+
     if (data && data?.url) {
       window.location.href = data.url
     } else {
@@ -246,8 +246,8 @@ const AccountSettingsForm: React.FC = () => {
     <div className='flex flex-col gap-6'>
       <FormWrapper title='General Information'>
         <form onSubmit={handleEditNames}>
-          <div className='flex flex-wrap items-center justify-between gap-4'>
-            <div className='flex items-center gap-4'>
+          <div className='flex flex-wrap items-center gap-4'>
+            <div className='flex basis-full items-center gap-4 md:basis-[50%] lg:basis-[27%]'>
               <div
                 className={cn(
                   'relative max-h-20 min-h-20 w-full min-w-20 max-w-20',
@@ -286,27 +286,29 @@ const AccountSettingsForm: React.FC = () => {
                 )}
               </div>
               <div className='flex flex-col gap-2'>
-                <p className='font-figtree font-semibold'>
+                <p className='font-figtree text-regular font-semibold'>
                   {settingsState.user.data.firstName || '-'}{' '}
                   {settingsState.user.data.lastName || '-'}
                 </p>
-                <div className='flex items-start gap-1 text-sm font-medium'>
-                  <p className='font-sm text-neutral-500'>Plan:</p>
-                  <p className='text-neutral-900'>
+                <div className='font-regular flex items-start gap-1 text-sm'>
+                  <p className='font-sm text-gray-300'>Plan:</p>
+                  <p className='text-gray-900'>
                     {settingsState.userPlan.data.price == 9.99
                       ? 'Business Trial'
                       : settingsState.userPlan.data.plan || '-'}
                   </p>
                 </div>
-                <div className='flex items-start gap-1 text-sm font-medium'>
-                  <p className='font-sm text-neutral-500'>Created:</p>
-                  <p className='text-neutral-900'>
-                    {settingsState?.user?.data?.createdAt ? formatDate(new Date(settingsState.user.data.createdAt)) : '-'}
+                <div className='font-regular flex items-start gap-1 text-sm'>
+                  <p className='font-sm text-gray-300'>Created:</p>
+                  <p className='text-gray-900'>
+                    {settingsState?.user?.data?.createdAt
+                      ? formatDate(new Date(settingsState.user.data.createdAt))
+                      : '-'}
                   </p>
                 </div>
               </div>
             </div>
-            <div className='flex flex-row items-center gap-4'>
+            <div className='flex basis-full flex-row flex-wrap items-center gap-4 md:basis-[45%] lg:basis-[50%]'>
               <FormInput
                 placeholder='John'
                 label='First name'
@@ -314,7 +316,7 @@ const AccountSettingsForm: React.FC = () => {
                 {...userRegister('firstName')}
                 id='settings-firstName-input_disabled'
                 variant='plain'
-                className='w-[350px]'
+                wrapperClassName='basis-full sm:basis-[47%]'
                 disabled={
                   settingsState.user.updateNames.isFetching || !isEditingNames
                 }
@@ -329,7 +331,7 @@ const AccountSettingsForm: React.FC = () => {
                 {...userRegister('lastName')}
                 id='settings-lastName-input_disabled'
                 variant='plain'
-                className='w-[350px]'
+                wrapperClassName='basis-full sm:basis-[47%]'
                 disabled={
                   settingsState.user.updateNames.isFetching || !isEditingNames
                 }
@@ -338,28 +340,28 @@ const AccountSettingsForm: React.FC = () => {
                 errorWrapperClassName='absolute top-15'
               />
             </div>
-          </div>
-          <div className='mt-8 flex items-center justify-end'>
-            <Button
-              variant={isEditingNames ? 'plainBlue' : 'plain'}
-              size='plain'
-              type='submit'
-              className='w-full max-w-[120px]'
-              disabled={settingsState.user.updateNames.isFetching}
-            >
-              {isEditingNames
-                ? settingsState.user.updateNames.isFetching
-                  ? 'Saving...'
-                  : 'Save'
-                : 'Edit'}
-            </Button>
+            <div className='flex basis-[100%] items-center justify-end lg:basis-[20%]'>
+              <Button
+                variant={isEditingNames ? 'plainOrange' : 'plainOrangeOutlined'}
+                size='plain'
+                type='submit'
+                className='w-full max-w-[120px]'
+                disabled={settingsState.user.updateNames.isFetching}
+              >
+                {isEditingNames
+                  ? settingsState.user.updateNames.isFetching
+                    ? 'Saving...'
+                    : 'Save'
+                  : 'Edit'}
+              </Button>
+            </div>
           </div>
         </form>
       </FormWrapper>
 
       <FormWrapper title='Security Info'>
         <div className='flex flex-col gap-4'>
-          <div className='flex items-center justify-between'>
+          <div className='flex flex-wrap items-center justify-between gap-4'>
             <FormInput
               placeholder={
                 settingsState.user.data.email || 'yourmail@gmail.com'
@@ -368,38 +370,42 @@ const AccountSettingsForm: React.FC = () => {
               type='text'
               id='settings-email-input'
               variant='plain'
-              className='w-[525px]'
+              wrapperClassName='basis-full sm:basis-[60%]'
               labelClassName='font-normal text-grey-900 mb-1'
               isDummy={true}
             />
-            <Button
-              variant='plain'
-              size='plain'
-              onClick={handleEditEmail}
-              className='w-full max-w-[120px]'
-            >
-              Edit
-            </Button>
+            <div className='flex min-h-[69px] basis-full items-end sm:basis-[15%] justify-end'>
+              <Button
+                variant='plain'
+                size='plain'
+                onClick={handleEditEmail}
+                className='w-full max-w-[120px]'
+              >
+                Edit
+              </Button>
+            </div>
           </div>
-          <div className='flex flex-wrap items-center justify-between'>
+          <div className='flex flex-wrap items-center justify-between gap-4'>
             <FormInput
               placeholder='**********'
               label='Password'
               type='password'
               id='settings-password-input'
               variant='plain'
-              className='w-[525px]'
+              wrapperClassName='basis-full sm:basis-[60%]'
               labelClassName='font-normal text-grey-900 mb-1'
               isDummy={true}
             />
-            <Button
-              variant='plain'
-              size='plain'
-              onClick={handleEditPassword}
-              className='w-full max-w-[120px]'
-            >
-              Edit
-            </Button>
+            <div className='flex min-h-[69px] basis-full items-end sm:basis-[15%] justify-end'>
+              <Button
+                variant='plain'
+                size='plain'
+                onClick={handleEditPassword}
+                className='w-full max-w-[120px]'
+              >
+                Edit
+              </Button>
+            </div>
           </div>
         </div>
       </FormWrapper>
@@ -409,7 +415,7 @@ const AccountSettingsForm: React.FC = () => {
           onSubmit={handleEditCompanyProfile}
           className='flex flex-col gap-4'
         >
-          <div className='flex flex-wrap items-center justify-between gap-2'>
+          <div className='flex flex-wrap items-center justify-between'>
             <FormInput
               placeholder='Waltz'
               label='Company'
@@ -417,7 +423,7 @@ const AccountSettingsForm: React.FC = () => {
               {...companyRegister('companyName')}
               id='settings-companyName-input'
               variant='plain'
-              className='min-w-[350px] max-w-[350px] flex-1'
+              wrapperClassName='basis-full md:basis-1/3 pr-0 md:pr-2 pb-3 md:pb-0'
               disabled={
                 settingsState.user.updateCompanyProfile.isFetching ||
                 !isEditingCompanyProfile
@@ -431,7 +437,7 @@ const AccountSettingsForm: React.FC = () => {
               label='Industry'
               options={industriesOptions}
               control={companyControl as unknown as Control<FieldValues>}
-              wrapperClassName='flex-1 max-w-[350px] min-w-[350px]'
+              wrapperClassName='basis-full md:basis-1/3 pr-0 md:pr-2 pb-3 md:pb-0'
               dropdownClassName='max-h-[200px] overflow-y-auto'
               selectionStyle='radio'
               labelClassName='font-normal text-gray-900 mb-1'
@@ -450,7 +456,7 @@ const AccountSettingsForm: React.FC = () => {
               label='Number of employees'
               options={employeesOptions}
               control={companyControl as unknown as Control<FieldValues>}
-              wrapperClassName='flex-1 max-w-[350px] min-w-[350px]'
+              wrapperClassName='basis-full md:basis-1/3'
               dropdownClassName='max-h-[200px] overflow-y-auto'
               selectionStyle='radio'
               labelClassName='font-normal text-gray-900 mb-1'
