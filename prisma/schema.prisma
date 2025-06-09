@@ -92,6 +92,7 @@ model User {
   Agency                     Agency?             @relation(fields: [agencyId], references: [id], onDelete: Cascade)
   role                       Role?               @relation("UserRole", fields: [roleName], references: [roleName])
   SubscriptionPlan           SubscriptionPlan?   @relation(fields: [subscriptionId], references: [subscriptionId])
+  Calcom                     Calcom?
 
   @@index([agencyId])
 }
@@ -897,6 +898,18 @@ model CreditUsageLog {
   campaignId     String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+}
+
+model Calcom {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  calcomId      Int
+  accessToken   String
+  refreshToken  String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
 }
 
 model AnthropicAPILog {
