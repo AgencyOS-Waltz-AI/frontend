@@ -33,7 +33,11 @@ const nextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'haocactueuxhmmbytiov.supabase.co'
+        hostname: 'qnlfwcbalqwzofdzdpuz.supabase.co'
+      },
+      {
+        protocol: 'https',
+        hostname: 'replicate.delivery'
       }
     ],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],

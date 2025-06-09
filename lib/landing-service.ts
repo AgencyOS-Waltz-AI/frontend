@@ -35,12 +35,12 @@ export const createlandingPage = async (
 
 export const createNewLandingPage = async (
   name:string,
-  landing_page_id:string
+  landing_id:string
 ) => {
   try {
     const response = await apiClient.post( '/landing-page/create', {
       name,
-      landing_page_id,
+      landing_id,
     })
     return response.data
 

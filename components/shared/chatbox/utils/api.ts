@@ -262,20 +262,33 @@ interface EditSectionPayload {
 }
 
 export const editSection = async (payload: EditSectionPayload) => {
-  const response = await fetch(`${API_URL}/ui-builder/edit-section`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  })
-
-  if (!response.ok) {
-    throw new Error('Failed to edit the section')
+  
+  try {
+    const response = await apiClient.post(
+      '/ui-builder/edit-section',
+      JSON.stringify(payload)
+    )
+    return response.data
+  } catch (err) {
+    console.error('Failed to edit the section:', err)
   }
-
-  return response.json()
 }
+
+  
+//   const response = await fetch(`${API_URL}/ui-builder/edit-section`, {
+//     method: 'POST',
+//     headers: {
+//       'Content-Type': 'application/json'
+//     },
+//     body: JSON.stringify(payload)
+//   })
+
+//   if (!response.ok) {
+//     throw new Error('Failed to edit the section')
+//   }
+
+//   return response.json()
+// }
 
 export const getSectionContext = async (payload: GetSectionContextPayload) => {
   const response = await fetch(`/api/edit/section-context`, {
