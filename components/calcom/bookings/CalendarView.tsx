@@ -1,0 +1,102 @@
+import { Dayjs } from 'dayjs'
+import Button from '@/components/ui/Button'
+import dayjs from 'dayjs'
+import { ICalendarViewProps } from '../types/booking'
+
+const CalendarView = ({
+  selectedDate,
+  onDateSelect,
+  className = '',
+  className2 = '',
+  disabledDates = []
+}: ICalendarViewProps) => {
+  // Calendar logic
+  const currentDate = selectedDate || dayjs() // Use current date for display if no date selected
+  const monthStart = currentDate.startOf('month')
+  const monthEnd = currentDate.endOf('month')
+  const startDay = monthStart.day()
+  const daysInMonth = monthEnd.date()
+  const today = dayjs().startOf('day') // Get today's date at start of day
+
+  // Generate calendar grid
+  const calendarDays = []
+  for (let i = 0; i < startDay; i++) calendarDays.push(null)
+  for (let d = 1; d <= daysInMonth; d++) {
+    calendarDays.push(currentDate.date(d))
+  }
+
+  const isDateDisabled = (date: Dayjs) => {
+    if (date.isBefore(today, 'date')) return true
+    return disabledDates.includes(date.format('YYYY-MM-DD'))
+  }
+
+  return (
+    <div
+      className={`relative flex flex-col items-center bg-white px-8 py-10 ${className}`}
+    >
+      <div
+        className={`pointer-events-none absolute inset-0 border bg-white/70 ${className2}`}
+      />
+      <div className='mb-4 flex w-full items-center justify-between'>
+        <div>
+          <span className='mr-1 text-base font-semibold text-gray-900'>
+            {currentDate.format('MMMM')}
+          </span>
+          <span className='text-base font-normal text-gray-300'>
+            {currentDate.format('YYYY')}
+          </span>
+        </div>
+        <div>
+          <Button
+            className='ml-6 border-none bg-transparent p-1 px-2 text-gray-400 shadow-none transition-colors hover:text-blue-500'
+            onClick={() => onDateSelect(currentDate.subtract(1, 'month'))}
+            aria-label='Previous month'
+            tabIndex={0}
+          >
+            {'<'}
+          </Button>
+          <Button
+            className='ml-2 border-none bg-transparent p-1 px-2 text-gray-400 shadow-none transition-colors hover:text-blue-500'
+            onClick={() => onDateSelect(currentDate.add(1, 'month'))}
+            aria-label='Next month'
+            tabIndex={0}
+          >
+            {'>'}
+          </Button>
+        </div>
+      </div>
+      <div className='mb-4 grid w-full grid-cols-7 gap-2 text-center text-xs text-gray-500'>
+        {['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map(d => (
+          <div key={d}>{d}</div>
+        ))}
+      </div>
+      <div className='grid w-full grid-cols-7 gap-2'>
+        {calendarDays.map((d, i) => {
+          const isDisabled = !d || (d && isDateDisabled(d))
+          const isSelected = !!(
+            d &&
+            selectedDate &&
+            d.isSame(selectedDate, 'date')
+          )
+          return (
+            <Button
+              key={i}
+              className={`flex h-[60px] w-[60px] items-center justify-center rounded-xl text-base font-medium transition-all ${isSelected ? 'border-2 border-orange-400 bg-orange-100 text-orange-600 shadow' : d && d.isSame(today, 'date') ? 'border border-blue-300 bg-blue-50 text-blue-600' : 'border border-gray-200 bg-gray-20 text-gray-700'} ${isDisabled ? 'cursor-not-allowed opacity-30' : 'hover:border-orange-400 hover:bg-orange-50'} focus:outline-none focus:ring-2 focus:ring-orange-300 active:ring-2 active:ring-orange-400`}
+              disabled={isDisabled}
+              onClick={() => d && onDateSelect(d)}
+              tabIndex={d && !isDisabled ? 0 : -1}
+              aria-pressed={isSelected}
+              style={{ zIndex: 1 }}
+            >
+              <span className='relative flex h-full w-full items-center justify-center'>
+                {d ? d.date() : ''}
+              </span>
+            </Button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+export default CalendarView

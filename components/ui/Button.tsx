@@ -1,6 +1,13 @@
 import { cn } from '@/lib/classMerge'
 import { cva, VariantProps } from 'class-variance-authority'
 import { ComponentProps } from 'react'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+  TooltipArrow,
+} from '@/components/ui/tooltip'
 
 const buttonStyles = cva([''], {
   variants: {
@@ -41,7 +48,7 @@ const buttonStyles = cva([''], {
         'text-center text-base text-white font-medium bg-ui-cinnabar border border-ui-cinnabar transition ease-in-out hover:bg-white hover:text-ui-cinnabar disabled:opacity-50 disabled:cursor-not-allowed'
       ],
       primary: [
-        'border-gray-300 focus:border-[#2E6CFF] focus:ring-1 focus:ring-[#2E6CFF] bg-[#2E6CFF] text-white border rounded-[40px]'
+        'border-gray-300 focus:border-primary focus:ring-1 focus:ring-primary bg-primary-500 text-white border rounded-[40px]'
       ],
       orange: [
         'bg-primary-500 text-white font-inter text-base font-semibold text-center capitalize border border-primary-500 transition ease-in-out hover:bg-primary-500/90 focus:ring-2 focus:ring-primary-500/50 rounded-[28px] disabled:opacity-50 disabled:cursor-not-allowed'
@@ -94,15 +101,22 @@ const buttonStyles = cva([''], {
   }
 })
 
-type ButtonProps = VariantProps<typeof buttonStyles> & ComponentProps<'button'>
+type ButtonProps = VariantProps<typeof buttonStyles> & ComponentProps<'button'> & {
+  tooltip?: string;
+  tooltipSide?: 'top' | 'right' | 'bottom' | 'left';
+  tooltipAlign?: 'start' | 'center' | 'end';
+}
 
 export default function Button({
   variant,
   size,
   className,
+  tooltip,
+  tooltipSide = 'top',
+  tooltipAlign = 'center',
   ...props
 }: ButtonProps) {
-  return (
+  const button = (
     <button
       {...props}
       className={cn(
@@ -111,5 +125,28 @@ export default function Button({
         props.disabled && 'cursor-not-allowed opacity-50 hover:opacity-50'
       )}
     />
-  )
+  );
+
+  if (tooltip) {
+    return (
+      <TooltipProvider>
+        <Tooltip delayDuration={0}>
+          <TooltipTrigger asChild>
+            {button}
+          </TooltipTrigger>
+          <TooltipContent 
+            side={tooltipSide} 
+            align={tooltipAlign}
+            sideOffset={5}
+            className="z-50 overflow-hidden rounded-md bg-[#1C1C1C] px-3 py-1.5 text-sm text-white shadow-md transition-all duration-200 ease-in-out animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2"
+          >
+            {tooltip}
+            <TooltipArrow className="fill-[#1C1C1C] transition-all duration-200 ease-in-out" />
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  }
+
+  return button;
 }

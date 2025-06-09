@@ -80,7 +80,7 @@ export default function BuilderHeader() {
   //   : null
 
   return (
-    <nav className='h-[8vh] w-full border-b border-gray-200 bg-white'>
+    <nav className='h-[65px] w-full border-b border-gray-200 bg-white'>
       <div className='mx-auto h-full px-6 sm:px-6 lg:px-8'>
         <div className='flex h-full items-center justify-between px-6'>
           <div className='flex h-full items-center'>

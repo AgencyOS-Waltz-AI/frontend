@@ -25,8 +25,8 @@ import {
   Trash,
   Image,
   PencilLine,
-  Apple,
-  Palette
+  Palette,
+  Calendar
 } from 'lucide-react'
 import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
 import { device_type } from '@/context/analytics-context/types'
@@ -172,6 +172,34 @@ export const sidebarLinks: ISidebarLink[] = [
     path: 'brand-kits',
     id: uuid(),
     icon: Palette
+  },
+  {
+    title: 'Calendar',
+    path: 'cal/event-types',
+    id: uuid(),
+    icon: Calendar,
+    subLinks: [
+      {
+        title: 'Event Types',
+        path: 'cal/event-types',
+        id: uuid()
+      },
+      {
+        title: 'Bookings',
+        path: 'cal/bookings',
+        id: uuid()
+      },
+      {
+        title: 'Availability',
+        path: 'cal/availability',
+        id: uuid()
+      },
+      {
+        title: 'Connections',
+        path: 'cal/connections',
+        id: uuid()
+      }
+    ]
   },
   {
     title: 'Settings',

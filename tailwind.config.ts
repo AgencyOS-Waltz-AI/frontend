@@ -182,7 +182,7 @@ const config: Config = {
           plainGrey: '#888888',
           marine: '#3762D0',
           plainBlue: '#2E6CFF',
-          cinnabar: '#EA4335',
+          cinnabar: '#EB0004',
           solitude: '#EAF0FF',
           // orange:'#FE6434'
           orange:'#FF6600'

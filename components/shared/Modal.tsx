@@ -2,6 +2,7 @@ import { cn } from '@/lib/classMerge'
 import Title from '@/components/ui/Title'
 import { X, LucideIcon } from 'lucide-react'
 import React from 'react'
+import Button from '../ui/Button'
 
 interface IModalProps {
   title?: string
@@ -43,11 +44,11 @@ export default function Modal({
   }, [onClose])
 
   return (
-    <div className='z-[999] fixed left-0 top-[-31px] flex h-[105%] w-screen items-center justify-center bg-black bg-opacity-50 p-4 sm:p-6'>
+    <div className='fixed left-0 top-[-31px] z-[999] flex h-[105%] w-screen items-center justify-center bg-black bg-opacity-50 p-4 sm:p-6'>
       <div
         ref={modalRef}
         className={cn(
-          'w-full max-w-[600px] sm:p-6 p-4 rounded-2xl bg-white max-h-[90vh] overflow-y-auto',
+          'max-h-[90vh] w-full max-w-[600px] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6',
           className
         )}
       >
@@ -64,13 +65,13 @@ export default function Modal({
               <Title
                 tag='h3'
                 text={title}
-                className='text-gray-900 mr-3 !text-xl'
+                className='mr-3 !text-xl text-gray-900'
               />
             </div>
           )}
-          <button className='text-gray-500 bg-gray-20 rounded-full p-1' onClick={onClose}>
+          <Button variant='default' className='rounded-full' onClick={onClose}>
             <X />
-          </button>
+          </Button>
         </div>
         {children}
       </div>

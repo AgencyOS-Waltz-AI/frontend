@@ -4,6 +4,7 @@ import { useSettings } from '@/context/settings-context/SettingsContext'
 import ModalRequestForEmailCredits from './modals/ModalRequestForEmailCredits'
 import { topUpEmailCredits } from '@/lib/email-services'
 import { useRouter } from 'next/navigation'
+import { Loading } from '../calcom/ui/loading'
 
 interface UsageCardProps {
   title: string
@@ -172,12 +173,9 @@ const MyUsage: React.FC = () => {
     setShowComingSoonModal(true)
   }
 
+  // Loading state
   if (loading) {
-    return (
-      <div className='my-6 flex justify-center'>
-        <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-t-2 border-[#2E6CFF]'></div>
-      </div>
-    )
+    return <Loading />
   }
 
   return (
