@@ -13,7 +13,6 @@ import ModalMoveToFolder from './modals/ModalMoveToFolder'
 import ModalRenameLanding from './modals/ModalRenameLanding'
 import { LandingPage } from '@prisma/client'
 import ModalCreateLanding from './modals/ModalCreateLanding'
-import useFetchUser from '@/hooks/useFetchUser'
 import { MainLoader } from '@/components/ui/loading_'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import {
@@ -66,6 +65,8 @@ const landingDialogs: {
 interface ILandingList {
   searchQuery: string
   isCreateModalOpen: boolean
+  isAgencyOwner: boolean
+  isAICapReached: boolean
   handleCreateModalClose: () => void
   handleOpenModal: () => void
 }
@@ -74,9 +75,10 @@ export default function LandingList({
   searchQuery,
   handleCreateModalClose,
   handleOpenModal,
-  isCreateModalOpen
+  isCreateModalOpen,
+  isAgencyOwner,
+  isAICapReached
 }: ILandingList) {
-  const { getUser } = useFetchUser()
   const [landings, setlandings] = useState<
     (LandingPage & { subAccountId: string })[]
   >([])
@@ -129,11 +131,7 @@ export default function LandingList({
     setIsFetching(true)
     try {
       if (user !== null) {
-        const response = await getAllLandingPages(
-          true,
-          currentPage,
-          10
-        )
+        const response = await getAllLandingPages(true, currentPage, 10)
         const allLanding = response?.landings
         const totalCount = response?.totalCount
         if (response?.landings) {
@@ -148,7 +146,10 @@ export default function LandingList({
       console.error('Error fetching landings:', error)
       toast({
         title: 'Error',
-        description: error instanceof Error ? error.message : 'An unexpected error occurred',
+        description:
+          error instanceof Error
+            ? error.message
+            : 'An unexpected error occurred',
         variant: 'destructive',
         duration: 3000
       })
@@ -164,7 +165,7 @@ export default function LandingList({
     }
     setIsSearchFetching(true)
     // const user = await getUser()
-    const user=getUserData();
+    const user = getUserData()
     try {
       if (user !== null) {
         const response = await getAllLandingPages(
@@ -207,10 +208,7 @@ export default function LandingList({
     const landingId = landings[0]?.landingId
     try {
       if (user !== null) {
-        const newLanding = await createlandingPage(
-          name,
-          landingId,
-        )
+        const newLanding = await createlandingPage(name, landingId)
 
         if (newLanding) {
           setlandings(landings => [newLanding, ...landings])
@@ -220,10 +218,10 @@ export default function LandingList({
       console.error(err)
       toast({
         title: 'Error',
-        description: err instanceof Error ? err.message : 'An unexpected error occurred.',        
+        description:
+          err instanceof Error ? err.message : 'An unexpected error occurred.',
         variant: 'destructive'
       })
-    
     }
   }
 
@@ -289,16 +287,12 @@ export default function LandingList({
         Duplicate: async () => {
           try {
             const duplicatedLanding = await duplicateLanding(
-              dialogInfo?.landingPageId || '')
-              if(duplicatedLanding && duplicatedLanding)
-              {
-              setlandings(prevLandings => [
-                duplicatedLanding,
-                ...prevLandings,
-              ]);
+              dialogInfo?.landingPageId || ''
+            )
+            if (duplicatedLanding && duplicatedLanding) {
+              setlandings(prevLandings => [duplicatedLanding, ...prevLandings])
             }
 
-        
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
           } catch (error: any) {
             console.error(error)
@@ -310,7 +304,7 @@ export default function LandingList({
           }
           closeDialog()
         },
-        
+
         Rename: async (newName?: string) => {
           if (!newName) return
           try {
@@ -332,7 +326,10 @@ export default function LandingList({
             console.error(error)
             toast({
               title: 'Error',
-              description: error instanceof Error ? error.message : 'Failed to rename landing page.',
+              description:
+                error instanceof Error
+                  ? error.message
+                  : 'Failed to rename landing page.',
               variant: 'destructive'
             })
           } finally {
@@ -373,6 +370,7 @@ export default function LandingList({
             variant={'cta'}
             size={'cta'}
             className='flex items-center gap-2 bg-[#2E6CFF] text-base text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+            disabled={isAgencyOwner && isAICapReached}
           >
             <Plus />
             Add First Web Page

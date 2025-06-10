@@ -1,6 +1,12 @@
 'use client'
 
-import { AgencyUser, Permissions, User } from '@prisma/client'
+import {
+  AgencyUser,
+  Permissions,
+  User,
+  Agency,
+  CreditWallet
+} from '@prisma/client'
 import { Session } from '@supabase/supabase-js'
 import axios, { AxiosInstance } from 'axios'
 
@@ -24,6 +30,12 @@ interface IgetUserObjectResponse {
   userInfo: {
     session: Session
     user: User
+  }
+}
+
+export interface AgencyUserType extends AgencyUser {
+  agency?: Agency & {
+    creditWallet: CreditWallet
   }
 }
 
@@ -52,8 +64,8 @@ export const getUserAccessToken = () => {
 }
 
 export const setUserAccessToken = (
-  newAccessToken: string, 
-  refreshToken: string, 
+  newAccessToken: string,
+  refreshToken: string
 ) => {
   const userObject = getUserObject()
   if (!userObject) return
@@ -63,7 +75,6 @@ export const setUserAccessToken = (
 
   localStorage.setItem('user', JSON.stringify(userObject))
 }
-
 
 export const getUserSession = () => {
   const userObject = getUserObject()
@@ -88,7 +99,7 @@ export const getUserProviderIdentities = () => {
   return userObj?.userInfo.session.user.identities
 }
 
-export const getAgencyUserData = (): AgencyUser | null => {
+export const getAgencyUserData = (): AgencyUserType | null => {
   const userObj = getUserObject()
   if (!userObj) return null
 
@@ -159,7 +170,7 @@ export const attachTokenRefreshInterceptor = (client: AxiosInstance) => {
         prom.resolve(token)
       } else {
         prom.reject(error)
-      }    
+      }
     })
     failedQueue = []
   }
@@ -175,10 +186,12 @@ export const attachTokenRefreshInterceptor = (client: AxiosInstance) => {
         if (isRefreshing) {
           return new Promise((resolve, reject) => {
             failedQueue.push({ resolve, reject })
-          }).then(token => {
-            originalRequest.headers.Authorization = `Bearer ${token}`
-            return client(originalRequest)
-          }).catch(err => Promise.reject(err))
+          })
+            .then(token => {
+              originalRequest.headers.Authorization = `Bearer ${token}`
+              return client(originalRequest)
+            })
+            .catch(err => Promise.reject(err))
         }
 
         isRefreshing = true

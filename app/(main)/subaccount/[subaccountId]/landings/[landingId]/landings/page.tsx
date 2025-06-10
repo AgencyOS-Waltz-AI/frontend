@@ -24,6 +24,7 @@ import {
   Quota
 } from '@/utils/quotas'
 import { formatPercentage } from '@/utils/utils'
+import { isAICapReached, Quotas } from '@/utils/usage'
 
 export default function LandingsOverview() {
   return (
@@ -84,10 +85,19 @@ function LandingsContent() {
   const searchQuery = useDebounce(search, 500)
 
   const { settingsState } = useSettings()
+  const agencyUser = getAgencyUserData()
   const { fetchUserUsage } = useSettingsActions()
-  const { data: usageData } = settingsState.userUsage
 
-  const { creditsSummary, fetchCreditsSummary } = useCredits()
+  const { user } = settingsState
+  const { data: usageData } = settingsState.userUsage
+  const isAgencyOwner =
+    user.data?.roleName === 'AGENCY_OWNER' ||
+    agencyUser?.roleName === 'AGENCY_OWNER'
+  const monthlySpendCap =
+    user.data?.Agency?.creditWallet?.monthlySpendCap ||
+    agencyUser?.agency?.creditWallet?.monthlySpendCap
+
+  const { fetchCreditsSummary } = useCredits()
 
   useEffect(() => {
     fetchCreditsSummary()
@@ -155,6 +165,10 @@ function LandingsContent() {
             'transition duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
           )}
           onClick={handleOpenModal}
+          disabled={
+            isAgencyOwner &&
+            isAICapReached(usageData?.quotas as Quotas, monthlySpendCap)
+          }
         >
           <Plus className='h-4 w-4 sm:h-5 sm:w-5' />
           Create Web Page
@@ -218,7 +232,14 @@ function LandingsContent() {
           </div>
         )} */}
       </div>
-
+      {isAgencyOwner &&
+        isAICapReached(usageData?.quotas as Quotas, monthlySpendCap) && (
+          <NotificationBar
+            message='Your monthly AI usage cap has been reached. AI features are disabled until the next billing cycle.'
+            variant='error'
+          />
+        )}
+      <div className='my-5'></div>
       {warning && (
         <NotificationBar
           message={warning.message}
@@ -241,6 +262,11 @@ function LandingsContent() {
         handleCreateModalClose={handleCloseModal}
         isCreateModalOpen={isModalVisible}
         searchQuery={searchQuery}
+        isAgencyOwner={isAgencyOwner}
+        isAICapReached={isAICapReached(
+          usageData?.quotas as Quotas,
+          monthlySpendCap
+        )}
       />
     </div>
   )

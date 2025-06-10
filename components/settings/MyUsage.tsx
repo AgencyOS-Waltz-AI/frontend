@@ -1,11 +1,17 @@
 'use client'
-import React, { useState } from 'react'
+import React, { LegacyRef, useEffect, useRef, useState } from 'react'
 import { useSettings } from '@/context/settings-context/SettingsContext'
 import ModalRequestForEmailCredits from './modals/ModalRequestForEmailCredits'
 import { topUpEmailCredits } from '@/lib/email-services'
 import { useRouter } from 'next/navigation'
 import { Loading } from '../calcom/ui/loading'
-
+import {
+  getAIUsagePercentage,
+  getProgressBarColor,
+  Quotas
+} from '@/utils/usage'
+import anime from 'animejs'
+import { formatPercentage } from '@/utils/utils'
 interface UsageCardProps {
   title: string
   used?: number
@@ -149,15 +155,68 @@ const UsageCard: React.FC<UsageCardProps> = ({
   </div>
 )
 
+interface ProgressBarProps {
+  progressRef: LegacyRef<HTMLDivElement>
+  quotas: Quotas
+  monthlySpendCap: number
+  title?: string
+  showPercentageText?: boolean
+}
+
+const ProgressBar = ({
+  progressRef,
+  quotas,
+  monthlySpendCap,
+  title,
+  showPercentageText
+}: ProgressBarProps) => {
+  return (
+    <div className='flex-col justify-items-end'>
+      {title && (
+        <h3 className='text-md justify-self-start font-semibold'>{title}</h3>
+      )}
+      <div className='relative mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-200'>
+        <div
+          ref={progressRef}
+          className='h-full rounded-full'
+          style={{ width: '0%' }}
+        />
+      </div>
+      {showPercentageText && (
+        <p className='text-sm'>
+          {formatPercentage(getAIUsagePercentage(quotas, monthlySpendCap))}%
+        </p>
+      )}
+    </div>
+  )
+}
+
 const MyUsage: React.FC = () => {
   const { settingsState } = useSettings()
   const [showComingSoonModal, setShowComingSoonModal] = useState(false)
   const router = useRouter()
 
-  const { userUsage } = settingsState
+  const { userUsage, user } = settingsState
+  const isAgencyOwner = user.data?.roleName === 'AGENCY_OWNER'
 
   const loading = userUsage.isFetching
   const quotas = userUsage.data?.quotas
+  const monthlySpendCap = user.data?.Agency?.creditWallet?.monthlySpendCap
+  const progressRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (isAgencyOwner && quotas && progressRef.current) {
+      const percentage = getAIUsagePercentage(quotas, monthlySpendCap)
+      anime.remove(progressRef.current)
+      anime({
+        targets: progressRef.current,
+        width: `${percentage}%`,
+        backgroundColor: getProgressBarColor(percentage),
+        duration: 1000,
+        easing: 'easeOutQuad',
+        delay: 100
+      })
+    }
+  }, [isAgencyOwner, quotas, monthlySpendCap])
 
   const getTopupDetails = async (plan: string) => {
     try {
@@ -189,6 +248,15 @@ const MyUsage: React.FC = () => {
       <div className='flex flex-col gap-6 bg-white p-6'>
         <div className='space-y-4 rounded-xl border p-6 shadow-sm'>
           <h2 className='text-lg font-semibold'>Usage limits</h2>
+          {isAgencyOwner && (
+            <ProgressBar
+              progressRef={progressRef}
+              quotas={quotas as Quotas}
+              monthlySpendCap={monthlySpendCap!}
+              title='AI Usage Monthly Cap'
+              showPercentageText
+            />
+          )}
           <div className='flex items-start gap-2 rounded-md border bg-ui-solitude p-3 text-sm'>
             <InfoIcon />
             <p>

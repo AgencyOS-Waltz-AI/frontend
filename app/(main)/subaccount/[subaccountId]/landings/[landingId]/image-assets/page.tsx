@@ -31,7 +31,10 @@ import Title from '@/components/ui/Title'
 import { useSettings } from '@/context/settings-context/SettingsContext'
 import { useSettingsActions } from '@/context/settings-context/actions'
 import { SettingsProvider } from '@/context/settings-context/SettingsContext'
-import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
+import {
+  AgencyUserType,
+  getAgencyUserData
+} from '@/app/(main)/agency/(auth)/helper'
 import {
   getUsagePercentage,
   isQuotaLimitReached,
@@ -41,6 +44,7 @@ import {
 } from '@/utils/quotas'
 import NotificationBar from '@/components/shared/NotificationBar'
 import { formatPercentage } from '@/utils/utils'
+import { isAICapReached, Quotas } from '@/utils/usage'
 
 interface UploadResponse {
   message: string
@@ -178,17 +182,10 @@ const Images = () => {
   const [deleteType, setDeleteType] = useState<'file' | 'folder'>('file')
   const [isChatbotVisible, setIsChatbotVisible] = useState(false) // Changed from isChatbotOpen
   const { settingsState } = useSettings()
+  const agencyUser: AgencyUserType | null = getAgencyUserData()
   const { fetchUserUsage } = useSettingsActions()
+  const { user } = settingsState
   const { data: usageData } = settingsState.userUsage
-
-  // console.log(
-  //   'iamege data is as ',
-  //   usageData,
-  //   imageEditingQuota,
-  //   imageGenerationQuota,
-  //   isImageEditingLimitReached,
-  //   isImageGenerationLimitReached
-  // )
 
   const [search, setSearch] = useState('')
   const router = useRouter()
@@ -278,6 +275,17 @@ const Images = () => {
   const isImageEditingLimitReached =
     imageEditingQuota && imageEditingQuota.remaining <= 0
 
+  const isAgencyOwner =
+    user.data?.roleName === 'AGENCY_OWNER' ||
+    agencyUser?.roleName === 'AGENCY_OWNER'
+  const monthlySpendCap =
+    user.data?.Agency?.creditWallet?.monthlySpendCap ||
+    agencyUser?.agency?.creditWallet?.monthlySpendCap
+  const isUserDataLoaded = !!user.data?.userId || !!agencyUser?.userId
+  const isAICapReachedFlag = isAICapReached(
+    usageData?.quotas as Quotas,
+    monthlySpendCap
+  )
   const warning = getWarningMessage(imageGenerationQuota, imageEditingQuota)
 
   useEffect(() => {
@@ -387,25 +395,28 @@ const Images = () => {
     <div className='container mx-auto flex flex-col gap-[24px] px-6 py-8'>
       {/* Only render Chatbot when data is loaded */}
 
-      {isDataLoaded && selectedFolderName && !isImageGenerationLimitReached && (
-        <Chatbot
-          config={{
-            title: 'Walter',
-            initialOpen: isChatbotVisible,
-            showNewMessage: true,
-            showHistory: true
-          }}
-          setIsOpenState={setIsChatbotVisible} // Add this prop
-          flowHandler={imageGenerationChatFlow}
-          initialData={{
-            selectedFolderName: selectedFolderName,
-            agencyUserId: currentUser?.Agency?.AgencyUser[0]?.id,
-            handleSaveImage: handleSaveImage,
-            showToast: toast
-          }}
-          selectedFolderName={selectedFolderName}
-        />
-      )}
+      {isDataLoaded &&
+        selectedFolderName &&
+        !isImageGenerationLimitReached &&
+        !isAICapReachedFlag && (
+          <Chatbot
+            config={{
+              title: 'Walter',
+              initialOpen: isChatbotVisible,
+              showNewMessage: true,
+              showHistory: true
+            }}
+            setIsOpenState={setIsChatbotVisible} // Add this prop
+            flowHandler={imageGenerationChatFlow}
+            initialData={{
+              selectedFolderName: selectedFolderName,
+              agencyUserId: currentUser?.Agency?.AgencyUser[0]?.id,
+              handleSaveImage: handleSaveImage,
+              showToast: toast
+            }}
+            selectedFolderName={selectedFolderName}
+          />
+        )}
       {/* <AssetsHeader title='Images' /> */}
       <div className='flex justify-between border-b border-gray-200 pb-5'>
         <div>
@@ -433,10 +444,12 @@ const Images = () => {
             <button
               onClick={() => setIsChatbotVisible(true)}
               disabled={
-                isImageGenerationLimitReached || isImageEditingLimitReached
+                isImageGenerationLimitReached ||
+                isImageEditingLimitReached ||
+                isAICapReachedFlag
               }
               className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-white transition ${
-                isImageGenerationLimitReached
+                isImageGenerationLimitReached || isAICapReachedFlag
                   ? 'cursor-not-allowed bg-gray-400 opacity-70'
                   : 'bg-gradient-to-r from-blue-500 to-pink-500 hover:opacity-80'
               }`}
@@ -579,6 +592,13 @@ const Images = () => {
           )}
         </div> */}
       </div>
+
+      {isUserDataLoaded && isAgencyOwner && isAICapReachedFlag && (
+        <NotificationBar
+          message='Your monthly AI usage cap has been reached. AI features are disabled until the next billing cycle.'
+          variant='error'
+        />
+      )}
 
       {warning && (
         <NotificationBar
@@ -958,11 +978,14 @@ const Images = () => {
                   await fetchFolderAssets(folderName)
                 }
               }
-            } catch (error) {
-              // console.log('Error while uploading images', error)
+            } catch (error: unknown) {
+              const errorMessage =
+                error instanceof Error
+                  ? error.message
+                  : 'Failed to upload image'
               toast({
                 title: 'Error',
-                description: 'Failed to upload image',
+                description: errorMessage,
                 variant: 'destructive',
                 duration: 3000
               })
