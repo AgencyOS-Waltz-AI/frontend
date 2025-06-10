@@ -204,7 +204,7 @@ export default function CreditDetailsBars() {
   
 
   return (
-    <div className='w-full rounded-[8px] border border-[#D3D6DA] bg-white p-6 shadow-sm'>
+    <div className='w-full rounded-[8px] border border-gray-100 bg-white p-6 shadow-sm'>
       {/* Header */}
       <div className='flex flex-col lg:flex-row'>
         <div className='mb-4 flex flex-col md:flex-row md:items-start xl:items-center'>
@@ -216,19 +216,19 @@ export default function CreditDetailsBars() {
               alt='coins'
             />
           </div>
-          <div className='flex flex-row items-start lg:flex-col xl:flex-row'>
+          <div className='flex flex-row items-start lg:flex-col xl:flex-row flex-wrap gap-4'>
             <div>
-              <h2 className='font-bold md:text-[18px] xl:text-[24px]'>
+              <h2 className='font-bold text-gray-900 md:text-[18px] xl:text-[24px]'>
                 Available Credits: {userCreditsSummary?.available}
               </h2>
-              <p className='text-[14px] font-normal text-[#1D2126]'>
+              <p className='text-[14px] text-gray-900 font-normal text-[#1D2126]'>
                 Credits Used: {userCreditsSummary?.used}
               </p>
             </div>
             {daysUntilBilling && (
-                <div className='ml-5 mt-0 rounded-[6px] border-[1px] border-[#66ABFF] px-4 lg:ml-0 lg:mt-5 xl:ml-6 xl:mt-0'>
-                  <h4 className='py-1 text-[14px] font-normal xl:text-[16px]'>
-                    <p>Renew in {daysUntilBilling} Days</p>
+                <div className='rounded-[6px] border-[1px] border-[#66ABFF] px-4'>
+                  <h4 className='py-1 text-[14px] font-normal xl:text-[16px] text-blue-500'>
+                    <p>Renew in {daysUntilBilling} Days</p> 
                   </h4>
                 </div>
             )}

@@ -117,14 +117,14 @@ const GetMoreCredits: React.FC = () => {
           <MoveLeft width={16} />
           <span className='text-[13px] leading-5'>Back</span>
         </Button>
-        <h3 className='text-[24px] leading-8 font-[700] m-5'>Get more credits easily!</h3>
-        <p className='leading-6 text-[16px] m-5 text-[#5C6167]'>Use them to create, design and edit with Walter.</p>
+        <h3 className='text-[24px] leading-8 font-[700] m-5 text-gray-900'>Get more credits easily!</h3>
+        <p className='leading-6 text-[16px] m-5 text-gray-500'>Use them to create, design and edit with Walter.</p>
         <div className='w-full space-y-6 p-5'>
           <Card className='space-y-4 rounded-xl p-4'>
-            <h2 className='text-lg font-semibold'>Custom credit amount</h2>
+            <h2 className='text-base text-gray-900 font-semibold'>Custom credit amount</h2>
             <div className='flex flex-col sm:flex-row sm:flex-wrap items-end gap-3'>
               <div className='flex-1 w-full sm:w-auto'>
-                <label htmlFor='credits'>Credits</label>
+                <label htmlFor='credits' className='text-sm text-gray-900 font-medium'>Credits</label>
                 <Input
                   id='credits'
                   name='credits'
@@ -136,7 +136,7 @@ const GetMoreCredits: React.FC = () => {
                 />
               </div>
               <div className='flex-1 w-full sm:w-auto relative'>
-                <label htmlFor='cost'>Cost</label>
+                <label htmlFor='cost' className='text-sm text-gray-900 font-medium'>Cost</label>
                 <Input
                   id='cost'
                   name='cost'
@@ -162,7 +162,7 @@ const GetMoreCredits: React.FC = () => {
               <Card
                 key={option.package}
                 onClick={() => handleSelectPackage(index)}
-                className={`flex flex-col sm:flex-row cursor-pointer items-start sm:items-center justify-between rounded-xl p-4 transition-all ${
+                className={`flex flex-col sm:flex-row cursor-pointer gap-3 items-start sm:items-center justify-between rounded-xl p-4 transition-all ${
                   selectedIndex === index
                     ? 'border-orange-500 bg-white'
                     : 'border-transparent bg-[#F4F5F6]'
@@ -170,7 +170,7 @@ const GetMoreCredits: React.FC = () => {
               >
                 <div className='flex items-center gap-3'>
                   <div className='h-3 w-3 rounded-full bg-orange-500' />
-                  <span className='text-sm font-medium'>
+                  <span className='text-sm font-medium text-gray-900'>
                     {option.credits} Credits
                   </span>
                 </div>
@@ -193,7 +193,7 @@ const GetMoreCredits: React.FC = () => {
           </div>
         </div>
       </div>
-      <div className='w-full md:w-2/5 bg-gradient-to-br from-[#F6F4F8] via-[#FCEEE0F7] to-[#FFECB9] flex justify-center items-center p-5'>
+      <div className='w-full hidden md:w-2/5 bg-gradient-to-br from-[#F6F4F8] via-[#FCEEE0F7] to-[#FFECB9] md:flex justify-center items-center p-5'>
         <Image
           src="/images/Bill.png"
           alt='Receipt image'

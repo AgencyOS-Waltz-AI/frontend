@@ -34,7 +34,7 @@ const Invoices: React.FC = () => {
   }
 
   const renderEmptyTable = () => (
-    <div className='flex border-b border-b-gray-200 last:border-none'>
+    <div className='flex border-b border-b-gray-40 last:border-none'>
       <div className='flex w-[calc(100%-100px)]'>
         <div className='w-1/4 px-4 py-3 text-base'>-</div>
         <div className='w-1/4 px-4 py-3 text-base'>-</div>
@@ -48,71 +48,99 @@ const Invoices: React.FC = () => {
   )
 
   return (
-    <div className="border rounded-lg overflow-hidden">
-      <div className="p-4 bg-white flex items-center justify-between cursor-pointer" onClick={() => setIsCollapsed(v => !v)}>
-        <h3 className="text-lg font-medium">Invoices</h3>
-        {isCollapsed ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
+    <div className='overflow-hidden rounded-lg border border-gray-40'>
+      <div
+        className='flex cursor-pointer items-center justify-between bg-white p-4'
+        onClick={() => setIsCollapsed(v => !v)}
+      >
+        <h3 className='text-base font-medium text-gray-900'>Invoices</h3>
+        {isCollapsed ? (
+          <ChevronDown className='h-5 w-5' />
+        ) : (
+          <ChevronUp className='h-5 w-5' />
+        )}
       </div>
       {!isCollapsed && (
-        <div className='p-4 border-t'>
-          <div className='relative rounded-lg border border-gray-200'>
+        <div className='border-t border-gray-40 p-4'>
+          <div className='relative overflow-x-auto rounded-lg border border-gray-40'>
             {userInvoices.isFetchingNewPage && (
-              <div className='absolute bottom-0 left-0 right-0 top-0 z-10 flex items-center justify-center rounded-lg bg-gray-400 bg-opacity-50'>
+              <div className='absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-gray-400 bg-opacity-50'>
                 <Loader />
               </div>
             )}
-            <div className='flex border-b border-b-gray-200 bg-neutral-100'>
+
+            {/* Header */}
+            <div className='hidden rounded-t-lg border-b border-b-gray-40 bg-gray-10 sm:flex'>
               <div className='flex w-[calc(100%-100px)]'>
-                <div className='w-1/4 px-4 py-3 text-sm font-medium text-neutral-700'>
+                <div className='w-1/4 whitespace-nowrap px-4 py-3 text-xs font-medium uppercase text-gray-300'>
                   Invoice Number
                 </div>
-                <div className='w-1/4 px-4 py-3 text-sm font-medium text-neutral-700'>
+                <div className='w-1/4 whitespace-nowrap px-4 py-3 text-xs font-medium uppercase text-gray-300'>
                   Date
                 </div>
-                <div className='w-1/4 px-4 py-3 text-sm font-medium text-neutral-700'>
+                <div className='w-1/4 whitespace-nowrap px-4 py-3 text-xs font-medium uppercase text-gray-300'>
                   Product Name
                 </div>
-                <div className='w-1/4 px-4 py-3 text-sm font-medium text-neutral-700'>
+                <div className='w-1/4 whitespace-nowrap px-4 py-3 text-xs font-medium uppercase text-gray-300'>
                   Amount
                 </div>
               </div>
-              <div className='w-[100px] px-4 py-3 text-sm font-medium text-neutral-700'>
+              <div className='w-[100px] whitespace-nowrap px-4 py-3 text-xs font-medium uppercase text-gray-300'>
                 PDF
               </div>
             </div>
+
+            {/* Rows */}
             {userInvoices.data.length > 0
               ? userInvoices.data.map(invoice => (
                   <div
                     key={invoice.invoiceNumber}
-                    className='flex border-b border-b-gray-200 last:border-none'
+                    className='flex flex-col border-b border-b-gray-200 last:border-none sm:flex-row'
                   >
-                    <div className='flex w-[calc(100%-100px)]'>
-                      <div className='w-1/4 px-4 py-3 text-base'>
+                    <div className='flex w-full flex-col sm:w-[calc(100%-100px)] sm:flex-row'>
+                      {/* Mobile Label + Value */}
+                      <div className='w-full px-4 py-3 text-sm text-neutral-900 sm:w-1/4'>
+                        <span className='block text-xs font-medium uppercase text-gray-400 sm:hidden'>
+                          Invoice Number
+                        </span>
                         {invoice.invoiceNumber}
                       </div>
-                      <div className='w-1/4 px-4 py-3 text-base'>
+                      <div className='w-full px-4 py-3 text-sm text-neutral-900 sm:w-1/4'>
+                        <span className='block text-xs font-medium uppercase text-gray-400 sm:hidden'>
+                          Date
+                        </span>
                         {invoice.date}
                       </div>
-                      <div className='w-1/4 px-4 py-3 text-base'>
+                      <div className='w-full px-4 py-3 text-sm text-neutral-900 sm:w-1/4'>
+                        <span className='block text-xs font-medium uppercase text-gray-400 sm:hidden'>
+                          Product Name
+                        </span>
                         {invoice.productName}
                       </div>
-                      <div className='w-1/4 px-4 py-3 text-base'>
+                      <div className='w-full px-4 py-3 text-sm text-neutral-900 sm:w-1/4'>
+                        <span className='block text-xs font-medium uppercase text-gray-400 sm:hidden'>
+                          Amount
+                        </span>
                         ${invoice.amount}
                       </div>
                     </div>
-                    <div className='w-[100px] px-4 py-3'>
+                    <div className='flex w-full items-center px-4 py-3 sm:w-[100px]'>
+                      <span className='mr-2 block text-xs font-medium uppercase text-gray-400 sm:hidden'>
+                        PDF
+                      </span>
                       <a
                         href={invoice.pdfUrl}
                         target='_blank'
                         rel='noopener noreferrer'
                       >
-                        <FileText className='h-6 w-6 text-neutral-600' />
+                        <FileText className='h-5 w-5 text-neutral-900' />
                       </a>
                     </div>
                   </div>
                 ))
               : renderEmptyTable()}
           </div>
+
           {userInvoices.data.length > 0 && (
             <div className='my-2 flex items-center justify-between px-4 text-xs'>
               <span className='flex items-center space-x-2 text-sm text-gray-600'>
@@ -145,31 +173,41 @@ const Invoices: React.FC = () => {
                       ? 'cursor-not-allowed opacity-50'
                       : 'hover:bg-transparent'
                   }`}
-                  onClick={() => handlePageChange(Math.max(userInvoices.pagination.currentPage - 1, 1))}
+                  onClick={() =>
+                    handlePageChange(
+                      Math.max(userInvoices.pagination.currentPage - 1, 1)
+                    )
+                  }
                   disabled={userInvoices.pagination.currentPage === 1}
                 >
                   <ChevronLeft className='h-4 w-4' />
                 </Button>
 
                 {/* Page numbers */}
-                {Array.from({ length: userInvoices.pagination.totalPages }, (_, index) => index + 1)
+                {Array.from(
+                  { length: userInvoices.pagination.totalPages },
+                  (_, index) => index + 1
+                )
                   .filter(
                     page =>
                       page === 1 ||
                       page === userInvoices.pagination.totalPages ||
-                      (page >= userInvoices.pagination.currentPage - 1 && page <= userInvoices.pagination.currentPage + 1)
+                      (page >= userInvoices.pagination.currentPage - 1 &&
+                        page <= userInvoices.pagination.currentPage + 1)
                   )
                   .map((page, index, array) => (
                     <React.Fragment key={page}>
                       {/* Show "..." before the last page if there's a gap */}
-                      {index > 0 && page - array[index - 1] > 1 && <span>...</span>}
+                      {index > 0 && page - array[index - 1] > 1 && (
+                        <span>...</span>
+                      )}
 
                       <Button
                         key={page}
-                        className={`border px-2 py-1 ${
+                        className={`h-[30px] w-[30px] rounded-full px-2 py-1 ${
                           page === userInvoices.pagination.currentPage
-                            ? 'bg-blue-100 text-gray-600'
-                            : 'border border-gray-200 bg-white text-gray-600'
+                            ? 'Hover:bg-orange-500 bg-orange-500 text-gray-0'
+                            : 'bg-white text-gray-600'
                         }`}
                         onClick={() => handlePageChange(page)}
                       >
@@ -181,12 +219,23 @@ const Invoices: React.FC = () => {
                 {/* Next Button */}
                 <Button
                   className={`border-0 bg-transparent px-2 py-1 ${
-                    userInvoices.pagination.currentPage === userInvoices.pagination.totalPages
+                    userInvoices.pagination.currentPage ===
+                    userInvoices.pagination.totalPages
                       ? 'cursor-not-allowed opacity-50'
                       : 'hover:bg-transparent'
                   }`}
-                  onClick={() => handlePageChange(Math.min(userInvoices.pagination.currentPage + 1, userInvoices.pagination.totalPages))}
-                  disabled={userInvoices.pagination.currentPage === userInvoices.pagination.totalPages}
+                  onClick={() =>
+                    handlePageChange(
+                      Math.min(
+                        userInvoices.pagination.currentPage + 1,
+                        userInvoices.pagination.totalPages
+                      )
+                    )
+                  }
+                  disabled={
+                    userInvoices.pagination.currentPage ===
+                    userInvoices.pagination.totalPages
+                  }
                 >
                   <ChevronRight className='h-4 w-4' />
                 </Button>

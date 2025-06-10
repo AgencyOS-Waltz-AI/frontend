@@ -42,7 +42,7 @@ const CreditDetailsPopup = () => {
   return (
     <div>
         <DialogHeader>
-          <DialogTitle className='flex items-center justify-between text-[18px] font-semibold text-heading-black lg:text-[20px]'>
+          <DialogTitle className='flex items-center text-gray-900 justify-between text-[18px] font-semibold text-heading-black lg:text-[20px] mb-1'>
             What Can Credits Buy?
             <DialogClose asChild>
             <button

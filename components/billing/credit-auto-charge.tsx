@@ -163,7 +163,7 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
     return (
       <div className="border rounded-lg overflow-hidden">
         <div className="p-4 bg-white flex items-center justify-between">
-          <h3 className="text-lg font-medium">Credits Auto Recharge</h3>
+          <h3 className="text-base font-medium text-gray-900">Credits Auto Recharge</h3>
         </div>
         <div className="p-8 flex items-center justify-center">
           <Loader size="medium" />
@@ -173,17 +173,17 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
   }
 
   return (
-    <div className="border rounded-lg overflow-hidden">
+    <div className="border border-gray-40 rounded-lg overflow-hidden">
       <div className="p-4 bg-white flex items-center justify-between cursor-pointer" onClick={toggleCollapse}>
-        <h3 className="text-lg font-medium">Credits Auto Recharge</h3>
+        <h3 className="text-base font-medium text-gray-900">Credits Auto Recharge</h3>
         {isCollapsed ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
       </div>
 
       {!isCollapsed && (
-        <div className="p-4 border-t space-y-6">
+        <div className="p-4 border-t border-gray-40 space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="font-medium">Enable Auto Recharge</h4>
+              <h4 className="font-medium text-base text-gray-900">Enable Auto Recharge</h4>
               <p className="text-sm text-gray-500">
                 Automatically top up credits when your balance drops below a threshold
               </p>
@@ -198,7 +198,7 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
               <div className="flex items-center gap-1">
-                <Label text="Recharge threshold" className="text-black mb-0" />
+                <Label text="Recharge threshold" className="text-sm text-gray-900 font-medium mb-0" />
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger>
@@ -230,7 +230,7 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
 
             <div className="space-y-2">
               <div className="flex items-center gap-1">
-                <Label text="Recharged amount" className="text-black mb-0" />
+                <Label text="Recharged amount" className="text-sm text-gray-900 font-medium mb-0" />
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger>
@@ -262,7 +262,7 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
 
             <div className="space-y-2">
               <div className="flex items-center gap-1">
-                <Label text="Monthly spend cap" className="text-black mb-0" />
+                <Label text="Monthly spend cap" className="text-sm text-gray-900 font-medium mb-0" />
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger>
@@ -293,10 +293,10 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
             </div>
           </div>
 
-          <div className="bg-gray-50 p-4 rounded-md">
+          <div className="bg-gray-20 p-4 rounded-lg">
             <div>
               <div className="flex items-center justify-between">
-                <h4 className="font-medium">Allow charges above Recharge amount to complete actions</h4>
+                <h4 className="font-medium text-base text-gray-900">Allow charges above Recharge amount to complete actions</h4>
                 <Switch
                   checked={settings.allowExceedRechargeAmount}
                   onCheckedChange={(checked) => setSettings({ ...settings, allowExceedRechargeAmount: checked })}
@@ -321,7 +321,7 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
               className="mt-1.5 h-5 w-5 border rounded text-orange-500 focus:ring-orange-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
             />
             <div>
-              <label htmlFor="required-confirmation" className="font-medium cursor-pointer select-none">Required Confirmation</label>
+              <label htmlFor="required-confirmation" className="font-medium cursor-pointer select-none text-base text-gray-900">Required Confirmation</label>
               <p className="text-sm text-gray-500 mt-1">
                 By enabling these options, you authorize Waltz AI to charge your saved payment method based on your
                 selected preferences. You can change or disable this any time.

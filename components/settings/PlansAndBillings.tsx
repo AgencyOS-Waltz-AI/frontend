@@ -203,19 +203,21 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
     <div className='flex flex-col gap-6'>
       {isReminderVisible && renderRenewSubscriptionReminder()}
       <FormWrapper title='Subscription Summary'>
-        <div className='flex items-start justify-between gap-6'>
-          <div className='w-full max-w-[530px]'>
-            <h5 className='font-figtree mb-2 font-semibold'>My Plan</h5>
+        <div className='flex flex-wrap items-start justify-between gap-6 md:gap-0'>
+          <div className='basis-full md:basis-1/2 md:pe-6'>
+            <h5 className='mb-2 text-base font-semibold text-gray-900'>
+              My Plan
+            </h5>
             <div className='[&>div:last-child]:border-b-0 [&>div]:border-b [&>div]:border-gray-200'>
               <div className='flex items-center gap-1 py-2 text-sm font-medium'>
-                <p className='text-neutral-500'>Plan:</p>
-                <p className='text-neutral-900'>
+                <p className='text-sm text-gray-300'>Plan:</p>
+                <p className='text-sm text-gray-900'>
                   {price == 9.99 ? 'Business Trial' : plan || '-'}
                 </p>
               </div>
               <div className='flex items-center justify-between'>
-                <div className='flex items-center gap-1 py-2 text-sm font-medium'>
-                  <p className='text-neutral-500'>Card Details:</p>
+                <div className='flex flex-wrap items-center gap-1 py-2 text-sm font-medium'>
+                  <p className='text-sm text-gray-300'>Card Details:</p>
                   <div className='flex items-center gap-1'>
                     {(paymentMethod?.brand === 'visa' ||
                       paymentMethod?.brand === 'mastercard') && (
@@ -226,7 +228,7 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
                         height={20}
                       />
                     )}
-                    <p className='text-neutral-900'>
+                    <p className='text-sm text-gray-900'>
                       {paymentMethod?.last4 &&
                       paymentMethod?.expMonth &&
                       paymentMethod?.expYear
@@ -238,7 +240,7 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
                 {plan && (
                   <button
                     onClick={() => setIsEditingPaymentDetails(true)}
-                    className='flex items-center gap-1 text-ui-plainBlue'
+                    className='flex items-center gap-1 text-ui-orange'
                   >
                     <Pen size={16} />
                     <p className='font-mediumlue'>Edit</p>
@@ -246,33 +248,39 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
                 )}
               </div>
               <div className='flex items-center gap-1 py-2 text-sm font-medium'>
-                <p className='text-neutral-500'>Next Charge:</p>
-                <p className='text-neutral-900'>{nextCharge || '-'}</p>
+                <p className='text-sm text-gray-300'>Next Charge:</p>
+                <p className='text-sm text-gray-900'>{nextCharge || '-'}</p>
               </div>
               <div className='flex items-center gap-1 py-2 text-sm font-medium'>
-                <p className='text-neutral-500'>Price:</p>
-                <p className='text-neutral-900'>{price ? `$${price}` : '-'}</p>
+                <p className='text-sm text-gray-300'>Price:</p>
+                <p className='text-sm text-gray-900'>
+                  {price ? `$${price}` : '-'}
+                </p>
               </div>
             </div>
           </div>
-          <div className='w-full max-w-[530px]'>
-            <h5 className='font-figtree mb-2 font-semibold'>My Usage</h5>
+          <div className='basis-full md:basis-1/2'>
+            <h5 className='mb-2 text-base font-semibold text-gray-900'>
+              My Usage
+            </h5>
             <div className='[&>div:last-child]:border-b-0 [&>div]:border-b [&>div]:border-gray-200'>
               <div className='flex items-center justify-between py-2 text-sm font-medium'>
-                <p className='text-neutral-500'>Landing pages published:</p>
-                <p className='text-neutral-900'>0/10</p>
+                <p className='text-sm text-gray-300'>
+                  Landing pages published:
+                </p>
+                <p className='text-sm text-gray-900'>0/10</p>
               </div>
               <div className='flex items-center justify-between py-2 text-sm font-medium'>
-                <p className='text-neutral-500'>Team members:</p>
-                <p className='text-neutral-900'>0/10</p>
+                <p className='text-sm text-gray-300'>Team members:</p>
+                <p className='text-sm text-gray-900'>0/10</p>
               </div>
               <div className='flex items-center justify-between py-2 text-sm font-medium'>
-                <p className='text-neutral-500'>Workspaces:</p>
-                <p className='text-neutral-900'>1/1</p>
+                <p className='text-sm text-gray-300'>Workspaces:</p>
+                <p className='text-sm text-gray-900'>1/1</p>
               </div>
               <div className='flex items-center justify-between py-2 text-sm font-medium'>
-                <p className='text-neutral-500'>Subdomains:</p>
-                <p className='text-neutral-900'>0/2</p>
+                <p className='text-sm text-gray-300'>Subdomains:</p>
+                <p className='text-sm text-gray-900'>0/2</p>
               </div>
               {/* <div className='flex items-center justify-between py-2 text-sm font-medium'>
                 <p className='text-neutral-500'>Visitors per month:</p>
@@ -289,7 +297,7 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
             </div>
           </div>
         </div>
-        <div className='mt-8 flex items-center justify-end gap-4'>
+        <div className='mt-8 flex flex-wrap items-center justify-end gap-4'>
           {renderSubscriptionButton()}
           <Button
             variant={'plainBlue'}
@@ -307,16 +315,25 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
       <CreditsAutoCharge />
       {/* TODO: Integrate with backend */}
 
-      <div className="border rounded-lg overflow-hidden">
-        <div className="p-4 bg-white flex items-center justify-between cursor-pointer" onClick={() => setIsBillingInfoCollapsed(v => !v)}>
-          <h3 className="text-lg font-medium">Billing Information</h3>
-          {isBillingInfoCollapsed ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
+      <div className='overflow-hidden rounded-lg border border-gray-40'>
+        <div
+          className='flex cursor-pointer items-center justify-between bg-white p-4'
+          onClick={() => setIsBillingInfoCollapsed(v => !v)}
+        >
+          <h3 className='text-base font-medium text-gray-900'>
+            Billing Info (Optional)
+          </h3>
+          {isBillingInfoCollapsed ? (
+            <ChevronDown className='h-5 w-5' />
+          ) : (
+            <ChevronUp className='h-5 w-5' />
+          )}
         </div>
         {!isBillingInfoCollapsed && (
-          <div className="p-4 border-t">
+          <div className='border-t border-gray-40 p-4'>
             <form onSubmit={handleEditInfo}>
-              <div className='flex items-start justify-between gap-6'>
-                <div className='flex w-full max-w-[530px] flex-col gap-4'>
+              <div className=''>
+                <div className='flex flex-wrap items-start justify-between gap-4 md:gap-0 md:mb-4'>
                   <FormInput
                     type={'text'}
                     placeholder='John'
@@ -325,48 +342,10 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
                     id='settings-firstName-input'
                     variant='plain'
                     labelClassName='font-normal text-grey-900 mb-1'
+                    wrapperClassName='basis-full md:basis-1/2 pe-0 md:pe-2'
                     error={errors.firstName?.message}
                     disabled={!isEditingInfo || isUpdatingBillingInfo}
                   />
-                  <div className='flex items-start justify-between gap-6'>
-                    <FormInput
-                      type={'text'}
-                      placeholder='T5T 2P7'
-                      label='ZIP'
-                      {...register('zip')}
-                      id='settings-zip-input'
-                      variant='plain'
-                      labelClassName='font-normal text-grey-900 mb-1'
-                      wrapperClassName='w-full'
-                      error={errors.zip?.message}
-                      disabled={!isEditingInfo || isUpdatingBillingInfo}
-                    />
-                    <FormInput
-                      type={'text'}
-                      placeholder='Canada'
-                      label='Country'
-                      {...register('country')}
-                      id='settings-country-input'
-                      variant='plain'
-                      labelClassName='font-normal text-grey-900 mb-1'
-                      wrapperClassName='w-full'
-                      error={errors.country?.message}
-                      disabled={!isEditingInfo || isUpdatingBillingInfo}
-                    />
-                  </div>
-                  <FormInput
-                    type={'text'}
-                    placeholder='1636 Altadore Ave SW'
-                    label='Street Address'
-                    {...register('streetAddress')}
-                    id='settings-streetAddress-input'
-                    variant='plain'
-                    labelClassName='font-normal text-grey-900 mb-1'
-                    error={errors.streetAddress?.message}
-                    disabled={!isEditingInfo || isUpdatingBillingInfo}
-                  />
-                </div>
-                <div className='flex w-full max-w-[530px] flex-col gap-4'>
                   <FormInput
                     type={'text'}
                     placeholder='Doe'
@@ -375,35 +354,74 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
                     id='settings-lastName-input'
                     variant='plain'
                     labelClassName='font-normal text-grey-900 mb-1'
+                    wrapperClassName='basis-full md:basis-1/2 ps-0 md:ps-2'
                     error={errors.lastName?.message}
                     disabled={!isEditingInfo || isUpdatingBillingInfo}
                   />
-                  <div className='flex items-start justify-between gap-6'>
-                    <FormInput
-                      type={'text'}
-                      placeholder='Alberta'
-                      label='State'
-                      {...register('state')}
-                      id='settings-state-input'
-                      variant='plain'
-                      labelClassName='font-normal text-grey-900 mb-1'
-                      wrapperClassName='w-full'
-                      error={errors.state?.message}
-                      disabled={!isEditingInfo || isUpdatingBillingInfo}
-                    />
-                    <FormInput
-                      type={'text'}
-                      placeholder='Edmonton'
-                      label='City'
-                      {...register('city')}
-                      id='settings-city-input'
-                      variant='plain'
-                      labelClassName='font-normal text-grey-900 mb-1'
-                      wrapperClassName='w-full'
-                      error={errors.city?.message}
-                      disabled={!isEditingInfo || isUpdatingBillingInfo}
-                    />
-                  </div>
+                </div>
+                <div className='flex flex-wrap items-start justify-between gap-4 md:gap-0 md:mb-4'>
+                  <FormInput
+                    type={'text'}
+                    placeholder='T5T 2P7'
+                    label='ZIP'
+                    {...register('zip')}
+                    id='settings-zip-input'
+                    variant='plain'
+                    labelClassName='font-normal text-grey-900 mb-1'
+                    wrapperClassName='basis-full md:basis-1/4 pe-0 md:pe-2'
+                    error={errors.zip?.message}
+                    disabled={!isEditingInfo || isUpdatingBillingInfo}
+                  />
+                  <FormInput
+                    type={'text'}
+                    placeholder='Canada'
+                    label='Country'
+                    {...register('country')}
+                    id='settings-country-input'
+                    variant='plain'
+                    labelClassName='font-normal text-grey-900 mb-1'
+                    wrapperClassName='basis-full md:basis-1/4 pe-0 ps-0 md:ps-2 md:pe-2'
+                    error={errors.country?.message}
+                    disabled={!isEditingInfo || isUpdatingBillingInfo}
+                  />
+                  <FormInput
+                    type={'text'}
+                    placeholder='Alberta'
+                    label='State'
+                    {...register('state')}
+                    id='settings-state-input'
+                    variant='plain'
+                    labelClassName='font-normal text-grey-900 mb-1'
+                    wrapperClassName='basis-full md:basis-1/4 pe-0 ps-0 md:ps-2 md:pe-2'
+                    error={errors.state?.message}
+                    disabled={!isEditingInfo || isUpdatingBillingInfo}
+                  />
+                  <FormInput
+                    type={'text'}
+                    placeholder='Edmonton'
+                    label='City'
+                    {...register('city')}
+                    id='settings-city-input'
+                    variant='plain'
+                    labelClassName='font-normal text-grey-900 mb-1'
+                    wrapperClassName='basis-full md:basis-1/4 ps-0 md:ps-2'
+                    error={errors.city?.message}
+                    disabled={!isEditingInfo || isUpdatingBillingInfo}
+                  />
+                </div>
+                <div className='flex flex-wrap items-start justify-between gap-4 md:gap-0 md:mb-4'>
+                  <FormInput
+                    type={'text'}
+                    placeholder='1636 Altadore Ave SW'
+                    label='Street Address'
+                    {...register('streetAddress')}
+                    id='settings-streetAddress-input'
+                    variant='plain'
+                    labelClassName='font-normal text-grey-900 mb-1'
+                    wrapperClassName='basis-full md:basis-1/2 pe-0 md:pe-2'
+                    error={errors.streetAddress?.message}
+                    disabled={!isEditingInfo || isUpdatingBillingInfo}
+                  />
                   <FormInput
                     type={'text'}
                     placeholder='Apt 123'
@@ -412,6 +430,7 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
                     id='settings-streetAddress2-input'
                     variant='plain'
                     labelClassName='font-normal text-grey-900 mb-1'
+                    wrapperClassName='basis-full md:basis-1/2 ps-0 md:ps-2'
                     error={errors.streetAddress2?.message}
                     disabled={!isEditingInfo || isUpdatingBillingInfo}
                   />
