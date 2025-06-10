@@ -7,7 +7,8 @@ import {
   sectionPrompts,
   editSection
 } from './api'
-  import { updatePageContext } from '@/lib/message-service'
+import { updatePageContext } from '@/lib/message-service'
+import { callWalterAPI } from './api'
 
 interface UIBuilderState {
   userPrompt: string
@@ -152,19 +153,22 @@ export const defaultChatFlow: ChatFlowHandler = {
           {
             id: 1,
             text: 'Landing Page',
-            description: 'A landing page focused on converting visitors. Great for marketing campaigns or product launches.',
+            description:
+              'A landing page focused on converting visitors. Great for marketing campaigns or product launches.',
             tooltip: 'Cost: 80 credits'
           },
           {
             id: 2,
             text: 'Single Page',
-            description: 'Everything on one scrollable page without navigation. Perfect for portfolios, simple business sites.',
+            description:
+              'Everything on one scrollable page without navigation. Perfect for portfolios, simple business sites.',
             tooltip: 'Cost: 50 credits'
           },
           {
             id: 3,
             text: 'Multi Page',
-            description: 'A complete website with multiple pages. Ideal for comprehensive business sites with distinct sections.',
+            description:
+              'A complete website with multiple pages. Ideal for comprehensive business sites with distinct sections.',
             tooltip: 'Cost: 30 credits'
           }
         ]
@@ -265,15 +269,50 @@ export const defaultChatFlow: ChatFlowHandler = {
         await sendMessage(
           'Great choice! A single-page website is perfect for creating an immersive, flowing experience. Tell me about your business or project - what would you like to showcase? Include details about your services and unique value proposition.'
         )
-      } else if (lowerInput.includes('multi') || lowerInput === '2') {
+      } else if (lowerInput.includes('multi') || lowerInput === '3') {
         newState.websiteType = 'multi'
         await sendMessage(
           'Perfect choice! A multi-page website will help organize your content effectively. Tell me about your business or project - what kind of content will you need to present? Include details about your main services or products.'
         )
       } else {
-        await sendMessage(
-          'Please select either "Landing Page" or "Website" to continue.'
-        )
+        const validWebsiteTypes = ['landing', 'single', 'multi']
+        const validWebsiteNumbers = ['1', '2', '3']
+        if (
+          !validWebsiteTypes.some(type => lowerInput.includes(type)) &&
+          !validWebsiteNumbers.includes(lowerInput)
+        ) {
+          try {
+            const response = await callWalterAPI({ query: input })
+
+            if (response?.type === 'navigation' && response?.status === 200) {
+              await sendMessage(
+                response.message || 'Navigating to the requested page...'
+              )
+              return { newState, navigateTo: response.result }
+            } else if (
+              response?.type === 'navigation' &&
+              response?.status === 404
+            ) {
+              await sendMessage(
+                response.result || 'Sorry, the requested page was not found.'
+              )
+            } else {
+              await sendMessage(
+                response?.message ||
+                  'I didn’t understand your request. Please select "Landing Page" or "Website" to continue, or clarify your intent.'
+              )
+            }
+          } catch (error) {
+            console.error('Error processing request:', error)
+            await sendMessage(
+              'An error occurred while processing your request. Please select "Landing Page" or "Website" to continue.'
+            )
+          }
+        } else {
+          await sendMessage(
+            'Please select either "Landing Page" or "Website" to continue.'
+          )
+        }
       }
       return { newState }
     } else if (state.isEditModeEnabled && !state.isEditMode) {
