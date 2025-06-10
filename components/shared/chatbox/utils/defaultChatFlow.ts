@@ -435,7 +435,6 @@ export const defaultChatFlow: ChatFlowHandler = {
         newState.generatedPages[newState.currentPage] = updatedContent
 
         if (newState.pageDetails?.pageId) {
-          console.log(newState.pageDetails, 'pageDetails')
           const pageUpdate = await updatePageContext(
             newState.pageDetails.pageId,
             newState.analyzedData.user_prompt,
@@ -517,7 +516,6 @@ export const defaultChatFlow: ChatFlowHandler = {
     }
 
     if (newState.navFlag) {
-      console.log(newState.userPrompt, 'USERRRRRRR')
       newState.questionsHistory = []
       newState.userPrompt = input
     }
@@ -554,6 +552,15 @@ export const defaultChatFlow: ChatFlowHandler = {
         choices: analyzedData.choices // Pass the choices to the message
       })
     } else {
+      if (newState.pageDetails?.pageId) {
+        console.log(newState.pageDetails, 'pageDetails')
+        await updatePageContext(
+          newState.pageDetails.pageId,
+          newState.analyzedData.user_prompt,
+          newState.previousSections,
+          newState.currentContent || ''
+        )
+      }
       newState.conversationComplete = true
       // newState.questionsHistory = []
       newState.navFlag = true
@@ -640,7 +647,7 @@ export const defaultChatFlow: ChatFlowHandler = {
       console.log(newState.pageDetails, 'pageDetails')
       await updatePageContext(
         newState.pageDetails.pageId,
-        newState.analyzedData.user_prompt,
+        newState.analyzedData.user_prompt || newState.pageDetails.pageContext.originalPrompt,
         newState.previousSections,
         newState.currentContent || ''
       )
@@ -676,10 +683,9 @@ export const defaultChatFlow: ChatFlowHandler = {
     newState.currentPage = 'home'
     newState.isEditMode = true // Enable edit mode after generating home page
     if (newState.pageDetails?.pageId) {
-      console.log(newState.pageDetails, 'pageDetails')
       await updatePageContext(
         newState.pageDetails.pageId,
-        newState.analyzedData.user_prompt,
+        newState.analyzedData.user_prompt || newState.pageDetails.pageContext.originalPrompt,
         newState.previousSections,
         newState.currentContent
       )

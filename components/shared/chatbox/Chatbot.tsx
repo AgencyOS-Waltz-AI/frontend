@@ -11,6 +11,7 @@ import type { ChatbotProps } from './types'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
 import StreamingProgressBar from '@/app/builder/_components/StreamingProgressBar'
 import SectionPromptLoader from './components/SectionPromptLoader'
+import { ThreadHistoryPopup } from './components/ThreadHistoryPopup';
 
 const Chatbot: React.FC<ChatbotProps> = ({ 
   generatedResponse = {}, 
@@ -70,7 +71,15 @@ const Chatbot: React.FC<ChatbotProps> = ({
     availablePages,
     currentState,
     resetChat,
-    isLoadingMessages
+    isLoadingMessages,
+    // Add new thread-related items
+    createNewThread,
+    loadChatThread,
+    toggleThreadHistory,
+    chatThreads,
+    activeThreadId,
+    showThreadHistory,
+    setShowThreadHistory
   } = useChatbot(
     {
       ...chatbotData,
@@ -238,7 +247,24 @@ const Chatbot: React.FC<ChatbotProps> = ({
             title={currentPage !== 'home' ? `${config.title} - ${currentPage.charAt(0).toUpperCase() + currentPage.slice(1)} Page` : config.title || "Default Title"}
             showNewMessage={config.showNewMessage ?? true}
             showHistory={config.showHistory ?? true}
+            onNewChat={createNewThread}
+            onShowHistory={toggleThreadHistory}
           />
+
+          {/* Add Thread History Popup */}
+          {showThreadHistory && (
+            <ThreadHistoryPopup 
+              threads={chatThreads || []} // Ensure we never pass null
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              onSelectThread={(threadId: any) => {
+                loadChatThread(threadId);
+              }}
+              onClose={() => {
+                console.log("Closing thread history popup");
+                setShowThreadHistory(false);
+              }}
+            />
+          )}
 
             {isDefaultFlow && (
               <div className="flex items-center gap-2 border-b px-4 py-3 bg-gray-50">
@@ -294,6 +320,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
                   !isGeneratingContent && 
                   availablePages && 
                   availablePages.length > 0 && 
+                  !isEditModeEnabled &&
                   (!currentState.isEditMode || !currentState.currentEditRequest) && 
                   getPageSuggestions()
                 }
