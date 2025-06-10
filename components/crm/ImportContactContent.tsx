@@ -20,11 +20,10 @@ export interface ImportContactsProps {
 export function ImportContactsContent({ onComplete }: ImportContactsProps) {
   const router = useRouter();
   const { toast } = useToast();
-  const { currentStep, file, columnMappings, handleNext, handleBack } = useImport()
+  const { currentStep, file, columnMappings, handleNext, handleBack, importOption, setImportOption } = useImport()
   const [loading, setIsLoading] = useState(false);
   const handleFileImport = async () => {
     setIsLoading(true);
-    console.log("columnMappings for preview==>", columnMappings)
   
     try {
       if (!file || !columnMappings) {
@@ -37,12 +36,14 @@ export function ImportContactsContent({ onComplete }: ImportContactsProps) {
         return;
       }
   
-      const response = await ImportContacts(file, columnMappings, setIsLoading);
+      const response = await ImportContacts(file, columnMappings, importOption === "existing", setIsLoading);
       
       if (response?.success) {
         toast({
           title: "Success",
-          description: "Contacts imported successfully!",
+          description: importOption === "existing" 
+            ? "Contacts updated and imported successfully!" 
+            : "Contacts imported successfully!",
           className: "bg-green-50 border-green-200 text-green-600", 
           duration: 3000,
         });

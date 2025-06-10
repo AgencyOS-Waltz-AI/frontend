@@ -79,7 +79,8 @@ export function MapColumnsStep() {
     setColumnMappings,
     setCustomFields,
     isLoading,
-    setIsLoading
+    setIsLoading,
+    setCountContacts
   } = useImport()
 
   const [columns, setColumns] = useState<ColumnMapping[]>(columnMappings || [])
@@ -122,7 +123,8 @@ export function MapColumnsStep() {
         const { headers, rows } = parseCSV(text)
         if (headers.length === 0)
           throw new Error("The CSV file appears to be empty or invalid")
-
+           // Set the total count of contacts
+        setCountContacts(rows.length)
         const initialMappings = createInitialMappings(headers, rows)
         setColumns(initialMappings)
         setColumnMappings(initialMappings)

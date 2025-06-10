@@ -15,6 +15,7 @@ interface ImportContextType {
   columnMappings: any[]
   customFields: CustomField[]
   isLoading: boolean
+  countContacts: number
 
   // Actions
   setCurrentStep: (step: Step) => void
@@ -24,6 +25,7 @@ interface ImportContextType {
   setColumnMappings: (mappings: any[]) => void
   setCustomFields: (fields: CustomField[]) => void 
   setIsLoading: (loading: boolean) => void
+  setCountContacts: (count: number) => void
 
   // Helper functions
   validateFile: (file: File) => boolean
@@ -45,6 +47,7 @@ export function ImportProvider({ children }: { children: ReactNode }) {
   const [columnMappings, setColumnMappings] = useState<any[]>([])
   const [customFields, setCustomFields] = useState<CustomField[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [countContacts, setCountContacts] = useState<number>(0)
 
 
   const validateFile = (file: File): boolean => {
@@ -115,6 +118,7 @@ export function ImportProvider({ children }: { children: ReactNode }) {
     columnMappings,
     customFields,
     isLoading,
+    countContacts,
 
     // Actions
     setCurrentStep,
@@ -124,6 +128,7 @@ export function ImportProvider({ children }: { children: ReactNode }) {
     setColumnMappings,
     setCustomFields,
     setIsLoading,
+    setCountContacts,
 
     // Helper functions
     validateFile,

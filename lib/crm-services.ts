@@ -1068,7 +1068,9 @@ export const getCustomFields = async (params: {
 export const ImportContacts = async (
   file: File, 
   columnMappings: ColumnMapping[],
-  setIsLoading: (importing: boolean) => void
+  update_existing:boolean,
+  setIsLoading: (importing: boolean) => void,
+
 ) => {
   try {
     setIsLoading(true)
@@ -1084,8 +1086,15 @@ export const ImportContacts = async (
     };
 
     formData.append('mappings', JSON.stringify(payload));
+    if (update_existing) {
+      formData.append('update_existing', 'true');
+    }
 
-    const response = await apiClient.post('/form/submit/bulk/mapped', formData, {
+    const endpoint = update_existing 
+    ? '/form/contacts/update-from-csv' 
+    : '/form/submit/bulk/mapped';
+
+    const response = await apiClient.post(endpoint, formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }

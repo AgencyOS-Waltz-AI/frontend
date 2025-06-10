@@ -4,7 +4,7 @@ import { useImport } from "@/context/crm-context/importContactsContext"
 
 
 export function PreviewStep() {
-  const { columnMappings } = useImport()
+  const { columnMappings, countContacts } = useImport()
 
   
 
@@ -24,7 +24,7 @@ export function PreviewStep() {
 
   return (
     <>
-    <p className="pb-2 text-sm"><strong>{contactCount} contacts </strong> are ready for import</p>
+    <p className="pb-2 text-sm"><strong>{countContacts} contacts </strong> are ready for import</p>
     <div className="overflow-x-auto outline outline-1 outline-gray-50 rounded-lg">
        
       <table className="w-full divide-y divide-gray-200">
@@ -43,11 +43,11 @@ export function PreviewStep() {
         <tbody className="bg-white divide-y divide-gray-200">
           {/* Create rows based on sample data */}
           {[...Array(3)].map((_, rowIndex) => (
-            <tr key={rowIndex}>
+            <tr key={rowIndex} className="hover:bg-gray-30">  
               {mappedColumns.map((column, colIndex) => (
                   <td 
                   key={colIndex}
-                  className="px-6 py-4 whitespace-nowrap text-xs text-gray-500 hover:text-gray-30"
+                  className="px-6 py-4 whitespace-nowrap text-xs text-gray-500"
                 >
                   {column.header.toLowerCase() === 'tags' ? (
                     <span className="bg-primary-50  block w-[50px] h-[24px] text-center py-1 rounded-full">

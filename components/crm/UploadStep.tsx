@@ -95,9 +95,15 @@ export function UploadStep() {
         <Image src="/images/message-help.svg" alt="help" width={26} height={26} className="mt-1" />
         <div>
           <span className="text-sm text-gray-700">Need help?</span>{" "}
-          <Link href="#" className="text-sm text-primary-500 underline">
-            Download a sample CSV file
-          </Link>
+        
+
+          <Link
+          href="/samples/sample.csv"
+          download="sample.csv"
+          className="text-sm text-primary-500 underline hover:text-primary-600 cursor-pointer"
+        >
+          Download a sample CSV file
+        </Link>
         </div>
       </div>
 
