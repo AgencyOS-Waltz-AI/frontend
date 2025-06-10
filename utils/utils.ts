@@ -42,6 +42,20 @@ export const exportEmailHtml = (
   const idStyles = extractStyles(css, 'id')
   const classStyles = extractStyles(html, 'class')
 
+  // First, preserve image dimensions by adding explicit styles
+  newInlineHTML = newInlineHTML?.replace(
+    /<img([^>]+)>/g,
+    (match, attributes) => {
+      const width = attributes.match(/width="([^"]+)"/)?.[1]
+      const height = attributes.match(/height="([^"]+)"/)?.[1]
+      
+      if (width && height) {
+        return `<img${attributes} style="width:${width}px; height:${height}px; max-width:${width}px; max-height:${height}px; display:block;">`
+      }
+      return match
+    }
+  )
+
   // Apply ID styles
   newInlineHTML = newInlineHTML?.replace(
     /(<[^>]+) id="([^"]*)"/g,
@@ -71,37 +85,118 @@ export const exportEmailHtml = (
     }
   )
 
+  // Preserve image styles while replacing other styles
   newInlineHTML = newInlineHTML?.replace(/style="([^"]*)"/g, (match, style) => {
-    // console.log('Before replacement: ABC', newInlineHTML)
+    // Don't modify styles for images that have explicit dimensions
+    if (match.includes('width:') && match.includes('height:') && match.includes('px')) {
+      return match
+    }
 
-    style = style.replace(/display:\s*flex/g, 'display: table') // fallback to table for flex
-    style = style.replace(/flex-direction:\s*row/g, 'display: table-row') // row = table-row
-    style = style.replace(/flex-direction:\s*column/g, 'display: table-cell') // column = table-cell
+    // Replace modern CSS with email-client compatible styles
+    style = style.replace(/display:\s*flex/g, 'display: table; width: 100%')
+    style = style.replace(/flex-direction:\s*row/g, 'display: table-row; width: 100%')
+    style = style.replace(/flex-direction:\s*column/g, 'display: table-cell; width: 100%')
+    
+    // Better centering for different email clients
     style = style.replace(
       /justify-content:\s*center/g,
-      'text-align: center; margin: 0 auto'
-    ) // center justify
-    style = style.replace(/align-items:\s*center/g, 'vertical-align: middle') // vertical align
-    style = style.replace(/flex-shrink:\s*0/g, 'width: 100%') // handle shrink in most cases
-    style = style.replace(/flex-wrap:\s*wrap/g, 'display: block') // block instead of wrap
-    style = style.replace(/margin:\s*([^\s;]*)/g, 'margin: 0 auto;') // fix margin for centering
-    style = style.replace(/display:\s*block/g, 'display: inline-block')
-    style = style.replace(/width:\s*100%/g, 'max-width: 100%') // Email-safe max-width for images or elements
-    style +=
-      '; mso-table-lspace: 0pt; mso-table-rspace: 0pt; mso-line-height-rule: exactly; mso-padding-alt: 0pt 0pt 0pt 0pt'
+      'text-align: center; margin-left: auto; margin-right: auto'
+    )
+    
+    // Improved vertical alignment
+    style = style.replace(/align-items:\s*center/g, 'vertical-align: middle; text-align: center')
+    
+    // Width and display handling (skip for images)
+    if (!match.includes('<img')) {
+      style = style.replace(/flex-shrink:\s*0/g, 'width: auto; max-width: 100%')
+      style = style.replace(/flex-wrap:\s*wrap/g, 'display: block; width: 100%')
+      style = style.replace(/display:\s*block/g, 'display: block; width: 100%')
+      style = style.replace(/width:\s*100%/g, 'width: 100%; max-width: 600px')
+    }
+    
+    // Better margin handling
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    style = style.replace(/margin:\s*([^\s;]*)/g, (match: any, value: any) => {
+      return value === 'auto' ? 'margin: 0 auto' : `margin: ${value}`
+    })
 
-    // console.log('After replacement: ABC', newInlineHTML)
+    // Add email client specific styles
+    style += [
+      'mso-table-lspace: 0pt',
+      'mso-table-rspace: 0pt',
+      'mso-line-height-rule: exactly',
+      'mso-padding-alt: 0pt 0pt 0pt 0pt',
+      '-webkit-text-size-adjust: 100%',
+      '-ms-text-size-adjust: 100%'
+    ].join('; ')
+
     return `style="${style}"`
   })
 
+  // Rest of the function remains the same...
   return `
-      <html>
+    <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+    <html xmlns="http://www.w3.org/1999/xhtml">
       <head>
-      <style>${css}</style>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <meta name="color-scheme" content="">
+        <meta name="supported-color-schemes" content="">
+        <style type="text/css">
+          /* Base styles */
+          body {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            -webkit-text-size-adjust: 100% !important;
+            -ms-text-size-adjust: 100% !important;
+            -webkit-font-smoothing: antialiased !important;
+          }
+          
+          /* Image specific styles */
+          img {
+            border: 0 !important;
+            outline: none !important;
+            text-decoration: none !important;
+            -ms-interpolation-mode: bicubic !important;
+          }
+          
+          /* Client-specific styles */
+          body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+          table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+
+          /* Reset styles */
+          table { border-collapse: collapse !important; }
+          body { height: 100% !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
+
+          /* iOS blue links */
+          a[x-apple-data-detectors] {
+            color: inherit !important;
+            text-decoration: none !important;
+            font-size: inherit !important;
+            font-family: inherit !important;
+            font-weight: inherit !important;
+            line-height: inherit !important;
+          }
+          
+          ${css}
+        </style>
       </head>
-        <body>${newInlineHTML}</body>
-      </html>
-    `
+      <body style="margin: 0; padding: 0; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
+        <!--[if mso]>
+        <table role="presentation" width="100%">
+        <tr>
+        <td>
+        <![endif]-->
+        ${newInlineHTML}
+        <!--[if mso]>
+        </td>
+        </tr>
+        </table>
+        <![endif]-->
+      </body>
+    </html>
+  `
 }
 
 export const convertInternalCssToInline = (html: string, css: string) => {
