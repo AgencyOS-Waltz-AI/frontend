@@ -25,8 +25,14 @@ import {
   Trash,
   Image,
   PencilLine,
+  Apple,
   Palette,
-  Calendar
+  Type,
+  StretchHorizontal,
+  Calendar,
+  Hash,
+  ChevronDown
+
 } from 'lucide-react'
 import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
 import { device_type } from '@/context/analytics-context/types'
@@ -1109,12 +1115,12 @@ export const filedFilterOptions = [
 ]
 
 export const customFieldTypeOptions = [
-  { text: 'Boolean', value: 'Boolean' },
-  { text: 'Date', value: 'Date' },
-  { text: 'Dropdown', value: 'Dropdown' },
-  { text: 'Number', value: 'Number' },
-  { text: 'Selector', value: 'Selector' },
-  { text: 'String', value: 'String' }
+  { text: 'Boolean', value: 'Boolean',icon: Hash },
+  { text: 'Date', value: 'Date', icon: Calendar },
+  { text: 'DropDown', value: 'DropDown',icon: StretchHorizontal },
+  { text: 'Number', value: 'Number', icon: Hash },
+  { text: 'Selector', value: 'Selector', icon: ChevronDown },
+  { text: 'String', value: 'String', icon: Type }
 ]
 
 export const customFieldCreatedMethodOptions = [

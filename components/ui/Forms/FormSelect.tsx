@@ -5,11 +5,12 @@ import FormError from '@/components/ui/Forms/FormError'
 import { FieldErrors, Controller, Control, FieldValues } from 'react-hook-form'
 import { cn } from '@/lib/classMerge'
 import { Check, ChevronDown, X } from 'lucide-react'
+import { LucideIcon } from 'lucide-react'
 
 export interface IFormSelectProps {
   id: string
   label?: string
-  options: { value: string; text: string }[]
+  options: { value: string; text: string; icon?: LucideIcon }[]
   wrapperClassName?: string
   dropdownClassName?: string
   className?: string
@@ -22,6 +23,7 @@ export interface IFormSelectProps {
   isMulti?: boolean
   errorWrapperClassName?: string
   selectionStyle?: 'default' | 'checkbox' | 'radio' | 'chip'
+  renderSelectedValue?: (option: { value: string; text: string; icon?: LucideIcon }) => React.ReactNode
 }
 
 const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
@@ -41,7 +43,8 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
       name,
       isMulti = false,
       errorWrapperClassName,
-      selectionStyle = 'default'
+      selectionStyle = 'default',
+      renderSelectedValue
     },
     ref
   ) => {
@@ -75,7 +78,7 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
 
     const getDisplayValue = (
       value: string | string[],
-      opts: { value: string; text: string }[]
+      opts: { value: string; text: string; icon?: LucideIcon }[]
     ) => {
       if (!value || (Array.isArray(value) && value.length === 0)) {
         return placeholder
@@ -88,7 +91,7 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
     }
 
     const renderSelectionIndicator = (
-      option: { value: string; text: string },
+      option: { value: string; text: string; icon?: LucideIcon },
       fieldValue: string | string[]
     ) => {
       const isSelected = Array.isArray(fieldValue)
@@ -205,7 +208,11 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
                       isPlaceholder && 'text-neutral-500'
                     )}
                   >
-                    {getDisplayValue(value, options)}
+                    {renderSelectedValue ? (
+                      renderSelectedValue(options.find(opt => opt.value === value) || { value: '', text: '' })
+                    ) : (
+                      getDisplayValue(value, options)
+                    )}
                   </span>
                 )}
                 <ChevronDown
@@ -244,6 +251,9 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
                         }}
                       >
                         {renderSelectionIndicator(option, value)}
+                        {option.icon && (
+                          <option.icon className="h-4 w-4 text-gray-500" />
+                        )}
                         <span
                           className={cn('pl-2', isSelected && 'text-[#5C6167]')}
                         >

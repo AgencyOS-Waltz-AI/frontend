@@ -70,7 +70,13 @@ export default function ModalUpdateCustomField({
           disabled
           control={control as unknown as Control<FieldValues>}
           labelClassName='text-sm font-medium text-black'
-          className='text-sm'
+          className='text-sm mb-4'
+          renderSelectedValue = {(option) => (
+            <div className="flex items-center gap-2">
+              {option.icon && <option.icon className="h-4 w-4 text-gray-500" />}
+              <span className='text-sm font-medium text-black'>{option.text}</span>
+            </div>
+          )}
         />
 
         <label className='mb-2 block text-sm font-medium text-black'>
@@ -125,3 +131,8 @@ export default function ModalUpdateCustomField({
     </Modal>
   )
 }
+
+
+
+
+
