@@ -111,8 +111,11 @@ export const handleDeleteHelper = (
   setEdges: (edges: Edge[] | ((prev: Edge[]) => Edge[])) => void,
   setShowTooltip?: (value: boolean) => void
 ) => {
-  const incomingEdge = edges.find(edge => edge.target === id)
-  const outgoingEdge = edges.find(edge => edge.source === id)
+  const currentNode = nodes.find(node => node.id === id)
+  if (!currentNode) return
+
+  const incomingEdges = edges.filter(edge => edge.target === id)
+  const outgoingEdges = edges.filter(edge => edge.source === id)
 
   if (edges.length === 1) {
     setEdges([])
@@ -121,31 +124,122 @@ export const handleDeleteHelper = (
     return
   }
 
-  // Filter out the node
-  setNodes(prevNodes => prevNodes.filter(node => node.id !== id))
+  // Check if this is a branching node
+  const isBranchingNode = currentNode.data?.label?.toLowerCase().includes('if') ||
+    currentNode.data?.label?.toLowerCase().includes('ab split') ||
+    currentNode.data?.label?.toLowerCase().includes('a/b split')
 
-  // Filter out edges related to the deleted node
-  setEdges(prevEdges => {
-    const filteredEdges = prevEdges.filter(edge => edge.source !== id && edge.target !== id)
+  if (isBranchingNode) {
+    // For branching nodes, we need to handle both yes and no paths
+    const yesEdge = outgoingEdges.find(edge => edge.data?.branchType === 'yes' || edge.data?.branchType === 'a')
+    const noEdge = outgoingEdges.find(edge => edge.data?.branchType === 'no' || edge.data?.branchType === 'b')
 
-    // Reconnect incoming and outgoing edge
-    if (incomingEdge && outgoingEdge) {
-      const newEdge: Edge = {
-        id: `edge-${incomingEdge.source}-${outgoingEdge.target}`,
-        source: incomingEdge.source,
-        target: outgoingEdge.target,
-        type: 'customEdge',
-        data: {
-          ...incomingEdge.data,
+    // Find the exit node connected to the no path
+    const exitNode = noEdge ? nodes.find(node => node.id === noEdge.target) : null
+
+    // Filter out the rule node and its exit node
+    setNodes(prevNodes => prevNodes.filter(node => node.id !== id && node.id !== exitNode?.id))
+
+    // Filter out all edges related to the deleted nodes
+    setEdges(prevEdges => {
+      const filteredEdges = prevEdges.filter(edge => 
+        edge.source !== id && 
+        edge.target !== id && 
+        edge.source !== exitNode?.id && 
+        edge.target !== exitNode?.id
+      )
+
+      // If there are incoming edges and a yes path, reconnect them
+      if (incomingEdges.length > 0 && yesEdge) {
+        const newEdges = incomingEdges.map(incomingEdge => ({
+          id: `edge-${incomingEdge.source}-${yesEdge.target}`,
           source: incomingEdge.source,
-          target: outgoingEdge.target
+          target: yesEdge.target,
+          type: 'customEdge',
+          data: {
+            ...incomingEdge.data,
+            source: incomingEdge.source,
+            target: yesEdge.target
+          }
+        }))
+        return [...filteredEdges, ...newEdges]
+      }
+
+      return filteredEdges
+    })
+  } else {
+    // For non-branching nodes, use the original logic
+    const outgoingEdge = outgoingEdges[0]
+
+    // Filter out the node and check if we need to add a placeholder trigger
+    setNodes(prevNodes => {
+      const updatedNodes = prevNodes.filter(node => node.id !== id)
+      
+      // Check if we need to add a placeholder trigger node
+      if (currentNode.type === 'triggerNode') {
+        // Sort nodes by vertical position to find the top-most
+        const sortedNodes = [...updatedNodes].sort((a, b) => a.position.y - b.position.y)
+        const firstRealNode = sortedNodes.find(node => node.type !== 'exitNode')
+        
+        // Only add placeholder if the first node is an action or rule node
+        if (firstRealNode && (firstRealNode.type === 'actionNode' || firstRealNode.type === 'ruleNode')) {
+          const placeholderTrigger: Node = {
+            id: 'trigger-placeholder',
+            type: 'triggerNode',
+            position: {
+              x: firstRealNode.position.x,
+              y: firstRealNode.position.y - 150
+            },
+            data: {
+              isPlaceholder: true,
+              label: 'Add trigger here'
+            },
+            style: {
+              width: 400,
+              height: 100,
+              borderRadius: 12,
+              backgroundColor: 'rgba(224, 231, 255, 0.7)',
+              border: '2px dashed #3b82f6',
+              color: '#3b82f6',
+              fontSize: '32px',
+              fontWeight: 'normal',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: 'none'
+            }
+          }
+          
+          return [...updatedNodes, placeholderTrigger]
         }
       }
-      return [...filteredEdges, newEdge]
-    }
+      
+      return updatedNodes
+    })
 
-    return filteredEdges
-  })
+    // Filter out edges related to the deleted node
+    setEdges(prevEdges => {
+      const filteredEdges = prevEdges.filter(edge => edge.source !== id && edge.target !== id)
+
+      // Reconnect all incoming edges to the outgoing edge target
+      if (incomingEdges.length > 0 && outgoingEdge) {
+        const newEdges = incomingEdges.map(incomingEdge => ({
+          id: `edge-${incomingEdge.source}-${outgoingEdge.target}`,
+          source: incomingEdge.source,
+          target: outgoingEdge.target,
+          type: 'customEdge',
+          data: {
+            ...incomingEdge.data,
+            source: incomingEdge.source,
+            target: outgoingEdge.target
+          }
+        }))
+        return [...filteredEdges, ...newEdges]
+      }
+
+      return filteredEdges
+    })
+  }
 
   if (setShowTooltip) setShowTooltip(false)
 }

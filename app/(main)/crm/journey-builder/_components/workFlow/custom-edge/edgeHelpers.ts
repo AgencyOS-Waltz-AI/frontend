@@ -23,6 +23,11 @@ export const canAddNodeToEdge = (nodes: Node[], edges: Edge[], edge: Edge) => {
   const { source, target, data } = edge
   const sourceNode = nodes.find(n => n.id === source)
 
+ // For trigger nodes
+if (sourceNode?.type === 'triggerNode') {
+ return true
+}
+
   if (
     sourceNode?.type === 'ruleNode' &&
     (sourceNode.data?.label?.toLowerCase().includes('if') ||

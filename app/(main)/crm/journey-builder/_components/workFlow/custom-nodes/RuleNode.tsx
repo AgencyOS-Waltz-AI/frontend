@@ -20,8 +20,95 @@ export const RuleNode: React.FC<NodeProps> = ({ data, id }) => {
 
   const handleDuplicate = (e: React.MouseEvent) => {
     e.stopPropagation()
-    handleDuplicateHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip)
+    const currentNode = nodes.find(node => node.id === id)
+    if (!currentNode) return
+
+    // Check if this is a branching node (if/ab split)
+    const isBranchingNode = currentNode.data?.label?.toLowerCase().includes('if') ||
+      currentNode.data?.label?.toLowerCase().includes('ab split') ||
+      currentNode.data?.label?.toLowerCase().includes('a/b split')
+
+    if (!isBranchingNode) {
+      handleDuplicateHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip)
+      setShowTooltip(false)
+      return
+    }
+
+    // Find all outgoing edges from this rule node
+    const outgoingEdges = edges.filter(edge => edge.source === id)
+    
+    // Find the yes and no paths
+    const yesEdge = outgoingEdges.find(edge => edge.data?.branchType === 'yes' || edge.data?.branchType === 'a')
+    const noEdge = outgoingEdges.find(edge => edge.data?.branchType === 'no' || edge.data?.branchType === 'b')
+
+    const newNode: Node = {
+      ...currentNode,
+      id: `${currentNode.id}-copy-${Date.now()}`,
+      position: {
+        x: currentNode.position.x,
+        y: currentNode.position.y + 200
+      }
+    }
+
+    // Create a new exit node for the no path
+    const newExitNode: Node = {
+      id: `exit-${Date.now()}`,
+      type: 'exitNode',
+      position: {
+        x: currentNode.position.x + 200,
+        y: currentNode.position.y + 200
+      },
+      data: {
+        label: 'Exit',
+        icon: '/icons/exit.svg'
+      }
+    }
+
+    const newEdges: Edge[] = []
+
+    // If we have a yes path, connect original yes to new node's yes
+    if (yesEdge) {
+      // Update original yes edge to point to new node
+      setEdges(prevEdges =>
+        prevEdges.map(edge =>
+          edge.id === yesEdge.id
+            ? { ...edge, target: newNode.id }
+            : edge
+        )
+      )
+
+      // Create new yes edge from new node to original target
+      newEdges.push({
+        id: `edge-${newNode.id}-${yesEdge.target}`,
+        source: newNode.id,
+        target: yesEdge.target,
+        type: 'customEdge',
+        data: {
+          ...yesEdge.data,
+          branchType: yesEdge.data?.branchType
+        }
+      })
+    }
+
+    // If we have a no path, create new no edge from new node to new exit node
+    if (noEdge) {
+      newEdges.push({
+        id: `edge-${newNode.id}-${newExitNode.id}`,
+        source: newNode.id,
+        target: newExitNode.id,
+        type: 'customEdge',
+        data: {
+          ...noEdge.data,
+          branchType: noEdge.data?.branchType
+        }
+      })
+    }
+
+    setNodes(prevNodes => [...prevNodes, newNode, newExitNode])
+    setEdges(prevEdges => [...prevEdges, ...newEdges])
+    setShowTooltip(false)
   }
+
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation()

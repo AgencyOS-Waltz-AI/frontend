@@ -22,7 +22,44 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
 
   const handleDuplicate = (e: React.MouseEvent) => {
     e.stopPropagation()
-    handleDuplicateHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip)
+    const currentNode = nodes.find(node => node.id === id)
+    if (!currentNode) return
+
+    // Find existing trigger nodes
+    const existingTriggers = nodes.filter(n => n.type === 'triggerNode')
+    const lastTrigger = existingTriggers[existingTriggers.length - 1]
+
+    if (lastTrigger) {
+      // Find the target node of the last trigger
+      const lastTriggerEdge = edges.find(e => e.source === lastTrigger.id)
+      if (!lastTriggerEdge) return
+
+      // Create new trigger node to the right of the last trigger
+      const triggerNode: Node = {
+        ...currentNode,
+        id: `${currentNode.id}-copy-${Date.now()}`,
+        position: {
+          x: lastTrigger.position.x + 450, // 400px width + 50px gap
+          y: lastTrigger.position.y
+        }
+      }
+
+      // Create edge connecting to the target node
+      const edge: Edge = {
+        id: `edge-${triggerNode.id}-${lastTriggerEdge.target}`,
+        source: triggerNode.id,
+        target: lastTriggerEdge.target,
+        type: 'customEdge'
+      }
+
+      setNodes(nds => [...nds, triggerNode])
+      setEdges(eds => [...eds, edge])
+      setSelectedNode(triggerNode)
+      setShowTooltip(false)
+      return
+    }
+
+   
   }
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation()
