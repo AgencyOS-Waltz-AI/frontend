@@ -17,15 +17,15 @@ const TabButton = ({ label, active, onClick }: TabButtonProps) => {
 
   return (
     <button
-      className={`relative flex min-w-0 flex-1 items-center justify-center gap-2 py-4 text-sm font-semibold ${
-        active ? 'text-[#0073FF]' : 'text-[#5C6167] hover:text-gray-800'
+      className={`relative flex min-w-0 flex-1 items-center justify-center gap-2 py-4 text-center font-medium ${
+        active ? 'text-blue-600' : 'text-gray-600 hover:text-gray-800'
       }`}
       onClick={onClick}
     >
-      <div className={`h-[16px] w-[16px] rounded-full ${color}`}></div>
+      <div className={`h-5 w-5 rounded-full ${color}`}></div>
       <span className='truncate'>{label}</span>
       {active && (
-        <div className='absolute bottom-0 left-0 right-0 h-1 bg-[#0073FF]'></div>
+        <div className='absolute bottom-0 left-0 right-0 h-1 bg-blue-600'></div>
       )}
     </button>
   )

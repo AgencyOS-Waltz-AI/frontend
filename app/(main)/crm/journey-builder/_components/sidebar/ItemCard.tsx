@@ -48,12 +48,26 @@ export const ItemCard = ({ item }: ItemCardProps) => {
       } px-4 py-3 shadow-sm hover:bg-gray-50`}
     >
       <div className='flex items-center gap-3'>
-        <Image src={item.icon} alt={item.label} width={25} height={25} />
-        <span className='text-base font-semibold'>{item.label}</span>
+        <Image 
+          src={item.icon}
+          alt={item.label}
+          width={25}
+          height={25}
+        />
+        <span className='font-medium'>{item.label}</span>
       </div>
-
-      <div className='text-[#5C6167]'>
-        <img src='/images/dragIcon.svg' alt='Icon' />
+      <div className='text-gray-400'>
+        <svg
+          width='20'
+          height='20'
+          viewBox='0 0 24 24'
+          fill='none'
+          xmlns='http://www.w3.org/2000/svg'
+        >
+          <circle cx='5' cy='12' r='2' fill='currentColor' />
+          <circle cx='12' cy='12' r='2' fill='currentColor' />
+          <circle cx='19' cy='12' r='2' fill='currentColor' />
+        </svg>
       </div>
     </li>
   )

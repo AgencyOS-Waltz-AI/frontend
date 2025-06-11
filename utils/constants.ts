@@ -150,11 +150,11 @@ export const sidebarLinks: ISidebarLink[] = [
         path: 'crm/email-campaigns',
         id: uuid()
       },
-      {
-        title: 'Journeys',
-        path: 'crm/journey',
-        id: uuid()
-      },
+      // {
+      //   title: 'Journeys',
+      //   path: 'crm/journey',
+      //   id: uuid()
+      // },
       {
         title: 'Tags',
         path: 'crm/tags',
