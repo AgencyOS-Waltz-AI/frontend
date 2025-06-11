@@ -13,7 +13,7 @@ const buttonStyles = cva([''], {
   variants: {
     variant: {
       default: ['bg-secondary', 'hover:bg-secondary-hover'],
-      ghost: ['hover:bg-gray-100'],
+      ghost: ['bg-white text-gray-40 text-subtitle font-inter capitalize transition ease-in-out hover:bg-gray-800 hover:text-gray-40 active:bg-gray-500 active:text-gray-40 focus:bg-gray-900 focus:text-gray-40 disabled:bg-gray-900 disabled:text-gray-800 disabled:cursor-not-allowed flex justify-center items-center disabled:cursor-not-allowed'],
       cta: ['font-medium', 'text-ui-darkGray', 'bg-ui-lightGray'],
       black: [
         'bg-ui-black',
@@ -51,7 +51,10 @@ const buttonStyles = cva([''], {
         'border-gray-300 focus:border-primary focus:ring-1 focus:ring-primary bg-primary-500 text-white border rounded-[40px]'
       ],
       orange: [
-        'bg-primary-500 text-white font-inter text-base font-semibold text-center capitalize border border-primary-500 transition ease-in-out hover:bg-primary-500/90 focus:ring-2 focus:ring-primary-500/50 rounded-[28px] disabled:opacity-50 disabled:cursor-not-allowed'
+        'bg-primary-500 text-white font-inter font-semibold text-center capitalize transition ease-in-out hover:bg-primary-400 focus:ring-2 focus:ring-primary-700 active:bg-primary-300 rounded-[28px] disabled:bg-gray-900 disabled:text-gray-800 disabled:border-transparent disabled:cursor-not-allowed'
+      ],
+      outline: [
+        'bg-white text-gray-40 text-subtitle font-inter capitalize border border-gray-100 transition ease-in-out hover:bg-gray-800 hover:border-gray-800 hover:text-gray-40 active:border-gray-800 active:bg-gray-500 active:text-gray-40 focus:border-orange-700 focus:bg-gray-900 focus:text-gray-40 disabled:bg-gray-900 disabled:text-gray-800 disabled:border-transparent disabled:cursor-not-allowed flex justify-center items-center disabled:cursor-not-allowed'
       ],
       secondary: [
         'border-[#EDEDED]',
@@ -71,6 +74,13 @@ const buttonStyles = cva([''], {
         'border-none',
         'p-0'
       ],
+      close: [
+        'bg-gray-20 text-gray-500 border-none transition-colors ease-in-out',
+        'hover:bg-gray-50 hover:text-gray-600',
+        'focus:bg-gray-100 focus:text-gray-700 focus:outline-none',
+        'active:bg-gray-100 active:text-gray-700',
+        'disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed'
+      ],
 
       clear: ['']
     },
@@ -89,8 +99,10 @@ const buttonStyles = cva([''], {
       black: ['px-6', 'py-4', 'rounded-lg'],
       plain: ['py-3 px-5 rounded-[40px]'],
       primary: ['px-6', 'py-4'],
-      orange: ['py-3', 'px-6'],
+      orange: ['py-3', 'px-6', 'text-base'],
+      outline: ['px-4', 'py-1.5', 'rounded-[28px]', 'min-w-20', 'text-[13px]', 'leading-[20px]', 'font-semibold'],
       secondary: ['px-6', 'py-4', 'rounded-[40px]'],
+      close: ['p-1', 'rounded-[28px]', 'w-8', 'h-8', 'flex', 'items-center', 'justify-center'],
 
       clear: ['']
     }

@@ -1,5 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
+import { CookieSettingsFooterLink } from '@/components/cookie-consent'
 
 const Footer = () => {
   return (
@@ -195,7 +196,7 @@ const Footer = () => {
           {/* Legal Links */}
           <div className='flex flex-wrap gap-6'>
             <Link
-              href='#'
+              href='/privacy-policy'
               className='text-sm text-gray-400 transition-colors hover:text-white'
             >
               Privacy Policy
@@ -204,14 +205,17 @@ const Footer = () => {
               href='#'
               className='text-sm text-gray-400 transition-colors hover:text-white'
             >
-              Terms & Consitions
+              Terms & Conditions
             </Link>
+            {/* Navigates to the full cookie policy page with detailed information */}
             <Link
-              href='#'
+              href='/cookie-policy'
               className='text-sm text-gray-400 transition-colors hover:text-white'
             >
-              Cookie Statement
+              Cookie Policy
             </Link>
+            {/* Opens the cookie preferences modal for users to manage their settings */}
+            <CookieSettingsFooterLink className='text-sm text-gray-400 transition-colors hover:text-white' />
           </div>
 
           {/* Language Selector */}

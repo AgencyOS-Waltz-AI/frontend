@@ -19,6 +19,7 @@ import { EmptyLandingPage } from '@/components/ui/EmptyLandingPage'
 // import TopClickedAreasGraph from '@/components/analytics/graphs/ClickStreamTopClickedAreasGraph'
 import { getDropOffAnalysisByTrafficType, getDropOffAnalysisByVisitorType } from '@/lib/client-services'
 import { CommonFilters } from '@/context/analytics-context/types'
+import { AnalyticsPageWrapper } from '@/components/analytics/AnalyticsPageWrapper'
 
 
 const AnalyticsDropOffDetailPage = () => {
@@ -152,101 +153,105 @@ const AnalyticsDropOffDetailPage = () => {
   
   if (landingPages.isFetched && landingPages?.pages?.length <= 0) {
     return (
-      <div>
-        <AnalyticsHeader
-          heading='Drop Off Analysis'
-          onFiltersChange={handleAnalyticsProcess}
-        />
-        <EmptyLandingPage
-          isCreateLandingModalOpen={isCreateLandingModalOpen}
-          handleOpenModal={handleOpenModal}
-          handleCreateLandingPage={handleCreateLandingPage}
-        />
-      </div>
+      <AnalyticsPageWrapper pageName="Drop Off Analysis">
+        <div>
+          <AnalyticsHeader
+            heading='Drop Off Analysis'
+            onFiltersChange={handleAnalyticsProcess}
+          />
+          <EmptyLandingPage
+            isCreateLandingModalOpen={isCreateLandingModalOpen}
+            handleOpenModal={handleOpenModal}
+            handleCreateLandingPage={handleCreateLandingPage}
+          />
+        </div>
+      </AnalyticsPageWrapper>
     )
   }
 
   return (
-    <div className='flex-1'>
-        <AnalyticsHeaderInternal
-          analyticsType='dropDownAnalysis'
-          heading='Drop Off Analysis'
-          showFilterButton
-          isDropOffAnalysisFilter
-          isFetching={landingPages.isFetching}
-          onFiltersChange={handleAnalyticsProcess}
+    <AnalyticsPageWrapper pageName="Drop Off Analysis">
+      <div className='flex-1'>
+          <AnalyticsHeaderInternal
+            analyticsType='dropDownAnalysis'
+            heading='Drop Off Analysis'
+            showFilterButton
+            isDropOffAnalysisFilter
+            isFetching={landingPages.isFetching}
+            onFiltersChange={handleAnalyticsProcess}
 
-        />
-
-      {landingPages.isFetching  ? (
-        <div className='my-8 text-center'>
-          <MainLoader/>
-        </div>
-      ) : (
-        <div className='flex flex-col gap-4 mt-4'>
-          {/* <DropOffAnalysisPercentage
-            analyticsType='dropOffPercentage'
-            data={dropOffPercentage?.data}
-            title='Drop Off Analysis'
-            showImage={false}
-            showInfo={false}
-            showExploreButton={false}
-            className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'
-            headerClassName='border-b border-slate-200 flex items-center gap-2 pb-4'
-            isMainPage={false}
           />
-          <div>
-            <DropOffRateChart
-              data={
-                dropOffOverTime?.data ?? {
-                  datewise_data: [],
-                  drop_off_by_devices: []
+
+        {landingPages.isFetching  ? (
+          <div className='my-8 text-center'>
+            <MainLoader/>
+          </div>
+        ) : (
+          <div className='flex flex-col gap-4 mt-4'>
+            {/* <DropOffAnalysisPercentage
+              analyticsType='dropOffPercentage'
+              data={dropOffPercentage?.data}
+              title='Drop Off Analysis'
+              showImage={false}
+              showInfo={false}
+              showExploreButton={false}
+              className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'
+              headerClassName='border-b border-slate-200 flex items-center gap-2 pb-4'
+              isMainPage={false}
+            />
+            <div>
+              <DropOffRateChart
+                data={
+                  dropOffOverTime?.data ?? {
+                    datewise_data: [],
+                    drop_off_by_devices: []
+                  }
                 }
-              }
-              analyticsType='dropOffOverTime'
-              title='Drop Off Rate Over Time'
-            />
-          </div> */}
-          <div className='grid grid-cols-2 gap-4'>
-            <TimeOnPageGraph
-              analyticsType='dropOffByTrafficType'
-              data={
-                dropOffByTrafficType?.data
-                  ? mapTrafficSourcesToResponse(dropOffByTrafficType?.data)
-                  : []
-              }
-              title='Drop Off by Traffic Type'
-              onDeviceTypeChange={handleDeviceTypeChange}
-            />
-            <TimeOnPageGraph
-              analyticsType='dropOffByVisitorType'
-              data={
-                dropOffByVisitorType?.data
-                  ? mapVisitorTypesToResponse(dropOffByVisitorType?.data)
-                  : []
-              }
-              totalExitCount={dropOffByVisitorType?.data?.total_exit_count || 0}
-              title='Drop Off by Device Type'
-              onDeviceTypeChange={handleDeviceTypeChange}
-            />
+                analyticsType='dropOffOverTime'
+                title='Drop Off Rate Over Time'
+              />
+            </div> */}
+            <div className='grid grid-cols-2 gap-4'>
+              <TimeOnPageGraph
+                analyticsType='dropOffByTrafficType'
+                data={
+                  dropOffByTrafficType?.data
+                    ? mapTrafficSourcesToResponse(dropOffByTrafficType?.data)
+                    : []
+                }
+                title='Drop Off by Traffic Type'
+                onDeviceTypeChange={handleDeviceTypeChange}
+              />
+              <TimeOnPageGraph
+                analyticsType='dropOffByVisitorType'
+                data={
+                  dropOffByVisitorType?.data
+                    ? mapVisitorTypesToResponse(dropOffByVisitorType?.data)
+                    : []
+                }
+                totalExitCount={dropOffByVisitorType?.data?.total_exit_count || 0}
+                title='Drop Off by Device Type'
+                onDeviceTypeChange={handleDeviceTypeChange}
+              />
+            </div>
+            {/* <div className='mt-8 grid grid-cols-1 gap-8'>
+              <HoverEngagementGraph
+                identifier='heat_map'
+                iframes={analytics?.iframe_urls}
+                data={
+                  userBehaviourAnalysisHoverEngagement?.userBehaviourHoverEngagementData
+                }
+                analyticsType='userBehaviourAnalysisHoverEngagement'
+                title='Scroll Heatmap'
+              />
+            </div> */}
+            <div>
+              <AiPrediction predictionType='drop-off' />
+            </div>
           </div>
-          {/* <div className='mt-8 grid grid-cols-1 gap-8'>
-            <HoverEngagementGraph
-              identifier='heat_map'
-              iframes={analytics?.iframe_urls}
-              data={
-                userBehaviourAnalysisHoverEngagement?.userBehaviourHoverEngagementData
-              }
-              analyticsType='userBehaviourAnalysisHoverEngagement'
-              title='Scroll Heatmap'
-            />
-          </div> */}
-          <div>
-            <AiPrediction predictionType='drop-off' />
-          </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </AnalyticsPageWrapper>
   )
 }
 

@@ -40,11 +40,27 @@ const api = axios.create({
 
 api.interceptors.request.use(async config => {
   try {
+    // Check analytics consent for client services
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const consent = window.localStorage.getItem('waltz-cookie-consent')
+        if (consent) {
+          const consentData = JSON.parse(consent)
+          if (!consentData.analytics) {
+            console.log('🚫 Client services API call blocked - no analytics consent')
+            return Promise.reject(new Error('Analytics consent required for client services'))
+          }
+        }
+      } catch (error) {
+        console.warn('Failed to check consent for client services:', error)
+      }
+    }
+
     if (getUserAccessToken()){
       config.headers.Authorization = `Bearer ${getUserAccessToken()}`
     }
   } catch (error) {
-    console.error('Error setting Matomo API token:', error)
+    console.error('Error setting client services API token:', error)
   }
 
   return config

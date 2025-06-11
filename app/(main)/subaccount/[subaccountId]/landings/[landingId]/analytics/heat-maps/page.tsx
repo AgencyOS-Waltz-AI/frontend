@@ -9,6 +9,7 @@ import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { CommonFilters } from '@/context/analytics-context/types'
 import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
 import { getHeatMap, getRegionalMapCountriesIframe, getRegionalMapData, getRegionalMapTopFiveCountries } from '@/lib/client-services'
+import { AnalyticsPageWrapper } from '@/components/analytics/AnalyticsPageWrapper'
 // import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 // import { speedPerformancePredictionData } from '@/utils/constants'
 
@@ -139,55 +140,59 @@ const AnalyticsHeatMapsDetailPage = () => {
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
-      <div>
-        <AnalyticsHeader
-          heading='Heat Maps'
-          onFiltersChange={handleAnalyticsProcess}
-        />
-        <EmptyLandingPage
-          isCreateLandingModalOpen={isCreateLandingModalOpen}
-          handleOpenModal={handleOpenModal}
-          handleCreateLandingPage={handleCreateLandingPage}
-        />
-      </div>
+      <AnalyticsPageWrapper pageName="Heat Maps Analytics">
+        <div>
+          <AnalyticsHeader
+            heading='Heat Maps'
+            onFiltersChange={handleAnalyticsProcess}
+          />
+          <EmptyLandingPage
+            isCreateLandingModalOpen={isCreateLandingModalOpen}
+            handleOpenModal={handleOpenModal}
+            handleCreateLandingPage={handleCreateLandingPage}
+          />
+        </div>
+      </AnalyticsPageWrapper>
     )
   }
 
   return (
-    <div className='flex-1'>
-      <AnalyticsHeaderInternal
-        analyticsType='userBehaviourAnalysisHeatmap'
-        heading='Heat Maps'
-        showFilterButton
-        isDropOffAnalysisFilter
-        isFetching={landingPages.isFetching}
-        onFiltersChange={handleAnalyticsProcess}
+    <AnalyticsPageWrapper pageName="Heat Maps Analytics">
+      <div className='flex-1'>
+        <AnalyticsHeaderInternal
+          analyticsType='userBehaviourAnalysisHeatmap'
+          heading='Heat Maps'
+          showFilterButton
+          isDropOffAnalysisFilter
+          isFetching={landingPages.isFetching}
+          onFiltersChange={handleAnalyticsProcess}
 
-      />
+        />
 
-      {landingPages.isFetching ? (
-        <div className='my-8 text-center'>
-          <MainLoader/>
-        </div>
-      ) : (
-        <div className='flex flex-col gap-4 mt-4'>
-          <AnalyticsMap
-            identifier='heat_map'
-            isFetching={isFetching}
-            iframes={analytics.iframe_urls}
-            name='Heat Map'
-            type='heatmaps'
-            path='/heat-maps'
-            showExploreButton={false}
-          />
-          <div>
-            <AiPrediction
-            predictionType='heat-map'
-            />
+        {landingPages.isFetching ? (
+          <div className='my-8 text-center'>
+            <MainLoader/>
           </div>
-        </div>
-      )}
-    </div>
+        ) : (
+          <div className='flex flex-col gap-4 mt-4'>
+            <AnalyticsMap
+              identifier='heat_map'
+              isFetching={isFetching}
+              iframes={analytics.iframe_urls}
+              name='Heat Map'
+              type='heatmaps'
+              path='/heat-maps'
+              showExploreButton={false}
+            />
+            <div>
+              <AiPrediction
+              predictionType='heat-map'
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    </AnalyticsPageWrapper>
   )
 }
 

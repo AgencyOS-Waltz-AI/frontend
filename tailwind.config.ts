@@ -279,6 +279,7 @@ const config: Config = {
         'h5': ['24px', { lineHeight: '32px', fontWeight: '700' }],
         'h6': ['18px', { lineHeight: '28px', fontWeight: '700' }],
         'title': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-text': ['20px', { lineHeight: '24px', fontWeight: '600' }],
         'offer': ['14px', { lineHeight: '16px', fontWeight: '400' }],
         'regular': ['16px', { lineHeight: '24px', fontWeight: '400' }],
         'regular-bolder': ['16px', { lineHeight: '24px', fontWeight: '600' }],
