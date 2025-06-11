@@ -740,6 +740,7 @@ model AssetFile {
 model Invitation {
   id       String           @id @default(uuid())
   email    String           @unique
+  fullName String?
   agencyId String
   status   InvitationStatus @default(PENDING)
   roleName RoleName         @default(SUBACCOUNT_USER)
