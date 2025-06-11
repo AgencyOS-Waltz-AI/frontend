@@ -203,21 +203,14 @@ export const useChatbot = (
 
     try {
       setIsTyping(true)
-       // Save user message to thread
-    if (!flowHandler && initialData.pageDetails?.landingPageId) {
-      const result = await savePageMessageToThread(
-        initialData.pageDetails.landingPageId,
-        activeThreadId,
-        'user',
-        input,
-        initialData.isEditModeEnabled
-      );
-      
-      // If no active thread ID exists yet, set it from the result
-      if (result.success && !activeThreadId && result.threadId) {
-        setActiveThreadId(result.threadId);
+      if (!flowHandler && initialData.pageDetails?.landingPageId) {
+        // await savePageMessage(
+        //   initialData.pageDetails.landingPageId,
+        //   'user',
+        //   input,
+        //   initialData.isEditModeEnabled
+        // )
       }
-    }
 
       // Check if this is a request to generate an additional page
       const lowerInput = input.toLowerCase().trim()
@@ -277,8 +270,10 @@ export const useChatbot = (
       const result = await chatFlow.handleUserInput(
         input,
         currentState,
-        sendBotMessage
+        sendBotMessage,
+        initialData,
       )
+      
       setCurrentState(result.newState)
 
       if (result.variants) {
@@ -287,7 +282,7 @@ export const useChatbot = (
 
       if (result.navigateTo) {
         router.push(result.navigateTo)
-      }
+      } 
 
       // Check for available pages in the response
       if (result.newState?.availablePages) {

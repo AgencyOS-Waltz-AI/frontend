@@ -321,6 +321,7 @@ const Images = () => {
     asset?.name?.toLowerCase().includes(search.toLowerCase())
   )
 
+
   // Close dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

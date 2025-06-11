@@ -95,7 +95,8 @@ export interface ChatFlowHandler {
   handleUserInput: (
     input: string,
     state: ChatFlowState,
-    sendMessage: (text: string, options?: any) => Promise<void>
+    sendMessage: (text: string, options?: any) => Promise<void>,
+    initalData: any
   ) => Promise<{
     newState: ChatFlowState
     variants?: Array<{

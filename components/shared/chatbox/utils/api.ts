@@ -322,7 +322,7 @@ interface WalterResponse {
 
 export const callWalterAPI = async (payload: WalterAPIPayload): Promise<WalterResponse> => {
   try {
-    const response = await apiClient.post('/knowledge-base/navigate', payload)
+    const response = await apiClient.post('/knowledge-base/ask-walter', payload)
     return response?.data
   } catch (error) {
     console.error('Error calling Walter AI:', error)

@@ -68,6 +68,13 @@ export const walterHandler: ChatFlowHandler = {
         role: 'assistant',
         content: response.answer
       })
+
+      if (response.type === 'QnA' && response.status === 200) {
+        await sendMessage(response?.result)
+      }
+
+      
+
       if (response.type === 'navigation' && response.status === 200) {
         await sendMessage(response.message)
         return { newState, navigateTo: response.result }
