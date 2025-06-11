@@ -8,13 +8,14 @@ import FormInput from '../ui/Forms/FormInput'
 import { useEffect, useState } from 'react'
 import { useBillingInfoForm } from '@/hooks/forms/useBillingInfoForm'
 import ModalPaymentDetails from './modals/ModalPaymentDetails'
-import { TabValue } from './SettingsTabs'
+import { TabValue } from './WorkspaceSettingsTabs'
 import { useSettings } from '@/context/settings-context/SettingsContext'
 import { useToast } from '@/hooks/use-toast'
 import Invoices from './Invoices'
 import ModalCancelSubscription from './modals/ModalCancelSubscription'
 import { useSettingsActions } from '@/context/settings-context/actions'
 import { CreditsAutoCharge } from '../billing/credit-auto-charge'
+import { useRouter } from 'next/navigation'
 
 interface IPlansAndBillingsProps {
   handleTabChange: (tabValue: TabValue) => void
@@ -23,6 +24,7 @@ interface IPlansAndBillingsProps {
 const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
   const { settingsState } = useSettings()
   const { toast } = useToast()
+  const router = useRouter()
   const { updateBillingInfoAction, renewSubscriptionAction } =
     useSettingsActions()
 
@@ -65,7 +67,7 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
   })
 
   const handleUpdatePlan = () => {
-    handleTabChange('upgrade_plan')
+    router.push('/settings/workspace/update-pricing')
   }
 
   const handleCancelSubscription = () => {
@@ -243,7 +245,7 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
                     className='flex items-center gap-1 text-ui-orange'
                   >
                     <Pen size={16} />
-                    <p className='font-mediumlue'>Edit</p>
+                    <p className='font-medium'>Edit</p>
                   </button>
                 )}
               </div>

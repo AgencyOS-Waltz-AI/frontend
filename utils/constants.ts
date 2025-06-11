@@ -211,7 +211,19 @@ export const sidebarLinks: ISidebarLink[] = [
     title: 'Settings',
     path: 'settings',
     id: uuid(),
-    icon: Settings
+    icon: Settings,
+    subLinks: [
+      {
+        title: 'Profile Settings',
+        path: 'settings/profile',
+        id: uuid()
+      },
+      {
+        title: 'Workspace Settings',
+        path: 'settings/workspace',
+        id: uuid()
+      }
+    ]
   }
 ]
 
@@ -979,7 +991,7 @@ export const selfServiceCards: Card[] = [
     isHighlighted: false,
     buttonText: 'Start Today',
     features: [
-      '2,800 credits',
+      '1000 credits',
       'Up to 10 landing pages/month',
       'Access to standard templates',
       'Basic AI A/b testing',

@@ -1,7 +1,6 @@
 'use client'
 
 import Loader from '@/components/ui/loader'
-import SettingsTabsWrapper from '@/components/settings/SettingsTabsWrapper'
 import useFetchUser from '@/hooks/business-logic-hooks/useFetchUser'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements } from '@stripe/react-stripe-js'
@@ -15,8 +14,9 @@ import { getAgencyUserData } from '../../app/(main)/agency/(auth)/helper'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
 import GetMoreCredits from '@/components/settings/GetMoreCredits'
 import { useSearchParams } from 'next/navigation'
+import ProfileSettingsTabsWrapper from './ProfileSettingsTabsWrapper'
 
-export default function SettingsClient() {
+export default function ProfileSettingsClient() {
   const {
     userDataIsFetching,
     billingInfoIsFetching,
@@ -134,7 +134,7 @@ export default function SettingsClient() {
           <AlertBanner
             message='Email features are inactive. Set up your domain to start sending.'
             buttonText='Set Up Email Domain'
-            buttonLink='/settings?tab=email_configuration'
+            buttonLink='/settings/workspace?tab=email_configuration'
           />
         )}
         {!isConnected && (
@@ -143,7 +143,7 @@ export default function SettingsClient() {
             variant='warning'
           />
         )}
-        <SettingsTabsWrapper domainStatus={domainStatus} />
+        <ProfileSettingsTabsWrapper domainStatus={domainStatus} />
       </div>
     </Elements>
   )

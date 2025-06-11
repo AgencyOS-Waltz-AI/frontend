@@ -100,7 +100,7 @@ const ModalPaymentDetails = ({ onClose }: ModalPaymentDetailsProps) => {
   }))
 
   return (
-    <Modal 
+    <Modal
       onClose={onClose}
       title='Enter Payment Details'
       hideHeaderMargin={true}
@@ -122,8 +122,10 @@ const ModalPaymentDetails = ({ onClose }: ModalPaymentDetailsProps) => {
           disabled={updateUserPlan.isFetching}
         />
 
-        <div className="mt-4 mb-4">
-          <h3 className="text-sm font-medium text-gray-900">Save Card information</h3>
+        <div className='mb-4 mt-4'>
+          <h3 className='text-sm font-medium text-gray-900'>
+            Save Card information
+          </h3>
         </div>
 
         <div className='mt-4'>
@@ -231,7 +233,16 @@ const ModalPaymentDetails = ({ onClose }: ModalPaymentDetailsProps) => {
           disabled={updateUserPlan.isFetching}
         />
 
-        <div className='mt-10 flex justify-end'>
+        <div className='mt-10 flex justify-end gap-4'>
+          <Button
+            onClick={onClose}
+            variant='plainOrangeOutlined'
+            className='w-full max-w-[110px]'
+            size='plain'
+            disabled={updateUserPlan.isFetching}
+          >
+            Cancel
+          </Button>
           <Button
             variant='plainBlue'
             className='w-full max-w-[130px]'

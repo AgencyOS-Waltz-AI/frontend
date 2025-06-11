@@ -244,7 +244,7 @@ const AccountSettingsForm: React.FC = () => {
 
   return (
     <div className='flex flex-col gap-6'>
-      <FormWrapper title='General Information'>
+      {/* <FormWrapper title='General Information'>
         <form onSubmit={handleEditNames}>
           <div className='flex flex-wrap items-center gap-4'>
             <div className='flex basis-full items-center gap-4 md:basis-[50%] lg:basis-[27%]'>
@@ -408,9 +408,9 @@ const AccountSettingsForm: React.FC = () => {
             </div>
           </div>
         </div>
-      </FormWrapper>
+      </FormWrapper> */}
 
-      <FormWrapper title="Company's profile">
+      <FormWrapper title="Workspace profile">
         <form
           onSubmit={handleEditCompanyProfile}
           className='flex flex-col gap-4'
@@ -489,7 +489,7 @@ const AccountSettingsForm: React.FC = () => {
         </form>
       </FormWrapper>
 
-      <FormWrapper title='Connection Page (integrations)'>
+      {/* <FormWrapper title='Connection Page (integrations)'>
         <div className='flex justify-between gap-4'>
           <div className='flex w-full max-w-[350px] flex-col items-center rounded-2xl border border-gray-200 p-4'>
             <div className='justfy-center mb-4 flex items-center gap-2'>
@@ -523,7 +523,7 @@ const AccountSettingsForm: React.FC = () => {
                   : 'Connect'}
             </Button>
           </div>
-          {/* <div className='flex w-full max-w-[350px] flex-col items-center rounded-2xl border border-gray-200 p-4'>
+           <div className='flex w-full max-w-[350px] flex-col items-center rounded-2xl border border-gray-200 p-4'>
             <div className='justfy-center mb-4 flex items-center gap-2'>
               <Image
                 src={'/images/facebook.svg'}
@@ -586,11 +586,11 @@ const AccountSettingsForm: React.FC = () => {
                   ? 'Connecting...'
                   : 'Connect'}
             </Button>
-          </div> */}
+          </div>
         </div>
-      </FormWrapper>
+      </FormWrapper> */}
 
-      <FormWrapper title='Delete your account'>
+      <FormWrapper title='Delete your Workspace'>
         <Button
           onClick={handleDeleteAccount}
           variant='danger'
@@ -601,12 +601,12 @@ const AccountSettingsForm: React.FC = () => {
         </Button>
       </FormWrapper>
 
-      {isEditingPassword && (
+      {/* {isEditingPassword && (
         <ModalChangePassword onClose={() => setIsEditingPassword(false)} />
       )}
       {isEditingEmail && (
         <ModalChangeEmail onClose={() => setIsEditingEmail(false)} />
-      )}
+      )} */}
       {isDeletingAccount && (
         <ModalDeleteAccount onClose={() => setIsDeletingAccount(false)} />
       )}

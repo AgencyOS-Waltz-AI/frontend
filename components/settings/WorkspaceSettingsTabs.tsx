@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useMemo } from 'react'
-import AccountSettings from './AccountSettings'
+import WorkspaceAccountSettings from './WorkspaceAccountSettings'
 import PlansAndBillings from './PlansAndBillings'
 import MyUsage from './MyUsage'
 import UpgradePlan from './UpgradePlan'
@@ -11,12 +11,12 @@ import { Plan } from '@/context/settings-context/types'
 import EmailConfiguration from './EmailConfiguration'
 import { useSearchParams } from 'next/navigation'
 import CreditDetailsWorkspace from './CreditDetailsWorkspace'
+import { useRouter } from 'next/navigation'
 
 export type TabValue =
-  | 'account_settings'
+  | 'workspace_account_settings'
   | 'workspace_usage'
   | 'plans_and_billings'
-  | 'upgrade_plan'
   | 'email_configuration'
   | 'my_usage'
 
@@ -27,8 +27,8 @@ interface Tab {
 
 const tabs: Tab[] = [
   {
-    label: 'Account Settings',
-    value: 'account_settings'
+    label: 'Workspace info',
+    value: 'workspace_account_settings'
   },
   {
     label: 'Workspace Usage',
@@ -37,10 +37,6 @@ const tabs: Tab[] = [
   {
     label: 'Plans & Billings',
     value: 'plans_and_billings'
-  },
-  {
-    label: 'Upgrade Plan',
-    value: 'upgrade_plan'
   },
   {
     label: 'Email Configuration',
@@ -57,12 +53,13 @@ interface ISettingsTabsProps {
   domainStatus?: 'pending' | 'verified' | 'failed'
 }
 
-const SettingsTabs: React.FC<ISettingsTabsProps> = ({
+const WorkspaceSettingsTabs: React.FC<ISettingsTabsProps> = ({
   handleOpenUpdatePlanPage,
   domainStatus
 }: ISettingsTabsProps) => {
   useUpdateEmailSuccessToast()
   const { settingsState } = useSettings()
+  const router = useRouter()
   const { user } = settingsState
   const searchParams = useSearchParams()
 
@@ -70,16 +67,14 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
     const tabParam = searchParams.get('tab')
     if (tabParam === 'email_configuration') {
       setActiveTab('email_configuration')
-    } else if (tabParam === 'upgrade_plan') {
-      setActiveTab('upgrade_plan')
     } else if (tabParam === 'workspace') {
       setActiveTab('workspace_usage')
     } else {
-      setActiveTab('account_settings')
+      setActiveTab('workspace_account_settings')
     }
   }, [searchParams])
 
-  const [activeTab, setActiveTab] = useState<TabValue>('account_settings')
+  const [activeTab, setActiveTab] = useState<TabValue>('workspace_account_settings')
 
   const handleTabChange = (tabValue: TabValue) => {
     setActiveTab(tabValue)
@@ -89,18 +84,18 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
   }, [user?.data?.subscriptionStatus])
 
   const handleEmailUpgradeClick = () => {
-    handleTabChange('upgrade_plan')
+    router.push('/settings/workspace/update-pricing')
   }
 
   const renderTabContent = () => {
     const tabContent = {
-      account_settings: <AccountSettings />,
+      workspace_account_settings: <WorkspaceAccountSettings />,
       plans_and_billings: (
         <PlansAndBillings handleTabChange={handleTabChange} />
       ),
       workspace_usage: <CreditDetailsWorkspace />,
       upgrade_plan: (
-        <UpgradePlan handleOpenUpdatePlanPage={handleOpenUpdatePlanPage} />
+        <UpgradePlan />
       ),
       email_configuration: (
         <EmailConfiguration
@@ -117,8 +112,6 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
 
   const filteredTabs =
     user.data.roleName === 'AGENCY_OWNER' ? tabs : tabs.slice(0, 1)
-
-  console.log('Tabs are', filteredTabs, tabs)
 
   return (
     <div>
@@ -142,4 +135,4 @@ const SettingsTabs: React.FC<ISettingsTabsProps> = ({
   )
 }
 
-export default SettingsTabs
+export default WorkspaceSettingsTabs

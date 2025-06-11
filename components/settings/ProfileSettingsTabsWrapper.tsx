@@ -1,18 +1,18 @@
 'use client'
 
-import SettingsTabs from './SettingsTabs'
 import Title from '../ui/Title'
 import PlanUpdate from './PlanUpdate'
 import { useState } from 'react'
 import { Plan } from '@/context/settings-context/types'
 import { useSettingsActions } from '@/context/settings-context/actions'
 import Button from '../ui/Button'
+import ProfileSettingsTabs from './ProfileSettingsTabs'
 
 interface SettingsTabsWrapperProps {
   domainStatus?: 'pending' | 'verified' | 'failed'
 }
 
-const SettingsTabsWrapper: React.FC<SettingsTabsWrapperProps> = ({
+const ProfileSettingsTabsWrapper: React.FC<SettingsTabsWrapperProps> = ({
   domainStatus
 }) => {
   const { selectSubscriptionPlan, clearSelectedSubscriptionPlan } =
@@ -29,34 +29,21 @@ const SettingsTabsWrapper: React.FC<SettingsTabsWrapperProps> = ({
     selectSubscriptionPlan(selectedPlan)
   }
 
-  return !isUpdatePlanPage ? (
+  return (
     <>
-      <div className='mb-8 flex flex-wrap min-h-[70px] w-full items-center gap-4 justify-between'>
-        <div className='flex flex-col '>
+      <div className='mb-8 flex min-h-[70px] w-full flex-wrap items-center justify-between gap-4'>
+        <div className='flex flex-col'>
           <h2 className='text-[24px] font-[600] text-gray-900'>
-            Workspace Settings
+            Profile Settings
           </h2>
           <h3 className='text-[14px] text-gray-500'>
             Control your profile setup and integrations
           </h3>
         </div>
-        <Button
-          variant='plainOrange'
-          size='plain'
-          type='submit'
-          className='w-full max-w-[150px]'
-        >
-          Upgrade Plan
-        </Button>
       </div>
-      <SettingsTabs
-        handleOpenUpdatePlanPage={handleOpenUpdatePlanPage}
-        domainStatus={domainStatus}
-      />
+      <ProfileSettingsTabs />
     </>
-  ) : (
-    <PlanUpdate onReturn={handleReturn} />
   )
 }
 
-export default SettingsTabsWrapper
+export default ProfileSettingsTabsWrapper
