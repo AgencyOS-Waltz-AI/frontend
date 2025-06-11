@@ -17,7 +17,8 @@ export const JourneyBuilderHeader = () => {
   const { data: journey, isLoading } = useJourneyById(journeyId)
   const { setJourneyData, journeyData } = useJourney()
   const [isHelpOpen, setIsHelpOpen] = useState(false)
-  const [modalType, setModalType] = useState<'none' | 'editName' | 'activate'>('none')
+  type ModalType = 'none' | 'editName' | 'activate' | 'pause' | 'delete'
+  const [modalType, setModalType] = useState<ModalType>('none')
   const { nodes } = useJourney()
 
   useEffect(() => {
@@ -29,8 +30,24 @@ export const JourneyBuilderHeader = () => {
   const handleHelpClick = () => {
     setIsHelpOpen(prev => !prev)
   }
+  const allowedStatuses = ['active', 'paused', 'drafted'] as const
+  type StatusType = typeof allowedStatuses[number]
 
-  const canActivate = React.useMemo(() => canActivateJourney(nodes), [nodes])
+  const data = journeyData || {
+    name: '',
+    status: 'paused' as StatusType,
+    id: journeyId,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  }
+
+
+  const status: StatusType =
+    allowedStatuses.includes(data.status as StatusType)
+      ? (data.status as StatusType)
+      : 'active';
+
+  const canActivate = canActivateJourney(nodes);
 
   return (
     <>
@@ -40,12 +57,20 @@ export const JourneyBuilderHeader = () => {
           setModalType={setModalType}
           journeyName={journeyData?.name}
           isLoading={isLoading}
+          status={status}
           onEditClick={() => setModalType('editName')}
         />
         <RightSection
           canActivate={canActivate}
           onHelpClick={() => setIsHelpOpen(true)}
-          onActivateClick={() => setModalType('activate')}
+          onActivateClick={() => {
+            if (status === 'active') {
+              setModalType('pause');
+            } else if (status === 'paused') {
+              setModalType('activate');
+            }
+          }}
+          status={status}
         />
       </div>
 
@@ -62,7 +87,7 @@ export const JourneyBuilderHeader = () => {
         <HelpSidebar open={isHelpOpen} onOpenChange={handleHelpClick} />
       )}
     </>
-  )
+  );
 }
 
 export default JourneyBuilderHeader

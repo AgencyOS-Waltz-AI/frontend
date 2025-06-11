@@ -26,12 +26,20 @@ export const ModalBody: React.FC<ModalBodyProps> = ({
   if (isEdit) {
     return (
       <div className='py-4'>
+        <label
+          htmlFor='journeyName'
+          className='block mb-3 text-[14px] font-normal text-[#101828] text-left'
+          style={{ marginLeft: 8 }}
+        >
+          Journey Name
+        </label>
         <input
+          id='journeyName'
           type='text'
           value={journeyName}
           onChange={e => setJourneyName(e.target.value)}
-          className='w-full rounded-md border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500'
-          placeholder='Enter journey name'
+          className='w-full rounded-[8px]  border border-[#E4E4E7] bg-white px-4 py-2 text-[14px] font-semibold  shadow-none outline-none focus:ring-2 focus:ring-blue-100 placeholder:text-[#232323] placeholder:opacity-60'
+          placeholder='Journey name'
         />
       </div>
     )
@@ -39,7 +47,7 @@ export const ModalBody: React.FC<ModalBodyProps> = ({
 
   if (!isEdit) {
     return (
-      <p className='mb-6 mt-2 text-sm text-muted-foreground'>
+      <p className='mb-6 mt-2 text-[14px] text-muted-foreground'>
         {modalProps?.description}
       </p>
     )

@@ -1,17 +1,22 @@
 import React from 'react'
 import Button from '@/components/ui/Button'
 
+
 interface RightSectionProps {
   canActivate: boolean
   onHelpClick: () => void
   onActivateClick: () => void
+  status: 'active' | 'paused' | 'drafted'
 }
 
 const RightSection: React.FC<RightSectionProps> = ({
   canActivate,
   onHelpClick,
-  onActivateClick
+  onActivateClick,
+  status
 }) => {
+  const isActive = status === 'active';
+  console.log('RightSection status:', status);
   return (
     <div className='flex h-full items-center gap-3'>
       <Button
@@ -22,12 +27,15 @@ const RightSection: React.FC<RightSectionProps> = ({
         Help
       </Button>
       <Button
-        variant='plainBlue'
-        className='rounded-[40px] px-4 py-2'
-        disabled={!canActivate}
+        className={
+          isActive
+            ? 'min-w-[141px] h-10 rounded-full border bg-white text-[16px] font-medium px-4 py-2'
+            : 'min-w-[141px] h-10 rounded-full bg-blue-500 text-white text-[16px] font-medium px-4 py-2'
+        }
         onClick={onActivateClick}
+        type="button"
       >
-        Activate Journey
+        {isActive ? 'Pause Journey' : 'Activate Journey'}
       </Button>
     </div>
   )
