@@ -96,19 +96,27 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
       if (paymentMethodError) {
         throw new Error(paymentMethodError.message)
       }
-
-      // Get user data
+      
       const user = getUserData()
       if (!user) {
         throw new Error('User not found')
       }
-      // Send payment method to backend for subscription creation
+
+      let actualPlanNameToSend: string
+
+      if (planDetails.title === 'Business Trial' && isYearly) {
+        actualPlanNameToSend = 'basic'
+      } else if (planDetails.title === 'Business Trial') {
+        actualPlanNameToSend = 'promo'
+      } else {
+        actualPlanNameToSend = planDetails.title.toLowerCase()
+      }
+
       const subscriptionResult = await createSubscription({
         paymentMethodId: paymentMethod.id,
         userId: user.userId,
         agencyId,
-        planName:
-          planDetails.title === 'Business Trial' ? 'promo' : planDetails.title,
+        planName: actualPlanNameToSend,
         isYearly
       })
 
@@ -199,7 +207,9 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
 export default function PaymentCheckout() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [planDetails, setPlanDetails] = useState<typeof selfServiceCards[0] | null>(null)
+  const [planDetails, setPlanDetails] = useState<
+    (typeof selfServiceCards)[0] | null
+  >(null)
   const [isYearly, setIsYearly] = useState(false)
   const [agencyId, setAgencyId] = useState('')
   const [clientSecret, setClientSecret] = useState('')
@@ -224,7 +234,7 @@ export default function PaymentCheckout() {
 
         // Find plan details
         const planNameMap: Record<string, string> = {
-          pro_monthly: 'Pro',
+          pro: 'Pro',
           promo: 'Business Trial',
           enterprise: 'Enterprise'
         }
@@ -421,8 +431,8 @@ export default function PaymentCheckout() {
             <p className='mt-4 text-center text-xs text-gray-500'>
               By confirming your subscription, you hereby authorize WaltzAI to
               debit your account for future payments in accordance with the
-              company&apos;s terms and conditions. You can cancel your subscription
-              at any time.
+              company&apos;s terms and conditions. You can cancel your
+              subscription at any time.
             </p>
 
             <div className='mt-6 text-center text-xs text-gray-400'>

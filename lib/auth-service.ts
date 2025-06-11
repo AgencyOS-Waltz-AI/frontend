@@ -40,7 +40,7 @@ export const signInWithEmail = async (payload: {
 }) => {
   try {
     const response = await apiClient.post('/auth/login', payload)
-    console.log(response, 'response from login')
+    // console.log(response, 'response from login')
     return response.data // Return only the relevant data
   } catch (error) {
     handleApiError(error, 'Log-in failed');
@@ -119,10 +119,10 @@ export const completeSignup = async (data: FormData) => {
 
 export const checkEmailStatus = async (email: string) => {
   try {
-    console.log('Making request to:', `${authApiClient.defaults.baseURL}/auth/check-email/${email}`)
+    // console.log('Making request to:', `${authApiClient.defaults.baseURL}/auth/check-email/${email}`)
     
     const response = await authApiClient.get(`/auth/check-email/${email}`)
-    console.log('Raw response:', response)
+    // console.log('Raw response:', response)
     return response.data
   } catch (error: unknown) {
     console.error('Error checking email status:', error)

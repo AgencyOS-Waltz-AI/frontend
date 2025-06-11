@@ -8,13 +8,17 @@ import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
 import EmailListTable from './EmailListTable'
 import FormSelect from '@/components/ui/Forms/FormSelect'
 import { Control, FieldValues } from 'react-hook-form'
-import { RoleName } from '@prisma/client'
+// import { RoleName } from '@prisma/client'
 
 const roleOptions = [
-  { value: RoleName.AGENCY_ADMIN, text: 'Admin' },
-  { value: RoleName.SUBACCOUNT_USER, text: 'User' },
-  { value: RoleName.AGENCY_OWNER, text: 'Owner' },
-  { value: RoleName.SUBACCOUNT_GUEST, text: 'Guest' }
+  // { value: RoleName.AGENCY_ADMIN, text: 'Admin' },
+  // { value: RoleName.SUBACCOUNT_USER, text: 'User' },
+  // { value: RoleName.AGENCY_OWNER, text: 'Owner' },
+  // { value: RoleName.SUBACCOUNT_GUEST, text: 'Guest' }
+  { value: 'SUBACCOUNT_USER', text: 'User' },
+  { value: 'AGENCY_ADMIN', text: 'Admin' },
+  { value: 'AGENCY_OWNER', text: 'Owner' },
+  { value: 'SUBACCOUNT_GUEST', text: 'Guest' }
 ]
 
 const InviteTeamMembers: React.FC = () => {

@@ -34,24 +34,24 @@ export const useOTPForm = () => {
     setIsLoading(true)
 
     try {
-      console.log('Submitting OTP verification for:', email)
+      // console.log('Submitting OTP verification for:', email)
       const response = await verifySignUpOTP({email, otp: token})
       
       if(response){
-        console.log('OTP verification successful')
+        // console.log('OTP verification successful')
         // Store the user session data
         localStorage.setItem('user', JSON.stringify(response))
         
         // In the new flow, we use the callback to move to the next step
         if (onSuccess) {
           setIsLoading(false)
-          console.log('Calling onSuccess callback')
+          // console.log('Calling onSuccess callback')
           onSuccess()
           return {...response, success: true}
         }
         
         // Legacy flow for backward compatibility
-        console.log('Using legacy flow navigation')
+        // console.log('Using legacy flow navigation')
         // Check if user has complete agency setup
         if (response.agencyUser && response.agencyUser.Permissions && response.agencyUser.Permissions.length > 0) {
           const subaccountId = response.agencyUser.Permissions[0].subAccountId || DEFAULT_SUBACCOUNT_ID

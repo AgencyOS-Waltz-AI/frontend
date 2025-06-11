@@ -98,7 +98,8 @@ export const useSignupFormFirstStep = () => {
     handleSubmit,
     setError,
     watch,
-    setValue
+    setValue,
+    clearErrors
   } = useForm({
     resolver: zodResolver(signupFormSchemaFirstStep)
   })
@@ -127,7 +128,6 @@ export const useSignupFormFirstStep = () => {
         }
       }
     } catch (error: any) {
-      console.log(error.message, 'error from getUserByEmail')
       if (error?.message?.toLowerCase().includes('user not found')) {
         setIsLoading(false)
         return {
@@ -168,7 +168,8 @@ export const useSignupFormFirstStep = () => {
     watch,
     setError,
     handleSubmit,
-    setValue
+    setValue,
+    clearErrors
   }
 }
 
@@ -207,7 +208,6 @@ export const useSignupFormThirdStep = () => {
       const isUpdating = fromPricing
 
       if (isUpdating) {
-        console.log('Using update API for existing user (coming from pricing)')
         const response = await updateUserInfo({
           companyName: inputData.companyName,
           industry: inputData.industry,
@@ -259,22 +259,17 @@ export const useSignupFormThirdStep = () => {
             const userData = localStorage.getItem('user')
             if (userData) {
               const user = JSON.parse(userData)
-              if (user.userInfo?.user) {
-                user.userInfo.user = {
-                  ...user.userInfo.user,
-                  agencyId: response.agencyId,
-                  companyName: inputData.companyName,
-                  industry: inputData.industry,
-                  numOfEmployees: inputData.employees,
-                  aiUsageIntent: inputData.aiUsageIntent,
-                  businessRole: inputData.businessRole
-                }
+
+              if (response.user) {
+                user.userInfo.user = response.user
                 localStorage.setItem('user', JSON.stringify(user))
-                console.log(
-                  'Updated user data in localStorage with agencyId and company data:',
-                  user.userInfo.user
-                )
+              } else {
+                console.warn('No user object in response')
               }
+            } else {
+              console.warn(
+                'No user data found in localStorage during signup completion'
+              )
             }
           } catch (error) {
             console.error('Error updating localStorage:', error)

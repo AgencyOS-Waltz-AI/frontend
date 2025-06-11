@@ -27,12 +27,23 @@ export default function Signup() {
     const fromPricing = sessionStorage.getItem('fromPricing')
     const urlParams = new URLSearchParams(window.location.search)
     const fromPricingURL = urlParams.get('from') === 'pricing'
+    
     if (fromPricing === 'true' || fromPricingURL) {
       setStep(4)
       setIsActiveFlow(true)
       sessionStorage.removeItem('fromPricing')
       return
     }
+    
+    // If this is a fresh signup (not from pricing), clear any stale data
+    // Only clear if we're starting at step 1 (fresh start)
+    const currentStep = sessionStorage.getItem('signupStep')
+    if (!currentStep || currentStep === '1') {
+      // console.log('Fresh signup detected, clearing any stale data')
+      sessionStorage.removeItem('companyData')
+      // Don't clear signupStep and signupData here as they might be needed for resuming
+    }
+    
     onGetSignUpData()
   }, [])
 
@@ -101,6 +112,17 @@ export default function Signup() {
       const fromPricingFlow = data.fromPricingFlow === true // Check the flag we set
       const fromPricingURL = new URLSearchParams(window.location.search).get('from') === 'pricing'
       
+      // Save company data to sessionStorage for future reference
+      const companyData = {
+        companyName: data.companyName,
+        industry: data.industry,
+        employees: data.employees,
+        aiUsageIntent: data.aiUsageIntent,
+        businessRole: data.businessRole
+      }
+      sessionStorage.setItem('companyData', JSON.stringify(companyData))
+      // console.log('Saved company data during navigation:', companyData)
+      
       const userData = localStorage.getItem('user')
       if (userData) {
         const user = JSON.parse(userData)
@@ -113,13 +135,40 @@ export default function Signup() {
             `/subaccount/${subaccountId}/landings/${landingId}/landings`
           )
         } else if (fromPricingURL) {
+          // console.log('Handling return to pricing flow...')
+          // console.log('User data:', user)
+          // console.log('Form data:', data)
+          
           let agencyId = null
-          agencyId = user.userInfo.user?.agencyId || data.agencyId
+          // Try multiple sources for agencyId, including query parameter
+          agencyId = urlParams.get('agencyId') ||  // From query parameter (new)
+                    data.agencyId || 
+                    user.userInfo?.user?.agencyId || 
+                    user.agencyUser?.agencyId ||
+                    user.agencyId
+          
+          // console.log('Found agencyId:', agencyId)
           
           if (agencyId) {
+            // console.log(`Navigating back to pricing: /agency/${agencyId}/pricing`)
             router.push(`/agency/${agencyId}/pricing`)
           } else {
             console.error('No agencyId found when redirecting back to pricing')
+            console.error('Available user data:', JSON.stringify(user, null, 2))
+            // Try to extract from current URL as fallback
+            const currentPath = window.location.pathname
+            const agencyMatch = currentPath.match(/\/agency\/([^\/]+)/)
+            if (agencyMatch) {
+              const fallbackAgencyId = agencyMatch[1]
+              // console.log('Using fallback agencyId from URL:', fallbackAgencyId)
+              router.push(`/agency/${fallbackAgencyId}/pricing`)
+            } else {
+              // Last resort - show error message and reset button state
+              console.error('Could not determine agencyId for pricing redirect')
+              alert('Error: Could not redirect to pricing. Please try again.')
+              // We need to somehow communicate back to the form to reset the button state
+              window.location.reload()
+            }
           }
         } else {
           let agencyId = null
@@ -128,7 +177,11 @@ export default function Signup() {
           }
           if (agencyId) {
             sessionStorage.setItem('signupStep', '4')
-            sessionStorage.setItem('signupData', JSON.stringify({ firstStepData, secondStepData }))
+            sessionStorage.setItem('signupData', JSON.stringify({ 
+              firstStepData, 
+              secondStepData,
+              companyData: companyData // Add company data to the saved session data
+            }))
             router.push(`/agency/${agencyId}/pricing`)
           } else {
             console.error('No agencyId found in any location')

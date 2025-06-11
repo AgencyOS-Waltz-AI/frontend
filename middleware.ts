@@ -9,7 +9,8 @@ const publicRoutes: string[] = [
   '/health',
   '/builder',
   '/account-deleted',
-  'marketing-page-v2'
+  '/marketing-page',
+  '/marketing-page-v2'
 ]
 
 export async function middleware(request: NextRequest) {
