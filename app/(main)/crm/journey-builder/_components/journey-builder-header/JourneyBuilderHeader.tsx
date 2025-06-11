@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-// import Image from 'next/image'
+import Image from 'next/image'
 import JourneyModal from '@/app/(main)/crm/journey/_components/journey-modal/JourneyModal'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import HelpSidebar from '../helpSideBar/HelpSidebar'
@@ -42,6 +42,21 @@ export const JourneyBuilderHeader = () => {
           isLoading={isLoading}
           onEditClick={() => setModalType('editName')}
         />
+        <div className='flex items-center gap-4'>
+          <button 
+        
+            className={`hover:bg-gray-100 p-2 rounded-md transition-colors`}
+          >
+            <Image src='/images/undo.svg' alt='Undo' width={24} height={24} />
+          </button>
+          <button 
+         
+            className={`hover:bg-gray-100 p-2 rounded-md transition-colors`}
+          >
+            <Image src='/images/redo.svg' alt='Redo' width={24} height={24} />
+          </button>
+        </div>
+
         <RightSection
           canActivate={canActivate}
           onHelpClick={() => setIsHelpOpen(true)}

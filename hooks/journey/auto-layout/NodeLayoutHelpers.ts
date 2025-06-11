@@ -90,6 +90,10 @@ export const positionTriggerPlaceholder = (
 ): Node | undefined => {
   if (triggerPlaceholder && layoutedNodes.length > 0) {
     const firstNode = layoutedNodes[0]
+    if (triggerPlaceholder.data?._skipAutoLayout) {
+      return triggerPlaceholder;
+    }
+
     return {
       ...triggerPlaceholder,
       position: {

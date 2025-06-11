@@ -188,11 +188,12 @@ export const handleDeleteHelper = (
             type: 'triggerNode',
             position: {
               x: firstRealNode.position.x,
-              y: firstRealNode.position.y - 150
+              y: (firstRealNode.position.y-400)
             },
             data: {
               isPlaceholder: true,
-              label: 'Add trigger here'
+              label: 'Add trigger here',
+              _skipAutoLayout: true 
             },
             style: {
               width: 400,

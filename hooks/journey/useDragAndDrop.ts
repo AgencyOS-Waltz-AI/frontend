@@ -726,13 +726,12 @@ export function useDragAndDrop({
       })
 
       const item = JSON.parse(itemData)
-      console.log('Coming in drope 238193')
 
       // If it's a trigger node, handle it specially
       if (item.type === 'triggerNode') {
 
         const triggerPlaceholder = nodes.find(n => n.id === TRIGGER_PLACEHOLDER_ID)
-        
+
         if (triggerPlaceholder) {
           // Create trigger node at placeholder position
           const triggerNode: Node = {
@@ -746,7 +745,12 @@ export function useDragAndDrop({
           }
 
           // Find the next node to connect to
-          const nextNode = nodes.find(n => n.id !== TRIGGER_PLACEHOLDER_ID)
+          const sortedNodes = [...nodes].sort(
+            (a, b) => a.position.y - b.position.y
+          )
+          const nextNode = sortedNodes.find(
+            n => n.id !== TRIGGER_PLACEHOLDER_ID && n.type !== 'exitNode'
+          )
           if (!nextNode) return
 
           // Create connecting edge
