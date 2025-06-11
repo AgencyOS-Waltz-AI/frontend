@@ -86,10 +86,10 @@ export default function Pricing() {
       const savedData = await getOneItem('auth_data')
       const isComingFromGrapes = savedData?.data?.isComingFromGrapes
       let planIdentifier: string
-      if (card.title.toLowerCase() === 'business trial') {
-        planIdentifier = 'promo'
-      } else if (card.title.toLowerCase() === 'basic') {
+      if (card.title.toLowerCase() === 'business trial' && isYearly) {
         planIdentifier = 'basic'
+      } else if (card.title.toLowerCase() === 'business trial') {
+        planIdentifier = 'promo'
       } else if (card.title.toLowerCase() === 'pro') {
         planIdentifier = 'pro'
       } else {
@@ -127,7 +127,7 @@ export default function Pricing() {
         }
       } else {
         const planName = planIdentifier
-        const checkoutUrl = `/agency/${agencyId}/payment-checkout?plan=${encodeURIComponent(planName)}&yearly=${isYearly}&agencyId=${agencyId}&isComingFromGrapes=${isComingFromGrapes}`
+        const checkoutUrl = `/agency/${agencyId}/payment-checkout?plan=${encodeURIComponent(planName)}&yearly=${isYearly}&agencyId=${agencyId}&isComingFromGrapes=${isComingFromGrapes}&fromSettings=false`
         router.push(checkoutUrl)
       }
     } catch (error) {

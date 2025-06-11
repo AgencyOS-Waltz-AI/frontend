@@ -53,7 +53,7 @@ const getWarningMessage = (
         'You have no Web Pages credits available. Upgrade your plan to start creating.',
       isLimitReached: true,
       buttonText: 'Upgrade Plan',
-      buttonLink: '/settings?view=credits'
+      buttonLink: '/settings/workspace?view=credits'
     }
   }
 

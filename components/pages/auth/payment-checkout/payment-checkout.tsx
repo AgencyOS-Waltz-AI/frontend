@@ -2,6 +2,9 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import {
+  User,
+} from '@prisma/client'
 import { loadStripe } from '@stripe/stripe-js'
 import {
   Elements,
@@ -17,7 +20,8 @@ import {
   createPaymentIntent,
   // confirmPaymentIntent,
   // createSetupIntent,
-  createSubscription
+  createSubscription,
+  updateUserPlan
 } from '@/lib/strip-service'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { selfServiceCards } from '@/utils/constants'
@@ -42,6 +46,7 @@ interface CheckoutFormProps {
   agencyId: string
   clientSecret: string
   paymentIntentId: string
+  isFromSettings: boolean
   onSuccess: () => void
   onError: (error: string) => void
 }
@@ -50,6 +55,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
   planDetails,
   isYearly,
   agencyId,
+  isFromSettings,
   clientSecret,
   paymentIntentId,
   onSuccess,
@@ -96,7 +102,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
       if (paymentMethodError) {
         throw new Error(paymentMethodError.message)
       }
-      
+
       const user = getUserData()
       if (!user) {
         throw new Error('User not found')
@@ -216,6 +222,9 @@ export default function PaymentCheckout() {
   const [paymentIntentId, setPaymentIntentId] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+  const [isFromSettings, setIsFromSettings] = useState(false)
+  const [localUser, setLocalUser] = useState<User | null>(null);
+  const planNameFromSearch = searchParams.get('plan') || ''
 
   useEffect(() => {
     const initializePayment = async () => {
@@ -223,6 +232,7 @@ export default function PaymentCheckout() {
         const planName = searchParams.get('plan')
         const yearly = searchParams.get('yearly') === 'true'
         const agency = searchParams.get('agencyId')
+        const fromSettings = searchParams.get('fromSettings') === 'true'
         const isComingFromGrapes =
           searchParams.get('isComingFromGrapes') === 'true'
 
@@ -230,7 +240,8 @@ export default function PaymentCheckout() {
           throw new Error('Missing required parameters')
         }
         setIsYearly(yearly)
-        setAgencyId(agency)
+        setAgencyId(agency || '')
+        setIsFromSettings(fromSettings)
 
         // Find plan details
         const planNameMap: Record<string, string> = {
@@ -245,30 +256,29 @@ export default function PaymentCheckout() {
         if (!plan) {
           throw new Error('Plan not found')
         }
-
         setPlanDetails(plan)
-
         // Get user data
         const user = getUserData()
         if (!user) {
           throw new Error('User not authenticated')
         }
-        // Create payment intent
-        const paymentIntentResult = await createPaymentIntent({
-          planName,
-          userId: user.userId,
-          agencyId: agency,
-          isComingFromGrapes
-        })
+        if (!fromSettings) {
+          const paymentIntentResult = await createPaymentIntent({
+            planName,
+            userId: user.userId,
+            agencyId: agency!,
+            isComingFromGrapes
+          })
 
-        if (paymentIntentResult.error) {
-          throw new Error(paymentIntentResult.error)
-        }
+          if (paymentIntentResult.error) {
+            throw new Error(paymentIntentResult.error)
+          }
 
-        if (!paymentIntentResult) {
-          throw new Error('Failed to create payment intent')
+          if (!paymentIntentResult) {
+            throw new Error('Failed to create payment intent')
+          }
+          setClientSecret(paymentIntentResult.clientSecret || '')
         }
-        setClientSecret(paymentIntentResult.clientSecret || '')
       } catch (error) {
         setError(
           error instanceof Error
@@ -282,6 +292,36 @@ export default function PaymentCheckout() {
 
     initializePayment()
   }, [searchParams])
+
+  useEffect(() => {
+    const userData = getUserData()
+    if (userData) {
+      setLocalUser(userData)
+    }
+  }, [getUserData])
+
+  const handleUpdatePlan = async () => {
+    if (!localUser) {
+      console.error('User not loaded yet.')
+      return
+    }
+
+    const planToSend =
+      planNameFromSearch === 'promo' && isYearly ? 'basic' : planNameFromSearch
+    setIsLoading(true)
+    try {
+      const updatePaymentPlan = await updateUserPlan(
+        localUser.userId,
+        planToSend,
+        isYearly ? 'yearly' : 'monthly'
+      )
+      router.push('/settings/workspace?tab=plans_and_billings')
+    } catch (error) {
+      console.error('Error updating payment plan:', error)
+    } finally {
+        setIsLoading(false)
+      }
+  }
 
   const handlePaymentSuccess = () => {
     // Redirect to success page or dashboard
@@ -328,7 +368,7 @@ export default function PaymentCheckout() {
     )
   }
 
-  if (!planDetails || !clientSecret) {
+  if (!planDetails) {
     return (
       <div className='flex min-h-screen items-center justify-center'>
         <p className='text-gray-600'>Payment details not available</p>
@@ -369,7 +409,8 @@ export default function PaymentCheckout() {
       <div className='flex h-full flex-col sm:flex-row sm:justify-center sm:gap-8'>
         <div className='flex flex-col justify-center bg-gray-10 p-6 px-10 sm:w-1/2'>
           <h2 className='mb-1 text-regular font-medium text-gray-500'>
-            Subscribe to Waltz-AI {planDetails.title} subscription
+            {isFromSettings ? 'Update your' : 'Subscribe to'} Waltz-AI{' '}
+            {planDetails.title} subscription
           </h2>
           <p className='mb-1 text-4xl font-bold text-gray-900'>
             {currentPrice}
@@ -412,34 +453,48 @@ export default function PaymentCheckout() {
               <span>{currentPrice}</span>
             </div>
           </div>
+          {isFromSettings && (
+            <Button
+              variant='orange'
+              size='default'
+              className='font-regular mt-7 w-full rounded-full text-base'
+              disabled={isLoading}
+              onClick={handleUpdatePlan}
+            >
+              {isLoading ? 'Processing...' : 'Update Subscription'}
+            </Button>
+          )}
         </div>
 
         {/* Right Section - Payment Form */}
-        <div className='mt-8 p-6 sm:mt-0 sm:w-1/2'>
-          <div className='mx-auto max-w-sm'>
-            <Elements stripe={stripePromise}>
-              <CheckoutForm
-                planDetails={planDetails}
-                isYearly={isYearly}
-                agencyId={agencyId}
-                clientSecret={clientSecret}
-                paymentIntentId={paymentIntentId}
-                onSuccess={handlePaymentSuccess}
-                onError={handlePaymentError}
-              />
-            </Elements>
-            <p className='mt-4 text-center text-xs text-gray-500'>
-              By confirming your subscription, you hereby authorize WaltzAI to
-              debit your account for future payments in accordance with the
-              company&apos;s terms and conditions. You can cancel your
-              subscription at any time.
-            </p>
+        {!isFromSettings && (
+          <div className='mt-8 p-6 sm:mt-0 sm:w-1/2'>
+            <div className='mx-auto max-w-sm'>
+              <Elements stripe={stripePromise}>
+                <CheckoutForm
+                  planDetails={planDetails}
+                  isYearly={isYearly}
+                  agencyId={agencyId}
+                  clientSecret={clientSecret}
+                  paymentIntentId={paymentIntentId}
+                  isFromSettings={isFromSettings}
+                  onSuccess={handlePaymentSuccess}
+                  onError={handlePaymentError}
+                />
+              </Elements>
+              <p className='mt-4 text-center text-xs text-gray-500'>
+                By confirming your subscription, you hereby authorize WaltzAI to
+                debit your account for future payments in accordance with the
+                company&apos;s terms and conditions. You can cancel your
+                subscription at any time.
+              </p>
 
-            <div className='mt-6 text-center text-xs text-gray-400'>
-              <p>Terms & Conditions · Confidence</p>
+              <div className='mt-6 text-center text-xs text-gray-400'>
+                <p>Terms & Conditions · Confidence</p>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   )

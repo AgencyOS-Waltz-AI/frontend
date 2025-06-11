@@ -34,7 +34,6 @@ export default function UpgradePlan() {
   const { plans, isMonthlyPayment, userPlan, userUsage } = settingsState
 
   const params = useParams()
-  const agencyId = params.agencyId as string
   const router = useRouter()
 
   // const currentCards =
@@ -65,7 +64,6 @@ export default function UpgradePlan() {
     router.back()
   }
   const isAlreadySubscribed = (card: PricingCard) => {
-
     if (!userPlan?.data?.plan || !userPlan?.data?.hasSubscription) {
       return false
     }
@@ -74,23 +72,28 @@ export default function UpgradePlan() {
     const userBillingFrequency = userPlan.data.billingFrequency.toLowerCase()
     const cardTitle = card.title.toLowerCase()
     if (cardTitle === 'business trial') {
-      const isTrialMatch = userPlanName.includes('business trial') || userPlanName.includes('trial') || userPlanName.includes('basic')
-      
+      const isTrialMatch =
+        userPlanName.includes('business trial') ||
+        userPlanName.includes('trial') ||
+        userPlanName.includes('basic')
+
       if (isTrialMatch && userPlanName.includes('basic')) {
-        const frequencyMatch = isYearly 
-          ? (userBillingFrequency === 'yearly' || userBillingFrequency === 'annual')
+        const frequencyMatch = isYearly
+          ? userBillingFrequency === 'yearly' ||
+            userBillingFrequency === 'annual'
           : userBillingFrequency === 'monthly'
         return frequencyMatch
       }
-      
+
       return isTrialMatch
     }
     if (cardTitle === 'basic') {
       const isBasicPlan = userPlanName.includes('basic')
-      
+
       if (isBasicPlan) {
-        const frequencyMatch = isYearly 
-          ? (userBillingFrequency === 'yearly' || userBillingFrequency === 'annual')
+        const frequencyMatch = isYearly
+          ? userBillingFrequency === 'yearly' ||
+            userBillingFrequency === 'annual'
           : userBillingFrequency === 'monthly'
         return frequencyMatch
       }
@@ -100,10 +103,11 @@ export default function UpgradePlan() {
     // Handle Pro plan case
     if (cardTitle === 'pro') {
       const isProPlan = userPlanName.includes('pro')
-      
+
       if (isProPlan) {
-        const frequencyMatch = isYearly 
-          ? (userBillingFrequency === 'yearly' || userBillingFrequency === 'annual')
+        const frequencyMatch = isYearly
+          ? userBillingFrequency === 'yearly' ||
+            userBillingFrequency === 'annual'
           : userBillingFrequency === 'monthly'
         return frequencyMatch
       }
@@ -133,19 +137,28 @@ export default function UpgradePlan() {
       setLoadingPlan(card.title)
 
       const user = getUserData()
+      const agencyId = user?.agencyId
       if (!user) {
         throw new Error('Failed to get user details')
       }
 
       const savedData = await getOneItem('auth_data')
       const isComingFromGrapes = savedData?.data?.isComingFromGrapes
+      let planIdentifier: string
+      if (card.title.toLowerCase() === 'business trial') {
+        planIdentifier = 'promo'
+      } else if (card.title.toLowerCase() === 'pro') {
+        planIdentifier = 'pro'
+      } else {
+        throw new Error('Invalid plan selected')
+      }
 
       if (useHostedCheckout) {
         if (card.title === 'Business Trial') {
           const response = await subscribeToPlan(
             'promo',
             user.userId,
-            agencyId,
+            agencyId || '',
             isComingFromGrapes ? true : false
           )
           if (response?.url) {
@@ -159,7 +172,7 @@ export default function UpgradePlan() {
           const response = await subscribeToPlan(
             planName,
             user?.userId,
-            agencyId,
+            agencyId || '',
             isComingFromGrapes ? true : false
           )
           if (response?.url) {
@@ -169,12 +182,9 @@ export default function UpgradePlan() {
           }
         }
       } else {
-        const planName =
-          card.title === 'Business Trial'
-            ? 'promo'
-            : `${card.title.toLowerCase() === 'basic' ? 'starter' : card.title.toLowerCase()}_${isYearly ? 'yearly' : 'monthly'}`
+        const planName = planIdentifier
 
-        const checkoutUrl = `/agency/${agencyId}/payment-checkout?plan=${encodeURIComponent(planName)}&yearly=${isYearly}&agencyId=${agencyId}&isComingFromGrapes=${isComingFromGrapes}`
+        const checkoutUrl = `/agency/${agencyId}/payment-checkout?plan=${encodeURIComponent(planName)}&yearly=${isYearly}&agencyId=${agencyId}&isComingFromGrapes=${isComingFromGrapes}&fromSettings=true`
         router.push(checkoutUrl)
       }
     } catch (error) {
@@ -247,7 +257,7 @@ export default function UpgradePlan() {
           <div className='grid auto-rows-max grid-cols-1 gap-6 md:grid-cols-3'>
             {currentCards.map(card => {
               const alreadySubscribed = isAlreadySubscribed(card)
-              
+
               return (
                 <Card
                   key={card.title}
@@ -331,7 +341,10 @@ export default function UpgradePlan() {
                       )}
                       <Button
                         onClick={() => handleButtonClick(card)}
-                        disabled={alreadySubscribed || (isLoading && loadingPlan === card.title)}
+                        disabled={
+                          alreadySubscribed ||
+                          (isLoading && loadingPlan === card.title)
+                        }
                         variant={card.isEnterprise ? 'secondary' : 'orange'}
                         size='orange'
                         className='w-full'
