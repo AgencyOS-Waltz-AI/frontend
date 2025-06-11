@@ -37,7 +37,6 @@ export default function LandingCard({
   const [isHovered, setIsHovered] = React.useState(false)
 
   const handleViewLanding = () => {
-    console.log("jsbsfbhdfbhfb",subaccountId,landingId,landingPageId)
     router.push(
       `/subaccount/${subaccountId}/landings/${landingId}/builder/${landingPageId}`
     )

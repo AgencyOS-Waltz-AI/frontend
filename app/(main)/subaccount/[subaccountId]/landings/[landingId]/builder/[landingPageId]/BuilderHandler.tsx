@@ -2,12 +2,10 @@
 
 import { useState, useEffect } from 'react'
 import Chatbot from '@/components/shared/chatbox/Chatbot'
-// import GrapesEditor from './GrapesEditor'
+import GrapesEditor from './GrapesEditor'
 import BuildingBlocksAnimation from '@/app/builder/_components/BuildingBlocksAnimation'
 import StreamingProgressBar from '@/app/builder/_components/StreamingProgressBar'
 import SectionPromptLoader from '@/components/shared/chatbox/components/SectionPromptLoader'
-import GrapesEditor from '@/app/builderV2/_components/editor'
-import { useSearchParams } from 'next/navigation'
 
 type Props = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -32,9 +30,6 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
   const [pageData, setPageData] = useState<any>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] = useState(false)
-  const searchParams = useSearchParams()
-  const promptFromUrl = searchParams.get('prompt') || "make a site";
-  console.log('promptFromUrl', promptFromUrl)
 
 
   // Add useEffect to detect mobile
@@ -97,7 +92,7 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         `}
       </style>
 
-      {/* <GrapesEditor
+      <GrapesEditor
         landingDomain={landingPageDetails.Landing.domain || ''}
         siteName={landingPageDetails.name}
         siteId={landingPageDetails.siteId}
@@ -110,21 +105,6 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
           throw new Error('Function not implemented.')
         }}
         currentGeneratedPage={activePage} // Pass the current page name to the editor
-        setPage={setPageData}
-      /> */}
-
-      <GrapesEditor 
-        content={content}
-        landingDomain={landingPageDetails.Landing.domain || ''}
-        siteName={landingPageDetails.name}
-        siteId={landingPageDetails.siteId}
-        landingPageId={params.landingPageId}
-        subaccountId={params.subaccountId || "undefined"}
-        landingId={landingPageDetails.landingId}
-        landingPageDetails={landingPageDetails}
-        html={content}
-        openSignupModal={() => { throw new Error('Function not implemented.') }}
-        currentGeneratedPage={activePage}
         setPage={setPageData}
       />
 
@@ -140,7 +120,7 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
     )}
 
       <Chatbot
-        generatedResponse={{promptFromUrl}}
+        // generatedResponse={''}
         setContent={handleSetContent}
         setBlocksAnimationLoading={setBlocksAnimationLoading}
         config={{

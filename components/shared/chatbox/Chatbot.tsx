@@ -44,7 +44,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const [isEditModeEnabled, setIsEditModeEnabled] = useState(false);
   const isDefaultFlow = !flowHandler;
   const [isLaptop, setIsLaptop] = useState(false)
-  console.log("======= 122323 =====")
+
   const chatbotData = {
     ...generatedResponse,
     ...initialData,
