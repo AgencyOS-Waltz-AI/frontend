@@ -114,14 +114,16 @@ export function UploadStep() {
           onValueChange={(value) => setImportOption(value as "new" | "existing")}
           className="space-y-3"
         >
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="new" id="new" className="text-blue-600" />
-            <Label text="Add new contacts" className="mb-0 text-dark"/>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="existing" id="existing" />
-            <Label className="mb-0 text-dark" text="Make adjustments to existing contacts"/>
-          </div>
+       
+        <div className="flex items-center space-x-2">
+        <RadioGroupItem value="new" id="new" className="text-blue-600" />
+          <Label text="Add new contacts" className="mb-0 text-dark cursor-pointer" htmlFor="new"/>
+        </div>
+        <div className="flex items-center space-x-2">
+          <RadioGroupItem value="existing" id="existing" />
+          <Label text="Make adjustments to existing contacts" className="mb-0 text-dark cursor-pointer" htmlFor="existing"/>
+        </div>
+
         </RadioGroup>
       </div>
 

@@ -27,9 +27,8 @@ export default function CRMLayout({
           <CRMProvider>
             <div className='h-[92vh] flex-1 overflow-auto'>{children}</div>
           </CRMProvider>
-          <Toaster />
+          <Toaster position='right'/>
         </SidebarProvider>
-        <Toaster />
       </div>
     </div>
   )

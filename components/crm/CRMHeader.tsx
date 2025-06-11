@@ -85,8 +85,8 @@ export function CRMHeader({
                   className='flex cursor-pointer items-center gap-2 px-4 py-2 text-sm text-[#646363] hover:bg-gray-100'
                   onClick={() => router.push("./import-contacts")}
                 >
-                  <Image
-                src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates/document-upload.svg"
+                <Image
+                src="/images/document-upload.svg"
                 alt="Import"
                 width={20}
                 height={20}

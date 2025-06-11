@@ -47,7 +47,10 @@ export function ImportContactsContent({ onComplete }: ImportContactsProps) {
           className: "bg-green-50 border-green-200 text-green-600", 
           duration: 3000,
         });
-        router.push('/crm/main');
+        setTimeout(() => {
+          router.push('/crm/main');
+        }, 3000);
+        
       } else {
         toast({
           variant: "default",
