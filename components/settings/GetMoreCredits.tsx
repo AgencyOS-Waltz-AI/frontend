@@ -103,10 +103,6 @@ const GetMoreCredits: React.FC = () => {
   }
 
   const handleBuyNow = () => {
-    if (!purchaseDetails) {
-      alert('Please select or enter credits to buy.')
-      return
-    }
     console.log('Buying credits:', purchaseDetails)
   }
 
@@ -169,13 +165,13 @@ const GetMoreCredits: React.FC = () => {
                 }`}
               >
                 <div className='flex items-center gap-3'>
-                  <div className='h-3 w-3 rounded-full bg-orange-500' />
-                  <span className='text-sm font-medium text-gray-900'>
+                  <Image src="/images/CreditsIconFill.svg" alt="Credits Image" width={24} height={24} className='xl:w-[24px] xl:h-[24px] w-[18px] h-[18px] object-contain'/>
+                  <span className='text-sm font-semibold text-gray-900'>
                     {option.credits} Credits
                   </span>
                 </div>
 
-                <div className='flex items-center gap-3 mt-2 sm:mt-0'>
+                <div className='flex flex-wrap justify-end items-center gap-3 mt-2 sm:mt-0'>
                   {option.recommended && (
                     <Badge className='ml-2 bg-orange-100 text-[#FE6434] hover:bg-orange-100 hover:text-[#FE6434]'>
                       Recommended

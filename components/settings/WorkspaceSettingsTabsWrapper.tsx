@@ -54,7 +54,7 @@ const SettingsTabsWrapper: React.FC<SettingsTabsWrapperProps> = ({
           className='w-full max-w-[150px]'
           onClick={handleUpdatePlan}
         >
-          Upgrade Plan
+          Update Plan
         </Button>
       </div>
       <WorkspaceSettingsTabs

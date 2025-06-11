@@ -111,7 +111,16 @@ const CreditDetailsTable = () => {
         teamMember: user_name,
         operation: formattedFeature,
         amountOfCredits: credits_used,
-        date: new Date(used_at).toLocaleString(),
+        date: new Date(used_at).toLocaleString('en-US', {
+          timeZone: 'UTC',
+          hour12: false,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+      }),
         isOwner: user_role === 'AGENCY_OWNER'
       };
     });
@@ -289,12 +298,12 @@ const CreditDetailsTable = () => {
     <div className='mt-[24px] w-full'>
       <h2 className='text-[16px] font-semibold text-[#000000]'>Logs</h2>
       <div className='mt-[12px] flex flex-wrap w-full gap-5'>
-        <div className='relative'>
+        <div className='relative lg:w-[240px] w-full'>
           <input
             type='text'
             value={search}
             onChange={handleChange}
-            className='h-[40px] w-[240px] rounded-full border-[1px] border-[#D3D6DA] pl-8 text-[14px] outline-none placeholder:text-[14px] placeholder:text-[#9BA2AB] focus:ring-0'
+            className='h-[40px] lg:w-[240px] w-full lg:rounded-full rounded-md border-[1px] border-[#D3D6DA] pl-8 text-[14px] outline-none placeholder:text-[14px] placeholder:text-[#9BA2AB] focus:ring-0'
             placeholder='Search by team members...'
           />
           <svg
@@ -314,7 +323,7 @@ const CreditDetailsTable = () => {
           </svg>
         </div>
 
-        <div className='flex h-[40px] w-[240px] items-center justify-between rounded-[8px] border border-[#D3D6DA] bg-white px-3 text-sm'>
+        <div className='flex h-[40px] lg:w-[240px] w-full items-center justify-between rounded-[8px] border border-[#D3D6DA] bg-white px-3 text-sm'>
           <Popover>
             <PopoverTrigger asChild>
               <button className='flex h-[40px] w-full items-center justify-between text-left font-normal focus:outline-none'>
@@ -358,7 +367,7 @@ const CreditDetailsTable = () => {
         </div>
 
         {/* Select option Field */}
-        <div className='h-[40px] w-[240px]'>
+        <div className='h-[40px] lg:w-[240px] w-full'>
           <Select value={selectedOperation} onValueChange={handleOperationChange}>
             <SelectTrigger className='focus:ring-none flex w-full items-center justify-between rounded-[8px] border-[1px] border-[#D3D6DA] bg-white px-3 text-sm outline-none focus:ring-0'>
               <SelectValue placeholder='Operation'>

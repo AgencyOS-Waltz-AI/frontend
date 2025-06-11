@@ -24,7 +24,6 @@ import CoinsIcon from "@/components/icons/CoinsIcon"
 import { useToast } from "@/hooks/use-toast"
 import { getCreditSettings, updateCreditSettings, type CreditSettings } from "@/lib/credits-service"
 import Loader from "@/components/ui/loader"
-
 interface CreditsAutoChargeProps {
   onSave?: (settings: AutoChargeSettings) => void
 }
@@ -361,6 +360,8 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+        
     </div>
   )
 } 

@@ -1,5 +1,4 @@
 'use client'
-
 import Image from 'next/image'
 import Button from '../ui/Button'
 import FormWrapper from './FormWrapper'
@@ -476,6 +475,8 @@ const PlansAndBillings = ({ handleTabChange }: IPlansAndBillingsProps) => {
           }}
         />
       )}
+
+   
     </div>
   )
 }

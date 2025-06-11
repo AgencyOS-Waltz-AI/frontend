@@ -206,41 +206,40 @@ export default function CreditDetailsBars() {
   return (
     <div className='w-full rounded-[8px] border border-gray-100 bg-white p-6 shadow-sm'>
       {/* Header */}
-      <div className='flex flex-col lg:flex-row'>
-        <div className='mb-4 flex flex-col md:flex-row md:items-start xl:items-center'>
-          <div className='mr-4 h-[50px] w-[50px] rounded-full bg-[#EAF0FF] p-4 lg:h-[56px] lg:w-[56px]'>
+      <div className='flex flex-col lg:flex-row h-auto'>
+        <div className='mb-4 flex flex-row md:items-start xl:items-center'>
+          <div className='flex justify-center items-center mr-4 h-[50px] w-[50px] rounded-full bg-[#EAF0FF] p-4 lg:h-[56px] lg:w-[56px]'>
             <Image
               src='/workspace-images/coins.svg'
               width={28}
               height={28}
               alt='coins'
+              className='lg:w-[28px] lg:h-[28px] w-[36px] h-[36px] object-contain'
             />
           </div>
-          <div className='flex flex-row items-start lg:flex-col xl:flex-row flex-wrap gap-4'>
+          <div className='w-full flex flex-row items-start md:flex-col xl:flex-row flex-wrap gap-4'>
             <div>
-              <h2 className='font-bold text-gray-900 md:text-[18px] xl:text-[24px]'>
+              <h2 className='font-bold text-gray-900 lg:text-[18px] xl:text-[24px] text-[14px]'>
                 Available Credits: {userCreditsSummary?.available}
               </h2>
-              <p className='text-[14px] text-gray-900 font-normal text-[#1D2126]'>
+              <p className='text-[14px] font-normal text-[#1D2126]'>
                 Credits Used: {userCreditsSummary?.used}
               </p>
             </div>
             {daysUntilBilling && (
-                <div className='rounded-[6px] border-[1px] border-[#66ABFF] px-4'>
-                  <h4 className='py-1 text-[14px] font-normal xl:text-[16px] text-blue-500'>
-                    <p>Renew in {daysUntilBilling} Days</p> 
-                  </h4>
+                <div className='flex justify-center items-center rounded-[6px] border-[1px] border-[#66ABFF] w-[167px] lg:h-[24px] h-[28px] text-center lg:mt-1.5'>
+                    <p className='lg:text-[14px] text-[12px] font-normal xl:text-[16px] text-blue-500'>Renewed in {daysUntilBilling} Days</p> 
                 </div>
             )}
           </div>
         </div>
-        <div className='flex flex-col gap-2 md:space-x-2 lg:ml-auto lg:flex-col lg:space-x-4 xl:flex-row'>
+        <div className='h-auto flex flex-col gap-2 md:space-x-2 lg:ml-auto lg:flex-col lg:space-x-4 md:flex-row xl:flex-row'>
           <Dialog>
             <DialogTrigger
-              className='rounded-[28px] border-[1px] border-[#D3D6DA]'
+              className='lg:rounded-[28px] rounded-md border-[1px] border-[#D3D6DA]'
               asChild
             >
-              <button className='h-[40px] w-[170px] text-[12px] font-semibold text-[#5C6167] xl:w-[197px] xl:text-[14px]'>
+              <button className='md:h-[40px] h-[36px] lg:w-[170px] md:flex-1 w-full text-[12px] font-semibold text-[#5C6167] xl:w-[197px] xl:text-[14px]'>
                 What Can Credits Buy?
               </button>
             </DialogTrigger>
@@ -250,7 +249,7 @@ export default function CreditDetailsBars() {
           </Dialog>
           <button
             onClick={handleGetMoreCredit}
-            className='h-[40px] w-[156px] rounded-[28px] bg-ui-orange text-[12px] font-semibold text-[#FFFFFF] md:mt-0 lg:mt-3 xl:mt-0 xl:text-[14px]'
+            className='md:h-[40px] h-[36px] lg:w-[156px] md:flex-1 w-full lg:rounded-[28px] rounded-md  bg-ui-orange text-[12px] font-semibold text-[#FFFFFF] md:mt-0 lg:mt-3 xl:mt-0 xl:text-[14px]'
           >
             Get More Credits
           </button>
@@ -271,7 +270,7 @@ export default function CreditDetailsBars() {
                 key={item.type}
                 className={`h-full ${hasMultiple && index > 0 ? 'ml-0.5' : ''} ${isFirst ? 'rounded-l-[8px]' : ''} `}
                 style={{
-                  width: `${item.percentage}%`,
+                width: `${Math.max(item.percentage, 1)}%`,
                   backgroundColor: item.color
                 }}
                 onMouseMove={e => handleBarHover(e, item)}
@@ -280,7 +279,7 @@ export default function CreditDetailsBars() {
           })}
           {remainingCredits > 0 && (
             <div
-              className={`h-full ${userCreditsSummary?.available === userCreditsSummary?.total ? 'rounded-md' : 'rounded-r-md'}`}
+              className={`h-full ${userCreditsSummary?.available === userCreditsSummary?.total ? 'rounded-md' : 'rounded-md '}`}
               style={{
                 width: `${remainingPercentage}%`,
                 backgroundColor: '#EDEDED',
@@ -321,7 +320,7 @@ export default function CreditDetailsBars() {
       </div>
 
       {/* Legend */}
-      <div className='mt-[16px] flex flex-wrap gap-x-3 xl:gap-x-6'>
+      <div className='mt-[16px] grid grid-cols-2 md:grid-cols-3  xl:grid-cols-8 gap-3 md:gap-4 lg:gap-2'>
         {legendData.map(item => (
           <div key={item.type} className='flex items-center'>
             <div

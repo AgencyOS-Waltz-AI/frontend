@@ -87,10 +87,10 @@ export function CreditTable<TData, TValue>({
                   return (
                     <TableHead
                       key={header.id}
-                      className={`h-9 bg-[#F9FAFA] px-2 text-[10px] font-medium text-[#9BA2AB] md:h-10 md:px-4 md:text-xs ${index == 0 ? 'min-w-[140px] rounded-tl-2xl md:min-w-[180px]' : ''} ${index == 1 ? 'min-w-[100px] md:min-w-[120px]' : ''} ${index == 2 ? 'min-w-[120px] md:min-w-[140px]' : ''} ${index == 3 ? 'min-w-[100px] md:min-w-[120px]' : ''} ${index == headerGroup?.headers?.length - 1 ? 'rounded-tr-2xl' : ''} `}
+                      className={`h-9 bg-[#F9FAFA] px-2 text-[10px] font-medium text-[#9BA2AB] md:h-10 md:px-4 lg:text-xs md:text-[11px] ${index == 0 ? 'min-w-[140px] rounded-tl-2xl md:min-w-[180px]' : ''} ${index == 1 ? 'min-w-[120px] md:min-w-[160px]' : ''} ${index == 2 ? 'min-w-[170px] lg:min-w-[140px] md:min-w-[220px]' : ''} ${index == 3 ? 'min-w-[100px] md:min-w-[120px]' : ''} ${index == headerGroup?.headers?.length - 1 ? 'rounded-tr-2xl' : ''} `}
                     >
                       <div className='flex w-full items-center justify-between'>
-                        <div className='min-w-0 flex-1 truncate pr-2'>
+                        <div className='min-w-0 flex-1 truncate  pr-2'>
                           {flexRender(
                             header.column.columnDef.header,
                             header.getContext()
