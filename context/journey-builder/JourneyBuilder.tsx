@@ -88,6 +88,10 @@ type JourneyContextType = FlowState &
     journeyData: JourneyData | null
     setJourneyData: (data: JourneyData | null) => void
     prepareJourneyPayload: PrepareJourneyPayload
+    undo: () => void
+    redo: () => void
+    canUndo: boolean
+    canRedo: boolean
   }
 const JourneyContext = createContext<JourneyContextType | null>(null)
 
@@ -110,21 +114,139 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
   const [journeyName, setJourneyName] = useState<string>('')
   const [journeyData, setJourneyData] = useState<JourneyData | null>(null)
 
+  const [history, setHistory] = useState<{ nodes: Node[]; edges: Edge[] }[]>([])
+  const [historyIndex, setHistoryIndex] = useState(-1)
+  const [debounceTimer, setDebounceTimer] = useState<NodeJS.Timeout | null>(null)
+
+  // Replace your current saveToHistory function with this:
+  const saveToHistory = useCallback(
+    (newNodes: Node[], newEdges: Edge[]) => {
+      if (
+        newNodes.length === 0 &&
+        newEdges.length === 0 &&
+        history.length > 0 &&
+        historyIndex === history.length - 1
+      ) {
+        return
+      }
+
+      // Clear any existing timer
+      if (debounceTimer) {
+        clearTimeout(debounceTimer)
+      }
+
+      // Set new timer
+      const timer = setTimeout(() => {
+        const clonedNodes = JSON.parse(JSON.stringify(newNodes))
+        const clonedEdges = JSON.parse(JSON.stringify(newEdges))
+
+        setHistory(prev => {
+          if (historyIndex < prev.length - 1) {
+            return [
+              ...prev.slice(0, historyIndex + 1),
+              { nodes: clonedNodes, edges: clonedEdges }
+            ]
+          }
+          return [...prev, { nodes: clonedNodes, edges: clonedEdges }]
+        })
+        setHistoryIndex(prev => prev + 1)
+      }, 300) // Increased debounce time to 300ms
+
+      setDebounceTimer(timer)
+    },
+    [historyIndex, history, debounceTimer]
+  )
+
+  // Cleanup timer on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimer) {
+        clearTimeout(debounceTimer)
+      }
+    }
+  }, [debounceTimer])
+
+  useEffect(() => {
+    console.log('Histroy index is as', history)
+    console.log('History index is as', historyIndex)
+  }, [history, historyIndex])
+
+  // Function to get all edges associated with a node
+  const getAssociatedEdges = useCallback(
+    (nodeId: string, currentEdges: Edge[]) => {
+      return currentEdges.filter(
+        edge => edge.source === nodeId || edge.target === nodeId
+      )
+    },
+    []
+  )
+
+  const undo = useCallback(() => {
+    if (historyIndex > 0) {
+      const prevState = history[historyIndex - 1]
+      setNodes(prevState.nodes)
+      setEdges(prevState.edges)
+      setHistoryIndex(prev => prev - 1)
+    }
+  }, [history, historyIndex])
+
+  const redo = useCallback(() => {
+    if (historyIndex < history.length - 1) {
+      const nextState = history[historyIndex + 1]
+      setNodes(nextState.nodes)
+      setEdges(nextState.edges)
+      setHistoryIndex(prev => prev + 1)
+    }
+  }, [history, historyIndex])
+
+  const onNodesChange = useCallback(
+    (changes: NodeChange[]) => {
+      setNodes(nds => {
+        const newNodes = applyNodeChanges(changes, nds)
+        saveToHistory(newNodes, edges)
+        return newNodes
+      })
+    },
+    [edges, saveToHistory]
+  )
+
+  const onEdgesChange = useCallback(
+    (changes: EdgeChange[]) => {
+      setEdges(eds => {
+        const newEdges = applyEdgeChanges(changes, eds)
+        saveToHistory(nodes, newEdges)
+        return newEdges
+      })
+    },
+    [nodes, saveToHistory]
+  )
+
+  const onConnect = useCallback(
+    (params: Connection) => {
+      setEdges(eds => {
+        const newEdges = addEdge({ ...params, type: 'customEdge' }, eds)
+        saveToHistory(nodes, newEdges)
+        return newEdges
+      })
+    },
+    [nodes, saveToHistory]
+  )
+
   const handleSetSelectedNode = (node: Node | null) => {
     setSelectedNode(node)
   }
+//commenting it because we may need it in future so commenting this
+  // const onNodesChange = useCallback((changes: NodeChange[]) => {
+  //   setNodes(nds => applyNodeChanges(changes, nds))
+  // }, [])
 
-  const onNodesChange = useCallback((changes: NodeChange[]) => {
-    setNodes(nds => applyNodeChanges(changes, nds))
-  }, [])
+  // const onEdgesChange = useCallback((changes: EdgeChange[]) => {
+  //   setEdges(eds => applyEdgeChanges(changes, eds))
+  // }, [])
 
-  const onEdgesChange = useCallback((changes: EdgeChange[]) => {
-    setEdges(eds => applyEdgeChanges(changes, eds))
-  }, [])
-
-  const onConnect = useCallback((params: Connection) => {
-    setEdges(eds => addEdge({ ...params, type: 'customEdge' }, eds))
-  }, [])
+  // const onConnect = useCallback((params: Connection) => {
+  //   setEdges(eds => addEdge({ ...params, type: 'customEdge' }, eds))
+  // }, [])
 
   // Update edge midpoints when nodes or edges change
   const updateEdgeMidpoints = useCallback(() => {
@@ -291,7 +413,11 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     setJourneyName,
     journeyData,
     setJourneyData,
-    prepareJourneyPayload
+    prepareJourneyPayload,
+    undo,
+    redo,
+    canUndo: historyIndex > 0,
+    canRedo: historyIndex < history.length - 1
   }
 
   return (

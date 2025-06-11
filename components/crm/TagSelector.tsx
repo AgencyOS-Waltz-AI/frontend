@@ -19,7 +19,7 @@ export function TagSelector({
   tagsList = [],
   isLoading = false
 }: TagSelectorProps) {
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -128,7 +128,7 @@ export function TagSelector({
             </div>
           </div>
 
-          <div className='mt-1 max-h-48 overflow-auto'>
+          <div className='mt-1 max-h-[145px] overflow-auto'>
             <button
               type='button'
               onClick={handleSelectAll}

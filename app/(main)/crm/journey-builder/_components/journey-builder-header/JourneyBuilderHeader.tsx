@@ -15,7 +15,7 @@ export const JourneyBuilderHeader = () => {
   const params = useParams()
   const journeyId = params.journeyId as string
   const { data: journey, isLoading } = useJourneyById(journeyId)
-  const { setJourneyData, journeyData } = useJourney()
+  const { setJourneyData, journeyData, undo, redo, canUndo, canRedo } = useJourney()
   const [isHelpOpen, setIsHelpOpen] = useState(false)
   const [modalType, setModalType] = useState<'none' | 'editName' | 'activate'>(
     'none'
@@ -44,14 +44,18 @@ export const JourneyBuilderHeader = () => {
           isLoading={isLoading}
           onEditClick={() => setModalType('editName')}
         />
-        <div className='flex items-center gap-4'>
-          <button
-            className={`rounded-md p-2 transition-colors hover:bg-gray-100`}
+         <div className='flex items-center gap-4'>
+          <button 
+            onClick={undo}
+            disabled={!canUndo}
+            className={`hover:bg-gray-100 p-2 rounded-md transition-colors ${!canUndo ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             <Image src='/images/undo.svg' alt='Undo' width={24} height={24} />
           </button>
-          <button
-            className={`rounded-md p-2 transition-colors hover:bg-gray-100`}
+          <button 
+            onClick={redo}
+            // disabled={!canRedo}
+            className={`hover:bg-gray-100 p-2 rounded-md transition-colors ${!canRedo ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             <Image src='/images/redo.svg' alt='Redo' width={24} height={24} />
           </button>
