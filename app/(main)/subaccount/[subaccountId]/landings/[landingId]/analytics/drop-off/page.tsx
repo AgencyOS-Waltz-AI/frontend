@@ -17,51 +17,61 @@ import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLand
 import { EmptyLandingPage } from '@/components/ui/EmptyLandingPage'
 // import useFetchAnalytics from '@/hooks/business-logic-hooks/useFetchAnalytics'
 // import TopClickedAreasGraph from '@/components/analytics/graphs/ClickStreamTopClickedAreasGraph'
-import { getDropOffAnalysisByTrafficType, getDropOffAnalysisByVisitorType } from '@/lib/client-services'
+import {
+  getDropOffAnalysisByTrafficType,
+  getDropOffAnalysisByVisitorType
+} from '@/lib/client-services'
 import { CommonFilters } from '@/context/analytics-context/types'
 import { AnalyticsPageWrapper } from '@/components/analytics/AnalyticsPageWrapper'
 
-
 const AnalyticsDropOffDetailPage = () => {
-  const { analyticsState, analyticsDispatch  } = useAnalytics()
+  const { analyticsState, analyticsDispatch } = useAnalytics()
 
   // const { landingPages, selectedLandingPageId, analytics } = analyticsState
   // const { landingPages, analytics, commonFilters, selectedLandingPageId } = analyticsState
   const { landingPages, commonFilters, analytics } = analyticsState
   const { selectedLandingPageId, period } = commonFilters as CommonFilters
 
-
   const {
     dropOffByTrafficType,
-    dropOffByVisitorType,
+    dropOffByVisitorType
     // userBehaviourAnalysisHoverEngagement,
     // dropOffOverTime,
     // dropOffPercentage
   } = analytics
   // const { clickStreamAnalyticData, isFetching } = analytics.clickStream
-  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
-  const [updatingComponent, setUpdatingComponent] = useState<string | null>(null)
+  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } =
+    useCreateLandingPage()
+  const [updatingComponent, setUpdatingComponent] = useState<string | null>(
+    null
+  )
 
   const handleDeviceTypeChange = useCallback((componentType: string) => {
-  setUpdatingComponent(componentType)
+    setUpdatingComponent(componentType)
   }, [])
 
+  const mapTrafficSourcesToResponse = useCallback(
+    (data: ResponseDropOffByTrafficType) => {
+      return data?.traffic_sources?.map(source => ({
+        [source.traffic_type]: source.data.exit_rate
+      }))
+    },
+    []
+  )
 
-  const mapTrafficSourcesToResponse = useCallback((data: ResponseDropOffByTrafficType) => {
-    return data?.traffic_sources?.map(source => ({
-      [source.traffic_type]: source.data.exit_rate
-    }))
-  }, [])
-
-  const mapVisitorTypesToResponse = useCallback((data: ResponseDropOffByVisitorType) => {
-    return data?.visitor_types?.map(visitor => ({
-      [visitor.visitor_type]: visitor?.data?.exit_rate
-    }))
-  }, [])
-
+  const mapVisitorTypesToResponse = useCallback(
+    (data: ResponseDropOffByVisitorType) => {
+      return data?.visitor_types?.map(visitor => ({
+        [visitor.visitor_type]: visitor?.data?.exit_rate
+      }))
+    },
+    []
+  )
 
   const handleAnalyticsProcess = useCallback(async () => {
-    const selected = landingPages.pages.find(lp => lp.landingPageId === selectedLandingPageId)
+    const selected = landingPages.pages.find(
+      lp => lp.landingPageId === selectedLandingPageId
+    )
     if (!selected) return
 
     const trafficFilters = analytics.dropDownAnalysis?.filters || {}
@@ -81,16 +91,24 @@ const AnalyticsDropOffDetailPage = () => {
         const [trafficData, visitorData] = await Promise.all([
           getDropOffAnalysisByTrafficType({
             ...commonPayload,
-            device_type: analyticsState.analytics.dropOffByTrafficType.filters.device_type
+            device_type:
+              analyticsState.analytics.dropOffByTrafficType.filters.device_type
           }),
           getDropOffAnalysisByVisitorType({
             ...commonPayload,
-            device_type: analyticsState.analytics.dropOffByVisitorType.filters.device_type
+            device_type:
+              analyticsState.analytics.dropOffByVisitorType.filters.device_type
           })
         ])
 
-        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA', payload: trafficData })
-        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA', payload: visitorData })
+        analyticsDispatch({
+          type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA',
+          payload: trafficData
+        })
+        analyticsDispatch({
+          type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA',
+          payload: visitorData
+        })
         return
       }
 
@@ -98,27 +116,47 @@ const AnalyticsDropOffDetailPage = () => {
       if (updatingComponent === 'dropOffByTrafficType') {
         const trafficData = await getDropOffAnalysisByTrafficType({
           ...commonPayload,
-          device_type: analyticsState.analytics.dropOffByTrafficType.filters.device_type
+          device_type:
+            analyticsState.analytics.dropOffByTrafficType.filters.device_type
         })
-        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA', payload: trafficData })
+        analyticsDispatch({
+          type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA',
+          payload: trafficData
+        })
       }
 
       if (updatingComponent === 'dropOffByVisitorType') {
         const visitorData = await getDropOffAnalysisByVisitorType({
           ...commonPayload,
-          device_type: analyticsState.analytics.dropOffByVisitorType.filters.device_type
+          device_type:
+            analyticsState.analytics.dropOffByVisitorType.filters.device_type
         })
-        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA', payload: visitorData })
+        analyticsDispatch({
+          type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA',
+          payload: visitorData
+        })
       }
     } catch (error) {
-      console.error('Error fetching analytics:', updatingComponent,  error)
+      console.error('Error fetching analytics:', updatingComponent, error)
       if (updatingComponent === null) {
-        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA', payload: null })
-        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA', payload: null })
+        analyticsDispatch({
+          type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA',
+          payload: null
+        })
+        analyticsDispatch({
+          type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA',
+          payload: null
+        })
       } else if (updatingComponent === 'dropOffByTrafficType') {
-        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA', payload: null })
+        analyticsDispatch({
+          type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA',
+          payload: null
+        })
       } else if (updatingComponent === 'dropOffByVisitorType') {
-        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA', payload: null })
+        analyticsDispatch({
+          type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA',
+          payload: null
+        })
       }
     } finally {
       analyticsDispatch({ type: 'RESET_ALL_FETCHING_STATES' })
@@ -130,30 +168,34 @@ const AnalyticsDropOffDetailPage = () => {
     analytics.dropDownAnalysis?.filters,
     analyticsState.analytics.dropOffByTrafficType.filters.device_type,
     analyticsState.analytics.dropOffByVisitorType.filters.device_type,
-    updatingComponent,
+    updatingComponent
   ])
-  
 
   useEffect(() => {
-    if (!selectedLandingPageId) return;
+    if (!selectedLandingPageId) return
     if (selectedLandingPageId) {
       setUpdatingComponent(null)
       handleAnalyticsProcess()
     }
-  }, [analytics.dropDownAnalysis?.filters, updatingComponent]);
-    useEffect(() => {
-    if (!selectedLandingPageId) return;
+  }, [analytics.dropDownAnalysis?.filters, updatingComponent])
+  useEffect(() => {
+    if (!selectedLandingPageId) return
 
     return () => {
-        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA', payload: null });
-        analyticsDispatch({ type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA', payload: null });
-    };
-  }, []);
+      analyticsDispatch({
+        type: 'SET_DROP_OFF_ANALYSIS_BY_TRAFFIC_TYPE_DATA',
+        payload: null
+      })
+      analyticsDispatch({
+        type: 'SET_DROP_OFF_ANALYSIS_BY_VISITOR_TYPE_DATA',
+        payload: null
+      })
+    }
+  }, [])
 
-  
   if (landingPages.isFetched && landingPages?.pages?.length <= 0) {
     return (
-      <AnalyticsPageWrapper pageName="Drop Off Analysis">
+      <AnalyticsPageWrapper pageName='Drop Off Analysis'>
         <div>
           <AnalyticsHeader
             heading='Drop Off Analysis'
@@ -170,24 +212,23 @@ const AnalyticsDropOffDetailPage = () => {
   }
 
   return (
-    <AnalyticsPageWrapper pageName="Drop Off Analysis">
+    <AnalyticsPageWrapper pageName='Drop Off Analysis'>
       <div className='flex-1'>
-          <AnalyticsHeaderInternal
-            analyticsType='dropDownAnalysis'
-            heading='Drop Off Analysis'
-            showFilterButton
-            isDropOffAnalysisFilter
-            isFetching={landingPages.isFetching}
-            onFiltersChange={handleAnalyticsProcess}
+        <AnalyticsHeaderInternal
+          analyticsType='dropDownAnalysis'
+          heading='Drop Off Analysis'
+          showFilterButton
+          isDropOffAnalysisFilter
+          isFetching={landingPages.isFetching}
+          onFiltersChange={handleAnalyticsProcess}
+        />
 
-          />
-
-        {landingPages.isFetching  ? (
+        {landingPages.isFetching ? (
           <div className='my-8 text-center'>
-            <MainLoader/>
+            <MainLoader />
           </div>
         ) : (
-          <div className='flex flex-col gap-4 mt-4'>
+          <div className='mt-4 flex flex-col gap-4'>
             {/* <DropOffAnalysisPercentage
               analyticsType='dropOffPercentage'
               data={dropOffPercentage?.data}
@@ -229,7 +270,9 @@ const AnalyticsDropOffDetailPage = () => {
                     ? mapVisitorTypesToResponse(dropOffByVisitorType?.data)
                     : []
                 }
-                totalExitCount={dropOffByVisitorType?.data?.total_exit_count || 0}
+                totalExitCount={
+                  dropOffByVisitorType?.data?.total_exit_count || 0
+                }
                 title='Drop Off by Device Type'
                 onDeviceTypeChange={handleDeviceTypeChange}
               />

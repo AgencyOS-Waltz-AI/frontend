@@ -47,8 +47,12 @@ api.interceptors.request.use(async config => {
         if (consent) {
           const consentData = JSON.parse(consent)
           if (!consentData.analytics) {
-            console.log('🚫 Client services API call blocked - no analytics consent')
-            return Promise.reject(new Error('Analytics consent required for client services'))
+            console.log(
+              '🚫 Client services API call blocked - no analytics consent'
+            )
+            return Promise.reject(
+              new Error('Analytics consent required for client services')
+            )
           }
         }
       } catch (error) {
@@ -56,7 +60,7 @@ api.interceptors.request.use(async config => {
       }
     }
 
-    if (getUserAccessToken()){
+    if (getUserAccessToken()) {
       config.headers.Authorization = `Bearer ${getUserAccessToken()}`
     }
   } catch (error) {
@@ -188,10 +192,10 @@ export const getRegionalMapData = async (
       site_id: payload.site_id || -1,
       period: payload.period || 'last month',
       device_type: payload.device_type || 'desktop',
-      ...(payload.location_type && { location_type: payload.location_type}),
+      ...(payload.location_type && { location_type: payload.location_type }),
       ...(payload.location && { location: payload.location }),
       ...(payload.user_segment && { user_segment: payload.user_segment }),
-      ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
+      ...(payload.traffic_source && { traffic_source: payload.traffic_source })
     },
     signal
   )
@@ -250,7 +254,9 @@ export const getDropOffOverTime = async (
   payload: any,
   signal?: AbortSignal
 ): Promise<DropOffAnalysisResponse | null> =>
-  makeApiRequest('/drop-off-analysis/drop-off-over-time', {
+  makeApiRequest(
+    '/drop-off-analysis/drop-off-over-time',
+    {
       site_id: payload.site_id || -1,
       period: payload.period || 'last 7 days',
       ...(payload.user_segment && { user_segment: payload.user_segment }),
@@ -265,16 +271,19 @@ export const getDropOffAnalysisByTrafficType = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   payload: any,
   signal?: AbortSignal
-
 ): Promise<ResponseDropOffByTrafficType | null> =>
-  makeApiRequest('/drop-off-analysis/drop-off-by-traffic-type', {
+  makeApiRequest(
+    '/drop-off-analysis/drop-off-by-traffic-type',
+    {
       site_id: payload.site_id || -1,
       period: payload.period || 'last month',
       device_type: payload.device_type || 'desktop',
       ...(payload.user_segment && { user_segment: payload.user_segment }),
       ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
       ...(payload.kpi && { kpi: payload.kpi })
-  }, signal)
+    },
+    signal
+  )
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getDropOffAnalysisByVisitorType = async (
@@ -282,7 +291,9 @@ export const getDropOffAnalysisByVisitorType = async (
   payload: any,
   signal?: AbortSignal
 ): Promise<ResponseDropOffByVisitorType | null> =>
-  makeApiRequest('/drop-off-analysis/drop-off-by-visitor-type', {
+  makeApiRequest(
+    '/drop-off-analysis/drop-off-by-visitor-type',
+    {
       site_id: payload.site_id || -1,
       period: payload.period || 'last 7 days',
       device_type: payload.device_type || 'desktop',
@@ -357,7 +368,8 @@ export const getUserBehaviourScrollDepth = async ({
   return makeApiRequest('/user-behaviours-analysis/scroll-depth', payload)
 }
 
-export const getUserBehaviourHoverEngagement = async ({
+export const getUserBehaviourHoverEngagement = async (
+  {
     site_id = -1,
     period = 'last month',
     device_type = 'desktop',
@@ -366,7 +378,9 @@ export const getUserBehaviourHoverEngagement = async ({
     user_segment = 'new',
     traffic_source = ''
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-}: any, signal?: AbortSignal): Promise<ResponseUserBehaviourHoverEngagement | null> => {
+  }: any,
+  signal?: AbortSignal
+): Promise<ResponseUserBehaviourHoverEngagement | null> => {
   const payload = {
     site_id,
     period,
@@ -435,7 +449,11 @@ export const listAllAgencyFiles = async (
   page_size: number,
   next_continuation_token: string | null
 ): Promise<AllFilesResponse | null> =>
-  makeApiRequest('/image-generation/list-all-files', { agency_id, page_size,next_continuation_token })
+  makeApiRequest('/image-generation/list-all-files', {
+    agency_id,
+    page_size,
+    next_continuation_token
+  })
 
 export const getRegionalMapTopFiveCountries = async ({
   site_id = -1,
@@ -453,7 +471,6 @@ export const getRegionalMapTopFiveCountries = async ({
       ...(user_segment && { user_segment })
     }
     return makeApiRequest('/regional-map/top-five-countries', payload)
-
   } catch (error) {
     console.log(error)
     return []
@@ -479,7 +496,6 @@ export const getPageImpactOnUserEngagement = async ({
       locations,
       user_segment
     })
-
   } catch (error) {
     console.log(error)
     // return null

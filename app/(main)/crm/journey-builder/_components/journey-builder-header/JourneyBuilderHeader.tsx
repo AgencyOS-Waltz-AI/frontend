@@ -17,7 +17,9 @@ export const JourneyBuilderHeader = () => {
   const { data: journey, isLoading } = useJourneyById(journeyId)
   const { setJourneyData, journeyData } = useJourney()
   const [isHelpOpen, setIsHelpOpen] = useState(false)
-  const [modalType, setModalType] = useState<'none' | 'editName' | 'activate'>('none')
+  const [modalType, setModalType] = useState<'none' | 'editName' | 'activate'>(
+    'none'
+  )
   const { nodes } = useJourney()
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export const JourneyBuilderHeader = () => {
 
   return (
     <>
-      <div className="flex h-16 items-center justify-between border-b border-gray-200 px-6">
+      <div className='flex h-16 items-center justify-between border-b border-gray-200 px-6'>
         <LeftSection
           canActivate={canActivate}
           setModalType={setModalType}
@@ -43,15 +45,13 @@ export const JourneyBuilderHeader = () => {
           onEditClick={() => setModalType('editName')}
         />
         <div className='flex items-center gap-4'>
-          <button 
-        
-            className={`hover:bg-gray-100 p-2 rounded-md transition-colors`}
+          <button
+            className={`rounded-md p-2 transition-colors hover:bg-gray-100`}
           >
             <Image src='/images/undo.svg' alt='Undo' width={24} height={24} />
           </button>
-          <button 
-         
-            className={`hover:bg-gray-100 p-2 rounded-md transition-colors`}
+          <button
+            className={`rounded-md p-2 transition-colors hover:bg-gray-100`}
           >
             <Image src='/images/redo.svg' alt='Redo' width={24} height={24} />
           </button>
@@ -68,7 +68,7 @@ export const JourneyBuilderHeader = () => {
         <JourneyModal
           type={modalType}
           onClose={() => setModalType('none')}
-          source="journeyBuilder"
+          source='journeyBuilder'
           journeyId={journeyId}
           currentName={journeyData?.name}
         />

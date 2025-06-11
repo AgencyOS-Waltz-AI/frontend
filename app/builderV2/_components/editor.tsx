@@ -1,42 +1,42 @@
-'use client';
+'use client'
 
-import { useRef, useEffect, useCallback } from 'react';
-import type { Editor,Component } from 'grapesjs';
-import { getPresetNewsLetter } from './blocks/basic/getPresetNewsLetter';
+import { useRef, useEffect, useCallback } from 'react'
+import type { Editor, Component } from 'grapesjs'
+import { getPresetNewsLetter } from './blocks/basic/getPresetNewsLetter'
 import customFormPlugin from './blocks/forms'
 import wrappedGJSForms from './blocks/forms/wrappedGJSForms'
 
-import useFetchTags from '@/hooks/business-logic-hooks/useFetchTags';
+import useFetchTags from '@/hooks/business-logic-hooks/useFetchTags'
 
 import createFetchTagsCallback from './utils/createFetchTagsCallback'
 
-import 'grapesjs/dist/css/grapes.min.css';
-import '@fortawesome/fontawesome-free/css/all.min.css';
+import 'grapesjs/dist/css/grapes.min.css'
+import '@fortawesome/fontawesome-free/css/all.min.css'
 import plugin from 'grapesjs-tailwind'
 
 interface EditorProps {
   /** AI-generated HTML or empty string */
-  content: string;
+  content: string
 }
 
 export default function GrapesEditor({ content }: EditorProps) {
-  const hostRef        = useRef<HTMLDivElement | null>(null);
-  const editorRef      = useRef<Editor | null>(null);
-  const initPromiseRef = useRef<Promise<void> | null>(null);
+  const hostRef = useRef<HTMLDivElement | null>(null)
+  const editorRef = useRef<Editor | null>(null)
+  const initPromiseRef = useRef<Promise<void> | null>(null)
 
   const { tags, isLoading } = useFetchTags()
 
-  const fetchTagsCallback = useCallback(
-    createFetchTagsCallback(tags),
-    [tags,isLoading],
-  );
+  const fetchTagsCallback = useCallback(createFetchTagsCallback(tags), [
+    tags,
+    isLoading
+  ])
 
   /* ───────────── initialise ONCE ───────────── */
   useEffect(() => {
-    if (!hostRef.current || initPromiseRef.current) return;
+    if (!hostRef.current || initPromiseRef.current) return
 
     initPromiseRef.current = (async () => {
-      const grapesjs = (await import('grapesjs')).default;
+      const grapesjs = (await import('grapesjs')).default
 
       /** load plugins AFTER GrapesJS */
       await Promise.all([
@@ -45,28 +45,27 @@ export default function GrapesEditor({ content }: EditorProps) {
         import('grapesjs-plugin-forms'),
         import('grapesjs-parser-postcss'),
         import('grapesjs-tailwind'),
-        import('grapesjs-mjml'),
-      ]);
+        import('grapesjs-mjml')
+      ])
 
       /* create the studio */
       const editor = grapesjs.init({
-        container : hostRef.current!,
-        height    : '100vh',
+        container: hostRef.current!,
+        height: '100vh',
         fromElement: false,
-        plugins   : [
+        plugins: [
           'gjs-preset-webpage',
           'gjs-preset-newsletter',
           'gjs-plugin-forms',
           'grapesjs-parser-postcss',
           'grapesjs-tailwind',
           'grapesjs-mjml',
-          editor => { 
+          editor => {
             return getPresetNewsLetter(editor)
           },
           editor => customFormPlugin(editor, fetchTagsCallback),
           editor => wrappedGJSForms(editor),
-          plugin,
-
+          plugin
         ],
         canvas: {
           styles: [
@@ -77,30 +76,30 @@ export default function GrapesEditor({ content }: EditorProps) {
             'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js'
           ]
         }
-      });
-      editorRef.current = editor;
+      })
+      editorRef.current = editor
 
       /* Register all blocks */
-      const { registerAllBlocks } = await import('./blocks');
-      registerAllBlocks(editor);
+      const { registerAllBlocks } = await import('./blocks')
+      registerAllBlocks(editor)
       editor.on('component:create', (comp: Component) => {
-        const type = comp.get('type');
+        const type = comp.get('type')
         if (type === 'row' || type === 'cell') {
-          const uid = `${type}-${comp.cid}`;  // e.g. row-178, cell-179
-          comp.addClass(uid);
+          const uid = `${type}-${comp.cid}` // e.g. row-178, cell-179
+          comp.addClass(uid)
 
           // hide base gjs-row / gjs-cell selectors so users don’t accidentally edit them
           comp.getSelectors().forEach(sel => {
-            if (sel.getFullName() === `.gjs-${type}`) sel.set('private', 1);
-          });
+            if (sel.getFullName() === `.gjs-${type}`) sel.set('private', 1)
+          })
         }
-      });
+      })
       editor.Panels.addButton('options', {
-        id        : 'open-blocks',
-        className : 'fa fa-plus',       // Font-Awesome icon
-        command   : 'open-blocks',      // built-in command
-        attributes: { title: 'Add element' },
-      });     
+        id: 'open-blocks',
+        className: 'fa fa-plus', // Font-Awesome icon
+        command: 'open-blocks', // built-in command
+        attributes: { title: 'Add element' }
+      })
 
       // forms
       const form = editorRef.current.DomComponents.getType('form')
@@ -346,24 +345,24 @@ export default function GrapesEditor({ content }: EditorProps) {
 
       /* Optionally open the blocks panel the first time */
       // editor.runCommand('open-blocks');
-    })();
+    })()
 
     return () => {
       initPromiseRef.current?.then(() => {
-        editorRef.current?.destroy();
-        editorRef.current = null;
-      });
-    };
-  }, []);
+        editorRef.current?.destroy()
+        editorRef.current = null
+      })
+    }
+  }, [])
 
   /* ───────────── update canvas when AI sends HTML ───────────── */
   useEffect(() => {
-    if (!content) return;
-    (async () => {
-      await initPromiseRef.current;                 // wait until editor exists
-      editorRef.current?.setComponents(content, { clearStyles: true });
-    })();
-  }, [content]);
+    if (!content) return
+    ;(async () => {
+      await initPromiseRef.current // wait until editor exists
+      editorRef.current?.setComponents(content, { clearStyles: true })
+    })()
+  }, [content])
 
-  return <div ref={hostRef} className="w-full h-screen" />;
+  return <div ref={hostRef} className='h-screen w-full' />
 }
