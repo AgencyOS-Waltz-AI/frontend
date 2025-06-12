@@ -117,10 +117,16 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
   const [history, setHistory] = useState<{ nodes: Node[]; edges: Edge[] }[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
   const [debounceTimer, setDebounceTimer] = useState<NodeJS.Timeout | null>(null)
+  const [isPerformingUndoRedo, setIsPerformingUndoRedo] = useState(false);
 
-  // Replace your current saveToHistory function with this:
+
   const saveToHistory = useCallback(
     (newNodes: Node[], newEdges: Edge[]) => {
+      if (isPerformingUndoRedo) {
+        setIsPerformingUndoRedo(false) // Reset after undo/redo
+        return;
+      }
+  
       if (
         newNodes.length === 0 &&
         newEdges.length === 0 &&
@@ -129,33 +135,28 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       ) {
         return
       }
-
-      // Clear any existing timer
+  
       if (debounceTimer) {
         clearTimeout(debounceTimer)
       }
-
-      // Set new timer
+  
       const timer = setTimeout(() => {
         const clonedNodes = JSON.parse(JSON.stringify(newNodes))
         const clonedEdges = JSON.parse(JSON.stringify(newEdges))
-
+  
         setHistory(prev => {
           if (historyIndex < prev.length - 1) {
-            return [
-              ...prev.slice(0, historyIndex + 1),
-              { nodes: clonedNodes, edges: clonedEdges }
-            ]
+            return [...prev.slice(0, historyIndex + 1), { nodes: clonedNodes, edges: clonedEdges }]
           }
           return [...prev, { nodes: clonedNodes, edges: clonedEdges }]
-        })
+        });
         setHistoryIndex(prev => prev + 1)
-      }, 300) // Increased debounce time to 300ms
-
+      }, 300);
+  
       setDebounceTimer(timer)
     },
-    [historyIndex, history, debounceTimer]
-  )
+    [historyIndex, history, debounceTimer, isPerformingUndoRedo]
+  );
 
   // Cleanup timer on unmount
   useEffect(() => {
@@ -183,6 +184,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
 
   const undo = useCallback(() => {
     if (historyIndex > 0) {
+      setIsPerformingUndoRedo(true);
       const prevState = history[historyIndex - 1]
       setNodes(prevState.nodes)
       setEdges(prevState.edges)
@@ -192,6 +194,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
 
   const redo = useCallback(() => {
     if (historyIndex < history.length - 1) {
+      setIsPerformingUndoRedo(true)
       const nextState = history[historyIndex + 1]
       setNodes(nextState.nodes)
       setEdges(nextState.edges)
