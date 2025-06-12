@@ -20,13 +20,13 @@ export const contentMap = {
     confirmText: 'Activate'
   },
   pause: {
-    title: 'Pause journey',
-    description: 'No new contacts will be admitted into the journey, and existing contacts will proceed through each step until completion...',
-    confirmText: 'Pause journey'
+    title: 'Pause Journey',
+    description: 'No new contacts will be admitted into the journey, and existing contacts will proceed through each step until completion. To permit the entry of new contacts, please activate your journey.Do you really want to pause your journey?',
+    confirmText: 'Pause Journey'
   },
   deactivate: {
-    title: 'Deactivate journey',
+    title: 'Deactivate Journey',
     description: 'No new contacts will be admitted into the journey until you enable it...',
-    confirmText: 'Deactivate journey'
+    confirmText: 'Deactivate Journey'
   }
 }

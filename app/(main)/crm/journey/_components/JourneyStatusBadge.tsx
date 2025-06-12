@@ -15,7 +15,7 @@ const JourneyStatusBadge = ({ status }: { status: string }) => {
         statusColors[status.toLocaleLowerCase()]
       )}
     >
-      {status === 'DRAFTED' ? 'INACTIVE' : status}
+      {status}
     </span>
   )
 }

@@ -8,6 +8,8 @@ import { useJourneys } from '@/hooks/useJourneys'
 import { debounce } from 'lodash'
 import { useSearchParams } from 'next/navigation'
 
+
+
 const JourneyList = () => {
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
@@ -19,8 +21,6 @@ const JourneyList = () => {
     name,
     status
   })
-
-  // console.log(data)
 
   const debouncedSetPageSize = useCallback(
     debounce((newSize: number) => {
@@ -45,23 +45,23 @@ const JourneyList = () => {
   return (
     <div className='space-y-4'>
       {data.data.map(journey => (
-        <JourneyCard
-          key={journey.id}
-          journey={{
-            id: journey.id,
-            title: journey.name,
-            startDate:
-              journey.startedAt !== null
-                ? new Date(journey.startedAt).toLocaleString()
-                : null,
-            status: journey.status,
-            stats: {
-              started: journey.startedCount,
-              inProgress: journey.activeCount,
-              completed: journey.completedCount
-            }
-          }}
-        />
+          <JourneyCard
+            key={journey.id}
+            journey={{
+            id: journey.id.toString(),
+              title: journey.name,
+              startDate:
+                journey.startedAt !== null
+                  ? new Date(journey.startedAt).toLocaleString()
+                  : null,
+              status: journey.status,
+              stats: {
+                started: journey.startedCount,
+                inProgress: journey.activeCount,
+                completed: journey.completedCount
+              }
+            }}
+          />
       ))}
       <JourneyPagination
         pageSize={pageSize}

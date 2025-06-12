@@ -11,16 +11,18 @@ import LeftSection from './LeftSection'
 import RightSection from './RightSection'
 import { canActivateJourney } from './helper'
 
+type StatusType = 'active' | 'paused' | 'drafted' | 'completed' | 'inactive'
+
 export const JourneyBuilderHeader = () => {
+  const { setJourneyData, journeyData, nodes, undo, redo, canUndo, canRedo } =
+    useJourney()
   const params = useParams()
   const journeyId = params.journeyId as string
   const { data: journey, isLoading } = useJourneyById(journeyId)
-  const { setJourneyData, journeyData, undo, redo, canUndo, canRedo } = useJourney()
   const [isHelpOpen, setIsHelpOpen] = useState(false)
-  const [modalType, setModalType] = useState<'none' | 'editName' | 'activate'>(
-    'none'
-  )
-  const { nodes } = useJourney()
+  const [modalType, setModalType] = useState<
+    'none' | 'editName' | 'activate' | 'pause' | 'delete'
+  >('none')
 
   useEffect(() => {
     if (journey) {
@@ -32,6 +34,7 @@ export const JourneyBuilderHeader = () => {
     setIsHelpOpen(prev => !prev)
   }
 
+  const status = (journeyData?.status?.toLowerCase() ?? 'drafted') as StatusType
   const canActivate = React.useMemo(() => canActivateJourney(nodes), [nodes])
 
   return (
@@ -42,20 +45,21 @@ export const JourneyBuilderHeader = () => {
           setModalType={setModalType}
           journeyName={journeyData?.name}
           isLoading={isLoading}
+          status={status}
           onEditClick={() => setModalType('editName')}
         />
-         <div className='flex items-center gap-4'>
-          <button 
+        <div className='flex items-center gap-4'>
+          <button
             onClick={undo}
             disabled={!canUndo}
-            className={`hover:bg-gray-100 p-2 rounded-md transition-colors ${!canUndo ? 'opacity-50 cursor-not-allowed' : ''}`}
+            className={`rounded-md p-2 transition-colors hover:bg-gray-100 ${!canUndo ? 'cursor-not-allowed opacity-50' : ''}`}
           >
             <Image src='/images/undo.svg' alt='Undo' width={24} height={24} />
           </button>
-          <button 
+          <button
             onClick={redo}
             // disabled={!canRedo}
-            className={`hover:bg-gray-100 p-2 rounded-md transition-colors ${!canRedo ? 'opacity-50 cursor-not-allowed' : ''}`}
+            className={`rounded-md p-2 transition-colors hover:bg-gray-100 ${!canRedo ? 'cursor-not-allowed opacity-50' : ''}`}
           >
             <Image src='/images/redo.svg' alt='Redo' width={24} height={24} />
           </button>
@@ -64,7 +68,18 @@ export const JourneyBuilderHeader = () => {
         <RightSection
           canActivate={canActivate}
           onHelpClick={() => setIsHelpOpen(true)}
-          onActivateClick={() => setModalType('activate')}
+          onActivateClick={() => {
+            if (status === 'active' || status === 'completed') {
+              setModalType('pause')
+            } else if (
+              status === 'paused' ||
+              status === 'drafted' ||
+              status === 'inactive'
+            ) {
+              setModalType('activate')
+            }
+          }}
+          status={status}
         />
       </div>
 
@@ -77,6 +92,7 @@ export const JourneyBuilderHeader = () => {
           currentName={journeyData?.name}
         />
       )}
+
       {isHelpOpen && (
         <HelpSidebar open={isHelpOpen} onOpenChange={handleHelpClick} />
       )}
