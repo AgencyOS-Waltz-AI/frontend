@@ -129,45 +129,62 @@ export const handleDeleteHelper = (
     currentNode.data?.label?.toLowerCase().includes('ab split') ||
     currentNode.data?.label?.toLowerCase().includes('a/b split')
 
-  if (isBranchingNode) {
-    // For branching nodes, we need to handle both yes and no paths
-    const yesEdge = outgoingEdges.find(edge => edge.data?.branchType === 'yes' || edge.data?.branchType === 'a')
-    const noEdge = outgoingEdges.find(edge => edge.data?.branchType === 'no' || edge.data?.branchType === 'b')
-
-    // Find the exit node connected to the no path
-    const exitNode = noEdge ? nodes.find(node => node.id === noEdge.target) : null
-
-    // Filter out the rule node and its exit node
-    setNodes(prevNodes => prevNodes.filter(node => node.id !== id && node.id !== exitNode?.id))
-
-    // Filter out all edges related to the deleted nodes
-    setEdges(prevEdges => {
-      const filteredEdges = prevEdges.filter(edge => 
-        edge.source !== id && 
-        edge.target !== id && 
-        edge.source !== exitNode?.id && 
-        edge.target !== exitNode?.id
-      )
-
-      // If there are incoming edges and a yes path, reconnect them
-      if (incomingEdges.length > 0 && yesEdge) {
-        const newEdges = incomingEdges.map(incomingEdge => ({
-          id: `edge-${incomingEdge.source}-${yesEdge.target}`,
-          source: incomingEdge.source,
-          target: yesEdge.target,
-          type: 'customEdge',
-          data: {
-            ...incomingEdge.data,
-            source: incomingEdge.source,
-            target: yesEdge.target
-          }
-        }))
-        return [...filteredEdges, ...newEdges]
+    if (isBranchingNode) {
+      // For branching nodes, we need to handle both yes and no paths
+      const yesEdge = outgoingEdges.find(edge => edge.data?.branchType === 'yes' || edge.data?.branchType === 'a')
+      const noEdge = outgoingEdges.find(edge => edge.data?.branchType === 'no' || edge.data?.branchType === 'b')
+  
+      // Find the exit node connected to the no path
+      const exitNode = noEdge ? nodes.find(node => node.id === noEdge.target) : null
+  
+      // Get all nodes that are part of the "no" path
+      const noPathNodes = new Set<string>()
+      if (exitNode) {
+        noPathNodes.add(exitNode.id)
+        // Find all nodes that are connected to the exit node
+        const connectedEdges = edges.filter(edge => 
+          edge.source === exitNode.id || edge.target === exitNode.id
+        )
+        connectedEdges.forEach(edge => {
+          if (edge.source === exitNode.id) noPathNodes.add(edge.target)
+          if (edge.target === exitNode.id) noPathNodes.add(edge.source)
+        })
       }
-
-      return filteredEdges
-    })
-  } else {
+  
+      // Remove the branching node and all nodes in the "no" path
+      setNodes(prevNodes => prevNodes.filter(node => 
+        node.id !== id && !noPathNodes.has(node.id)
+      ))
+  
+      // Update edges
+      setEdges(prevEdges => {
+        // Remove all edges connected to the branching node and nodes in the "no" path
+        const filteredEdges = prevEdges.filter(edge => 
+          edge.source !== id && 
+          edge.target !== id && 
+          !noPathNodes.has(edge.source) && 
+          !noPathNodes.has(edge.target)
+        )
+  
+        // If there are incoming edges and a yes path, reconnect them
+        if (incomingEdges.length > 0 && yesEdge) {
+          const newEdges = incomingEdges.map(incomingEdge => ({
+            id: `edge-${incomingEdge.source}-${yesEdge.target}`,
+            source: incomingEdge.source,
+            target: yesEdge.target,
+            type: 'customEdge',
+            data: {
+              ...incomingEdge.data,
+              source: incomingEdge.source,
+              target: yesEdge.target
+            }
+          }))
+          return [...filteredEdges, ...newEdges]
+        }
+  
+        return filteredEdges
+      })
+    } else {
     // For non-branching nodes, use the original logic
     const outgoingEdge = outgoingEdges[0]
 
