@@ -356,3 +356,50 @@ export const updateBrandRepositoryName = async (
     return null
   }
 }
+
+
+
+export const shareBrandRepository = async (
+  repoId: string
+): Promise<{ share_url: string } | null> => {
+  try {
+    const response = await makeApiRequest(
+      `/brand-repository/share/${repoId}`,
+      {},
+      'post'
+    );
+    
+    if (response) {
+      showToast('Share link generated successfully', true);
+    }
+    
+    return response;
+  } catch (error) {
+    console.error(`Error sharing brand repository with ID ${repoId}:`, error);
+    showToast('Failed to generate share link', false);
+    return null;
+  }
+}
+
+
+/**
+ * Access a shared brand repository using a token
+ * @param token The sharing token for the repository
+ * @returns The accessed brand repository or null if there was an error
+ */
+export const accessSharedBrandRepository = async (
+  token: string
+): Promise<BrandRepositoryResponse | null> => {
+  try {
+    const response = await makeApiRequest(
+      `/brand-repository/shared/${token}`,
+      {},
+      'get'
+    )
+    
+    return response
+  } catch (error) {
+    console.error('Error accessing shared repository:', error)
+    return null
+  }
+}

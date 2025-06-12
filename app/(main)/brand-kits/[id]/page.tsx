@@ -1,23 +1,33 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
-import { useBrandKitActions } from '@/components/brands-kit/hooks/useBrandkitActions'
-import { Copy, Loader } from 'lucide-react'
-
 import ActionModal from '@/components/brands-kit/modals/action-brandkit-modal'
-import GenericBreadcrumb from '@/components/shared/Breadcrumbs/GenericBreadcrumb'
-import PageHeader from '@/components/shared/Header/PageHeader'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import Title from '@/components/ui/Title'
+import { Share2Icon, Tally1Icon, Copy, Loader } from 'lucide-react'
+import { ColorSelector } from '@/components/brands-kit/color-picker/color-selector'
+import { TextStyles } from '@/components/brands-kit/text-styles/text-styles'
+import { SocialHandlesSection } from '@/components/brands-kit/social-handles/social-handles-section'
+
+import BrandVoice from '@/components/brands-kit/brand-voice/brand-voice-container'
+import CustomFontsContainer from '@/components/brands-kit/custom-fonts/custom-fonts-container'
+import TaglineContainer from '@/components/brands-kit/tagline/tagline-container'
+
 import ActionButton from '@/components/brands-kit/buttons/action-button'
 import BrandkitTabs from '@/components/brands-kit/tabs/brandkit-tabs'
 import {
   fetchBrandRepositoryById,
-  deleteBrandRepository
+  deleteBrandRepository,
+  shareBrandRepository
 } from '@/lib/brand-repo-services'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/sidebarButton'
 import { useBrandKit } from '@/context/brands-kit/brandskit-context'
+import { useBrandKitActions } from '@/components/brands-kit/hooks/useBrandkitActions'
+import { LogotypesSection } from '@/components/brands-kit/logotypes/logotypes-section'
+import GenericBreadcrumb from '@/components/shared/Breadcrumbs/GenericBreadcrumb'
+import PageHeader from '@/components/shared/Header/PageHeader'
 
 export default function Page({ params }: { params: { id: string } }) {
   const { id } = params
@@ -37,6 +47,8 @@ export default function Page({ params }: { params: { id: string } }) {
   const [loading, setLoading] = useState(true)
 
   const [error, setError] = useState<string | null>(null)
+  const [isSharing, setIsSharing] = useState(false)
+  const [shareUrl, setShareUrl] = useState('')
 
   // Fetch repository data when component mounts
   useEffect(() => {
@@ -77,10 +89,24 @@ export default function Page({ params }: { params: { id: string } }) {
     setIsDeleteOpen(false)
   }
 
-  const handleShare = () => {
-    // Implementation for sharing functionality
-    console.log(`Sharing Brand Kit: ${id}`)
-    setIsShareOpen(false)
+  const handleShare = async () => {
+    setIsSharing(true)
+    try {
+      const shareResponse = await shareBrandRepository(id)
+
+      if (shareResponse) {
+        const baseUrl = window.location.origin
+        const fullShareUrl = `${baseUrl}${shareResponse.share_url}`
+
+        setShareUrl(fullShareUrl)
+
+        await navigator.clipboard.writeText(fullShareUrl)
+      }
+    } catch (error) {
+      console.error('Error sharing brand kit:', error)
+    } finally {
+      setIsSharing(false)
+    }
   }
 
   if (loading) {
@@ -158,16 +184,53 @@ export default function Page({ params }: { params: { id: string } }) {
 
       {shareModal.isOpen && (
         <ActionModal
-          onClose={shareModal.close}
-          handleSubmit={handleShare}
+          onClose={() => {
+            setIsShareOpen(false)
+            setShareUrl('')
+            shareModal.close()
+          }}
+          handleSubmit={
+            shareUrl
+              ? async () => {
+                  await navigator.clipboard.writeText(shareUrl)
+                }
+              : handleShare
+          }
           title='Share your Brand Kit'
-          description='Anyone in agency can use it.'
-          variant='share'
+          description={
+            shareUrl ? (
+              <div className='mt-2'>
+                <p className='mb-2'>Anyone with this link can use it:</p>
+                <div className='flex items-center gap-2 rounded-md border border-gray-200 bg-gray-50 p-2'>
+                  <input
+                    type='text'
+                    value={shareUrl}
+                    readOnly
+                    className='w-full bg-transparent text-sm outline-none'
+                  />
+                </div>
+              </div>
+            ) : (
+              'Generate a shareable link to give others access to this brand kit.'
+            )
+          }
           actionLabel={
-            <span className='flex items-center gap-2'>
-              <Copy className='h-4 w-4' />
-              Copy Link
-            </span>
+            isSharing ? (
+              <span className='flex items-center gap-2'>
+                <Loader className='h-4 w-4 animate-spin' />
+                Generating...
+              </span>
+            ) : shareUrl ? (
+              <span className='flex items-center gap-2'>
+                <Copy className='h-4 w-4' />
+                Copy Link
+              </span>
+            ) : (
+              <span className='flex items-center gap-2'>
+                <Share2Icon className='h-4 w-4' />
+                Generate Link
+              </span>
+            )
           }
         />
       )}
