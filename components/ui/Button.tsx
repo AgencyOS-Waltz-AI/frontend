@@ -48,10 +48,10 @@ const buttonStyles = cva([''], {
         'text-center text-base text-white font-medium bg-ui-cinnabar border border-ui-cinnabar transition ease-in-out hover:bg-white hover:text-ui-cinnabar disabled:opacity-50 disabled:cursor-not-allowed'
       ],
       primary: [
-        'border-gray-300 focus:border-primary focus:ring-1 focus:ring-primary bg-primary-500 text-white border rounded-[40px]'
+        'border-primary-300 focus:border-primary focus:ring-1 focus:ring-primary bg-primary-500 text-white border rounded-[40px]'
       ],
       orange: [
-        'bg-primary-500 text-white font-inter font-semibold text-center capitalize transition ease-in-out hover:bg-primary-400 focus:ring-2 focus:ring-primary-700 active:bg-primary-300 rounded-[28px] disabled:bg-gray-900 disabled:text-gray-800 disabled:border-transparent disabled:cursor-not-allowed'
+        'bg-primary-500 text-white font-inter font-semibold text-center capitalize transition ease-in-out hover:bg-primary-400 focus:ring-2 focus:ring-primary-700 active:bg-primary-300 rounded-[28px] disabled:bg-primary-300 disabled:border-transparent disabled:cursor-not-allowed'
       ],
       outline: [
         'bg-white text-gray-40 text-subtitle font-inter capitalize border border-gray-100 transition ease-in-out hover:bg-gray-800 hover:border-gray-800 hover:text-gray-40 active:border-gray-800 active:bg-gray-500 active:text-gray-40 focus:border-orange-700 focus:bg-gray-900 focus:text-gray-40 disabled:bg-gray-900 disabled:text-gray-800 disabled:border-transparent disabled:cursor-not-allowed flex justify-center items-center disabled:cursor-not-allowed'

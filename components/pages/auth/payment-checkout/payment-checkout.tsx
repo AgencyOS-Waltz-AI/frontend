@@ -315,7 +315,7 @@ export default function PaymentCheckout() {
         planToSend,
         isYearly ? 'yearly' : 'monthly'
       )
-      router.push('/settings/workspace?tab=plans_and_billings')
+      router.push('/settings/workspace')
     } catch (error) {
       console.error('Error updating payment plan:', error)
     } finally {
