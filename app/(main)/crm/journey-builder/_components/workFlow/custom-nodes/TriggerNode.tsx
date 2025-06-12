@@ -8,7 +8,7 @@ import { handleDeleteHelper, handleDuplicateHelper } from '../helpers'
 import { edgeServerPages } from 'next/dist/build/webpack/plugins/pages-manifest-plugin'
 
 export const TriggerNode = ({ data, id }: NodeProps) => {
-  const { setSelectedNode,nodes,setNodes,edges,setEdges } = useJourney()
+  const { setSelectedNode,nodes,setNodes,edges,setEdges,saveToHistory } = useJourney()
   const [showTooltip, setShowTooltip] = useState(false)
 
   const handleClick = () => {
@@ -63,7 +63,7 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
   }
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation()
-    handleDeleteHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip)
+    handleDeleteHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip,saveToHistory)
   }
  
 
