@@ -4,7 +4,7 @@ import { useParams, useSearchParams, useRouter } from 'next/navigation'
 import React, { useEffect, useRef } from 'react'
 import { useCal } from '@/components/calcom/UnifiedCalProvider'
 import EventTypeEditForm from '@/components/calcom/event-types/EventTypeEditForm'
-import { ChevronRight, AlertCircle } from 'lucide-react'
+import { ChevronRight, AlertCircle, ArrowLeft } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import { Switch } from '@/components/ui/switch'
 import LimitsSettings from '@/components/calcom/limits/LimitsSettings'
@@ -108,46 +108,38 @@ export function EditEventTypePage() {
   return (
     <div className='flex max-h-[calc(100vh-66px)] w-full flex-col'>
       {/* Header Bar (above sidebar and main content) */}
-      <div className='sticky top-0 z-20 flex items-center justify-between bg-white px-8 py-6 pb-[15px]'>
-        <div className='flex items-center gap-4'>
-          <button
+      <div className='sticky top-0 z-20 flex flex-col items-center justify-between gap-4 bg-white px-4 py-4 pb-[15px] sm:flex-row sm:gap-0 sm:px-8 sm:py-6'>
+        <div className='flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-start'>
+          <Button
+            variant='clear'
             onClick={() => router.back()}
             className='rounded-full p-1 hover:bg-gray-100'
             title='Back'
           >
-            <svg
-              width='24'
-              height='24'
-              fill='none'
-              stroke='currentColor'
-              strokeWidth='2'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-              className='lucide lucide-arrow-left'
-            >
-              <path d='M19 12H5' />
-              <path d='M12 19l-7-7 7-7' />
-            </svg>
-          </button>
-          <span className='text-2xl font-bold'>{singleEvent?.title}</span>
+            <ArrowLeft size={20} className='mr-1 h-4 w-4' />
+          </Button>
+          <span className='max-w-[200px] truncate text-xl font-bold sm:max-w-none sm:text-2xl'>
+            {singleEvent?.title}Hello world
+          </span>
         </div>
-        <div className='flex items-center gap-2'>
+        <div className='flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto'>
           <Switch
             checked={!singleEvent?.hidden}
             onCheckedChange={() => handleVisibilityToggle(singleEvent)}
             disabled={isTogglingVisibility}
           />
-          <hr className='mx-2 h-4 w-[1px] bg-[#E3E5E8]' />
+          <hr className='mx-2 hidden h-4 w-[1px] bg-[#E3E5E8] sm:block' />
           <PreviewButton slug={singleEvent?.slug || ''} />
           <CopyButton slug={singleEvent?.slug || ''} />
-          <button
+          <Button
+            variant='clear'
             onClick={() => setShowDeleteId(singleEvent?.id || null)}
             className='rounded-full p-1 hover:bg-gray-100'
             title='Delete'
           >
             <BinIcon />
-          </button>
-          <hr className='mx-2 h-4 w-[1px] bg-[#E3E5E8]' />
+          </Button>
+          <hr className='mx-2 hidden h-4 w-[1px] bg-[#E3E5E8] sm:block' />
           <Button
             variant='primary'
             size='primary'
@@ -161,18 +153,19 @@ export function EditEventTypePage() {
         </div>
       </div>
       {/* Main layout */}
-      <div className='flex w-full flex-1'>
-        <div className='flex w-64 flex-col bg-white px-4 py-7 pr-0'>
-          <div className='flex flex-col gap-2'>
+      <div className='flex w-full flex-1 flex-col lg:flex-row'>
+        <div className='flex w-full flex-col bg-white px-4 py-4 lg:w-64 lg:py-7 lg:pr-0'>
+          <div className='grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-1'>
             {TABS.map(tab => (
-              <button
+              <Button
                 key={tab.value}
+                variant='clear'
                 onClick={() =>
                   router.replace(
                     `/cal/event-types/${eventTypeId}/edit?tabName=${tab.value}`
                   )
                 }
-                className={`flex items-center justify-between rounded-xl px-2 py-3 transition-colors ${tabName === tab.value ? 'bg-[#E3E5E8]' : 'hover:bg-gray-50'} `}
+                className={`flex items-center justify-between whitespace-nowrap rounded-xl px-2 py-3 transition-colors ${tabName === tab.value ? 'bg-[#E3E5E8]' : 'hover:bg-gray-50'}`}
               >
                 <div className='flex flex-1 items-center gap-2'>
                   <span className=''>{tab.icon}</span>
@@ -182,18 +175,18 @@ export function EditEventTypePage() {
                     >
                       {tab.label}
                     </span>
-                    <span className='text-xs leading-[18px] text-[#5C6167]'>
+                    <span className='hidden text-xs leading-[18px] text-[#5C6167] sm:block'>
                       {tab.description}
                     </span>
                   </div>
                 </div>
-                <ChevronRight className='h-6 w-6 text-gray-400' />
-              </button>
+                <ChevronRight className='hidden h-6 w-6 text-gray-400 sm:block' />
+              </Button>
             ))}
           </div>
         </div>
         {/* Main content */}
-        <div className='flex flex-1 flex-col p-0'>
+        <div className='flex flex-1 flex-col p-4 lg:p-0'>
           {tabName === 'setup' && (
             <EventTypeEditForm
               event={singleEvent || null}

@@ -9,6 +9,7 @@ import {
   IBookingConfirmationFormProps,
   IBookingFormData
 } from '../types/booking'
+import Label from '@/components/ui/Label'
 
 const BookingConfirmationForm = ({
   booking,
@@ -102,12 +103,15 @@ const BookingConfirmationForm = ({
         <div className='flex flex-1 flex-col px-8 py-10'>
           <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
             <div>
-              <label
+              <Label
                 htmlFor='booking-name'
-                className='mb-1 block text-sm font-medium'
-              >
-                Your name <span className='text-orange-500'>*</span>
-              </label>
+                text={
+                  <>
+                    Your name <span className='text-orange-500'>*</span>
+                  </>
+                }
+                className='mb-1 block text-sm font-medium text-gray-900'
+              />
               <Input
                 id='booking-name'
                 name='name'
@@ -119,12 +123,15 @@ const BookingConfirmationForm = ({
               />
             </div>
             <div>
-              <label
+              <Label
                 htmlFor='booking-email'
-                className='mb-1 block text-sm font-medium'
-              >
-                Email address <span className='text-orange-500'>*</span>
-              </label>
+                text={
+                  <>
+                    Email address <span className='text-orange-500'>*</span>
+                  </>
+                }
+                className='mb-1 block text-sm font-medium text-gray-900'
+              />
               <Input
                 id='booking-email'
                 name='email'
@@ -136,7 +143,11 @@ const BookingConfirmationForm = ({
               />
             </div>
             <div>
-              <label className='mb-1 block text-sm font-medium'>Location</label>
+              <Label
+                htmlFor='booking-location'
+                text='Location'
+                className='mb-1 block text-sm font-medium text-gray-900'
+              />
               <div className='mt-1 flex flex-col gap-2'>
                 <label className='group flex cursor-pointer items-center gap-2'>
                   <span
@@ -187,12 +198,11 @@ const BookingConfirmationForm = ({
               </div>
             </div>
             <div>
-              <label
+              <Label
                 htmlFor='booking-notes'
-                className='mb-1 block text-sm font-medium'
-              >
-                Additional notes
-              </label>
+                text='Additional notes'
+                className='mb-1 block text-sm font-medium text-gray-900'
+              />
               <FormTextArea
                 id='booking-notes'
                 className='w-full rounded border px-3 py-2 text-base'

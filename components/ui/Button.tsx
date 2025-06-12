@@ -6,8 +6,9 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-  TooltipArrow,
+  TooltipArrow
 } from '@/components/ui/tooltip'
+import CircularLoading from './CircularLoading'
 
 const buttonStyles = cva([''], {
   variants: {
@@ -113,11 +114,13 @@ const buttonStyles = cva([''], {
   }
 })
 
-type ButtonProps = VariantProps<typeof buttonStyles> & ComponentProps<'button'> & {
-  tooltip?: string;
-  tooltipSide?: 'top' | 'right' | 'bottom' | 'left';
-  tooltipAlign?: 'start' | 'center' | 'end';
-}
+type ButtonProps = VariantProps<typeof buttonStyles> &
+  ComponentProps<'button'> & {
+    tooltip?: string
+    tooltipSide?: 'top' | 'right' | 'bottom' | 'left'
+    tooltipAlign?: 'start' | 'center' | 'end'
+    loading?: boolean
+  }
 
 export default function Button({
   variant,
@@ -126,39 +129,52 @@ export default function Button({
   tooltip,
   tooltipSide = 'top',
   tooltipAlign = 'center',
+  loading = false,
+  children,
+  disabled,
   ...props
 }: ButtonProps) {
+  const isDisabled = disabled || loading
+
   const button = (
     <button
       {...props}
+      disabled={isDisabled}
       className={cn(
         buttonStyles({ variant, size }),
         className,
-        props.disabled && 'cursor-not-allowed opacity-50 hover:opacity-50'
+        isDisabled && 'cursor-not-allowed opacity-50 hover:opacity-50'
       )}
-    />
-  );
+    >
+      {loading ? (
+        <div className='flex items-center gap-2'>
+          <CircularLoading />
+          {children}
+        </div>
+      ) : (
+        children
+      )}
+    </button>
+  )
 
   if (tooltip) {
     return (
       <TooltipProvider>
         <Tooltip delayDuration={0}>
-          <TooltipTrigger asChild>
-            {button}
-          </TooltipTrigger>
-          <TooltipContent 
-            side={tooltipSide} 
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent
+            side={tooltipSide}
             align={tooltipAlign}
             sideOffset={5}
-            className="z-50 overflow-hidden rounded-md bg-[#1C1C1C] px-3 py-1.5 text-sm text-white shadow-md transition-all duration-200 ease-in-out animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2"
+            className='z-50 overflow-hidden rounded-md bg-[#1C1C1C] px-3 py-1.5 text-sm text-white shadow-md transition-all duration-200 ease-in-out animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2'
           >
             {tooltip}
-            <TooltipArrow className="fill-[#1C1C1C] transition-all duration-200 ease-in-out" />
+            <TooltipArrow className='fill-[#1C1C1C] transition-all duration-200 ease-in-out' />
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-    );
+    )
   }
 
-  return button;
+  return button
 }
