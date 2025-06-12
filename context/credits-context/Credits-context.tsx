@@ -18,6 +18,8 @@ interface CreditsSummary {
   total_available: number;
   total_used: number;
   remaining: number;
+  plan_name?: string;
+  next_charge_date?: string;
   feature_usage: FeatureUsage;
 }
 

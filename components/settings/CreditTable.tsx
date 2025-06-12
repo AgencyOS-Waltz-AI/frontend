@@ -215,11 +215,8 @@ export function CreditTable<TData, TValue>({
               value={`${table.getState().pagination.pageSize}`}
               onValueChange={value => {
                 table.setPageSize(Number(value))
-                if (total_pages > Number(value)) {
                   setfilter({ ...filters, limit: Number(value) })
-                  console.log( "Filters" , filters)
                 }}
-              }
             >
               <SelectTrigger className='ml-2 md:h-[40px] h-[28px] w-[80px] border-[1px] border-[#D3D6DA] outline-none focus:outline-none focus:ring-0 [&>svg]:text-[19px] [&>svg]:text-[#5C6167]'>
                 <SelectValue

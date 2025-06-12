@@ -146,7 +146,7 @@ const GetMoreCredits: React.FC = () => {
               </div>
               <Button
                 onClick={handleBuyNow}
-                className='w-full sm:w-[100px] rounded-2xl bg-orange-500 px-5 py-2 text-[14px] leading-[20px] text-white hover:bg-orange-600'
+                className='w-full h-[40px] sm:w-[100px] rounded-3xl bg-[#FE6434] px-5 py-2 text-[14px] leading-[20px] text-white hover:bg-orange-600'
               >
                 Buy Now
               </Button>
@@ -173,13 +173,13 @@ const GetMoreCredits: React.FC = () => {
 
                 <div className='flex flex-wrap justify-end items-center gap-3 mt-2 sm:mt-0'>
                   {option.recommended && (
-                    <Badge className='ml-2 bg-orange-100 text-[#FE6434] hover:bg-orange-100 hover:text-[#FE6434]'>
+                    <Badge className='ml-2 bg-[#FFF0EB] font-[400] text-[14px] leading-4 text-[#FE6434] hover:text-[#FE6434] rounded-md'>
                       Recommended
                     </Badge>
                   )}
                   <Button
-                    variant='ghost'
-                    className='rounded-full bg-orange-500 px-4 py-1 text-sm font-medium text-white hover:bg-orange-600'
+                    variant='clear'
+                    className='rounded-full bg-[#FE6434] px-4 py-1 text-sm font-medium text-white hover:bg-orange-600 w-[80px]'
                   >
                     ${option.cost.toFixed(2)}
                   </Button>

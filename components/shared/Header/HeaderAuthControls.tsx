@@ -18,7 +18,7 @@ import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import { removeUser } from '@/app/(main)/agency/(auth)/helper'
 
-const HeaderAuthControls = ({ user, remainingCredits }: { user: User, remainingCredits?: number | null }) => {
+const HeaderAuthControls = ({ user, remainingCredits, planName, nextChargeDate }: { user: User, remainingCredits?: number | null, planName?: string, nextChargeDate?: string }) => {
   const router = useRouter()
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -35,25 +35,50 @@ const HeaderAuthControls = ({ user, remainingCredits }: { user: User, remainingC
   }
 
   const handleGetMoreCredit = () => {
-    router.push('/settings?view=credits');
+    router.push('/settings/workspace?view=credits');
   };
-  
 
+  const calculateDaysUntilNextBilling = (nextChargeDate: string) => {
+    if (!nextChargeDate) {
+      return 0; 
+    }
+    try {
+      const today = new Date();
+      console.log("nextChargeDate", nextChargeDate);
+      const nextBillingDate = new Date((nextChargeDate));      
+      if (isNaN(nextBillingDate.getTime())) {
+        return null;
+      }
+      const diffTime = nextBillingDate.getTime() - today.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) {
+        return 0;
+      }
+      return diffDays;
+    } catch (error) {
+      console.error('Error calculating next billing date:', error);
+      return null;
+    }
+  };
+
+  const daysUntilBilling = nextChargeDate && nextChargeDate !== undefined ? calculateDaysUntilNextBilling(nextChargeDate) : 0;
+
+  
   return (
     <div className='flex h-full items-center space-x-6'>
-      {!!remainingCredits && (
+      {remainingCredits !== null && remainingCredits !== undefined && (
         <Popover>
           <PopoverTrigger asChild>
             <div className="data-[state=open]:bg-[#E3E5E8] hover:bg-[#E3E5E8] rounded-[3rem]">
               <Button variant="clear" className="bg-transparent flex items-center px-5 py-2">
                 <Image src="/images/CreditsIconFill.svg" alt="Credits Image" width={15} height={15} className='w-[15px] h-[15px] object-cover'/>
-                <p className="text-[#5C6167] pl-2 text-[14px] leading-[24px]">{remainingCredits}</p>
+                <p className="text-[#5C6167] pl-2 text-[14px] leading-[24px] font-semibold">{remainingCredits}</p>
               </Button>
             </div>
           </PopoverTrigger>
           <PopoverContent align="start" className='flex mt-2 p-6 w-[340px] rounded-2xl border-0 [box-shadow:-4px_4px_7px_rgba(0,0,0,0.1),2px_-2px_5px_rgba(0,0,0,0.05)]'>
             <div className='flex flex-col gap-2 w-full'>
-              <p className='font-semibold text-[16px] leading-[24px]'>Pro Plan</p>
+              <p className='font-semibold text-[16px] leading-[24px]'>{planName}</p>
               <div className='bg-[#FFF0EB] w-full h-12 rounded-lg flex justify-between items-center px-2'>
                 <div className='flex gap-1'>
                   <Image src="/images/CreditsIconHolllow.svg" alt="Credits Image" width={15} height={15} className='w-[15px] h-[15px] object-cover'/>
@@ -63,7 +88,7 @@ const HeaderAuthControls = ({ user, remainingCredits }: { user: User, remainingC
                   Get More
                 </Button>
               </div>
-              <p className='text-[#5C6167] text-[12px] leading-[18px]'>Use them to create, design and edit with Walter. Walter credits will be renewed in 19 days.</p>
+              <p className='text-[#5C6167] text-[12px] leading-[18px]'>Use them to create, design and edit with Walter. Walter credits will be renewed in {daysUntilBilling} days.</p>
             </div>
           </PopoverContent>
         </Popover>

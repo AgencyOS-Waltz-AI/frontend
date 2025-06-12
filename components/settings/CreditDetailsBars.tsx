@@ -208,7 +208,7 @@ export default function CreditDetailsBars() {
       {/* Header */}
       <div className='flex flex-col lg:flex-row h-auto'>
         <div className='mb-4 flex flex-row md:items-start xl:items-center'>
-          <div className='flex justify-center items-center mr-4 h-[50px] w-[50px] rounded-full bg-[#EAF0FF] p-4 lg:h-[56px] lg:w-[56px]'>
+          <div className='flex justify-center items-center shrink-0 mr-4 h-[50px] w-[50px] rounded-full bg-[#EAF0FF] p-4 lg:h-[56px] lg:w-[56px]'>
             <Image
               src='/workspace-images/coins.svg'
               width={28}
@@ -277,17 +277,17 @@ export default function CreditDetailsBars() {
               />
             )
           })}
-          {remainingCredits > 0 && (
+          {( remainingCredits >= 0) && (
             <div
               className={`h-full ${userCreditsSummary?.available === userCreditsSummary?.total ? 'rounded-md' : 'rounded-md '}`}
               style={{
-                width: `${remainingPercentage}%`,
+                width: remainingCredits === 0 ? '100%' : `${remainingPercentage}%`,
                 backgroundColor: '#EDEDED',
                 position: 'relative'
               }}
               onMouseMove={e =>
                 handleBarHover(e, {
-                  type: 'Remaining Credits',
+                  type: remainingCredits === 0 ? 'Remaining Credits' : 'Remaining Credits',
                   credits: remainingCredits,
                   percentage: remainingPercentage,
                   color: '#E5E7EB'

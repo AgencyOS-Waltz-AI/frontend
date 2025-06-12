@@ -98,7 +98,11 @@ export default function BuilderHeader() {
               </div>
             </Link>
           </div>
-          {user ? <HeaderAuthControls user={user} remainingCredits={creditsSummary?.remaining} /> : <HeaderGuestControls />}
+          {user ? <HeaderAuthControls user={user}
+                  remainingCredits={creditsSummary?.remaining} 
+                  planName={creditsSummary?.plan_name} 
+                  nextChargeDate={creditsSummary?.next_charge_date} 
+          /> : <HeaderGuestControls />}
         </div>
       </div>
     </nav>
