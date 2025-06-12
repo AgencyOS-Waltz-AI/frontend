@@ -6,7 +6,8 @@ import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation';
-
+import apiClient from '@/lib/axiosInstance'
+import { useToast } from '@/hooks/use-toast'
 
 const creditOptions = [
   { package: "offer_1", credits: 500, cost: 5 },
@@ -27,8 +28,10 @@ const GetMoreCredits: React.FC = () => {
   const [customCredits, setCustomCredits] = useState<string>('')
   const [customCost, setCustomCost] = useState<string>('')
   const [purchaseDetails, setPurchaseDetails] = useState<PurchaseDetails | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { toast } = useToast()
 
   const handleCreditChange = (value: string) => {
     // If empty, reset all values
@@ -102,8 +105,60 @@ const GetMoreCredits: React.FC = () => {
     })
   }
 
-  const handleBuyNow = () => {
-    console.log('Buying credits:', purchaseDetails)
+  const handleBuyNow = async () => {
+    if (!purchaseDetails) {
+      toast({
+        title: "Error",
+        description: "Please select a credit package or enter a custom amount",
+        variant: "destructive"
+      })
+      return
+    }
+
+    try {
+      setIsLoading(true)
+      
+      // Prepare the payload for the purchase credits API
+      const payload = {
+        amount: purchaseDetails.cost,
+        credits: purchaseDetails.credits,
+        description: purchaseDetails.package 
+          ? `Credit purchase - ${purchaseDetails.package}` 
+          : "Credit purchase",
+        currency: "usd"
+      }
+      
+      // Make the API call to purchase credits
+      const response = await apiClient.post('/stripe/purchase-credits', payload)
+      
+      // Handle the successful response
+      if (response.data && response.data.success) {
+        toast({
+          title: "Success",
+          description: "Credits purchased successfully!",
+          variant: "default"
+        })
+        
+        // If the API returns a URL (e.g. for Stripe checkout), redirect to it
+        if (response.data.url) {
+          window.location.href = response.data.url
+        } else {
+          // Otherwise, redirect back to settings
+          handleBackToSettings()
+        }
+      } else {
+        throw new Error(response.data?.error || "Failed to purchase credits")
+      }
+    } catch (error) {
+      console.error('Error purchasing credits:', error)
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to purchase credits",
+        variant: "destructive"
+      })
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -146,9 +201,10 @@ const GetMoreCredits: React.FC = () => {
               </div>
               <Button
                 onClick={handleBuyNow}
-                className='w-full h-[40px] sm:w-[100px] rounded-3xl bg-[#FE6434] px-5 py-2 text-[14px] leading-[20px] text-white hover:bg-orange-600'
+                disabled={isLoading || !purchaseDetails}
+                className='w-full sm:w-[100px] rounded-2xl bg-orange-500 px-5 py-2 text-[14px] leading-[20px] text-white hover:bg-orange-600 disabled:opacity-50'
               >
-                Buy Now
+                {isLoading ? 'Loading...' : 'Buy Now'}
               </Button>
             </div>
           </Card>
