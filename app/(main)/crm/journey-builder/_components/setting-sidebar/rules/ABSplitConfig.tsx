@@ -35,7 +35,8 @@ export const ABSplitConfig: React.FC<ABSplitConfigProps> = ({
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       actionType: 'ab_split',
-      configuration: newSettings
+      configuration: newSettings,
+      nodeId
     })
   }
 

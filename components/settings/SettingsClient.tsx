@@ -1,7 +1,6 @@
 'use client'
 
 import Loader from '@/components/ui/loader'
-import SettingsTabsWrapper from '@/components/settings/SettingsTabsWrapper'
 import useFetchUser from '@/hooks/business-logic-hooks/useFetchUser'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements } from '@stripe/react-stripe-js'
@@ -142,7 +141,6 @@ export default function SettingsClient() {
             variant='warning'
           />
         )}
-        <SettingsTabsWrapper domainStatus={domainStatus} />
       </div>
     </Elements>
   )

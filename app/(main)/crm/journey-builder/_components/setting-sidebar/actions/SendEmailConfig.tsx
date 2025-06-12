@@ -52,7 +52,8 @@ export const SendEmailConfig: React.FC<SendEmailConfigProps> = ({
     setSettings(updatedSettings)
     updateNodeSettings(nodeId, {
       actionType: 'send_email',
-      configuration: updatedSettings
+      configuration: updatedSettings,
+      nodeId
     })
   }
 

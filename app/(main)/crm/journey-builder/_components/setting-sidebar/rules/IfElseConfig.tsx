@@ -35,7 +35,8 @@ export const IfElseConfig: React.FC<IfElseConfigProps> = ({
   const handleSave = () => {
     updateNodeSettings(nodeId, {
       actionType: 'if_else',
-      configuration: settings
+      configuration: settings,
+      nodeId
     })
     onClose()
   }

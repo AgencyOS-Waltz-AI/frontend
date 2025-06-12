@@ -42,7 +42,8 @@ export const TagAddedRemovedConfig: React.FC<TagAddedRemovedConfigProps> = ({
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'tag_added_removed',
-      configuration: newSettings
+      configuration: newSettings,
+      nodeId
     })
   }
 
@@ -54,7 +55,8 @@ export const TagAddedRemovedConfig: React.FC<TagAddedRemovedConfigProps> = ({
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'tag_added_removed',
-      configuration: newSettings
+      configuration: newSettings,
+      nodeId
     })
   }
 

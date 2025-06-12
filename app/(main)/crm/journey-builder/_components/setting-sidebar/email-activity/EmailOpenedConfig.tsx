@@ -41,7 +41,8 @@ export const EmailOpenedConfig: React.FC<EmailOpenedConfigProps> = ({
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'email_opened',
-      configuration: newSettings
+      configuration: newSettings,
+      nodeId
     })
   }
 

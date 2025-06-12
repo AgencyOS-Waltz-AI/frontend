@@ -40,7 +40,8 @@ export const EmailLinkClickedConfig: React.FC<EmailLinkClickedConfigProps> = ({
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'email_link_clicked',
-      configuration: newSettings
+      configuration: newSettings,
+      nodeId
     })
   }
 
@@ -49,7 +50,8 @@ export const EmailLinkClickedConfig: React.FC<EmailLinkClickedConfigProps> = ({
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'email_link_clicked',
-      configuration: newSettings
+      configuration: newSettings,
+      nodeId
     })
   }
 

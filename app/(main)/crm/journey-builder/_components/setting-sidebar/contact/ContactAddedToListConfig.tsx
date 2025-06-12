@@ -35,7 +35,8 @@ export const ContactAddedToListConfig: React.FC<
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'contact_added_to_list',
-      configuration: newSettings
+      configuration: newSettings,
+      nodeId
     })
   }
 

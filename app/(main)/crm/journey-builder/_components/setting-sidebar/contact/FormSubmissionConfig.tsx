@@ -41,7 +41,8 @@ export const FormSubmissionConfig: React.FC<FormSubmissionConfigProps> = ({
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'form_submission',
-      configuration: newSettings
+      configuration: newSettings,
+      nodeId
     })
   }
 

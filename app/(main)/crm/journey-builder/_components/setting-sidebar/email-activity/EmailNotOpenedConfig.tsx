@@ -42,7 +42,8 @@ export const EmailNotOpenedConfig: React.FC<EmailNotOpenedConfigProps> = ({
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'email_not_opened',
-      configuration: newSettings
+      configuration: newSettings,
+      nodeId
     })
   }
 
@@ -52,7 +53,8 @@ export const EmailNotOpenedConfig: React.FC<EmailNotOpenedConfigProps> = ({
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'email_not_opened',
-      configuration: newSettings
+      configuration: newSettings,
+      nodeId
     })
   }
 
@@ -63,7 +65,8 @@ export const EmailNotOpenedConfig: React.FC<EmailNotOpenedConfigProps> = ({
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'email_not_opened',
-      configuration: newSettings
+      configuration: newSettings,
+      nodeId
     })
   }
 

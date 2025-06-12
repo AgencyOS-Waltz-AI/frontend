@@ -41,7 +41,8 @@ export const EmailNotDeliveredConfig: React.FC<
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'email_not_delivered',
-      configuration: newSettings
+      configuration: newSettings,
+      nodeId
     })
   }
 
@@ -53,7 +54,8 @@ export const EmailNotDeliveredConfig: React.FC<
     setSettings(newSettings)
     updateNodeSettings(nodeId, {
       triggerType: 'email_not_delivered',
-      configuration: newSettings
+      configuration: newSettings,
+      nodeId
     })
   }
 
