@@ -10,6 +10,8 @@ import React, {
 import { getCreditsSummary, getCreditsLogs } from "@/lib/credits-service"; // adjust path!
 import { getCreditStatus, type CreditStatus } from "@/lib/services";
 import { useCreditWebSocket } from "@/hooks/useCreditWebSocket";
+import { getUserData } from "@/app/(main)/agency/(auth)/helper";
+import { User } from '@prisma/client'
 
 
 interface FeatureUsage {
@@ -44,7 +46,16 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { creditStatus: wsCreditStatus, error: wsError, isConnected } = useCreditWebSocket();
+  const [user, setUser] = useState<User | null>(null)
 
+
+  useEffect(() => {
+    const userData = getUserData();
+    console.log("userData in context", userData);
+    if (userData) {
+      setUser(userData);
+    }
+  }, []);
 
   const fetchCreditsSummary = async () => {
     setLoading(true);
@@ -63,8 +74,10 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const fetchCreditStatus = async () => {
       try {
-        const status = await getCreditStatus();
-        setCreditStatus(status);
+        if (user) {
+          const status = await getCreditStatus();
+          setCreditStatus(status);
+      }
       } catch (error) {
         console.error("Error fetching credit status:", error);
         setError("Failed to fetch credit status");
