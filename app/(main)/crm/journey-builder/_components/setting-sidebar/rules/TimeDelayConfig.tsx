@@ -7,11 +7,14 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { Info, X } from 'lucide-react'
+import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 
 interface TimeDelaySettings {
   type: 'time_delay'
-  duration: number
-  unit: 'minutes' | 'hours' | 'days' | 'weeks'
+  delay: {
+    duration: number
+    unit: 'minutes' | 'hours' | 'days' | 'weeks'
+  }
 }
 
 interface TimeDelayConfigProps {
@@ -25,11 +28,14 @@ export const TimeDelayConfig: React.FC<TimeDelayConfigProps> = ({
   initialSettings,
   onClose
 }) => {
+  const { updateNodeSettings } = useJourney()
   const [settings, setSettings] = useState<TimeDelaySettings>(
     initialSettings || {
       type: 'time_delay',
-      duration: 2,
-      unit: 'days'
+      delay: {
+        duration: 2,
+        unit: 'days'
+      }
     }
   )
 
@@ -39,6 +45,38 @@ export const TimeDelayConfig: React.FC<TimeDelayConfigProps> = ({
     { value: 'days', label: 'Days' },
     { value: 'weeks', label: 'Weeks' }
   ]
+
+  const handleDurationChange = (duration: number) => {
+    setSettings({
+      ...settings,
+      delay: {
+        ...settings.delay,
+        duration
+      }
+    })
+  }
+
+  const handleUnitChange = (unit: 'minutes' | 'hours' | 'days' | 'weeks') => {
+    setSettings({
+      ...settings,
+      delay: {
+        ...settings.delay,
+        unit
+      }
+    })
+  }
+
+  const handleSave = () => {
+    updateNodeSettings(nodeId, {
+      nodeId,
+      triggerType: 'time_delay',
+      delay: {
+        duration: settings.delay.duration,
+        unit: settings.delay.unit
+      }
+    })
+    onClose()
+  }
 
   return (
     <div className='flex h-full flex-col'>
@@ -54,7 +92,10 @@ export const TimeDelayConfig: React.FC<TimeDelayConfigProps> = ({
               <p className='text-sm text-gray-500'>Step ID #{nodeId}</p>
             </div>
           </div>
-          <button onClick={onClose} className='rounded-full bg-gray-100 p-2 hover:bg-gray-200'>
+          <button
+            onClick={onClose}
+            className='rounded-full bg-gray-100 p-2 hover:bg-gray-200'
+          >
             <X className='h-5 w-5 text-gray-500' />
           </button>
         </div>
@@ -76,24 +117,20 @@ export const TimeDelayConfig: React.FC<TimeDelayConfigProps> = ({
                 <div className='flex-1'>
                   <input
                     type='number'
-                    value={settings.duration}
+                    value={settings.delay.duration}
                     onChange={e =>
-                      setSettings({
-                        ...settings,
-                        duration: parseInt(e.target.value)
-                      })
+                      handleDurationChange(parseInt(e.target.value))
                     }
                     className='w-full rounded-lg bg-gray-50 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500'
                   />
                 </div>
                 <div className='flex-1'>
                   <Select
-                    value={settings.unit}
+                    value={settings.delay.unit}
                     onValueChange={value =>
-                      setSettings({
-                        ...settings,
-                        unit: value as 'minutes' | 'hours' | 'days' | 'weeks'
-                      })
+                      handleUnitChange(
+                        value as 'minutes' | 'hours' | 'days' | 'weeks'
+                      )
                     }
                   >
                     <SelectTrigger>
@@ -133,7 +170,7 @@ export const TimeDelayConfig: React.FC<TimeDelayConfigProps> = ({
             Cancel
           </button>
           <button
-            onClick={onClose}
+            onClick={handleSave}
             className='rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700'
           >
             Save

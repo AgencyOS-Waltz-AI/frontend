@@ -10,9 +10,10 @@ import SpeedPerformanceBarGraph from '@/components/analytics/graphs/SpeedPerform
 import TimeToFirstByteGraph from '@/components/analytics/graphs/TimeToFirstByteGraph'
 import ImpactOnEngagementGraph from '@/components/analytics/graphs/ImpactOnEngagementGraph'
 import { CommonFilters, ContinentsData, ContinentUserImpatchOnEngagementData, Graph, ImpactOnUserEngagementCumulativeData } from '@/context/analytics-context/types'
-import { getPageImpactOnUserEngagement, getPageSpeedPerformance } from '@/lib/client-services'
-import { getAllCountries, getAllStates, getAllCities, LocationData } from '@/lib/services'
+import { getPageImpactOnUserEngagement, getPageSpeedPerformance,getAllCountries, getAllStates, getAllCities,} from '@/lib/client-services'
+import {  LocationData } from '@/lib/services'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
+import { AnalyticsPageWrapper } from '@/components/analytics/AnalyticsPageWrapper'
 
 
 
@@ -383,89 +384,104 @@ import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
   }, [analytics.speed_performance.filters, analytics.impact_on_user_engagement.filters])
 
   useEffect(() => {
-  analyticsDispatch({ type: 'SET_SPEED_PERFORMACE_DATA', payload: { cumulativeData: null, datewiseData: [], continents: [] } })
-
+    const ignore = false
+    if (selectedLandingPageId) {
+      setUpdatingComponent(null)
+      handleAnalyticsProcess()
+    }
+    return () => {
+      if (!ignore) {
+        analyticsDispatch({
+          type: 'SET_SPEED_PERFORMACE_DATA',
+          payload: { cumulativeData: null, datewiseData: [], continents: [] }
+        })
+      }
+    }
   }, [analytics.speed_performance.filters])
   
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
-      <div>
-          <AnalyticsHeader
-          heading='Speed Performance'
-          onFiltersChange={handleAnalyticsProcess}
+      <AnalyticsPageWrapper pageName="Speed Performance Analytics">
+        <div>
+            <AnalyticsHeader
+            heading='Speed Performance'
+            onFiltersChange={handleAnalyticsProcess}
 
-        />
-        <EmptyLandingPage
-          isCreateLandingModalOpen={isCreateLandingModalOpen}
-          handleOpenModal={handleOpenModal}
-          handleCreateLandingPage={handleCreateLandingPage}
-        />
-      </div>
+          />
+          <EmptyLandingPage
+            isCreateLandingModalOpen={isCreateLandingModalOpen}
+            handleOpenModal={handleOpenModal}
+            handleCreateLandingPage={handleCreateLandingPage}
+          />
+        </div>
+      </AnalyticsPageWrapper>
     )
   }
 
 
   return (
-          <div className='flex-1'>
-          <AnalyticsHeaderInternal
-          analyticsType='speed_performance'
-          heading='Speed Performance'          
-          showFilterButton
-          isDropOffAnalysisFilter
-          isFetching={landingPages.isFetching}
-          onFiltersChange={handleAnalyticsProcess}
-          locationData={memoizedLocationData}
-        />
+    <AnalyticsPageWrapper pageName="Speed Performance Analytics">
+      <div className='flex-1'>
+            <AnalyticsHeaderInternal
+            analyticsType='speed_performance'
+            heading='Speed Performance'          
+            showFilterButton
+            isDropOffAnalysisFilter
+            isFetching={landingPages.isFetching}
+            onFiltersChange={handleAnalyticsProcess}
+            locationData={memoizedLocationData}
+          />
 
-      {landingPages.isFetching ? (
-        <div className='my-8 w-full text-center'>
-          <MainLoader />
+        {landingPages.isFetching ? (
+          <div className='my-8 w-full text-center'>
+            <MainLoader />
+          </div>
+        ) : (
+          <div className='flex w-full flex-col gap-4'>
+            {/* {children} */}
+          <div className='grid grid-cols-2 gap-4 mt-4'>
+          <SpeedPerformanceBarGraph
+            title='Page Load time'
+            avg_page_load={true}
+            avg_server_respnse={false}
+            showImage={false}
+            showInfo={false}
+            showExploreButton={false}
+            className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'
+            headerClassName='border-b border-slate-200 flex items-center gap-2 pb-4'
+            isFetchingSpeedPerformance={isFetchingSpeedPerformance}
+            onDeviceTypeChange={handleDeviceTypeChange}
+
+          />
+          <SpeedPerformanceBarGraph
+            title='Server Response time'
+            avg_page_load={false}
+            avg_server_respnse={true}
+            showImage={false}
+            showInfo={false}
+            showExploreButton={false}
+            className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'
+            headerClassName='border-b border-slate-200 flex items-center gap-2 pb-4'
+            isFetchingSpeedPerformance={isFetchingSpeedPerformance}
+            onDeviceTypeChange={handleDeviceTypeChange}
+
+          />
         </div>
-      ) : (
-        <div className='flex w-full flex-col gap-4'>
-          {/* {children} */}
-        <div className='grid grid-cols-2 gap-4 mt-4'>
-        <SpeedPerformanceBarGraph
-          title='Page Load time'
-          avg_page_load={true}
-          avg_server_respnse={false}
-          showImage={false}
-          showInfo={false}
-          showExploreButton={false}
-          className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'
-          headerClassName='border-b border-slate-200 flex items-center gap-2 pb-4'
+        <TimeToFirstByteGraph
+          datewiseData={speed_performance.datewiseData}
           isFetchingSpeedPerformance={isFetchingSpeedPerformance}
           onDeviceTypeChange={handleDeviceTypeChange}
-
         />
-        <SpeedPerformanceBarGraph
-          title='Server Response time'
-          avg_page_load={false}
-          avg_server_respnse={true}
-          showImage={false}
-          showInfo={false}
-          showExploreButton={false}
-          className='rounded-lg border border-slate-200 bg-white p-4 shadow-sm'
-          headerClassName='border-b border-slate-200 flex items-center gap-2 pb-4'
-          isFetchingSpeedPerformance={isFetchingSpeedPerformance}
+        <ImpactOnEngagementGraph
+          isFetching= {isFetching}
           onDeviceTypeChange={handleDeviceTypeChange}
-
-        />
+        />  
+        <AiPrediction />
+          </div>
+        )}
       </div>
-      <TimeToFirstByteGraph
-        datewiseData={speed_performance.datewiseData}
-        isFetchingSpeedPerformance={isFetchingSpeedPerformance}
-        onDeviceTypeChange={handleDeviceTypeChange}
-      />
-      <ImpactOnEngagementGraph
-        isFetching= {isFetching}
-        onDeviceTypeChange={handleDeviceTypeChange}
-      />  
-      <AiPrediction />
-        </div>
-      )}
-    </div>
+    </AnalyticsPageWrapper>
   )
 }
 

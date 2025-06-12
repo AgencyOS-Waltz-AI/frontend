@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react'
 import { Info, Lightbulb } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { provisionDomain, getSubdomainSuggestions } from '@/lib/crm-services'
-import { getAgencyUserForm } from '@/lib/queries'
 import {
   Tooltip,
   TooltipContent,
@@ -11,6 +10,7 @@ import {
 } from '@/components/ui/tooltip'
 import { useIsMobile } from '@/hooks/use-mobile'
 import TooltipC from '../crm/Tooltip'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface CustomEmailInputProps {
   onSubdomainSubmit: (subdomain: string) => void
@@ -29,10 +29,10 @@ const CustomEmailInput = ({ onSubdomainSubmit, onRefresh }: CustomEmailInputProp
     const fetchSuggestions = async () => {
       setLoadingSuggestions(true)
       try {
-        const agencyUser = await getAgencyUserForm()
-        const response = await getSubdomainSuggestions(agencyUser.agencyUser?.agencyId || '')
-        console.log("response")
-        console.log(response)
+        const agencyUser = getAgencyUserData()
+        const response = await getSubdomainSuggestions(
+          agencyUser?.agencyId || ''
+        )
         if (response && response.suggestions) {
           setSuggestions(response.suggestions || [])
         }
@@ -66,11 +66,11 @@ const CustomEmailInput = ({ onSubdomainSubmit, onRefresh }: CustomEmailInputProp
 
     setIsProvisioning(true)
     try {
-      const agencyUser = await getAgencyUserForm()
+      const agencyUser = getAgencyUserData()
       const response = await provisionDomain({
-        agency_id: agencyUser.agencyUser?.agencyId || '',
-        agency_user_id: agencyUser.agencyUser?.userId || '',
-        subdomain: formattedSubdomain,
+        agency_id: agencyUser?.agencyId || '',
+        agency_user_id: agencyUser?.userId || '',
+        subdomain: formattedSubdomain
       })
 
       onRefresh()
@@ -214,4 +214,4 @@ const CustomEmailInput = ({ onSubdomainSubmit, onRefresh }: CustomEmailInputProp
   )
 }
 
-export default CustomEmailInput 
+export default CustomEmailInput

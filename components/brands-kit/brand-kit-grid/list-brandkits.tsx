@@ -15,6 +15,7 @@ const ListBrandkits = ({ brandKits }: Props) => {
           key={brandKit.id}
           name={brandKit.name}
           colors={brandKit.colors}
+          brandKitList={brandKits}
         />
       ))}
     </div>

@@ -17,6 +17,10 @@ interface DataTableProps<T extends BaseRecord> {
   visibleColumns?: ColumnDef<T, unknown>[]
   searchTerm?: string
   setSearchTerm?: (term: string) => void
+  searchType?: string
+  setSearchType?: (type: string) => void
+  searchCreatedMethod?: string
+  setSearchCreatedMethod?: (createdMethod: string) => void
   isPopoverOpen?: boolean
   setIsPopoverOpen?: (isOpen: boolean) => void
   filteredEmails?: string[]
@@ -43,7 +47,7 @@ interface DataTableProps<T extends BaseRecord> {
     setCurrentPage: React.Dispatch<React.SetStateAction<number>>
   }
   // setFormattedDateRange?: (dateRange: string) => void,
-  onShowMore?: (callback?: () => void) => void
+  onShowMore?: (callback?: () => void) => void;
   total?: number
   isLoading?: boolean
   searchLoading?: boolean
@@ -66,10 +70,9 @@ interface DataTableProps<T extends BaseRecord> {
   showDateTimePickerActionBtn?: boolean
   setFilterField?: (field: string) => void
   loadMorePopover?: boolean
-  tableType?: 'leads' | 'tags' | 'campaigns'
+  tableType?: 'leads' | 'tags' | 'campaigns' | 'customFields'
   setIsSearchingInPopover?: (field: boolean) => void
   setSearchLeadsResult?: (field: []) => void
-  setSearchCurrentPage?: (field: number) => void
 }
 
 export default function DataTable<T extends BaseRecord>({
@@ -80,6 +83,10 @@ export default function DataTable<T extends BaseRecord>({
   hiddenColumns,
   searchTerm,
   setSearchTerm,
+  searchType,
+  setSearchType,
+  searchCreatedMethod,
+  setSearchCreatedMethod,
   isPopoverOpen,
   setIsPopoverOpen,
   filteredEmails,
@@ -129,11 +136,15 @@ export default function DataTable<T extends BaseRecord>({
           removeKeyword={removeKeyword}
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
+          searchType={searchType}
+          setSearchType={setSearchType}
+          searchCreatedMethod={searchCreatedMethod}
+          setSearchCreatedMethod={setSearchCreatedMethod}
           title={title}
           onBulkDelete={onBulkDelete}
         />
       )}
-      <div className='rounded-lg border mt-5'>
+      <div className='mt-0 rounded-lg border'>
         <Tbody
           visibleColumns={visibleColumns}
           filteredSearchUsers={filteredSearchUsers}

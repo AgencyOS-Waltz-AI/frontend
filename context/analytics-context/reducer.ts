@@ -799,6 +799,14 @@ export const analyticsReducer = (
           }
         }
       }
+    // case 'UPDATE_COMMON_FILTERS':
+    //   return {
+    //     ...state,
+    //     commonFilters: {
+    //       ...state.commonFilters,
+    //       ...action.payload
+    //     }
+    //   }  
 
     default:
       return state

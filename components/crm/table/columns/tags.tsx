@@ -43,7 +43,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
     sortOrder,
     setSortOrder,
     setSearchTerm,
-    refetchTags, // <-- We get refetch from the hook
+    refetchTags,
     setFormattedDateRange
   } = useTags()
 

@@ -16,6 +16,8 @@ export interface NodeConnection {
   connections: {
     yes?: string
     no?: string
+    a?: string
+    b?: string
     next?: string
   }
   children?: NodeConnection[]

@@ -1,10 +1,6 @@
 import type { Editor } from 'grapesjs'
-import {
-  updateStripeKeys,
-  getStripeKeys,
-  fetchStripeProduct
-} from '@/lib/queries'
-import { createClient } from '@/utils/supabase/client'
+import { getStripeKeys,updateStripeKeys,fetchStripeProduct } from '@/lib/strip-service'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface StripeKeys {
   test_publish_key?: string
@@ -17,7 +13,7 @@ export const getStripeTraits = () => [
   {
     type: 'button',
     name: 'custom_action_button',
-    text: 'Download Guide'
+    text: 'Download Guide',
     // label:'',
   },
   {
@@ -68,7 +64,7 @@ export const getStripeTraits = () => [
   {
     type: 'fetch-product',
     name: 'fetch_product_button'
-  }
+  },
   // {
   //   type: 'button',
   //   name: 'custom_action_button',
@@ -240,12 +236,8 @@ export class StripeTraits {
             const component = this.model.target
             if (!component) return
 
-            const supabase = createClient()
-            const { data, error } = await supabase.auth.getUser()
-
-            if (error || !data || !data.user || !data.user.email) return
-
-            const result = await getStripeKeys(data.user.email)
+  
+            const result = await getStripeKeys()
             // console.log('result', result)
             if (result.success && result.data) {
               const keys = result.data as StripeKeys
@@ -312,19 +304,19 @@ export class StripeTraits {
               .getTrait('live_private_key')
               ?.getValue()
 
-            const supabase = createClient()
-            const { data, error } = await supabase.auth.getUser()
-
-            if (error || !data || !data.user || !data.user.email) {
+          
+            const currentUser=getUserData();
+            if(!currentUser||!currentUser.email)
+            {
               throw new Error('User not authenticated')
             }
 
-            const result = await updateStripeKeys(data.user.email, {
+            const result = await updateStripeKeys({
               test_publish_key: testPublishKey || '',
               test_private_key: testSecretKey || '',
               live_publish_key: livePublishKey || '',
               live_private_key: livePrivateKey || ''
-            })
+           } );
 
             if (result.success) {
               alert('Stripe keys saved successfully!')
@@ -587,10 +579,9 @@ export class StripeTraits {
               return
             }
 
-            const supabase = createClient()
-            const { data, error } = await supabase.auth.getUser()
-
-            if (error || !data || !data.user || !data.user.email) {
+         
+            const currentUser = getUserData()
+            if (!currentUser || !currentUser.email) {
               throw new Error('User not authenticated')
             }
 
@@ -599,11 +590,11 @@ export class StripeTraits {
             // console.log("IS LIVE MODE",isLiveMode)
 
             // Update the user's stripe_mode before fetching the product
-            await updateStripeKeys(data.user.email, {
+            await updateStripeKeys({
               stripe_mode: isLiveMode ? 'LIVE' : 'TEST'
-            })
+            });
 
-            const result = await fetchStripeProduct(data.user.email, productId)
+            const result = await fetchStripeProduct(productId)
 
             // console.log('result', result)
 
@@ -724,21 +715,21 @@ export class StripeTraits {
   private registerButtonTrait() {
     this.editor.TraitManager.addType('button', {
       createInput({ trait }) {
-        const el = document.createElement('div')
-        el.className = 'button-trait-container'
-
-        const button = document.createElement('button')
-        button.textContent = 'Download Guide'
-        button.className = 'button-trait'
-        button.className = 'button-trait'
-
+        const el = document.createElement('div');
+        el.className = 'button-trait-container';
+  
+        const button = document.createElement('button');
+        button.textContent = 'Download Guide';
+        button.className = 'button-trait';;
+        button.className = 'button-trait';
+        
         // Make button take full width if specified
         if (trait.get('full')) {
-          button.style.width = '100%'
+          button.style.width = '100%';
         }
-
+        
         // Add CSS styles for the button
-        const style = document.createElement('style')
+        const style = document.createElement('style');
         style.textContent = `
           .button-trait-container {
             text-align: center;
@@ -751,30 +742,32 @@ export class StripeTraits {
             cursor: pointer;
             transition: background-color 0.3s;
           }
-        `
-
-        el.appendChild(style)
-        el.appendChild(button)
-
+        `;
+        
+        el.appendChild(style);
+        el.appendChild(button);
+        
         // Add the click handler
         button.addEventListener('click', () => {
-          const pdfUrl = '/pdf/stripeguide.pdf'
+          const pdfUrl = '/pdf/stripeguide.pdf';
           if (pdfUrl) {
             // Create temporary link for download
-            const link = document.createElement('a')
-            link.href = pdfUrl
-            link.setAttribute('download', '') // Forces download instead of navigation
-            document.body.appendChild(link)
-            link.click()
-            document.body.removeChild(link)
-          } else {
-            // console.log('pdf not found')
+            const link = document.createElement('a');
+            link.href = pdfUrl;
+            link.setAttribute('download', ''); // Forces download instead of navigation
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
           }
-        })
-
-        return el
+          else {
+            // console.log("pdf not found")
+          }
+        });
+        
+        return el;
       },
-      noLabel: true
-    })
+      noLabel: true,
+    });
   }
 }
+

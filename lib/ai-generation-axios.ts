@@ -1,12 +1,14 @@
 import { createClient } from '@/utils/supabase/client'
 import axios, { AxiosInstance } from 'axios'
-import { getPageContentAfterAIGeneration } from './queries'
+// import { getPageContentAfterAIGeneration } from './queries'
+import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
 
 // Create API instances for different services
 const matomoApi = axios.create({
   // baseURL: 'https://dev.matomo-wrapper.waltz-ai.com',
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
-  headers: { 'Content-Type': 'application/json' }
+  headers: { 'Content-Type': 'application/json' },
+  withCredentials: true
 })
 
 const publishApi = axios.create({
@@ -19,14 +21,7 @@ const publishApi = axios.create({
 const setupAuthInterceptor = (instance: AxiosInstance) => {
   instance.interceptors.request.use(
     async config => {
-      const token = localStorage.getItem('token')
-      if (!token) {
-        const supabase = createClient()
-        const supabaseToken = (await supabase.auth.getSession()).data.session
-          ?.access_token
-        localStorage.setItem('token', supabaseToken || '')
-      }
-      config.headers.Authorization = `Bearer ${localStorage.getItem('token')}`
+      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
       return config
     },
     error => Promise.reject(error)
@@ -132,11 +127,8 @@ interface EnhanceSectionParams {
 
 interface PredictAnalyticsParams {
   dateRange: string
-  [key: string]: unknown
-}
-
-interface PredictAnalyticsResponse {
-  predictions: PredictionItem[]
+   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any
 }
 
 interface EnhanceSectionResponse {
@@ -191,20 +183,20 @@ const landingPageService = {
 
     // Only fetch from Supabase if the API call was successful (status 200)
     if (status === 200) {
-      try {
-        const updatedContent = await getPageContentAfterAIGeneration(
-          params.page_id,
-          params.landing_page_id
-        )
+      // try {
+        // const updatedContent = await getPageContentAfterAIGeneration(
+        //   params.page_id,
+        //   params.landing_page_id
+        // )
 
         return {
           ...data,
-          ...updatedContent // This will include contentJson, aiContentJson, and aiEnhanced
+          // ...updatedContent // This will include contentJson, aiContentJson, and aiEnhanced
         }
-      } catch (error) {
-        console.error('Error fetching updated content from Supabase:', error)
-        throw error
-      }
+      // } catch (error) {
+      //   console.error('Error fetching updated content from Supabase:', error)
+      //   throw error
+      // }
     }
 
     throw new Error('Failed to generate AI content')
@@ -257,7 +249,8 @@ const landingPageService = {
 
   predictAnalytics: async (
     params: PredictAnalyticsParams
-  ): Promise<PredictAnalyticsResponse> => {
+     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ): Promise<any> => {
     const { data } = await matomoApi.post('/llama/predict-analytics', params)
     return data
   },

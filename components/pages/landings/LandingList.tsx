@@ -11,17 +11,19 @@ import ModalSharelanding from './modals/ModalShareLanding'
 import ModalDuplicateLanding from './modals/ModalDuplicateLanding'
 import ModalMoveToFolder from './modals/ModalMoveToFolder'
 import ModalRenameLanding from './modals/ModalRenameLanding'
-import {
-  createlandingPage,
-  DeleteLanding,
-  DuplicateLanding,
-  getAllLandings,
-  RenameLanding
-} from '@/lib/queries'
 import { LandingPage } from '@prisma/client'
 import ModalCreateLanding from './modals/ModalCreateLanding'
-import useFetchUser from '@/hooks/useFetchUser'
 import { MainLoader } from '@/components/ui/loading_'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
+import {
+  createlandingPage,
+  deleteLandingPage,
+  getAllLandingPages,
+  // getLandingPageUrl,
+  duplicateLanding,
+  renameLanding
+} from '@/lib/landing-service'
+import { useToast } from '@/hooks/use-toast'
 // import axios from 'axios'
 
 const landingDialogs: {
@@ -34,11 +36,13 @@ const landingDialogs: {
 } = {
   'Move to folder': handleClose => <ModalMoveToFolder onClose={handleClose} />,
   Rename: (handleClose, handleSubmit, dialogInfo, currentLandings = []) => {
-    const landing = currentLandings.find(l => l.landingPageId === dialogInfo?.landingPageId);
+    const landing = currentLandings.find(
+      l => l.landingPageId === dialogInfo?.landingPageId
+    )
     return (
-      <ModalRenameLanding 
-        onClose={handleClose} 
-        handleSubmit={handleSubmit} 
+      <ModalRenameLanding
+        onClose={handleClose}
+        handleSubmit={handleSubmit}
         currentName={landing?.name || ''}
       />
     )
@@ -51,13 +55,18 @@ const landingDialogs: {
   ),
   //  Share: handleClose => <ModalSharelanding onClose={handleClose} />
   Share: (handleClose, _, dialogInfo) => (
-    <ModalSharelanding onClose={handleClose} landingPageId={dialogInfo?.landingPageId || ''} />
+    <ModalSharelanding
+      onClose={handleClose}
+      landingPageId={dialogInfo?.landingPageId || ''}
+    />
   )
 }
 
 interface ILandingList {
   searchQuery: string
   isCreateModalOpen: boolean
+  isAgencyOwner: boolean
+  isAICapReached: boolean
   handleCreateModalClose: () => void
   handleOpenModal: () => void
 }
@@ -66,9 +75,10 @@ export default function LandingList({
   searchQuery,
   handleCreateModalClose,
   handleOpenModal,
-  isCreateModalOpen
+  isCreateModalOpen,
+  isAgencyOwner,
+  isAICapReached
 }: ILandingList) {
-  const { getUser } = useFetchUser()
   const [landings, setlandings] = useState<
     (LandingPage & { subAccountId: string })[]
   >([])
@@ -83,6 +93,9 @@ export default function LandingList({
     (LandingPage & { subAccountId: string })[]
   >([])
   const [isSearchFetching, setIsSearchFetching] = useState<boolean>(false)
+  const user = getUserData()
+  const { toast } = useToast()
+
   const openDialog = (type: dialogInfo) => {
     setDialogInfo(type)
   }
@@ -96,26 +109,50 @@ export default function LandingList({
     else setSelectedDropDownId(dropdownId)
   }
   const fetchLandings = async () => {
+    // try {
+    //   const landingUrl = '03035be2-dfa1-494a-821a8ca57cc7'
+    //   console.log('coMING HERE IN URL')
+
+    //   const url = await getLandingPageUrl(landingUrl);
+    //   debugger
+
+    //   // debugger
+    //   console.log('Url is as', url, url)
+
+    //   if (url) {
+    //     // debugger
+    //     console.log('Urls',url)
+    //     // setUrl(url?.url?.url);
+    //   } else console.log('url not foudn')
+    // } catch (error:any) {
+    //   debugger
+    //   console.error('Errir us as', error.message.)
+    // }
     setIsFetching(true)
-    const user = await getUser()
     try {
       if (user !== null) {
-        const response = await getAllLandings(
-          user.email || '',
-          true,
-          currentPage,
-          10
-        )
+        const response = await getAllLandingPages(true, currentPage, 10)
         const allLanding = response?.landings
         const totalCount = response?.totalCount
-        setlandings(prev => [...prev, ...allLanding])
-        setTotalCount(totalCount || 0)
+        if (response?.landings) {
+          setlandings(prev => [...prev, ...allLanding])
+          setTotalCount(totalCount || 0)
+        } else setlandings([])
       } else {
         setlandings([])
         setIsFetching(false)
       }
     } catch (error) {
       console.error('Error fetching landings:', error)
+      toast({
+        title: 'Error',
+        description:
+          error instanceof Error
+            ? error.message
+            : 'An unexpected error occurred',
+        variant: 'destructive',
+        duration: 3000
+      })
       setlandings([])
     } finally {
       setIsFetching(false)
@@ -127,11 +164,11 @@ export default function LandingList({
       return
     }
     setIsSearchFetching(true)
-    const user = await getUser()
+    // const user = await getUser()
+    const user = getUserData()
     try {
       if (user !== null) {
-        const response = await getAllLandings(
-          user.email || '',
+        const response = await getAllLandingPages(
           true,
           1, // Just fetch the first page for search
           100,
@@ -168,72 +205,140 @@ export default function LandingList({
   }, [searchQuery])
 
   const handleCreateLandingPage = async (name: string) => {
+    const landingId = landings[0]?.landingId
     try {
-      const user = await getUser()
       if (user !== null) {
-        const newLanding = await createlandingPage(
-          name,
-          landings[0]?.landingId,
-          landings[0]?.subAccountId,
-          user.email as string
-        )
+        const newLanding = await createlandingPage(name, landingId)
 
         if (newLanding) {
           setlandings(landings => [newLanding, ...landings])
         }
       }
     } catch (err) {
-      // console.log(err)
+      console.error(err)
+      toast({
+        title: 'Error',
+        description:
+          err instanceof Error ? err.message : 'An unexpected error occurred.',
+        variant: 'destructive'
+      })
     }
   }
 
-  const actions: { [key: string]: (newName?: string) => void | Promise<void> } = useMemo(
-    () => ({
-      Delete: async () => {
-        const defaultSubAccountId = '79baa551-5d1c-4637-a3ba-9ab274381a31'
-        const deletedlanidng = await DeleteLanding(
-          dialogInfo?.landingPageId || '',
-          landings[0]?.subAccountId || defaultSubAccountId
-        )
-        setlandings(landings =>
-          landings.filter(landing =>
-            deletedlanidng
-              ? landing.landingPageId !== deletedlanidng.landingPageId
-              : true
-          )
-        )
-        closeDialog()
-      },
-      Duplicate: async () => {
-        const duplicateLanding = await DuplicateLanding(
-          dialogInfo?.landingPageId || ''
-        )
-        if (duplicateLanding) {
-          setlandings(landings => [{ ...duplicateLanding }, ...landings])
-        }
-      },
-      Rename: async (newName?: string) => {
-        if (!newName) return;
-        
-        const updatedLanding = await RenameLanding(
-          dialogInfo?.landingPageId || '',
-          newName
-        );
-        
-        if (updatedLanding) {
-          setlandings(prevLandings => 
-            prevLandings.map(landing => 
-              landing.landingPageId === updatedLanding.landingPageId
-                ? { ...landing, name: updatedLanding.name }
-                : landing
+  const actions: { [key: string]: (newName?: string) => void | Promise<void> } =
+    useMemo(
+      () => ({
+        Delete: async () => {
+          try {
+            const deletedLanding = await deleteLandingPage(
+              dialogInfo?.landingPageId || '',
+              landings[0]?.subAccountId || ''
             )
-          );
+
+            setlandings(landings =>
+              landings.filter(landing =>
+                deletedLanding
+                  ? landing.landingPageId !==
+                    deletedLanding?.deletedLanding?.landingPageId
+                  : true
+              )
+            )
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          } catch (error: any) {
+            console.error(error)
+            toast({
+              title: 'Error',
+              description: error?.message || 'An unexpected error occurred.',
+              variant: 'destructive'
+            })
+          }
+          // const deletedLanding = await deleteLandingPage(
+          //   dialogInfo?.landingPageId || '',
+          //   landings[0]?.subAccountId || defaultSubAccountId
+          // )
+          // console.log('Error is as', deletedLanding)
+          // if (deletedLanding.status === 200) {
+          //   toast({
+          //     title: 'Success',
+          //     description:
+          //       deletedLanding?.data?.message || 'Deleted Successfully',
+          //     duration: 3000,
+          //      className: 'border-green-500 '
+          //   })
+          //   setlandings(landings =>
+          //     landings.filter(landing =>
+          //       deletedLanding?.data
+          //         ? landing.landingPageId !== deletedLanding?.data?.deletedLanding?.landingPageId
+          //         : true
+          //     )
+          //   )
+          // } else {
+          //   toast({
+          //     title: 'Error',
+          //     description:
+          //       deletedLanding?.response?.data?.detail ||
+          //       'Error deleting landing page',
+          //     variant: 'destructive'
+          //   })
+          // }
+          closeDialog()
+        },
+
+        Duplicate: async () => {
+          try {
+            const duplicatedLanding = await duplicateLanding(
+              dialogInfo?.landingPageId || ''
+            )
+            if (duplicatedLanding && duplicatedLanding) {
+              setlandings(prevLandings => [duplicatedLanding, ...prevLandings])
+            }
+
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          } catch (error: any) {
+            console.error(error)
+            toast({
+              title: 'Error',
+              description: error?.message || 'An unexpected error occurred.',
+              variant: 'destructive'
+            })
+          }
+          closeDialog()
+        },
+
+        Rename: async (newName?: string) => {
+          if (!newName) return
+          try {
+            const updatedLanding = await renameLanding(
+              dialogInfo?.landingPageId || '',
+              newName
+            )
+
+            if (updatedLanding.success) {
+              setlandings(prevLandings =>
+                prevLandings.map(landing =>
+                  landing.landingPageId === updatedLanding.data.landingPageId
+                    ? { ...landing, name: updatedLanding.data.name }
+                    : landing
+                )
+              )
+            }
+          } catch (error: unknown) {
+            console.error(error)
+            toast({
+              title: 'Error',
+              description:
+                error instanceof Error
+                  ? error.message
+                  : 'Failed to rename landing page.',
+              variant: 'destructive'
+            })
+          } finally {
+            closeDialog()
+          }
         }
-        closeDialog();
-      }
-    }),
-    [landings, dialogInfo]
-  )
+      }),
+      [landings, dialogInfo]
+    )
 
   if (isFetching && landings.length <= 0) {
     return (
@@ -253,10 +358,10 @@ export default function LandingList({
         />
         <Title
           tag='h2'
-          text='You haven&apos;t created any web pages yet.'
-          className='mt-6 text-2xl leading-[32px] font-semibold text-[#010101] text-center'
+          text="You haven't created any web pages yet."
+          className='mt-6 text-center text-2xl font-semibold leading-[32px] text-[#010101]'
         />
-        <p className='mt-3 text-base text-gray-500 text-center'>
+        <p className='mt-3 text-center text-base text-gray-500'>
           Start by creating your first one - it&apos;s quick and easy.
         </p>
         <div className='mt-6'>
@@ -264,7 +369,8 @@ export default function LandingList({
             onClick={handleOpenModal}
             variant={'cta'}
             size={'cta'}
-            className='flex items-center gap-2 bg-[#2E6CFF] text-white text-base duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+            className='flex items-center gap-2 bg-[#2E6CFF] text-base text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+            disabled={isAgencyOwner && isAICapReached}
           >
             <Plus />
             Add First Web Page
@@ -316,36 +422,38 @@ export default function LandingList({
           <MainLoader />
         </div>
       )}
-      {searchQuery.length >= 1 && searchedList?.length === 0 && !isSearchFetching && (
-        <div className='flex min-h-[50vh] w-full items-center justify-center'>
-          <div className='text-center'>
-            <Title
-              tag='h1'
-              text='Sorry, no results found'
-              className='my-5 text-2xl font-semibold text-[#010101]'
-            />{' '}
+      {searchQuery.length >= 1 &&
+        searchedList?.length === 0 &&
+        !isSearchFetching && (
+          <div className='flex min-h-[50vh] w-full items-center justify-center'>
+            <div className='text-center'>
+              <Title
+                tag='h1'
+                text='Sorry, no results found'
+                className='my-5 text-2xl font-semibold text-[#010101]'
+              />{' '}
+            </div>
           </div>
-        </div>
-      )}
+        )}
       {/* Wrapper that centers only on mobile */}
-<div className='flex justify-center sm:block'>
-  <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6'>
-    {landingsToDisplay?.map(landing => (
-      <LandingCard
-        key={uuid()}
-        title={landing.name}
-        updateDate={landing.updatedAt}
-        imageUrl={landing.previewImage}
-        subaccountId={landing.subAccountId}
-        landingId={landing.landingId}
-        landingPageId={landing.landingPageId}
-        selectedDropDownId={selectedDropDownId}
-        handleSelectedDropDown={handleSelectedDropDown}
-        openDialog={openDialog}
-      />
-    ))}
-  </div>
-</div>
+      <div className='flex justify-center sm:block'>
+        <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6'>
+          {landingsToDisplay?.map(landing => (
+            <LandingCard
+              key={uuid()}
+              title={landing.name}
+              updateDate={landing.updatedAt}
+              imageUrl={landing.previewImage}
+              subaccountId={landing.subAccountId}
+              landingId={landing.landingId}
+              landingPageId={landing.landingPageId}
+              selectedDropDownId={selectedDropDownId}
+              handleSelectedDropDown={handleSelectedDropDown}
+              openDialog={openDialog}
+            />
+          ))}
+        </div>
+      </div>
 
       {/* <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6 p-4'>
         {landingsToDisplay?.map(landing => (
@@ -382,7 +490,12 @@ export default function LandingList({
       {dialogInfo?.landingPageId &&
         landingDialogs[dialogInfo.type] &&
         //landingDialogs[dialogInfo.type](closeDialog, actions[dialogInfo.type])}
-        landingDialogs[dialogInfo.type](closeDialog, actions[dialogInfo.type], dialogInfo, landings)}
+        landingDialogs[dialogInfo.type](
+          closeDialog,
+          actions[dialogInfo.type],
+          dialogInfo,
+          landings
+        )}
       {isCreateModalOpen && (
         <ModalCreateLanding
           handleSubmit={(name: string) => handleCreateLandingPage(name)}

@@ -16,7 +16,12 @@ interface ISigninFormProps {
   openSignupModal?: () => void
 }
 
-const SigninForm = ({ isOTPScreen, handleGoToOTP, type, openSignupModal }: ISigninFormProps) => {
+const SigninForm = ({
+  isOTPScreen,
+  handleGoToOTP,
+  type,
+  openSignupModal
+}: ISigninFormProps) => {
   const { register, onSubmit, handleSubmit, watch, errors, isLoading } =
     useSigninForm()
 
@@ -56,17 +61,17 @@ const SigninForm = ({ isOTPScreen, handleGoToOTP, type, openSignupModal }: ISign
         error={errors.password?.message}
         disabled={isLoading}
       />
-      <div className='w-full text-right mt-2'>
+      <div className='mt-2 w-full text-right'>
         <Link
-          href="/agency/password-recovery"
-          className="text-[#2E6CFF] text-sm font-medium underline decoration-solid decoration-skip-ink-none underline-offset-auto"
-          type="button"
+          href='/agency/password-recovery'
+          className='decoration-skip-ink-none text-sm font-medium text-[#FE6434] underline decoration-solid underline-offset-auto'
+          type='button'
         >
           Forgot Password?
         </Link>
       </div>
       <Button
-        variant='primary'
+        variant='orange'
         size='primary'
         className='mt-7 w-full'
         type='submit'
@@ -78,23 +83,25 @@ const SigninForm = ({ isOTPScreen, handleGoToOTP, type, openSignupModal }: ISign
       <AuthButtonsList />
 
       <div className='mt-4 text-left'>
-        <span className='text-gray-500 text-sm'>Don&apos;t have an account </span>
-        {type === 'modal' ?
+        <span className='text-sm text-gray-500'>
+          Don&apos;t have an account{' '}
+        </span>
+        {type === 'modal' ? (
           <Link
-            href="#"
+            href='#'
             onClick={openSignupModal}
-            className='text-[#2E6CFF] text-sm font-medium underline decoration-solid decoration-skip-ink-none underline-offset-auto'
+            className='decoration-skip-ink-none text-sm font-medium text-[#FE6434] underline decoration-solid underline-offset-auto'
           >
             Sign Up
           </Link>
-          :
+        ) : (
           <Link
-            href="/agency/signup"
-            className='text-[#2E6CFF] text-sm font-medium underline decoration-solid decoration-skip-ink-none underline-offset-auto'
+            href='/agency/signup'
+            className='decoration-skip-ink-none text-sm font-medium text-[#FE6434] underline decoration-solid underline-offset-auto'
           >
             Sign Up
           </Link>
-        }
+        )}
       </div>
     </form>
   )

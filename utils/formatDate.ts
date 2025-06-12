@@ -1,4 +1,7 @@
 export const formatDate = (date: Date): string => {
+  if (!(date instanceof Date)) {
+    throw new Error('Invalid date provided');
+  }
   const months = [
     'Jan',
     'Feb',

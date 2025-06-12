@@ -26,7 +26,13 @@ import {
   Image,
   PencilLine,
   Apple,
-  Palette
+  Palette,
+  Type,
+  StretchHorizontal,
+  Calendar,
+  Hash,
+  ChevronDown
+
 } from 'lucide-react'
 import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
 import { device_type } from '@/context/analytics-context/types'
@@ -159,6 +165,11 @@ export const sidebarLinks: ISidebarLink[] = [
         title: 'Tags',
         path: 'crm/tags',
         id: uuid()
+      },
+      {
+        title: 'Custom Fields',
+        path: 'crm/custom-fields',
+        id: uuid()
       }
     ]
   },
@@ -169,10 +180,50 @@ export const sidebarLinks: ISidebarLink[] = [
     icon: Palette
   },
   {
+    title: 'Calendar',
+    path: 'cal/event-types',
+    id: uuid(),
+    icon: Calendar,
+    subLinks: [
+      {
+        title: 'Event Types',
+        path: 'cal/event-types',
+        id: uuid()
+      },
+      {
+        title: 'Bookings',
+        path: 'cal/bookings',
+        id: uuid()
+      },
+      {
+        title: 'Availability',
+        path: 'cal/availability',
+        id: uuid()
+      },
+      {
+        title: 'Connections',
+        path: 'cal/connections',
+        id: uuid()
+      }
+    ]
+  },
+  {
     title: 'Settings',
     path: 'settings',
     id: uuid(),
-    icon: Settings
+    icon: Settings,
+    subLinks: [
+      {
+        title: 'Profile Settings',
+        path: 'settings/profile',
+        id: uuid()
+      },
+      {
+        title: 'Workspace Settings',
+        path: 'settings/workspace',
+        id: uuid()
+      }
+    ]
   }
 ]
 
@@ -934,22 +985,38 @@ export const selfServiceCards: Card[] = [
   // },
   {
     title: 'Business Trial',
-    description: 'Automatically renews at $49.99/month after trial',
+    description: 'Automatically renews at $49.99/month after 3 months',
     monthlyPrice: '$9.99',
-    isHighlighted: true,
+    yearlyPrice: '$499.90',
+    isHighlighted: false,
     buttonText: 'Start Today',
     features: [
-      'Up to 12 landing page/month',
-      '1,000 emails per month',
-      '200 AI images generated',
-      '40 AI image edits',
-      '30 Published Pages',
+      '1000 credits',
+      'Up to 10 landing pages/month',
       'Access to standard templates',
       'Basic AI A/b testing',
       'Email support',
       '24/7 Live Chat Support'
     ],
-    priceNote: 'First 3 months, then $49.99/month'
+    // priceNote: 'First 3 months, then $49.99/month'
+    priceNote: 'for 3 months'
+  },
+  {
+    title: 'Pro',
+    description: 'For large organizations',
+    monthlyPrice: '$99.99',
+    yearlyPrice: '$999.90',
+    isHighlighted: false,
+    buttonText: 'Start Today',
+    features: [
+      '2,800 credits',
+      'Up to 10 landing pages/month',
+      'Access to standard templates',
+      'Basic AI A/b testing',
+      'Email support',
+      '24/7 Live Chat Support'
+    ],
+    // priceNote: 'First 3 months, then $49.99/month'
   },
   {
     title: 'Enterprise',
@@ -966,6 +1033,7 @@ export const selfServiceCards: Card[] = [
   }
 ]
 
+
 export const managedServiceCards: Card[] = [
   {
     title: 'Enterprise',
@@ -980,7 +1048,7 @@ export const managedServiceCards: Card[] = [
       'Email support',
       '24/7 Live Chat Support'
     ],
-    isHighlighted: true
+    isHighlighted: false
   },
   {
     title: 'White Label',
@@ -1056,4 +1124,18 @@ export const filedFilterOptions = [
   { type: 'ENDS_WITH', label: 'Ends With' },
   { type: 'IS_NULL', label: 'Is Blank' },
   { type: 'IS_NOT_NULL', label: 'Is Not Blank' }
+]
+
+export const customFieldTypeOptions = [
+  { text: 'Boolean', value: 'Boolean',icon: Hash },
+  { text: 'Date', value: 'Date', icon: Calendar },
+  { text: 'DropDown', value: 'DropDown',icon: StretchHorizontal },
+  { text: 'Number', value: 'Number', icon: Hash },
+  { text: 'Selector', value: 'Selector', icon: ChevronDown },
+  { text: 'String', value: 'String', icon: Type }
+]
+
+export const customFieldCreatedMethodOptions = [
+  { text: 'Custom', value: 'Custom' },
+  { text: 'System', value: 'System' }
 ]

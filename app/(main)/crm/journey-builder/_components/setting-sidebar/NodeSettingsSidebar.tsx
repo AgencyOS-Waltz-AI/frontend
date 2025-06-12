@@ -1,39 +1,39 @@
 import React from 'react'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
-import { ContactAddedToListConfig } from './contact/ContactAddedToListConfig'
-import { FormSubmissionConfig } from './contact/FormSubmissionConfig'
-import { TagAddedRemovedConfig } from './contact/TagAddedAndRemovedConfig'
-import { EmailOpenedConfig } from './email-activity/EmailOpenedConfig'
-import { EmailNotOpenedConfig } from './email-activity/EmailNotOpenedConfig'
-import { EmailLinkClickedConfig } from './email-activity/EmailLinkClickedConfig'
-import { EmailRepliedConfig } from './email-activity/EmailRepliedConfig'
-import { EmailNotDeliveredConfig } from './email-activity/EmailNotDeliveredConfig'
-import { EmailUnsubscribedConfig } from './email-activity/EmailUnsubscribedConfig'
+import { ContactAddedToListConfig } from './contact/contact-added-to-list/ContactAddedToListConfig'
+import { FormSubmissionConfig } from './contact/form-submission/FormSubmissionConfig'
+import { TagAddedRemovedConfig } from './contact/tag-added-removed/TagAddedAndRemovedConfig'
+import { EmailOpenedConfig } from './email-activity/email-opened-config/EmailOpenedConfig'
+import { EmailNotOpenedConfig } from './email-activity/email-not-opened-config/EmailNotOpenedConfig'
+import { EmailLinkClickedConfig } from './email-activity/email-link-clicked-config/EmailLinkClickedConfig'
+import { EmailRepliedConfig } from './email-activity/email-replied-config/EmailRepliedConfig'
+import { EmailNotDeliveredConfig } from './email-activity/email-not-delivered-config/EmailNotDeliveredConfig'
+import { EmailUnsubscribedConfig } from './email-activity/email-unsubscribed-config/EmailUnsubscribedConfig'
 import { SpecificDateConfig } from './time-based/SpecificDateConfig'
 import { DelayedAfterActionConfig } from './time-based/DelayedAfterActionConfig'
 import { RecurringScheduleConfig } from './time-based/RecurringScheduleConfig'
-import { SendEmailConfig } from './actions/SendEmailConfig'
+import { SendEmailConfig } from './actions/send-email-config/SendEmailConfig'
 import { TagUntagConfig } from './actions/TagUntagConfig'
 import { UnsubscribeConfig } from './actions/UnsubscribeConfig'
-import { IfElseConfig } from './rules/IfElseConfig'
-import { ABSplitConfig } from './rules/ABSplitConfig'
+import { IfElseConfig } from './rules/if-else-config/IfElseConfig'
+import { ABSplitConfig } from './rules/ab-split-config/ABSplitConfig'
 import { WaitForTriggerConfig } from './rules/WaitForTriggerConfig'
 import { TimeDelayConfig } from './rules/TimeDelayConfig'
 
 export const NodeSettingsSidebar: React.FC = () => {
   const { selectedNode, setSelectedNode } = useJourney()
-  console.log('selected Node: ', selectedNode)
-
+  
   if (!selectedNode) return null
+  // console.log('selectedNode: ', selectedNode)
+
 
   const renderNodeSettings = () => {
-    // Use label to determine which config to show
     switch (selectedNode?.data?.label) {
       case 'Contact added to list':
         return (
           <ContactAddedToListConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -49,7 +49,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <TagAddedRemovedConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -57,7 +57,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <EmailOpenedConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -73,7 +73,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <EmailLinkClickedConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -89,7 +89,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <EmailNotDeliveredConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -97,7 +97,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <EmailUnsubscribedConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -105,7 +105,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <SpecificDateConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -121,7 +121,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <RecurringScheduleConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -129,7 +129,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <SendEmailConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -137,7 +137,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <TagUntagConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -145,7 +145,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <UnsubscribeConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -161,7 +161,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <ABSplitConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -177,17 +177,18 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <TimeDelayConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
       default:
+        setSelectedNode(null)
         return null
     }
   }
 
   return (
-    <div className='w-96 border-l border-gray-200 bg-white'>
+    <div className='flex-[30%] border-l border-gray-200 bg-white'>
       <div className='h-full overflow-y-auto'>{renderNodeSettings()}</div>
     </div>
   )

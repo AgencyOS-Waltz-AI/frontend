@@ -22,7 +22,6 @@ export async function uploadImageToBucket(file: File, originalName?: string): Pr
         console.error('Failed to get public URL')
         return null
       }
-      
     //   console.log('Image uploaded successfully:', data.publicUrl)
       return data.publicUrl
     } catch (error) {

@@ -9,28 +9,36 @@ import { MainLoader } from '@/components/ui/loading_'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { CommonFilters } from '@/context/analytics-context/types'
 import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
-import { getRegionalMapCountriesIframe, getRegionalMapData, getRegionalMapTopFiveCountries } from '@/lib/client-services'
+import {
+  getRegionalMapCountriesIframe,
+  getRegionalMapData,
+  getRegionalMapTopFiveCountries
+} from '@/lib/client-services'
+import { AnalyticsPageWrapper } from '@/components/analytics/AnalyticsPageWrapper'
 import React, { useCallback, useEffect, useState } from 'react'
 
 const AnalyticsRegionalMapDetailPage = () => {
   const { analyticsState, analyticsDispatch } = useAnalytics()
-  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } = useCreateLandingPage()
+
+  const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } =
+    useCreateLandingPage()
   const { landingPages, commonFilters, analytics } = analyticsState
   const { selectedLandingPageId, period } = commonFilters as CommonFilters
   const [isFetching, setIsFetching] = useState(true)
   const [isFetchingTopCountries, setIsFetchingTopCountries] = useState(true)
-  const selectedLandingPage = landingPages.pages.find(lp => lp.landingPageId === selectedLandingPageId)
-
+  const selectedLandingPage = landingPages.pages.find(
+    lp => lp.landingPageId === selectedLandingPageId
+  )
 
   const fetchRegionalMap = useCallback(async () => {
     if (!selectedLandingPage) return
 
     try {
-       setIsFetching(true)
+      setIsFetching(true)
       const data = await getRegionalMapData({
         site_id: selectedLandingPage.siteId,
         ...analytics.reginalMap.filters,
-        period: period,
+        period: period
       })
 
       analyticsDispatch({
@@ -43,12 +51,13 @@ const AnalyticsRegionalMapDetailPage = () => {
       analyticsDispatch({ type: 'RESET_ALL_FETCHING_STATES' })
       setIsFetching(false)
     }
-  }, [selectedLandingPage, analytics.reginalMap.filters,period])
+  }, [selectedLandingPage, analytics.reginalMap.filters, period])
 
   const fetchTop5Countries = async () => {
     if (!selectedLandingPage || !period) return
 
-    const { device_type, traffic_source, user_segment } = analytics.reginalMap.filters
+    const { device_type, traffic_source, user_segment } =
+      analytics.reginalMap.filters
     setIsFetchingTopCountries(true)
     try {
       const response = await getRegionalMapTopFiveCountries({
@@ -80,6 +89,10 @@ const AnalyticsRegionalMapDetailPage = () => {
       )
 
       if (response && response.iframe_url) {
+        console.log(
+          'Successfully fetched regional iframes:',
+          response.iframe_url
+        )
         analyticsDispatch({
           type: 'SET_REGIONAL_MAP_IFRAMES',
           payload: {
@@ -104,15 +117,14 @@ const AnalyticsRegionalMapDetailPage = () => {
   }
 
   const handleAnalyticsProcess = useCallback(async () => {
-
     fetchRegionalMap()
     fetchTop5Countries()
     fetchRegionalIframesForFilters()
-   }, [
+  }, [
     selectedLandingPageId,
     period,
     analytics.reginalMap.filters,
-    analyticsState.analytics.reginalMap.filters.device_type,
+    analyticsState.analytics.reginalMap.filters.device_type
   ])
 
   useEffect(() => {
@@ -124,61 +136,66 @@ const AnalyticsRegionalMapDetailPage = () => {
   useEffect(() => {
     return () => {
       analyticsDispatch({ type: 'SET_REGIONAL_MAP_DATA', payload: [] })
-      analyticsDispatch({ type: 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA', payload: [] })
-  }
+      analyticsDispatch({
+        type: 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA',
+        payload: []
+      })
+    }
   }, [period])
 
   if (landingPages.isFetched && landingPages.pages.length <= 0) {
     return (
-      <div>
-        <AnalyticsHeader
-         heading='Regional Maps'
-         onFiltersChange={handleAnalyticsProcess}
-
-        />
-        <EmptyLandingPage
-          isCreateLandingModalOpen={isCreateLandingModalOpen}
-          handleOpenModal={handleOpenModal}
-          handleCreateLandingPage={handleCreateLandingPage}
-        />
-
-      </div>
+      <AnalyticsPageWrapper pageName='Regional Maps Analytics'>
+        <div>
+          <AnalyticsHeader
+            heading='Regional Maps'
+            onFiltersChange={handleAnalyticsProcess}
+          />
+          <EmptyLandingPage
+            isCreateLandingModalOpen={isCreateLandingModalOpen}
+            handleOpenModal={handleOpenModal}
+            handleCreateLandingPage={handleCreateLandingPage}
+          />
+        </div>
+      </AnalyticsPageWrapper>
     )
   }
 
   return (
-          <div className='flex-1'>
-          <AnalyticsHeaderInternal
+    <AnalyticsPageWrapper pageName='Regional Maps Analytics'>
+      <div className='flex-1'>
+        <AnalyticsHeaderInternal
           analyticsType='reginalMap'
           heading='Regional Mapping'
           showFilterButton
           isFetching={landingPages.isFetching}
           onFiltersChange={handleAnalyticsProcess}
-
         />
 
-      {landingPages.isFetching ? (
-        <div className='my-8 text-center'>
-          {' '}
-          <MainLoader/>
-        </div>
-      ) : (
-        <div className='flex flex-col gap-4 mt-4'>
-          <AnalyticsMap
-            identifier='countries_regional_map'
-            isFetching={isFetching}
-            iframes={analytics.iframe_urls}
-            name='Regional map'
-            type='regionalmaps'
-            path='/regional-maps'
-            showExploreButton={false}
-          />
-          <AnalyticsTop5CountriesTable 
-          isFetchingTopCountries={isFetchingTopCountries}/>
-          <AiPrediction />
-        </div>
-      )}
-    </div>
+        {landingPages.isFetching ? (
+          <div className='my-8 text-center'>
+            {' '}
+            <MainLoader />
+          </div>
+        ) : (
+          <div className='mt-4 flex flex-col gap-4'>
+            <AnalyticsMap
+              identifier='countries_regional_map'
+              isFetching={isFetching}
+              iframes={analytics.iframe_urls}
+              name='Regional map'
+              type='regionalmaps'
+              path='/regional-maps'
+              showExploreButton={false}
+            />
+            <AnalyticsTop5CountriesTable
+              isFetchingTopCountries={isFetchingTopCountries}
+            />
+            <AiPrediction />
+          </div>
+        )}
+      </div>
+    </AnalyticsPageWrapper>
   )
 }
 

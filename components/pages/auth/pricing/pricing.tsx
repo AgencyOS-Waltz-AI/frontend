@@ -1,33 +1,38 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import Image from 'next/image'
 import {
   Card,
   CardContent,
-  CardFooter,
+  // CardFooter,
   CardHeader,
   CardTitle
 } from '@/components/ui/card'
-import { Check } from 'lucide-react'
-// import { Switch } from '@/components/ui/switch'
+// import { Check } from 'lucide-react'
+import Button from '@/components/ui/Button'
+import { Switch } from '@/components/ui/switch'
 import { selfServiceCards } from '@/utils/constants'
-import { subscribeToPlan } from '@/lib/services'
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
-import { useParams } from 'next/navigation'
+import { subscribeToPlan } from '@/lib/strip-service'
+import { useParams, useRouter } from 'next/navigation'
 import ModalContactUs from '@/components/settings/modals/ModalContactUs'
 import { getOneItem } from '@/lib/dexie'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 
 export default function Pricing() {
   const [isYearly, setIsYearly] = useState(false)
   // const [selectedService, setSelectedService] = useState('self')
   const [isLoading, setIsLoading] = useState(false)
+  const [isPageLoading, setIsPageLoading] = useState(true)
   const [error, setError] = useState<{ [key: string]: string }>({})
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
   const [showContactModal, setShowContactModal] = useState(false)
   const [selectedPlan, setSelectedPlan] = useState<string>('')
+  const [useHostedCheckout, setUseHostedCheckout] = useState(false)
 
   const params = useParams()
   const agencyId = params.agencyId as string
+  const router = useRouter()
 
   // const currentCards =
   //   selectedService === 'self' ? selfServiceCards : managedServiceCards
@@ -45,6 +50,22 @@ export default function Pricing() {
     priceNote?: string
   }
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsPageLoading(false)
+    }, 100)
+
+    return () => clearTimeout(timer)
+  }, [])
+
+  const handleBackClick = () => {
+    sessionStorage.setItem('signupStep', '4')
+    sessionStorage.setItem('fromPricing', 'true')
+    setTimeout(() => {
+      router.push(`/agency/signup?step=company&from=pricing&agencyId=${agencyId}`)
+    }, 100)
+  }
+
   const handleButtonClick = async (card: PricingCard) => {
     if (card.isEnterprise) {
       setSelectedPlan(card.title)
@@ -57,40 +78,57 @@ export default function Pricing() {
       setIsLoading(true)
       setLoadingPlan(card.title)
 
-      const currentUser = await getCurrentUser()
-      if (!currentUser?.success || !currentUser?.data?.userId) {
+      const user = getUserData()
+      if (!user) {
         throw new Error('Failed to get user details')
       }
 
       const savedData = await getOneItem('auth_data')
       const isComingFromGrapes = savedData?.data?.isComingFromGrapes
+      let planIdentifier: string
+      if (card.title.toLowerCase() === 'business trial' && isYearly) {
+        planIdentifier = 'basic'
+      } else if (card.title.toLowerCase() === 'business trial') {
+        planIdentifier = 'promo'
+      } else if (card.title.toLowerCase() === 'pro') {
+        planIdentifier = 'pro'
+      } else {
+        throw new Error('Invalid plan selected')
+      }
 
-      if (card.title === 'Business Trial') {
-        const response = await subscribeToPlan(
-          'promo',
-          currentUser.data.userId,
-          agencyId,
-          isComingFromGrapes ? true : false
-        )
-        if (response?.url) {
-          window.location.href = response.url
+      if (useHostedCheckout) {
+        // Use old Stripe Checkout (existing logic)
+        if (card.title === 'Business Trial') {
+          const response = await subscribeToPlan(
+            'promo',
+            user.userId,
+            agencyId,
+            isComingFromGrapes ? true : false
+          )
+          if (response?.url) {
+            window.location.href = response.url
+          } else {
+            throw new Error('Failed to get subscription URL')
+          }
         } else {
-          throw new Error('Failed to get subscription URL')
+          const planName = `${card.title.toLowerCase() === 'basic' ? 'starter' : card.title.toLowerCase()}_${isYearly ? 'yearly' : 'monthly'}`
+
+          const response = await subscribeToPlan(
+            planName,
+            user?.userId,
+            agencyId,
+            isComingFromGrapes ? true : false
+          )
+          if (response?.url) {
+            window.location.href = response.url
+          } else {
+            throw new Error('Failed to get subscription URL')
+          }
         }
       } else {
-        const planName = `${card.title.toLowerCase() === 'basic' ? 'starter' : card.title.toLowerCase()}_${isYearly ? 'yearly' : 'monthly'}`
-
-        const response = await subscribeToPlan(
-          planName,
-          currentUser.data.userId,
-          agencyId,
-          isComingFromGrapes ? true : false
-        )
-        if (response?.url) {
-          window.location.href = response.url
-        } else {
-          throw new Error('Failed to get subscription URL')
-        }
+        const planName = planIdentifier
+        const checkoutUrl = `/agency/${agencyId}/payment-checkout?plan=${encodeURIComponent(planName)}&yearly=${isYearly}&agencyId=${agencyId}&isComingFromGrapes=${isComingFromGrapes}&fromSettings=false`
+        router.push(checkoutUrl)
       }
     } catch (error) {
       setError({
@@ -104,205 +142,216 @@ export default function Pricing() {
   }
 
   return (
-    <div>
-      <div className='mb-8 mt-[30px] text-center'>
-        <h1 className='font-inter mb-6 text-center text-[48px] font-bold leading-[24px] text-[#0A0A0A]'>
-          Our Pricing Plans
-        </h1>
-        <p className='font-inter mb-6 text-center text-[16px] font-normal leading-[24px] text-[#404040]'>
-          Explore the right plan tailored to match your specific requirements
-          and ambitions.
-        </p>
-
-        {/* {/ Billing Toggle /} */}
-        {/* <div className='mb-4 mt-8 flex items-center justify-center gap-2'>
-          <span className={!isYearly ? 'font-medium' : 'text-gray-500'}>
-            Monthly
-          </span>
-          <Switch checked={isYearly} onCheckedChange={setIsYearly} />
-          <span className={isYearly ? 'font-medium' : 'text-gray-500'}>
-            Yearly
-          </span>
-        </div> */}
-
-        {/* <p className='font-inter mb-6 text-[13px] font-normal leading-[24px] text-black'>
-          Save up to 20% with yearly billing
-        </p> */}
-
-        {/* {/ Service Type Toggle /} */}
-        {/* <div className='mb-12 flex justify-center'>
-          <button
-            onClick={() => setSelectedService('self')}
-            className={`border-b-2 px-4 py-2 ${
-              selectedService === 'self'
-                ? 'border-b-2 border-blue-600 text-blue-600'
-                : 'border-gray-200 text-gray-500'
-            }`}
-          >
-            Self service
-          </button>
-          <button
-            onClick={() => setSelectedService('managed')}
-            className={`border-b-2 px-4 py-2 ${
-              selectedService === 'managed'
-                ? 'border-b-2 border-blue-600 text-blue-600'
-                : 'border-gray-200 text-gray-500'
-            }`}
-          >
-            Managed service
-          </button>
-        </div> */}
-      </div>
-
-      <div className='flex flex-wrap justify-center gap-6'>
-        {currentCards.map(card => {
-          return (
-            <Card
-              key={card.title}
-              className={`relative w-[400px] ${
-                card.isHighlighted
-                  ? 'bg-[#EAF0FF]'
-                  : 'border border-gray-200 bg-white'
-              }`}
+    <div className='pb-auto container mx-auto min-h-svh px-4 pt-4 md:px-6 lg:px-6'>
+      {/* Show loading state while page is initializing */}
+      {isPageLoading ? (
+        <div className='flex min-h-[400px] items-center justify-center'>
+          <div className='text-center'>
+            <div className='mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-b-2 border-gray-900'></div>
+            <p className='text-gray-500'>Loading pricing options...</p>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Back Button */}
+          <div className='mb-4'>
+            <Button
+              onClick={handleBackClick}
+              variant='back'
+              className='flex items-center gap-2 px-4 py-1.5 md:gap-0.5 lg:gap-1'
             >
-              {/* {card.isHighlighted && (
-                <div className='absolute right-4 top-4 rounded-lg bg-white px-[16px] py-[8px] text-sm text-blue-600'>
-                  Best Plan
-                </div>
-              )} */}
-              <CardHeader className='px-6 pt-8 text-left'>
-                {card.title == 'Business Trial' && (
-                  <div className='absolute right-0 top-0 rounded-bl-2xl rounded-tr-2xl bg-[#4074FF] px-4 py-2 text-white'>
+              <Image
+                src='https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/icons//arrow-left.svg'
+                alt='Back Arrow'
+                width={16}
+                height={16}
+                className='object-contain'
+                priority={false}
+                style={{
+                  filter:
+                    'invert(47%) sepia(8%) saturate(665%) hue-rotate(201deg) brightness(93%) contrast(86%)'
+                }}
+              />
+              <span className='text-subtitle'>Back</span>
+            </Button>
+          </div>
+
+          {/* Pricing Header */}
+          <div className='mb-10 text-center'>
+            <h1 className='mb-4 text-h4 text-gray-900'>Our Pricing Plans</h1>
+            <p className='mb-10 text-regular text-gray-500'>
+              Explore the right plan tailored to match your specific
+              requirements and ambitions.
+            </p>
+
+            {/* Billing Toggle */}
+            <div className='mb-4 flex items-center justify-center gap-2'>
+              <span className='text-regular text-gray-500'>Monthly</span>
+              <Switch checked={isYearly} onCheckedChange={setIsYearly} />
+              <span className='text-regular text-gray-500'>Yearly</span>
+            </div>
+
+            <p className='mb-10 text-title text-gray-900'>
+              Save up to 20% with yearly billing
+            </p>
+          </div>
+
+          {/* Pricing Cards */}
+          <div className='grid auto-rows-max grid-cols-1 gap-6 md:grid-cols-3'>
+            {currentCards.map(card => (
+              <Card
+                key={card.title}
+                className='relative flex flex-col border border-gray-custom bg-white'
+              >
+                {card.title === 'Business Trial' && (
+                  <div className='absolute right-0 top-0 rounded-bl-2xl rounded-tr-2xl bg-primary-500 px-4 py-2 text-offer text-white'>
                     Limited Time Offer
                   </div>
                 )}
-                <CardTitle className='font-inter text-[20px] font-bold leading-[24px] text-black'>
-                  {card.title}
-                </CardTitle>
-                <p className='font-inter mt-2 text-[14px] font-normal leading-[24px] text-[#404040]'>
-                  {card.description}
-                </p>
-              </CardHeader>
-              <CardContent className='px-6'>
-                {card.isEnterprise ? (
-                  <div className='mb-4 flex justify-start'>
-                    <div className=''>
-                      <svg
-                        width='36'
-                        height='36'
-                        viewBox='0 0 36 36'
-                        fill='none'
-                        xmlns='http://www.w3.org/2000/svg'
-                      >
-                        <path
-                          d='M8.83333 0.958496C4.02385 0.958496 0.125 4.85735 0.125 9.66683V18.813C0.125 22.6213 3.21221 25.7085 7.02048 25.7085C8.04459 25.7085 9.03245 26.0876 9.79366 26.7727L10.6667 27.5584V24.0014C9.5794 23.324 8.31741 22.9585 7.02048 22.9585C4.731 22.9585 2.875 21.1025 2.875 18.813V9.66683C2.875 6.37613 5.54264 3.7085 8.83333 3.7085H21.6667C24.9574 3.7085 27.625 6.37613 27.625 9.66683V11.5002H30.375V9.66683C30.375 4.85735 26.4761 0.958496 21.6667 0.958496H8.83333Z'
-                          fill='black'
+                <CardHeader className='px-4 pt-10'>
+                  <CardTitle className='text-h5 text-gray-900'>
+                    {card.title}
+                  </CardTitle>
+                  <p className='mt-2 text-regular-normal text-gray-500 md:h-11 xl:h-auto'>
+                    {card.description}
+                  </p>
+                </CardHeader>
+                <CardContent className='flex flex-1 flex-col px-4 pb-6'>
+                  {/* Group price, button, and error for consistent spacing */}
+                  <div>
+                    {card.isEnterprise ? (
+                      <div className='mb-4 flex justify-start md:h-16 xl:h-auto'>
+                        <Image
+                          src='https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/icons/message-alt.svg'
+                          alt='Contact Sales Icon'
+                          width={48}
+                          height={48}
+                          className='object-contain'
+                          priority={false}
                         />
-                        <path
-                          d='M18 24.3335C18.7594 24.3335 19.375 23.7179 19.375 22.9585C19.375 22.1991 18.7594 21.5835 18 21.5835C17.2406 21.5835 16.625 22.1991 16.625 22.9585C16.625 23.7179 17.2406 24.3335 18 24.3335Z'
-                          fill='black'
+                      </div>
+                    ) : card.title === 'Business Trial' ? (
+                      <div className='mb-4 md:h-16 xl:h-auto'>
+                        {isYearly ? (
+                          <div className='flex items-baseline md:flex-col md:items-start xl:flex-row xl:items-baseline'>
+                            <span className='text-h3-lighter text-gray-900'>
+                              {card.yearlyPrice}
+                            </span>
+                            <span className='ml-1 text-title text-gray-900 md:ml-0 xl:ml-1'>
+                              / year
+                            </span>
+                          </div>
+                        ) : (
+                          <div className='mb-4 md:h-16 xl:h-auto'>
+                            <div className='flex items-baseline md:flex-col md:items-start xl:flex-row xl:items-baseline'>
+                              <span className='text-h3-lighter text-gray-900'>
+                                {card.monthlyPrice}
+                              </span>
+                              <div className='ml-1 flex flex-wrap items-baseline max-[320px]:ml-0 md:ml-0 xl:ml-1'>
+                                <span className='text-title text-gray-900 line-through'>
+                                  $49.99
+                                </span>
+                                <span className='mr-1 text-title text-gray-900 max-[320px]:mr-0 md:mr-0 xl:mr-1'>
+                                  /
+                                </span>
+                                <span className='text-title text-gray-900'>
+                                  month {card.priceNote}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className='mb-4 md:h-16 xl:h-auto'>
+                        <div className='flex items-baseline md:flex-col md:items-start xl:flex-row xl:items-baseline'>
+                          <span className='text-h3-lighter text-gray-900'>
+                            {isYearly ? card.yearlyPrice : card.monthlyPrice}
+                          </span>
+                          <span className='ml-1 text-title text-gray-900 md:ml-0 xl:ml-1'>
+                            / {isYearly ? 'year' : 'month'}
+                          </span>
+                        </div>
+                        {card.priceNote && (
+                          <p className='mt-1 text-title text-gray-900'>
+                            {card.priceNote}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    <Button
+                      onClick={() => handleButtonClick(card)}
+                      disabled={isLoading && loadingPlan === card.title}
+                      variant={card.isEnterprise ? 'secondary' : 'orange'}
+                      size='orange'
+                      className='w-full'
+                    >
+                      {isLoading && loadingPlan === card.title
+                        ? 'Loading...'
+                        : card.buttonText ||
+                          (card.isEnterprise
+                            ? 'Contact Sales'
+                            : `Start for Free with ${card.title}`)}
+                    </Button>
+                    {error[card.title] && (
+                      <div className='mt-2 flex items-center justify-center gap-1'>
+                        <Image
+                          src='https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/icons/info.svg'
+                          alt='Error Info Icon'
+                          width={16}
+                          height={16}
+                          className='flex-shrink-0 object-contain'
+                          priority={false}
                         />
-                        <path
-                          d='M24.875 22.9585C24.875 23.7179 24.2594 24.3335 23.5 24.3335C22.7406 24.3335 22.125 23.7179 22.125 22.9585C22.125 22.1991 22.7406 21.5835 23.5 21.5835C24.2594 21.5835 24.875 22.1991 24.875 22.9585Z'
-                          fill='black'
-                        />
-                        <path
-                          d='M29 24.3335C29.7594 24.3335 30.375 23.7179 30.375 22.9585C30.375 22.1991 29.7594 21.5835 29 21.5835C28.2406 21.5835 27.625 22.1991 27.625 22.9585C27.625 23.7179 28.2406 24.3335 29 24.3335Z'
-                          fill='black'
-                        />
-                        <path
-                          fillRule='evenodd'
-                          clipRule='evenodd'
-                          d='M11.125 17.0002C11.125 14.2157 13.3822 11.9585 16.1667 11.9585H30.8333C33.6178 11.9585 35.875 14.2157 35.875 17.0002V26.5171C35.875 29.7156 33.2821 32.3085 30.0836 32.3085C29.3323 32.3085 28.6075 32.5866 28.049 33.0892L26.8727 34.1479C24.9553 35.8736 22.0447 35.8736 20.1273 34.1479L18.951 33.0892C18.3925 32.5866 17.6677 32.3085 16.9164 32.3085C13.7179 32.3085 11.125 29.7156 11.125 26.5171V17.0002ZM16.1667 14.7085C14.901 14.7085 13.875 15.7345 13.875 17.0002V26.5171C13.875 28.1968 15.2367 29.5585 16.9164 29.5585C18.3471 29.5585 19.7272 30.0881 20.7906 31.0452L21.967 32.1039C22.8385 32.8883 24.1615 32.8883 25.033 32.1039L26.2094 31.0452C27.2728 30.0881 28.6529 29.5585 30.0836 29.5585C31.7633 29.5585 33.125 28.1968 33.125 26.5171V17.0002C33.125 15.7345 32.099 14.7085 30.8333 14.7085H16.1667Z'
-                          fill='black'
-                        />
-                      </svg>
-                    </div>
-                  </div>
-                ) : card.title == 'Business Trial' ? (
-                  <div className='mb-6'>
-                    <div className='flex items-baseline'>
-                      <span className='text-base text-gray-700'>
-                        <span className='text-4xl font-bold text-black'>
-                          $9.99{' '}
-                        </span>
-                        <b className='line-through'>$49.99</b>/ month{' '}
-                        <b>for 3 months</b>
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className='mb-4'>
-                    <span className='font-inter text-[28px] font-semibold leading-[36px] tracking-[-0.72px] text-black'>
-                      {isYearly ? card.yearlyPrice : card.monthlyPrice}
-                    </span>
-                    <span className='ml-1 text-sm'>
-                      /{isYearly ? 'month' : 'month'}
-                    </span>
-                    {card.priceNote && (
-                      <p className='mt-1 text-xs font-medium text-blue-600'>
-                        {card.priceNote}
-                      </p>
+                        <p className='error-caption text-center'>
+                          {error[card.title]}
+                        </p>
+                      </div>
                     )}
                   </div>
-                )}
-                <button
-                  onClick={() => handleButtonClick(card)}
-                  disabled={isLoading}
-                  className={`font-inter w-full rounded-[30px] py-2 text-[16px] font-medium leading-[24px] ${
-                    card.isHighlighted
-                      ? 'bg-blue-600 text-white'
-                      : 'border border-[#EDEDED] text-[#646363]'
-                  } ${
-                    isLoading && loadingPlan === card.title
-                      ? 'cursor-not-allowed opacity-50'
-                      : ''
-                  }`}
-                >
-                  {isLoading && loadingPlan === card.title
-                    ? 'Loading...'
-                    : card.buttonText ||
-                      (card.isEnterprise
-                        ? 'Contact Sales'
-                        : `Start for Free with ${card.title}`)}
-                </button>
-                {error[card.title] && (
-                  <p className='mt-2 text-center text-sm text-red-500'>
-                    {error[card?.title]}
-                  </p>
-                )}
-              </CardContent>
-
-              <CardFooter className='flex flex-col items-start px-6 pb-8'>
-                <p className='font-inter mb-4 text-[16px] font-bold leading-[24px] text-black'>
-                  Features
-                </p>
-                <div className='space-y-3'>
-                  {card.features.map((feature, i) => (
-                    <div key={i} className='flex items-center gap-2'>
-                      <Check className='h-4 w-4 flex-shrink-0 text-blue-600' />
-                      <span
-                        className={`text-[14px] ${
-                          i >= card.features.length - 3
-                            ? 'line-through'
-                            : 'text-black'
-                        }`}
-                      >
-                        {feature}
-                      </span>
+                  {/* Features section with 24px space from the button section */}
+                  <div className='mt-6 flex-1'>
+                    <p className='mb-4 text-h6 text-gray-900'>Features</p>
+                    <div className='space-y-2'>
+                      {card.features.map((feature, i) => (
+                        <div key={i} className='flex items-center gap-2'>
+                          <Image
+                            src='https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/icons//tick.svg'
+                            alt='Check Icon'
+                            width={20}
+                            height={20}
+                            className='flex-shrink-0 object-contain'
+                            priority={false}
+                            style={{
+                              filter:
+                                'invert(45%) sepia(69%) saturate(2613%) hue-rotate(346deg) brightness(101%) contrast(94%)'
+                            }}
+                          />
+                          <span
+                            className={`text-regular-normal text-gray-500 ${
+                              !card.isEnterprise &&
+                              i >= card.features.length - 3
+                                ? 'line-through'
+                                : ''
+                            }`}
+                          >
+                            {feature}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </CardFooter>
-            </Card>
-          )
-        })}
-      </div>
-      {showContactModal && (
-        <ModalContactUs
-          planName={selectedPlan}
-          onClose={() => setShowContactModal(false)}
-        />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          {showContactModal && (
+            <ModalContactUs
+              planName={selectedPlan}
+              onClose={() => setShowContactModal(false)}
+            />
+          )}
+        </>
       )}
     </div>
   )

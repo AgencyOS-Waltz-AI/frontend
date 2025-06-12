@@ -1,29 +1,26 @@
 'use client'
 
 import axios from 'axios'
-import { createClient } from '@/utils/supabase/client'
 import { EmailCampaignData } from '@/utils/interfaces'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
-import { TemplateType } from '@/context/crm-context/types'
+import { getAgencyUser, getUserAccessToken, getUserData } from '@/app/(main)/agency/(auth)/helper'
+import { ColumnMapping, TemplateType } from '@/context/crm-context/types'
+import apiClient from './axiosInstance'
+import { handleApiError } from '@/utils/utils'
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
   headers: {
     'Content-Type': 'application/json',
-    'ngrok-skip-browser-warning': true
+    'ngrok-skip-browser-warning': true,
   },
-  timeout: 60000
+  timeout: 60000,
+  withCredentials: true
 })
 
 api.interceptors.request.use(async config => {
   try {
-    const supabase = createClient()
-    const {
-      data: { session }
-    } = await supabase.auth.getSession()
-
-    if (session?.access_token) {
-      config.headers.Authorization = `Bearer ${session.access_token}`
+    if (getUserAccessToken()) {
+      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
     }
   } catch (error) {
     console.error('Error setting Matomo API token:', error)
@@ -61,7 +58,7 @@ const makeApiRequest = async (
   endpoint: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   payload: any,
-  method: 'get' | 'post' | 'put' | 'delete',
+  method: 'get' | 'post' | 'put' | 'patch' | 'delete',
   customHeaders?: Record<string, string>
 ) => {
   const config = {
@@ -83,6 +80,9 @@ const makeApiRequest = async (
         break
       case 'put':
         response = await api.put(endpoint, payload, config)
+        break
+      case 'patch':
+        response = await api.patch(endpoint, payload, config)
         break
       case 'delete':
         response = await api.delete(endpoint, { ...config, data: payload }) // DELETE may need `data`
@@ -199,7 +199,7 @@ export const getEmailCampaignTemplates = async ({
   if (tags && tags.length > 0) params.append('tags', tags.join(','))
 
   const queryString = params.toString() ? `&${params.toString()}` : ''
-  // console.log(queryString, 'queryString', params)
+  // console.log(queryString,'queryString',params)
   return makeApiRequest(
     `/campaign-and-template/email-templates?agency_user_id=${agency_user_id}${queryString}`,
     {},
@@ -298,6 +298,7 @@ interface UpdateTemplatePayload {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const createTemplate = async (
+
   formData: TemplatePayload
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<any | null> => {
@@ -809,9 +810,9 @@ export const getAudienceGrowth = async ({
 
 export const getSenderEmails = async () => {
   try {
-    const currentUser = await getAgencyUser()
+    const currentUser = getUserData();
 
-    const agencyId = await currentUser?.agencyUserId?.agencyId
+    const agencyId = currentUser?.agencyId
 
     if (!agencyId) {
       throw new Error('Agency ID not found for the current user')
@@ -846,14 +847,14 @@ export const provisionDomain = async (data: {
 
 export const getEmailCredits = async () => {
   try {
-    const currentUser = await getAgencyUser()
+    const currentUser = getAgencyUser()
     const agencyId = currentUser?.agencyUserId?.agencyId
 
     if (!agencyId) {
       throw new Error('Agency ID not found for the current user')
     }
 
-    return await makeApiRequest('/api/email-credits', { agencyId }, 'get')
+    return await makeApiRequest('/credit/email-credits', { agencyId }, 'get')
   } catch (error) {
     console.error('Error fetching email credits:', error)
     throw error
@@ -971,6 +972,233 @@ export const updateLead = async (leadId: string, data: any) => {
     return await makeApiRequest(`/form/leads/${leadId}`, data, 'put')
   } catch (error) {
     console.error('Error updating lead:', error)
+    throw error
+  }
+}
+
+
+export const checkExistingLead = async (
+  email: string,
+  agency_user_id: string
+) => {
+  try {
+    const payload = { email, agency_user_id }
+
+    const response = await makeApiRequest(
+      '/landing-page/leads/check',
+      payload,
+      'post'
+    )
+
+    return response
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(
+      'checkExistingLead error:',
+      error.response?.data?.detail?.replace(/401:|500:|404:/g, '') ||
+        error.message ||
+        'Check Lead Failed'
+    )
+    return
+  }
+}
+
+// CREATE CUSTOM FIELD API -- POST API 
+
+interface CustomFieldPayload {
+  type: string
+  name: string
+  description: string
+}
+
+export const createCustomField = async (
+  payload: CustomFieldPayload,
+  setIsLoading: (creating: boolean) => void
+) => {
+  try {
+    setIsLoading(true)
+    const response = await apiClient.post('/custom-fields/', payload)
+    return response.data
+  } catch (error) {
+    handleApiError(error, 'Failed to create custom field')
+  } finally {
+    setIsLoading(false)
+  }
+}
+
+
+
+interface CustomField {
+  type: string
+  name: string
+  description: string
+  isActive: boolean
+  created_method: string
+  validation: Record<string, unknown>
+  // add other fields as per your API response
+}
+
+interface CustomFieldsResponse {
+  data: CustomField[]
+  total: number
+  page: number
+  items_per_page: number
+}
+
+// GET CUSTOM FIELDS 
+
+export const getCustomFields = async (params: {
+  page: number
+  items_per_page: number
+  sort_order: 'asc' | 'desc'
+}, setIsLoading: (loading: boolean) => void) => {
+  try {
+    setIsLoading(true)
+    const response = await apiClient.get<CustomFieldsResponse>('/custom-fields/', { params })
+    return response.data
+  } catch (error) {
+    handleApiError(error, 'Failed to fetch custom fields')
+    return null
+  } finally {
+    setIsLoading(false)
+  }
+}
+
+
+export const ImportContacts = async (
+  file: File, 
+  columnMappings: ColumnMapping[],
+  update_existing:boolean,
+  setIsLoading: (importing: boolean) => void,
+
+) => {
+  try {
+    setIsLoading(true)
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const payload = {
+      column_mappings: columnMappings.map(column => ({
+        columnName: column.columnName,
+        mappedTo: column.mappedTo,
+        skipped: column.status === 'skipped'
+      }))
+    };
+
+    formData.append('mappings', JSON.stringify(payload));
+    if (update_existing) {
+      formData.append('update_existing', 'true');
+    }
+
+    const endpoint = update_existing 
+    ? '/form/contacts/update-from-csv' 
+    : '/form/submit/bulk/mapped';
+
+    const response = await apiClient.post(endpoint, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+
+    return response.data;
+  } catch (error) {
+    handleApiError(error, 'Failed to import contacts');
+    return null;
+  } finally {
+    setIsLoading(false)
+  }
+}
+interface GetPaginatedCustomFieldsParams {
+  page: number
+  items_per_page: number
+  name?: string
+  type?: string
+  created_method?: string
+  sort_by?: string
+  sort_order?: string
+}
+
+export const getPaginatedCustomFields = async (
+  params: GetPaginatedCustomFieldsParams
+) => {
+  try {
+    const {
+      page,
+      items_per_page,
+      name,
+      type,
+      created_method,
+      sort_by,
+      sort_order
+    } = params
+    const queryParams = new URLSearchParams()
+    queryParams.append('page', String(page))
+    queryParams.append('items_per_page', String(items_per_page))
+    if (name) queryParams.append('name', name)
+    if (type && type !== 'all') queryParams.append('type', type)
+    if (created_method && created_method !== 'all')
+      queryParams.append('created_method', created_method)
+    if (sort_by) queryParams.append('sort_by', sort_by)
+    if (sort_order) queryParams.append('sort_order', sort_order)
+
+    const endpoint = `/custom-fields/?${queryParams.toString()}`
+    const response = await makeApiRequest(endpoint, {}, 'get')
+    return response
+  } catch (error) {
+    console.error('Error fetching paginated tags:', error)
+    throw error
+  }
+}
+
+interface CreateCustomFieldPayload {
+  name: string
+  description?: string
+  type: string
+  created_method: string
+  isActive: boolean
+  validation: unknown
+}
+
+export interface UpdateCustomFieldPayload {
+  name?: string
+  description?: string
+  type?: string
+  created_method?: string
+  isActive?: boolean
+  validation?: unknown
+}
+
+export const createCustomFields = async (payload: CreateCustomFieldPayload) => {
+  try {
+    const response = await makeApiRequest('/custom-fields/', payload, 'post')
+    return response
+  } catch (error) {
+    console.error('Error creating tag with leads:', error)
+    throw error
+  }
+}
+
+export const updateCustomFields = async (
+  customFieldId: string,
+  data: UpdateCustomFieldPayload
+) => {
+  try {
+    return await makeApiRequest(
+      `/custom-fields/${customFieldId}`,
+      data,
+      'patch'
+    )
+  } catch (error) {
+    console.error('Error updating tag:', error)
+    throw error
+  }
+}
+
+export const deleteCustomFields = async (customFieldId: string) => {
+  try {
+    return await makeApiRequest(`/custom-fields/${customFieldId}`, {}, 'delete')
+  } catch (error) {
+    console.error('Error deleting tags:', error)
     throw error
   }
 }

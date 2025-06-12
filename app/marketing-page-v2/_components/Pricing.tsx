@@ -41,6 +41,49 @@ const Pricing = () => {
         { name: 'Email Campaign Manager', included: true },
         { name: 'AI Powered Analytics', included: true }
       ]
+    },
+    {
+      title: 'Pro Max',
+      description: 'For medium sized businesses',
+      monthlyPrice: 249.99,
+      yearlyPrice: 219.99,
+      buttonText: 'Coming Soon',
+      buttonVariant: 'outline',
+      features: [
+        { name: 'Landingpage builder', included: true },
+        { name: 'Website Builder', included: true },
+        { name: 'CRM + integrated', included: true, highlight: true },
+        { name: 'Integrated payment module', included: true },
+        { name: 'Image/Video Builder', included: true },
+        { name: 'Email Campaign Manager+', included: true, highlight: true },
+        { name: 'AI Powered Analytics', included: true },
+        { name: 'A/B testing', included: true, highlight: true },
+        { name: 'Landing Page Optimisation', included: true, highlight: true }
+      ]
+    },
+    {
+      title: 'Enterprise',
+      description: 'For corporate businesses',
+      price: 'Contact Us',
+      buttonText: 'Contact Sales',
+      buttonVariant: 'outline',
+      features: [
+        { name: 'Landingpage builder', included: true },
+        { name: 'Website Builder', included: true },
+        { name: 'CRM + connect your own', included: true, highlight: true },
+        { name: 'Integraded payment module+', included: true, highlight: true },
+        { name: 'Image/Video Builder', included: true },
+        { name: 'Email Campaign Manager+', included: true },
+        { name: 'AI Powered Analytics', included: true },
+        { name: 'A/B testing', included: true },
+        { name: 'Landing Page Optimisation', included: true },
+        { name: 'CRM + connect your own', included: true, highlight: true },
+        {
+          name: 'Social Media Campaign Manager',
+          included: true,
+          highlight: true
+        }
+      ]
     }
   ]
 
@@ -78,32 +121,9 @@ const Pricing = () => {
           </div>
         </div>
 
-
-        <div className=" w-full">
-          <style>{`
-            @media (max-width: 767px) {
-              .arrow-mobile-fix {
-                margin-left: 20px !important;
-                margin-top: 1180px !important;
-              }
-            }
-          `}</style>
-          <img
-            src="/images/arrow.png"
-            alt="Arrow pointing to button"
-            className="mb-4 absolute arrow-mobile-fix z-10"
-            style={{
-              marginTop: '550px',
-              marginLeft: 'clamp(100px, 25vw, 230px)',
-              width: 'clamp(18rem, 25vw, 22rem)',
-              maxWidth: '100%',
-            }}
-          />
-        </div>
-
-        <div className='grid grid-cols-1 gap-8 md:grid-cols-2 max-w-4xl mx-auto'>
+        <div className='grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4'>
           {plans.map((plan, index) => (
-            <div key={index} className='rounded-lg bg-[#13141F] p-8 h-full min-h-[600px] flex flex-col'>
+            <div key={index} className='rounded-lg bg-[#13141F] p-8'>
               <h3 className='mb-2 text-2xl font-bold'>{plan.title}</h3>
               <p className='mb-6 text-gray-400'>{plan.description}</p>
 
@@ -131,7 +151,7 @@ const Pricing = () => {
                 </Link>
               </div>
 
-              <div className='space-y-4 flex-grow'>
+              <div className='space-y-4'>
                 {plan.features.map((feature, featureIndex) => (
                   <div key={featureIndex} className='flex items-start'>
                     <svg
@@ -155,20 +175,6 @@ const Pricing = () => {
               </div>
             </div>
           ))}
-        </div>
-        <div className="flex flex-col items-center mt-48">
-          <Link
-            href="/agency/signin?plans=purchase"
-            className="bg-[#FE6434] hover:bg-[#e25528] text-white font-semibold py-3 px-8 rounded-full text-lg mb-8 flex items-center gap-2 transition-colors"
-          >
-            Try it Now
-            <span className="ml-2">→</span>
-          </Link>
-          <div className="text-center">
-            <div className="text-[#FE6434] font-semibold mb-2 text-lg md:text-lg">BE AN EARLY ADOPTER FOR</div>
-            <div className="text-white text-2xl md:text-3xl font-bold mb-1">JUST $ 9.99/MONTH</div>
-            <div className="text-[#FE6434] text-base md:text-base">*3 months subscription</div>
-          </div>
         </div>
       </div>
     </section>

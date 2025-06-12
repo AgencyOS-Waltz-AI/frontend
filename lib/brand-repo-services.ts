@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { createClient } from "@/utils/supabase/client";
-import axios from "axios"
+import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
+import { FontFile } from '@/components/brands-kit/custom-fonts/types'
+import axios from 'axios'
 
 // Define interfaces based on the schema
 export interface UserResponse {
@@ -40,90 +41,89 @@ const api = axios.create({
     'Content-Type': 'application/json',
     'ngrok-skip-browser-warning': true
   },
-  timeout: 60000
+  timeout: 60000,
+  withCredentials: true
 })
+
 api.interceptors.request.use(async config => {
   try {
-    const supabase = createClient()
-    const {
-      data: { session }
-    } = await supabase.auth.getSession()
-    if (session?.access_token) {
-      config.headers.Authorization = `Bearer ${session.access_token}`
+    if (getUserAccessToken()) {
+      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
     }
   } catch (error) {
     console.error('Error setting Matomo API token:', error)
   }
+
   return config
 })
-  
-  const showToast = (message: string, isSuccess: true | false) => {
-    // Create a toast container
-    const toast = document.createElement('div')
-    toast.textContent = message
-    toast.style.position = 'fixed'
-    toast.style.bottom = '20px'
-    toast.style.right = '20px'
-    toast.style.padding = '10px 20px'
-    toast.style.color = '#fff'
-    toast.style.borderRadius = '5px'
-    toast.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.3)'
-    toast.style.zIndex = '9999'
-    toast.style.backgroundColor = isSuccess ? '#4CAF50' : '#f44336' // Green for success, red for error
-    toast.style.fontSize = '14px'
-  
-    // Append to body
-    document.body.appendChild(toast)
-  
-    // Remove toast after 2 seconds
-    setTimeout(() => {
-      toast.remove()
-    }, 3000)
-  }
-  
+
+const showToast = (message: string, isSuccess: true | false) => {
+  // Create a toast container
+  const toast = document.createElement('div')
+  toast.textContent = message
+  toast.style.position = 'fixed'
+  toast.style.bottom = '20px'
+  toast.style.right = '20px'
+  toast.style.padding = '10px 20px'
+  toast.style.color = '#fff'
+  toast.style.borderRadius = '5px'
+  toast.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.3)'
+  toast.style.zIndex = '9999'
+  toast.style.backgroundColor = isSuccess ? '#4CAF50' : '#f44336' // Green for success, red for error
+  toast.style.fontSize = '14px'
+
+  // Append to body
+  document.body.appendChild(toast)
+
+  // Remove toast after 2 seconds
+  setTimeout(() => {
+    toast.remove()
+  }, 3000)
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const makeApiRequest = async (
+  endpoint: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const makeApiRequest = async (
-    endpoint: string,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    payload: any,
-    method: 'get' | 'post' | 'put' | 'delete',
-    customHeaders?: Record<string, string>
-  ) => {
-    const config = {
-      headers: {
-        'Content-Type': 'application/json',
-        ...customHeaders
-      }
-    }
-  
-    try {
-      let response
-  
-      switch (method) {
-        case 'get':
-          response = await api.get(endpoint, { ...config, params: payload }) // Queries go in params
-          break
-        case 'post':
-          response = await api.post(endpoint, payload, config)
-          break
-        case 'put':
-          response = await api.put(endpoint, payload, config)
-          break
-        case 'delete':
-          response = await api.delete(endpoint, { ...config, data: payload }) // DELETE may need `data`
-          break
-        default:
-          throw new Error(`Unsupported method: ${method}`)
-      }
-  
-      return response.data
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (error: any) {
-      console.error(`Error fetching data: ${error.message}`)
-      showToast(error?.response?.data?.detail || error.message, false)
-      return null
+  payload: any,
+  method: 'get' | 'post' | 'put' | 'delete',
+  customHeaders?: Record<string, string>
+) => {
+  const config = {
+    headers: {
+      'Content-Type': 'application/json',
+      ...customHeaders
     }
   }
+
+  try {
+    let response
+
+    switch (method) {
+      case 'get':
+        response = await api.get(endpoint, { ...config, params: payload }) // Queries go in params
+        break
+      case 'post':
+        response = await api.post(endpoint, payload, config)
+        break
+      case 'put':
+        response = await api.put(endpoint, payload, config)
+        break
+      case 'delete':
+        response = await api.delete(endpoint, { ...config, data: payload }) // DELETE may need `data`
+        break
+      default:
+        throw new Error(`Unsupported method: ${method}`)
+    }
+
+    return response.data
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.error(`Error fetching data: ${error.message}`)
+    showToast(error?.response?.data?.detail || error.message, false)
+    return null
+  }
+}
 
 /**
  * Creates a new brand repository
@@ -321,43 +321,44 @@ export const updateBrandRepositoryStyleAssets = async (
  * @returns The updated repository if successful, null otherwise
  */
 export const updateBrandRepositoryName = async (
-    repoId: string,
-    brandName: string
-  ): Promise<BrandRepositoryResponse | null> => {
-    try {
-      // The update API expects FormData
-      const formData = new FormData();
-      
-      formData.append('brand_name', brandName)
-      
-      // Since we're sending FormData, we need appropriate headers
-      const headers = {
-        'Content-Type': 'multipart/form-data'
-      };
-      
-      const response = await makeApiRequest(
-        `/brand-repository/update/${repoId}`,
-        formData,
-        'put',
-        headers
-      );
-      
-      if (response) {
-        showToast('Brand kit renamed successfully', true);
-      }
-      
-      return response;
-    } catch (error) {
-      console.error(`Error updating brand repository name with ID ${repoId}:`, error);
-      return null;
-    }
-  }
+  repoId: string,
+  brandName: string
+): Promise<BrandRepositoryResponse | null> => {
+  try {
+    // The update API expects FormData
+    const formData = new FormData()
 
-  /**
- * Generate a share link for a brand repository
- * @param repoId ID of the repository to share
- * @returns Object containing the share_url if successful, null otherwise
- */
+    
+    formData.append('brand_name', brandName)
+
+    // Since we're sending FormData, we need appropriate headers
+    const headers = {
+      'Content-Type': 'multipart/form-data'
+    }
+
+    const response = await makeApiRequest(
+      `/brand-repository/update/${repoId}`,
+      formData,
+      'put',
+      headers
+    )
+
+    if (response) {
+      showToast('Brand kit renamed successfully', true)
+    }
+
+    return response
+  } catch (error) {
+    console.error(
+      `Error updating brand repository name with ID ${repoId}:`,
+      error
+    )
+    return null
+  }
+}
+
+
+
 export const shareBrandRepository = async (
   repoId: string
 ): Promise<{ share_url: string } | null> => {
@@ -379,6 +380,7 @@ export const shareBrandRepository = async (
     return null;
   }
 }
+
 
 /**
  * Access a shared brand repository using a token

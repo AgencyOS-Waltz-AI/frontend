@@ -2,24 +2,14 @@ import {
   getBillingInfo,
   getUserInvoices,
   getUserPlan,
-  getUserUsage,
   renewSubscription,
   ResponseGetBillingInfoData,
   updateBillingInfo,
   updatePaymentDetails,
   updateUserPlan
-} from '@/lib/services'
+} from '@/lib/strip-service'
 import { useSettings } from './SettingsContext'
 import { Plan, userPlanDataInitialState } from './types'
-import {
-  getSubscriptionPlans,
-  getUserPersonalInfo,
-  getUserProviderIdentities,
-  linkUserProvider,
-  unlinkUserProvider,
-  updateCompanyProfileInfo,
-  updateUserPersonalInfo
-} from '@/lib/queries'
 import { User } from '@prisma/client'
 import { StripeElements, Stripe } from '@stripe/stripe-js'
 import { CardNumberElement } from '@stripe/react-stripe-js'
@@ -27,6 +17,12 @@ import { FieldValues } from 'react-hook-form'
 import { LoginProviders } from '@/types/projectTypes'
 import { UserIdentity } from '@supabase/supabase-js'
 import { uploadAvatar } from '@/lib/avatarUpload'
+import { getUserProviderIdentities, updateAvatar } from '@/app/(main)/agency/(auth)/helper'
+import { getSubscriptionPlans } from '@/lib/strip-service'
+import { getUserUsage,updateUserInfo,
+  linkUserProvider,
+  unlinkUserProvider
+} from '@/lib/user-service'
 
 interface DisconnectResponse {
   success: boolean
@@ -189,7 +185,7 @@ export const useSettingsActions = () => {
 
     settingsDispatch({
       type: 'FETCH_PLANS_SUCCESS',
-      payload: plansResponse.map(plan => ({
+      payload: (plansResponse as any[]).map(plan => ({
         id: plan.id,
         name: plan.name,
         features: plan.features,
@@ -250,11 +246,11 @@ export const useSettingsActions = () => {
   const fetchUserProviders = async () => {
     settingsDispatch({ type: 'FETCH_USER_PROVIDERS_START' })
 
-    const { identitiesData, error } = await getUserProviderIdentities()
+    const identitiesData = getUserProviderIdentities()
     if (!identitiesData) {
       settingsDispatch({
         type: 'FETCH_USER_PROVIDERS_ERROR',
-        error: `An error occured during getting providers: ${error}`
+        error: `An error occured during getting providers`
       })
       return
     }
@@ -296,10 +292,10 @@ export const useSettingsActions = () => {
     }
   }
 
-  const fetchBillingInfo = async (user: User) => {
+  const fetchBillingInfo = async (user: User): Promise<void> => {
     settingsDispatch({ type: 'FETCH_BILLING_INFO_START' })
 
-    const billingResponse = await getBillingInfo(user.userId, user.email)
+    const billingResponse = await getBillingInfo(user.userId, user.email, user.stripeCustomerId)
     if (billingResponse) {
       const {
         first_name,
@@ -392,13 +388,14 @@ export const useSettingsActions = () => {
 
   const connectUserProvider = async (provider: LoginProviders) => {
     settingsDispatch({ type: 'TOGGLE_USER_PROVIDER_START', payload: provider })
-
-    const result = await linkUserProvider(provider)
-
-    if (result.error || !result.data?.url) {
+    const payload={provider:provider}
+    
+    
+    const result = await linkUserProvider(payload)
+    if (result && (result.data.error || !result.data?.url)) {
       settingsDispatch({
         type: 'TOGGLE_USER_PROVIDER_ERROR',
-        error: `Connect error for ${provider}: ${result.error}`
+        error: `Connect error for ${provider}: ${result.data.error}`
       })
     }
     return result
@@ -424,7 +421,7 @@ export const useSettingsActions = () => {
     const { unlinkError } = await unlinkUserProvider(identity)
 
     if (unlinkError) {
-      const errorMsg = `Disconnect error for ${provider}: ${unlinkError.message}`
+      const errorMsg = `Disconnect error for ${provider}: ${unlinkError}`
 
       settingsDispatch({
         type: 'TOGGLE_USER_PROVIDER_ERROR',
@@ -453,11 +450,17 @@ export const useSettingsActions = () => {
   ): Promise<UpdateCompanyProfileResponse> => {
     settingsDispatch({ type: 'UPDATE_COMPANY_PROFILE_START' })
 
-    const response = await updateCompanyProfileInfo(
-      data.companyName,
-      data.industry,
-      data.employees
-    )
+    // const response = await updateCompanyProfileInfo(
+    //   data.companyName,
+    //   data.industry,
+    //   data.employees
+    // )
+    const response = await updateUserInfo({
+      companyName: data.companyName,
+      industry: data.industry,
+      numOfEmployees: data.employees, 
+    });
+    
 
     if (response.success) {
       settingsDispatch({
@@ -472,9 +475,9 @@ export const useSettingsActions = () => {
     } else {
       settingsDispatch({
         type: 'UPDATE_COMPANY_PROFILE_ERROR',
-        error: response.error
+        error: response.error || 'Unknown error occurred'
       })
-      return { success: false, error: response.error }
+      return { success: false, error: response.error || 'Unknown error occurred' }
     }
   }
 
@@ -493,11 +496,17 @@ export const useSettingsActions = () => {
       }
     }
 
-    const response = await updateUserPersonalInfo(
-      data.firstName,
-      data.lastName,
-      avatarUrl
-    )
+    // const response = await updateUserPersonalInfo(
+    //   data.firstName,
+    //   data.lastName,
+    //   avatarUrl
+    // )
+    const response = await updateUserInfo({
+      firstName: data.firstName,
+      lastName: data.lastName,
+      avatarUrl: avatarUrl,
+    });
+    
 
     if (response.success) {
       settingsDispatch({
@@ -508,10 +517,14 @@ export const useSettingsActions = () => {
           avatarUrl
         }
       })
+      if(response.data.avatarUrl)
+      {
+        updateAvatar(response.data.avatarUrl);
+      }
       return { success: true, avatarUrl }
     } else {
-      settingsDispatch({ type: 'UPDATE_NAMES_ERROR', error: response.error })
-      return { success: false, error: response.error, avatarUrl }
+      settingsDispatch({ type: 'UPDATE_NAMES_ERROR', error: response.error || 'Unknown error occurred' })
+      return { success: false, error: response.error || 'Unknown error occurred', avatarUrl }
     }
   }
 

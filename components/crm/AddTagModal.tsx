@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { TagSelector } from './TagSelector'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import { getAgencyTagsList } from '@/lib/crm-services'
 import ModalSimpleCreateTag from './modals/ModalSimpleCreateTag'
 
@@ -25,7 +25,7 @@ export function AddTagModal({ onClose }: AddTagModalProps) {
   useEffect(() => {
       (async () => {
       setIsLoading(true)
-      const currentUser = await getAgencyUser()
+      const currentUser = getAgencyUser()
       if (currentUser?.agencyUserId?.id) {
         const payload = {
           agency_user_id: currentUser.agencyUserId.id,

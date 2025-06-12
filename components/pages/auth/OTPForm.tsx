@@ -11,20 +11,21 @@ import { FieldValues } from 'react-hook-form'
 
 // const timeForNewCode: number = 120 // 2 mins
 interface InvitationData {
-  agencyId: string;
-  roleName: string;
-  companyName: string,
-  industry: string,
+  agencyId: string
+  roleName: string
+  companyName: string
+  industry: string
   employees: string
 }
 interface IOTPFormProps {
   firstStepData: FieldValues
   type: 'passwordRecovery' | 'signup'
-  isInvitedUser?: boolean;
-  invitationData?: InvitationData;
+  isInvitedUser?: boolean
+  invitationData?: InvitationData
+  onOTPVerified?: () => void
 }
 
-const OTPForm = ({ firstStepData, type }: IOTPFormProps) => {
+const OTPForm = ({ firstStepData, type, onOTPVerified }: IOTPFormProps) => {
   const {
     isLoading,
     errors,
@@ -33,8 +34,12 @@ const OTPForm = ({ firstStepData, type }: IOTPFormProps) => {
     handleSubmit,
     onSubmitVerifySignUpOTP,
     resendSignupOTP,
-    successMessage
+    successMessage,
+    watch
   } = useOTPForm()
+
+  const otpValue = watch('otp')
+  const isOTPValid = otpValue && otpValue.length === 6
 
   // const [timeLeft, setTimeLeft] = useState(timeForNewCode)
   // const [isCodeExpired, setIsCodeExpired] = useState(false)
@@ -61,7 +66,7 @@ const OTPForm = ({ firstStepData, type }: IOTPFormProps) => {
 
   const submitOTP = (data: FieldValues) => {
     if (type === 'signup') {
-      onSubmitVerifySignUpOTP(firstStepData.email, data.otp, firstStepData)
+      onSubmitVerifySignUpOTP(firstStepData.email, data.otp, firstStepData, onOTPVerified)
       // window.history.replaceState({}, '', '/agency/signup')
     }
   }
@@ -76,8 +81,8 @@ const OTPForm = ({ firstStepData, type }: IOTPFormProps) => {
         <FormInput
           type='text'
           variant='primary'
-          label="OTP Code"
-          placeholder='XXX XXX'
+          label='OTP Code'
+          placeholder='Enter 6 digits'
           id='-form-otp'
           labelClassName='text-ui-black'
           {...register('otp')}
@@ -99,10 +104,10 @@ const OTPForm = ({ firstStepData, type }: IOTPFormProps) => {
         <Button
           // type={!isCodeExpired ? 'submit' : 'button'}
           type='submit'
-          variant='primary'
+          variant='orange'
           size='primary'
           className='mt-5 w-full'
-          disabled={isLoading}
+          disabled={isLoading || !isOTPValid}
           // onClick={isCodeExpired ? handleSendNewCode : undefined}
         >
           {/* {isCodeExpired ? 'Send code again' : 'Submit'} */}
@@ -110,24 +115,21 @@ const OTPForm = ({ firstStepData, type }: IOTPFormProps) => {
         </Button>
 
         {successMessage && (
-          <p className='mt-4 text-center text-green-600'>
-            {successMessage}
-          </p>
+          <p className='mt-4 text-center text-green-600'>{successMessage}</p>
         )}
 
-        
-      <div className='mt-4 flex items-center justify-center gap-1 text-sm'>
-        <span className='text-[#6B7280]'>Didn&apos;t get the code?</span>
-        <button
-          type='button'
-          onClick={handleSendNewCode}
-          className='text-[#2E6CFF] font-medium underline decoration-solid decoration-skip-ink-none underline-offset-auto'
-        >
-          Resend
-        </button>
-      </div>
+        <div className='mt-4 flex items-center justify-center gap-1 text-sm'>
+          <span className='text-[#6B7280]'>Didn&apos;t get the code?</span>
+          <button
+            type='button'
+            onClick={handleSendNewCode}
+            className='decoration-skip-ink-none font-medium text-[#FE6434]'
+          >
+            Resend
+          </button>
+        </div>
       </form>
-    {/* </div> */}
+      {/* </div> */}
     </>
   )
 }

@@ -38,7 +38,7 @@ import FormPlugin from './_components/FormsPlugin'
 import { templates } from './templates'
 import { landingPageService } from '@/lib/ai-generation-axios'
 import { createHeatMap, updateMotomoSite } from '@/lib/services'
-import { AddIdHsrToPage, getAgencyUserForm } from '@/lib/queries'
+import { updatePage } from '@/lib/pages-service'
 import { formatUtmValueForPrompt } from './_components/AIPlugin/AIConstants'
 import { useRouter } from 'next/navigation'
 import Loading from '@/components/ui/loading'
@@ -58,7 +58,7 @@ import customFormPlugin from './blocks/custom-form'
 import { saveToLocalStorage } from '@/lib/local-storage'
 // import rtePlugin from './_components/RTEPlugin'
 import rulersPlugin from './_components/RulersPlugin'
-import { addItem, getOneItem } from '@/lib/dexie'
+import { addItem } from '@/lib/dexie'
 import {
   addSafariCompatibilityStyles,
   fixSafariSVGIcons
@@ -69,13 +69,14 @@ import AIEditPlugin from '@/lib/ai-edit-plugin'
 import { applyAllTooltips, createTooltip } from './utils/tooltips'
 import { formatTimeAgo } from '@/utils/formDataConverter'
 import { createClient } from '@/utils/supabase/client'
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import StyleBgPlugin from './_components/StyleBgPlugin'
 import HeadingPlugin from './_components/HeaderPlugin'
 import PricingTextPlugin from './_components/PricingTextPlugin'
 import ListItemPlugin from './_components/ListItemPlugin'
+import { getAgencyUser, getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { uploadImageToBucket } from '@/lib/templatesImageUpload'
 import PasteSanitizerPlugin from './_components/PasteSanitizerPlugin'
+import { initializeFunnelTracking } from './_components/FunnelTrackingSystem'
 
 declare global {
   interface Window {
@@ -218,6 +219,7 @@ export default function GrapesEditor({
   currentGeneratedPage,
   setPage
 }: GrapesEditorProps) {
+  console.log("landingPageDetails", landingPageDetails)
   const editorRef = useRef<Editor | null>(null)
   const selectedTagsRef = useRef<TagObject[]>([])
   const [isLoadingNewTheme, setisLoadingNewTheme] = useState(false)
@@ -321,8 +323,8 @@ export default function GrapesEditor({
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const userResponse = await getCurrentUser()
-        const agencyId = userResponse.data?.Agency?.id
+        const userResponse = getUserData()
+        const agencyId = userResponse?.agencyId
         agencyIdRef.current = agencyId || null
 
         if (agencyIdRef.current && editorRef.current) {
@@ -552,9 +554,9 @@ export default function GrapesEditor({
   useEffect(() => {
     const fetchAgencyUser = async () => {
       try {
-        const { agencyUser } = await getAgencyUserForm()
-        saveToLocalStorage('agencyUserId', agencyUser?.id)
-        agencyUserRef.current = agencyUser as AgencyUser
+        const agencyUser =  getAgencyUser()
+        saveToLocalStorage('agencyUserId', agencyUser?.agencyUserId?.id)
+        agencyUserRef.current = agencyUser?.agencyUserId as AgencyUser
       } catch (error) {
         console.error('Error fetching user:', error)
       }
@@ -568,16 +570,15 @@ export default function GrapesEditor({
     const newCount = changeCount + 1
     setChangeCount(newCount)
 
-    if (!isLoggedIn && editorRef.current) {
-      try {
-        const compeleteProjectData = getCompleteProjectData(editorRef.current)
-        await addItem('grapesEditor_content', compeleteProjectData)
-      } catch (error) {
-        console.error('Failed to save HTML to IndexedDB:', error)
-      }
-    }
-
     if (!isLoggedIn && newCount > 5) {
+      if (editorRef.current) {
+        try {
+          const compeleteProjectData = getCompleteProjectData(editorRef.current)
+          await addItem('grapesEditor_content', compeleteProjectData)
+        } catch (error) {
+          console.error('Failed to save HTML to IndexedDB:', error)
+        }
+      }
       openSignupModal()
       if (editorRef.current) {
         editorRef.current.UndoManager.undo()
@@ -642,61 +643,41 @@ export default function GrapesEditor({
   // }, [])
 
   const setupFormFieldNames = useCallback(() => {
-    if (!editorRef.current) return
-
-    const formElements =
-      editorRef.current?.DomComponents.getWrapper()?.find(
-        'form input, form textarea'
-      ) || []
+    if (!editorRef.current) return;
+  
+    const formElements = editorRef.current?.DomComponents.getWrapper()?.find('form input, form textarea') || [];
     formElements.forEach(component => {
-      const type =
-        component.getAttributes()?.type ||
-        component.get('tagName')?.toLowerCase()
-      const currentName = component.getAttributes()?.name
-
-      if (currentName && currentName !== 'name') return
-
-      let fieldName = ''
+      const type = component.getAttributes()?.type || component.get('tagName')?.toLowerCase();
+      const currentName = component.getAttributes()?.name;
+  
+      if (currentName && currentName !== 'name') return;
+  
+      let fieldName = '';
       switch (type) {
-        case 'text':
-          fieldName = 'userName'
-          break
-        case 'email':
-          fieldName = 'email'
-          break
-        case 'password':
-          fieldName = 'password'
-          break
-        case 'number':
-          fieldName = 'numericValue'
-          break
-        case 'tel':
-          fieldName = 'phoneNumber'
-          break
-        case 'date':
-          fieldName = 'date'
-          break
-        case 'textarea':
-          fieldName = 'message'
-          break
-        default:
-          fieldName = type
+        case 'text': fieldName = 'userName'; break;
+        case 'email': fieldName = 'email'; break;
+        case 'password': fieldName = 'password'; break;
+        case 'number': fieldName = 'numericValue'; break;
+        case 'tel': fieldName = 'phoneNumber'; break;
+        case 'date': fieldName = 'date'; break;
+        case 'textarea': fieldName = 'message'; break;
+        default: fieldName = type;
       }
-
+  
       component.addAttributes({
         name: fieldName,
         id: fieldName
-      })
-
-      const parent = component.parent()
+      });
+  
+      const parent = component.parent();
       if (parent) {
-        const label = parent.find('label')[0]
+        const label = parent.find('label')[0];
         if (label) {
-          label.addAttributes({ for: fieldName })
+          label.addAttributes({ for: fieldName });
         }
       }
-    })
-  }, [])
+    });
+  }, []);
 
   editorRef?.current?.on('canvas:update', () => {
     setupFormFieldNames()
@@ -707,34 +688,9 @@ export default function GrapesEditor({
 
   useEffect(() => {
     if (!editorRef.current || !editorInitialized) return
-    const initEditorWithDelay = async () => {
-      try {
-        const userResponse = await getCurrentUser()
-        const isUserLoggedIn = !!userResponse.data
-
-        const storedData = await getOneItem('grapesEditor_content')
-
-        if (!storedData && !isUserLoggedIn) {
-          const compeleteProjectData = editorRef.current
-            ? getCompleteProjectData(editorRef.current)
-            : null
-          await addItem('grapesEditor_content', compeleteProjectData)
-        }
-      } catch (error) {
-        console.error('Error in initEditor:', error)
-        const storedData = await getOneItem('grapesEditor_content')
-        if (!storedData) {
-          const compeleteProjectData = editorRef.current
-            ? getCompleteProjectData(editorRef.current)
-            : null
-          await addItem('grapesEditor_content', compeleteProjectData)
-        }
-      }
-    }
-
-    initEditorWithDelay()
 
     const editor = editorRef.current
+    // console.log('Setting up change tracking system')
 
     const state = {
       dragging: false,
@@ -830,18 +786,141 @@ export default function GrapesEditor({
           editor.off(event, handler)
         })
 
+        // Clear timers
         if (timers.content) clearTimeout(timers.content)
         if (timers.style) clearTimeout(timers.style)
       }
     }
   }, [editorRef.current, editorInitialized, handleMeaningfulChange])
 
+  // useEffect(() => {
+  //   if (!editorRef.current || !editorInitialized) return
+
+  //   const editor = editorRef.current
+  //   console.log('Setting up change tracking system')
+
+  //   const activeOperation = {
+  //     dragging: false,
+  //     styling: false,
+  //     editing: false,
+  //     lastActionTime: 0
+  //   }
+
+  //   const DEBOUNCE_TIME = 500
+  //   let contentEditTimer: NodeJS.Timeout | null = null
+  //   let styleUpdateTimer: NodeJS.Timeout | null = null
+
+  //   const handleDragStart = () => {
+  //     activeOperation.dragging = true
+  //   }
+
+  //   const handleDragStop = () => {
+  //     if (activeOperation.dragging) {
+  //       handleMeaningfulChange()
+  //       activeOperation.dragging = false
+  //     }
+  //   }
+
+  //   const handleContentUpdate = () => {
+  //     if (!activeOperation.dragging) {
+  //       activeOperation.editing = true
+
+  //       if (contentEditTimer) clearTimeout(contentEditTimer)
+
+  //       contentEditTimer = setTimeout(() => {
+  //         if (activeOperation.editing) {
+  //           handleMeaningfulChange()
+  //           activeOperation.editing = false
+  //         }
+  //       }, DEBOUNCE_TIME)
+  //     }
+  //   }
+
+  //   const handleStyleChange = () => {
+  //     if (!activeOperation.dragging) {
+  //       activeOperation.styling = true
+
+  //       if (styleUpdateTimer) clearTimeout(styleUpdateTimer)
+
+  //       styleUpdateTimer = setTimeout(() => {
+  //         if (activeOperation.styling) {
+  //           handleMeaningfulChange()
+  //           activeOperation.styling = false
+  //         }
+  //       }, DEBOUNCE_TIME)
+  //     }
+  //   }
+
+  //   const handleComponentAdd = () => {
+  //     if (!activeOperation.dragging) {
+  //       handleMeaningfulChange()
+  //     }
+  //   }
+
+  //   const handleComponentRemove = () => {
+  //     handleMeaningfulChange()
+  //   }
+
+  //   const handleAssetAdd = () => {
+  //     handleMeaningfulChange()
+  //   }
+
+  //   const handleTraitUpdate = () => {
+  //     handleMeaningfulChange()
+  //   }
+
+  //   editor.on('block:drag:start', handleDragStart)
+  //   editor.on('component:drag:start', handleDragStart)
+  //   editor.on('block:drag:stop', handleDragStop)
+  //   editor.on('component:drag:stop', handleDragStop)
+  //   editor.on('component:update:content', handleContentUpdate)
+  //   editor.on('component:styleUpdate', handleStyleChange)
+  //   editor.on('component:update:style', handleStyleChange)
+  //   editor.on('component:update:position', handleStyleChange)
+  //   editor.on('component:move', handleComponentAdd)
+  //   editor.on('component:drag', handleDragStart)
+  //   editor.on('component:drag:end', handleDragStop)
+  //   editor.on('style:update', handleStyleChange)
+  //   editor.on('styleManager:change', handleStyleChange)
+  //   editor.on('component:add', handleComponentAdd)
+  //   editor.on('component:remove', handleComponentRemove)
+  //   editor.on('asset:add', handleAssetAdd)
+  //   editor.on('trait:update', handleTraitUpdate)
+
+  //   return () => {
+  //     if (editor) {
+  //       editor.off('block:drag:start', handleDragStart)
+  //       editor.off('component:drag:start', handleDragStart)
+  //       editor.off('block:drag:stop', handleDragStop)
+  //       editor.off('component:drag:stop', handleDragStop)
+  //       editor.off('component:update:content', handleContentUpdate)
+  //       editor.off('component:styleUpdate', handleStyleChange)
+  //       editor.off('component:update:style', handleStyleChange)
+  //       editor.off('component:update:position', handleStyleChange)
+  //       editor.off('component:move', handleComponentAdd)
+  //       editor.off('component:drag', handleDragStart)
+  //       editor.off('component:drag:end', handleDragStop)
+  //       editor.off('style:update', handleStyleChange)
+  //       editor.off('styleManager:change', handleStyleChange)
+  //       editor.off('component:add', handleComponentAdd)
+  //       editor.off('component:remove', handleComponentRemove)
+  //       editor.off('asset:add', handleAssetAdd)
+  //       editor.off('trait:update', handleTraitUpdate)
+
+  //       if (contentEditTimer) clearTimeout(contentEditTimer)
+  //       if (styleUpdateTimer) clearTimeout(styleUpdateTimer)
+  //     }
+  //   }
+  // }, [editorRef.current, editorInitialized, handleMeaningfulChange])
+
   useEffect(() => {
     const timer = setTimeout(() => {
+      // console.log('Running initialization callback')
       if (!editorInitialized) {
         editorRef.current?.UndoManager.clear()
         setChangeCount(0)
         setEditorInitialized(true)
+        // console.log('Editor initialized, ready for auto-save to trigger')
       }
     }, 800)
 
@@ -853,6 +932,7 @@ export default function GrapesEditor({
   }, [lastAutosaveTime])
 
   useEffect(() => {
+    // console.log('landingPageDetails.Page[0]', landingPageDetails?.Page[0])
     if (
       Array.isArray(landingPageDetails?.Page) &&
       landingPageDetails?.Page.length > 0
@@ -864,18 +944,22 @@ export default function GrapesEditor({
   }, [landingPageDetails])
 
   useEffect(() => {
+    // console.log('currentPageRef useeffect func')
     currentPageRef.current = currentPage
   }, [currentPage])
 
   const fetchTagsCallback = useCallback(async () => {
+    // console.log('fetchTagsCallback called with:', { tags, isLoading })
     try {
       if (tags && tags.length > 0) {
         const transformedTags = tags.map(tag => ({
           value: tag.id,
           label: tag.name
         }))
+        // console.log('Transformed tags:', transformedTags)
         return transformedTags
       }
+      // console.log('No tags available to transform')
       return []
     } catch (error) {
       console.error('Error processing tags:', error)
@@ -904,13 +988,16 @@ export default function GrapesEditor({
         }
 
         const utmParamsString = utmParams ? JSON.stringify(utmParams) : null
+        // console.log('Starting AI generation with UTM params:', utmParamsString)
 
+        // console.log('before save 1', currentPage.pageId)
         const initialSave = await saveLandingPage(
           landingPageId || '',
           currentPage.pageId,
           currentContent,
           utmParamsString
         )
+        // console.log('Initial save result:', initialSave)
 
         const utmPrompt = utmParams
           ? `Optimize the landing page for the following campaign parameters:
@@ -1502,7 +1589,6 @@ export default function GrapesEditor({
               try {
                 // const optimizedImage = await optimizeImage(file)
                 const imageUrl = await uploadImageToBucket(file, file.name)
-
                 optimizedImages.push({
                   src: imageUrl,
                   name: file.name,
@@ -1522,7 +1608,7 @@ export default function GrapesEditor({
           embedAsBase64: true,
           dropzone: true,
           dropzoneContent: 'Drop images here or click to upload'
-        }
+        }         
         // Configure RTE
         // richTextEditor: {
         //   custom: true
@@ -1530,7 +1616,26 @@ export default function GrapesEditor({
       })
 
       // Fix pricing blocks p to be editable
-      PricingTextPlugin(editorRef.current)
+      PricingTextPlugin(editorRef.current);
+
+      // Initialize the Funnel Tracking System
+      const funnelTracker = initializeFunnelTracking(editorRef.current, {
+        autoAssignIds: true,
+        warnOnMissingIds: true,
+        trackableTypes: [
+          'button',
+          'link-button', 
+          'social-button',
+          'modal-button',
+          'accordion-button',
+          'input',
+          'form',
+          'custom-form',
+          'link'
+        ]
+      });
+
+      console.log('Funnel Tracking System initialized with', funnelTracker.getTrackableComponents().length, 'trackable components');
 
       editorRef.current?.on('load', () => {
         // Add null check for editorRef.current
@@ -1620,25 +1725,6 @@ export default function GrapesEditor({
                   hidden: true
                 }
               },
-              {
-                type: 'text',
-                name: 'agency_user_id',
-                label: 'Agency User Id',
-                value: agencyUserRef.current?.id,
-                attributes: {
-                  disabled: true,
-                  hidden: true
-                }
-              },
-              // {
-              //   type: 'text',
-              //   name: 'email_campaign_tag_id',
-              //   label: 'email campaign tag id',
-              //   value: localStorage.getItem('emailCampaignTagId') || '',
-              //   attributes: {
-              //     disabled: true
-              //   }
-              // },
               {
                 type: 'async-select',
                 name: 'tag',
@@ -2002,30 +2088,30 @@ export default function GrapesEditor({
 
       window.addEventListener('message', windowEventListener)
 
-      editorRef.current.DomComponents.addType('toggle-menu', {
-        isComponent: function (el) {
-          if (el && typeof el === 'object' && 'getAttribute' in el) {
-            return el.getAttribute('data-gjs-type') === 'toggle-menu'
-          }
-          return false
-        },
-        model: {
-          defaults: {
-            traits: [],
-            script: function () {
-              const toggleMenu = function () {
-                const mobileMenu = document.getElementById('mobile-menu')
-                if (mobileMenu) {
-                  mobileMenu.classList.toggle('hidden')
-                }
-              }
+      // editorRef.current.DomComponents.addType('toggle-menu', {
+      //   isComponent: function (el) {
+      //     if (el && typeof el === 'object' && 'getAttribute' in el) {
+      //       return el.getAttribute('data-gjs-type') === 'toggle-menu'
+      //     }
+      //     return false
+      //   },
+      //   model: {
+      //     defaults: {
+      //       traits: [],
+      //       script: function () {
+      //         const toggleMenu = function () {
+      //           const mobileMenu = document.getElementById('mobile-menu')
+      //           if (mobileMenu) {
+      //             mobileMenu.classList.toggle('hidden')
+      //           }
+      //         }
 
-              const el = this as unknown as HTMLElement
-              el.addEventListener('click', toggleMenu)
-            }
-          }
-        }
-      })
+      //         const el = this as unknown as HTMLElement
+      //         el.addEventListener('click', toggleMenu)
+      //       }
+      //     }
+      //   }
+      // })
 
       // Assign unique class names to new components
       editorRef.current.on('component:add', component => {
@@ -2268,14 +2354,14 @@ export default function GrapesEditor({
                 if (customPagePill) {
                   customPagePill.addEventListener('click', async () => {
                     try {
-                      isPageSwitching.current = true
-
+                      isPageSwitching.current = true;
+                      
                       const existingCustomPages = Array.from(
                         document.querySelectorAll('.page-name')
                       )
                         .filter(el => el.textContent?.includes('Custom Page'))
                         .map(el => el.textContent?.trim() || '')
-
+                  
                       let newPageNumber = 1
                       while (
                         existingCustomPages.includes(
@@ -2284,9 +2370,9 @@ export default function GrapesEditor({
                       ) {
                         newPageNumber++
                       }
-
+                  
                       const customPageName = `Custom Page ${newPageNumber}`
-
+                  
                       const pillText = customPagePill.querySelector('span')
                       if (!pillText) return
                       const originalText = pillText.innerHTML
@@ -2297,45 +2383,45 @@ export default function GrapesEditor({
                         </svg>
                         Creating...
                       `
-
+                  
                       const homePage = (Array.isArray(pages) ? pages : []).find(
                         p =>
                           p.pageName.toLowerCase() === 'home' ||
                           p.pageName.toLowerCase() === 'index.html'
                       )
-
+                  
                       if (!homePage || !homePage.pageId) {
                         throw new Error('Home page not found')
                       }
-
+                  
                       const homePageData = await getPageDataById(
                         homePage.pageId
                       )
-
+                  
                       if (!homePageData?.success || !homePageData.data) {
                         throw new Error('Failed to load home page content')
                       }
-
+                  
                       const homeContent =
                         typeof homePageData.data.contentJson === 'string'
                           ? JSON.parse(homePageData.data.contentJson)
                           : homePageData.data.contentJson
-
+                  
                       const projectData = JSON.parse(
                         JSON.stringify(homeContent)
                       )
-
+                  
                       const homeComponents =
                         projectData.pages?.[0]?.frames?.[0]?.component
                           ?.components
-
+                  
                       if (
                         !Array.isArray(homeComponents) ||
                         homeComponents.length === 0
                       ) {
                         throw new Error('Invalid home page structure')
                       }
-
+                  
                       let navbarComponent = null
                       let footerComponent = null
                       for (let i = 0; i < homeComponents.length; i++) {
@@ -2347,14 +2433,14 @@ export default function GrapesEditor({
                         ) {
                           continue
                         }
-
+                  
                         if (comp.tagName === 'section') {
                           navbarComponent = comp
                           console.log('Found navbar component:', comp)
                           break
                         }
                       }
-
+                  
                       for (let i = homeComponents.length - 1; i >= 0; i--) {
                         const comp = homeComponents[i]
                         if (
@@ -2367,7 +2453,7 @@ export default function GrapesEditor({
                           break
                         }
                       }
-
+                  
                       if (!footerComponent) {
                         for (let i = homeComponents.length - 1; i >= 0; i--) {
                           const comp = homeComponents[i]
@@ -2378,9 +2464,9 @@ export default function GrapesEditor({
                           }
                         }
                       }
-
+                  
                       const newComponents = []
-
+                  
                       for (let i = 0; i < homeComponents.length; i++) {
                         const comp = homeComponents[i]
                         if (
@@ -2391,11 +2477,11 @@ export default function GrapesEditor({
                           newComponents.push(comp)
                         }
                       }
-
+                  
                       if (navbarComponent) {
                         newComponents.push(navbarComponent)
                       }
-
+                  
                       const dragDropContainer = {
                         tagName: 'section',
                         attributes: {
@@ -2460,20 +2546,20 @@ export default function GrapesEditor({
                           }
                         ]
                       }
-
+                  
                       newComponents.push(dragDropContainer)
-
+                  
                       if (footerComponent) {
                         newComponents.push(footerComponent)
                       }
-
+                  
                       if (projectData.pages?.[0]?.frames?.[0]?.component) {
                         projectData.pages[0].frames[0].component.components =
                           newComponents
                       }
-
-                      editorRef.current?.Components.clear()
-
+                  
+                      editorRef.current?.Components.clear();
+                      
                       editorRef.current?.setComponents(
                         projectData.pages[0].frames[0].component.components ||
                           []
@@ -2481,11 +2567,11 @@ export default function GrapesEditor({
                       const finalProjectData = getCompleteProjectData(
                         editorRef.current as Editor
                       )
-
+                  
                       if (!finalProjectData) {
                         throw new Error('Failed to get project data')
                       }
-
+                  
                       const result = await saveCustomPage(
                         landingPageDetails?.landingPageId || '',
                         finalProjectData,
@@ -2494,14 +2580,14 @@ export default function GrapesEditor({
                         '',
                         ''
                       )
-
+                  
                       if (result?.success) {
                         toast({
                           description: 'Custom page created successfully!',
                           duration: 2000,
                           className: 'border-green-500'
                         })
-                        const newPage = result?.page
+                        const newPage = result?.page;
                         if (newPage) {
                           // Set as active page
                           setCurrentPage(newPage)
@@ -2510,8 +2596,8 @@ export default function GrapesEditor({
                         showPagesPanel()
                         await refreshPagesList()
                         setTimeout(() => {
-                          isPageSwitching.current = false
-                        }, 500)
+                          isPageSwitching.current = false;
+                        }, 500);
                       } else {
                         throw new Error(
                           (result?.error as string) ||
@@ -2528,7 +2614,7 @@ export default function GrapesEditor({
                             : 'Failed to create custom page',
                         duration: 3000
                       })
-
+                  
                       const pillText = customPagePill.querySelector('span')
                       if (!pillText) return
                       pillText.innerHTML = `
@@ -2538,7 +2624,7 @@ export default function GrapesEditor({
                         Custom Page
                       `
                       // Make sure to reset page switching flag in case of error
-                      isPageSwitching.current = false
+                      isPageSwitching.current = false;
                     }
                   })
                 }
@@ -4353,11 +4439,12 @@ export default function GrapesEditor({
                                           //   'createHeatMapResponse',
                                           //   createHeatMapResponse
                                           // )
-                                          return AddIdHsrToPage(
+                                          return updatePage(
                                             currentPageRef.current?.pageId ||
                                               '',
-                                            createHeatMapResponse?.idSiteHsr ||
+                                          { siteHsrId: createHeatMapResponse?.idSiteHsr ||
                                               -1
+                                          }
                                           )
                                         })
                                         .then(addIdHsrResponse => {
@@ -5685,7 +5772,7 @@ export default function GrapesEditor({
       // component:remove
 
       editorRef.current.on(
-        'component:update component:add component:remove',
+        'canvas:update component:drag:stop component:update:properties style:update component:drag:end component:update:position block:drag:stop',
         () => {
           if (isPageSwitching.current || isProcessingRef.current) {
             console.log('Skipping autosave during page switch')
@@ -6260,50 +6347,6 @@ export default function GrapesEditor({
 
         // Update positions for all sections
         updateSectionPositions(editor)
-        // // Handle section attributes based on component type
-        // if (isComplexBlock(blockId)) {
-        //   // For complex blocks (sections, layouts, etc)
-        //   component.addAttributes({
-        //     'data-block-id': blockId,
-        //     'data-section-name': blockMetadata?.name || 'Unknown Section',
-        //     'data-section-description':
-        //       blockMetadata?.description || 'No description available',
-        //     'data-section-category': blockMetadata?.category || 'Uncategorized',
-        //     'data-is-section': 'true'
-        //   })
-        // } else {
-        //   // For simple elements (text, image, etc)
-        //   component.addAttributes({
-        //     'data-block-id': blockId,
-        //     'data-element-name': blockMetadata?.name || component.get('type'),
-        //     'data-element-description':
-        //       blockMetadata?.description ||
-        //       `Basic ${component.get('type')} element`,
-        //     'data-is-section': 'false'
-        //   })
-        // }
-
-        // // Update positions for all top-level components
-        // const wrapper = editor.getWrapper()
-        // if (!wrapper) return
-
-        // const topLevelComponents = wrapper
-        //   .components()
-        //   .filter((comp: Component) => {
-        //     const compParent = comp.parent()
-        //     return (
-        //       Boolean(compParent) &&
-        //       (compParent?.get('tagName') === 'wrapper' ||
-        //         compParent?.get('tagName') === 'body')
-        //     )
-        //   })
-
-        // // Update positions
-        // topLevelComponents.forEach((comp: Component, index: number) => {
-        //   comp.addAttributes({
-        //     'data-section-position': (index + 1).toString()
-        //   })
-        // })
       })
 
       // Helper function to update section positions
@@ -6811,44 +6854,44 @@ export default function GrapesEditor({
                 [
                   {
                     title: `
-                      <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
-                  `,
+                        <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
+                    `,
                     subtitle: `
-                      <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
-                  `
+                        <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
+                    `
                   },
                   {
                     title: `
-                      <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
-                  `,
+                        <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
+                    `,
                     subtitle: `
-                      <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
-                  `
+                        <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
+                    `
                   },
                   {
                     title: `
-                      <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
-                  `,
+                        <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
+                    `,
                     subtitle: `
-                      <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
-                  `
+                        <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
+                    `
                   },
                   {
                     title: `
-                      <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
-                  `,
+                        <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
+                    `,
                     subtitle: `
-                      <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
-                  `
+                        <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
+                    `
                   },
                   {
                     title: `
-                      <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
-                  `,
+                        <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
+                    `,
                     subtitle: `
-                      <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
-                  `
-                  }
+                        <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
+                    `
+                  },
                 ]
 
               // Initialize Dynamic Text Updates
@@ -7191,7 +7234,7 @@ export default function GrapesEditor({
     // Cleanup
     return () => {
       clearInterval(interval)
-      // console.log('Cleaning up editor for landing page:', landingPageId)
+      console.log('Cleaning up editor for landing page:', landingPageId)
       if (editorRef.current) {
         editorRef.current.destroy()
         editorRef.current = null

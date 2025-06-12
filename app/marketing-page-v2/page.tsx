@@ -13,8 +13,6 @@ import CoreFeatures from './_components/CoreFeatures'
 import WaltzJoin from './_components/WaltzJoin'
 import EarlyAdopters from './_components/EarlyAdopters'
 import Footer from './_components/Footer'
-import WaltzFeatureSection from "./_components/WaltzFeatureSection"
-import CustomerFeedback from "./_components/CustomerFeedback"
 export default function MarketingPageV2() {
   return (
     <>
@@ -31,9 +29,7 @@ export default function MarketingPageV2() {
       <Pricing />
       <EarlyAdopters />
       <WaltzJoin />
-      <WaltzFeatureSection />
       <CoreFeatures />
-      <CustomerFeedback />
       <FAQs />
       <Footer />
     </>

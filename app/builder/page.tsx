@@ -36,6 +36,7 @@ function BuilderPage() {
 
   const searchParams = useSearchParams()
   const promptFromUrl = searchParams.get('prompt') || "make a site";
+  console.log('promptFromUrl', promptFromUrl)
 
   useEffect(() => {
     setViewportHeight(window.innerHeight)
@@ -122,9 +123,9 @@ function BuilderPage() {
         height: isKeyboardVisible ? `${viewportHeight}px` : '100vh'
       }}
     >
-      {promptFromUrl && (
-        // <div className='relative h-full w-full'>
-        //   <div className='h-full w-full'>
+      {/* {generatedResponse ? (
+        <div className='relative h-full w-full'>
+          <div className='h-full w-full'>
             <div className='relative flex w-full flex-col items-center justify-between bg-[#2E6CFF] px-4 py-1 shadow-lg md:flex-row md:px-8'>
               <div className='flex items-center space-x-3'>
                 <p className='text-md font-medium text-white md:text-lg'>
@@ -141,8 +142,7 @@ function BuilderPage() {
                   Sign Up
                 </button>
               </div>
-            </div> 
-            )}
+            </div> */}
             <GrapesEditor
               html={content}
               openSignupModal={() => {
@@ -210,8 +210,7 @@ function BuilderPage() {
             </div>
           )}
         </div>
-      )}
-        */}
+      )} */}
       {isSignupOpen && (
         <ModalSignup
           onClose={() => setIsSignupOpen(false)}
@@ -230,7 +229,7 @@ function BuilderPage() {
             setIsSignupOpen(true), setIsSigninOpen(false)
           }}
         />
-      )} 
+      )}
     </div>
   )
 }

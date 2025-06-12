@@ -25,18 +25,35 @@ import {
 } from '@/components/ui/select'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Image from 'next/image'
+
+
+
+type FiltersType = {
+  page: number;
+  limit: number;
+  user_name: string;
+  feature: string;
+  date: string;
+};
+
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
-  defaultPageSize?: number
-  searchPlaceholder?: string
+  setfilter: (filter: FiltersType) => void
+  filters: FiltersType
+  total_pages: number
+  total_count: number
+  loading: boolean
 }
 
 export function CreditTable<TData, TValue>({
   columns,
-  data, 
-  defaultPageSize = 10,
-  searchPlaceholder = 'Search by team members...'
+  data,
+  setfilter,
+  filters,
+  total_pages,
+  total_count,
+  loading,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -55,11 +72,14 @@ export function CreditTable<TData, TValue>({
     getPaginationRowModel: getPaginationRowModel()
   })
 
+  console.log( "Total Pages" , total_pages, "Total Count" , total_count, "Loading" , loading)
+
+
   return (
     <>
-      <div className='mt-[16px] rounded-[16px] border-[1px] border-[#D3D6DA] overflow-hidden'>
+      <div className='mt-[16px] overflow-hidden rounded-[16px] border-[1px] border-[#D3D6DA]'>
         {/* Table */}
-        <Table className=''>
+        <Table className='w-full'>
           <TableHeader>
             {table.getHeaderGroups().map(headerGroup => (
               <TableRow key={headerGroup.id}> 
@@ -67,16 +87,16 @@ export function CreditTable<TData, TValue>({
                   return (
                     <TableHead
                       key={header.id}
-                      className={`border-tl-[2px] h-[36px] bg-[#F9FAFA] text-[12px] font-medium text-[#9BA2AB] ${index == 0 ? 'rounded-tl-[16px]' : ''} ${index == headerGroup?.headers?.length - 1 ? 'rounded-tr-[16px]' : ''}`}
+                      className={`h-9 bg-[#F9FAFA] px-2 text-[10px] font-medium text-[#9BA2AB] md:h-10 md:px-4 lg:text-xs md:text-[11px] ${index == 0 ? 'min-w-[140px] rounded-tl-2xl md:min-w-[180px]' : ''} ${index == 1 ? 'min-w-[120px] md:min-w-[160px]' : ''} ${index == 2 ? 'min-w-[170px] lg:min-w-[140px] md:min-w-[220px]' : ''} ${index == 3 ? 'min-w-[100px] md:min-w-[120px]' : ''} ${index == headerGroup?.headers?.length - 1 ? 'rounded-tr-2xl' : ''} `}
                     >
-                      <div className='flex items-center justify-between'>
-                        <div className='truncate'>
+                      <div className='flex w-full items-center justify-between'>
+                        <div className='min-w-0 flex-1 truncate  pr-2'>
                           {flexRender(
                             header.column.columnDef.header,
                             header.getContext()
                           )}
                         </div>
-                        <div className='flex items-center lg:gap-5 gap-2' >
+                        <div className='flex flex-shrink-0 items-center gap-1' >
                           {/* Filter Icon - Separate click handler */}
                           <span
                             className='flex cursor-pointer items-center'
@@ -95,7 +115,7 @@ export function CreditTable<TData, TValue>({
                                 alt='filter'
                                 width={20}
                                 height={20}
-                                className='lg:h-5 lg:w-5 w-7 h-7'
+                                className='md:w-5 md:h-5 w-4 h-4'
                               />
                             )}
                           </span>
@@ -113,7 +133,7 @@ export function CreditTable<TData, TValue>({
                                     alt='sorted asc'
                                     width={20}
                                     height={20}
-                                    className='lg:h-5 lg:w-5 w-7 h-7'
+                                    className='md:w-5 md:h-5 w-4 h-4'
                                   />
                                 ),
                                 desc: (
@@ -122,7 +142,7 @@ export function CreditTable<TData, TValue>({
                                     alt='sorted desc'
                                     width={20}
                                     height={20}
-                                    className='lg:h-5 lg:w-5 w-7 h-7 rotate-180'
+                                    className='md:w-5 md:h-5 w-4 h-4 rotate-180'
                                   />
                                 )
                               }[header.column.getIsSorted() as string] ?? (
@@ -131,7 +151,7 @@ export function CreditTable<TData, TValue>({
                                   alt='sort'
                                   width={20}
                                   height={20}
-                                  className='lg:h-5 lg:w-5 w-7 h-7 opacity-50'
+                                  className='md:w-5 md:h-5 w-4 h-4'
                                 />
                               ))}
                           </span>
@@ -152,7 +172,13 @@ export function CreditTable<TData, TValue>({
                   className='rounded-b-[16px]'
                 >
                   {row.getVisibleCells().map(cell => (
-                    <TableCell key={cell.id} className='truncate'>
+                    <TableCell key={cell.id} className={`px-2 md:px-4 py-3 md:py-4 ${
+                        // Remove truncation for date column
+                        cell.column.id === 'date' ? 'whitespace-nowrap' : 'truncate'
+                      } ${
+                        // Remove truncation for date column
+                        cell.column.id === 'operation' ? 'lg:text-[14px] text-[12px] font-semibold text-[#1D2126]' : ''
+                      } `}>
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()
@@ -167,7 +193,7 @@ export function CreditTable<TData, TValue>({
                   colSpan={columns.length}
                   className='h-24 text-center'
                 >
-                  No results.
+                  {loading ? "Loading..." : "No results."}
                 </TableCell>
               </TableRow>
             )}
@@ -175,12 +201,12 @@ export function CreditTable<TData, TValue>({
         </Table>
       </div>
       {/* Pagination */}
-      <div className='mt-[16px] flex items-center justify-between p-4'>
-        <div className='flex items-center gap-5 text-sm text-gray-500'>
+      <div className='mt-[16px] flex items-end md:tems-center justify-between p-4'>
+        <div className='flex md:items-center items-start md:flex-row flex-col gap-5 text-sm text-gray-500'>
           <div>
-            <h3 className='text-[14px] font-normal text-[#5C6167]'>
+            <h3 className='md:text-[14px] text-[12px] font-normal text-[#5C6167]'>
               {' '}
-              5 Results :
+              {total_count} Results :
             </h3>
           </div>
           <div className='flex items-center'>
@@ -189,9 +215,10 @@ export function CreditTable<TData, TValue>({
               value={`${table.getState().pagination.pageSize}`}
               onValueChange={value => {
                 table.setPageSize(Number(value))
-              }}
+                  setfilter({ ...filters, limit: Number(value) })
+                }}
             >
-              <SelectTrigger className='ml-2 h-[40px] w-[80px] border-[1px] border-[#D3D6DA] outline-none focus:outline-none focus:ring-0 [&>svg]:text-[19px] [&>svg]:text-[#5C6167]'>
+              <SelectTrigger className='ml-2 md:h-[40px] h-[28px] w-[80px] border-[1px] border-[#D3D6DA] outline-none focus:outline-none focus:ring-0 [&>svg]:text-[19px] [&>svg]:text-[#5C6167]'>
                 <SelectValue
                   placeholder={table.getState().pagination.pageSize}
                 />
@@ -208,15 +235,19 @@ export function CreditTable<TData, TValue>({
         </div>
     <div className='flex items-center gap-2'>
           <button
-            className='text-[#5C6167]'
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
+            className={` ${filters.page > 1} ? hover:cursor-pointer hover:bg-slate-200 rounded-[50%] p-1 text-white : '' `}
+            onClick={() => {
+              const newPage = filters.page - 1;  // Decrease current page by 1
+              setfilter({ ...filters, page: newPage });
+              table.previousPage();
+            }}
+            disabled={filters.page <= 1}
           >
-            <ChevronLeft className='h-5 w-5 text-[#5C6167]' />
+            <ChevronLeft className='md:h-5 md:w-5 w-4 h-4 text-[#5C6167]' />
           </button>
 
           {(() => {
-            const pageCount = table.getPageCount()
+            const pageCount = total_pages
             const currentPage = table.getState().pagination.pageIndex
             const pages: (number | string)[] = []
             const showPagesAround = 2
@@ -241,12 +272,16 @@ export function CreditTable<TData, TValue>({
               ) : (
                 <button
                   key={page}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-[14px] font-semibold ${
-                    table.getState().pagination.pageIndex === page
+                  className={`flex lg:h-8 lg:w-8 w-5 h-5 items-center justify-center rounded-full lg:text-[14px] text-[12px] font-semibold ${
+                    (filters.page === page + 1) 
                       ? 'bg-[#FE6434] text-white'
                       : 'text-[#5C6167]'
                   }`}
-                  onClick={() => table.setPageIndex(page)}
+                  onClick={() => {
+                    console.log("Page clicked:", page + 1);
+                    table.setPageIndex(page);
+                    setfilter({ ...filters, page: page + 1 }); // Add 1 because API uses 1-based indexing
+                  }}
                 >
                   {page + 1}
                 </button>
@@ -255,11 +290,15 @@ export function CreditTable<TData, TValue>({
           })()}
 
           <button
-            className=''
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
+            className={` ${filters.page < total_pages} ? hover:cursor-pointer hover:bg-slate-200 rounded-[50%] p-1 text-white : '' `}
+            onClick={() => {
+              const newPage = filters.page + 1;  // Increase current page by 1
+              setfilter({ ...filters, page: newPage });
+              table.nextPage();
+            }}
+            disabled={filters.page >= total_pages}
           >
-            <ChevronRight className='h-5 w-5 text-[#5C6167]' />
+            <ChevronRight className='md:h-5 md:w-5 w-4 h-4 text-[#5C6167]' />
           </button>
         </div>
       </div>

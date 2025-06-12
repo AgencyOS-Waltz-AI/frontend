@@ -1,0 +1,392 @@
+import React, { useEffect, useState, useRef } from 'react'
+import FormInput from '@/components/ui/Forms/FormInput'
+import FormTextArea from '@/components/ui/Forms/FormTextArea'
+import { Switch } from '@/components/ui/switch'
+import { FieldValues, useForm } from 'react-hook-form'
+import { Check, ChevronDown, XCircle } from 'lucide-react'
+import { calcomApi } from '../api/client'
+import { IEventTypeEditFormProps, ILocationOption } from '../types/event'
+import { LOCATION_GROUPED_OPTIONS } from './constants'
+import { toast } from '@/hooks/use-toast'
+import { handleApiError } from '@/utils/utils'
+
+export default function EventTypeEditForm({
+  event,
+  eventTypeId,
+  updateEventType
+}: IEventTypeEditFormProps) {
+  // --- MULTI LOCATION STATE ---
+  const [locations, setLocations] = useState<ILocationOption[]>(
+    Array.isArray(event?.locations) && event.locations.length > 0
+      ? event.locations.map(loc => ({
+          type: loc.type || '',
+          value: loc.value || '',
+          integration: loc.integration || ''
+        }))
+      : [{ type: '', integration: '', value: '' }]
+  )
+  const [dropdownOpenIndex, setDropdownOpenIndex] = useState<number | null>(
+    null
+  )
+  const [error, setError] = useState<string | null>(null)
+  const dropdownRefs = useRef<(HTMLDivElement | null)[]>([])
+
+  // Switch states
+  const [autoTranslateDescriptionEnabled, setAutoTranslateDescriptionEnabled] =
+    useState(!!event?.autoTranslateDescriptionEnabled)
+  const [allowDurationSelect, setAllowDurationSelect] = useState(false)
+
+  const { register, handleSubmit, reset } = useForm<FieldValues>({
+    defaultValues: {
+      title: event?.title || '',
+      description: event?.description || '',
+      duration: event?.length ? String(event.length) : '',
+      slug: event?.slug || ''
+    }
+  })
+
+  const handleLocationSelect = (idx: number, loc: ILocationOption) => {
+    // Check for duplicate
+    // if (locations.some((loc, i) => loc.value === value && i !== idx)) {
+    //   setError('This location already exists. Please select a new location');
+    //   setTimeout(() => setError(null), 3000);
+    //   return;
+    // }
+    setLocations(prev =>
+      prev.map((opt, i) =>
+        i === idx
+          ? {
+              ...opt,
+              value: loc.value,
+              integration: loc.integration || '',
+              type: loc.type || ''
+            }
+          : opt
+      )
+    )
+    setDropdownOpenIndex(null)
+    setError(null)
+  }
+
+  const handleCustomLocationChange = (idx: number) => {
+    setLocations(prev =>
+      prev.map((loc, i) => (i === idx ? { ...loc, value: loc.value } : loc))
+    )
+  }
+  const handleAddressChange = (idx: number) => {
+    setLocations(prev =>
+      prev.map((loc, i) =>
+        i === idx ? { ...loc, integration: loc.integration } : loc
+      )
+    )
+  }
+
+  const addLocationField = () => {
+    setLocations(prev => [...prev, { value: '', integration: '', type: '' }])
+  }
+  const removeLocationField = (idx: number) => {
+    setLocations(prev =>
+      prev.length === 1 ? prev : prev.filter((_, i) => i !== idx)
+    )
+  }
+
+  const onSubmit = async (data: FieldValues) => {
+    if (typeof eventTypeId === 'number' && !isNaN(eventTypeId)) {
+      try {
+        const updatedEventType = {
+          ...event,
+          title: data.title,
+          description: data.description,
+          length: Number(data.duration),
+          locations: locations,
+          slug: data.slug,
+          autoTranslateDescriptionEnabled: autoTranslateDescriptionEnabled,
+          hidden: data.hidden,
+          // add todo booking fields we have to check with adil
+          bookingFields: []
+        }
+
+        await calcomApi.updateEventTypeAPI(eventTypeId, updatedEventType)
+        updateEventType(eventTypeId, updatedEventType)
+        toast({ title: 'Event type updated successfully' })
+      } catch (error) {
+        handleApiError(error, 'Failed to update event type')
+        toast({
+          title: 'Failed to update event type',
+          variant: 'destructive'
+        })
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (event) {
+      reset({
+        title: event.title || '',
+        description: event.description || '',
+        duration: event.length ? String(event.length) : '',
+        slug: event.slug || ''
+      })
+      setLocations(
+        Array.isArray(event?.locations) && event.locations.length > 0
+          ? event.locations.map(loc => ({
+              type: loc.type || '',
+              value: loc.value || '',
+              integration: loc.integration || ''
+            }))
+          : [{ type: '', integration: '', value: '' }]
+      )
+      setAutoTranslateDescriptionEnabled(
+        !!event.autoTranslateDescriptionEnabled
+      )
+    }
+  }, [event, reset])
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      dropdownRefs.current.forEach((ref, idx) => {
+        if (ref && !ref.contains(event.target as Node)) {
+          if (dropdownOpenIndex === idx) setDropdownOpenIndex(null)
+        }
+      })
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [dropdownOpenIndex])
+
+  return (
+    <div className='flex flex-1 flex-col bg-white p-5'>
+      <form id='event-edit-form' onSubmit={handleSubmit(onSubmit)}>
+        {/* Title, Description, URL, Translate Toggle Section */}
+        <div className='mb-6 rounded-lg border border-gray-200 bg-white p-6 [&_label]:text-[#1D2126]'>
+          <div className='mb-6'>
+            <FormInput
+              id='event-title'
+              label='Title'
+              type='text'
+              placeholder='Event title'
+              className='w-full rounded-[8px] p-[8px_16px]'
+              {...register('title')}
+            />
+          </div>
+          <div className='mb-6'>
+            <FormTextArea
+              id='event-description'
+              label='Description'
+              placeholder='A quick video meeting.'
+              className='w-full'
+              {...register('description')}
+            />
+          </div>
+          <div className='mb-6'>
+            <label
+              htmlFor='event-url'
+              className='mb-1 block text-sm font-medium'
+            >
+              URL
+            </label>
+            <input
+              id='event-url'
+              type='text'
+              className='w-full rounded-lg border px-4 py-2'
+              placeholder={`${window.location.origin}/your-event-name`}
+              value={`${window.location.origin}/${event?.slug || ''}`}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                const value = e.target.value
+                const prefix = `${window.location.origin}/`
+                if (value.startsWith(prefix)) {
+                  const newSlug = value.slice(prefix.length)
+                  if (typeof eventTypeId === 'number' && !isNaN(eventTypeId)) {
+                    updateEventType(eventTypeId, { slug: newSlug })
+                  }
+                }
+              }}
+            />
+          </div>
+          <div className='flex items-center gap-2'>
+            <Switch
+              id='translate'
+              checked={autoTranslateDescriptionEnabled}
+              onCheckedChange={setAutoTranslateDescriptionEnabled}
+            />
+            <label htmlFor='translate' className='text-sm text-gray-600'>
+              Translate title/description to the visitor&apos;s browser language
+              using AI
+            </label>
+          </div>
+        </div>
+        {/* Duration Section */}
+        <div className='mb-6 rounded-lg border border-gray-200 bg-white p-6 [&_label]:text-[#1D2126]'>
+          <label className='mb-1 block text-sm font-medium'>Duration</label>
+          <FormInput
+            id='event-duration'
+            type='number'
+            placeholder='15'
+            className='mb-4 w-full'
+            {...register('duration')}
+          />
+          <div className='flex items-center gap-2'>
+            <Switch
+              id='allow-duration-select'
+              checked={allowDurationSelect}
+              onCheckedChange={setAllowDurationSelect}
+            />
+            <label
+              htmlFor='allow-duration-select'
+              className='text-sm text-gray-600'
+            >
+              Allow booker to select duration
+            </label>
+          </div>
+        </div>
+        {/* Location Section */}
+        <div className='mb-6 rounded-lg border border-gray-200 bg-white p-6 [&_label]:text-[#1D2126]'>
+          <label className='mb-1 block text-sm font-medium'>Location</label>
+          {locations.map((loc, idx) => (
+            <div key={idx} className='mb-4'>
+              <div
+                className='relative'
+                ref={el => {
+                  dropdownRefs.current[idx] = el
+                  return undefined
+                }}
+              >
+                <button
+                  type='button'
+                  className='flex w-full items-center rounded-md border border-gray-300 bg-white p-3'
+                  onClick={() =>
+                    setDropdownOpenIndex(dropdownOpenIndex === idx ? null : idx)
+                  }
+                >
+                  {(() => {
+                    let found
+                    for (const group of LOCATION_GROUPED_OPTIONS) {
+                      found = group.options.find(opt => opt.value === loc.value)
+                      if (found) break
+                    }
+                    return found ? (
+                      <span className='flex items-center'>
+                        {found.icon}
+                        {found.text}
+                      </span>
+                    ) : (
+                      <span className='text-neutral-500'>
+                        Select a location
+                      </span>
+                    )
+                  })()}
+                  <ChevronDown className='ml-auto h-4 w-4' />
+                </button>
+                {dropdownOpenIndex === idx && (
+                  <div className='absolute z-10 mt-1 max-h-[300px] w-full overflow-y-auto rounded-md border border-gray-300 bg-white shadow-lg'>
+                    {LOCATION_GROUPED_OPTIONS.map(group => (
+                      <div key={group.group}>
+                        <div className='px-3 pb-1 pt-3 text-xs font-semibold uppercase text-gray-500'>
+                          {group.group}
+                        </div>
+                        {group.options.map(option => (
+                          <div
+                            key={option.value}
+                            className={`flex cursor-pointer items-center gap-2 p-3 hover:bg-[#EAF0FF] ${loc.value === option.value ? 'bg-[#EAF0FF]' : ''}`}
+                            onClick={() => handleLocationSelect(idx, option)}
+                          >
+                            {option.icon}
+                            <span
+                              className={
+                                loc.value === option.value
+                                  ? 'text-[#2E6CFF]'
+                                  : ''
+                              }
+                            >
+                              {option.text}
+                            </span>
+                            {loc.value === option.value && (
+                              <Check className='ml-auto h-4 w-4 text-[#2E6CFF]' />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {locations.length > 1 && (
+                  <button
+                    type='button'
+                    className='absolute right-2 top-2'
+                    onClick={() => removeLocationField(idx)}
+                  >
+                    <XCircle className='h-5 w-5 text-gray-300 hover:text-red-400' />
+                  </button>
+                )}
+              </div>
+              {/* Custom Location Input */}
+              {loc.value === 'custom' && (
+                <div className='mt-4'>
+                  <FormInput
+                    id={`custom-location-${idx}`}
+                    label='Custom Location'
+                    type='text'
+                    placeholder='Enter custom location'
+                    className='w-full'
+                    // @ts-expect-error FormInput does not accept value/onChange by default, but needed for controlled input
+                    value={loc.customLocation || ''}
+                    onChange={() =>
+                      handleCustomLocationChange(idx)
+                    }
+                  />
+                </div>
+              )}
+              {/* In-person Address Input */}
+              {(loc.value === 'attendee_address' ||
+                loc.value === 'organizer_address') && (
+                <div className='mt-4'>
+                  <FormTextArea
+                    id={`address-${idx}`}
+                    label='Address'
+                    placeholder='Enter the meeting location address'
+                    className='w-full'
+                    value={loc.address || ''}
+                    onChange={() =>
+                      handleAddressChange(idx)
+                    }
+                  />
+                </div>
+              )}
+            </div>
+          ))}
+          <button
+            type='button'
+            className='mb-2 mt-2 flex items-center text-base font-medium text-gray-500'
+            onClick={addLocationField}
+          >
+            <span className='mr-2 text-xl'>+</span> Add a location
+          </button>
+          {error && (
+            <div
+              className='relative mb-2 mt-2 flex items-center rounded border border-orange-200 bg-orange-100 px-4 py-3 text-orange-800'
+              role='alert'
+            >
+              <span className='mr-2'>
+                <XCircle className='h-5 w-5' />
+              </span>
+              <span>{error}</span>
+            </div>
+          )}
+          <p className='mt-2 text-sm text-gray-400'>
+            Can&apos;t find the right conferencing app? Visit our{' '}
+            <a href='#' className='text-blue-500 underline'>
+              App Store
+            </a>
+            .
+          </p>
+        </div>
+
+        {/* <div className="flex justify-end">
+          <Button variant="primary" size="primary" className="!rounded-full px-6 py-2 text-base font-semibold" type="submit">
+            Save
+          </Button>
+        </div> */}
+      </form>
+    </div>
+  )
+}

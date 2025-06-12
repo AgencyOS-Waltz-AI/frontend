@@ -102,7 +102,6 @@ export default function AnalyticsHeader({
         className='item-center mt-4 flex gap-4'
         style={{ alignItems: 'center' }}
       >
-
           <AnalyticsFIlters
           analyticsType={analyticsType}
           showSubPageDropdown={showSubPageDropdown}

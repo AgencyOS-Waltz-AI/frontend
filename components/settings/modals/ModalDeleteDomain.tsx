@@ -6,7 +6,7 @@ import Button from '@/components/ui/Button'
 import { Loader } from 'lucide-react'
 import { deleteDomain } from '@/lib/crm-services'
 import { useToast } from '@/hooks/use-toast'
-import { getAgencyUserForm } from '@/lib/queries'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface ModalDeleteDomainProps {
   onClose: () => void
@@ -23,10 +23,10 @@ export default function ModalDeleteDomain({
   const handleSubmitAction = async () => {
     setIsSubmitting(true)
     try {
-      const agencyUser = await getAgencyUserForm()
+      const agencyUser = getAgencyUserData()
       const response = await deleteDomain({
-        agency_id: agencyUser.agencyUser?.agencyId || '',
-        agency_user_id: agencyUser.agencyUser?.userId || ''
+        agency_id: agencyUser?.agencyId || '',
+        agency_user_id: agencyUser?.userId || ''
       })
 
       if (!response || !response.taskId) {
@@ -44,7 +44,7 @@ export default function ModalDeleteDomain({
       console.error('Error deleting domain:', error)
       toast({
         title: 'Error',
-        description: 'Something went wrong while deleting the domain',
+        description: 'Something went wrong while deleting the domain',       
         variant: 'destructive'
       })
     } finally {

@@ -59,7 +59,7 @@ const HeaderWithToggleGroup = ({
                   : 'none'
               }
               stroke={
-                deviceType === device_type.mobile
+                deviceType ===  device_type.mobile
                   ? 'rgba(46, 108, 255, 1)'
                   : '#64748b'
               }

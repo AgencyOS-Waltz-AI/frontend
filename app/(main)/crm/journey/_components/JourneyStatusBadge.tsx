@@ -1,18 +1,23 @@
-import { JourneyStatus } from '../_components/types';
-import clsx from 'clsx';
+import clsx from 'clsx'
 
-const statusColors: Record<JourneyStatus, string> = {
-  Active: 'bg-[#A4DE1B] text-white',
-  Paused: 'bg-[#9B56FE] text-white',
-  Inactive: 'bg-[#EDEDED] text-gray-800',
-};
+const statusColors: Record<string, string> = {
+  active: 'bg-[#A4DE1B] text-black',
+  paused: 'bg-[#9B56FE] text-white',
+  inactive: 'bg-[#EDEDED] text-gray-800',
+  drafted: 'bg-[#EDEDED] text-gray-800'
+}
 
-const JourneyStatusBadge = ({ status }: { status: JourneyStatus }) => {
+const JourneyStatusBadge = ({ status }: { status: string }) => {
   return (
-    <span className={clsx('text-xs px-3 py-1 rounded-[24px] inline-block mt-1', statusColors[status])}>
+    <span
+      className={clsx(
+        'mt-1 inline-block rounded-[24px] px-3 py-1 text-xs',
+        statusColors[status.toLocaleLowerCase()]
+      )}
+    >
       {status}
     </span>
-  );
-};
+  )
+}
 
-export default JourneyStatusBadge;
+export default JourneyStatusBadge

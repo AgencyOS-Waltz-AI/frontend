@@ -1,4 +1,4 @@
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import {
   deleteCampaign,
   getEmailCampaigns,
@@ -30,7 +30,7 @@ export const useEmailCampaigns = () => {
       setIsCampaignLoaded(true)
       const currentUser = await getAgencyUser()
       const payload = {
-        agency_user_id: currentUser.agencyUserId?.id || '',
+        agency_user_id: currentUser?.agencyUserId?.id || '',
         page: currentPage,
         items_per_page: pageSize,
         sort_by: sortOrder[0]?.id || '',
@@ -53,7 +53,9 @@ export const useEmailCampaigns = () => {
       const response = await getEmailCampaigns(payload)
       setIsCampaignLoaded(false)
       setEmailCampaigns(response?.campaigns)
-      setTotalPages(Math.ceil(response?.totalCount/response?.campaigns?.length))
+      setTotalPages(
+        Math.ceil(response?.totalCount / response?.campaigns?.length)
+      )
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       setIsCampaignLoaded(false)

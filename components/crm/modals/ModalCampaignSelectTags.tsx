@@ -27,11 +27,7 @@ export default function ModalCompaignSelectedTags({
   const [selectedTags, setSelectedTags] = React.useState<Tag[]>([])
 
   React.useEffect(() => {
-    setSelectedTags(
-      tagsType === 'SET_CAMPAIGN_INCLUDED_TAGS'
-        ? crmState?.campaignIncludedTags || []
-        : crmState?.campaignExcludedTags || []
-    )
+    setSelectedTags(tagsType === 'SET_CAMPAIGN_INCLUDED_TAGS' ? crmState?.campaignIncludedTags || [] : crmState?.campaignExcludedTags || [])
   }, [])
 
   const startLoading = () => {
@@ -41,7 +37,7 @@ export default function ModalCompaignSelectedTags({
     setIsSubmitting(false)
   }
 
-  const handleSubmitAction = () => {
+  const handleSubmitAction =  () => {
     startLoading()
     handleSubmit()
     endLoading()
@@ -64,17 +60,22 @@ export default function ModalCompaignSelectedTags({
 
   return (
     <Modal headerClassName='' onClose={onClose}>
-      <div className='-mt-8 space-y-4 text-center'>
+      <div className='flex flex-col space-y-4 text-center'>
         <p className='text-base font-semibold text-[#363636] lg:text-xl'>
           Select the tags you want to{' '}
           {tagsType === 'SET_CAMPAIGN_INCLUDED_TAGS' ? 'include' : 'exclude'}
         </p>
-        <TagSelector
-          selectedTags={selectedTags}
-          onTagSelect={setSelectedTags}
-          tagsList={crmState?.tags_list || []}
-        />
+
+        {/* Scrollable list container */}
+        <div className="min-h-[200px]">
+          <TagSelector
+            selectedTags={selectedTags}
+            onTagSelect={setSelectedTags}
+            tagsList={crmState?.tags_list || []}
+          />
+        </div>
       </div>
+
       <div className='mt-10 flex items-center justify-center space-x-2'>
         <Button
           variant={'cta'}

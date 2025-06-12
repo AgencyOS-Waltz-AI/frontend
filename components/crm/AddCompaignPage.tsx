@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import Button from '@/components/ui/Button'
 import Link from 'next/link'
@@ -8,10 +8,14 @@ import { CloudUpload, Loader, PenLine, X } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { exportEmailHtml, getLocalStorage } from '@/utils/utils'
+import { useCredits } from '@/context/credits-context/Credits-context'
+import {
+  exportEmailHtml,
+  formatPercentage,
+  getLocalStorage
+} from '@/utils/utils'
 import { EmailCampaignData } from '@/utils/interfaces'
 import { getSenderEmails, getEmailCredits } from '@/lib/crm-services'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 import {
   Select,
   SelectContent,
@@ -19,13 +23,13 @@ import {
   SelectTrigger,
   SelectValue
 } from '../ui/select'
-import LimitExhausted from './LimitExhausted'
-import NotLimitExhausted from '../settings/NotLimitExhausted'
+import { clearAgencyIdCache, topUpEmailCredits } from '@/lib/email-services'
 import ModalRequestForEmailCredits from '../settings/modals/ModalRequestForEmailCredits'
-import { topUpEmailCredits } from '@/lib/email-services'
+import NotLimitExhausted from '../settings/NotLimitExhausted'
+import LimitExhausted from './LimitExhausted'
 import { toast } from '@/components/ui/use-toast'
-import { getUserPersonalInfo } from '@/lib/queries'
-import { User } from '@prisma/client'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
+import NotificationBar from '../shared/NotificationBar'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
@@ -33,13 +37,6 @@ interface AddCompaignFormDataProps {
   templateDetail?: any
   edit?: boolean
   campaignStartModal?: boolean
-}
-
-
-interface Tag {
-  id: string
-  name: string
-  leadsCount?: number
 }
 
 interface EmailCredits {
@@ -60,6 +57,108 @@ interface HtmlState {
 
 interface EmailObject {
   email: string
+}
+
+const isEmailCreditsValid = (
+  credits: EmailCredits | null
+): credits is EmailCredits =>
+  !!credits &&
+  typeof credits.emailQuota === 'number' &&
+  typeof credits.emailUsed === 'number' &&
+  typeof credits.emailRemaining === 'number' &&
+  credits.emailQuota >= 0
+
+const getEmailCreditsUsagePercentage = (credits: EmailCredits): number => {
+  if (credits.emailQuota === 0) return 0
+  return (credits.emailUsed / credits.emailQuota) * 100
+}
+
+const getEmailCreditsMessage = (
+  emailCredits: EmailCredits | null,
+  totalEmailsToSend: number,
+  senderEmails: string[],
+  isEmailFeatureAvailable: boolean,
+  threshold: number = 85
+): {
+  message: string
+  mainMessage?: string
+  variant: 'warning' | 'error' | 'info'
+  buttonText?: string
+  buttonLink?: string
+} | null => {
+  if (!isEmailFeatureAvailable) {
+    return {
+      mainMessage: 'Email Feature Unavailable',
+      message:
+        'You need an active subscription to send email campaigns. Please upgrade your plan to continue.',
+      variant: 'error',
+      buttonText: 'Upgrade Plan',
+      buttonLink: '/settings?tab=email_configuration'
+    }
+  }
+
+  if (senderEmails.length === 0) {
+    return {
+      mainMessage: 'No Available Email Addresses',
+      message:
+        "You haven't added any sender email addresses. Navigate to Settings → Email Configuration to add them.",
+      variant: 'info',
+      buttonText: 'Go to Email Configuration',
+      buttonLink: '/settings?tab=email_configuration'
+    }
+  }
+
+  if (!isEmailCreditsValid(emailCredits)) {
+    return {
+      mainMessage: 'Invalid Email Credits Data',
+      message: 'Unable to load email credits. Please contact support.',
+      variant: 'error'
+    }
+  }
+
+  if (emailCredits.emailQuota === 0) {
+    return {
+      mainMessage: 'No Email Credits Available',
+      message:
+        'You have no email credits available. Upgrade your plan to start sending emails.',
+      variant: 'error',
+      buttonText: 'Get More Credits',
+      buttonLink: '/settings?view=credits'
+    }
+  }
+
+  if (emailCredits.emailRemaining <= 0) {
+    return {
+      mainMessage: 'Email Credits Exhausted',
+      message: `You've used all ${emailCredits.emailQuota} email credits this month. Request more credits or wait for the next billing cycle.`,
+      variant: 'error',
+      buttonText: 'Request More Credits',
+      buttonLink: '/settings?view=credits'
+    }
+  }
+
+  if (totalEmailsToSend > emailCredits.emailRemaining) {
+    return {
+      mainMessage: 'Insufficient Email Credits',
+      message: `You have ${emailCredits.emailRemaining} out of ${emailCredits.emailQuota} email credits available, but your campaign requires ${totalEmailsToSend} emails. Request more credits to proceed.`,
+      variant: 'warning',
+      buttonText: 'Request More Credits',
+      buttonLink: '/settings?view=credits'
+    }
+  }
+
+  const usagePercentage = getEmailCreditsUsagePercentage(emailCredits)
+  if (usagePercentage >= threshold) {
+    return {
+      mainMessage: 'High Email Credits Usage',
+      message: `You've reached ${formatPercentage(usagePercentage)}% of your ${emailCredits.emailQuota} email credits this month. Consider adding more credits to avoid running out.`,
+      variant: 'warning',
+      buttonText: 'Get More Credits',
+      buttonLink: '/settings?view=credits'
+    }
+  }
+
+  return null
 }
 
 export function AddCompaignPage({
@@ -135,24 +234,27 @@ export function AddCompaignPage({
     error: null
   })
   const [isLoading, setIsLoading] = useState(true)
-  const [user, setUser] = useState<User | null>(null)
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
+  const user = getUserData()
+  const { creditsSummary, fetchCreditsSummary } = useCredits()
+
+  useEffect(() => {
+    fetchCreditsSummary()
+  }, [])
 
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true)
       try {
-        const [emails, userData, credits] = await Promise.all([
+        const [emails, credits] = await Promise.all([
           getSenderEmails(),
-          getUserPersonalInfo(),
           getEmailCredits()
         ])
-        
+
         const emailList = emails.map((emailObj: EmailObject) => emailObj.email)
         setSenderEmails(emailList)
-        setUser(userData)
         setEmailCredits(credits as EmailCredits)
-        
+
         const defaultEmail = templateDetail?.senderEmail || emailList[0] || ''
         setSelectedSenderEmail(defaultEmail)
         setValue('senderEmail', defaultEmail)
@@ -351,23 +453,33 @@ export function AddCompaignPage({
     return total
   }, [sendToEmails, crmState?.campaignIncludedTags, dontSendToEmails])
 
-  // Check if form should be disabled
-  const isFormDisabled = useMemo(() => {
-    // Check if email limit conditions are met
-    let hasLimitExhausted = false
-    let hasNotLimitExhausted = false
-
-    if (emailCredits) {
-      hasLimitExhausted = emailCredits.emailRemaining <= 0
-      hasNotLimitExhausted = totalEmailsToSend > emailCredits.emailRemaining
-    }
-
-    return hasLimitExhausted || hasNotLimitExhausted || senderEmails.length === 0
-  }, [emailCredits, totalEmailsToSend, senderEmails])
-
   const isEmailFeatureAvailable = useMemo(() => {
     return user?.subscriptionStatus === 'ACTIVE'
   }, [user?.subscriptionStatus])
+
+  // Check if form should be disabled
+  const isFormDisabled = useMemo(() => {
+    if (
+      !isEmailFeatureAvailable ||
+      senderEmails.length === 0 ||
+      !isEmailCreditsValid(emailCredits)
+    ) {
+      return true
+    }
+    return (
+      emailCredits.emailQuota === 0 ||
+      emailCredits.emailRemaining <= 0 ||
+      totalEmailsToSend > emailCredits.emailRemaining
+    )
+  }, [emailCredits, totalEmailsToSend, senderEmails, isEmailFeatureAvailable])
+
+  const notification = getEmailCreditsMessage(
+    emailCredits,
+    totalEmailsToSend,
+    senderEmails,
+    isEmailFeatureAvailable,
+    85
+  )
 
   return (
     <div className='p-6'>
@@ -375,7 +487,9 @@ export function AddCompaignPage({
         <div className='flex h-[calc(100vh-200px)] items-center justify-center'>
           <div className='flex flex-col items-center space-y-4'>
             <Loader className='h-8 w-8 animate-spin text-[#2E6CFF]' />
-            <div className='text-sm text-gray-500'>Loading campaign form...</div>
+            <div className='text-sm text-gray-500'>
+              Loading campaign form...
+            </div>
           </div>
         </div>
       ) : (
@@ -451,14 +565,23 @@ export function AddCompaignPage({
               onSubmit={handleSubmit(handleFormSubmit)}
               className='max-w-2xl space-y-6'
             >
+              {notification && (
+                <NotificationBar
+                  mainMessage={notification.mainMessage}
+                  message={notification.message}
+                  variant={notification.variant}
+                  buttonText={notification.buttonText}
+                  buttonLink={notification.buttonLink}
+                />
+              )}
               <div className='grid grid-cols-1 gap-4'>
                 <div>
                   <div className='text-xl font-semibold'>
                     Who are you sending this email to?
                   </div>
                   <div className='text-xs text-[#646363] lg:text-sm'>
-                    Provide email addresses, which will be using for email marketing
-                    campaign.
+                    Provide email addresses, which will be using for email
+                    marketing campaign.
                   </div>
                 </div>
 
@@ -580,44 +703,6 @@ export function AddCompaignPage({
                     <CloudUpload size={20} />
                     <div>Upload from tags</div>
                   </div>
-                  {!isEmailFeatureAvailable ? (
-                    <LimitExhausted
-                      title='Email campaign sending'
-                      description='You need an active subscription to send email campaigns. Please upgrade your plan to continue.'
-                      buttonText='Upgrade Plan'
-                      isAgencyOwner={user?.roleName === 'AGENCY_OWNER'}
-                      handleClick={handleSettingNavigate}
-                    />
-                  ) : emailCredits && emailCredits?.emailQuota > 0 && (
-                    <>
-                      {emailCredits.emailRemaining <= 0 ? (
-                        <LimitExhausted
-                          title='Email campaign sending'
-                          description='You have used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit.'
-                          buttonText='Request more emails'
-                          isAgencyOwner={user?.roleName === 'AGENCY_OWNER'}
-                          handleClick={handleSettingNavigate}
-                        />
-                      ) : totalEmailsToSend > emailCredits.emailRemaining ? (
-                        <NotLimitExhausted
-                          title='Emails sending limit reached'
-                          description={
-                            <>
-                              You currently have{' '}
-                              <span className='font-semibold'>
-                                {emailCredits.emailRemaining} out of{' '}
-                                {emailCredits.emailQuota}
-                              </span>{' '}
-                              emails available for sending. Your planned campaign
-                              exceeds this limit.
-                            </>
-                          }
-                          buttonText='Request more emails'
-                          handleClick={handleSettingNavigate}
-                        />
-                      ) : null}
-                    </>
-                  )}
                   <div className='my-2 flex flex-wrap gap-x-3 gap-y-3'>
                     {crmState?.campaignExcludedTags?.map((item, index) => (
                       <button
@@ -650,8 +735,8 @@ export function AddCompaignPage({
                     Who is sending this email?
                   </div>
                   <div className='text-xs text-[#646363] lg:text-sm'>
-                    Provide information about the account that will be used to send
-                    emails.
+                    Provide information about the account that will be used to
+                    send emails.
                   </div>
                 </div>
 
@@ -697,15 +782,6 @@ export function AddCompaignPage({
                     </span>
                   )}
                 </div>
-                {isEmailFeatureAvailable && senderEmails.length === 0 && (
-                  <LimitExhausted
-                    title='No available email addresses'
-                    description={<>You haven&apos;t added any emails. Please navigate to 
-                    <span className="font-semibold"> Settings Settings → Email Configuration</span> to add your email addresses.</>} 
-                    buttonText='Go to email configuration'
-                    handleClick={handleSettingNavigate}
-                  />
-                )}
                 <div className='mt-5'>
                   <div className='text-xl font-semibold'>
                     What is the subject line for this email ?
@@ -716,7 +792,9 @@ export function AddCompaignPage({
                     Subject
                   </label>
                   <input
-                    {...register('subject', { required: 'Subject is required' })}
+                    {...register('subject', {
+                      required: 'Subject is required'
+                    })}
                     className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
                     placeholder='Add Subject of your Email'
                   />
@@ -779,7 +857,9 @@ export function AddCompaignPage({
                   )}
                 </div>
                 <div className='mt-5'>
-                  <div className='text-xl font-semibold'>Settings & Tracking</div>
+                  <div className='text-xl font-semibold'>
+                    Settings & Tracking
+                  </div>
                 </div>
                 <div className='space-y-2'>
                   <div className='space-y-2'>
@@ -799,8 +879,8 @@ export function AddCompaignPage({
                           Track clicks
                         </label>
                         <div className='text-xs lg:text-sm'>
-                          Discover which email links were clicked, how many times
-                          they were clicked, and who did the clicking.
+                          Discover which email links were clicked, how many
+                          times they were clicked, and who did the clicking.
                         </div>
                       </div>
                     </div>
@@ -820,9 +900,9 @@ export function AddCompaignPage({
                           Track opens
                         </label>
                         <div className='text-xs lg:text-sm'>
-                          Discover who opens your emails by tracking the number of
-                          times an invisible web beacon embedded in the email is
-                          downloaded.
+                          Discover who opens your emails by tracking the number
+                          of times an invisible web beacon embedded in the email
+                          is downloaded.
                         </div>
                       </div>
                     </div>
@@ -834,7 +914,7 @@ export function AddCompaignPage({
               <div className='flex justify-start gap-3 pt-4'>
                 <Button
                   type='submit'
-                  disabled={isFormDisabled}
+                  // disabled={isFormDisabled}
                   className={`flex min-w-40 items-center justify-center rounded-[48px] px-4 py-2.5 text-[15px] font-medium text-white ${
                     isFormDisabled
                       ? 'cursor-not-allowed bg-gray-400'

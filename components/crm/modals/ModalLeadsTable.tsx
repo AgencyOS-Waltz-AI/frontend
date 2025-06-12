@@ -14,11 +14,7 @@ interface ModalLeadsTableProps {
   initialSelectedLeads?: SelectedLead[]
 }
 
-export default function ModalLeadsTable({
-  onClose,
-  onApply,
-  initialSelectedLeads = []
-}: ModalLeadsTableProps) {
+export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads = [] }: ModalLeadsTableProps) {
   const {
     leads,
     isLoading,
@@ -52,7 +48,7 @@ export default function ModalLeadsTable({
 
   return (
     <Modal
-      title='Select your Leads'
+      title="Select your Leads"
       onClose={onClose}
       headerClassName='mb-4'
       className='max-w-[1100px] px-6 py-4'
@@ -64,9 +60,9 @@ export default function ModalLeadsTable({
         </p>
 
         {isLoading ? (
-          <div className='flex items-center justify-center py-4'>
-            <Loader className='h-5 w-5 animate-spin text-gray-500' />
-            <span className='ml-2 text-gray-500'>Loading leads...</span>
+          <div className="flex items-center justify-center py-4">
+            <Loader className="animate-spin h-5 w-5 text-gray-500" />
+            <span className="ml-2 text-gray-500">Loading leads...</span>
           </div>
         ) : (
           <LeadsTableCore
@@ -79,8 +75,8 @@ export default function ModalLeadsTable({
             sortOrder={sortOrder}
             setSortOrder={setSortOrder}
             onSelectionChange={handleSelectionChange}
-            className='mt-2'
-            tableClassName='mt-0'
+            className="mt-2"
+            tableClassName="mt-0"
             initialSelectedEmails={initialSelectedLeads.map(lead => lead.email)}
           />
         )}
@@ -92,9 +88,7 @@ export default function ModalLeadsTable({
           onClick={handleApply}
           disabled={selectedEmails.length === 0}
         >
-          {selectedEmails.length === 0
-            ? 'Apply'
-            : `Apply (${selectedEmails.length})`}
+          {selectedEmails.length === 0 ? 'Apply' : `Apply (${selectedEmails.length})`}
         </Button>
       </div>
     </Modal>

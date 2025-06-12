@@ -1,9 +1,9 @@
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { createLeadForm, getFormLeads } from '@/lib/crm-services'
 import { SortingState } from '@tanstack/react-table'
 import moment from 'moment'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export type Lead = {
   leadsId: string
@@ -24,7 +24,6 @@ export type Lead = {
   completedNoConversion: boolean
   createdAt: string
   updatedAt?: string | null
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   fields?: any[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   tagAndLeads: any // Assuming this is an array of objects with tag names
@@ -82,7 +81,6 @@ export const useLeads = () => {
     }
   ])
   const { crmState, crmDispatch } = useCRM()
-  const hasFetchedOnce = useRef(false)
 
   useEffect(() => {
     const trimmed = searchTerm.trim()
@@ -104,7 +102,7 @@ export const useLeads = () => {
 
   const fetchLeads = useCallback(async () => {
     try {
-      const currentUser = await getAgencyUser()
+      const currentUser = getAgencyUser()
       const agencyUser = currentUser?.agencyUserId?.id
       if (!agencyUser) throw new Error('No agency user ID found')
       setAgencyUserId(agencyUser)
@@ -182,7 +180,7 @@ export const useLeads = () => {
   const fetchLeadsForPopover = useCallback(
     async (append = false) => {
       try {
-        const currentUser = await getAgencyUser()
+        const currentUser = getAgencyUser()
         const agencyUser = currentUser?.agencyUserId?.id
         if (!agencyUser) throw new Error('No agency user ID found')
         setAgencyUserId(agencyUser)
@@ -308,7 +306,7 @@ export const useLeads = () => {
           type: 'SET_EXPORT_IN_PROGRESS',
           payload: true
         })
-        const currentUser = await getAgencyUser()
+        const currentUser = getAgencyUser()
         if (!currentUser?.agencyUserId?.id) {
           throw new Error('No agency user ID found')
         }
@@ -424,7 +422,6 @@ export const useLeads = () => {
     isExporting,
     fetchLeads,
     setIsSearchingInPopover,
-    setSearchLeadsResult,
-    setSearchCurrentPage
+    setSearchLeadsResult
   }
 }

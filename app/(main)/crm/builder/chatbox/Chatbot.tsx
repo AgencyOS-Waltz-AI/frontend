@@ -94,7 +94,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
       `}
     >
       {isOpen ? (
-        <div className="flex h-[100dvh] w-full flex-col bg-white md:h-[calc(100vh-40px)] md:mt-[40px] md:w-[480px] md:rounded-lg md:shadow-lg">
+        <div className="flex rounded-none h-[100dvh] w-full flex-col bg-white md:h-[calc(100vh-40px)] md:mt-[40px] md:w-[480px]  md:shadow-lg">
           <ChatHeader
             onClose={() => handleSetIsOpen(false)}
             className="flex-none border-b"
@@ -133,7 +133,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#2E6CFF] shadow-lg transition-colors hover:bg-blue-600"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#2E6CFF] shadow-lg transition-colors hover:bg-blue-custom"
         >
           <img
             src="/images/AI.svg"

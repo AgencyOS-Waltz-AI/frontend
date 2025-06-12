@@ -1,5 +1,6 @@
 'use client'
 
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { useSettingsActions } from '@/context/settings-context/actions'
 import { useSettings } from '@/context/settings-context/SettingsContext'
 import {
@@ -8,7 +9,6 @@ import {
   userPlanDataInitialState,
   userUsageDataInitialState
 } from '@/context/settings-context/types'
-import { getUserPersonalInfo } from '@/lib/queries'
 import { useCallback, useEffect } from 'react'
 
 const useFetchUser = () => {
@@ -26,7 +26,7 @@ const useFetchUser = () => {
     try {
       settingsDispatch({ type: 'FETCH_USER_START' })
 
-      const currentUser = await getUserPersonalInfo()
+      const currentUser = getUserData()
       if (!currentUser) {
         settingsDispatch({
           type: 'FETCH_USER_ERROR',
@@ -40,8 +40,8 @@ const useFetchUser = () => {
         payload: currentUser
       })
 
-      await fetchUserProviders()
-
+      fetchUserProviders()
+      
       if (currentUser.roleName === 'AGENCY_OWNER') {
         await Promise.all([
           fetchBillingInfo(currentUser),

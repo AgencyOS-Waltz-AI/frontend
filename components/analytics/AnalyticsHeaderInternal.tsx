@@ -51,6 +51,7 @@ const AnalyticsHeaderInternal = ({
   showExportButton,
   locationData,
   onFiltersChange
+  
 }: IAnalyticsHeaderInternal) => {
   const { analyticsDispatch } = useAnalytics()
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false)

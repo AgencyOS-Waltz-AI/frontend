@@ -7,7 +7,7 @@ import {
   getSingleEmailCampaign,
   updateEmailCampaign
 } from '@/lib/crm-services'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import ModalCompaignSelectedTags from '@/components/crm/modals/ModalCampaignSelectTags'
 import { Tag } from '@/context/crm-context/types'
 import { MainLoader } from '@/components/ui/loading_'
@@ -35,7 +35,7 @@ export default function TemplatesOverview({ params }: any) {
   const onGetCampaignDetail = async () => {
     try {
       setIsCampaginLoaded(true)
-      const currentUser = await getAgencyUser()
+      const currentUser = getAgencyUser()
       if (!currentUser?.agencyUserId?.id) {
         throw new Error('No agency user ID found')
       }
@@ -129,7 +129,7 @@ export default function TemplatesOverview({ params }: any) {
       }
 
       setIsCampaignStartModal(true)
-      const currentUser = await getAgencyUser()
+      const currentUser = getAgencyUser()
       formData = {
         name: formData?.name || 'Test Campaign',
         description: 'This is a test email campaign',
@@ -150,13 +150,8 @@ export default function TemplatesOverview({ params }: any) {
         targetAudience: {
           emails: formData.send_to_emails || [],
           exclude_tags:
-            crmState?.campaignExcludedTags
-              .map((tag: Tag) => tag?.id)
-              ?.filter(e => e) || [],
-          tags:
-            crmState?.campaignIncludedTags
-              .map((tag: Tag) => tag?.id)
-              ?.filter(e => e) || [],
+            crmState?.campaignExcludedTags.map((tag: Tag) => tag?.id)?.filter(e=>e) || [],
+          tags: crmState?.campaignIncludedTags.map((tag: Tag) => tag?.id)?.filter(e=>e) || [],
           exclude_emails: formData.dont_send_to_emails || []
         },
         sentAt: Date.now().toString(),
@@ -205,6 +200,7 @@ export default function TemplatesOverview({ params }: any) {
       }
 
       // console.log('formData', formData)
+      
     } catch (error) {
       console.error('Error adding contact:', {
         error,

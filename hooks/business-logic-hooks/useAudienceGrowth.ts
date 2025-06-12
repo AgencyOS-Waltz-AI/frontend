@@ -1,4 +1,4 @@
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { getAudienceGrowth } from '@/lib/crm-services'
 import moment from 'moment'
@@ -21,7 +21,7 @@ export const useAudienceGrowth = () => {
 
   const fetchAudienceGrowth = useCallback(async () => {
     try {
-      const currentUser = await getAgencyUser()
+      const currentUser = getAgencyUser()
       if (!currentUser?.agencyUserId?.id) {
         throw new Error('No agency user ID found')
       }

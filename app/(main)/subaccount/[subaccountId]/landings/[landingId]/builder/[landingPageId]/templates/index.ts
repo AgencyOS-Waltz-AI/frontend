@@ -6,7 +6,7 @@ import { websiteTemplate } from '../blocks/whoopgo/templates/whoopgo'
 import { partnerTemplate } from '../blocks/whoopgo/templates/partners'
 import { howtoworkTemplate } from '../blocks/whoopgo/templates/howtowork'
 import { searchTemplate } from '../blocks/whoopgo/templates/whoopserach'
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 
 
 const hiddenDarkTemplate = {
@@ -37,8 +37,8 @@ export const templates = [
 ]
 
 export const getTemplatesWithSearch = async () => {
-  const currentUser = await getCurrentUser()
-  const isUser = currentUser.success && currentUser.data?.email === 'denis@waltz-ai.com'  
+  const currentUser = getUserData()
+  const isUser = currentUser && currentUser?.email === 'denis@waltz-ai.com'  
   if (isUser) {
     return [...templates, searchTemplate]
   }

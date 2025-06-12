@@ -5,8 +5,8 @@ import { useForm, useWatch } from 'react-hook-form'
 import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
 import { createTagWithLeads } from '@/lib/crm-services'
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { Loader } from 'lucide-react'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface CreateTagForm {
   tagName: string
@@ -40,8 +40,8 @@ export default function ModalSimpleCreateTag({
     try {
       setIsSubmitting(true)
 
-      const currentUser = await getCurrentUser()
-      const agencyUserId = currentUser?.data?.AgencyUser?.id
+      const agencyUser = getAgencyUserData()
+      const agencyUserId = agencyUser?.id
 
       const payload = {
         name: data.tagName,

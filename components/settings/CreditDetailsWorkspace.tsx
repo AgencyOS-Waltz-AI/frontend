@@ -1,3 +1,5 @@
+'use client'
+
 import React from 'react'
 import CreditDetailsBars from './CreditDetailsBars'
 import CreditDetailsTable from './CreditDetailsTable'

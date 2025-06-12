@@ -123,7 +123,7 @@ export default function LandingCard({
         />
       </div>
       <div className='text-sm text-ui-gray'>
-        Last updated: {formatDate(updateDate)}
+        Last updated: {updateDate? formatDate(new Date(updateDate)): '-'}
       </div>
       <button
         onClick={handleViewLanding}

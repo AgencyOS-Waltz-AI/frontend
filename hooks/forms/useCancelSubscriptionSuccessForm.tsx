@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { FieldValues, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useState } from 'react'
-import { provideSubscriptionCancellationReason } from '@/lib/services'
+import { provideSubscriptionCancellationReason } from '@/lib/strip-service'
 
 export const CancelSubscriptionSuccessFormSchema = z
   .object({

@@ -33,7 +33,7 @@ const DragAndImport = ({ onReceiveFile }: Props) => {
           <div className='w-14 h-14 bg-[#EAF0FF] rounded-full flex items-center justify-center'><CloudUpload color='#2E6CFF' /></div>
         </div>
         <p className='text-[#475367]'>Drop a file or click to browse</p>
-        <p className='text-[#98A2B3] text-sm'>Max file size: 200 MB (CSV)</p>
+        <p className='text-[#98A2B3] text-sm'>Max file size: 5MB (CSV)</p>
       </div>
     </div>
   )

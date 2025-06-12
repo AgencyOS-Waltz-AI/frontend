@@ -15,6 +15,7 @@ type Props = {
 }
 
 export default function BuilderHandler({ landingPageDetails, params }: Props) {
+
   const [blocksAnimationLoading, setBlocksAnimationLoading] = useState(false)
   const [content, setContent] = useState('')
   const [streamingProgress, setStreamingProgress] = useState(0)
@@ -85,7 +86,9 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
           .gjs-toolbar-items {
         display: flex;
         align-items: center;
-      }
+        margin-right:27px;
+      },
+
         `}
       </style>
 
@@ -94,7 +97,7 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         siteName={landingPageDetails.name}
         siteId={landingPageDetails.siteId}
         landingPageId={params.landingPageId}
-        subaccountId={params.subaccountId}
+        subaccountId={params.subaccountId || "undefined"}
         landingId={landingPageDetails.landingId}
         landingPageDetails={landingPageDetails}
         html={content}

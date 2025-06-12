@@ -100,7 +100,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ generatedResponse, setContent, setBlo
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#2E6CFF] shadow-lg transition-colors hover:bg-blue-600"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#2E6CFF] shadow-lg transition-colors hover:bg-blue-custom"
         >
           <img 
             src="/images/AI.svg" 

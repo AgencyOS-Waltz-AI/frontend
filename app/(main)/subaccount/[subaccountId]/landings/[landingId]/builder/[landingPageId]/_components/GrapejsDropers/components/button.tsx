@@ -13,7 +13,9 @@ const dropButtonComponent = (editorRef: React.RefObject<Editor | null>) => {
     model: {
       defaults: {
         attributes: {
-          'data-action': 'url'
+          'data-action': 'url',
+          'data-gjs-type': 'button',
+          'role': 'button'
         },
         traits: [
           ...(defaultTraits?.map(
@@ -38,6 +40,31 @@ const dropButtonComponent = (editorRef: React.RefObject<Editor | null>) => {
             placeholder: 'https://example.com',
             changeProp: 1,
             visible: true
+          },
+          {
+            type: 'text',
+            label: 'Funnel Step ID',
+            name: 'data-funnel-step-id',
+            placeholder: 'e.g., cta-hero-button',
+            changeProp: true
+          },
+          {
+            type: 'text',
+            label: 'Funnel Step Name', 
+            name: 'data-funnel-step-name',
+            placeholder: 'e.g., Sign Up Button',
+            changeProp: true
+          },
+          {
+            type: 'select',
+            label: 'Funnel Priority',
+            name: 'data-funnel-priority',
+            options: [
+              { id: 'high', name: 'High Priority' },
+              { id: 'medium', name: 'Medium Priority' },
+              { id: 'low', name: 'Low Priority' }
+            ],
+            changeProp: true
           }
         ],
         script: function () {
@@ -53,6 +80,111 @@ const dropButtonComponent = (editorRef: React.RefObject<Editor | null>) => {
               button.parentNode?.replaceChild(anchor, button)
               anchor.appendChild(button)
             }
+          }
+        },
+        init() {
+          // Auto-assign funnel tracking attributes on initialization
+          this.on('component:add', () => {
+            this.autoAssignFunnelTracking();
+          });
+          
+          // Update funnel tracking when component changes
+          this.on('change:attributes', () => {
+            this.validateFunnelTracking();
+          });
+          
+          // Initialize tracking attributes
+          this.autoAssignFunnelTracking();
+        },
+        
+        autoAssignFunnelTracking() {
+          const attributes = this.getAttributes();
+          const content = this.get('content') || 'Button';
+          
+          // Auto-assign step ID if missing
+          if (!attributes['data-funnel-step-id']) {
+            const timestamp = Date.now().toString(36);
+            const randomId = Math.random().toString(36).substring(2, 5);
+            const stepId = `funnel-step-button-${timestamp}-${randomId}`;
+            this.addAttributes({ 'data-funnel-step-id': stepId });
+          }
+          
+          // Auto-assign step name if missing
+          if (!attributes['data-funnel-step-name']) {
+            const cleanContent = content.toString()
+              .replace(/<[^>]*>/g, '')
+              .trim()
+              .substring(0, 30);
+            const stepName = cleanContent || 'Button';
+            this.addAttributes({ 'data-funnel-step-name': stepName });
+          }
+          
+          // Set default priority
+          if (!attributes['data-funnel-priority']) {
+            this.addAttributes({ 'data-funnel-priority': 'medium' });
+          }
+          
+          // Ensure parent section has tracking
+          this.ensureParentSectionTracking();
+        },
+        
+        ensureParentSectionTracking() {
+          let parent = this.parent();
+          while (parent && !this.isSectionComponent(parent)) {
+            parent = parent.parent();
+          }
+          
+          if (parent && this.isSectionComponent(parent)) {
+            const parentAttrs = parent.getAttributes();
+            
+            if (!parentAttrs['data-section-id']) {
+              const timestamp = Date.now().toString(36);
+              const sectionId = `section-${timestamp}`;
+              parent.addAttributes({ 'data-section-id': sectionId });
+            }
+            
+            if (!parentAttrs['data-section-name']) {
+              const classes = parent.getClasses();
+              const meaningfulClasses = ['hero', 'header', 'footer', 'features', 'testimonials', 'contact'];
+              const foundClass = classes.find((cls: string) => meaningfulClasses.includes(cls.toLowerCase()));
+              const sectionName = foundClass ? 
+                foundClass.charAt(0).toUpperCase() + foundClass.slice(1) : 
+                'Section';
+              parent.addAttributes({ 'data-section-name': sectionName });
+            }
+          }
+        },
+        
+        isSectionComponent(component: { get: (arg0: string) => string; getClasses: () => string[] }) {
+          const tagName = component.get('tagName')?.toLowerCase();
+          const classes = component.getClasses();
+          
+          return (
+            tagName === 'section' ||
+            tagName === 'div' && (
+              classes.includes('section') ||
+              classes.includes('container') ||
+              classes.includes('hero') ||
+              classes.includes('footer') ||
+              classes.includes('header')
+            )
+          );
+        },
+        
+        validateFunnelTracking() {
+          const attributes = this.getAttributes();
+          const warnings = [];
+          
+          if (!attributes['data-funnel-step-id']) {
+            warnings.push('Missing funnel step ID');
+          }
+          
+          if (!attributes['data-funnel-step-name']) {
+            warnings.push('Missing funnel step name');
+          }
+          
+          if (warnings.length > 0) {
+            console.warn('Button funnel tracking issues:', warnings);
           }
         }
       }
@@ -106,7 +238,9 @@ const dropButtonComponent = (editorRef: React.RefObject<Editor | null>) => {
           ]
           const buttonEl = this.el as HTMLElement
 
-          if (action === 'url' && url && buttonEl) {
+          if (!buttonEl) return
+
+          if (action === 'url' && url) {
             const parent = buttonEl.parentNode
             if (!parent) return
 
@@ -119,7 +253,7 @@ const dropButtonComponent = (editorRef: React.RefObject<Editor | null>) => {
               parent.replaceChild(anchor, buttonEl)
               anchor.appendChild(buttonEl)
             }
-          } else if (buttonEl?.parentNode instanceof HTMLAnchorElement) {
+          } else if (buttonEl.parentNode instanceof HTMLAnchorElement) {
             const wrapper = buttonEl.parentNode
             wrapper.parentNode?.replaceChild(buttonEl, wrapper)
           }

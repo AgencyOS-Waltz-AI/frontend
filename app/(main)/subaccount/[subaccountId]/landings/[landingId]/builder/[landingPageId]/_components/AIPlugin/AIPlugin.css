@@ -196,21 +196,10 @@
     line-height: 20px;
   }
 }
-
-.ai-float-btn {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 1000;
-}
-
 @media (max-width: 935px) {
   .ai-panel {
     padding: 10px;
   }
-
-
-
   .ai-panel-header h2 {
     font-family: 'Inter', sans-serif;
     font-weight: 600;

@@ -10,6 +10,17 @@ import { CRMFilter } from '../CRMFilter'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { Loader2 } from 'lucide-react'
 import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
+import {
+  customFieldCreatedMethodOptions,
+  customFieldTypeOptions
+} from '@/utils/constants'
 
 interface TableHeaderProps<T> {
   selectedData: T[]
@@ -21,12 +32,20 @@ interface TableHeaderProps<T> {
   title: string
   searchTerm?: string
   setSearchTerm?: (term: string) => void
+  searchType?: string
+  setSearchType?: (type: string) => void
+  searchCreatedMethod?: string
+  setSearchCreatedMethod?: (createdMethod: string) => void
   onBulkDelete?: (selectedData: T[]) => Promise<void>
 }
 
 export const TableHeader = <T,>({
   searchTerm,
   setSearchTerm,
+  searchType,
+  setSearchType,
+  searchCreatedMethod,
+  setSearchCreatedMethod,
   selectedData,
   columns,
   toggleColumnVisibility,
@@ -40,7 +59,7 @@ export const TableHeader = <T,>({
   const { exportLeads, isExporting } = useLeads()
   // const hasCleared = useRef(false)
 
-  const data = () => {
+  const getData = () => {
     // if (!hasCleared.current) {
     //   console.log('inside if')
     //   localStorage.removeItem('selectedEmails')
@@ -55,6 +74,8 @@ export const TableHeader = <T,>({
     }
   }
 
+  const data = getData()
+
   const handleExportLeads = async () => {
     try {
       crmDispatch({
@@ -62,7 +83,7 @@ export const TableHeader = <T,>({
         payload: true
       })
 
-      await exportLeads(data())
+      await exportLeads(data)
 
       crmDispatch({
         type: 'SET_EXPORT_DATA_STATUS',
@@ -119,6 +140,79 @@ export const TableHeader = <T,>({
               </div>
             </div>
           )}
+        </div>
+      ) : title === 'Custom Fields' ? (
+        <div className='mb-5 flex items-center space-x-4'>
+          <div className='relative w-64'>
+            <Search className='absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400' />
+            <InputShadcnui
+              type='text'
+              name='search'
+              id='search-name-input'
+              placeholder='Search by field name'
+              value={searchTerm}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setSearchTerm?.(e.target.value)
+              }
+              className='h-10 rounded-3xl border-gray-200 pl-10 placeholder-gray-200 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
+            />
+          </div>
+          <div className='relative'>
+            <Select value={searchType} onValueChange={setSearchType}>
+              <SelectTrigger className='w-[240px]'>
+                <SelectValue placeholder='Type' />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem key='all' value='all'>
+                  Type
+                </SelectItem>
+                {customFieldTypeOptions.map(option => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.text}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className='relative'>
+            <Select
+              value={searchCreatedMethod}
+              onValueChange={setSearchCreatedMethod}
+            >
+              <SelectTrigger className='w-[240px]'>
+                <SelectValue placeholder='Created Method' />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem key='all' value='all'>
+                  Created Method
+                </SelectItem>
+                {customFieldCreatedMethodOptions.map(option => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.text}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          {/* {selectedData?.length > 0 && (
+            <div className='flex items-center space-x-4 text-sm'>
+              <span className='text-sm font-medium text-[#646363]'>
+                {selectedData.length} Selected
+              </span>
+              <div
+                className='flex cursor-pointer items-center space-x-2 text-[#FF5C39]'
+                onClick={async () => await onBulkDelete?.(selectedData)}
+              >
+                <Image
+                  src={'/images/trash-alt.svg'}
+                  alt='trash'
+                  width={20}
+                  height={20}
+                />
+                <div> Delete</div>
+              </div>
+            </div>
+          )} */}
         </div>
       ) : (
         <div>

@@ -3,7 +3,7 @@ import Button from '@/components/ui/Button'
 import FormInput from '@/components/ui/Forms/FormInput'
 import { useChangePasswordForm } from '@/hooks/forms/useChangePasswordForm'
 import { useToast } from '@/hooks/use-toast'
-import { updatePassword } from '@/lib/queries'
+import { updatePassword } from '@/lib/auth-service'
 import { Eye, SquareCheck } from 'lucide-react'
 import { useState } from 'react'
 
@@ -54,22 +54,28 @@ const ModalChangePassword = ({ onClose }: IModalChangePassword) => {
 
   const handleSubmit = onSubmit(async data => {
     setIsLoading(true)
-    const response = await updatePassword(data.oldPassword, data.newPassword2)
-    if (response.success) {
+    try {
+      const response = await updatePassword(data.oldPassword, data.newPassword2)
+
       toast({
         variant: 'default',
         description: 'Password has been changed successfully',
         duration: 5000
       })
       onClose()
-    } else {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      setIsLoading(false)
+      // onClose();
+
       toast({
         variant: 'destructive',
-        description: response?.error || 'Something went wrong',
+        description: error.message || 'Something went wrong',
         duration: 5000
       })
+    } finally {
+      setIsLoading(false)
     }
-    setIsLoading(false)
   })
 
   const allChecksPass =
@@ -136,10 +142,19 @@ const ModalChangePassword = ({ onClose }: IModalChangePassword) => {
           ))}
         </div>
 
-        <div className='mt-10 flex justify-end'>
+        <div className='mt-10 flex justify-end gap-4'>
+          <Button
+            onClick={onClose}
+            variant='plainOrangeOutlined'
+            className='w-full max-w-[110px]'
+            size='plain'
+            disabled={isLoading}
+          >
+            Cancel
+          </Button>
           <Button
             onClick={handleSubmit}
-            variant='plainBlue'
+            variant='plainOrange'
             className='w-full max-w-[110px]'
             size='plain'
             disabled={!allChecksPass || isLoading}

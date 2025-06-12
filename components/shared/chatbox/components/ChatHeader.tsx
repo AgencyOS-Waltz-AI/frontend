@@ -1,9 +1,13 @@
+import { useState } from 'react';
+
 interface ChatHeaderProps {
   onClose: () => void;
   className?: string;
   title?: string;
   showNewMessage?: boolean;
   showHistory?: boolean;
+  onNewChat?: () => void;
+  onShowHistory?: () => void;
 }
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({ 
@@ -11,7 +15,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   className,
   title = "Walter AI",
   showNewMessage = true,
-  showHistory = true
+  showHistory = true,
+  onNewChat,
+  onShowHistory
 }) => (
   <div className={`bg-[#2E6CFF] flex items-center justify-between p-4 ${className || ''}`}>
     <div className='flex items-center gap-4'>
@@ -25,6 +31,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           width={20}
           height={20}
           className="cursor-pointer"
+          onClick={onNewChat}
         />
       )}
       {showHistory && (
@@ -34,6 +41,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           width={20}
           height={20}
           className="cursor-pointer"
+          onClick={onShowHistory}
         />
       )}
       <div className='h-5 w-[1px] bg-white opacity-20'></div>

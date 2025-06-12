@@ -50,8 +50,8 @@ const Analytics = () => {
     isFetchingIframes,
     handleSelectedlandingPageIdChange,
     fetchMoreLandings,
-    // isFetchingLandingPages,
-    // totalLandings
+    isFetchingLandingPages,
+    totalLandings
   } = useFetchAnalytics()
   const { isCreateLandingModalOpen, handleOpenModal, handleCreateLandingPage } =
     useCreateLandingPage()
@@ -80,7 +80,7 @@ const Analytics = () => {
     <div className='flex-1'>
           <AnalyticsHeaderInternal
           analyticsType='dropDownAnalysis'
-          heading='Analytics'
+          heading='Drop Off Analysis'
           showFilterButton
           isDropOffAnalysisFilter
           isFetching={landingPages.isFetching}

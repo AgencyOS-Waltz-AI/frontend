@@ -21,12 +21,12 @@ import {
 import ModalGetCampaignName from '@/components/crm/modals/ModalGetTemplateName'
 import { clearSelectedEmails } from '@/utils/utils'
 import moment from 'moment'
-import { getAgencyUser } from '../../agency/(auth)/actions'
+import { getAgencyUser, getAgencyUserData } from '../../agency/(auth)/helper'
 import ModalImportData from '@/components/crm/modals/ModalImportData'
 import AlertBanner from '@/components/shared/AlertBanner'
-import { getAuthenticatedDomainsByAgencyId } from '@/lib/queries'
 import { Check } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
 
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
@@ -52,10 +52,14 @@ export default function CRMPage() {
 
   useEffect(() => {
     const checkDomain = async () => {
-      const currentUser = await getAgencyUser()
-      if (currentUser.success && currentUser.agencyUserId?.agencyId) {
-        const response = await getAuthenticatedDomainsByAgencyId(currentUser.agencyUserId.agencyId)
-        setHasDomain(response.success && !!response.data)
+      const currentUser = getAgencyUser()
+      if (currentUser?.success && currentUser.agencyUserId?.agencyId) {
+        const response = await getAuthenticatedDomainsByAgencyId(
+          currentUser.agencyUserId.agencyId
+        )
+        if(response){
+          setHasDomain(response?.success && !!response?.data)
+        }
       }
     }
     checkDomain()
@@ -83,7 +87,6 @@ export default function CRMPage() {
         typeOf: 'Lead',
         userEmail: formData.email || '',
         lpSource: 'manual-lead',
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         tags:
           formData?.tags?.map((tag: { id: string; name: string }) => ({
             emailCampaignTagId: tag?.id,
@@ -107,9 +110,9 @@ export default function CRMPage() {
   const onGetStats = useCallback(async () => {
     setStatsLoading(true)
     try {
-      const currentUser = await getAgencyUser()
+      const agencyUser = getAgencyUserData()
       const response = await getFormLeadsStats({
-        agency_user_id: currentUser?.agencyUserId?.id || '',
+        agency_user_id: agencyUser?.id || '',
         start_date: moment(
           crmState?.datePicker?.dateRange[0]?.startDate
         ).format('YYYY-MM-DDTHH:mm:ss'),
@@ -130,7 +133,10 @@ export default function CRMPage() {
       console.error(error)
       setStatsLoading(false)
     }
-  }, [crmState?.datePicker.isApplyFilter, crmState?.crm_columns_selected?.length])
+  }, [
+    crmState?.datePicker.isApplyFilter,
+    crmState?.crm_columns_selected?.length
+  ])
 
   useEffect(() => {
     onGetStats()
@@ -265,10 +271,10 @@ export default function CRMPage() {
     return (
       <div className='p-6'>
         {!hasDomain && (
-          <AlertBanner 
-            message="Email features are inactive. Set up your domain to start sending." 
-            buttonText="Set Up Email Domain"
-            buttonLink="/settings?tab=email_configuration"
+          <AlertBanner
+            message='Email features are inactive. Set up your domain to start sending.'
+            buttonText='Set Up Email Domain'
+            buttonLink='/settings/workspace??tab=email_configuration'
           />
         )}
 
@@ -297,15 +303,18 @@ export default function CRMPage() {
         />
 
         {!hasDomain ? (
-          <div className="flex flex-col min-h-[60vh] items-center justify-center py-10">
-            <Check size={64} strokeWidth={4} className="text-[#BFC5CC] mb-2" />
-            <div className="mt-6 text-2xl font-bold text-[#181C32] text-center">Complete Your Setup</div>
-            <div className="mt-2 text-base text-[#5E6278] text-center max-w-md">
-              You&apos;re one step away. Configure your agency&apos;s email to start sending campaigns.
+          <div className='flex min-h-[60vh] flex-col items-center justify-center py-10'>
+            <Check size={64} strokeWidth={4} className='mb-2 text-[#BFC5CC]' />
+            <div className='mt-6 text-center text-2xl font-bold text-[#181C32]'>
+              Complete Your Setup
+            </div>
+            <div className='mt-2 max-w-md text-center text-base text-[#5E6278]'>
+              You&rsquo;re one step away. Configure your agency&rsquo;s email to
+              start sending campaigns.
             </div>
             <a
-              href="/settings?tab=email_configuration"
-              className="mt-6 inline-block rounded-full bg-[#3B22FF] px-8 py-3 text-white font-semibold text-base shadow-sm hover:bg-[#2a17b1] transition-colors"
+              href='/settings?tab=email_configuration'
+              className='mt-6 inline-block rounded-full bg-[#3B22FF] px-8 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-[#2a17b1]'
             >
               Configure Email Now
             </a>
@@ -361,10 +370,10 @@ export default function CRMPage() {
   return (
     <div className='p-6'>
       {!hasDomain && (
-        <AlertBanner 
-          message="Email features are inactive. Set up your domain to start sending." 
-          buttonText="Set Up Email Domain"
-          buttonLink="/settings?tab=email_configuration"
+        <AlertBanner
+          message='Email features are inactive. Set up your domain to start sending.'
+          buttonText='Set Up Email Domain'
+          buttonLink='/settings/workspace??tab=email_configuration'
         />
       )}
 

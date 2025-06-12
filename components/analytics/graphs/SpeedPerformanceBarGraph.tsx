@@ -37,6 +37,7 @@ interface SpeedPerformanceProps {
   imageUrl?: string
   isFetchingSpeedPerformance?: boolean
   onDeviceTypeChange?: (componentType: string, device_type: string) => void
+
 }
 
 const SpeedPerformanceBarGraph = ({

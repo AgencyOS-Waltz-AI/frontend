@@ -277,7 +277,7 @@ export interface RegionalPrediction {
 export enum device_type {
   desktop = 'desktop',
   tab = 'tablet',
-  mobile = 'mobile'
+  mobile = 'mobile',
 }
 
 export interface SpeedPerformanceFilter {
@@ -726,7 +726,8 @@ export type AnalyticsAction =
     type: 'SELECT_LANDING_PAGE'
     payload: CommonFilters
   }
-
+  
+  
   | {
       type: 'SET_IFRAMES'
       payload: {

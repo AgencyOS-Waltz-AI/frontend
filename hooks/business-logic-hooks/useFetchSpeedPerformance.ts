@@ -1,18 +1,19 @@
 'use client'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import { ContinentsData, funnelObj } from '@/context/analytics-context/types'
-import { getAllLandings } from '@/lib/queries'
-import { ExtendedLandingPage } from '@/context/analytics-context/types';
-import { getLandingPageFromLocalStorage, upsertObjectImmutable } from '@/utils/utils';
+import { ExtendedLandingPage } from '@/context/analytics-context/types'
 import {
-  getPageSpeedPerformance,
-  getPageUserEngagementImpact
-} from '@/lib/services'
+  getLandingPageFromLocalStorage,
+  upsertObjectImmutable
+} from '@/utils/utils'
+import { getPageSpeedPerformance } from '@/lib/client-services'
+import { getPageUserEngagementImpact } from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
 import { useCallback, useEffect, useState } from 'react'
+import { getAllLandingPages } from '@/lib/landing-service'
 
 const useFetchSpeedPerformance = () => {
-  const parsedLandingPageObject = getLandingPageFromLocalStorage();
+  const parsedLandingPageObject = getLandingPageFromLocalStorage()
   const { analyticsState, analyticsDispatch } = useAnalytics()
   const { selectedLandingPageId, landingPages, analytics } = analyticsState
   const [isFetching, setIsFetching] = useState<boolean>(true)
@@ -20,12 +21,11 @@ const useFetchSpeedPerformance = () => {
   const [hasMore, setHasMore] = useState(true)
   const [isloadMore, setIsloadMore] = useState(false)
 
-
   const selectedLandingPage = landingPages.pages.find(
     landingpage => landingpage.landingPageId === selectedLandingPageId
   )
-  if (selectedLandingPage){
-    localStorage.setItem('landingPage', JSON.stringify(selectedLandingPage));
+  if (selectedLandingPage) {
+    localStorage.setItem('landingPage', JSON.stringify(selectedLandingPage))
   }
   const handleSelectedlandingPageIdChange = (selectedLandingPageId: string) => {
     analyticsDispatch({
@@ -67,10 +67,7 @@ const useFetchSpeedPerformance = () => {
 
     try {
       setIsloadMore(true)
-      const { data: user } = await supabase.auth.getUser()
-
-      const { landings, totalCount } = await getAllLandings(
-        user.user?.email || '',
+      const { landings, totalCount } = await getAllLandingPages(
         true,
         landingPages.pageNumber,
         5
@@ -78,7 +75,11 @@ const useFetchSpeedPerformance = () => {
       if (landings.length === 0) {
         setHasMore(false)
         if (parsedLandingPageObject) {
-          const totalLandingAfter = upsertObjectImmutable(landingPages.pages, parsedLandingPageObject, "siteId");
+          const totalLandingAfter = upsertObjectImmutable(
+            landingPages.pages,
+            parsedLandingPageObject,
+            'siteId'
+          )
           analyticsDispatch({
             type: 'APPEND_LANDINGS',
             payload: {
@@ -90,16 +91,16 @@ const useFetchSpeedPerformance = () => {
               totalLandings: 0
             }
           })
-        }else {
-                  analyticsDispatch({
-          type: 'APPEND_LANDINGS',
-          payload: {
-            pages: landingPages.pages,
-            pageNumber: landingPages.pageNumber,
-            totalLandings: 0
-          }
-        })
-      }
+        } else {
+          analyticsDispatch({
+            type: 'APPEND_LANDINGS',
+            payload: {
+              pages: landingPages.pages,
+              pageNumber: landingPages.pageNumber,
+              totalLandings: 0
+            }
+          })
+        }
         // analyticsDispatch({
         //   type: 'APPEND_LANDINGS',
         //   payload: {
@@ -112,10 +113,10 @@ const useFetchSpeedPerformance = () => {
         if (parsedLandingPageObject) {
           const concateLanding = [...landingPages.pages, ...landings]
           const totalLandingAfter = upsertObjectImmutable(
-            concateLanding as ExtendedLandingPage[], 
-            parsedLandingPageObject as ExtendedLandingPage, 
-            "siteId"
-          );
+            concateLanding as ExtendedLandingPage[],
+            parsedLandingPageObject as ExtendedLandingPage,
+            'siteId'
+          )
           analyticsDispatch({
             type: 'APPEND_LANDINGS',
             payload: {
@@ -127,7 +128,7 @@ const useFetchSpeedPerformance = () => {
               totalLandings: totalCount
             }
           })
-        }else {
+        } else {
           analyticsDispatch({
             type: 'APPEND_LANDINGS',
             payload: {
@@ -147,9 +148,7 @@ const useFetchSpeedPerformance = () => {
   }, [landingPages.pageNumber, hasMore, landingPages.pages])
 
   const fetchLandings = useCallback(async () => {
-    const { data: user } = await supabase.auth.getUser()
-    const { landings, totalCount } = await getAllLandings(
-      user.user?.email || '',
+    const { landings, totalCount } = await getAllLandingPages(
       true,
       1,
       5
@@ -157,20 +156,29 @@ const useFetchSpeedPerformance = () => {
 
     if (landings.length > 0) {
       if (parsedLandingPageObject) {
-        const totalLandingAfter = upsertObjectImmutable(landings as ExtendedLandingPage[], parsedLandingPageObject, "siteId");
+        const totalLandingAfter = upsertObjectImmutable(
+          landings as ExtendedLandingPage[],
+          parsedLandingPageObject,
+          'siteId'
+        )
         analyticsDispatch({
           type: 'SELECT_LANDING_PAGE',
-          payload: { selectedLandingpageId: parsedLandingPageObject.landingPageId }
+          payload: {
+            selectedLandingpageId: parsedLandingPageObject.landingPageId
+          }
         })
         analyticsDispatch({
           type: 'SAVE_LANDINGS',
-          payload: { pages: totalLandingAfter.map(page => ({
-            ...page,
-            subAccountId: page.subAccountId || ''
-          })), pageNumber: 2, totalLandings: totalCount }
+          payload: {
+            pages: totalLandingAfter.map(page => ({
+              ...page,
+              subAccountId: page.subAccountId || ''
+            })),
+            pageNumber: 2,
+            totalLandings: totalCount
+          }
         })
-      
-      }else {
+      } else {
         analyticsDispatch({
           type: 'SELECT_LANDING_PAGE',
           payload: { selectedLandingpageId: landings[0].landingPageId }
@@ -179,8 +187,8 @@ const useFetchSpeedPerformance = () => {
           type: 'SAVE_LANDINGS',
           payload: { pages: landings, pageNumber: 2, totalLandings: totalCount }
         })
-    }
-      
+      }
+
       if (
         !analytics.dropOffPercentage.filters?.funnel_id?.pageId &&
         Array.isArray(landings[0]?.Page) &&
@@ -191,13 +199,12 @@ const useFetchSpeedPerformance = () => {
             type: 'UPDATE_FUNNEL_ID_FILTER',
             payload: {
               funnel_id: {
-                ...parsedLandingPageObject?.Page?.[0] as funnelObj,
+                ...(parsedLandingPageObject?.Page?.[0] as funnelObj),
                 aiEnhanced: landings[0]?.Page[0]?.aiEnhanced || false
               }
             }
           })
-        }
-        else {
+        } else {
           analyticsDispatch({
             type: 'UPDATE_FUNNEL_ID_FILTER',
             payload: {
@@ -208,7 +215,6 @@ const useFetchSpeedPerformance = () => {
             }
           })
         }
-        
       }
     } else {
       analyticsDispatch({

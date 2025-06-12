@@ -1,17 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import {
-  getPageMessages,
-  savePageMessage,
-  updatePageContext
-} from '@/lib/queries'
-import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
-import { ChatFlowHandler, Message } from '../types'
+import { useState, useEffect, useRef } from 'react'
+import { Message, ChatFlowHandler } from '../types'
 import { defaultChatFlow } from '../utils/defaultChatFlow'
+import { useRouter } from 'next/navigation'
 import {
   imageGenerationChatFlow,
   ImageGenerationState
 } from '../utils/imageGenerationChatFlow'
+import {
+  updatePageContext,
+  savePageMessageToThread,
+  getChatThreads,
+  createNewChatThread
+} from '@/lib/message-service'
 
 interface ChatMessage {
   message: string
@@ -32,8 +33,7 @@ export const useChatbot = (
   setBlocksAnimationLoading?: (loading: boolean) => void,
   setStreamingProgress?: (progress: number) => void,
   setIsStreaming?: (isStreaming: boolean) => void,
-  setIsGeneratingSectionPromptsExternal?: (isGenerating: boolean) => void,
-  agencyUserId?: string
+  setIsGeneratingSectionPromptsExternal?: (isGenerating: boolean) => void
 ) => {
   const chatFlow = flowHandler || defaultChatFlow
   const router = useRouter()
@@ -58,19 +58,13 @@ export const useChatbot = (
   const [isGeneratingPage, setIsGeneratingPage] = useState(false)
   // Track available pages for the website
   const [availablePages, setAvailablePages] = useState<string[]>([])
-  const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] =
-    useState(false)
+  const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] = useState(false);
+
+  const [chatThreads, setChatThreads] = useState<any[]>([])
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(null)
+  const [showThreadHistory, setShowThreadHistory] = useState(false)
 
   const initialized = useRef(false)
-
-  useEffect(() => {
-    if (agencyUserId) {
-      setCurrentState((prev: ImageGenerationState) => ({
-        ...prev,
-        agencyUserId
-      }))
-    }
-  }, [agencyUserId])
 
   const handleChoiceSelect = async (choice: { id: number; text: string }) => {
     // Add the selected choice as a user message
@@ -90,26 +84,39 @@ export const useChatbot = (
   const sendBotMessage = async (
     text: string,
     options: {
-      choices?: Array<{ id: number; text: string }>
-      variants?: Array<{ id: number; description: string; html: string }>
+      choices?: Array<{ id: number; text: string }>;
+      variants?: Array<{ id: number; description: string; html: string }>;
     } = {}
   ) => {
-    setIsTyping(true)
-    // await new Promise(resolve => setTimeout(resolve, 1500))
-    // Save bot message to DB
-    if (!flowHandler && initialData.pageDetails?.landingPageId) {
-      await savePageMessage(
-        initialData.pageDetails.landingPageId,
-        'bot',
-        text,
-        initialData.isEditModeEnabled,
-        options?.choices,
-        options?.variants
-      )
+    setIsTyping(true);
+    
+    try {
+      // Save bot message to thread
+      if (!flowHandler && initialData.pageDetails?.landingPageId) {
+        const result = await savePageMessageToThread(
+          initialData.pageDetails.landingPageId,
+          activeThreadId,
+          'bot',
+          text,
+          initialData.isEditModeEnabled,
+          options?.choices,
+          options?.variants
+        );
+        
+        // If no active thread ID exists yet, set it from the result
+        if (result.success && !activeThreadId && result.threadId) {
+          setActiveThreadId(result.threadId);
+        }
+      }
+      
+      // Add message to UI
+      setMessages(prev => [...prev, { text, sender: 'bot', ...options }]);
+    } catch (error) {
+      console.error('Error sending bot message:', error);
+    } finally {
+      setIsTyping(false);
     }
-    setIsTyping(false)
-    setMessages(prev => [...prev, { text, sender: 'bot', ...options }])
-  }
+  };
 
   const handleVariantSelect = async (variant: {
     id: number
@@ -128,7 +135,7 @@ export const useChatbot = (
       setIsGeneratingSectionPrompts(true)
       setIsGeneratingSectionPromptsExternal?.(true)
 
-      if (chatFlow.handleVariantSelection) {
+     if(chatFlow.handleVariantSelection){
         result = await chatFlow.handleVariantSelection(
           variant,
           currentState,
@@ -158,10 +165,6 @@ export const useChatbot = (
       // Update available pages based on the API response
       if (result?.newState?.availablePages) {
         setAvailablePages(result.newState.availablePages)
-      }
-
-      if (result.newState) {
-        setCurrentState(result.newState)
       }
 
       if (result?.content && onComplete) {
@@ -201,12 +204,12 @@ export const useChatbot = (
     try {
       setIsTyping(true)
       if (!flowHandler && initialData.pageDetails?.landingPageId) {
-        await savePageMessage(
-          initialData.pageDetails.landingPageId,
-          'user',
-          input,
-          initialData.isEditModeEnabled
-        )
+        // await savePageMessage(
+        //   initialData.pageDetails.landingPageId,
+        //   'user',
+        //   input,
+        //   initialData.isEditModeEnabled
+        // )
       }
 
       // Check if this is a request to generate an additional page
@@ -263,73 +266,14 @@ export const useChatbot = (
         }
       }
 
-      // New flow: If there's no userPrompt, treat this as the first user input and kick off analyzeQuestions
-      // if (!currentState.userPrompt) {
-      //   initialized.current = true
-      //   const newState = { ...currentState, userPrompt: input }
-
-      //   if (chatFlow.analyzePrompt) {
-      //     // Analyze with the new user prompt
-      //     const analyzedData = await chatFlow.analyzePrompt(
-      //       newState,
-      //       sendBotMessage
-      //     )
-      //     // Update the current state with the analysis result
-      //     newState.analyzedData = analyzedData
-      //     newState.currentQuestion = analyzedData.question || null
-      //     newState.currentChoices = analyzedData.choices || null
-
-      //     // Show appreciation message
-      //     if (analyzedData.appreciation) {
-      //       await sendBotMessage(analyzedData.appreciation)
-      //     }
-
-      //     // Ask the first question if any
-      //     if (analyzedData.question) {
-      //       await sendBotMessage(analyzedData.question)
-      //     } else {
-      //       // If no questions, move to generate variants
-      //       newState.conversationComplete = true
-
-      //       await sendBotMessage(
-      //         'Generating Some Variants about your provided information...'
-      //       )
-      //       if (chatFlow.generateVariants) {
-      //         const result = await chatFlow.generateVariants(
-      //           newState,
-      //           sendBotMessage
-      //         )
-
-      //         // Check if result is not null and has variants
-      //         if (result && result.variants) {
-      //           const { variants } = result // Now you can safely destructure variants
-      //           await sendBotMessage(
-      //             "I've generated 4 variants. Please select the one you prefer:",
-      //             { showVariants: true }
-      //           )
-      //           setHeroVariants(variants) // Assuming you want to set the variants here
-      //         } else {
-      //           await sendBotMessage('No variants were generated.')
-      //         }
-      //       } else {
-      //         console.error('generateVariants is not defined')
-      //       }
-      //     }
-
-      //     setCurrentState(newState)
-      //     setIsTyping(false)
-      //     return
-      //   } else {
-      //     console.error('analyzePrompt is not defined')
-      //     // Handle the case where analyzePrompt is not available
-      //   }
-      // }
       // Regular flow (after initial prompt is set)
       const result = await chatFlow.handleUserInput(
         input,
         currentState,
-        sendBotMessage
+        sendBotMessage,
+        initialData,
       )
+      
       setCurrentState(result.newState)
 
       if (result.variants) {
@@ -338,7 +282,7 @@ export const useChatbot = (
 
       if (result.navigateTo) {
         router.push(result.navigateTo)
-      }
+      } 
 
       // Check for available pages in the response
       if (result.newState?.availablePages) {
@@ -393,7 +337,327 @@ export const useChatbot = (
         handleUserInput(initialData.promptFromUrl)
       }, 500)
     }
-  }, [])
+  }, []); 
+
+  const createNewThread = async () => {
+    if (!initialData.pageDetails?.landingPageId) return;
+    
+    setIsLoadingMessages(true);
+    
+    try {
+      const result = await createNewChatThread(
+        initialData.pageDetails.landingPageId,
+        initialData.isEditModeEnabled
+      );
+      
+      if (result.success && result.threadId) {
+        setActiveThreadId(result.threadId);
+        
+        // Fetch all threads to update the list
+        const threadResult = await getChatThreads(
+          initialData.pageDetails.landingPageId,
+          initialData.isEditModeEnabled
+        );
+        
+        if (threadResult.success) {
+          setChatThreads(threadResult.data);
+          
+          // Find the newly created thread
+          const newThread = threadResult.data.find(
+            (thread: any) => thread.threadId === result.threadId
+          );
+          
+          if (newThread) {
+            // Set the messages from the new thread
+            const formattedMessages = newThread.messages.map((msg: any) => ({
+              text: msg.message,
+              sender: msg.sender,
+              timestamp: msg.timestamp,
+              choices: msg.choices,
+              variants: msg.variants,
+              showVariants: !!msg.variants
+            }));
+            
+            setMessages(formattedMessages);
+            
+            // Reset state for new thread
+            setCurrentState(chatFlow.getInitialState(initialData));
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error creating new thread:', error);
+    } finally {
+      setIsLoadingMessages(false);
+    }
+  };
+
+  const loadChatThread = async (threadId: string) => {
+    if (!initialData.pageDetails?.landingPageId) return;
+    
+    setIsLoadingMessages(true);
+    setShowThreadHistory(false);
+    
+    try {
+      const result = await getChatThreads(
+        initialData.pageDetails.landingPageId,
+        initialData.isEditModeEnabled
+      );
+      
+      if (result.success) {
+        const thread = result.data.find((t: any) => t.threadId === threadId);
+        
+        if (thread) {
+          setActiveThreadId(threadId);
+          
+          // Format messages for the selected thread
+          const formattedMessages = thread.messages.map((msg: any) => ({
+            text: msg.message,
+            sender: msg.sender,
+            timestamp: msg.timestamp,
+            choices: msg.choices,
+            variants: msg.variants,
+            showVariants: !!msg.variants
+          }));
+          
+          setMessages(formattedMessages);
+          
+          // Reconstruct state from thread messages
+          const newState = reconstructStateFromMessages(thread.messages, initialData);
+          setCurrentState(newState);
+          
+          // Set hero variants if present in thread
+          const variantMessage = thread.messages.find((msg: any) => msg.variants);
+          if (variantMessage) {
+            setHeroVariants(variantMessage.variants);
+            
+            // Check if a variant was selected
+            const variantSelectionMessage = thread.messages.find((msg: any) =>
+              msg.message.includes("You've selected variant")
+            );
+            
+            if (variantSelectionMessage) {
+              const variantIdMatch = variantSelectionMessage.message.match(/variant (\d+)/);
+              if (variantIdMatch && variantIdMatch[1]) {
+                const variantId = parseInt(variantIdMatch[1]);
+                setSelectedVariantId(variantId);
+              }
+            }
+          }
+          
+          // Check for and set available pages
+          const availablePagesMessage = thread.messages.find((msg: any) =>
+            msg.message.includes("I can also create these additional pages")
+          );
+          
+          if (availablePagesMessage) {
+            const pagesMatch = availablePagesMessage.message.match(/additional pages for your website: ([^.]+)/);
+            if (pagesMatch && pagesMatch[1]) {
+              const pages = pagesMatch[1].split(', ').map((page: string) => page.trim().toLowerCase());
+              setAvailablePages(pages);
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error loading thread:', error);
+    } finally {
+      setIsLoadingMessages(false);
+    }
+  };
+
+  const reconstructStateFromMessages = (messages: any[], initialData: any) => {
+    // Start with initial state from the chat flow
+    const newState = chatFlow.getInitialState(initialData);
+    
+    // Immediately set pageDetails from initialData
+    newState.pageDetails = {
+      ...newState.pageDetails,
+      ...initialData.pageDetails,
+      pageContext: initialData.pageDetails?.pageContext || {}
+    };
+    
+    // 1. Determine website type from messages
+    const websiteTypeMessage = messages.find((msg: any) =>
+      msg.message.toLowerCase().includes('landing page') ||
+      msg.message.toLowerCase().includes('single page') ||
+      msg.message.toLowerCase().includes('multi page')
+    );
+    
+    if (websiteTypeMessage) {
+      if (websiteTypeMessage.message.toLowerCase().includes('landing page')) {
+        newState.websiteType = 'landing';
+      } else if (websiteTypeMessage.message.toLowerCase().includes('single page')) {
+        newState.websiteType = 'single';
+      } else if (websiteTypeMessage.message.toLowerCase().includes('multi page')) {
+        newState.websiteType = 'multi';
+      }
+    }
+    
+    // 2. For multi-page websites, handle generated and available pages
+    if (newState.websiteType === 'multi') {
+      // Initialize tracking of generated pages
+      newState.generatedPages = {};
+      
+      // Check for home page generation
+      const homePageMessage = messages.find((msg: any) =>
+        msg.message.includes("I've generated the home page")
+      );
+      if (homePageMessage) {
+        // Mark home as generated
+        newState.generatedPages['home'] = true;
+        newState.conversationComplete = true;
+        newState.currentPage = 'home';
+        newState.isEditMode = true;
+        newState.currentEditRequest = null
+        
+        // Look for available pages message
+        const availablePagesMessage = messages.find((msg: any) =>
+          msg.message.includes('I can also create these additional pages')
+        );
+        
+        if (availablePagesMessage) {
+          const pagesMatch = availablePagesMessage.message.match(
+            /additional pages for your website: ([^.]+)/
+          );
+          if (pagesMatch && pagesMatch[1]) {
+            // Get all possible pages
+            const allPages = pagesMatch[1]
+              .split(', ')
+              .map((page: string) => page.trim().toLowerCase());
+            
+            // Check which pages have been generated
+            allPages.forEach((page: string) => {
+              const pageGenerated = messages.some((msg: any) =>
+                msg.message.toLowerCase().includes(`generated the ${page} page`)
+              );
+              
+              if (pageGenerated) {
+                newState.generatedPages[page] = true;
+              }
+            });
+            
+            // Set available pages (not yet generated)
+            const availablePages = allPages.filter(
+              (page: string) => !newState.generatedPages[page]
+            );
+            
+            newState.availablePages = availablePages;
+            setAvailablePages(newState.availablePages)
+          }
+        }
+      }
+    } else {
+      // For landing or single page websites
+      const generatedPageMessage = messages.find((msg: any) =>
+        msg.message.includes("I've generated the landing page") || 
+        msg.message.includes("I've generated the page")
+      );
+      
+      if (generatedPageMessage) {
+        newState.conversationComplete = true;
+        newState.currentPage = 'home';
+      }
+    }
+    
+    // 3. Find user prompt from messages
+    const userMessages = messages.filter((msg: any) => msg.sender === 'user');
+    
+    if (initialData.pageDetails?.pageContext?.originalPrompt) {
+      // Prefer page context if available
+      newState.userPrompt = initialData.pageDetails.pageContext.originalPrompt;
+      newState.originalPrompt = initialData.pageDetails.pageContext.originalPrompt;
+    } else if (userMessages.length >= 2) {
+      // Second user message is typically the business description
+      newState.userPrompt = userMessages[1].message;
+      newState.originalPrompt = userMessages[1].message;
+    } else if (userMessages.length === 1) {
+      // Fall back to first message if only one exists
+      newState.userPrompt = userMessages[0].message;
+      newState.originalPrompt = userMessages[0].message;
+    }
+    
+    // 4. Handle hero variants
+    const variantMessage = messages.find((msg: any) => msg.variants);
+    
+    if (variantMessage && variantMessage.variants) {
+      // Find if a variant was selected
+      const variantSelectionMessage = messages.find((msg: any) =>
+        msg.message.includes("You've selected variant")
+      );
+      
+      if (variantSelectionMessage) {
+        const variantIdMatch = variantSelectionMessage.message.match(/variant (\d+)/);
+        
+        if (variantIdMatch && variantIdMatch[1]) {
+          const variantId = parseInt(variantIdMatch[1]);
+          
+          // Find the selected variant
+          const selectedVariant = variantMessage.variants.find(
+            (v: any) => v.id === variantId
+          );
+          
+          if (selectedVariant && selectedVariant.html) {
+            newState.selectedHero = selectedVariant.html;
+          }
+        }
+      }
+    }
+    
+    // 5. Set page context (sections, content) if available
+    if (initialData.pageDetails?.pageContext) {
+      newState.previousSections = initialData.pageDetails.pageContext.sectionPrompts || [];
+      newState.currentContent = initialData.pageDetails.pageContext.pageContent || '';
+    }
+    
+    // 6. Set current page from initialData if available
+    if (initialData.pageDetails?.pageName) {
+      newState.currentPage = initialData.pageDetails.pageName.toLowerCase();
+    }
+    
+    // 7. Set edit mode state
+    if (initialData.isEditModeEnabled) {
+      newState.isEditMode = true;
+      newState.isEditModeEnabled = true;
+      
+      // Reset edit request to ensure edit UI is shown properly
+      newState.currentEditRequest = null;
+    }
+    
+    return newState;
+  };
+
+  const toggleThreadHistory = async () => {
+    if (!initialData.pageDetails?.landingPageId) return;
+    
+    if (!showThreadHistory) {
+      try {
+        // Always reload threads when opening the history panel
+        const result = await getChatThreads(
+          initialData.pageDetails.landingPageId,
+          initialData.isEditModeEnabled
+        );
+        
+        if (result.success) {
+          // Check if we have data
+          if (result.data && result.data.length > 0) {
+            setChatThreads(result.data);
+          } else {
+            setChatThreads([]);
+          }
+        } else {
+          console.error("Failed to load chat threads");
+          setChatThreads([]);
+        }
+      } catch (error) {
+        console.error('Error fetching thread history:', error);
+        setChatThreads([]);
+      }
+    }
+    
+    setShowThreadHistory(!showThreadHistory);
+  };
+
 
   useEffect(() => {
     const initializeChat = async () => {
@@ -403,16 +667,15 @@ export const useChatbot = (
       initialized.current = true
       // Check if the flowHandler is imageGenerationChatFlow
       const isImageGeneration = flowHandler === imageGenerationChatFlow
-      const updatedState = { ...currentState, agencyUserId }
       if (isImageGeneration) {
         setIsTyping(true)
-        await chatFlow.initialize(updatedState, sendBotMessage)
+        await chatFlow.initialize(currentState, sendBotMessage)
         setIsTyping(false)
       } else {
         // For other flows, wait for user prompt
         if (!currentState.userPrompt) return
         setIsTyping(true)
-        await chatFlow.initialize(updatedState, sendBotMessage)
+        await chatFlow.initialize(currentState, sendBotMessage)
         setIsTyping(false)
       }
     }
@@ -429,8 +692,7 @@ export const useChatbot = (
     }
   }, [initialData.selectedFolderName])
 
-  // In useChatbox.tsx
-  // In useChatbox.tsx
+  
   useEffect(() => {
     const updatePageData = async () => {
       // Only proceed if we have page details and are in a multi-page website context
@@ -458,43 +720,49 @@ export const useChatbot = (
 
           // Only update if we have all necessary data
           if (prompt && sections && content) {
-            // Update the page context for the new page
-            await updatePageContext(
-              initialData.pageDetails.pageId,
-              prompt,
-              sections,
-              content
-            )
+            try {
+              // Update the page context for the new page
+              const updateContext = await updatePageContext(
+                initialData.pageDetails.pageId,
+                prompt,
+                sections,
+                content
+              );
             const pageContextResult = await initialData.pageDetails.pageId
 
-            if (pageContextResult.success && pageContextResult.data) {
-              // Update the current state with fresh data
-              setCurrentState((prev: any) => ({
-                ...prev,
-                pageDetails: {
-                  ...prev.pageDetails,
-                  ...initialData.pageDetails,
-                  pageContext: pageContextResult.data.pageContext || {}
-                },
-                // Preserve other important state properties
-                websiteType: prev.websiteType,
-                conversationComplete: prev.conversationComplete,
-                generatedPages: prev.generatedPages,
-                availablePages: prev.availablePages,
-                currentPage: currentPageName,
-                // Update content-related properties with fresh data
-                userPrompt: prompt,
-                previousSections: sections,
-                currentContent: content,
-                originalPrompt: prompt
-              }))
-            } else {
-              console.error(
-                'Failed to fetch updated page context:',
-                pageContextResult.error
-              )
+          
+              if (updateContext.success && pageContextResult.data) {
+                // Update the current state with fresh data
+                setCurrentState((prev: any) => ({
+                  ...prev,
+                  pageDetails: {
+                    ...prev.pageDetails,
+                    ...initialData.pageDetails,
+                    pageContext: pageContextResult.data.pageContext || {}
+                  },
+                  // Preserve other important state properties
+                  websiteType: prev.websiteType,
+                  conversationComplete: prev.conversationComplete,
+                  generatedPages: prev.generatedPages,
+                  availablePages: prev.availablePages,
+                  currentPage: currentPageName,
+                  // Update content-related properties with fresh data
+                  userPrompt: prompt,
+                  previousSections: sections,
+                  currentContent: content,
+                  originalPrompt: prompt
+                }));
+              } else {
+                console.error(
+                  'Failed to fetch updated page context:',
+                  pageContextResult.error
+                );
+              }
+            } catch (error: any) {
+              console.error('Error during page context update:', error.message || error);
             }
           }
+          
         }
       }
     }
@@ -510,201 +778,71 @@ export const useChatbot = (
     }
   }, [initialData.pageDetails])
 
+  
   useEffect(() => {
     const loadMessages = async () => {
-      setIsLoadingMessages(true)
+      if (!initialData.pageDetails?.landingPageId) return;
+      
+      setIsLoadingMessages(true);
+      
       try {
-        const result = await getPageMessages(
-          initialData.pageDetails.landingPageId
-        )
-
+        // Fetch chat threads
+        const result = await getChatThreads(
+          initialData.pageDetails.landingPageId,
+          initialData.isEditModeEnabled
+        );
+        
         if (result.success) {
-          const filteredMessages = Array.isArray(result.data)
-            ? result.data.filter(
-                (msg: any) => msg.editMode === initialData.isEditModeEnabled
-              )
-            : []
-
-          if (filteredMessages.length > 0) {
-            const formattedMessages = filteredMessages.map((msg: any) => ({
+          
+          setChatThreads(result.data);
+          
+          // If we have threads, load the most recent one
+          if (result.data && result.data.length > 0) {
+            const latestThread = result.data[0]; // Assuming threads are sorted by creation date
+            setActiveThreadId(latestThread.threadId);
+            
+            // Format messages for the latest thread
+            const formattedMessages = latestThread.messages.map((msg: any) => ({
               text: msg.message,
               sender: msg.sender,
               timestamp: msg.timestamp,
               choices: msg.choices,
               variants: msg.variants,
-              showVariants: !!msg.variants
-            }))
-
-            // Start with current state and immediately set pageDetails
-            const newState = {
-              ...currentState,
-              pageDetails: {
-                ...currentState.pageDetails,
-                ...initialData.pageDetails,
-                pageContext: initialData.pageDetails?.pageContext || {}
-              }
+              showVariants: msg.variants.length > 0
+            }));
+            
+            setMessages(formattedMessages);
+            
+            // Set hero variants if present in thread
+            const variantMessage = latestThread.messages.find((msg: any) => msg.variants.length !== 0);
+            if (variantMessage) {
+              setHeroVariants(variantMessage.variants);
             }
-
-            // Determine website type and conversation state
-            const websiteTypeMessage = filteredMessages.find(
-              (msg: any) =>
-                msg.message?.toLowerCase().includes('multi page') ||
-                msg.message?.toLowerCase().includes('landing page') ||
-                msg.message?.toLowerCase().includes('single page')
-            ) as ChatMessage | undefined
-
-            if (websiteTypeMessage) {
-              // Set correct website type based on message
-              if (
-                websiteTypeMessage?.message.toLowerCase().includes('multi page')
-              ) {
-                newState.websiteType = 'multi'
-              } else if (
-                websiteTypeMessage?.message
-                  .toLowerCase()
-                  .includes('landing page')
-              ) {
-                newState.websiteType = 'landing'
-              } else if (
-                websiteTypeMessage?.message
-                  .toLowerCase()
-                  .includes('single page')
-              ) {
-                newState.websiteType = 'single'
-              }
-
-              // Initialize tracking of generated pages
-              newState.generatedPages = {}
-
-              // Find user's initial prompt
-              const userMessages = filteredMessages.filter(
-                (msg: any) => msg && msg.sender === 'user'
-              )
-              const userPromptMessage = userMessages[1] // Get second user message
-
-              if (userPromptMessage) {
-                newState.userPrompt = (userPromptMessage as any).message
-                newState.originalPrompt = (userPromptMessage as any).message
-              }
-
-              // Check for home page generation
-              const homePageMessage = filteredMessages.find(
-                (msg: any) =>
-                  msg.message.includes("I've generated the home page") ||
-                  msg.message.includes("I've generated the landing page")
-              )
-
-              if (homePageMessage) {
-                // Mark home as generated and conversation as complete
-                newState.generatedPages['home'] = true
-                newState.conversationComplete = true
-
-                // Get available pages list for multi-page sites
-                if (newState.websiteType === 'multi') {
-                  const availablePagesMessage = filteredMessages.find(
-                    (msg: any) =>
-                      msg.message.includes(
-                        'I can also create these additional pages'
-                      )
-                  )
-
-                  if (availablePagesMessage) {
-                    const pagesMatch = (
-                      availablePagesMessage as any
-                    ).message.match(
-                      /additional pages for your website: ([^.]+)/
-                    )
-
-                    if (pagesMatch && pagesMatch[1]) {
-                      const allPages = pagesMatch[1]
-                        .split(', ')
-                        .map((page: any) => page.trim().toLowerCase())
-
-                      // Check which pages have been generated
-                      allPages.forEach((page: any) => {
-                        const pageGenerated = filteredMessages.some(
-                          (msg: any) =>
-                            msg.message
-                              .toLowerCase()
-                              .includes(`generated the ${page} page`)
-                        )
-                        if (pageGenerated) {
-                          newState.generatedPages[page] = true
-                        }
-                      })
-
-                      // Set available pages (not yet generated)
-                      const availablePages = allPages.filter(
-                        (page: any) => !newState.generatedPages[page]
-                      )
-                      newState.availablePages = availablePages
-                      setAvailablePages(availablePages)
-                    }
-                  }
-                }
-
-                // Restore variant selection state
-                const variantMessage = filteredMessages.find(
-                  (msg: any) => msg?.variants
-                ) as ChatMessage | undefined
-                if (variantMessage?.variants) {
-                  setHeroVariants(variantMessage.variants)
-
-                  const variantSelectionMessage = filteredMessages.find(
-                    (msg: any) =>
-                      msg.message.includes("You've selected variant")
-                  ) as ChatMessage | undefined
-
-                  if (variantSelectionMessage) {
-                    const variantId = parseInt(
-                      variantSelectionMessage.message.match(
-                        /variant (\d+)/
-                      )?.[1] || '0'
-                    )
-                    setSelectedVariantId(variantId)
-
-                    const selectedVariant = variantMessage.variants.find(
-                      (v: any) => v.id === variantId
-                    )
-                    if (selectedVariant?.html) {
-                      newState.selectedHero = selectedVariant.html
-                    }
-                  }
-                }
-
-                // Restore page context and content
-                if (initialData.pageDetails?.pageContext) {
-                  newState.previousSections =
-                    initialData.pageDetails.pageContext.sectionPrompts || []
-                  newState.currentContent =
-                    initialData.pageDetails.pageContext.pageContent
-                  newState.currentPage =
-                    initialData.pageDetails.pageName?.toLowerCase() || 'home'
-                }
-
-                // Check if we're in edit mode
-                const editModeMessage = filteredMessages.find((msg: any) =>
-                  msg.message.includes("what changes you'd like to make")
-                )
-                newState.isEditMode = !!editModeMessage
-                newState.currentEditRequest = null
-              }
-            }
-
-            setCurrentState(newState)
-            setMessages(formattedMessages)
+            
+            // Reconstruct state from thread messages
+            const newState = reconstructStateFromMessages(latestThread.messages, initialData);
+            setCurrentState(newState);
+          } else {
+            // If no threads exist, create a new one
+            await createNewThread();
           }
+        } else {
+          // If there was an error or no threads, create a new thread
+          console.error("Failed to load threads, creating a new one");
+          await createNewThread();
         }
       } catch (error) {
-        console.error('Error loading messages:', error)
+        console.error('Error loading messages:', error);
+        await createNewThread();
+      } finally {
+        setIsLoadingMessages(false);
       }
-      setIsLoadingMessages(false)
-    }
-
+    };
+    
     if (!flowHandler && initialData.pageDetails?.pageId) {
-      loadMessages()
+      loadMessages();
     }
-  }, [initialData.pageDetails?.pageId, initialData.isEditModeEnabled])
+  }, [initialData.pageDetails?.landingPageId, initialData.isEditModeEnabled]);
 
   useEffect(() => {
     // If using a custom flow handler (not the default flow), don't show loading state
@@ -728,6 +866,14 @@ export const useChatbot = (
     availablePages,
     currentState,
     resetChat,
-    isLoadingMessages
+    isLoadingMessages,
+    // New thread-related items
+    createNewThread,
+    loadChatThread,
+    toggleThreadHistory,
+    chatThreads,
+    activeThreadId,
+    showThreadHistory,
+    setShowThreadHistory
   }
 }

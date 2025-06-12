@@ -12,7 +12,8 @@ const EXCLUDED_STATIC_PATHS = [
   '/register',
   '/',
   '/forgot-password',
-  '/crm/builder'
+  '/crm/builder',
+  '/builder'
 ]
 
 // Path patterns to exclude (for dynamic routes)

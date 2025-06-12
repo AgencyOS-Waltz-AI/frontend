@@ -8,7 +8,7 @@ interface TriggerGroupProps {
     id: string
     label: string
     type: 'triggerNode' | 'ruleNode' | 'actionNode' | 'exitNode'
-    icon: JSX.Element
+    icon: string
   }>
   initialExpanded?: boolean
 }
@@ -26,7 +26,7 @@ export const TriggerGroup = ({
         className='mb-2 flex cursor-pointer items-center justify-between font-medium text-gray-700'
         onClick={() => setExpanded(!expanded)}
       >
-        <span>{title}</span>
+        <span className='text-[12px] font-medium text-[#646363]'>{title}</span>
         {expanded ? (
           <ChevronUp className='h-5 w-5' />
         ) : (

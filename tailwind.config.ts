@@ -182,7 +182,7 @@ const config: Config = {
           plainGrey: '#888888',
           marine: '#3762D0',
           plainBlue: '#2E6CFF',
-          cinnabar: '#EA4335',
+          cinnabar: '#EB0004',
           solitude: '#EAF0FF',
           // orange:'#FE6434'
           orange:'#FF6600'
@@ -258,12 +258,12 @@ const config: Config = {
         // sm: 'calc(var(--radius) - 4px)' // Commented to use custom 2px
       },
       boxShadow: {
-        // Project shadow system
-        's100': '0px 1px 1px 0px rgba(61, 14, 0, 0.20), 0px 0px 1px 0px rgba(61, 14, 0, 0.13)',
-        's200': '0px 3px 5px 0px rgba(61, 14, 0, 0.17), 0px 0px 1px 0px rgba(61, 14, 0, 0.13)',
-        's300': '0px 8px 12px 0px rgba(61, 14, 0, 0.15), 0px 0px 1px 0px rgba(61, 14, 0, 0.13)',
-        's400': '0px 10px 18px 0px rgba(61, 14, 0, 0.15), 0px 0px 1px 0px rgba(61, 14, 0, 0.13)',
-        's500': '0px 18px 28px 0px rgba(61, 14, 0, 0.15), 0px 0px 1px 0px rgba(61, 14, 0, 0.13)',
+        // Project shadow system - using CSS variables
+        's100': '0px 1px 1px 0px var(--shadow-s100), 0px 0px 1px 0px var(--shadow-default)',
+        's200': '0px 3px 5px 0px var(--shadow-s200), 0px 0px 1px 0px var(--shadow-default)',
+        's300': '0px 8px 12px 0px var(--shadow-s300), 0px 0px 1px 0px var(--shadow-default)',
+        's400': '0px 10px 18px 0px var(--shadow-s400), 0px 0px 1px 0px var(--shadow-default)',
+        's500': '0px 18px 28px 0px var(--shadow-s500), 0px 0px 1px 0px var(--shadow-default)',
         'text-error': '0px 4px 4px rgba(0, 0, 0, 0.25)'
       },
       fontSize: {
@@ -279,6 +279,7 @@ const config: Config = {
         'h5': ['24px', { lineHeight: '32px', fontWeight: '700' }],
         'h6': ['18px', { lineHeight: '28px', fontWeight: '700' }],
         'title': ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-text': ['20px', { lineHeight: '24px', fontWeight: '600' }],
         'offer': ['14px', { lineHeight: '16px', fontWeight: '400' }],
         'regular': ['16px', { lineHeight: '24px', fontWeight: '400' }],
         'regular-bolder': ['16px', { lineHeight: '24px', fontWeight: '600' }],

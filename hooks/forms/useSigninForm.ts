@@ -1,11 +1,13 @@
+'use client'
 // useSigninForm.ts
-import { emailLogin } from '@/app/(main)/agency/(auth)/actions'
 import { convertToFormData } from '@/utils/formDataConverter'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { FieldValues, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useState } from 'react'
 import { useOTPForm } from './useOTPForm'
+import { signInWithEmail } from '@/lib/auth-service'
+import { DEFAULT_LANDING_ID, DEFAULT_SUBACCOUNT_ID } from '@/utils/constants'
 import { useRouter } from 'next/navigation'
 import { useSearchParams } from 'next/navigation'
 
@@ -39,22 +41,48 @@ export const useSigninForm = () => {
   const onSubmit = async (inputData: FieldValues, goToOtp: () => void) => {
     setIsLoading(true)
 
-    const formData = convertToFormData(inputData)
-    const response = await emailLogin(formData)
+    try {
+      const response = await signInWithEmail({
+        email: inputData.email,
+        password: inputData.password
+      })
+      if (response) {
+        localStorage.setItem('user', JSON.stringify(response))
 
-    const plansParam = searchParams.get('plans')
+        const plansParam = searchParams.get('plans')
         if (plansParam === 'purchase') {
           // Redirect to settings with active-plans=true
           router.push('/settings?tab=upgrade_plan')
           return
         }
 
-    if (response?.error) {
-      if (response.error.toLowerCase().includes('not confirmed')) {
-        goToOtp()
-        resendSignupOTP(inputData.email)
+        let subaccountId = DEFAULT_SUBACCOUNT_ID
+        let landingId = DEFAULT_LANDING_ID
+        if (response.agencyUser.Permissions.length > 0 && response.landingId) {
+          subaccountId = response.agencyUser.Permissions[0].subAccountId
+          landingId = response.landingId
+        }
+        const redirectUrl = `/subaccount/${subaccountId}/landings/${landingId}/landings`
+        router.push(redirectUrl)
       }
-      setError('password', { type: 'custom', message: response.error })
+    } catch (error: any) {
+      console.error('Error during login:', error.message)
+      if (
+        error.message
+          .toLowerCase()
+          .includes('invalid login credentials'.toLowerCase())
+      ) {
+        setError('password', { type: 'custom', message: error.message })
+      } else if (
+        error.message.toLowerCase().includes('user not found'.toLowerCase())
+      ) {
+        setError('password', { type: 'custom', message: error.message })
+      } else {
+        setError('password', {
+          type: 'custom',
+          message: 'Something went wrong.'
+        })
+      }
     }
 
     setIsLoading(false)

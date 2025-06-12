@@ -7,8 +7,8 @@ import {
   sectionPrompts,
   editSection
 } from './api'
-import { getAllPagesByLandingId } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
-import { updatePageContext, getPageContext } from '@/lib/queries'
+import { savePageMessage, updatePageContext } from '@/lib/message-service'
+import { callWalterAPI } from './api'
 
 interface UIBuilderState {
   userPrompt: string
@@ -154,19 +154,22 @@ export const defaultChatFlow: ChatFlowHandler = {
             id: 1,
             text: 'Landing Page',
             description:
-              'A landing page focused on converting visitors. Great for marketing campaigns or product launches.'
+              'A landing page focused on converting visitors. Great for marketing campaigns or product launches.',
+            tooltip: 'Cost: 80 credits'
           },
           {
             id: 2,
             text: 'Single Page',
             description:
-              'Everything on one scrollable page without navigation. Perfect for portfolios, simple business sites.'
+              'Everything on one scrollable page without navigation. Perfect for portfolios, simple business sites.',
+            tooltip: 'Cost: 50 credits'
           },
           {
             id: 3,
             text: 'Multi Page',
             description:
-              'A complete website with multiple pages. Ideal for comprehensive business sites with distinct sections.'
+              'A complete website with multiple pages. Ideal for comprehensive business sites with distinct sections.',
+            tooltip: 'Cost: 30 credits'
           }
         ]
       }
@@ -244,7 +247,7 @@ export const defaultChatFlow: ChatFlowHandler = {
     return analyzedData
   },
 
-  handleUserInput: async (input, state: UIBuilderState, sendMessage) => {
+  handleUserInput: async (input, state: UIBuilderState, sendMessage, initialData) => {
     const newState = { ...state }
     if (
       !newState.websiteType &&
@@ -256,39 +259,112 @@ export const defaultChatFlow: ChatFlowHandler = {
         newState.websiteType = 'landing'
         newState.availablePages = [] // Ensure no additional pages are available
         // Send hardcoded appreciation and question
+
+        await savePageMessage(
+          initialData.pageDetails.landingPageId,
+          'user',
+          input,
+          initialData.isEditModeEnabled
+        )
+        
         await sendMessage(
           'Perfect choice! A landing page is great for making a strong first impression. Now, tell me about your business or project - what would you like to create? Feel free to share your vision and goals.'
         )
       } else if (lowerInput.includes('single') || lowerInput === '2') {
         newState.websiteType = 'single'
         newState.availablePages = []
+        await savePageMessage(
+          initialData.pageDetails.landingPageId,
+          'user',
+          input,
+          initialData.isEditModeEnabled
+        )
         // Send hardcoded appreciation and question
         await sendMessage(
           'Great choice! A single-page website is perfect for creating an immersive, flowing experience. Tell me about your business or project - what would you like to showcase? Include details about your services and unique value proposition.'
         )
-      } else if (lowerInput.includes('multi') || lowerInput === '2') {
+      } else if (lowerInput.includes('multi') || lowerInput === '3') {
         newState.websiteType = 'multi'
+        await savePageMessage(
+          initialData.pageDetails.landingPageId,
+          'user',
+          input,
+          initialData.isEditModeEnabled
+        )
         await sendMessage(
           'Perfect choice! A multi-page website will help organize your content effectively. Tell me about your business or project - what kind of content will you need to present? Include details about your main services or products.'
         )
       } else {
-        await sendMessage(
-          'Please select either "Landing Page" or "Website" to continue.'
-        )
+        const validWebsiteTypes = ['landing', 'single', 'multi']
+        const validWebsiteNumbers = ['1', '2', '3']
+        if (
+          !validWebsiteTypes.some(type => lowerInput.includes(type)) &&
+          !validWebsiteNumbers.includes(lowerInput)
+        ) {
+          try {
+            const response = await callWalterAPI({ query: input })
+
+            if (response?.type === 'navigation' && response?.status === 200) {
+              // await sendMessage(
+              //   response.message || 'Navigating to the requested page...'
+              // )
+              return { newState, navigateTo: response.result }
+            } else if (
+              response?.type === 'navigation' &&
+              response?.status === 404
+            ) {
+              // await sendMessage(
+              //   response.result || 'Sorry, the requested page was not found.'
+              // )
+            } else {
+              await sendMessage(
+                response?.message ||
+                  'I didn’t understand your request. Please select "Landing Page" or "Website" to continue, or clarify your intent.'
+              )
+            }
+          } catch (error) {
+            console.error('Error processing request:', error)
+            await sendMessage(
+              'An error occurred while processing your request. Please select "Landing Page" or "Website" to continue.'
+            )
+          }
+        } else {
+          await sendMessage(
+            'Please select either "Landing Page" or "Website" to continue.'
+          )
+        }
       }
       return { newState }
     } else if (state.isEditModeEnabled && !state.isEditMode) {
       // Handle edit mode choices
       const lowerInput = input.toLowerCase().trim()
       if (lowerInput.includes('content') || lowerInput === '1') {
+        await savePageMessage(
+          initialData.pageDetails.landingPageId,
+          'user',
+          input,
+          initialData.isEditModeEnabled
+        )
         await sendMessage(
           "I'll help you edit the content. Please tell me which section you'd like to modify and what changes you'd like to make."
         )
       } else if (lowerInput.includes('layout') || lowerInput === '2') {
+        await savePageMessage(
+          initialData.pageDetails.landingPageId,
+          'user',
+          input,
+          initialData.isEditModeEnabled
+        )
         await sendMessage(
           "I'll help you with the layout changes. Please tell me which section you'd like to modify and what changes you'd like to make."
         )
       } else if (lowerInput.includes('styling') || lowerInput === '3') {
+        await savePageMessage(
+          initialData.pageDetails.landingPageId,
+          'user',
+          input,
+          initialData.isEditModeEnabled
+        )
         await sendMessage(
           "I'll help you update the styling. Please tell me which section you'd like to modify and what changes you'd like to make."
         )
@@ -335,18 +411,30 @@ export const defaultChatFlow: ChatFlowHandler = {
       })
 
       if (response.type === 'navigation' && response.status === 200) {
-        await sendMessage(response.message)
+        // await sendMessage(response.message)
         return { newState, navigateTo: response.result }
       } else if (response.type === 'navigation' && response.status === 404) {
-        await sendMessage(response.result)
+        // await sendMessage(response.result)
         return { newState }
       }
 
       if (response.appreciation) {
+        await savePageMessage(
+          initialData.pageDetails.landingPageId,
+          'user',
+          input,
+          initialData.isEditModeEnabled
+        )
         await sendMessage(response.appreciation)
       }
 
       if (response.complete && response.section_identified) {
+        // await savePageMessage(
+        //   initialData.pageDetails.landingPageId,
+        //   'user',
+        //   input,
+        //   initialData.isEditModeEnabled
+        // )
         await sendMessage('Processing your edit request...')
 
         // Update the section prompt in our stored prompts
@@ -397,7 +485,6 @@ export const defaultChatFlow: ChatFlowHandler = {
         newState.generatedPages[newState.currentPage] = updatedContent
 
         if (newState.pageDetails?.pageId) {
-          console.log(newState.pageDetails, 'pageDetails')
           const pageUpdate = await updatePageContext(
             newState.pageDetails.pageId,
             newState.analyzedData.user_prompt,
@@ -405,6 +492,7 @@ export const defaultChatFlow: ChatFlowHandler = {
             newState.currentContent
           )
         }
+        
         await sendMessage(
           "I've updated the content based on your edit request. You can now view the revised website!"
         )
@@ -479,9 +567,9 @@ export const defaultChatFlow: ChatFlowHandler = {
     }
 
     if (newState.navFlag) {
-      console.log(newState.userPrompt, 'USERRRRRRR')
       newState.questionsHistory = []
       newState.userPrompt = input
+      // newState.navFlag = false
     }
 
     const analyzedData = await analyzeQuestions({
@@ -491,19 +579,25 @@ export const defaultChatFlow: ChatFlowHandler = {
     })
 
     if (analyzedData.type === 'navigation' && analyzedData.status === 200) {
-      await sendMessage(analyzedData.message)
+      // await sendMessage(analyzedData.message)
       return { newState, navigateTo: analyzedData.result }
     } else if (
       analyzedData.type === 'navigation' &&
       analyzedData.status === 404
     ) {
-      await sendMessage(analyzedData.result)
+      // await sendMessage(analyzedData.result)
       return { newState }
     }
 
     newState.analyzedData = analyzedData
 
     if (analyzedData.appreciation) {
+      await savePageMessage(
+        initialData.pageDetails.landingPageId,
+        'user',
+        input,
+        initialData.isEditModeEnabled
+      )
       await sendMessage(analyzedData.appreciation)
       // await sendMessage(analyzedData.appreciation)
     }
@@ -512,10 +606,25 @@ export const defaultChatFlow: ChatFlowHandler = {
     newState.currentChoices = analyzedData.choices || null
 
     if (analyzedData.question) {
+      // await savePageMessage(
+      //   initialData.pageDetails.landingPageId,
+      //   'user',
+      //   input,
+      //   initialData.isEditModeEnabled
+      // )
       await sendMessage(analyzedData.question, {
         choices: analyzedData.choices // Pass the choices to the message
       })
     } else {
+      if (newState.pageDetails?.pageId) {
+        console.log(newState.pageDetails, 'pageDetails')
+        await updatePageContext(
+          newState.pageDetails.pageId,
+          newState.analyzedData.user_prompt,
+          newState.previousSections,
+          newState.currentContent || ''
+        )
+      }
       newState.conversationComplete = true
       // newState.questionsHistory = []
       newState.navFlag = true
@@ -533,13 +642,13 @@ export const defaultChatFlow: ChatFlowHandler = {
       )
 
       if (analyzedData.type === 'navigation' && analyzedData.status == 200) {
-        await sendMessage(analyzedData.message)
+        // await sendMessage(analyzedData.message)
         return { newState, variants, navigateTo: analyzedData.result }
       } else if (
         analyzedData.type === 'navigation' &&
         analyzedData.status == 404
       ) {
-        await sendMessage(analyzedData.result)
+        // await sendMessage(analyzedData.result)
         return { newState, variants }
       }
 
@@ -602,7 +711,7 @@ export const defaultChatFlow: ChatFlowHandler = {
       console.log(newState.pageDetails, 'pageDetails')
       await updatePageContext(
         newState.pageDetails.pageId,
-        newState.analyzedData.user_prompt,
+        newState.analyzedData.user_prompt || newState.pageDetails.pageContext.originalPrompt,
         newState.previousSections,
         newState.currentContent || ''
       )
@@ -638,10 +747,9 @@ export const defaultChatFlow: ChatFlowHandler = {
     newState.currentPage = 'home'
     newState.isEditMode = true // Enable edit mode after generating home page
     if (newState.pageDetails?.pageId) {
-      console.log(newState.pageDetails, 'pageDetails')
       await updatePageContext(
         newState.pageDetails.pageId,
-        newState.analyzedData.user_prompt,
+        newState.analyzedData.user_prompt || newState.pageDetails.pageContext.originalPrompt,
         newState.previousSections,
         newState.currentContent
       )

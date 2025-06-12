@@ -1,4 +1,5 @@
-import { updateEmail } from '@/lib/queries'
+// import { updateEmail } from '@/lib/queries'
+import { updateEmail } from '@/lib/auth-service'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { FieldValues, useForm } from 'react-hook-form'
@@ -33,7 +34,7 @@ export const useChangeEmailForm = (
       if (response.success) {
         successCb()
       } else {
-        errorCb(response.error)
+        errorCb(response.error || "Error updating email")
       }
     } catch (error) {
       console.log(error)

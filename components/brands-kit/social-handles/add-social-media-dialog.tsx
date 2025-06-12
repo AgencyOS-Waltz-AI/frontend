@@ -97,7 +97,7 @@ export function AddSocialMediaDialog({
         onOpenChange(newOpen)
       }}
     >
-      <DialogContent className='w-[560px] sm:max-w-md'>
+      <DialogContent className="w-[calc(100%-2rem)] max-w-[560px] sm:w-full sm:mx-0 sm:p-6 p-4 max-h-[90vh] overflow-y-auto rounded-2xl">
         <DialogHeader>
           <DialogTitle>Add Social Media</DialogTitle>
         </DialogHeader>
@@ -127,7 +127,6 @@ export function AddSocialMediaDialog({
               text='Enter your Account URL'
               className='text-sm font-semibold text-[#1D2126]'
             />
-
             <input
               placeholder='Put your Link here'
               className={cn(

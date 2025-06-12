@@ -7,6 +7,8 @@ import {
 } from '@/context/analytics-context/types'
 import {
   AllFilesResponse,
+  Cities,
+  Countries,
   CountryRegionalMapData,
   ImpactOnUserEngagementResponse,
   PageImpactOnUserEngagementPayload,
@@ -23,29 +25,46 @@ import {
   ResponseUserBehaviourHeatmap,
   ResponseUserBehaviourHoverEngagement,
   ResponseUserBehaviourScrollDepth,
-  ResponseUserBehaviourTimeOnPage
+  ResponseUserBehaviourTimeOnPage,
+  States
 } from './services'
 import axios from 'axios'
-import { createClient } from '@/utils/supabase/client'
+import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
   headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,
   timeout: 60000
 })
 
 api.interceptors.request.use(async config => {
   try {
-    const supabase = createClient()
-    const {
-      data: { session }
-    } = await supabase.auth.getSession()
+    // Check analytics consent for client services
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        const consent = window.localStorage.getItem('waltz-cookie-consent')
+        if (consent) {
+          const consentData = JSON.parse(consent)
+          if (!consentData.analytics) {
+            console.log(
+              '🚫 Client services API call blocked - no analytics consent'
+            )
+            return Promise.reject(
+              new Error('Analytics consent required for client services')
+            )
+          }
+        }
+      } catch (error) {
+        console.warn('Failed to check consent for client services:', error)
+      }
+    }
 
-    if (session?.access_token) {
-      config.headers.Authorization = `Bearer ${session.access_token}`
+    if (getUserAccessToken()) {
+      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
     }
   } catch (error) {
-    console.error('Error setting Matomo API token:', error)
+    console.error('Error setting client services API token:', error)
   }
 
   return config
@@ -54,11 +73,16 @@ api.interceptors.request.use(async config => {
 const makeApiRequest = async (
   endpoint: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  payload: any,
-  signal?: AbortSignal
+  payload: any = {},
+  signal?: AbortSignal,
+  method: 'GET' | 'POST' = 'POST'
 ) => {
   try {
-    const response = await api.post(endpoint, payload, { signal })
+    const response =
+      method === 'GET'
+        ? await api.get(endpoint, { params: payload, signal })
+        : await api.post(endpoint, payload, { signal })
+
     return response.data
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
@@ -168,13 +192,27 @@ export const getRegionalMapData = async (
       site_id: payload.site_id || -1,
       period: payload.period || 'last month',
       device_type: payload.device_type || 'desktop',
-      ...(payload.location_type && { location_type: payload.location_type}),
+      ...(payload.location_type && { location_type: payload.location_type }),
       ...(payload.location && { location: payload.location }),
       ...(payload.user_segment && { user_segment: payload.user_segment }),
-      ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
+      ...(payload.traffic_source && { traffic_source: payload.traffic_source })
     },
     signal
   )
+export const getHeatMap = async (
+  siteId: number,
+  siteHsrId: number,
+  signal?: AbortSignal
+): Promise<ResponseGetHeatMap | null> => {
+  return makeApiRequest(
+    '/heatmap/get-heatmap',
+    {
+      site_id: siteId,
+      id_site_hsr: siteHsrId
+    },
+    signal
+  )
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getPredictiveModeling = async (
@@ -183,6 +221,7 @@ export const getPredictiveModeling = async (
   signal?: AbortSignal
 ): Promise<PredictiveModelingResponse | null> => {
   const { site_id = -1, ...filters } = payload
+
   return makeApiRequest(
     `/matomo/dropoff-ai/predict/nb_visits/${site_id}`,
     filters,
@@ -215,31 +254,36 @@ export const getDropOffOverTime = async (
   payload: any,
   signal?: AbortSignal
 ): Promise<DropOffAnalysisResponse | null> =>
-  makeApiRequest('/drop-off-analysis/drop-off-over-time', {
-    site_id: payload.site_id || -1,
-    period: payload.period || 'last 7 days',
-    ...(payload.user_segment && { user_segment: payload.user_segment }),
-    ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
-    ...(payload.kpi && { kpi: payload.kpi })
-  },
-  signal
-)
+  makeApiRequest(
+    '/drop-off-analysis/drop-off-over-time',
+    {
+      site_id: payload.site_id || -1,
+      period: payload.period || 'last 7 days',
+      ...(payload.user_segment && { user_segment: payload.user_segment }),
+      ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
+      ...(payload.kpi && { kpi: payload.kpi })
+    },
+    signal
+  )
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getDropOffAnalysisByTrafficType = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   payload: any,
   signal?: AbortSignal
-
 ): Promise<ResponseDropOffByTrafficType | null> =>
-  makeApiRequest('/drop-off-analysis/drop-off-by-traffic-type', {
-    site_id: payload.site_id || -1,
-    period: payload.period || 'last month',
-    device_type: payload.device_type || 'desktop',
-    ...(payload.user_segment && { user_segment: payload.user_segment }),
-    ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
-    ...(payload.kpi && { kpi: payload.kpi })
-  }, signal)
+  makeApiRequest(
+    '/drop-off-analysis/drop-off-by-traffic-type',
+    {
+      site_id: payload.site_id || -1,
+      period: payload.period || 'last month',
+      device_type: payload.device_type || 'desktop',
+      ...(payload.user_segment && { user_segment: payload.user_segment }),
+      ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
+      ...(payload.kpi && { kpi: payload.kpi })
+    },
+    signal
+  )
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getDropOffAnalysisByVisitorType = async (
@@ -247,14 +291,59 @@ export const getDropOffAnalysisByVisitorType = async (
   payload: any,
   signal?: AbortSignal
 ): Promise<ResponseDropOffByVisitorType | null> =>
-  makeApiRequest('/drop-off-analysis/drop-off-by-visitor-type', {
-    site_id: payload.site_id || -1,
-    period: payload.period || 'last 7 days',
-    device_type: payload.device_type || 'desktop',
-    ...(payload.user_segment && { user_segment: payload.user_segment }),
-    ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
-    ...(payload.kpi && { kpi: payload.kpi })
-  }, signal)
+  makeApiRequest(
+    '/drop-off-analysis/drop-off-by-visitor-type',
+    {
+      site_id: payload.site_id || -1,
+      period: payload.period || 'last 7 days',
+      device_type: payload.device_type || 'desktop',
+      ...(payload.user_segment && { user_segment: payload.user_segment }),
+      ...(payload.traffic_source && { traffic_source: payload.traffic_source }),
+      ...(payload.kpi && { kpi: payload.kpi })
+    },
+    signal
+  )
+
+export const getRegionalMapCountriesIframe = async (
+  siteId: number,
+  period: string,
+  signal?: AbortSignal
+): Promise<ResponseGetCountriesIframe | null> => {
+  return makeApiRequest(
+    '/regional-map/countries-iframe',
+    {
+      site_id: siteId,
+      period,
+      date: 'today'
+    },
+    signal
+  )
+}
+export const fetchAnalytics = async (
+  siteId: number,
+  siteHsrId: number,
+  period: string = 'last month'
+): Promise<ResponseGetCountriesIframe & ResponseGetHeatMap> => {
+  const [heatmapResult, regionalmapsResult] = await Promise.allSettled([
+    getHeatMap(siteId, siteHsrId),
+    getRegionalMapCountriesIframe(siteId, period)
+  ])
+
+  const heatmap =
+    heatmapResult.status === 'fulfilled'
+      ? heatmapResult.value
+      : { heatmapViewUrl: '' }
+
+  const regionalmaps =
+    regionalmapsResult.status === 'fulfilled'
+      ? regionalmapsResult.value
+      : { iframe_url: '' }
+
+  return {
+    heatmapViewUrl: heatmap?.heatmapViewUrl || '',
+    iframe_url: regionalmaps?.iframe_url || ''
+  }
+}
 
 export const getUserBehaviourScrollDepth = async ({
   site_id = -1,
@@ -279,16 +368,19 @@ export const getUserBehaviourScrollDepth = async ({
   return makeApiRequest('/user-behaviours-analysis/scroll-depth', payload)
 }
 
-export const getUserBehaviourHoverEngagement = async ({
-  site_id = -1,
-  period = 'last month',
-  device_type = 'desktop',
-  location_type = '',
-  locations = [],
-  user_segment = 'new',
-  traffic_source = ''
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-}: any, signal?: AbortSignal): Promise<ResponseUserBehaviourHoverEngagement | null> => {
+export const getUserBehaviourHoverEngagement = async (
+  {
+    site_id = -1,
+    period = 'last month',
+    device_type = 'desktop',
+    location_type = '',
+    locations = [],
+    user_segment = 'new',
+    traffic_source = ''
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  }: any,
+  signal?: AbortSignal
+): Promise<ResponseUserBehaviourHoverEngagement | null> => {
   const payload = {
     site_id,
     period,
@@ -356,91 +448,81 @@ export const listAllAgencyFiles = async (
   agency_id: string,
   page_size: number,
   next_continuation_token: string | null
-): Promise<AllFilesResponse | null> => 
-  makeApiRequest('/image-generation/list-all-files', { agency_id, page_size,next_continuation_token })
+): Promise<AllFilesResponse | null> =>
+  makeApiRequest('/image-generation/list-all-files', {
+    agency_id,
+    page_size,
+    next_continuation_token
+  })
 
-  export const getRegionalMapTopFiveCountries = async ({
-    site_id = -1,
-    period = 'last 7 days',
-    device_type = '',
-    traffic_source = '',
-    user_segment = ''
-  }: RegionalMapTop5CountriesPayload): Promise<CountryRegionalMapData[]> => {
-    try {
-      const payload = {
-        site_id,
-        period,
-        device_type,
-        ...(traffic_source && { traffic_source }),
-        ...(user_segment && { user_segment })
-      }
-      return makeApiRequest('/regional-map/top-five-countries', payload)
-
-    } catch (error) {
-      console.log(error)
-      return []
+export const getRegionalMapTopFiveCountries = async ({
+  site_id = -1,
+  period = 'last 7 days',
+  device_type = '',
+  traffic_source = '',
+  user_segment = ''
+}: RegionalMapTop5CountriesPayload): Promise<CountryRegionalMapData[]> => {
+  try {
+    const payload = {
+      site_id,
+      period,
+      device_type,
+      ...(traffic_source && { traffic_source }),
+      ...(user_segment && { user_segment })
     }
+    return makeApiRequest('/regional-map/top-five-countries', payload)
+  } catch (error) {
+    console.log(error)
+    return []
   }
+}
 
-  export const getHeatMap = async (
-    idSite: string | number,
-    idSiteHsr: string | number
-  ): Promise<ResponseGetHeatMap | null> => {
-    try {
-      return makeApiRequest('/heatmap/get-heatmap', {
-        site_id: idSite,
-        id_site_hsr: idSiteHsr
-      })
-
-    } catch (error) {
-      console.log(error)
-      return null
-    }
+export const getPageImpactOnUserEngagement = async ({
+  site_id = -1,
+  period = 'last month',
+  device_type = 'desktop',
+  traffic_source = '',
+  location_type = '',
+  locations = [],
+  user_segment = ''
+}: PageImpactOnUserEngagementPayload): Promise<ImpactOnUserEngagementResponse | null> => {
+  try {
+    return makeApiRequest('/speed-performance/user-engagement-impact', {
+      site_id,
+      period,
+      device_type,
+      traffic_source,
+      location_type,
+      locations,
+      user_segment
+    })
+  } catch (error) {
+    console.log(error)
+    // return null
+    throw error
   }
+}
 
-  export const getRegionalMapCountriesIframe = async (
-    site_id: string | number,
-    period: string,
-    date: string = 'today'
-  ): Promise<ResponseGetCountriesIframe | null> => {
-    try {
+// Assuming no payload is required, but keeping signal for consistency
+export const getAllCountries = async (
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  _payload?: any,
+  signal?: AbortSignal
+): Promise<Countries[] | null> =>
+  makeApiRequest('/filter/countries', {}, signal, 'GET')
 
-      return makeApiRequest('/regional-map/countries-iframe',  {
-        site_id,
-        period,
-        date
-      })
+// getAllStates
+export const getAllStates = async (
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  _payload?: any,
+  signal?: AbortSignal
+): Promise<States[] | null> =>
+  makeApiRequest('/filter/states', {}, signal, 'GET')
 
-    } catch (error) {
-      console.log(error)
-      return null
-    }
-  }
-
-
-  export const getPageImpactOnUserEngagement = async ({
-    site_id = -1,
-    period = 'last month',
-    device_type = 'desktop',
-    traffic_source = '',
-    location_type = '',
-    locations = [],
-    user_segment = ''
-  }: PageImpactOnUserEngagementPayload): Promise<ImpactOnUserEngagementResponse | null> => {
-    try {
-      return makeApiRequest('/speed-performance/user-engagement-impact', {
-        site_id,
-        period,
-        device_type,
-        traffic_source,
-        location_type,
-        locations,
-        user_segment
-      })
-
-    } catch (error) {
-      console.log(error)
-      // return null
-      throw error
-    }
-  }
+// getAllCities
+export const getAllCities = async (
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  _payload?: any,
+  signal?: AbortSignal
+): Promise<Cities[] | null> =>
+  makeApiRequest('/filter/cities', {}, signal, 'GET')

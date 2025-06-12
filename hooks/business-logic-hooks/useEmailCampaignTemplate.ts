@@ -1,4 +1,4 @@
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import {
   deleteTemplate,
   getEmailCampaignTemplates,
@@ -32,7 +32,7 @@ export const useEmailCampaignTemplates = () => {
   const fetchEmailCampaignTemplates = useCallback(async (page?: number) => {
     setIsTemplatesLoaded(true)
 
-    const currentUser = await getAgencyUser()
+    const currentUser = getAgencyUser()
     try {
       const payload = {
         agency_user_id:

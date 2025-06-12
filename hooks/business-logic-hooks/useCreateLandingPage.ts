@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import useFetchUser from '@/hooks/useFetchUser'
-import { createlandingPage } from '@/lib/queries'
+import { createlandingPage } from '@/lib/landing-service'
 
 export const useCreateLandingPage = () => {
   const params = useParams()
@@ -18,9 +18,7 @@ export const useCreateLandingPage = () => {
       if (user !== null) {
         const newLanding = await createlandingPage(
           name,
-          landingId as string,
-          subaccountId as string,
-          user.email as string
+          landingId as string
         )
 
         if (newLanding) {

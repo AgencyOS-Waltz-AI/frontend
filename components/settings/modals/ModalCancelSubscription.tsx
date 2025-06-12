@@ -5,7 +5,7 @@ import Title from '@/components/ui/Title'
 import { useSettingsActions } from '@/context/settings-context/actions'
 import { useCancelSubscriptionSuccessForm } from '@/hooks/forms/useCancelSubscriptionSuccessForm'
 import { useToast } from '@/hooks/use-toast'
-import { cancelSubscription } from '@/lib/services'
+import { cancelSubscription } from '@/lib/strip-service'
 import { useRef, useState, useEffect } from 'react'
 import {
   Popover,

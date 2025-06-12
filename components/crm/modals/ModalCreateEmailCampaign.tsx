@@ -19,7 +19,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
 
   const handleNavigate = () => {
     onClose()
-    localStorage.setItem('templateContent', '')
+    localStorage.setItem('templateContent','')
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: false })
     crmDispatch({
       type: 'SET_CAMPAIGN_TEMPLATE_TYPE',
@@ -44,7 +44,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
           className='w-[200px] cursor-pointer rounded-2xl'
           onClick={() => {
             onClose()
-            localStorage.setItem('templateContent', '')
+            localStorage.setItem("templateContent", '');
             crmDispatch({
               type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
               payload: false
@@ -91,7 +91,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
           className='w-[200px] cursor-pointer rounded-2xl'
           onClick={() => {
             onClose()
-            localStorage.setItem('templateContent', '')
+            localStorage.setItem("templateContent", '');
             crmDispatch({
               type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
               payload: false

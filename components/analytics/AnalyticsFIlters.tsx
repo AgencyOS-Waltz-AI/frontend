@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState, useCallback } from 'react'
 import {
   Select,
@@ -9,12 +10,11 @@ import {
 import { analyticsPeriodFilterStates } from '@/utils/constants'
 import { analyticsType} from '@/context/analytics-context/types'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { createClient } from '@/utils/supabase/client'
 import { Loader } from 'lucide-react'
-import { getAllLandings } from '@/lib/queries';
 import debounce from 'lodash/debounce'
+import { getAgencyUserData, getUserData } from '@/app/(main)/agency/(auth)/helper'
+import { getAllLandingPages } from '@/lib/landing-service'
 
-const supabase = createClient()
 
 const AnalyticsFilters = ({
   analyticsType,
@@ -35,16 +35,17 @@ const AnalyticsFilters = ({
   const observerTarget = useRef<HTMLDivElement>(null)
   const selectContentRef = useRef<HTMLDivElement>(null)
   const [isInitialMount, setIsInitialMount] = useState(true)
-  
   const SubPages = selectedLandingPageId ?
     landingPages.pages.find(lp => lp.landingPageId === selectedLandingPageId)?.Page || [] : []
+
+  console.log("Landing pages1223",landingPages)
 
 
   const fetchLandings = useCallback(async () => {
     if(!landingPages?.pages?.length){
-       const { data: user } = await supabase.auth.getUser()
-    const { landings, totalCount } = await getAllLandings(
-      user.user?.email || '',
+
+      const userData = getUserData();
+      const { landings, totalCount } = await getAllLandingPages(
       true,
       1,
       5
@@ -52,6 +53,8 @@ const AnalyticsFilters = ({
 
 
     if (landings.length > 0) {
+      console.log("kANDINGS ARE AS",landingPages)
+
       analyticsDispatch({
         type: 'SELECT_LANDING_PAGE',
         payload: {
@@ -67,7 +70,8 @@ const AnalyticsFilters = ({
       analyticsDispatch({
         type: 'SAVE_LANDINGS',
         payload: {
-          pages: landings.map(p => ({ ...p, subAccountId: p.subAccountId || '' })),
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          pages: landings.map((p:any) => ({ ...p, subAccountId: p.subAccountId || '' })),
           pageNumber: 2,
           totalLandings: totalCount
         }
@@ -79,15 +83,14 @@ const AnalyticsFilters = ({
       })
     }
     } 
-  }, [supabase.auth])
+  }, [])
 
   const fetchMoreLandings = useCallback(async () => {
     if (!hasMore || isloadMore) return
     try {
       setIsloadMore(true)
-      const { data: user } = await supabase.auth.getUser()
-      const { landings, totalCount } = await getAllLandings(
-        user.user?.email || '',
+      const userData = getUserData();
+      const { landings, totalCount } = await getAllLandingPages(
         true,
         landingPages.pageNumber,
         5
@@ -151,6 +154,7 @@ const AnalyticsFilters = ({
   }
 
   const handlePeriodChange = (value: string) => {
+    console.log("handlePeriodChange value==>", value)
     if (!analyticsType) return
       analyticsDispatch({
       type: 'SELECT_LANDING_PAGE',
@@ -196,10 +200,10 @@ useEffect(() => {
         onOpenChange={setIsOpen}
       >
         <SelectTrigger className='w-[240px]'>
-          <SelectValue placeholder='Select Landing Page' />
+          <SelectValue placeholder='Select Landing Page ' />
         </SelectTrigger>
         <SelectContent className='w-[240px]' ref={selectContentRef}>
-          {landingPages?.pages.map(page => (
+          {landingPages.pages.map(page => (
             <SelectItem key={page.landingPageId} value={page.landingPageId}>
               {page?.name}
                 </SelectItem>

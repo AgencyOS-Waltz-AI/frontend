@@ -19,7 +19,60 @@ import {
   addEdge
 } from 'reactflow'
 import { FlowState, FlowActions } from '@/hooks/journey/useFlowState'
-import { NodeSettings } from '@/types/nodeSettings'
+import { NodeSettings } from '@/types/journeyNodeConfigs'
+
+interface JourneyData {
+  id: string
+  name: string
+  status: string
+  startedAt: string | null
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  steps: any | null
+  initialTriggers: string[]
+  createdAt: string
+  updatedAt: string
+}
+
+interface JourneyNode {
+  id: string
+  type: string
+  label: string
+  nodeType?: string
+  position: {
+    x: number
+    y: number
+  }
+  settings: NodeSettings
+  next: {
+    [key: string]: string
+  }
+}
+
+interface JourneyEdge {
+  id: string
+  source: string
+  target: string
+  type: string
+}
+
+interface JourneyPayload {
+  id: string
+  name: string
+  description: string
+  status: string
+  steps: {
+    nodes: JourneyNode[]
+    edges: JourneyEdge[]
+  }
+  initialTriggers: string[]
+}
+
+type PrepareJourneyPayload = (
+  nodes: Node[],
+  edges: Edge[],
+  journeyId: string,
+  journeyName: string
+) => JourneyPayload
 
 type JourneyContextType = FlowState &
   FlowActions & {
@@ -32,6 +85,13 @@ type JourneyContextType = FlowState &
     setSelectedItem: (
       item: { id: string; type: string; label: string } | null
     ) => void
+    journeyData: JourneyData | null
+    setJourneyData: (data: JourneyData | null) => void
+    prepareJourneyPayload: PrepareJourneyPayload
+    undo: () => void
+    redo: () => void
+    canUndo: boolean
+    canRedo: boolean
   }
 const JourneyContext = createContext<JourneyContextType | null>(null)
 
@@ -51,25 +111,145 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     type: string
     label: string
   } | null>(null)
+  const [journeyName, setJourneyName] = useState<string>('')
+  const [journeyData, setJourneyData] = useState<JourneyData | null>(null)
 
-  console.log('Context selectedNode: ', selectedNode)
+  const [history, setHistory] = useState<{ nodes: Node[]; edges: Edge[] }[]>([])
+  const [historyIndex, setHistoryIndex] = useState(-1)
+  const [debounceTimer, setDebounceTimer] = useState<NodeJS.Timeout | null>(null)
+  const [isPerformingUndoRedo, setIsPerformingUndoRedo] = useState(false);
+
+
+  const saveToHistory = useCallback(
+    (newNodes: Node[], newEdges: Edge[]) => {
+      if (isPerformingUndoRedo) {
+        setIsPerformingUndoRedo(false) // Reset after undo/redo
+        return;
+      }
+  
+      if (
+        newNodes.length === 0 &&
+        newEdges.length === 0 &&
+        history.length > 0 &&
+        historyIndex === history.length - 1
+      ) {
+        return
+      }
+  
+      if (debounceTimer) {
+        clearTimeout(debounceTimer)
+      }
+  
+      const timer = setTimeout(() => {
+        const clonedNodes = JSON.parse(JSON.stringify(newNodes))
+        const clonedEdges = JSON.parse(JSON.stringify(newEdges))
+  
+        setHistory(prev => {
+          if (historyIndex < prev.length - 1) {
+            return [...prev.slice(0, historyIndex + 1), { nodes: clonedNodes, edges: clonedEdges }]
+          }
+          return [...prev, { nodes: clonedNodes, edges: clonedEdges }]
+        });
+        setHistoryIndex(prev => prev + 1)
+      }, 300);
+  
+      setDebounceTimer(timer)
+    },
+    [historyIndex, history, debounceTimer, isPerformingUndoRedo]
+  );
+
+  // Cleanup timer on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimer) {
+        clearTimeout(debounceTimer)
+      }
+    }
+  }, [debounceTimer])
+
+  useEffect(() => {
+    console.log('Histroy index is as', history)
+    console.log('History index is as', historyIndex)
+  }, [history, historyIndex])
+
+  // Function to get all edges associated with a node
+  const getAssociatedEdges = useCallback(
+    (nodeId: string, currentEdges: Edge[]) => {
+      return currentEdges.filter(
+        edge => edge.source === nodeId || edge.target === nodeId
+      )
+    },
+    []
+  )
+
+  const undo = useCallback(() => {
+    if (historyIndex > 0) {
+      setIsPerformingUndoRedo(true);
+      const prevState = history[historyIndex - 1]
+      setNodes(prevState.nodes)
+      setEdges(prevState.edges)
+      setHistoryIndex(prev => prev - 1)
+    }
+  }, [history, historyIndex])
+
+  const redo = useCallback(() => {
+    if (historyIndex < history.length - 1) {
+      setIsPerformingUndoRedo(true)
+      const nextState = history[historyIndex + 1]
+      setNodes(nextState.nodes)
+      setEdges(nextState.edges)
+      setHistoryIndex(prev => prev + 1)
+    }
+  }, [history, historyIndex])
+
+  const onNodesChange = useCallback(
+    (changes: NodeChange[]) => {
+      setNodes(nds => {
+        const newNodes = applyNodeChanges(changes, nds)
+        saveToHistory(newNodes, edges)
+        return newNodes
+      })
+    },
+    [edges, saveToHistory]
+  )
+
+  const onEdgesChange = useCallback(
+    (changes: EdgeChange[]) => {
+      setEdges(eds => {
+        const newEdges = applyEdgeChanges(changes, eds)
+        saveToHistory(nodes, newEdges)
+        return newEdges
+      })
+    },
+    [nodes, saveToHistory]
+  )
+
+  const onConnect = useCallback(
+    (params: Connection) => {
+      setEdges(eds => {
+        const newEdges = addEdge({ ...params, type: 'customEdge' }, eds)
+        saveToHistory(nodes, newEdges)
+        return newEdges
+      })
+    },
+    [nodes, saveToHistory]
+  )
 
   const handleSetSelectedNode = (node: Node | null) => {
-    console.log('Setting node: ', node)
     setSelectedNode(node)
   }
+//commenting it because we may need it in future so commenting this
+  // const onNodesChange = useCallback((changes: NodeChange[]) => {
+  //   setNodes(nds => applyNodeChanges(changes, nds))
+  // }, [])
 
-  const onNodesChange = useCallback((changes: NodeChange[]) => {
-    setNodes(nds => applyNodeChanges(changes, nds))
-  }, [])
+  // const onEdgesChange = useCallback((changes: EdgeChange[]) => {
+  //   setEdges(eds => applyEdgeChanges(changes, eds))
+  // }, [])
 
-  const onEdgesChange = useCallback((changes: EdgeChange[]) => {
-    setEdges(eds => applyEdgeChanges(changes, eds))
-  }, [])
-
-  const onConnect = useCallback((params: Connection) => {
-    setEdges(eds => addEdge({ ...params, type: 'customEdge' }, eds))
-  }, [])
+  // const onConnect = useCallback((params: Connection) => {
+  //   setEdges(eds => addEdge({ ...params, type: 'customEdge' }, eds))
+  // }, [])
 
   // Update edge midpoints when nodes or edges change
   const updateEdgeMidpoints = useCallback(() => {
@@ -121,6 +301,94 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     []
   )
 
+  const prepareJourneyPayload = (
+    nodes: Node[],
+    edges: Edge[],
+    journeyId: string,
+    journeyName: string
+  ): JourneyPayload => {
+    const formattedNodes = nodes.map(node => {
+      return {
+        id: node.id,
+        type: node.type || 'default',
+        label: node.data?.label || '',
+        nodeType: node.data?.nodeType || 'EXIT',
+        icon: node.data?.icon || "",
+        position: node.position,
+        settings: {
+          nodeId: node.id,
+          ...(node.data?.settings || {})
+        },
+        next: {}
+      }
+    }) as JourneyNode[]
+
+    // Build the "next" connections for each node
+    edges.forEach(edge => {
+      const sourceNode = formattedNodes.find(n => n.id === edge.source)
+      if (sourceNode) {
+        // For A/B Split nodes, use A/B keys
+        if (
+          sourceNode.label === 'A/B Split' ||
+          sourceNode.nodeType === 'AB_SPLIT' ||
+          (sourceNode.settings && sourceNode.settings.ruleType === 'ab_split')
+        ) {
+          const branchType = edge.data?.branchType
+          if (branchType === 'a' || branchType === 'b') {
+            const branchKey = branchType === 'a' ? 'A' : 'B'
+            sourceNode.next = {
+              ...sourceNode.next,
+              [branchKey]: edge.target
+            }
+          }
+          // For If/Else nodes, use Yes/No keys
+        } else if (
+          sourceNode.label === 'If/Else' ||
+          sourceNode.nodeType === 'IF/ELSE' ||
+          (sourceNode.settings && sourceNode.settings.ruleType === 'if_else')
+        ) {
+          const branchType = edge.data?.branchType
+          if (branchType === 'yes' || branchType === 'no') {
+            const branchKey = branchType === 'yes' ? 'Yes' : 'No'
+            sourceNode.next = {
+              ...sourceNode.next,
+              [branchKey]: edge.target
+            }
+          }
+        } else {
+          // Default for other nodes
+          sourceNode.next = {
+            ...sourceNode.next,
+            default: edge.target
+          }
+        }
+      }
+    })
+
+    // Get initial triggers
+    const initialTriggers = formattedNodes
+      .filter(node => node.type === 'triggerNode')
+      .map(node => node.nodeType)
+      .filter((trigger): trigger is string => !!trigger)
+
+    return {
+      id: journeyId,
+      name: journeyName,
+      description: 'Journey created in CRM Plus',
+      status: 'ACTIVE', // Set to ACTIVE when activating
+      steps: {
+        nodes: formattedNodes,
+        edges: edges.map(edge => ({
+          id: edge.id,
+          source: edge.source,
+          target: edge.target,
+          type: edge.type || 'default'
+        }))
+      },
+      initialTriggers
+    }
+  }
+
   const value = {
     nodes,
     edges,
@@ -143,7 +411,16 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     isDragging,
     setIsDragging,
     selectedItem,
-    setSelectedItem
+    setSelectedItem,
+    journeyName,
+    setJourneyName,
+    journeyData,
+    setJourneyData,
+    prepareJourneyPayload,
+    undo,
+    redo,
+    canUndo: historyIndex > 0,
+    canRedo: historyIndex < history.length - 1
   }
 
   return (

@@ -55,10 +55,12 @@ export const Pagination = ({
     setPaginationLoading?.(true)
     setVisibleCount?.(newPageSize)
     setIsSearchingInPopover?.(true)
+
     // Reset search state completely
     if (setSearchTerm) {
       setSearchTerm('') // Clear the search term
     }
+
     // Reset search results
     if (setSearchLeadsResult) {
       setSearchLeadsResult([])

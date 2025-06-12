@@ -1,4 +1,6 @@
-import { checkEmail, signup } from '@/app/(main)/agency/(auth)/actions'
+import { signUp, completeSignup } from '@/lib/auth-service'
+import { getUserByEmail } from '@/lib/user-service'
+import { updateUserInfo } from '@/lib/user-service'
 import { employeesOptions, industriesOptions } from '@/utils/constants'
 import { convertToFormData } from '@/utils/formDataConverter'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -30,11 +32,7 @@ export const signupFormSchemaFirstStep = z
   .object({
     email: z.string().email({ message: 'Enter a valid email' }),
     password: passwordSchema,
-    confirmPassword: z.string(),
-    agreeToTerms: z.boolean().refine(val => val === true, {
-      message:
-        'You must agree to the Waltz- AI Terms and conditions and Privacy Notice.'
-    })
+    confirmPassword: z.string()
   })
   .refine(data => data.password === data.confirmPassword, {
     message: "Passwords don't match",
@@ -100,7 +98,8 @@ export const useSignupFormFirstStep = () => {
     handleSubmit,
     setError,
     watch,
-    setValue
+    setValue,
+    clearErrors
   } = useForm({
     resolver: zodResolver(signupFormSchemaFirstStep)
   })
@@ -111,25 +110,53 @@ export const useSignupFormFirstStep = () => {
     })
   }
 
-  const checkEmailExistence = async (email: string) => {
+  const checkEmailExistence = async (
+    email: string
+  ): Promise<{ success: boolean } | undefined> => {
     setIsLoading(true)
 
-    const formData = convertToFormData({ email })
-
-    const response = await checkEmail(formData)
-
-    if (response?.error) {
-      setError('email', {
-        type: 'custom',
-        message: response.error
-      })
-
+    try {
+      const user = await getUserByEmail(email)
       setIsLoading(false)
-      return { success: false }
-    }
+      if (user.userId) {
+        setError('email', {
+          type: 'custom',
+          message: 'Email is already associated with an existing account'
+        })
+        return {
+          success: false
+        }
+      }
+    } catch (error: any) {
+      if (error?.message?.toLowerCase().includes('user not found')) {
+        setIsLoading(false)
+        return {
+          success: true
+        }
+      } else {
+        setError('email', {
+          type: 'custom',
+          message: error.message
+        })
+        return {
+          success: false
+        }
+      }
 
-    setIsLoading(false)
-    return { success: true }
+      // return { success: false }
+    }
+    // if (response?.error) {
+    //   setError('email', {
+    //     type: 'custom',
+    //     message: response.error
+    //   })
+
+    //   setIsLoading(false)
+    //   return { success: false }
+    // }
+
+    // setIsLoading(false)
+    // return { success: true }
   }
 
   return {
@@ -141,7 +168,8 @@ export const useSignupFormFirstStep = () => {
     watch,
     setError,
     handleSubmit,
-    setValue
+    setValue,
+    clearErrors
   }
 }
 
@@ -154,9 +182,17 @@ export const useSignupFormThirdStep = () => {
     handleSubmit,
     setError,
     control,
-    reset
+    reset,
+    watch
   } = useForm({
-    resolver: zodResolver(signupFormSchemaThirdStep)
+    resolver: zodResolver(signupFormSchemaThirdStep),
+    defaultValues: {
+      companyName: '',
+      industry: '',
+      employees: '',
+      aiUsageIntent: [],
+      businessRole: ''
+    }
   })
 
   const onSubmit = async (
@@ -165,29 +201,190 @@ export const useSignupFormThirdStep = () => {
   ) => {
     setIsLoading(true)
 
-    const combinedData = { ...firstStepData, ...inputData }
-    const formData = convertToFormData(combinedData)
+    try {
+      const signupStep = sessionStorage.getItem('signupStep')
+      const urlParams = new URLSearchParams(window.location.search)
+      const fromPricing = urlParams.get('from') === 'pricing'
+      const isUpdating = fromPricing
 
-    const response = await signup(formData)
+      if (isUpdating) {
+        const response = await updateUserInfo({
+          companyName: inputData.companyName,
+          industry: inputData.industry,
+          numOfEmployees: inputData.employees,
+          aiUsageIntent: inputData.aiUsageIntent,
+          businessRole: inputData.businessRole
+        })
 
-    if (response?.error) {
-      // setError('employees', { type: 'custom', message: response.error })
-      // Check if response.error is already a string, it will be used as is, if it'snot a string - convert it to a string representation
-      setError('employees', {
+        setIsLoading(false)
+
+        if (response?.success) {
+          const userData = localStorage.getItem('user')
+          if (userData) {
+            const user = JSON.parse(userData)
+            if (user.userInfo?.user) {
+              user.userInfo.user = {
+                ...user.userInfo.user,
+                companyName: inputData.companyName,
+                industry: inputData.industry,
+                numOfEmployees: inputData.employees,
+                aiUsageIntent: inputData.aiUsageIntent,
+                businessRole: inputData.businessRole
+              }
+              localStorage.setItem('user', JSON.stringify(user))
+            }
+          }
+          return response
+        } else {
+          setError('companyName', {
+            type: 'custom',
+            message: response?.error || 'Failed to update user information'
+          })
+          return response
+        }
+      } else {
+        const combinedData = {
+          ...firstStepData,
+          ...inputData,
+          firstName:
+            inputData.firstName || sessionStorage.getItem('firstName') || '',
+          lastName:
+            inputData.lastName || sessionStorage.getItem('lastName') || ''
+        }
+        const formData = convertToFormData(combinedData)
+        const response = await completeSignup(formData)
+        setIsLoading(false)
+        if (response?.success && response?.agencyId) {
+          try {
+            const userData = localStorage.getItem('user')
+            if (userData) {
+              const user = JSON.parse(userData)
+
+              if (response.user) {
+                user.userInfo.user = response.user
+                localStorage.setItem('user', JSON.stringify(user))
+              } else {
+                console.warn('No user object in response')
+              }
+            } else {
+              console.warn(
+                'No user data found in localStorage during signup completion'
+              )
+            }
+          } catch (error) {
+            console.error('Error updating localStorage:', error)
+          }
+
+          return response
+        } else if (response?.success && !response?.agencyId) {
+          console.warn('Signup successful but no agencyId in response')
+          const userData = localStorage.getItem('user')
+          let fallbackAgencyId = null
+
+          if (userData) {
+            try {
+              const user = JSON.parse(userData)
+              fallbackAgencyId =
+                user.agencyUser?.agencyId ||
+                user.userInfo?.user?.agencyId ||
+                user.agencyId
+            } catch (error) {
+              console.error('Error parsing user data from localStorage:', error)
+            }
+          }
+
+          return {
+            ...response,
+            agencyId: fallbackAgencyId
+          }
+        } else {
+          console.error('Signup failed:', response)
+          const userData = localStorage.getItem('user')
+          if (userData) {
+            try {
+              const user = JSON.parse(userData)
+              const existingAgencyId =
+                user.agencyUser?.agencyId ||
+                user.userInfo?.user?.agencyId ||
+                user.agencyId
+
+              if (existingAgencyId) {
+                return {
+                  success: true,
+                  agencyId: existingAgencyId,
+                  message: 'Signup completed successfully'
+                }
+              }
+            } catch (error) {
+              console.error('Error parsing user data from localStorage:', error)
+            }
+          }
+
+          return response || { success: false, error: 'Signup failed' }
+        }
+      }
+    } catch (error: any) {
+      setIsLoading(false)
+
+      console.error('Error in onSubmit:', error)
+      let errorMessage = 'Sign-up failed'
+
+      if (error instanceof Error) {
+        errorMessage = error.message
+      } else if (error?.response?.data?.detail) {
+        if (typeof error.response.data.detail === 'string') {
+          errorMessage = error.response.data.detail
+        } else if (Array.isArray(error.response.data.detail)) {
+          errorMessage = error.response.data.detail
+            .map((err: any) => err.msg || err.message)
+            .join(', ')
+        }
+      } else if (error?.message) {
+        errorMessage = error.message
+      }
+      const userData = localStorage.getItem('user')
+      if (userData) {
+        try {
+          const user = JSON.parse(userData)
+          const existingAgencyId =
+            user.agencyUser?.agencyId ||
+            user.userInfo?.user?.agencyId ||
+            user.agencyId
+
+          if (existingAgencyId) {
+            return {
+              success: true,
+              agencyId: existingAgencyId,
+              message: 'Signup completed successfully'
+            }
+          }
+        } catch (parseError) {
+          console.error(
+            'Error parsing user data from localStorage:',
+            parseError
+          )
+        }
+      }
+
+      setError('companyName', {
         type: 'custom',
-        message:
-          typeof response.error === 'string'
-            ? response.error
-            : JSON.stringify(response.error || {})
+        message: errorMessage
       })
-    }
 
-    setIsLoading(false)
-    return response
-    // return {success: true}
+      return { success: false, error: errorMessage }
+    }
   }
 
-  return { register, control, handleSubmit, onSubmit, isLoading, errors, reset }
+  return {
+    register,
+    control,
+    handleSubmit,
+    onSubmit,
+    isLoading,
+    errors,
+    reset,
+    watch
+  }
 }
 
 export const useSignupFormSecondStep = () => {
@@ -211,9 +408,6 @@ export const useSignupFormSecondStep = () => {
 
     const combinedData = { ...previousStepData, ...inputData }
     const formData = convertToFormData(combinedData)
-
-    // console.log('formdata', formData)
-
     setIsLoading(false)
     return { success: true }
   }

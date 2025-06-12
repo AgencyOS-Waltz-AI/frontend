@@ -27,14 +27,12 @@ export function InfiniteScrollList({
     if (!el) return
 
     function handle() {
-      //   console.log('scrollTop:', el?.scrollTop, 'scrollHeight:', el?.scrollHeight);
       if (
         hasMore &&
         !isInitialLoading &&
         el &&
         el.scrollTop + el.clientHeight >= el.scrollHeight - thresholdPx
       ) {
-        console.log('load more!');
         onLoadMore()
       }
     }

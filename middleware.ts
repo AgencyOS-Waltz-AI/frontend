@@ -1,6 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { updateSession } from '@/utils/supabase/middleware'
-
 // Define public routes (No authentication required)
 const publicRoutes: string[] = [
   '/agency/signin',
@@ -11,8 +9,10 @@ const publicRoutes: string[] = [
   '/health',
   '/builder',
   '/account-deleted',
-  '/marketing-page-v2',
-  '/marketing-page'
+  '/cookie-policy',
+  '/privacy-policy',
+  '/marketing-page',
+  '/marketing-page-v2'
 ]
 
 export async function middleware(request: NextRequest) {
@@ -30,20 +30,23 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next() // No auth check for public routes
   }
 
-  // Validate session using Supabase
-  const response = await updateSession(request)
-  
+  const accessToken = await request.cookies.get('sb-access-token')?.value
 
 
   // If authentication fails, redirect to sign-in
-  if (!response) {
+  if (!accessToken) {
     return NextResponse.redirect(new URL('/agency/signin', request.url))
   }
 
-  response.headers.set('Accept-Encoding', 'gzip, deflate, br')
-  response.headers.set('Transfer-Encoding', 'chunked')
+  NextResponse.next().headers.set('Accept-Encoding', 'gzip, deflate, br')
+  NextResponse.next().headers.set('Transfer-Encoding', 'chunked')
 
-  return response // Proceed with authenticated request
+  return NextResponse.next()
+
+  // response.headers.set('Accept-Encoding', 'gzip, deflate, br');
+  // response.headers.set('Transfer-Encoding', 'chunked');
+
+  // return response; // Proceed with authenticated request
 }
 
 //Ensure middleware applies correctly

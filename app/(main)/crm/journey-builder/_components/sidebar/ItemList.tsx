@@ -13,7 +13,7 @@ const ItemList = ({ activeTab }: ItemListProps) => {
   if (activeTab === 'Triggers') {
     return (
       <div className='flex flex-col p-4'>
-        <p className='mb-6 text-gray-700'>
+        <p className='mb-6 text-sm font-normal text-[#646363]'>
           Journey require a trigger to start. Choose a trigger below, and drag
           it to the canvas.
         </p>

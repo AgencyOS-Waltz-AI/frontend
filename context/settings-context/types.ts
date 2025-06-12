@@ -192,9 +192,17 @@ export interface UserInvoicesPagination {
   hasMore: boolean
 }
 
+interface UserData extends User {
+  Agency?: {
+    creditWallet?: {
+      monthlySpendCap?: number
+    }
+  } | null
+}
+
 export interface SettingsState {
   user: {
-    data: User
+    data: UserData
     isFetching: boolean
     error: string | null
     updateNames: {
@@ -295,6 +303,7 @@ export const initialSettingsState: SettingsState = {
   user: {
     data: {
       userId: '',
+      Agency: null,
       agreeToTerms: false,
       industry: '',
       numOfEmployees: '',

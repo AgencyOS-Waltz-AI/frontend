@@ -56,7 +56,7 @@ const FormRadioGroup: React.FC<IFormRadioGroupProps> = ({
                   className={cn(
                     'flex h-5 w-5 items-center justify-center rounded-md border border-gray-300',
                     field.value === option.value
-                      ? 'border-blue-500 bg-blue-500 text-white'
+                      ? 'border-orange-500 bg-orange-500 text-white'
                       : 'bg-white',
                     'hover:bg-gray-100'
                   )}

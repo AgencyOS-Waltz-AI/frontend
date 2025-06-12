@@ -12,6 +12,9 @@ import EmptyCanvas from './EmptyCanvas'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import { useEdgeInteractions } from '@/hooks/journey/useEdgeInterations'
 import { useDragAndDrop } from '@/hooks/journey/useDragAndDrop'
+import { useJourneyById } from '@/hooks/useJourneys'
+import { useParams } from 'next/navigation'
+import { formatNodes } from './helpers'
 
 const nodeTypes = {
   triggerNode: TriggerNode,
@@ -19,10 +22,6 @@ const nodeTypes = {
   actionNode: ActionNode,
   exitNode: ExitNode
 }
-
-// const edgeTypes = {
-//   customEdge: CustomEdge
-// }
 
 const customSpacing = {
   rankdir: 'TB',
@@ -36,8 +35,14 @@ const customSpacing = {
 }
 
 const FlowWorkspace = () => {
+  const params = useParams()
   const reactFlowWrapper = useRef<HTMLDivElement>(null)
   const { getLayoutedElements } = useAutoLayout(customSpacing)
+
+  const journeyId = params.journeyId as string
+  const { data: journey, isLoading } = useJourneyById(journeyId)
+
+  console.log(journey)
 
   const {
     nodes,
@@ -53,7 +58,8 @@ const FlowWorkspace = () => {
     edgeMidpoints,
     onConnect,
     resetEdgeStyles,
-    setIsDragging
+    setIsDragging,
+    setSelectedNode
   } = useJourney()
 
   const { onEdgeClick } = useEdgeInteractions({
@@ -86,8 +92,21 @@ const FlowWorkspace = () => {
     setEdges,
     dropTargetEdge,
     edgeMidpoints,
-    resetEdgeStyles
+    resetEdgeStyles,
+    setSelectedNode
   })
+
+  useEffect(() => {
+    if (journey?.steps) {
+      const { nodes: journeyNodes, edges: journeyEdges } = journey.steps
+      const formattedNodes = formatNodes(journeyNodes)
+      setNodes(formattedNodes)
+      setEdges(journeyEdges)
+    } else {
+      setNodes([])
+      setEdges([])
+    }
+  }, [journey, setNodes, setEdges])
 
   useEffect(() => {
     let isLayouting = false
@@ -116,39 +135,47 @@ const FlowWorkspace = () => {
       ref={reactFlowWrapper}
       onDragEnd={handleDragEnd}
     >
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
-        onEdgeClick={onEdgeClick}
-        nodeTypes={nodeTypes}
-        edgeTypes={{
-          customEdge: props => (
-            <CustomEdge {...props} handleDropOnEdge={handleDropOnEdge} />
-          )
-        }}
-        onInit={setReactFlowInstance}
-        onDrop={event => {
-          onDrop(event, reactFlowWrapper)
-          setIsDragging(false)
-        }}
-        onDragOver={event => {
-          handleDragOver(event)
-          originalDragOver(event)
-        }}
-        defaultViewport={{ x: 0, y: 0, zoom: 1 }}
-        minZoom={0.2}
-        maxZoom={4}
-        nodesDraggable={true}
-        style={{ width: '100%', height: '100%' }}
-      >
-        <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
-        <Controls />
-      </ReactFlow>
+      {isLoading ? (
+        <div className='flex h-full items-center justify-center'>
+          Loading...
+        </div>
+      ) : (
+        <>
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            onConnect={onConnect}
+            onEdgeClick={onEdgeClick}
+            nodeTypes={nodeTypes}
+            edgeTypes={{
+              customEdge: props => (
+                <CustomEdge {...props} handleDropOnEdge={handleDropOnEdge} />
+              )
+            }}
+            onInit={setReactFlowInstance}
+            onDrop={event => {
+              onDrop(event, reactFlowWrapper)
+              setIsDragging(false)
+            }}
+            onDragOver={event => {
+              handleDragOver(event)
+              originalDragOver(event)
+            }}
+            defaultViewport={{ x: 0, y: 0, zoom: 1 }}
+            minZoom={0.2}
+            maxZoom={4}
+            nodesDraggable={false}
+            style={{ width: '100%', height: '100%' }}
+          >
+            <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
+            <Controls />
+          </ReactFlow>
 
-      {nodes.length === 0 && <EmptyCanvas />}
+          {nodes.length === 0 && <EmptyCanvas />}
+        </>
+      )}
     </div>
   )
 }

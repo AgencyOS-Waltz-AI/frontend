@@ -7,18 +7,31 @@ import { usePasswordRecoveryForm } from '@/hooks/forms/usePasswordRecoveryForm'
 import { Eye } from 'lucide-react'
 import React, { useEffect } from 'react'
 
-
 export const getQueryParam = (param: string) => {
-  const queryParams = new URLSearchParams(window.location.hash.substring(1));
-  return queryParams.get(param);
-};
+  const queryParams = new URLSearchParams(window.location.hash.substring(1))
+  return queryParams.get(param)
+}
 
 const PasswordResetForm = () => {
-  const { register, errors, onSubmit, handleSubmit, isLoading, watch, setError, successMessage } = usePasswordRecoveryForm()
+  const {
+    register,
+    errors,
+    onSubmit,
+    handleSubmit,
+    isLoading,
+    watch,
+    setError,
+    successMessage
+  } = usePasswordRecoveryForm()
   const password = watch('newPassword')
   const confirmPassword = watch('confirmNewPassword')
 
-  const isFormValid = password && confirmPassword && !errors.confirmPassword?.message;
+  // Form validation: check all criteria explicitly including password matching
+  const isFormValid = password && 
+                     confirmPassword &&
+                     password === confirmPassword && // Passwords must match
+                     !errors.newPassword?.message &&
+                     !errors.confirmNewPassword?.message
 
   useEffect(() => {
     if (confirmPassword) {
@@ -35,13 +48,6 @@ const PasswordResetForm = () => {
       }
     }
   }, [password, confirmPassword, setError])
-  
-      const validations = {
-        minLength: password?.length >= 8,
-        hasUpperAndLowerCase: /(?=.*[A-Z])(?=.*[a-z])/.test(password || ''),
-        hasNumberAndSpecialChar: /^(?=.*\d)(?=.*[!@#$%^&*()_\-+={}|;:'",<.>/?]).+$/.test(password || ''),
-        passwordsMatch: password === confirmPassword && password !== undefined && password !== ''
-      }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='mt-6'>
@@ -70,22 +76,24 @@ const PasswordResetForm = () => {
         error={errors.confirmNewPassword?.message}
         disabled={isLoading}
       />
-      
-      <PasswordValidation validations={validations} />
+
+      <PasswordValidation 
+        password={password || ''} 
+        showPasswordsMatch={true} 
+        confirmPassword={confirmPassword} 
+      />
 
       <Button
         type='submit'
-        variant='primary'
+        variant='orange'
         size='primary'
         className='mt-10 w-full'
         disabled={isLoading || !isFormValid}
-        >
+      >
         Reset
       </Button>
       {successMessage && (
-        <p className='mt-4 text-center text-green-600'>
-          {successMessage}
-        </p>
+        <p className='mt-4 text-center text-green-600'>{successMessage}</p>
       )}
     </form>
   )

@@ -3,7 +3,7 @@ import { FieldValues, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useState } from 'react'
-import { deleteUser } from '@/app/(main)/agency/(auth)/actions'
+import { deleteUser } from '@/lib/user-service'
 
 export const DeleteAccountConfirmSchema = z.object({
   confirm: z.string().refine(val => val === 'DELETE', {
@@ -74,8 +74,10 @@ export const useDeletionReasonForm = (
         data.reasonOfDeletion === 'Other'
           ? `Other: ${data.otherReason}`
           : data.reasonOfDeletion
-      await deleteUser(email, reasonOfDeletion)
-      successCb()
+      const response = await deleteUser(email, reasonOfDeletion)
+      if (response.success) {
+        successCb()
+      }
     } catch (error) {
       console.log(error)
       errorCb(error as string)

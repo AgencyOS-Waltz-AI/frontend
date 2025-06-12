@@ -1,8 +1,7 @@
 'use client'
 
 import axios from 'axios'
-import { createClient } from '@/utils/supabase/client'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser, getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
 
 // Create axios instance with base URL from environment variable
 const api = axios.create({
@@ -11,19 +10,15 @@ const api = axios.create({
     'Content-Type': 'application/json',
     'ngrok-skip-browser-warning': true
   },
-  timeout: 30000
+  timeout: 30000,
+  withCredentials: true
 })
 
 // Add auth token to all requests
 api.interceptors.request.use(async config => {
   try {
-    const supabase = createClient()
-    const {
-      data: { session }
-    } = await supabase.auth.getSession()
-
-    if (session?.access_token) {
-      config.headers.Authorization = `Bearer ${session.access_token}`
+    if (getUserAccessToken()) {
+      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
     }
   } catch (error) {
     console.error('Error setting API token:', error)
@@ -168,7 +163,7 @@ const getAgencyId = async () => {
   }
 
   try {
-    const currentUser = await getAgencyUser()
+    const currentUser = getAgencyUser()
     if (!currentUser?.agencyUserId) {
       throw new Error('No agency user found')
     }
@@ -189,7 +184,7 @@ export const getEmailCredits = async (): Promise<EmailCredits | null> => {
     const agencyId = await getAgencyId()
 
     const response = await makeApiRequest<EmailCredits>(
-      '/api/email-credits',
+      '/credit/email-credits',
       { agencyId },
       'get'
     )
@@ -207,7 +202,7 @@ export const getEmailsMyUsage = async (): Promise<EmailCredits | null> => {
     const agencyId = await getAgencyId()
 
     const response = await makeApiRequest<EmailCredits>(
-      '/api/my-usage',
+      '/credit/my-usage',
       { agencyId },
       'get'
     )
@@ -312,7 +307,7 @@ export const topUpEmailCredits = async (
     const agencyId = await getAgencyId()
 
     const response = await makeApiRequest<{ success: boolean; error?: string }>(
-      '/api/email-credits/top-up',
+      '/credit/email-credits/top-up',
       { package: packageType, agencyId },
       'post'
     )

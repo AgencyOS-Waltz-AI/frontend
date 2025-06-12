@@ -6,8 +6,8 @@ import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
 import FormSelect from '@/components/ui/Forms/FormSelect'
 import { createTagWithLeads, getLeadsByAgencyUser } from '@/lib/crm-services'
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { Loader } from 'lucide-react'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface CreateTagForm {
   tagName: string
@@ -20,10 +20,7 @@ interface ModalCreateTagProps {
   onCreated?: () => Promise<void>
 }
 
-export default function ModalCreateTag({
-  onClose,
-  onCreated
-}: ModalCreateTagProps) {
+export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagProps) {
   const { control, handleSubmit, register } = useForm<CreateTagForm>({
     defaultValues: {
       tagName: '',
@@ -36,24 +33,21 @@ export default function ModalCreateTag({
     name: 'tagName'
   })
 
-  const [leadOptions, setLeadOptions] = useState<
-    { value: string; text: string }[]
-  >([])
+  const [leadOptions, setLeadOptions] = useState<{ value: string; text: string }[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
     async function fetchLeads() {
       try {
-        const currentUser = await getCurrentUser()
-        const agencyUserId =
-          currentUser?.data?.AgencyUser?.id ||
-          '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
+        const currentUser = getAgencyUserData()
+
+        const agencyUserId = currentUser?.id || ""
 
         const response = await getLeadsByAgencyUser(agencyUserId)
         if (response && response.leads) {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const options = response.leads.map((lead: any) => ({
-            value: lead.userEmail || lead.leadsId,
+            value: lead.userEmail|| lead.leadsId,
             text: lead.userEmail || lead.firstName || lead.leadsId
           }))
 
@@ -71,10 +65,8 @@ export default function ModalCreateTag({
     try {
       setIsSubmitting(true)
 
-      const currentUser = await getCurrentUser()
-      const agencyUserId =
-        currentUser?.data?.AgencyUser?.id ||
-        '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
+      const currentUser = getAgencyUserData()
+      const agencyUserId = currentUser?.id|| ''
 
       const payload = {
         name: data.tagName,
@@ -93,44 +85,42 @@ export default function ModalCreateTag({
   }
 
   return (
-    <Modal title='Create New Tag' onClose={onClose} className='w-[560px]'>
+    <Modal 
+      title="Create New Tag" 
+      onClose={onClose} 
+      className="w-[560px]"
+    >
       <form onSubmit={handleSubmit(onSubmit)}>
-        <label className='mb-2 block text-sm font-medium text-black'>
-          Tag Name
-        </label>
+        <label className="block text-sm font-medium mb-2 text-black">Tag Name</label>
         <input
-          type='text'
+          type="text"
           {...register('tagName', { required: true })}
-          placeholder='Type tag name here'
-          className='mb-4 w-full rounded border p-2 text-sm placeholder:text-neutral-500'
+          placeholder="Type tag name here"
+          className="mb-4 w-full rounded border p-2 placeholder:text-neutral-500 text-sm"
           disabled={isSubmitting}
         />
 
         <FormSelect
-          id='assign-leads'
-          label='Assign to leads'
+          id="assign-leads"
+          label="Assign to leads"
           options={leadOptions}
-          placeholder='Pick leads to assign'
-          name='assignedLeads'
+          placeholder="Pick leads to assign"
+          name="assignedLeads"
           control={control as unknown as Control<FieldValues>}
           isMulti={true}
-          selectionStyle='chip'
-          labelClassName='text-black text-sm font-medium'
+          selectionStyle="chip"
+          labelClassName="text-black text-sm font-medium"
           className='text-sm'
         />
 
         <Button
-          type='submit'
+          type="submit"
           variant={'cta'}
           size={'cta'}
-          className='float-end mt-6 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+          className="float-end mt-6 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white"
           disabled={isSubmitting || !tagNameValue?.trim()}
         >
-          {isSubmitting ? (
-            <Loader className='h-4 w-4 animate-spin' />
-          ) : (
-            'Create'
-          )}
+          {isSubmitting ? <Loader className="animate-spin h-4 w-4" /> : 'Create'}
         </Button>
       </form>
     </Modal>

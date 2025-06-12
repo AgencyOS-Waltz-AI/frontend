@@ -1,12 +1,15 @@
-import { formatTimeForDatePicker } from '@/utils/formatDate'
-import {
-  CRMState,
-  CRMAction,
-  KeywordFilter,
-  Tag,
-  TemplateBuildType
-} from './types'
-import { Lead } from '@/hooks/business-logic-hooks/useLeads'
+import { type CRMState, type CRMAction, type KeywordFilter, type Tag, TemplateBuildType } from "./types"
+import type { Lead } from "@/hooks/business-logic-hooks/useLeads"
+
+// Helper function to format time for date picker
+const formatTimeForDatePicker = (date: Date): string => {
+  const hours = date.getHours()
+  const minutes = date.getMinutes()
+  const ampm = hours >= 12 ? "PM" : "AM"
+  const displayHours = hours % 12 || 12
+  const displayMinutes = minutes.toString().padStart(2, "0")
+  return `${displayHours}:${displayMinutes} ${ampm}`
+}
 
 export const initialCRMState: CRMState = {
   isAddingContact: false,
@@ -29,22 +32,22 @@ export const initialCRMState: CRMState = {
       {
         startDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
         endDate: new Date(),
-        key: 'selection'
-      }
+        key: "selection",
+      },
     ],
-    timeFrom: '12:00 AM',
+    timeFrom: "12:00 AM",
     timeTo: formatTimeForDatePicker(new Date()),
-    isApplyFilter: false
+    isApplyFilter: false,
   },
   isIntitalDateFilter: false,
   isContatProfileDetail: {} as Lead,
   selectedTags: [] as Tag[],
   isShowingCopilotSidebar: false,
   exportData: false,
-  templateName: '',
+  templateName: "",
   isShowingTemplateNameModal: false,
   isShowingCampaignTagModal: false,
-  isCampaTagTypeModal: 'SET_INCLUDED_CAMPAIGN_TAGS',
+  isCampaTagTypeModal: "SET_INCLUDED_CAMPAIGN_TAGS",
   campaignIncludedTags: [] as Tag[],
   campaignExcludedTags: [] as Tag[],
   createCampaignTemplateType: TemplateBuildType.SCRATCH,
@@ -53,144 +56,142 @@ export const initialCRMState: CRMState = {
   isShowingCampaignRenameModal: false,
   isShowingTemplateDeleteModal: false,
   isShowingTemplateRenameModal: false,
-  tempStoreRename: '',
+  tempStoreRename: "",
   exportInProgress: false,
   exportSuccess: false,
   exportError: null,
-  isLoadingBuilder: false
+  isLoadingBuilder: false,
 }
 
 export function crmReducer(state: CRMState, action: CRMAction): CRMState {
   switch (action.type) {
-    case 'SET_IS_ADDING_CONTACT':
+    case "SET_IS_ADDING_CONTACT":
       return {
         ...state,
-        isAddingContact: action.payload
+        isAddingContact: action.payload,
       }
-    case 'SET_IS_ADDING_FIELD':
+    case "SET_IS_ADDING_FIELD":
       return {
         ...state,
-        isAddingField: action.payload
+        isAddingField: action.payload,
       }
-    case 'ADD_CONTACT':
+    case "ADD_CONTACT":
       return {
         ...state,
-        isAddingContact: false
+        isAddingContact: false,
       }
-    case 'ADD_FIELD':
+    case "ADD_FIELD":
       return {
         ...state,
         isAddingField: false,
-        customFields: [...state.customFields, action.payload]
+        customFields: [...state.customFields, action.payload],
       }
-    case 'CRM_FILTERS':
+    case "CRM_FILTERS":
       return {
         ...state,
         crm_columns_selected: action?.payload.crm_columns_selected || [],
-        selected_columns: action?.payload?.selected_columns || []
+        selected_columns: action?.payload?.selected_columns || [],
       }
-    case 'SET_COMPAIGN_TYPE_MODAL':
+    case "SET_COMPAIGN_TYPE_MODAL":
       return {
         ...state,
-        isCompaignTypeModal: action.payload
+        isCompaignTypeModal: action.payload,
       }
-    case 'SET_COMPAIGN_TEMPLATE_MODAL': {
+    case "SET_COMPAIGN_TEMPLATE_MODAL": {
       return {
         ...state,
-        isSelectCompaignTemplateModal: action.payload
+        isSelectCompaignTemplateModal: action.payload,
       }
     }
-    case 'SET_IS_COMPAIGN_CREATE_MODAL':
+    case "SET_IS_COMPAIGN_CREATE_MODAL":
       return {
         ...state,
-        isCompaignCreateModal: action.payload
+        isCompaignCreateModal: action.payload,
       }
-    case 'SET_START_COMPAIGN_MODAL': {
+    case "SET_START_COMPAIGN_MODAL": {
       return {
         ...state,
-        isStartCompaignModal: action.payload
-      }
-    }
-    case 'SET_SUCCESS_COMPAIGN_MODAL': {
-      return {
-        ...state,
-        isSuccessCompaignModal: action.payload
+        isStartCompaignModal: action.payload,
       }
     }
-    case 'SET_CAMPAIGN_TEMPLATE_TYPE': {
+    case "SET_SUCCESS_COMPAIGN_MODAL": {
+      return {
+        ...state,
+        isSuccessCompaignModal: action.payload,
+      }
+    }
+    case "SET_CAMPAIGN_TEMPLATE_TYPE": {
       const newState = {
         templateName: state?.templateName,
         campaignIncludedTags: state?.campaignIncludedTags,
         campaignExcludedTags: state?.campaignExcludedTags,
         isShowingCopilotSidebar: state?.isShowingCopilotSidebar,
-        createCampaignTemplateType: action.payload
+        createCampaignTemplateType: action.payload,
       }
       const finalState = {
         ...state,
-        createCampaignTemplateType: action.payload
+        createCampaignTemplateType: action.payload,
       }
-      localStorage.setItem('crmState', JSON.stringify(newState))
+      if (typeof window !== "undefined") {
+        localStorage.setItem("crmState", JSON.stringify(newState))
+      }
       return finalState
     }
-    case 'SET_IMPORT_DATA_MODAL': {
+    case "SET_IMPORT_DATA_MODAL": {
       return {
         ...state,
-        isImportDataModal: action.payload
+        isImportDataModal: action.payload,
       }
     }
-    case 'SET_DETAIL_COMPAIGN_SCREEN': {
+    case "SET_DETAIL_COMPAIGN_SCREEN": {
       return {
         ...state,
-        isDetailCompaignScreen: action.payload
+        isDetailCompaignScreen: action.payload,
       }
     }
 
-    case 'DELETE_FIELD':
+    case "DELETE_FIELD":
       return {
         ...state,
-        customFields: state.customFields.filter(
-          field => field.fieldName !== action.payload
-        )
+        customFields: state.customFields.filter((field) => field.fieldName !== action.payload),
       }
 
-    case 'UPDATE_FIELD':
+    case "UPDATE_FIELD":
       return {
         ...state,
-        customFields: state.customFields.map(field =>
-          field.fieldName === action.payload.oldFieldName
-            ? action.payload.updatedField
-            : field
+        customFields: state.customFields.map((field) =>
+          field.fieldName === action.payload.oldFieldName ? action.payload.updatedField : field,
         ),
         fieldToEdit: null,
-        isAddingField: false
+        isAddingField: false,
       }
 
-    case 'SET_FIELD_TO_EDIT':
+    case "SET_FIELD_TO_EDIT":
       return {
         ...state,
-        fieldToEdit: action.payload
+        fieldToEdit: action.payload,
       }
 
-    case 'SET_IS_APPLY_FILTER':
+    case "SET_IS_APPLY_FILTER":
       return {
         ...state,
         datePicker: {
           ...state.datePicker,
-          isApplyFilter: action.payload
-        }
+          isApplyFilter: action.payload,
+        },
       }
 
-    case 'SET_IS_ADDING_TAG_MODAL':
+    case "SET_IS_ADDING_TAG_MODAL":
       return {
         ...state,
-        isAddingTagModal: action.payload
+        isAddingTagModal: action.payload,
       }
-    case 'TEMP_CRM_FILTERS':
+    case "TEMP_CRM_FILTERS":
       return {
         ...state,
-        temp_column_selected: action.payload.temp_column_selected || {}
+        temp_column_selected: action.payload.temp_column_selected || {},
       }
-    case 'SET_DATE_RANGE':
+    case "SET_DATE_RANGE":
       return {
         ...state,
         datePicker: {
@@ -199,170 +200,176 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
             {
               startDate: action.payload.startDate,
               endDate: action.payload.endDate,
-              key: 'selection'
-            }
-          ]
-        }
+              key: "selection",
+            },
+          ],
+        },
       }
 
-    case 'SET_TIME_FROM':
+    case "SET_TIME_FROM":
       return {
         ...state,
         datePicker: {
           ...state.datePicker,
-          timeFrom: action.payload
-        }
+          timeFrom: action.payload,
+        },
       }
 
-    case 'SET_TIME_TO':
+    case "SET_TIME_TO":
       return {
         ...state,
         datePicker: {
           ...state.datePicker,
-          timeTo: action.payload
-        }
+          timeTo: action.payload,
+        },
       }
-    case 'CONTACT_PROFILE_DETAIL_SCREEN_DATA':
+    case "CONTACT_PROFILE_DETAIL_SCREEN_DATA":
       return {
         ...state,
-        isContatProfileDetail:
-          action.payload.isContatProfileDetail || ({} as Lead)
+        isContatProfileDetail: action.payload.isContatProfileDetail || ({} as Lead),
       }
-    case 'SET_SELECTED_TAGS':
+    case "SET_SELECTED_TAGS":
       return {
         ...state,
-        selectedTags: action.payload.selectedTags || []
+        selectedTags: action.payload.selectedTags || [],
       }
-    case 'SET_IS_SHOWING_COPILOT_SIDEBAR': {
+    case "SET_IS_SHOWING_COPILOT_SIDEBAR": {
       const newState = {
         templateName: state?.templateName,
         campaignIncludedTags: state?.campaignIncludedTags,
         campaignExcludedTags: state?.campaignExcludedTags,
         createCampaignTemplateType: state?.createCampaignTemplateType,
-        isShowingCopilotSidebar: action.payload
+        isShowingCopilotSidebar: action.payload,
       }
       const finalState = { ...state, isShowingCopilotSidebar: action.payload }
-      localStorage.setItem('crmState', JSON.stringify(newState))
+      if (typeof window !== "undefined") {
+        localStorage.setItem("crmState", JSON.stringify(newState))
+      }
       return finalState
     }
-    case 'SET_EXPORT_DATA_STATUS':
+    case "SET_EXPORT_DATA_STATUS":
       return {
         ...state,
-        exportData: action.payload
+        exportData: action.payload,
       }
-    case 'SET_IS_SHOWING_TEMPLATE_NAME_MODAL':
+    case "SET_IS_SHOWING_TEMPLATE_NAME_MODAL":
       return {
         ...state,
-        isShowingTemplateNameModal: action.payload
+        isShowingTemplateNameModal: action.payload,
       }
-    case 'SET_IS_TEMPLATE_NAME': {
+    case "SET_IS_TEMPLATE_NAME": {
       const newState = {
         templateName: action.payload,
         campaignIncludedTags: state?.campaignIncludedTags,
         campaignExcludedTags: state?.campaignExcludedTags,
         isShowingCopilotSidebar: state?.isShowingCopilotSidebar,
-        createCampaignTemplateType: state?.createCampaignTemplateType
+        createCampaignTemplateType: state?.createCampaignTemplateType,
       }
       const finalState = { ...state, templateName: action.payload }
-      localStorage.setItem('crmState', JSON.stringify(newState))
+      if (typeof window !== "undefined") {
+        localStorage.setItem("crmState", JSON.stringify(newState))
+      }
       return finalState
     }
-    case 'SET_CAMPAIGN_TAG_MODAL': {
+    case "SET_CAMPAIGN_TAG_MODAL": {
       return {
         ...state,
-        isShowingCampaignTagModal:
-          action.payload?.isShowingCampaignTagModal || false,
-        isCampaTagTypeModal: action.payload?.isCampaTagTypeModal || ''
+        isShowingCampaignTagModal: action.payload?.isShowingCampaignTagModal || false,
+        isCampaTagTypeModal: action.payload?.isCampaTagTypeModal || "",
       }
     }
-    case 'SET_CAMPAIGN_INCLUDED_TAGS': {
+    case "SET_CAMPAIGN_INCLUDED_TAGS": {
       const newState = {
         templateName: state?.templateName,
         campaignIncludedTags: action.payload.campaignIncludedTags || [],
         campaignExcludedTags: state?.campaignExcludedTags,
         isShowingCopilotSidebar: state?.isShowingCopilotSidebar,
-        createCampaignTemplateType: state?.createCampaignTemplateType
+        createCampaignTemplateType: state?.createCampaignTemplateType,
       }
       const finalState = {
         ...state,
-        campaignIncludedTags: action.payload.campaignIncludedTags || []
+        campaignIncludedTags: action.payload.campaignIncludedTags || [],
       }
-      localStorage.setItem('crmState', JSON.stringify(newState))
+      if (typeof window !== "undefined") {
+        localStorage.setItem("crmState", JSON.stringify(newState))
+      }
       return finalState
     }
 
-    case 'SET_CAMPAIGN_EXCLUDED_TAGS': {
+    case "SET_CAMPAIGN_EXCLUDED_TAGS": {
       const newState = {
         templateName: state?.templateName,
         campaignExcludedTags: action.payload.campaignExcludedTags || [],
         campaignIncludedTags: state?.campaignIncludedTags,
         isShowingCopilotSidebar: state?.isShowingCopilotSidebar,
-        createCampaignTemplateType: state?.createCampaignTemplateType
+        createCampaignTemplateType: state?.createCampaignTemplateType,
       }
       const finalState = {
         ...state,
-        campaignExcludedTags: action.payload.campaignExcludedTags || []
+        campaignExcludedTags: action.payload.campaignExcludedTags || [],
       }
-      localStorage.setItem('crmState', JSON.stringify(newState))
+      if (typeof window !== "undefined") {
+        localStorage.setItem("crmState", JSON.stringify(newState))
+      }
       return finalState
     }
-    case 'SET_TAGS_LIST': {
+    case "SET_TAGS_LIST": {
       return {
         ...state,
-        tags_list: action.payload.tags_list || []
+        tags_list: action.payload.tags_list || [],
       }
     }
-    case 'SET_IS_SHOWING_CAMPAIGN_RENAME_MODAL':
+    case "SET_IS_SHOWING_CAMPAIGN_RENAME_MODAL":
       return {
         ...state,
-        isShowingCampaignRenameModal: action.payload
+        isShowingCampaignRenameModal: action.payload,
       }
-    case 'SET_IS_SHOWING_CAMPAIGN_DELETE_MODAL':
+    case "SET_IS_SHOWING_CAMPAIGN_DELETE_MODAL":
       return {
         ...state,
-        isShowingCampaignDeleteModal: action.payload
+        isShowingCampaignDeleteModal: action.payload,
       }
-    case 'SET_IS_SHOWING_TEMPLATE_RENAME_MODAL':
+    case "SET_IS_SHOWING_TEMPLATE_RENAME_MODAL":
       return {
         ...state,
-        isShowingTemplateRenameModal: action.payload
+        isShowingTemplateRenameModal: action.payload,
       }
-    case 'SET_IS_SHOWING_TEMPLATE_DELETE_MODAL':
+    case "SET_IS_SHOWING_TEMPLATE_DELETE_MODAL":
       return {
         ...state,
-        isShowingTemplateDeleteModal: action.payload
+        isShowingTemplateDeleteModal: action.payload,
       }
-    case 'SET_DATE_FILTER':
+    case "SET_DATE_FILTER":
       return {
         ...state,
-        isIntitalDateFilter: action.payload
+        isIntitalDateFilter: action.payload,
       }
-    case 'SET_TEMP_RENAME':
+    case "SET_TEMP_RENAME":
       return {
         ...state,
-        tempStoreRename: action.payload
+        tempStoreRename: action.payload,
       }
-    case 'SET_EXPORT_IN_PROGRESS':
+    case "SET_EXPORT_IN_PROGRESS":
       return {
         ...state,
-        exportInProgress: action.payload
-      }
-
-    case 'SET_EXPORT_SUCCESS':
-      return {
-        ...state,
-        exportSuccess: action.payload
+        exportInProgress: action.payload,
       }
 
-    case 'SET_EXPORT_ERROR':
+    case "SET_EXPORT_SUCCESS":
       return {
         ...state,
-        exportError: action.payload
+        exportSuccess: action.payload,
       }
-    case 'SET_BUILDER_LOADING':
+
+    case "SET_EXPORT_ERROR":
       return {
         ...state,
-        isLoadingBuilder: action.payload
+        exportError: action.payload,
+      }
+    case "SET_BUILDER_LOADING":
+      return {
+        ...state,
+        isLoadingBuilder: action.payload,
       }
 
     default:

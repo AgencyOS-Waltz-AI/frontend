@@ -8,11 +8,16 @@ import SendGridAuthentification from './SendGridAuthentification'
 import SubdomainAssignment from './SubdomainAssignment'
 import { getEmailCredits } from '@/lib/crm-services'
 import { EmailCredits } from '@/lib/email-services'
-import {
-  getAgencyUserForm,
-  getAuthenticatedDomainsByAgencyId
-} from '@/lib/queries'
 import CustomEmailInput from './CustomEmailInput'
+import {
+  getAgencyUserData,
+  getUserData,
+  updateSubscriptionStatus
+} from '@/app/(main)/agency/(auth)/helper'
+import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
+import { getSubscriptionPlans } from '@/lib/strip-service'
+import { getUserByEmail } from '@/lib/user-service'
+import { Loading } from '../calcom/ui/loading'
 
 interface EmailConfigurationProps {
   handleUpgradeClick: () => void
@@ -30,6 +35,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
   const [status, setStatus] = useState('PENDING_DNS')
   const [subDomain, setSubDomain] = useState('')
   const [loadingSubDomains, setLoadingSubDomains] = useState<boolean>(true)
+  const [subscriptionStatus, setSubscriptionStatus] = useState<string>('')
 
   const fetchEmailCredits = async () => {
     if (isFeatureAvailable) {
@@ -49,12 +55,12 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
 
   const fetchDomainStatus = async () => {
     try {
-      const agency = await getAgencyUserForm()
+      const agencyUser = getAgencyUserData()
       const response = await getAuthenticatedDomainsByAgencyId(
-        agency.agencyUser?.agencyId || ''
+        agencyUser?.agencyId || ''
       )
 
-      if (response.success) {
+      if (response?.success) {
         setStatus(response?.data?.status || '')
         setSubDomain(response?.data?.subdomain || '')
       }
@@ -65,7 +71,23 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
     }
   }
 
+  const getSubscriptionStatus = async () => {
+    try {
+      const user = getUserData()
+      if (user?.email) {
+        const response = await getUserByEmail(user?.email)
+        if (response?.subscriptionStatus) {
+          setSubscriptionStatus(response.subscriptionStatus)
+          updateSubscriptionStatus(response?.subscriptionStatus)
+        }
+      }
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
   useEffect(() => {
+    getSubscriptionStatus()
     fetchDomainStatus()
   }, [])
 
@@ -92,7 +114,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
 
   // Poll for domain status updates when in PENDING_DNS or VERIFYING state
   useEffect(() => {
-    /* eslint-disable @typescript-eslint/no-explicit-any */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let intervalId: any
 
     if (status === 'PENDING_DNS' || status === 'VERIFYING') {
@@ -106,7 +128,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
     }
   }, [status])
 
-  if (!isFeatureAvailable) {
+  if (!isFeatureAvailable && subscriptionStatus !== 'ACTIVE') {
     return (
       <div className='flex flex-col gap-6'>
         <FeatureUnavailableMessage
@@ -119,12 +141,9 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
     )
   }
 
+  // Loading state
   if (loading) {
-    return (
-      <div className='flex justify-center py-12'>
-        <div className='h-8 w-8 animate-spin rounded-full border-b-2 border-t-2 border-[#2E6CFF]'></div>
-      </div>
-    )
+    return <Loading />
   }
 
   const isQuotaExhausted = (emailCredits?.emailRemaining ?? -1) <= 0
@@ -132,7 +151,6 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
   const domainPending = status === 'PENDING_DNS'
   const domainVerifying = status === 'VERIFYING'
   const domainError = status === 'ERROR'
-
 
   // Otherwise, show the full email configuration UI
   return (
@@ -145,27 +163,26 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
         />
       )}
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
-        <div className='h-full col-span-1 space-y-4 md:col-span-2'>
-          {(domainVerified || domainVerifying || domainPending) ? (
+        <div className='col-span-1 h-full space-y-4 md:col-span-2'>
+          {domainVerified || domainVerifying || domainPending ? (
             <>
-            <SubdomainAssignment
-              loadingSubDomains={loadingSubDomains}
-              emailCredits={emailCredits}
-              status={status}
-              subDomain={subDomain}
-              fetchEmailCredits={fetchEmailCredits}
-              fetchDomainConfig={fetchDomainStatus}
-            />
-            <SendGridAuthentification
-              status={status}
-              loadingSubDomains={loadingSubDomains}
-            />
-          </>
-
+              <SubdomainAssignment
+                loadingSubDomains={loadingSubDomains}
+                emailCredits={emailCredits}
+                status={status}
+                subDomain={subDomain}
+                fetchEmailCredits={fetchEmailCredits}
+                fetchDomainConfig={fetchDomainStatus}
+              />
+              <SendGridAuthentification
+                status={status}
+                loadingSubDomains={loadingSubDomains}
+              />
+            </>
           ) : (
-            <div className="h-full rounded-lg border border-gray-200 p-6">
-              <CustomEmailInput 
-                onSubdomainSubmit={(subdomain) => {}}
+            <div className='h-full rounded-lg border border-gray-200 p-6'>
+              <CustomEmailInput
+                onSubdomainSubmit={subdomain => {}}
                 onRefresh={fetchDomainStatus}
               />
             </div>

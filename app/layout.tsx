@@ -7,6 +7,9 @@ import UrlChecker from '@/components/shared/UrlChecker'
 import { QueryProvider } from '@/providers/query/query-provider'
 import { WebSocketProvider } from '@/context/websocket-context/WebSocketContext'
 import ChatbotWrapper from '@/components/shared/chatbox/ChatbotWrapper'
+import { CreditsProvider } from '@/context/credits-context/Credits-context'
+import { CookieConsentProvider } from '@/context/cookie-consent-context/CookieConsentContext'
+import { CookieConsentWrapper } from '@/components/cookie-consent'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -27,14 +30,19 @@ export default function RootLayout({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
       <body className={`${inter.className} antialiased`}>
-        <QueryProvider>
-          <WebSocketProvider>
-            <main className='min-h-screen'>{children}</main>
-            <ChatbotWrapper />
-            <ConditionalToaster />
-            <UrlChecker />
-          </WebSocketProvider>
-        </QueryProvider>
+        <CookieConsentProvider>
+          <CreditsProvider>
+            <QueryProvider>
+              <WebSocketProvider>
+                <main className='min-h-screen'>{children}</main>
+                <ChatbotWrapper />
+                <ConditionalToaster />
+                <UrlChecker />
+                <CookieConsentWrapper />
+              </WebSocketProvider>
+            </QueryProvider>
+          </CreditsProvider>
+        </CookieConsentProvider>
       </body>
     </html>
   )

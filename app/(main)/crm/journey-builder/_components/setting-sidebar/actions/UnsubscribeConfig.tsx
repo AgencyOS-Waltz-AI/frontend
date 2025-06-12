@@ -36,7 +36,8 @@ export const UnsubscribeConfig: React.FC<UnsubscribeConfigProps> = ({
   const handleSave = () => {
     updateNodeSettings(nodeId, {
       actionType: 'unsubscribe',
-      configuration: settings
+      nodeId,
+      action: settings.action
     })
     onClose()
   }
@@ -92,7 +93,6 @@ export const UnsubscribeConfig: React.FC<UnsubscribeConfigProps> = ({
               <Select 
                 value={settings.action} 
                 onValueChange={() => {}}
-                disabled
               >
                 <SelectTrigger>
                   <SelectValue placeholder='Unsubscribe' />

@@ -1,9 +1,14 @@
 'use client'
-import React from 'react'
-import { Handle, Position, NodeProps } from 'reactflow'
+import React, { useState } from 'react'
+import { Handle, Position, NodeProps,Node,Edge } from 'reactflow'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
+import Image from 'next/image'
+import { ToolTip } from './TootlTip'
+import { handleDeleteHelper, handleDuplicateHelper } from '../helpers'
 export const RuleNode: React.FC<NodeProps> = ({ data, id }) => {
-  const { setSelectedNode } = useJourney()
+  const { setSelectedNode,nodes,setNodes,edges,setEdges } = useJourney()
+  const [showTooltip, setShowTooltip] = useState(false)
+
   const handleClick = () => {
     setSelectedNode({
       id,
@@ -12,6 +17,104 @@ export const RuleNode: React.FC<NodeProps> = ({ data, id }) => {
       position: { x: 0, y: 0 }
     })
   }
+
+  const handleDuplicate = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    const currentNode = nodes.find(node => node.id === id)
+    if (!currentNode) return
+
+    // Check if this is a branching node (if/ab split)
+    const isBranchingNode = currentNode.data?.label?.toLowerCase().includes('if') ||
+      currentNode.data?.label?.toLowerCase().includes('ab split') ||
+      currentNode.data?.label?.toLowerCase().includes('a/b split')
+
+    if (!isBranchingNode) {
+      handleDuplicateHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip)
+      setShowTooltip(false)
+      return
+    }
+
+    // Find all outgoing edges from this rule node
+    const outgoingEdges = edges.filter(edge => edge.source === id)
+    
+    // Find the yes and no paths
+    const yesEdge = outgoingEdges.find(edge => edge.data?.branchType === 'yes' || edge.data?.branchType === 'a')
+    const noEdge = outgoingEdges.find(edge => edge.data?.branchType === 'no' || edge.data?.branchType === 'b')
+
+    const newNode: Node = {
+      ...currentNode,
+      id: `${currentNode.id}-copy-${Date.now()}`,
+      position: {
+        x: currentNode.position.x,
+        y: currentNode.position.y + 200
+      }
+    }
+
+    // Create a new exit node for the no path
+    const newExitNode: Node = {
+      id: `exit-${Date.now()}`,
+      type: 'exitNode',
+      position: {
+        x: currentNode.position.x + 200,
+        y: currentNode.position.y + 200
+      },
+      data: {
+        label: 'Exit',
+        icon: '/icons/exit.svg'
+      }
+    }
+
+    const newEdges: Edge[] = []
+
+    // If we have a yes path, connect original yes to new node's yes
+    if (yesEdge) {
+      // Update original yes edge to point to new node
+      setEdges(prevEdges =>
+        prevEdges.map(edge =>
+          edge.id === yesEdge.id
+            ? { ...edge, target: newNode.id }
+            : edge
+        )
+      )
+
+      // Create new yes edge from new node to original target
+      newEdges.push({
+        id: `edge-${newNode.id}-${yesEdge.target}`,
+        source: newNode.id,
+        target: yesEdge.target,
+        type: 'customEdge',
+        data: {
+          ...yesEdge.data,
+          branchType: yesEdge.data?.branchType
+        }
+      })
+    }
+
+    // If we have a no path, create new no edge from new node to new exit node
+    if (noEdge) {
+      newEdges.push({
+        id: `edge-${newNode.id}-${newExitNode.id}`,
+        source: newNode.id,
+        target: newExitNode.id,
+        type: 'customEdge',
+        data: {
+          ...noEdge.data,
+          branchType: noEdge.data?.branchType
+        }
+      })
+    }
+
+    setNodes(prevNodes => [...prevNodes, newNode, newExitNode])
+    setEdges(prevEdges => [...prevEdges, ...newEdges])
+    setShowTooltip(false)
+  }
+
+
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    handleDeleteHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip)
+  }
+
   return (
     <div
       className='w-[400px] cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm'
@@ -19,25 +122,21 @@ export const RuleNode: React.FC<NodeProps> = ({ data, id }) => {
     >
       <div className='flex'>
         <div className='flex w-[70px] items-center justify-center bg-[#FFF7EF] py-4'>
-          <svg
-            width='28'
-            height='28'
-            viewBox='0 0 28 28'
-            fill='none'
-            xmlns='http://www.w3.org/2000/svg'
-          >
-            <path
-              fillRule='evenodd'
-              clipRule='evenodd'
-              d='M12.5 22C18.0228 22 22.5 17.5228 22.5 12C22.5 6.47715 18.0228 2 12.5 2C6.97715 2 2.5 6.47715 2.5 12C2.5 17.5228 6.97715 22 12.5 22ZM13.25 7C13.25 6.58579 12.9142 6.25 12.5 6.25C12.0858 6.25 11.75 6.58579 11.75 7V13C11.75 13.4142 12.0858 13.75 12.5 13.75H16.5C16.9142 13.75 17.25 13.4142 17.25 13C17.25 12.5858 16.9142 12.25 16.5 12.25H13.25V7Z'
-              fill='#AF5F01'
-            />
-          </svg>
+          <Image 
+            src={data?.icon}
+            alt={data?.label}
+            width={25}
+            height={25}
+          />
         </div>
         <div className='flex-1'>
           <div className='flex items-center justify-between p-4'>
-            <h3 className='text-lg font-medium text-gray-800'>{data.label}</h3>
-            <button className='text-gray-400 hover:text-gray-600'>
+            <h3 className='text-lg font-medium text-gray-800'>{data?.label}</h3>
+            <button className='text-gray-400 hover:text-gray-600'
+             onClick={e => {
+              e.stopPropagation()
+              setShowTooltip(prev => !prev)
+            }}>
               <svg
                 width='20'
                 height='20'
@@ -50,6 +149,9 @@ export const RuleNode: React.FC<NodeProps> = ({ data, id }) => {
                 <circle cx='19' cy='12' r='2' fill='currentColor' />
               </svg>
             </button>
+            {showTooltip && (
+             <ToolTip onDuplicate={handleDuplicate} onDelete={handleDelete}/>
+            )}
           </div>
         </div>
       </div>

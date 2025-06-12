@@ -2,46 +2,61 @@
 
 import { cn } from '@/lib/classMerge'
 import React, { useState } from 'react'
-import BrandKitHeader from '@/components/brands-kit/helper-component/BrandKitHeader'
-import SearchInput from '@/components/shared/SearchInput'
 import { EmptyBrandKitPage } from '@/components/ui/empty-brand-kit-page'
 import { useRouter } from 'next/navigation'
 
+import SearchInput from '@/components/shared/SearchInput'
 import CreateBrandkitModal from '@/components/brands-kit/modals/create-brandkit-modal'
-import PageHeader from '@/components/shared/Header/PageHeader'
+import { PageHeader } from '@/components/shared/Header/PageHeader'
 import Button from '@/components/ui/Button'
 import { Plus } from 'lucide-react'
 import BrandKitCard from '@/components/brands-kit/cards/brandkit-card'
-import Title from '@/components/ui/Title'
 import { useBrandKits } from '@/hooks/brands-repo/use-brandkits'
 import { createBrandRepository } from '@/lib/brand-repo-services'
+import { useToast } from '@/hooks/use-toast'
+import { checkIfBrandRepoNameAlreadyExist } from '@/utils/brandkit'
 
 const BrandsKitPage = () => {
   const router = useRouter()
   const [isModalOpen, setIsModalOpen] = useState(false)
-  
+
   const {
     loading,
     brandKitList,
     filteredBrandKits,
     isBrandKitListEmpty,
-    handleSearchChange,
+    handleSearchChange
   } = useBrandKits()
+
+  const { toast } = useToast()
 
   const openModal = () => setIsModalOpen(true)
   const closeModal = () => setIsModalOpen(false)
 
   const handleCreateBrandKit = async (name: string) => {
     try {
+      const nameExists = checkIfBrandRepoNameAlreadyExist(name, brandKitList)
+      if (nameExists) {
+        console.error('A brand kit with this name already exists')
+        toast({
+          title: 'Name already exist.',
+          description:
+            'Brand repo with this name aleady exist. please try with another name',
+          variant: 'destructive'
+        })
+        closeModal()
+        return
+      }
+
       const response = await createBrandRepository(name)
-      
+
       if (response && response.id) {
         closeModal()
-        
+
         setTimeout(() => {
           router.push(`/brand-kits/${response.id}`)
         }, 100)
-        
+
         return response
       }
       return false
@@ -52,21 +67,14 @@ const BrandsKitPage = () => {
   }
 
   return (
-    <div className='w-full px-[30px] py-8 space-y-4'>
-      <div className='flex items-center justify-between border-b border-gray-200 pb-5'>
-        <div>
-          <Title
-            tag='h5'
-            text='Brand Kits'
-            className='font-inter text-[32px] font-bold leading-[40px] text-[#1D2126]'
-          />
-          <h3 className='font-inter mt-1 text-[14px] font-normal leading-[22px] text-[#5C6167]'>
-            Manage your brand assets in easy way
-          </h3>
-        </div>
+    <div className='w-full space-y-4 px-[30px] py-8'>
+      <PageHeader
+        title='Brand Kits'
+        description='Manage your brand assets in easy way'
+      >
         <Button
-          variant={'cta'}
-          size={'cta'}
+          variant='cta'
+          size='cta'
           className={cn(
             'flex items-center gap-2 whitespace-nowrap rounded-full bg-[#2E6CFF] px-6 py-3 text-white',
             'text-sm sm:text-base',
@@ -77,7 +85,7 @@ const BrandsKitPage = () => {
           <Plus className='h-4 w-4 sm:h-5 sm:w-5' />
           Create New Brand Kit
         </Button>
-      </div>
+      </PageHeader>
 
       <SearchInput
         iconPosition='start'
@@ -94,9 +102,7 @@ const BrandsKitPage = () => {
           <div className='h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent'></div>
         </div>
       ) : brandKitList.length === 0 ? (
-        <EmptyBrandKitPage
-          handleOpenModal={openModal}
-        />
+        <EmptyBrandKitPage handleOpenModal={openModal} />
       ) : isBrandKitListEmpty ? (
         <div className='flex flex-col items-center justify-center py-12'>
           <p className='text-lg font-medium text-gray-500'>
@@ -112,6 +118,7 @@ const BrandsKitPage = () => {
               name={brandKit.name}
               styleAssets={brandKit.styleAssets}
               colors={brandKit.colors}
+              brandKitList={brandKitList}
             />
           ))}
         </div>

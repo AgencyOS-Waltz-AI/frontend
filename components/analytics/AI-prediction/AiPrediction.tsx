@@ -146,6 +146,7 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
         let allPredictions: any = [];
         
         if (predictionType === 'drop-off') {
+
           setIsLoading(true);
           
           const response = await landingPageService.enhanceSectionDropOff({
@@ -159,6 +160,7 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
             ...(response?.content_predictions || [])
           ];
         } else if (predictionType === 'user-behavior') {
+
             setIsLoading(true);
           const userBehaviorFilters = analytics.userBehaviourAnalysisTimeOnPage.filters;
   
@@ -185,6 +187,7 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
             ...(response?.content_predictions || [])
           ];
         } else if (predictionType === 'heat-map' && analytics.iframe_urls.heat_map) {
+
           setIsLoading(true);
 
           const response = await landingPageService.enhanceSectionHeatmap({
@@ -213,7 +216,8 @@ const AiPrediction = ({ isClickStream, predictionType }: AiPredictionProps) => {
           setDataFetched(true);
           setIsLoading(false)
         }
-       
+
+        
         const mappedPredictions = allPredictions.map(
           (prediction: IPredictionObject, index: number) => ({
             heading: prediction.title,

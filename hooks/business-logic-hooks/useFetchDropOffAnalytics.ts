@@ -8,13 +8,11 @@ import {
   // getClickStreamVisitDetails,
   // getDropOffPercentage
 } from '@/lib/client-services';
-import {  getAllLandings } from '@/lib/queries';
-// import { fetchAnalytics, getAllLandings } from '@/lib/queries';
-
 // import { device_type } from '@/context/analytics-context/types';
 import { createClient } from '@/utils/supabase/client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getLandingPageFromLocalStorage, upsertObjectImmutable } from '@/utils/utils';
+import { getAllLandingPages } from '@/lib/landing-service';
 
 const useFetchDropOffAnalytics = () => {
   const parsedLandingPageObject = getLandingPageFromLocalStorage();
@@ -48,7 +46,6 @@ const useFetchDropOffAnalytics = () => {
   const requestQueueRef = useRef<Array<() => Promise<void>>>([]);
   const processingRequestRef = useRef(false);
   const requestTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
   const selectedLandingPage = landingPages.pages.find(
         landingpage => landingpage.landingPageId === selectedLandingPageId
       )
@@ -68,7 +65,6 @@ const useFetchDropOffAnalytics = () => {
       requestTimeoutRef.current = null;
     }
   };
-
   const processQueue = useCallback(async () => {
     if (processingRequestRef.current || requestQueueRef.current.length === 0) return;
     processingRequestRef.current = true;
@@ -367,10 +363,8 @@ const useFetchDropOffAnalytics = () => {
 
     try {
       setIsloadMore(true)
-      const { data: user } = await supabase.auth.getUser()
 
-      const { landings, totalCount } = await getAllLandings(
-        user.user?.email || '',
+      const { landings, totalCount } = await getAllLandingPages(
         true,
         landingPages.pageNumber,
         5
@@ -446,9 +440,7 @@ const useFetchDropOffAnalytics = () => {
   }, [landingPages.pageNumber, hasMore, landingPages.pages])
 
   const fetchLandings = useCallback(async () => {
-        const { data: user } = await supabase.auth.getUser()
-        const { landings, totalCount } = await getAllLandings(
-          user.user?.email || '',
+        const { landings, totalCount } = await getAllLandingPages(
           true,
           1,
           5
@@ -508,7 +500,8 @@ const useFetchDropOffAnalytics = () => {
                   }
                 })
               }
-          }        
+          }
+         
         } else {
           analyticsDispatch({
             type: 'SAVE_LANDINGS',

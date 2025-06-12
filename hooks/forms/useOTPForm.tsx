@@ -1,4 +1,3 @@
-import { emailLogin, resendOTP, verifySignUpOTP } from '@/app/(main)/agency/(auth)/actions'
 import { convertToFormData } from '@/utils/formDataConverter'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
@@ -6,6 +5,7 @@ import { FieldValues, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useRouter } from 'next/navigation';
 import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
+import { resendOTP, verifySignUpOTP } from '@/lib/auth-service'
 
 export const OTPFormSchema = z.object({
   otp: z.string().length(6, { message: 'OTP must be exactly 6 characters' })
@@ -13,18 +13,6 @@ export const OTPFormSchema = z.object({
 
 export type OTPFormValues = z.infer<typeof OTPFormSchema>
 
-// Define the expected response type from verifySignUpOTP
-interface VerifyOTPResponse {
-  success: boolean;
-  error?: string;
-  agencyId?: string;
-  subaccountId?: string;
-  landingId?: string;
-  session?: {
-    access_token: string;
-    refresh_token: string;
-  };
-}
 
 export const useOTPForm = () => {
   const [isLoading, setIsLoading] = useState(false)
@@ -36,57 +24,81 @@ export const useOTPForm = () => {
     formState: { errors },
     handleSubmit,
     reset,
-    setError
+    setError,
+    watch
   } = useForm({
     resolver: zodResolver(OTPFormSchema)
   })
 
-  const onSubmitVerifySignUpOTP = async (email: string, token: string, firstStepData: FieldValues) => {
+  const onSubmitVerifySignUpOTP = async (email: string, token: string, firstStepData: FieldValues, onSuccess?: () => void) => {
     setIsLoading(true)
 
-    const response = await verifySignUpOTP(email, token) as VerifyOTPResponse
-    if (response?.error) {
-      setError('otp', { type: 'custom', message: response.error })
+    try {
+      // console.log('Submitting OTP verification for:', email)
+      const response = await verifySignUpOTP({email, otp: token})
+      
+      if(response){
+        // console.log('OTP verification successful')
+        // Store the user session data
+        localStorage.setItem('user', JSON.stringify(response))
+        
+        // In the new flow, we use the callback to move to the next step
+        if (onSuccess) {
+          setIsLoading(false)
+          // console.log('Calling onSuccess callback')
+          onSuccess()
+          return {...response, success: true}
+        }
+        
+        // Legacy flow for backward compatibility
+        // console.log('Using legacy flow navigation')
+        // Check if user has complete agency setup
+        if (response.agencyUser && response.agencyUser.Permissions && response.agencyUser.Permissions.length > 0) {
+          const subaccountId = response.agencyUser.Permissions[0].subAccountId || DEFAULT_SUBACCOUNT_ID
+          const landingId = response.landingId || DEFAULT_LANDING_ID
+
+          if (firstStepData?.isInvitedUser && firstStepData?.agencyId) {
+            // Invited users go to the subaccount landings path
+            router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
+          } else {
+            // Regular users go to pricing
+            router.push(`/agency/${response?.agencyUser?.agencyId}/pricing`)
+          }
+        } else {
+          // User doesn't have complete setup yet, this shouldn't happen in legacy flow
+          // but handle it gracefully
+          console.warn('User does not have complete agency setup after OTP verification')
+        }
+      }
+
       setIsLoading(false)
+      return {...response, success: true}
+    } catch (error) {
+      console.error('OTP verification failed:', error)
+      setIsLoading(false)
+      const errorMessage = error instanceof Error && typeof error.message === 'string' ? error.message : "Something went wrong"
+      setError('otp', { type: 'custom', message: errorMessage })
       return { success: false }
     }
-
-    if (response?.success) {
-      // Use data directly from the response instead of querying Prisma on the client
-      const subaccountId = response.subaccountId || DEFAULT_SUBACCOUNT_ID
-      const landingId = response.landingId || DEFAULT_LANDING_ID
-
-      if (firstStepData?.isInvitedUser && firstStepData?.agencyId) {
-        // Invited users go to the subaccount landings path
-        router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
-      } else {
-        // Regular users go to pricing
-        router.push(`/agency/${response?.agencyId}/pricing`)
-      }
-    }
-
-    setIsLoading(false)
-    return response
   }
 
   const resendSignupOTP = async (email: string) => {
     setIsLoading(true)
-
     setSuccessMessage('');
     const formData = convertToFormData({ email })
-    const response = await resendOTP(email)
 
-    if (response?.error) {
+    try {
+      const response = await resendOTP(email)
+      if(response){
+        setSuccessMessage('OTP sent successfully')
+      }
+      setIsLoading(false)
+      
+    } catch (error) {
+      setIsLoading(false)
       setSuccessMessage('');
-      emailLogin(formData)
-      setError('otp', { type: 'custom', message: response.error })
+      setError('otp', { type: 'custom', message: error instanceof Error && typeof error.message === 'string'? error.message: "Something went wrong" })
     }
-
-    if (response?.success) {
-      setSuccessMessage('OTP sent successfully')
-    }
-
-    setIsLoading(false)
   }
 
   return {
@@ -97,6 +109,7 @@ export const useOTPForm = () => {
     onSubmitVerifySignUpOTP,
     resendSignupOTP,
     reset,
-    successMessage
+    successMessage,
+    watch
   }
 }

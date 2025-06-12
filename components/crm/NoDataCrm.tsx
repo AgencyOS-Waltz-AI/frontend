@@ -1,11 +1,17 @@
 import Image from 'next/image'
 import Button from '@/components/ui/Button'
+import { PlusIcon, FileUp } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 interface NoDataCrmProps {
   onAddContact: () => void
 }
 
 export function NoDataCrm({ onAddContact }: NoDataCrmProps) {
+    const router = useRouter();
+  const handleImportContacts = () => {
+router.push("./import-contacts")
+  }
   return (
     <div className='mt-10 flex flex-col items-center justify-center'>
       <Image
@@ -21,11 +27,19 @@ export function NoDataCrm({ onAddContact }: NoDataCrmProps) {
         Add your first contact to start tracking and managing your connections.
       </p>
       <div className='mt-6 flex gap-4'>
-        <Button
+          <Button
+        variant="ghost"
+        className="flex items-center justify-center gap-2 rounded-full border border-gray-300 w-[189px] h-[48px] text-gray-700 hover:bg-gray-50"
+        onClick={handleImportContacts}
+>
+       <FileUp className="h-4 w-4"/>Import Contacts
+        </Button>
+      <Button
           onClick={onAddContact}
-          className='flex items-center gap-2 rounded-full bg-[#2E6CFF] px-4 py-4 text-white hover:bg-blue-600'
+          className='flex items-center justify-center gap-2 rounded-full bg-primary-500 w-[189px] h-[48px] text-white hover:bg-blue-600'
         >
-          <span>+</span> Add Contact
+      
+          <PlusIcon className='h-4 w-4'/> Add Contact
         </Button>
       </div>
     </div>

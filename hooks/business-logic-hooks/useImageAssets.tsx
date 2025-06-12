@@ -1,8 +1,8 @@
 'use client'
 import { useState, useCallback, useEffect } from 'react'
-import { getCurrentUser } from '@/app/(main)/agency/(auth)/actions'
 import { ListObjectsResponse } from '@/lib/services'
-import clientApi from '@/utils/clientAxios'
+import apiClient from '@/lib/axiosInstance'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface Folder {
   folder_name: string
@@ -63,9 +63,9 @@ export const useImageAssets = () => {
 
   useEffect(() => {
     const getAgencyId = async () => {
-      const response = await getCurrentUser()
-      if (response.success && response.data?.Agency?.id) {
-        setAgencyId(response.data.Agency.id)
+      const response = getAgencyUserData()
+      if (response && response?.agencyId) {
+        setAgencyId(response?.agencyId)
       }
     }
     getAgencyId()
@@ -122,7 +122,7 @@ export const useImageAssets = () => {
     folder_name: string
   ): Promise<CreateFolderResponse> =>{
     try {
-     const response =  await clientApi.post('/image-generation/create-folder-in-s3', {
+     const response =  await apiClient.post('/image-generation/create-folder-in-s3', {
         agency_id,
         folder_name
       })
@@ -181,7 +181,7 @@ export const useImageAssets = () => {
     async (folderName: string, fileNames: string[]) => {
       if (!agencyId) return
       try {
-        const response = await clientApi.post(
+        const response = await apiClient.post(
           '/image-generation/download-images',
           {
             agency_id: agencyId,
@@ -331,7 +331,7 @@ export const useImageAssets = () => {
     folder_name: string
   ): Promise<string> => {
     try {
-      const response = await clientApi.post(
+      const response = await apiClient.post(
         '/image-generation/edit-text',
         {
           image,
@@ -362,7 +362,7 @@ export const useImageAssets = () => {
     folder_name: string
   ): Promise<string> => {
     try {
-      const response = await clientApi.post(
+      const response = await apiClient.post(
         '/image-generation/remove-object',
         {
           org_image,
@@ -432,7 +432,7 @@ export const useImageAssets = () => {
   ): Promise<ListObjectsResponse | null> => {
     try {
       setIsPaginationLoading(true);
-      const response = await clientApi.post<ListObjectsResponse>(
+      const response = await apiClient.post<ListObjectsResponse>(
         '/image-generation/list-objects',
         {
           agency_id,
@@ -465,7 +465,7 @@ export const useImageAssets = () => {
       //   folder_name,
       //   file_name: file_names
       // })
-      await clientApi.post('/image-generation/delete-file', {
+      await apiClient.post('/image-generation/delete-file', {
         agency_id,
         folder_name,
         file_name: file_names
@@ -483,7 +483,7 @@ export const useImageAssets = () => {
     object_names: string[]
   ): Promise<void> => {
     try {
-      await clientApi.post('/image-generation/move-object', {
+      await apiClient.post('/image-generation/move-object', {
         agency_id,
         source_folder,
         destination_folder,
@@ -505,7 +505,7 @@ export const useImageAssets = () => {
     new_path: string
   } | null> => {
     try {
-      const response = await clientApi.post('/image-generation/rename-object', {
+      const response = await apiClient.post('/image-generation/rename-object', {
         agency_id,
         folder_name,
         old_name: folder_name,
@@ -524,7 +524,7 @@ export const useImageAssets = () => {
     folder_name: string
   ): Promise<void> => {
     try {
-      await clientApi.post('/image-generation/delete-folder', {
+      await apiClient.post('/image-generation/delete-folder', {
         agency_id,
         folder_name
       })
@@ -578,7 +578,7 @@ export const useImageAssets = () => {
 
   const saveImageToS3 = async (payload: SaveImagePayload): Promise<void> => {
     try {
-      const response = await clientApi.post(
+      const response = await apiClient.post(
         '/image-generation/save-image-to-s3',
         payload
       )
@@ -593,7 +593,7 @@ export const useImageAssets = () => {
     if (!agencyId || !folderName) return;
     setIsPaginationLoading(true);
     try {
-      const response = await clientApi.post('/image-generation/list-s3-tokens', {
+      const response = await apiClient.post('/image-generation/list-s3-tokens', {
         agency_id: agencyId,
         folder_name: folderName,
         page_size: pageSize
@@ -619,7 +619,7 @@ export const useImageAssets = () => {
     agency_id: string
   ): Promise<FolderResponse | null> => {
     try {
-      const response = await clientApi.post<FolderResponse>(
+      const response = await apiClient.post<FolderResponse>(
         '/image-generation/list-folders',
         {
           agency_id

@@ -1,15 +1,15 @@
 'use client'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
-import { fetchAnalytics, getAllLandings } from '@/lib/queries'
 import { ExtendedLandingPage, funnelObj } from '@/context/analytics-context/types'
+import { getRegionalMapData } from '@/lib/client-services'
 import {
-  getRegionalMapData,
-  getRegionalMapTopFiveCountries,
   getRegionalMapCountriesIframe
 } from '@/lib/services'
 import { createClient } from '@/utils/supabase/client'
 import { useCallback, useEffect, useState } from 'react'
 import { getLandingPageFromLocalStorage, upsertObjectImmutable } from '@/utils/utils';
+import { fetchAnalytics } from '@/lib/client-services'
+import { getAllLandingPages } from '@/lib/landing-service'
 
 const useFetchRegionalMaps = () => {
   const parsedLandingPageObject = getLandingPageFromLocalStorage();
@@ -68,10 +68,7 @@ const useFetchRegionalMaps = () => {
 
     try {
       setIsloadMore(true)
-      const { data: user } = await supabase.auth.getUser()
-
-      const { landings, totalCount } = await getAllLandings(
-        user.user?.email || '',
+      const { landings, totalCount } = await getAllLandingPages(
         true,
         landingPages.pageNumber,
         5
@@ -81,7 +78,7 @@ const useFetchRegionalMaps = () => {
         if (parsedLandingPageObject) {
           const totalLandingAfter = upsertObjectImmutable(landingPages.pages, parsedLandingPageObject, "siteId");
           analyticsDispatch({
-            type: 'APPEND_LANDINGS', 
+            type: 'APPEND_LANDINGS',
             payload: {
               pages: totalLandingAfter.map(page => ({
                 ...page,
@@ -92,21 +89,21 @@ const useFetchRegionalMaps = () => {
             }
           })
         }else {
-                  analyticsDispatch({
-          type: 'APPEND_LANDINGS',
-          payload: {
-            pages: landingPages.pages,
-            pageNumber: landingPages.pageNumber,
-            totalLandings: 0
-          }
-        })
+          analyticsDispatch({
+            type: 'APPEND_LANDINGS',
+            payload: {
+              pages: landingPages.pages,
+              pageNumber: landingPages.pageNumber,
+              totalLandings: 0
+            }
+          })
         }
       } else {
         if (parsedLandingPageObject) {
           const concateLanding = [...landingPages.pages, ...landings]
           const totalLandingAfter = upsertObjectImmutable(
-            concateLanding as ExtendedLandingPage[], 
-            parsedLandingPageObject as ExtendedLandingPage, 
+            concateLanding as ExtendedLandingPage[],
+            parsedLandingPageObject as ExtendedLandingPage,
             "siteId"
           );
           analyticsDispatch({
@@ -140,9 +137,7 @@ const useFetchRegionalMaps = () => {
   }, [landingPages.pageNumber, hasMore, landingPages.pages])
 
   const fetchLandings = useCallback(async () => {
-    const { data: user } = await supabase.auth.getUser()
-    const { landings, totalCount } = await getAllLandings(
-      user.user?.email || '',
+    const { landings, totalCount } = await getAllLandingPages(
       true,
       1,
       5
@@ -158,20 +153,20 @@ const useFetchRegionalMaps = () => {
         analyticsDispatch({
           type: 'SAVE_LANDINGS',
           payload: { pages: totalLandingAfter.map(page => ({
-            ...page,
-            subAccountId: page.subAccountId || ''
+              ...page,
+              subAccountId: page.subAccountId || ''
           })), pageNumber: 2, totalLandings: totalCount }
         })
       
       }else {
-      analyticsDispatch({
-        type: 'SELECT_LANDING_PAGE',
-        payload: { selectedLandingpageId: landings[0].landingPageId }
-      })
-      analyticsDispatch({
-        type: 'SAVE_LANDINGS',
-        payload: { pages: landings, pageNumber: 2, totalLandings: totalCount }
-      })
+        analyticsDispatch({
+          type: 'SELECT_LANDING_PAGE',
+          payload: { selectedLandingpageId: landings[0].landingPageId }
+        })
+        analyticsDispatch({
+          type: 'SAVE_LANDINGS',
+          payload: { pages: landings, pageNumber: 2, totalLandings: totalCount }
+        })
       }
       if (
         !analytics.dropOffPercentage.filters?.funnel_id?.pageId &&
@@ -257,19 +252,19 @@ const useFetchRegionalMaps = () => {
     const { device_type, period, traffic_source, user_segment } =
       analytics.reginalMap.filters
 
-    const response = await getRegionalMapTopFiveCountries({
-      site_id: selectedLandingPage?.siteId || -1,
-      device_type,
-      period,
-      traffic_source,
-      user_segment
-    })
-    if (response?.length >= 0) {
-      analyticsDispatch({
-        type: 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA',
-        payload: response
-      })
-    }
+    // const response = await getRegionalMapTopFiveCountries({
+    //   site_id: selectedLandingPage?.siteId || -1,
+    //   device_type,
+    //   period,
+    //   traffic_source,
+    //   user_segment
+    // })
+    // if (response?.length >= 0) {
+    //   analyticsDispatch({
+    //     type: 'SET_TOP_5_COUNTRIES_REGIONAL_MAPS_DATA',
+    //     payload: response
+    //   })
+    // }
     // analyticsDispatch({
     //   type: 'RESET_ALL_FETCHING_STATES'
     // })

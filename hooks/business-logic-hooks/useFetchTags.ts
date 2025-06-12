@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { getAgencyUserForm } from '@/lib/queries'
 import { getAgencyUserTags } from '@/lib/services'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 interface Tag {
   id: string
@@ -23,9 +23,9 @@ export default function useFetchTags() {
     setIsLoading(true)
     setError(null)
     try {
-      const agencyUser = await getAgencyUserForm()
-      if (agencyUser !== null && agencyUser.agencyUser) {
-        const response = await getAgencyUserTags(agencyUser.agencyUser.id)
+      const agencyUser = getAgencyUserData()
+      if (agencyUser) {
+        const response = await getAgencyUserTags(agencyUser?.id)
         if (response) {
           setTags(response.tags)
           setMetadata({

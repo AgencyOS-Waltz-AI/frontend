@@ -5,11 +5,12 @@ import FormError from '@/components/ui/Forms/FormError'
 import { FieldErrors, Controller, Control, FieldValues } from 'react-hook-form'
 import { cn } from '@/lib/classMerge'
 import { Check, ChevronDown, X } from 'lucide-react'
+import { LucideIcon } from 'lucide-react'
 
 export interface IFormSelectProps {
   id: string
   label?: string
-  options: { value: string; text: string }[]
+  options: { value: string; text: string; icon?: LucideIcon }[]
   wrapperClassName?: string
   dropdownClassName?: string
   className?: string
@@ -22,6 +23,7 @@ export interface IFormSelectProps {
   isMulti?: boolean
   errorWrapperClassName?: string
   selectionStyle?: 'default' | 'checkbox' | 'radio' | 'chip'
+  renderSelectedValue?: (option: { value: string; text: string; icon?: LucideIcon }) => React.ReactNode
 }
 
 const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
@@ -41,7 +43,8 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
       name,
       isMulti = false,
       errorWrapperClassName,
-      selectionStyle = 'default'
+      selectionStyle = 'default',
+      renderSelectedValue
     },
     ref
   ) => {
@@ -53,7 +56,7 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
       if (typeof ref === 'function') {
         ref(node)
       } else if (ref) {
-        (ref as React.MutableRefObject<HTMLDivElement | null>).current = node
+        ;(ref as React.MutableRefObject<HTMLDivElement | null>).current = node
       }
     }
 
@@ -75,7 +78,7 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
 
     const getDisplayValue = (
       value: string | string[],
-      opts: { value: string; text: string }[]
+      opts: { value: string; text: string; icon?: LucideIcon }[]
     ) => {
       if (!value || (Array.isArray(value) && value.length === 0)) {
         return placeholder
@@ -88,7 +91,7 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
     }
 
     const renderSelectionIndicator = (
-      option: { value: string; text: string },
+      option: { value: string; text: string; icon?: LucideIcon },
       fieldValue: string | string[]
     ) => {
       const isSelected = Array.isArray(fieldValue)
@@ -100,27 +103,28 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
             className={cn(
               'flex h-4 w-4 items-center justify-center rounded border border-gray-300',
               'gap-3',
-              'hover:bg-[#EAF0FF]',
-              isSelected && 'border-blue-500 bg-blue-500'
+              'hover:bg-[#fff0eb]',
+              isSelected && 'border-[#FE6434] bg-[#FE6434]'
             )}
           >
-            {isSelected && <Check className="h-3 w-3 text-white" />}
+            {isSelected && <Check className='h-3 w-3 text-white' />}
           </div>
         )
       }
       if (selectionStyle === 'radio') {
         return (
-          <div className="flex h-4 w-4 items-center justify-center">
+          <div className='flex h-4 w-4 items-center justify-center'>
             <div
               className={cn(
                 'h-4 w-4 rounded-full border border-gray-300',
                 'gap-3',
-                'hover:bg-[#EAF0FF]',
-                isSelected && 'border-2 border-blue-500'
+                'hover:bg-[#fff0eb]',
+                isSelected && 'border-[#FE6434] bg-[#FE6434]',
+                'flex items-center justify-center'
               )}
             >
               {isSelected && (
-                <div className="m-[2px] h-2 w-2 rounded-full bg-blue-500" />
+                <div className='h-1.5 w-1.5 rounded-full bg-[#fff]' />
               )}
             </div>
           </div>
@@ -173,18 +177,18 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
                 onClick={() => !disabled && setIsOpen(!isOpen)}
               >
                 {isChipMode ? (
-                  <div className="flex flex-wrap gap-2 items-center w-full">
+                  <div className='flex w-full flex-wrap items-center gap-2'>
                     {Array.isArray(value) && value.length > 0 ? (
                       value.map(val => {
                         const foundOption = options.find(o => o.value === val)
                         return (
                           <span
                             key={val}
-                            className="inline-flex items-center rounded-full bg-[#E0F4FF] px-3 py-1 text-xs font-semibold text-[#3762D0]"
+                            className='inline-flex items-center rounded-full bg-[#E0F4FF] px-3 py-1 text-xs font-semibold text-[#3762D0]'
                           >
                             {foundOption?.text || val}
                             <X
-                              className="ml-2 h-3 w-3 text-[#3762D0] cursor-pointer"
+                              className='ml-2 h-3 w-3 cursor-pointer text-[#3762D0]'
                               onClick={e => {
                                 e.stopPropagation()
                                 removeChip(val)
@@ -194,7 +198,7 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
                         )
                       })
                     ) : (
-                      <span className="text-neutral-500">{placeholder}</span>
+                      <span className='text-neutral-500'>{placeholder}</span>
                     )}
                   </div>
                 ) : (
@@ -204,7 +208,11 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
                       isPlaceholder && 'text-neutral-500'
                     )}
                   >
-                    {getDisplayValue(value, options)}
+                    {renderSelectedValue ? (
+                      renderSelectedValue(options.find(opt => opt.value === value) || { value: '', text: '' })
+                    ) : (
+                      getDisplayValue(value, options)
+                    )}
                   </span>
                 )}
                 <ChevronDown
@@ -217,7 +225,7 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
               {isOpen && (
                 <div
                   className={cn(
-                    'absolute z-10 mt-1 w-full rounded-md border border-gray-300 bg-white shadow-lg max-h-[200px] overflow-y-auto',
+                    'absolute z-10 mt-1 max-h-[200px] w-full overflow-y-auto rounded-md border border-gray-300 bg-white shadow-lg',
                     dropdownClassName
                   )}
                 >
@@ -229,11 +237,11 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
                       <div
                         key={option.value}
                         className={cn(
-                          'flex cursor-pointer items-center p-3 hover:bg-[#EAF0FF]',
+                          'flex cursor-pointer items-center p-3 hover:bg-[#fff0eb]',
                           'gap-2',
-                          selectionStyle === 'default' &&
-                            value === option.value &&
-                            'bg-[#EAF0FF]'
+                          selectionStyle === 'default'
+                            ? value === option.value && 'bg-[#EAF0FF]'
+                            : isSelected && 'bg-[#fff0eb]'
                         )}
                         onClick={e => {
                           e.stopPropagation()
@@ -243,8 +251,11 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
                         }}
                       >
                         {renderSelectionIndicator(option, value)}
+                        {option.icon && (
+                          <option.icon className="h-4 w-4 text-gray-500" />
+                        )}
                         <span
-                          className={cn('pl-2', isSelected && 'text-[#2E6CFF]')}
+                          className={cn('pl-2', isSelected && 'text-[#5C6167]')}
                         >
                           {option.text}
                         </span>

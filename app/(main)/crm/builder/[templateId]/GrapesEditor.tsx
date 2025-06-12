@@ -51,12 +51,15 @@ import {
   updateEmailCampaign,
   updateTemplate
 } from '@/lib/crm-services'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
 
 import { useCRM } from '@/context/crm-context/CRMContext'
 
 import { exportEmailHtml } from '@/utils/utils'
+
+import AIEditPlugin from '@/lib/ai-edit-plugin'
+import GrapejsDropers from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/GrapejsDropers'
 import { applyAllTooltips } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/utils/tooltips'
+import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 
 declare global {
   interface Window {
@@ -420,6 +423,7 @@ export default function GrapesEditor({
           // buttonsPlugin,
           videoPlugin,
           // rtePlugin,
+          AIEditPlugin,
           editor => {
             const wrappedPresetNewsletter = (editor: Editor) => {
               const category = 'Basic'
@@ -1122,7 +1126,7 @@ export default function GrapesEditor({
 
           // const templateContent =
           // const templateContent = inlineCSS(html, css)
-          const currentUser = await getAgencyUser()
+          const currentUser = await getAgencyUserData()
           const templateContent = JSON.stringify(content)
           let html = editor.getHtml()
           let css = editor.getCss()
@@ -1160,7 +1164,7 @@ export default function GrapesEditor({
           css = JSON.stringify(css)
           return templateFromScratch
             ? await createTemplate({
-              agencyUserId: currentUser?.agencyUserId?.id || '',
+              agencyUserId: currentUser?.id || '',
               name: crmState.templateName || '',
               variables: {},
               content: {
@@ -1171,7 +1175,7 @@ export default function GrapesEditor({
               type: crmState.createCampaignTemplateType
             })
             : await updateTemplate(templatesDetail.id, {
-              agencyUserId: currentUser.agencyUserId?.id || '',
+              agencyUserId: currentUser?.id || '',
               name: templatesDetail.name || '',
               subject: templatesDetail.subject || '',
               variables: {},
@@ -2270,61 +2274,61 @@ export default function GrapesEditor({
           defaults: {
             script: function () {
               const sliderDescriptions: { title: string; subtitle: string }[] =
-              [
-                // {
-                //   title: `
-                //       <span class="swiper-heading-title-dark">What's the point of</span><br>
-                //       <span class="swiper-heading-title-orange">going to Spain</span><br>
-                //       <span class="swiper-heading-title-dark">if nobody knows?</span>
-                //   `,
-                //   subtitle: `
-                //       <span class="swiper-subtitle-dark">Post. DM. Share. Text.</span><br>
-                //       <span class="swiper-subtitle-dark">Do it all with </span>
-                //       <span class="swiper-subtitle-bold">Whoop </span>
-                //       <span class="swiper-subtitle-orange">e</span><span class="swiper-subtitle-bold">Sim Data.</span>
-                //   `
-                // },
-                {
-                  title: `
-                      <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
-                  `,
-                  subtitle: `
-                      <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
-                  `
-                },
-                {
-                  title: `
-                      <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
-                  `,
-                  subtitle: `
-                      <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
-                  `
-                },
-                {
-                  title: `
-                      <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
-                  `,
-                  subtitle: `
-                      <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
-                  `
-                },
-                {
-                  title: `
-                      <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
-                  `,
-                  subtitle: `
-                      <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
-                  `
-                },
-                {
-                  title: `
-                      <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
-                  `,
-                  subtitle: `
-                      <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
-                  `
-                },
-              ]
+                [
+                  // {
+                  //   title: `
+                  //       <span class="swiper-heading-title-dark">What's the point of</span><br>
+                  //       <span class="swiper-heading-title-orange">going to Spain</span><br>
+                  //       <span class="swiper-heading-title-dark">if nobody knows?</span>
+                  //   `,
+                  //   subtitle: `
+                  //       <span class="swiper-subtitle-dark">Post. DM. Share. Text.</span><br>
+                  //       <span class="swiper-subtitle-dark">Do it all with </span>
+                  //       <span class="swiper-subtitle-bold">Whoop </span>
+                  //       <span class="swiper-subtitle-orange">e</span><span class="swiper-subtitle-bold">Sim Data.</span>
+                  //   `
+                  // },
+                  {
+                    title: `
+                        <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
+                    `,
+                    subtitle: `
+                        <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
+                    `
+                  },
+                  {
+                    title: `
+                        <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
+                    `,
+                    subtitle: `
+                        <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
+                    `
+                  },
+                  {
+                    title: `
+                        <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
+                    `,
+                    subtitle: `
+                        <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
+                    `
+                  },
+                  {
+                    title: `
+                        <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
+                    `,
+                    subtitle: `
+                        <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
+                    `
+                  },
+                  {
+                    title: `
+                        <span class="swiper-heading-title-dark">Visual evidence is essential to support any claim.</span>
+                    `,
+                    subtitle: `
+                        <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
+                    `
+                  },
+                ]
 
               // Initialize Dynamic Text Updates
 

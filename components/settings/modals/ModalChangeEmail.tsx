@@ -75,7 +75,16 @@ const ModalChangeEmail = ({ onClose }: IModalChangeEmail) => {
           ))}
         </div>
 
-        <div className='mt-10 flex justify-end'>
+        <div className='mt-10 flex justify-end gap-4'>
+          <Button
+            onClick={onClose}
+            variant='plainOrangeOutlined'
+            className='w-full max-w-[110px]'
+            size='plain'
+            disabled={isLoading}
+          >
+            Cancel
+          </Button>
           <Button
             type='submit'
             variant='plainBlue'

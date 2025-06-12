@@ -1,5 +1,6 @@
 import clientApi from '@/utils/clientAxios'
 import { Question } from '../types'
+import apiClient from '@/lib/axiosInstance'
 
 const API_URL = process.env.NEXT_PUBLIC_MATOMO_API_URL
 
@@ -97,7 +98,8 @@ export const generateContent = async (
     const response = await fetch(`${API_URL}/ui-builder/generate-content`, {
       method: 'POST',
       headers,
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      credentials: "include"
     })
 
     if (!response.ok) {
@@ -168,19 +170,15 @@ export const generateContent = async (
 }
 
 export const analyzeQuestions = async (payload: AnalyzeQuestionsPayload) => {
-  const response = await fetch(`${API_URL}/ui-builder/analyze`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  })
-
-  if (!response.ok) {
-    throw new Error('Failed to analyze questions')
+  try {
+    const response = await apiClient.post(
+      '/ui-builder/analyze',
+      JSON.stringify(payload)
+    )
+    return response.data
+  } catch (err) {
+    console.error('error calling analyze api:', err)
   }
-
-  return response.json()
 }
 
 export const sectionPrompts = async (
@@ -264,20 +262,33 @@ interface EditSectionPayload {
 }
 
 export const editSection = async (payload: EditSectionPayload) => {
-  const response = await fetch(`${API_URL}/ui-builder/edit-section`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  })
-
-  if (!response.ok) {
-    throw new Error('Failed to edit the section')
+  
+  try {
+    const response = await apiClient.post(
+      '/ui-builder/edit-section',
+      JSON.stringify(payload)
+    )
+    return response.data
+  } catch (err) {
+    console.error('Failed to edit the section:', err)
   }
-
-  return response.json()
 }
+
+  
+//   const response = await fetch(`${API_URL}/ui-builder/edit-section`, {
+//     method: 'POST',
+//     headers: {
+//       'Content-Type': 'application/json'
+//     },
+//     body: JSON.stringify(payload)
+//   })
+
+//   if (!response.ok) {
+//     throw new Error('Failed to edit the section')
+//   }
+
+//   return response.json()
+// }
 
 export const getSectionContext = async (payload: GetSectionContextPayload) => {
   const response = await fetch(`/api/edit/section-context`, {
@@ -311,19 +322,8 @@ interface WalterResponse {
 
 export const callWalterAPI = async (payload: WalterAPIPayload): Promise<WalterResponse> => {
   try {
-    const response = await fetch(`${API_URL}/knowledge-base/navigate`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    })
-
-    if (!response.ok) {
-      throw new Error('Failed to get response from Walter AI')
-    }
-
-    return response.json()
+    const response = await apiClient.post('/knowledge-base/ask-walter', payload)
+    return response?.data
   } catch (error) {
     console.error('Error calling Walter AI:', error)
     throw error

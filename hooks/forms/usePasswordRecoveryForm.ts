@@ -4,8 +4,8 @@ import { FieldValues, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useState } from 'react'
 import { passwordSchema } from './useSignupForm'
-import { sendResetPasswordEmail, updatePassword } from '@/app/(main)/agency/(auth)/actions'
 import { useRouter } from 'next/navigation'
+import { resetPasswordByAccessToken, sendResetPasswordEmail } from '@/lib/auth-service'
 
 export const passwordRecoveryEmailFormSchema = z.object({
   email: z.string().email({ message: 'Enter a valid email' })
@@ -44,42 +44,30 @@ export const usePasswordRecoveryEmailForm = () => {
     resolver: zodResolver(passwordRecoveryEmailFormSchema)
   })
 
-  // console.log("inputDatao")
-
-
   const onSubmit = async (inputData: FieldValues) => {
-    // setIsLoading(true)
-
-    // const formData = convertToFormData(inputData)
-    // const response = await emailLogin(formData)
-
-    // if (response?.error) {
-    //   setError('email', { type: 'custom', message: response.error })
-    // }
-    // console.log(inputData)
-
-    // setIsLoading(false)
-
-    // console.log('Submitting data:', inputData);
     setIsLoading(true);
+    setSuccessMessage('');
+  
+    try {
+      const response = await sendResetPasswordEmail(inputData.email)
+      if (response.success) {
+        setSuccessMessage(response.message)
+      }
+    } catch (error) {
+      console.error('Error during reset password request:', error)
 
-    const response = await sendResetPasswordEmail(inputData.email);
-    // console.log("response in funct", response)
-    
-    if (!response.success) {
-      setError('email', { 
+      setError('email', {
         type: 'manual',
-        message: response.message || 'Something went wrong'
-      });
-      setSuccessMessage('');
-      setIsLoading(false);
-      return;
+        message:
+          error instanceof Error
+            ? error.message
+            : 'An unexpected error occurred'
+      })
+    } finally {
+      setIsLoading(false)
     }
-
-    setSuccessMessage(response.message);
-    setIsLoading(false);
-    // handleGoToOTP?.();
-  }
+  };
+  
 
 
   return { register, errors, handleSubmit, onSubmit, isLoading, successMessage }
@@ -110,19 +98,18 @@ export const usePasswordRecoveryForm = () => {
   };
 
   const onSubmit = async (inputData: FieldValues) => {
-    setIsLoading(true)
-
-
+    setIsLoading(true);
+  
     // const formData = convertToFormData(inputData)
     // const response = await emailLogin(formData)
-
+  
     // if (response?.error) {
     //   setError('confirmNewPassword', { type: 'custom', message: response.error })
     // }
     // console.log(inputData)
-
+  
     // setIsLoading(false)
-
+  
     // if (!userId || !otp) {
     //   setError('newPassword', { 
     //     type: 'manual',
@@ -130,64 +117,65 @@ export const usePasswordRecoveryForm = () => {
     //   });
     //   return;
     // }
-
-    const accessToken = getQueryParam("access_token")
-    const refreshToken = getQueryParam("refresh_token")
+  
+    const accessToken = getQueryParam("access_token");
+    const refreshToken = getQueryParam("refresh_token");
     const errorAccessDenied = getQueryParam("error");
-
-
+  
     if (errorAccessDenied === "access_denied") {
-      setError('newPassword', { 
+      setError('newPassword', {
         type: 'manual',
-        message: 'Access denied. Please request a new password reset link.' 
-      })
-      setIsLoading(false)
-      return
-    }
-    
-    if (!accessToken || !refreshToken) {
-      setError('newPassword', { 
-        type: 'manual',
-        message: 'Invalid reset link' 
+        message: 'Access denied. Please request a new password reset link.',
       });
       setIsLoading(false);
       return;
     }
-
+  
+    if (!accessToken || !refreshToken) {
+      setError('newPassword', {
+        type: 'manual',
+        message: 'Invalid reset link',
+      });
+      setIsLoading(false);
+      return;
+    }
+  
     try {
-      const response = await updatePassword({
-        password: inputData.newPassword,
+      const response = await resetPasswordByAccessToken(
+        inputData.newPassword,
         accessToken,
         refreshToken
-      })
-
-      if (!response.success) {
-        setError('newPassword', { 
-          type: 'manual',
-          message: response.message 
-        })
-        setIsLoading(false)
-        return
-      }
-
-      setSuccessMessage('Password updated successfully! Redirecting...')
-
+      );
+       if (response.success) {
+         setSuccessMessage('Password updated successfully! Redirecting...')
+       }
+  
       // Handle success (e.g., redirect to login)
       // router.push('/agency/signin')
       setTimeout(() => {
-        router.push('/agency/signIn')
-      }, 2000) // Redirect after 2 seconds
+        router.push('/agency/signin');
+      }, 2000); // Redirect after 2 seconds
     } catch (error) {
-      // console.log("error", error)
-      setError('newPassword', { 
+      console.log("error", error)
+      setError('newPassword', {
         type: 'manual',
-        message: 'Something went wrong'
-      })
+        message: error instanceof Error ? error.message : 'An unexpected error occurred',
+      });
+      setIsLoading(false);
     }
-
-    setIsLoading(false)
   
-  }
-
-  return { isLoading, errors, register, handleSubmit, onSubmit, reset, watch, setError, successMessage }
+    setIsLoading(false);
+  };
+  
+  return {
+    isLoading,
+    errors,
+    register,
+    handleSubmit,
+    onSubmit,
+    reset,
+    watch,
+    setError,
+    successMessage,
+  };
 }

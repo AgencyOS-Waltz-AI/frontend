@@ -11,6 +11,7 @@ import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import React from 'react'
 interface AnalyticsTop5CountriesProps {
   isFetchingTopCountries?: boolean
+
 }
 
 const AnalyticsTop5CountriesTable = ({isFetchingTopCountries}: AnalyticsTop5CountriesProps) => {

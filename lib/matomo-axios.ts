@@ -1,12 +1,10 @@
 /* eslint-disable no-useless-catch */
-'use server'
-import { createClient } from '@/utils/supabase/server'
+import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
 import axios from 'axios'
-import { cookies } from 'next/headers'
+// import { cookies } from 'next/headers'
 
-const cookie = cookies().getAll()
-
-const authToken = cookie.find(c => c.name.includes('auth-token'))
+// const cookie = cookies().getAll()
+// const sbAccessToken = cookie.find(c => c.name.includes('sb-access-token'))?.value || ''
 
 // Create axios instance with default config
 const api = axios.create({
@@ -16,26 +14,33 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json'
-  }
+  },
+  withCredentials: true
 })
 
 // Request interceptor
 api.interceptors.request.use(
-  async config => {
-    const supabase = createClient()
-    const {
-      data: { session }
-    } = await supabase.auth.getSession()
 
-    if (session?.access_token) {
-      config.headers.Authorization = `Bearer ${session.access_token}`
-    } else if (authToken) {
-      const access_token = Buffer.from(
-        authToken.value.replace('base64-', '') as string,
-        'base64'
-      ).toString('utf-8')
-      config.headers.Authorization = `Bearer ${JSON.parse(access_token)?.access_token}`
+  async config => {
+    const sbAccessToken= getUserAccessToken()
+
+    if(sbAccessToken){
+      config.headers.Authorization = `Bearer ${sbAccessToken}`
     }
+    // const supabase = createClient()
+    // const {
+    //   data: { session }
+    // } = await supabase.auth.getSession()
+
+    // if (session?.access_token) {
+    //   config.headers.Authorization = `Bearer ${session.access_token}`
+    // } else if (authToken) {
+    //   const access_token = Buffer.from(
+    //     authToken.value.replace('base64-', '') as string,
+    //     'base64'
+    //   ).toString('utf-8')
+    //   config.headers.Authorization = `Bearer ${JSON.parse(access_token)?.access_token}`
+    // }
     return config
   },
   error => {
@@ -182,44 +187,44 @@ api.interceptors.request.use(
 //     }
 //   },
 // };
-interface TemplatePublishBody {
-  projectData: unknown // Replace with proper GrapesJS project data type if available
-  subdomain: string
-  siteId: string
-}
+// interface TemplatePublishBody {
+//   projectData: unknown // Replace with proper GrapesJS project data type if available
+//   subdomain: string
+//   siteId: string
+// }
 
-interface PublishResponse {
-  message: string
-  url: {
-    customDomain: string
-    cloudfrontUrl: string
-  }
-  folderNumber: number
-}
+// interface PublishResponse {
+//   message: string
+//   url: {
+//     customDomain: string
+//     cloudfrontUrl: string
+//   }
+//   folderNumber: number
+// }
 
-export const publishTemplate = async (
-  body: TemplatePublishBody
-): Promise<PublishResponse> => {
-  const { data } = await api.post<PublishResponse>(
-    '/template/publish-template',
-    body
-  )
-  return data
-}
+// export const publishTemplate = async (
+//   body: TemplatePublishBody
+// ): Promise<PublishResponse> => {
+//   const { data } = await api.post<PublishResponse>(
+//     '/template/publish-template',
+//     body
+//   )
+//   return data
+// }
 
-interface TemplatePreviewBody {
-  content: string
-  // Add any other required properties for preview
-}
+// interface TemplatePreviewBody {
+//   content: string
+//   // Add any other required properties for preview
+// }
 
-export const previewTemplate = async (body: TemplatePreviewBody) => {
-  try {
-    const { data } = await api.post('/template/preview-template', body)
-    return data
-  } catch (error) {
-    console.error('Preview error:', error)
-    throw error
-  }
-}
+// export const previewTemplate = async (body: TemplatePreviewBody) => {
+//   try {
+//     const { data } = await api.post('/template/preview-template', body)
+//     return data
+//   } catch (error) {
+//     console.error('Preview error:', error)
+//     throw error
+//   }
+// }
 
 export default api

@@ -12,6 +12,20 @@ const Tooltip = TooltipPrimitive.Root
 
 const TooltipTrigger = TooltipPrimitive.Trigger
 
+const TooltipArrow = React.forwardRef<
+  React.ElementRef<typeof TooltipPrimitive.Arrow>,
+  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Arrow>
+>(({ className, ...props }, ref) => (
+  <TooltipPrimitive.Arrow
+    ref={ref}
+    width={14}
+    height={7}
+    className={cn('stroke-gray-400', className)}
+    {...props}
+  />
+))
+TooltipArrow.displayName = TooltipPrimitive.Arrow.displayName
+
 const TooltipContent = React.forwardRef<
   React.ElementRef<typeof TooltipPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content> & {
@@ -29,14 +43,19 @@ const TooltipContent = React.forwardRef<
       onPointerDown={isMobile ? (e) => e.preventDefault() : undefined}
       className={cn(
         variant === 'default'
-          ? 'z-50 overflow-hidden rounded-md border bg-popover px-3 py-1.5 text-sm text-popover-foreground shadow-md animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2'
-          : 'font-inter relative z-50 ml-[276px] mt-1 w-auto max-w-[300px] h-auto rounded-[4px] border border-slate-200 bg-[#F6F6F6] px-3 py-2 text-[14px] font-normal leading-[20px] text-[#646363] animate-in fade-in-0 zoom-in-95 after:absolute after:left-[10px] after:top-[-4px] after:h-2 after:w-2 after:rotate-45 after:border-l after:border-t after:border-slate-200 after:bg-[#F6F6F6] after:content-[""] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
+          ? 'z-50 overflow-hidden rounded-md border border-gray-200 bg-[#1C1C1C] px-4 py-2.5 text-base text-white animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2'
+          : 'font-inter relative z-50 w-auto max-w-[350px] h-auto rounded-[6px] border border-gray-200 bg-[#1C1C1C] px-4 py-3 text-[16px] font-normal leading-[24px] text-white animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
         className
       )}
       {...props}
-    />
+    >
+      {props.children}
+      <TooltipArrow className={cn(
+        className?.includes('bg-white') ? 'fill-white' : 'fill-[#1C1C1C]'
+      )} />
+    </TooltipPrimitive.Content>
   )
 })
 TooltipContent.displayName = TooltipPrimitive.Content.displayName
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, TooltipArrow }

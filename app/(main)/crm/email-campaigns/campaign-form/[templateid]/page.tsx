@@ -11,7 +11,7 @@ import {
   getSingleEmailCampaignTemplates,
   sendBulkEmails
 } from '@/lib/crm-services'
-import { getAgencyUser } from '@/app/(main)/agency/(auth)/actions'
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import ModalCompaignSelectedTags from '@/components/crm/modals/ModalCampaignSelectTags'
 import { Tag } from '@/context/crm-context/types'
 import moment from 'moment'
@@ -37,7 +37,7 @@ export default function TemplatesOverview({ params }: any) {
   }, [])
 
   const onGetTagsList = async () => {
-    const currentUser = await getAgencyUser()
+    const currentUser = getAgencyUser()
     if (!currentUser?.agencyUserId?.id) {
       throw new Error('No agency user ID found')
     }
@@ -171,8 +171,9 @@ export default function TemplatesOverview({ params }: any) {
         return
       }
 
-      const hasEmails = formData?.send_to_emails?.length > 0;
-      const hasTags = crmState?.campaignIncludedTags?.length > 0;
+      // Check if at least one email or tag is selected
+      const hasEmails = formData?.send_to_emails?.length > 0
+      const hasTags = crmState?.campaignIncludedTags?.length > 0
 
       if (!hasEmails && !hasTags) {
         toast({
@@ -287,7 +288,7 @@ export default function TemplatesOverview({ params }: any) {
         return
       }
       setIsCampaignStartModal(true)
-      const currentUser = await getAgencyUser()
+      const currentUser = getAgencyUser()
       const content =
         templateDetail?.content === 'string'
           ? JSON.parse(templateDetail?.content)
@@ -357,7 +358,7 @@ export default function TemplatesOverview({ params }: any) {
   const ConfirmhandleCompaign = async () => {
     try {
       const response = await sendBulkEmails(formData)
-
+      console.log('response', response)
       if (response?.campaign_id) {
         crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: false })
         crmDispatch({ type: 'SET_SUCCESS_COMPAIGN_MODAL', payload: true })
