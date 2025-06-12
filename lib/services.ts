@@ -1396,6 +1396,23 @@ export const getUserUsage = async () => {
   }
 }
 
+export interface CreditStatus {
+  isLowCredit: boolean
+  currentBalance: number
+  threshold: number
+  message: string
+}
+
+export const getCreditStatus = async (): Promise<CreditStatus | null> => {
+  try {
+    const response = await apiClient.get<CreditStatus>('/credit-settings/status')
+    return response.data
+  } catch (error) {
+    console.error('Error fetching credit status:', error)
+    return null
+  }
+}
+
 // lib/api/provisionDomain.ts
 
 interface ProvisionDomainPayload {

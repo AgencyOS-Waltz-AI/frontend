@@ -25,8 +25,6 @@ import {
 } from '../ui/select'
 import { clearAgencyIdCache, topUpEmailCredits } from '@/lib/email-services'
 import ModalRequestForEmailCredits from '../settings/modals/ModalRequestForEmailCredits'
-import NotLimitExhausted from '../settings/NotLimitExhausted'
-import LimitExhausted from './LimitExhausted'
 import { toast } from '@/components/ui/use-toast'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import NotificationBar from '../shared/NotificationBar'
@@ -123,7 +121,7 @@ const getEmailCreditsMessage = (
         'You have no email credits available. Upgrade your plan to start sending emails.',
       variant: 'error',
       buttonText: 'Get More Credits',
-      buttonLink: '/settings?view=credits'
+      buttonLink: '/settings/workspace?view=credits'
     }
   }
 
@@ -133,7 +131,7 @@ const getEmailCreditsMessage = (
       message: `You've used all ${emailCredits.emailQuota} email credits this month. Request more credits or wait for the next billing cycle.`,
       variant: 'error',
       buttonText: 'Request More Credits',
-      buttonLink: '/settings?view=credits'
+      buttonLink: '/settings/workspace?view=credits'
     }
   }
 
@@ -143,7 +141,7 @@ const getEmailCreditsMessage = (
       message: `You have ${emailCredits.emailRemaining} out of ${emailCredits.emailQuota} email credits available, but your campaign requires ${totalEmailsToSend} emails. Request more credits to proceed.`,
       variant: 'warning',
       buttonText: 'Request More Credits',
-      buttonLink: '/settings?view=credits'
+      buttonLink: '/settings/workspace?view=credits'
     }
   }
 
@@ -154,7 +152,7 @@ const getEmailCreditsMessage = (
       message: `You've reached ${formatPercentage(usagePercentage)}% of your ${emailCredits.emailQuota} email credits this month. Consider adding more credits to avoid running out.`,
       variant: 'warning',
       buttonText: 'Get More Credits',
-      buttonLink: '/settings?view=credits'
+      buttonLink: '/settings/workspace?view=credits'
     }
   }
 
@@ -166,8 +164,6 @@ export function AddCompaignPage({
   edit,
   templateDetail,
   campaignStartModal
-  // handleRequestMoreEmails
-  // handleRequestMoreEmails?: (data: EmailCampaignData) => Promise<void>
 }: AddCompaignFormDataProps) {
   const defaultValues = useMemo(
     (): EmailCampaignData => ({
@@ -236,7 +232,53 @@ export function AddCompaignPage({
   const [isLoading, setIsLoading] = useState(true)
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
   const user = getUserData()
-  const { creditsSummary, fetchCreditsSummary } = useCredits()
+  const { fetchCreditsSummary, creditStatus } = useCredits()
+
+  const [sendToEmails, setSendToEmails] = useState<string[]>(
+    templateDetail?.targetAudience?.emails ||
+      (getLocalStorage('selectedEmails') !== null
+        ? JSON.parse(getLocalStorage('selectedEmails')!)
+        : []) ||
+      []
+  )
+  const [dontSendToEmails, setDontSendToEmails] = useState<string[]>(
+    templateDetail?.targetAudience?.exclude_emails || []
+  )
+  const [name, setName] = useState<string>(() => {
+    try {
+      const crmState = localStorage.getItem('crmState')
+      if (crmState) {
+        const parsedState = JSON.parse(crmState)
+        return parsedState?.templateName || ''
+      }
+      return ''
+    } catch (error) {
+      console.error('Error parsing crmState from localStorage:', error)
+      return ''
+    }
+  })
+  const [editName, setEditName] = useState(false)
+  const { crmState, crmDispatch } = useCRM()
+
+  // Keep useMemo for HTML processing/caching
+  const __html = useMemo(() => {
+    try {
+      return (
+        (templateDetail?.contentHtml?.html &&
+          templateDetail?.contentHtml?.html) ||
+        (templateDetail?.content?.css &&
+          templateDetail?.content?.html &&
+          exportEmailHtml(
+            JSON.parse(templateDetail?.content?.html),
+            JSON.parse(templateDetail?.content?.css)
+          )) ||
+        ''
+      )
+    } catch (error) {
+      console.error('Error processing HTML:', error)
+      return ''
+    }
+  }, [templateDetail])
 
   useEffect(() => {
     fetchCreditsSummary()
@@ -267,51 +309,6 @@ export function AddCompaignPage({
 
     fetchData()
   }, [templateDetail, setValue])
-
-  const [sendToEmails, setSendToEmails] = useState<string[]>(
-    templateDetail?.targetAudience?.emails ||
-      (getLocalStorage('selectedEmails') !== null
-        ? JSON.parse(getLocalStorage('selectedEmails')!)
-        : []) ||
-      []
-  )
-  const [dontSendToEmails, setDontSendToEmails] = useState<string[]>(
-    templateDetail?.targetAudience?.exclude_emails || []
-  )
-  const [name, setName] = useState<string>(() => {
-    try {
-      const crmState = localStorage.getItem('crmState')
-      if (crmState) {
-        const parsedState = JSON.parse(crmState)
-        return parsedState?.templateName || ''
-      }
-      return ''
-    } catch (error) {
-      console.error('Error parsing crmState from localStorage:', error)
-      return ''
-    }
-  })
-  const [editName, setEditName] = useState(false)
-  const { crmState, crmDispatch } = useCRM()
-  // Keep useMemo for HTML processing/caching
-  const __html = useMemo(() => {
-    try {
-      return (
-        (templateDetail?.contentHtml?.html &&
-          templateDetail?.contentHtml?.html) ||
-        (templateDetail?.content?.css &&
-          templateDetail?.content?.html &&
-          exportEmailHtml(
-            JSON.parse(templateDetail?.content?.html),
-            JSON.parse(templateDetail?.content?.css)
-          )) ||
-        ''
-      )
-    } catch (error) {
-      console.error('Error processing HTML:', error)
-      return ''
-    }
-  }, [templateDetail])
 
   // Handle loading state separately
   useEffect(() => {
@@ -504,6 +501,19 @@ export function AddCompaignPage({
             </Link>{' '}
             | <span className='text-[#2E6CFF]'>Send Email</span>
           </div>
+
+          {creditStatus && creditStatus.isLowCredit && creditStatus.currentBalance > 0 && (
+            <div className="my-4">
+              <NotificationBar
+                mainMessage="Your credit balance is low"
+                message={`You currently have ${creditStatus.currentBalance} credits remaining. Add more to avoid interruption to campaigns or AI tools.`}
+                variant="warning"
+                buttonText="Top Up Now"
+                buttonLink="/settings/workspace?view=credits"
+              />
+            </div>
+          )}
+
           <div className='flex items-center justify-between'>
             {editName ? (
               <input

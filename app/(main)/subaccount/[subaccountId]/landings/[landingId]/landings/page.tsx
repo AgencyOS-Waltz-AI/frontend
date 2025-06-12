@@ -87,6 +87,7 @@ function LandingsContent() {
   const { settingsState } = useSettings()
   const agencyUser = getAgencyUserData()
   const { fetchUserUsage } = useSettingsActions()
+  const { creditStatus } = useCredits()
 
   const { user } = settingsState
   const { data: usageData } = settingsState.userUsage
@@ -247,6 +248,18 @@ function LandingsContent() {
           buttonLink={warning.buttonLink}
           variant={warning.isLimitReached ? 'error' : 'warning'}
         />
+      )}
+
+      {creditStatus && creditStatus.isLowCredit && creditStatus.currentBalance > 0 && (
+        <div className='my-4'>
+          <NotificationBar
+            mainMessage="Your credit balance is low"
+            message={`You currently have ${creditStatus.currentBalance} credits remaining. Add more to avoid interruption for services.`}
+            variant="warning"
+            buttonText="Top Up Now"
+            buttonLink="/settings/workspace?view=credits"
+          />
+        </div>
       )}
 
       {}

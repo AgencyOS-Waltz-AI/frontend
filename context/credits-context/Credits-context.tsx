@@ -8,6 +8,8 @@ import React, {
   useEffect,
 } from "react";
 import { getCreditsSummary, getCreditsLogs } from "@/lib/credits-service"; // adjust path!
+import { getCreditStatus, type CreditStatus } from "@/lib/services";
+import { useCreditWebSocket } from "@/hooks/useCreditWebSocket";
 
 
 interface FeatureUsage {
@@ -26,6 +28,7 @@ interface CreditsSummary {
 
 interface CreditsContextType {
   creditsSummary: CreditsSummary | null;
+  creditStatus: CreditStatus | null;
   loading: boolean;
   error: string | null;
   fetchCreditsSummary: () => Promise<void>;
@@ -37,8 +40,10 @@ const CreditsContext = createContext<CreditsContextType | undefined>(undefined);
 
 export const CreditsProvider = ({ children }: { children: ReactNode }) => {
   const [creditsSummary, setCreditsSummary] = useState<CreditsSummary | null>(null);
+  const [creditStatus, setCreditStatus] = useState<CreditStatus | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { creditStatus: wsCreditStatus, error: wsError, isConnected } = useCreditWebSocket();
 
 
   const fetchCreditsSummary = async () => {
@@ -55,11 +60,38 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  useEffect(() => {
+    const fetchCreditStatus = async () => {
+      try {
+        const status = await getCreditStatus();
+        setCreditStatus(status);
+      } catch (error) {
+        console.error("Error fetching credit status:", error);
+        setError("Failed to fetch credit status");
+      }
+    };
+
+    fetchCreditStatus();
+  }, []);
+
+  useEffect(() => {
+    if (wsCreditStatus) {
+      setCreditStatus(wsCreditStatus);
+    }
+  }, [wsCreditStatus]);
+
+  useEffect(() => {
+    if (wsError) {
+      setError(wsError);
+      console.error("WebSocket error:", wsError);
+    }
+  }, [wsError]);
 
   return (
     <CreditsContext.Provider
       value={{
         creditsSummary,
+        creditStatus,
         loading,
         error,
         fetchCreditsSummary

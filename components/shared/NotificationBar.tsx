@@ -6,6 +6,8 @@ interface NotificationBarProps {
   className?: string
   buttonText?: string
   buttonLink?: string
+  secondaryButtonText?: string
+  secondaryButtonLink?: string
   variant?: 'warning' | 'error' | 'success' | 'info'
 }
 
@@ -15,6 +17,8 @@ const NotificationBar: React.FC<NotificationBarProps> = ({
   className = '',
   buttonText,
   buttonLink,
+  secondaryButtonText,
+  secondaryButtonLink,
   variant = 'warning'
 }) => {
   const styles = {
@@ -116,7 +120,7 @@ const NotificationBar: React.FC<NotificationBarProps> = ({
     <div className={`rounded-lg px-3 py-3 ${style.bg} ${className}`}>
       <div className='flex items-start'>
         <div className={`mr-3 ${style.iconColor}`}>{style.icon}</div>
-        <div>
+        <div className="flex-1">
           {mainMessage && (
             <div className='mb-2 text-base font-semibold leading-[20px] text-black'>
               {mainMessage}
@@ -125,14 +129,24 @@ const NotificationBar: React.FC<NotificationBarProps> = ({
           <div className={`text-[15px] leading-[20px] ${style.text}`}>
             {message}
           </div>
-          {buttonText && buttonLink && (
-            <div className='mt-3'>
-              <Link
-                href={buttonLink}
-                className='inline-block rounded-full border border-[#D3D6DA] bg-white px-4 py-1 text-[13px] font-semibold text-[#5C6167] hover:bg-gray-100'
-              >
-                {buttonText}
-              </Link>
+          {(buttonText || secondaryButtonText) && (
+            <div className='mt-3 flex gap-2'>
+              {buttonText && buttonLink && (
+                <Link
+                  href={buttonLink}
+                  className='inline-block rounded-full border border-[#D3D6DA] bg-white px-4 py-1 text-[13px] font-semibold text-[#5C6167] hover:bg-gray-100'
+                >
+                  {buttonText}
+                </Link>
+              )}
+              {secondaryButtonText && secondaryButtonLink && (
+                <Link
+                  href={secondaryButtonLink}
+                  className='inline-block rounded-full border border-[#D3D6DA] bg-white px-4 py-1 text-[13px] font-semibold text-[#5C6167] hover:bg-gray-100'
+                >
+                  {secondaryButtonText}
+                </Link>
+              )}
             </div>
           )}
         </div>
