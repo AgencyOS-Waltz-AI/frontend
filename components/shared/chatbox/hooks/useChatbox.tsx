@@ -11,8 +11,13 @@ import {
   updatePageContext,
   savePageMessageToThread,
   getChatThreads,
-  createNewChatThread
+  createNewChatThread,
+  savePageMessage
 } from '@/lib/message-service'
+import {
+  BrandRepositoryResponse,
+  fetchBrandRepositories
+} from '@/lib/brand-repo-services'
 
 interface ChatMessage {
   message: string
@@ -49,6 +54,7 @@ export const useChatbot = (
   const [selectedVariantId, setSelectedVariantId] = useState<
     number | undefined
   >()
+  const [selectedRepoId, setSelectedRepoId] = useState<string>()
   const [isGeneratingContent, setIsGeneratingContent] = useState(false)
   const [currentState, setCurrentState] = useState(
     chatFlow.getInitialState(initialData)
@@ -87,6 +93,7 @@ export const useChatbot = (
     options: {
       choices?: Array<{ id: number; text: string }>
       variants?: Array<{ id: number; description: string; html: string }>
+      repos?: Array<{ id: string; name: string }>
     } = {}
   ) => {
     setIsTyping(true)
@@ -101,7 +108,8 @@ export const useChatbot = (
           text,
           initialData.isEditModeEnabled,
           options?.choices,
-          options?.variants
+          options?.variants,
+          options?.repos
         )
 
         // If no active thread ID exists yet, set it from the result
@@ -116,6 +124,27 @@ export const useChatbot = (
       console.error('Error sending bot message:', error)
     } finally {
       setIsTyping(false)
+    }
+  }
+
+  const handleRepoSelect = async (repo: { id: string; name: string }) => {
+    setSelectedRepoId(repo.id)
+
+    let result: any
+    try {
+      if (chatFlow.handleRepoSelection) {
+        result = await chatFlow.handleRepoSelection(
+          repo,
+          currentState,
+          sendBotMessage
+        )
+
+        if (result?.newState) {
+          setCurrentState(result.newState)
+        }
+      }
+    } catch (err) {
+      console.error(err)
     }
   }
 
@@ -211,6 +240,19 @@ export const useChatbot = (
         //   input,
         //   initialData.isEditModeEnabled
         // )
+
+        const result = await savePageMessageToThread(
+          initialData.pageDetails.landingPageId,
+          activeThreadId,
+          'user',
+          input,
+          initialData.isEditModeEnabled
+        )
+
+        // If no active thread ID exists yet, set it from the result
+        if (result.success && !activeThreadId && result.threadId) {
+          setActiveThreadId(result.threadId)
+        }
       }
 
       // Check if this is a request to generate an additional page
@@ -272,10 +314,13 @@ export const useChatbot = (
         input,
         currentState,
         sendBotMessage,
-        initialData
+        initialData,
+        activeThreadId!,
+        setIsTyping
       )
 
       setCurrentState(result.newState)
+
 
       if (result.variants) {
         setHeroVariants(result.variants)
@@ -376,7 +421,8 @@ export const useChatbot = (
               timestamp: msg.timestamp,
               choices: msg.choices,
               variants: msg.variants,
-              showVariants: !!msg.variants
+              showVariants: !!msg.variants,
+              repos: msg.repos
             }))
 
             setMessages(formattedMessages)
@@ -418,7 +464,8 @@ export const useChatbot = (
             timestamp: msg.timestamp,
             choices: msg.choices,
             variants: msg.variants,
-            showVariants: !!msg.variants
+            showVariants: !!msg.variants,
+            repos: msg.repos,
           }))
 
           setMessages(formattedMessages)
@@ -620,6 +667,26 @@ export const useChatbot = (
             newState.selectedHero = selectedVariant.html
           }
         }
+      }
+    }
+
+    const reposMessage = messages.find((msg: any) => msg.repos)
+
+    // Handle repositories if present
+    if (reposMessage && reposMessage.repos) {
+      newState.repositories = reposMessage.repos
+
+      // If a repo was selected, find and set it
+      const repoSelectionMessage = messages.find(
+        (msg: any) =>
+          msg.message.includes("You've selected repository") ||
+          msg.message.includes("You've chosen repository")
+      )
+
+      if (repoSelectionMessage) {
+        // Extract repo ID from message or set from other state
+        // This depends on how repo selection is formatted in messages
+        // newState.selectedRepoId = extractedRepoId;
       }
     }
 
@@ -826,8 +893,10 @@ export const useChatbot = (
               timestamp: msg.timestamp,
               choices: msg.choices,
               variants: msg.variants,
-              showVariants: msg.variants.length > 0
+              showVariants: msg.variants.length > 0,
+              repos: msg?.repos
             }))
+
             setMessages(formattedMessages)
 
             // Set hero variants if present in thread
@@ -896,6 +965,8 @@ export const useChatbot = (
     chatThreads,
     activeThreadId,
     showThreadHistory,
-    setShowThreadHistory
+    setShowThreadHistory,
+    handleRepoSelect,
+    selectedRepoId
   }
 }

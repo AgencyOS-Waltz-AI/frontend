@@ -11,7 +11,8 @@ import type { ChatbotProps } from './types'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
 import StreamingProgressBar from '@/app/builder/_components/StreamingProgressBar'
 import SectionPromptLoader from './components/SectionPromptLoader'
-import { ThreadHistoryPopup } from './components/ThreadHistoryPopup';
+import { ThreadHistoryPopup } from './components/ThreadHistoryPopup'
+import { clearHistory } from './utils/api'
 import { useCredits } from "@/context/credits-context/Credits-context"
 import NotificationBar from '@/components/shared/NotificationBar'
 
@@ -47,6 +48,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const isDefaultFlow = !flowHandler
   const [isLaptop, setIsLaptop] = useState(false)
   const { creditStatus } = useCredits()
+  const [loading, setLoading] = useState(false)
 
   const chatbotData = {
     ...generatedResponse,
@@ -82,7 +84,9 @@ const Chatbot: React.FC<ChatbotProps> = ({
     chatThreads,
     activeThreadId,
     showThreadHistory,
-    setShowThreadHistory
+    setShowThreadHistory,
+    handleRepoSelect,
+    selectedRepoId
   } = useChatbot(
     {
       ...chatbotData,
@@ -261,6 +265,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
             showHistory={config.showHistory ?? true}
             onNewChat={createNewThread}
             onShowHistory={toggleThreadHistory}
+            loading={loading}
           />
 
           {/* Add Thread History Popup */}
@@ -326,6 +331,9 @@ const Chatbot: React.FC<ChatbotProps> = ({
                     onVariantSelect={handleVariantSelect}
                     selectedVariantId={selectedVariantId}
                     onChoiceSelect={handleChoiceSelect}
+                    repos={message.repos}
+                    onRepoSelect={handleRepoSelect}
+                    selectedRepoId={selectedRepoId}
                   />
                 ))}
                 {isTyping && <TypingIndicator />}

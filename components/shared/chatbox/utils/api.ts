@@ -19,6 +19,7 @@ interface AnalyzeQuestionsPayload {
   user_prompt: string
   questions: Question[]
   website_type: string
+  brandkit_id?: string
 }
 
 interface GenerateSectionPromptsPayload {
@@ -327,5 +328,16 @@ export const callWalterAPI = async (payload: WalterAPIPayload): Promise<WalterRe
   } catch (error) {
     console.error('Error calling Walter AI:', error)
     throw error
+  }
+}
+
+
+export const clearHistory = async () => {
+  try {
+    const response = await apiClient.post('/knowledge-base/clear-history');
+    return response?.data;
+  } catch (err) {
+    console.error(err);
+    throw err;
   }
 }

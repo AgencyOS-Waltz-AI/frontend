@@ -9,6 +9,8 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip'
 import ReactMarkdown from 'react-markdown'
+import BrandKitCard from '@/components/brands-kit/cards/brandkit-card'
+import RepositorySelect from './RepositorySelect'
 
 interface ChatMessageProps {
   message: Message
@@ -22,8 +24,11 @@ interface ChatMessageProps {
     description: string
     html: string
   }) => void
+  onRepoSelect?: (variant: { id: string; name: string }) => void
   selectedVariantId?: number
+  selectedRepoId?: string
   onChoiceSelect?: (choice: { id: number; text: string }) => void
+  repos?: Array<{ id: string; name: string }>
 }
 
 export const ChatMessage: React.FC<ChatMessageProps> = ({
@@ -31,7 +36,10 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   heroVariants,
   onVariantSelect,
   selectedVariantId,
-  onChoiceSelect
+  onChoiceSelect,
+  repos,
+  onRepoSelect,
+  selectedRepoId
 }) => {
   return (
     <div
@@ -175,6 +183,23 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             />
           </div>
         )} */}
+
+        {message.sender === 'bot' &&
+          message?.repos &&
+          message?.repos?.length > 0 && (
+            <div className='mt-5 flex flex-col gap-8'>
+              {repos?.map(repo => (
+                <RepositorySelect
+                  key={repo.id}
+                  repo={repo}
+                  onSelect={onRepoSelect!}
+                  isSelected={repo.id === selectedRepoId}
+                />
+              ))}
+            </div>
+          )}
+
+          
 
         {message.sender === 'bot' ? (
           heroVariants ? (

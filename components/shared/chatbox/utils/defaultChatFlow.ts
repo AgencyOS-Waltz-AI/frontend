@@ -7,8 +7,13 @@ import {
   sectionPrompts,
   editSection
 } from './api'
-import { savePageMessage, updatePageContext } from '@/lib/message-service'
+import {
+  savePageMessage,
+  savePageMessageToThread,
+  updatePageContext
+} from '@/lib/message-service'
 import { callWalterAPI } from './api'
+import { fetchBrandRepositories } from '@/lib/brand-repo-services'
 
 interface UIBuilderState {
   userPrompt: string
@@ -23,6 +28,7 @@ interface UIBuilderState {
   availablePages: string[]
   generatedPages: Record<string, string> // Map of page_name -> HTML content
   selectedHero: string | null
+  selectedRepo: { id: string; name: string } | null
   // Edit mode support
   isEditMode: boolean
   isEditModeEnabled?: boolean
@@ -189,6 +195,7 @@ export const defaultChatFlow: ChatFlowHandler = {
       availablePages: [],
       generatedPages: {},
       selectedHero: null,
+      selectedRepo: null,
       // Edit mode support
       isEditMode: false,
       isEditModeEnabled: initialData?.isEditModeEnabled || false,
@@ -241,13 +248,21 @@ export const defaultChatFlow: ChatFlowHandler = {
     const analyzedData = await analyzeQuestions({
       user_prompt: state.userPrompt,
       questions: [],
-      website_type: state.websiteType || ''
+      website_type: state.websiteType || '',
+      brandkit_id: state.selectedRepo?.id
     })
 
     return analyzedData
   },
 
-  handleUserInput: async (input, state: UIBuilderState, sendMessage, initialData) => {
+  handleUserInput: async (
+    input,
+    state: UIBuilderState,
+    sendMessage,
+    initialData,
+    activeThreadId,
+    setIsTyping
+  ) => {
     const newState = { ...state }
     if (
       !newState.websiteType &&
@@ -260,40 +275,126 @@ export const defaultChatFlow: ChatFlowHandler = {
         newState.availablePages = [] // Ensure no additional pages are available
         // Send hardcoded appreciation and question
 
-        await savePageMessage(
-          initialData.pageDetails.landingPageId,
-          'user',
-          input,
-          initialData.isEditModeEnabled
-        )
-        
+        // await savePageMessage(
+        //   initialData.pageDetails.landingPageId,
+        //   'user',
+        //   input,
+        //   initialData.isEditModeEnabled
+        // )
+        // if (initialData.pageDetails.landingPageId) {
+        //   await savePageMessageToThread(
+        //     initialData.pageDetails.landingPageId,
+        //     activeThreadId,
+        //     'user',
+        //     input,
+        //     initialData.isEditModeEnabled
+        //   )
+        // }
         await sendMessage(
-          'Perfect choice! A landing page is great for making a strong first impression. Now, tell me about your business or project - what would you like to create? Feel free to share your vision and goals.'
+          'Perfect choice! A landing page is great for making a strong first impression.'
         )
+
+        try {
+          setIsTyping(true)
+          const repositroies = await fetchBrandRepositories()
+          if (repositroies?.length > 0) {
+            const repoChoices = repositroies.map((repo, index) => ({
+              id: repo.id,
+              name: repo?.brandName
+            }))
+
+            await sendMessage(
+              'We found these brand kit repositories. Please select one if you want to use its data to create your website:',
+              { repos: repoChoices }
+            )
+          } else {
+            await sendMessage(
+              'Now, tell me about your business or project - what would you like to create? Feel free to share your vision and goals.'
+            )
+          }
+        } catch (err) {
+          console.error(err)
+        } finally {
+          setIsTyping(false)
+        }
       } else if (lowerInput.includes('single') || lowerInput === '2') {
         newState.websiteType = 'single'
         newState.availablePages = []
-        await savePageMessage(
-          initialData.pageDetails.landingPageId,
-          'user',
-          input,
-          initialData.isEditModeEnabled
-        )
+        // if (initialData.pageDetails.landingPageId) {
+        //   await savePageMessageToThread(
+        //     initialData.pageDetails.landingPageId,
+        //     activeThreadId,
+        //     'user',
+        //     input,
+        //     initialData.isEditModeEnabled
+        //   )
+        // }
         // Send hardcoded appreciation and question
         await sendMessage(
-          'Great choice! A single-page website is perfect for creating an immersive, flowing experience. Tell me about your business or project - what would you like to showcase? Include details about your services and unique value proposition.'
+          'Great choice! A single-page website is perfect for creating an immersive, flowing experience.'
         )
+
+        try {
+          setIsTyping(true)
+          const repositroies = await fetchBrandRepositories()
+          if (repositroies?.length > 0) {
+            const repoChoices = repositroies.map((repo, index) => ({
+              id: repo.id,
+              name: repo?.brandName
+            }))
+
+            await sendMessage(
+              'We found these brand kit repositories. Please select one if you want to use its data to create your website:',
+              { repos: repoChoices }
+            )
+          } else {
+            await sendMessage(
+              'Now, tell me about your business or project - what would you like to create? Feel free to share your vision and goals.'
+            )
+          }
+        } catch (err) {
+          console.error(err)
+        } finally {
+          setIsTyping(false)
+        }
       } else if (lowerInput.includes('multi') || lowerInput === '3') {
         newState.websiteType = 'multi'
-        await savePageMessage(
-          initialData.pageDetails.landingPageId,
-          'user',
-          input,
-          initialData.isEditModeEnabled
-        )
+        // if (initialData.pageDetails.landingPageId) {
+        //   await savePageMessageToThread(
+        //     initialData.pageDetails.landingPageId,
+        //     activeThreadId,
+        //     'user',
+        //     input,
+        //     initialData.isEditModeEnabled
+        //   )
+        // }
+
         await sendMessage(
-          'Perfect choice! A multi-page website will help organize your content effectively. Tell me about your business or project - what kind of content will you need to present? Include details about your main services or products.'
+          'Perfect choice! A multi-page website will help organize your content effectively.'
         )
+        try {
+          setIsTyping(true)
+          const repositroies = await fetchBrandRepositories()
+          if (repositroies?.length > 0) {
+            const repoChoices = repositroies.map((repo, index) => ({
+              id: repo.id,
+              name: repo?.brandName
+            }))
+
+            await sendMessage(
+              'We found these brand kit repositories. Please select one if you want to use its data to create your website:',
+              { repos: repoChoices }
+            )
+          } else {
+            await sendMessage(
+              'Now, tell me about your business or project - what would you like to create? Feel free to share your vision and goals.'
+            )
+          }
+        } catch (err) {
+          console.error(err)
+        } finally {
+          setIsTyping(false)
+        }
       } else {
         const validWebsiteTypes = ['landing', 'single', 'multi']
         const validWebsiteNumbers = ['1', '2', '3']
@@ -339,32 +440,41 @@ export const defaultChatFlow: ChatFlowHandler = {
       // Handle edit mode choices
       const lowerInput = input.toLowerCase().trim()
       if (lowerInput.includes('content') || lowerInput === '1') {
-        await savePageMessage(
-          initialData.pageDetails.landingPageId,
-          'user',
-          input,
-          initialData.isEditModeEnabled
-        )
+        if (initialData.pageDetails.landingPageId) {
+          await savePageMessageToThread(
+            initialData.pageDetails.landingPageId,
+            activeThreadId,
+            'user',
+            input,
+            initialData.isEditModeEnabled
+          )
+        }
         await sendMessage(
           "I'll help you edit the content. Please tell me which section you'd like to modify and what changes you'd like to make."
         )
       } else if (lowerInput.includes('layout') || lowerInput === '2') {
-        await savePageMessage(
-          initialData.pageDetails.landingPageId,
-          'user',
-          input,
-          initialData.isEditModeEnabled
-        )
+        if (initialData.pageDetails.landingPageId) {
+          await savePageMessageToThread(
+            initialData.pageDetails.landingPageId,
+            activeThreadId,
+            'user',
+            input,
+            initialData.isEditModeEnabled
+          )
+        }
         await sendMessage(
           "I'll help you with the layout changes. Please tell me which section you'd like to modify and what changes you'd like to make."
         )
       } else if (lowerInput.includes('styling') || lowerInput === '3') {
-        await savePageMessage(
-          initialData.pageDetails.landingPageId,
-          'user',
-          input,
-          initialData.isEditModeEnabled
-        )
+        if (initialData.pageDetails.landingPageId) {
+          await savePageMessageToThread(
+            initialData.pageDetails.landingPageId,
+            activeThreadId,
+            'user',
+            input,
+            initialData.isEditModeEnabled
+          )
+        }
         await sendMessage(
           "I'll help you update the styling. Please tell me which section you'd like to modify and what changes you'd like to make."
         )
@@ -419,12 +529,15 @@ export const defaultChatFlow: ChatFlowHandler = {
       }
 
       if (response.appreciation) {
-        await savePageMessage(
-          initialData.pageDetails.landingPageId,
-          'user',
-          input,
-          initialData.isEditModeEnabled
-        )
+        // if (initialData.pageDetails.landingPageId) {
+        //   await savePageMessageToThread(
+        //     initialData.pageDetails.landingPageId,
+        //     activeThreadId,
+        //     'user',
+        //     input,
+        //     initialData.isEditModeEnabled
+        //   )
+        // }
         await sendMessage(response.appreciation)
       }
 
@@ -492,7 +605,7 @@ export const defaultChatFlow: ChatFlowHandler = {
             newState.currentContent
           )
         }
-        
+
         await sendMessage(
           "I've updated the content based on your edit request. You can now view the revised website!"
         )
@@ -575,7 +688,8 @@ export const defaultChatFlow: ChatFlowHandler = {
     const analyzedData = await analyzeQuestions({
       user_prompt: newState.userPrompt,
       questions: newState.questionsHistory,
-      website_type: state.websiteType || ''
+      website_type: state.websiteType || '',
+      brandkit_id: newState.selectedRepo?.id ?? ''
     })
 
     if (analyzedData.type === 'navigation' && analyzedData.status === 200) {
@@ -592,12 +706,15 @@ export const defaultChatFlow: ChatFlowHandler = {
     newState.analyzedData = analyzedData
 
     if (analyzedData.appreciation) {
-      await savePageMessage(
-        initialData.pageDetails.landingPageId,
-        'user',
-        input,
-        initialData.isEditModeEnabled
-      )
+      // if (initialData.pageDetails.landingPageId) {
+      //   await savePageMessageToThread(
+      //     initialData.pageDetails.landingPageId,
+      //     activeThreadId,
+      //     'user',
+      //     input,
+      //     initialData.isEditModeEnabled
+      //   )
+      // }
       await sendMessage(analyzedData.appreciation)
       // await sendMessage(analyzedData.appreciation)
     }
@@ -636,6 +753,8 @@ export const defaultChatFlow: ChatFlowHandler = {
         prompt: analyzedData.user_prompt
       })
 
+      console.log({ variants })
+
       await sendMessage(
         "I've generated 4 variants. Please select the one you prefer:",
         { showVariants: true, variants }
@@ -666,6 +785,22 @@ export const defaultChatFlow: ChatFlowHandler = {
       prompt: state.analyzedData.user_prompt
     })
     return { variants }
+  },
+
+  handleRepoSelection: async (repo, state: UIBuilderState, sendMessage) => {
+    const newState = { ...state }
+    newState.selectedRepo = repo
+    // newState.repo
+
+    await sendMessage(`You've selected repo: ${repo.name}`)
+    await sendMessage(
+      'Great! Now, tell me about your business or project - what would you like to create? Feel free to share your vision and goals.'
+    )
+
+    return {
+      closeChat: false,
+      newState
+    }
   },
 
   handleVariantSelection: async (
@@ -711,7 +846,8 @@ export const defaultChatFlow: ChatFlowHandler = {
       console.log(newState.pageDetails, 'pageDetails')
       await updatePageContext(
         newState.pageDetails.pageId,
-        newState.analyzedData.user_prompt || newState.pageDetails.pageContext.originalPrompt,
+        newState.analyzedData.user_prompt ||
+          newState.pageDetails.pageContext.originalPrompt,
         newState.previousSections,
         newState.currentContent || ''
       )
@@ -749,7 +885,8 @@ export const defaultChatFlow: ChatFlowHandler = {
     if (newState.pageDetails?.pageId) {
       await updatePageContext(
         newState.pageDetails.pageId,
-        newState.analyzedData.user_prompt || newState.pageDetails.pageContext.originalPrompt,
+        newState.analyzedData.user_prompt ||
+          newState.pageDetails.pageContext.originalPrompt,
         newState.previousSections,
         newState.currentContent
       )
