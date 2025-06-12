@@ -145,7 +145,7 @@ const SubdomainAssignment = ({
   const isSubdomainProvisioned = status === 'VERIFIED'
 
   return (
-    <div className='w-full rounded-lg border border-gray-200 p-6'>
+    <div className='w-full rounded-lg border border-gray-40 p-6'>
       {loadingSubDomains ? (
         <div className='flex justify-center py-12'>
           <div className='flex flex-col items-center space-y-2'>
@@ -157,7 +157,7 @@ const SubdomainAssignment = ({
         <>
           <div className='flex items-center justify-between'>
             <div className='flex items-center space-x-2'>
-              <div className='text-base font-semibold'>
+              <div className='text-base font-semibold text-gray-900'>
                 Subdomain Assignment
               </div>
               <div title='Subdomain Assignment'>
@@ -172,7 +172,7 @@ const SubdomainAssignment = ({
           </div>
 
           <div className='item-center mt-2 flex space-x-2'>
-            <div className='text-xs text-[#646363] lg:text-sm'>
+            <div className='text-xs text-gray-500 lg:text-sm'>
               Assigned Subdomain
             </div>
             <div className='flex items-center space-x-2'>
@@ -202,7 +202,7 @@ const SubdomainAssignment = ({
             <>
               {status === 'VERIFIED' && (
                 <div
-                  className={`item-center mt-3 flex space-x-2 text-xs ${status !== 'VERIFIED' ? 'text-[#AF5F01]' : 'text-[#3C7912]'} lg:text-sm`}
+                  className={`item-center mt-3 flex space-x-2 text-xs ${status !== 'VERIFIED' ? 'text-green-500' : 'text-[#3C7912]'} lg:text-sm`}
                 >
                   Your subdomain &nbsp; <b>{subDomain}.wz.tc</b> &nbsp; has been successfully assigned and is ready for use.
                 </div>

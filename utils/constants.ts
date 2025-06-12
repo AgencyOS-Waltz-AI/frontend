@@ -212,18 +212,6 @@ export const sidebarLinks: ISidebarLink[] = [
     path: 'settings',
     id: uuid(),
     icon: Settings,
-    subLinks: [
-      {
-        title: 'Profile Settings',
-        path: 'settings/profile',
-        id: uuid()
-      },
-      {
-        title: 'Workspace Settings',
-        path: 'settings/workspace',
-        id: uuid()
-      }
-    ]
   }
 ]
 

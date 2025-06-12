@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 // import { Bell, Search, ChevronDown } from 'lucide-react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Settings, LogOut } from 'lucide-react'
 import { signOut } from '@/lib/auth-service'
 
 import {
@@ -32,6 +32,10 @@ const HeaderAuthControls = ({ user, remainingCredits, planName, nextChargeDate }
     await signOut()
     setIsLoggingOut(false)
     router.push('/agency/signin')
+  }
+
+  const navigateToProfile = () => {
+    router.push('/settings/profile');
   }
 
   const handleGetMoreCredit = () => {
@@ -135,9 +139,17 @@ const HeaderAuthControls = ({ user, remainingCredits, planName, nextChargeDate }
           <DropdownMenuContent className='mt-1 w-48 rounded-md border border-gray-200 bg-white shadow-lg'>
             <DropdownMenuItem
               className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100'
+              onClick={navigateToProfile}
+            >
+              <Settings className='me-1 h-6 w-6 text-gray-500'/>
+              Profile Settings
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100'
               onClick={handleSignOut}
               disabled={isLoggingOut}
             >
+              <LogOut className='me-1 h-6 w-6 text-gray-500'/>
               Sign out
             </DropdownMenuItem>
             {/* <DropdownMenuItem className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100'>
