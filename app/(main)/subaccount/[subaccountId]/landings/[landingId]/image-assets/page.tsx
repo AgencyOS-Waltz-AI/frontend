@@ -1,47 +1,46 @@
 'use client'
-import { useRef, useState, useEffect } from 'react'
-import {
-  Folder,
-  FolderPlus,
-  Sparkles,
-  ImagePlus,
-  ArrowRight,
-  ArrowLeft,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  Search,
-  Loader
-} from 'lucide-react'
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger
 } from '@/components/ui/tooltip'
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Folder,
+  FolderPlus,
+  ImagePlus,
+  Loader,
+  Search,
+  Sparkles
+} from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 // import SingleSelect from '@/components/pages/images/SingleSelect'
-import ImagesModal from '@/components/pages/image-assets/ImagesModal'
-import FileUploadModal from '@/components/pages/image-assets/FileUploadModal'
-import FolderMenu from '@/components/pages/image-assets/FolderMenu'
-import DeleteModal from '@/components/pages/image-assets/DeleteModal'
-import { useRouter } from 'next/navigation'
-import { useParams } from 'next/navigation'
-import Image from 'next/image'
-import { useImageAssets } from '@/hooks/business-logic-hooks/useImageAssets'
-import MoveModel from '@/components/pages/image-assets/MoveModal'
-import { RoleName } from '@prisma/client'
-import { useToast } from '@/hooks/use-toast'
-import Chatbot from '@/components/shared/chatbox/Chatbot'
-import { imageGenerationChatFlow } from '@/components/shared/chatbox/utils/imageGenerationChatFlow'
-import Title from '@/components/ui/Title'
-import { useSettings } from '@/context/settings-context/SettingsContext'
-import { useSettingsActions } from '@/context/settings-context/actions'
-import { SettingsProvider } from '@/context/settings-context/SettingsContext'
 import {
   AgencyUserType,
   getAgencyUserData
 } from '@/app/(main)/agency/(auth)/helper'
+import DeleteModal from '@/components/pages/image-assets/DeleteModal'
+import FileUploadModal from '@/components/pages/image-assets/FileUploadModal'
+import FolderMenu from '@/components/pages/image-assets/FolderMenu'
+import ImagesModal from '@/components/pages/image-assets/ImagesModal'
+import MoveModel from '@/components/pages/image-assets/MoveModal'
+import Chatbot from '@/components/shared/chatbox/Chatbot'
+import { imageGenerationChatFlow } from '@/components/shared/chatbox/utils/imageGenerationChatFlow'
+import NotificationBar from '@/components/shared/NotificationBar'
+import Title from '@/components/ui/Title'
+import { useSettingsActions } from '@/context/settings-context/actions'
+import {
+  SettingsProvider,
+  useSettings
+} from '@/context/settings-context/SettingsContext'
+import { useImageAssets } from '@/hooks/business-logic-hooks/useImageAssets'
+import { useToast } from '@/hooks/use-toast'
 import {
   getUsagePercentage,
   isQuotaLimitReached,
@@ -49,9 +48,10 @@ import {
   isQuotaWarningThreshold,
   Quota
 } from '@/utils/quotas'
-import NotificationBar from '@/components/shared/NotificationBar'
-import { formatPercentage } from '@/utils/utils'
 import { isAICapReached, Quotas } from '@/utils/usage'
+import { formatPercentage } from '@/utils/utils'
+import { RoleName } from '@prisma/client'
+import { useParams, useRouter } from 'next/navigation'
 
 interface UploadResponse {
   message: string
@@ -804,7 +804,7 @@ const Images = () => {
                   className='h-4 w-4 rounded border-gray-300 text-blue-600'
                 /> */}
                 <div className='h-10 w-10 overflow-hidden rounded-md'>
-                  <Image
+                  <img
                     src={asset.url}
                     alt={asset.name}
                     className='h-full w-full object-cover'

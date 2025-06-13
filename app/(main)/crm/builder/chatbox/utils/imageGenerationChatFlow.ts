@@ -42,12 +42,6 @@ interface InitialData {
   }) => void
 }
 
-interface GenerateImageResponse {
-  message: string
-  image_urls: string[]
-  count: number
-}
-
 export const imageGenerationChatFlow: ChatFlowHandler = {
   getInitialMessages: () => {
     return []
@@ -87,7 +81,7 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
         isGenerating: true // Pass loading state to message
       })
 
-      const response = (await generateImage({
+      const response = await generateImage({
         prompt: input,
         go_fast: true,
         megapixels: '1',
@@ -96,15 +90,15 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
         output_format: 'png',
         output_quality: 100,
         num_inference_steps: 4
-      })) as GenerateImageResponse
+      })
 
       newState.isGenerating = false
 
       await sendMessage(
         `Do these images fit your project? Use only the ones you need, save all images in the "${state.selectedFolderName}" folder, or generate a new image if you want to explore further.`,
         {
-          images: response?.image_urls?.map((imageUrl: string) => ({
-            url: imageUrl,
+          images: response?.image_data?.map((image: { url: string }) => ({
+            url: image.url,
             actionButton: {
               text: 'Use It',
               onClick: async () => {
@@ -118,7 +112,7 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
                     state.selectedFolderName || 'Waltz',
                     state.agencyUserId || '',
                     'url',
-                    imageUrl
+                    image.url
                   )
 
                   if (state.showToast && uploadResponse) {

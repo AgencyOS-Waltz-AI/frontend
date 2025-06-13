@@ -43,12 +43,24 @@ interface InitialData {
 }
 
 interface GenerateImageResponse {
+  status: number
   message: string
-  image_urls: string[]
+  image_data: {
+    url: string
+    prompt: string
+    aspect_ratio: string
+    output_quality: number
+  }[]
   count: number
-  type?: string
+  type: string
   result?: string
-  status?: number
+}
+
+interface PageNavigationResponse {
+  message: string
+  type: string
+  result: string
+  status: number
 }
 
 export const imageGenerationChatFlow: ChatFlowHandler = {
@@ -99,7 +111,7 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
         output_format: 'png',
         output_quality: 100,
         num_inference_steps: 4
-      })) as GenerateImageResponse
+      })) as GenerateImageResponse | PageNavigationResponse
 
       newState.isGenerating = false
 
@@ -111,47 +123,50 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
         return { newState }
       }
 
+      const imageDataResponse = response as GenerateImageResponse
+
       await sendMessage(
         `Do these images fit your project? Use only the ones you need, save all images in the "${state.selectedFolderName}" folder, or generate a new image if you want to explore further.`,
         {
-          images: response?.image_urls?.map((imageUrl: string) => ({
-            url: imageUrl,
-            actionButton: {
-              text: 'Use It',
-              onClick: async () => {
-                try {
-                  if (!state.handleSaveImage) {
-                    throw new Error('Upload function not available')
-                  }
+          images: imageDataResponse?.image_data?.map(
+            (image: { url: string }) => ({
+              url: image.url,
+              actionButton: {
+                text: 'Use It',
+                onClick: async () => {
+                  try {
+                    if (!state.handleSaveImage) {
+                      throw new Error('Upload function not available')
+                    }
 
-                  // console.log("initial payload",  state.selectedFolderName,  state.agencyUserId, imageUrl)
-                  const uploadResponse = await state.handleSaveImage(
-                    state.selectedFolderName || 'Waltz',
-                    state.agencyUserId || '',
-                    'url',
-                    imageUrl
-                  )
+                    const uploadResponse = await state.handleSaveImage(
+                      state.selectedFolderName || 'Waltz',
+                      state.agencyUserId || '',
+                      'url',
+                      image.url
+                    )
 
-                  if (state.showToast && uploadResponse) {
-                    state.showToast({
-                      title: 'Success',
-                      description: 'Image saved successfully!',
-                      variant: 'default'
-                    })
-                  }
-                } catch (error) {
-                  console.error('Error saving image:', error)
-                  if (state.showToast) {
-                    state.showToast({
-                      title: 'Error',
-                      description: 'Failed to save image. Please try again.',
-                      variant: 'destructive'
-                    })
+                    if (state.showToast && uploadResponse) {
+                      state.showToast({
+                        title: 'Success',
+                        description: 'Image saved successfully!',
+                        variant: 'default'
+                      })
+                    }
+                  } catch (error) {
+                    console.error('Error saving image:', error)
+                    if (state.showToast) {
+                      state.showToast({
+                        title: 'Error',
+                        description: 'Failed to save image. Please try again.',
+                        variant: 'destructive'
+                      })
+                    }
                   }
                 }
               }
-            }
-          }))
+            })
+          )
         }
       )
 

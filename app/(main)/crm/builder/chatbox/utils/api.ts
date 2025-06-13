@@ -1,8 +1,6 @@
 import clientApi from '@/utils/clientAxios'
-import { Question } from '../types'
 import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
-
-const API_URL = process.env.NEXT_PUBLIC_MATOMO_API_URL
+import { Question } from '../types'
 
 interface GenerateHeroVariantsPayload {
   prompt: string
@@ -19,9 +17,17 @@ interface GenerateSectionPromptsPayload {
 }
 
 interface GenerateImageResponse {
+  status: number
   message: string
-  image_urls: string[]
+  image_data: {
+    url: string
+    prompt: string
+    aspect_ratio: string
+    output_quality: number
+  }[]
   count: number
+  type: string
+  result?: string
 }
 
 interface EditSectionPayload {

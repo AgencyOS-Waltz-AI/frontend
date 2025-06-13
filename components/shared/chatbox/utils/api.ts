@@ -1,9 +1,7 @@
-import clientApi from '@/utils/clientAxios'
-import { Question } from '../types'
 import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
+import clientApi from '@/utils/clientAxios'
 import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
-
-const API_URL = process.env.NEXT_PUBLIC_MATOMO_API_URL
+import { Question } from '../types'
 
 interface GenerateHeroVariantsPayload {
   prompt: string
@@ -30,10 +28,16 @@ interface GenerateSectionPromptsPayload {
   website_type?: string | null
 }
 
-interface GenerateImageResponse {
+export interface GenerateImageResponse {
   message: string
-  image_urls: string[]
+  image_data: {
+    url: string
+    prompt: string
+    aspect_ratio: string
+    output_quality: number
+  }[]
   count: number
+  type: string
 }
 
 export const generateHeroVariants = async (
@@ -223,19 +227,16 @@ interface GenerateImagePayload {
 
 export const generateImage = async (payload: GenerateImagePayload) => {
   try {
-    const response = await clientApi.post<GenerateImageResponse>(
-      '/image-generation/generate-image',
-      {
-        ...payload,
-        go_fast: true,
-        megapixels: '1',
-        num_outputs: 3,
-        aspect_ratio: '1:1',
-        output_format: 'png',
-        output_quality: 100,
-        num_inference_steps: 4
-      }
-    )
+    const response = await clientApi.post('/image-generation/generate-image', {
+      ...payload,
+      go_fast: true,
+      megapixels: '1',
+      num_outputs: 3,
+      aspect_ratio: '1:1',
+      output_format: 'png',
+      output_quality: 100,
+      num_inference_steps: 4
+    })
 
     if (!response.data) {
       throw new Error('No data received from image generation')
@@ -343,10 +344,10 @@ export const callWalterAPI = async (
 export const clearHistory = async () => {
   try {
     const apiClient = await getAxiosApiClientByUser()
-    const response = await apiClient.post('/knowledge-base/clear-history');
-    return response?.data;
+    const response = await apiClient.post('/knowledge-base/clear-history')
+    return response?.data
   } catch (err) {
-    console.error(err);
-    throw err;
+    console.error(err)
+    throw err
   }
 }
