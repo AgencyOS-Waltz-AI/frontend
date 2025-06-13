@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Fragment } from 'react'
 import Button from '@/components/ui/Button'
+import Label from '@/components/ui/Label'
 import { MoreVertical, Globe, Plus, X, Copy, Trash } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/hooks/use-toast'
@@ -22,6 +23,11 @@ export default function AvailabilityPage() {
   const [newScheduleName, setNewScheduleName] = useState('')
   const { schedules, setSchedules } = useCal()
   const [isLoading, setIsLoading] = useState(true)
+  const [operationState, setOperationState] = useState({
+    loading: false,
+    type: null as 'create' | 'duplicate' | 'delete' | null,
+    scheduleId: null as number | null
+  })
   const { toast } = useToast()
 
   const fetchSchedules = async () => {
@@ -38,6 +44,7 @@ export default function AvailabilityPage() {
   const handleAddSchedule = async () => {
     if (!newScheduleName.trim()) return
 
+    setOperationState({ loading: true, type: 'create', scheduleId: null })
     try {
       const newSchedule = {
         name: newScheduleName,
@@ -57,10 +64,17 @@ export default function AvailabilityPage() {
       })
     } catch (error: unknown) {
       handleApiError(error, 'Failed to create availability')
+    } finally {
+      setOperationState({ loading: false, type: null, scheduleId: null })
     }
   }
 
   const handleDuplicate = async (schedule: ISchedule) => {
+    setOperationState({
+      loading: true,
+      type: 'duplicate',
+      scheduleId: schedule.id
+    })
     try {
       const newSchedule = {
         name: schedule.name + ' (Copy)',
@@ -81,10 +95,13 @@ export default function AvailabilityPage() {
       })
     } catch (error: unknown) {
       handleApiError(error, 'Failed to duplicate availability')
+    } finally {
+      setOperationState({ loading: false, type: null, scheduleId: null })
     }
   }
 
   const handleDelete = async (scheduleId: number) => {
+    setOperationState({ loading: true, type: 'delete', scheduleId })
     try {
       await availabilityApi.deleteSchedule(scheduleId)
       setSchedules(prev => prev.filter(s => s.id !== scheduleId))
@@ -95,6 +112,8 @@ export default function AvailabilityPage() {
       })
     } catch (error: unknown) {
       handleApiError(error, 'Failed to delete availability')
+    } finally {
+      setOperationState({ loading: false, type: null, scheduleId: null })
     }
   }
 
@@ -121,6 +140,7 @@ export default function AvailabilityPage() {
           size='primary'
           className='flex items-center gap-2 !rounded-full px-6 py-2 text-base font-semibold'
           onClick={() => setShowModal(true)}
+          disabled={operationState.loading}
         >
           <Plus size={20} /> New
         </Button>
@@ -130,8 +150,9 @@ export default function AvailabilityPage() {
         {schedules.map(schedule => (
           <div
             key={schedule.id}
-            className={`flex cursor-pointer flex-col gap-2 rounded-xl border border-gray-200 bg-white px-6 py-4 shadow-sm`}
+            className={`flex cursor-pointer flex-col gap-2 rounded-xl border border-gray-200 bg-white px-6 py-4 shadow-sm ${operationState.loading ? 'pointer-events-none opacity-50' : ''}`}
             onClick={e => {
+              if (operationState.loading) return
               if (
                 (e.target as HTMLElement).closest('.menu-trigger') ||
                 (e.target as HTMLElement).closest('.dropdown-menu-content')
@@ -151,31 +172,35 @@ export default function AvailabilityPage() {
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button
-                    className='menu-trigger rounded-full p-2 hover:bg-gray-100'
+                  <div
+                    className='menu-trigger flex h-8 w-8 cursor-pointer items-center justify-center rounded-full p-0.5 hover:bg-gray-100 sm:h-9 sm:w-9'
                     onClick={e => e.stopPropagation()}
                   >
                     <MoreVertical size={18} />
-                  </button>
+                  </div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align='end'
                   className='dropdown-menu-content w-40 rounded-lg border border-gray-200 bg-white shadow-lg'
                 >
                   <DropdownMenuItem
-                    className='flex cursor-pointer items-center gap-2'
+                    className={`flex cursor-pointer items-center gap-2 ${operationState.loading ? 'pointer-events-none opacity-50' : ''}`}
                     onClick={e => {
                       e.stopPropagation()
-                      handleDuplicate(schedule)
+                      if (!operationState.loading) {
+                        handleDuplicate(schedule)
+                      }
                     }}
                   >
                     <Copy className='h-4 w-4' /> Duplicate
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    className='flex cursor-pointer items-center gap-2 text-red-600 focus:text-red-700'
+                    className={`flex cursor-pointer items-center gap-2 text-red-600 focus:text-red-700 ${operationState.loading ? 'pointer-events-none opacity-50' : ''}`}
                     onClick={e => {
                       e.stopPropagation()
-                      handleDelete(schedule.id!)
+                      if (!operationState.loading) {
+                        handleDelete(schedule.id!)
+                      }
                     }}
                   >
                     <Trash className='h-4 w-4' /> Delete
@@ -217,15 +242,20 @@ export default function AvailabilityPage() {
       {showModal && (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30'>
           <div className='relative w-full max-w-md rounded-xl bg-white p-8 shadow-lg'>
-            <button
+            <Button
+              variant='clear'
+              size='icon'
               className='absolute right-4 top-4 text-gray-400 hover:text-gray-600'
               onClick={() => setShowModal(false)}
               aria-label='Close'
             >
               <X size={22} />
-            </button>
+            </Button>
             <h2 className='mb-6 text-xl font-semibold'>Add a new schedule</h2>
-            <label className='mb-1 block text-sm font-medium'>Name</label>
+            <Label
+              text='Name'
+              className='mb-1 block text-sm font-medium text-gray-900'
+            />
             <input
               type='text'
               className='mb-6 w-full rounded-lg border px-4 py-2'
@@ -245,7 +275,10 @@ export default function AvailabilityPage() {
                 variant='primary'
                 size='primary'
                 onClick={handleAddSchedule}
-                disabled={!newScheduleName.trim()}
+                disabled={!newScheduleName.trim() || operationState.loading}
+                loading={
+                  operationState.loading && operationState.type === 'create'
+                }
               >
                 Continue
               </Button>

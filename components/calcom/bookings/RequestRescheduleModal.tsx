@@ -13,12 +13,14 @@ const RequestRescheduleModal = ({
   return (
     <div className='fixed inset-0 z-50 flex items-start justify-center bg-black/20 pt-12'>
       <div className='relative w-[480px] max-w-lg rounded-2xl bg-white p-6 shadow-xl'>
-        <button
+        <Button
+          variant='clear'
+          size='icon'
           onClick={onClose}
           className='absolute right-4 top-4 text-xl text-gray-400 hover:text-gray-600'
         >
           ×
-        </button>
+        </Button>
         <div className='mb-1 text-lg font-semibold'>Request reschedule</div>
         <div className='mb-4 text-sm text-gray-500'>
           This will cancel the scheduled meeting, notify the scheduler and ask

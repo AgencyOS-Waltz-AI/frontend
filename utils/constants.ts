@@ -212,18 +212,6 @@ export const sidebarLinks: ISidebarLink[] = [
     path: 'settings',
     id: uuid(),
     icon: Settings,
-    subLinks: [
-      {
-        title: 'Profile Settings',
-        path: 'settings/profile',
-        id: uuid()
-      },
-      {
-        title: 'Workspace Settings',
-        path: 'settings/workspace',
-        id: uuid()
-      }
-    ]
   }
 ]
 
@@ -342,6 +330,11 @@ export const roleOptions = [
   { text: 'Social Media Manager', value: 'Social Media Manager' },
   { text: 'Business Owner / Founder', value: 'Business Owner / Founder' },
   { text: 'Other', value: 'Other' }
+]
+
+export const dataStorageLocationOptions = [
+  { text: 'United States', value: 'us-west-1' },
+  { text: 'Europe', value: 'eu-west-1' }
 ]
 
 export const pricingCards = [

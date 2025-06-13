@@ -18,7 +18,6 @@ export type TabValue =
   | 'workspace_usage'
   | 'plans_and_billings'
   | 'email_configuration'
-  | 'my_usage'
 
 interface Tab {
   label: string
@@ -41,10 +40,6 @@ const tabs: Tab[] = [
   {
     label: 'Email Configuration',
     value: 'email_configuration'
-  },
-  {
-    label: 'My Usage',
-    value: 'my_usage'
   }
 ]
 
@@ -104,7 +99,6 @@ const WorkspaceSettingsTabs: React.FC<ISettingsTabsProps> = ({
           domainStatus={domainStatus}
         />
       ),
-      my_usage: <MyUsage />
     }
 
     return <div className='mt-6'>{tabContent[activeTab]}</div>
@@ -116,7 +110,7 @@ const WorkspaceSettingsTabs: React.FC<ISettingsTabsProps> = ({
   return (
     <div>
       <div className='mt-4'>
-        <div className='flex items-center border-b border-gray-200 max-w-full overflow-x-auto overflow-y-hidden'>
+        <div className='flex items-center border-b border-gray-40 max-w-full overflow-x-auto overflow-y-hidden'>
           {filteredTabs.map(tab => (
             <div
               key={tab.value}

@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { ANTHROPIC_API_KEY } from "@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/AIPlugin/AIConstants";
+import { cookies } from 'next/headers';
 interface ComponentAttributes {
   id?: string;
   style?: string;
@@ -26,6 +27,42 @@ const anthropic = new Anthropic({
 
 export async function POST(req: NextRequest) {
   try {
+    const cookieStore = cookies();
+    const accessToken = cookieStore.get('sb-access-token')?.value;
+    
+    // Configure base URL for the credit API
+    const baseURL = process.env.NEXT_PUBLIC_MATOMO_API_URL;
+    
+    // Set up headers for the credit API calls
+    const apiHeaders: HeadersInit = { 
+      'accept': 'application/json'
+    };
+    
+    // Add authorization if available
+    if (accessToken) {
+      apiHeaders['authorization'] = `Bearer ${accessToken}`;
+    } else {
+      console.warn("No access token found in cookies");
+    }
+    try {
+      const validateResponse = await fetch(`${baseURL}/credit/validate?feature=web-page-editing`, {
+        method: 'POST',
+        headers: apiHeaders
+      });
+      
+      if (!validateResponse.ok) {
+        return NextResponse.json({ 
+          success: false, 
+          error: "Insufficient credits for web page editing" 
+        }, { status: 403 });
+      }
+    } catch (error) {
+      console.error("Error validating credits:", error);
+      return NextResponse.json({ 
+        success: false, 
+        error: "Failed to validate credits" 
+      }, { status: 403 });
+    }
     const { component, elementId, instruction }: EditRequest = await req.json();
     
     if (!component || !elementId || !instruction) {
@@ -187,6 +224,14 @@ Return only the modified component JSON without any explanations or code blocks.
                                   instruction.toLowerCase().includes('style'));
       
       if (isSimpleStyleUpdate) {
+        try {
+          await fetch(`${baseURL}/credit/consume?feature=web-page-editing`, {
+            method: 'POST',
+            headers: apiHeaders
+          });
+        } catch (error) {
+          console.error("Error consuming credits:", error);
+        }
         // Create a minimal component with just the style updates
         const updatedComponent = {...component};
         if (!updatedComponent.attributes) {
@@ -200,7 +245,14 @@ Return only the modified component JSON without any explanations or code blocks.
           updateType: 'style'
         });
       }
-      
+      try {
+        await fetch(`${baseURL}/credit/consume?feature=web-page-editing`, {
+          method: 'POST',
+          headers: apiHeaders
+        });
+      } catch (error) {
+        console.error("Error consuming credits:", error);
+      }
       return NextResponse.json({ 
         success: true, 
         component: parsedComponent,

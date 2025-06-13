@@ -1,6 +1,8 @@
-import { cn } from "@/utils/utils"
+import { cn } from '@/utils/utils'
+import { ReactNode } from 'react'
+
 interface ILabelCreate {
-  text: string
+  text: ReactNode
   className?: string
   htmlFor?: string
 }

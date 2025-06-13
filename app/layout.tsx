@@ -31,17 +31,17 @@ export default function RootLayout({
       </head>
       <body className={`${inter.className} antialiased`}>
         <CookieConsentProvider>
-          <CreditsProvider>
-            <QueryProvider>
-              <WebSocketProvider>
+          <QueryProvider>
+            <WebSocketProvider>
+              <CreditsProvider>
                 <main className='min-h-screen'>{children}</main>
                 <ChatbotWrapper />
                 <ConditionalToaster />
                 <UrlChecker />
                 <CookieConsentWrapper />
-              </WebSocketProvider>
-            </QueryProvider>
-          </CreditsProvider>
+              </CreditsProvider>
+            </WebSocketProvider>
+          </QueryProvider>
         </CookieConsentProvider>
       </body>
     </html>

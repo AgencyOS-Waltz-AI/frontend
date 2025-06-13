@@ -10,6 +10,7 @@
     "react/react-in-jsx-scope": "off", // Disables the rule that requires React in scope for JSX
     "no-case-declarations": "off", // Disables this rule, though not recommended
     "@typescript-eslint/no-unused-vars": "off", // Ignore unused variables
-    "no-unused-vars": "off" // Ignore unused variables in JS files
+    "no-unused-vars": "off", // Ignore unused variables in JS files
+    "@next/next/no-img-element": "off"
   }
 }

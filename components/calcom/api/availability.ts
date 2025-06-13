@@ -1,11 +1,12 @@
-import apiClient from '@/lib/axiosInstance'
 import { ISchedule } from '../types/availability'
 import { IApiResponse } from './api.types'
 import { calcomHeaders } from './api.constant'
+import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
 
 export const availabilityApi = {
   getSchedules: async (): Promise<IApiResponse<ISchedule[]>> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.get('/calcom/schedules/get-all', {
         headers: calcomHeaders
       })
@@ -21,6 +22,7 @@ export const availabilityApi = {
 
   getScheduleById: async (id: number): Promise<IApiResponse<ISchedule>> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.get(`/calcom/schedules/${id}`, {
         headers: calcomHeaders
       })
@@ -38,6 +40,7 @@ export const availabilityApi = {
     schedule: Partial<ISchedule>
   ): Promise<IApiResponse<ISchedule>> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.post(
         '/calcom/schedules/create',
         schedule,
@@ -60,6 +63,7 @@ export const availabilityApi = {
     schedule: Partial<ISchedule>
   ): Promise<IApiResponse<ISchedule>> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.post(
         `/calcom/schedules/${id}/duplicate`,
         schedule,
@@ -82,6 +86,7 @@ export const availabilityApi = {
     schedule: Partial<ISchedule>
   ): Promise<IApiResponse<ISchedule>> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.patch(
         `/calcom/schedules/${id}`,
         schedule,
@@ -101,6 +106,7 @@ export const availabilityApi = {
 
   deleteSchedule: async (id: number): Promise<IApiResponse<void>> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.delete(`/calcom/schedules/${id}`, {
         headers: calcomHeaders
       })

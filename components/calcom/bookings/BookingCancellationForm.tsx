@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import Button from '@/components/ui/Button'
 import FormTextArea from '@/components/ui/Forms/FormTextArea'
 import { IBookingCancellationFormProps } from '../types/booking'
+import Label from '@/components/ui/Label'
 
 export default function BookingCancellationForm({
   onNevermind,
@@ -20,9 +21,11 @@ export default function BookingCancellationForm({
       </h2>
 
       <div className='mb-4 flex w-full flex-col items-start'>
-        <label htmlFor='cancellation-reason' className='sr-only'>
-          Reason of cancellation
-        </label>
+        <Label
+          htmlFor='cancellation-reason'
+          text='Reason of cancellation'
+          className='sr-only'
+        />
         <FormTextArea
           wrapperClassName='w-full'
           id='cancellation-reason'

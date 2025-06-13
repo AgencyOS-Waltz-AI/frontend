@@ -99,7 +99,7 @@ export default function ModalEditDomain({
             onChange={e => handleInputChange(e.target.value)}
             placeholder="your-subdomain"
             name="edit-domain"
-            className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 pr-20 text-base placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#7B61FF]"
+            className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 pr-20 text-base placeholder:text-neutral-400 focus:outline-none"
             disabled={isSubmitting}
             maxLength={20}
             autoFocus
@@ -109,9 +109,8 @@ export default function ModalEditDomain({
         {error && <div className="mb-4 text-sm text-red-500">{error}</div>}
         <div className="flex justify-end mt-8">
           <Button
-            variant='cta'
+            variant='plainBlue'
             size='cta'
-            className='float-end mt-6 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
             onClick={handleSubmitAction}
             disabled={isSubmitting || subdomain.trim().length <= 0 || !!error}
           >

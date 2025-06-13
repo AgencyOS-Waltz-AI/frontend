@@ -162,7 +162,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
           description='You have used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit.'
         />
       )}
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2'>
         <div className='col-span-1 h-full space-y-4 md:col-span-2'>
           {domainVerified || domainVerifying || domainPending ? (
             <>
@@ -180,7 +180,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
               />
             </>
           ) : (
-            <div className='h-full rounded-lg border border-gray-200 p-6'>
+            <div className='h-full rounded-lg border border-gray-40 p-6'>
               <CustomEmailInput
                 onSubdomainSubmit={subdomain => {}}
                 onRefresh={fetchDomainStatus}
@@ -188,9 +188,9 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
             </div>
           )}
         </div>
-        <EmailConfigurationUsage
+        {/* <EmailConfigurationUsage
           status={isQuotaExhausted ? 'Need More' : 'Normal'}
-        />
+        /> */}
       </div>
     </div>
   )

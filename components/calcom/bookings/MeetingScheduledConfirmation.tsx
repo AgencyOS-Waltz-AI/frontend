@@ -38,7 +38,7 @@ export default function MeetingScheduledConfirmation({
       {/* Back Button */}
       <Button
         onClick={onBackToBookings}
-        variant='ghost'
+        variant='clear'
         className='absolute left-4 top-4 flex items-center p-2 text-sm font-medium text-gray-600 hover:text-gray-900'
       >
         <ArrowLeft className='mr-1 h-4 w-4' />
@@ -120,12 +120,13 @@ export default function MeetingScheduledConfirmation({
             Reschedule
           </a>{' '}
           or{' '}
-          <button
+          <Button
+            variant='clear'
             onClick={onCancelClick}
-            className='font-medium text-blue-600 hover:underline focus:outline-none'
+            className='p-0 font-medium text-blue-600 hover:underline focus:outline-none'
           >
             Cancel
-          </button>
+          </Button>
         </div>
       )}
 

@@ -1,16 +1,16 @@
 import {
-  type DatewiseData,
   type CumulativeData,
+  type DatewiseData,
   ClickStreamDimension,
-  Graph,
   device_type,
-  ImpactOnUserEngagementCumulativeData,
-  DropOffAnalysisResponse
+  DropOffAnalysisResponse,
+  Graph,
+  ImpactOnUserEngagementCumulativeData
 } from '@/context/analytics-context/types'
 // import api from './matomo-axios'
 // import { setStripeCustomerId } from './queries'
 import { IContactUsFormData } from '@/hooks/forms/useContactUsForm'
-import apiClient from './axiosInstance'
+import { getAxiosApiClientByUser } from './axiosInstance'
 
 interface ApiResponse {
   detail: Array<{
@@ -18,10 +18,6 @@ interface ApiResponse {
     msg: string
     type: string
   }>
-}
-
-interface ResponseCreateMatomoSite {
-  idSite: number
 }
 
 interface ResponseGetMatomoSite {
@@ -90,47 +86,6 @@ export interface ResponseGetBillingInfoData {
 
 interface ResponseCreateStripeCustomer {
   customerId: string
-}
-
-interface ResponseGetUserPlan {
-  status: string
-  data:
-    | ResponseGetUserPlanData
-    | {
-        has_subscription: boolean
-      }
-}
-
-interface ResponseGetPlanUpdate {
-  status: boolean
-  message: string
-  data: {
-    subscription_id: string
-    plan_type: string
-    period: string
-    current_period_end: string
-  }
-}
-
-interface ResponseGetUserInovicesData {
-  invoice_number: string
-  date: string
-  product_name: string
-  amount: number
-  pdf_url: string
-}
-
-interface ResponseGetUserInovicesPagination {
-  current_page: number
-  items_per_page: number
-  total_pages: number
-  has_more: boolean
-}
-
-interface ResponseGetUserInovices {
-  status: string
-  data: ResponseGetUserInovicesData[]
-  pagination: ResponseGetUserInovicesPagination
 }
 
 export interface ResponseGetUserPlanData {
@@ -496,11 +451,6 @@ interface DropOffPercentageStep {
   step_exited_rate: string
 }
 
-interface StripeSubscriptionResponse {
-  url: string
-  error?: string
-}
-
 interface Folder {
   folder_name: string
   path: string
@@ -575,6 +525,7 @@ export const getAgencyUserTags = async (
   agencyUserId: string
 ): Promise<TagsResponse | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get<TagsResponse>(
       `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/email-campaign-tags/agency-user/${agencyUserId}`
     )
@@ -589,6 +540,7 @@ export const getMatomoSite = async (
   idSite: number = 40
 ): Promise<ResponseGetMatomoSite | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get<ResponseGetMatomoSite>(
       `/matomo/get-site/${idSite}`
     )
@@ -604,6 +556,7 @@ export const sendContactUsData = async (
   data: IContactUsFormData
 ): Promise<ResponseSendContactUsData | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseSendContactUsData>(
       `/settings/contact-us-form`,
       {
@@ -625,7 +578,6 @@ export const sendContactUsData = async (
   }
 }
 
-
 export const updateMotomoSite = async (
   site_id: number | string,
   site_name: string = '',
@@ -633,6 +585,7 @@ export const updateMotomoSite = async (
   urls: string
 ): Promise<ApiResponse> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.put<ApiResponse>(
       `/matomo/update-site/${site_id}`,
       {
@@ -662,6 +615,7 @@ export const getRegionalMapTopFiveCountries = async ({
       ...(traffic_source && { traffic_source }),
       ...(user_segment && { user_segment })
     }
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<CountryRegionalMapData[]>(
       'regional-map/top-five-countries',
       payload
@@ -684,6 +638,8 @@ export const getRegionalMapCountriesIframe = async (
     //   period,
     //   date
     // })
+
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseGetCountriesIframe>(
       'regional-map/countries-iframe',
       {
@@ -706,10 +662,14 @@ export const getHeatMap = async (
 ): Promise<ResponseGetHeatMap | null> => {
   try {
     // console.log('Fetching heatmap with:', { idSite, idSiteHsr })
-    const response = await apiClient.post<ResponseGetHeatMap>('heatmap/get-heatmap', {
-      site_id: idSite,
-      id_site_hsr: idSiteHsr
-    })
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post<ResponseGetHeatMap>(
+      'heatmap/get-heatmap',
+      {
+        site_id: idSite,
+        id_site_hsr: idSiteHsr
+      }
+    )
     // console.log('get Heat map', response.data)
     return response.data
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -726,6 +686,7 @@ export const createHeatMap = async (
   pageId: string
 ): Promise<ResponseCreateHeatMap | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseCreateHeatMap>(
       'heatmap/create-heatmap',
       {
@@ -760,6 +721,7 @@ export const getClickStreamVisitDetails = async ({
     //   type
     // }
     // console.log('getClickStreamVisitDetails payload:', payload)
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseClickStreams>(
       '/clickstream/visit-details',
       {
@@ -788,6 +750,7 @@ export const getPageSpeedPerformance = async ({
   locations = []
 }: PageSpeedPerformancepayload): Promise<ResponseSpeedPerformance | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseSpeedPerformance>(
       '/speed-performance/page-performance',
       {
@@ -840,6 +803,7 @@ export const getPageImpactOnUserEngagement = async ({
   user_segment = ''
 }: PageImpactOnUserEngagementPayload): Promise<ImpactOnUserEngagementResponse | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ImpactOnUserEngagementResponse>(
       '/speed-performance/user-engagement-impact',
       {
@@ -881,6 +845,7 @@ export const getPageUserEngagementImpact = async ({
       ...(user_segment && { user_segment }),
       ...(traffic_source && { traffic_source })
     }
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseUserBehaviourAnalysis[]>(
       '/user-behaviours-analysis/users-per-time',
       payload
@@ -913,6 +878,8 @@ export const getUserBehaviourAnalysis = async ({
       ...(user_segment && { user_segment }),
       ...(traffic_source && { traffic_source })
     }
+
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseUserBehaviourAnalysis[]>(
       '/user-behaviours-analysis/users-per-time',
       payload
@@ -943,6 +910,8 @@ export const getDropOffAnalysis = async ({
       ...(user_segment && { user_segment }),
       ...(kpi && { kpi })
     }
+
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseDropDownAnalysis[]>(
       '/drop-off-analysis/drop-off-percentage',
       payload
@@ -1040,6 +1009,8 @@ export const getPredictiveModeling = async ({
     //   site_id,
     //   filters
     // })
+
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<PredictiveModelingResponse>(
       `/matomo/dropoff-ai/predict/nb_visits/${site_id}`,
       filters
@@ -1090,6 +1061,7 @@ export const getUserBehaviourScrollDepth = async ({
       ...(traffic_source && { traffic_source })
     }
     // console.log('payload', payload)
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseUserBehaviourScrollDepth>(
       '/user-behaviours-analysis/scroll-depth',
       payload
@@ -1122,6 +1094,7 @@ export const getUserBehaviourHoverEngagement = async ({
       ...(traffic_source && { traffic_source })
     }
 
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseUserBehaviourHoverEngagement>(
       '/user-behaviours-analysis/hover-engagement-data',
       payload
@@ -1157,6 +1130,7 @@ export const getUserBehaviourHeatmap = async ({
       ...(traffic_source && { traffic_source })
     }
 
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseUserBehaviourHeatmap>(
       '/user-behaviours-analysis/most-clicked-elements',
       payload
@@ -1187,6 +1161,7 @@ export const getUserBehaviourTimeOnPage = async ({
       ...(traffic_source && { traffic_source })
     }
 
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseUserBehaviourTimeOnPage>(
       '/user-behaviours-analysis/users-per-time',
       payload
@@ -1209,6 +1184,8 @@ export const getDropOffAnalysisByTrafficType = async ({
       period,
       device_type
     }
+
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseDropOffByTrafficType>(
       '/drop-off-analysis/drop-off-by-traffic-type',
       payload
@@ -1226,6 +1203,7 @@ export const getDropOffAnalysisByVisitorType = async ({
   device_type = 'desktop'
 }: DropOffAnalysisByVisitorTypePayload): Promise<ResponseDropOffByVisitorType | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseDropOffByVisitorType>(
       '/drop-off-analysis/drop-off-by-visitor-type',
       {
@@ -1256,6 +1234,8 @@ export const getDropOffOverTime = async ({
       ...(traffic_source && { traffic_source }),
       ...(kpi && { kpi })
     }
+
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<DropOffAnalysisResponse>(
       '/drop-off-analysis/drop-off-over-time',
       payload
@@ -1272,6 +1252,7 @@ export const createStripeCustomer = async (
   userEmail: string
 ): Promise<ResponseCreateStripeCustomer | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseCreateStripeCustomer>(
       `/stripe/create-customer`,
       {
@@ -1306,6 +1287,7 @@ export const getDropOffPercentage = async ({
       ...(kpi && { kpi })
     }
     // console.log('payload in drop off percent', payload)
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<DropOffPercentageStep[]>(
       'drop-off-analysis/drop-off-percentage',
       payload
@@ -1319,6 +1301,7 @@ export const getDropOffPercentage = async ({
 
 export const SaveFormData = async (payload: saveFormPayload) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     await apiClient.post('form/submit', {
       ...payload
     })
@@ -1329,6 +1312,7 @@ export const SaveFormData = async (payload: saveFormPayload) => {
 
 export const getAllCountries = async (): Promise<Countries[] | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get<Countries[]>(`/filter/countries`)
     return response.data
   } catch (error) {
@@ -1339,6 +1323,7 @@ export const getAllCountries = async (): Promise<Countries[] | null> => {
 
 export const getAllStates = async (): Promise<States[] | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get<States[]>(`/filter/states`)
     return response.data
   } catch (error) {
@@ -1349,6 +1334,7 @@ export const getAllStates = async (): Promise<States[] | null> => {
 
 export const getAllCities = async (): Promise<Cities[] | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get<Cities[]>(`/filter/cities`)
     return response.data
   } catch (error) {
@@ -1359,6 +1345,7 @@ export const getAllCities = async (): Promise<Cities[] | null> => {
 
 export const createAgencyFolder = async (agency_id: string): Promise<void> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     await apiClient.post('/image-generation/create-agency-folder', {
       agency_id
     })
@@ -1374,6 +1361,7 @@ export const createFolderInS3 = async (
 ): Promise<void> => {
   // console.log('agency_id createFolderInS3', agency_id)
   try {
+    const apiClient = await getAxiosApiClientByUser()
     await apiClient.post('/image-generation/create-folder-in-s3', {
       agency_id,
       folder_name
@@ -1384,14 +1372,31 @@ export const createFolderInS3 = async (
   }
 }
 
-
-
 export const getUserUsage = async () => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get('/credit/my-usage')
     return response.data
   } catch (error) {
     console.error('Error fetching user usage:', error)
+    return null
+  }
+}
+
+export interface CreditStatus {
+  isLowCredit: boolean
+  currentBalance: number
+  threshold: number
+  message: string
+}
+
+export const getCreditStatus = async (): Promise<CreditStatus | null> => {
+  try {
+    const apiClient = await getAxiosApiClientByUser();
+    const response = await apiClient.get<CreditStatus>('/credit-settings/status')
+    return response.data
+  } catch (error) {
+    console.error('Error fetching credit status:', error)
     return null
   }
 }
@@ -1417,6 +1422,7 @@ export const provisionDomain = async (
   payload: ProvisionDomainPayload
 ): Promise<ProvisionDomainResponse | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ProvisionDomainResponse>(
       `/provisioning/domains`,
       payload,
@@ -1438,8 +1444,9 @@ export const getAuthenticatedDomainsByAgencyId = async (
   agencyId: string
 ): Promise<ProvisionDomainResponse | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get<ProvisionDomainResponse>(
-      `/authenticated-domains/get-by-agency-id/${agencyId}`,
+      `/authenticated-domains/get-by-agency-id/${agencyId}`
     )
     return response.data
   } catch (error) {

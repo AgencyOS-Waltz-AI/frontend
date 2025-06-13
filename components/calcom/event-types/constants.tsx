@@ -12,15 +12,36 @@ import GoogleMeetIcon from '@/components/icons/GoogleMeetIcon'
 import ZoomVideoIcon from '@/components/icons/ZoomVideoIcon'
 import Clock3 from '@/components/icons/Clock3'
 import CalendarIcon from '@/components/icons/CalendarIcon'
+import { toast } from '@/hooks/use-toast'
 
 export const PreviewButton: React.FC<{ slug: string; className?: string }> = ({
   slug,
   className
 }) => {
   const { handlePreview } = useCal()
+
+  const handleClick = () => {
+    const user = localStorage.getItem('user')
+    if (user) {
+      try {
+        const userData = JSON.parse(user)
+        const userId = userData?.userInfo?.user?.userId
+        if (userId) {
+          const url = `${window.location.origin}/cal/${userId}/${slug}`
+          window.open(url, '_blank', 'noopener,noreferrer')
+          return
+        }
+      } catch (error) {
+        console.error('Error accessing user data:', error)
+      }
+    }
+    // Fallback to original behavior if user data is not found or invalid
+    handlePreview(slug)
+  }
+
   return (
     <Button
-      onClick={() => handlePreview(slug)}
+      onClick={handleClick}
       className={
         className ||
         'flex h-9 w-9 items-center justify-center rounded-28 bg-inherit p-0.5 hover:bg-gray-200'
@@ -37,16 +58,45 @@ export const CopyButton: React.FC<{ slug: string; className?: string }> = ({
   slug,
   className
 }) => {
-  const { handleCopy } = useCal()
+  const handleCopy = async () => {
+    const user = localStorage.getItem('user')
+    if (user) {
+      try {
+        const userData = JSON.parse(user)
+        const userId = userData?.userInfo?.user?.userId
+        if (userId) {
+          const url = `${window.location.origin}/cal/${userId}/${slug}`
+          await navigator.clipboard.writeText(url)
+          toast({
+            title: 'Link copied!',
+            description: 'The event link has been copied to your clipboard.',
+            variant: 'default'
+          })
+          return
+        }
+      } catch (error) {
+        console.error('Error accessing user data:', error)
+      }
+    }
+    // Fallback to original behavior if user data is not found or invalid
+    const url = `${window.location.origin}/${slug}`
+    await navigator.clipboard.writeText(url)
+    toast({
+      title: 'Link copied!',
+      description: 'The event link has been copied to your clipboard.',
+      variant: 'default'
+    })
+  }
+
   return (
     <Button
-      onClick={() => handleCopy(slug)}
+      onClick={handleCopy}
       className={
         className ||
         'flex h-9 w-9 items-center justify-center rounded-28 bg-inherit p-0.5 hover:bg-gray-200'
       }
-      tooltip='Copy link to event'
-      aria-label='Copy event link'
+      tooltip='Copy link'
+      aria-label='Copy event booking link'
     >
       <LinkIcon size={20} />
     </Button>

@@ -60,6 +60,8 @@ import AIEditPlugin from '@/lib/ai-edit-plugin'
 import GrapejsDropers from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/GrapejsDropers'
 import { applyAllTooltips } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/utils/tooltips'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
+import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
+import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
 
 declare global {
   interface Window {
@@ -158,18 +160,17 @@ declare global {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function findComponentByEl(rootComp: any, el: any): Component | null {
   if (rootComp.view?.el === el || rootComp.view?.el?.contains(el)) {
-    return rootComp;
+    return rootComp
   }
 
-  const children = rootComp.get('components') || [];
+  const children = rootComp.get('components') || []
   for (let i = 0; i < children.length; i++) {
-    const found = findComponentByEl(children[i], el);
-    if (found) return found;
+    const found = findComponentByEl(children[i], el)
+    if (found) return found
   }
 
-  return null;
+  return null
 }
-
 
 export default function GrapesEditor({
   // landingDomain,
@@ -187,10 +188,8 @@ export default function GrapesEditor({
   templateVariables
   // siteName
 }: GrapesEditorProps) {
-
   const editorRef = useRef<Editor | null>(null)
   const [isLoadingNewTheme, setisLoadingNewTheme] = useState(false)
-
 
   const { toast } = useToast()
   const { crmState } = useCRM()
@@ -218,8 +217,6 @@ export default function GrapesEditor({
   //   tagName?: string | null // Update to allow null
   // }
 
-
-
   const router = useRouter()
   const { getUser } = useFetchUser()
   const userRef = useRef<User | null>(null)
@@ -239,7 +236,6 @@ export default function GrapesEditor({
     const fetchUser = async () => {
       try {
         const userData = await getUser()
-        // setUser(userData as User)
         userRef.current = userData as User
       } catch (error) {
         console.error('Error fetching user:', error)
@@ -575,27 +571,25 @@ export default function GrapesEditor({
           embedAsBase64: true,
           dropzone: true,
           dropzoneContent: 'Drop images here or click to upload'
-        },
+        }
       })
-      console.log("templateVariables", templateVariables);
+      console.log('templateVariables', templateVariables)
 
       editorRef.current.on('load', () => {
-
-
         if (!editorRef.current) return
 
-        const frame = editor.Canvas.getFrameEl();
-        const doc = frame.contentDocument || frame?.contentWindow?.document;
+        const frame = editor.Canvas.getFrameEl()
+        const doc = frame.contentDocument || frame?.contentWindow?.document
 
         // Create and style email dropdown
         if (!doc) {
-          return;
+          return
         }
 
         applyAllTooltips(editorRef.current)
 
-         // Then handle pages panel setup after a short delay
-         setTimeout(() => {
+        // Then handle pages panel setup after a short delay
+        setTimeout(() => {
           const rulerButton = editorRef.current?.Panels.getButton(
             'options',
             'toggle-rulers'
@@ -614,8 +608,8 @@ export default function GrapesEditor({
           }
         }, 100)
 
-        const emailList = doc.createElement('div');
-        emailList.id = 'email-list';
+        const emailList = doc.createElement('div')
+        emailList.id = 'email-list'
         Object.assign(emailList.style, {
           display: 'none',
           position: 'absolute',
@@ -626,133 +620,152 @@ export default function GrapesEditor({
           maxHeight: '200px',
           overflowY: 'auto',
           zIndex: '10000',
-          boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
-        });
+          boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
+        })
 
-        doc.body.appendChild(emailList);
+        doc.body.appendChild(emailList)
 
         const renderEmailList = (targetEl: HTMLElement) => {
-          emailList.innerHTML = '';
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          emailList.innerHTML = ''
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           templateVariables.forEach((email: any) => {
-            const item = doc.createElement('div');
-            item.textContent = email.name;
+            const item = doc.createElement('div')
+            item.textContent = email.name
             Object.assign(item.style, {
               padding: '5px 10px',
-              cursor: 'pointer',
-            });
-            item.onmouseover = () => item.style.background = '#f0f0f0';
-            item.onmouseout = () => item.style.background = '#fff';
+              cursor: 'pointer'
+            })
+            item.onmouseover = () => (item.style.background = '#f0f0f0')
+            item.onmouseout = () => (item.style.background = '#fff')
 
             item.onclick = () => {
-              emailList.style.display = 'none';
+              emailList.style.display = 'none'
 
-              let comp = editor.getSelected();
-              if (!comp) return;
+              let comp = editor.getSelected()
+              if (!comp) return
 
-              const type = comp.get('type');
-              const el = comp.view?.el;
+              const type = comp.get('type')
+              const el = comp.view?.el
 
               // If component is a <form>, try to find the focused element inside it
               if (type === 'form' && el) {
-                console.log('Form element:', el);
+                console.log('Form element:', el)
 
-                const focused = el.querySelector('input:focus, textarea:focus, [contenteditable]:focus');
-                console.log('Focused element:', focused);
+                const focused = el.querySelector(
+                  'input:focus, textarea:focus, [contenteditable]:focus'
+                )
+                console.log('Focused element:', focused)
 
                 if (focused) {
-                  const wrapper = editor.getWrapper();
-                  const foundComp = findComponentByEl(wrapper, focused);
+                  const wrapper = editor.getWrapper()
+                  const foundComp = findComponentByEl(wrapper, focused)
                   if (foundComp) {
-                    comp = foundComp;
+                    comp = foundComp
                   } else {
-                    console.warn('Focused element not linked to a GrapesJS component');
-                    return;
+                    console.warn(
+                      'Focused element not linked to a GrapesJS component'
+                    )
+                    return
                   }
                 } else {
-                  console.warn('No focused input inside form to insert email');
-                  return;
+                  console.warn('No focused input inside form to insert email')
+                  return
                 }
               }
 
-              if (!comp) return;
+              if (!comp) return
 
-              const attr = comp.getAttributes();
-              const elType = comp.get('type');
-              const domEl = comp.view?.el;
-              const placeholder = `@${email.name}`;
-              const highlightedPlaceholder = `<span class="dynamic-placeholder">${placeholder}</span>`;
+              const attr = comp.getAttributes()
+              const elType = comp.get('type')
+              const domEl = comp.view?.el
+              const placeholder = `@${email.name}`
+              const highlightedPlaceholder = `<span class="dynamic-placeholder">${placeholder}</span>`
 
-              if ('value' in attr || domEl instanceof HTMLInputElement || domEl instanceof HTMLTextAreaElement) {
-                const currentVal = attr.value || (domEl as HTMLInputElement | HTMLTextAreaElement).value || '';
-                const newVal = currentVal.replace(/@[^ ]*$/, placeholder);
-                comp.addAttributes({ value: newVal });
-                if (domEl) (domEl as HTMLInputElement).value = newVal;
-              } else if (domEl?.isContentEditable || typeof domEl?.innerHTML === 'string') {
-                const currentContent = domEl.innerHTML;
-                const newContent = currentContent.replace(/@[^ ]*$/, highlightedPlaceholder);
-                comp.components(newContent);
+              if (
+                'value' in attr ||
+                domEl instanceof HTMLInputElement ||
+                domEl instanceof HTMLTextAreaElement
+              ) {
+                const currentVal =
+                  attr.value ||
+                  (domEl as HTMLInputElement | HTMLTextAreaElement).value ||
+                  ''
+                const newVal = currentVal.replace(/@[^ ]*$/, placeholder)
+                comp.addAttributes({ value: newVal })
+                if (domEl) (domEl as HTMLInputElement).value = newVal
+              } else if (
+                domEl?.isContentEditable ||
+                typeof domEl?.innerHTML === 'string'
+              ) {
+                const currentContent = domEl.innerHTML
+                const newContent = currentContent.replace(
+                  /@[^ ]*$/,
+                  highlightedPlaceholder
+                )
+                comp.components(newContent)
               } else {
                 try {
-                  const html = comp.toHTML();
-                  const updated = html.replace(/@[^ ]*$/, highlightedPlaceholder);
-                  comp.components(updated);
+                  const html = comp.toHTML()
+                  const updated = html.replace(
+                    /@[^ ]*$/,
+                    highlightedPlaceholder
+                  )
+                  comp.components(updated)
                 } catch (e) {
-                  console.warn("Could not insert email in this component type.");
+                  console.warn('Could not insert email in this component type.')
                 }
               }
-            };
+            }
 
+            emailList.appendChild(item)
+          })
 
-            emailList.appendChild(item);
-          });
-
-          const rect = targetEl.getBoundingClientRect();
-          emailList.style.top = `${rect.bottom + window.scrollY}px`;
-          emailList.style.left = `${rect.left + window.scrollX}px`;
-          emailList.style.display = 'block';
-        };
+          const rect = targetEl.getBoundingClientRect()
+          emailList.style.top = `${rect.bottom + window.scrollY}px`
+          emailList.style.left = `${rect.left + window.scrollX}px`
+          emailList.style.display = 'block'
+        }
 
         const insertAtCursor = (el: HTMLElement, text: string) => {
-          const win = frame.contentWindow;
-          const sel = win?.getSelection();
-          const range = sel?.getRangeAt(0);
-          console.log('range', range);
+          const win = frame.contentWindow
+          const sel = win?.getSelection()
+          const range = sel?.getRangeAt(0)
+          console.log('range', range)
 
           if (range) {
-            range.deleteContents();
-            range.insertNode(doc.createTextNode(text));
-            range.collapse(false);
-            sel?.removeAllRanges();
-            sel?.addRange(range);
+            range.deleteContents()
+            range.insertNode(doc.createTextNode(text))
+            range.collapse(false)
+            sel?.removeAllRanges()
+            sel?.addRange(range)
           }
-        };
+        }
 
         // Listen to keyup events inside canvas
         doc.addEventListener('keyup', (e: KeyboardEvent) => {
-          const active = doc.activeElement as HTMLElement;
+          const active = doc.activeElement as HTMLElement
 
-          if (!active) return;
+          if (!active) return
 
           const isEditable =
             active.isContentEditable ||
-            ['INPUT', 'TEXTAREA'].includes(active.tagName);
+            ['INPUT', 'TEXTAREA'].includes(active.tagName)
 
-          if (!isEditable) return;
+          if (!isEditable) return
 
           // Check if @ was typed
           if (e.key === '@') {
-            renderEmailList(active);
+            renderEmailList(active)
           }
-        });
+        })
 
         // Hide on outside click
-        doc.addEventListener('click', (e) => {
+        doc.addEventListener('click', e => {
           if (!emailList.contains(e.target as Node)) {
-            emailList.style.display = 'none';
+            emailList.style.display = 'none'
           }
-        });
-      });
+        })
+      })
 
       const form = editorRef.current.DomComponents.getType('form')
       const traits = form?.model.prototype.defaults.traits
@@ -895,34 +908,28 @@ export default function GrapesEditor({
                     showToast('Form Name is required', false)
                     return
                   }
-                  // console.log(
-                  //   formData,
-                  //   jsonData,
-                  //   form.getAttribute('landing_page_id')
-                  // )
+
                   try {
-                    fetch(
-                      `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/form/submit`,
-                      {
-                        method: 'POST',
-                        headers: {
-                          'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                          landingPageId: form.getAttribute('landing_page_id'),
-                          formName,
-                          formData: jsonData,
-                          userEmail: jsonData.email || '',
-                          sectionId,
-                          typeOf: form.getAttribute('type')
-                        })
-                      }
-                    )
+                    const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
+                    fetch(`${baseUrl}/form/submit`, {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json'
+                      },
+                      body: JSON.stringify({
+                        landingPageId: form.getAttribute('landing_page_id'),
+                        formName,
+                        formData: jsonData,
+                        userEmail: jsonData.email || '',
+                        sectionId,
+                        typeOf: form.getAttribute('type')
+                      })
+                    })
                       .then(response => {
                         if (response.ok) {
                           showToast(
                             form.getAttribute('message') ||
-                            'Data has been submitted',
+                              'Data has been submitted',
                             true
                           )
                         } else {
@@ -1044,7 +1051,7 @@ export default function GrapesEditor({
         },
         model: {
           defaults: {
-            traits: [],
+            traits: []
             // attributes: { style: 'display: none;' }
           }
         }
@@ -1097,10 +1104,10 @@ export default function GrapesEditor({
                     typeof trait === 'string'
                       ? trait
                       : {
-                        type: trait.type,
-                        name: trait.name,
-                        options: trait.options
-                      }
+                          type: trait.type,
+                          name: trait.name,
+                          options: trait.options
+                        }
                   )
                 }),
                 ...(defaults.tagName && { tag: defaults.tagName }),
@@ -1131,10 +1138,6 @@ export default function GrapesEditor({
           let html = editor.getHtml()
           let css = editor.getCss()
 
-
-
-
-
           if (compaignEdit) {
             // const contentHtml = exportEmailHtml(html, css)
 
@@ -1150,12 +1153,7 @@ export default function GrapesEditor({
                   css
                 },
                 contentHtml: {
-                  html: (html && css)
-                    ?
-                    exportEmailHtml(
-                      html,
-                      css)
-                    : {}
+                  html: html && css ? exportEmailHtml(html, css) : {}
                 }
               }
             })
@@ -1164,28 +1162,28 @@ export default function GrapesEditor({
           css = JSON.stringify(css)
           return templateFromScratch
             ? await createTemplate({
-              agencyUserId: currentUser?.id || '',
-              name: crmState.templateName || '',
-              variables: {},
-              content: {
-                templateContent,
-                html,
-                css
-              },
-              type: crmState.createCampaignTemplateType
-            })
+                agencyUserId: currentUser?.id || '',
+                name: crmState.templateName || '',
+                variables: {},
+                content: {
+                  templateContent,
+                  html,
+                  css
+                },
+                type: crmState.createCampaignTemplateType
+              })
             : await updateTemplate(templatesDetail.id, {
-              agencyUserId: currentUser?.id || '',
-              name: templatesDetail.name || '',
-              subject: templatesDetail.subject || '',
-              variables: {},
-              content: {
-                templateContent,
-                html,
-                css
-              },
-              type: crmState.createCampaignTemplateType
-            })
+                agencyUserId: currentUser?.id || '',
+                name: templatesDetail.name || '',
+                subject: templatesDetail.subject || '',
+                variables: {},
+                content: {
+                  templateContent,
+                  html,
+                  css
+                },
+                type: crmState.createCampaignTemplateType
+              })
         } catch (error) {
           console.error('Failed to serialize project data:', error)
           hideLoader()
@@ -1222,10 +1220,10 @@ export default function GrapesEditor({
       //   }
       // }
       const showLoader = () => {
-        if (document.getElementById('grapesjs-loader')) return;
-      
-        const loader = document.createElement('div');
-        loader.id = 'grapesjs-loader';
+        if (document.getElementById('grapesjs-loader')) return
+
+        const loader = document.createElement('div')
+        loader.id = 'grapesjs-loader'
         loader.innerHTML = `
           <div style="
             position: fixed;
@@ -1254,15 +1252,15 @@ export default function GrapesEditor({
               100% { transform: rotate(360deg); }
             }
           </style>
-        `;
-        document.body.appendChild(loader);
-      };
-      
+        `
+        document.body.appendChild(loader)
+      }
+
       const hideLoader = () => {
-        const loader = document.getElementById('grapesjs-loader');
-        if (loader) loader.remove();
-      };
-      
+        const loader = document.getElementById('grapesjs-loader')
+        if (loader) loader.remove()
+      }
+
       // Setup autosave to database
       // const autoSave = debounce(async () => {
       //   if (!editorRef.current) return
@@ -1392,55 +1390,55 @@ export default function GrapesEditor({
           // `,
 
           command: (editor: Editor) => {
-            const btn = editor.Panels.getButton('options', 'save-button');
-          
+            const btn = editor.Panels.getButton('options', 'save-button')
+
             // Prevent multiple clicks
-            if (btn?.get('disabled')) return;
-          
+            if (btn?.get('disabled')) return
+
             // Disable the save button
-            btn?.set('disabled', true);
-            btn?.set('active', true);
-          
+            btn?.set('disabled', true)
+            btn?.set('active', true)
+
             // Show loader immediately
-            showLoader();
-          
+            showLoader()
+
             setTimeout(async () => {
               try {
-                const saveResult = await saveWithComponentTypes();
-          
+                const saveResult = await saveWithComponentTypes()
+
                 if (saveResult) {
-                  localStorage.setItem('templateContent', '');
+                  localStorage.setItem('templateContent', '')
                   toast({
                     title: 'Success',
                     description: 'Templates saved successfully!',
                     duration: 2000,
-                    className: 'border-green-500',
-                  });
-          
+                    className: 'border-green-500'
+                  })
+
                   const url = compaignEdit
                     ? `/crm/email-campaigns/campaign-form/edit/${saveResult.id}`
-                    : `/crm/email-campaigns/campaign-form/${saveResult.id}`;
-          
-                  router.push(url);
+                    : `/crm/email-campaigns/campaign-form/${saveResult.id}`
+
+                  router.push(url)
                 } else {
-                  throw new Error('Failed to save template');
+                  throw new Error('Failed to save template')
                 }
               } catch (error) {
-                console.error('Error in manual save:', error);
+                console.error('Error in manual save:', error)
                 toast({
                   title: 'Error',
                   description: 'Failed to save template',
                   variant: 'destructive',
-                  duration: 3000,
-                });
+                  duration: 3000
+                })
               } finally {
-                hideLoader();
-                btn?.set('active', false);
-                btn?.set('disabled', false); // Re-enable button after save
+                hideLoader()
+                btn?.set('active', false)
+                btn?.set('disabled', false) // Re-enable button after save
               }
-            }, 50);
+            }, 50)
           }
-          
+
           // command: async (editor: Editor) => {
           //   try {
           //     const btn = editor.Panels.getButton('options', 'save-button')
@@ -1602,8 +1600,8 @@ export default function GrapesEditor({
                 // console.log('parent', parent)
                 return Boolean(
                   parent &&
-                  (parent.get('tagName') === 'wrapper' ||
-                    parent.get('tagName') === 'body')
+                    (parent.get('tagName') === 'wrapper' ||
+                      parent.get('tagName') === 'body')
                 )
               })
 
@@ -1785,8 +1783,8 @@ export default function GrapesEditor({
             const parent = comp.parent()
             return Boolean(
               parent &&
-              (parent.get('tagName') === 'wrapper' ||
-                parent.get('tagName') === 'body')
+                (parent.get('tagName') === 'wrapper' ||
+                  parent.get('tagName') === 'body')
             )
           })
 
@@ -2112,9 +2110,10 @@ export default function GrapesEditor({
 
               const fetchProducts = async () => {
                 try {
+                  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
                   const response = await fetch(
                     // `https://api-dev.waltz-ai.com/nd/landing-page/whoopgo-products`  // NEXT_PUBLIC_BACKEND_API_URL=https://api-dev.waltz-ai.com/nd
-                    `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/landing-page/whoopgo-products`
+                    `${baseUrl}/landing-page/whoopgo-products`
                   )
                   const products = await response.json()
                   cachedProducts = products
@@ -2327,7 +2326,7 @@ export default function GrapesEditor({
                     subtitle: `
                         <span class="swiper-subtitle-dark">Connect. Communicate. Collaborate. Share. Engage with your audience effectively.</span><br>
                     `
-                  },
+                  }
                 ]
 
               // Initialize Dynamic Text Updates
@@ -2357,7 +2356,7 @@ export default function GrapesEditor({
               // Function to update the slide
               const updateSlide = () => {
                 if (swiperWrapper) {
-                  ; (swiperWrapper as HTMLElement).style.transform =
+                  ;(swiperWrapper as HTMLElement).style.transform =
                     `translateX(-${currentIndex * 100}%)`
                 }
                 updateDynamicText(currentIndex)
@@ -2503,16 +2502,13 @@ export default function GrapesEditor({
     }
   }, [templatesDetail, handleBackNavigation])
 
-
   useEffect(() => {
     if (editorRef.current) {
-      const isCanvasEmpty = editorRef.current.getComponents().length === 0;
+      const isCanvasEmpty = editorRef.current.getComponents().length === 0
 
       if (!isCanvasEmpty) {
-        const editorHtml = editorRef.current.getHtml()?.trim() || '';
-        const editorCss = editorRef.current.getCss()?.trim() || '';
-
-
+        const editorHtml = editorRef.current.getHtml()?.trim() || ''
+        const editorCss = editorRef.current.getCss()?.trim() || ''
 
         // console.log("HTML:", editorHtml);
         // console.log("CSS:", editorCss);
@@ -2523,24 +2519,22 @@ export default function GrapesEditor({
         ${editorCss}
       </style>
       ${editorHtml}
-    `;
+    `
 
         // console.log("Full HTML + CSS:", fullHtml);
 
         // Set combined content (you can replace this with your actual setter)
-        setContent(fullHtml);
+        setContent(fullHtml)
 
         // const responxe = exportEmailHtml(editorHtml, editorCss);
 
-
         // setContent(responxe);
-        setIsEditRequest(true);
+        setIsEditRequest(true)
       } else {
         // console.log("Canvas is empty, content not set.");
       }
     }
-  }, [editorRef.current]);
-
+  }, [editorRef.current])
 
   useEffect(() => {
     if (editorRef.current) {
@@ -2564,7 +2558,7 @@ export default function GrapesEditor({
           labels={{
             title: 'Copilot',
             initial:
-              'Hey, Gio! For better template creation, let’s select campaign type!'
+              'Hey, Gio! For better template creation, let's select campaign type!'
           }}
           UserMessage={CustomUserMessage}
           AssistantMessage={CustomAssistantMessage}
@@ -2576,7 +2570,7 @@ export default function GrapesEditor({
           labels={{
             title: 'Copilot',
             initial:
-              'Hey, Gio! For better template creation, let’s select campaign type!'
+              'Hey, Gio! For better template creation, let's select campaign type!'
           }}
           UserMessage={CustomUserMessage}
           AssistantMessage={CustomAssistantMessage}

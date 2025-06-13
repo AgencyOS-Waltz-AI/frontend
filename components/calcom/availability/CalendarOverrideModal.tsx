@@ -4,56 +4,15 @@ import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
 import CalendarView from '../bookings/CalendarView'
 import { Switch } from '@/components/ui/switch'
-import { Plus, Trash, ChevronDown, Minus } from 'lucide-react'
+import { Plus, Trash, Minus } from 'lucide-react'
 import { ICalendarOverrideModalProps, ITimeRange } from '../types/availability'
-import { formatTime24to12 } from '../utils/formatTime24to12'
-import { TIME_OPTIONS } from './constants'
+import { TIME_OPTIONS, TimeDropdown } from './constants'
+import Label from '@/components/ui/Label'
+import Button from '@/components/ui/Button'
 
 if (!dayjs.prototype.tz) {
   dayjs.extend(utc)
   dayjs.extend(timezone)
-}
-// Todo we will move this in constant we will work on api integration.
-
-function TimeDropdown({
-  value,
-  onChange
-}: {
-  value: string
-  onChange: (v: string) => void
-}) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className='relative h-full w-full max-w-[100px]'>
-      <button
-        type='button'
-        className='flex h-full w-full items-center justify-between rounded border bg-white px-2 py-1'
-        onClick={() => setOpen(o => !o)}
-      >
-        <span className='text-sm'>
-          {value ? formatTime24to12(value) : '--:--'}
-        </span>
-        <ChevronDown size={16} />
-      </button>
-      {open && (
-        <div className='absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border bg-white shadow-lg'>
-          {TIME_OPTIONS.map(opt => (
-            <button
-              key={opt}
-              type='button'
-              className={`w-full px-3 py-2 text-left hover:bg-orange-50 ${value === opt ? 'bg-orange-100 text-orange-600' : ''}`}
-              onClick={() => {
-                onChange(opt)
-                setOpen(false)
-              }}
-            >
-              {formatTime24to12(opt)}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
 }
 
 export default function CalendarOverrideModal({
@@ -71,7 +30,27 @@ export default function CalendarOverrideModal({
   const [isUnavailable, setIsUnavailable] = useState(false)
 
   const handleAddTimeRange = () => {
-    setTimeRanges([...timeRanges, { start: '', end: '' }])
+    const lastRange = timeRanges[timeRanges.length - 1]
+    let newStartTime = '09:00'
+    let newEndTime = '17:00'
+
+    if (lastRange && lastRange.end) {
+      // Start new range from where the last one ended
+      newStartTime = lastRange.end
+
+      // Find the next time slot (1 hour later) from TIME_OPTIONS
+      const currentEndIndex = TIME_OPTIONS.indexOf(lastRange.end)
+      if (currentEndIndex !== -1 && currentEndIndex < TIME_OPTIONS.length - 4) {
+        // Add 1 hour (4 slots of 15 minutes each)
+        newEndTime = TIME_OPTIONS[currentEndIndex + 4]
+      } else {
+        // If we can't find the time or it's near the end, default to 1 hour later
+        const endTime = dayjs(`2024-01-01 ${lastRange.end}`)
+        newEndTime = endTime.add(1, 'hour').format('HH:mm')
+      }
+    }
+
+    setTimeRanges([...timeRanges, { start: newStartTime, end: newEndTime }])
   }
 
   const handleRemoveTimeRange = (index: number) => {
@@ -85,7 +64,33 @@ export default function CalendarOverrideModal({
   ) => {
     const newRanges = [...timeRanges]
     newRanges[index] = { ...newRanges[index], [field]: value }
+
+    // If changing start time and it's after current end time, update end time
+    if (field === 'start') {
+      const currentEndTime = newRanges[index].end
+      const startTimeIndex = TIME_OPTIONS.indexOf(value)
+      const endTimeIndex = TIME_OPTIONS.indexOf(currentEndTime)
+
+      if (startTimeIndex >= endTimeIndex) {
+        // Find next available time slot after start time
+        const nextTimeIndex = startTimeIndex + 1
+        if (nextTimeIndex < TIME_OPTIONS.length) {
+          newRanges[index].end = TIME_OPTIONS[nextTimeIndex]
+        } else {
+          // If no next time available, set to last time option
+          newRanges[index].end = TIME_OPTIONS[TIME_OPTIONS.length - 1]
+        }
+      }
+    }
+
     setTimeRanges(newRanges)
+  }
+
+  // Helper function to get disabled options for end time
+  const getDisabledEndOptions = (startTime: string) => {
+    const startIndex = TIME_OPTIONS.indexOf(startTime)
+    if (startIndex === -1) return []
+    return TIME_OPTIONS.slice(0, startIndex + 1) // Disable times up to and including start time
   }
 
   const handleSave = () => {
@@ -114,10 +119,22 @@ export default function CalendarOverrideModal({
         if (editData.isUnavailable) {
           setTimeRanges([])
         } else {
-          const formattedRanges = editData.timeRanges.map(range => ({
-            start: dayjs(range.start).format('HH:mm'),
-            end: dayjs(range.end).format('HH:mm')
-          }))
+          const formattedRanges = editData.timeRanges.map(range => {
+            // Check if the time range is already in HH:mm format or if it's a full datetime
+            if (range.start.includes('T')) {
+              // It's a full datetime string, extract time
+              return {
+                start: dayjs(range.start).format('HH:mm'),
+                end: dayjs(range.end).format('HH:mm')
+              }
+            } else {
+              // It's already in HH:mm format
+              return {
+                start: range.start,
+                end: range.end
+              }
+            }
+          })
           setTimeRanges(
             formattedRanges.length > 0
               ? formattedRanges
@@ -136,29 +153,31 @@ export default function CalendarOverrideModal({
   if (!isOpen) return null
 
   return (
-    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/20'>
-      <div className='max-h-[90vh] w-[900px] overflow-auto rounded-2xl bg-white shadow-xl'>
-        <div className='flex h-full'>
+    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4'>
+      <div className='max-h-[90vh] w-full max-w-[900px] overflow-auto rounded-2xl bg-white shadow-xl'>
+        <div className='flex h-full flex-col lg:flex-row'>
           {/* Left side - Calendar */}
-          <div className='border-r'>
-            <h2 className='p-6 text-xl font-semibold'>
+          <div className='border-r-0 lg:border-r'>
+            <h2 className='p-4 text-lg font-semibold lg:p-6 lg:text-xl'>
               Select the dates to override
             </h2>
             <CalendarView
               selectedDate={selectedDate}
               onDateSelect={setSelectedDate}
-              className='w-[490px] py-5'
+              className='w-full py-3 lg:w-[490px] lg:py-5'
               className2='border-none'
               disabledDates={disabledDates}
             />
           </div>
 
           {/* Right side - Time selection */}
-          <div className='flex w-[400px] flex-col'>
-            <div className='flex-1 p-6'>
+          <div className='flex w-full flex-col border-t lg:w-[400px] lg:border-t-0'>
+            <div className='flex-1 p-4 lg:p-6'>
               {selectedDate ? (
                 <>
-                  <h3 className='mb-6 text-xl'>Which hours are you free?</h3>
+                  <h3 className='mb-4 text-lg lg:mb-6 lg:text-xl'>
+                    Which hours are you free?
+                  </h3>
 
                   {isUnavailable ? (
                     <div className='rounded-lg border border-gray-100 p-4 text-gray-600'>
@@ -168,8 +187,8 @@ export default function CalendarOverrideModal({
                     <div className='space-y-3'>
                       {timeRanges.map((range, index) => (
                         <div key={index} className='flex items-center gap-2'>
-                          <div className='flex flex-1 items-center'>
-                            <div className='w-[100px]'>
+                          <div className='flex flex-1 items-center gap-2'>
+                            <div className='w-[90px] lg:w-[100px]'>
                               <TimeDropdown
                                 value={range.start}
                                 onChange={v =>
@@ -177,41 +196,48 @@ export default function CalendarOverrideModal({
                                 }
                               />
                             </div>
-                            <div className='flex w-8 items-center justify-center'>
+                            <div className='flex items-center justify-center'>
                               <Minus size={16} />
                             </div>
-                            <div className='w-[100px]'>
+                            <div className='w-[90px] lg:w-[100px]'>
                               <TimeDropdown
                                 value={range.end}
                                 onChange={v =>
                                   handleTimeChange(index, 'end', v)
                                 }
+                                disabledOptions={getDisabledEndOptions(
+                                  range.start
+                                )}
                               />
                             </div>
                           </div>
                           {index === 0 ? (
-                            <button
+                            <Button
+                              variant='clear'
+                              size='icon'
                               onClick={handleAddTimeRange}
                               className='rounded-lg p-2 hover:bg-gray-100'
                               title='Add another time range'
                             >
-                              <Plus size={20} />
-                            </button>
+                              <Plus size={18} className='lg:h-5 lg:w-5' />
+                            </Button>
                           ) : (
-                            <button
+                            <Button
+                              variant='clear'
+                              size='icon'
                               onClick={() => handleRemoveTimeRange(index)}
                               className='rounded-lg p-2 hover:bg-gray-100'
                               title='Remove time range'
                             >
-                              <Trash size={20} />
-                            </button>
+                              <Trash size={18} className='lg:h-5 lg:w-5' />
+                            </Button>
                           )}
                         </div>
                       ))}
                     </div>
                   )}
 
-                  <div className='mt-6 flex items-center gap-3'>
+                  <div className='mt-4 flex items-center gap-3 lg:mt-6'>
                     <Switch
                       checked={isUnavailable}
                       onCheckedChange={checked => {
@@ -222,31 +248,41 @@ export default function CalendarOverrideModal({
                       }}
                       id='unavailable-switch'
                     />
-                    <label htmlFor='unavailable-switch' className='text-sm'>
-                      Mark unavailable (All day)
-                    </label>
+                    <Label
+                      htmlFor='unavailable-switch'
+                      className='mb-0 text-sm text-gray-900'
+                      text='Mark unavailable (All day)'
+                    />
                   </div>
                 </>
               ) : (
-                <div></div>
+                <div className='py-8 text-center text-gray-500'>
+                  <p className='text-sm lg:text-base'>
+                    Please select a date from the calendar
+                  </p>
+                </div>
               )}
             </div>
 
             {/* Footer - Now part of the right panel */}
-            <div className='mt-auto flex justify-end gap-3 p-6'>
-              <button
+            <div className='mt-auto flex flex-col-reverse gap-3 border-t p-4 sm:flex-row sm:justify-end lg:border-t-0 lg:p-6'>
+              <Button
+                variant='clear'
+                size='primary'
                 onClick={onClose}
-                className='text-sm text-gray-600 hover:text-gray-800'
+                className='rounded-lg border px-4 py-2 text-sm text-gray-600 hover:text-gray-800 lg:border-0 lg:p-0'
               >
                 Close
-              </button>
+              </Button>
               {selectedDate && (
-                <button
+                <Button
+                  variant='primary'
+                  size='primary'
                   onClick={handleSave}
-                  className={`rounded-full bg-black px-5 py-2 text-sm font-medium text-white hover:bg-gray-900`}
+                  className='w-full rounded-full bg-black px-5 py-2 text-sm font-medium text-white hover:bg-gray-900 sm:w-auto'
                 >
                   {editMode ? 'Update Override' : 'Save Override'}
-                </button>
+                </Button>
               )}
             </div>
           </div>

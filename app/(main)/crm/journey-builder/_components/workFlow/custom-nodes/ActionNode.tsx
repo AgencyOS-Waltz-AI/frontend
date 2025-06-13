@@ -6,7 +6,7 @@ import Image from 'next/image'
 import { ToolTip } from './TootlTip'
 import { handleDeleteHelper, handleDuplicateHelper } from '../helpers'
 export const ActionNode: React.FC<NodeProps> = ({ data, id }) => {
-  const { setSelectedNode,nodes,setNodes,edges,setEdges } = useJourney()
+  const { setSelectedNode,nodes,setNodes,edges,setEdges,saveToHistory } = useJourney()
   const [showTooltip, setShowTooltip] = useState(false)
 
   const handleClick = () => {
@@ -23,7 +23,7 @@ export const ActionNode: React.FC<NodeProps> = ({ data, id }) => {
   }
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation()
-    handleDeleteHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip)
+    handleDeleteHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip,saveToHistory)
   }
   return (
     <div

@@ -1,8 +1,8 @@
 'use client'
 import { useState, useCallback, useEffect } from 'react'
 import { ListObjectsResponse } from '@/lib/services'
-import apiClient from '@/lib/axiosInstance'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
+import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
 
 interface Folder {
   folder_name: string
@@ -34,14 +34,14 @@ interface SaveImagePayload {
 }
 
 interface CreateFolderResponse {
-  message: string;
-  bucket_name: string;
-  folder_name: string;
+  message: string
+  bucket_name: string
+  folder_name: string
 }
 
 interface PaginationToken {
-  page_number: number;
-  next_continuation_token: string | null;
+  page_number: number
+  next_continuation_token: string | null
 }
 
 export const useImageAssets = () => {
@@ -55,11 +55,13 @@ export const useImageAssets = () => {
   const [selectedFolderName, setSelectedFolderName] = useState<string | null>(
     null
   )
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [isPaginationLoading, setIsPaginationLoading] = useState(false);
-  const [paginationTokens, setPaginationTokens] = useState<PaginationToken[]>([]);
-  const [pageSize, setPageSize] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [isPaginationLoading, setIsPaginationLoading] = useState(false)
+  const [paginationTokens, setPaginationTokens] = useState<PaginationToken[]>(
+    []
+  )
+  const [pageSize, setPageSize] = useState(10)
 
   useEffect(() => {
     const getAgencyId = async () => {
@@ -93,10 +95,14 @@ export const useImageAssets = () => {
 
   const fetchFolderAssets = useCallback(
     async (folderName: string, continuationToken?: string | null) => {
-      if (!agencyId || !folderName) return 
+      if (!agencyId || !folderName) return
       setIsAssetsLoading(true)
       try {
-        const response = await listFolderObjects(agencyId, folderName, continuationToken);
+        const response = await listFolderObjects(
+          agencyId,
+          folderName,
+          continuationToken
+        )
         setFolderAssets(response || null)
       } catch (error) {
         console.error('Error fetching folder assets:', error)
@@ -115,19 +121,21 @@ export const useImageAssets = () => {
     }
   }, [agencyId, fetchFolders])
 
-
-  
   const createFolderInS3 = async (
     agency_id: string,
     folder_name: string
-  ): Promise<CreateFolderResponse> =>{
+  ): Promise<CreateFolderResponse> => {
     try {
-     const response =  await apiClient.post('/image-generation/create-folder-in-s3', {
-        agency_id,
-        folder_name
-      })
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.post(
+        '/image-generation/create-folder-in-s3',
+        {
+          agency_id,
+          folder_name
+        }
+      )
 
-        return response.data
+      return response.data
     } catch (error) {
       console.error('Error creating folder in S3:', error)
       throw error
@@ -135,7 +143,9 @@ export const useImageAssets = () => {
   }
 
   const createFolder = useCallback(
-    async (folderName: string): Promise<{ success: boolean; message: string }> => {
+    async (
+      folderName: string
+    ): Promise<{ success: boolean; message: string }> => {
       if (!agencyId) return { success: false, message: 'No agency ID found' }
       try {
         const response = await createFolderInS3(agencyId, folderName)
@@ -181,6 +191,7 @@ export const useImageAssets = () => {
     async (folderName: string, fileNames: string[]) => {
       if (!agencyId) return
       try {
+        const apiClient = await getAxiosApiClientByUser()
         const response = await apiClient.post(
           '/image-generation/download-images',
           {
@@ -236,7 +247,6 @@ export const useImageAssets = () => {
     },
     [agencyId, fetchFolders, fetchFolderAssets]
   )
-
 
   const handleUploadImage = useCallback(
     async (
@@ -331,6 +341,7 @@ export const useImageAssets = () => {
     folder_name: string
   ): Promise<string> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.post(
         '/image-generation/edit-text',
         {
@@ -362,6 +373,7 @@ export const useImageAssets = () => {
     folder_name: string
   ): Promise<string> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.post(
         '/image-generation/remove-object',
         {
@@ -431,7 +443,8 @@ export const useImageAssets = () => {
     continuationToken?: string | null
   ): Promise<ListObjectsResponse | null> => {
     try {
-      setIsPaginationLoading(true);
+      setIsPaginationLoading(true)
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.post<ListObjectsResponse>(
         '/image-generation/list-objects',
         {
@@ -440,17 +453,17 @@ export const useImageAssets = () => {
           page_size: pageSize,
           next_continuation_token: continuationToken
         }
-      );
+      )
 
       if (response?.data?.total_pages) {
-        setTotalPages(response?.data?.total_pages);
-      }      
+        setTotalPages(response?.data?.total_pages)
+      }
       return response.data
     } catch (error) {
       console.error('Error listing folder objects:', error)
       return null
     } finally {
-      setIsPaginationLoading(false);
+      setIsPaginationLoading(false)
     }
   }
 
@@ -465,6 +478,7 @@ export const useImageAssets = () => {
       //   folder_name,
       //   file_name: file_names
       // })
+      const apiClient = await getAxiosApiClientByUser()
       await apiClient.post('/image-generation/delete-file', {
         agency_id,
         folder_name,
@@ -483,6 +497,7 @@ export const useImageAssets = () => {
     object_names: string[]
   ): Promise<void> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       await apiClient.post('/image-generation/move-object', {
         agency_id,
         source_folder,
@@ -505,6 +520,7 @@ export const useImageAssets = () => {
     new_path: string
   } | null> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.post('/image-generation/rename-object', {
         agency_id,
         folder_name,
@@ -524,6 +540,7 @@ export const useImageAssets = () => {
     folder_name: string
   ): Promise<void> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       await apiClient.post('/image-generation/delete-folder', {
         agency_id,
         folder_name
@@ -559,25 +576,42 @@ export const useImageAssets = () => {
   )
 
   const handleNextPage = useCallback(async () => {
-    if (!selectedFolderName || isPaginationLoading || currentPage >= totalPages) return;
-  
-    const nextToken = paginationTokens[currentPage]?.next_continuation_token || null;
-  
-    setCurrentPage(prev => prev + 1);
-    await fetchFolderAssets(selectedFolderName, nextToken);
-  }, [selectedFolderName, isPaginationLoading, currentPage, totalPages, paginationTokens, fetchFolderAssets]);
-  
+    if (!selectedFolderName || isPaginationLoading || currentPage >= totalPages)
+      return
+
+    const nextToken =
+      paginationTokens[currentPage]?.next_continuation_token || null
+
+    setCurrentPage(prev => prev + 1)
+    await fetchFolderAssets(selectedFolderName, nextToken)
+  }, [
+    selectedFolderName,
+    isPaginationLoading,
+    currentPage,
+    totalPages,
+    paginationTokens,
+    fetchFolderAssets
+  ])
+
   const handlePrevPage = useCallback(async () => {
-    if (!selectedFolderName || isPaginationLoading || currentPage <= 1) return;
-  
-    const prevToken = paginationTokens[currentPage - 2]?.next_continuation_token || null;
-  
-    setCurrentPage(prev => prev - 1);
-    await fetchFolderAssets(selectedFolderName, prevToken);
-  }, [selectedFolderName, isPaginationLoading, currentPage, paginationTokens, fetchFolderAssets]);
+    if (!selectedFolderName || isPaginationLoading || currentPage <= 1) return
+
+    const prevToken =
+      paginationTokens[currentPage - 2]?.next_continuation_token || null
+
+    setCurrentPage(prev => prev - 1)
+    await fetchFolderAssets(selectedFolderName, prevToken)
+  }, [
+    selectedFolderName,
+    isPaginationLoading,
+    currentPage,
+    paginationTokens,
+    fetchFolderAssets
+  ])
 
   const saveImageToS3 = async (payload: SaveImagePayload): Promise<void> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.post(
         '/image-generation/save-image-to-s3',
         payload
@@ -589,36 +623,50 @@ export const useImageAssets = () => {
     }
   }
 
-  const fetchPaginationTokens = useCallback(async (folderName: string) => {
-    if (!agencyId || !folderName) return;
-    setIsPaginationLoading(true);
-    try {
-      const response = await apiClient.post('/image-generation/list-s3-tokens', {
-        agency_id: agencyId,
-        folder_name: folderName,
-        page_size: pageSize
-      });
-      setPaginationTokens(response?.data?.tokens || []);
-    } catch (err) {
-      console.error('Error fetching tokens:', err);
-      setPaginationTokens([]);
-    } finally {
-      setIsPaginationLoading(false);
-    }
-  }, [agencyId, pageSize]);
+  const fetchPaginationTokens = useCallback(
+    async (folderName: string) => {
+      if (!agencyId || !folderName) return
+      setIsPaginationLoading(true)
+      try {
+        const apiClient = await getAxiosApiClientByUser()
+        const response = await apiClient.post(
+          '/image-generation/list-s3-tokens',
+          {
+            agency_id: agencyId,
+            folder_name: folderName,
+            page_size: pageSize
+          }
+        )
+        setPaginationTokens(response?.data?.tokens || [])
+      } catch (err) {
+        console.error('Error fetching tokens:', err)
+        setPaginationTokens([])
+      } finally {
+        setIsPaginationLoading(false)
+      }
+    },
+    [agencyId, pageSize]
+  )
 
   useEffect(() => {
     if (agencyId && selectedFolderName) {
-      fetchPaginationTokens(selectedFolderName);
-      setCurrentPage(1);
-      fetchFolderAssets(selectedFolderName, null);
+      fetchPaginationTokens(selectedFolderName)
+      setCurrentPage(1)
+      fetchFolderAssets(selectedFolderName, null)
     }
-  }, [agencyId, selectedFolderName, fetchPaginationTokens, fetchFolderAssets,pageSize]);
+  }, [
+    agencyId,
+    selectedFolderName,
+    fetchPaginationTokens,
+    fetchFolderAssets,
+    pageSize
+  ])
 
   const listAgencyFolders = async (
     agency_id: string
   ): Promise<FolderResponse | null> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.post<FolderResponse>(
         '/image-generation/list-folders',
         {

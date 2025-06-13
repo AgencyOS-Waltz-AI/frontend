@@ -51,7 +51,7 @@ const SendGridAuthentification: React.FC<SendGridAuthentificationProps> = ({
   const statusDisplay = getStatusDisplay()
 
   return (
-    <div className='w-full rounded-lg border border-gray-200 p-6'>
+    <div className='w-full rounded-lg border border-gray-40 p-6'>
       {loadingSubDomains ? (
         <div className='flex justify-center py-12'>
           <div className='flex flex-col items-center space-y-2'>
@@ -63,7 +63,7 @@ const SendGridAuthentification: React.FC<SendGridAuthentificationProps> = ({
         <>
           <div className='flex items-center justify-between'>
             <div className='flex items-center space-x-2'>
-              <div className='text-base font-semibold'>
+              <div className='text-base font-semibold text-gray-900'>
                 SendGrid Authentication
               </div>
               <div title='Authenticated'>

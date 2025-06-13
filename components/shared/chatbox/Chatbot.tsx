@@ -11,17 +11,21 @@ import type { ChatbotProps } from './types'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
 import StreamingProgressBar from '@/app/builder/_components/StreamingProgressBar'
 import SectionPromptLoader from './components/SectionPromptLoader'
-import { ThreadHistoryPopup } from './components/ThreadHistoryPopup';
+import { clearHistory } from './utils/api'
+import { ThreadHistoryPopup } from './components/ThreadHistoryPopup'
+import './styles.css'
+import { useCredits } from '@/context/credits-context/Credits-context'
+import NotificationBar from '@/components/shared/NotificationBar'
 
-const Chatbot: React.FC<ChatbotProps> = ({ 
-  generatedResponse = {}, 
+const Chatbot: React.FC<ChatbotProps> = ({
+  generatedResponse = {},
   setContent = () => {},
   setBlocksAnimationLoading,
   config = {
-    title: "Walter AI",
+    title: 'Walter',
     initialOpen: true,
     showNewMessage: true,
-    showHistory: true,
+    showHistory: true
   },
   pageDetails,
   flowHandler,
@@ -41,25 +45,31 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const [windowWidth, setWindowWidth] = useState(0)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const chatContainerRef = useRef<HTMLDivElement>(null)
-  const [isEditModeEnabled, setIsEditModeEnabled] = useState(false);
-  const isDefaultFlow = !flowHandler;
+  const [isEditModeEnabled, setIsEditModeEnabled] = useState(false)
+  const isDefaultFlow = !flowHandler
   const [isLaptop, setIsLaptop] = useState(false)
+  const { creditStatus } = useCredits()
+  const [isExpanded, setIsExpanded] = useState(false)
+  const [position, setPosition] = useState({ x: 0, y: 0 })
+  const [isDragging, setIsDragging] = useState(false)
+  const dragStartRef = useRef({ x: 0, y: 0, posX: 0, posY: 0 })
+  const [loading, setLoading] = useState(false)
 
   const chatbotData = {
     ...generatedResponse,
     ...initialData,
     selectedFolderName,
     pageDetails
-  };
+  }
   // Enhanced content handler for multi-page support
   const handleSetContent = (content: string, pageName: string = 'home') => {
-    setContent(content, pageName);
-    setCurrentPage(pageName);
-  };
-  
-  const { 
-    isTyping, 
-    messages, 
+    setContent(content, pageName)
+    setCurrentPage(pageName)
+  }
+
+  const {
+    isTyping,
+    messages,
     handleUserInput,
     handleChoiceSelect,
     heroVariants,
@@ -79,71 +89,148 @@ const Chatbot: React.FC<ChatbotProps> = ({
     chatThreads,
     activeThreadId,
     showThreadHistory,
-    setShowThreadHistory
+    setShowThreadHistory,
+    handleRepoSelect,
+    selectedRepoId
   } = useChatbot(
     {
       ...chatbotData,
-      isEditModeEnabled, // Pass the edit mode state
-    }, 
-    handleSetContent, 
-    setIsOpen, 
-    flowHandler, 
+      isEditModeEnabled // Pass the edit mode state
+    },
+    handleSetContent,
+    setIsOpen,
+    flowHandler,
     setBlocksAnimationLoading,
     setStreamingProgress,
     setIsStreaming,
     setIsGeneratingSectionPrompts
-    )
+  )
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
   const handleSetIsOpen = (value: boolean) => {
-    setIsOpen(value);
-    setIsOpenProp?.(value); 
-  };
-  
+    setIsOpen(value)
+    setIsOpenProp?.(value)
+  }
+
+  const handleExpand = () => {
+    setIsExpanded(!isExpanded)
+  }
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (
+      e.target instanceof Element &&
+      (e.target.tagName === 'BUTTON' ||
+        e.target.closest('button') ||
+        e.target.tagName === 'INPUT' ||
+        e.target.tagName === 'TEXTAREA')
+    ) {
+      return
+    }
+
+    e.preventDefault() // Prevent text selection
+    setIsDragging(true)
+    dragStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      posX: position.x,
+      posY: position.y
+    }
+  }
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (!isDragging) return
+
+    e.preventDefault() // Prevent text selection during drag
+
+    // Direct update without requestAnimationFrame for immediate response
+    const dx = e.clientX - dragStartRef.current.x
+    const dy = e.clientY - dragStartRef.current.y
+
+    setPosition({
+      x: dragStartRef.current.posX + dx,
+      y: dragStartRef.current.posY + dy
+    })
+  }
+
+  const handleMouseUp = (e: MouseEvent) => {
+    e.preventDefault() // Prevent any default behavior
+    setIsDragging(false)
+  }
+
+  useEffect(() => {
+    if (isDragging) {
+      window.addEventListener('mousemove', handleMouseMove, {
+        passive: false,
+        capture: true
+      })
+      window.addEventListener('mouseup', handleMouseUp, {
+        passive: false,
+        capture: true
+      })
+    } else {
+      window.removeEventListener('mousemove', handleMouseMove, {
+        capture: true
+      })
+      window.removeEventListener('mouseup', handleMouseUp, { capture: true })
+    }
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove, {
+        capture: true
+      })
+      window.removeEventListener('mouseup', handleMouseUp, { capture: true })
+    }
+  }, [isDragging])
+
   // Detect iPad Mini
   const detectIPadMini = () => {
-    if (typeof window === 'undefined') return false;
-    
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-    
+    if (typeof window === 'undefined') return false
+
+    const viewportWidth = window.innerWidth
+    const viewportHeight = window.innerHeight
+
     // iPad Mini 2021 viewport dimensions are around 744 x 1059
-    const isIPadMiniPortrait = 
-      (viewportWidth >= 740 && viewportWidth <= 750) && 
-      (viewportHeight >= 1050 && viewportHeight <= 1070);
-      
-    const isIPadMiniLandscape = 
-      (viewportWidth >= 1050 && viewportWidth <= 1070) && 
-      (viewportHeight >= 740 && viewportHeight <= 750);
-    
-    return isIPadMiniPortrait || isIPadMiniLandscape;
-  };
+    const isIPadMiniPortrait =
+      viewportWidth >= 740 &&
+      viewportWidth <= 750 &&
+      viewportHeight >= 1050 &&
+      viewportHeight <= 1070
+
+    const isIPadMiniLandscape =
+      viewportWidth >= 1050 &&
+      viewportWidth <= 1070 &&
+      viewportHeight >= 740 &&
+      viewportHeight <= 750
+
+    return isIPadMiniPortrait || isIPadMiniLandscape
+  }
 
   // Update the device detection logic
   useEffect(() => {
     const checkDeviceType = () => {
-      const width = window.innerWidth;
-      setWindowWidth(width);
-      setIsMobile(width < 768);
-      setIsTablet(width >= 768 && width <= 1024);
-      setIsLaptop(width >= 1024);
-      setIsIPadMini(detectIPadMini());
+      const width = window.innerWidth
+      setWindowWidth(width)
+      setIsMobile(width < 768)
+      setIsTablet(width >= 768 && width <= 1024)
+      setIsLaptop(width >= 1024)
+      setIsIPadMini(detectIPadMini())
     }
-    
-    checkDeviceType();
-    window.addEventListener('resize', checkDeviceType);
-    return () => window.removeEventListener('resize', checkDeviceType);
-  }, []);
+
+    checkDeviceType()
+    window.addEventListener('resize', checkDeviceType)
+    return () => window.removeEventListener('resize', checkDeviceType)
+  }, [])
 
   useEffect(() => {
     const handleResize = () => {
       if (window.visualViewport) {
-        const isKeyboardVisible = window.visualViewport.height < window.innerHeight * 0.7
+        const isKeyboardVisible =
+          window.visualViewport.height < window.innerHeight * 0.7
         setKeyboardVisible(isKeyboardVisible)
-        
+
         if (chatContainerRef.current && isKeyboardVisible) {
           chatContainerRef.current.style.height = `${window.visualViewport.height}px`
         }
@@ -152,15 +239,16 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', handleResize)
-      return () => window.visualViewport?.removeEventListener('resize', handleResize)
+      return () =>
+        window.visualViewport?.removeEventListener('resize', handleResize)
     }
-    
+
     // Initial detection
-    setIsIPadMini(detectIPadMini());
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    setIsIPadMini(detectIPadMini())
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
   }, [])
-  
+
   // Inject styles
   useEffect(() => {
     injectChatbotStyles()
@@ -180,27 +268,29 @@ const Chatbot: React.FC<ChatbotProps> = ({
     }
   }, [isOpen])
 
-    // Add effect to reset chat when edit mode changes
-    useEffect(() => {
-      if (resetChat) {
-        resetChat();
-      }
-    }, [isEditModeEnabled]);
+  // Add effect to reset chat when edit mode changes
+  useEffect(() => {
+    if (resetChat) {
+      resetChat()
+    }
+  }, [isEditModeEnabled])
 
   // Generate suggestions for available pages
   const getPageSuggestions = () => {
-    if (!availablePages || availablePages.length === 0) return null;
-    
+    if (!availablePages || availablePages.length === 0) return null
+
     return (
-      <div className="mt-4 mb-2">
-        <p className="text-sm text-gray-500 mb-2">Available pages to generate:</p>
-        <div className="flex flex-wrap gap-2">
+      <div className='mb-2 mt-4'>
+        <p className='mb-2 text-sm text-gray-500'>
+          Available pages to generate:
+        </p>
+        <div className='flex flex-wrap gap-2'>
           {availablePages.map((page, index) => (
             <button
               key={index}
-              className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm hover:bg-blue-200 transition-colors"
+              className='rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-800 transition-colors hover:bg-blue-200'
               onClick={() => {
-                handleUserInput(`Generate ${page} page`) 
+                handleUserInput(`Generate ${page} page`)
                 setCurrentPage(page)
               }}
             >
@@ -209,149 +299,183 @@ const Chatbot: React.FC<ChatbotProps> = ({
           ))}
         </div>
       </div>
-    );
-  };
-
-  // if (isLoadingMessages) {
-  //   return (
-  //     <div className="flex items-center justify-center h-full">
-  //       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-  //     </div>
-  //   );
-  // }
+    )
+  }
 
   const chatboxContainerClass = `
     flex flex-col 
-    ${isLaptop ? 'h-full' : ((windowWidth >= 768 && windowWidth <= 820) ? 'h-[104%]' : 'h-[106%]')}
-    w-full bg-white md:rounded-lg md:shadow-lg overflow-hidden
+    ${isExpanded ? 'h-screen w-screen' : 'h-[500px] w-[500px]'}
+    bg-white bg-opacity-20 backdrop-blur-lg ${!isExpanded && 'rounded-lg'} shadow-lg overflow-hidden
     ${isIPadMini ? 'ipad-mini-container' : ''}
-  `.trim();
+  `.trim()
+
+  const positionStyle = isExpanded
+    ? { top: 0, right: 0, bottom: 0, left: 0 }
+    : {
+        transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
+        willChange: 'transform', // Hint to browser to optimize for transforms
+        transition: isDragging ? 'none' : 'transform 0.1s' // Remove transition during drag
+      }
 
   return (
-    <div 
+    <div
       ref={chatContainerRef}
-      className={`
-        fixed z-50
-        ${isOpen 
-          ? 'chatbot-responsive-width right-0 top-0 lg:top-[40px]' 
-          : 'bottom-4 right-4'
-        }
-        ${isIPadMini ? 'ipad-mini-chatbot' : ''}
-      `}
+      className={`fixed z-50 ${
+        isOpen ? 'right-4 top-4' : 'bottom-4 right-4'
+      } ${isIPadMini ? 'ipad-mini-chatbot' : ''} transition-all duration-300`}
+      style={isOpen ? positionStyle : {}}
     >
       {isOpen ? (
-        <div className={chatboxContainerClass}>
-          <ChatHeader 
+        <div
+          className={`custom-scrollbar ${chatboxContainerClass} ${isDragging ? 'select-none' : ''}`}
+          onMouseDown={!isExpanded ? handleMouseDown : undefined}
+          style={{
+            cursor: isDragging ? 'grabbing' : !isExpanded ? 'grab' : 'default',
+            userSelect: 'none' // Prevent text selection
+          }}
+        >
+          <ChatHeader
             onClose={() => handleSetIsOpen(false)}
-            className="flex-none border-b"
-            title={currentPage !== 'home' ? `${config.title} - ${currentPage.charAt(0).toUpperCase() + currentPage.slice(1)} Page` : config.title || "Default Title"}
+            onExpand={handleExpand}
+            isExpanded={isExpanded}
+            className='flex-none'
+            title={
+              currentPage !== 'home'
+                ? `${config.title} - ${currentPage.charAt(0).toUpperCase() + currentPage.slice(1)} Page`
+                : config.title || 'Default Title'
+            }
             showNewMessage={config.showNewMessage ?? true}
             showHistory={config.showHistory ?? true}
             onNewChat={createNewThread}
             onShowHistory={toggleThreadHistory}
+            loading={loading}
           />
 
           {/* Add Thread History Popup */}
           {showThreadHistory && (
-            <ThreadHistoryPopup 
+            <ThreadHistoryPopup
               threads={chatThreads || []} // Ensure we never pass null
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
               onSelectThread={(threadId: any) => {
-                loadChatThread(threadId);
+                loadChatThread(threadId)
               }}
               onClose={() => {
-                console.log("Closing thread history popup");
-                setShowThreadHistory(false);
+                console.log('Closing thread history popup')
+                setShowThreadHistory(false)
               }}
             />
           )}
 
-            {isDefaultFlow && (
-              <div className="flex items-center gap-2 border-b px-4 py-3 bg-gray-50">
-                <label className="inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isEditModeEnabled}
-                    onChange={() => setIsEditModeEnabled(!isEditModeEnabled)}
-                    className="sr-only peer"
-                  />
-                  <div className="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2E6CFF]"></div>
-                  <span className="ml-3 text-sm font-medium text-gray-700">
-                    {isEditModeEnabled ? 'Editing Enabled' : 'Enable Editing'}
-                  </span>
-                </label>
-              </div>
-            )}
-          
-          <div className={`flex-1 overflow-y-auto bg-white max-h-[calc(100vh-95px)] max-h-[calc(100svh-95px)]`}>
-          {isLoadingMessages ? 
-            <div className="flex items-center justify-center h-full">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-            </div> 
-          : (isMobile || (currentPage !== 'home')) && 
-            (isGeneratingSectionPromptsInternal || isGeneratingContent || isGeneratingPage) ? (
-            <div className="h-full flex items-center justify-center p-4">
-              {isGeneratingSectionPromptsInternal ? (
-                <SectionPromptLoader isLoading={true} />
-              ) : (
-                <StreamingProgressBar 
-                  progress={currentState.streamingProgress || 0} 
-                  isStreaming={true} 
-                  inChatMode={true}
+          {isDefaultFlow && (
+            <div className='flex items-center gap-2 border-b bg-gray-50 px-4 py-3'>
+              <label className='inline-flex cursor-pointer items-center'>
+                <input
+                  type='checkbox'
+                  checked={isEditModeEnabled}
+                  onChange={() => setIsEditModeEnabled(!isEditModeEnabled)}
+                  className='peer sr-only'
                 />
-              )}
+                <div className="peer relative h-6 w-11 rounded-full bg-gray-200 after:absolute after:start-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-[#2E6CFF] peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rtl:peer-checked:after:-translate-x-full"></div>
+                <span className='ml-3 text-sm font-medium text-gray-700'>
+                  {isEditModeEnabled ? 'Editing Enabled' : 'Enable Editing'}
+                </span>
+              </label>
             </div>
-          ) : (
-              <div className="p-4 space-y-4">
+          )}
+
+          <div
+            className={`walter-scrollbar flex-1 overflow-y-auto bg-black bg-opacity-80`}
+          >
+            {isLoadingMessages ? (
+              <div className='flex h-full items-center justify-center'>
+                <div className='border-primary h-8 w-8 animate-spin rounded-full border-b-2' />
+              </div>
+            ) : (isMobile || currentPage !== 'home') &&
+              (isGeneratingSectionPromptsInternal ||
+                isGeneratingContent ||
+                isGeneratingPage) ? (
+              <div className='flex h-full items-center justify-center p-4'>
+                {isGeneratingSectionPromptsInternal ? (
+                  <SectionPromptLoader isLoading={true} />
+                ) : (
+                  <StreamingProgressBar
+                    progress={currentState.streamingProgress || 0}
+                    isStreaming={true}
+                    inChatMode={true}
+                  />
+                )}
+              </div>
+            ) : (
+              <div className='flex flex-col space-y-4 overflow-y-auto p-4'>
                 {messages.map((message, index) => (
-                  <ChatMessage 
-                    key={index} 
+                  <ChatMessage
+                    key={index}
                     message={message}
                     heroVariants={message.showVariants ? heroVariants : null}
                     onVariantSelect={handleVariantSelect}
                     selectedVariantId={selectedVariantId}
                     onChoiceSelect={handleChoiceSelect}
+                    repos={message.repos}
+                    onRepoSelect={handleRepoSelect}
+                    selectedRepoId={selectedRepoId}
                   />
                 ))}
                 {isTyping && <TypingIndicator />}
-                
+
                 {/* Show available pages when hero is selected and home page is generated */}
-                {!isTyping && 
-                  !isGeneratingContent && 
-                  availablePages && 
-                  availablePages.length > 0 && 
+                {!isTyping &&
+                  !isGeneratingContent &&
+                  availablePages &&
+                  availablePages.length > 0 &&
                   !isEditModeEnabled &&
-                  (!currentState.isEditMode || !currentState.currentEditRequest) && 
-                  getPageSuggestions()
-                }
-                
+                  (!currentState.isEditMode ||
+                    !currentState.currentEditRequest) &&
+                  getPageSuggestions()}
+
                 <div ref={messagesEndRef} />
               </div>
             )}
           </div>
 
-          <ChatInput 
-            onSend={handleUserInput} 
-            className={`flex-none chatbot-input-container border-t bg-white ${isIPadMini ? 'ipad-mini-input' : ''}`}
+          {creditStatus &&
+            creditStatus.isLowCredit &&
+            creditStatus.currentBalance > 0 && (
+              <div className='relative z-10 border-t'>
+                <NotificationBar
+                  mainMessage={`Your credit balance is low (${creditStatus.currentBalance} credits remaining)`}
+                  message='Walter may not be able to complete future actions'
+                  variant='warning'
+                  buttonText='Top Up Now'
+                  buttonLink='/settings/workspace?view=credits'
+                  secondaryButtonText='Enable Auto Recharge'
+                  secondaryButtonLink='/settings/workspace?tab=plans_and_billings'
+                />
+              </div>
+            )}
+
+          <ChatInput
+            onSend={handleUserInput}
+            className='flex-none'
             disabled={isGeneratingContent || isGeneratingPage}
+            isExpanded={isExpanded}
             placeholder={
-              isGeneratingContent 
-                ? "Generating home page..." 
-                : isGeneratingPage 
-                  ? `Generating ${currentPage} page...` 
-                  : "Type your message..."
+              isGeneratingContent
+                ? 'Generating home page...'
+                : isGeneratingPage
+                  ? `Generating ${currentPage} page...`
+                  : 'Write your prompt to generate'
             }
           />
         </div>
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#2E6CFF] shadow-lg transition-colors hover:bg-blue-custom"
+          className='flex h-12 w-12 items-center justify-center rounded-full transition-transform hover:scale-105'
         >
-          <img 
-            src="/images/AI.svg" 
-            alt="Chatbot"
-            className="min-h-6 min-w-6"
+          <img
+            src='/images/walter-logo.png'
+            alt='Chatbot'
+            className='min-h-6 min-w-6'
           />
         </button>
       )}
