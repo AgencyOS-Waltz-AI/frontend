@@ -92,6 +92,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
     showThreadHistory,
     setShowThreadHistory,
     handleRepoSelect,
+    handleRepoIgnore,
     selectedRepoId
   } = useChatbot(
     {
@@ -418,6 +419,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
                     onChoiceSelect={handleChoiceSelect}
                     repos={message.repos}
                     onRepoSelect={handleRepoSelect}
+                    onRepoIgnore={handleRepoIgnore}
                     selectedRepoId={selectedRepoId}
                   />
                 ))}

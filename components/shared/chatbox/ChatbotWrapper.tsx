@@ -13,14 +13,19 @@ const EXCLUDED_STATIC_PATHS = [
   '/',
   '/forgot-password',
   '/crm/builder',
-  '/builder'
+  '/builder',
 ]
+
+
 
 // Path patterns to exclude (for dynamic routes)
 const EXCLUDED_PATH_PATTERNS = [
   /^\/subaccount\/[^/]+\/landings\/[^/]+\/builder\/[^/]+$/,
   /^\/subaccount\/[^/]+\/landings\/[^/]+\/image-assets$/,
-  /^\/crm\/builder\/[^/]+$/
+  /^\/crm\/builder\/[^/]+$/,
+  /^\/agency\/[^/]+\/pricing$/,
+  /^\/agency\/[^/]+\/payment-checkout$/,
+  /^\/agency\/[^/]+\/invite-members$/
 ]
 
 export default function ChatbotWrapper() {

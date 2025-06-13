@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useRef } from 'react'
-import { Message, ChatFlowHandler } from '../types'
+import { Message, ChatFlowHandler, Repo } from '../types'
 import { defaultChatFlow } from '../utils/defaultChatFlow'
 import { useRouter } from 'next/navigation'
 import {
@@ -93,7 +93,7 @@ export const useChatbot = (
     options: {
       choices?: Array<{ id: number; text: string }>
       variants?: Array<{ id: number; description: string; html: string }>
-      repos?: Array<{ id: string; name: string }>
+      repos?: Repo[]
     } = {}
   ) => {
     setIsTyping(true)
@@ -112,6 +112,8 @@ export const useChatbot = (
           options?.repos
         )
 
+        console.log({options})
+
         // If no active thread ID exists yet, set it from the result
         if (result.success && !activeThreadId && result.threadId) {
           setActiveThreadId(result.threadId)
@@ -127,7 +129,7 @@ export const useChatbot = (
     }
   }
 
-  const handleRepoSelect = async (repo: { id: string; name: string }) => {
+  const handleRepoSelect = async (repo: Repo) => {
     setSelectedRepoId(repo.id)
 
     let result: any
@@ -135,6 +137,28 @@ export const useChatbot = (
       if (chatFlow.handleRepoSelection) {
         result = await chatFlow.handleRepoSelection(
           repo,
+          currentState,
+          sendBotMessage
+        )
+
+        if (result?.newState) {
+          setCurrentState(result.newState)
+        }
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const handleRepoIgnore = async () => {
+    setSelectedRepoId('')
+
+
+    let result: any
+    try {
+      if (chatFlow.handleRepoSelection) {
+        result = await chatFlow.handleRepoSelection(
+          undefined,
           currentState,
           sendBotMessage
         )
@@ -321,7 +345,6 @@ export const useChatbot = (
 
       setCurrentState(result.newState)
 
-
       if (result.variants) {
         setHeroVariants(result.variants)
       }
@@ -465,7 +488,7 @@ export const useChatbot = (
             choices: msg.choices,
             variants: msg.variants,
             showVariants: !!msg.variants,
-            repos: msg.repos,
+            repos: msg.repos
           }))
 
           setMessages(formattedMessages)
@@ -967,6 +990,7 @@ export const useChatbot = (
     showThreadHistory,
     setShowThreadHistory,
     handleRepoSelect,
-    selectedRepoId
+    selectedRepoId,
+    handleRepoIgnore
   }
 }

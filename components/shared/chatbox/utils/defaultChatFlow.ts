@@ -1,5 +1,5 @@
 import { el } from 'date-fns/locale'
-import { ChatFlowHandler, Question } from '../types'
+import { ChatFlowHandler, Question, Repo } from '../types'
 import {
   generateHeroVariants,
   generateContent,
@@ -13,7 +13,7 @@ import {
   updatePageContext
 } from '@/lib/message-service'
 import { callWalterAPI } from './api'
-import { fetchBrandRepositories } from '@/lib/brand-repo-services'
+import { BrandRepositoryResponse, fetchBrandRepositories } from '@/lib/brand-repo-services'
 
 interface UIBuilderState {
   userPrompt: string
@@ -43,6 +43,17 @@ interface UIBuilderState {
   websiteType: 'landing' | 'single' | 'multi' | null
   promptFromUrl?: string | null
   navFlag?: boolean | null
+}
+
+
+const extractMaxThreeColors = (repo: BrandRepositoryResponse) => {
+  
+
+  const primary = repo.styleAssets?.colors?.primary as string[] ?? [];
+  const secondary = repo.styleAssets?.colors?.secondary as string[]  ?? [];
+  
+  const combined = [...primary, ...secondary];
+  return combined;
 }
 
 // Helper function to update section in content
@@ -300,7 +311,8 @@ export const defaultChatFlow: ChatFlowHandler = {
           if (repositroies?.length > 0) {
             const repoChoices = repositroies.map((repo, index) => ({
               id: repo.id,
-              name: repo?.brandName
+              name: repo?.brandName,
+              colors: extractMaxThreeColors(repo)
             }))
 
             await sendMessage(
@@ -338,10 +350,12 @@ export const defaultChatFlow: ChatFlowHandler = {
           setIsTyping(true)
           const repositroies = await fetchBrandRepositories()
           if (repositroies?.length > 0) {
-            const repoChoices = repositroies.map((repo, index) => ({
+            const repoChoices = repositroies.map((repo) => ({
               id: repo.id,
-              name: repo?.brandName
+              name: repo?.brandName,
+              colors: extractMaxThreeColors(repo)
             }))
+
 
             await sendMessage(
               'We found these brand kit repositories. Please select one if you want to use its data to create your website:',
@@ -378,7 +392,8 @@ export const defaultChatFlow: ChatFlowHandler = {
           if (repositroies?.length > 0) {
             const repoChoices = repositroies.map((repo, index) => ({
               id: repo.id,
-              name: repo?.brandName
+              name: repo?.brandName,
+              colors: extractMaxThreeColors(repo)
             }))
 
             await sendMessage(
@@ -789,10 +804,13 @@ export const defaultChatFlow: ChatFlowHandler = {
 
   handleRepoSelection: async (repo, state: UIBuilderState, sendMessage) => {
     const newState = { ...state }
-    newState.selectedRepo = repo
-    // newState.repo
+    if (repo) {
+      newState.selectedRepo = repo
+      await sendMessage(`You've selected repo: ${repo.name}`)
+    } else {
+      await sendMessage(`No repository selected. Proceeding without brand context.`)
+    }
 
-    await sendMessage(`You've selected repo: ${repo.name}`)
     await sendMessage(
       'Great! Now, tell me about your business or project - what would you like to create? Feel free to share your vision and goals.'
     )

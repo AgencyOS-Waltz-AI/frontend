@@ -4,6 +4,12 @@ import { BrandRepositoryResponse } from '@/lib/brand-repo-services'
 import { SetStateAction } from 'react'
 import { Dispatch } from 'react'
 
+export interface Repo {
+  id: string,
+  name: string,
+  colors: []
+}
+
 export interface Message {
   text: string
   sender: 'user' | 'bot'
@@ -26,10 +32,7 @@ export interface Message {
     description: string
     html: string
   }>
-  repos?: Array<{
-    id: string
-    name: string
-  }>
+  repos?: Repo[]
 }
 
 export interface Question {
@@ -131,7 +134,7 @@ export interface ChatFlowHandler {
   } | null>
 
   handleRepoSelection?: (
-    repo: { id: string; name: string },
+    repo: Repo | undefined,
     state: ChatFlowState,
     sendMessage: (text: string, options?: any) => Promise<void>
   ) => Promise<{ content?: string; closeChat?: boolean; newState?: any }>

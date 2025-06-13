@@ -37,11 +37,13 @@ const useFetchUser = () => {
 
       settingsDispatch({
         type: 'FETCH_USER_SUCCESS',
-        payload: currentUser
+        payload: {
+          ...currentUser,
+          dataStorageLocation: ''
+        }
       })
 
       fetchUserProviders()
-      
       if (currentUser.roleName === 'AGENCY_OWNER') {
         await Promise.all([
           fetchBillingInfo(currentUser),

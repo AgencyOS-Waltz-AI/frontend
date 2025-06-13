@@ -1,5 +1,6 @@
 import { handleApiError } from '@/utils/utils'
 import { getAxiosApiClientByUser } from './axiosInstance'
+import { Repo } from '@/components/shared/chatbox/types'
 // import api from "./matomo-axios";
 
 interface Choice {
@@ -103,7 +104,7 @@ export const savePageMessageToThread = async (
   editMode: boolean,
   choices?: Array<{ id: number; text: string }> | null,
   variants?: Array<{ id: number; description: string; html: string }> | null,
-  repos?: Array<{id: string, name: string}>
+  repos?: Repo[]
 ) => {
   try {
     const payload = {

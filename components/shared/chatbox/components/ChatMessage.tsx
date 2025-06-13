@@ -1,4 +1,4 @@
-import { Message } from '../types'
+import { Message, Repo } from '../types'
 import { HeroVariantsGrid } from './HeroVariants'
 import { InfoIcon } from 'lucide-react'
 import Image from 'next/image'
@@ -11,6 +11,7 @@ import {
 import ReactMarkdown from 'react-markdown'
 import BrandKitCard from '@/components/brands-kit/cards/brandkit-card'
 import RepositorySelect from './RepositorySelect'
+import SkipRepoSelection from './SkipRepoSelectino'
 
 interface ChatMessageProps {
   message: Message
@@ -24,11 +25,12 @@ interface ChatMessageProps {
     description: string
     html: string
   }) => void
-  onRepoSelect?: (variant: { id: string; name: string }) => void
+  onRepoSelect?: (variant: Repo) => void
+  onRepoIgnore?:() => void,
   selectedVariantId?: number
   selectedRepoId?: string
   onChoiceSelect?: (choice: { id: number; text: string }) => void
-  repos?: Array<{ id: string; name: string }>
+  repos?: Repo[]
 }
 
 export const ChatMessage: React.FC<ChatMessageProps> = ({
@@ -39,7 +41,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   onChoiceSelect,
   repos,
   onRepoSelect,
-  selectedRepoId
+  selectedRepoId,
+  onRepoIgnore
 }) => {
   return (
     <div
@@ -177,33 +180,31 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           </div>
         )}
 
-        {message.sender === 'bot' &&
-          message?.repos &&
-          message?.repos?.length > 0 && (
-            <div className='mt-5 flex flex-col gap-8'>
-              {repos?.map(repo => (
-                <RepositorySelect
-                  key={repo.id}
-                  repo={repo}
-                  onSelect={onRepoSelect!}
-                  isSelected={repo.id === selectedRepoId}
-                />
-              ))}
-            </div>
-          )}
+        {/* Existing hero variants section */}
+        {/* {message.sender === 'bot' && heroVariants && (
+          <div className="mt-4">
+            <HeroVariantsGrid 
+              variants={message.showVariants ? heroVariants : null} 
+              onSelect={onVariantSelect!}
+              selectedId={selectedVariantId}
+            />
+          </div>
+        )} */}
 
         {message.sender === 'bot' &&
           message?.repos &&
           message?.repos?.length > 0 && (
-            <div className='mt-5 flex flex-col gap-8'>
+            <div className='mt-5 grid grid-cols-2 gap-2'>
               {repos?.map(repo => (
                 <RepositorySelect
                   key={repo.id}
                   repo={repo}
                   onSelect={onRepoSelect!}
                   isSelected={repo.id === selectedRepoId}
+                  colors={repo.colors ?? []}
                 />
               ))}
+              <SkipRepoSelection onSkip={onRepoIgnore!}  label='Skip Repo Selection'/>
             </div>
           )}
 
