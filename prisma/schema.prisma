@@ -33,6 +33,7 @@ model AgencyUser {
   EmailCampaignTags  EmailCampaignTag[]
   BrandRepository    BrandRepository[]
   EmailCampaigns     EmailCampaign[]
+  Journey            Journey[]
   EmailTemplate      EmailTemplate[]
   Leads              Leads[]              @relation("AgencyUserToLeads")
   Product            Product[]
@@ -152,9 +153,7 @@ model Agency {
   SubAccount           SubAccount[]
   SubscriptionPlan     SubscriptionPlan?
   users                User[]
-  Journey              Journey[]             @relation("AgencyJourney")
   creditWallet         CreditWallet?
-  assets               Asset[]
 
 }
 
@@ -372,7 +371,8 @@ model Journey {
   completedCount Int?     @default(0)
   activeCount    Int?     @default(0)
   startedAt      DateTime?
-  Agency         Agency?  @relation("AgencyJourney", fields: [agencyId], references: [id], onDelete: Cascade)
+  agencyUserId    String
+  AgencyUser      AgencyUser            @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
   steps          Json?
   initialTriggers JourneyTriggerTypes[]
 }
@@ -703,40 +703,22 @@ model Asset {
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
   deletedAt    DateTime?
-  agencyUserId String?
-  agencyId     String?
-  name         String?
-  hidden       Boolean     @default(false)
-  totalFiles   Int         @default(0)
-  agency       Agency?     @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  agencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id])
-  files        AssetFile[]
-
-  @@index([agencyId])
-  @@index([agencyUserId])
-}
-
-model AssetFile {
-  id        String    @id @default(uuid())
-  url       String    @unique
-  name      String
-  size      Int
-  type      String
-  extension String
-  alt       String?
-  metadata  Json?
+  mediaType    String?
+  agencyUserId String
+  s3filePath   String?     
+  altText      String?
+  agencyUser   AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+  imageName    String?
   preGenerated Boolean    @default(false)
   imageCategory String?
   prompt       String?
   aspectRatio  String?
   imageQuality String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
-  assetId   String
-  asset     Asset     @relation(fields: [assetId], references: [assetId], onDelete: Cascade)
-  @@index([assetId])
+  format      String?
+
+  @@index([agencyUserId])
 }
+
 
 model Invitation {
   id       String           @id @default(uuid())
