@@ -2,9 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import {
-  User,
-} from '@prisma/client'
+import { User } from '@prisma/client'
 import { loadStripe } from '@stripe/stripe-js'
 import {
   Elements,
@@ -25,6 +23,7 @@ import {
 } from '@/lib/strip-service'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { selfServiceCards } from '@/utils/constants'
+import { getUserByEmail } from '@/lib/user-service'
 
 // Initialize Stripe
 const stripePromise = loadStripe(
@@ -47,6 +46,8 @@ interface CheckoutFormProps {
   clientSecret: string
   paymentIntentId: string
   isFromSettings: boolean
+  subscriptionId: string | null
+  subscriptionStatus: string | null
   onSuccess: () => void
   onError: (error: string) => void
 }
@@ -56,6 +57,8 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
   isYearly,
   agencyId,
   isFromSettings,
+  subscriptionId,
+  subscriptionStatus,
   clientSecret,
   paymentIntentId,
   onSuccess,
@@ -137,7 +140,21 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
           throw new Error(error.message)
         }
       }
-
+      if (
+        isFromSettings &&
+        subscriptionId === 'null' &&
+        subscriptionStatus === 'null'
+      ) {
+        const existingUser = localStorage.getItem('user')
+        const userByEmail = await getUserByEmail(user.email)
+        if (existingUser && userByEmail) {
+          const parsedUser = JSON.parse(existingUser)
+          parsedUser.userInfo.user.subscriptionStatus =
+            userByEmail.subscriptionStatus
+          parsedUser.userInfo.user.subscriptionId = userByEmail.subscriptionId
+          localStorage.setItem('user', JSON.stringify(parsedUser))
+        }
+      }
       onSuccess()
     } catch (error) {
       onError(error instanceof Error ? error.message : 'Payment failed')
@@ -223,7 +240,11 @@ export default function PaymentCheckout() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [isFromSettings, setIsFromSettings] = useState(false)
-  const [localUser, setLocalUser] = useState<User | null>(null);
+  const [subscriptionId, setSubscriptionId] = useState<string | null>(null)
+  const [subscriptionStatus, setSubscriptionStatus] = useState<string | null>(
+    null
+  )
+  const [localUser, setLocalUser] = useState<User | null>(null)
   const planNameFromSearch = searchParams.get('plan') || ''
 
   useEffect(() => {
@@ -233,6 +254,8 @@ export default function PaymentCheckout() {
         const yearly = searchParams.get('yearly') === 'true'
         const agency = searchParams.get('agencyId')
         const fromSettings = searchParams.get('fromSettings') === 'true'
+        const subId = searchParams.get('subscriptionId')
+        const subStatus = searchParams.get('subscriptionStatus')
         const isComingFromGrapes =
           searchParams.get('isComingFromGrapes') === 'true'
 
@@ -242,6 +265,8 @@ export default function PaymentCheckout() {
         setIsYearly(yearly)
         setAgencyId(agency || '')
         setIsFromSettings(fromSettings)
+        setSubscriptionId(subId)
+        setSubscriptionStatus(subStatus)
 
         // Find plan details
         const planNameMap: Record<string, string> = {
@@ -257,12 +282,19 @@ export default function PaymentCheckout() {
           throw new Error('Plan not found')
         }
         setPlanDetails(plan)
+
         // Get user data
         const user = getUserData()
         if (!user) {
           throw new Error('User not authenticated')
         }
-        if (!fromSettings) {
+
+        // Determine if we need to create payment intent
+        const shouldShowStripeCheckout =
+          !fromSettings ||
+          (fromSettings && subId === 'null' && subStatus === 'null')
+
+        if (shouldShowStripeCheckout) {
           const paymentIntentResult = await createPaymentIntent({
             planName,
             userId: user.userId,
@@ -315,17 +347,21 @@ export default function PaymentCheckout() {
         planToSend,
         isYearly ? 'yearly' : 'monthly'
       )
-      router.push('/settings/workspace')
+      router.push('/settings/workspace?tab=plans_and_billings')
     } catch (error) {
       console.error('Error updating payment plan:', error)
     } finally {
-        setIsLoading(false)
-      }
+      setIsLoading(false)
+    }
   }
 
   const handlePaymentSuccess = () => {
-    // Redirect to success page or dashboard
-    router.push(`/agency/${agencyId}/invite-members`)
+    // Redirect based on context
+    if (isFromSettings) {
+      router.push('/settings/workspace?tab=plans_and_billings')
+    } else {
+      router.push(`/agency/${agencyId}/invite-members`)
+    }
   }
 
   const handlePaymentError = (errorMessage: string) => {
@@ -335,6 +371,17 @@ export default function PaymentCheckout() {
   const handleBackClick = () => {
     router.back()
   }
+
+  // Determine what UI to show
+  const shouldShowStripeCheckout =
+    !isFromSettings ||
+    (isFromSettings &&
+      subscriptionId === 'null' &&
+      subscriptionStatus === 'null')
+
+  const shouldShowUpdateButton =
+    isFromSettings &&
+    !(subscriptionId === 'null' && subscriptionStatus === 'null')
 
   if (isLoading) {
     return (
@@ -409,8 +456,12 @@ export default function PaymentCheckout() {
       <div className='flex h-full flex-col sm:flex-row sm:justify-center sm:gap-8'>
         <div className='flex flex-col justify-center bg-gray-10 p-6 px-10 sm:w-1/2'>
           <h2 className='mb-1 text-regular font-medium text-gray-500'>
-            {isFromSettings ? 'Update your' : 'Subscribe to'} Waltz-AI{' '}
-            {planDetails.title} subscription
+            {isFromSettings
+              ? shouldShowStripeCheckout
+                ? 'Create your'
+                : 'Update your'
+              : 'Subscribe to'}{' '}
+            Waltz-AI {planDetails.title} subscription
           </h2>
           <p className='mb-1 text-4xl font-bold text-gray-900'>
             {currentPrice}
@@ -453,7 +504,9 @@ export default function PaymentCheckout() {
               <span>{currentPrice}</span>
             </div>
           </div>
-          {isFromSettings && (
+
+          {/* Show Update button only if user has existing subscription */}
+          {shouldShowUpdateButton && (
             <Button
               variant='orange'
               size='default'
@@ -467,7 +520,7 @@ export default function PaymentCheckout() {
         </div>
 
         {/* Right Section - Payment Form */}
-        {!isFromSettings && (
+        {shouldShowStripeCheckout && (
           <div className='mt-8 p-6 sm:mt-0 sm:w-1/2'>
             <div className='mx-auto max-w-sm'>
               <Elements stripe={stripePromise}>
@@ -478,6 +531,8 @@ export default function PaymentCheckout() {
                   clientSecret={clientSecret}
                   paymentIntentId={paymentIntentId}
                   isFromSettings={isFromSettings}
+                  subscriptionId={subscriptionId}
+                  subscriptionStatus={subscriptionStatus || ''}
                   onSuccess={handlePaymentSuccess}
                   onError={handlePaymentError}
                 />

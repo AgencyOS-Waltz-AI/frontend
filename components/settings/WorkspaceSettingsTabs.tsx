@@ -64,6 +64,8 @@ const WorkspaceSettingsTabs: React.FC<ISettingsTabsProps> = ({
       setActiveTab('email_configuration')
     } else if (tabParam === 'workspace') {
       setActiveTab('workspace_usage')
+    } else if (tabParam === 'plans_and_billings') {
+      setActiveTab('plans_and_billings')
     } else {
       setActiveTab('workspace_account_settings')
     }

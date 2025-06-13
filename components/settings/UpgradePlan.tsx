@@ -20,6 +20,9 @@ import { getOneItem } from '@/lib/dexie'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { Plan } from '@/context/settings-context/types'
 import { useSettings } from '@/context/settings-context/SettingsContext'
+import {
+  User,
+} from '@prisma/client'
 
 export default function UpgradePlan() {
   const { settingsState } = useSettings()
@@ -138,6 +141,8 @@ export default function UpgradePlan() {
 
       const user = getUserData()
       const agencyId = user?.agencyId
+      const subscriptionId = user?.subscriptionId
+      const subscriptionStatus = user?.subscriptionStatus
       if (!user) {
         throw new Error('Failed to get user details')
       }
@@ -184,7 +189,7 @@ export default function UpgradePlan() {
       } else {
         const planName = planIdentifier
 
-        const checkoutUrl = `/agency/${agencyId}/payment-checkout?plan=${encodeURIComponent(planName)}&yearly=${isYearly}&agencyId=${agencyId}&isComingFromGrapes=${isComingFromGrapes}&fromSettings=true`
+        const checkoutUrl = `/agency/${agencyId}/payment-checkout?plan=${encodeURIComponent(planName)}&yearly=${isYearly}&agencyId=${agencyId}&isComingFromGrapes=${isComingFromGrapes}&fromSettings=true&subscriptionId=${subscriptionId}&subscriptionStatus=${subscriptionStatus}`
         router.push(checkoutUrl)
       }
     } catch (error) {
