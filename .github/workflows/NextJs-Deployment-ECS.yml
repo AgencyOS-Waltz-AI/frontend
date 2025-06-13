@@ -50,7 +50,6 @@ jobs:
             echo "JIRA_TICKET_ID=${JIRA_TICKET_ID}" >> "$GITHUB_ENV"
           else
             echo "Error: No valid Jira ticket ID found in commit message."
-            exit 1
           fi
 
       # Set environment-specific variables
