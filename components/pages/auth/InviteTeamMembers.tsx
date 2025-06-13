@@ -11,13 +11,8 @@ import { Control, FieldValues } from 'react-hook-form'
 // import { RoleName } from '@prisma/client'
 
 const roleOptions = [
-  // { value: RoleName.AGENCY_ADMIN, text: 'Admin' },
-  // { value: RoleName.SUBACCOUNT_USER, text: 'User' },
-  // { value: RoleName.AGENCY_OWNER, text: 'Owner' },
-  // { value: RoleName.SUBACCOUNT_GUEST, text: 'Guest' }
   { value: 'SUBACCOUNT_USER', text: 'User' },
   { value: 'AGENCY_ADMIN', text: 'Admin' },
-  { value: 'AGENCY_OWNER', text: 'Owner' },
   { value: 'SUBACCOUNT_GUEST', text: 'Guest' }
 ]
 
@@ -170,9 +165,9 @@ const InviteTeamMembers: React.FC = () => {
             size='primary'
             className='mt-7 w-full'
             type='submit'
-            disabled={isLoading}
+            disabled={isLoading || (emails.length === 0 && (!currentEmail || !currentName || !currentRole))}
           >
-            Invite
+            {isLoading ? 'Processing...' : 'Invite'}
           </Button>
           {successMessage && (
             <p className='mt-4 text-center text-green-600'>{successMessage}</p>
@@ -185,7 +180,7 @@ const InviteTeamMembers: React.FC = () => {
             disabled={isLoading}
             onClick={handleSkip}
           >
-            Skip
+            {isLoading ? 'Redirecting...' : 'Skip'}
           </Button>
         </div>
       </form>

@@ -86,6 +86,7 @@ model User {
   subscriptionStatus         SubscriptionStatus?
   aiUsageIntent              String[]
   businessRole               String?
+  dataStorageLocation        String?
   businessTrial              Boolean?            @default(false)
   AgencyUser                 AgencyUser?
   creditUsageLogs            CreditUsageLog[]

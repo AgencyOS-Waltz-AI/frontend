@@ -1,5 +1,6 @@
 import clientApi from '@/utils/clientAxios'
 import { Question } from '../types'
+import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
 
 const API_URL = process.env.NEXT_PUBLIC_MATOMO_API_URL
 
@@ -54,7 +55,8 @@ interface EditSectionResponse {
 export const generateHeroVariants = async (
   payload: GenerateHeroVariantsPayload
 ) => {
-  const response = await fetch(`${API_URL}/ui-builder/generate-hero-variants`, {
+  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
+  const response = await fetch(`${baseUrl}/ui-builder/generate-hero-variants`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -79,13 +81,14 @@ interface GenerateContentPayloadForTemplate {
 }
 
 export const generateContent = async (payload: GenerateContentPayload) => {
-  const response = await fetch(`${API_URL}/ui-builder/generate-content`, {
+  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
+  const response = await fetch(`${baseUrl}/ui-builder/generate-content`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(payload),
-    credentials: "include"
+    credentials: 'include'
   })
 
   if (!response.ok) {
@@ -96,7 +99,8 @@ export const generateContent = async (payload: GenerateContentPayload) => {
 }
 
 export const analyzeQuestions = async (payload: AnalyzeQuestionsPayload) => {
-  const response = await fetch(`${API_URL}/ui-builder/analyze`, {
+  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
+  const response = await fetch(`${baseUrl}/ui-builder/analyze`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -114,8 +118,9 @@ export const analyzeQuestions = async (payload: AnalyzeQuestionsPayload) => {
 export const sectionPrompts = async (
   payload: GenerateSectionPromptsPayload
 ) => {
+  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
   const response = await fetch(
-    `${API_URL}/ui-builder/generate-section-prompts`,
+    `${baseUrl}/ui-builder/generate-section-prompts`,
     {
       method: 'POST',
       headers: {
@@ -173,13 +178,14 @@ export const generateImage = async (payload: GenerateImagePayload) => {
 export const generateContentForTemplate = async (
   payload: GenerateContentPayloadForTemplate
 ) => {
-  const response = await fetch(`${API_URL}/email-template/generate-content`, {
+  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
+  const response = await fetch(`${baseUrl}/email-template/generate-content`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(payload),
-    credentials: "include"
+    credentials: 'include'
   })
 
   if (!response.ok) {
@@ -192,7 +198,8 @@ export const generateContentForTemplate = async (
 export const analyzeQuestionsForTemplate = async (
   payload: AnalyzeQuestionsPayload
 ) => {
-  const response = await fetch(`${API_URL}/email-template/analyze`, {
+  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
+  const response = await fetch(`${baseUrl}/email-template/analyze`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -210,7 +217,8 @@ export const analyzeQuestionsForTemplate = async (
 export const editTemplateSection = async (
   payload: EditSectionPayload
 ): Promise<EditSectionResponse> => {
-  const response = await fetch(`${API_URL}/email-template/edit-section`, {
+  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
+  const response = await fetch(`${baseUrl}/email-template/edit-section`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'

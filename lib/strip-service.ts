@@ -1,5 +1,5 @@
-import apiClient from './axiosInstance'
 // import { setStripeCustomerId } from './queries'
+import { getAxiosApiClientByUser } from './axiosInstance'
 import { updateUserInfo } from './user-service'
 import { handleApiError } from '@/utils/utils'
 
@@ -122,6 +122,7 @@ export const createStripeCustomer = async (
   userEmail: string
 ): Promise<ResponseCreateStripeCustomer | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseCreateStripeCustomer>(
       `/stripe/create-customer`,
       {
@@ -142,7 +143,7 @@ export const getBillingInfo = async (
   stripeCustomerId: string | null
 ): Promise<ResponseGetBillingInfo | undefined | null> => {
   try {
-    console.log(stripeCustomerId, 'stripeCustomerId')
+    const apiClient = await getAxiosApiClientByUser()
     if (!stripeCustomerId) {
       const stripeCustomerResponse = await createStripeCustomer(userId, email)
 
@@ -183,6 +184,7 @@ export const getBillingInfo = async (
 
 export const getUserPlan = async (userId: string) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get<ResponseGetUserPlan>(
       `/stripe/plan/${userId}`
     )
@@ -198,6 +200,7 @@ export const getUserInvoices = async (
   limit: number = 10
 ) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get<ResponseGetUserInovices>(
       `/stripe/invoices/${userId}`,
       {
@@ -217,6 +220,7 @@ export const subscribeToPlan = async (
   isComingFromGrapes: boolean
 ): Promise<StripeSubscriptionResponse> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     if (!planName || !userId || !agencyId) {
       throw new Error(
         'Missing required parameters: planName, userId, or agencyId'
@@ -260,6 +264,7 @@ export const createPaymentIntent = async (
   request: CreatePaymentIntentRequest
 ): Promise<StripeSubscriptionResponse> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const { planName, userId, agencyId, isComingFromGrapes } = request
 
     if (!planName || !userId || !agencyId) {
@@ -289,7 +294,10 @@ export const createPaymentIntent = async (
     console.error('Error creating payment intent:', error)
     return {
       url: '',
-      error: error instanceof Error ? error.message : 'Failed to create payment intent'
+      error:
+        error instanceof Error
+          ? error.message
+          : 'Failed to create payment intent'
     }
   }
 }
@@ -300,6 +308,7 @@ export const updateUserPlan = async (
   period: string
 ) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get<ResponseGetPlanUpdate>(
       `/stripe/update-plan/${userId}`,
       {
@@ -320,6 +329,7 @@ export const updatePaymentDetails = async (
   paymentMethodId: string
 ): Promise<ResponseCreateStripeCustomer | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseCreateStripeCustomer>(
       `/stripe/update-payment-details/${userId}`,
       {
@@ -347,6 +357,7 @@ export const updateBillingInfo = async (
   }: ResponseGetBillingInfoData
 ): Promise<ResponseGetBillingInfo | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseGetBillingInfo>(
       `/stripe/update-billing-info/${userId}`,
       {
@@ -371,6 +382,7 @@ export const cancelSubscription = async (
   userId: string
 ): Promise<ResponseCancelSubscription | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseCancelSubscription>(
       `/stripe/cancel-subscription/${userId}`
     )
@@ -386,6 +398,7 @@ export const provideSubscriptionCancellationReason = async (
   reason: string
 ): Promise<ResponseProvideSubscriptionCancellationReason | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.put<ResponseCancelSubscription>(
       `/stripe/update-cancellation-reason/${subscriptionId}`,
       { reason }
@@ -401,6 +414,7 @@ export const renewSubscription = async (
   userId: string
 ): Promise<ResponseRenewSubscription | null> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseRenewSubscription>(
       `/stripe/renew-subscription/${userId}`
     )
@@ -413,6 +427,7 @@ export const renewSubscription = async (
 
 export const getStripeKeys = async () => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get('/stripe/get-keys')
     return response.data
   } catch (error) {
@@ -421,15 +436,16 @@ export const getStripeKeys = async () => {
 }
 
 export const updateStripeKeys = async (payload: {
-  test_publish_key?: string;
-  test_private_key?: string;
-  live_publish_key?: string;
-  live_private_key?: string;
-  stripe_mode?:string;
+  test_publish_key?: string
+  test_private_key?: string
+  live_publish_key?: string
+  live_private_key?: string
+  stripe_mode?: string
 }) => {
   try {
-    const response = await apiClient.put('/stripe/update-keys', payload);
-    return response.data;
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.put('/stripe/update-keys', payload)
+    return response.data
   } catch (error) {
     handleApiError(error, 'Error updating stripe keys.')
   }
@@ -437,6 +453,7 @@ export const updateStripeKeys = async (payload: {
 
 export const getSubscriptionPlans = async () => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get('/stripe/subscription-plans')
     return response.data.data
   } catch (error) {
@@ -446,6 +463,7 @@ export const getSubscriptionPlans = async () => {
 
 export const fetchStripeProduct = async (stripeProductId: string) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get(
       `/stripe/fetch-stripe-product/${stripeProductId}`
     )
@@ -469,6 +487,7 @@ export const createSubscription = async ({
   isYearly: boolean
 }): Promise<StripeSubscriptionResponse> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post('/stripe/create-subscription', {
       payment_method_id: paymentMethodId,
       user_id: userId,
@@ -481,7 +500,8 @@ export const createSubscription = async ({
     console.error('Error creating subscription:', error)
     return {
       url: '',
-      error: error instanceof Error ? error.message : 'Failed to create subscription'
+      error:
+        error instanceof Error ? error.message : 'Failed to create subscription'
     }
   }
 }

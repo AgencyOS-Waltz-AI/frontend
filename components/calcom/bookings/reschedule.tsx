@@ -10,6 +10,7 @@ import TimeSlots from './TimeSlots'
 import BookingConfirmationForm from './BookingConfirmationForm'
 import MeetingScheduledConfirmation from './MeetingScheduledConfirmation'
 import { IBooking, IBookingFormData } from '../types/booking'
+import { Loading } from '../ui/loading'
 
 if (!dayjs.prototype.tz) {
   dayjs.extend(utc)
@@ -123,10 +124,8 @@ export default function Reschedule({ bookingId }: { bookingId: string }) {
 
   if (loading || !booking) {
     return (
-      <div className='flex min-h-screen items-center justify-center bg-white'>
-        <div className='animate-pulse text-lg text-gray-500'>
-          Loading booking details...
-        </div>
+      <div className='fixed inset-0 z-50 flex items-center justify-center bg-white'>
+        <Loading />
       </div>
     )
   }
@@ -137,32 +136,36 @@ export default function Reschedule({ bookingId }: { bookingId: string }) {
       .hour(selectedSlot.hour())
       .minute(selectedSlot.minute())
     return (
-      <MeetingScheduledConfirmation
-        booking={booking}
-        scheduledTime={scheduledTime}
-        onBackToBookings={() => {
-          setShowScheduledConfirmation(false)
-        }}
-        onCancelClick={handleCancelClick}
-        showCancellationForm={showCancellationForm} // This prop is now only used within MeetingScheduledConfirmation if it were to handle rendering itself, but we are handling it in the parent.
-        onNevermind={handleCancellationNevermind}
-        onCancelEvent={handleCancellationConfirm}
-      />
+      <div className='fixed inset-0 z-50 bg-white'>
+        <MeetingScheduledConfirmation
+          booking={booking}
+          scheduledTime={scheduledTime}
+          onBackToBookings={() => {
+            setShowScheduledConfirmation(false)
+          }}
+          onCancelClick={handleCancelClick}
+          showCancellationForm={showCancellationForm}
+          onNevermind={handleCancellationNevermind}
+          onCancelEvent={handleCancellationConfirm}
+        />
+      </div>
     )
   }
 
   if (showConfirmationForm && selectedSlot) {
     return (
-      <BookingConfirmationForm
-        booking={booking}
-        selectedDate={selectedDate}
-        selectedSlot={selectedSlot}
-        onBack={() => {
-          setShowConfirmationForm(false)
-          setSelectedSlot(null)
-        }}
-        onSubmit={handleConfirmationSubmit}
-      />
+      <div className='fixed inset-0 z-50 bg-white'>
+        <BookingConfirmationForm
+          booking={booking}
+          selectedDate={selectedDate}
+          selectedSlot={selectedSlot}
+          onBack={() => {
+            setShowConfirmationForm(false)
+            setSelectedSlot(null)
+          }}
+          onSubmit={handleConfirmationSubmit}
+        />
+      </div>
     )
   }
 
@@ -172,28 +175,30 @@ export default function Reschedule({ bookingId }: { bookingId: string }) {
   }
 
   return (
-    <div className='flex h-full items-center justify-center'>
-      <div className='flex w-[1200px] overflow-hidden border bg-white/90 shadow-xl backdrop-blur-md'>
-        {/* Left: Booking details */}
-        <div className='flex w-[300px] flex-col items-start bg-white px-10 py-12'>
-          <BookingDetails booking={booking} />
+    <div className='fixed inset-0 z-50 bg-white'>
+      <div className='flex h-full w-full items-center justify-center p-4'>
+        <div className='flex w-full max-w-[1200px] flex-col overflow-hidden border bg-white/90 shadow-xl backdrop-blur-md lg:flex-row'>
+          {/* Left: Booking details */}
+          <div className='flex w-full flex-col items-start bg-white px-6 py-8 lg:w-[300px] lg:px-10 lg:py-12'>
+            <BookingDetails booking={booking} />
+          </div>
+          {/* Center: Calendar */}
+          <CalendarView
+            selectedDate={selectedDate}
+            onDateSelect={setSelectedDate}
+            className='w-full lg:w-[580px]'
+          />
+          {/* Right: Time slots */}
+          <TimeSlots
+            selectedDate={selectedDate}
+            selectedSlot={selectedSlot}
+            slots={slots}
+            hourFormat={hourFormat}
+            onSlotSelect={handleSlotSelect}
+            onHourFormatChange={setHourFormat}
+            className='w-full lg:w-[320px]'
+          />
         </div>
-        {/* Center: Calendar */}
-        <CalendarView
-          selectedDate={selectedDate}
-          onDateSelect={setSelectedDate}
-          className='w-[580px]'
-        />
-        {/* Right: Time slots */}
-        <TimeSlots
-          selectedDate={selectedDate}
-          selectedSlot={selectedSlot}
-          slots={slots}
-          hourFormat={hourFormat}
-          onSlotSelect={handleSlotSelect}
-          onHourFormatChange={setHourFormat}
-          className='w-[320px]'
-        />
       </div>
     </div>
   )

@@ -28,6 +28,7 @@ import { handleApiError } from '@/utils/utils'
 import { IEventType, TCreateEventForm } from '../types/event'
 import { PreviewButton, CopyButton } from './constants'
 import { Loading } from '../ui/loading'
+import CreateEventTypeModal from './CreateEventTypeModal'
 
 export default function EventTypes() {
   const router = useRouter()
@@ -209,7 +210,8 @@ export default function EventTypes() {
       <>
         <EmptyEventTypes onCreate={() => setShowCreateModal(true)} />
         {showCreateModal && (
-          <Modal
+          <CreateEventTypeModal
+            show={showCreateModal}
             onClose={() => {
               setShowCreateModal(false)
               setDuplicateEvent(null)
@@ -221,114 +223,12 @@ export default function EventTypes() {
                 hasEditedSlug: false
               })
             }}
-            title={
-              duplicateEvent ? 'Duplicate Event Type' : 'Add a new event type'
-            }
-            className='max-w-[90%] sm:max-w-lg'
-            headerClassName='[&_h3]:!text-xl'
-            hideHeaderMargin={true}
-          >
-            <div className='mt-6 flex flex-col gap-4 md:mt-9'>
-              <div>
-                <div className='mb-2 text-sm text-[#5C6167]'>
-                  Create a new event type for people to book times with.
-                </div>
-                <label className='mb-1 block text-sm font-medium'>Title</label>
-                <input
-                  type='text'
-                  className='w-full rounded-lg border px-4 py-2'
-                  placeholder='Quick Chat'
-                  value={createForm.title}
-                  onChange={e => {
-                    const newTitle = e.target.value
-                    setCreateForm(f => ({
-                      ...f,
-                      title: newTitle,
-                      hasEditedSlug: false
-                    }))
-                  }}
-                />
-              </div>
-              <div>
-                <label className='mb-1 block text-sm font-medium'>URL</label>
-                <div className='flex w-full items-center rounded-lg border px-4 py-2'>
-                  <span className='text-gray-500'>https://waltzai.com/</span>
-                  <input
-                    type='text'
-                    className='flex-1 border-0 bg-transparent outline-none focus:ring-0'
-                    value={createForm.slug}
-                    onChange={e => {
-                      const newSlug = e.target.value
-                        .toLowerCase()
-                        .replace(/[^a-z0-9-]+/g, '-')
-                      setCreateForm(prev => ({
-                        ...prev,
-                        slug: newSlug,
-                        hasEditedSlug: true
-                      }))
-                    }}
-                  />
-                </div>
-              </div>
-              <div>
-                <label className='mb-1 block text-sm font-medium'>
-                  Description
-                </label>
-                <textarea
-                  className='w-full rounded-lg border px-4 py-2'
-                  placeholder='A quick video meeting'
-                  value={createForm.description}
-                  onChange={e =>
-                    setCreateForm(f => ({ ...f, description: e.target.value }))
-                  }
-                />
-              </div>
-              <div>
-                <label className='mb-1 block text-sm font-medium'>
-                  Duration
-                </label>
-                <input
-                  type='number'
-                  className='w-full rounded-lg border px-4 py-2'
-                  placeholder='15'
-                  value={createForm.duration}
-                  onChange={e =>
-                    setCreateForm(f => ({ ...f, duration: e.target.value }))
-                  }
-                />
-              </div>
-              <div className='mt-4 flex justify-end gap-2'>
-                <Button
-                  variant='clear'
-                  size='primary'
-                  className='px-4 py-1.5'
-                  onClick={() => {
-                    setShowCreateModal(false)
-                    setDuplicateEvent(null)
-                    setCreateForm({
-                      title: '',
-                      description: '',
-                      duration: '15',
-                      slug: '',
-                      hasEditedSlug: false
-                    })
-                  }}
-                  disabled={creating}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant='primary'
-                  size='primary'
-                  className='px-4 py-1.5'
-                  onClick={handleCreate}
-                  disabled={creating || !createForm.title.trim()}
-                >
-                  Continue
-                </Button>
-              </div>
-            </div>
-          </Modal>
+            onSubmit={handleCreate}
+            createForm={createForm}
+            setCreateForm={setCreateForm}
+            duplicateEvent={duplicateEvent}
+            creating={creating}
+          />
         )}
       </>
     )
@@ -336,18 +236,20 @@ export default function EventTypes() {
 
   // List state
   return (
-    <div className='flex min-h-screen w-full flex-col p-4 sm:p-6 md:p-8'>
-      <div className='mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+    <div className='flex min-h-screen w-full flex-col p-2 sm:p-4 md:p-6 lg:p-8'>
+      <div className='mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between'>
         <div>
-          <h1 className='mb-1 text-xl font-bold md:text-2xl'>Event Types</h1>
-          <p className='text-sm text-gray-600'>
+          <h1 className='mb-1 text-lg font-bold sm:text-xl md:text-2xl'>
+            Event Types
+          </h1>
+          <p className='text-xs text-gray-600 sm:text-sm'>
             Create events to share for people to book on your calendar.
           </p>
         </div>
         <Button
           variant='primary'
           size='primary'
-          className='flex w-full items-center !rounded-full text-base font-semibold sm:w-auto'
+          className='flex w-full items-center !rounded-full text-sm font-semibold sm:w-auto sm:text-base'
           style={{
             display: 'flex',
             minWidth: '100px',
@@ -358,11 +260,11 @@ export default function EventTypes() {
           }}
           onClick={() => setShowCreateModal(true)}
         >
-          <Plus size={20} /> New
+          <Plus size={18} className='sm:h-5 sm:w-5' /> New
         </Button>
       </div>
-      <div className='mb-6 flex w-full items-center rounded-full border border-gray-200 bg-white px-3 sm:max-w-56'>
-        <SearchIcon className='mr-2 h-5 w-5 text-gray-400' />
+      <div className='mb-4 flex w-full items-center rounded-full border border-gray-200 bg-white px-3 sm:mb-6 sm:max-w-56'>
+        <SearchIcon className='mr-2 h-4 w-4 text-gray-400 sm:h-5 sm:w-5' />
         <FormInput
           id='event-type-search'
           type='text'
@@ -372,29 +274,29 @@ export default function EventTypes() {
             onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
               setSearch(e.target.value)
           }}
-          className='border-0 bg-transparent px-0 py-2 shadow-none focus:outline-none focus:ring-0'
+          className='border-0 bg-transparent px-0 py-1.5 text-sm shadow-none focus:outline-none focus:ring-0 sm:py-2 sm:text-base'
           wrapperClassName='flex-1'
           icon={undefined}
           label={undefined}
         />
       </div>
-      <div className='flex flex-col gap-4'>
+      <div className='flex flex-col gap-3 sm:gap-4'>
         {filtered.length === 0 ? (
-          <div className='mt-8 flex flex-1 flex-col items-center justify-center px-4 md:mt-16'>
-            <div className='mb-4 md:mb-6'>
+          <div className='mt-6 flex flex-1 flex-col items-center justify-center px-2 sm:mt-8 md:mt-16 md:px-4'>
+            <div className='mb-3 md:mb-6'>
               <EmptyIcon />
             </div>
-            <h2 className='mb-2 text-center text-[16px] font-semibold md:text-[18px]'>
+            <h2 className='mb-2 text-center text-[14px] font-semibold sm:text-[16px] md:text-[18px]'>
               No results found for &quot;{search}&quot;
             </h2>
-            <p className='mb-4 max-w-md text-center text-sm text-gray-500 md:mb-6'>
+            <p className='mb-4 max-w-md text-center text-xs text-gray-500 sm:text-sm md:mb-6'>
               Event types enable you to share links that show available times on
               your calendar and allow people to make bookings with you.
             </p>
             <Button
               variant='primary'
               size='primary'
-              className='!rounded-full px-6 py-2 text-base font-semibold md:px-8'
+              className='!rounded-full px-4 py-1.5 text-sm font-semibold sm:px-6 sm:py-2 sm:text-base md:px-8'
               onClick={() => setShowCreateModal(true)}
             >
               Create
@@ -404,28 +306,30 @@ export default function EventTypes() {
           filtered.map(event => (
             <div
               key={event.id}
-              className='relative flex flex-col rounded-xl border border-gray-200 bg-white px-4 py-4 shadow-sm transition sm:px-6'
+              className='relative flex flex-col rounded-xl border border-gray-200 bg-white px-3 py-3 shadow-sm transition sm:px-4 sm:py-4 md:px-6'
             >
-              <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+              <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4'>
                 <div className='flex flex-col gap-1'>
-                  <div className='flex flex-wrap items-center gap-2'>
-                    <span className='text-base font-semibold'>
+                  <div className='flex flex-wrap items-center gap-1 sm:gap-2'>
+                    <span className='text-sm font-semibold sm:text-base'>
                       {event.title}
                     </span>
-                    <span className='text-sm text-gray-400'>/{event.slug}</span>
+                    <span className='text-xs text-gray-400 sm:text-sm'>
+                      /{event.slug}
+                    </span>
                   </div>
-                  <span className='text-sm text-gray-500'>
+                  <span className='text-xs text-gray-500 sm:text-sm'>
                     {event.description}
                   </span>
                 </div>
                 <div className='flex flex-wrap items-center gap-2'>
                   {event.hidden && (
-                    <span className='rounded bg-gray-200 px-2 py-0.5 text-xs text-gray-500'>
+                    <span className='rounded bg-gray-200 px-1.5 py-0.5 text-[10px] text-gray-500 sm:px-2 sm:text-xs'>
                       Hidden
                     </span>
                   )}
                   <Switch
-                    className='mr-2'
+                    className='mr-1 sm:mr-2'
                     checked={!event.hidden}
                     onCheckedChange={() => handleVisibilityToggle(event)}
                     disabled={togglingVisibility.includes(event.id)}
@@ -435,24 +339,24 @@ export default function EventTypes() {
                     <CopyButton slug={event.slug} />
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <button
-                          className='flex h-9 w-9 items-center justify-center rounded-full p-0.5 hover:bg-gray-100'
+                        <div
+                          className='flex h-8 w-8 cursor-pointer items-center justify-center rounded-full p-0.5 hover:bg-gray-100 sm:h-9 sm:w-9'
                           title='More actions'
                         >
-                          <MoreVertical size={20} />
-                        </button>
+                          <MoreVertical size={18} className='sm:h-5 sm:w-5' />
+                        </div>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align='end'>
                         <DropdownMenuItem
-                          className='cursor-pointer'
+                          className='cursor-pointer text-sm'
                           onClick={() =>
                             router.push(`/cal/event-types/${event.id}/edit`)
                           }
                         >
-                          <Pen size={16} className='mr-2' /> Edit
+                          <Pen size={14} className='mr-2 sm:h-4 sm:w-4' /> Edit
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          className='cursor-pointer'
+                          className='cursor-pointer text-sm'
                           onClick={() => {
                             setDuplicateEvent(event)
                             setCreateForm({
@@ -465,25 +369,26 @@ export default function EventTypes() {
                             setShowCreateModal(true)
                           }}
                         >
-                          <DuplicateIcon size={16} className='mr-2' /> Duplicate
+                          <DuplicateIcon
+                            size={14}
+                            className='mr-2 sm:h-4 sm:w-4'
+                          />{' '}
+                          Duplicate
                         </DropdownMenuItem>
-                        {/* <DropdownMenuItem className='cursor-pointer' onClick={() => toast({ title: 'Embed not implemented' })}>
-                          <Code size={16} className="mr-2" /> Embed
-                        </DropdownMenuItem> */}
                         <DropdownMenuItem
                           onClick={() => setShowDeleteId(event.id)}
-                          className='cursor-pointer text-red-600'
+                          className='cursor-pointer text-sm text-red-600'
                         >
-                          <BinIcon className='mr-2' /> Delete
+                          <BinIcon className='mr-2 h-4 w-4' /> Delete
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>
                 </div>
               </div>
-              <div className='mt-2 flex w-fit items-center gap-4 rounded-[6px] bg-[#DBDEE1] px-2 py-1'>
-                <span className='flex items-center gap-1 text-sm font-medium text-[#42474D]'>
-                  <Clock3 size={16} />
+              <div className='mt-2 flex w-fit items-center gap-3 rounded-[6px] bg-[#DBDEE1] px-1.5 py-0.5 sm:gap-4 sm:px-2 sm:py-1'>
+                <span className='flex items-center gap-1 text-xs font-medium text-[#42474D] sm:text-sm'>
+                  <Clock3 size={14} className='sm:h-4 sm:w-4' />
                   {event.length}m
                 </span>
               </div>
@@ -498,15 +403,15 @@ export default function EventTypes() {
                   headerClassName='[&_.lucide-circle-alert]:text-primary'
                 >
                   <div className='flex w-full flex-col text-center'>
-                    <p className='mb-6 mt-2 text-sm text-gray-500'>
+                    <p className='mb-4 mt-2 text-xs text-gray-500 sm:mb-6 sm:text-sm'>
                       Anyone who you&apos;ve shared this link with will no
                       longer be able to book using it.
                     </p>
-                    <div className='mt-4 flex justify-end gap-4'>
+                    <div className='mt-4 flex justify-end gap-3 sm:gap-4'>
                       <Button
                         variant='clear'
                         size='primary'
-                        className='px-4 py-1.5'
+                        className='px-3 py-1 text-sm sm:px-4 sm:py-1.5 sm:text-base'
                         onClick={() => setShowDeleteId(null)}
                       >
                         Cancel
@@ -514,7 +419,7 @@ export default function EventTypes() {
                       <Button
                         variant='oppositeDanger'
                         size='primary'
-                        className='rounded-[28px] px-4 py-1.5'
+                        className='rounded-[28px] px-3 py-1 text-sm sm:px-4 sm:py-1.5 sm:text-base'
                         onClick={() => handleDelete(event.id)}
                       >
                         Yes, delete
@@ -528,7 +433,8 @@ export default function EventTypes() {
         )}
       </div>
       {showCreateModal && (
-        <Modal
+        <CreateEventTypeModal
+          show={showCreateModal}
           onClose={() => {
             setShowCreateModal(false)
             setDuplicateEvent(null)
@@ -540,112 +446,12 @@ export default function EventTypes() {
               hasEditedSlug: false
             })
           }}
-          title={
-            duplicateEvent ? 'Duplicate Event Type' : 'Add a new event type'
-          }
-          className='max-w-[90%] sm:max-w-lg'
-          headerClassName='[&_h3]:!text-xl'
-          hideHeaderMargin={true}
-        >
-          <div className='mt-6 flex flex-col gap-4 md:mt-9'>
-            <div>
-              <div className='mb-2 text-sm text-[#5C6167]'>
-                Create a new event type for people to book times with.
-              </div>
-              <label className='mb-1 block text-sm font-medium'>Title</label>
-              <input
-                type='text'
-                className='w-full rounded-lg border px-4 py-2'
-                placeholder='Quick Chat'
-                value={createForm.title}
-                onChange={e => {
-                  const newTitle = e.target.value
-                  setCreateForm(f => ({
-                    ...f,
-                    title: newTitle,
-                    hasEditedSlug: false
-                  }))
-                }}
-              />
-            </div>
-            <div>
-              <label className='mb-1 block text-sm font-medium'>URL</label>
-              <div className='flex w-full items-center rounded-lg border px-4 py-2'>
-                <span className='text-gray-500'>https://waltzai.com/</span>
-                <input
-                  type='text'
-                  className='flex-1 border-0 bg-transparent outline-none focus:ring-0'
-                  value={createForm.slug}
-                  onChange={e => {
-                    const newSlug = e.target.value
-                      .toLowerCase()
-                      .replace(/[^a-z0-9-]+/g, '-')
-                    setCreateForm(prev => ({
-                      ...prev,
-                      slug: newSlug,
-                      hasEditedSlug: true
-                    }))
-                  }}
-                />
-              </div>
-            </div>
-            <div>
-              <label className='mb-1 block text-sm font-medium'>
-                Description
-              </label>
-              <textarea
-                className='w-full rounded-lg border px-4 py-2'
-                placeholder='A quick video meeting'
-                value={createForm.description}
-                onChange={e =>
-                  setCreateForm(f => ({ ...f, description: e.target.value }))
-                }
-              />
-            </div>
-            <div>
-              <label className='mb-1 block text-sm font-medium'>Duration</label>
-              <input
-                type='number'
-                className='w-full rounded-lg border px-4 py-2'
-                placeholder='15'
-                value={createForm.duration}
-                onChange={e =>
-                  setCreateForm(f => ({ ...f, duration: e.target.value }))
-                }
-              />
-            </div>
-            <div className='mt-4 flex justify-end gap-2'>
-              <Button
-                variant='clear'
-                size='primary'
-                className='px-4 py-1.5'
-                onClick={() => {
-                  setShowCreateModal(false)
-                  setDuplicateEvent(null)
-                  setCreateForm({
-                    title: '',
-                    description: '',
-                    duration: '15',
-                    slug: '',
-                    hasEditedSlug: false
-                  })
-                }}
-                disabled={creating}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant='primary'
-                size='primary'
-                className='px-4 py-1.5'
-                onClick={handleCreate}
-                disabled={creating || !createForm.title.trim()}
-              >
-                Continue
-              </Button>
-            </div>
-          </div>
-        </Modal>
+          onSubmit={handleCreate}
+          createForm={createForm}
+          setCreateForm={setCreateForm}
+          duplicateEvent={duplicateEvent}
+          creating={creating}
+        />
       )}
     </div>
   )

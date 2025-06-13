@@ -9,6 +9,8 @@ import { IEventTypeEditFormProps, ILocationOption } from '../types/event'
 import { LOCATION_GROUPED_OPTIONS } from './constants'
 import { toast } from '@/hooks/use-toast'
 import { handleApiError } from '@/utils/utils'
+import Label from '@/components/ui/Label'
+import Button from '@/components/ui/Button'
 
 export default function EventTypeEditForm({
   event,
@@ -179,12 +181,11 @@ export default function EventTypeEditForm({
             />
           </div>
           <div className='mb-6'>
-            <label
+            <Label
               htmlFor='event-url'
-              className='mb-1 block text-sm font-medium'
-            >
-              URL
-            </label>
+              className='mb-1 block text-sm font-medium text-gray-900'
+              text='URL'
+            />
             <input
               id='event-url'
               type='text'
@@ -209,15 +210,21 @@ export default function EventTypeEditForm({
               checked={autoTranslateDescriptionEnabled}
               onCheckedChange={setAutoTranslateDescriptionEnabled}
             />
-            <label htmlFor='translate' className='text-sm text-gray-600'>
-              Translate title/description to the visitor&apos;s browser language
-              using AI
-            </label>
+            <Label
+              htmlFor='translate'
+              className='text-sm text-gray-600'
+              text="Translate title/description to the visitor's browser language
+              using AI"
+            />
           </div>
         </div>
         {/* Duration Section */}
         <div className='mb-6 rounded-lg border border-gray-200 bg-white p-6 [&_label]:text-[#1D2126]'>
-          <label className='mb-1 block text-sm font-medium'>Duration</label>
+          <Label
+            htmlFor='event-duration'
+            className='mb-1 block text-sm font-medium text-gray-900'
+            text='Duration'
+          />
           <FormInput
             id='event-duration'
             type='number'
@@ -231,17 +238,20 @@ export default function EventTypeEditForm({
               checked={allowDurationSelect}
               onCheckedChange={setAllowDurationSelect}
             />
-            <label
+            <Label
               htmlFor='allow-duration-select'
               className='text-sm text-gray-600'
-            >
-              Allow booker to select duration
-            </label>
+              text='Allow booker to select duration'
+            />
           </div>
         </div>
         {/* Location Section */}
         <div className='mb-6 rounded-lg border border-gray-200 bg-white p-6 [&_label]:text-[#1D2126]'>
-          <label className='mb-1 block text-sm font-medium'>Location</label>
+          <Label
+            htmlFor='event-location'
+            className='mb-1 block text-sm font-medium text-gray-900'
+            text='Location'
+          />
           {locations.map((loc, idx) => (
             <div key={idx} className='mb-4'>
               <div
@@ -251,9 +261,10 @@ export default function EventTypeEditForm({
                   return undefined
                 }}
               >
-                <button
-                  type='button'
+                <div
                   className='flex w-full items-center rounded-md border border-gray-300 bg-white p-3'
+                  role='button'
+                  tabIndex={0}
                   onClick={() =>
                     setDropdownOpenIndex(dropdownOpenIndex === idx ? null : idx)
                   }
@@ -276,7 +287,7 @@ export default function EventTypeEditForm({
                     )
                   })()}
                   <ChevronDown className='ml-auto h-4 w-4' />
-                </button>
+                </div>
                 {dropdownOpenIndex === idx && (
                   <div className='absolute z-10 mt-1 max-h-[300px] w-full overflow-y-auto rounded-md border border-gray-300 bg-white shadow-lg'>
                     {LOCATION_GROUPED_OPTIONS.map(group => (
@@ -310,13 +321,15 @@ export default function EventTypeEditForm({
                   </div>
                 )}
                 {locations.length > 1 && (
-                  <button
+                  <Button
+                    variant='clear'
+                    size='icon'
                     type='button'
-                    className='absolute right-2 top-2'
+                    className='absolute right-6 top-1'
                     onClick={() => removeLocationField(idx)}
                   >
                     <XCircle className='h-5 w-5 text-gray-300 hover:text-red-400' />
-                  </button>
+                  </Button>
                 )}
               </div>
               {/* Custom Location Input */}
@@ -330,9 +343,7 @@ export default function EventTypeEditForm({
                     className='w-full'
                     // @ts-expect-error FormInput does not accept value/onChange by default, but needed for controlled input
                     value={loc.customLocation || ''}
-                    onChange={() =>
-                      handleCustomLocationChange(idx)
-                    }
+                    onChange={() => handleCustomLocationChange(idx)}
                   />
                 </div>
               )}
@@ -346,21 +357,20 @@ export default function EventTypeEditForm({
                     placeholder='Enter the meeting location address'
                     className='w-full'
                     value={loc.address || ''}
-                    onChange={() =>
-                      handleAddressChange(idx)
-                    }
+                    onChange={() => handleAddressChange(idx)}
                   />
                 </div>
               )}
             </div>
           ))}
-          <button
-            type='button'
+          <div
+            role='button'
+            tabIndex={0}
             className='mb-2 mt-2 flex items-center text-base font-medium text-gray-500'
             onClick={addLocationField}
           >
             <span className='mr-2 text-xl'>+</span> Add a location
-          </button>
+          </div>
           {error && (
             <div
               className='relative mb-2 mt-2 flex items-center rounded border border-orange-200 bg-orange-100 px-4 py-3 text-orange-800'

@@ -12,13 +12,6 @@ export default function EmptyEventTypes({ onCreate }: { onCreate?: () => void })
       </div>
       <div className="flex flex-col items-center justify-center flex-1">
         <div className="mb-6">
-          {/* Illustration SVG */}
-          {/* <svg width="120" height="120" fill="none" viewBox="0 0 120 120">
-            <rect width="120" height="120" rx="24" fill="#F3F4F6" />
-            <rect x="30" y="40" width="60" height="40" rx="8" fill="#E5E7EB" />
-            <circle cx="60" cy="60" r="12" fill="#D1D5DB" />
-            <rect x="50" y="80" width="20" height="8" rx="4" fill="#E5E7EB" />
-          </svg> */}
           <EmptyIcon />
         </div>
         <h2 className="text-xl font-semibold mb-2">Create your first event type</h2>

@@ -700,6 +700,7 @@ export type Database = {
           companyName: string
           country: string | null
           createdAt: string
+          dataStorageLocation: string | null
           deletedAt: string | null
           email: string
           firstName: string | null
@@ -724,6 +725,7 @@ export type Database = {
           companyName: string
           country?: string | null
           createdAt?: string
+          dataStorageLocation?: string | null
           deletedAt?: string | null
           email: string
           firstName?: string | null
@@ -748,6 +750,7 @@ export type Database = {
           companyName?: string
           country?: string | null
           createdAt?: string
+          dataStorageLocation?: string | null
           deletedAt?: string | null
           email?: string
           firstName?: string | null

@@ -9,6 +9,8 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip'
 import ReactMarkdown from 'react-markdown'
+import BrandKitCard from '@/components/brands-kit/cards/brandkit-card'
+import RepositorySelect from './RepositorySelect'
 
 interface ChatMessageProps {
   message: Message
@@ -22,8 +24,11 @@ interface ChatMessageProps {
     description: string
     html: string
   }) => void
+  onRepoSelect?: (variant: { id: string; name: string }) => void
   selectedVariantId?: number
+  selectedRepoId?: string
   onChoiceSelect?: (choice: { id: number; text: string }) => void
+  repos?: Array<{ id: string; name: string }>
 }
 
 export const ChatMessage: React.FC<ChatMessageProps> = ({
@@ -31,47 +36,54 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   heroVariants,
   onVariantSelect,
   selectedVariantId,
-  onChoiceSelect
+  onChoiceSelect,
+  repos,
+  onRepoSelect,
+  selectedRepoId
 }) => {
   return (
     <div
-      className={`mb-4 flex items-start gap-2 ${
+      className={`mb-4 flex items-start gap-3 ${
         message.sender === 'user' ? 'flex-row-reverse' : 'flex-row'
       }`}
     >
       <div
-        className={`flex flex-shrink-0 items-center justify-center rounded-full p-1.5 ${
-          message.sender === 'user' ? 'bg-[#EAF0FF]' : 'bg-[#2E6CFF]'
+        className={`flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-full ${
+          message.sender === 'user' ? 'bg-white bg-opacity-80' : ''
         }`}
       >
         <Image
           src={
-            message.sender === 'user' ? '/images/user.svg' : '/images/AI.svg'
+            message.sender === 'user'
+              ? '/images/user.svg'
+              : '/images/walter-logo.png'
           }
           alt={message.sender === 'user' ? 'User' : 'AI'}
-          width={25}
-          height={25}
+          width={30}
+          height={30}
           className='flex-shrink-0'
         />
       </div>
       <div
-        className={`max-w-[90%] rounded-lg px-4 py-2 ${
-          message.sender === 'user'
-            ? 'bg-[#2E6CFF] text-white'
-            : 'bg-[#F3F4F6] text-gray-900'
+        className={`max-w-[80%] rounded-2xl ${message.sender === 'user' ? 'px-4 py-3' : 'py-[5px]'} ${
+          message.sender === 'user' ? 'bg-white bg-opacity-10 text-white' : ''
         }`}
       >
-        <ReactMarkdown>{message.text}</ReactMarkdown>
+        <p
+          className={`text-[16px] font-normal ${message.sender !== 'user' && 'text-white'}`}
+        >
+          {message.text}
+        </p>
 
         {message.sender === 'bot' &&
           message.choices &&
           message.choices.length > 0 && (
-            <div className='flex flex-col gap-2'>
+            <div className='mt-3 flex flex-col gap-2'>
               {message.choices.map(choice => (
                 <div key={choice.id} className='relative'>
                   <button
                     onClick={() => onChoiceSelect?.(choice)}
-                    className='group relative flex h-[40px] w-full cursor-pointer items-center justify-between rounded-lg bg-white px-4 py-2 text-left shadow-sm hover:shadow-md'
+                    className='group relative flex h-[40px] w-full cursor-pointer items-center justify-between rounded-xl bg-white px-4 py-2 text-left shadow-sm transition-all hover:shadow-md'
                   >
                     <div className='flex items-center gap-2'>
                       <span className='mx-2 text-[16px] font-semibold text-gray-900'>
@@ -165,16 +177,35 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           </div>
         )}
 
-        {/* Existing hero variants section */}
-        {/* {message.sender === 'bot' && heroVariants && (
-          <div className="mt-4">
-            <HeroVariantsGrid 
-              variants={message.showVariants ? heroVariants : null} 
-              onSelect={onVariantSelect!}
-              selectedId={selectedVariantId}
-            />
-          </div>
-        )} */}
+        {message.sender === 'bot' &&
+          message?.repos &&
+          message?.repos?.length > 0 && (
+            <div className='mt-5 flex flex-col gap-8'>
+              {repos?.map(repo => (
+                <RepositorySelect
+                  key={repo.id}
+                  repo={repo}
+                  onSelect={onRepoSelect!}
+                  isSelected={repo.id === selectedRepoId}
+                />
+              ))}
+            </div>
+          )}
+
+        {message.sender === 'bot' &&
+          message?.repos &&
+          message?.repos?.length > 0 && (
+            <div className='mt-5 flex flex-col gap-8'>
+              {repos?.map(repo => (
+                <RepositorySelect
+                  key={repo.id}
+                  repo={repo}
+                  onSelect={onRepoSelect!}
+                  isSelected={repo.id === selectedRepoId}
+                />
+              ))}
+            </div>
+          )}
 
         {message.sender === 'bot' ? (
           heroVariants ? (

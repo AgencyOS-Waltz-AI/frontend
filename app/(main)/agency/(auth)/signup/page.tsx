@@ -118,7 +118,8 @@ export default function Signup() {
         industry: data.industry,
         employees: data.employees,
         aiUsageIntent: data.aiUsageIntent,
-        businessRole: data.businessRole
+        businessRole: data.businessRole,
+        dataStorageLocation: data.dataStorageLocation
       }
       sessionStorage.setItem('companyData', JSON.stringify(companyData))
       // console.log('Saved company data during navigation:', companyData)

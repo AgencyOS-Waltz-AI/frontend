@@ -17,6 +17,7 @@ import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
 import { Plus } from 'lucide-react'
 import BinIcon from '@/components/icons/BinIcon'
+import Label from '@/components/ui/Label'
 import {
   bufferOptions,
   BUFFER_VALUES,
@@ -245,11 +246,14 @@ const LimitsSettings = forwardRef((props, ref) => {
   }
 
   return (
-    <div className='mx-auto w-full p-10'>
+    <div className='mx-auto w-full p-0 lg:p-10'>
       {/* Top grid */}
       <div className='mb-6 grid grid-cols-2 gap-x-4 gap-y-6 rounded-xl border border-gray-200 bg-white p-6'>
         <div className='flex flex-col'>
-          <label className='mb-1 block text-sm font-medium'>Before event</label>
+          <Label
+            text='Before event'
+            className='mb-1 block text-sm font-medium text-gray-900'
+          />
           <Select
             value={before}
             onValueChange={(value: BufferOption) => setBefore(value)}
@@ -267,7 +271,10 @@ const LimitsSettings = forwardRef((props, ref) => {
           </Select>
         </div>
         <div className='flex flex-col'>
-          <label className='mb-1 block text-sm font-medium'>After event</label>
+          <Label
+            text='After event'
+            className='mb-1 block text-sm font-medium text-gray-900'
+          />
           <Select
             value={after}
             onValueChange={(value: BufferOption) => setAfter(value)}
@@ -285,9 +292,10 @@ const LimitsSettings = forwardRef((props, ref) => {
           </Select>
         </div>
         <div className='flex flex-col'>
-          <label className='mb-1 block text-sm font-medium'>
-            Minimum Notice
-          </label>
+          <Label
+            text='Minimum Notice'
+            className='mb-1 block text-sm font-medium text-gray-900'
+          />
           <div className='flex items-center gap-4'>
             <Input
               type='number'
@@ -321,9 +329,10 @@ const LimitsSettings = forwardRef((props, ref) => {
           </div>
         </div>
         <div className='flex flex-col'>
-          <label className='mb-1 block text-sm font-medium'>
-            Time-slot intervals
-          </label>
+          <Label
+            text='Time-slot intervals'
+            className='mb-1 block text-sm font-medium text-gray-900'
+          />
           <Select
             value={timeSlotInterval}
             onValueChange={(value: IntervalOption) =>

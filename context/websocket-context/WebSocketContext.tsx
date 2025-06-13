@@ -4,7 +4,7 @@ import React, { createContext, useContext, useEffect, useRef, useCallback } from
 import { createClient } from '@/utils/supabase/client'
 
 export interface WebSocketMessage {
-  type: 'auth' | 'auth_status' | 'error' | 'ping' | 'pong' | 'subscribe' | 'domain_status'
+  type: 'auth' | 'auth_status' | 'error' | 'ping' | 'pong' | 'subscribe' | 'domain_status' | 'credit_alert'
   payload: any
   timestamp?: string
   error?: string

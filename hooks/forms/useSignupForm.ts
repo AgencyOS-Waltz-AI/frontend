@@ -1,7 +1,7 @@
 import { signUp, completeSignup } from '@/lib/auth-service'
 import { getUserByEmail } from '@/lib/user-service'
 import { updateUserInfo } from '@/lib/user-service'
-import { employeesOptions, industriesOptions } from '@/utils/constants'
+import { employeesOptions, industriesOptions, dataStorageLocationOptions } from '@/utils/constants'
 import { convertToFormData } from '@/utils/formDataConverter'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
@@ -51,6 +51,11 @@ export const employeeValues = employeesOptions.map(option => option.value) as [
   ...string[]
 ]
 
+export const dataStorageLocationValues = dataStorageLocationOptions.map(option => option.value) as [
+  string,
+  ...string[]
+]
+
 export const signupFormSchemaThirdStep = z.object({
   companyName: z
     .string()
@@ -67,7 +72,10 @@ export const signupFormSchemaThirdStep = z.object({
   aiUsageIntent: z
     .array(z.string())
     .min(1, { message: 'Please select at least one option' }),
-  businessRole: z.string().min(1, { message: 'Please select your role' })
+  businessRole: z.string().min(1, { message: 'Please select your role' }),
+  dataStorageLocation: z.enum(dataStorageLocationValues, {
+    errorMap: () => ({ message: 'Please select a data storage location' })
+  })
 })
 
 export type SignupFormThirdStepValues = z.infer<
@@ -191,7 +199,8 @@ export const useSignupFormThirdStep = () => {
       industry: '',
       employees: '',
       aiUsageIntent: [],
-      businessRole: ''
+      businessRole: '',
+      dataStorageLocation: ''
     }
   })
 
@@ -213,7 +222,8 @@ export const useSignupFormThirdStep = () => {
           industry: inputData.industry,
           numOfEmployees: inputData.employees,
           aiUsageIntent: inputData.aiUsageIntent,
-          businessRole: inputData.businessRole
+          businessRole: inputData.businessRole,
+          dataStorageLocation: inputData.dataStorageLocation
         })
 
         setIsLoading(false)
@@ -229,7 +239,8 @@ export const useSignupFormThirdStep = () => {
                 industry: inputData.industry,
                 numOfEmployees: inputData.employees,
                 aiUsageIntent: inputData.aiUsageIntent,
-                businessRole: inputData.businessRole
+                businessRole: inputData.businessRole,
+                dataStorageLocation: inputData.dataStorageLocation
               }
               localStorage.setItem('user', JSON.stringify(user))
             }

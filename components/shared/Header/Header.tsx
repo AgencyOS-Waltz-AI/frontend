@@ -41,9 +41,8 @@ export default function BuilderHeader() {
   useEffect(() => {
     if (user) {
       fetchCreditsSummary();
-      console.log("creditsSummary in header", creditsSummary);
     }
-  }, [user]);
+  }, [user, fetchCreditsSummary]);
 
   // const [user, setUser] = React.useState(null)
   // const user = getUserData()

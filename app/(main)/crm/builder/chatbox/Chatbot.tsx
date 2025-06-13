@@ -8,6 +8,8 @@ import { TypingIndicator } from './components/TypingIndicator'
 import { useChatbot } from './hooks/useChatbox'
 import type { ChatbotProps } from './types'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
+import { useCredits } from "@/context/credits-context/Credits-context"
+import NotificationBar from '@/components/shared/NotificationBar'
 
 const Chatbot: React.FC<ChatbotProps> = ({
   generatedResponse = {},
@@ -83,6 +85,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
     return () => window.removeEventListener('resize', checkIfMobile)
   }, [])
 
+  const { creditStatus } = useCredits()
+
   return (
     <div
       className={`
@@ -122,6 +126,20 @@ const Chatbot: React.FC<ChatbotProps> = ({
               </div>
             )}
           </div>
+
+          {creditStatus && creditStatus.isLowCredit && creditStatus.currentBalance > 0 && (
+            <div className="relative z-10 border-t">
+              <NotificationBar
+                mainMessage={`Your credit balance is low (${creditStatus.currentBalance} credits remaining)`}
+                message="Walter may not be able to complete future actions"
+                variant="warning"
+                buttonText="Top Up Now"
+                buttonLink="/settings/workspace?view=credits"
+                secondaryButtonText="Enable Auto Recharge"
+                secondaryButtonLink="/settings/workspace?tab=plans_and_billings"
+              />
+            </div>
+          )}
 
           <ChatInput
             onSend={handleUserInput}

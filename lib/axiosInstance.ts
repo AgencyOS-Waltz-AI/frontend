@@ -3,11 +3,17 @@ import {
   getUserAccessToken,
   setUserAccessToken
 } from '@/app/(main)/agency/(auth)/helper'
-import axios, { InternalAxiosRequestConfig } from 'axios'
+import { getRegionBasedBaseUrl } from '@/utils/urls'
+import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
+import { getUserDataRegion } from './auth-service'
+import { getUserFromLocalStorage } from '@/utils/storage'
+import { ENV } from '@/config/env'
+
+const apiClients: Record<string, AxiosInstance> = {}
 
 const noAuthEndpoints = [
-  '/auth/login', 
-  '/auth/sign-up', 
+  '/auth/login',
+  '/auth/sign-up',
   '/auth/check-email',
   '/auth/initial-signup',
   '/auth/verify-otp',
@@ -15,16 +21,12 @@ const noAuthEndpoints = [
   '/auth/complete-signup-debug',
   '/auth/resend-otp'
 ]
-const multipartRoutes = ['/auth/sign-up', '/auth/initial-signup', '/auth/complete-signup']
 
-const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
-  headers: {
-    'ngrok-skip-browser-warning': true
-  },
-  timeout: 60000,
-  withCredentials: true
-})
+const multipartRoutes = [
+  '/auth/sign-up',
+  '/auth/initial-signup',
+  '/auth/complete-signup'
+]
 
 let isRefreshing = false
 let failedQueue: {
@@ -44,79 +46,111 @@ const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue = []
 }
 
-apiClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    if (multipartRoutes.some(route => config.url?.includes(route))) {
-      config.headers['Content-Type'] = 'multipart/form-data'
-    } else if (!config.headers['Content-Type']) {
-      config.headers['Content-Type'] = 'application/json'
-    }
+const getAxiosApiClient = async (
+  userRegion: string
+): Promise<AxiosInstance> => {
+  if (apiClients[userRegion]) return apiClients[userRegion]
 
-    if (!noAuthEndpoints.some(endpoint => config.url?.includes(endpoint))) {
-      const token = getUserAccessToken()
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`
-      }
-    }
+  const baseUrl = getRegionBasedBaseUrl(userRegion)
 
-    return config
-  },
-  error => Promise.reject(error)
-)
-
-apiClient.interceptors.response.use(
-  response => response,
-  async error => {
-    const originalRequest = error.config
-
-    if (error.response?.status === 403 && !originalRequest._retry) {
-      originalRequest._retry = true
-
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject })
-        })
-          .then(token => {
-            originalRequest.headers.Authorization = 'Bearer ' + token
-            return apiClient(originalRequest)
-          })
-          .catch(err => Promise.reject(err))
+  const apiClient = axios.create({
+    baseURL: baseUrl,
+    headers: {
+      'Content-Type': 'application/json',
+      'ngrok-skip-browser-warning': true
+    },
+    timeout: 60000,
+    withCredentials: true
+  })
+  apiClient.interceptors.request.use(
+    (config: InternalAxiosRequestConfig) => {
+      if (multipartRoutes.some(route => config.url?.includes(route))) {
+        config.headers['Content-Type'] = 'multipart/form-data'
+      } else if (!config.headers['Content-Type']) {
+        config.headers['Content-Type'] = 'application/json'
       }
 
-      isRefreshing = true
-
-      try {
-        const response = await axios.post(
-          `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/auth/refresh`,
-          null,
-          { withCredentials: true }
-        )
-
-        if (response?.data?.success) {
-          // const newAccessToken = response.data?.data?.session?.access_token
-          const { 
-            access_token, 
-            refresh_token, 
-          } = response.data.data.session
-
-          setUserAccessToken(access_token, refresh_token)
-
-          processQueue(null, access_token)
-
-          originalRequest.headers.Authorization = `Bearer ${access_token}`
-          return apiClient(originalRequest)
+      if (!noAuthEndpoints.some(endpoint => config.url?.includes(endpoint))) {
+        const token = getUserAccessToken()
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`
         }
-      } catch (refreshError) {
-        processQueue(refreshError, null)
-        window.location.href = '/agency/signin'
-        return Promise.reject(refreshError)
-      } finally {
-        isRefreshing = false
       }
+
+      return config
+    },
+    error => Promise.reject(error)
+  )
+
+  apiClient.interceptors.response.use(
+    response => response,
+    async error => {
+      const originalRequest = error.config
+
+      if (error.response?.status === 403 && !originalRequest._retry) {
+        originalRequest._retry = true
+
+        if (isRefreshing) {
+          return new Promise((resolve, reject) => {
+            failedQueue.push({ resolve, reject })
+          })
+            .then(token => {
+              originalRequest.headers.Authorization = 'Bearer ' + token
+              return apiClient(originalRequest)
+            })
+            .catch(err => Promise.reject(err))
+        }
+
+        isRefreshing = true
+
+        try {
+          const response = await axios.post(`${baseUrl}/auth/refresh`, null, {
+            withCredentials: true
+          })
+
+          if (response?.data?.success) {
+            const { access_token, refresh_token } = response.data.data.session
+
+            setUserAccessToken(access_token, refresh_token)
+
+            processQueue(null, access_token)
+
+            originalRequest.headers.Authorization = `Bearer ${access_token}`
+            return apiClient(originalRequest)
+          }
+        } catch (refreshError) {
+          processQueue(refreshError, null)
+          window.location.href = '/agency/signin'
+          return Promise.reject(refreshError)
+        } finally {
+          isRefreshing = false
+        }
+      }
+
+      return Promise.reject(error)
     }
+  )
+  apiClients[userRegion] = apiClient
+  return apiClient
+}
 
-    return Promise.reject(error)
+export const getAxiosApiClientByUser = async (
+  emailOverride?: string
+): Promise<AxiosInstance> => {
+  if (!emailOverride) {
+    const user = getUserFromLocalStorage()
+    emailOverride = user?.userInfo.user.email
   }
-)
 
-export default apiClient
+  if (!emailOverride) {
+    return await getAxiosApiClient(ENV.AWS_DEFAULT_REGION)
+  }
+
+  const userRegion = await getUserDataRegion(emailOverride)
+  const apiClient = await getAxiosApiClient(userRegion)
+  return apiClient
+}
+
+export const clearApiClients = () => {
+  Object.keys(apiClients).forEach(region => delete apiClients[region])
+}

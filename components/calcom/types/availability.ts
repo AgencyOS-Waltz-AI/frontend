@@ -65,6 +65,13 @@ export interface IDateOverride {
   endTime: string
 }
 
+export interface IDateOverrideResponse {
+  ranges: {
+    start: string
+    end: string
+  }[]
+}
+
 export interface ISchedule {
   id: number
   name: string
@@ -73,7 +80,7 @@ export interface ISchedule {
   schedule: IScheduleSlot[]
   availability: ITimeRange[][]
   timeZone: string
-  dateOverrides?: IDateOverride[]
+  dateOverrides?: IDateOverrideResponse[]
   overrides?: IDateOverride[]
   isDefault: boolean
   isLastSchedule: boolean

@@ -12,564 +12,146 @@ import {
   X as LucideX
 } from 'lucide-react'
 import Button from '@/components/ui/Button'
-import SadIcon from '@/components/icons/SadIcon'
 import Pagination from '../ui/pagination'
 import { useRouter } from 'next/navigation'
 import RequestRescheduleModal from './RequestRescheduleModal'
 import EditLocationModal from './EditLocationModal'
+import { FILTERS, NoBookings, TABS } from './constant'
+import { useCal } from '../UnifiedCalProvider'
+import { Loading } from '../ui/loading'
+import dayjs, { Dayjs } from 'dayjs'
+import timezone from 'dayjs/plugin/timezone'
+import utc from 'dayjs/plugin/utc'
 import GoogleMeetIcon from '@/components/icons/GoogleMeetIcon'
 import ZoomVideoIcon from '@/components/icons/ZoomVideoIcon'
+import {
+  Tooltip,
+  TooltipArrow,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
+import { IAttendee, IUser, TFormatBookingDateParams } from '../types/booking'
 
-const TABS = ['Upcoming', 'Unconfirmed', 'Past', 'Canceled']
-const FILTERS = [
-  'Event type',
-  'Team',
-  'Member',
-  'Attendees Name',
-  'Attendee Email',
-  'Date Range'
-]
+if (!dayjs.prototype.tz) {
+  dayjs.extend(utc)
+  dayjs.extend(timezone)
+}
 
-const DUMMY_BOOKINGS = [
-  {
-    id: 1,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 7,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 8,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 9,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 10,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 11,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 12,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 13,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 14,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 15,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 16,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 17,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 18,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 19,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 20,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 21,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 22,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 23,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 24,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 25,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 26,
-    date: 'Thu, 22 May',
-    time: '11:30am - 12:00pm',
-    title: '30 Min Meetings between John Doe and Jane Doe',
-    attendees: 'You and Jane Doe',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 2,
-    date: 'Fri, 23 May',
-    time: '2:00pm - 2:30pm',
-    title: '30 Min Meeting with Alice Smith',
-    attendees: 'You and Alice Smith',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 3,
-    date: 'Sat, 24 May',
-    time: '10:00am - 10:30am',
-    title: '30 Min Meeting with Bob Lee',
-    attendees: 'You and Bob Lee',
-    links: [
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Upcoming'
-  },
-  {
-    id: 4,
-    date: 'Sun, 25 May',
-    time: '1:00pm - 1:30pm',
-    title: '30 Min Meeting with Carol Danvers',
-    attendees: 'You and Carol Danvers',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      },
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Unconfirmed'
-  },
-  {
-    id: 5,
-    date: 'Mon, 26 May',
-    time: '3:00pm - 3:30pm',
-    title: '30 Min Meeting with David Kim',
-    attendees: 'You and David Kim',
-    links: [
-      {
-        type: 'Zoom',
-        url: '#',
-        icon: <ZoomVideoIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Unconfirmed'
-  },
-  {
-    id: 6,
-    date: 'Tue, 27 May',
-    time: '4:00pm - 4:30pm',
-    title: '30 Min Meeting with Eva Green',
-    attendees: 'You and Eva Green',
-    links: [
-      {
-        type: 'Google Meet',
-        url: '#',
-        icon: <GoogleMeetIcon className='mr-1 inline h-4 w-4' />
-      }
-    ],
-    status: 'Unconfirmed'
-  }
-]
+export function formatBookingDate({
+  bookingStartTime,
+  bookingEndTime,
+  userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone,
+  language = 'en'
+}: TFormatBookingDateParams): string {
+  const isUpcoming = new Date(bookingEndTime) >= new Date()
 
-// NoBookings component for empty states
-function NoBookings({ tab }: { tab: string }) {
-  let title = ''
-  let description = ''
-  const icon = <SadIcon />
-  switch (tab) {
-    case 'Upcoming':
-      title = 'No upcoming bookings'
-      description =
-        'You have no upcoming bookings. Your upcoming bookings will show up here.'
-      break
-    case 'Unconfirmed':
-      title = 'No unconfirmed bookings'
-      description =
-        'You have no unconfirmed bookings. Your unconfirmed bookings will show up here.'
-      break
-    case 'Past':
-      title = 'No past bookings'
-      description =
-        'You have no past bookings. Your past bookings will show up here.'
-      break
-    case 'Canceled':
-      title = 'No canceled bookings'
-      description =
-        'You have no canceled bookings. Your canceled bookings will show up here.'
-      break
-    default:
-      title = 'No bookings'
-      description = 'No bookings to display.'
-  }
-  return (
-    <div className='flex flex-col items-center justify-center py-16'>
-      <div className='mb-6'>{icon}</div>
-      <div className='mb-2 text-lg font-semibold text-gray-700'>{title}</div>
-      <div className='max-w-xs text-center text-gray-400'>{description}</div>
-    </div>
+  const bookingYear = dayjs(bookingStartTime).year()
+  const currentYear = dayjs().year()
+  const isDifferentYear = bookingYear !== currentYear
+
+  const format = isUpcoming
+    ? isDifferentYear
+      ? 'ddd, D MMM YYYY'
+      : 'ddd, D MMM'
+    : 'D MMMM YYYY'
+
+  return dayjs(bookingStartTime)
+    .tz(userTimeZone)
+    .locale(language)
+    .format(format)
+}
+
+export const formatTime = (
+  date: string | Date | Dayjs,
+  timeFormat?: number | null,
+  timeZone?: string | null
+) => {
+  // console.log(timeZone, date);
+  return timeZone
+    ? dayjs(date)
+        .tz(timeZone)
+        .format(timeFormat === 12 ? 'h:mma' : 'HH:mm')
+    : dayjs(date).format(timeFormat === 12 ? 'h:mma' : 'HH:mm')
+}
+
+export function renderAttendeeNames(attendees: IAttendee[], userData: IUser) {
+  // Get current user email from localStorage
+  const storedUserEmail = (() => {
+    try {
+      const userData = JSON.parse(localStorage.getItem('user') || '{}')
+      return userData?.userInfo?.session?.user?.email || ''
+    } catch {
+      return ''
+    }
+  })()
+
+  const currentUserEmail = userData.email || ''
+
+  const output: React.ReactNode[] = []
+
+  const renderTooltip = (
+    key: string | number,
+    label: string,
+    value: string
+  ) => (
+    <Tooltip key={key} delayDuration={0}>
+      <TooltipTrigger asChild>
+        <span className='cursor-pointer'>{label}</span>
+      </TooltipTrigger>
+      <TooltipContent
+        side='top'
+        align='center'
+        sideOffset={5}
+        className='z-50 max-w-xs overflow-hidden break-words rounded-md bg-[#1C1C1C] px-3 py-1.5 text-sm text-white shadow-md'
+      >
+        {value}
+        <TooltipArrow className='fill-[#1C1C1C]' />
+      </TooltipContent>
+    </Tooltip>
   )
+
+  // Show "You" if emails match
+  const showYou = storedUserEmail && storedUserEmail === currentUserEmail
+  if (showYou) {
+    output.push(renderTooltip('you', 'You and', currentUserEmail))
+  }
+
+  // Number of attendees to show (excluding "You")
+  const visibleCount = 2
+
+  // Filter out current user from attendees to avoid duplicate if "You" is shown
+  const filteredAttendees = showYou
+    ? attendees.filter(a => a.email !== currentUserEmail)
+    : attendees
+
+  // Visible attendees
+  const visible = filteredAttendees.slice(0, visibleCount)
+  // Hidden attendees
+  const hidden = filteredAttendees.slice(visibleCount)
+
+  visible.forEach((a, i) => {
+    // Add comma if not first visible or if "You" exists
+    const prefix = i === 0 && !showYou ? '' : ', '
+    output.push(
+      <span key={`visible-${a.email}`}>
+        {prefix}
+        {renderTooltip(a.email, a.name, a.email)}
+      </span>
+    )
+  })
+
+  if (hidden.length > 0) {
+    const hiddenList = hidden.map(h => `${h.name} (${h.email})`).join(', ')
+    // Add comma before ellipsis
+    output.push(
+      <span key='ellipsis'>
+        , {renderTooltip('ellipsis', '...', hiddenList)}
+      </span>
+    )
+  }
+
+  return <TooltipProvider>{output}</TooltipProvider>
 }
 
 export default function CalBookingsPage() {
@@ -588,24 +170,25 @@ export default function CalBookingsPage() {
   const filterBtnRef = useRef<HTMLButtonElement>(null)
   const filterDropdownRef = useRef<HTMLDivElement>(null)
   const editDropdownRef = useRef<HTMLDivElement>(null)
-  const [bookingsData, setBookingsData] = useState(DUMMY_BOOKINGS)
+  const {
+    bookings,
+    isLoadingBookings,
+    fetchBookings,
+    cancelBooking,
+    requestReschedule,
+    updateBookingLocation
+  } = useCal()
 
-  const handleCancelEvent = (id: number) => {
-    setBookingsData(prev => {
-      const updatedBookings = prev.filter(b => b.id !== id)
-      return updatedBookings
-    })
-  }
+  const filteredBookings = bookings.filter(b => {
+    if (activeTab === 'Upcoming') return b.status === 'Upcoming'
+    if (activeTab === 'Unconfirmed') return b.status === 'Unconfirmed'
+    return false
+  })
 
-  const handleRequestReschedule = (reason: string) => {
-    // TODO: handle request reschedule logic
-    console.log('Request reschedule reason:', reason)
-  }
-  const handleEditLocation = (location: string) => {
-    // TODO: handle edit location logic
-    setCurrentLocation(location)
-    console.log('Edit location to:', location)
-  }
+  const paginatedBookings = filteredBookings.slice(
+    (page - 1) * showPerPage,
+    page * showPerPage
+  )
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -635,33 +218,30 @@ export default function CalBookingsPage() {
   }, [showFilters, showEdit])
 
   useEffect(() => {
-    // Filter bookings based on the active tab
-    const filteredBookings = bookingsData.filter(b => {
-      if (activeTab === 'Upcoming') return b.status === 'Upcoming'
-      if (activeTab === 'Unconfirmed') return b.status === 'Unconfirmed'
-      return false
-    })
-
     const totalPages = Math.ceil(filteredBookings.length / showPerPage)
-
     // If current page is greater than total pages, go to previous page
     if (page > totalPages && page !== 1) {
       setPage(prev => Math.max(1, prev - 1))
     }
-  }, [bookingsData, activeTab, page, showPerPage])
+  }, [filteredBookings.length, activeTab, page, showPerPage])
+
+  useEffect(() => {
+    fetchBookings()
+  }, [])
 
   return (
-    <div className='mx-auto max-h-[calc(100vh-68px)] w-full p-6'>
-      <h1 className='mb-1 text-2xl font-bold'>Bookings</h1>
-      <p className='mb-6 text-sm text-gray-500'>
+    <div className='mx-auto max-h-[calc(100vh-68px)] w-full p-3 md:p-6'>
+      <h1 className='mb-1 text-xl font-bold md:text-2xl'>Bookings</h1>
+      <p className='mb-4 text-xs text-gray-500 md:mb-6 md:text-sm'>
         See upcoming and past events booked through your event type links.
       </p>
+
       {/* Tabs */}
-      <div className='mb-4 flex w-fit rounded-xl bg-[#F4F5F6]'>
+      <div className='mb-3 flex w-fit rounded-xl bg-[#F4F5F6] md:mb-4'>
         {TABS.map(tab => (
           <Button
             key={tab}
-            className={`rounded-lg px-4 py-[7px] text-base font-medium ${activeTab === tab ? 'text-primary border border-[#D3D6DA] bg-white' : 'bg-[#F4F5F6] text-gray-500'}`}
+            className={`rounded-lg px-3 py-[6px] text-sm font-medium md:px-4 md:py-[7px] md:text-base ${activeTab === tab ? 'text-primary border border-[#D3D6DA] bg-white' : 'bg-[#F4F5F6] text-gray-500'}`}
             onClick={() => setActiveTab(tab)}
             type='button'
           >
@@ -669,12 +249,13 @@ export default function CalBookingsPage() {
           </Button>
         ))}
       </div>
+
       {/* Filters */}
-      <div className='relative mb-4 flex items-center gap-2'>
+      <div className='relative mb-3 flex items-center gap-2 md:mb-4'>
         <Button
           variant={'clear'}
           ref={filterBtnRef}
-          className='flex items-center gap-2 rounded-md px-3 py-2 pl-1 text-gray-700 hover:bg-gray-200'
+          className='flex items-center gap-2 rounded-md px-2 py-2 pl-1 text-sm text-gray-700 hover:bg-gray-200 md:px-3 md:text-base'
           onClick={() => {
             setShowFilters(v => !v)
             setShowEdit(null)
@@ -706,51 +287,94 @@ export default function CalBookingsPage() {
           </div>
         )}
       </div>
+
       {/* Booking List */}
       <div className='rounded-2xl border border-gray-200 bg-gray-50'>
-        <div className='border-b border-[#E3E5E8] px-6 py-2 text-xs font-semibold text-[#F9FAFA]'>
+        <div className='border-b border-[#E3E5E8] px-3 py-2 text-xs font-semibold text-[#F9FAFA] md:px-6'>
           NEXT
         </div>
-        {(() => {
-          const bookings = bookingsData.filter(b => {
-            if (activeTab === 'Upcoming') return b.status === 'Upcoming'
-            if (activeTab === 'Unconfirmed') return b.status === 'Unconfirmed'
-            return false
-          })
-          // Pagination logic
-          const paginatedBookings = bookings.slice(
-            (page - 1) * showPerPage,
-            page * showPerPage
-          )
-          if (paginatedBookings.length === 0) {
-            return <NoBookings tab={activeTab} />
-          }
-          return paginatedBookings.map(b => (
+        {isLoadingBookings ? (
+          <Loading />
+        ) : paginatedBookings.length === 0 ? (
+          <NoBookings tab={activeTab} />
+        ) : (
+          paginatedBookings.map(b => (
             <div
               key={b.id}
-              className={`flex items-start justify-between border-t bg-white p-4 last:rounded-b-[inherit] ${paginatedBookings.length > 1 && '[&:last-child_.dropdown]:bottom-12'}`}
+              className={`flex flex-col justify-between border-t bg-white p-3 last:rounded-b-[inherit] md:p-4 lg:flex-row lg:items-start ${paginatedBookings.length > 1 && '[&:last-child_.dropdown]:bottom-12'}`}
             >
-              <div className='flex flex-1 items-start gap-6'>
-                <div className='min-w-[120px]'>
-                  <div className='font-semibold text-gray-800'>{b.date}</div>
-                  <div className='text-sm text-[#5C6167]'>{b.time}</div>
-                  <div className='mt-2 flex flex-col gap-1'>
-                    {b.links.map(link => (
+              <div className='mb-3 flex flex-1 flex-col gap-3 lg:mb-0 lg:flex-row lg:items-start lg:gap-6'>
+                {/* Date and Time Section */}
+                <div className='flex flex-col justify-between md:flex-row md:items-center lg:min-w-[140px] lg:flex-col lg:items-start'>
+                  <div className='flex-1'>
+                    <div className='text-sm font-semibold text-gray-800 md:text-base'>
+                      {formatBookingDate({
+                        bookingStartTime: b.startTime,
+                        bookingEndTime: b.endTime,
+                        language: 'en'
+                      })}
+                    </div>
+                    <div className='text-xs text-[#5C6167] md:text-sm'>
+                      {formatTime(
+                        b.startTime,
+                        12,
+                        Intl.DateTimeFormat().resolvedOptions().timeZone
+                      )}{' '}
+                      -{' '}
+                      {formatTime(
+                        b.endTime,
+                        12,
+                        Intl.DateTimeFormat().resolvedOptions().timeZone
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Meeting Links */}
+                  <div className='mt-2 flex flex-col gap-1 md:ml-4 md:mt-0 lg:ml-0 lg:mt-2'>
+                    {[
+                      {
+                        type: 'Google Meet',
+                        url: '#',
+                        icon: (
+                          <GoogleMeetIcon className='mr-1 inline h-3 w-3 md:h-4 md:w-4' />
+                        )
+                      },
+                      {
+                        type: 'Zoom',
+                        url: '#',
+                        icon: (
+                          <ZoomVideoIcon className='mr-1 inline h-3 w-3 md:h-4 md:w-4' />
+                        )
+                      }
+                    ].map(link => (
                       <a
                         key={link.type}
                         href={link.url}
-                        className='flex items-center gap-1 text-sm text-orange-600 hover:underline'
+                        className='flex items-center gap-1 whitespace-nowrap text-xs text-orange-600 hover:underline md:text-sm'
                       >
                         {link.icon}Join {link.type}
                       </a>
                     ))}
                   </div>
                 </div>
-                <div>
-                  <div className='font-semibold text-gray-900'>{b.title}</div>
-                  <div className='text-sm font-medium text-[#1D2126]'>
-                    {b.attendees}
+
+                {/* Event Details Section */}
+                <div className='min-w-0 flex-1'>
+                  <div className='text-sm font-semibold text-gray-900 md:text-base'>
+                    {b.title}
                   </div>
+                  {b.description && (
+                    <div
+                      className='max-w-full truncate text-xs text-[#1D2126] md:text-sm'
+                      title={b.description}
+                    >
+                      &quot;{b.description}&quot;
+                    </div>
+                  )}
+                  <div className='text-xs font-medium text-[#1D2126] md:text-sm'>
+                    {renderAttendeeNames(b.attendees, b.user)}
+                  </div>
+
                   {activeTab === 'Unconfirmed' && (
                     <div className='mt-1 text-xs font-medium text-orange-500'>
                       Unconfirmed booking
@@ -758,25 +382,29 @@ export default function CalBookingsPage() {
                   )}
                 </div>
               </div>
-              <div className='flex items-center gap-2'>
+
+              {/* Action Buttons */}
+              <div className='flex w-full flex-row items-center gap-2 lg:w-auto lg:flex-shrink-0'>
                 <Button
-                  onClick={() => handleCancelEvent(b.id)}
+                  onClick={() => cancelBooking(b.id)}
                   variant={'clear'}
-                  className='flex items-center gap-1 rounded-full border px-4 py-[7px] text-gray-700 hover:bg-gray-100'
+                  className='flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-3 py-[6px] text-xs text-gray-700 hover:bg-gray-100 md:px-4 md:py-[7px] md:text-sm lg:flex-none'
                 >
-                  <LucideX className='h-4 w-4' /> Cancel Event
+                  <LucideX className='h-3 w-3 md:h-4 md:w-4' />
+                  <span className='hidden sm:inline'>Cancel Event</span>
+                  <span className='sm:hidden'>Cancel</span>
                 </Button>
-                <div className='relative'>
+                <div className='relative flex-1 lg:flex-none'>
                   <Button
                     variant={'clear'}
-                    className='flex items-center gap-1 rounded-full border px-4 py-[7px] text-gray-700 hover:bg-gray-100'
+                    className='flex w-full items-center justify-center gap-1 whitespace-nowrap rounded-full border px-3 py-[6px] text-xs text-gray-700 hover:bg-gray-100 md:px-4 md:py-[7px] md:text-sm lg:w-auto'
                     onClick={() => {
                       setShowEdit(b.id === showEdit ? null : b.id)
                       setShowFilters(false)
                     }}
                     type='button'
                   >
-                    Edit <ChevronDown className='h-4 w-4' />
+                    Edit <ChevronDown className='h-3 w-3 md:h-4 md:w-4' />
                   </Button>
                   {showEdit === b.id && (
                     <div
@@ -802,7 +430,7 @@ export default function CalBookingsPage() {
                         <li
                           className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
                           onClick={() => {
-                            setCurrentLocation(b.links[0]?.type || '')
+                            // setCurrentLocation(b.links[0]?.type || '')
                             setShowLocationModal(true)
                             setShowEdit(null)
                           }}
@@ -822,34 +450,32 @@ export default function CalBookingsPage() {
               </div>
             </div>
           ))
-        })()}
+        )}
       </div>
+
       {/* Modals */}
       <RequestRescheduleModal
         open={showRescheduleModal}
         onClose={() => setShowRescheduleModal(false)}
-        onSubmit={handleRequestReschedule}
+        onSubmit={requestReschedule}
       />
       <EditLocationModal
         open={showLocationModal}
         currentLocation={currentLocation}
         onClose={() => setShowLocationModal(false)}
-        onSubmit={handleEditLocation}
+        onSubmit={updateBookingLocation}
       />
+
       {/* Pagination */}
-      <Pagination
-        totalItems={
-          bookingsData.filter(b => {
-            if (activeTab === 'Upcoming') return b.status === 'Upcoming'
-            if (activeTab === 'Unconfirmed') return b.status === 'Unconfirmed'
-            return false
-          }).length
-        }
-        itemsPerPage={showPerPage}
-        currentPage={page}
-        onPageChange={setPage}
-        onPerPageChange={setShowPerPage}
-      />
+      <div className='mt-4'>
+        <Pagination
+          totalItems={filteredBookings.length}
+          itemsPerPage={showPerPage}
+          currentPage={page}
+          onPageChange={setPage}
+          onPerPageChange={setShowPerPage}
+        />
+      </div>
     </div>
   )
 }

@@ -21,6 +21,7 @@ import { Loading } from '../ui/loading'
 import { DAY_NAMES } from '../availability/constants'
 import { toast } from '@/hooks/use-toast'
 import { calcomApi } from '../api/client'
+import Label from '@/components/ui/Label'
 
 interface EventAvailabilityTabProps {
   singleEvent: IEventType | null
@@ -102,9 +103,11 @@ const EventAvailabilityTab = forwardRef<
     <div className='m-4 rounded-[8px] border border-[#E3E5E8]'>
       <div className='px-7'>
         {/* Availability select */}
-        <label className='mb-2 block pt-6 text-sm font-medium'>
-          Availability
-        </label>
+        <Label
+          htmlFor='availability'
+          className='mb-2 block pt-6 text-sm font-medium text-gray-900'
+          text='Availability'
+        />
         <Select
           value={String(
             singleEvent?.scheduleId ||

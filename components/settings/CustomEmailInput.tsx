@@ -11,13 +11,17 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile'
 import TooltipC from '../crm/Tooltip'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
+import Button from '@/components/ui/Button'
 
 interface CustomEmailInputProps {
   onSubdomainSubmit: (subdomain: string) => void
   onRefresh: () => void
 }
 
-const CustomEmailInput = ({ onSubdomainSubmit, onRefresh }: CustomEmailInputProps) => {
+const CustomEmailInput = ({
+  onSubdomainSubmit,
+  onRefresh
+}: CustomEmailInputProps) => {
   const [customSubdomain, setCustomSubdomain] = useState('')
   const [isProvisioning, setIsProvisioning] = useState(false)
   const [suggestions, setSuggestions] = useState<string[]>([])
@@ -62,7 +66,9 @@ const CustomEmailInput = ({ onSubdomainSubmit, onRefresh }: CustomEmailInputProp
     }
 
     // Ensure subdomain is lowercase and only contains allowed characters
-    const formattedSubdomain = customSubdomain.toLowerCase().replace(/[^a-z0-9-]/g, '')
+    const formattedSubdomain = customSubdomain
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, '')
 
     setIsProvisioning(true)
     try {
@@ -75,7 +81,7 @@ const CustomEmailInput = ({ onSubdomainSubmit, onRefresh }: CustomEmailInputProp
 
       onRefresh()
 
-      if(response) {
+      if (response) {
         toast({
           title: 'Success',
           description: response?.message || 'Domain provisioning initiated',
@@ -98,11 +104,13 @@ const CustomEmailInput = ({ onSubdomainSubmit, onRefresh }: CustomEmailInputProp
   }
 
   return (
-    <div className="flex gap-4 h-full">
+    <div className='flex flex-col md:flex-row h-full gap-4'>
       {/* Left Section */}
-      <div className='flex flex-col flex-1'>
-        <div className="flex items-center space-x-2">
-          <h2 className="text-base font-semibold">Enter your agency subdomain</h2>
+      <div className='flex flex-1 flex-col'>
+        <div className='flex items-center space-x-2'>
+          <h2 className='text-base font-semibold text-gray-900'>
+            Enter your agency subdomain
+          </h2>
 
           <TooltipProvider>
             <Tooltip>
@@ -118,8 +126,7 @@ const CustomEmailInput = ({ onSubdomainSubmit, onRefresh }: CustomEmailInputProp
                           '[role="tooltip"]'
                         )
                       if (tooltip) {
-                        const currentState =
-                          tooltip.getAttribute('data-state')
+                        const currentState = tooltip.getAttribute('data-state')
                         tooltip.setAttribute(
                           'data-state',
                           currentState === 'open' ? 'closed' : 'open'
@@ -129,14 +136,14 @@ const CustomEmailInput = ({ onSubdomainSubmit, onRefresh }: CustomEmailInputProp
                   }}
                   className='cursor-pointer'
                 >
-                  <Info className="text-xs text-[#646363]" size={16} />
+                  <Info className='text-xs text-[#5C6167]' size={16} />
                 </div>
               </TooltipTrigger>
               <TooltipContent
                 side='top'
                 align='center'
                 variant='custom'
-                className="bg-black text-white after:border-black after:bg-black after:top-auto after:bottom-[-4px]"
+                className='bg-black text-white after:bottom-[-4px] after:top-auto after:border-black after:bg-black'
                 onPointerDown={e => isMobile && e.preventDefault()}
                 onPointerDownOutside={e => {
                   if (isMobile) {
@@ -147,68 +154,85 @@ const CustomEmailInput = ({ onSubdomainSubmit, onRefresh }: CustomEmailInputProp
                 }}
               >
                 <p>
-                  Your subdomain will be used to create email addresses like contact@yourbrand.wz.tc
+                  Your subdomain will be used to create email addresses like
+                  contact@yourbrand.wz.tc
                 </p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-4">
-          <div className="relative w-full">
+        <form onSubmit={handleSubmit} className='mt-4 flex flex-col gap-4'>
+          <div className='relative w-full'>
             <input
-              type="text"
+              type='text'
               value={customSubdomain}
-              onChange={(e) => setCustomSubdomain(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20))}
-              placeholder="youragency"
-              className="w-full rounded border bg-white px-4 py-3 pr-18 placeholder:text-neutral-500"
+              onChange={e =>
+                setCustomSubdomain(
+                  e.target.value
+                    .toLowerCase()
+                    .replace(/[^a-z0-9-]/g, '')
+                    .slice(0, 20)
+                )
+              }
+              placeholder='youragency'
+              className='w-full rounded border bg-white px-4 py-3 pr-18 placeholder:text-neutral-500 outline-none focus:border-gray-300'
               disabled={isProvisioning}
               maxLength={20}
             />
-            <span className='pointer-events-none absolute inset-y-0 right-3 mt-3 flex text-neutral-500'>.wz.tc</span>
+            <span className='pointer-events-none absolute inset-y-0 right-3 mt-3 flex text-neutral-500'>
+              .wz.tc
+            </span>
           </div>
 
           {!loadingSuggestions && suggestions.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className='flex flex-wrap gap-2'>
               {suggestions.map((suggestion, index) => (
                 <div
                   key={index}
-                  onClick={() => handleSuggestionClick(suggestion.toLowerCase())}
-                  className="px-3 py-2 bg-gray-100 rounded-full flex justify-center items-center cursor-pointer hover:bg-gray-200 transition-colors"
+                  onClick={() =>
+                    handleSuggestionClick(suggestion.toLowerCase())
+                  }
+                  className='flex cursor-pointer items-center justify-center rounded-full bg-orange-200 px-3 py-2 transition-colors hover:bg-orange-300'
                 >
-                  <div className="text-gray-700 text-sm">{suggestion.toLowerCase()}</div>
+                  <div className='text-sm text-gray-500 hover:text-white'>
+                    {suggestion.toLowerCase()}
+                  </div>
                 </div>
               ))}
             </div>
           )}
 
           <div className='flex justify-start'>
-            <button
-              className='rounded-full bg-[#4F7DF3] px-8 py-3 text-base font-medium text-white transition-colors hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed'
-              type="submit"
+            <Button
+              variant='plainBlue'
+              className='w-full max-w-[200px]'
+              size='plain'
               disabled={isProvisioning || !customSubdomain}
+              type='submit'
             >
               {isProvisioning ? 'Confirming...' : 'Confirm Subdomain'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
 
       {/* Vertical Divider */}
-      <div className="mx-2 self-stretch">
-        <div className="h-full w-px bg-gray-200"></div>
+      <div className='mx-2 self-stretch'>
+        <div className='h-full w-px bg-gray-40'></div>
       </div>
 
       {/* Right Section */}
-      <div className='flex flex-col flex-1 gap-2'>
-        <Lightbulb className="text-[#5C6167]" size={24} />
-        <h3 className="text-base font-medium">Help your email campaigns land in inboxes</h3>
-        <p className="text-sm text-gray-500">
-          Enter your agency subdomain to create custom email addresses for your email campaigns.
+      <div className='flex flex-1 flex-col gap-2'>
+        <Lightbulb className='text-[#5C6167]' size={24} />
+        <h3 className='text-base font-medium text-gray-900'>
+          Help your email campaigns land in inboxes
+        </h3>
+        <p className='text-sm text-gray-500'>
+          Enter your agency subdomain to create custom email addresses for your
+          email campaigns.
         </p>
-        <p className="text-sm text-gray-500">
-          [youragency].wz.tc
-        </p>
+        <p className='text-sm text-gray-500'>[youragency].wz.tc</p>
       </div>
     </div>
   )

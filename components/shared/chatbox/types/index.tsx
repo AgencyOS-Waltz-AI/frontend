@@ -1,5 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { BrandRepositoryResponse } from '@/lib/brand-repo-services'
+import { SetStateAction } from 'react'
+import { Dispatch } from 'react'
+
 export interface Message {
   text: string
   sender: 'user' | 'bot'
@@ -21,6 +25,10 @@ export interface Message {
     id: number
     description: string
     html: string
+  }>
+  repos?: Array<{
+    id: string
+    name: string
   }>
 }
 
@@ -96,7 +104,9 @@ export interface ChatFlowHandler {
     input: string,
     state: ChatFlowState,
     sendMessage: (text: string, options?: any) => Promise<void>,
-    initalData: any
+    initalData: any,
+    activeThreadId: string,
+    setIsTyping: Dispatch<SetStateAction<boolean>>
   ) => Promise<{
     newState: ChatFlowState
     variants?: Array<{
@@ -120,6 +130,12 @@ export interface ChatFlowHandler {
     }>
   } | null>
 
+  handleRepoSelection?: (
+    repo: { id: string; name: string },
+    state: ChatFlowState,
+    sendMessage: (text: string, options?: any) => Promise<void>
+  ) => Promise<{ content?: string; closeChat?: boolean; newState?: any }>
+
   // Handle variant selection
   handleVariantSelection?: (
     variant: { id: number; description: string; html: string },
@@ -129,10 +145,10 @@ export interface ChatFlowHandler {
     setIsStreaming?: (isStreaming: boolean) => void,
     setIsGeneratingSectionPrompts?: (isGenerating: boolean) => void
   ) => Promise<{
-    content?: string;
-    closeChat?: boolean;
-    newState?: any;
-  }>;
+    content?: string
+    closeChat?: boolean
+    newState?: any
+  }>
 
   generateAdditionalPage?: (
     pageName: string,

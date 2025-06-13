@@ -35,6 +35,7 @@ interface InviteTeamResponse {
   agencyId?: string
   subaccountId?: string
   landingId?: string
+  invitations?: { email: string; fullName: string; roleName: string }[]
 }
 
 export const useInviteTeamForm = () => {
@@ -60,7 +61,7 @@ export const useInviteTeamForm = () => {
       emails: [],
       currentEmail: '',
       currentName: '',
-      currentRole: 'Admin'
+      currentRole: 'SUBACCOUNT_USER'
     }
   })
 
@@ -97,7 +98,7 @@ export const useInviteTeamForm = () => {
       ...watch(),
       currentEmail: '',
       currentName: '',
-      currentRole: 'Admin'
+      currentRole: 'SUBACCOUNT_USER'
     })
   }
 
@@ -119,71 +120,72 @@ export const useInviteTeamForm = () => {
   }
 
   const onSubmit = async (data: InviteTeamFormData) => {
-    // Create email list from form data (simplified for FastAPI backend)
-    const emailList = data.emails.map(item => item.email).filter(email => email.trim())
+    // Create invitation list from form data
+    const invitationList = data.emails.map(item => ({
+      email: item.email,
+      fullName: item.name,
+      roleName: item.role
+    }))
 
-    // Add current email if it exists
-    if (data.currentEmail?.trim()) {
-      emailList.push(data.currentEmail.trim())
+    // Add current invitation if all fields exist
+    if (data.currentEmail?.trim() && data.currentName?.trim() && data.currentRole?.trim()) {
+      invitationList.push({
+        email: data.currentEmail.trim(),
+        fullName: data.currentName.trim(),
+        roleName: data.currentRole.trim()
+      })
     }
 
-    // Don't proceed if no emails to invite
-    if (emailList.length === 0) {
+    // Don't proceed if no invitations to send
+    if (invitationList.length === 0) {
       setError('root', {
         type: 'manual',
-        message: 'Please add at least one email to invite'
+        message: 'Please add at least one complete invitation (email, name, and role)'
       })
       return
     }
 
     setIsLoading(true)
     try {
-      const result = (await inviteTeamMembers(emailList)) as InviteTeamResponse
+      const result = (await inviteTeamMembers(invitationList)) as InviteTeamResponse
       
-      if (!result.success) {
-        setError('root', {
-          type: 'manual',
-          message: result.error || 'Failed to send invitations'
-        })
-
-        // Handle specific failed invites
-        if (result.failedInvites) {
-          result.failedInvites.forEach((invite, index) => {
-            if (!invite.success && invite.error) {
-              setError(`emails.${index}.email`, {
-                type: 'manual',
-                message: invite.error
-              })
-            }
-          })
-        }
-        return
-      }
-
-      // Success - show message and redirect to main app
-      setSuccessMessage('Invitations sent successfully!')
-      
-      // Use subaccountId and landingId from result, with fallbacks
+      // Always redirect after processing invitations, whether success or partial failure
       const subaccountId = result.subaccountId || DEFAULT_SUBACCOUNT_ID
       const landingId = result.landingId || DEFAULT_LANDING_ID
 
-      // Redirect to main app after brief success message display
+      if (!result.success) {
+        // Show warning but still redirect
+        const successfulInvites = result.invitations?.length || 0
+        const failedInvites = result.failedInvites?.length || 0
+        
+        if (successfulInvites > 0) {
+          setSuccessMessage(`${successfulInvites} invitation(s) sent successfully! ${failedInvites} failed.`)
+        } else {
+          setSuccessMessage('Invitation process completed. Redirecting...')
+        }
+      } else {
+        // Full success
+        const inviteCount = result.invitations?.length || invitationList.length
+        setSuccessMessage(`${inviteCount} invitation(s) sent successfully!`)
+      }
+
+      // Redirect to main app after brief message display
       setTimeout(() => {
         router.push(
           `/subaccount/${subaccountId}/landings/${landingId}/landings`
         )
-      }, 1500) // Slightly longer to show success message
+      }, 1500)
     } catch (error) {
       console.error('Error inviting team members:', error)
-
-      const errorMessage = error instanceof Error 
-        ? error.message 
-        : 'An unexpected error occurred while sending invitations'
-
-      setError('root', {
-        type: 'manual',
-        message: errorMessage
-      })
+      
+      // Show error but still redirect after a moment
+      setSuccessMessage('There was an error processing invitations. Redirecting...')
+      
+      setTimeout(() => {
+        router.push(
+          `/subaccount/${DEFAULT_SUBACCOUNT_ID}/landings/${DEFAULT_LANDING_ID}/landings`
+        )
+      }, 2000)
     } finally {
       setIsLoading(false)
     }
@@ -192,29 +194,16 @@ export const useInviteTeamForm = () => {
   // Handle skip functionality - redirect without inviting anyone
   const handleSkip = () => {
     setIsLoading(true)
+    setSuccessMessage('Skipping team invitations...')
     
-    // Get user data from localStorage to determine redirect
-    const userData = localStorage.getItem('user')
-    let subaccountId = DEFAULT_SUBACCOUNT_ID
-    let landingId = DEFAULT_LANDING_ID
+    // Use the same defaults as the invite function
+    const subaccountId = DEFAULT_SUBACCOUNT_ID
+    const landingId = DEFAULT_LANDING_ID
 
-    if (userData) {
-      try {
-        const user = JSON.parse(userData)
-        if (user.agencyUser?.Permissions?.[0]?.subAccountId) {
-          subaccountId = user.agencyUser.Permissions[0].subAccountId
-        }
-        // Try to get landingId from user data if available
-        if (user.landingId) {
-          landingId = user.landingId
-        }
-      } catch (error) {
-        console.error('Error parsing user data:', error)
-      }
-    }
-
-    // Redirect to main app
-    router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
+    // Redirect to main app immediately
+    setTimeout(() => {
+      router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
+    }, 500)
   }
 
   return {

@@ -14,6 +14,12 @@ import {
   Search,
   Loader
 } from 'lucide-react'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
 // import SingleSelect from '@/components/pages/images/SingleSelect'
 import ImagesModal from '@/components/pages/image-assets/ImagesModal'
 import FileUploadModal from '@/components/pages/image-assets/FileUploadModal'
@@ -321,7 +327,6 @@ const Images = () => {
     asset?.name?.toLowerCase().includes(search.toLowerCase())
   )
 
-
   // Close dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -441,24 +446,39 @@ const Images = () => {
           </button>
 
           {/* Generate Image Button */}
-          <div className='group relative inline-block'>
-            <button
-              onClick={() => setIsChatbotVisible(true)}
-              disabled={
-                isImageGenerationLimitReached ||
-                isImageEditingLimitReached ||
-                isAICapReachedFlag
-              }
-              className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-white transition ${
-                isImageGenerationLimitReached || isAICapReachedFlag
-                  ? 'cursor-not-allowed bg-gray-400 opacity-70'
-                  : 'bg-gradient-to-r from-blue-500 to-pink-500 hover:opacity-80'
-              }`}
-            >
-              <Sparkles size={16} />
-              Generate Image
-            </button>
-          </div>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className='group relative inline-block'>
+                  <button
+                    onClick={() => setIsChatbotVisible(true)}
+                    disabled={
+                      isImageGenerationLimitReached ||
+                      isImageEditingLimitReached ||
+                      isAICapReachedFlag
+                    }
+                    className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-white transition ${
+                      isImageGenerationLimitReached || isAICapReachedFlag
+                        ? 'cursor-not-allowed bg-gray-400 opacity-70'
+                        : 'bg-gradient-to-r from-blue-500 to-pink-500 hover:opacity-80'
+                    }`}
+                  >
+                    <Sparkles size={16} />
+                    Generate Image
+                  </button>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent
+                side='bottom'
+                align='center'
+                className='rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm text-white'
+              >
+                <div className='whitespace-nowrap text-center'>
+                  Generating uses 1 Walter credit
+                </div>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
 
           {/* Upload Image Button */}
           <button

@@ -10,6 +10,7 @@ import { toast } from '@/hooks/use-toast'
 import { calcomApi } from './api/client'
 import { IEventType, ILocationOption } from './types/event'
 import { ISchedule } from './types/availability'
+import { IAllBooking } from './types/booking'
 
 //Todo - We will move this while implementation
 export interface Schedule {
@@ -36,6 +37,12 @@ export interface UnifiedCalContextProps {
   setSingleEvent: React.Dispatch<React.SetStateAction<IEventType | null>>
   isLoadingEvent: boolean
   fetchSingleEvent: (id: number) => Promise<void>
+  bookings: IAllBooking[]
+  fetchBookings: () => Promise<void>
+  isLoadingBookings: boolean
+  cancelBooking: (id: number) => Promise<void>
+  requestReschedule: (reason: string) => Promise<void>
+  updateBookingLocation: (location: string) => Promise<void>
 }
 
 const UnifiedCalContext = createContext<UnifiedCalContextProps | undefined>(
@@ -48,7 +55,9 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
   const [eventTypes, setEventTypes] = useState<IEventType[]>([])
   const [schedules, setSchedules] = useState<ISchedule[]>([])
   const [singleEvent, setSingleEvent] = useState<IEventType | null>(null)
-  const [isLoadingEvent, setIsLoadingEvent] = useState(false)
+  const [isLoadingEvent, setIsLoadingEvent] = useState<boolean>(false)
+  const [bookings, setBookings] = useState<IAllBooking[]>([])
+  const [isLoadingBookings, setIsLoadingBookings] = useState<boolean>(false)
 
   const fetchSingleEvent = async (id: number) => {
     try {
@@ -108,6 +117,89 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const fetchBookings = async () => {
+    try {
+      setIsLoadingBookings(true)
+      // TODO: Replace with actual API call
+      // const response = await calcomApi.getBookings()
+      // setBookings(response.data || [])
+      setBookings([])
+    } catch (error) {
+      console.error('Error fetching booking:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to fetch booking',
+        variant: 'destructive'
+      })
+    } finally {
+      setIsLoadingBookings(false)
+    }
+  }
+
+  const cancelBooking = async (id: number) => {
+    try {
+      // TODO: Replace with actual API call
+      // await calcomApi.cancelBooking(id, reason)
+      setBookings(prev => {
+        const updatedBookings = prev.filter(b => b.id !== id)
+        return updatedBookings
+      })
+
+      toast({
+        title: 'Success',
+        description: 'Booking cancelled successfully',
+        variant: 'default'
+      })
+    } catch (error) {
+      console.error('Error cancelling booking:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to cancel booking',
+        variant: 'destructive'
+      })
+    }
+  }
+
+  const requestReschedule = async (reason: string) => {
+    try {
+      // TODO: Replace with actual API call
+      // await calcomApi.requestReschedule(id, reason)
+      toast({
+        title: 'Success',
+        description: 'Reschedule request sent successfully',
+        variant: 'default'
+      })
+    } catch (error) {
+      console.error('Error requesting reschedule:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to request reschedule',
+        variant: 'destructive'
+      })
+    }
+  }
+
+  const updateBookingLocation = async (
+    location: string | ILocationOption[]
+  ) => {
+    try {
+      // TODO: Replace with actual API call
+      // await calcomApi.updateBookingLocation(id, location)
+      toast({
+        title: 'Success',
+        description: 'Booking location updated successfully',
+        variant: 'default'
+      })
+    } catch (error) {
+      console.error('Error updating booking location:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to update booking location',
+        variant: 'destructive'
+      })
+    }
+  }
+
   return (
     <UnifiedCalContext.Provider
       value={{
@@ -121,7 +213,13 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         singleEvent,
         setSingleEvent,
         isLoadingEvent,
-        fetchSingleEvent
+        fetchSingleEvent,
+        bookings,
+        fetchBookings,
+        isLoadingBookings,
+        cancelBooking,
+        requestReschedule,
+        updateBookingLocation
       }}
     >
       {children}

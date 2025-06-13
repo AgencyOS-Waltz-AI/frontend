@@ -178,3 +178,117 @@ export type TCreateEventForm = {
   slug: string
   hasEditedSlug: boolean
 }
+
+export interface IUserMetadata {
+  email: string
+  email_verified: boolean
+  phone_verified: boolean
+  sub: string
+}
+
+export interface IUserIdentity {
+  id: string
+  identity_id: string
+  user_id: string
+  identity_data: IUserMetadata
+  provider: string
+  created_at: string
+  last_sign_in_at: string
+  updated_at: string
+}
+
+export interface IUser {
+  id: string
+  app_metadata: {
+    provider: string
+    providers: string[]
+  }
+  user_metadata: IUserMetadata
+  aud: string
+  email: string
+  phone: string
+  created_at: string
+  confirmed_at: string
+  email_confirmed_at: string
+  phone_confirmed_at: string | null
+  last_sign_in_at: string
+  role: string
+  updated_at: string
+  identities: IUserIdentity[]
+  is_anonymous: boolean
+  factors: null
+}
+
+export interface IUserSession {
+  provider_token: string | null
+  provider_refresh_token: string | null
+  access_token: string
+  refresh_token: string
+  expires_in: number
+  expires_at: number
+  token_type: string
+  user: IUser
+}
+
+export interface IUserInfo {
+  session: IUserSession
+  user: {
+    userId: string
+    agreeToTerms: boolean
+    industry: string
+    numOfEmployees: string
+    firstName: string
+    lastName: string
+    email: string
+    phone: string | null
+    subscriptionId: string | null
+    companyName: string
+    address: string | null
+    city: string | null
+    state: string | null
+    country: string | null
+    cardHolderName: string | null
+    cardNumber: string | null
+    cardCvc: string | null
+    validUpTo: string | null
+    status: string | null
+    createdAt: string
+    updatedAt: string
+    deletedAt: string | null
+    agencyId: string
+    avatarUrl: string | null
+    roleName: string
+    isResetPasswordCodeExpired: boolean | null
+    resetPasswordCode: string | null
+    stripeCustomerId: string
+    subscriptionStatus: string | null
+    aiUsageIntent: string[]
+    businessRole: string
+    businessTrial: boolean
+    AgencyUser: null
+    creditUsageLogs: null
+    Agency: null
+    role: null
+    SubscriptionPlan: null
+    Calcom: null
+  }
+}
+
+export interface IPermission {
+  id: string
+  name: string
+  description: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ILocalStorageData {
+  userInfo: IUserInfo
+  agencyIds: string[]
+  landingId: string | null
+}
+
+export interface IEventTypeBookingProps {
+  userId: string
+  slug: string
+}

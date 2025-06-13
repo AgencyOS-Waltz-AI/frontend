@@ -61,9 +61,8 @@ export default function ModalDeleteDomain({
 
         <div className='mt-6 flex justify-end gap-3'>
           <Button
-            variant='cta'
+            variant='danger'
             size='cta'
-            className='float-end mt-6 bg-[#E05D44] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
             onClick={handleSubmitAction}
             disabled={isSubmitting}
           >

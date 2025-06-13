@@ -1,6 +1,7 @@
 import clientApi from '@/utils/clientAxios'
 import { Question } from '../types'
-import apiClient from '@/lib/axiosInstance'
+import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
+import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
 
 const API_URL = process.env.NEXT_PUBLIC_MATOMO_API_URL
 
@@ -19,6 +20,7 @@ interface AnalyzeQuestionsPayload {
   user_prompt: string
   questions: Question[]
   website_type: string
+  brandkit_id?: string
 }
 
 interface GenerateSectionPromptsPayload {
@@ -37,7 +39,8 @@ interface GenerateImageResponse {
 export const generateHeroVariants = async (
   payload: GenerateHeroVariantsPayload
 ) => {
-  const response = await fetch(`${API_URL}/ui-builder/generate-hero-variants`, {
+  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
+  const response = await fetch(`${baseUrl}/ui-builder/generate-hero-variants`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -95,11 +98,13 @@ export const generateContent = async (
       }
     }
 
-    const response = await fetch(`${API_URL}/ui-builder/generate-content`, {
+    const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
+
+    const response = await fetch(`${baseUrl}/ui-builder/generate-content`, {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
-      credentials: "include"
+      credentials: 'include'
     })
 
     if (!response.ok) {
@@ -171,6 +176,7 @@ export const generateContent = async (
 
 export const analyzeQuestions = async (payload: AnalyzeQuestionsPayload) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post(
       '/ui-builder/analyze',
       JSON.stringify(payload)
@@ -184,8 +190,10 @@ export const analyzeQuestions = async (payload: AnalyzeQuestionsPayload) => {
 export const sectionPrompts = async (
   payload: GenerateSectionPromptsPayload
 ) => {
+  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
+
   const response = await fetch(
-    `${API_URL}/ui-builder/generate-section-prompts`,
+    `${baseUrl}/ui-builder/generate-section-prompts`,
     {
       method: 'POST',
       headers: {
@@ -262,8 +270,8 @@ interface EditSectionPayload {
 }
 
 export const editSection = async (payload: EditSectionPayload) => {
-  
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post(
       '/ui-builder/edit-section',
       JSON.stringify(payload)
@@ -274,7 +282,6 @@ export const editSection = async (payload: EditSectionPayload) => {
   }
 }
 
-  
 //   const response = await fetch(`${API_URL}/ui-builder/edit-section`, {
 //     method: 'POST',
 //     headers: {
@@ -312,20 +319,34 @@ interface WalterAPIPayload {
 }
 
 interface WalterResponse {
-  answer: string,
-  type: string,
-  result:string,
+  answer: string
+  type: string
+  result: string
   navigation: boolean
-  status:number,
-  message:string
+  status: number
+  message: string
 }
 
-export const callWalterAPI = async (payload: WalterAPIPayload): Promise<WalterResponse> => {
+export const callWalterAPI = async (
+  payload: WalterAPIPayload
+): Promise<WalterResponse> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post('/knowledge-base/ask-walter', payload)
     return response?.data
   } catch (error) {
     console.error('Error calling Walter AI:', error)
     throw error
+  }
+}
+
+export const clearHistory = async () => {
+  try {
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post('/knowledge-base/clear-history');
+    return response?.data;
+  } catch (err) {
+    console.error(err);
+    throw err;
   }
 }
