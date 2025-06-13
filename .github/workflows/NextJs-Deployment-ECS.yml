@@ -15,7 +15,7 @@ env:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15 
+    timeout-minutes: 20
 
     environment:
       name:
@@ -106,14 +106,17 @@ jobs:
       - name: Build Docker image
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY:
-            ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
           NEXT_PUBLIC_REDIRECT_URL: ${{ vars.NEXT_PUBLIC_REDIRECT_URL }}
           NEXT_OAUTH_REDIRECT_URL: ${{ vars.NEXT_OAUTH_REDIRECT_URL }}
           NODE_ENV: ${{ vars.NODE_ENV }}
           NEXT_PUBLIC_MATOMO_API_URL: ${{ vars.NEXT_PUBLIC_MATOMO_API_URL }}
+          NEXT_PUBLIC_MATOMO_API_URL_US: ${{ vars.NEXT_PUBLIC_MATOMO_API_URL_US }}
+          NEXT_PUBLIC_MATOMO_API_URL_EU: ${{ vars.NEXT_PUBLIC_MATOMO_API_URL_EU }}
+          NEXT_PUBLIC_CLOUDFRONT_EMAIL_REGION_MAPPER_URL: ${{ vars.NEXT_PUBLIC_CLOUDFRONT_EMAIL_REGION_MAPPER_URL }}
+          NEXT_PUBLIC_DEFAULT_FALLBACK_REGION: ${{ vars.NEXT_PUBLIC_DEFAULT_FALLBACK_REGION }}
           NEXT_PUBLIC_BACKEND_API_URL: ${{ vars.NEXT_PUBLIC_BACKEND_API_URL }}
           NEXT_PUBLIC_DOMAIN: ${{ vars.NEXT_PUBLIC_DOMAIN }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
@@ -132,6 +135,11 @@ jobs:
             --build-arg NEXT_OAUTH_REDIRECT_URL=$NEXT_OAUTH_REDIRECT_URL \
             --build-arg NODE_ENV=$NODE_ENV \
             --build-arg NEXT_PUBLIC_MATOMO_API_URL=$NEXT_PUBLIC_MATOMO_API_URL \
+            --build-arg NEXT_PUBLIC_MATOMO_API_URL_US=$NEXT_PUBLIC_MATOMO_API_URL_US \
+            --build-arg NEXT_PUBLIC_MATOMO_API_URL_EU=$NEXT_PUBLIC_MATOMO_API_URL_EU \
+            --build-arg NEXT_PUBLIC_DEFAULT_MATOMO_API_URL=$NEXT_PUBLIC_DEFAULT_MATOMO_API_URL \
+            --build-arg NEXT_PUBLIC_CLOUDFRONT_EMAIL_REGION_MAPPER_URL=$NEXT_PUBLIC_CLOUDFRONT_EMAIL_REGION_MAPPER_URL \
+            --build-arg NEXT_PUBLIC_DEFAULT_FALLBACK_REGION=$NEXT_PUBLIC_DEFAULT_FALLBACK_REGION \
             --build-arg NEXT_PUBLIC_DOMAIN=$NEXT_PUBLIC_DOMAIN \
             --build-arg SUPABASE_SECRET_KEY=$SUPABASE_SECRET_KEY \
             --build-arg NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY \
@@ -267,7 +275,7 @@ jobs:
           fi
 
           # Fetch the current status of the ticket
-          
+
           current_status=$(curl -X GET --url "$JIRA_URL/rest/api/3/issue/${JIRA_TICKET_ID}" \
               --user "${{ secrets.JIRA_USER_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
               --header "Accept: application/json" | jq -r '.fields.status.name')
@@ -414,7 +422,6 @@ jobs:
               # Clean up
               rm -f response.txt
           fi
-
 
       - name: Update Jira Ticket on Failure
         if: env.DEPLOYMENT_SUCCESS == 'false'
