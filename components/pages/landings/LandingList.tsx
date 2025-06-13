@@ -5,7 +5,7 @@ import { v4 as uuid } from 'uuid'
 import Button from '@/components/ui/Button'
 import Image from 'next/image'
 import { Loader, Plus } from 'lucide-react'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState, useCallback } from 'react'
 import ModalDeletelanding from './modals/ModalDeleteLanding'
 import ModalSharelanding from './modals/ModalShareLanding'
 import ModalDuplicateLanding from './modals/ModalDuplicateLanding'
@@ -93,7 +93,6 @@ export default function LandingList({
     (LandingPage & { subAccountId: string })[]
   >([])
   const [isSearchFetching, setIsSearchFetching] = useState<boolean>(false)
-  const user = getUserData()
   const { toast } = useToast()
 
   const openDialog = (type: dialogInfo) => {
@@ -108,28 +107,11 @@ export default function LandingList({
     if (selectedDropDownId) setSelectedDropDownId(null)
     else setSelectedDropDownId(dropdownId)
   }
-  const fetchLandings = async () => {
-    // try {
-    //   const landingUrl = '03035be2-dfa1-494a-821a8ca57cc7'
-    //   console.log('coMING HERE IN URL')
 
-    //   const url = await getLandingPageUrl(landingUrl);
-    //   debugger
-
-    //   // debugger
-    //   console.log('Url is as', url, url)
-
-    //   if (url) {
-    //     // debugger
-    //     console.log('Urls',url)
-    //     // setUrl(url?.url?.url);
-    //   } else console.log('url not foudn')
-    // } catch (error:any) {
-    //   debugger
-    //   console.error('Errir us as', error.message.)
-    // }
+  const fetchLandings = useCallback(async () => {
     setIsFetching(true)
     try {
+      const user = getUserData()
       if (user !== null) {
         const response = await getAllLandingPages(true, currentPage, 10)
         const allLanding = response?.landings
@@ -157,16 +139,20 @@ export default function LandingList({
     } finally {
       setIsFetching(false)
     }
-  }
+  }, [currentPage, toast])
 
-  const fetchLandingsWithSearchQuery = async () => {
+  useEffect(() => {
+    if (searchQuery.length >= 1) return
+    fetchLandings()
+  }, [currentPage, searchQuery, fetchLandings])
+
+  const fetchLandingsWithSearchQuery = useCallback(async () => {
     if (searchQuery.length < 1) {
       return
     }
     setIsSearchFetching(true)
-    // const user = await getUser()
-    const user = getUserData()
     try {
+      const user = getUserData()
       if (user !== null) {
         const response = await getAllLandingPages(
           true,
@@ -186,19 +172,13 @@ export default function LandingList({
     } finally {
       setIsSearchFetching(false)
     }
-  }
-
-  useEffect(() => {
-    if (searchQuery.length >= 1) return
-    fetchLandings()
-  }, [currentPage])
+  }, [searchQuery])
 
   useEffect(() => {
     if (searchQuery.length >= 1) {
       fetchLandingsWithSearchQuery()
     } else {
       if (searchQuery === '') {
-        // setIsFetching(false)
         setSearchedList([])
       }
     }
@@ -207,6 +187,7 @@ export default function LandingList({
   const handleCreateLandingPage = async (name: string) => {
     const landingId = landings[0]?.landingId
     try {
+      const user = getUserData()
       if (user !== null) {
         const newLanding = await createlandingPage(name, landingId)
 
