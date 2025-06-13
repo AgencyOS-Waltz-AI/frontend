@@ -17,7 +17,7 @@ export const TemplateSection = ({
     {!selectedTemplate ? (
       <div className='mt-2 rounded-lg bg-gray-50 p-8'>
         <div className='flex flex-col items-center justify-center text-center'>
-          <img
+          <Image
             src="/images/send-an-email.svg"
             alt="Email template"
             className='mb-4 h-32 w-32'

@@ -67,7 +67,7 @@ export function TagSelector({
       <button
         type='button'
         onClick={() => setIsOpen(!isOpen)}
-        className='flex min-h-[40px] w-full items-start justify-between rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none'
+        className='flex min-h-[40px] w-full items-start justify-between rounded-lg border border-[#D3D6DA] bg-white px-3 py-2 text-sm focus:border-[#FE6434] focus:outline-none'
       >
         <div className='flex flex-wrap gap-2'>
           {selectedTags.length === 0 ? (
@@ -77,9 +77,9 @@ export function TagSelector({
               {selectedTags?.slice(0, 3)?.map(tag => (
                 <div
                   key={tag.id}
-                  className='flex items-center gap-1 rounded-lg bg-blue-50 px-2 py-1 '
+                  className='flex items-center gap-1 rounded-lg bg-[#DBDEE1] px-2 py-1 '
                 >
-                  <span className='text-xs font-medium text-blue-600 max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap' title={tag?.name}>
+                  <span className='text-xs font-medium text-[#42474D] max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap' title={tag?.name}>
                     {tag?.name}
                   </span>
                   <button
@@ -88,7 +88,7 @@ export function TagSelector({
                       e.stopPropagation()
                       removeTag(tag)
                     }}
-                    className='text-blue-600 hover:text-blue-700'
+                    className='text-[#42474D] hover:text-[#42474D]/90'
                   >
                     <X className='h-3 w-3' />
                   </button>
@@ -105,7 +105,7 @@ export function TagSelector({
         <ChevronDown className='mt-1 h-4 w-4 flex-shrink-0 text-gray-400' />
       </button>
       {isOpen && isLoading && (
-        <div className='absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-white py-1 shadow-lg'>
+        <div className='absolute z-10 mt-1 w-full rounded-lg border border-[#FE6434] bg-white py-1 shadow-lg'>
           <div className='px-3 py-2'>
             <div className='w-full text-center text-sm text-gray-500'>
               Loading...
@@ -123,7 +123,7 @@ export function TagSelector({
                 placeholder='Search by tag'
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className='w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none'
+                className='w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-3 text-sm focus:border-[#FE6434] focus:outline-none'
               />
             </div>
           </div>
@@ -132,22 +132,22 @@ export function TagSelector({
             <button
               type='button'
               onClick={handleSelectAll}
-              className='flex w-full items-center px-3 py-2 hover:bg-gray-50'
+              className='flex w-full items-center px-3 py-2 hover:bg-[#FFF0EB]'
             >
               <div
                 className={`mr-2 flex h-4 w-4 items-center justify-center rounded border ${
                   selectedTags.length === tagsList.length
-                    ? 'border-blue-500 bg-blue-500'
+                    ? 'border-[#FFF0EB] bg-[#FFF0EB]'
                     : 'border-gray-200'
                 }`}
               >
                 {selectedTags.length === tagsList.length && (
-                  <div className='text-white'>
+                  <div className='text-white bg-[#FE6434]'>
                     <Minus size={14} />
                   </div>
                 )}
               </div>
-              <span className='text-sm text-gray-700'>Select All</span>
+              <span className='text-sm text-[#5C6167]-400'>Select All</span>
             </button>
 
             {filteredTags?.map(tag => (
@@ -160,17 +160,17 @@ export function TagSelector({
                 <div
                   className={`mr-2 flex h-4 w-4 items-center justify-center rounded border ${
                     selectedTags.some(t => t.id === tag.id)
-                      ? 'border-blue-500 bg-blue-500'
+                      ? 'border-[#FFF0EB] bg-[#FFF0EB]'
                       : 'border-gray-200'
                   }`}
                 >
                   {selectedTags.some(t => t.id === tag.id) && (
-                    <div className='text-white'>
+                    <div className='text-white bg-[#FE6434]'>
                       <Check size={14} />
                     </div>
                   )}
                 </div>
-                <span className='text-sm text-gray-700'>{tag.name}</span>
+                <span className='text-sm text-[#5C6167]-400'>{tag.name}</span>
               </button>
             ))}
           </div>

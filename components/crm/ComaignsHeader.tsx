@@ -22,10 +22,12 @@ export function CampaignsHeader() {
   }
 
   return (
-    <div className='flex items-center justify-between border-b border-gray-200 pb-5'>
-      <Title tag='h2' text='Email Campaigns' className='text-2xl leading-[56px]' />
-
-      <div className='flex items-center gap-3 text-sm lg:text-base'>
+    <div className='flex flex-col md:flex-row md:items-center md:justify-between border-b border-gray-200 pb-5 gap-4'>
+      <div className='flex flex-col items-start'>
+        <Title tag='h2' text='Email Campaigns' className='text-2xl leading-[56px]' />
+        <p className='text-sm text-[#5C6167]'>Easily tag and organize your contacts for better targeting and smarter campaigns.</p>
+      </div>
+      <div className='flex items-center gap-3 text-sm lg:text-base mt-2 md:mt-0'>
         <Button
           onClick={handleNavigateFromAI}
           className='flex h-[40px] items-center gap-2 rounded-full bg-[linear-gradient(90deg,#2E6CFF,#5A41E1,#C140D1)] px-6 py-2 font-medium text-white shadow-md transition hover:opacity-90 whitespace-nowrap'
@@ -52,9 +54,8 @@ export function CampaignsHeader() {
             })
             crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
           }}
-          className='flex h-[40px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90 whitespace-nowrap'
+          className='flex h-[40px] items-center justify-center gap-[8px] rounded-[48px] bg-[#FE6434] px-4 py-3 text-white hover:bg-[#FE6434]/90 whitespace-nowrap'
         >
-          <Plus className='h-4 w-4' />
           Create Campaign
         </Button>
       </div>

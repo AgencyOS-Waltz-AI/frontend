@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
 import SearchBar from './SearchBar';
+import Image from 'next/image'
+
 
 interface HeroSectionProps {
   prompt: string;
@@ -10,7 +12,7 @@ interface HeroSectionProps {
 export default function HeroSection({ prompt, setPrompt, handleSubmit }: HeroSectionProps) {
   // Preload the image
   useEffect(() => {
-    const img = new Image();
+    const img = document.createElement('img');
     img.src = '/images/AiPrompt.png';
   }, []);
 
@@ -43,15 +45,13 @@ export default function HeroSection({ prompt, setPrompt, handleSubmit }: HeroSec
             }}
           >
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none z-10"></div>
-            <img 
+            <Image 
               src="/images/AiPrompt.png" 
               alt="AI Prompt Showcase" 
-              className="absolute inset-0 w-full h-full object-cover transform hover:scale-[1.02] transition-transform duration-300"
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="object-cover transform hover:scale-[1.02] transition-transform duration-300"
               loading="eager"
-              style={{
-                height: '380px',
-                minHeight: '380px'
-              }}
             />
           </div>
         </div>

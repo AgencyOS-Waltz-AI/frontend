@@ -6,6 +6,7 @@ import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
+import Image from 'next/image'
 import { clearSelectedEmails } from '@/utils/utils'
 import { useAudienceGrowth } from '@/hooks/business-logic-hooks/useAudienceGrowth'
 interface TagRowProps {
@@ -36,15 +37,15 @@ export function CRMTags({ tagStats, loading }: any) {
   const TagRow = ({ count, tag, onSendEmail }: TagRowProps) => (
     <div className='flex items-center justify-between py-3'>
       <div className='flex items-center gap-4'>
-        <span className='text-2xl font-medium'>{count}</span>
-        <span className='cursor-pointer rounded-xl bg-[#F6F6F6] px-3 py-0.5 text-sm font-medium text-blue-500 hover:underline'>
+        <span className='text-2xl font-semibold text-[#1D2126]'>{count}</span>
+        <span className='cursor-pointer rounded-lg bg-transparent px-3 py-0.5 border border-[#66ABFF] text-sm font-medium text-[#002E66] hover:underline'>
           {tag === 'Untagged' ? 'Not Assigned' : tag}
         </span>
       </div>
       <Button
         variant='ghost'
         onClick={onSendEmail}
-        className='flex items-center gap-2 text-gray-500 hover:bg-transparent'
+        className='flex items-center gap-2 text-[#5C6167] font-medium hover:bg-transparent'
       >
         <Send className='h-5 w-5' />
         Send Email
@@ -55,22 +56,22 @@ export function CRMTags({ tagStats, loading }: any) {
   return (
     <div className='mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
       {/* Tags Section */}
-      <div className='rounded-xl border sm:col-span-2'>
+      <div className='rounded-xl border border-[#E3E5E8] sm:col-span-2'>
         <div className='flex items-center justify-between p-4'>
           <div>
-            <h2 className='text-lg font-semibold 2xl:text-xl'>Tags</h2>
-            <p className='mt-1 text-sm text-gray-500'>
+            <h2 className='text-lg font-semibold 2xl:text-xl text-[#1D2126]'>Tags</h2>
+            <p className='mt-1 text-sm text-[#5C6167]'>
               Your contacts, organized by your tags.
             </p>
           </div>
           <Button
             onClick={() => navigate.push('/crm/tags')}
-            className='bg-transparent text-base font-semibold text-blue-500 hover:bg-transparent hover:text-blue-600'
+            className='bg-transparent text-base font-semibold text-[#FE6434] hover:bg-transparent hover:text-[#FE6434]/90'
           >
             View All
           </Button>
         </div>
-        <hr className='border-gray-200' />
+        <hr className='border-[#E3E5E8]' />
 
         <div className='overflow-y-scoll max-h-52 min-h-52 p-4'>
           {loading ? (
@@ -108,10 +109,10 @@ export function CRMTags({ tagStats, loading }: any) {
       </div>
 
       {/* Audience Growth Section */}
-      <div className='flex flex-col justify-between rounded-xl border p-3'>
+      <div className='flex flex-col justify-between rounded-xl border border-[#E3E5E8] p-3'>
         <div className='flex flex-col'>
-          <h2 className='text-lg font-semibold 2xl:text-xl'>Audience growth</h2>
-          <p className='mt-1 text-sm text-gray-500'>{formattedDateRange}</p>
+          <h2 className='text-lg font-semibold 2xl:text-xl text-[#1D2126]'>Audience growth</h2>
+          <p className='mt-1 text-sm text-[#5C6167]'>{formattedDateRange}</p>
 
           <div className='mt-6'>
             {isLoading ? (
@@ -120,7 +121,7 @@ export function CRMTags({ tagStats, loading }: any) {
               </div>
             ) : (
               <div className='flex items-baseline justify-between'>
-                <span className='text-2xl font-bold xl:text-4xl'>
+                <span className='text-2xl font-bold xl:text-4xl text-[#1D2126]'>
                   {audienceData?.total_count || 0}
                 </span>
                 {/* <span className='text-lg text-green-500'>
@@ -134,7 +135,7 @@ export function CRMTags({ tagStats, loading }: any) {
         </div>
         <div className='relative mt-6 h-[120px]'>
           {!isLoading && (
-            <img
+            <Image
               src='/images/growth-chart.png'
               alt='Audience Growth Chart'
               className='h-full w-full object-cover'
@@ -144,16 +145,16 @@ export function CRMTags({ tagStats, loading }: any) {
       </div>
 
       {/* Send Mass Emails Card */}
-      <div className='rounded-xl bg-[#4169E1] p-4 text-white'>
+      <div className='rounded-xl bg-gradient-to-r from-[#FE6434] to-[#933214] p-4 text-white'>
         <div className='relative flex h-28 items-start justify-start md:h-32'>
-          <img
+          <Image
             src='/images/email-icon.svg'
             alt='Email Icon'
             className='absolute -left-6 h-28 object-cover md:-left-6 md:h-32 md:w-32'
           />
         </div>
         <h2 className='mb-3 text-base font-semibold'>Send Mass Emails</h2>
-        <p className='mb-3 text-sm text-white/90'>
+        <p className='mb-3 text-sm text-white'>
           Just in one minute you can send your email over all leads
         </p>
         <Button

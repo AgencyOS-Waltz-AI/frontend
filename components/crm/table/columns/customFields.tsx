@@ -95,7 +95,7 @@ export default function CustomFieldsPage({
       accessorKey: 'name',
       header: 'Field Name',
       cell: ({ row }: { row: Row<ICustomField> }) => (
-        <span className='text-sm text-gray-700'>
+        <span className='text-sm font-medium text-[#1D2126]'>
           {row.original.name}
         </span>
       ),

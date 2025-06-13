@@ -1,4 +1,6 @@
 import { Menu, X } from 'lucide-react';
+import Image from 'next/image'
+
 
 interface NavbarProps {
   mobileMenuOpen: boolean;
@@ -15,8 +17,8 @@ export default function Navbar({ mobileMenuOpen, setMobileMenuOpen }: NavbarProp
         {/* Logo */}
         <div className="flex items-center space-x-8">
           <div className="flex items-center space-x-2">
-            <img src="/images/AiLogo.svg" alt="AI Logo" className="h-[32px] w-[64px]" />
-            <img src="/images/AiWaltz.svg" alt="AI Waltz" className="h-[15px] w-[129px]" />
+            <Image src="/images/AiLogo.svg" alt="AI Logo" className="h-[32px] w-[64px]" />
+            <Image src="/images/AiWaltz.svg" alt="AI Waltz" className="h-[15px] w-[129px]" />
           </div>
 
           {/* Desktop Nav Links */}

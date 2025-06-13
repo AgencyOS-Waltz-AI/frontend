@@ -69,8 +69,15 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
 
   return (
     <div className='p-6'>
+      <div className='mb-6 flex items-center gap-2'>
+        <div className='cursor-pointer text-sm text-[#5C6167]'>
+          CRM
+        </div>
+        <span className='text-gray-500'>|</span>
+        <span className='text-[#0073FF] text-sm'>Contact Profile</span>
+      </div>
       <div className='flex items-center justify-between'>
-        <div className='text-2xl font-semibold'>Contact Profile</div>
+        <div className='text-2xl font-semibold text-[#1D2126]'>Contact Profile</div>
         <Button
           onClick={() => {
             if (leadData?.userEmail) {
@@ -88,19 +95,19 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
             localStorage.setItem('massEmail', 'false')
             crmDispatch({ type: 'SET_IS_COMPAIGN_CREATE_MODAL', payload: true })
           }}
-          className='flex items-center gap-2 rounded-full bg-[#2E6CFF] px-4 text-white hover:bg-[#4169E1]/90'
+          className='flex items-center gap-2 rounded-full bg-[#FE6434] px-4 text-white hover:bg-[#FE6434]/90'
         >
-          Send Message
+          Send Email
         </Button>
       </div>
-      <hr className='border-0.5 my-4 border-gray-200' />
+      <hr className='border-0.5 my-4 border-[#E3E5E8]' />
       <div className='grid lg:grid-cols-2 gap-4'>
-        <div className='mt-5 rounded-lg border border-gray-200'>
-          <div className='border-b border-gray-200 px-5 py-3 text-base font-semibold flex justify-between items-center'>
+        <div className='mt-5 rounded-lg border border-[#E3E5E8]'>
+          <div className='border-b border-[#E3E5E8] px-5 py-3 text-[#1D2126] font-semibold flex justify-between items-center'>
             <div>General Information</div>
             <Button
               onClick={handleEditContact}
-              className='flex items-center gap-2 text-blue-500 hover:text-blue-600 bg-transparent p-0 hover:bg-transparent'
+              className='flex items-center gap-2 text-[#FE6434] hover:text-[#FE6434]/90 bg-transparent p-0 hover:bg-transparent'
             >
               <Pencil size={16} />
               Edit
@@ -112,23 +119,23 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
                 {leadData?.userEmail || 'N/A'}
               </div>
             </div>
-            <div className='mt-5 text-base font-semibold'>
+            <div className='mt-5 text-base font-semibold text-[#1D2126]'>
               Contact Information
             </div>
           </div>
-          <DynamicFormPaginator tagAndLeads={leadData.tagAndLeads}/>
+          <DynamicFormPaginator tagAndLeads={leadData.tagAndLeads} />
         </div>
-        <div className='mt-5 rounded-lg border border-gray-200'>
-          <div className='border-b border-gray-200 px-5 py-3 text-base font-semibold'>
-            Activity Log
-          </div>
-          <div className='py-4 text-xs text-[#A7A5A5] md:text-sm lg:text-base'>
+        <div className='mt-5 rounded-lg border border-[#E3E5E8]'>
+          <div className='border-b border-[#E3E5E8] flex justify-between items-center'>
+            <div className='px-5 py-3 text-base font-semibold text-[#1D2126]'>
+              Activity Log
+            </div>
             <div className='px-5'>
               <DropdownMenu>
                 <DropdownMenuTrigger>
-                  <div className='flex h-[40px] min-w-[150px] items-center justify-between gap-[8px] rounded-lg border border-solid border-neutral-100 bg-[#EAF0FF] px-4 py-3 text-sm font-normal text-black outline-none'>
+                  <div className='flex h-[40px] min-w-[150px] items-center justify-between gap-[8px] rounded-lg border border-solid border-[#E3E5E8] px-4 py-3 text-sm font-normal text-black outline-none'>
                     <span>{selectedTimeframe}</span>
-                    <ChevronDown className='h-5 w-5 text-blue-500' />
+                    <ChevronDown className='h-5 w-5 text-[#1D2126]' />
                   </div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
@@ -143,24 +150,26 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-            <div className='mt-5 max-h-60 min-h-60 overflow-y-scroll px-5'>
-              {emailCompaigns?.length > 0 ? (
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                emailCompaigns?.map((item: any, index: number) => (
-                  <EmailCard
-                    key={index}
-                    email={item?.subject}
-                    date={item?.createdAt}
-                  />
-                ))
-              ) : (
-                <div>No data available for this lead.</div>
-              )}
-            </div>
           </div>
+          {/* <div className='py-4 text-xs text-[#A7A5A5] md:text-sm lg:text-base'> */}
+          <div className='mt-1 max-h-60 min-h-60 overflow-y-scroll px-4 py-4 text-xs text-[#A7A5A5] md:text-sm lg:text-base text-center'>
+            {emailCompaigns?.length > 0 ? (
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              emailCompaigns?.map((item: any, index: number) => (
+                <EmailCard
+                  key={index}
+                  email={item?.subject}
+                  date={item?.createdAt}
+                />
+              ))
+            ) : (
+              <div>No data available for this lead.</div>
+            )}
+          </div>
+          {/* </div> */}
         </div>
-        <div className='rounded-lg border border-gray-200'>
-          <div className='flex items-center justify-between border-b border-gray-200 px-5 py-3 text-base font-semibold'>
+        <div className='rounded-lg border border-[#E3E5E8]'>
+          <div className='flex items-center justify-between border-b border-[#E3E5E8] px-5 py-3 text-[#1D2126] font-semibold'>
             <div>Tags</div>
             {/* <div className='flex items-center space-x-2 text-sm text-blue-600'>
               <Plus size={18} />
@@ -170,14 +179,14 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
           <div className='px-5 py-4 text-xs text-[#A7A5A5] md:text-sm lg:text-base'>
             <div className='flex flex-wrap gap-x-2 gap-y-2'>
               {// eslint-disable-next-line @typescript-eslint/no-explicit-any
-              leadData?.tagAndLeads?.map((item: any, index: number) => (
-                <span
-                  key={index}
-                  className='rounded-xl bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'
-                >
-                  {item?.emailCampaignTag?.name || 'N/A'}
-                </span>
-              ))}
+                leadData?.tagAndLeads?.map((item: any, index: number) => (
+                  <span
+                    key={index}
+                    className='rounded-lg border border-[#66ABFF] bg-[transparent] px-2.5 py-0.5 text-xs font-semibold text-[#002E66]'
+                  >
+                    {item?.emailCampaignTag?.name || 'N/A'}
+                  </span>
+                ))}
             </div>
           </div>
         </div>

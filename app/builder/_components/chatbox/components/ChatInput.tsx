@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import Image from 'next/image'
+
 
 interface ChatInputProps {
   onSend: (input: string) => Promise<void>;
@@ -45,7 +47,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           className={`flex items-center justify-center ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
           disabled={disabled}
         >
-          <img 
+          <Image
             src="/images/send-button.svg" 
             alt="Send"
             width={24}

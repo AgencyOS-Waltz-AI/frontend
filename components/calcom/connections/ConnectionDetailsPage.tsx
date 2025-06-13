@@ -1,5 +1,7 @@
 import { IConnectionItem, IProps } from '../types/connection.ts'
 import CONNECTIONS from './connectionsData.tsx'
+import Image from 'next/image'
+
 
 export default function ConnectionDetailsPage({ params }: IProps) {
   const { id } = params
@@ -13,7 +15,7 @@ export default function ConnectionDetailsPage({ params }: IProps) {
       {/* Left: Images */}
       <div className='flex flex-1 flex-col gap-4'>
         {connection.screenshots.map((src: string, idx: number) => (
-          <img
+          <Image
             key={idx}
             src={src}
             alt={`${connection.name} screenshot ${idx + 1}`}

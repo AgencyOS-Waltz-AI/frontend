@@ -1,4 +1,6 @@
 import React, { useRef, useEffect } from 'react';
+import Image from 'next/image'
+
 
 interface SearchBarProps {
   prompt: string;
@@ -108,7 +110,7 @@ export default function SearchBar({ prompt, setPrompt, handleSubmit }: SearchBar
                 transition-all hover:brightness-110 focus:ring-2 focus:ring-[#5D6BF7] focus:border-transparent
                 outline-none z-30 rounded-[40px]"
               >
-                <img src="/images/sprinkles.svg" alt="Sprinkles" className="w-[20px] h-[20px] mr-2" />
+                <Image src="/images/sprinkles.svg" alt="Sprinkles" className="w-[20px] h-[20px] mr-2" />
                 Generate
               </button>
             </div>

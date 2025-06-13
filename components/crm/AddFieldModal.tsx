@@ -161,7 +161,7 @@ export function AddFieldModal() {
     return (
       <div key={field.id}>
         <div className='mb-2 flex items-center gap-2'>
-          <label className='text-sm font-medium text-gray-700'>
+          <label className='text-sm font-medium text-[#1D2126]'>
             {field.label}
           </label>
           <button
@@ -178,7 +178,7 @@ export function AddFieldModal() {
           <p className='mb-2 text-xs text-gray-500'>{field.helpText}</p>
         )}
         {field.type === 'select' ? (
-          <div className='w-full rounded-lg border border-gray-200 px-3 text-[15px] placeholder:text-gray-400'>
+          <div className='w-full rounded-lg border border-[#D3D6DA] px-3 text-[15px] placeholder:text-gray-400'>
             <select
               {...register(field.id as keyof AddFieldFormData, {
                 required: true
@@ -199,7 +199,7 @@ export function AddFieldModal() {
             {...register(field.id as keyof AddFieldFormData, {
               required: true
             })}
-            className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+            className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400'
             placeholder={placeholder}
           />
         )}
@@ -214,8 +214,8 @@ export function AddFieldModal() {
         if (!open) handleClose()
       }}
     >
-      <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
-        <div className='relative w-full max-w-lg rounded-lg bg-white p-6'>
+      <div className='fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50'>
+        <div className='relative w-full md:max-w-lg rounded-t-lg md:rounded-lg bg-white p-6 max-h-[90vh] overflow-y-auto'>
           <div className='mb-2 flex items-center justify-between'>
             <h2 className='text-[20px] font-semibold text-gray-900'>
               {crmState.fieldToEdit ? 'Edit Field' : fieldModalConfig.title}
@@ -228,19 +228,27 @@ export function AddFieldModal() {
             </button>
           </div>
 
-          <p className='mb-6 text-[15px] leading-normal text-gray-600'>
+          <p className='mb-6 text-[14px] leading-normal text-[#5C6167]'>
             {fieldModalConfig.description}
           </p>
 
           <form onSubmit={handleSubmit(onSubmit)} className='space-y-4'>
             {fieldModalConfig.fields.map(renderField)}
 
-            <div className='flex justify-end pt-4'>
+            <div className='flex justify-between md:justify-end pt-4'>
+              <button
+                type='button'
+                onClick={handleClose}
+                className='md:hidden rounded-lg border border-gray-300 px-4 py-2.5 text-[15px] font-medium text-gray-700 hover:bg-gray-50'
+              >
+                Cancel
+              </button>
               <Button
                 type='submit'
-                className='rounded-lg bg-[#2E6CFF] px-6 py-2.5 text-[15px] font-medium text-white hover:bg-[#2E6CFF]/90'
+                variant='orange'
+                className='rounded-lg bg-[#FE6434] px-6 py-2.5 text-[15px] font-medium text-white hover:bg-[#FE6434]/90'
               >
-                {crmState.fieldToEdit ? 'Update' : 'Submit'}
+                {crmState.fieldToEdit ? 'Update' : 'Confirm'}
               </Button>
             </div>
           </form>

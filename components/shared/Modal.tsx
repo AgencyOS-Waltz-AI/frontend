@@ -3,6 +3,7 @@ import Title from '@/components/ui/Title'
 import { X, LucideIcon } from 'lucide-react'
 import React from 'react'
 import Button from '../ui/Button'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 interface IModalProps {
   title?: string
@@ -12,6 +13,7 @@ interface IModalProps {
   className?: string
   headerClassName?: string
   hideHeaderMargin?: boolean
+  mobilePosition?: 'center' | 'bottom'
 }
 
 export default function Modal({
@@ -21,9 +23,11 @@ export default function Modal({
   children,
   className,
   headerClassName,
-  hideHeaderMargin = false
+  hideHeaderMargin = false,
+  mobilePosition = 'center'
 }: IModalProps) {
   const modalRef = React.useRef<HTMLDivElement>(null)
+  const isMobile = useIsMobile()
 
   React.useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -43,8 +47,12 @@ export default function Modal({
     return () => window.removeEventListener('mousedown', handleClickOutside)
   }, [onClose])
 
+  const mobileStyles = isMobile && mobilePosition === 'bottom' 
+    ? 'items-end' 
+    : 'items-center'
+
   return (
-    <div className='fixed left-0 top-[-31px] z-[999] flex h-[105%] w-screen items-center justify-center bg-black bg-opacity-50 p-4 sm:p-6'>
+    <div className={`fixed left-0 top-[-31px] z-[999] flex h-[105%] w-screen justify-center bg-black bg-opacity-50 p-4 sm:p-6 ${mobileStyles}`}>
       <div
         ref={modalRef}
         className={cn(

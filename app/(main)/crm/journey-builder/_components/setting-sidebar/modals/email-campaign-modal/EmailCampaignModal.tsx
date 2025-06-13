@@ -18,6 +18,7 @@ import { MainLoader } from '@/components/ui/loading_'
 import { TemplateBuildType } from '@/context/crm-context/types'
 import { NoAITemplate } from '@/components/crm/NoAITemplate'
 import Button from '@/components/ui/Button'
+import Image from 'next/image'
 
 interface EmailCampaignModalProps {
   open: boolean
@@ -160,7 +161,7 @@ export default function EmailCampaignModal({ open, onClose, onSelect }: EmailCam
                 }}
                 className="flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-lg border border-[#EDEDED] text-center hover:border-blue-400 transition-colors"
               >
-                <img
+                <Image
                   src="/images/add-circle.svg"
                   alt="Start From Scratch"
                   className="h-9 w-9"

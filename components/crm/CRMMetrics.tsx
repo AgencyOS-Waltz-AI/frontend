@@ -27,16 +27,16 @@ const MetricCard = ({
   <div className={`rounded-lg p-4 ${bgColor} flex flex-col justify-between`}>
     <div>
       <div className='flex items-center justify-between'>
-        <h3 className='text-sm font-semibold text-black'>{title}</h3>
+        <h3 className='text-sm font-semibold text-[#1D2126]'>{title}</h3>
         {tooltipText && <CustomTooltip tooltipText={tooltipText} />}
       </div>
-      <p className='mt-1 text-sm text-gray-500'>{dateRange}</p>
+      <p className='mt-1 text-sm text-[#5C6167]'>{dateRange}</p>
     </div>
     <div className='mt-2 flex items-baseline justify-between'>
-      <p className='text-2xl font-semibold'>{value}</p>
+      <p className='text-2xl font-semibold text-[#1D2126]'>{value}</p>
       {percentage && (
         <span
-          className={`ml-2 text-sm ${isPositive ? 'text-green-600' : 'text-red-600'}`}
+          className={`ml-2 text-sm font-semibold ${isPositive ? 'text-[#278B38]' : 'text-[#EB0004]'}`}
         >
           {isPositive ? '+' : ''}
           {percentage}
@@ -73,7 +73,7 @@ export function CRMMetrics({ stats }: any) {
         dateRange={formattedDateRange}
         percentage={`${conversionRate}`}
         isPositive={true}
-        bgColor='bg-[#EAF0FF]'
+        bgColor='bg-[#E5F1FF]'
         tooltipText='Total number of contacts added during the selected period.'
       />
       <MetricCard
@@ -82,23 +82,23 @@ export function CRMMetrics({ stats }: any) {
         dateRange={formattedDateRange}
         percentage={`${completedNotConvertedRate}`}
         isPositive={false}
-        bgColor='bg-[#F5EEFF]'
+        bgColor='bg-[#ECE9FB]'
         tooltipText='Percentage of contacts marked as leads.'
       />
       <MetricCard
         title='Customers'
         value={`${conversionRate}`}
         dateRange={formattedDateRange}
-        bgColor='bg-[#EEF7E8]'
+        bgColor='bg-[#EBF9ED]'
         tooltipText='Percentage of leads converted into customers.'
       />
 
       <div className='rounded-lg bg-[#FEF3E6] p-4'>
-        <h3 className='text-sm font-semibold text-black'>
+        <h3 className='text-sm font-semibold text-[#1D2126]'>
           Coming soon: Smart Recommendations
         </h3>
         <div className='mt-2'>
-          <p className='text-sm text-gray-600'>
+          <p className='text-sm text-[#5C6167]'>
             This feature isn’t live yet, but it’ll be available shortly to help
             you take quicker actions and optimize your workflow. Stay tuned!
           </p>

@@ -1,9 +1,8 @@
 'use client'
 
 import React from 'react'
-import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
-import { Loader } from 'lucide-react'
+import { Loader, X } from 'lucide-react'
 import {
   UpdateCustomFieldPayload,
   updateCustomFields
@@ -11,6 +10,7 @@ import {
 import FormSelect from '@/components/ui/Forms/FormSelect'
 import { customFieldTypeOptions } from '@/utils/constants'
 import { Control, FieldValues, useForm, useWatch } from 'react-hook-form'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 interface UpdateCustomFieldForm {
   name: string
@@ -42,6 +42,7 @@ export default function ModalUpdateCustomField({
       isActive: true
     }
   })
+  const isMobile = useIsMobile()
 
   const nameValue = useWatch({
     control,
@@ -59,76 +60,78 @@ export default function ModalUpdateCustomField({
   }
 
   return (
-    <Modal title='Edit Custom Field' onClose={onClose}>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <FormSelect
-          id='type'
-          label='Type'
-          options={customFieldTypeOptions}
-          placeholder='Pick field type'
-          name='type'
-          disabled
-          control={control as unknown as Control<FieldValues>}
-          labelClassName='text-sm font-medium text-black'
-          className='text-sm mb-4'
-          renderSelectedValue = {(option) => (
-            <div className="flex items-center gap-2">
-              {option.icon && <option.icon className="h-4 w-4 text-gray-500" />}
-              <span className='text-sm font-medium text-black'>{option.text}</span>
-            </div>
-          )}
-        />
-
-        <label className='mb-2 block text-sm font-medium text-black'>
-          Field Name
-        </label>
-        <input
-          type='text'
-          {...register('name', { required: true })}
-          placeholder='Type field name here'
-          className='mb-4 w-full rounded border p-2 text-sm placeholder:text-neutral-500'
-          disabled={isSubmitting}
-        />
-
-        <label className='mb-2 block text-sm font-medium text-black'>
-          Description
-        </label>
-        <input
-          type='text'
-          {...register('description', { required: true })}
-          placeholder='Type description here'
-          className='mb-4 w-full rounded border p-2 text-sm placeholder:text-neutral-500'
-          disabled={isSubmitting}
-        />
-
-        <div className='flex flex-row justify-end gap-1'>
-          <Button
-            type='button'
-            variant={'ghost'}
-            size={'cta'}
+    <div className='fixed inset-0 z-[999] flex items-end md:items-center justify-center bg-black bg-opacity-50'>
+      <div className='w-full md:max-w-[600px] bg-white rounded-t-2xl md:rounded-2xl p-4 sm:p-6 max-h-[90vh] overflow-y-auto'>
+        <div className='flex w-full items-center justify-between mb-6'>
+          <h3 className='text-xl font-semibold text-gray-900'>Edit Custom Field</h3>
+          <button 
+            className='rounded-full p-2 hover:bg-gray-100'
             onClick={onClose}
-            className='mt-6 rounded-[40px] border border-[#EDEDED] bg-white text-black duration-100 ease-in-out hover:bg-gray-50'
           >
-            Cancel
-          </Button>
-
-          <Button
-            type='submit'
-            variant={'cta'}
-            size={'cta'}
-            className='float-end mt-6 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
-            
-            disabled={isSubmitting || !nameValue?.trim()}
-          >
-            {isSubmitting ? (
-              <Loader className='h-4 w-4 animate-spin' />
-            ) : (
-              'Update'
-            )}
-          </Button>
+            <X className='h-5 w-5 text-gray-500' />
+          </button>
         </div>
-      </form>
-    </Modal>
+        
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <FormSelect
+            id='type'
+            label='Select from field type'
+            options={customFieldTypeOptions}
+            placeholder='Pick field type'
+            name='type'
+            disabled
+            control={control as unknown as Control<FieldValues>}
+            labelClassName='text-sm font-medium text-[#1D2126] '
+            className='text-sm border border-[#D3D6DA] placeholder:text-[#1D2126] hover:border-[#FE6434] outline:none'
+          />
+
+          <label className='mt-2 mb-2 block text-sm font-medium text-[#1D2126]'>
+            Field Name
+          </label>
+          <input
+            type='text'
+            {...register('name', { required: true })}
+            placeholder='Type field name here'
+            className='mb-4 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] focus:outline-none focus:ring-1 focus:ring-[#FE6434] focus:border-[#FE6434] hover:border-[#FE6434]'
+            disabled={isSubmitting}
+          />
+
+          <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
+            Description
+          </label>
+          <input
+            type='text'
+            {...register('description', { required: true })}
+            placeholder='Type description here'
+            className='mb-4 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] focus:outline-none focus:ring-1 focus:ring-[#FE6434] focus:border-[#FE6434] hover:border-[#FE6434]'
+            disabled={isSubmitting}
+          />
+
+          <div className='flex justify-between md:justify-end mt-6'>
+            <button
+              type='button'
+              onClick={onClose}
+              className='md:hidden rounded-[50px] border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50'
+            >
+              Cancel
+            </button>
+            <Button
+              type='submit'
+              variant={'orange'}
+              size={'cta'}
+              className='rounded-[50px] bg-[#FE6434] text-white duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
+              disabled={isSubmitting || !nameValue?.trim()}
+            >
+              {isSubmitting ? (
+                <Loader className='h-4 w-4 animate-spin' />
+              ) : (
+                'Update'
+              )}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
   )
 }
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { emailLoginTemp } from '@/app/(main)/agency/(auth)/actions'
 import { deleteItem, getOneItem } from '@/lib/dexie'
@@ -171,7 +172,7 @@ function TempRedirectHandler() {
         }}
       >
         <div className='flex flex-1 items-center justify-center'>
-          <img
+          <Image
             src='/images/loaderPrompt.png'
             alt='Loading...'
             className='h-auto w-auto max-w-md animate-pulse'
@@ -219,7 +220,7 @@ export default function TempRedirect() {
           }}
         >
           <div className='flex flex-1 items-center justify-center'>
-            <img
+            <Image
               src='/images/loaderPrompt.png'
               alt='Loading...'
               className='h-auto w-auto max-w-md animate-pulse'

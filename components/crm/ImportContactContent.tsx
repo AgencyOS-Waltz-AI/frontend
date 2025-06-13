@@ -75,8 +75,8 @@ export function ImportContactsContent({ onComplete }: ImportContactsProps) {
   return (
     <div className="py-2">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold mb-1">Import Contacts</h1>
-        <p className="text-gray-800">
+        <h1 className="text-2xl font-bold mb-1">Import Contacts</h1>
+        <p className="text-[#5C6167]">
           Make sure your file is properly formatted to help avoid errors and speed up the import process.
         </p>
         <div className="my-4"><hr /></div>

@@ -79,16 +79,16 @@ export function FieldSelector({
         onValueChange={value => onValueChange(value || null)}
         disabled={disabled}
       >
-        <SelectTrigger className='w-full focus:outline-none focus:ring-1 focus:ring-primary-500 focus:ring-offset-0'>
-          <SelectValue placeholder='Field Map to' />
+        <SelectTrigger className="w-full hover:ring-2 hover:ring-[#FE6434] hover:border-[#FE6434] hover:ring-opacity-50 focus:ring-2 focus:ring-[#FE6434] focus:border-[#FE6434] focus:ring-opacity-50 focus-visible:outline-none">
+          <SelectValue placeholder="Field Map to" />
         </SelectTrigger>
         <SelectContent>
-          <div className='flex items-center px-1 pb-2'>
-            <div className='flex w-full items-center space-x-2 rounded-full border border-gray-200 px-3 py-2'>
-              <Search className='h-4 w-4 text-gray-500' />
+          <div className="flex items-center px-1 pb-2">
+            <div className="flex w-full items-center space-x-2 rounded-md border border-gray-200 px-3 py-2">
+              <Search className="h-4 w-4 text-gray-500" />
               <input
-                className='flex w-full rounded-full bg-transparent text-sm outline-none placeholder:text-gray-500 disabled:cursor-not-allowed disabled:opacity-50'
-                placeholder='Search...'
+                className="flex w-full bg-transparent text-sm outline-none placeholder:text-gray-500 disabled:cursor-not-allowed disabled:opacity-50"
+                placeholder="Search..."
               />
             </div>
           </div>
@@ -115,44 +115,37 @@ export function FieldSelector({
               </div>
             </div>
           </div>
-          <div className='py-2'>
-            <div className='pl-2 text-sm font-semibold'>Custom Fields</div>
-            <div className='py-2'>
-              {isLoading ? (
-                <div className='flex items-center justify-center py-4'>
-                  <Loader2 className='h-6 w-6 animate-spin text-blue-500' />
-                </div>
-              ) : (
-                /* custom fields */
-                customFields.map(field => (
-                  <CustomSelectItem
-                    key={field.name}
-                    value={field.name}
-                    className='group hover:bg-primary-50 focus:bg-primary-50'
-                  >
-                    <div className='flex items-center gap-1 text-sm'>
-                      {React.cloneElement(
-                        <FilePlus2 className='h-4 w-4 text-gray-500' />,
-                        {
-                          className:
-                            'w-4 h-4 text-gray-500 group-hover:text-primary-500 transition-colors duration-150'
-                        }
-                      )}
-
-                      {field.name}
-                    </div>
-                  </CustomSelectItem>
-                ))
-              )}
+          <div className="px-3 py-2">
+            <div className="font-semibold text-sm">Custom Fields</div>
+            <div>
+        
+            {isLoading ? (
+              <div className="flex items-center justify-center py-4">
+                <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
+              </div>
+            ) : (
+              /* custom fields */
+              customFields.map((field) => (
+                <CustomSelectItem key={field.name} value={field.name} className="group hover:bg-primary-50 focus:bg-primary-50">
+              <div className="flex items-center text-sm gap-1">
+                {React.cloneElement( <FilePlus2 className="w-4 h-4 text-gray-500"/>, {
+        className: "w-4 h-4 text-gray-500 group-hover:text-primary-500 transition-colors duration-150",
+      })}
+               
+                {field.name}
+              </div>
+            </CustomSelectItem>
+              ))
+            )}
             </div>
-            <button
-              className='mt-1 cursor-pointer pl-2 text-xs font-bold text-primary-500 hover:text-blue-700'
-              onClick={e => {
+            <button 
+              className="text-[#FE6434] hover:text-[#FE6434]/90 text-sm mt-1 cursor-pointer"
+              onClick={(e) => {
                 e.preventDefault()
                 setIsCustomFieldModalOpen(true)
               }}
             >
-              Create new custom field
+              Add new custom field
             </button>
           </div>
         </SelectContent>
@@ -166,3 +159,4 @@ export function FieldSelector({
     </>
   )
 }
+

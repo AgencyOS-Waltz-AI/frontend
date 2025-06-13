@@ -24,21 +24,20 @@ model AgencyUser {
   agency             Agency               @relation(fields: [agencyId], references: [id])
   role               Role                 @relation(fields: [roleName], references: [roleName])
   user               User                 @relation(fields: [userId], references: [userId])
+  Asset              Asset[]
+  AudienceGrowth     AudienceGrowth[]
+  BrandRepository    BrandRepository[]
+  EmailCampaigns     EmailCampaign[]
+  EmailCampaignTags  EmailCampaignTag[]
+  EmailTemplate      EmailTemplate[]
   Landing            Landing[]
+  Leads              Leads[]              @relation("AgencyUserToLeads")
   Notification       Notification[]
   PaymentTransaction PaymentTransaction[]
   Permissions        Permissions[]
+  Product            Product[]
   SystemLog          SystemLog[]
   Ticket             Ticket[]
-  EmailCampaignTags  EmailCampaignTag[]
-  BrandRepository    BrandRepository[]
-  EmailCampaigns     EmailCampaign[]
-  Journey            Journey[]
-  EmailTemplate      EmailTemplate[]
-  Leads              Leads[]              @relation("AgencyUserToLeads")
-  Product            Product[]
-  Asset              Asset[]
-  AudienceGrowth     AudienceGrowth[]
 
   @@index([userId])
 }
@@ -90,11 +89,11 @@ model User {
   dataStorageLocation        String?
   businessTrial              Boolean?            @default(false)
   AgencyUser                 AgencyUser?
+  Calcom                     Calcom?
   creditUsageLogs            CreditUsageLog[]
   Agency                     Agency?             @relation(fields: [agencyId], references: [id], onDelete: Cascade)
   role                       Role?               @relation("UserRole", fields: [roleName], references: [roleName])
   SubscriptionPlan           SubscriptionPlan?   @relation(fields: [subscriptionId], references: [subscriptionId])
-  Calcom                     Calcom?
 
   @@index([agencyId])
 }
@@ -143,18 +142,19 @@ model Agency {
   emailTopupUsed       Int                   @default(0)
   SidebarOption        AgencySidebarOption[]
   AgencyUser           AgencyUser[]
+  Asset                Asset[]
   AuthenticatedDomains AuthenticatedDomain[]
   backgroundTasks      BackgroundTask[]
+  creditWallet         CreditWallet?
   CustomField          CustomField[]
   EmailCampaignTags    EmailCampaignTag[]
   Invitation           Invitation[]
+  Journey              Journey[]             @relation("AgencyJourney")
   Notification         Notification[]
   SenderEmail          SenderEmail[]
   SubAccount           SubAccount[]
   SubscriptionPlan     SubscriptionPlan?
   users                User[]
-  creditWallet         CreditWallet?
-
 }
 
 model SubAccount {
@@ -359,24 +359,21 @@ model Ticket {
   @@index([customerId])
 }
 
-
 model Journey {
-  id             String   @id @default(cuid())
-  name           String
-  agencyId       String
-  createdAt      DateTime @default(now())
-  status         Status   @default(DRAFTED)
-  updatedAt      DateTime @default(now()) @updatedAt
-  startedCount   Int?     @default(0)
-  completedCount Int?     @default(0)
-  activeCount    Int?     @default(0)
-  startedAt      DateTime?
-  agencyUserId    String
-  AgencyUser      AgencyUser            @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
-  steps          Json?
+  id              String                @id @default(cuid())
+  name            String
+  agencyId        String
+  createdAt       DateTime              @default(now())
+  status          Status                @default(DRAFTED)
+  updatedAt       DateTime              @default(now()) @updatedAt
+  startedCount    Int?                  @default(0)
+  completedCount  Int?                  @default(0)
+  activeCount     Int?                  @default(0)
+  startedAt       DateTime?
+  steps           Json?
   initialTriggers JourneyTriggerTypes[]
+  Agency          Agency                @relation("AgencyJourney", fields: [agencyId], references: [id], onDelete: Cascade)
 }
-
 
 model Trigger {
   id           String       @id @default(uuid())
@@ -513,18 +510,18 @@ model AddOns {
 }
 
 model PaymentTransaction {
-  transactionId    String           @id @default(uuid())
+  transactionId    String            @id @default(uuid())
   subscriptionId   String?
   amount           Float
   currency         String
   status           Boolean
   credits          Int?
-  transactionType  TransactionType     @default(SUBSCRIPTION)
-  createdAt        DateTime         @default(now())
+  transactionType  TransactionType   @default(SUBSCRIPTION)
+  createdAt        DateTime          @default(now())
   updatedAt        DateTime?
   deletedAt        DateTime?
   agencyUserId     String
-  AgencyUser       AgencyUser       @relation(fields: [agencyUserId], references: [userId])
+  AgencyUser       AgencyUser        @relation(fields: [agencyUserId], references: [userId])
   SubscriptionPlan SubscriptionPlan? @relation(fields: [subscriptionId], references: [subscriptionId])
 }
 
@@ -551,11 +548,10 @@ model LandingPage {
   allocatedDomainPublishedAt DateTime?
   userDomainPublishedAt      DateTime?
   pageMessages               Json?         @default("[]")
+  isVariant                  Boolean?      @default(false)
   Landing                    Landing       @relation(fields: [landingId], references: [id], onDelete: Cascade)
   Page                       Page[]
   TagAndLeads                TagAndLeads[]
-  isVariant                  Boolean?      @default(false)
-  
 
   @@index([landingId])
 }
@@ -699,26 +695,22 @@ model CustomField {
 }
 
 model Asset {
-  assetId      String     @id @default(uuid())
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  assetId      String      @id @default(uuid())
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
   deletedAt    DateTime?
-  mediaType    String?
-  agencyUserId String
-  s3filePath   String?     
-  altText      String?
-  agencyUser   AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
-  imageName    String?
-  preGenerated Boolean    @default(false)
-  imageCategory String?
-  prompt       String?
-  aspectRatio  String?
-  imageQuality String?
-  format      String?
+  agencyUserId String?
+  agencyId     String?
+  name         String?
+  hidden       Boolean     @default(false)
+  totalFiles   Int         @default(0)
+  Agency       Agency?     @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  agencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id])
+  AssetFile    AssetFile[]
 
   @@index([agencyUserId])
+  @@index([agencyId])
 }
-
 
 model Invitation {
   id       String           @id @default(uuid())
@@ -841,65 +833,54 @@ model BackgroundTask {
   @@index([agencyId])
 }
 
-enum RoleName {
-  AGENCY_OWNER
-  AGENCY_ADMIN
-  SUBACCOUNT_USER
-  SUBACCOUNT_GUEST
-}
-
-enum ActionType {
-  CREATE_CONTACT
-}
-
 model CreditWallet {
-  id                   String   @id @default(uuid())
-  agencyId             String   @unique 
-  baseCredit           Int      @default(0)
-  extraCredit          Int      @default(0)
-  baseCreditUsed       Int      @default(0)
-  extraCreditUsed      Int      @default(0)   
-  autoRechargeEnabled  Boolean  @default(false)
-  rechargeThreshold    Int      @default(20)
-  rechargeAmount       Int      @default(500)
-  monthlySpendCap      Decimal  @default(500.00) @db.Decimal(10, 2)
-  allowExcessCharges   Boolean  @default(false)
-  monthlyRechargeTotal Decimal  @default(0.00) @db.Decimal(10, 2)
-  lastMonthlyReset     DateTime?
-  notificationCooldownMinutes Int @default(60)
-  lastNotificationSent DateTime?
-  emailNotificationsEnabled Boolean @default(true)
-  Agency               Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
-  creditUsageLogs      CreditUsageLog[]
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @default(now()) @updatedAt
+  id                          String           @id @default(uuid())
+  agencyId                    String           @unique
+  baseCredit                  Int              @default(0)
+  extraCredit                 Int              @default(0)
+  baseCreditUsed              Int              @default(0)
+  extraCreditUsed             Int              @default(0)
+  autoRechargeEnabled         Boolean          @default(false)
+  rechargeThreshold           Int              @default(20)
+  rechargeAmount              Int              @default(500)
+  monthlySpendCap             Decimal          @default(500.00) @db.Decimal(10, 2)
+  allowExcessCharges          Boolean          @default(false)
+  monthlyRechargeTotal        Decimal          @default(0.00) @db.Decimal(10, 2)
+  lastMonthlyReset            DateTime?
+  notificationCooldownMinutes Int              @default(60)
+  lastNotificationSent        DateTime?
+  emailNotificationsEnabled   Boolean          @default(true)
+  createdAt                   DateTime         @default(now())
+  updatedAt                   DateTime         @default(now()) @updatedAt
+  creditUsageLogs             CreditUsageLog[]
+  Agency                      Agency           @relation(fields: [agencyId], references: [id], onDelete: Cascade)
 }
 
 model CreditUsageLog {
-  id             String   @id @default(uuid())
+  id             String       @id @default(uuid())
   creditWalletId String
   userId         String
   feature        String
   subFeature     String?
   creditsUsed    Int
-  usedAt         DateTime @default(now())
-  CreditWallet   CreditWallet   @relation(fields: [creditWalletId], references: [id], onDelete: Cascade)
-  User           User     @relation(fields: [userId], references: [userId])
+  usedAt         DateTime     @default(now())
   campaignId     String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  CreditWallet   CreditWallet @relation(fields: [creditWalletId], references: [id], onDelete: Cascade)
+  User           User         @relation(fields: [userId], references: [userId])
 }
 
 model Calcom {
-  id            String   @id @default(uuid())
-  email         String   @unique
-  calcomId      Int
-  accessToken   String
-  refreshToken  String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  userId        String   @unique
-  user          User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  id           String   @id @default(uuid())
+  email        String   @unique
+  calcomId     Int
+  accessToken  String
+  refreshToken String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
 }
 
 model AnthropicAPILog {
@@ -914,6 +895,40 @@ model AnthropicAPILog {
   createdAt      DateTime @default(now())
   inputMessage   String?
   outputResponse String?
+}
+
+model AssetFile {
+  id            String    @id
+  url           String    @unique
+  name          String
+  size          Int
+  type          String
+  extension     String
+  alt           String?
+  metadata      Json?
+  preGenerated  Boolean   @default(false)
+  imageCategory String?
+  prompt        String?
+  aspectRatio   String?
+  imageQuality  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime
+  deletedAt     DateTime?
+  assetId       String
+  Asset         Asset     @relation(fields: [assetId], references: [assetId], onDelete: Cascade)
+
+  @@index([assetId])
+}
+
+enum RoleName {
+  AGENCY_OWNER
+  AGENCY_ADMIN
+  SUBACCOUNT_USER
+  SUBACCOUNT_GUEST
+}
+
+enum ActionType {
+  CREATE_CONTACT
 }
 
 enum DomainStatus {
@@ -1039,7 +1054,7 @@ enum CustomFieldCreatedMethod {
   Custom
 }
 
-enum Status  {
+enum Status {
   PAUSED
   DRAFTED
   ACTIVE

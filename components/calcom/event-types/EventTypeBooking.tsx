@@ -15,6 +15,8 @@ import {
   ILocalStorageData
 } from '@/components/calcom/types/event'
 import { Loading } from '../ui/loading'
+import Image from 'next/image'
+
 
 if (!dayjs.prototype.tz) {
   dayjs.extend(utc)
@@ -130,7 +132,7 @@ export default function EventTypeBooking({
               },
               {
                 icon: (
-                  <img
+                  <Image
                     src='https://upload.wikimedia.org/wikipedia/commons/5/5c/Google_Meet_logo_%282020%29.svg'
                     alt='Google Meet'
                     className='h-4 w-4'

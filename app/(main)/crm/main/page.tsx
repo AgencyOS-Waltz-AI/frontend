@@ -314,7 +314,7 @@ export default function CRMPage() {
             </div>
             <a
               href='/settings?tab=email_configuration'
-              className='mt-6 inline-block rounded-full bg-[#3B22FF] px-8 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-[#2a17b1]'
+              className='mt-6 inline-block rounded-full bg-[#FE6434] px-8 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-[#FE6434]/90'
             >
               Configure Email Now
             </a>

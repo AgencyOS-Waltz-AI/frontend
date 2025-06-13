@@ -89,7 +89,7 @@ export default function LeadsTableCore({
       id: 'select',
       header: () => (
         <Checkbox
-          className='border-gray-400 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+          className='border-gray-400 data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
           checked={
             filteredEmails.length > 0 &&
             filteredEmails?.every(email => selectedEmails?.includes(email))
@@ -99,7 +99,7 @@ export default function LeadsTableCore({
       ),
       cell: ({ row }: { row: Row<Lead> }) => (
         <Checkbox
-          className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+          className='border-gray-300 data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
           checked={selectedEmails?.includes(row.original.userEmail)}
           onCheckedChange={() => handleEmailToggle(row.original.userEmail)}
         />
@@ -137,7 +137,7 @@ export default function LeadsTableCore({
       enableSorting: true,
       cell: ({ row }: { row: Row<Lead> }) => (
         // <div className='text-[#2E6CFF]'>{row?.original?.source || '-'}</div>
-        <div className='text-[#2E6CFF]'>{row?.original?.formName || '-'}</div>
+        <div className='text-[#FE6434]'>{row?.original?.formName || '-'}</div>
       )
     },
     {

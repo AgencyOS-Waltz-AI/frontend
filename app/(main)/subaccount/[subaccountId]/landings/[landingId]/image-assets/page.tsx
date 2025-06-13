@@ -27,6 +27,7 @@ import FolderMenu from '@/components/pages/image-assets/FolderMenu'
 import DeleteModal from '@/components/pages/image-assets/DeleteModal'
 import { useRouter } from 'next/navigation'
 import { useParams } from 'next/navigation'
+import Image from 'next/image'
 import { useImageAssets } from '@/hooks/business-logic-hooks/useImageAssets'
 import MoveModel from '@/components/pages/image-assets/MoveModal'
 import { RoleName } from '@prisma/client'
@@ -803,7 +804,7 @@ const Images = () => {
                   className='h-4 w-4 rounded border-gray-300 text-blue-600'
                 /> */}
                 <div className='h-10 w-10 overflow-hidden rounded-md'>
-                  <img
+                  <Image
                     src={asset.url}
                     alt={asset.name}
                     className='h-full w-full object-cover'

@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import Image from 'next/image'
+
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -59,7 +61,7 @@ const Header = () => {
         
         {/* Logo */}
         <div className="flex items-center">
-          <img src="/images/AiLogo.svg" alt="Waltz AI" className="h-8" />
+          <Image src="/images/AiLogo.svg" alt="Waltz AI" className="h-8" />
           <h2 className='font-extrabold text-3xl ml-1'>WALTZ AI</h2>
         </div>
         
@@ -84,7 +86,8 @@ const Header = () => {
             type="submit"
             className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-blue-600 hover:bg-blue-700 p-1 rounded-full transition-colors"
           >
-            <img src="/images/AI.svg" alt="AI" className="h-8" />
+            <Image src="/images/AI.svg" alt="AI" className="h-8"   width={8}
+            height={8} />
           </button>
         </form>
       </div>

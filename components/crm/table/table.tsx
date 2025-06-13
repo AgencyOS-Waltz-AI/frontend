@@ -6,7 +6,6 @@ import { Pagination } from './pagination'
 import { TableHeader } from './theader'
 import { Tbody } from './tbody'
 import { BaseRecord } from '@refinedev/core'
-// import useTableLogic from '@/hooks/tables/useTableLogic'
 import { cn } from '@/lib/classMerge'
 
 interface DataTableProps<T extends BaseRecord> {
@@ -144,57 +143,58 @@ export default function DataTable<T extends BaseRecord>({
           onBulkDelete={onBulkDelete}
         />
       )}
-      <div className='mt-0 rounded-lg border'>
-        <Tbody
-          visibleColumns={visibleColumns}
-          filteredSearchUsers={filteredSearchUsers}
-          searchLoading={searchLoading}
-          onShowMore={onShowMore}
-          paginationLoading={paginationLoading}
-          total={total}
-          isLoading={isLoading}
-          isPaginationClicked={isPaginationClicked}
-          setIsPaginationClicked={setIsPaginationClicked}
-          setVisibleCount={setVisibleCount}
-          visibleCount={visibleCount}
-          paginatedData={filteredData}
-          sorting={sorting}
-          setSorting={setSorting}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          isPopoverOpen={isPopoverOpen}
-          setIsPopoverOpen={setIsPopoverOpen}
-          filteredEmails={filteredEmails}
-          selectedEmails={selectedEmails}
-          handleSelectAll={handleSelectAll}
-          handleKeywordSelect={handleKeywordSelect}
-          handleEmailToggle={handleEmailToggle}
-          loading={loading}
-          setFormattedDateRange={setFormattedDateRange}
-          showDateTimePickerActionBtn={showDateTimePickerActionBtn}
-          setFilterField={setFilterField}
-          loadMorePopover={loadMorePopover}
-          tableType={tableType}
-          pageSize={pagination?.pageSize}
-          // setIsSearchingInPopover={setIsSearchingInPopover}
-        />
-
-        <Pagination
-          pageSize={pagination?.pageSize}
-          isPaginationClicked={isPaginationClicked}
-          setIsPaginationClicked={setIsPaginationClicked}
-          setVisibleCount={setVisibleCount}
-          setPaginationLoading={setPaginationLoading}
-          visibleCount={visibleCount}
-          setPageSize={pagination?.setPageSize}
-          totalPages={pagination?.totalPages}
-          currentPage={pagination?.currentPage}
-          setCurrentPage={pagination?.setCurrentPage}
-          setIsSearchingInPopover={setIsSearchingInPopover}
-          setSearchTerm={setSearchTerm}
-          setSearchLeadsResult={setSearchLeadsResult}
-        />
+      <div className='mt-0 rounded-xl border border-[#E3E5E8]'>
+        <div className="w-full overflow-x-auto">
+          <div className="min-w-[768px]">
+            <Tbody
+              visibleColumns={visibleColumns}
+              filteredSearchUsers={filteredSearchUsers}
+              searchLoading={searchLoading}
+              onShowMore={onShowMore}
+              paginationLoading={paginationLoading}
+              total={total}
+              isLoading={isLoading}
+              isPaginationClicked={isPaginationClicked}
+              setIsPaginationClicked={setIsPaginationClicked}
+              setVisibleCount={setVisibleCount}
+              visibleCount={visibleCount}
+              paginatedData={filteredData}
+              sorting={sorting}
+              setSorting={setSorting}
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              isPopoverOpen={isPopoverOpen}
+              setIsPopoverOpen={setIsPopoverOpen}
+              filteredEmails={filteredEmails}
+              selectedEmails={selectedEmails}
+              handleSelectAll={handleSelectAll}
+              handleKeywordSelect={handleKeywordSelect}
+              handleEmailToggle={handleEmailToggle}
+              loading={loading}
+              setFormattedDateRange={setFormattedDateRange}
+              showDateTimePickerActionBtn={showDateTimePickerActionBtn}
+              setFilterField={setFilterField}
+              loadMorePopover={loadMorePopover}
+              tableType={tableType}
+              pageSize={pagination?.pageSize}
+            />
+          </div>
+        </div>
       </div>
+      <Pagination
+        pageSize={pagination?.pageSize}
+        setPageSize={pagination?.setPageSize}
+        totalPages={pagination?.totalPages || 1}
+        currentPage={pagination?.currentPage || 1}
+        setCurrentPage={pagination?.setCurrentPage}
+        setIsPaginationClicked={setIsPaginationClicked}
+        setVisibleCount={setVisibleCount}
+        setPaginationLoading={setPaginationLoading}
+        setIsSearchingInPopover={setIsSearchingInPopover}
+        setSearchLeadsResult={setSearchLeadsResult}
+        setSearchTerm={setSearchTerm}
+        visibleCount={visibleCount}
+      />
     </div>
   )
 }

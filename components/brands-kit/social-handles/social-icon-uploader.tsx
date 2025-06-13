@@ -4,6 +4,8 @@ import { useCallback, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { CloudUpload, X } from 'lucide-react'
 import { cn } from '@/lib/classMerge'
+import Image from 'next/image'
+
 
 interface SocialIconUploaderProps {
   onIconUpload: (icon: File | null) => void
@@ -64,7 +66,7 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
         >
           <X className='h-5 w-5' />
         </button>
-        <img
+        <Image
           src={previewUrl}
           alt='Uploaded social icon'
           className='mx-auto max-h-48 object-contain'

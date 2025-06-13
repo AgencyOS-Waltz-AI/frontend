@@ -19,7 +19,8 @@ const Hero = () => {
         <div className="mt-12 flex justify-center items-center">
           <div className="flex items-center bg-black bg-opacity-30 rounded-full pr-6 py-2 mb-6">
             <div className="bg-blue-600 rounded-full p-1 mr-3">
-            <img src="/images/AI.svg" alt="AI" className="h-8" />
+            <Image src="/images/AI.svg" alt="AI" className="h-8" width={8}
+            height={8}/>
             </div>
             <div className="text-white">
               <span className="font-bold">TRY IT FOR FREE:</span> JUST ASK WALTER IN THE TEXT BOX

@@ -34,9 +34,9 @@ export async function middleware(request: NextRequest) {
 
 
   // If authentication fails, redirect to sign-in
-  if (!accessToken) {
-    return NextResponse.redirect(new URL('/agency/signin', request.url))
-  }
+  // if (!accessToken) {
+  //   return NextResponse.redirect(new URL('/agency/signin', request.url))
+  // }
 
   NextResponse.next().headers.set('Accept-Encoding', 'gzip, deflate, br')
   NextResponse.next().headers.set('Transfer-Encoding', 'chunked')

@@ -10,15 +10,17 @@ import type { ChatbotProps } from './types'
 import ChatLoadingAnimation from '../ChatLoadingAnimation'
 import { useCredits } from "@/context/credits-context/Credits-context"
 import NotificationBar from '@/components/shared/NotificationBar'
+import Image from 'next/image'
+
 
 const Chatbot: React.FC<ChatbotProps> = ({ generatedResponse, setContent, setBlocksAnimationLoading }) => {
   const [isOpen, setIsOpen] = useState(true)
   const [isMobile, setIsMobile] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
-  const { 
-    isTyping, 
-    messages, 
-    handleUserInput, 
+  const {
+    isTyping,
+    messages,
+    handleUserInput,
     heroVariants,
     handleVariantSelect,
     selectedVariantId,
@@ -39,16 +41,16 @@ const Chatbot: React.FC<ChatbotProps> = ({ generatedResponse, setContent, setBlo
       scrollToBottom()
     }
   }, [isOpen])
-  
+
   // Check if device is mobile
   useEffect(() => {
     const checkIfMobile = () => {
       setIsMobile(window.innerWidth < 768)
     }
-    
+
     checkIfMobile()
     window.addEventListener('resize', checkIfMobile)
-    
+
     return () => window.removeEventListener('resize', checkIfMobile)
   }, [])
 
@@ -57,31 +59,31 @@ const Chatbot: React.FC<ChatbotProps> = ({ generatedResponse, setContent, setBlo
   const { creditStatus } = useCredits()
 
   return (
-    <div 
+    <div
       className={`
         fixed z-50 
-        ${isOpen 
-          ? 'inset-0 h-[100dvh] md:inset-auto md:right-0 md:bottom-0' 
+        ${isOpen
+          ? 'inset-0 h-[100dvh] md:inset-auto md:right-0 md:bottom-0'
           : 'bottom-4 right-4'
         }
       `}
     >
       {isOpen ? (
         <div className="flex h-[100dvh] w-full flex-col bg-white md:h-[calc(100vh-40px)] md:mt-[40px] md:w-[480px] md:rounded-lg md:shadow-lg">
-          <ChatHeader 
-            onClose={() => setIsOpen(false)} 
+          <ChatHeader
+            onClose={() => setIsOpen(false)}
             className="flex-none border-b"
             title={chatTitle}
           />
-          
+
           <div className="flex-1 overflow-y-auto bg-gray-50">
             {isMobile && isGeneratingContent ? (
               <ChatLoadingAnimation isLoading={true} />
             ) : (
               <div className="p-4 space-y-4">
                 {messages.map((message, index) => (
-                  <ChatMessage 
-                    key={index} 
+                  <ChatMessage
+                    key={index}
                     message={message}
                     heroVariants={message.showVariants ? heroVariants : null}
                     onVariantSelect={handleVariantSelect}
@@ -108,8 +110,8 @@ const Chatbot: React.FC<ChatbotProps> = ({ generatedResponse, setContent, setBlo
             </div>
           )}
 
-          <ChatInput 
-            onSend={handleUserInput} 
+          <ChatInput
+            onSend={handleUserInput}
             className="flex-none border-t bg-white"
             disabled={isGeneratingContent}
             placeholder={isEditing ? "Describe your edits..." : "Type a message..."}
@@ -120,10 +122,12 @@ const Chatbot: React.FC<ChatbotProps> = ({ generatedResponse, setContent, setBlo
           onClick={() => setIsOpen(true)}
           className="flex h-12 w-12 items-center justify-center rounded-full bg-[#2E6CFF] shadow-lg transition-colors hover:bg-blue-custom"
         >
-          <img 
-            src="/images/AI.svg" 
+          <Image
+            src="/images/AI.svg"
             alt="Chatbot"
             className="h-6 w-6"
+            width={6}
+            height={6}
           />
         </button>
       )}

@@ -19,7 +19,7 @@ export function AddTagModal({ onClose }: AddTagModalProps) {
   const [selectedTags, setSelectedTags] = useState<Tag[]>([])
   const [createTagModal, setCreateTagModal] = useState(false)
   const { crmState, crmDispatch } = useCRM()
-  const [isLoading , setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
   const [tagCreated, setTagCreated] = useState(false)
 
   useEffect(() => {
@@ -75,8 +75,8 @@ export function AddTagModal({ onClose }: AddTagModalProps) {
   
 
   return (
-    <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
-      <div className='w-[400px] rounded-[20px] bg-white p-6'>
+    <div className='fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/50'>
+      <div className='w-full md:w-[400px] rounded-t-[20px] md:rounded-[20px] bg-white p-6 max-h-[90vh] overflow-y-auto'>
         <div className='mb-4 flex items-center justify-between'>
           <h2 className='text-lg font-medium'>Add Tag</h2>
           <button
@@ -88,7 +88,7 @@ export function AddTagModal({ onClose }: AddTagModalProps) {
         </div>
 
         <div className='mb-4'>
-          <label className='mb-1.5 block text-sm text-gray-700'>
+          <label className='mb-1.5 block text-sm text-[#1D2126] font-medium'>
             Select from existing tag
           </label>
           <TagSelector
@@ -102,19 +102,26 @@ export function AddTagModal({ onClose }: AddTagModalProps) {
         <button
           onClick={() => setCreateTagModal(true)}
           type='button'
-          className='mb-4 flex items-center text-sm font-medium text-[#2E6CFF]'
+          className='mb-4 flex items-center text-sm font-medium text-[#5C6167]'
         >
           <span className='mr-2 text-lg'>+</span>
           Create new tag
         </button>
 
-        <div className='flex justify-end'>
+        <div className='flex justify-between md:justify-end'>
+          <button
+            type='button'
+            onClick={onClose}
+            className='md:hidden rounded-[50px] text-[#5C6167] border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50'
+          >
+            Cancel
+          </button>
           <button
             type='button'
             onClick={handleSubmit}
-            className='rounded-[50px] bg-[#2E6CFF] px-4 py-2 text-sm font-medium text-white hover:bg-blue-600'
+            className='rounded-[50px] bg-[#FE6434] px-4 py-2 text-sm font-medium text-white hover:bg-[#FE6434]/90'
           >
-            Submit
+            Confirm
           </button>
         </div>
       </div>

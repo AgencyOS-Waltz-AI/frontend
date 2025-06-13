@@ -1,3 +1,4 @@
+import Image from 'next/image'
 interface ToolTipProps {
   onDuplicate: (e: React.MouseEvent) => void
   onDelete: (e: React.MouseEvent) => void
@@ -12,7 +13,7 @@ export const ToolTip = ({ onDuplicate, onDelete }: ToolTipProps) => {
           onDuplicate(e)
         }}
       >
-        <img 
+        <Image 
           src="/images/duplicate.svg" 
           alt="Duplicate" 
           width={20} 
@@ -28,7 +29,7 @@ export const ToolTip = ({ onDuplicate, onDelete }: ToolTipProps) => {
           onDelete(e)
         }}
       >
-        <img 
+        <Image 
           src="/images/delete.svg" 
           alt="Delete" 
           width={20} 

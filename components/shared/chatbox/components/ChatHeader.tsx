@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import Loader from '@/components/ui/loader'
+import Image from 'next/image'
+
 
 import {
   ArrowsAltOutlined,
@@ -36,7 +38,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   >
     <div className='flex items-center gap-2 rounded-12 border border-gray-500 px-2 py-1'>
       <div className='flex h-8 w-8 items-center justify-center overflow-hidden rounded-full'>
-        <img
+        <Image
           src='/images/walter-logo.png'
           alt='AI'
           width={30}
@@ -48,23 +50,24 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     </div>
     <div className='flex items-center gap-4'>
       {showNewMessage && (
-        <img
-          src='/images/message-add-alt.svg'
-          alt='New message'
+        <Image
+          src="/images/message-add-alt.svg"
+          alt="New message"
           width={20}
           height={20}
-          className='cursor-pointer'
-          onClick={onNewChat}
+          className='cursor-pointer inter text-[#1D2126]'
+          style={{ filter: 'invert(13%) sepia(8%) saturate(1042%) hue-rotate(182deg) brightness(94%) contrast(13%)' }}
         />
       )}
       {showHistory && (
-        <img
-          src='/images/history.svg'
-          alt='History'
+        <Image
+          src="/images/history.svg"
+          alt="History"
           width={20}
           height={20}
           className='cursor-pointer'
-          onClick={onShowHistory}
+          style={{ filter: 'invert(13%) sepia(8%) saturate(1042%) hue-rotate(182deg) brightness(94%) contrast(13%)' }}
+
         />
       )}
     </div>
@@ -101,22 +104,14 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         onClick={onClose}
         className='text-white transition-colors hover:text-gray-300'
       >
-        {/* <svg
-          width='20'
-          height='20'
-          viewBox='0 0 24 24'
-          fill='none'
-          xmlns='http://www.w3.org/2000/svg'
-        >
-          <path
-            d='M18 6L6 18M6 6L18 18'
-            stroke='white'
-            strokeWidth='2'
-            strokeLinecap='round'
-            strokeLinejoin='round'
-          />
-        </svg> */}
-        <CloseOutlined className='text-xl text-white' />
+        <Image
+          src="/images/close.svg"
+          alt="Close"
+          width={20}
+          height={20}
+          style={{ filter: 'invert(13%) sepia(8%) saturate(1042%) hue-rotate(182deg) brightness(94%) contrast(13%)' }}
+
+        />
       </button>
     </div>
   </div>

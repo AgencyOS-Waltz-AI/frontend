@@ -2,6 +2,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import Image from 'next/image'
 import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
 import { Loader } from 'lucide-react'
@@ -30,7 +31,7 @@ export default function ModalPaymentMethod({ onClose, initialValue }: ModalRenam
         <Modal title="Payment Method" onClose={onClose}>
             <div>
                 <div className='flex items-center gap-3 border rounded-sm w-full px-4 py-3'>
-                    <img src="/images/card.png" alt="email" className='h-6' />
+                    <Image src="/images/card.png" alt="email" className='h-6' />
                     <div className='text-[#A7A5A5] text-xs sm:text-sm lg:text-base flex items-center'><div className='mb-0.5'>****</div><div>{value || '4521'}</div></div>
                 </div>
 

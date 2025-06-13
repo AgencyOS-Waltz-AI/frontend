@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
+import Image from 'next/image'
 import { ChatHeader } from './components/ChatHeader'
 import { ChatMessage } from './components/ChatMessage'
 import { ChatInput } from './components/ChatInput'
@@ -19,7 +20,7 @@ import NotificationBar from '@/components/shared/NotificationBar'
 
 const Chatbot: React.FC<ChatbotProps> = ({
   generatedResponse = {},
-  setContent = () => {},
+  setContent = () => { },
   setBlocksAnimationLoading,
   config = {
     title: 'Walter',
@@ -470,13 +471,10 @@ const Chatbot: React.FC<ChatbotProps> = ({
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className='flex h-12 w-12 items-center justify-center rounded-full transition-transform hover:scale-105'
+          className="fixed bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#FE6434] shadow-lg transition-colors hover:bg-[#FE6434]/90"
         >
-          <img
-            src='/images/walter-logo.png'
-            alt='Chatbot'
-            className='min-h-6 min-w-6'
-          />
+          <Image src='/images/AI.svg' alt='Chatbot' className='min-h-6 min-w-6' width={8}
+            height={8} />
         </button>
       )}
     </div>

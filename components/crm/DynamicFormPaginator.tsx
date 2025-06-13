@@ -65,10 +65,10 @@ const DynamicFormPaginator = ({ tagAndLeads }: any) => {
           currentFields.map(([fieldName, fieldValue], index) => (
             <div
               key={`${fieldName}-${index}`}
-              className={`flex items-center justify-between ${index < currentFields.length - 1 ? 'border-b border-gray-200' : ''} py-3`}
+              className={`flex items-center justify-between ${index < currentFields.length - 1 ? 'border-b border-[#E3E5E8]' : ''} py-3`}
             >
-              <div className='text-[#A7A5A5]'>{formatFieldName(fieldName)}</div>
-              <div className='text-[#A7A5A5]' title={fieldValue?.toString()}>
+              <div className='text-[#5C6167]'>{formatFieldName(fieldName)}</div>
+              <div className='text-[#5C6167]' title={fieldValue?.toString()}>
                 {fieldValue
                   ? fieldValue.toString().length > 25
                     ? fieldValue.toString().slice(0, 25) + '...'
@@ -88,7 +88,7 @@ const DynamicFormPaginator = ({ tagAndLeads }: any) => {
           <button
             onClick={prevPage}
             disabled={currentPage === 0}
-            className={`rounded px-3 py-1 ${currentPage === 0 ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white'}`}
+            className={`rounded px-3 py-1 ${currentPage === 0 ? 'bg-gray-200 text-gray-500' : 'bg-[#FE6434] text-white'}`}
           >
             Previous
           </button>
@@ -100,7 +100,7 @@ const DynamicFormPaginator = ({ tagAndLeads }: any) => {
           <button
             onClick={nextPage}
             disabled={currentPage === totalPages - 1}
-            className={`rounded px-3 py-1 ${currentPage === totalPages - 1 ? 'bg-gray-200 text-gray-500' : 'bg-blue-500 text-white'}`}
+            className={`rounded px-3 py-1 ${currentPage === totalPages - 1 ? 'bg-gray-200 text-gray-500' : 'bg-[#FE6434] text-white'}`}
           >
             Next
           </button>

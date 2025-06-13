@@ -11,6 +11,8 @@ import BookingConfirmationForm from './BookingConfirmationForm'
 import MeetingScheduledConfirmation from './MeetingScheduledConfirmation'
 import { IBooking, IBookingFormData } from '../types/booking'
 import { Loading } from '../ui/loading'
+import Image from 'next/image'
+
 
 if (!dayjs.prototype.tz) {
   dayjs.extend(utc)
@@ -41,7 +43,7 @@ const DUMMY_BOOKINGS: Record<string, IBooking> = {
       },
       {
         icon: (
-          <img
+          <Image
             src='https://upload.wikimedia.org/wikipedia/commons/5/5c/Google_Meet_logo_%282020%29.svg'
             alt='Google Meet'
             className='h-4 w-4'

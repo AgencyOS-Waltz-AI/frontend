@@ -122,7 +122,7 @@ export default function CalendarWithTime({
   return (
     <div className='flex flex-col items-center gap-4 rounded-sm border border-gray-100 bg-white p-2 shadow-md shadow-gray-300'>
       <div className='relative top-2 w-full max-w-md'>
-        <div className='flex cursor-pointer items-center rounded-lg border border-[#2E6CFF] bg-white px-3 py-2 shadow-sm'>
+        <div className='flex cursor-pointer items-center rounded-lg border border-[#D3D6DA] text-[#1D2126] bg-white px-3 py-2 shadow-sm'>
           <input
             type='text'
             readOnly
@@ -134,6 +134,9 @@ export default function CalendarWithTime({
             alt={` Icon`}
             width={20}
             height={20}
+            style={{
+              filter: "brightness(0) saturate(100%) invert(36%) sepia(9%) saturate(636%) hue-rotate(182deg) brightness(94%) contrast(87%)"
+            }}
           />
         </div>
       </div>
@@ -146,7 +149,7 @@ export default function CalendarWithTime({
           showMonthAndYearPickers={false}
           showDateDisplay={false}
           locale={enGB}
-          // rangeColors={['transparent']}
+          rangeColors={['#FE6434']}
           // className='custom-date-range'
         />
 
@@ -157,7 +160,7 @@ export default function CalendarWithTime({
             (document.querySelector('.rdrPprevButton') as HTMLElement)?.click()
           }
         >
-          <MoveLeft size={18} />
+          <MoveLeft size={18} color='#5C6167' />
         </button>
         <button
           className='z-2 absolute right-2 top-5 w-10 bg-white p-2 shadow-none'
@@ -165,13 +168,13 @@ export default function CalendarWithTime({
             (document.querySelector('.rdrNextButton') as HTMLElement)?.click()
           }
         >
-          <MoveRight size={18} />
+          <MoveRight size={18} color='#5C6167' />
         </button>
 
         <div className='flex w-full items-center space-x-4 px-2 pb-2'>
           <div className='flex w-full gap-4 text-sm'>
             <div className='flex w-full flex-col'>
-              <label className='font-semibold'>From</label>
+              <label className='font-semibold text-[#1D2126]'>From</label>
               <TimePicker
                 key={localTimeFrom}
                 className={`${!title ? 'custom-time-picker custom-time-picker-fixes' : 'custom-time-picker'}`}
@@ -188,7 +191,7 @@ export default function CalendarWithTime({
               />
             </div>
             <div className='flex w-full flex-col'>
-              <label className='font-semibold'>To</label>
+              <label className='font-semibold text-[#1D2126]'>To</label>
               <TimePicker
                 key={localTimeTo}
                 className={`${!title ? 'custom-time-picker custom-time-picker-fixes' : 'custom-time-picker'}`}
@@ -212,7 +215,8 @@ export default function CalendarWithTime({
             <Button
               onClick={handleApply}
               disabled={isLoading}
-              className='flex h-[40px] items-center justify-center gap-[8px] rounded-[999px] border border-solid border-neutral-100 bg-blue-500 px-4 py-3 text-white hover:bg-blue-500 hover:text-white'
+              variant={'orange'}
+              className='flex h-[40px] items-center justify-center gap-[8px] rounded-[999px] border border-solid border-neutral-100 bg-[#FE6434] px-4 py-3 text-white hover:bg-[#FE6434]/90 hover:text-white'
             >
               {isLoading ? 'Applying...' : 'Apply'}
             </Button>

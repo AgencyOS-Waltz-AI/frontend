@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select'
 import TemplateCard from '@/components/crm/cards/templates'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { useEmailCampaignTemplates } from '@/hooks/business-logic-hooks/useEmailCampaignTemplate'
 import ModalGetTemplateName from '@/components/crm/modals/ModalGetTemplateName'
@@ -161,23 +162,23 @@ export default function TemplatesOverview() {
           <Link href='/crm/main' className='text-[#646363]'>
             CRM
           </Link>{' '}
-          | <span className='text-[#2E6CFF]'>Templates</span>
+          | <span className='text-[#FE6434]'>Templates</span>
         </div>
-        <div className='items-cetner flex justify-between border-b border-ui-semiGray pb-8'>
+        <div className='flex flex-col md:flex-row md:items-center md:justify-between border-b border-ui-semiGray pb-8 gap-4'>
           <div className='flex items-center space-x-2'>
             <div className='text-2xl font-semibold'>Templates</div>
-            <div className='mt-0.5 rounded-md bg-[#EAF0FF] px-3 py-0.5 text-xs text-[#2E6CFF] lg:rounded-xl lg:text-sm'>
+            <div className='mt-0.5 rounded-md bg-[#E5F1FF] px-3 py-0.5 text-sm text-[#002E66] lg:rounded-xl lg:text-sm'>
               Welcome Email Marketing
             </div>
           </div>
 
-          <Button
+          {/* <Button
             onClick={handleNavigateFromAI}
-            className='flex items-center gap-2 rounded-full bg-[linear-gradient(90deg,#2E6CFF,#5A41E1,#C140D1)] px-6 py-2 font-medium text-white shadow-md transition hover:opacity-90'
+            className='flex items-center gap-2 rounded-full bg-[linear-gradient(90deg,#2E6CFF,#5A41E1,#C140D1)] px-6 py-2 font-medium text-white shadow-md transition hover:opacity-90 mt-2 md:mt-0'
           >
             <Sparkles className='h-4 w-4' />
             Create AI Template
-          </Button>
+          </Button> */}
         </div>
         <div>
           <div>
@@ -247,10 +248,11 @@ export default function TemplatesOverview() {
                   }}
                   className='flex min-h-56 cursor-pointer flex-col items-center justify-center rounded-lg border border-[#EDEDED] text-center'
                 >
-                  <img
+                  <Image
                     src='/images/add-circle.svg'
                     alt='Waltz AI'
                     className='h-9 w-9'
+                    style={{ filter: "invert(45%) sepia(99%) saturate(1639%) hue-rotate(346deg) brightness(101%) contrast(101%)" }}
                   />
 
                   <div className='text-sm font-semibold text-[#646363] md:text-base xl:text-lg'>
@@ -279,7 +281,7 @@ export default function TemplatesOverview() {
                   onClick={() => {
                     setCurrentPage(currentPage + 1)
                   }}
-                  className='flex h-[40px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'
+                  className='flex h-[40px] items-center justify-center gap-[8px] rounded-[48px] bg-[#FE6434] px-4 py-3 text-white hover:bg-[#FE6434]/90'
                 >
                   Load More
                 </Button>

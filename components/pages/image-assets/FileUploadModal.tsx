@@ -193,7 +193,7 @@ const FileUploadModal: React.FC<FileUploadModalProps> = ({
 
             <div className='flex h-[251px] flex-col items-center gap-4 rounded-lg border border-dashed border-[#2E6CFF] bg-[#EAF0FF] py-5'>
               <div className='overflow-hidden'>
-                <img
+                <Image
                   src={previewUrl}
                   alt='Preview'
                   className='h-[107px] w-[137px] flex-shrink-0 rounded-[4px] bg-gray-300 object-cover'

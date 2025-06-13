@@ -202,12 +202,12 @@ export function MapColumnsStep() {
 
   return (
     <div>
-      <div className="outline outline-1 outline-gray-200 rounded-lg">
+      <div className="outline outline-1 outline-[#D3D6DA] rounded-lg">
       <div className="w-full overflow-x-auto">
   <div className="min-w-[768px]"> {/* Forces minimum width to prevent squishing */}
-    <table className="w-full divide-y divide-gray-200">
+    <table className="w-full divide-y divide-[#D3D6DA]">
       <TableHeader />
-      <tbody className="bg-white divide-y divide-gray-200">
+      <tbody className="bg-white divide-y divide-[#D3D6DA]">
         {columns.map((column, index) => (
           <TableRow
             key={index}

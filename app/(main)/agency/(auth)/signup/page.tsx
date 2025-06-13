@@ -27,14 +27,14 @@ export default function Signup() {
     const fromPricing = sessionStorage.getItem('fromPricing')
     const urlParams = new URLSearchParams(window.location.search)
     const fromPricingURL = urlParams.get('from') === 'pricing'
-    
+
     if (fromPricing === 'true' || fromPricingURL) {
       setStep(4)
       setIsActiveFlow(true)
       sessionStorage.removeItem('fromPricing')
       return
     }
-    
+
     // If this is a fresh signup (not from pricing), clear any stale data
     // Only clear if we're starting at step 1 (fresh start)
     const currentStep = sessionStorage.getItem('signupStep')
@@ -43,13 +43,13 @@ export default function Signup() {
       sessionStorage.removeItem('companyData')
       // Don't clear signupStep and signupData here as they might be needed for resuming
     }
-    
+
     onGetSignUpData()
   }, [])
 
   useEffect(() => {
     if (!isHydrated) return // Wait for hydration
-    
+
     const urlStep = searchParams.get('step')
     const fromPricingURL = searchParams.get('from') === 'pricing'
     if (fromPricingURL) return
@@ -67,22 +67,21 @@ export default function Signup() {
   const onGetSignUpData = async () => {
     const res = await getOneItem('auth_data')
     if (!isHydrated) return
-    
+
     const fromPricingURL = new URLSearchParams(window.location.search).get('from') === 'pricing'
-    
+
     if (fromPricingURL || isActiveFlow) {
       if (res?.data) {
         setFirstStepData(res.data)
       }
       return
     }
-
     if (!res) return
     setStep(res?.data.step)
     setFirstStepData(res?.data)
   }
   const moveToStep = (newStep: number) => {
-    if (step === newStep) return 
+    if (step === newStep) return
     setStep(newStep)
     requestAnimationFrame(() => {
       const stepParam = newStep === 2 ? 'otp' : newStep === 3 ? 'name' : newStep === 4 ? 'company' : ''
@@ -111,7 +110,7 @@ export default function Signup() {
       const fromPricing = urlParams.get('from') === 'pricing'
       const fromPricingFlow = data.fromPricingFlow === true // Check the flag we set
       const fromPricingURL = new URLSearchParams(window.location.search).get('from') === 'pricing'
-      
+
       // Save company data to sessionStorage for future reference
       const companyData = {
         companyName: data.companyName,
@@ -123,7 +122,7 @@ export default function Signup() {
       }
       sessionStorage.setItem('companyData', JSON.stringify(companyData))
       // console.log('Saved company data during navigation:', companyData)
-      
+
       const userData = localStorage.getItem('user')
       if (userData) {
         const user = JSON.parse(userData)
@@ -139,17 +138,17 @@ export default function Signup() {
           // console.log('Handling return to pricing flow...')
           // console.log('User data:', user)
           // console.log('Form data:', data)
-          
+
           let agencyId = null
           // Try multiple sources for agencyId, including query parameter
           agencyId = urlParams.get('agencyId') ||  // From query parameter (new)
-                    data.agencyId || 
-                    user.userInfo?.user?.agencyId || 
-                    user.agencyUser?.agencyId ||
-                    user.agencyId
-          
+            data.agencyId ||
+            user.userInfo?.user?.agencyId ||
+            user.agencyUser?.agencyId ||
+            user.agencyId
+
           // console.log('Found agencyId:', agencyId)
-          
+
           if (agencyId) {
             // console.log(`Navigating back to pricing: /agency/${agencyId}/pricing`)
             router.push(`/agency/${agencyId}/pricing`)
@@ -178,8 +177,8 @@ export default function Signup() {
           }
           if (agencyId) {
             sessionStorage.setItem('signupStep', '4')
-            sessionStorage.setItem('signupData', JSON.stringify({ 
-              firstStepData, 
+            sessionStorage.setItem('signupData', JSON.stringify({
+              firstStepData,
               secondStepData,
               companyData: companyData // Add company data to the saved session data
             }))
@@ -208,9 +207,8 @@ export default function Signup() {
 
   return (
     <div
-      className={`w-full px-[26px] sm:mt-0 sm:max-w-[47%] sm:px-0 ${
-        step === 2 ? 'flex h-full flex-col sm:justify-center' : ''
-      }`}
+      className={`w-full px-[26px] sm:mt-0 sm:max-w-[47%] sm:px-0 ${step === 2 ? 'flex h-full flex-col sm:justify-center' : ''
+        }`}
     >
       {!isHydrated ? (
         <div className="flex items-center justify-center h-32">
@@ -234,9 +232,8 @@ export default function Signup() {
                           ? 'Tell us about your business'
                           : 'Verify Email'
               }
-              className={`mb-6 !text-[28px] font-semibold !leading-[34px] ${
-                step === 2 ? 'mb-3 text-left sm:text-center' : 'text-left'
-              }`}
+              className={`mb-6 !text-[28px] font-semibold !leading-[34px] ${step === 2 ? 'mb-3 text-left sm:text-center' : 'text-left'
+                }`}
             />
           )}
 

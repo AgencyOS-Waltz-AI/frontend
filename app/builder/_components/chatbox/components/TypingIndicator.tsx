@@ -1,7 +1,9 @@
+import Image from 'next/image'
+
 export const TypingIndicator = () => (
   <div className="flex items-start gap-2">
     <div className="flex-shrink-0 rounded-full p-1.5 flex items-center justify-center bg-[#2E6CFF]">
-      <img 
+      <Image
         src="/images/AI.svg" 
         alt="AI"
         width={25}

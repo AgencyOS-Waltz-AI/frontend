@@ -123,7 +123,7 @@ const Features = () => {
                     {/* Image container with border - exactly matching the image */}
                     <div className="mx-10 mb-10 rounded-lg overflow-hidden border border-[#1a1f38] bg-[#0a0d1a]">
                       <div className="h-[500px] relative">
-                        <img
+                        <Image
                           src={card.imageSrc}
                           alt="Feature screenshot"
                           className="w-full h-full"

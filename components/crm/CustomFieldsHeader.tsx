@@ -16,18 +16,17 @@ export function CustomFieldsHeader({ toggleModal }: CustomFieldsPageProps) {
         <Title
           tag='h2'
           text='Custom Fields'
-          className='text-2xl leading-[56px]'
+          className='text-2xl leading-[56px] text-[#1D2126]'
         />
-        <p className='mt-1 text-ui-plainGrey'>Create and manage your custom fields for forms and CRM</p>
+        <p className='mt-1 text-[#5C6167] text-sm'>Create and manage your custom fields for forms and CRM</p>
       </div>
 
       <div className='flex items-center gap-3'>
         <Button
           onClick={() => toggleModal('create')}
-          className='flex h-[40px] items-center justify-center gap-[8px] whitespace-nowrap rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'
+          className='flex h-[40px] items-center justify-center gap-[8px] whitespace-nowrap rounded-[48px] bg-[#FE6434] px-4 py-3 text-white hover:bg-[#FE6434]/90'
         >
-          <Plus className='h-4 w-4' />
-          Create new field
+          Create New Field
         </Button>
       </div>
     </div>

@@ -28,8 +28,9 @@ export function ActionButtons({
       </Button>
       <Button
         type='submit'
+        variant='orange'
         disabled={isSubmitDisabled}
-        className='rounded-[48px] bg-[#2E6CFF] px-4 py-2.5 text-[15px] font-medium text-white hover:bg-[#2E6CFF]/90'
+        className='rounded-[48px] bg-[#FE6434] px-4 py-2.5 text-[15px] font-medium text-white hover:bg-[#FE6434]/90'
       >
         {addingContact === true ? <Loader className='animate-spin' /> : submitText}
       </Button>

@@ -10,6 +10,7 @@ import type { ChatbotProps } from './types'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
 import { useCredits } from "@/context/credits-context/Credits-context"
 import NotificationBar from '@/components/shared/NotificationBar'
+import Image from 'next/image'
 
 const Chatbot: React.FC<ChatbotProps> = ({
   generatedResponse = {},
@@ -153,10 +154,12 @@ const Chatbot: React.FC<ChatbotProps> = ({
           onClick={() => setIsOpen(true)}
           className="flex h-12 w-12 items-center justify-center rounded-full bg-[#2E6CFF] shadow-lg transition-colors hover:bg-blue-custom"
         >
-          <img
+          <Image
             src="/images/AI.svg"
             alt="Chatbot"
             className="h-6 w-6"
+            width={6}
+            height={6}
           />
         </button>
       )}

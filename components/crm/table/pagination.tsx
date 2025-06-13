@@ -39,13 +39,12 @@ export const Pagination = ({
   currentPage,
   setCurrentPage,
   setIsPaginationClicked,
-  // isPaginationClicked,
   setVisibleCount,
   setPaginationLoading,
   setIsSearchingInPopover,
   setSearchLeadsResult,
   setSearchTerm,
-  // visibleCount
+  visibleCount
 }: PaginationProps) => {
   const handlePageSizeChange = (value: string) => {
     const newPageSize = parseInt(value)
@@ -68,85 +67,120 @@ export const Pagination = ({
   }
 
   return (
-    <div className='my-2 flex items-center justify-between px-4 text-xs'>
-      <span className='flex items-center space-x-2 text-sm text-gray-600'>
-        <div> Items per page:</div>
-        <div>
+    <div className='mt-4 flex items-center justify-end gap-4'>
+      <div className='text-sm text-[#5C6167'>
+        {visibleCount} Results
+      </div>
+      
+      <div className='flex items-center'>
+        {/* Items per page selector */}
+        <div className='mr-4 flex items-center'>
+          <span className='mr-2 text-sm font-semibold'>Show:</span>
           <Select
             defaultValue={pageSize?.toString()}
             onValueChange={handlePageSizeChange}
           >
-            <SelectTrigger className='w-[70px] border-none outline-none focus:outline-none focus:ring-0 focus:ring-offset-0'>
+            <SelectTrigger className='w-[60px] border border-[#D3D6DA] px-3 focus:outline-none focus:ring-0 focus:ring-offset-0'>
               <SelectValue placeholder='Page size' />
             </SelectTrigger>
             <SelectContent>
               {[5, 10, 15, 20, 25, 50, 100].map(value => (
-                <SelectItem key={value} value={value.toString()}>
+                <SelectItem 
+                  key={value} 
+                  value={value.toString()}
+                  className="hover:bg-[#FFCFC0] focus:bg-[#FFCFC0] cursor-pointer"
+                >
                   {value}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
-      </span>
-      <div className='flex gap-2'>
-        {/* Prev Button */}
-        <Button
-          className='border-0 bg-transparent px-2 py-1 hover:bg-transparent'
-          disabled={currentPage === 1}
-          onClick={() => {
-            setCurrentPage(Math.min(currentPage - 1, totalPages))
-            setIsPaginationClicked?.(true)
-            setPaginationLoading?.(true)
-          }}
-        >
-          <ChevronLeft className='h-4 w-4' />
-        </Button>
+        
+        {/* Pagination controls */}
+        <div className='flex items-center space-x-1'>
+          {/* Previous button */}
+          <Button
+            className='flex h-8 w-8 items-center justify-center rounded-full border-0 bg-transparent hover:bg-gray-100'
+            disabled={currentPage === 1}
+            onClick={() => {
+              setCurrentPage(Math.max(currentPage - 1, 1))
+              setIsPaginationClicked?.(true)
+              setPaginationLoading?.(true)
+            }}
+          >
+            <ChevronLeft className='h-4 w-4' />
+          </Button>
 
-        {/* Page numbers */}
-        {Array.from({ length: totalPages }, (_, index) => index + 1)
-          .filter(
-            page =>
-              page === 1 ||
-              page === totalPages ||
-              (page >= currentPage - 1 && page <= currentPage + 1)
-          )
-          .map((page, index, array) => (
-            <React.Fragment key={page}>
-              {/* Show "..." before the last page if there's a gap */}
-              {index > 0 && page - array[index - 1] > 1 && <span>...</span>}
+          {/* Page numbers */}
+          {(() => {
+            const pages: (number | string)[] = [];
+            
+            if (totalPages <= 7) {
+              for (let i = 1; i <= totalPages; i++) {
+                pages.push(i);
+              }
+            } else {
+              pages.push(1);
+              
+              if (currentPage > 3) {
+                pages.push('...');
+              }
+              
+              const start = Math.max(2, currentPage - 1);
+              const end = Math.min(totalPages - 1, currentPage + 1);
+              
+              for (let i = start; i <= end; i++) {
+                pages.push(i);
+              }
+              
+              if (currentPage < totalPages - 2) {
+                pages.push('...');
+              }
+              
+              if (totalPages > 1) {
+                pages.push(totalPages);
+              }
+            }
+            
+            return pages.map((page, index) => 
+              typeof page === 'string' ? (
+                <span key={`ellipsis-${index}`} className="px-1 text-gray-500">
+                  ...
+                </span>
+              ) : (
+                <Button
+                  key={page}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                    currentPage === page
+                      ? 'bg-[#FE6434] text-white'
+                      : 'border-0 bg-transparent text-gray-700 hover:bg-gray-100'
+                  }`}
+                  onClick={() => {
+                    setCurrentPage(page)
+                    setIsPaginationClicked?.(true)
+                    setPaginationLoading?.(true)
+                  }}
+                >
+                  {page}
+                </Button>
+              )
+            );
+          })()}
 
-              <Button
-                key={page}
-                className={`border px-2 py-1 ${
-                  page === currentPage
-                    ? 'bg-blue-100 text-gray-600'
-                    : 'border border-gray-200 bg-white text-gray-600'
-                }`}
-                onClick={() => {
-                  setCurrentPage(page)
-                  setIsPaginationClicked?.(true)
-                  setPaginationLoading?.(true)
-                  // setVisibleCount(0)
-                }}
-              >
-                {page}
-              </Button>
-            </React.Fragment>
-          ))}
-
-        {/* Next Button */}
-        <Button
-          className='border-0 bg-transparent px-2 py-1 hover:bg-transparent'
-          disabled={currentPage === totalPages || !totalPages}
-          onClick={() => {
-            setCurrentPage(Math.min(currentPage + 1, totalPages))
-            setIsPaginationClicked?.(true)
-            setPaginationLoading?.(true)
-          }}
-        >
-          <ChevronRight className='h-4 w-4' />
-        </Button>
+          {/* Next button */}
+          <Button
+            className='flex h-8 w-8 items-center justify-center rounded-full border-0 bg-transparent hover:bg-gray-100'
+            disabled={currentPage === totalPages || !totalPages}
+            onClick={() => {
+              setCurrentPage(Math.min(currentPage + 1, totalPages))
+              setIsPaginationClicked?.(true)
+              setPaginationLoading?.(true)
+            }}
+          >
+            <ChevronRight className='h-4 w-4' />
+          </Button>
+        </div>
       </div>
     </div>
   )

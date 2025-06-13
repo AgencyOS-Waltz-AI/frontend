@@ -1,7 +1,9 @@
+import Image from 'next/image'
+
 export const TypingIndicator = () => (
   <div className='flex items-start gap-3'>
     <div className='flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-blue-400 to-purple-500'>
-      <img
+      <Image
         src='/images/walter-logo.png'
         alt='AI'
         width={30}

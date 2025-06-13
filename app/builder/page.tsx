@@ -9,6 +9,7 @@ import Chatbot from '@/components/shared/chatbox/Chatbot'
 import BuildingBlocksAnimation from './_components/BuildingBlocksAnimation'
 import StreamingProgressBar from './_components/StreamingProgressBar'
 import { FieldValues } from 'react-hook-form'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import ModalSignup from '@/components/crm/modals/ModalSignup'
 import SigninModal from '@/components/crm/modals/ModalSignIn'
@@ -252,7 +253,7 @@ export default function Builder() {
           }}
         >
           <div className='flex flex-1 items-center justify-center'>
-            <img
+            <Image
               src='/images/loaderPrompt.png'
               alt='Loading...'
               className='h-auto w-auto max-w-md animate-pulse'

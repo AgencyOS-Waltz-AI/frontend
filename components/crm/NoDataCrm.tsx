@@ -8,9 +8,9 @@ interface NoDataCrmProps {
 }
 
 export function NoDataCrm({ onAddContact }: NoDataCrmProps) {
-    const router = useRouter();
+  const router = useRouter();
   const handleImportContacts = () => {
-router.push("./import-contacts")
+    router.push("./import-contacts")
   }
   return (
     <div className='mt-10 flex flex-col items-center justify-center'>
@@ -20,26 +20,27 @@ router.push("./import-contacts")
         width={192}
         height={192}
       />
-      <h2 className='mt-6 text-2xl font-semibold'>
+      <h2 className='mt-6 text-2xl font-semibold text-[#5C6167]'> 
         There are no available data to show
       </h2>
-      <p className='mt-2 text-gray-500'>
+      <p className='mt-2 text-[#9BA2AB]'>
         Add your first contact to start tracking and managing your connections.
       </p>
-      <div className='mt-6 flex gap-4'>
-          <Button
-        variant="ghost"
-        className="flex items-center justify-center gap-2 rounded-full border border-gray-300 w-[189px] h-[48px] text-gray-700 hover:bg-gray-50"
-        onClick={handleImportContacts}
->
-       <FileUp className="h-4 w-4"/>Import Contacts
-        </Button>
-      <Button
-          onClick={onAddContact}
-          className='flex items-center justify-center gap-2 rounded-full bg-primary-500 w-[189px] h-[48px] text-white hover:bg-blue-600'
+      <div className='mt-6 flex flex-col items-center gap-4'>
+        <Button
+          variant="orange"
+          className="flex items-center justify-center gap-2 bg-[#FE6434] rounded-full w-[189px] h-[48px] text-white hover:bg-[#FE6434]/90"
+          onClick={handleImportContacts}
         >
-      
-          <PlusIcon className='h-4 w-4'/> Add Contact
+          <FileUp className="h-4 w-4" />Import Contacts
+        </Button>
+        <Button
+          variant={'cta'}
+          onClick={onAddContact}
+          className='flex items-center justify-center gap-2 rounded-full bg-[#FFFFFF] w-[189px] h-[48px] text-[#5C6167] hover:bg-[#FFFFFF]/90'
+        >
+
+          <PlusIcon className='h-4 w-4' /> Add Contact
         </Button>
       </div>
     </div>

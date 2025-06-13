@@ -7,6 +7,7 @@ import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 import LeadsTableCore from '../table/leadsTable'
 import { Loader } from 'lucide-react'
 import { SelectedLead } from './ModalBulkTag'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 interface ModalLeadsTableProps {
   onClose: () => void
@@ -26,6 +27,7 @@ export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads
     setSortOrder,
     sortOrder
   } = useLeads()
+  const isMobile = useIsMobile()
 
   const [selectedEmails, setSelectedEmails] = useState<string[]>([])
 
@@ -51,7 +53,7 @@ export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads
       title="Select your Leads"
       onClose={onClose}
       headerClassName='mb-4'
-      className='max-w-[1100px] px-6 py-4'
+      className={`${isMobile ? 'max-w-full h-full px-0 py-0' : 'max-w-[1100px]'} px-6 py-4`}
       hideHeaderMargin={true}
     >
       <div className='flex flex-col rounded-2xl bg-white'>
@@ -84,7 +86,7 @@ export default function ModalLeadsTable({ onClose, onApply, initialSelectedLeads
         <Button
           variant='cta'
           size='cta'
-          className='ml-auto mt-4 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+          className='ml-auto mt-4 bg-[#FE6434] text-white duration-100 ease-in-out hover:bg-ui-blue hover:bg-[#FE6434]/90'
           onClick={handleApply}
           disabled={selectedEmails.length === 0}
         >

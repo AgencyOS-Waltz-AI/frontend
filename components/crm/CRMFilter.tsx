@@ -156,7 +156,7 @@ export function CRMFilter({ title }: CrmFilterProps) {
                   setIsDatePickerOpen(!isDatePickerOpen)
                 }
               }}
-              className='flex h-[40px] items-center justify-between gap-[8px] rounded-lg border border-solid border-neutral-100 bg-[#EAF0FF] px-4 py-3 text-xs font-normal md:min-w-[300px] lg:min-w-[360px] lg:text-sm'
+              className='flex h-[40px] items-center justify-between gap-[8px] rounded-lg border border-solid border-[#D3D6DA] bg-[#FFFFFF] px-4 py-3 text-xs font-normal md:min-w-[300px] lg:min-w-[360px] lg:text-sm'
             >
               <span>{formattedDateRange}</span>
               <ChevronDown className='h-4 w-4' />

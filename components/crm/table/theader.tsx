@@ -122,7 +122,7 @@ export const TableHeader = <T,>({
             />
           </div>
           {selectedData?.length > 0 && (
-            <div className='flex items-center space-x-4 text-sm'>
+            <div className='flex flex-wrap md:flex-nowrap items-center gap-2.5 md:gap-4 justify-start text-sm'>
               <span className='text-sm font-medium text-[#646363]'>
                 {selectedData.length} Selected
               </span>
@@ -224,7 +224,7 @@ export const TableHeader = <T,>({
 
               {data?.length > 0 && (
                 <div className='flex items-center space-x-4'>
-                  <span className='text-sm font-medium text-[#646363]'>
+                  <span className='text-sm font-medium text-[#1D2126]'>
                     {data.length} Selected
                   </span>
 
@@ -249,7 +249,7 @@ export const TableHeader = <T,>({
                           payload: true
                         })
                       }}
-                      className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'
+                      className='flex items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
                     >
                       <Image
                         src={'/images/mail-time.svg'}
@@ -266,7 +266,7 @@ export const TableHeader = <T,>({
 
             <div className='flex gap-2'>
               <Button
-                className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'
+                className='flex items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
                 onClick={handleExportLeads}
                 disabled={isExporting}
               >
@@ -289,7 +289,7 @@ export const TableHeader = <T,>({
               </Button>
 
               <div className='group relative'>
-                <Button className='flex items-center gap-2 bg-transparent text-sm text-[#646363] hover:bg-transparent'>
+                <Button className='flex items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'>
                   <Settings className='h-4 w-4' />
                   Manage Columns
                 </Button>
@@ -311,7 +311,7 @@ export const TableHeader = <T,>({
                             className='flex cursor-pointer items-center gap-2 p-2 text-xs hover:bg-gray-100'
                           >
                             <Checkbox
-                              className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+                              className='border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
                               checked={!hiddenColumns?.includes(columnKey)}
                               onCheckedChange={() =>
                                 toggleColumnVisibility?.(columnKey)

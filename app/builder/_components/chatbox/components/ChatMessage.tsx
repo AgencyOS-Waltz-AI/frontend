@@ -1,5 +1,7 @@
 import { Message } from '../types';
 import { HeroVariantsGrid } from './HeroVariants';
+import Image from 'next/image'
+
 
 
 interface ChatMessageProps {
@@ -27,7 +29,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
     <div className={`flex-shrink-0 rounded-full p-1.5 flex items-center justify-center ${
       message.sender === 'user' ? 'bg-[#EAF0FF]' : 'bg-[#2E6CFF]'
     }`}>
-      <img 
+      <Image
         src={message.sender === 'user' ? '/images/user.svg' : '/images/AI.svg'} 
         alt={message.sender === 'user' ? 'User' : 'AI'}
         width={25}

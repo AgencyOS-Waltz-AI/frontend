@@ -1,4 +1,6 @@
 import React from 'react';
+import Image from 'next/image'
+
 
 interface ChatHeaderProps {
   onClose: () => void;
@@ -12,14 +14,14 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ onClose, className, titl
       <h3 className='font-medium text-white'>{title}</h3>
     </div>
     <div className='flex items-center gap-4'>
-      <img 
+      <Image 
         src="/images/message-add-alt.svg" 
         alt="New message"
         width={20}
         height={20}
         className="cursor-pointer"
       />
-      <img 
+      <Image 
         src="/images/history.svg" 
         alt="History"
         width={20}
@@ -31,7 +33,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({ onClose, className, titl
         onClick={onClose}
         className='text-white transition-colors hover:text-gray-200'
       >
-        <img 
+        <Image 
           src="/images/close.svg" 
           alt="Close"
           width={20}

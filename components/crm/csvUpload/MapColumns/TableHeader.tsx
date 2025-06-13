@@ -2,11 +2,11 @@ import { tableHeaders } from "@/constants/data"
 
 export function TableHeader() {
   return (
-    <thead className="bg-gray-20">
+    <thead className="bg-[#F9FAFA]">
       <tr>
         {tableHeaders.map(({ label }, idx) => (
-          <th key={idx} scope="col" className="py-3 text-left text-xs font-medium text-gray-500 capitalize">
-            {label.toUpperCase()}
+          <th key={idx} scope="col" className="py-3 text-left text-sm font-medium text-[#9BA2AB] uppercase">
+            {label}
           </th>
         ))}
       </tr>

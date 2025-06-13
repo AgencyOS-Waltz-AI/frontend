@@ -18,7 +18,7 @@ export function TableRow({ column, index, onFieldMapping, onSkipColumn }: TableR
   const { customFields } = useImport()
 
   return (
-    <tr className="hover:bg-gray-20">
+    <tr className="hover:bg-[#F9FAFA]">
       <td className="pl-4 whitespace-nowrap text-sm">
         <StatusIcon status={column.status} />
       </td>
@@ -29,9 +29,9 @@ export function TableRow({ column, index, onFieldMapping, onSkipColumn }: TableR
         {column.sampleData.split(' ').length > 8 ? '...' : ''}
       </td>
       <td className="whitespace-nowrap text-center">
-        <Image src="/images/arrow-right2.svg" alt="" width={22} height={16}/>
+        <Image src="/images/arrow-right.svg" alt="" width={22} height={16}/>
       </td>
-      <td className="px-2 py-1 whitespace-nowrap">
+      <td className="px-2 py-2 whitespace-nowrap">
         <FieldSelector
           value={column.mappedTo || ""}
           onValueChange={(value) => onFieldMapping(index, value)}
@@ -45,7 +45,7 @@ export function TableRow({ column, index, onFieldMapping, onSkipColumn }: TableR
             id={`skip-${index}`}
             checked={column.status === "skipped"}
             onCheckedChange={(checked) => onSkipColumn(index, checked === true)}
-            className="border-none bg-gray-100 text-white data-[state=checked]:bg-orange-500 data-[state=checked]:text-white"
+            className="bg-[#DBDEE1] outline-none border-none data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white"
           />
           <span className="text-xs">Skip Column</span>
         </span>

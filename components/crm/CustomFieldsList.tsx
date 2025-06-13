@@ -132,7 +132,7 @@ export function CustomFieldsList({ fields }: CustomFieldsListProps) {
   }
 
   return (
-    <div className='border-t border-gray-200 pt-6'>
+    <div className='border-b border-[#E3E5E8] pb-6'>
       {/* <div className='flex items-center justify-between'>
         <div className='flex items-center gap-2'>
           <h3 className='text-[15px] font-medium text-gray-900'>
@@ -141,24 +141,26 @@ export function CustomFieldsList({ fields }: CustomFieldsListProps) {
           <Info className='h-4 w-4 text-gray-400' />
         </div>
       </div> */}
-      <table className='w-full border-collapse text-sm'>
-        <thead>
-          <tr className='bg-[#F6F6F6]'>
-            <th className='px-4 py-2 text-left'>Name</th>
-            <th className='px-4 py-2 text-left'>Type</th>
-            <th className='px-4 py-2'></th>
-          </tr>
-        </thead>
-        <tbody>
-          {fields.map((field, index) => (
-            <tr key={index} className='border-t text-sm'>
-              <td className='px-4 py-2'>{field.fieldName}</td>
-              <td className='px-4 py-2'>{field.fieldType}</td>
-              <td className='px-4 py-2'>{renderCustomField(field)}</td>
+      <div className=' border border-[#E3E5E8] rounded-xl '>
+        <table className='w-full border border-[#E3E5E8] rounded-xl overflow-hidden text-sm'>
+          <thead>
+            <tr className='bg-[#F6F6F6] text-[#9BA2AB] uppercase'>
+              <th className='px-4 py-2 text-left'>Name</th>
+              <th className='px-4 py-2 text-left'>Type</th>
+              <th className='px-4 py-2'></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {fields.map((field, index) => (
+              <tr key={index} className='border-t border-[#E3E5E8] text-sm'>
+                <td className='px-4 py-2'>{field.fieldName}</td>
+                <td className='px-4 py-2'>{field.fieldType}</td>
+                <td className='px-4 py-2'>{renderCustomField(field)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {/* <div className='grid gap-4'>
         {fields.map((field, index) => (

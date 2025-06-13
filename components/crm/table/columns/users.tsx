@@ -115,7 +115,7 @@ export default function UsersPage({
       id: 'select',
       header: () => (
         <Checkbox
-          className='border-gray-400 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+          className='border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
           checked={
             filteredEmails.length > 0 &&
             filteredEmails?.every(email => selectedEmails?.includes(email))
@@ -125,7 +125,7 @@ export default function UsersPage({
       ),
       cell: ({ row }: { row: Row<Lead> }) => (
         <Checkbox
-          className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+          className='border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
           checked={selectedEmails?.includes(row.original.userEmail)}
           onCheckedChange={() => handleEmailToggle(row.original.userEmail)}
         />
@@ -162,7 +162,7 @@ export default function UsersPage({
       header: 'Source',
       enableSorting: true,
       cell: ({ row }: { row: Row<Lead> }) => (
-        <div className='text-[#2E6CFF]'>
+        <div className='text-[#FE6434]'>
           {row?.original?.tagAndLeads?.[0]?.lpSource || '-'}
         </div>
       )
@@ -185,7 +185,7 @@ export default function UsersPage({
           row?.original?.tagAndLeads.map((tag: any, index: number) => (
             <span
               key={index}
-              className='whitespace-nowrap rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'
+              className='whitespace-nowrap rounded-lg border border-[#66ABFF] bg-transparent px-2.5 py-1 text-xs font-medium text-[#002E66]'
             >
               {tag?.emailCampaignTag?.name || 'N/A'}
             </span>
@@ -206,7 +206,7 @@ export default function UsersPage({
               </div>
             </PopoverTrigger>
             <PopoverContent
-              className='w-[160px] rounded-[4px] p-0'
+              className='w-[160px] rounded-[4px] p-0 border-none'
               align='end'
               sideOffset={5}
             >
@@ -221,10 +221,10 @@ export default function UsersPage({
                       }
                     })
                   }}
-                  className='flex cursor-pointer items-center px-4 py-2 text-sm hover:bg-gray-50'
+                  className='flex cursor-pointer items-center px-4 py-2 bg-white text-sm hover:bg-gray-50'
                 >
-                  <Eye className='mr-2 h-5 w-5 text-[#6B7280]' />
-                  <span className='text-[#6B7280]'>Preview</span>
+                  <Eye className='mr-2 h-5 w-5 text-[#5C6167]' />
+                  <span className='text-[#5C6167]'>Preview</span>
                 </div>
                 <div
                   className='flex cursor-pointer items-center px-4 py-2 text-sm hover:bg-gray-50'
@@ -233,8 +233,8 @@ export default function UsersPage({
                     setDeleteModalOpen(true)
                   }}
                 >
-                  <Trash2 className='mr-2 h-5 w-5 text-[#6B7280]' />
-                  <span className='text-[#6B7280]'>Delete</span>
+                  <Trash2 className='mr-2 h-5 w-5 text-[#5C6167]' />
+                  <span className='text-[#5C6167]'>Delete</span>
                 </div>
               </div>
             </PopoverContent>

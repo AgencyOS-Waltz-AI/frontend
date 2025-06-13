@@ -111,19 +111,45 @@ export function AppSidebar() {
         <div className='flex items-center'>
           <SidebarMenuButton
             asChild
-            className={`py-[24px] ${isLinkActive(link) ? 'text-[#2E6CFF]' : ''}`}
+            className={`py-[24px] ${
+              isLinkActive(link) 
+                ? link.path === 'crm/main' 
+                  ? 'text-[#FE6434] bg-[#FFF0EB]' 
+                  : 'text-[#2E6CFF]' 
+                : ''
+            } ${
+              link.path === 'crm/main' 
+                ? 'hover:bg-[#FFF0EB] hover:text-[#FE6434]' 
+                : ''
+            }`}
           >
             <Link href={getFullPath(link)} className='flex items-center gap-2'>
               {link.icon &&
                 React.createElement(link.icon, {
-                  className: `h-4 w-4 ${isLinkActive(link) ? 'text-[#FE6434]' : 'text-foreground'}`
+                  className: `h-4 w-4 ${
+                    isLinkActive(link) 
+                      ? link.path === 'crm/main' 
+                        ? 'text-[#FE6434]' 
+                        : 'text-[#FE6434]' 
+                      : link.path === 'crm/main' 
+                        ? 'text-[#FE6434] group-hover:text-[#FE6434]' 
+                        : 'text-foreground'
+                  }`
                 })}
               <span
                 className={`${
                   open
                     ? 'visible'
                     : 'hidden group-data-[collapsible=icon]:hidden'
-                } ${isLinkActive(link) ? 'text-[#2E6CFF]' : ''}`}
+                } ${
+                  isLinkActive(link) 
+                    ? link.path === 'crm/main' 
+                      ? 'text-[#FE6434]' 
+                      : 'text-[#2E6CFF]' 
+                    : link.path === 'crm/main'
+                      ? 'group-hover:text-[#FE6434]'
+                      : ''
+                }`}
               >
                 {link.title}
               </span>
@@ -151,14 +177,28 @@ export function AppSidebar() {
                 <Link href={getFullPath(subLink)} passHref>
                   <SidebarMenuSubButton
                     asChild
-                    className={
-                      isSubLinkExactlyActive(subLink) ? 'text-[#2E6CFF]' : ''
-                    }
+                    className={`
+                      ${isSubLinkExactlyActive(subLink) 
+                        ? link.path === 'crm/main' 
+                          ? 'text-[#FE6434] bg-[#FFF0EB]' 
+                          : 'text-[#2E6CFF]' 
+                        : ''}
+                      hover:bg-[${link.path === 'crm/main' ? '#FFF0EB' : ''}]
+                      hover:text-[${link.path === 'crm/main' ? '#FE6434' : ''}]
+                    `}
                   >
                     <span className='flex items-center'>
                       {subLink.icon &&
                         React.createElement(subLink.icon, {
-                          className: `mr-2 h-4 w-4 ${isSubLinkExactlyActive(subLink) ? 'text-[#2E6CFF]' : 'text-foreground'}`
+                          className: `mr-2 h-4 w-4 ${
+                            isSubLinkExactlyActive(subLink) 
+                              ? link.path === 'crm/main' 
+                                ? 'text-[#FE6434]' 
+                                : 'text-[#2E6CFF]' 
+                              : link.path === 'crm/main' 
+                                ? 'text-[#FE6434]' 
+                                : 'text-foreground'
+                          }`
                         })}
                       <span>{subLink.title}</span>
                     </span>

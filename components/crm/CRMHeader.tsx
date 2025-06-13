@@ -7,6 +7,7 @@ import Title from '@/components/ui/Title'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import Image from 'next/image'
 import { useRouter } from "next/navigation"
+import { useIsMobile } from '@/hooks/use-mobile'
 interface CRMHeaderProps {
   onAddContact: () => void
   onSendEmail?: () => void
@@ -20,6 +21,7 @@ export function CRMHeader({
 }: CRMHeaderProps) {
   const { crmDispatch } = useCRM()
   const [isDropdownVisible, setIsDropdownVisible] = React.useState(false)
+  const isMobile = useIsMobile()
 
   let leaveTimeout: NodeJS.Timeout
 
@@ -34,17 +36,17 @@ export function CRMHeader({
     }, 100)
   }
 
-   const router = useRouter();
+  const router = useRouter();
 
   return (
-    <div className='flex items-center justify-between border-b border-gray-200 pb-5'>
+    <div className='flex flex-col md:flex-row md:items-center justify-between border-b border-gray-200 pb-5'>
       <div>
         <Title tag='h2' text='CRM' className='text-2xl leading-[56px]' />
-        <h3 className='mt-1 text-sm text-ui-plainGrey'>
+        <h3 className='mt-1 text-sm text-ui-plainGrey mb-4 md:mb-0'>
           Capture, manage, and engage leads with AI-powered email creation.
         </h3>
       </div>
-      <div className='flex items-center gap-3'>
+      <div className='flex items-center gap-3 mt-3 md:mt-0'>
 
         {/* <Button
           onClick={onAddContact}
@@ -64,11 +66,9 @@ export function CRMHeader({
           {/* Toggle Button */}
           <button
             onClick={() => setIsDropdownVisible(prev => !prev)}
-            className='flex h-[40px] items-center justify-center gap-[8px] whitespace-nowrap rounded-[999px] border border-solid border-neutral-100 bg-white px-4 py-3'
+            className='flex h-[40px] items-center justify-center gap-[8px] whitespace-nowrap rounded-[999px] border border-solid border-neutral-100 bg-[#E3E5E8] px-4 py-3'
           >
-            <Plus className='h-4 w-4' />
             Add Contact
-            <div className='mx-2 h-[22px] w-[1px] bg-neutral-300' />
             {isDropdownVisible ? (
               <ChevronUp className='h-4 w-4' />
             ) : (
@@ -78,7 +78,7 @@ export function CRMHeader({
 
           {/* Dropdown */}
           {isDropdownVisible && (
-            <div className='absolute left-0 z-10 mt-2 w-48 rounded-md border border-neutral-100 bg-[#F6F6F6] shadow-lg'>
+            <div className='absolute left-0 z-10 mt-2 w-44 rounded-md border border-neutral-100 bg-[#FFFFFF] shadow-lg'>
               <ul className='py-2'>
 
                 <li
@@ -108,7 +108,8 @@ export function CRMHeader({
 
         <Button
           onClick={onSendEmail}
-          className='flex h-[40px] items-center justify-center gap-[8px] whitespace-nowrap rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'
+          variant='orange'
+          className='flex h-[40px] items-center justify-center gap-[8px] whitespace-nowrap rounded-[48px] bg-[#FE6434] px-4 py-3 text-white hover:bg-[#FE6434]/90'
         >
           <Send className='h-4 w-4' />
           Send Email
