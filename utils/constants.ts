@@ -332,6 +332,11 @@ export const roleOptions = [
   { text: 'Other', value: 'Other' }
 ]
 
+export const dataStorageLocationOptions = [
+  { text: 'United States', value: 'us-west-1' },
+  { text: 'Europe', value: 'eu-west-1' }
+]
+
 export const pricingCards = [
   {
     title: 'Basic Plan',

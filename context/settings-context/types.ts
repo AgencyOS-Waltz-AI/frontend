@@ -198,6 +198,7 @@ interface UserData extends User {
       monthlySpendCap?: number
     }
   } | null
+  dataStorageLocation: string | null
 }
 
 export interface SettingsState {
@@ -334,7 +335,8 @@ export const initialSettingsState: SettingsState = {
       stripeCustomerId: null,
       subscriptionStatus: null,
       aiUsageIntent: [],
-      businessRole: null
+      businessRole: null,
+      dataStorageLocation: null
     },
     isFetching: true,
     error: null,

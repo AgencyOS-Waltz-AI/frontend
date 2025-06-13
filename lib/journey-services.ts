@@ -1,10 +1,10 @@
 // lib/journey-services.ts
-import apiClient from './axiosInstance'
 import { handleApiError } from '@/utils/utils'
 import {
   GetJourneysParams,
   JourneyResponse
 } from '@/app/(main)/crm/journey/_types'
+import { getAxiosApiClientByUser } from './axiosInstance'
 
 export const getAllJourneys = async ({
   page = 1,
@@ -21,6 +21,8 @@ export const getAllJourneys = async ({
     if (name) params.name = name
     if (status) params.status = status
 
+    const apiClient = await getAxiosApiClientByUser()
+
     const response = await apiClient.get<JourneyResponse>(
       '/journey/get_journeys',
       {
@@ -35,6 +37,7 @@ export const getAllJourneys = async ({
 
 export const createJourney = async (name: string) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post('/journey/create', { name })
     return response.data
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -45,6 +48,7 @@ export const createJourney = async (name: string) => {
 
 export const deleteJourney = async (journeyId: string) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.delete(`/journey/${journeyId}`)
     return response.data
   } catch (error) {
@@ -54,6 +58,7 @@ export const deleteJourney = async (journeyId: string) => {
 
 export const duplicateJourney = async (journeyId: string) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post(`/journey/clone/${journeyId}`)
     return response.data
   } catch (error) {
@@ -66,6 +71,7 @@ export const updateJourney = async (
   data: { name?: string; status?: string }
 ) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.patch(`/journey/${journeyId}`, data)
     return response.data
   } catch (error) {
@@ -75,6 +81,7 @@ export const updateJourney = async (
 
 export const getJourneyById = async (journeyId: string) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get(`/journey/get-by-id/${journeyId}`)
     console.log('response of get journey by id: ', response.data)
     return response.data

@@ -1,17 +1,21 @@
 'use client'
 
-import axios from 'axios'
-import { EmailCampaignData } from '@/utils/interfaces'
-import { getAgencyUser, getUserAccessToken, getUserData } from '@/app/(main)/agency/(auth)/helper'
+import {
+  getAgencyUser,
+  getUserAccessToken,
+  getUserData
+} from '@/app/(main)/agency/(auth)/helper'
 import { ColumnMapping, TemplateType } from '@/context/crm-context/types'
-import apiClient from './axiosInstance'
+import { EmailCampaignData } from '@/utils/interfaces'
 import { handleApiError } from '@/utils/utils'
+import axios from 'axios'
+import { getAxiosApiClientByUser } from './axiosInstance'
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
   headers: {
     'Content-Type': 'application/json',
-    'ngrok-skip-browser-warning': true,
+    'ngrok-skip-browser-warning': true
   },
   timeout: 60000,
   withCredentials: true
@@ -195,7 +199,7 @@ export const getEmailCampaignTemplates = async ({
   }
   if (sort_by) params.append('sort_by', sort_by)
   if (sort_order) params.append('sort_order', sort_order)
-  if (template_type !== "all") params.append('template_type', template_type)
+  if (template_type !== 'all') params.append('template_type', template_type)
   if (tags && tags.length > 0) params.append('tags', tags.join(','))
 
   const queryString = params.toString() ? `&${params.toString()}` : ''
@@ -298,7 +302,6 @@ interface UpdateTemplatePayload {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const createTemplate = async (
-
   formData: TemplatePayload
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<any | null> => {
@@ -810,7 +813,7 @@ export const getAudienceGrowth = async ({
 
 export const getSenderEmails = async () => {
   try {
-    const currentUser = getUserData();
+    const currentUser = getUserData()
 
     const agencyId = currentUser?.agencyId
 
@@ -876,7 +879,11 @@ export const getTemplateVariables = async () => {
 
 export const getSubdomainSuggestions = async (agencyId: string) => {
   try {
-    return await makeApiRequest('/provisioning/domains/suggestions', { agency_id: agencyId }, 'post')
+    return await makeApiRequest(
+      '/provisioning/domains/suggestions',
+      { agency_id: agencyId },
+      'post'
+    )
   } catch (error) {
     console.error('Error fetching subdomain suggestions:', error)
     throw error
@@ -895,7 +902,11 @@ export const deleteDomain = async (data: {
   agency_user_id: string
 }): Promise<DomainOperationResponse> => {
   try {
-    const response = await makeApiRequest('/provisioning/domains', data, 'delete')
+    const response = await makeApiRequest(
+      '/provisioning/domains',
+      data,
+      'delete'
+    )
     if (!response) {
       return {
         success: false,
@@ -943,9 +954,15 @@ export const updateDomain = async (data: {
   }
 }
 
-export const getDomainOperationStatus = async (taskId: string): Promise<DomainOperationResponse> => {
+export const getDomainOperationStatus = async (
+  taskId: string
+): Promise<DomainOperationResponse> => {
   try {
-    const response = await makeApiRequest(`/provisioning/${taskId}/status`, {}, 'get')
+    const response = await makeApiRequest(
+      `/provisioning/${taskId}/status`,
+      {},
+      'get'
+    )
     if (!response) {
       return {
         success: false,
@@ -961,7 +978,10 @@ export const getDomainOperationStatus = async (taskId: string): Promise<DomainOp
     console.error('Error getting domain operation status:', error)
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to get domain operation status'
+      error:
+        error instanceof Error
+          ? error.message
+          : 'Failed to get domain operation status'
     }
   }
 }
@@ -975,7 +995,6 @@ export const updateLead = async (leadId: string, data: any) => {
     throw error
   }
 }
-
 
 export const checkExistingLead = async (
   email: string,
@@ -1003,7 +1022,7 @@ export const checkExistingLead = async (
   }
 }
 
-// CREATE CUSTOM FIELD API -- POST API 
+// CREATE CUSTOM FIELD API -- POST API
 
 interface CustomFieldPayload {
   type: string
@@ -1016,6 +1035,7 @@ export const createCustomField = async (
   setIsLoading: (creating: boolean) => void
 ) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     setIsLoading(true)
     const response = await apiClient.post('/custom-fields/', payload)
     return response.data
@@ -1025,8 +1045,6 @@ export const createCustomField = async (
     setIsLoading(false)
   }
 }
-
-
 
 interface CustomField {
   type: string
@@ -1045,16 +1063,23 @@ interface CustomFieldsResponse {
   items_per_page: number
 }
 
-// GET CUSTOM FIELDS 
+// GET CUSTOM FIELDS
 
-export const getCustomFields = async (params: {
-  page: number
-  items_per_page: number
-  sort_order: 'asc' | 'desc'
-}, setIsLoading: (loading: boolean) => void) => {
+export const getCustomFields = async (
+  params: {
+    page: number
+    items_per_page: number
+    sort_order: 'asc' | 'desc'
+  },
+  setIsLoading: (loading: boolean) => void
+) => {
   try {
     setIsLoading(true)
-    const response = await apiClient.get<CustomFieldsResponse>('/custom-fields/', { params })
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.get<CustomFieldsResponse>(
+      '/custom-fields/',
+      { params }
+    )
     return response.data
   } catch (error) {
     handleApiError(error, 'Failed to fetch custom fields')
@@ -1064,18 +1089,16 @@ export const getCustomFields = async (params: {
   }
 }
 
-
 export const ImportContacts = async (
-  file: File, 
+  file: File,
   columnMappings: ColumnMapping[],
-  update_existing:boolean,
-  setIsLoading: (importing: boolean) => void,
-
+  update_existing: boolean,
+  setIsLoading: (importing: boolean) => void
 ) => {
   try {
     setIsLoading(true)
-    const formData = new FormData();
-    formData.append('file', file);
+    const formData = new FormData()
+    formData.append('file', file)
 
     const payload = {
       column_mappings: columnMappings.map(column => ({
@@ -1083,27 +1106,28 @@ export const ImportContacts = async (
         mappedTo: column.mappedTo,
         skipped: column.status === 'skipped'
       }))
-    };
-
-    formData.append('mappings', JSON.stringify(payload));
-    if (update_existing) {
-      formData.append('update_existing', 'true');
     }
 
-    const endpoint = update_existing 
-    ? '/form/contacts/update-from-csv' 
-    : '/form/submit/bulk/mapped';
+    formData.append('mappings', JSON.stringify(payload))
+    if (update_existing) {
+      formData.append('update_existing', 'true')
+    }
 
+    const endpoint = update_existing
+      ? '/form/contacts/update-from-csv'
+      : '/form/submit/bulk/mapped'
+
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post(endpoint, formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
-    });
+    })
 
-    return response.data;
+    return response.data
   } catch (error) {
-    handleApiError(error, 'Failed to import contacts');
-    return null;
+    handleApiError(error, 'Failed to import contacts')
+    return null
   } finally {
     setIsLoading(false)
   }

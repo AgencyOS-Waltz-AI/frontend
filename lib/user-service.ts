@@ -1,20 +1,22 @@
-import apiClient from './axiosInstance'
-import { handleApiError } from '@/utils/utils';
+import { handleApiError } from '@/utils/utils'
+import { getAxiosApiClientByUser } from './axiosInstance'
 
 interface UpdateUserPayload {
-  stripeCustomerId?: string;
-  firstName?: string;
-  lastName?: string;
-  avatarUrl?: string| null;
-  companyName?: string;
-  industry?: string;
-  numOfEmployees?: string;
-  aiUsageIntent?: string[];
-  businessRole?: string;
+  stripeCustomerId?: string
+  firstName?: string
+  lastName?: string
+  avatarUrl?: string | null
+  companyName?: string
+  industry?: string
+  numOfEmployees?: string
+  aiUsageIntent?: string[]
+  businessRole?: string
+  dataStorageLocation?: string
 }
 
 export const getUserUsage = async () => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get('/credit/my-usage')
     return response.data
   } catch (error) {
@@ -25,35 +27,39 @@ export const getUserUsage = async () => {
 
 export const getUserByEmail = async (email: string) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get(`/user/get-by-email/${email}`)
     return response.data
-    
   } catch (error: unknown) {
     console.error('Error getting user data:', error)
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'An unexpected error occurred'
+      error:
+        error instanceof Error ? error.message : 'An unexpected error occurred'
     }
   }
 }
 
 export const updateUserInfo = async (data: UpdateUserPayload) => {
   try {
-    const response = await apiClient.put('/user/update', data);
-    return { success: true, data: response.data };
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.put('/user/update', data)
+    return { success: true, data: response.data }
   } catch (error: unknown) {
-    console.error('Error updating user info:', error);
-    const message = error instanceof Error ? error.message : 'Failed to update user info';
-    return { success: false, error: message };
+    console.error('Error updating user info:', error)
+    const message =
+      error instanceof Error ? error.message : 'Failed to update user info'
+    return { success: false, error: message }
   }
 }
 
 export const linkUserProvider = async (provider: Record<string, unknown>) => {
   try {
-    const response = await apiClient.post('/user/link-user-provider', provider);
-    return response;
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post('/user/link-user-provider', provider)
+    return response
   } catch (error) {
-    handleApiError(error, 'Failed to link user provider');
+    handleApiError(error, 'Failed to link user provider')
   }
 }
 
@@ -72,14 +78,19 @@ export interface UserIdentity {
 
 export const unlinkUserProvider = async (identity: UserIdentity) => {
   try {
-    const response = await apiClient.post('/user/unlink-user-provider', identity);
-    return { success: true, data: response.data };
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post(
+      '/user/unlink-user-provider',
+      identity
+    )
+    return { success: true, data: response.data }
   } catch (error: unknown) {
-    console.error('Error unlinking user provider:', error);
-    const message = error instanceof Error ? error.message : 'Failed to unlink user provider';
-    return { success: false, unlinkError: message };
+    console.error('Error unlinking user provider:', error)
+    const message =
+      error instanceof Error ? error.message : 'Failed to unlink user provider'
+    return { success: false, unlinkError: message }
   }
-};
+}
 
 export const deleteUser = async (email: string, reason: string) => {
   const payload = {
@@ -90,23 +101,26 @@ export const deleteUser = async (email: string, reason: string) => {
   }
 
   try {
-    const response = await apiClient.delete('/user/delete-user', payload);
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.delete('/user/delete-user', payload)
     return response.data
   } catch (error: unknown) {
-    console.error('Error deleting user:', error);
-    const message = error instanceof Error ? error.message : 'Failed to delete user';
-    return { success: false, unlinkError: message };
+    console.error('Error deleting user:', error)
+    const message =
+      error instanceof Error ? error.message : 'Failed to delete user'
+    return { success: false, unlinkError: message }
   }
-};
+}
 
 export const getMedia = async (agencyId: string) => {
   try {
-    const response = await apiClient.get(`/user/media/${agencyId}`);
-    return response.data;
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.get(`/user/media/${agencyId}`)
+    return response.data
   } catch (error) {
-    handleApiError(error, 'Failed to fetch media for agency');
+    handleApiError(error, 'Failed to fetch media for agency')
   }
-};
+}
 
 // export const linkUserProvider = async (provider:string) => {
 //   try {

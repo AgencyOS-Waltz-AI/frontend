@@ -6,6 +6,7 @@ import React, {
   useContext,
   ReactNode,
   useEffect,
+  useCallback,
 } from "react";
 import { getCreditsSummary, getCreditsLogs } from "@/lib/credits-service"; // adjust path!
 import { getCreditStatus, type CreditStatus } from "@/lib/services";
@@ -57,7 +58,7 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
-  const fetchCreditsSummary = async () => {
+  const fetchCreditsSummary = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -69,7 +70,7 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     const fetchCreditStatus = async () => {

@@ -1,13 +1,7 @@
 'use client'
 
-import {
-  AgencyUser,
-  Permissions,
-  User,
-  Agency,
-  CreditWallet
-} from '@prisma/client'
-import { Session } from '@supabase/supabase-js'
+import { getUserFromLocalStorage } from '@/utils/storage'
+import { Agency, AgencyUser, CreditWallet, User } from '@prisma/client'
 import axios, { AxiosInstance } from 'axios'
 
 interface IgetAgencyUserResponse {
@@ -23,15 +17,6 @@ export interface InviteUserData {
   subaccountId: string
   landingId: string
 }
-interface IgetUserObjectResponse {
-  agencyIds: string[]
-  agencyUser: AgencyUser & { Permissions: Array<Permissions> }
-  landingId: string | null
-  userInfo: {
-    session: Session
-    user: User
-  }
-}
 
 export interface AgencyUserType extends AgencyUser {
   agency?: Agency & {
@@ -39,23 +24,8 @@ export interface AgencyUserType extends AgencyUser {
   }
 }
 
-export const getUserObject = (): IgetUserObjectResponse | null => {
-  if (typeof window === 'undefined' || !window.localStorage) {
-    return null // localStorage not available (e.g., SSR)
-  }
-  const user = localStorage.getItem('user')
-  if (!user) return null
-
-  const parsedUser = JSON.parse(user)
-  return parsedUser
-}
-
-export const removeUserObject = () => {
-  localStorage.removeItem('user')
-}
-
 export const getUserAccessToken = () => {
-  const userObject = getUserObject()
+  const userObject = getUserFromLocalStorage()
   if (!userObject || !userObject.userInfo || !userObject.userInfo.session) {
     return null
   }
@@ -67,7 +37,7 @@ export const setUserAccessToken = (
   newAccessToken: string,
   refreshToken: string
 ) => {
-  const userObject = getUserObject()
+  const userObject = getUserFromLocalStorage()
   if (!userObject) return
 
   userObject.userInfo.session.access_token = newAccessToken
@@ -77,7 +47,7 @@ export const setUserAccessToken = (
 }
 
 export const getUserSession = () => {
-  const userObject = getUserObject()
+  const userObject = getUserFromLocalStorage()
   if (!userObject) return null
 
   return userObject.userInfo.session
@@ -95,12 +65,12 @@ export const getUserData = (): User | null => {
 }
 
 export const getUserProviderIdentities = () => {
-  const userObj = getUserObject()
+  const userObj = getUserFromLocalStorage()
   return userObj?.userInfo.session.user.identities
 }
 
 export const getAgencyUserData = (): AgencyUserType | null => {
-  const userObj = getUserObject()
+  const userObj = getUserFromLocalStorage()
   if (!userObj) return null
 
   return userObj.agencyUser

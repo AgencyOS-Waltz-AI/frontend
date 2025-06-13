@@ -1,11 +1,12 @@
 import { IEventType } from '../types/event'
-import apiClient from '@/lib/axiosInstance'
 import { IApiResponse } from './api.types'
 import { calcomHeaders } from './api.constant'
+import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
 
 export const calcomApi = {
   getEventTypes: async (): Promise<IApiResponse<IEventType[]>> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.get('/calcom/event-types/get-all', {
         headers: calcomHeaders
       })
@@ -21,6 +22,7 @@ export const calcomApi = {
 
   getEventTypeById: async (id: number): Promise<IApiResponse<IEventType>> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.get(`/calcom/event-types/${id}`, {
         headers: calcomHeaders
       })
@@ -38,6 +40,7 @@ export const calcomApi = {
     eventType: Partial<IEventType>
   ): Promise<IApiResponse<IEventType>> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.post(
         '/calcom/event-types/create',
         eventType,
@@ -59,6 +62,7 @@ export const calcomApi = {
     eventType: Partial<IEventType>
   ): Promise<IApiResponse<IEventType>> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.post(
         '/calcom/event-types/clone',
         eventType,
@@ -81,6 +85,7 @@ export const calcomApi = {
     eventType: Partial<IEventType>
   ): Promise<IApiResponse<IEventType>> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.patch(
         `/calcom/event-types/${id}`,
         eventType,
@@ -100,6 +105,7 @@ export const calcomApi = {
 
   deleteEventType: async (id: number): Promise<IApiResponse<void>> => {
     try {
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.delete(`/calcom/event-types/${id}`, {
         headers: calcomHeaders
       })

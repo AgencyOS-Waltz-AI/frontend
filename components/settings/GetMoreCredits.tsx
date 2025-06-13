@@ -5,8 +5,8 @@ import Button from '@/components/ui/Button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import Image from 'next/image'
-import { useRouter, useSearchParams } from 'next/navigation';
-import apiClient from '@/lib/axiosInstance'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
 import { useToast } from '@/hooks/use-toast'
 
 const creditOptions = [
@@ -129,6 +129,7 @@ const GetMoreCredits: React.FC = () => {
       }
       
       // Make the API call to purchase credits
+      const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.post('/stripe/purchase-credits', payload)
       
       // Handle the successful response

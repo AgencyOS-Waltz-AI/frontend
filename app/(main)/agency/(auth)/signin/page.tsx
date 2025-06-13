@@ -3,20 +3,26 @@
 import SigninForm from '@/components/pages/auth/signin/SigninForm'
 // import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
 import Title from '@/components/ui/Title'
+import { STORAGE_KEYS } from '@/constants/storage/keys'
 // import Link from 'next/link'
-import { useState } from 'react'
-
+import { useEffect, useState } from 'react'
 
 export default function Signin() {
   const [isOTPScreen, setOTPScreen] = useState<boolean>(false)
+
+  useEffect(() => {
+    const userRegion = localStorage.getItem(STORAGE_KEYS.USER_REGION)
+    if (userRegion) {
+      localStorage.removeItem(STORAGE_KEYS.USER_REGION)
+    }
+  }, [])
 
   const handleGoToOTP = () => {
     setOTPScreen(true)
   }
 
   return (
-
-    <div className='w-full px-[26px] sm:px-0 sm:max-w-[47%]'>
+    <div className='w-full px-[26px] sm:max-w-[47%] sm:px-0'>
       <Title
         tag='h3'
         text='Sign In'
@@ -31,7 +37,12 @@ export default function Signin() {
           Sign up
         </Link>
       </div> */}
-      <SigninForm isOTPScreen={isOTPScreen} handleGoToOTP={handleGoToOTP} type={'page'} openSignupModal={() => { }} />
+      <SigninForm
+        isOTPScreen={isOTPScreen}
+        handleGoToOTP={handleGoToOTP}
+        type={'page'}
+        openSignupModal={() => {}}
+      />
       {/* {!isOTPScreen && <AuthButtonsList />} */}
     </div>
   )

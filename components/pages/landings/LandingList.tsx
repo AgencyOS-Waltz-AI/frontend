@@ -202,7 +202,7 @@ export default function LandingList({
         setSearchedList([])
       }
     }
-  }, [searchQuery])
+  }, [searchQuery, fetchLandingsWithSearchQuery])
 
   const handleCreateLandingPage = async (name: string) => {
     const landingId = landings[0]?.landingId

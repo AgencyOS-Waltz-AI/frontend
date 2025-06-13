@@ -3,6 +3,7 @@ import { Editor, Component } from 'grapesjs'
 import { FormStateManager } from '../utils/state-manager'
 import { getFromLocalStorage } from '@/lib/local-storage'
 import { any } from 'zod'
+import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
 
 interface TagObject {
   emailCampaignTagId: string
@@ -172,7 +173,7 @@ export function registerFormComponent(
           if (formEl) {
             formEl.addEventListener(
               'submit',
-              function (this: HTMLFormElement, e: any) {
+              async function (this: HTMLFormElement, e: any) {
                 e.preventDefault()
 
                 try {
@@ -208,15 +209,13 @@ export function registerFormComponent(
                   }
 
                   // console.log('Form submission data:', request_body)
+                  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
 
-                  fetch(
-                    `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/form/submit`,
-                    {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify(request_body)
-                    }
-                  )
+                  fetch(`${baseUrl}/form/submit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(request_body)
+                  })
                     .then(response => {
                       if (response.ok) {
                         showToast(

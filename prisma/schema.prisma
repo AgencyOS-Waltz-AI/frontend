@@ -154,6 +154,7 @@ model Agency {
   users                User[]
   Journey              Journey[]             @relation("AgencyJourney")
   creditWallet         CreditWallet?
+  assets               Asset[]
 
 }
 
@@ -702,22 +703,40 @@ model Asset {
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
   deletedAt    DateTime?
-  mediaType    String?
-  agencyUserId String
-  s3filePath   String?     
-  altText      String?
-  agencyUser   AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
-  imageName    String?
+  agencyUserId String?
+  agencyId     String?
+  name         String?
+  hidden       Boolean     @default(false)
+  totalFiles   Int         @default(0)
+  agency       Agency?     @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  agencyUser   AgencyUser? @relation(fields: [agencyUserId], references: [id])
+  files        AssetFile[]
+
+  @@index([agencyId])
+  @@index([agencyUserId])
+}
+
+model AssetFile {
+  id        String    @id @default(uuid())
+  url       String    @unique
+  name      String
+  size      Int
+  type      String
+  extension String
+  alt       String?
+  metadata  Json?
   preGenerated Boolean    @default(false)
   imageCategory String?
   prompt       String?
   aspectRatio  String?
   imageQuality String?
-  format      String?
-
-  @@index([agencyUserId])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  assetId   String
+  asset     Asset     @relation(fields: [assetId], references: [assetId], onDelete: Cascade)
+  @@index([assetId])
 }
-
 
 model Invitation {
   id       String           @id @default(uuid())

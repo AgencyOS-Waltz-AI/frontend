@@ -1,7 +1,7 @@
 'use client'
 import { removeUser } from '@/app/(main)/agency/(auth)/helper'
-import axios from 'axios'
 import { handleApiError } from '@/utils/utils'
+import axios from 'axios'
 
 // Function to get the correct API base URL
 const getApiBaseUrl = () => {
@@ -21,52 +21,46 @@ const authApiClient = axios.create({
 })
 
 // Keep the original apiClient for other endpoints
-import apiClient from './axiosInstance'
-
-// Health check function to verify backend connectivity
-const checkBackendHealth = async () => {
-  try {
-    const response = await authApiClient.get('/health', { timeout: 5000 })
-    return response.status === 200
-  } catch (error) {
-    console.warn('Backend health check failed:', error)
-    return false
-  }
-}
+import { ENV } from '@/config/env'
+import { clearApiClients, getAxiosApiClientByUser } from './axiosInstance'
+import { STORAGE_KEYS } from '@/constants/storage/keys'
 
 export const signInWithEmail = async (payload: {
   email: string
   password: string
 }) => {
   try {
+    const apiClient = await getAxiosApiClientByUser(payload.email)
     const response = await apiClient.post('/auth/login', payload)
     // console.log(response, 'response from login')
     return response.data // Return only the relevant data
   } catch (error) {
-    handleApiError(error, 'Log-in failed');
-
+    handleApiError(error, 'Log-in failed')
   }
 }
 
 export const signOut = async () => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post('/auth/logout')
+    clearApiClients()
+
     removeUser()
     return response
-
   } catch (error) {
-    handleApiError(error, 'Log out Failed');
-
+    handleApiError(error, 'Log out Failed')
   }
 }
 
 export const signUp = async (formData: FormData) => {
   try {
+    const apiClient = await getAxiosApiClientByUser(
+      formData.get('email') as string
+    )
     const response = await apiClient.post('/auth/sign-up', formData)
     return response.data
   } catch (error) {
-    handleApiError(error, 'Sign-up failed');
-
+    handleApiError(error, 'Sign-up failed')
   }
 }
 
@@ -84,9 +78,11 @@ export const initialSignup = async (payload: {
       formData.append('agencyId', payload.agencyId)
     }
 
-    const response = await authApiClient.post('/auth/initial-signup', formData, {
+    const apiClient = await getAxiosApiClientByUser(payload.email)
+
+    const response = await apiClient.post('/auth/initial-signup', formData, {
       headers: {
-        'Content-Type': 'multipart/form-data',
+        'Content-Type': 'multipart/form-data'
       }
     })
     return response.data
@@ -102,9 +98,10 @@ export const initialSignup = async (payload: {
 
 export const completeSignup = async (data: FormData) => {
   try {
-    const response = await authApiClient.post('/auth/complete-signup', data, {
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post('/auth/complete-signup', data, {
       headers: {
-        'Content-Type': 'multipart/form-data',
+        'Content-Type': 'multipart/form-data'
       }
     })
     return response.data
@@ -112,59 +109,118 @@ export const completeSignup = async (data: FormData) => {
     console.error('Complete signup error:', error)
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'An unexpected error occurred'
+      error:
+        error instanceof Error ? error.message : 'An unexpected error occurred'
     }
   }
 }
 
-export const checkEmailStatus = async (email: string) => {
+export const setUserRegionOnLocalStorage = async (region: string) => {
+  localStorage.setItem(STORAGE_KEYS.USER_REGION, region)
+}
+
+export const getUserRegionFromLocalStorage = () => {
+  return localStorage.getItem(STORAGE_KEYS.USER_REGION)
+}
+
+export const getUserDataRegion = async (email: string) => {
   try {
-    // console.log('Making request to:', `${authApiClient.defaults.baseURL}/auth/check-email/${email}`)
+    const userRegion = getUserRegionFromLocalStorage()
+
+    if (userRegion) {
+      return userRegion
+    }
+
+    const response = await axios.get(
+      `${ENV.AWS_EMAIL_REGION_MAPPER_URL}?email=${email}`
+    )
+
+    if (response.data.error) {
+      setUserRegionOnLocalStorage(ENV.AWS_DEFAULT_REGION)
+      return ENV.AWS_DEFAULT_REGION
+    }
+
+    const region = response.data.region || ENV.AWS_DEFAULT_REGION
+    setUserRegionOnLocalStorage(region)
+    return region
+  } catch {
+    setUserRegionOnLocalStorage(ENV.AWS_DEFAULT_REGION)
+    return ENV.AWS_DEFAULT_REGION
+  }
+}
+
+export const checkEmailStatus = async (email: string) => {
+  
+  try {
+    const apiClient = await getAxiosApiClientByUser()
     
-    const response = await authApiClient.get(`/auth/check-email/${email}`)
-    // console.log('Raw response:', response)
+    const url = `/auth/check-email/${email}`
+    
+    const response = await apiClient.get(url)
+    
     return response.data
   } catch (error: unknown) {
-    console.error('Error checking email status:', error)
-    
     // Type guard for axios error
-    const isAxiosError = (err: unknown): err is { response?: { data?: unknown }; code?: string; config?: unknown } => {
-      return typeof err === 'object' && err !== null && ('response' in err || 'code' in err)
+    const isAxiosError = (
+      err: unknown
+    ): err is {
+      response?: { data?: unknown }
+      code?: string
+      config?: unknown
+    } => {
+      return (
+        typeof err === 'object' &&
+        err !== null &&
+        ('response' in err || 'code' in err)
+      )
     }
-    
+
     if (isAxiosError(error)) {
       console.error('Error response:', error.response)
       console.error('Error config:', error.config)
-      
+
       // Check if we got HTML instead of JSON (indicates wrong endpoint)
-      if (error.response?.data && typeof error.response.data === 'string' && error.response.data.includes('<!DOCTYPE html>')) {
-        console.error('Received HTML response instead of JSON - API endpoint issue')
+      if (
+        error.response?.data &&
+        typeof error.response.data === 'string' &&
+        error.response.data.includes('<!DOCTYPE html>')
+      ) {
+        console.error(
+          'Received HTML response instead of JSON - API endpoint issue'
+        )
         return {
           success: false,
           type: 'error',
-          message: 'API endpoint not accessible. Please check if the FastAPI backend is running and accessible.'
+          message:
+            'API endpoint not accessible. Please check if the FastAPI backend is running and accessible.'
         }
       }
-      
+
       // Handle network errors
       if (error.code === 'ECONNREFUSED' || error.code === 'ERR_NETWORK') {
         return {
           success: false,
           type: 'error',
-          message: 'Cannot connect to backend service. Please ensure the FastAPI server is running.'
+          message:
+            'Cannot connect to backend service. Please ensure the FastAPI server is running.'
         }
       }
-      
+
       // Return a structured error response instead of throwing
       return {
         success: false,
         type: 'error',
-        message: (error.response?.data && typeof error.response.data === 'object' && error.response.data !== null && 'detail' in error.response.data && typeof error.response.data.detail === 'string') 
-          ? error.response.data.detail 
-          : 'Failed to check email status. Please try again.'
+        message:
+          error.response?.data &&
+          typeof error.response.data === 'object' &&
+          error.response.data !== null &&
+          'detail' in error.response.data &&
+          typeof error.response.data.detail === 'string'
+            ? error.response.data.detail
+            : 'Failed to check email status. Please try again.'
       }
     }
-    
+
     return {
       success: false,
       type: 'error',
@@ -175,49 +231,59 @@ export const checkEmailStatus = async (email: string) => {
 
 export const checkInvitation = async (email: string) => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.get(
       `/user/agency-user/by-invited-email/${email}`
     )
     return response.data
   } catch (error) {
-    handleApiError(error, 'Error during checkInvitation');
+    handleApiError(error, 'Error during checkInvitation')
   }
 }
 
 export const resendOTP = async (email: string) => {
   try {
-    const response = await authApiClient.post('/auth/resend-otp', { email })
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post('/auth/resend-otp', { email })
     return response.data
   } catch (error) {
-    handleApiError(error, 'Error during resend OTP');
+    handleApiError(error, 'Error during resend OTP')
   }
 }
 
 export const verifySignUpOTP = async (data: { email: string; otp: string }) => {
   try {
-    const response = await authApiClient.post('/auth/verify-otp', data)
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post('/auth/verify-otp', data)
     return response.data
   } catch (error) {
-      handleApiError(error, 'Error during send OTP');
+    handleApiError(error, 'Error during send OTP')
   }
 }
 
-export const updatePassword = async (oldPassword: string, newPassword: string) => {
+export const updatePassword = async (
+  oldPassword: string,
+  newPassword: string
+) => {
   try {
     const payload = {
       old_password: oldPassword,
       new_password: newPassword
     }
 
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post(`/auth/update-password`, payload)
     return response.data
   } catch (error) {
-    handleApiError(error, 'Error Updating Password');
-
+    handleApiError(error, 'Error Updating Password')
   }
 }
 
-export const resetPasswordByAccessToken = async (newPassword: string, accessToken: string,refreshToken:string) => {
+export const resetPasswordByAccessToken = async (
+  newPassword: string,
+  accessToken: string,
+  refreshToken: string
+) => {
   try {
     const payload = {
       access_token: accessToken,
@@ -225,25 +291,28 @@ export const resetPasswordByAccessToken = async (newPassword: string, accessToke
       passowrd: newPassword
     }
 
-    const response = await apiClient.post(`/auth/update-password-by-access-token`, payload)
+    const apiClient = await getAxiosApiClientByUser()
+
+    const response = await apiClient.post(
+      `/auth/update-password-by-access-token`,
+      payload
+    )
     return response.data
   } catch (error) {
-    handleApiError(error, 'Error Updating Password');
-
+    handleApiError(error, 'Error Updating Password')
   }
 }
 
 export const sendResetPasswordEmail = async (email: string) => {
   try {
     const payload = {
-    email
+      email
     }
-
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post(`/auth/reset-password`, payload)
     return response.data
   } catch (error) {
-    handleApiError(error, 'Error Sending Email');
-
+    handleApiError(error, 'Error Sending Email')
   }
 }
 
@@ -253,26 +322,29 @@ export const updateEmail = async (newEmail: string, password: string) => {
     current_password: password
   }
   try {
-    const response = await apiClient.post('/auth/update-email', payload);
-    return { success: true, data: response };
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post('/auth/update-email', payload)
+    return { success: true, data: response }
   } catch (error: unknown) {
     console.error('Update user info error:', error)
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'An unexpected error occurred'
+      error:
+        error instanceof Error ? error.message : 'An unexpected error occurred'
     }
   }
 }
 
-export const inviteTeamMembers = async (emails: string[]) => {
+export const inviteTeamMembers = async (invitations: Array<{email: string, fullName: string, roleName: string}>) => {
   try {
     const payload = {
-      emails,
-    };
+      invitations
+    }
 
-    const response = await apiClient.post(`/invitations/send-invite`, payload);
-    return response.data;
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post(`/invitations/send-invite`, payload)
+    return response.data
   } catch (error) {
-    handleApiError(error, 'Error Sending Invites');
+    handleApiError(error, 'Error Sending Invites')
   }
-};
+}

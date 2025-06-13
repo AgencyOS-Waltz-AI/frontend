@@ -1,15 +1,17 @@
 // import api from "./matomo-axios"
-import apiClient from "./axiosInstance"
+
+import { getAxiosApiClientByUser } from './axiosInstance'
 
 interface ResponseCreateMatomoSite {
-    idSite: number
-  }
-  
+  idSite: number
+}
+
 export const motomoCreateSite = async (
   site_name: string = '',
   timezone: string = 'UTC'
 ): Promise<ResponseCreateMatomoSite> => {
   try {
+    const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post<ResponseCreateMatomoSite>(
       '/matomo/create-site',
       {
@@ -24,8 +26,8 @@ export const motomoCreateSite = async (
 
     return response.data
   } catch (error) {
-    console.log("start =============================")
-    console.log(error, "Error from createMatomo")
+    console.log('start =============================')
+    console.log(error, 'Error from createMatomo')
     return { idSite: -1 }
   }
 }
