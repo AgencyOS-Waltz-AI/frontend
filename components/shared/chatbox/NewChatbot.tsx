@@ -330,7 +330,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
         ? 'h-[640px] w-[786px]'
         : 'h-[350px] w-[420px]'
   }
-  bg-black bg-opacity-40 backdrop-blur-sm rounded-24 shadow-lg overflow-hidden transition-all duration-300 ease-in-out
+  bg-black bg-opacity-40 backdrop-blur-[2px] rounded-24 shadow-lg overflow-hidden transition-all duration-300 ease-in-out
   ${isIPadMini ? 'ipad-mini-container' : ''}
 `.trim()
 
@@ -519,7 +519,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
             className='max-h-12 min-h-6 min-w-6 max-w-12'
           />
           {isLaptop && (
-            <p className='text-xl font-semibold'>How can I help you?</p>
+            <p className='text-xl font-medium'>How can I help you?</p>
           )}
         </button>
       )}

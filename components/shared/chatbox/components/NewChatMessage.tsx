@@ -46,12 +46,12 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 }) => {
   return (
     <div
-      className={`message-bubble mb-4 flex items-start gap-3 ${
+      className={`message-bubble mb-4 flex items-start gap-2 ${
         message.sender === 'user' ? 'flex-row-reverse' : 'flex-row'
       }`}
     >
       <div
-        className={`flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-full ${
+        className={`mt-1 flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-full ${
           message.sender === 'user' ? 'bg-white bg-opacity-80' : ''
         }`}
       >

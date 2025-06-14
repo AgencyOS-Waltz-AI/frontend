@@ -4,9 +4,6 @@ import { usePathname } from 'next/navigation'
 import Chatbot from '@/components/shared/chatbox/Chatbot'
 import { walterHandler } from '@/components/shared/chatbox/utils/walterHandler'
 
-// Static paths to exclude
-const INCLUDED_STATIC_PATHS = ['/crm/builder']
-
 const INCLUDED_PATH_PATTERNS = [
   /^\/subaccount\/[^/]+\/landings\/[^/]+\/builder\/[^/]+$/,
   /^\/subaccount\/[^/]+\/landings\/[^/]+\/image-assets$/,
@@ -17,10 +14,6 @@ export default function ChatbotWrapper() {
   const pathname = usePathname()
 
   const shouldInclude = () => {
-    if (INCLUDED_STATIC_PATHS.includes(pathname)) {
-      return true
-    }
-
     for (const pattern of INCLUDED_PATH_PATTERNS) {
       if (pattern.test(pathname)) {
         return true

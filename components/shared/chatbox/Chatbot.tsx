@@ -232,9 +232,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
   // }
 
   const chatboxContainerClass = `
-    flex flex-col 
-    ${isLaptop ? 'h-full' : windowWidth >= 768 && windowWidth <= 820 ? 'h-[104%]' : 'h-[106%]'}
-    w-full bg-white md:rounded-lg md:shadow-lg overflow-hidden
+    flex flex-col h-[95dvh] w-full bg-white md:rounded-lg md:h-[calc(95vh-40px)] md:mt-[40px] md:w-[480px]  md:shadow-lg overflow-hidden
     ${isIPadMini ? 'ipad-mini-container' : ''}
   `.trim()
 
@@ -243,7 +241,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
       ref={chatContainerRef}
       className={`fixed z-50 ${
         isOpen
-          ? 'chatbot-responsive-width right-0 top-0 lg:top-[40px]'
+          ? 'inset-0 h-[95dvh] md:inset-auto md:bottom-0 md:right-0'
           : 'bottom-4 right-4'
       } ${isIPadMini ? 'ipad-mini-chatbot' : ''} `}
     >
