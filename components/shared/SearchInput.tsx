@@ -19,7 +19,7 @@ export default function SearchInput({
   onChange
 }: ISearchInputProps) {
   return (
-    <form className={cn('rounded-2xl bg-ui-lightGray', wrapperClassName)}>
+    <form  onSubmit={(e) => e.preventDefault()} className={cn('rounded-2xl bg-ui-lightGray', wrapperClassName)}>
       <div className='flex w-full items-center pl-1 pr-2'>
         {iconPosition === 'start' && (
           <Button variant='clear' size='clear'>
