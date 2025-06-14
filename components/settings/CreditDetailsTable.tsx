@@ -22,7 +22,6 @@ import { getCreditsLogs } from '@/lib/credits-service'
 
 const CreditDetailsTable = () => {
   const [search, setSearch] = React.useState('')
-  console.log(search, 'search value')
   const [date, setDate] = React.useState<Date>()
   const [loading, setLoading] = useState(false)
   const [selectedOperation, setSelectedOperation] = useState<string>(''); // Add this new state
@@ -272,11 +271,9 @@ const CreditDetailsTable = () => {
         })
         setLoading(true)
         const response = await getCreditsLogs(cleanFilters);
-        console.log("Response:", response);
         setLoading(false)
         const transformedData = transformResponse(response);
         setApiData(transformedData);
-        console.log("Transformed Data:", transformedData);
 
       } catch (error) {
         console.error('Error fetching credit logs:', error);

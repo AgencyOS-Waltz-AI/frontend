@@ -48,7 +48,6 @@ const HeaderAuthControls = ({ user, remainingCredits, planName, nextChargeDate }
     }
     try {
       const today = new Date();
-      console.log("nextChargeDate", nextChargeDate);
       const nextBillingDate = new Date((nextChargeDate));      
       if (isNaN(nextBillingDate.getTime())) {
         return null;

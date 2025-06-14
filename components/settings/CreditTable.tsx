@@ -72,8 +72,6 @@ export function CreditTable<TData, TValue>({
     getPaginationRowModel: getPaginationRowModel()
   })
 
-  console.log( "Total Pages" , total_pages, "Total Count" , total_count, "Loading" , loading)
-
 
   return (
     <>
@@ -103,10 +101,6 @@ export function CreditTable<TData, TValue>({
                             onClick={e => {
                               e.stopPropagation()
                               // Add your filter logic here
-                              console.log(
-                                'Filter clicked for column:',
-                                header.id
-                              )
                             }}
                           >
                             {header.column.getCanFilter() && (
@@ -278,7 +272,6 @@ export function CreditTable<TData, TValue>({
                       : 'text-[#5C6167]'
                   }`}
                   onClick={() => {
-                    console.log("Page clicked:", page + 1);
                     table.setPageIndex(page);
                     setfilter({ ...filters, page: page + 1 }); // Add 1 because API uses 1-based indexing
                   }}

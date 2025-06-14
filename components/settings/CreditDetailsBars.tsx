@@ -85,7 +85,6 @@ export default function CreditDetailsBars() {
   
     try {
       const today = new Date();
-      console.log("nextChargeDate", nextChargeDate);
       const nextBillingDate = new Date((nextChargeDate));
       
       if (isNaN(nextBillingDate.getTime())) {
@@ -197,10 +196,6 @@ export default function CreditDetailsBars() {
       setCreditsSummary(mappedData)
     }
   }, [])
-
-  if (!userCreditsSummary) {
-    return <Loader className='mt-24' />
-  }
   
 
   return (
@@ -227,8 +222,8 @@ export default function CreditDetailsBars() {
               </p>
             </div>
             {daysUntilBilling && (
-                <div className='flex justify-center items-center rounded-[6px] border-[1px] border-[#66ABFF] w-[167px] lg:h-[24px] h-[28px] text-center lg:mt-1.5'>
-                    <p className='lg:text-[14px] text-[12px] font-normal xl:text-[16px] text-blue-500'>Renewed in {daysUntilBilling} Days</p> 
+                <div className='inline-flex justify-center items-center rounded-[6px] border-[1px] border-[#66ABFF] px-4 lg:h-[24px] h-[28px] text-center lg:mt-1.5 min-w-[167px]'>
+                    <p className='lg:text-[14px] text-[12px] font-normal xl:text-[16px] text-blue-500'>Renewed in {daysUntilBilling} days</p> 
                 </div>
             )}
           </div>
@@ -279,7 +274,7 @@ export default function CreditDetailsBars() {
           })}
           {( remainingCredits >= 0) && (
             <div
-              className={`h-full ${userCreditsSummary?.available === userCreditsSummary?.total ? 'rounded-md' : 'rounded-md '}`}
+              className={`h-full ${userCreditsSummary?.available === userCreditsSummary?.total ? 'rounded-r-md' : 'rounded-md '}`}
               style={{
                 width: remainingCredits === 0 ? '100%' : `${remainingPercentage}%`,
                 backgroundColor: '#EDEDED',
@@ -335,7 +330,7 @@ export default function CreditDetailsBars() {
       </div>
 
       {/* Info Message */}
-      <div className='my-6 flex w-full items-start gap-4 rounded-[8px] bg-[#E5F1FF] px-[12px] py-[12px] xl:gap-6'>
+      <div className='mt-6 flex w-full items-start gap-4 rounded-[8px] bg-[#E5F1FF] px-[12px] py-[12px] xl:gap-6'>
         <div>
           <svg
             width='24'

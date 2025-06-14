@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import {
   Dialog,
   DialogClose,
@@ -7,9 +7,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  // DialogTrigger
 } from '@/components/ui/dialog'
 import { useRouter } from 'next/navigation'
+import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
+import { useToast } from '@/hooks/use-toast'
 interface OneTimeChargeModelProps {
   open: boolean
   setOpen: (value: boolean) => void
@@ -24,25 +25,70 @@ const OneTimeChargeModel = ({
   currentCredits,
   requiredCredits
 }: OneTimeChargeModelProps) => {
-  const creditNeeded =   currentCredits-requiredCredits
+  const creditNeeded = requiredCredits - currentCredits
+  const cost = creditNeeded / 100 // Assuming 1 credit = $0.01 like in the other component :bulb::bulb:
   const router = useRouter()
-
-  const handleApprove = () => {
-    router.push(
-      `/crm/main?creditNeeded=${creditNeeded}`
-    )
+  const { toast } = useToast()
+  const [isLoading, setIsLoading] = useState(false)
+  const handleApprove = async () => {
+     if (creditNeeded <= 0) {
+      toast({
+        title: "Error",
+        description: "No credits needed for this action",
+        variant: "destructive"
+      })
+      return
+    }
+    setIsLoading(true)
+    try {
+      setIsLoading(true)
+      // Prepare the payload for the purchase credits API **************
+      const payload = {
+        amount: cost,
+        credits: creditNeeded,
+        description: `One-time charge for additional credits`,
+        currency: "usd"
+      }
+      console.log(payload, "One Time Charge Modal Payload")
+      // ****** Make the API call to purchase credits
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.post('/stripe/purchase-credits', payload)
+      // ********* Handle the successful response
+      console.log(response.data,"One Time Charge Modal")
+      if (response.data && response.data.success) {
+        toast({
+          title: "Success",
+          description: "Credits purchased successfully!",
+          variant: "default"
+        })
+        // **** If the API returns a URL (e.g. for Stripe checkout), redirect to it
+        if (response.data.url) {
+          window.location.href = response.data.url
+        } else {
+          // Otherwise, close the dialog
+          setOpen(false)
+        }
+      } else {
+        throw new Error(response.data?.error || "Failed to purchase credits")
+      }
+    } catch (error) {
+      console.error('Error purchasing credits:', error)
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to purchase credits",
+        variant: "destructive"
+      })
+    } finally {
+      setIsLoading(false)
+    }
   }
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      {/* <DialogTrigger asChild>
-        <button>Open Dialog</button>
-      </DialogTrigger> */}
       <DialogContent className='md:max-w-[560px] [&>button]:hidden px-[24px] pt-[20px] pb-[24px] w-[calc(100%-5px)] md:rounded-[16px] rounded-[16px]'>
         <DialogHeader>
           <DialogTitle className='flex items-center justify-between'>
             <h3 className='text-[20px] font-semibold text-[#1D2126]'>
-              More credits
+              More credits needed
             </h3>
             <button
               className='flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-full border-none bg-[#F4F5F6] outline-none'
@@ -67,8 +113,7 @@ const OneTimeChargeModel = ({
             </button>
           </DialogTitle>
           <DialogDescription className='text-start py-[24px] text-[14px] font-normal text-[#5C6167]'>
-            This journey step requires more credits than your default recharge
-            amount. Approve a one-time charge of {creditNeeded} to continue ?
+          This journey step requires more credits than your default recharge amount. Approve a one-time charge of {creditNeeded} to continue?
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className='flex items-center flex-row justify-end md:gap-4 gap-5 pt-[16px]'>
@@ -76,21 +121,31 @@ const OneTimeChargeModel = ({
             <button
               className='border-none text-[13px] font-semibold text-[#5C6167] outline-none'
               aria-label='Cancel'
+              disabled={isLoading}
             >
               Cancel
             </button>
           </DialogClose>
           <button
-            className='h-[32px] md:w-[200px] w-[180px] rounded-[28px] bg-[#FE6434] md:text-[13px] text-[12px] font-semibold text-[#FFFFFF]'
+            className='flex justify-center items-center h-[32px] md:w-[200px] w-[180px] rounded-[28px] bg-[#FE6434] md:text-[13px] text-[12px] font-semibold text-[#FFFFFF]'
             onClick={handleApprove}
             aria-label='Approve one-time charge'
           >
-            Approve One-Time Charge
+     {isLoading ? (
+              <span className="flex items-center">
+                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Processing...
+              </span>
+            ) : (
+              'Approve One-Time Charges'
+            )}
           </button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   )
 }
-
 export default OneTimeChargeModel

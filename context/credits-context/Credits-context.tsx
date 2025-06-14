@@ -52,7 +52,6 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const userData = getUserData();
-    console.log("userData in context", userData);
     if (userData) {
       setUser(userData);
     }

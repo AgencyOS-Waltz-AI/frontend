@@ -14,18 +14,13 @@ import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { useCredits } from '@/context/credits-context/Credits-context'
 
 export default function BuilderHeader() {
-  // const [creditsSummary, setCreditsSummary] = useState<CreditsSummary>({
-  //   total_available: 0,
-  //   total_used: 0,
-  //   remaining: 0,
-  //   feature_usage: {}
-  // })
+
 
   const [user, setUser] = useState<User | null>(null)
   const { creditsSummary, fetchCreditsSummary } = useCredits()
 
   useEffect(() => {
-    const userData = getUserData()
+    const userData = getUserData();
     if (userData) {
       setUser(userData)
     }
@@ -35,41 +30,8 @@ export default function BuilderHeader() {
     if (user) {
       fetchCreditsSummary()
     }
-  }, [user, fetchCreditsSummary])
+  }, [user, fetchCreditsSummary]);
 
-  // const [user, setUser] = React.useState(null)
-  // const user = getUserData()
-  // const supabase = createClient()
-  // React.useEffect(() => {
-  //   const user = getUser()
-
-  //   if (user) {
-  //     try {
-  //       setUser(user)
-  //     } catch (error) {
-  //       console.error('Invalid user data in localStorage:', error)
-  //     }
-  //   }
-  // }, [])
-  // const pathname = usePathname()
-
-  //   const hiddenPaths = ['/signin', '/signup', '/forgotpassword', '/verifyemail'];
-  //   console.log("pathname",pathname)
-
-  //   const showHeader = hiddenPaths.some(path => pathname.includes(path));
-  //   console.log("showHeader", showHeader)
-  // if (showHeader) return
-  // const {
-  //   data: { user: authUser }
-  // } = await supabase.auth.getUser()
-
-  // const user = authUser?.email
-  //   ? await prisma.user.findUnique({
-  //       where: {
-  //         email: authUser.email
-  //       }
-  //     })
-  //   : null
 
   return (
     <nav className='h-[85px] w-full border-b border-gray-200 bg-white'>
