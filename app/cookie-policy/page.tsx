@@ -468,7 +468,15 @@ export default function CookiePolicyPage() {
                   If you have questions about this Cookie Policy or your data rights, contact us at:
                 </p>
                 <div className="space-y-2 sm:space-y-3">
-                  <p className="text-sm sm:text-regular text-gray-700"><strong>Email:</strong> privacy@waltz-ai.com</p>
+                  <p className="text-sm sm:text-regular text-gray-700">
+                    <strong>Email:</strong>{' '}
+                    <a 
+                      href="mailto:info@waltz-ai.com" 
+                      className="text-gray-700 hover:text-primary-500 transition-colors"
+                    >
+                      info@waltz-ai.com
+                    </a>
+                  </p>
                   <p className="text-xs sm:text-regular-normal text-gray-500">Last updated: June 9, 2025</p>
                 </div>
               </div>

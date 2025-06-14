@@ -264,7 +264,14 @@ export default function PrivacyPolicyPage() {
               <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
                 <p className="text-sm text-blue-800">
                   <strong>Exercise Your Rights:</strong> To exercise any of these rights, 
-                  please contact us at privacy@waltzai.com or use our data request form.
+                  please contact us at{' '}
+                  <a 
+                    href="mailto:info@waltz-ai.com"
+                    className="text-blue-800 hover:text-primary-500 transition-colors"
+                  >
+                    info@waltz-ai.com
+                  </a>
+                  {' '}or use our data request form.
                 </p>
               </div>
             </div>
@@ -280,9 +287,17 @@ export default function PrivacyPolicyPage() {
               please contact us:
             </p>
             <div className="space-y-2 text-sm text-gray-600">
-              <p><strong>Email:</strong> privacy@waltzai.com</p>
-              <p><strong>Address:</strong> [Your Company Address]</p>
-              <p><strong>Data Protection Officer:</strong> dpo@waltzai.com</p>
+              <p>
+                <strong>Email:</strong>{' '}
+                <a 
+                  href="mailto:info@waltz-ai.com"
+                  className="text-gray-600 hover:text-primary-500 transition-colors"
+                >
+                  info@waltz-ai.com
+                </a>
+              </p>
+              {/* <p><strong>Address:</strong> [Your Company Address]</p>
+              <p><strong>Data Protection Officer:</strong> dpo@waltzai.com</p> */}
             </div>
           </Card>
         </div>
