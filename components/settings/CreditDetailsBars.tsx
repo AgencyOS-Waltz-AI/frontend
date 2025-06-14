@@ -4,10 +4,10 @@ import Image from 'next/image'
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { useRouter, useSearchParams } from 'next/navigation'
 import CreditDetailsPopup from './CreditDetailsPopup'
+import { getCreditsSummary } from '@/lib/credits-service'
 import Loader from '@/components/ui/loader'
 import { useSettings } from '@/context/settings-context/SettingsContext'
-import { useCredits } from "@/context/credits-context/Credits-context"
-import { useCreditWebSocket } from "@/hooks/useCreditWebSocket"
+import { useCredits } from "@/context/credits-context/Credits-context";
 
 type UsageInfo = {
   type: string
@@ -68,7 +68,9 @@ export default function CreditDetailsBars() {
   const searchParams = useSearchParams()
   const { settingsState } = useSettings()
   const [userCreditsSummary, setCreditsSummary] = useState<CreditsSummary | null>(null)
-  const { creditsSummary, wsCreditUsage } = useCredits()
+  const { creditsSummary } = useCredits();
+
+  
 
   const totalUsed = userCreditsSummary?.used || 0;
   const remainingCredits = userCreditsSummary?.available || 0;
@@ -102,10 +104,10 @@ export default function CreditDetailsBars() {
 
   const activeServices: UsageInfo[] = (userCreditsSummary?.usageBreakdown || [])
       .filter(item => item?.credits > 0)
-    .map(item => ({
-      ...item,
+      .map(item => ({
+        ...item,
         percentage: total > 0 ? (item.credits / total) * 100 : 0,
-      color: usageColors[item.type] || '#999999'
+        color: usageColors[item.type] || '#999999'
       }));
 
   const remainingPercentage = total > 0 ? (remainingCredits / total) * 100 : 0;
@@ -151,7 +153,8 @@ export default function CreditDetailsBars() {
     
     // Combine credits where needed
     const combinedFeatureUsage: Record<string, number> = {};
-    for (const [key, credits] of Object.entries(value.feature_usage || {})) {
+  
+    for (const [key, credits] of Object.entries(value.feature_usage)) {
       if (key === 'web-page-generation' || key === 'web-page-editing') {
         combinedFeatureUsage['web-page-generation'] = (combinedFeatureUsage['web-page-generation'] || 0) + credits;
       } else {
@@ -174,6 +177,7 @@ export default function CreditDetailsBars() {
       usageBreakdown
     };
   }
+  
 
   const handleBarLeave = () => {
     setHoverPosition(null)
@@ -191,23 +195,7 @@ export default function CreditDetailsBars() {
       const mappedData = mapCreditsData(creditsSummary)
       setCreditsSummary(mappedData)
     }
-  }, [creditsSummary])
-
-  useEffect(() => {
-    if (wsCreditUsage) {
-      const mappedData = mapCreditsData({
-        total_available: wsCreditUsage.total,
-        total_used: wsCreditUsage.used,
-        remaining: wsCreditUsage.available,
-        feature_usage: wsCreditUsage.usage_breakdown
-      });
-      setCreditsSummary(mappedData);
-    }
-  }, [wsCreditUsage]);
-
-  if (!userCreditsSummary) {
-    return <Loader className='mt-24' />
-  }
+  }, [])
   
 
   return (
@@ -235,7 +223,7 @@ export default function CreditDetailsBars() {
             </div>
             {daysUntilBilling && (
                 <div className='inline-flex justify-center items-center rounded-[6px] border-[1px] border-[#66ABFF] px-4 lg:h-[24px] h-[28px] text-center lg:mt-1.5 min-w-[167px]'>
-                  <p className='lg:text-[14px] text-[12px] font-normal xl:text-[16px] text-blue-500'>Renewed in {daysUntilBilling} days</p> 
+                    <p className='lg:text-[14px] text-[12px] font-normal xl:text-[16px] text-blue-500'>Renewed in {daysUntilBilling} days</p> 
                 </div>
             )}
           </div>

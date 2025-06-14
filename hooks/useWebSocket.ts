@@ -3,7 +3,6 @@ import { useWebSocket as useWebSocketContext } from '@/context/websocket-context
 
 interface WebSocketMessage {
   type: string
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   payload: any
   timestamp?: string
   error?: string
