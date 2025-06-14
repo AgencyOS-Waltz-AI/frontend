@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/tooltip'
 import RepositorySelect from './RepositorySelect'
 import ReactMarkdown from 'react-markdown'
+import SkipRepoSelection from './SkipRepoSelectino'
 
 interface ChatMessageProps {
   message: Message
@@ -25,7 +26,7 @@ interface ChatMessageProps {
   }) => void
   selectedVariantId?: number
   onChoiceSelect?: (choice: { id: number; text: string }) => void
-  repos?: Array<{ id: string; name: string }>
+  repos?: Repo[]
   onRepoSelect?: (variant: Repo) => void
   onRepoIgnore?: () => void
   selectedRepoId?: string
@@ -39,7 +40,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   onChoiceSelect,
   repos,
   onRepoSelect,
-  selectedRepoId
+  selectedRepoId,
+  onRepoIgnore
 }) => {
   return (
     <div
@@ -176,30 +178,20 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
         {message.sender === 'bot' &&
           message?.repos &&
           message?.repos?.length > 0 && (
-            <div className='mt-5 flex flex-col gap-8'>
+            <div className='mt-5 grid grid-cols-2 gap-2'>
               {repos?.map(repo => (
                 <RepositorySelect
                   key={repo.id}
                   repo={repo}
+                  colors={repo?.colors}
                   onSelect={onRepoSelect!}
                   isSelected={repo.id === selectedRepoId}
                 />
               ))}
-            </div>
-          )}
-
-        {message.sender === 'bot' &&
-          message?.repos &&
-          message?.repos?.length > 0 && (
-            <div className='mt-5 flex flex-col gap-8'>
-              {repos?.map(repo => (
-                <RepositorySelect
-                  key={repo.id}
-                  repo={repo}
-                  onSelect={onRepoSelect!}
-                  isSelected={repo.id === selectedRepoId}
-                />
-              ))}
+              <SkipRepoSelection
+                onSkip={onRepoIgnore!}
+                label='Skip Repo Selection'
+              />
             </div>
           )}
 

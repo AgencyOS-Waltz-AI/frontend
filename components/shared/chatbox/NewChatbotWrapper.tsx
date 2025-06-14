@@ -21,6 +21,7 @@ const EXCLUDED_PATH_PATTERNS = [
   /^\/subaccount\/[^/]+\/landings\/[^/]+\/builder\/[^/]+$/,
   /^\/subaccount\/[^/]+\/landings\/[^/]+\/image-assets$/,
   /^\/crm\/builder\/[^/]+$/,
+  /^\/crm\/journey-builder\/[^/]+$/,
   /^\/agency\/[^/]+\/pricing$/,
   /^\/agency\/[^/]+\/payment-checkout$/,
   /^\/agency\/[^/]+\/invite-members$/

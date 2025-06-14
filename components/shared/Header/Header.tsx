@@ -10,7 +10,6 @@ import { User } from '@prisma/client'
 import HeaderGuestControls from './HeaderGuestControls'
 import HeaderAuthControls from './HeaderAuthControls'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
-// import { usePathname } from 'next/navigation'
 import { useCredits } from '@/context/credits-context/Credits-context'
 
 export default function BuilderHeader() {
@@ -34,7 +33,7 @@ export default function BuilderHeader() {
 
 
   return (
-    <nav className='h-[85px] w-full border-b border-gray-200 bg-white'>
+    <nav className='h-[64px] w-full border-b border-gray-200 bg-white'>
       <div className='mx-auto h-full px-6 sm:px-6 lg:px-8'>
         <div className='flex h-full items-center justify-between px-6'>
           <div className='flex h-full items-center'>

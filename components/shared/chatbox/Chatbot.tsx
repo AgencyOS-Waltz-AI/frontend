@@ -82,7 +82,11 @@ const Chatbot: React.FC<ChatbotProps> = ({
     chatThreads,
     activeThreadId,
     showThreadHistory,
-    setShowThreadHistory
+    setShowThreadHistory,
+    handleRepoIgnore,
+    handleRepoSelect,
+    selectedRepoId
+    
   } = useChatbot(
     {
       ...chatbotData,
@@ -324,6 +328,10 @@ const Chatbot: React.FC<ChatbotProps> = ({
                     onVariantSelect={handleVariantSelect}
                     selectedVariantId={selectedVariantId}
                     onChoiceSelect={handleChoiceSelect}
+                    repos={message.repos}
+                    onRepoSelect={handleRepoSelect}
+                    onRepoIgnore={handleRepoIgnore}
+                    selectedRepoId={selectedRepoId}
                   />
                 ))}
                 {isTyping && <TypingIndicator />}

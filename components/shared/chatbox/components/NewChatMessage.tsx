@@ -70,7 +70,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
       <div
         className={`max-w-[80%] rounded-2xl bg-black bg-opacity-15 px-4 py-3`}
       >
-        <p className={`text-[16px] font-normal text-white`}>{message.text}</p>
+        <ReactMarkdown>{message.text}</ReactMarkdown>
+        
 
         {message.sender === 'bot' &&
           message.choices &&

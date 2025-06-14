@@ -352,7 +352,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
   console.log('isExpanded: ', isExpanded)
 
-  const laptopWalterButtonStyles = `flex item-center gap-4 shadow-lg py-1 px-6 bg-black bg-opacity-5 border-2 border-white`
+  const laptopWalterButtonStyles = `flex item-center gap-4 shadow-lg py-1 px-4 bg-black bg-opacity-5 border-2 border-white`
 
   return (
     <div
@@ -516,10 +516,10 @@ const Chatbot: React.FC<ChatbotProps> = ({
           <img
             src='/images/walter-logo.png'
             alt='Chatbot'
-            className='max-h-12 min-h-6 min-w-6 max-w-12'
+            className='max-h-8 min-h-6 min-w-6 max-w-8'
           />
           {isLaptop && (
-            <p className='text-xl font-medium'>How can I help you?</p>
+            <p className='text-lg font-medium'>How can I help you?</p>
           )}
         </button>
       )}
