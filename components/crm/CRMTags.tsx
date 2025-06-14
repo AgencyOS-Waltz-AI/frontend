@@ -139,6 +139,8 @@ export function CRMTags({ tagStats, loading }: any) {
               src='/images/growth-chart.png'
               alt='Audience Growth Chart'
               className='h-full w-full object-cover'
+              width={100}
+              height={100}
             />
           )}
         </div>
@@ -151,6 +153,8 @@ export function CRMTags({ tagStats, loading }: any) {
             src='/images/email-icon.svg'
             alt='Email Icon'
             className='absolute -left-6 h-28 object-cover md:-left-6 md:h-32 md:w-32'
+            width={32}
+            height={32}
           />
         </div>
         <h2 className='mb-3 text-base font-semibold'>Send Mass Emails</h2>

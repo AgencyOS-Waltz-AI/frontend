@@ -122,6 +122,8 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
                 src='/images/AI-copilot-2-new.png'
                 alt='Waltz AI'
                 object-contain
+                width={160}
+                height={118}
               />
             </div>
             <div className='rounded-b-2xl p-3 text-center'>

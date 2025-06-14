@@ -165,6 +165,8 @@ export default function EmailCampaignModal({ open, onClose, onSelect }: EmailCam
                   src="/images/add-circle.svg"
                   alt="Start From Scratch"
                   className="h-9 w-9"
+                  width={9}
+                  height={9}
                 />
                 <div className="text-sm font-semibold text-[#646363] md:text-base xl:text-lg mt-3">
                   Start From Scratch

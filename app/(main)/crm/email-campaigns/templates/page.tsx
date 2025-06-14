@@ -252,6 +252,8 @@ export default function TemplatesOverview() {
                     src='/images/add-circle.svg'
                     alt='Waltz AI'
                     className='h-9 w-9'
+                    width={9}
+                    height={9}
                     style={{ filter: "invert(45%) sepia(99%) saturate(1639%) hue-rotate(346deg) brightness(101%) contrast(101%)" }}
                   />
 

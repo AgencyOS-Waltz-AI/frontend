@@ -161,7 +161,7 @@ export function CompactCookieBanner() {
           ? 'translate-y-0 opacity-100' 
           : 'translate-y-4 opacity-0'
       }`}
-      style={{ bottom: '34px' }}
+      style={{ bottom: '5px' }}
     >
       <div className="bg-white rounded-12 shadow-s400 border border-gray-100">
         <div className="p-4 space-y-3">

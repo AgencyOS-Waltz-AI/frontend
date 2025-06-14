@@ -64,7 +64,7 @@ const SigninForm = ({
       <div className='mt-2 w-full text-right'>
         <Link
           href='/agency/password-recovery'
-          className='decoration-skip-ink-none text-sm font-medium text-[#FE6434] underline decoration-solid underline-offset-auto'
+          className='decoration-skip-ink-none text-sm font-semibold text-[#FE6434] underline decoration-solid underline-offset-auto'
           type='button'
         >
           Forgot Password?

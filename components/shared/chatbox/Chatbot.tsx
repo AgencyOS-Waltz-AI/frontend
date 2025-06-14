@@ -17,6 +17,7 @@ import { ThreadHistoryPopup } from './components/ThreadHistoryPopup'
 import './styles.css'
 import { useCredits } from '@/context/credits-context/Credits-context'
 import NotificationBar from '@/components/shared/NotificationBar'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 const Chatbot: React.FC<ChatbotProps> = ({
   generatedResponse = {},
@@ -38,7 +39,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
   setIsGeneratingSectionPrompts
 }) => {
   const [isOpen, setIsOpen] = useState(config.initialOpen)
-  const [isMobile, setIsMobile] = useState(false)
+  const isMobile = useIsMobile()
   const [isIPadMini, setIsIPadMini] = useState(false)
   const [isTablet, setIsTablet] = useState(false)
   const [keyboardVisible, setKeyboardVisible] = useState(false)
@@ -109,7 +110,12 @@ const Chatbot: React.FC<ChatbotProps> = ({
   )
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'end'
+      })
+    }
   }
 
   const handleSetIsOpen = (value: boolean) => {
@@ -215,7 +221,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
     const checkDeviceType = () => {
       const width = window.innerWidth
       setWindowWidth(width)
-      setIsMobile(width < 768)
+      // setIsMobile(width < 768)
       setIsTablet(width >= 768 && width <= 1024)
       setIsLaptop(width >= 1024)
       setIsIPadMini(detectIPadMini())
@@ -323,22 +329,22 @@ const Chatbot: React.FC<ChatbotProps> = ({
     <div
       ref={chatContainerRef}
       className={`fixed z-50 ${
-        isOpen ? 'right-4 top-4' : 'bottom-4 right-4'
+        isOpen ? (isMobile ? 'inset-0' : 'right-4 top-4') : 'bottom-4 right-4'
       } ${isIPadMini ? 'ipad-mini-chatbot' : ''} transition-all duration-300`}
-      style={isOpen ? positionStyle : {}}
+      style={isOpen && !isMobile ? positionStyle : {}}
     >
       {isOpen ? (
         <div
-          className={`custom-scrollbar ${chatboxContainerClass} ${isDragging ? 'select-none' : ''}`}
-          onMouseDown={!isExpanded ? handleMouseDown : undefined}
+          className={`custom-scrollbar ${isMobile ? 'w-full h-full fixed inset-0 flex flex-col' : chatboxContainerClass} ${isDragging ? 'select-none' : ''}`}
+          onMouseDown={!isExpanded && !isMobile ? handleMouseDown : undefined}
           style={{
-            cursor: isDragging ? 'grabbing' : !isExpanded ? 'grab' : 'default',
+            cursor: isDragging ? 'grabbing' : !isExpanded && !isMobile ? 'grab' : 'default',
             userSelect: 'none' // Prevent text selection
           }}
         >
           <ChatHeader
             onClose={() => handleSetIsOpen(false)}
-            onExpand={handleExpand}
+            onExpand={isMobile ? () => {} : handleExpand}
             isExpanded={isExpanded}
             className='flex-none'
             title={
@@ -408,7 +414,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
                 )}
               </div>
             ) : (
-              <div className='flex flex-col space-y-4 overflow-y-auto p-4'>
+              <div className='flex flex-col space-y-4 overflow-y-auto p-4 md:p-4 px-5 pb-6'>
                 {messages.map((message, index) => (
                   <ChatMessage
                     key={index}
