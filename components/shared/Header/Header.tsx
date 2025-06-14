@@ -11,11 +11,9 @@ import HeaderGuestControls from './HeaderGuestControls'
 import HeaderAuthControls from './HeaderAuthControls'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 // import { usePathname } from 'next/navigation'
-import { useCredits } from "@/context/credits-context/Credits-context";
-
+import { useCredits } from '@/context/credits-context/Credits-context'
 
 export default function BuilderHeader() {
-
   // const [creditsSummary, setCreditsSummary] = useState<CreditsSummary>({
   //   total_available: 0,
   //   total_used: 0,
@@ -24,25 +22,20 @@ export default function BuilderHeader() {
   // })
 
   const [user, setUser] = useState<User | null>(null)
-  const { creditsSummary, fetchCreditsSummary } = useCredits();
-
-  
+  const { creditsSummary, fetchCreditsSummary } = useCredits()
 
   useEffect(() => {
-    const userData = getUserData();
-    console.log("userData in header", userData);
+    const userData = getUserData()
     if (userData) {
-      setUser(userData);
+      setUser(userData)
     }
-  }, []);
-
-
+  }, [])
 
   useEffect(() => {
     if (user) {
-      fetchCreditsSummary();
+      fetchCreditsSummary()
     }
-  }, [user, fetchCreditsSummary]);
+  }, [user, fetchCreditsSummary])
 
   // const [user, setUser] = React.useState(null)
   // const user = getUserData()
@@ -79,7 +72,7 @@ export default function BuilderHeader() {
   //   : null
 
   return (
-    <nav className='h-[65px] w-full border-b border-gray-200 bg-white'>
+    <nav className='h-[85px] w-full border-b border-gray-200 bg-white'>
       <div className='mx-auto h-full px-6 sm:px-6 lg:px-8'>
         <div className='flex h-full items-center justify-between px-6'>
           <div className='flex h-full items-center'>
@@ -97,11 +90,16 @@ export default function BuilderHeader() {
               </div>
             </Link>
           </div>
-          {user ? <HeaderAuthControls user={user}
-                  remainingCredits={creditsSummary?.remaining} 
-                  planName={creditsSummary?.plan_name} 
-                  nextChargeDate={creditsSummary?.next_charge_date} 
-          /> : <HeaderGuestControls />}
+          {user ? (
+            <HeaderAuthControls
+              user={user}
+              remainingCredits={creditsSummary?.remaining}
+              planName={creditsSummary?.plan_name}
+              nextChargeDate={creditsSummary?.next_charge_date}
+            />
+          ) : (
+            <HeaderGuestControls />
+          )}
         </div>
       </div>
     </nav>

@@ -1,4 +1,4 @@
-import { Message,  Repo } from '../types'
+import { Message, Repo } from '../types'
 import { HeroVariantsGrid } from './HeroVariants'
 import { InfoIcon } from 'lucide-react'
 import Image from 'next/image'
@@ -9,6 +9,7 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip'
 import RepositorySelect from './RepositorySelect'
+import ReactMarkdown from 'react-markdown'
 
 interface ChatMessageProps {
   message: Message
@@ -26,7 +27,7 @@ interface ChatMessageProps {
   onChoiceSelect?: (choice: { id: number; text: string }) => void
   repos?: Array<{ id: string; name: string }>
   onRepoSelect?: (variant: Repo) => void
-  onRepoIgnore?: ()=> void,
+  onRepoIgnore?: () => void
   selectedRepoId?: string
 }
 
@@ -42,47 +43,43 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 }) => {
   return (
     <div
-      className={`mb-4 flex items-start gap-3 ${
+      className={`mb-4 flex items-start gap-2 ${
         message.sender === 'user' ? 'flex-row-reverse' : 'flex-row'
       }`}
     >
       <div
-        className={`flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-full ${
-          message.sender === 'user' ? 'bg-white bg-opacity-80' : ''
+        className={`flex flex-shrink-0 items-center justify-center rounded-full p-1.5 ${
+          message.sender === 'user' ? 'bg-[#EAF0FF]' : 'bg-[#2E6CFF]'
         }`}
       >
         <Image
           src={
-            message.sender === 'user'
-              ? '/images/user.svg'
-              : '/images/walter-logo.png'
+            message.sender === 'user' ? '/images/user.svg' : '/images/AI.svg'
           }
           alt={message.sender === 'user' ? 'User' : 'AI'}
-          width={30}
-          height={30}
+          width={25}
+          height={25}
           className='flex-shrink-0'
         />
       </div>
       <div
-        className={`max-w-[80%] rounded-2xl ${message.sender === 'user' ? 'px-4 py-3' : 'py-[5px]'} ${
-          message.sender === 'user' ? 'bg-white bg-opacity-10 text-white' : ''
+        className={`max-w-[90%] rounded-lg px-4 py-2 ${
+          message.sender === 'user'
+            ? 'bg-[#2E6CFF] text-white'
+            : 'bg-[#F3F4F6] text-gray-900'
         }`}
       >
-        <p
-          className={`text-[16px] font-normal ${message.sender !== 'user' && 'text-white'}`}
-        >
-          {message.text}
-        </p>
+        <ReactMarkdown>{message.text}</ReactMarkdown>
 
         {message.sender === 'bot' &&
           message.choices &&
           message.choices.length > 0 && (
-            <div className='mt-3 flex flex-col gap-2'>
+            <div className='flex flex-col gap-2'>
               {message.choices.map(choice => (
                 <div key={choice.id} className='relative'>
                   <button
                     onClick={() => onChoiceSelect?.(choice)}
-                    className='group relative flex h-[40px] w-full cursor-pointer items-center justify-between rounded-xl bg-white px-4 py-2 text-left shadow-sm transition-all hover:shadow-md'
+                    className='group relative flex h-[40px] w-full cursor-pointer items-center justify-between rounded-lg bg-white px-4 py-2 text-left shadow-sm hover:shadow-md'
                   >
                     <div className='flex items-center gap-2'>
                       <span className='mx-2 text-[16px] font-semibold text-gray-900'>

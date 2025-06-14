@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
-import Image from 'next/image'
 import { ChatHeader } from './components/ChatHeader'
 import { ChatMessage } from './components/ChatMessage'
 import { ChatInput } from './components/ChatInput'
@@ -12,19 +11,16 @@ import type { ChatbotProps } from './types'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
 import StreamingProgressBar from '@/app/builder/_components/StreamingProgressBar'
 import SectionPromptLoader from './components/SectionPromptLoader'
-import { clearHistory } from './utils/api'
 import { ThreadHistoryPopup } from './components/ThreadHistoryPopup'
-import './styles.css'
 import { useCredits } from '@/context/credits-context/Credits-context'
 import NotificationBar from '@/components/shared/NotificationBar'
-import { useIsMobile } from '@/hooks/use-mobile'
 
 const Chatbot: React.FC<ChatbotProps> = ({
   generatedResponse = {},
-  setContent = () => { },
+  setContent = () => {},
   setBlocksAnimationLoading,
   config = {
-    title: 'Walter',
+    title: 'Walter AI',
     initialOpen: true,
     showNewMessage: true,
     showHistory: true
@@ -39,7 +35,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
   setIsGeneratingSectionPrompts
 }) => {
   const [isOpen, setIsOpen] = useState(config.initialOpen)
-  const isMobile = useIsMobile()
+  const [isMobile, setIsMobile] = useState(false)
   const [isIPadMini, setIsIPadMini] = useState(false)
   const [isTablet, setIsTablet] = useState(false)
   const [keyboardVisible, setKeyboardVisible] = useState(false)
@@ -51,11 +47,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const isDefaultFlow = !flowHandler
   const [isLaptop, setIsLaptop] = useState(false)
   const { creditStatus } = useCredits()
-  const [isExpanded, setIsExpanded] = useState(false)
-  const [position, setPosition] = useState({ x: 0, y: 0 })
-  const [isDragging, setIsDragging] = useState(false)
-  const dragStartRef = useRef({ x: 0, y: 0, posX: 0, posY: 0 })
-  const [loading, setLoading] = useState(false)
 
   const chatbotData = {
     ...generatedResponse,
@@ -91,10 +82,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
     chatThreads,
     activeThreadId,
     showThreadHistory,
-    setShowThreadHistory,
-    handleRepoSelect,
-    handleRepoIgnore,
-    selectedRepoId
+    setShowThreadHistory
   } = useChatbot(
     {
       ...chatbotData,
@@ -110,88 +98,13 @@ const Chatbot: React.FC<ChatbotProps> = ({
   )
 
   const scrollToBottom = () => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ 
-        behavior: 'smooth',
-        block: 'end'
-      })
-    }
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
   const handleSetIsOpen = (value: boolean) => {
     setIsOpen(value)
     setIsOpenProp?.(value)
   }
-
-  const handleExpand = () => {
-    setIsExpanded(!isExpanded)
-  }
-
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (
-      e.target instanceof Element &&
-      (e.target.tagName === 'BUTTON' ||
-        e.target.closest('button') ||
-        e.target.tagName === 'INPUT' ||
-        e.target.tagName === 'TEXTAREA')
-    ) {
-      return
-    }
-
-    e.preventDefault() // Prevent text selection
-    setIsDragging(true)
-    dragStartRef.current = {
-      x: e.clientX,
-      y: e.clientY,
-      posX: position.x,
-      posY: position.y
-    }
-  }
-
-  const handleMouseMove = (e: MouseEvent) => {
-    if (!isDragging) return
-
-    e.preventDefault() // Prevent text selection during drag
-
-    // Direct update without requestAnimationFrame for immediate response
-    const dx = e.clientX - dragStartRef.current.x
-    const dy = e.clientY - dragStartRef.current.y
-
-    setPosition({
-      x: dragStartRef.current.posX + dx,
-      y: dragStartRef.current.posY + dy
-    })
-  }
-
-  const handleMouseUp = (e: MouseEvent) => {
-    e.preventDefault() // Prevent any default behavior
-    setIsDragging(false)
-  }
-
-  useEffect(() => {
-    if (isDragging) {
-      window.addEventListener('mousemove', handleMouseMove, {
-        passive: false,
-        capture: true
-      })
-      window.addEventListener('mouseup', handleMouseUp, {
-        passive: false,
-        capture: true
-      })
-    } else {
-      window.removeEventListener('mousemove', handleMouseMove, {
-        capture: true
-      })
-      window.removeEventListener('mouseup', handleMouseUp, { capture: true })
-    }
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove, {
-        capture: true
-      })
-      window.removeEventListener('mouseup', handleMouseUp, { capture: true })
-    }
-  }, [isDragging])
 
   // Detect iPad Mini
   const detectIPadMini = () => {
@@ -221,7 +134,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
     const checkDeviceType = () => {
       const width = window.innerWidth
       setWindowWidth(width)
-      // setIsMobile(width < 768)
+      setIsMobile(width < 768)
       setIsTablet(width >= 768 && width <= 1024)
       setIsLaptop(width >= 1024)
       setIsIPadMini(detectIPadMini())
@@ -310,43 +223,35 @@ const Chatbot: React.FC<ChatbotProps> = ({
     )
   }
 
+  // if (isLoadingMessages) {
+  //   return (
+  //     <div className="flex items-center justify-center h-full">
+  //       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+  //     </div>
+  //   );
+  // }
+
   const chatboxContainerClass = `
     flex flex-col 
-    ${isExpanded ? 'h-screen w-screen' : 'h-[500px] w-[500px]'}
-    bg-white bg-opacity-20 backdrop-blur-lg ${!isExpanded && 'rounded-lg'} shadow-lg overflow-hidden
+    ${isLaptop ? 'h-full' : windowWidth >= 768 && windowWidth <= 820 ? 'h-[104%]' : 'h-[106%]'}
+    w-full bg-white md:rounded-lg md:shadow-lg overflow-hidden
     ${isIPadMini ? 'ipad-mini-container' : ''}
   `.trim()
-
-  const positionStyle = isExpanded
-    ? { top: 0, right: 0, bottom: 0, left: 0 }
-    : {
-        transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
-        willChange: 'transform', // Hint to browser to optimize for transforms
-        transition: isDragging ? 'none' : 'transform 0.1s' // Remove transition during drag
-      }
 
   return (
     <div
       ref={chatContainerRef}
       className={`fixed z-50 ${
-        isOpen ? (isMobile ? 'inset-0' : 'right-4 top-4') : 'bottom-4 right-4'
-      } ${isIPadMini ? 'ipad-mini-chatbot' : ''} transition-all duration-300`}
-      style={isOpen && !isMobile ? positionStyle : {}}
+        isOpen
+          ? 'chatbot-responsive-width right-0 top-0 lg:top-[40px]'
+          : 'bottom-4 right-4'
+      } ${isIPadMini ? 'ipad-mini-chatbot' : ''} `}
     >
       {isOpen ? (
-        <div
-          className={`custom-scrollbar ${isMobile ? 'w-full h-full fixed inset-0 flex flex-col' : chatboxContainerClass} ${isDragging ? 'select-none' : ''}`}
-          onMouseDown={!isExpanded && !isMobile ? handleMouseDown : undefined}
-          style={{
-            cursor: isDragging ? 'grabbing' : !isExpanded && !isMobile ? 'grab' : 'default',
-            userSelect: 'none' // Prevent text selection
-          }}
-        >
+        <div className={chatboxContainerClass}>
           <ChatHeader
             onClose={() => handleSetIsOpen(false)}
-            onExpand={isMobile ? () => {} : handleExpand}
-            isExpanded={isExpanded}
-            className='flex-none'
+            className='flex-none border-b'
             title={
               currentPage !== 'home'
                 ? `${config.title} - ${currentPage.charAt(0).toUpperCase() + currentPage.slice(1)} Page`
@@ -356,7 +261,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
             showHistory={config.showHistory ?? true}
             onNewChat={createNewThread}
             onShowHistory={toggleThreadHistory}
-            loading={loading}
           />
 
           {/* Add Thread History Popup */}
@@ -368,7 +272,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
                 loadChatThread(threadId)
               }}
               onClose={() => {
-                console.log('Closing thread history popup')
                 setShowThreadHistory(false)
               }}
             />
@@ -392,7 +295,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
           )}
 
           <div
-            className={`walter-scrollbar flex-1 overflow-y-auto bg-black bg-opacity-80`}
+            className={`max-h-[calc(100svh-95px)] max-h-[calc(100vh-95px)] flex-1 overflow-y-auto bg-white`}
           >
             {isLoadingMessages ? (
               <div className='flex h-full items-center justify-center'>
@@ -414,7 +317,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
                 )}
               </div>
             ) : (
-              <div className='flex flex-col space-y-4 overflow-y-auto p-4 md:p-4 px-5 pb-6'>
+              <div className='space-y-4 p-4'>
                 {messages.map((message, index) => (
                   <ChatMessage
                     key={index}
@@ -423,10 +326,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
                     onVariantSelect={handleVariantSelect}
                     selectedVariantId={selectedVariantId}
                     onChoiceSelect={handleChoiceSelect}
-                    repos={message.repos}
-                    onRepoSelect={handleRepoSelect}
-                    onRepoIgnore={handleRepoIgnore}
-                    selectedRepoId={selectedRepoId}
                   />
                 ))}
                 {isTyping && <TypingIndicator />}
@@ -464,25 +363,23 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
           <ChatInput
             onSend={handleUserInput}
-            className='flex-none'
+            className={`chatbot-input-container flex-none border-t bg-white ${isIPadMini ? 'ipad-mini-input' : ''}`}
             disabled={isGeneratingContent || isGeneratingPage}
-            isExpanded={isExpanded}
             placeholder={
               isGeneratingContent
                 ? 'Generating home page...'
                 : isGeneratingPage
                   ? `Generating ${currentPage} page...`
-                  : 'Write your prompt to generate'
+                  : 'Type your message...'
             }
           />
         </div>
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#FE6434] shadow-lg transition-colors hover:bg-[#FE6434]/90"
+          className='fixed bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#2E6CFF] shadow-lg transition-colors hover:bg-blue-custom'
         >
-          <Image src='/images/AI.svg' alt='Chatbot' className='min-h-6 min-w-6' width={8}
-            height={8} />
+          <img src='/images/AI.svg' alt='Chatbot' className='min-h-6 min-w-6' />
         </button>
       )}
     </div>

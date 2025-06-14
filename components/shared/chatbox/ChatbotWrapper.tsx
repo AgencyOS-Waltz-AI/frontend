@@ -5,41 +5,23 @@ import Chatbot from '@/components/shared/chatbox/Chatbot'
 import { walterHandler } from '@/components/shared/chatbox/utils/walterHandler'
 
 // Static paths to exclude
-const EXCLUDED_STATIC_PATHS = [
-  '/login',
-  '/agency/signup',
-  '/agency/signin',
-  '/register',
-  '/',
-  '/forgot-password',
-  '/crm/builder',
-  '/builder',
-]
+const INCLUDED_STATIC_PATHS = ['/crm/builder']
 
-
-
-// Path patterns to exclude (for dynamic routes)
-const EXCLUDED_PATH_PATTERNS = [
+const INCLUDED_PATH_PATTERNS = [
   /^\/subaccount\/[^/]+\/landings\/[^/]+\/builder\/[^/]+$/,
   /^\/subaccount\/[^/]+\/landings\/[^/]+\/image-assets$/,
-  /^\/crm\/builder\/[^/]+$/,
-  /^\/agency\/[^/]+\/pricing$/,
-  /^\/agency\/[^/]+\/payment-checkout$/,
-  /^\/agency\/[^/]+\/invite-members$/
+  /^\/crm\/builder\/[^/]+$/
 ]
 
 export default function ChatbotWrapper() {
   const pathname = usePathname()
 
-  // Check if current path should be excluded
-  const shouldExclude = () => {
-    // Check static paths
-    if (EXCLUDED_STATIC_PATHS.includes(pathname)) {
+  const shouldInclude = () => {
+    if (INCLUDED_STATIC_PATHS.includes(pathname)) {
       return true
     }
 
-    // Check path patterns
-    for (const pattern of EXCLUDED_PATH_PATTERNS) {
+    for (const pattern of INCLUDED_PATH_PATTERNS) {
       if (pattern.test(pathname)) {
         return true
       }
@@ -48,7 +30,7 @@ export default function ChatbotWrapper() {
     return false
   }
 
-  if (shouldExclude()) {
+  if (!shouldInclude()) {
     return null
   }
 
