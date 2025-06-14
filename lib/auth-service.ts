@@ -3,6 +3,12 @@ import { removeUser } from '@/app/(main)/agency/(auth)/helper'
 import { handleApiError } from '@/utils/utils'
 import axios from 'axios'
 
+export type Invitation = {
+  email: string;
+  full_name: string;
+  roleName: string;
+};
+
 // Function to get the correct API base URL
 const getApiBaseUrl = () => {
   // Use the environment variable directly as it already includes /py
@@ -335,16 +341,16 @@ export const updateEmail = async (newEmail: string, password: string) => {
   }
 }
 
-export const inviteTeamMembers = async (invitations: Array<{email: string, fullName: string, roleName: string}>) => {
-  try {
-    const payload = {
-      invitations
-    }
+//   export const inviteTeamMembers = async (invitations: Invitation[]) => {
+//   try {
+//     const payload = {
+//       invitations,
+//     };
 
-    const apiClient = await getAxiosApiClientByUser()
-    const response = await apiClient.post(`/invitations/send-invite`, payload)
-    return response.data
-  } catch (error) {
-    handleApiError(error, 'Error Sending Invites')
-  }
-}
+//     const apiClient = await getAxiosApiClientByUser()
+//     const response = await apiClient.post(`/invitations/send-invite`, payload)
+//     return response.data
+//   } catch (error) {
+//     handleApiError(error, 'Error Sending Invites')
+//   }
+// }

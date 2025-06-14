@@ -12,11 +12,13 @@ import EmailConfiguration from './EmailConfiguration'
 import { useSearchParams } from 'next/navigation'
 import CreditDetailsWorkspace from './CreditDetailsWorkspace'
 import { useRouter } from 'next/navigation'
+import TeamMemberTable from './TeamMembers'
 
 export type TabValue =
   | 'workspace_account_settings'
   | 'workspace_usage'
   | 'plans_and_billings'
+  | 'team_members'
   | 'email_configuration'
 
 interface Tab {
@@ -40,6 +42,10 @@ const tabs: Tab[] = [
   {
     label: 'Email Configuration',
     value: 'email_configuration'
+  },
+  {
+    label: 'Team Members',
+    value: 'team_members'
   }
 ]
 
@@ -101,6 +107,7 @@ const WorkspaceSettingsTabs: React.FC<ISettingsTabsProps> = ({
           domainStatus={domainStatus}
         />
       ),
+      team_members: <TeamMemberTable />
     }
 
     return <div className='mt-6'>{tabContent[activeTab]}</div>

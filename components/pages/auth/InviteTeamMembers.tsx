@@ -13,7 +13,8 @@ import { Control, FieldValues } from 'react-hook-form'
 const roleOptions = [
   { value: 'SUBACCOUNT_USER', text: 'User' },
   { value: 'AGENCY_ADMIN', text: 'Admin' },
-  { value: 'SUBACCOUNT_GUEST', text: 'Guest' }
+  { value: 'SUBACCOUNT_GUEST', text: 'Guest' },
+  { value: 'AGENCY_OWNER', text: 'Owner' }
 ]
 
 const InviteTeamMembers: React.FC = () => {

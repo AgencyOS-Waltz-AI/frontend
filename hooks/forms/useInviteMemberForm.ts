@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { inviteTeamMembers } from '@/lib/auth-service'
+import { inviteTeamMembers } from '@/lib/invitations-service'
 import { useRouter } from 'next/navigation'
 import { useParams } from 'next/navigation'
 import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
@@ -120,56 +120,76 @@ export const useInviteTeamForm = () => {
   }
 
   const onSubmit = async (data: InviteTeamFormData) => {
-    // Create invitation list from form data
-    const invitationList = data.emails.map(item => ({
-      email: item.email,
-      fullName: item.name,
-      roleName: item.role
-    }))
+    console.log(data, 'this is data')
 
-    // Add current invitation if all fields exist
-    if (data.currentEmail?.trim() && data.currentName?.trim() && data.currentRole?.trim()) {
-      invitationList.push({
-        email: data.currentEmail.trim(),
-        fullName: data.currentName.trim(),
-        roleName: data.currentRole.trim()
+    // Construct the invitations array
+    const invitations = []
+
+    // Add the additional emails (if any)
+    if (Array.isArray(data.emails)) {
+      data.emails.forEach(item => {
+        if (item.email?.trim()) {
+          invitations.push({
+            email: item.email.trim(),
+            full_name: item.name?.trim() || '',
+            role: item.role || 'SUBACCOUNT_USER'
+          })
+        }
       })
     }
 
-    // Don't proceed if no invitations to send
-    if (invitationList.length === 0) {
+    // Add the current user if they exist
+    if (data.currentEmail?.trim()) {
+      invitations.push({
+        email: data.currentEmail.trim(),
+        full_name: data.currentName?.trim() || '',
+        roleName: data.currentRole || 'AGENCY_ADMIN'
+      })
+    }
+
+    // Don't proceed if no invitations
+    if (invitations.length === 0) {
       setError('root', {
         type: 'manual',
-        message: 'Please add at least one complete invitation (email, name, and role)'
+        message: 'Please add at least one email to invite'
       })
       return
     }
 
     setIsLoading(true)
+
     try {
-      const result = (await inviteTeamMembers(invitationList)) as InviteTeamResponse
-      
-      // Always redirect after processing invitations, whether success or partial failure
+      const result = await inviteTeamMembers(invitations)
+
+      if (!result.success) {
+        setError('root', {
+          type: 'manual',
+          message: result.error || 'Failed to send invitations'
+        })
+
+        if (result.failedInvites) {
+          result.failedInvites.forEach(
+            (
+              invite: { success: boolean; email: string; error?: string },
+              index: number
+            ) => {
+              if (!invite.success && invite.error) {
+                setError(`emails.${index}.email`, {
+                  type: 'manual',
+                  message: invite.error
+                })
+              }
+            }
+          )
+        }
+        return
+      }
+
+      setSuccessMessage('Invitations sent successfully!')
+
       const subaccountId = result.subaccountId || DEFAULT_SUBACCOUNT_ID
       const landingId = result.landingId || DEFAULT_LANDING_ID
 
-      if (!result.success) {
-        // Show warning but still redirect
-        const successfulInvites = result.invitations?.length || 0
-        const failedInvites = result.failedInvites?.length || 0
-        
-        if (successfulInvites > 0) {
-          setSuccessMessage(`${successfulInvites} invitation(s) sent successfully! ${failedInvites} failed.`)
-        } else {
-          setSuccessMessage('Invitation process completed. Redirecting...')
-        }
-      } else {
-        // Full success
-        const inviteCount = result.invitations?.length || invitationList.length
-        setSuccessMessage(`${inviteCount} invitation(s) sent successfully!`)
-      }
-
-      // Redirect to main app after brief message display
       setTimeout(() => {
         router.push(
           `/subaccount/${subaccountId}/landings/${landingId}/landings`
@@ -177,15 +197,14 @@ export const useInviteTeamForm = () => {
       }, 1500)
     } catch (error) {
       console.error('Error inviting team members:', error)
-      
-      // Show error but still redirect after a moment
-      setSuccessMessage('There was an error processing invitations. Redirecting...')
-      
-      setTimeout(() => {
-        router.push(
-          `/subaccount/${DEFAULT_SUBACCOUNT_ID}/landings/${DEFAULT_LANDING_ID}/landings`
-        )
-      }, 2000)
+
+      setError('root', {
+        type: 'manual',
+        message:
+          error instanceof Error
+            ? error.message
+            : 'An unexpected error occurred while sending invitations'
+      })
     } finally {
       setIsLoading(false)
     }
@@ -195,7 +214,7 @@ export const useInviteTeamForm = () => {
   const handleSkip = () => {
     setIsLoading(true)
     setSuccessMessage('Skipping team invitations...')
-    
+
     // Use the same defaults as the invite function
     const subaccountId = DEFAULT_SUBACCOUNT_ID
     const landingId = DEFAULT_LANDING_ID
