@@ -157,6 +157,7 @@ const CreditDetailsTable = () => {
       setFilters(prev => ({ ...prev, feature: '' }));
     } else {
         const formattedFeature = operation
+        ?.toLocaleLowerCase()
         ?.replace(/\s+/g, '-') // Replace spaces with dashes
         .replace(/^./, (c: string) => c.toLowerCase()); // Lowercase first letter (redundant here but stylistically matched)
         setSelectedOperation(operation);

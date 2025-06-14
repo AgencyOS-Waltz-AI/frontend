@@ -286,7 +286,7 @@ export default function CreditDetailsBars() {
           })}
           {( remainingCredits >= 0) && (
             <div
-              className={`h-full ${userCreditsSummary?.available === userCreditsSummary?.total ? 'rounded-r-md' : 'rounded-md '}`}
+              className="h-full rounded-md"
               style={{
                 width: remainingCredits === 0 ? '100%' : `${remainingPercentage}%`,
                 backgroundColor: '#EDEDED',
