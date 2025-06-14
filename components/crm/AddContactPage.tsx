@@ -78,17 +78,28 @@ export function AddContactPage({
 
   const checkEmail = async (email: string) => {
     if (email) {
-      const existingLead = await checkExistingLead(email, agencyUserId)
-      if (existingLead) {
+      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      if (!emailRegex.test(email)) {
         setError('email', {
           type: 'manual',
           message:
-            'Email already exists. Please check existing leads or use a different email address.'
+            'Invalid email format. Please enter a valid email address.'
         })
         return true
-      } else {
-        clearErrors('email')
-        return false
+      }
+      else {
+        const existingLead = await checkExistingLead(email, agencyUserId)
+        if (existingLead) {
+          setError('email', {
+            type: 'manual',
+            message:
+              'Email already exists. Please check existing leads or use a different email address.'
+          })
+          return true
+        } else {
+          clearErrors('email')
+          return false
+        }
       }
     }
     return false
@@ -360,7 +371,7 @@ export function AddContactPage({
         {crmState.customFields.length > 0 && (
           <CustomFieldsList
             fields={crmState.customFields}
-            // register={register}
+          // register={register}
           />
         )}
 
