@@ -256,7 +256,7 @@ export default function CookiePolicyPage() {
                   </div>
                 </div>
                 <p className="text-sm sm:text-regular text-gray-600 leading-relaxed">
-                  All data is securely encrypted and processed in compliance with  
+                  All data is securely encrypted and processed in compliance with {""}
                   <a href="https://gdpr-info.eu/chapter-5/" target="_blank" rel="noopener noreferrer" className="link text-sm sm:text-base">
                     Chapter 5 of the GDPR
                   </a>.
@@ -365,7 +365,7 @@ export default function CookiePolicyPage() {
             </section>
 
             {/* Third-Party Cookies */}
-            <section>
+            {/* <section>
               <div className="flex items-start gap-3 sm:gap-4 mb-6 sm:mb-8">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-8 sm:rounded-12 flex items-center justify-center flex-shrink-0">
                   <Icon name="globe" className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
@@ -384,7 +384,7 @@ export default function CookiePolicyPage() {
                   </p>
                 </div>
               </div>
-            </section>
+            </section> */}
 
             {/* Managing Cookies */}
             <section>
