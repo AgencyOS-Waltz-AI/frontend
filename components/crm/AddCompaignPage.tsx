@@ -28,6 +28,7 @@ import ModalRequestForEmailCredits from '../settings/modals/ModalRequestForEmail
 import { toast } from '@/components/ui/use-toast'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import NotificationBar from '../shared/NotificationBar'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
@@ -233,13 +234,14 @@ export function AddCompaignPage({
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
   const user = getUserData()
   const { fetchCreditsSummary, creditStatus } = useCredits()
+  const isMobile = useIsMobile()
 
   const [sendToEmails, setSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.emails ||
-      (getLocalStorage('selectedEmails') !== null
-        ? JSON.parse(getLocalStorage('selectedEmails')!)
-        : []) ||
-      []
+    (getLocalStorage('selectedEmails') !== null
+      ? JSON.parse(getLocalStorage('selectedEmails')!)
+      : []) ||
+    []
   )
   const [dontSendToEmails, setDontSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.exclude_emails || []
@@ -484,22 +486,22 @@ export function AddCompaignPage({
         <div className='flex h-[calc(100vh-200px)] items-center justify-center'>
           <div className='flex flex-col items-center space-y-4'>
             <Loader className='h-8 w-8 animate-spin text-[#2E6CFF]' />
-            <div className='text-sm text-gray-500'>
+            <div className='text-sm text-[#5C6167]'>
               Loading campaign form...
             </div>
           </div>
         </div>
       ) : (
         <>
-          <div className='mb-3 text-xs lg:text-sm'>
-            <Link href='/crm/main' className='text-[#646363]'>
+          <div className='mb-3 text-xs lg:text-sm text-[#E3E5E8]'>
+            <Link href='/crm/main' className='text-[#5C6167] text-sm'>
               CRM
             </Link>{' '}
             |{' '}
-            <Link href='/crm/email-campaigns' className='text-[#646363]'>
+            <Link href='/crm/email-campaigns' className='text-[#5C6167] text-sm'>
               Email Campaign
             </Link>{' '}
-            | <span className='text-[#2E6CFF]'>Send Email</span>
+            | <span className='text-[#FE6434]'>Campaign Name</span>
           </div>
 
           {creditStatus && creditStatus.isLowCredit && creditStatus.currentBalance > 0 && (
@@ -514,29 +516,33 @@ export function AddCompaignPage({
             </div>
           )}
 
-          <div className='flex items-center justify-between'>
-            {editName ? (
-              <input
-                onChange={e => setName(e.target.value)}
-                value={name}
-                className='rounded-lg border-none p-3 text-[15px] outline-none placeholder:text-gray-400'
-                placeholder='Enter Campaign Name'
-              />
-            ) : (
-              <div className='text-2xl font-semibold'>
-                {name || 'Campaign Name'}
-              </div>
-            )}
+          <div className='flex items-center justify-between flex-wrap gap-3'>
+            <div className='flex align-center gap-3'>
 
-            <div className='flex space-x-2'>
+              {editName ? (
+                <input
+                  onChange={e => setName(e.target.value)}
+                  value={name}
+                  className='rounded-lg border border-[#D3D6DA] p-3 text-[15px] bg-white outline-none placeholder:text-[#9BA2AB]'
+                  placeholder='Enter Campaign Name'
+                />
+              ) : (
+                <div className='text-2xl text-[#1D2126] font-bold'>
+                  {name || 'Campaign Name'}
+                </div>
+
+              )}
               <Button
                 type='button'
                 onClick={() => setEditName(!editName)}
-                className='flex items-center space-x-2 rounded-[48px] border border-gray-200 bg-white px-4 py-2 text-[14px] text-sm font-medium text-gray-700 hover:bg-gray-50'
+                className='flex items-center space-x-2 rounded-[48px] bg-white px-4 py-2 text-[14px] text-sm font-medium text-[#5C6167] hover:bg-gray-50'
               >
                 <PenLine size={18} />
-                <div>Edit name</div>
               </Button>
+            </div>
+
+            <div className='flex space-x-2'>
+
               <Button
                 onClick={() => {
                   crmDispatch({
@@ -554,7 +560,7 @@ export function AddCompaignPage({
                   )
                 }}
                 type='button'
-                className='flex items-center space-x-2 rounded-[48px] border border-gray-200 bg-white px-4 py-2 text-[14px] text-sm font-medium text-gray-700 hover:bg-gray-50'
+                className='flex items-center space-x-2 rounded-[48px] border border-[#D3D6DA] bg-white px-4 py-2 text-[14px] text-sm font-medium text-[#5C6167] hover:bg-gray-50'
               >
                 <Image
                   src='/images/image-edit.svg'
@@ -568,7 +574,7 @@ export function AddCompaignPage({
             </div>
           </div>
 
-          <hr className='border-0.5 my-4 border-gray-200' />
+          <hr className='border-0.5 my-4 border-[#E3E5E8]' />
 
           <div className='grid gap-4 lg:grid-cols-2 lg:gap-[50px]'>
             <form
@@ -586,24 +592,23 @@ export function AddCompaignPage({
               )}
               <div className='grid grid-cols-1 gap-4'>
                 <div>
-                  <div className='text-xl font-semibold'>
-                    Who are you sending this email to?
+                  <div className='text-xl text-[#1D2126] font-semibold'>
+                    Recipients
                   </div>
-                  <div className='text-xs text-[#646363] lg:text-sm'>
-                    Provide email addresses, which will be using for email
-                    marketing campaign.
+                  <div className='text-xs text-[#5C6167] lg:text-sm'>
+                    The people who receive your campaign.
                   </div>
                 </div>
 
                 <div>
-                  <label className='mb-2 block text-sm font-medium text-gray-700'>
+                  <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
                     Send To
                   </label>
-                  <div className='flex min-h-[40px] flex-wrap gap-2 rounded-lg border p-2'>
+                  <div className='flex min-h-[40px] flex-wrap gap-2 rounded-lg border border-[#D3D6DA] p-2'>
                     {sendToEmails.map(email => (
                       <div
                         key={email}
-                        className='flex items-center rounded-md bg-[#E0F4FF] px-2 py-1 text-xs lg:text-sm'
+                        className='flex items-center rounded-md bg-[#FFF0EB] text-[#1D2126] px-2 py-1 text-xs lg:text-sm'
                       >
                         {email}
                         <button
@@ -617,7 +622,7 @@ export function AddCompaignPage({
                     ))}
                     <input
                       type='email'
-                      className='flex-1 border-none outline-none'
+                      className='flex-1 border-none outline-none text-sm text-[#1D2126]'
                       placeholder='Type email and press Enter...'
                       onKeyDown={e => handleAddEmail(e, 'send')}
                     />
@@ -632,10 +637,10 @@ export function AddCompaignPage({
                         }
                       })
                     }}
-                    className='mt-3 flex cursor-pointer items-center space-x-2 text-xs text-[#646363] lg:text-sm'
+                    className='mt-3 flex cursor-pointer items-center space-x-2 text-xs text-[#5C6167] px-4 lg:text-sm'
                   >
                     <CloudUpload size={20} />
-                    <div>Upload from tags</div>
+                    <div className='font-semibold'>Upload from tags</div>
                   </div>
                   <div className='my-2 flex flex-wrap gap-x-3 gap-y-3'>
                     {crmState?.campaignIncludedTags?.map((item, index) => (
@@ -669,22 +674,23 @@ export function AddCompaignPage({
                     </span>
                   )}
                 </div>
+                <hr className='border-0.5 border-[#E3E5E8]' />
 
                 {/* Do Not Send To Emails */}
                 <div>
-                  <label className='mb-2 block text-sm font-medium text-gray-700'>
+                  <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
                     Do Not Send To
                   </label>
-                  <div className='flex min-h-[40px] flex-wrap gap-2 rounded-lg border p-2'>
+                  <div className='flex min-h-[40px] flex-wrap gap-2 rounded-lg border border-[#D3D6DA] p-2'>
                     {dontSendToEmails.map(email => (
                       <div
                         key={email}
-                        className='flex items-center rounded-md bg-[#E0F4FF] px-2 py-1 text-xs lg:text-sm'
+                        className='flex items-center rounded-md bg-[#FFF0EB] text-[#1D2126] px-2 py-1 text-xs lg:text-sm '
                       >
                         {email}
                         <button
                           type='button'
-                          className='ml-2 text-blue-500'
+                          className='ml-2'
                           onClick={() => handleRemoveEmail(email, 'dontSend')}
                         >
                           ✕
@@ -693,7 +699,7 @@ export function AddCompaignPage({
                     ))}
                     <input
                       type='email'
-                      className='flex-1 border-none outline-none focus:ring-0'
+                      className='flex-1 border-none outline-none focus:ring-0 text-sm text-[#1D2126]'
                       placeholder='Type email and press Enter...'
                       onKeyDown={e => handleAddEmail(e, 'dontSend')}
                     />
@@ -708,10 +714,10 @@ export function AddCompaignPage({
                         }
                       })
                     }}
-                    className='mt-3 flex cursor-pointer items-center space-x-2 text-xs text-[#646363] lg:text-sm'
+                    className='mt-3 flex cursor-pointer items-center space-x-2 text-xs text-[#5C6167] px-4 lg:text-sm'
                   >
                     <CloudUpload size={20} />
-                    <div>Upload from tags</div>
+                    <div className='font-semibold'>Upload from tags</div>
                   </div>
                   <div className='my-2 flex flex-wrap gap-x-3 gap-y-3'>
                     {crmState?.campaignExcludedTags?.map((item, index) => (
@@ -739,33 +745,33 @@ export function AddCompaignPage({
                     ))}
                   </div>
                 </div>
+                <hr className='border-0.5 border-[#E3E5E8]' />
 
                 <div className='mt-5'>
-                  <div className='text-xl font-semibold'>
-                    Who is sending this email?
+                  <div className='text-xl text-[#1D2126] font-semibold'>
+                    Sender
                   </div>
-                  <div className='text-xs text-[#646363] lg:text-sm'>
-                    Provide information about the account that will be used to
-                    send emails.
+                  <div className='text-xs text-[#5C6167] lg:text-sm'>
+                    Who is sending this email campaign?
                   </div>
                 </div>
 
                 <div>
-                  <label className='mb-2 block text-sm font-medium text-gray-700'>
+                  <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
                     Name
                   </label>
                   <input
                     {...register('senderName', {
                       required: 'Sender name is required'
                     })}
-                    className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+                    className='w-full rounded-lg border border-[#D3D6DA] p-3 text-sm text-[#1D2126] placeholder:text-[#9BA2AB] focus:outline-none'
                     placeholder='Enter name'
                   />
                 </div>
 
                 <div>
-                  <label className='mb-2 block text-sm font-medium text-gray-700'>
-                    Email
+                  <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
+                    Email Address
                   </label>
                   <Select
                     value={selectedSenderEmail}
@@ -775,7 +781,7 @@ export function AddCompaignPage({
                       trigger('senderEmail')
                     }}
                   >
-                    <SelectTrigger className='w-full'>
+                    <SelectTrigger className='w-full border-[#D3D6DA] text-sm text-[#1D2126] focus:outline-none'>
                       <SelectValue placeholder='Select sender email' />
                     </SelectTrigger>
                     <SelectContent>
@@ -792,20 +798,23 @@ export function AddCompaignPage({
                     </span>
                   )}
                 </div>
-                <div className='mt-5'>
-                  <div className='text-xl font-semibold'>
-                    What is the subject line for this email ?
+                <hr className='border-0.5 border-[#E3E5E8]' />
+
+                <div className='flex flex-col alsign-center gap-2'>
+                  <div className='text-xl font-semibold text-[#1D2126]'>Subject</div>
+                  <div className='text-sm text-[#5C6167] font-normal'>
+                    Add a subject line for this campaign. It&apos;s the first thing a recipient sees and is crucial in capturing attention, conveying the email&apos;s purpose, and encouraging the recipient to open and read the message.
                   </div>
                 </div>
                 <div>
-                  <label className='mb-2 block text-sm font-medium text-gray-700'>
+                  <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
                     Subject
                   </label>
                   <input
                     {...register('subject', {
                       required: 'Subject is required'
                     })}
-                    className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+                    className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[15px] placeholder:text-[#9BA2AB] focus:outline-none'
                     placeholder='Add Subject of your Email'
                   />
                   {errors.subject && (
@@ -814,6 +823,8 @@ export function AddCompaignPage({
                     </span>
                   )}
                 </div>
+                <hr className='border-0.5 border-[#E3E5E8]' />
+
                 <div className='mt-5'>
                   <div className='text-xl font-semibold'>
                     When should you send this email
@@ -823,7 +834,7 @@ export function AddCompaignPage({
                   <div className='flex items-center space-x-2'>
                     <input
                       {...register('scheduled')}
-                      className='h-4 min-h-4 w-4 min-w-4 rounded-lg border border-gray-200 text-[15px] placeholder:text-gray-400'
+                      className='h-4 min-h-4 w-4 min-w-4 appearance-none rounded-lg border-4 border-[#D3D6DA] bg-white checked:border-[#FE6434] checked:bg-white focus:ring-0 focus:ring-offset-0 focus:outline-none'
                       placeholder=''
                       type='radio'
                       id='send-now'
@@ -831,7 +842,7 @@ export function AddCompaignPage({
                     />
                     <label
                       htmlFor='send-now'
-                      className='block text-sm font-semibold text-gray-700'
+                      className='block text-sm font-semibold text-[#1D2126]'
                     >
                       Send Now
                     </label>
@@ -839,7 +850,7 @@ export function AddCompaignPage({
                   <div className='flex items-center space-x-2'>
                     <input
                       {...register('scheduled')}
-                      className='h-4 min-h-4 w-4 min-w-4 rounded-lg border border-gray-200 text-[15px] placeholder:text-gray-400'
+                      className='h-4 min-h-4 w-4 min-w-4 appearance-none rounded-lg border-4 border-[#D3D6DA] bg-white checked:border-[#FE6434] checked:bg-white focus:ring-0 focus:ring-offset-0 focus:outline-none'
                       placeholder=''
                       type='radio'
                       id='schedule'
@@ -847,27 +858,29 @@ export function AddCompaignPage({
                     />
                     <label
                       htmlFor='schedule'
-                      className='block text-sm font-semibold text-gray-700'
+                      className='block text-sm font-semibold text-[#1D2126]'
                     >
                       Schedule
                     </label>
                   </div>
                   {selectedTime === 'schedule' && (
                     <div>
-                      <label className='my-2 block text-sm font-medium text-gray-700'>
+                      <label className='my-2 block text-sm font-medium text-[#1D2126]'>
                         Delivery Date
                       </label>
                       <input
                         {...register('scheduledAt')}
                         type='date'
-                        className='w-full rounded-lg border border-gray-200 p-3 text-[15px] placeholder:text-gray-400'
+                        className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[15px] placeholder:text-[#9BA2AB] focus:outline-none'
                         placeholder='moyoroseibrahim@waltz.ai'
                       />
                     </div>
                   )}
                 </div>
+                <hr className='border-0.5 border-[#E3E5E8]' />
+
                 <div className='mt-5'>
-                  <div className='text-xl font-semibold'>
+                  <div className='text-xl font-semibold text-[#1D2126]'>
                     Settings & Tracking
                   </div>
                 </div>
@@ -876,7 +889,7 @@ export function AddCompaignPage({
                     <div className='flex space-x-2'>
                       <input
                         {...register('trackClick')}
-                        className='h-4 min-h-4 w-4 min-w-4 cursor-pointer items-start justify-start rounded-lg border border-gray-200 text-[15px] placeholder:text-gray-400'
+                        className='h-4 min-h-4 w-4 min-w-4 cursor-pointer appearance-none rounded border-2 border-[#DBDEE1] bg-[#DBDEE1] checked:border-[#FE6434] checked:bg-[#FE6434] checked:bg-[url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMjAuMjg1NyA1LjI4NTcxTDEwIDIxTDMuNzE0MjkgMTQuNzE0M0w1LjI4NTcxIDEzLjE0MjlMMTAgMTcuODU3MUwxOC43MTQzIDMuNzE0MjlMMjAuMjg1NyA1LjI4NTcxWiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=")] bg-center bg-no-repeat focus:outline-none'
                         placeholder=''
                         type='checkbox'
                         id='track-clicks'
@@ -884,11 +897,11 @@ export function AddCompaignPage({
                       <div className='space-y-1 text-[#646363]'>
                         <label
                           htmlFor='track-clicks'
-                          className='block text-sm font-semibold text-gray-700'
+                          className='block text-sm font-semibold text-[#1D2126]'
                         >
                           Track clicks
                         </label>
-                        <div className='text-xs lg:text-sm'>
+                        <div className='text-xs lg:text-sm text-[#5C6167]'>
                           Discover which email links were clicked, how many
                           times they were clicked, and who did the clicking.
                         </div>
@@ -897,7 +910,7 @@ export function AddCompaignPage({
                     <div className='flex space-x-2'>
                       <input
                         {...register('trackOpen')}
-                        className='h-4 min-h-4 w-4 min-w-4 cursor-pointer items-start justify-start rounded-lg border border-gray-200 text-[15px] placeholder:text-gray-400'
+                        className='h-4 min-h-4 w-4 min-w-4 cursor-pointer appearance-none rounded border-2 border-[#DBDEE1] bg-[#DBDEE1] checked:border-[#FE6434] checked:bg-[#FE6434] checked:bg-[url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMjAuMjg1NyA1LjI4NTcxTDEwIDIxTDMuNzE0MjkgMTQuNzE0M0w1LjI4NTcxIDEzLjE0MjlMMTAgMTcuODU3MUwxOC43MTQzIDMuNzE0MjlMMjAuMjg1NyA1LjI4NTcxWiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=")] bg-center bg-no-repeat focus:outline-none'
                         placeholder=''
                         type='checkbox'
                         id='track-opens'
@@ -905,11 +918,11 @@ export function AddCompaignPage({
                       <div className='space-y-1 text-[#646363]'>
                         <label
                           htmlFor='track-opens'
-                          className='block text-sm font-semibold text-gray-700'
+                          className='block text-sm font-semibold text-[#1D2126]'
                         >
                           Track opens
                         </label>
-                        <div className='text-xs lg:text-sm'>
+                        <div className='text-xs lg:text-sm text-[#5C6167]'>
                           Discover who opens your emails by tracking the number
                           of times an invisible web beacon embedded in the email
                           is downloaded.
@@ -925,11 +938,10 @@ export function AddCompaignPage({
                 <Button
                   type='submit'
                   // disabled={isFormDisabled}
-                  className={`flex min-w-40 items-center justify-center rounded-[48px] px-4 py-2.5 text-[15px] font-medium text-white ${
-                    isFormDisabled
-                      ? 'cursor-not-allowed bg-gray-400'
-                      : 'bg-[#2E6CFF] hover:bg-[#2E6CFF]/90'
-                  }`}
+                  className={`flex ${isMobile ? 'w-full' : 'min-w-40'} items-center justify-center rounded-[48px] px-4 py-2.5 text-[15px] font-medium text-white ${isFormDisabled
+                    ? 'cursor-not-allowed bg-gray-400'
+                    : 'bg-[#FE6434] hover:bg-[#FE6434]/90'
+                    }`}
                 >
                   {!campaignStartModal ? (
                     edit ? (
@@ -943,9 +955,9 @@ export function AddCompaignPage({
                 </Button>
               </div>
             </form>
-            <div className='pointer-events-none max-h-[600px] min-h-[500px] w-full select-none'>
+            <div className='pointer-events-none max-h-[600px] min-h-[500px] w-full select-none px-5 py-5 bg-[#FFF0EB] pb-0 rounded-lg overflow-auto'>
               {htmlState.isLoading ? (
-                <div className='h-full w-full animate-pulse space-y-4 rounded-lg bg-gray-50 p-4'>
+                <div className='h-full w-full animate-pulse space-y-4 bg-gray-50 p-4'>
                   {/* Header skeleton */}
                   <div className='h-8 w-3/4 rounded bg-gray-200'></div>
 

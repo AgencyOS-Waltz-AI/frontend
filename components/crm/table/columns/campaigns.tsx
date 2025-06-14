@@ -70,7 +70,7 @@ export default function CampaignsPage() {
       id: 'select',
       header: () => (
         <Checkbox
-          className='border-gray-400 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+          className='border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
           checked={
             emailCampaigns?.length > 0 &&
             selectedCampaigns?.length === emailCampaigns?.length
@@ -80,8 +80,7 @@ export default function CampaignsPage() {
       ),
       cell: ({ row }: { row: Row<EmailCampaignData> }) => (
         <Checkbox
-          className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
-          // checked={isSelected(row.original.id)}
+          className='border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
           checked={row.original.id !== undefined && isSelected(row.original.id)}
           onCheckedChange={() => toggleSelect(row.original)}
         />
@@ -91,7 +90,12 @@ export default function CampaignsPage() {
     {
       accessorKey: 'name',
       header: 'Campaign Details',
-      enableSorting: true
+      enableSorting: true,
+      cell: ({ row }: { row: Row<EmailCampaignData> }) => (
+        <span className="text-[#FE6434] font-semibold">
+          {row.original.name}
+        </span>
+      )
     },
     {
       accessorKey: 'status',
@@ -100,11 +104,11 @@ export default function CampaignsPage() {
       cell: ({ row }: { row: Row<EmailCampaignData> }) => {
         const status = row.original.status.toLowerCase()
         const statusColors: Record<string, string> = {
-          sent: 'bg-[#A4DE1B] text-gray-700',
-          sending: 'bg-yellow-100 text-gray-700',
-          scheduled: 'bg-[#9B56FE] text-white',
+          sent: 'bg-[#EBF9ED] text-[#165020]',
+          sending: 'bg-[#FFFAE6] text-[#824D07]',
+          scheduled: 'bg-[#ECE9FB] text-[#291D68]',
           in_progress: 'bg-[#9B56FE] text-white',
-          draft: 'bg-gray-300 text-black'
+          draft: 'bg-[#DBDEE1] text-[#42474D]'
         }
 
         return (
@@ -163,7 +167,7 @@ export default function CampaignsPage() {
                 onClick={() =>
                   navigate.push(`/crm/email-campaigns/view/${row.original.id}`)
                 }
-                className='flex items-center space-x-2 rounded-[48px] border border-gray-200 bg-white px-4 py-2 text-[14px] text-sm font-medium text-gray-700 hover:bg-gray-50'
+                className='flex items-center space-x-2 rounded-[48px] border border-[#D3D6DA] bg-white px-4 py-2 text-[14px] text-sm font-medium text-[#5C6167] hover:bg-gray-50'
               >
                 <Image
                   src='/images/chart-up.svg'
@@ -183,7 +187,7 @@ export default function CampaignsPage() {
                     `/crm/email-campaigns/campaign-form/edit/${row.original.id}`
                   )
                 }
-                className='flex items-center space-x-2 rounded-[48px] border border-gray-200 bg-white px-4 py-2 text-[14px] text-sm font-medium text-gray-700 hover:bg-gray-50'
+                className='flex items-center space-x-2 rounded-[48px] border border-[#D3D6DA] bg-white px-4 py-2 text-[14px] text-sm font-medium text-[#5C6167] hover:bg-gray-50'
               >
                 <PenLine size={18} />
                 <div>Edit</div>

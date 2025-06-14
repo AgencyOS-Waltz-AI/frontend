@@ -17,6 +17,7 @@ import { Tag } from '@/context/crm-context/types'
 import moment from 'moment'
 import { clearSelectedEmails, exportEmailHtml } from '@/utils/utils'
 import { toast } from '@/hooks/use-toast'
+import Link from 'next/link'
 import { EmailCampaignData, TemplateDetail } from '@/utils/interfaces'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -211,7 +212,7 @@ export default function TemplatesOverview({ params }: any) {
         }
       }
 
-      const sendToDuplicates = formData?.send_to_emails?.filter((email: string, index: number) => 
+      const sendToDuplicates = formData?.send_to_emails?.filter((email: string, index: number) =>
         formData.send_to_emails.indexOf(email) !== index
       )
       if (sendToDuplicates?.length > 0) {
@@ -224,7 +225,7 @@ export default function TemplatesOverview({ params }: any) {
         return
       }
 
-      const dontSendToDuplicates = formData?.dont_send_to_emails?.filter((email: string, index: number) => 
+      const dontSendToDuplicates = formData?.dont_send_to_emails?.filter((email: string, index: number) =>
         formData.dont_send_to_emails.indexOf(email) !== index
       )
       if (dontSendToDuplicates?.length > 0) {
@@ -251,7 +252,7 @@ export default function TemplatesOverview({ params }: any) {
         formData?.send_to_emails?.length > 0 &&
         formData?.dont_send_to_emails?.length > 0 &&
         formData?.send_to_emails?.length ===
-          formData?.dont_send_to_emails?.length &&
+        formData?.dont_send_to_emails?.length &&
         formData?.send_to_emails?.every((email: string) =>
           formData?.dont_send_to_emails?.includes(email)
         )
@@ -305,9 +306,9 @@ export default function TemplatesOverview({ params }: any) {
           html:
             content?.html && content?.css
               ? exportEmailHtml(
-                  JSON.parse(content?.html),
-                  JSON.parse(content?.css)
-                )
+                JSON.parse(content?.html),
+                JSON.parse(content?.css)
+              )
               : {}
         },
         scheduled: formData?.scheduled === 'send-now' ? false : true,
@@ -381,7 +382,7 @@ export default function TemplatesOverview({ params }: any) {
           title: 'Error',
           description:
             response?.message ===
-            'No recipients found after processing target audience'
+              'No recipients found after processing target audience'
               ? 'No recipients remain after exclusions. Please modify your "Do Not Send" emails/tags list.'
               : 'Failed to start campaign',
           duration: 5000,
@@ -414,45 +415,55 @@ export default function TemplatesOverview({ params }: any) {
     return (
       <div className='mt-4 flex w-full flex-col justify-between space-x-4 space-y-4 pl-3 pr-10 lg:flex-row lg:space-y-0'>
         <div className='lg:w-1/2'>
-          <div className='rounded-lg border border-gray-200 p-4'>
-            <div className='max-w-min rounded-md bg-[#EAF0FF] px-3 py-0.5 text-xs text-[#2E6CFF] lg:rounded-xl lg:text-sm'>
+          <div className='mb-3 text-xs lg:text-sm text-[#E3E5E8]'>
+            <Link href='/crm/main' className='text-[#5C6167] text-sm'>
+              CRM
+            </Link>{' '}
+            |{' '}
+            <Link href='/crm/email-campaigns' className='text-[#5C6167] text-sm'>
+              Email Campaign
+            </Link>{' '}
+            | <span className='text-[#FE6434]'>Campaign Name</span>
+          </div>
+          <div className='rounded-lg border border-[#D3D6DA] p-4'>
+            <div className='max-w-min rounded-md bg-[#E5F1FF] px-3 py-0.5 text-xs text-[#002E66] lg:rounded-xl lg:text-sm'>
               Sending
             </div>
-            <div className='mt-2 text-2xl font-semibold'>
+            <div className='mt-2 text-2xl font-semibold text-[#1D2126]'>
               {formData?.senderName || 'Waltz Ai'}
             </div>
-            <p className='text-sm font-medium text-[#646363]'>
+            <p className='text-sm font-medium text-[#5C6167]'>
               Provide email addresses, which will be using for email marketing
               compaign.
             </p>
             <div className='mt-10 space-y-4'>
-              <div className='font-sm flex items-center justify-between'>
+              <div className='font-sm text-[#5C6167] flex items-center justify-between'>
                 <div>To</div>
-                <div className='text-base text-[#646363]'>
+                <div className='text-base font-medium text-[#1D2126]'>
                   {formData?.targetAudience?.emails?.length || 2} leads
                 </div>
               </div>
-              <div className='font-sm flex items-center justify-between'>
+              <div className='font-sm text-[#5C6167] flex items-center justify-between'>
                 <div>From</div>
-                <div className='text-base text-[#646363]'>
+                <div className='text-base font-medium text-[#1D2126]'>
                   {formData?.senderEmail || 'no-reply@email.wz.tc'}
                 </div>
               </div>
-              <div className='font-sm flex items-center justify-between'>
+              <div className='font-sm text-[#5C6167] flex items-center justify-between'>
                 <div>Subject</div>
-                <div className='text-base text-[#646363]'>
+                <div className='text-base font-medium text-[#1D2126]'>
                   {formData?.subject || 'New Consumer Sale'}
                 </div>
               </div>
-              <div className='font-sm flex items-center justify-between'>
+              <div className='font-sm text-[#5C6167] flex items-center justify-between'>
                 <div>Send Time</div>
-                <div className='text-base text-[#646363]'>
+                <div className='text-base font-medium text-[#1D2126]'>
                   {moment(formData?.scheduledAt).format('MMM D, YYYY hh:mm a')}
                 </div>
               </div>
-              <div className='font-sm flex items-center justify-between'>
+              <div className='font-sm text-[#5C6167] flex items-center justify-between'>
                 <div>Email Link</div>
-                <div className='text-base text-[#646363]'>N/A</div>
+                <div className='text-base font-medium text-[#1D2126]'>N/A</div>
               </div>
             </div>
           </div>
@@ -468,13 +479,13 @@ export default function TemplatesOverview({ params }: any) {
                 })
               }, 2000)
             }}
-            className='mt-6 bg-[#2E6CFF] py-3 text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+            className='mt-6 bg-[#FE6434] py-3 text-white duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
           >
             Back to Campaigns
           </Button>
         </div>
         <div className='flex items-center justify-end lg:w-1/2'>
-          <div className='pointer-events-none max-h-[600px] min-h-[500px] w-full select-none'>
+          <div className='pointer-events-none max-h-[600px] min-h-[500px] w-full select-none px-5 py-5 bg-[#FFF0EB] pb-0 rounded-lg overflow-auto'>
             <div
               dangerouslySetInnerHTML={{
                 __html
@@ -492,14 +503,14 @@ export default function TemplatesOverview({ params }: any) {
         templateDetail={templateDetail}
         onSubmit={handleCompaign}
         campaignStartModal={isCampaignStartModal}
-        // handleRequestMoreEmails={handleRequestMoreEmails}
+      // handleRequestMoreEmails={handleRequestMoreEmails}
       />
       {crmState.isShowingCampaignTagModal && (
         <ModalCompaignSelectedTags
           tagsType={
             crmState.isCampaTagTypeModal as
-              | 'SET_CAMPAIGN_INCLUDED_TAGS'
-              | 'SET_CAMPAIGN_EXCLUDED_TAGS'
+            | 'SET_CAMPAIGN_INCLUDED_TAGS'
+            | 'SET_CAMPAIGN_EXCLUDED_TAGS'
           }
           onClose={() => {
             crmDispatch({
@@ -524,9 +535,9 @@ export default function TemplatesOverview({ params }: any) {
             localStorage.getItem('massEmail') === 'true'
               ? 'all'
               : formData?.targetAudience?.emails?.filter(
-                  email =>
-                    !formData?.targetAudience?.exclude_emails?.includes(email)
-                )?.length || 0
+                email =>
+                  !formData?.targetAudience?.exclude_emails?.includes(email)
+              )?.length || 0
           }
           handleSubmit={ConfirmhandleCompaign}
         />

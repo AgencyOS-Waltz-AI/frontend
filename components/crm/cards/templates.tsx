@@ -7,6 +7,7 @@ import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { PenLine, Trash2 } from 'lucide-react'
+import { useIsMobile } from '@/hooks/use-mobile'
 import {
   Tooltip,
   TooltipContent,
@@ -36,6 +37,7 @@ export default function TemplateCard({
   const [isHovered, setIsHovered] = React.useState(false)
   const navigate = useRouter()
   const { crmDispatch } = useCRM()
+  const isMobile = useIsMobile()
 
   return (
     <div className='w-full rounded-lg border border-[#EDEDED]'>
@@ -69,7 +71,7 @@ export default function TemplateCard({
             }}
           />
         )}
-        {isHovered && (
+        {(isHovered || isMobile) && (
           <div className='absolute inset-0 flex items-center justify-center bg-black bg-opacity-20'>
             <div className='flex w-full flex-col items-center justify-center space-y-2 px-2'>
               <Button
@@ -90,7 +92,7 @@ export default function TemplateCard({
                   )
                   navigate.push(`/crm/builder/${id}`)
                 }}
-                className='flex w-44 flex-grow items-center justify-center gap-2 bg-[#2E6CFF] px-4 py-2 text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+                className='flex w-44 flex-grow items-center justify-center gap-2 bg-[#FE6434] px-4 py-2 text-white duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
               >
                 Preview
               </Button>
@@ -100,7 +102,7 @@ export default function TemplateCard({
                 onClick={() => {
                   navigate.push(`/crm/email-campaigns/campaign-form/${id}`)
                 }}
-                className='flex w-44 flex-grow items-center justify-center gap-2 bg-white px-4 py-2 text-[#2E6CFF] duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+                className='flex w-44 flex-grow items-center justify-center gap-2 bg-white px-4 py-2 text-[#5C6167] duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
               >
                 Apply
               </Button>
@@ -126,7 +128,7 @@ export default function TemplateCard({
         )}
         <div className='group relative cursor-pointer text-[#646363]'>
           <Image src={'/images/dots-v.svg'} alt='dots' width={20} height={20} />
-          <div className='absolute right-0 z-10 mt-0 hidden w-40 whitespace-nowrap rounded-md border bg-gray-100 py-2 text-xs shadow-lg group-hover:block 2xl:text-sm'>
+          <div className='absolute right-0 z-10 mt-0 hidden w-40 whitespace-nowrap rounded-md bg-white py-2 text-xs shadow-lg group-hover:block 2xl:text-sm'>
             <div
               onClick={() => {
                 crmDispatch({
@@ -141,7 +143,7 @@ export default function TemplateCard({
                 setId(id)
                 setSelectedTemplate(data)
               }}
-              className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+              className='flex h-8 items-center space-x-2 px-4 hover:bg-[#FFCFC0] 2xl:h-10'
             >
               <PenLine size={20} />
               <div>Rename</div>
@@ -160,7 +162,7 @@ export default function TemplateCard({
                 })
                 setId(id)
               }}
-              className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+              className='flex h-8 items-center space-x-2 px-4 hover:bg-[#FFCFC0] 2xl:h-10'
             >
               <Trash2 size={20} />
               <div>Delete</div>

@@ -155,25 +155,25 @@ export function EditCompaignPage(props: {
           onCopyToClipboard={handleCopyToClipboard}
         />
       )}
-      <div className='mb-3 text-xs lg:text-sm'>
-        <Link href='/crm/main' className='text-[#646363]'>
+      <div className='mb-3 text-xs lg:text-sm text-[#E3E5E8]'>
+        <Link href='/crm/main' className='text-[#5C6167]'>
           CRM
         </Link>{' '}
         |{' '}
-        <Link href='/crm/email-campaigns' className='text-[#646363]'>
+        <Link href='/crm/email-campaigns' className='text-[#5C6167]'>
           Email Campaign
         </Link>{' '}
-        | <span className='text-[#2E6CFF]'>{props?.campaignDetail?.name}</span>
+        | <span className='text-[#FE6434]'>{props?.campaignDetail?.name}</span>
       </div>
-      <div className='flex items-center justify-between'>
-        <div className='text-2xl font-semibold'>
+      <div className='flex items-center justify-between flex-wrap gap-3'>
+        <div className='text-2xl font-bold text-[#1D2126]'>
           {props?.campaignDetail?.name}
         </div>
-        <div className='flex space-x-2'>
+        <div className='flex space-x-2 flex-wrap'>
           <Button
             type='button'
             onClick={() => setIsShowAnalyticsModal(true)}
-            className='flex items-center space-x-2 rounded-[48px] border border-gray-200 bg-white px-4 py-2 text-[14px] text-sm font-medium text-gray-700 hover:bg-gray-50'
+            className='flex items-center space-x-2 rounded-[48px] border border-[#D3D6DA] bg-white px-4 py-2 text-[14px] text-sm font-medium text-[#5C6167] hover:bg-gray-50'
           >
             <Share2 size={18} />
             <div>Share Analytics</div>
@@ -188,69 +188,72 @@ export function EditCompaignPage(props: {
 
           <Button
             onClick={handleExportData}
-            className='flex items-center gap-2 rounded-full bg-[#2E6CFF] px-4 text-white hover:bg-[#4169E1]/90'
+            className='flex items-center gap-2 rounded-full bg-[#FE6434] px-4 text-white hover:bg-[#FE6434]/90'
           >
             <Upload className='h-5 w-5' />
             Export
           </Button>
         </div>
       </div>
-      <hr className='border-0.5 my-4 border-gray-200' />
+      <hr className='border-0.5 my-4 border-[#E3E5E8]' />
 
-      <div className='mb-3 grid gap-4 rounded-lg border border-gray-200 px-5 py-6 lg:grid-cols-2'>
-        <div className=''>
-          <div className='max-w-min rounded-md bg-[#EAF0FF] px-3 py-0.5 text-xs text-[#2E6CFF] lg:rounded-xl lg:text-sm'>
-            {props?.campaignDetail?.status === 'SENT' ? 'Sent' : 'Draft'}
-          </div>
-          <div className='mt-2 text-2xl font-semibold'>
-            {props?.campaignDetail?.senderEmail || 'Waltz Ai'}
+      <div className='mb-3 grid gap-4 rounded-lg border border-[#E3E5E8] px-5 py-6'>
+        <div className='flex align-center justify-between flex-wrap gap-4'>
+          <div>
+            <div className='mt-2 text-2xl font-semibold text-[#1D2126]'>
+              {props?.campaignDetail?.senderEmail || 'Waltz Ai'}
+            </div>
+            <div className='max-w-min rounded-md bg-[#EBF9ED] px-3 py-0.5 text-xs text-[#165020] lg:rounded-xl lg:text-sm'>
+              {props?.campaignDetail?.status === 'SENT' ? 'Sent' : 'Draft'}
+            </div>
           </div>
           <Button
             onClick={props?.onPreviewTemplate}
-            className='mt-5 flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-1.5 text-gray-700 hover:bg-[#4169E1]/90'
+            className='mt-5 flex items-center gap-2 rounded-full border border-[#D3D6DA] bg-white px-4 py-1.5 text-[#5C6167] hover:bg-[#4169E1]/90'
           >
             <Eye className='h-5 w-5' />
             Preview Campaign
           </Button>
         </div>
-        <div className='space-y-4 text-xs lg:text-sm'>
-          <div className='font-sm flex items-center justify-between'>
-            <div>To</div>
-            <div className='text-base text-[#646363]'>
+        <hr className='border-0.5 my-4 border-[#E3E5E8]' />
+        <div className="grid grid-cols-1 gap-4 space-y-4 text-xs lg:grid-cols-5 lg:text-sm">
+          <div className='flex flex-col align-center gap-2'>
+            <div className="text-[#5C6167] text-sm">To</div>
+            <div className="font-semibold text-[#1D2126]">
               {props?.campaignDetail?.targetAudience?.emails?.length || 1} leads
             </div>
           </div>
-          <div className='font-sm flex items-center justify-between'>
-            <div>From</div>
-            <div className='text-base text-[#646363]'>
+          <div className='flex flex-col align-center gap-2'>
+            <div className="text-[#5C6167] text-sm">From</div>
+            <div className="font-semibold text-[#1D2126]">
               {props?.campaignDetail?.senderEmail || 'no-reply@email.wz.tc'}
             </div>
           </div>
-          <div className='font-sm flex items-center justify-between'>
-            <div>Subject</div>
-            <div className='text-base text-[#646363]'>
+          <div className='flex flex-col align-center gap-2'>
+            <div className="text-[#5C6167] text-sm">Subject</div>
+            <div className="font-semibold text-[#1D2126]">
               {props?.campaignDetail?.subject || 'New Consultation'}
             </div>
           </div>
-          <div className='font-sm flex items-center justify-between'>
-            <div>Send Time</div>
-            <div className='text-base text-[#646363]'>
+          <div className='flex flex-col align-center gap-2'>
+            <div className="text-[#5C6167] text-sm">Send Time</div>
+            <div className="font-semibold text-[#1D2126]">
               {moment(props?.campaignDetail?.sendTime).format(
-                'MMM DD, YYYY - hh:mm A [ET]'
-              ) || 'Mar 10, 2025 - 05:51 PM ET'}
+                'MMM DD YYYY, h:mm A'
+              ) || 'Mar 10 2025, 5:51 PM'}
             </div>
           </div>
-          <div className='font-sm flex items-center justify-between'>
-            <div>Email Link</div>
-            <div className='text-base text-[#646363]'>
-              {props.campaignDetail?.emailLink || 'https://waltz.ai/'}
+          <div className='flex flex-col align-center gap-2'>
+            <div className="text-[#5C6167] text-sm">Email Link</div>
+            <div className="font-semibold text-[#1D2126] underline break-words">
+              {props?.campaignDetail?.emailLink || 'https://waltz.ai/'}
             </div>
           </div>
         </div>
       </div>
 
       <CRMFilter title='Campaigns' />
-      <div className='grid grid-cols-1 gap-4 border-b pb-4 md:grid-cols-2 lg:grid-cols-4'>
+      <div className='grid grid-cols-1 gap-4 pb-4 md:grid-cols-2 lg:grid-cols-4'>
         <MetricCard
           title='Open Rate'
           value={props?.campaignStats?.total_opens || 0}
@@ -258,7 +261,7 @@ export function EditCompaignPage(props: {
           countType='opened'
           percentage={`${props.campaignStats?.total_opens || 0}%`}
           isPositive={true}
-          bgColor='bg-[#EAF0FF]'
+          bgColor='bg-[#E5F1FF]'
           tooltipText='Open Rate'
         />
 
@@ -267,7 +270,7 @@ export function EditCompaignPage(props: {
           value={props?.campaignStats?.click_rate || 0}
           count={props?.campaignStats?.click_rate || 0}
           countType='clicks'
-          bgColor='bg-[#EEF7E8]'
+          bgColor='bg-[#EBF9ED]'
           tooltipText='Click Rate'
         />
 
@@ -278,7 +281,7 @@ export function EditCompaignPage(props: {
           countType='bounced'
           percentage={`${props.campaignStats?.bounce_rate || 0}%`}
           isPositive={false}
-          bgColor='bg-[#F5EEFF]'
+          bgColor='bg-[#ECE9FB]'
           tooltipText='Bounce Rate'
         />
 
@@ -289,49 +292,50 @@ export function EditCompaignPage(props: {
           countType='unsubscribed'
           percentage={`${props.campaignStats?.unsubscribed_rate || 0}%`}
           isPositive={false}
-          bgColor='bg-[#FEF3E6]'
+          bgColor='bg-[#FFFAE6]'
           tooltipText='Unsubscribed'
         />
       </div>
-      <div className='mt-5 rounded-lg border border-gray-200'>
-        <div className='border-b border-gray-200 px-5 py-3 text-base font-semibold'>
+      <div className='mt-5'>
+        <div className='px-5 py-3 text-[#1D2126] font-bold'>
           General Information
         </div>
-        <div className='grid gap-x-8 gap-y-6 px-8 py-4 pt-3 text-xs lg:grid-cols-2 lg:text-sm'>
-          <div className='flex items-center justify-between border-b border-gray-200 py-2'>
-            <div>Successful deliveries</div>
-            <div>{props?.campaignStats?.total_deliveries || 0}</div>
+        <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 px-6 py-4'>
+          <div className='rounded-md border border-[#E3E5E8] p-4 text-sm'>
+            <div className='text-[#5C6167] text-sm font-normal'>Successful deliveries</div>
+            <div className='text-2xl text-[#1D2126] font-bold'>{props?.campaignStats?.total_deliveries || 0}</div>
           </div>
-          <div className='flex items-center justify-between border-b border-gray-200 py-2'>
-            <div>Clicks per unique opens</div>
-            <div>{props?.campaignStats?.clicks_rate || 0}%</div>
+          <div className='rounded-md border border-[#E3E5E8] p-4 text-sm'>
+            <div className='text-[#5C6167] text-sm font-normal'>Total opens</div>
+            <div className='text-2xl text-[#1D2126] font-bold'>{props?.campaignStats?.total_opens || 0}</div>
           </div>
-          <div className='flex items-center justify-between border-b border-gray-200 py-2'>
-            <div>Total opens</div>
-            <div>{props?.campaignStats?.total_opens || 0}</div>
-          </div>
-          <div className='flex items-center justify-between border-b border-gray-200 py-2'>
-            <div>Total clicks</div>
-            <div>{props?.campaignStats?.total_clicks || 0}</div>
-          </div>
-          <div className='flex items-center justify-between py-2'>
-            <div>Last opened</div>
-            <div>
-              {moment(props?.campaignStats?.last_opened).format(
-                'MMM DD, YYYY - hh:mm A [ET]'
-              )}{' '}
+          <div className='rounded-md border border-[#E3E5E8] p-4 text-sm'>
+            <div className='text-[#5C6167] text-sm font-normal'>Last opened</div>
+            <div className='text-2xl text-[#1D2126] font-bold'>
+              {props?.campaignStats?.last_opened
+                ? moment(props.campaignStats.last_opened).format('MMM DD YYYY, h:mm A')
+                : '-'}
             </div>
           </div>
-          <div className='flex items-center justify-between py-2'>
-            <div>Last clicked</div>
-            <div>
-              {moment(props?.campaignStats?.last_clicked).format(
-                'MMM DD, YYYY - hh:mm A [ET]'
-              )}{' '}
+          <div className='rounded-md border border-[#E3E5E8] p-4 text-sm'>
+            <div className='text-[#5C6167] text-sm font-normal'>Clicks per unique opens</div>
+            <div className='text-2xl text-[#1D2126] font-bold'>{props?.campaignStats?.clicks_rate || 0}%</div>
+          </div>
+          <div className='rounded-md border border-[#E3E5E8] p-4 text-sm'>
+            <div className='text-[#5C6167] text-sm font-normal'>Total clicks</div>
+            <div className='text-2xl text-[#1D2126] font-bold'>{props?.campaignStats?.total_clicks || 0}</div>
+          </div>
+          <div className='rounded-md border border-[#E3E5E8] p-4 text-sm'>
+            <div className='text-[#5C6167] text-sm font-normal'>Last clicked</div>
+            <div className='text-2xl text-[#1D2126] font-bold'>
+              {props?.campaignStats?.last_clicked
+                ? moment(props.campaignStats.last_clicked).format('MMM DD YYYY, h:mm A')
+                : '-'}
             </div>
           </div>
         </div>
       </div>
+
     </div>
   )
 }

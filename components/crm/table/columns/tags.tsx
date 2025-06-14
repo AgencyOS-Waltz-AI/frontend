@@ -95,14 +95,14 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
       id: 'select',
       header: () => (
         <Checkbox
-          className='border-gray-400 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+          className='border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
           checked={selectedTags.length === tags?.length && tags?.length > 0}
           onCheckedChange={handleSelectAll}
         />
       ),
       cell: ({ row }: { row: Row<ITag> }) => (
         <Checkbox
-          className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+          className='border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
           checked={isSelected(row.original.id)}
           onCheckedChange={() => toggleSelect(row.original)}
         />
@@ -113,7 +113,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
       accessorKey: 'name',
       header: 'Tag Name',
       cell: ({ row }: { row: Row<ITag> }) => (
-        <span className='rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'>
+        <span className='rounded-[24px] bg-white border border-[#66ABFF] px-2.5 py-1 text-xs font-medium text-[#002E66]'>
           {row.original.name}
         </span>
       ),

@@ -56,7 +56,7 @@ export default function ModalRename({
         <Button
           variant={'cta'}
           size={'cta'}
-          className='float-end mt-6 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+          className='float-end mt-6 bg-[#FE6434] text-white duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
           onClick={handleSubmitAction}
           disabled={isSubmitting || value.trim().length <= 0}
         >

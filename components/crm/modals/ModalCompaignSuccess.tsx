@@ -5,6 +5,7 @@ import Modal from '@/components/shared/Modal'
 import { Check, Loader } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import { useCRM } from '@/context/crm-context/CRMContext'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 interface IModalProps {
   onClose: () => void
@@ -17,6 +18,8 @@ export default function ModalSuccessCompaign({
 }: IModalProps) {
   const { crmDispatch } = useCRM()
   const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false)
+  const isMobile = useIsMobile()
+  
   const startLoading = () => {
     setIsSubmitting(true)
   }
@@ -28,17 +31,23 @@ export default function ModalSuccessCompaign({
     await handleSubmit()
     endLoading()
   }
+  
   return (
-    <Modal headerClassName='' onClose={onClose}>
+    <Modal 
+      headerClassName='' 
+      onClose={onClose}
+      mobilePosition="bottom"
+      className="rounded-t-2xl md:rounded-2xl"
+    >
       <div className='-mt-8 text-center'>
-        <div className='mx-auto mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#749E13] text-white'>
+        <div className='mx-auto mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#D7F4DC] text-white'>
           <Check size={20} />
         </div>
-        <p className='text-base font-semibold text-[#363636] lg:text-xl'>
+        <p className='text-base font-semibold text-[#1D2126] lg:text-xl'>
           Your campaign has been successfully started!
         </p>
 
-        <p className='text-sm font-medium text-[#646363]'>
+        <p className='text-sm font-medium text-[#5C6167]'>
           You can track campaign progress from{' '}
           <span
             onClick={() => {
@@ -58,7 +67,7 @@ export default function ModalSuccessCompaign({
         <Button
           variant={'cta'}
           size={'cta'}
-          className='mt-6 w-48 flex items-center justify-center bg-[#2E6CFF] py-3 text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+          className={`mt-6 ${isMobile ? 'w-full' : 'w-48'} flex items-center justify-center bg-[#FE6434] py-3 text-white duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white`}
           onClick={handleSubmitAction}
           disabled={isSubmitting}
         >

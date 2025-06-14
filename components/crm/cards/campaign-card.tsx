@@ -28,18 +28,18 @@ export const MetricCard = ({
   >
     <div>
       <div className='flex items-center justify-between'>
-        <h3 className='text-sm font-semibold text-black'>{title}</h3>
+        <h3 className='text-sm font-semibold text-[#1D2126]'>{title}</h3>
         {tooltipText && <CustomTooltip tooltipText={tooltipText} position={tooltipPosition} />}
       </div>
-      <p className='mt-1 text-sm text-gray-500'>
+      <p className='mt-1 text-sm text-[#5C6167]'>
         {count} {countType}
       </p>
     </div>
     <div className='mt-3 flex items-baseline justify-between'>
-      <p className='text-2xl font-semibold'>{value}</p>
+      <p className='text-2xl font-bold text-[#1D2126]'>{value}</p>
       {percentage && (
         <span
-          className={`ml-2 text-sm ${isPositive ? 'text-green-600' : 'text-red-600'}`}
+          className={`ml-2 text-sm font-medium ${isPositive ? 'text-[#278B38]' : 'text-[#EB0004]'}`}
         >
           {isPositive ? '+' : ''}
           {percentage}
