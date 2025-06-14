@@ -12,22 +12,7 @@ interface DeleteModalProps {
       <div className='w-full max-w-[560px] rounded-2xl bg-white p-8 shadow-lg'>
         <div className='flex justify-between mb-4'>
           <h2 className='text-xl font-semibold'>Delete Journey?</h2>
-           <button
-          onClick={onClose}
-          aria-label='Close'
-          className='absolute top-50 right-[332px] z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F6F6]  transition'
-          style={{ boxShadow: '0px 1px 2px 0px rgba(16, 24, 40, 0.05)' }}
-        >
-          <svg width='40' height='40' viewBox='0 0 32 32' fill='none'>
-            <circle cx='16' cy='16' r='16' fill='none' />
-            <path
-              d='M20 12L12 20M12 12L20 20'
-              stroke='#667085'
-              strokeWidth='1'
-              strokeLinecap='round'
-            />
-          </svg>
-        </button>
+      
         </div>
         <p className='mb-6 text-gray-600'>
           &ldquo;{journeyName}&rdquo; will be permanently deleted and cannot

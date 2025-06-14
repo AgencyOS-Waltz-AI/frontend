@@ -23,6 +23,13 @@ import { useSettings } from '@/context/settings-context/SettingsContext'
 
 import { useSettingsActions } from '@/context/settings-context/actions'
 import { SettingsProvider } from '@/context/settings-context/SettingsContext'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
+import Link from 'next/link'
 
 const figtree = Figtree({ subsets: ['latin'] })
 const inter = Inter({ subsets: ['latin'] })
@@ -1729,71 +1736,89 @@ const ImageEditor = () => {
             const isAIOption =
               option.id === 'ai-brush' || option.id === 'ai-replace'
             const isAIDisabled = isAIOption && isImageEditingLimitReached
-
             const isActive = activeOption === option.id
+
+            const button = (
+              <button
+                disabled={isAIDisabled}
+                className={`flex h-[64px] w-[104px] flex-col items-center gap-[4px] rounded-[8px] p-[10px] transition-all duration-200 ease-in-out ${
+                  isAIDisabled
+                    ? 'cursor-not-allowed text-gray-400'
+                    : isActive
+                      ? 'bg-[#EAF0FF] text-[#2E6CFF]'
+                      : 'text-[#363538] hover:bg-[#F5F8FF] hover:text-[#2E6CFF]'
+                }`}
+                onClick={() => {
+                  if (isAIDisabled) return
+
+                  setIsModalOpen(true)
+                  setActiveOption(option.id)
+                  setIsSettingsModalOpen(false)
+
+                  if (option.id === 'add-text') handleAddText()
+                  else if (option.id === 'crop') handleCropClick()
+                  else if (option.id === 'ai-brush') handleAIBrushClick()
+                  else if (option.id === 'ai-replace') handleAIReplaceClick()
+                  else if (option.id === 'settings')
+                    setIsSettingsModalOpen(true)
+                }}
+              >
+                <Image
+                  src={option.icon}
+                  alt={option.label}
+                  width={24}
+                  height={24}
+                  className={`transition-all duration-200 ease-in-out ${
+                    isAIDisabled
+                      ? 'opacity-40 grayscale'
+                      : isActive
+                        ? 'filter-[#2E6CFF]'
+                        : ''
+                  }`}
+                />
+                <span
+                  className={`${inter.className} text-center text-[10px] font-normal leading-4 transition-all duration-200 ease-in-out ${
+                    isAIDisabled
+                      ? 'text-gray-400'
+                      : isActive
+                        ? 'text-[#2E6CFF]'
+                        : 'text-[#363538]'
+                  }`}
+                >
+                  {option.label}
+                </span>
+              </button>
+            )
 
             return (
               <div key={option.id} className='group relative'>
-                {isAIDisabled && (
-                  <div className='absolute left-full top-1/2 z-10 ml-2 -translate-y-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-[10px] text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100'>
-                    You’ve used all 40 edits this month. Wait for next billing
-                    cycle.
-                  </div>
+                {isAIDisabled && isAIOption ? (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span>{button}</span>
+                      </TooltipTrigger>
+                      <TooltipContent
+                        side='right'
+                        className='z-50 overflow-hidden rounded-md border border-none px-3 py-1.5 text-sm text-white shadow-md transition-all duration-200 ease-in-out animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2'
+                      >
+                        <p className='mb-1'>
+                          You’ve used all credits this month. Wait for next
+                          billing cycle or buy more.
+                        </p>
+                        <Link
+                          href='/settings/workspace?view=credits'
+                          className='font-medium text-blue-300'
+                        >
+                          Get more credits
+                        </Link>
+                        {/* <TooltipArrow className='fill-[#1C1C1C] transition-all duration-200 ease-in-out' /> */}
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                ) : (
+                  button
                 )}
-                <button
-                  disabled={isAIDisabled}
-                  className={`flex h-[64px] w-[104px] flex-col items-center gap-[4px] rounded-[8px] p-[10px] transition-all duration-200 ease-in-out ${
-                    isAIDisabled
-                      ? 'cursor-not-allowed text-gray-400'
-                      : isActive
-                        ? 'bg-[#EAF0FF] text-[#2E6CFF]'
-                        : 'text-[#363538] hover:bg-[#F5F8FF] hover:text-[#2E6CFF]'
-                  }`}
-                  onClick={() => {
-                    if (isAIDisabled) return
-
-                    setIsModalOpen(true)
-                    setActiveOption(option.id)
-                    setIsSettingsModalOpen(false)
-
-                    if (option.id === 'add-text') {
-                      handleAddText()
-                    } else if (option.id === 'crop') {
-                      handleCropClick()
-                    } else if (option.id === 'ai-brush') {
-                      handleAIBrushClick()
-                    } else if (option.id === 'ai-replace') {
-                      handleAIReplaceClick()
-                    } else if (option.id === 'settings') {
-                      setIsSettingsModalOpen(true)
-                    }
-                  }}
-                >
-                  <Image
-                    src={option.icon}
-                    alt={option.label}
-                    width={24}
-                    height={24}
-                    className={`transition-all duration-200 ease-in-out ${
-                      isAIDisabled
-                        ? 'opacity-40 grayscale'
-                        : isActive
-                          ? 'filter-[#2E6CFF]'
-                          : ''
-                    }`}
-                  />
-                  <span
-                    className={`${inter.className} text-center text-[10px] font-normal leading-4 transition-all duration-200 ease-in-out ${
-                      isAIDisabled
-                        ? 'text-gray-400'
-                        : isActive
-                          ? 'text-[#2E6CFF]'
-                          : 'text-[#363538]'
-                    }`}
-                  >
-                    {option.label}
-                  </span>
-                </button>
               </div>
             )
           })}
