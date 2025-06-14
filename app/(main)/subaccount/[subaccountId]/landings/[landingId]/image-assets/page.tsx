@@ -20,7 +20,6 @@ import {
   Search,
   Sparkles
 } from 'lucide-react'
-// import SingleSelect from '@/components/pages/images/SingleSelect'
 import {
   AgencyUserType,
   getAgencyUserData
@@ -204,7 +203,6 @@ const Images = () => {
   const agencyUser: AgencyUserType | null = getAgencyUserData()
   const { fetchUserUsage } = useSettingsActions()
   const { user } = settingsState
-  const { data: usageData } = settingsState.userUsage
 
   const [search, setSearch] = useState('')
   const router = useRouter()

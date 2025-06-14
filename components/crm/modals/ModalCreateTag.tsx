@@ -42,7 +42,6 @@ export default function ModalCreateTag({ onClose, onCreated }: ModalCreateTagPro
         const agencyUserId = currentUser?.id || ""
         const response = await getLeadsByAgencyUser(agencyUserId)
         if (response && response.leads) {
-          // const options = response.leads.map((lead: any) => ({
           const options = response.leads.map((lead: { userEmail?: string; leadsId: string; firstName?: string }) => ({
             value: lead.userEmail|| lead.leadsId,
             text: lead.userEmail || lead.firstName || lead.leadsId

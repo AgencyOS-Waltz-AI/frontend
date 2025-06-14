@@ -1,6 +1,5 @@
 "use client"
 
-import { useState, useEffect } from "react"
 import { Check, Palette } from "lucide-react"
 import { Repo } from "../types"
 
@@ -9,23 +8,6 @@ type Props = {
   onSelect: (repo: Repo) => void
   isSelected?: boolean
   colors?: string[] // Array of color codes passed as props
-}
-
-// Function to generate a darker version of a color for text
-const generateDarkerColor = (color: string) => {
-  if (!color) return "#333333"
-
-  try {
-    const rgb = color.match(/\d+/g)
-    if (!rgb || rgb.length < 3) return "#333333"
-
-    const r = Math.max(Number.parseInt(rgb[0]) - 140, 0)
-    const g = Math.max(Number.parseInt(rgb[1]) - 140, 0)
-    const b = Math.max(Number.parseInt(rgb[2]) - 140, 0)
-    return `rgb(${r}, ${g}, ${b})`
-  } catch (error) {
-    return "#333333"
-  }
 }
 
 const RepositorySelect = ({ repo, onSelect, isSelected = false, colors }: Props) => {

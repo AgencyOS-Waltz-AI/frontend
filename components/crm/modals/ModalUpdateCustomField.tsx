@@ -10,7 +10,6 @@ import {
 import FormSelect from '@/components/ui/Forms/FormSelect'
 import { customFieldTypeOptions } from '@/utils/constants'
 import { Control, FieldValues, useForm, useWatch } from 'react-hook-form'
-import { useIsMobile } from '@/hooks/use-mobile'
 
 interface UpdateCustomFieldForm {
   name: string
@@ -42,7 +41,6 @@ export default function ModalUpdateCustomField({
       isActive: true
     }
   })
-  const isMobile = useIsMobile()
 
   const nameValue = useWatch({
     control,

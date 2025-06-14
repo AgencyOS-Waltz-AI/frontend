@@ -12,7 +12,6 @@ import {
   getSortedRowModel,
   SortingState
 } from '@tanstack/react-table'
-import Image from 'next/image'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Filter, Search, SlidersHorizontal } from 'lucide-react'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
@@ -79,7 +78,6 @@ export const Tbody = <T extends BaseRecord>({
   total,
   searchLoading,
   filteredSearchUsers,
-  isPaginationClicked,
   // setIsPaginationClicked,
   paginationLoading,
   setVisibleCount,

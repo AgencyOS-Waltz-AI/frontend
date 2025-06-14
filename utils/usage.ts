@@ -11,20 +11,10 @@ interface CreditLog {
   created_at: string
 }
 
-interface CreditSettings {
-  autoRechargeEnabled: boolean
-  rechargeThreshold: number
-  rechargeAmount: number
-  monthlySpendCap: number
-  allowExcessCharges: boolean
-  notificationCooldownMinutes: number
-  emailNotificationsEnabled: boolean
-  lastNotificationSent: string | null
-}
-
 const CREDIT_TO_DOLLAR = 0.01 // 1 credit = $0.01
 const WARNING_THRESHOLD = 0.85 // 85% usage
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const toSafeNumber = (value: any): number | undefined => {
   if (typeof value === 'number' && !isNaN(value)) {
     return value

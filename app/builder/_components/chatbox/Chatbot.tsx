@@ -110,8 +110,8 @@ const Chatbot: React.FC<ChatbotProps> = ({ generatedResponse, setContent, setBlo
             </div>
           )}
 
-          <ChatInput
-            onSend={handleUserInput}
+          <ChatInput 
+            onSend={handleUserInput} 
             className="flex-none border-t bg-white"
             disabled={isGeneratingContent}
             placeholder={isEditing ? "Describe your edits..." : "Type a message..."}

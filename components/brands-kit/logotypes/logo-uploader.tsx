@@ -38,9 +38,14 @@ export function LogoUploader({
 
 
         onLogoUpload(file)
+        
+        // Clear the input value to allow selecting the same file again
+        if (fileInputRef.current) {
+          fileInputRef.current.value = ''
+        }
       }
     },
-    [onLogoUpload]
+    [onLogoUpload, fileInputRef]
   )
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -50,15 +55,25 @@ export function LogoUploader({
       'image/png': ['.png'],
       'image/jpeg': ['.jpg', '.jpeg']
     },
-    maxFiles: 1
+    maxFiles: 1,
+    noClick: true, // Disable dropzone's default click behavior
   })
+
+  // Handle click to open file dialog
+  const handleClick = () => {
+    if (!loading && fileInputRef.current) {
+      fileInputRef.current.click()
+    }
+  }
 
   return (
     <div
       {...getRootProps()}
+      onClick={handleClick} // Add explicit click handler
       className={cn(
         'flex min-h-[180px] w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#B2DDFF] py-8 transition-colors',
         isDragActive ? 'bg-[#F5F8FF]' : 'bg-white hover:bg-[#F5F8FF]',
+        loading && 'cursor-not-allowed opacity-50',
         className
       )}
     >

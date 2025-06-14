@@ -159,7 +159,7 @@ export default function CustomFontsContainer({
                     {font.family} · {font.weight} · {font.style}
                   </p>
                 </div>
-                <button
+                {/* <button
                   onClick={() => handleDeleteFont(font.id)}
                   className='text-sm text-red-500 hover:text-red-700'
                 >
@@ -168,7 +168,7 @@ export default function CustomFontsContainer({
                   ) : (
                     'Delete'
                   )}
-                </button>
+                </button> */}
               </div>
             ))}
           </div>

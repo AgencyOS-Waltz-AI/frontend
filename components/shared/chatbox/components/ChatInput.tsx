@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
-
+import React, { useState, useEffect, useRef } from 'react'
 interface ChatInputProps {
   onSend: (input: string) => Promise<void>
   className?: string

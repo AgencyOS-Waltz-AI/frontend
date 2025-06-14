@@ -3,7 +3,6 @@
 import React, { useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ColumnDef, Row } from '@tanstack/react-table'
-import Image from 'next/image'
 import DataTable from '../table'
 import moment from 'moment'
 import { Pencil, Trash2 } from 'lucide-react'

@@ -1,10 +1,10 @@
 "use client"
 
 import { useImport } from "@/context/crm-context/importContactsContext"
-import { Column } from "@/context/crm-context/types"
+
 
 export function PreviewStep() {
-  const { columnMappings, countContacts } = useImport()
+  const { columnMappings } = useImport()
 
 
 

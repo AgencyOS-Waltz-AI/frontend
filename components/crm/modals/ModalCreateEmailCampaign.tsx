@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { TemplateBuildType } from '@/context/crm-context/types'
 import { X } from 'lucide-react'
-import { useIsMobile } from '@/hooks/use-mobile'
 
 interface ModalCreateEmailCampaignProps {
   onClose: () => void
@@ -17,11 +16,10 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
 }) => {
   const router = useRouter()
   const { crmDispatch } = useCRM()
-  const isMobile = useIsMobile()
 
   const handleNavigate = () => {
     onClose()
-    localStorage.setItem('templateContent', '')
+    localStorage.setItem('templateContent','')
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: false })
     crmDispatch({
       type: 'SET_CAMPAIGN_TEMPLATE_TYPE',

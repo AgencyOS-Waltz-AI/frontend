@@ -282,7 +282,6 @@ export default function PaymentCheckout() {
           throw new Error('Plan not found')
         }
         setPlanDetails(plan)
-
         // Get user data
         const user = getUserData()
         if (!user) {
@@ -342,7 +341,7 @@ export default function PaymentCheckout() {
       planNameFromSearch === 'promo' && isYearly ? 'basic' : planNameFromSearch
     setIsLoading(true)
     try {
-      const updatePaymentPlan = await updateUserPlan(
+      await updateUserPlan(
         localUser.userId,
         planToSend,
         isYearly ? 'yearly' : 'monthly'

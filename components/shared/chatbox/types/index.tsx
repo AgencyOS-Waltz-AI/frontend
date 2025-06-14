@@ -7,7 +7,7 @@ import { Dispatch } from 'react'
 export interface Repo {
   id: string,
   name: string,
-  colors: []
+  colors?: []
 }
 
 export interface Message {

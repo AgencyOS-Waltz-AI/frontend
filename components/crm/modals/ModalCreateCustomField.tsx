@@ -7,7 +7,6 @@ import { createCustomFields } from '@/lib/crm-services'
 import { Loader, X } from 'lucide-react'
 import FormSelect from '@/components/ui/Forms/FormSelect'
 import { customFieldTypeOptions } from '@/utils/constants'
-import { useIsMobile } from '@/hooks/use-mobile'
 
 interface CreateCustomFieldForm {
   name: string
@@ -35,46 +34,12 @@ export default function ModalCreateCustomField({
       isActive: true
     }
   })
-  const isMobile = useIsMobile()
 
   const nameValue = useWatch({ control, name: 'name' })
 
-  const typeValue = useWatch({ control, name: 'type' })
   const [options, setOptions] = useState<string[]>([])
-  const [optionInput, setOptionInput] = useState('')
   const [optionError, setOptionError] = useState('')
 
-  const handleAddOption = () => {
-
-    const  trimmed =optionInput.trim()
-    if (!trimmed) {
-      setOptionError('Option cannot be empty')
-
-      return
-    }
-
-    const alreadyExists = options.some(opt => opt.toLowerCase().includes(trimmed.toLowerCase()));
-    if (alreadyExists) {
-      setOptionError('Option already exists');
-      return;
-    }
-  
-    setOptions([...options, trimmed])
-    setOptionInput('')
-    setOptionError('')
-  
-  }
-
-  const handleRemoveOption = (index: number) => {
-    setOptions(options.filter((_, i) => i !== index))
-  }
-
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      handleAddOption()
-    }
-  }
 
   const onSubmit = async (data: CreateCustomFieldForm) => {
     try {      

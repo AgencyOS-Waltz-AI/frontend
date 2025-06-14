@@ -4,7 +4,6 @@ import React, { useState } from 'react'
 import { Loader, X } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import { deleteCustomFields } from '@/lib/crm-services'
-import { useIsMobile } from '@/hooks/use-mobile'
 
 interface ModalDeleteCustomFieldProps {
   onClose: () => void
@@ -18,7 +17,6 @@ export default function ModalDeleteCustomField({
   onDeleted
 }: ModalDeleteCustomFieldProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const isMobile = useIsMobile()
 
   const handleDelete = async () => {
     try {

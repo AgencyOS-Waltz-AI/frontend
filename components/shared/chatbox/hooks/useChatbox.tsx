@@ -112,8 +112,6 @@ export const useChatbot = (
           options?.repos
         )
 
-        console.log({options})
-
         // If no active thread ID exists yet, set it from the result
         if (result.success && !activeThreadId && result.threadId) {
           setActiveThreadId(result.threadId)
@@ -344,6 +342,7 @@ export const useChatbot = (
       )
 
       setCurrentState(result.newState)
+
 
       if (result.variants) {
         setHeroVariants(result.variants)
