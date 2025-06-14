@@ -2,9 +2,11 @@
 
 import React, { createContext, useContext, useEffect, useRef, useCallback } from 'react'
 import { createClient } from '@/utils/supabase/client'
+import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
 
 export interface WebSocketMessage {
-  type: 'auth' | 'auth_status' | 'error' | 'ping' | 'pong' | 'subscribe' | 'domain_status' | 'credit_alert'
+  type: 'auth' | 'auth_status' | 'error' | 'ping' | 'pong' | 'subscribe' | 'domain_status' | 'credit_alert' | 'credit_usage' | 'credit_log' | 'credit_warning'
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   payload: any
   timestamp?: string
   error?: string
@@ -21,20 +23,30 @@ interface WebSocketContextType {
 
 const WebSocketContext = createContext<WebSocketContextType | undefined>(undefined)
 
+const MAX_RETRY_ATTEMPTS = 5
+const RETRY_DELAY = 3000
+
 export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const wsRef = useRef<WebSocket | null>(null)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const pingIntervalRef = useRef<any>(null)
   const [isConnected, setIsConnected] = React.useState(false)
   const reconnectAttemptsRef = useRef(0)
   const messageHandlersRef = useRef<Set<MessageHandler>>(new Set())
-  const MAX_RECONNECT_ATTEMPTS = 5
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const retryTimeoutRef = useRef<any>()
 
   const connect = useCallback(async () => {
     try {
-      const supabase = createClient()
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session?.access_token) {
-        console.warn('No active session found')
+      const accessToken = getUserAccessToken()
+      
+      if (!accessToken) {
+        console.warn('No access token found')
+        if (reconnectAttemptsRef.current < MAX_RETRY_ATTEMPTS) {
+          reconnectAttemptsRef.current += 1
+          console.log(`Retrying connection in ${RETRY_DELAY}ms (Attempt ${reconnectAttemptsRef.current}/${MAX_RETRY_ATTEMPTS})`)
+          retryTimeoutRef.current = setTimeout(connect, RETRY_DELAY)
+        }
         return
       }
 
@@ -69,41 +81,13 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           }
         }, 5000)
 
-        let retryCount = 0
-        const maxRetries = 3
-        const retryDelay = 1000
-
-        const tryConnect = () => {
-          if (retryCount >= maxRetries) {
-            console.error('Max retry attempts reached')
-            return
-          }
-
-          if (ws.readyState === WebSocket.CLOSED) {
-            console.log(`Retrying connection (attempt ${retryCount + 1}/${maxRetries})`)
-            retryCount++
-            setTimeout(() => {
-              try{
-                const newWs = new WebSocket(wsUrl)
-
-                wsRef.current = newWs
-                setupWebSocketHandlers(newWs)
-              }catch(error){
-                console.error('Error creating new WebSocket connection:', error)
-                return
-              }
-
-            }, retryDelay)
-          }
-        }
-
         const setupWebSocketHandlers = (websocket: WebSocket) => {
           websocket.onopen = () => {
             clearTimeout(connectionTimeout)
             const authMessage: WebSocketMessage = {
               type: 'auth',
               payload: {
-                token: session.access_token
+                token: accessToken
               },
               timestamp: new Date().toISOString()
             }
@@ -124,12 +108,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               url: websocket.url,
               protocol: websocket.protocol,
               extensions: websocket.extensions,
-              timestamp: new Date().toISOString(),
-              session: session ? 'present' : 'missing',
-              token: session?.access_token ? 'present' : 'missing'
+              timestamp: new Date().toISOString()
             })
             setIsConnected(false)
-            // tryConnect()
           }
 
           websocket.onclose = (event) => {
@@ -143,7 +124,12 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             })
             setIsConnected(false)
             clearInterval(pingIntervalRef.current)
-            // tryConnect()
+            
+            if (reconnectAttemptsRef.current < MAX_RETRY_ATTEMPTS) {
+              reconnectAttemptsRef.current += 1
+              console.log(`Retrying connection in ${RETRY_DELAY}ms (Attempt ${reconnectAttemptsRef.current}/${MAX_RETRY_ATTEMPTS})`)
+              retryTimeoutRef.current = setTimeout(connect, RETRY_DELAY)
+            }
           }
 
           websocket.onmessage = (event) => {
@@ -217,6 +203,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     connect()
 
     return () => {
+      if (retryTimeoutRef.current) {
+        clearTimeout(retryTimeoutRef.current)
+      }
       if (wsRef.current) {
         wsRef.current.close()
       }
@@ -255,4 +244,3 @@ export const useWebSocket = () => {
   }
   return context
 } 
-

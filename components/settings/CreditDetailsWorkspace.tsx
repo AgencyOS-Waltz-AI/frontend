@@ -7,8 +7,8 @@ import CreditDetailsTable from './CreditDetailsTable'
 const CreditDetailsWorkspace = () => {
   return (
     <div className='w-full'>
-        <CreditDetailsBars    />
-        <CreditDetailsTable />
+      <CreditDetailsBars />
+      <CreditDetailsTable />
     </div>
   )
 }
