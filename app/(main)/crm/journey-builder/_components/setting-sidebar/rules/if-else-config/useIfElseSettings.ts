@@ -1,14 +1,14 @@
 // useIfElseSettings.ts
 import { useState } from 'react'
-import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import { FilterGroup, IfElseSettings } from './types'
 
 export const useIfElseSettings = (
   nodeId: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  updateNodeSettings: any,
   initialSettings?: IfElseSettings,
   onClose?: () => void
 ) => {
-  const { updateNodeSettings } = useJourney()
   const [settings, setSettings] = useState<IfElseSettings>(
     initialSettings || {
       type: 'if_else',
@@ -18,6 +18,7 @@ export const useIfElseSettings = (
   const [isModalOpen, setIsModalOpen] = useState(false)
 
   const handleSave = () => {
+    console.log('filter groups from settings: ', settings)
     const flattenedConditions = settings.filterGroups.flatMap(group =>
       group.conditions.map(condition => ({
         field: condition.field,
@@ -32,7 +33,7 @@ export const useIfElseSettings = (
     updateNodeSettings(nodeId, {
       nodeId,
       actionType: 'if_else',
-        conditions: flattenedConditions
+      conditions: flattenedConditions
     })
     onClose?.()
   }

@@ -2,13 +2,14 @@ import React, { useState } from 'react'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import { useNodeFilters } from '@/hooks/journey/use-node-filters/useNodeFilters'
 import { FilterGroup } from '../../modals/contact-filters/types'
-import { Header } from '../components/Header'
-import { Footer } from '../components/Footer'
-import { InfoBox } from '../components/InfoBox'
+import { Header } from '../../components/Header'
+import { Footer } from '../../components/Footer'
+import { InfoBox } from '../../components/InfoBox'
 import { ContactFiltersSection } from '../components/ContactFiltersSection'
 import { EmailCampaignSelector } from '../components/EmailCampaignSelector'
-import { EmailRepliedIcon } from './EmailRepliedicon'
 import { ContactFiltersModal } from '../../modals/contact-filters/ContactFiltersModal'
+import { useEmailCampaigns } from '@/hooks/business-logic-hooks/useEmailCampaign'
+import SidebarLoader from '../../Loader'
 
 interface EmailRepliedSettings {
   type: 'email_replied'
@@ -28,25 +29,26 @@ export const EmailRepliedConfig: React.FC<EmailRepliedConfigProps> = ({
   onClose
 }) => {
   const { updateNodeSettings } = useJourney()
-  const [settings, setSettings] = useState<EmailRepliedSettings>(
+  const { emailCampaigns, isCampaignLoaded } = useEmailCampaigns()
+
+  // Temporary settings for editing
+  const [tempSettings, setTempSettings] = useState<EmailRepliedSettings>(
     initialSettings || {
       type: 'email_replied',
       emailCampaignId: '',
       filterGroups: []
     }
   )
+
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false)
-  const { updateFiltersForNode } = useNodeFilters(nodeId, settings.filterGroups)
+  const { getFiltersForNode, updateFiltersForNode } = useNodeFilters(
+    nodeId,
+    tempSettings.filterGroups
+  )
 
   const handleSettingsUpdate = (newSettings: Partial<EmailRepliedSettings>) => {
-    const updatedSettings = { ...settings, ...newSettings }
-    setSettings(updatedSettings)
-    updateNodeSettings(nodeId, {
-      triggerType: 'email_replied',
-      nodeId,
-      emailCampaignId: updatedSettings.emailCampaignId,
-      filterGroups: updatedSettings.filterGroups
-    })
+    const updatedSettings = { ...tempSettings, ...newSettings }
+    setTempSettings(updatedSettings)
   }
 
   const handleFiltersApply = (filters: FilterGroup[]) => {
@@ -60,49 +62,74 @@ export const EmailRepliedConfig: React.FC<EmailRepliedConfigProps> = ({
     handleSettingsUpdate({ filterGroups: [] })
   }
 
+  const handleSave = () => {
+    // Only save settings to backend when Save is clicked
+    updateNodeSettings(nodeId, {
+      triggerType: 'email_replied',
+      nodeId,
+      emailCampaignId: tempSettings.emailCampaignId,
+      filterGroups: tempSettings.filterGroups
+    })
+    onClose()
+  }
+
+  const handleCancel = () => {
+    // Discard changes by not saving them
+    onClose()
+  }
+
   return (
     <div className='flex h-full flex-col'>
       <Header
-        nodeId={nodeId}
-        onClose={onClose}
+        onClose={handleCancel}
         title='Email replied'
-        icon={<EmailRepliedIcon />}
+        icon='/images/mail-replied.svg'
       />
 
-      <div className='flex-1 overflow-y-auto p-6'>
-        <div className='space-y-6'>
-          <p className='text-base text-gray-600'>
-            Starts this journey whenever a contact sends a reply to one of your
-            emails.
-          </p>
-
-          <div className='space-y-4'>
-            <EmailCampaignSelector
-              value={settings.emailCampaignId}
-              onChange={value =>
-                handleSettingsUpdate({ emailCampaignId: value })
-              }
-              description='The email campaign to track replies for'
-            />
-
-            <ContactFiltersSection
-              filterGroups={settings.filterGroups}
-              onEditClick={() => setIsFiltersModalOpen(true)}
-              onDeleteClick={handleDeleteFilters}
-            />
-
-            <InfoBox message='Set up filters for your email. Contacts matching these filters will take the Yes branch. Everyone else will take the No branch.' />
-          </div>
+      {isCampaignLoaded ? (
+        <div className='flex-1'>
+          <SidebarLoader message='Loading email campaigns...' />
         </div>
-      </div>
+      ) : (
+        <>
+          <div className='flex-1 overflow-y-auto p-6'>
+            <div className='space-y-6'>
+              <p className='text-base text-gray-600'>
+                Kick off this journey whenever a contact replies to one of your
+                emails.
+              </p>
 
-      <Footer onClose={onClose} />
+              <div className='space-y-4'>
+                <EmailCampaignSelector
+                  value={tempSettings.emailCampaignId}
+                  onChange={value =>
+                    handleSettingsUpdate({ emailCampaignId: value })
+                  }
+                  description='The email campaign to track replies for'
+                  isCampaignLoaded={isCampaignLoaded}
+                  emailCampaigns={emailCampaigns}
+                />
+
+                <ContactFiltersSection
+                  filterGroups={tempSettings.filterGroups}
+                  onEditClick={() => setIsFiltersModalOpen(true)}
+                  onDeleteClick={handleDeleteFilters}
+                />
+
+                <InfoBox message='Set up filters for your email. Contacts matching these filters will take the Yes branch. Everyone else will take the No branch.' />
+              </div>
+            </div>
+          </div>
+
+          <Footer onClose={handleCancel} onSave={handleSave} />
+        </>
+      )}
 
       <ContactFiltersModal
         isOpen={isFiltersModalOpen}
         onClose={() => setIsFiltersModalOpen(false)}
         onApply={handleFiltersApply}
-        initialFilters={settings.filterGroups}
+        initialFilters={getFiltersForNode(nodeId)}
       />
     </div>
   )

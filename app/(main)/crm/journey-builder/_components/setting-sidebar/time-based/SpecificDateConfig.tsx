@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Select,
   SelectContent,
@@ -7,10 +7,13 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
-import { Info, X, Calendar } from 'lucide-react'
 import { FilterGroup } from '../modals/contact-filters/types'
 import { ContactFiltersModal } from '../modals/contact-filters/ContactFiltersModal'
 import { useNodeFilters } from '@/hooks/journey/use-node-filters/useNodeFilters'
+import { Header } from '../components/Header'
+import { InfoBox } from '../components/InfoBox'
+import { Footer } from '../components/Footer'
+import { Calendar } from 'lucide-react'
 
 interface SpecificDateSettings {
   type: 'specific_date'
@@ -25,50 +28,98 @@ interface SpecificDateConfigProps {
   onClose: () => void
 }
 
+// Format ISO to dd/mm/yyyy hh:mm
+const formatDateForInput = (iso: string): string => {
+  if (!iso) return ''
+  const date = new Date(iso)
+  if (isNaN(date.getTime())) return ''
+  const pad = (n: number) => n.toString().padStart(2, '0')
+
+  return `${pad(date.getUTCDate())}/${pad(date.getUTCMonth() + 1)}/${date.getUTCFullYear()} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`
+}
+
+// Convert dd/mm/yyyy hh:mm to ISO
+const parseInputToISO = (input: string): string | null => {
+  const match = input.match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/)
+  if (!match) return null
+
+  const [_, dd, mm, yyyy, hh, min] = match
+
+  const localDate = new Date(
+    Date.UTC(
+      parseInt(yyyy, 10),
+      parseInt(mm, 10) - 1,
+      parseInt(dd, 10),
+      parseInt(hh, 10),
+      parseInt(min, 10)
+    )
+  )
+
+  return isNaN(localDate.getTime()) ? null : localDate.toISOString()
+}
+
 export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
   nodeId,
   initialSettings,
   onClose
 }) => {
   const { updateNodeSettings } = useJourney()
-  const [settings, setSettings] = React.useState<SpecificDateSettings>(
+  const [settings, setSettings] = useState<SpecificDateSettings>(
     initialSettings || {
       type: 'specific_date',
       dateTime: '',
       timezone: '(GMT-4:00) New York'
     }
   )
+  console.log('date time: ', initialSettings?.dateTime)
+
+  const [dateTimeInput, setDateTimeInput] = useState<string>(
+    formatDateForInput(initialSettings?.dateTime || '')
+  )
 
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false)
   const { updateFiltersForNode } = useNodeFilters(nodeId, settings.filterGroups)
+
+  useEffect(() => {
+    if (initialSettings?.dateTime) {
+      setDateTimeInput(formatDateForInput(initialSettings.dateTime))
+    }
+  }, [initialSettings?.dateTime])
 
   const handleFiltersApply = (filters: FilterGroup[]) => {
     updateFiltersForNode(nodeId, filters)
     const newSettings = { ...settings, filterGroups: filters }
     setSettings(newSettings)
+
     updateNodeSettings(nodeId, {
       nodeId,
       triggerType: 'specific_date',
-      dateTime: "2025-06-05T03:30:00Z",
+      dateTime: newSettings.dateTime,
       timezone: newSettings.timezone,
       filterGroups: newSettings.filterGroups
     })
     setIsFiltersModalOpen(false)
   }
 
-  const handleDateTimeChange = (dateTime: string) => {
-    const newSettings = {
-      ...settings,
-      dateTime
+  const handleDateTimeInputChange = (input: string) => {
+    setDateTimeInput(input)
+
+    const isoString = parseInputToISO(input)
+    if (isoString) {
+      const newSettings = {
+        ...settings,
+        dateTime: isoString
+      }
+      setSettings(newSettings)
+
+      updateNodeSettings(nodeId, {
+        nodeId,
+        triggerType: 'specific_date',
+        dateTime: isoString,
+        timezone: settings.timezone,
+        filterGroups: settings.filterGroups
+      })
     }
-    setSettings(newSettings)
-    updateNodeSettings(nodeId, {
-      nodeId,
-      triggerType: 'specific_date',
-      dateTime: "2025-06-05T03:30:00Z",
-      timezone: settings.timezone,
-      filterGroups: settings.filterGroups
-    })
   }
 
   const handleTimezoneChange = (timezone: string) => {
@@ -77,11 +128,12 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
       timezone
     }
     setSettings(newSettings)
+
     updateNodeSettings(nodeId, {
       nodeId,
       triggerType: 'specific_date',
-      dateTime: "2025-06-05T03:30:00Z",
-      timezone: newSettings.timezone,
+      dateTime: settings.dateTime,
+      timezone,
       filterGroups: settings.filterGroups
     })
   }
@@ -89,42 +141,11 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
   return (
     <div className='flex h-full flex-col'>
       {/* Header */}
-      <div className='border-b p-4'>
-        <div className='flex items-center justify-between'>
-          <div className='flex items-center gap-3'>
-            <div className='flex h-12 w-12 items-center justify-center rounded-full bg-pink-100'>
-              <svg
-                width='24'
-                height='24'
-                viewBox='0 0 24 24'
-                fill='none'
-                xmlns='http://www.w3.org/2000/svg'
-              >
-                <path
-                  d='M8 2V5M16 2V5M3.5 9.09H20.5M21 8.5V17C21 20 19.5 22 16 22H8C4.5 22 3 20 3 17V8.5C3 5.5 4.5 3.5 8 3.5H16C19.5 3.5 21 5.5 21 8.5Z'
-                  stroke='#9E1D4C'
-                  strokeWidth='1.5'
-                  strokeMiterlimit='10'
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                />
-              </svg>
-            </div>
-            <div>
-              <h2 className='text-xl font-medium text-gray-900'>
-                Specific date
-              </h2>
-              <p className='text-sm text-gray-500'>Step ID #{nodeId}</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className='rounded-full bg-gray-100 p-2 hover:bg-gray-200'
-          >
-            <X className='h-5 w-5 text-gray-500' />
-          </button>
-        </div>
-      </div>
+      <Header
+        title='Specific Date'
+        icon='/images/calendar-alt.svg'
+        onClose={onClose}
+      />
 
       {/* Content */}
       <div className='flex-1 overflow-y-auto p-6'>
@@ -144,14 +165,18 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
                 <input
                   type='text'
                   placeholder='dd/mm/yyyy hh:mm'
-                  value={settings.dateTime}
-                  onChange={e => handleDateTimeChange(e.target.value)}
+                  value={dateTimeInput}
+                  onChange={e => handleDateTimeInputChange(e.target.value)}
                   className='w-full rounded-md border border-gray-300 px-3 py-2 pr-10 placeholder-gray-400 focus:border-blue-500 focus:outline-none'
                 />
                 <div className='absolute right-3 top-1/2 -translate-y-1/2'>
                   <Calendar className='h-5 w-5 text-gray-400' />
                 </div>
               </div>
+              <p className='mt-1 text-xs text-gray-500'>
+                Format: dd/mm/yyyy hh:mm (24-hour clock, e.g., 13:30 for 1:30
+                PM)
+              </p>
             </div>
 
             <div>
@@ -212,41 +237,17 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
             </div>
 
             {/* Info Box */}
-            <div className='rounded-md bg-blue-50 p-4'>
-              <div className='flex'>
-                <div className='flex-shrink-0'>
-                  <Info className='h-5 w-5 text-blue-400' />
-                </div>
-                <div className='ml-3'>
-                  <p className='text-sm text-blue-700'>
-                    Set up filters for your specific date. Contacts matching
-                    these filters will take the Yes branch. Everyone else will
-                    take the No branch.
-                  </p>
-                </div>
-              </div>
-            </div>
+            <InfoBox
+              message='Set up filters for your specific date. Contacts matching
+                      these filters will take the Yes branch. Everyone else will
+                      take the No branch.'
+            />
           </div>
         </div>
       </div>
 
       {/* Footer */}
-      <div className='border-t bg-white p-4'>
-        <div className='flex justify-end gap-3'>
-          <button
-            onClick={onClose}
-            className='rounded-md px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100'
-          >
-            Cancel
-          </button>
-          <button
-            onClick={onClose}
-            className='rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700'
-          >
-            Save
-          </button>
-        </div>
-      </div>
+      <Footer onClose={onClose} onSave={onClose} />
 
       <ContactFiltersModal
         isOpen={isFiltersModalOpen}

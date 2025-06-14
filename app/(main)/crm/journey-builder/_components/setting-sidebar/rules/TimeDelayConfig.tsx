@@ -13,7 +13,7 @@ interface TimeDelaySettings {
   type: 'time_delay'
   delay: {
     duration: number
-    unit: 'minutes' | 'hours' | 'days' | 'weeks'
+    unit: 'minutes' | 'hours' | 'days'
   }
 }
 
@@ -42,8 +42,7 @@ export const TimeDelayConfig: React.FC<TimeDelayConfigProps> = ({
   const timeUnitOptions = [
     { value: 'minutes', label: 'Minutes' },
     { value: 'hours', label: 'Hours' },
-    { value: 'days', label: 'Days' },
-    { value: 'weeks', label: 'Weeks' }
+    { value: 'days', label: 'Days' }
   ]
 
   const handleDurationChange = (duration: number) => {
@@ -56,7 +55,7 @@ export const TimeDelayConfig: React.FC<TimeDelayConfigProps> = ({
     })
   }
 
-  const handleUnitChange = (unit: 'minutes' | 'hours' | 'days' | 'weeks') => {
+  const handleUnitChange = (unit: 'minutes' | 'hours' | 'days') => {
     setSettings({
       ...settings,
       delay: {
@@ -129,7 +128,7 @@ export const TimeDelayConfig: React.FC<TimeDelayConfigProps> = ({
                     value={settings.delay.unit}
                     onValueChange={value =>
                       handleUnitChange(
-                        value as 'minutes' | 'hours' | 'days' | 'weeks'
+                        value as 'minutes' | 'hours' | 'days'
                       )
                     }
                   >

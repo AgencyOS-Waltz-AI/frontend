@@ -1,10 +1,10 @@
 import React from 'react'
 import { FormSubmissionConfigProps } from './types'
 import { useFormSubmission } from './useFormSubmission'
-import { Header } from '../components/Header'
+import { Header } from '../../components/Header'
 import { FormSelector } from './FormSelector'
 import { FilterSection } from './FilterSection'
-import { Footer } from '../components/Footer'
+import { Footer } from '../../components/Footer'
 import { ContactFiltersModal } from '../../modals/contact-filters/ContactFiltersModal'
 import { useNodeFilters } from '@/hooks/journey/use-node-filters/useNodeFilters'
 import Button from '@/components/ui/Button'
@@ -38,7 +38,6 @@ export const FormSubmissionConfig: React.FC<FormSubmissionConfigProps> = ({
     <>
       <div className='flex h-full flex-col'>
         <Header
-          nodeId={nodeId}
           title='User submit a form'
           icon='/images/user-tick.svg'
           onClose={onClose}

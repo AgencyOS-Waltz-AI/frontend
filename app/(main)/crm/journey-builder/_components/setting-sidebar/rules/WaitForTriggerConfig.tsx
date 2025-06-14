@@ -9,6 +9,7 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { Info, X } from 'lucide-react'
 import { WaitForTriggerSettings } from '@/types/journeyNodeConfigs'
+import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 
 interface WaitForTriggerConfigProps {
   nodeId: string
@@ -21,7 +22,9 @@ export const WaitForTriggerConfig: React.FC<WaitForTriggerConfigProps> = ({
   initialSettings,
   onClose
 }) => {
-  const [settings, setSettings] = useState<WaitForTriggerSettings>(
+  const { updateNodeSettings } = useJourney()
+  // Use a separate tempSettings state to hold changes until saved
+  const [tempSettings, setTempSettings] = useState<WaitForTriggerSettings>(
     initialSettings || {
       type: 'wait_for_trigger',
       triggerType: '',
@@ -36,16 +39,36 @@ export const WaitForTriggerConfig: React.FC<WaitForTriggerConfigProps> = ({
   const timeUnitOptions = [
     { value: 'minutes', label: 'Minutes' },
     { value: 'hours', label: 'Hours' },
-    { value: 'days', label: 'Days' },
-    { value: 'weeks', label: 'Weeks' }
+    { value: 'days', label: 'Days' }
   ]
 
   const triggerOptions = [
-    { value: 'email_opened', label: 'Email opened' },
-    { value: 'form_submitted', label: 'Form submitted' },
-    { value: 'tag_added', label: 'Tag added' }
+    { value: 'CONTACT_ADDED', label: 'Contact Added' },
+    { value: 'TAG_ADDED_REMOVED', label: 'Tag Added and Removed' },
+    { value: 'EMAIL_OPENED', label: 'Email Opened' },
+    // { value: 'EMAIL_NOT_OPENED', label: 'Email Not Opened' },
+    { value: 'LINK_CLICKED', label: 'Link Clicked in an Email' },
+    // { value: 'EMAIL_REPLIED', label: 'Email Replied' },
+    { value: 'EMAIL_BOUNCED', label: 'Email Not Delivered' },
+    { value: 'EMAIL_UNSUBSCRIBED', label: 'Unsubscribe from Emails' },
     // Add more trigger options as needed
   ]
+
+  // Handle saving settings
+  const handleSave = () => {
+    // Save settings to the node
+    updateNodeSettings(nodeId, {
+      ...tempSettings,
+      nodeId,
+      ruleType: 'wait_for_trigger'
+    })
+    onClose()
+  }
+
+  // Handle canceling changes
+  const handleCancel = () => {
+    onClose()
+  }
 
   return (
     <div className='flex h-full flex-col'>
@@ -72,7 +95,7 @@ export const WaitForTriggerConfig: React.FC<WaitForTriggerConfigProps> = ({
             </div>
           </div>
           <button
-            onClick={onClose}
+            onClick={handleCancel}
             className='rounded-full bg-gray-100 p-2 hover:bg-gray-200'
           >
             <X className='h-5 w-5 text-gray-500' />
@@ -94,9 +117,9 @@ export const WaitForTriggerConfig: React.FC<WaitForTriggerConfigProps> = ({
                 Trigger<span className='text-red-500'>*</span>
               </label>
               <Select
-                value={settings.triggerType}
+                value={tempSettings.triggerType}
                 onValueChange={value =>
-                  setSettings({ ...settings, triggerType: value })
+                  setTempSettings({ ...tempSettings, triggerType: value })
                 }
               >
                 <SelectTrigger>
@@ -118,17 +141,17 @@ export const WaitForTriggerConfig: React.FC<WaitForTriggerConfigProps> = ({
                   Set a time limit
                 </label>
                 <Switch
-                  checked={settings.timeLimit.enabled}
+                  checked={tempSettings.timeLimit.enabled}
                   onCheckedChange={checked =>
-                    setSettings({
-                      ...settings,
-                      timeLimit: { ...settings.timeLimit, enabled: checked }
+                    setTempSettings({
+                      ...tempSettings,
+                      timeLimit: { ...tempSettings.timeLimit, enabled: checked }
                     })
                   }
                 />
               </div>
 
-              {settings.timeLimit.enabled && (
+              {tempSettings.timeLimit.enabled && (
                 <>
                   <div className='mb-4 flex gap-4'>
                     <div className='flex-1'>
@@ -138,13 +161,13 @@ export const WaitForTriggerConfig: React.FC<WaitForTriggerConfigProps> = ({
                       <div className='relative rounded-lg bg-gray-50'>
                         <input
                           type='number'
-                          value={settings.timeLimit.duration}
+                          value={tempSettings.timeLimit.duration}
                           onChange={e =>
-                            setSettings({
-                              ...settings,
+                            setTempSettings({
+                              ...tempSettings,
                               timeLimit: {
-                                ...settings.timeLimit,
-                                duration: parseInt(e.target.value)
+                                ...tempSettings.timeLimit,
+                                duration: parseInt(e.target.value) || 1
                               }
                             })
                           }
@@ -157,17 +180,13 @@ export const WaitForTriggerConfig: React.FC<WaitForTriggerConfigProps> = ({
                         Unit
                       </label>
                       <Select
-                        value={settings.timeLimit.unit}
+                        value={tempSettings.timeLimit.unit}
                         onValueChange={value =>
-                          setSettings({
-                            ...settings,
+                          setTempSettings({
+                            ...tempSettings,
                             timeLimit: {
-                              ...settings.timeLimit,
-                              unit: value as
-                                | 'minutes'
-                                | 'hours'
-                                | 'days'
-                                | 'weeks'
+                              ...tempSettings.timeLimit,
+                              unit: value as 'minutes' | 'hours' | 'days'
                             }
                           })
                         }
@@ -205,13 +224,13 @@ export const WaitForTriggerConfig: React.FC<WaitForTriggerConfigProps> = ({
       <div className='border-t bg-white p-4'>
         <div className='flex justify-end gap-3'>
           <button
-            onClick={onClose}
+            onClick={handleCancel}
             className='rounded-lg px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100'
           >
             Cancel
           </button>
           <button
-            onClick={onClose}
+            onClick={handleSave}
             className='rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700'
           >
             Save

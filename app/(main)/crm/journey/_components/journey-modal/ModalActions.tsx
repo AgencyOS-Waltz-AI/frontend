@@ -141,11 +141,11 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
         },
         onError: error => {
           toast({
-            description: 'Failed to activate Journey',
+            description: 'Failed to activate journey',
             variant: 'destructive',
             duration: 3000
           })
-          console.error('Failed to activate Journey:', error)
+          console.error('Failed to activate journey:', error)
         }
       }
     )

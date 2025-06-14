@@ -6,7 +6,8 @@ export const formatNodes = (journeyNodes: Node[]) => {
     const baseData = {
       label: node.label,
       settings: node.settings,
-      icon: node.icon
+      icon: node.icon,
+      nodeType: node.nodeType, // Preserve nodeType
     }
 
     if (node.type === 'triggerNode') {

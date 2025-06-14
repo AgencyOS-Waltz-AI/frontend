@@ -7,6 +7,7 @@ import { useEmailConfig } from './useEmailConfig'
 import { SendEmailConfigProps } from './types'
 import EmailCampaignModal from '../../modals/email-campaign-modal/EmailCampaignModal'
 import Footer from '../components/Footer'
+import SidebarLoader from '../../Loader'
 
 export const SendEmailConfig: React.FC<SendEmailConfigProps> = ({
   nodeId,
@@ -23,46 +24,59 @@ export const SendEmailConfig: React.FC<SendEmailConfigProps> = ({
     setSelectedSenderEmail,
     selectedTemplate,
     handleTemplateSelect,
-    handleTemplateDelete
+    handleTemplateDelete,
+    isLoading
   } = useEmailConfig(nodeId, initialSettings)
 
   return (
     <div className='flex h-full flex-col'>
-      <Header nodeId={nodeId} onClose={onClose} />
+      <Header
+        title='Send an Email'
+        icon='/images/mail-out.svg'
+        onClose={onClose}
+      />
 
-      <div className='flex-1 overflow-y-auto p-6'>
-        <div className='space-y-6'>
-          <TemplateSection
-            setIsEmailModalOpen={setIsEmailModalOpen}
-            selectedTemplate={selectedTemplate}
-            onDelete={handleTemplateDelete}
-          />
-
-          <div className='space-y-4'>
-            <SenderSection
-              settings={settings}
-              selectedSenderEmail={selectedSenderEmail}
-              senderEmails={senderEmails}
-              onSenderEmailChange={value => {
-                setSelectedSenderEmail(value)
-                handleSettingsChange({ fromEmail: value })
-              }}
-              onSenderNameChange={value =>
-                handleSettingsChange({ fromName: value })
-              }
-            />
-
-            <SubjectSection
-              subject={settings.subject}
-              onSubjectChange={value =>
-                handleSettingsChange({ subject: value })
-              }
-            />
-          </div>
+      {isLoading ? (
+        <div className='flex-1'>
+          <SidebarLoader message='Loading email configuration...' />
         </div>
-      </div>
+      ) : (
+        <>
+          <div className='flex-1 overflow-y-auto p-6'>
+            <div className='space-y-6'>
+              <TemplateSection
+                setIsEmailModalOpen={setIsEmailModalOpen}
+                selectedTemplate={selectedTemplate}
+                onDelete={handleTemplateDelete}
+              />
 
-      <Footer onClose={onClose} />
+              <div className='space-y-4'>
+                <SenderSection
+                  settings={settings}
+                  selectedSenderEmail={selectedSenderEmail}
+                  senderEmails={senderEmails}
+                  onSenderEmailChange={value => {
+                    setSelectedSenderEmail(value)
+                    handleSettingsChange({ fromEmail: value })
+                  }}
+                  onSenderNameChange={value =>
+                    handleSettingsChange({ fromName: value })
+                  }
+                />
+
+                <SubjectSection
+                  subject={settings.subject}
+                  onSubjectChange={value =>
+                    handleSettingsChange({ subject: value })
+                  }
+                />
+              </div>
+            </div>
+          </div>
+
+          <Footer onClose={onClose} />
+        </>
+      )}
 
       <EmailCampaignModal
         open={isEmailModalOpen}

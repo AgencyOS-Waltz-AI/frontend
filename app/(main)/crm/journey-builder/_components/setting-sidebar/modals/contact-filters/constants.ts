@@ -3,37 +3,37 @@ import { FieldOption } from "./types"
 export const FIELD_OPTIONS: FieldOption[] = [
     // Contact Details Group
     {
-      value: 'First name',
+      value: 'firstName',
       label: 'First Name',
       type: 'contact',
       group: 'Contact Details'
     },
     {
-      value: 'Last name',
+      value: 'lastName',
       label: 'Last Name',
       type: 'contact',
       group: 'Contact Details'
     },
     {
-      value: 'Email',
+      value: 'userEmail',
       label: 'Email Address',
       type: 'contact',
       group: 'Contact Details'
     },
     {
-      value: 'Phone',
+      value: 'phoneNumber',
       label: 'Mobile Phone Number',
       type: 'contact',
       group: 'Contact Details'
     },
     {
-      value: 'Edit',
+      value: 'updateAt',
       label: 'Edit Date',
       type: 'contact',
       group: 'Contact Details'
     },
     {
-      value: 'Created',
+      value: 'createdAt',
       label: 'Creation Date',
       type: 'contact',
       group: 'Contact Details'

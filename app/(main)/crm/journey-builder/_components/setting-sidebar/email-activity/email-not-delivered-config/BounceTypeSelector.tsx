@@ -7,7 +7,7 @@ import {
 } from '@/components/ui/select'
 
 interface BounceTypeSelectorProps {
-  value: 'soft' | 'hard'
+  value: 'soft' | 'hard' | 'any'
   onChange: (value: 'soft' | 'hard') => void
 }
 

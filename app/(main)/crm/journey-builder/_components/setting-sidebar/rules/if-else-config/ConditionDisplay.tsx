@@ -11,52 +11,33 @@ export const ConditionDisplay: React.FC<ConditionDisplayProps> = ({
 }) => {
   if (!filterGroups?.length) {
     return (
-      <div className='mt-4 text-center text-sm text-gray-500'>
-        No conditions added yet. Click &ldquo;Add&rdquo; to create your first
+      <div className='text-center text-sm text-gray-500'>
+        No conditions added yet. Click the edit icon to create your first
         condition.
       </div>
     )
   }
 
+  const getReadableFieldName = (field: string) => {
+    // Convert camelCase to display text (e.g., 'firstName' -> 'First name')
+    return field
+      .replace(/([A-Z])/g, ' $1')
+      .replace(/^./, str => str.toUpperCase())
+      .trim()
+  }
+
   return (
-    <div className='mt-4'>
+    <div className='flex flex-wrap gap-2'>
       {filterGroups.map((group, groupIndex) => (
         <React.Fragment key={groupIndex}>
-          <div className='mb-4'>
-            {group.conditions.map((condition, condIndex) => (
-              <React.Fragment key={condIndex}>
-                <div className='rounded-lg bg-[#F6F6F6] p-4'>
-                  <div className='flex items-center gap-2'>
-                    <span className='text-sm'>{condition.field}</span>
-                    <span className='text-sm text-gray-500'>
-                      {condition.operator}
-                    </span>
-                    {condition.values.length > 0 && (
-                      <span className='rounded-[4px] bg-[#4B4E52] px-2 py-1 text-sm text-white'>
-                        {condition.values.map(v => v.label).join(', ')}
-                      </span>
-                    )}
-                    {condition.timeOperator && condition.numberValue && (
-                      <span className='text-sm'>
-                        {condition.timeOperator} {condition.numberValue} times{' '}
-                        {condition.timeValue}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                {condIndex < group.conditions.length - 1 && (
-                  <div className='my-2 text-center text-sm font-bold text-gray-600'>
-                    AND
-                  </div>
-                )}
-              </React.Fragment>
-            ))}
-          </div>
-          {groupIndex < filterGroups.length - 1 && (
-            <div className='my-2 text-center text-sm font-bold text-gray-600'>
-              OR
+          {group.conditions.map((condition, condIndex) => (
+            <div
+              key={`${groupIndex}-${condIndex}`}
+              className='rounded-[24px] bg-blue-100 px-3 py-2 text-sm font-medium text-[#2E6CFF]'
+            >
+              {getReadableFieldName(condition.field)}
             </div>
-          )}
+          ))}
         </React.Fragment>
       ))}
     </div>

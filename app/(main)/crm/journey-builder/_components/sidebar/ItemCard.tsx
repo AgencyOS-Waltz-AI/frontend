@@ -53,7 +53,7 @@ export const ItemCard = ({ item }: ItemCardProps) => {
       </div>
 
       <div className='text-[#5C6167]'>
-        <Image src='/images/dragIcon.svg' alt='Icon' />
+        <Image src='/images/dragIcon.svg' width={8} height={8} alt='Icon' />
       </div>
     </li>
   )

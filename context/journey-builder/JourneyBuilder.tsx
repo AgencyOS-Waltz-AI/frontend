@@ -118,16 +118,17 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
 
   const [history, setHistory] = useState<{ nodes: Node[]; edges: Edge[] }[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
-  const [debounceTimer, setDebounceTimer] = useState<NodeJS.Timeout | null>(null)
-  const [isPerformingUndoRedo, setIsPerformingUndoRedo] = useState(false);
-
+  const [debounceTimer, setDebounceTimer] = useState<NodeJS.Timeout | null>(
+    null
+  )
+  const [isPerformingUndoRedo, setIsPerformingUndoRedo] = useState(false)
 
   const saveToHistory = useCallback(
     (newNodes: Node[], newEdges: Edge[]) => {
       if (isPerformingUndoRedo) {
         return;
       }
-  
+
       if (
         newNodes.length === 0 &&
         newEdges.length === 0 &&
@@ -136,15 +137,15 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       ) {
         return
       }
-  
+
       if (debounceTimer) {
         clearTimeout(debounceTimer)
       }
-  
+
       const timer = setTimeout(() => {
         const clonedNodes = JSON.parse(JSON.stringify(newNodes))
         const clonedEdges = JSON.parse(JSON.stringify(newEdges))
-  
+
         setHistory(prev => {
           const newHistory = historyIndex < prev.length - 1
             ? [...prev.slice(0, historyIndex + 1), { nodes: clonedNodes, edges: clonedEdges }]
@@ -160,7 +161,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       setDebounceTimer(timer)
     },
     [historyIndex, history, debounceTimer, isPerformingUndoRedo]
-  );
+  )
 
   // Cleanup timer on unmount
   useEffect(() => {
@@ -188,7 +189,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
 
   const undo = useCallback(() => {
     if (historyIndex > 0) {
-      setIsPerformingUndoRedo(true);
+      setIsPerformingUndoRedo(true)
       const prevState = history[historyIndex - 1]
       setNodes(prevState.nodes)
       setEdges(prevState.edges)
@@ -272,7 +273,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
   const handleSetSelectedNode = (node: Node | null) => {
     setSelectedNode(node)
   }
-//commenting it because we may need it in future so commenting this
+  //commenting it because we may need it in future so commenting this
   // const onNodesChange = useCallback((changes: NodeChange[]) => {
   //   setNodes(nds => applyNodeChanges(changes, nds))
   // }, [])
@@ -347,7 +348,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
         type: node.type || 'default',
         label: node.data?.label || '',
         nodeType: node.data?.nodeType || 'EXIT',
-        icon: node.data?.icon || "",
+        icon: node.data?.icon || '',
         position: node.position,
         settings: {
           nodeId: node.id,

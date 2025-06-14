@@ -4,7 +4,7 @@ export const RULES = [
     label: 'If/Else',
     type: 'ruleNode' as const,
     icon: '/images/fork.svg',
-    nodeType: 'IF_ELSE'
+    nodeType: 'BRANCH_RULE'
   },
   {
     id: 'ab-split',

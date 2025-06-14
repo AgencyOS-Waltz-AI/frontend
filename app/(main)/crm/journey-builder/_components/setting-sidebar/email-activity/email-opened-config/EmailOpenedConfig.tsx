@@ -2,13 +2,14 @@ import React, { useState } from 'react'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import { useNodeFilters } from '@/hooks/journey/use-node-filters/useNodeFilters'
 import { FilterGroup } from '../../modals/contact-filters/types'
-import { Header } from '../components/Header'
-import { Footer } from '../components/Footer'
-import { InfoBox } from '../components/InfoBox'
+import { Header } from '../../components/Header'
+import { Footer } from '../../components/Footer'
+import { InfoBox } from '../../components/InfoBox'
 import { ContactFiltersSection } from '../components/ContactFiltersSection'
 import { EmailCampaignSelector } from '../components/EmailCampaignSelector'
-import { EmailOpenedIcon } from './EmailOpenedIcon'
 import { ContactFiltersModal } from '../../modals/contact-filters/ContactFiltersModal'
+import { useEmailCampaigns } from '@/hooks/business-logic-hooks/useEmailCampaign'
+import SidebarLoader from '../../Loader'
 
 interface EmailOpenedSettings {
   type: 'email_opened'
@@ -28,28 +29,26 @@ export const EmailOpenedConfig: React.FC<EmailOpenedConfigProps> = ({
   onClose
 }) => {
   const { updateNodeSettings } = useJourney()
-  const [settings, setSettings] = useState<EmailOpenedSettings>(
+  const { emailCampaigns, isCampaignLoaded } = useEmailCampaigns()
+
+  // Temporary settings for editing
+  const [tempSettings, setTempSettings] = useState<EmailOpenedSettings>(
     initialSettings || {
       type: 'email_opened',
       emailCampaignId: '',
       filterGroups: []
     }
   )
+
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false)
   const { getFiltersForNode, updateFiltersForNode } = useNodeFilters(
     nodeId,
-    settings.filterGroups
+    tempSettings.filterGroups
   )
 
   const handleSettingsUpdate = (newSettings: Partial<EmailOpenedSettings>) => {
-    const updatedSettings = { ...settings, ...newSettings }
-    setSettings(updatedSettings)
-    updateNodeSettings(nodeId, {
-      triggerType: 'email_opened',
-      nodeId,
-      emailCampaignId: updatedSettings.emailCampaignId,
-      filterGroups: updatedSettings.filterGroups
-    })
+    const updatedSettings = { ...tempSettings, ...newSettings }
+    setTempSettings(updatedSettings)
   }
 
   const handleFiltersApply = (filters: FilterGroup[]) => {
@@ -63,42 +62,68 @@ export const EmailOpenedConfig: React.FC<EmailOpenedConfigProps> = ({
     handleSettingsUpdate({ filterGroups: [] })
   }
 
+  const handleSave = () => {
+    // Only save settings to backend when Save is clicked
+    updateNodeSettings(nodeId, {
+      triggerType: 'email_opened',
+      nodeId,
+      emailCampaignId: tempSettings.emailCampaignId,
+      filterGroups: tempSettings.filterGroups
+    })
+    onClose()
+  }
+
+  const handleCancel = () => {
+    // Discard changes by not saving them
+    onClose()
+  }
+
   return (
     <div className='flex h-full flex-col'>
       <Header
-        nodeId={nodeId}
-        onClose={onClose}
+        onClose={handleCancel}
         title='Email opened'
-        icon={<EmailOpenedIcon />}
+        icon='/images/mail.svg'
       />
 
-      <div className='flex-1 overflow-y-auto p-6'>
-        <div className='space-y-6'>
-          <p className='text-base text-gray-600'>
-            Kick off this journey whenever a contact opens one of your emails.
-          </p>
-
-          <div className='space-y-4'>
-            <EmailCampaignSelector
-              value={settings.emailCampaignId}
-              onChange={value =>
-                handleSettingsUpdate({ emailCampaignId: value })
-              }
-              description='The email campaign to track opens for'
-            />
-
-            <ContactFiltersSection
-              filterGroups={settings.filterGroups}
-              onEditClick={() => setIsFiltersModalOpen(true)}
-              onDeleteClick={handleDeleteFilters}
-            />
-
-            <InfoBox message='Set up filters for your email. Contacts matching these filters will take the Yes branch. Everyone else will take the No branch.' />
-          </div>
+      {isCampaignLoaded ? (
+        <div className='flex-1'>
+          <SidebarLoader message='Loading email campaigns...' />
         </div>
-      </div>
+      ) : (
+        <>
+          <div className='flex-1 overflow-y-auto p-6'>
+            <div className='space-y-6'>
+              <p className='text-base text-gray-600'>
+                Kick off this journey whenever a contact opens one of your
+                emails.
+              </p>
 
-      <Footer onClose={onClose} />
+              <div className='space-y-4'>
+                <EmailCampaignSelector
+                  value={tempSettings.emailCampaignId}
+                  isCampaignLoaded={isCampaignLoaded}
+                  emailCampaigns={emailCampaigns}
+                  onChange={value =>
+                    handleSettingsUpdate({ emailCampaignId: value })
+                  }
+                  description='The email campaign to track opens for'
+                />
+
+                <ContactFiltersSection
+                  filterGroups={tempSettings.filterGroups}
+                  onEditClick={() => setIsFiltersModalOpen(true)}
+                  onDeleteClick={handleDeleteFilters}
+                />
+
+                <InfoBox message='Set up filters for your email. Contacts matching these filters will take the Yes branch. Everyone else will take the No branch.' />
+              </div>
+            </div>
+          </div>
+
+          <Footer onClose={handleCancel} onSave={handleSave} />
+        </>
+      )}
 
       <ContactFiltersModal
         isOpen={isFiltersModalOpen}

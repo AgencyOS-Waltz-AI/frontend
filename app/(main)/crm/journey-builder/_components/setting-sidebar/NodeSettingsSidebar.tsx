@@ -1,7 +1,6 @@
 import React from 'react'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import { ContactAddedToListConfig } from './contact/contact-added-to-list/ContactAddedToListConfig'
-import { FormSubmissionConfig } from './contact/form-submission/FormSubmissionConfig'
 import { TagAddedRemovedConfig } from './contact/tag-added-removed/TagAddedAndRemovedConfig'
 import { EmailOpenedConfig } from './email-activity/email-opened-config/EmailOpenedConfig'
 import { EmailNotOpenedConfig } from './email-activity/email-not-opened-config/EmailNotOpenedConfig'
@@ -24,7 +23,7 @@ export const NodeSettingsSidebar: React.FC = () => {
   const { selectedNode, setSelectedNode } = useJourney()
   
   if (!selectedNode) return null
-  // console.log('selectedNode: ', selectedNode)
+  console.log('selectedNode: ', selectedNode)
 
 
   const renderNodeSettings = () => {
@@ -37,14 +36,14 @@ export const NodeSettingsSidebar: React.FC = () => {
             onClose={() => setSelectedNode(null)}
           />
         )
-      case 'User submit a form':
-        return (
-          <FormSubmissionConfig
-            nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
-            onClose={() => setSelectedNode(null)}
-          />
-        )
+      // case 'User submit a form':
+      //   return (
+      //     <FormSubmissionConfig
+      //       nodeId={selectedNode.id}
+      //       initialSettings={selectedNode.data?.settings?.configuration}
+      //       onClose={() => setSelectedNode(null)}
+      //     />
+      //   )
       case 'Tag added/removed':
         return (
           <TagAddedRemovedConfig
@@ -65,7 +64,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <EmailNotOpenedConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -81,7 +80,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <EmailRepliedConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -113,7 +112,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <DelayedAfterActionConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -153,7 +152,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <IfElseConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )
@@ -169,7 +168,7 @@ export const NodeSettingsSidebar: React.FC = () => {
         return (
           <WaitForTriggerConfig
             nodeId={selectedNode.id}
-            initialSettings={selectedNode.data?.settings?.configuration}
+            initialSettings={selectedNode.data?.settings}
             onClose={() => setSelectedNode(null)}
           />
         )

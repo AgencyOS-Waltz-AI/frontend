@@ -1,18 +1,52 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { IfElseConfigProps } from './types'
-import { useIfElseSettings } from './useIfElseSettings'
 import { Header } from './Header'
 import { Footer } from './Footer'
 import { ConditionDisplay } from './ConditionDisplay'
+import { IfElseFiltersModal } from '../../modals/if-else-filters-modal/IfElseFiltersModal'
+import { FilterGroup } from './types'
+import { useJourney } from '@/context/journey-builder/JourneyBuilder'
+import Image from 'next/image'
 
 export const IfElseConfig: React.FC<IfElseConfigProps> = ({
   nodeId,
   initialSettings,
   onClose
 }) => {
-  const { settings, setIsModalOpen, handleSave, filterGroups } =
-    useIfElseSettings(nodeId, initialSettings, onClose)
-  console.log('settings: ', settings)
+  const { updateNodeSettings } = useJourney()
+  const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false)
+
+  const [filterGroups, setFilterGroups] = useState<FilterGroup[]>(
+    initialSettings?.filterGroups || []
+  )
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const handleFiltersApply = (filters: any) => {
+    console.log('Filters applied:', filters)
+    setFilterGroups(filters)
+    setIsFiltersModalOpen(false)
+
+    saveFiltersToNode(filters)
+  }
+
+  const saveFiltersToNode = (filters: FilterGroup[]) => {
+    updateNodeSettings(nodeId, {
+      nodeId,
+      actionType: 'if_else',
+      ruleType: 'if_else',
+      filterGroups: filters
+    })
+  }
+
+  const handleSaveWithFilters = () => {
+    saveFiltersToNode(filterGroups)
+    onClose?.()
+  }
+
+  const handleDeleteFilters = () => {
+    setFilterGroups([])
+    saveFiltersToNode([])
+  }
 
   return (
     <div className='flex h-full flex-col'>
@@ -28,13 +62,13 @@ export const IfElseConfig: React.FC<IfElseConfigProps> = ({
           </p>
 
           <div className='rounded-lg border border-gray-200 p-4'>
-            <div className='flex items-center justify-between'>
+            <div className='mb-4 flex items-center justify-between'>
               <div className='flex items-center gap-2'>
-                <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
+                <svg width='24' height='24' viewBox='0 0 24 24' fill='none'>
                   <path
-                    d='M2.5 6.66667H17.5M6.66667 10H13.3333M9.16667 13.3333H10.8333'
+                    d='M3 8H21M8 12H16M11 16H13'
                     stroke='currentColor'
-                    strokeWidth='1.67'
+                    strokeWidth='2'
                     strokeLinecap='round'
                   />
                 </svg>
@@ -42,19 +76,57 @@ export const IfElseConfig: React.FC<IfElseConfigProps> = ({
                   If / Else conditions
                 </span>
               </div>
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className='rounded-md bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700'
-              >
-                Add
-              </button>
+
+              {filterGroups.length > 0 ? (
+                <div className='flex gap-2'>
+                  <button
+                    onClick={() => setIsFiltersModalOpen(true)}
+                    className='text-gray-500 hover:text-gray-700'
+                  >
+                    <Image
+                      src={'/images/edit-template.svg'}
+                      alt='Edit'
+                      width={30}
+                      height={30}
+                    />
+                  </button>
+                  <button
+                    onClick={handleDeleteFilters}
+                    className='text-red-500 hover:text-red-700'
+                  >
+                    <Image
+                      src={'/images/trash.svg'}
+                      alt='Delete'
+                      width={25}
+                      height={25}
+                    />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setIsFiltersModalOpen(true)}
+                  className='rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700'
+                >
+                  Add
+                </button>
+              )}
             </div>
-            <ConditionDisplay filterGroups={filterGroups} />
+
+            <div className='rounded-lg'>
+              <ConditionDisplay filterGroups={filterGroups} />
+            </div>
           </div>
         </div>
       </div>
 
-      <Footer onClose={onClose} onSave={handleSave} />
+      <Footer onClose={onClose} onSave={handleSaveWithFilters} />
+
+      <IfElseFiltersModal
+        isOpen={isFiltersModalOpen}
+        onClose={() => setIsFiltersModalOpen(false)}
+        onApply={handleFiltersApply}
+        initialFilters={filterGroups}
+      />
     </div>
   )
 }

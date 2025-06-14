@@ -5,21 +5,22 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { useEmailCampaigns } from '@/hooks/business-logic-hooks/useEmailCampaign'
 
 interface EmailCampaignSelectorProps {
   value: string
   onChange: (value: string) => void
   description?: string
+  isCampaignLoaded: boolean
+  emailCampaigns: Array<{ id?: string | number; name?: string }>
 }
 
 export const EmailCampaignSelector = ({
   value,
   onChange,
-  description
+  description,
+  isCampaignLoaded,
+  emailCampaigns
 }: EmailCampaignSelectorProps) => {
-  const { emailCampaigns, isCampaignLoaded } = useEmailCampaigns()
-
   return (
     <div>
       <label className='mb-2 block text-base font-medium text-gray-700'>
@@ -41,17 +42,18 @@ export const EmailCampaignSelector = ({
             <SelectItem value='loading' disabled>
               Loading campaigns...
             </SelectItem>
-          ) : emailCampaigns.length === 0 ? (
+          ) : emailCampaigns?.length === 0 ? (
             <SelectItem value='no-campaigns' disabled>
               No campaigns available
             </SelectItem>
           ) : (
-            emailCampaigns.map(campaign => (
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            emailCampaigns?.map((campaign: any) => (
               <SelectItem
-                key={campaign.id ?? ''}
-                value={(campaign.id ?? '').toString()}
+                key={campaign?.id ?? ''}
+                value={(campaign?.id ?? '')?.toString()}
               >
-                {campaign.name}
+                {campaign?.name}
               </SelectItem>
             ))
           )}

@@ -43,6 +43,11 @@ export const useTagSettings = (
     setIsFiltersModalOpen(false)
   }
 
+  const handleDeleteFilters = () => {
+    // Clear all filters
+    setTempSettings(prev => ({ ...prev, filterGroups: [] }))
+  }
+
   const handleSave = () => {
     setSettings(tempSettings)
     updateNodeSettings(nodeId, {
@@ -65,6 +70,7 @@ export const useTagSettings = (
     handleTagChange,
     handleActionChange,
     handleFiltersApply,
+    handleDeleteFilters,
     handleSave,
     handleCancel
   }

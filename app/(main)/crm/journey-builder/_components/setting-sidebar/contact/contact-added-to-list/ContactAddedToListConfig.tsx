@@ -1,9 +1,9 @@
 import React from 'react'
 import { ContactAddedToListSettings } from '@/types/journeyNodeConfigs'
-import { Header } from '../components/Header'
+import { Header } from '../../components/Header'
 import { ListSelector } from './ListSelector'
-import { InfoBox } from '../components/InfoBox'
-import { Footer } from '../components/Footer'
+import { InfoBox } from '../../components/InfoBox'
+import { Footer } from '../../components/Footer'
 import { useContactListSettings } from './useContactListSettings'
 
 interface ContactAddedToListConfigProps {
@@ -17,12 +17,8 @@ export const ContactAddedToListConfig = ({
   initialSettings,
   onClose
 }: ContactAddedToListConfigProps) => {
-  const {
-    settings,
-    handleListChange,
-    handleSave,
-    handleCancel
-  } = useContactListSettings(nodeId, initialSettings)
+  const { settings, handleListChange, handleSave, handleCancel } =
+    useContactListSettings(nodeId, initialSettings)
 
   const handleCloseClick = () => {
     handleCancel()
@@ -36,8 +32,8 @@ export const ContactAddedToListConfig = ({
 
   return (
     <div className='flex h-full flex-col'>
+      {/* Header */}
       <Header
-        nodeId={nodeId}
         title='Contact added to list'
         icon='/images/user-add.svg'
         onClose={handleCloseClick}
@@ -60,10 +56,7 @@ export const ContactAddedToListConfig = ({
         </div>
       </div>
 
-      <Footer
-        onClose={handleCloseClick}
-        onSave={handleSaveClick}
-      />
+      <Footer onClose={handleCloseClick} onSave={handleSaveClick} />
     </div>
   )
 }

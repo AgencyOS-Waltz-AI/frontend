@@ -9,13 +9,13 @@ export const TRIGGERS = [
         icon: '/images/user-add.svg',
         nodeType: 'CONTACT_ADDED'
       },
-      {
-        id: 'user-submit-form',
-        label: 'User submit a form',
-        type: 'triggerNode' as const,
-        icon: '/images/user-tick.svg',
-        nodeType: 'FORM_SUBMISSION'
-      },
+      // {
+      //   id: 'user-submit-form',
+      //   label: 'User submit a form',
+      //   type: 'triggerNode' as const,
+      //   icon: '/images/user-tick.svg',
+      //   nodeType: 'FORM_SUBMISSION'
+      // },
       {
         id: 'tag-added-removed',
         label: 'Tag added/removed',
@@ -61,14 +61,14 @@ export const TRIGGERS = [
         label: 'Email not delivered',
         type: 'triggerNode' as const,
         icon: '/images/mail-cross.svg',
-        nodeType: 'EMAIL_NOT_DELIVERED'
+        nodeType: 'EMAIL_BOUNCED'
       },
       {
         id: 'unsubscribed',
         label: 'Unsubscribed from emails',
         type: 'triggerNode' as const,
         icon: '/images/mail-remove.svg',
-        nodeType: 'UNSUBSCRIBED_EMAIL'
+        nodeType: 'EMAIL_UNSUBSCRIBED'
       }
     ]
   },

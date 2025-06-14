@@ -1,21 +1,23 @@
 import React from 'react'
-import { Info } from 'lucide-react'
 import { ContactFiltersModal } from '../../modals/contact-filters/ContactFiltersModal'
 import { TagSettings } from './types'
 import { FilterGroup } from '../../modals/contact-filters/types'
+import { Pencil, Trash2 } from 'lucide-react'
 
 interface FilterSectionProps {
   settings: TagSettings
   isFiltersModalOpen: boolean
   setIsFiltersModalOpen: (isOpen: boolean) => void
   handleFiltersApply: (filters: FilterGroup[]) => void
+  onDeleteClick: () => void
 }
 
 export const FilterSection: React.FC<FilterSectionProps> = ({
   settings,
   isFiltersModalOpen,
   setIsFiltersModalOpen,
-  handleFiltersApply
+  handleFiltersApply,
+  onDeleteClick
 }) => {
   return (
     <>
@@ -32,35 +34,51 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
             </svg>
             <span className='font-medium text-gray-900'>Contact filters</span>
           </div>
-          <button
-            onClick={() => setIsFiltersModalOpen(true)}
-            className='rounded-md bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700'
-          >
-            {(settings.filterGroups || []).length > 0 ? 'Edit' : 'Add'}
-          </button>
+          <div className='flex items-center gap-2'>
+            {(settings.filterGroups || []).length > 0 ? (
+              <>
+                <button
+                  onClick={() => setIsFiltersModalOpen(true)}
+                  className='rounded-md p-1 text-gray-500 hover:bg-gray-100'
+                  title='Edit filters'
+                >
+                  <Pencil className='h-5 w-5' />
+                </button>
+                <button
+                  onClick={onDeleteClick}
+                  className='rounded-md p-1 text-red-500 hover:bg-red-50'
+                  title='Delete filters'
+                >
+                  <Trash2 className='h-5 w-5' />
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => setIsFiltersModalOpen(true)}
+                className='rounded-[48px] bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700'
+              >
+                Add
+              </button>
+            )}
+          </div>
         </div>
         <p className='mt-1 text-sm text-gray-600'>
           Define the contacts to include in your automation using filters.
         </p>
         {(settings.filterGroups || []).length > 0 && (
-          <div className='mt-2 text-sm text-gray-600'>
-            {(settings.filterGroups || []).length} filter group(s) applied
+          <div className='mt-3 flex flex-wrap gap-2'>
+            {settings.filterGroups?.map((group, index) =>
+              group.conditions.map((condition, condIndex) => (
+                <span
+                  key={`${index}-${condIndex}`}
+                  className='inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-600'
+                >
+                  {condition.field}
+                </span>
+              ))
+            )}
           </div>
         )}
-      </div>
-
-      <div className='rounded-md bg-blue-50 p-4'>
-        <div className='flex'>
-          <div className='flex-shrink-0'>
-            <Info className='h-5 w-5 text-blue-400' />
-          </div>
-          <div className='ml-3'>
-            <p className='text-sm text-blue-700'>
-              Set up filters for your tag. Contacts matching these filters will
-              take the Yes branch. Everyone else will take the No branch.
-            </p>
-          </div>
-        </div>
       </div>
 
       <ContactFiltersModal

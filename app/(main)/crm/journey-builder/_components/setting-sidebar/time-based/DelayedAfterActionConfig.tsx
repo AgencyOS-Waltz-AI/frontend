@@ -7,16 +7,20 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
-import { Info, X } from 'lucide-react'
 import { FilterGroup } from '../modals/contact-filters/types'
 import { ContactFiltersModal } from '../modals/contact-filters/ContactFiltersModal'
 import { useNodeFilters } from '@/hooks/journey/use-node-filters/useNodeFilters'
+import { Header } from '../components/Header'
+import { Footer } from '../components/Footer'
+import { InfoBox } from '../components/InfoBox'
 
 interface DelayedAfterActionSettings {
   type: 'delayed_after_action'
   actionType: string
-  delayDuration: number
-  delayUnit: 'minutes' | 'hours' | 'days' | 'weeks'
+  delay: {
+    duration: number
+    unit: 'minutes' | 'hours' | 'days'
+  }
   filterGroups?: FilterGroup[]
 }
 
@@ -30,12 +34,27 @@ export const DelayedAfterActionConfig: React.FC<
   DelayedAfterActionConfigProps
 > = ({ nodeId, initialSettings, onClose }) => {
   const { updateNodeSettings } = useJourney()
+  // Keep track of original settings to support cancel
+  const [originalSettings] = useState<DelayedAfterActionSettings>(
+    initialSettings || {
+      type: 'delayed_after_action' as const,
+      actionType: 'SEND_EMAIL',
+      delay: {
+        duration: 1,
+        unit: 'hours'
+      }
+    }
+  )
+
+  // Use state for current settings that might be changed
   const [settings, setSettings] = React.useState<DelayedAfterActionSettings>(
     initialSettings || {
       type: 'delayed_after_action',
-      actionType: '',
-      delayDuration: 1,
-      delayUnit: 'hours'
+      actionType: 'SEND_EMAIL',
+      delay: {
+        duration: 1,
+        unit: 'hours'
+      }
     }
   )
 
@@ -46,73 +65,55 @@ export const DelayedAfterActionConfig: React.FC<
     updateFiltersForNode(nodeId, filters)
     const newSettings = { ...settings, filterGroups: filters }
     setSettings(newSettings)
-    updateNodeSettings(nodeId, {
-      nodeId,
-      triggerType: 'delayed_after_action',
-      actionType: newSettings.actionType,
-      delayDuration: newSettings.delayDuration,
-      delayUnit: newSettings.delayUnit,
-      filterGroups: newSettings.filterGroups
-    })
     setIsFiltersModalOpen(false)
   }
 
-  const handleSettingsChange = (
-    newSettings: Partial<DelayedAfterActionSettings>
+  const handleSettingsUpdate = (
+    actionType: string,
+    delayDuration: number,
+    delayUnit: 'minutes' | 'hours' | 'days'
   ) => {
-    const updatedSettings = {
+    const newSettings = {
       ...settings,
-      ...newSettings
+      actionType,
+      delay: {
+        duration: delayDuration,
+        unit: delayUnit
+      }
     }
-    setSettings(updatedSettings)
+
+    setSettings(newSettings)
+  }
+
+  const handleSave = () => {
+    // Save settings to backend
     updateNodeSettings(nodeId, {
       nodeId,
       triggerType: 'delayed_after_action',
-      actionType: updatedSettings.actionType,
-      delayDuration: updatedSettings.delayDuration,
-      delayUnit: updatedSettings.delayUnit,
-      filterGroups: updatedSettings.filterGroups
+      actionType: settings.actionType,
+      delay: {
+        duration: settings.delay.duration,
+        unit: settings.delay.unit
+      },
+      filterGroups: settings.filterGroups
     })
+    onClose()
+  }
+
+  const handleCancel = () => {
+    // Reset to original settings when canceling
+    setSettings(originalSettings)
+    onClose()
   }
 
   return (
     <div className='flex h-full flex-col'>
       {/* Header */}
-      <div className='border-b p-4'>
-        <div className='flex items-center justify-between'>
-          <div className='flex items-center gap-3'>
-            <div className='flex h-12 w-12 items-center justify-center rounded-full bg-pink-100'>
-              <svg
-                width='24'
-                height='24'
-                viewBox='0 0 24 24'
-                fill='none'
-                xmlns='http://www.w3.org/2000/svg'
-              >
-                <path
-                  d='M12 8V13M12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22Z'
-                  stroke='#9E1D4C'
-                  strokeWidth='1.5'
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                />
-              </svg>
-            </div>
-            <div>
-              <h2 className='text-xl font-medium text-gray-900'>
-                Delayed after action
-              </h2>
-              <p className='text-sm text-gray-500'>Step ID #{nodeId}</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className='rounded-full bg-gray-100 p-2 hover:bg-gray-200'
-          >
-            <X className='h-5 w-5 text-gray-500' />
-          </button>
-        </div>
-      </div>
+      <Header
+        title='Delayed After Action'
+        icon='/images/calendar-alt.svg'
+        onClose={handleCancel}
+      />
 
       {/* Content */}
       <div className='flex-1 overflow-y-auto p-6'>
@@ -130,16 +131,20 @@ export const DelayedAfterActionConfig: React.FC<
               <Select
                 value={settings.actionType}
                 onValueChange={value =>
-                  handleSettingsChange({ actionType: value })
+                  handleSettingsUpdate(
+                    value,
+                    settings.delay.duration,
+                    settings.delay.unit
+                  )
                 }
               >
                 <SelectTrigger>
                   <SelectValue placeholder='Select' />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='send_email'>Send Email</SelectItem>
-                  <SelectItem value='update_contact'>Update Contact</SelectItem>
-                  <SelectItem value='add_to_list'>Add to List</SelectItem>
+                  <SelectItem value='SEND_EMAIL'>Send Email</SelectItem>
+                  <SelectItem value='TAG_UNTAG'>Tag/Untag</SelectItem>
+                  <SelectItem value='UNSUBSCRIBED'>Unsubscribe</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -151,20 +156,26 @@ export const DelayedAfterActionConfig: React.FC<
               <div className='flex gap-3'>
                 <input
                   type='number'
-                  value={settings.delayDuration}
+                  value={settings.delay.duration}
                   onChange={e =>
-                    handleSettingsChange({
-                      delayDuration: parseInt(e.target.value)
-                    })
+                    handleSettingsUpdate(
+                      settings.actionType,
+                      parseInt(e.target.value),
+                      settings.delay.unit
+                    )
                   }
                   min={1}
                   className='w-full rounded-md border border-gray-300 px-3 py-2 placeholder-gray-400 focus:border-blue-500 focus:outline-none'
                 />
                 <Select
-                  value={settings.delayUnit}
-                  onValueChange={(
-                    value: 'minutes' | 'hours' | 'days' | 'weeks'
-                  ) => handleSettingsChange({ delayUnit: value })}
+                  value={settings.delay.unit}
+                  onValueChange={(value: 'minutes' | 'hours' | 'days') =>
+                    handleSettingsUpdate(
+                      settings.actionType,
+                      settings.delay.duration,
+                      value
+                    )
+                  }
                 >
                   <SelectTrigger className='w-[180px]'>
                     <SelectValue />
@@ -173,7 +184,6 @@ export const DelayedAfterActionConfig: React.FC<
                     <SelectItem value='minutes'>Minutes</SelectItem>
                     <SelectItem value='hours'>Hours</SelectItem>
                     <SelectItem value='days'>Days</SelectItem>
-                    <SelectItem value='weeks'>Weeks</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -214,41 +224,17 @@ export const DelayedAfterActionConfig: React.FC<
             </div>
 
             {/* Info Box */}
-            <div className='rounded-md bg-blue-50 p-4'>
-              <div className='flex'>
-                <div className='flex-shrink-0'>
-                  <Info className='h-5 w-5 text-blue-400' />
-                </div>
-                <div className='ml-3'>
-                  <p className='text-sm text-blue-700'>
-                    Set up filters for delayed after action. Contacts matching
+            <InfoBox
+              message='Set up filters for your delay trigger. Contacts matching
                     these filters will take the Yes branch. Everyone else will
-                    take the No branch.
-                  </p>
-                </div>
-              </div>
-            </div>
+                    take the No branch.'
+            />
           </div>
         </div>
       </div>
 
       {/* Footer */}
-      <div className='border-t bg-white p-4'>
-        <div className='flex justify-end gap-3'>
-          <button
-            onClick={onClose}
-            className='rounded-md px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100'
-          >
-            Cancel
-          </button>
-          <button
-            onClick={onClose}
-            className='rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700'
-          >
-            Save
-          </button>
-        </div>
-      </div>
+      <Footer onClose={handleCancel} onSave={handleSave} />
 
       <ContactFiltersModal
         isOpen={isFiltersModalOpen}
