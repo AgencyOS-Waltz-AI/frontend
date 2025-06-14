@@ -17,14 +17,14 @@ import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
 import NotificationBar from '@/components/shared/NotificationBar'
 import {
-  getUsagePercentage,
-  isQuotaLimitReached,
-  isQuotaValid,
-  isQuotaWarningThreshold,
-  Quota
-} from '@/utils/quotas'
-import { formatPercentage } from '@/utils/utils'
-import { isAICapReached, Quotas } from '@/utils/usage'
+  filterCurrentMonthLogs,
+  sumCreditsByFeature,
+  getAIUsagePercentage,
+  isAICapReached,
+  isWarningThresholdReached,
+  formatPercentage
+} from '@/utils/usage'
+import { getCreditSettings, getCreditsLogs } from '@/lib/credits-service'
 
 export default function LandingsOverview() {
   return (
@@ -34,8 +34,31 @@ export default function LandingsOverview() {
   )
 }
 
+interface CreditLog {
+  id: string
+  user_id: string
+  user_name: string
+  user_role: string
+  feature: string
+  credits_used: number
+  used_at: string
+  created_at: string
+}
+
+interface CreditSettings {
+  autoRechargeEnabled: boolean
+  rechargeThreshold: number
+  rechargeAmount: number
+  monthlySpendCap: number
+  allowExcessCharges: boolean
+  notificationCooldownMinutes: number
+  emailNotificationsEnabled: boolean
+  lastNotificationSent: string | null
+}
+
 const getWarningMessage = (
-  pageQuota: Quota | undefined,
+  logs: CreditLog[],
+  monthlySpendCap: number,
   threshold: number = 85
 ): {
   message: string
@@ -43,38 +66,47 @@ const getWarningMessage = (
   buttonText: string
   buttonLink: string
 } | null => {
-  if (!isQuotaValid(pageQuota)) {
-    return null
-  }
+  const currentMonthLogs = filterCurrentMonthLogs(logs)
+  const percentage = getAIUsagePercentage(currentMonthLogs, monthlySpendCap)
+  const isCapReached = isAICapReached(currentMonthLogs, monthlySpendCap)
+  const isWarning = isWarningThresholdReached(
+    currentMonthLogs,
+    monthlySpendCap,
+    threshold / 100
+  )
 
-  if (pageQuota.total === 0) {
-    return {
-      message:
-        'You have no Web Pages credits available. Upgrade your plan to start creating.',
-      isLimitReached: true,
-      buttonText: 'Upgrade Plan',
-      buttonLink: '/settings/workspace?view=credits'
+  const pageCredits = sumCreditsByFeature(currentMonthLogs, [
+    'web-page-generation'
+  ])
+  const hasPageCredits = pageCredits > 0
+
+  if (!isCapReached && !isWarning) return null
+
+  let message = ''
+  const isLimitReached = isCapReached
+  const buttonText = 'Get More Credits'
+  const buttonLink = '/settings?view=credits'
+
+  if (isCapReached) {
+    if (hasPageCredits) {
+      message = `You've reached your $${monthlySpendCap} monthly limit for Web Pages. AI features are disabled until the next billing cycle.`
+    } else {
+      message = `You've reached your $${monthlySpendCap} monthly AI usage limit. AI features are disabled until the next billing cycle.`
+    }
+  } else if (isWarning) {
+    if (hasPageCredits) {
+      message = `You're at ${formatPercentage(percentage)}% of your $${monthlySpendCap} monthly limit for Web Pages. Consider upgrading your plan.`
+    } else {
+      message = `You're at ${formatPercentage(percentage)}% of your $${monthlySpendCap} monthly AI usage limit. Consider upgrading your plan.`
     }
   }
 
-  const percentage = getUsagePercentage(pageQuota)
-  if (isQuotaLimitReached(pageQuota)) {
-    return {
-      message: `You've reached your credit limit for this month! Don't worry, it will reset at the beginning of your next billing cycle or you can get more credits anytime.`,
-      isLimitReached: true,
-      buttonText: 'Get More Credits',
-      buttonLink: '/settings?view=credits'
-    }
-  } else if (isQuotaWarningThreshold(pageQuota, threshold)) {
-    return {
-      message: `You've reached ${formatPercentage(percentage)}% of your Web Pages limit this month. Don't worry, it will reset at the beginning of your next billing cycle!`,
-      isLimitReached: false,
-      buttonText: 'Get More Credits',
-      buttonLink: '/settings?view=credits'
-    }
+  return {
+    message,
+    isLimitReached,
+    buttonText,
+    buttonLink
   }
-
-  return null
 }
 
 function LandingsContent() {
@@ -82,6 +114,10 @@ function LandingsContent() {
   const [search, setSearch] = useState<string>('')
   const [hasDomain, setHasDomain] = useState(false)
   const [isDomainLoading, setIsDomainLoading] = useState(true)
+  const [creditLogs, setCreditLogs] = useState<CreditLog[]>([])
+  const [creditSettings, setCreditSettings] = useState<CreditSettings | null>(
+    null
+  )
   const searchQuery = useDebounce(search, 500)
 
   const { settingsState } = useSettings()
@@ -94,11 +130,26 @@ function LandingsContent() {
   const isAgencyOwner =
     user.data?.roleName === 'AGENCY_OWNER' ||
     agencyUser?.roleName === 'AGENCY_OWNER'
-  const monthlySpendCap =
-    user.data?.Agency?.creditWallet?.monthlySpendCap ||
-    agencyUser?.agency?.creditWallet?.monthlySpendCap
+  const monthlySpendCap = creditSettings?.monthlySpendCap
 
   const { fetchCreditsSummary } = useCredits()
+
+  const fetchCreditData = React.useCallback(async () => {
+    try {
+      const logsResponse = await getCreditsLogs()
+      const settingsResponse = await getCreditSettings()
+      setCreditLogs(logsResponse?.data?.logs || [])
+      setCreditSettings(settingsResponse || null)
+    } catch (error) {
+      console.error('Error fetching credit data:', error)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchCreditData()
+    const interval = setInterval(fetchCreditData, 60000) // Refresh every 60 seconds
+    return () => clearInterval(interval)
+  }, [fetchCreditData])
 
   useEffect(() => {
     fetchCreditsSummary()
@@ -133,8 +184,14 @@ function LandingsContent() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     setSearch(e.target.value)
 
-  const pageQuota = usageData?.quotas?.landingPages
-  const warning = getWarningMessage(pageQuota)
+  const isAICapReachedFlag = isAICapReached(
+    filterCurrentMonthLogs(creditLogs),
+    monthlySpendCap
+  )
+  const warning = getWarningMessage(
+    filterCurrentMonthLogs(creditLogs),
+    monthlySpendCap!
+  )
 
   return (
     <div className='w-full px-[30px] py-8'>
@@ -166,10 +223,6 @@ function LandingsContent() {
             'transition duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
           )}
           onClick={handleOpenModal}
-          disabled={
-            isAgencyOwner &&
-            isAICapReached(usageData?.quotas as Quotas, monthlySpendCap)
-          }
         >
           <Plus className='h-4 w-4 sm:h-5 sm:w-5' />
           Create Web Page
@@ -233,15 +286,14 @@ function LandingsContent() {
           </div>
         )} */}
       </div>
-      {isAgencyOwner &&
-        isAICapReached(usageData?.quotas as Quotas, monthlySpendCap) && (
-          <NotificationBar
-            message='Your monthly AI usage cap has been reached. AI features are disabled until the next billing cycle.'
-            variant='error'
-          />
-        )}
+      {isAgencyOwner && isAICapReachedFlag && (
+        <NotificationBar
+          message='Your monthly AI usage cap has been reached. AI features are disabled until the next billing cycle.'
+          variant='error'
+        />
+      )}
       <div className='my-5'></div>
-      {warning && (
+      {!isAICapReachedFlag && warning && (
         <NotificationBar
           message={warning.message}
           buttonText={warning.buttonText}
@@ -276,10 +328,7 @@ function LandingsContent() {
         isCreateModalOpen={isModalVisible}
         searchQuery={searchQuery}
         isAgencyOwner={isAgencyOwner}
-        isAICapReached={isAICapReached(
-          usageData?.quotas as Quotas,
-          monthlySpendCap
-        )}
+        isAICapReached={isAICapReachedFlag}
       />
     </div>
   )

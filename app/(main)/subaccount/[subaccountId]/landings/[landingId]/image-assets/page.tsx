@@ -1,4 +1,5 @@
 'use client'
+import { useRef, useState, useEffect, useCallback } from 'react'
 import {
   Tooltip,
   TooltipContent,
@@ -19,7 +20,6 @@ import {
   Search,
   Sparkles
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
 // import SingleSelect from '@/components/pages/images/SingleSelect'
 import {
   AgencyUserType,
@@ -41,22 +41,47 @@ import {
 } from '@/context/settings-context/SettingsContext'
 import { useImageAssets } from '@/hooks/business-logic-hooks/useImageAssets'
 import { useToast } from '@/hooks/use-toast'
-import {
-  getUsagePercentage,
-  isQuotaLimitReached,
-  isQuotaValid,
-  isQuotaWarningThreshold,
-  Quota
-} from '@/utils/quotas'
-import { isAICapReached, Quotas } from '@/utils/usage'
-import { formatPercentage } from '@/utils/utils'
 import { RoleName } from '@prisma/client'
 import { useParams, useRouter } from 'next/navigation'
+import {
+  isAICapReached,
+  isWarningThresholdReached,
+  sumCreditsByFeature,
+  filterCurrentMonthLogs,
+  formatPercentage,
+  getAIUsagePercentage
+} from '@/utils/usage'
+import { getCreditSettings, getCreditsLogs } from '@/lib/credits-service'
+
+
 
 interface UploadResponse {
   message: string
   destination_path: string[]
 }
+
+interface CreditLog {
+  id: string
+  user_id: string
+  user_name: string
+  user_role: string
+  feature: string
+  credits_used: number
+  used_at: string
+  created_at: string
+}
+
+interface CreditSettings {
+  autoRechargeEnabled: boolean
+  rechargeThreshold: number
+  rechargeAmount: number
+  monthlySpendCap: number
+  allowExcessCharges: boolean
+  notificationCooldownMinutes: number
+  emailNotificationsEnabled: boolean
+  lastNotificationSent: string | null
+}
+
 const headers = [
   { key: 'name', label: 'Name', sortable: false },
   { key: 'format', label: 'Format', sortable: false },
@@ -67,8 +92,8 @@ const headers = [
 ]
 
 const getWarningMessage = (
-  imageGenerationQuota: Quota | undefined,
-  imageEditingQuota: Quota | undefined,
+  logs: CreditLog[],
+  monthlySpendCap: number,
   threshold: number = 85
 ): {
   message: string
@@ -77,68 +102,51 @@ const getWarningMessage = (
   buttonText?: string
   buttonLink?: string
 } | null => {
-  const messages: string[] = []
-  let variant: 'error' | 'warning' = 'warning'
-  let hasNoCredits = false
+  const currentMonthLogs = filterCurrentMonthLogs(logs)
+  const percentage = getAIUsagePercentage(currentMonthLogs, monthlySpendCap)
+  const isCapReached = isAICapReached(currentMonthLogs, monthlySpendCap)
+  const isWarning = isWarningThresholdReached(
+    currentMonthLogs,
+    monthlySpendCap,
+    threshold / 100
+  )
 
-  if (isQuotaValid(imageGenerationQuota)) {
-    if (imageGenerationQuota.total === 0) {
-      messages.push('no Image Generation credits available')
-      hasNoCredits = true
-      variant = 'error'
+  const imageGenCredits = sumCreditsByFeature(currentMonthLogs, [
+    'image-generation'
+  ])
+  const imageEditCredits = sumCreditsByFeature(currentMonthLogs, [
+    'image-editing'
+  ])
+  const hasImageGen = imageGenCredits > 0
+  const hasImageEdit = imageEditCredits > 0
+
+  if (!isCapReached && !isWarning) return null
+
+  let message = ''
+  const variant: 'warning' | 'error' = isCapReached ? 'error' : 'warning'
+  const mainMessage = isCapReached ? 'Monthly Limit Reached' : 'Usage Warning'
+  const resources: string[] = []
+
+  if (hasImageGen) resources.push(`Image Generation`)
+  if (hasImageEdit) resources.push(`Image Editing`)
+
+  if (isCapReached) {
+    if (resources.length > 0) {
+      message = `You've reached your $${monthlySpendCap} monthly limit for ${resources.join(' and ')}. AI features are disabled until the next billing cycle.`
     } else {
-      const percentage = getUsagePercentage(imageGenerationQuota)
-      if (isQuotaLimitReached(imageGenerationQuota)) {
-        messages.push(`Image Generation (100%)`)
-        variant = 'error'
-      } else if (isQuotaWarningThreshold(imageGenerationQuota, threshold)) {
-        messages.push(`Image Generation (${formatPercentage(percentage)}%)`)
-      }
+      message = `You've reached your $${monthlySpendCap} monthly AI usage limit. AI features are disabled until the next billing cycle.`
     }
-  }
-
-  if (isQuotaValid(imageEditingQuota)) {
-    if (imageEditingQuota.total === 0) {
-      messages.push('no AI Image Edits credits available')
-      hasNoCredits = true
-      variant = 'error'
+  } else if (isWarning) {
+    if (resources.length > 0) {
+      message = `You're at ${formatPercentage(percentage)}% of your $${monthlySpendCap} monthly limit for ${resources.join(' and ')}. Consider upgrading your plan.`
     } else {
-      const percentage = getUsagePercentage(imageEditingQuota)
-      if (isQuotaLimitReached(imageEditingQuota)) {
-        messages.push(`AI Image Edits (100%)`)
-        variant = 'error'
-      } else if (isQuotaWarningThreshold(imageEditingQuota, threshold)) {
-        messages.push(`AI Image Edits (${formatPercentage(percentage)}%)`)
-      }
+      message = `You're at ${formatPercentage(percentage)}% of your $${monthlySpendCap} monthly AI usage limit. Consider upgrading your plan.`
     }
-  }
-
-  if (messages.length === 0) return null
-
-  if (!isQuotaValid(imageGenerationQuota) && !isQuotaValid(imageEditingQuota)) {
-    return {
-      message: 'Invalid quota data. Please contact support.',
-      mainMessage: 'Quota Error',
-      variant: 'error'
-    }
-  }
-
-  const resourceText = messages.join(' and ')
-  let message
-  if (hasNoCredits) {
-    message = `You have ${resourceText}. Upgrade your plan to start creating!`
-  } else {
-    const verb = variant === 'error' ? 'reached the limit for' : 'reached'
-    message = `You've ${verb} ${resourceText} this month. Don't worry, it'll reset at the beginning of your next billing cycle!`
   }
 
   return {
     message,
-    mainMessage: hasNoCredits
-      ? 'No Credits Available'
-      : variant === 'error'
-        ? 'Quota Limit Reached'
-        : 'Quota Warning',
+    mainMessage,
     variant,
     buttonText: 'Upgrade Plan',
     buttonLink: '/settings?view=credits'
@@ -188,6 +196,10 @@ const Images = () => {
   const [isDataLoaded, setIsDataLoaded] = useState(false)
   const [deleteType, setDeleteType] = useState<'file' | 'folder'>('file')
   const [isChatbotVisible, setIsChatbotVisible] = useState(false) // Changed from isChatbotOpen
+  const [creditLogs, setCreditLogs] = useState<CreditLog[]>([])
+  const [creditSettings, setCreditSettings] = useState<CreditSettings | null>(
+    null
+  )
   const { settingsState } = useSettings()
   const agencyUser: AgencyUserType | null = getAgencyUserData()
   const { fetchUserUsage } = useSettingsActions()
@@ -228,6 +240,29 @@ const Images = () => {
   } = useImageAssets()
 
   const MAX_FILE_SIZE_MB = 15
+
+  const fetchCreditData = useCallback(async () => {
+    try {
+      const logsResponse = await getCreditsLogs()
+      const settingsResponse = await getCreditSettings()
+      setCreditLogs(logsResponse?.data?.logs || [])
+      setCreditSettings(settingsResponse || null)
+    } catch (error) {
+      console.error('Error fetching credit data:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to load credit usage data',
+        variant: 'destructive',
+        duration: 5000
+      })
+    }
+  }, [toast])
+
+  useEffect(() => {
+    fetchCreditData()
+    const interval = setInterval(fetchCreditData, 60000)
+    return () => clearInterval(interval)
+  }, [fetchCreditData])
 
   useEffect(() => {
     fetchUserUsage()
@@ -275,25 +310,19 @@ const Images = () => {
     getUser()
   }, [])
 
-  const imageGenerationQuota = usageData?.quotas?.imageGeneration
-  const imageEditingQuota = usageData?.quotas?.imageEditing
-  const isImageGenerationLimitReached =
-    imageGenerationQuota && imageGenerationQuota.remaining <= 0
-  const isImageEditingLimitReached =
-    imageEditingQuota && imageEditingQuota.remaining <= 0
-
   const isAgencyOwner =
     user.data?.roleName === 'AGENCY_OWNER' ||
     agencyUser?.roleName === 'AGENCY_OWNER'
-  const monthlySpendCap =
-    user.data?.Agency?.creditWallet?.monthlySpendCap ||
-    agencyUser?.agency?.creditWallet?.monthlySpendCap
+  const monthlySpendCap = creditSettings?.monthlySpendCap
   const isUserDataLoaded = !!user.data?.userId || !!agencyUser?.userId
   const isAICapReachedFlag = isAICapReached(
-    usageData?.quotas as Quotas,
+    filterCurrentMonthLogs(creditLogs),
     monthlySpendCap
   )
-  const warning = getWarningMessage(imageGenerationQuota, imageEditingQuota)
+  const warning = getWarningMessage(
+    filterCurrentMonthLogs(creditLogs),
+    monthlySpendCap!
+  )
 
   useEffect(() => {
     if (!isAssetsLoading) {
@@ -402,28 +431,25 @@ const Images = () => {
     <div className='container mx-auto flex flex-col gap-[24px] px-6 py-8'>
       {/* Only render Chatbot when data is loaded */}
 
-      {isDataLoaded &&
-        selectedFolderName &&
-        !isImageGenerationLimitReached &&
-        !isAICapReachedFlag && (
-          <Chatbot
-            config={{
-              title: 'Walter',
-              initialOpen: isChatbotVisible,
-              showNewMessage: true,
-              showHistory: true
-            }}
-            setIsOpenState={setIsChatbotVisible} // Add this prop
-            flowHandler={imageGenerationChatFlow}
-            initialData={{
-              selectedFolderName: selectedFolderName,
-              agencyUserId: currentUser?.Agency?.AgencyUser[0]?.id,
-              handleSaveImage: handleSaveImage,
-              showToast: toast
-            }}
-            selectedFolderName={selectedFolderName}
-          />
-        )}
+      {isDataLoaded && selectedFolderName && !isAICapReachedFlag && (
+        <Chatbot
+          config={{
+            title: 'Walter',
+            initialOpen: isChatbotVisible,
+            showNewMessage: true,
+            showHistory: true
+          }}
+          setIsOpenState={setIsChatbotVisible} // Add this prop
+          flowHandler={imageGenerationChatFlow}
+          initialData={{
+            selectedFolderName: selectedFolderName,
+            agencyUserId: currentUser?.Agency?.AgencyUser[0]?.id,
+            handleSaveImage: handleSaveImage,
+            showToast: toast
+          }}
+          selectedFolderName={selectedFolderName}
+        />
+      )}
       {/* <AssetsHeader title='Images' /> */}
       <div className='flex justify-between border-b border-gray-200 pb-5'>
         <div>
@@ -453,13 +479,9 @@ const Images = () => {
                 <div className='group relative inline-block'>
                   <button
                     onClick={() => setIsChatbotVisible(true)}
-                    disabled={
-                      isImageGenerationLimitReached ||
-                      isImageEditingLimitReached ||
-                      isAICapReachedFlag
-                    }
+                    disabled={isAICapReachedFlag}
                     className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-white transition ${
-                      isImageGenerationLimitReached || isAICapReachedFlag
+                      isAICapReachedFlag
                         ? 'cursor-not-allowed bg-gray-400 opacity-70'
                         : 'bg-gradient-to-r from-blue-500 to-pink-500 hover:opacity-80'
                     }`}
@@ -622,7 +644,7 @@ const Images = () => {
         />
       )}
 
-      {warning && (
+      {!isAICapReachedFlag && warning && (
         <NotificationBar
           message={warning.message}
           variant={warning.variant}

@@ -1,17 +1,48 @@
 'use client'
-import React, { LegacyRef, useEffect, useRef, useState } from 'react'
+import React, {
+  LegacyRef,
+  useCallback,
+  useEffect,
+  useRef,
+  useState
+} from 'react'
 import { useSettings } from '@/context/settings-context/SettingsContext'
 import ModalRequestForEmailCredits from './modals/ModalRequestForEmailCredits'
 import { topUpEmailCredits } from '@/lib/email-services'
 import { useRouter } from 'next/navigation'
 import { Loading } from '../calcom/ui/loading'
 import {
+  calculateTotalDollarsUsed,
+  filterCurrentMonthLogs,
   getAIUsagePercentage,
   getProgressBarColor,
-  Quotas
+  sumCreditsByFeature,
+  formatPercentage
 } from '@/utils/usage'
 import anime from 'animejs'
-import { formatPercentage } from '@/utils/utils'
+import { getCreditSettings, getCreditsLogs } from '@/lib/credits-service'
+
+interface CreditLog {
+  id: string
+  user_id: string
+  user_name: string
+  user_role: string
+  feature: string
+  credits_used: number
+  used_at: string
+  created_at: string
+}
+
+interface CreditSettings {
+  autoRechargeEnabled: boolean
+  rechargeThreshold: number
+  rechargeAmount: number
+  monthlySpendCap: number
+  allowExcessCharges: boolean
+  notificationCooldownMinutes: number
+  emailNotificationsEnabled: boolean
+  lastNotificationSent: string | null
+}
 interface UsageCardProps {
   title: string
   used?: number
@@ -157,7 +188,7 @@ const UsageCard: React.FC<UsageCardProps> = ({
 
 interface ProgressBarProps {
   progressRef: LegacyRef<HTMLDivElement>
-  quotas: Quotas
+  logs: CreditLog[]
   monthlySpendCap: number
   title?: string
   showPercentageText?: boolean
@@ -165,11 +196,12 @@ interface ProgressBarProps {
 
 const ProgressBar = ({
   progressRef,
-  quotas,
+  logs,
   monthlySpendCap,
   title,
   showPercentageText
 }: ProgressBarProps) => {
+  const percentage = getAIUsagePercentage(logs, monthlySpendCap)
   return (
     <div className='flex-col justify-items-end'>
       {title && (
@@ -183,9 +215,7 @@ const ProgressBar = ({
         />
       </div>
       {showPercentageText && (
-        <p className='text-sm'>
-          {formatPercentage(getAIUsagePercentage(quotas, monthlySpendCap))}%
-        </p>
+        <p className='text-sm'>{formatPercentage(percentage)}%</p>
       )}
     </div>
   )
@@ -194,6 +224,10 @@ const ProgressBar = ({
 const MyUsage: React.FC = () => {
   const { settingsState } = useSettings()
   const [showComingSoonModal, setShowComingSoonModal] = useState(false)
+  const [creditLogs, setCreditLogs] = useState<CreditLog[]>([])
+  const [creditSettings, setCreditSettings] = useState<CreditSettings | null>(
+    null
+  )
   const router = useRouter()
 
   const { userUsage, user } = settingsState
@@ -201,11 +235,32 @@ const MyUsage: React.FC = () => {
 
   const loading = userUsage.isFetching
   const quotas = userUsage.data?.quotas
-  const monthlySpendCap = user.data?.Agency?.creditWallet?.monthlySpendCap
+  const monthlySpendCap = creditSettings?.monthlySpendCap
   const progressRef = useRef<HTMLDivElement>(null)
+
+  const fetchCreditData = useCallback(async () => {
+    try {
+      const logsResponse = await getCreditsLogs()
+      const settingsResponse = await getCreditSettings()
+      setCreditLogs(logsResponse?.data?.logs || [])
+      setCreditSettings(settingsResponse || null)
+    } catch (error) {
+      console.error('Error fetching credit data:', error)
+    }
+  }, [])
+
   useEffect(() => {
-    if (isAgencyOwner && quotas && progressRef.current) {
-      const percentage = getAIUsagePercentage(quotas, monthlySpendCap)
+    fetchCreditData()
+    const interval = setInterval(fetchCreditData, 60000) // Refresh every 60 seconds
+    return () => clearInterval(interval)
+  }, [fetchCreditData])
+
+  useEffect(() => {
+    if (isAgencyOwner && creditLogs.length && progressRef.current) {
+      const percentage = getAIUsagePercentage(
+        filterCurrentMonthLogs(creditLogs),
+        monthlySpendCap!
+      )
       anime.remove(progressRef.current)
       anime({
         targets: progressRef.current,
@@ -216,7 +271,7 @@ const MyUsage: React.FC = () => {
         delay: 100
       })
     }
-  }, [isAgencyOwner, quotas, monthlySpendCap])
+  }, [isAgencyOwner, creditLogs, monthlySpendCap])
 
   const getTopupDetails = async (plan: string) => {
     try {
@@ -237,6 +292,8 @@ const MyUsage: React.FC = () => {
     return <Loading />
   }
 
+  const currentMonthLogs = filterCurrentMonthLogs(creditLogs)
+
   return (
     <>
       {showComingSoonModal && (
@@ -251,7 +308,7 @@ const MyUsage: React.FC = () => {
           {isAgencyOwner && (
             <ProgressBar
               progressRef={progressRef}
-              quotas={quotas as Quotas}
+              logs={currentMonthLogs}
               monthlySpendCap={monthlySpendCap!}
               title='AI Usage Monthly Cap'
               showPercentageText
