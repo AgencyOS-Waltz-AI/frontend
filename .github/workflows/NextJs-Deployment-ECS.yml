@@ -10,7 +10,7 @@ on:
       - pre-prod
 
 env:
-  AWS_REGION: us-east-1
+  AWS_REGION: eu-west-1
 
 jobs:
   build-and-deploy:
@@ -57,32 +57,32 @@ jobs:
         run: |
           case $GITHUB_REF_NAME in
             "develop")
-              echo "ECR_REGISTRY=825765413740.dkr.ecr.us-east-1.amazonaws.com" >> $GITHUB_ENV
+              echo "ECR_REGISTRY=825765413740.dkr.ecr.eu-west-1.amazonaws.com" >> $GITHUB_ENV
               echo "REPOSITORY_NAME=waltz-ai-dev-fe-nextjs-repo" >> $GITHUB_ENV
               echo "ECS_CLUSTER=waltz-ai-dev-cluster" >> $GITHUB_ENV
               echo "ECS_SERVICE=waltz-ai-dev-FE-service" >> $GITHUB_ENV
-              echo "ECS_TASK_DEFINITION=waltz-ai-dev-nextjs-tdf" >> $GITHUB_ENV
+              echo "ECS_TASK_DEFINITION=waltz-ai-dev-FE-service-task-def" >> $GITHUB_ENV
               ;;
             "staging")
-              echo "ECR_REGISTRY=825765413740.dkr.ecr.us-east-1.amazonaws.com" >> $GITHUB_ENV
-              echo "REPOSITORY_NAME=waltz-ai-testing-fe-nextjs-repo" >> $GITHUB_ENV
-              echo "ECS_CLUSTER=waltz-ai-testing-cluster" >> $GITHUB_ENV
-              echo "ECS_SERVICE=waltz-ai-testing-FE-service" >> $GITHUB_ENV
-              echo "ECS_TASK_DEFINITION=waltz-ai-testing-nextjs-tdf" >> $GITHUB_ENV
-              ;;
+              echo "ECR_REGISTRY=825765413740.dkr.ecr.eu-west-1.amazonaws.com" >> $GITHUB_ENV
+              echo "REPOSITORY_NAME=waltz-ai-test-fe-nextjs-repo" >> $GITHUB_ENV
+              echo "ECS_CLUSTER=waltz-ai-test-cluster" >> $GITHUB_ENV
+              echo "ECS_SERVICE=waltz-ai-test-FE-service" >> $GITHUB_ENV
+              echo "ECS_TASK_DEFINITION=waltz-ai-test-FE-service-task-def" >> $GITHUB_ENV
+              ;;  
             "pre-prod")
-              echo "ECR_REGISTRY=825765413740.dkr.ecr.us-east-1.amazonaws.com" >> $GITHUB_ENV
-              echo "REPOSITORY_NAME=waltz-ai-pre-prod-fe-nextjs-repo" >> $GITHUB_ENV
-              echo "ECS_CLUSTER=waltz-ai-pre-prod-cluster" >> $GITHUB_ENV
-              echo "ECS_SERVICE=waltz-ai-pre-prod-FE-service" >> $GITHUB_ENV
-              echo "ECS_TASK_DEFINITION=waltz-ai-pre-prod-nextjs-tdf" >> $GITHUB_ENV
+              echo "ECR_REGISTRY=119684128621.dkr.ecr.eu-west-1.amazonaws.com" >> $GITHUB_ENV
+              echo "REPOSITORY_NAME=waltz-ai-pre-prod-eu-fe-nextjs-repo" >> $GITHUB_ENV
+              echo "ECS_CLUSTER=waltz-ai-preprod-cluster" >> $GITHUB_ENV
+              echo "ECS_SERVICE=waltzai-preprod-FE-service" >> $GITHUB_ENV
+              echo "ECS_TASK_DEFINITION=waltzai-preprod-FE-service-task-def" >> $GITHUB_ENV
               ;;
             "main")
-              echo "ECR_REGISTRY=149536497554.dkr.ecr.us-east-1.amazonaws.com" >> $GITHUB_ENV
-              echo "REPOSITORY_NAME=waltz-ai-prod-fe-nextjs-repo" >> $GITHUB_ENV
-              echo "ECS_CLUSTER=waltz-ai-production-cluster" >> $GITHUB_ENV
-              echo "ECS_SERVICE=waltz-ai-prod-FE-service" >> $GITHUB_ENV
-              echo "ECS_TASK_DEFINITION=waltz-ai-prod-nextjs" >> $GITHUB_ENV
+              echo "ECR_REGISTRY=149536497554.dkr.ecr.eu-west-1.amazonaws.com" >> $GITHUB_ENV
+              echo "REPOSITORY_NAME=waltzai-prod-fe-nextjs-repo" >> $GITHUB_ENV
+              echo "ECS_CLUSTER=waltz-ai-prod-cluster" >> $GITHUB_ENV
+              echo "ECS_SERVICE=waltzai-prod-FE-service" >> $GITHUB_ENV
+              echo "ECS_TASK_DEFINITION=waltzai-prod-FE-service-task-def" >> $GITHUB_ENV
               ;;
           esac
 
