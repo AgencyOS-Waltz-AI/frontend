@@ -38,7 +38,12 @@ interface AddContactPageProps {
   isEdit?: boolean
 }
 
-export function AddContactPage({ onSubmit, onCancel, initialData, isEdit }: AddContactPageProps) {
+export function AddContactPage({
+  onSubmit,
+  onCancel,
+  initialData,
+  isEdit
+}: AddContactPageProps) {
   const { crmState, crmDispatch } = useCRM()
   const [agencyUserId, setAgencyUserId] = useState<string>('')
   const [addingContact, setAddingContact] = useState<boolean>(false)
@@ -73,7 +78,6 @@ export function AddContactPage({ onSubmit, onCancel, initialData, isEdit }: AddC
 
   const checkEmail = async (email: string) => {
     if (email) {
-     
       const existingLead = await checkExistingLead(email, agencyUserId)
       if (existingLead) {
         setError('email', {
@@ -123,11 +127,16 @@ export function AddContactPage({ onSubmit, onCancel, initialData, isEdit }: AddC
   return (
     <div className='p-6'>
       <div className='mb-6 flex items-center gap-2'>
-        <div onClick={onCancel} className='cursor-pointer text-sm text-[#5C6167]'>
+        <div
+          onClick={onCancel}
+          className='cursor-pointer text-sm text-[#5C6167]'
+        >
           CRM
         </div>
         <span className='text-gray-500'>|</span>
-        <span className='text-[#FE6434]'>{isEdit ? 'Edit contact' : 'Add a new contact'}</span>
+        <span className='text-[#FE6434]'>
+          {isEdit ? 'Edit contact' : 'Add a new contact'}
+        </span>
       </div>
 
       <h1 className='mb-6 text-[24px] font-semibold leading-[120%] tracking-[-0.02em]'>
@@ -140,7 +149,7 @@ export function AddContactPage({ onSubmit, onCancel, initialData, isEdit }: AddC
       >
         <div className='grid grid-cols-1 gap-4'>
           <div>
-            <label className='mb-2 block text-sm font-medium text-[#1D2126]-500'>
+            <label className='text-[#1D2126]-500 mb-2 block text-sm font-medium'>
               Email Address <span className='text-red-500'>*</span>
             </label>
             <input
@@ -148,7 +157,7 @@ export function AddContactPage({ onSubmit, onCancel, initialData, isEdit }: AddC
                 required: 'Email is required',
                 onBlur: e => checkEmail(e.target.value)
               })}
-              className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-[#9BA2AB]-400 focus:outline-none focus:border-[#FE6434] focus:ring-1 focus:ring-[#FE6434]'
+              className='placeholder:text-[#9BA2AB]-400 w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
               placeholder='example@example.com'
             />
             {errors.email && (
@@ -159,14 +168,14 @@ export function AddContactPage({ onSubmit, onCancel, initialData, isEdit }: AddC
           </div>
 
           <div>
-            <label className='mb-2 block text-sm font-medium text-[#1D2126]-500'>
+            <label className='text-[#1D2126]-500 mb-2 block text-sm font-medium'>
               First Name <span className='text-red-500'>*</span>
             </label>
             <input
               {...register('firstName', {
                 required: 'First name is required'
               })}
-              className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:outline-none focus:border-[#FE6434] focus:ring-1 focus:ring-[#FE6434]'
+              className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
               placeholder='John'
             />
             {errors.firstName && (
@@ -177,14 +186,14 @@ export function AddContactPage({ onSubmit, onCancel, initialData, isEdit }: AddC
           </div>
 
           <div>
-            <label className='mb-2 block text-sm font-medium text-[#1D2126]-500'>
+            <label className='text-[#1D2126]-500 mb-2 block text-sm font-medium'>
               Last name <span className='text-red-500'>*</span>
             </label>
             <input
               {...register('lastName', {
                 required: 'Last name is required'
               })}
-              className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:outline-none focus:border-[#FE6434] focus:ring-1 focus:ring-[#FE6434]'
+              className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
               placeholder='Doe'
             />
             {errors.lastName && (
@@ -195,7 +204,7 @@ export function AddContactPage({ onSubmit, onCancel, initialData, isEdit }: AddC
           </div>
 
           <div>
-            <label className='mb-2 block text-sm font-medium text-[#1D2126]-500'>
+            <label className='text-[#1D2126]-500 mb-2 block text-sm font-medium'>
               Phone Number <span className='text-red-500'>*</span>
             </label>
             <div className='flex overflow-hidden rounded-lg border border-[#D3D6DA]'>
@@ -203,12 +212,18 @@ export function AddContactPage({ onSubmit, onCancel, initialData, isEdit }: AddC
                 +1
               </div> */}
               <input
-                type='text'
+                type='tel'
                 {...register('areaCode', {
                   pattern: /^\+?\d{1,3}$/,
-                  required: 'Area code is required'
+                  required: 'Area code is required',
+                  onChange: e => {
+                    const value = e.target.value
+                    if (!/^\+?\d{0,3}$/.test(value)) {
+                      e.target.value = value.replace(/[^\d+]/g, '')
+                    }
+                  }
                 })}
-                className='w-[72px] flex-1 items-center justify-center border-r border-[#D3D6DA] bg-white p-3 text-[14px] outline-none focus:outline-none focus:border-[#FE6434] focus:ring-1 focus:ring-[#FE6434]'
+                className='w-[72px] flex-1 items-center justify-center border-r border-[#D3D6DA] bg-white p-3 text-[14px] outline-none focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
                 defaultValue='+1'
                 placeholder='+1'
               />
@@ -239,14 +254,14 @@ export function AddContactPage({ onSubmit, onCancel, initialData, isEdit }: AddC
           </div>
 
           <div>
-            <label className='mb-2 block text-sm font-medium text-[#1D2126]-500'>
+            <label className='text-[#1D2126]-500 mb-2 block text-sm font-medium'>
               Company Name <span className='text-red-500'>*</span>
             </label>
             <input
               {...register('companyName', {
                 required: 'Company name is required'
               })}
-              className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:outline-none focus:border-[#FE6434] focus:ring-1 focus:ring-[#FE6434]'
+              className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
               placeholder='Acme Corporation'
             />
             {errors.companyName && (
@@ -259,56 +274,56 @@ export function AddContactPage({ onSubmit, onCancel, initialData, isEdit }: AddC
           {/* Address section */}
           <div className='grid grid-cols-2 gap-4'>
             <div>
-              <label className='mb-2 block text-sm font-medium text-[#1D2126]-500'>
+              <label className='text-[#1D2126]-500 mb-2 block text-sm font-medium'>
                 Zip
               </label>
               <input
                 {...register('zip')}
-                className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:outline-none focus:border-[#FE6434] focus:ring-1 focus:ring-[#FE6434]'
+                className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
                 placeholder='12345'
               />
             </div>
 
             <div>
-              <label className='mb-2 block text-sm font-medium text-[#1D2126]-500'>
+              <label className='text-[#1D2126]-500 mb-2 block text-sm font-medium'>
                 Country
               </label>
               <input
                 {...register('country')}
-                className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:outline-none focus:border-[#FE6434] focus:ring-1 focus:ring-[#FE6434]'
+                className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
                 placeholder='United States'
               />
             </div>
 
             <div>
-              <label className='mb-2 block text-sm font-medium text-[#1D2126]-500'>
+              <label className='text-[#1D2126]-500 mb-2 block text-sm font-medium'>
                 State
               </label>
               <input
                 {...register('state')}
-                className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:outline-none focus:border-[#FE6434] focus:ring-1 focus:ring-[#FE6434]'
+                className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
                 placeholder='New York'
               />
             </div>
 
             <div>
-              <label className='mb-2 block text-sm font-medium text-[#1D2126]-500'>
+              <label className='text-[#1D2126]-500 mb-2 block text-sm font-medium'>
                 City
               </label>
               <input
                 {...register('city')}
-                className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:outline-none focus:border-[#FE6434] focus:ring-1 focus:ring-[#FE6434]'
+                className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
                 placeholder='New York City'
               />
             </div>
 
             <div className='col-span-2'>
-              <label className='mb-2 block text-sm font-medium text-[#1D2126]-500'>
+              <label className='text-[#1D2126]-500 mb-2 block text-sm font-medium'>
                 Street Address
               </label>
               <input
                 {...register('streetAddress')}
-                className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:outline-none focus:border-[#FE6434] focus:ring-1 focus:ring-[#FE6434]'
+                className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[14px] placeholder:text-gray-400 focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
                 placeholder='123 Main St'
               />
             </div>
