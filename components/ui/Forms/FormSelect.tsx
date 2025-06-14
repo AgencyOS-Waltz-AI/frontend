@@ -4,13 +4,13 @@ import Label from '@/components/ui/Label'
 import FormError from '@/components/ui/Forms/FormError'
 import { FieldErrors, Controller, Control, FieldValues } from 'react-hook-form'
 import { cn } from '@/lib/classMerge'
-import { Check, ChevronDown, X, Minus } from 'lucide-react'
+import { Check, ChevronDown, X } from 'lucide-react'
 import { LucideIcon } from 'lucide-react'
 
 export interface IFormSelectProps {
   id: string
   label?: string
-  options: { value: string; text: string; icon?: LucideIcon; isIntermediate?: boolean }[]
+  options: { value: string; text: string; icon?: LucideIcon }[]
   wrapperClassName?: string
   dropdownClassName?: string
   className?: string
@@ -91,7 +91,7 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
     }
 
     const renderSelectionIndicator = (
-      option: { value: string; text: string; icon?: LucideIcon; isIntermediate?: boolean },
+      option: { value: string; text: string; icon?: LucideIcon },
       fieldValue: string | string[]
     ) => {
       const isSelected = Array.isArray(fieldValue)
@@ -103,28 +103,11 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
             className={cn(
               'flex h-4 w-4 items-center justify-center rounded border border-gray-300',
               'gap-3',
-              'bg-gray-50',
-              'focus:outline-none focus:ring-2 focus:ring-primary-700/20',
-              !isSelected && [
-                'hover:bg-gray-50',
-                'focus:border-primary-700'
-              ],
-              isSelected && [
-                'border-2 border-primary-500 bg-primary-500',
-                'hover:border-primary-400',
-                'focus:border-primary-700 focus:bg-primary-500'
-              ],
-              'flex items-center justify-center'
+              'hover:bg-[#fff0eb]',
+              isSelected && 'border-[#FE6434] bg-[#FE6434]'
             )}
-            tabIndex={0}
           >
-            {isSelected && (
-              option.isIntermediate ? (
-                <Minus className='h-3 w-3 text-white' />
-              ) : (
-                <Check className='h-3 w-3 text-white' />
-              )
-            )}
+            {isSelected && <Check className='h-3 w-3 text-white' />}
           </div>
         )
       }
@@ -135,20 +118,10 @@ const FormSelect = forwardRef<HTMLDivElement, IFormSelectProps>(
               className={cn(
                 'h-4 w-4 rounded-full border border-gray-300',
                 'gap-3',
-                'bg-gray-50',
-                'focus:outline-none focus:ring-2 focus:ring-primary-700/20',
-                !isSelected && [
-                  'hover:bg-gray-50',
-                  'focus:border-primary-700'
-                ],
-                isSelected && [
-                  'border-2 border-primary-500 bg-primary-500',
-                  'hover:border-primary-400',
-                  'focus:border-primary-700 focus:bg-primary-500'
-                ],
+                'hover:bg-[#fff0eb]',
+                isSelected && 'border-[#FE6434] bg-[#FE6434]',
                 'flex items-center justify-center'
               )}
-              tabIndex={0}
             >
               {isSelected && (
                 <div className='h-1.5 w-1.5 rounded-full bg-[#fff]' />

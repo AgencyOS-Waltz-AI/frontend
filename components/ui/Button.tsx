@@ -9,9 +9,8 @@ import {
   TooltipArrow
 } from '@/components/ui/tooltip'
 import CircularLoading from './CircularLoading'
-import { LucideIcon } from 'lucide-react'
 
-const buttonStyles = cva(['inline-flex items-center justify-center'], {
+const buttonStyles = cva([''], {
   variants: {
     variant: {
       default: ['bg-secondary', 'hover:bg-secondary-hover'],
@@ -55,9 +54,6 @@ const buttonStyles = cva(['inline-flex items-center justify-center'], {
       orange: [
         'bg-primary-500 text-white font-inter font-semibold text-center capitalize transition ease-in-out hover:bg-primary-400 focus:ring-2 focus:ring-primary-700 active:bg-primary-300 rounded-[28px] disabled:bg-primary-300 disabled:border-transparent disabled:cursor-not-allowed'
       ],
-      deletion: [
-        'bg-red-500 text-white font-inter font-semibold text-center capitalize transition ease-in-out hover:bg-red-400 focus:ring-2 focus:ring-primary-700 active:bg-red-300 rounded-[28px] disabled:bg-red-300 disabled:border-transparent disabled:cursor-not-allowed'
-      ],
       outline: [
         'bg-white text-gray-40 text-subtitle font-inter capitalize border border-gray-100 transition ease-in-out hover:bg-gray-800 hover:border-gray-800 hover:text-gray-40 active:border-gray-800 active:bg-gray-500 active:text-gray-40 focus:border-orange-700 focus:bg-gray-900 focus:text-gray-40 disabled:bg-gray-900 disabled:text-gray-800 disabled:border-transparent disabled:cursor-not-allowed flex justify-center items-center disabled:cursor-not-allowed'
       ],
@@ -90,9 +86,6 @@ const buttonStyles = cva(['inline-flex items-center justify-center'], {
       clear: ['']
     },
     size: {
-      lg: ['px-6 py-3 text-base', '[&>svg+span]:ml-8'],
-      md: ['px-5 py-2 text-sm', '[&>svg+span]:ml-4'],
-      sm: ['px-4 py-1.5 text-sm', '[&>svg+span]:ml-4'],
       default: ['rounded', 'p-2'],
       icon: [
         'rounded-full',
@@ -111,17 +104,13 @@ const buttonStyles = cva(['inline-flex items-center justify-center'], {
       outline: ['px-4', 'py-1.5', 'rounded-[28px]', 'min-w-20', 'text-[13px]', 'leading-[20px]', 'font-semibold'],
       secondary: ['px-6', 'py-4', 'rounded-[40px]'],
       close: ['p-1', 'rounded-[28px]', 'w-8', 'h-8', 'flex', 'items-center', 'justify-center'],
+
       clear: ['']
-    },
-    showLabel: {
-      true: '',
-      false: '[&>span]:hidden'
     }
   },
   defaultVariants: {
     variant: 'default',
-    size: 'default',
-    showLabel: true
+    size: 'default'
   }
 })
 
@@ -131,8 +120,6 @@ type ButtonProps = VariantProps<typeof buttonStyles> &
     tooltipSide?: 'top' | 'right' | 'bottom' | 'left'
     tooltipAlign?: 'start' | 'center' | 'end'
     loading?: boolean
-    icon?: LucideIcon
-    showLabel?: boolean
   }
 
 export default function Button({
@@ -145,39 +132,28 @@ export default function Button({
   loading = false,
   children,
   disabled,
-  icon: Icon,
-  showLabel = true,
   ...props
 }: ButtonProps) {
   const isDisabled = disabled || loading
-
-  const buttonContent = (
-    <>
-      {loading ? (
-        <div className='flex items-center gap-2'>
-          <CircularLoading />
-          <span>{children}</span>
-        </div>
-      ) : (
-        <>
-          {Icon && <Icon className='h-4 w-4' />}
-          <span>{children}</span>
-        </>
-      )}
-    </>
-  )
 
   const button = (
     <button
       {...props}
       disabled={isDisabled}
       className={cn(
-        buttonStyles({ variant, size, showLabel }),
+        buttonStyles({ variant, size }),
         className,
         isDisabled && 'cursor-not-allowed opacity-50 hover:opacity-50'
       )}
     >
-      {buttonContent}
+      {loading ? (
+        <div className='flex items-center gap-2'>
+          <CircularLoading />
+          {children}
+        </div>
+      ) : (
+        children
+      )}
     </button>
   )
 
