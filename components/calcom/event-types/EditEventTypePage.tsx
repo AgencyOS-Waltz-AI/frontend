@@ -119,7 +119,7 @@ export function EditEventTypePage() {
             <ArrowLeft size={20} className='mr-1 h-4 w-4' />
           </Button>
           <span className='max-w-[200px] truncate text-xl font-bold sm:max-w-none sm:text-2xl'>
-            {singleEvent?.title}Hello world
+            {singleEvent?.title}
           </span>
         </div>
         <div className='flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto'>

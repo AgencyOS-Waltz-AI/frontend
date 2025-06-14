@@ -187,7 +187,7 @@ export default function CalendarOverrideModal({
                     <div className='space-y-3'>
                       {timeRanges.map((range, index) => (
                         <div key={index} className='flex items-center gap-2'>
-                          <div className='flex flex-1 items-center gap-2'>
+                          <div className='flex items-center gap-2'>
                             <div className='w-[90px] lg:w-[100px]'>
                               <TimeDropdown
                                 value={range.start}
@@ -217,7 +217,7 @@ export default function CalendarOverrideModal({
                               size='icon'
                               onClick={handleAddTimeRange}
                               className='rounded-lg p-2 hover:bg-gray-100'
-                              title='Add another time range'
+                              tooltip='Add new time slot'
                             >
                               <Plus size={18} className='lg:h-5 lg:w-5' />
                             </Button>
@@ -227,7 +227,7 @@ export default function CalendarOverrideModal({
                               size='icon'
                               onClick={() => handleRemoveTimeRange(index)}
                               className='rounded-lg p-2 hover:bg-gray-100'
-                              title='Remove time range'
+                              tooltip='Remove time range'
                             >
                               <Trash size={18} className='lg:h-5 lg:w-5' />
                             </Button>
@@ -276,7 +276,7 @@ export default function CalendarOverrideModal({
               </Button>
               {selectedDate && (
                 <Button
-                  variant='primary'
+                  variant='clear'
                   size='primary'
                   onClick={handleSave}
                   className='w-full rounded-full bg-black px-5 py-2 text-sm font-medium text-white hover:bg-gray-900 sm:w-auto'

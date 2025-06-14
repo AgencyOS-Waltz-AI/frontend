@@ -619,7 +619,7 @@ export default function AvailabilityDetailPage({
           <div className='flex items-center gap-4'>
             <hr className='hidden h-4 w-[1px] bg-[#E3E5E8] sm:block' />
             <Button
-              variant='ghost'
+              variant='clear'
               size='icon'
               className='h-fit w-fit p-0 text-red-500 hover:bg-transparent'
               onClick={handleDelete}

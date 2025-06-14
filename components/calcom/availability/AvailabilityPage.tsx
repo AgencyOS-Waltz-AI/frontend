@@ -101,6 +101,16 @@ export default function AvailabilityPage() {
   }
 
   const handleDelete = async (scheduleId: number) => {
+    // Check if there's only one schedule remaining
+    if (schedules.length <= 1) {
+      toast({
+        title: 'Cannot delete schedule',
+        description: 'You are required to have at least one schedule',
+        variant: 'destructive'
+      })
+      return
+    }
+
     setOperationState({ loading: true, type: 'delete', scheduleId })
     try {
       await availabilityApi.deleteSchedule(scheduleId)
