@@ -13,6 +13,7 @@ import { useNodeFilters } from '@/hooks/journey/use-node-filters/useNodeFilters'
 import { Header } from '../components/Header'
 import { Footer } from '../components/Footer'
 import { InfoBox } from '../components/InfoBox'
+import { TIMEZONE_OPTIONS } from './timezoneConstants'
 
 // Define typing for timing based on frequency
 type DailyTiming = {
@@ -70,7 +71,7 @@ export const RecurringScheduleConfig: React.FC<
       type: 'recurring_schedule',
       frequency: 'daily',
       timing: defaultTimings.daily,
-      timezone: '(GMT-4:00) New York'
+      timezone: ''
     }
   )
 
@@ -122,7 +123,7 @@ export const RecurringScheduleConfig: React.FC<
   // Select hour from custom picker
   const selectHour = (hour: string) => {
     const currentTime = settings.timing.timeOfDay || '00:00'
-    const [_, minutes] = currentTime.split(':')
+    const [, minutes] = currentTime.split(':')
     const newTime = `${hour}:${minutes || '00'}`
     handleTimeChange(newTime)
   }
@@ -130,7 +131,7 @@ export const RecurringScheduleConfig: React.FC<
   // Select minute from custom picker
   const selectMinute = (minute: string) => {
     const currentTime = settings.timing.timeOfDay || '00:00'
-    const [hours, _] = currentTime.split(':')
+    const [hours] = currentTime.split(':')
     const newTime = `${hours || '00'}:${minute}`
     handleTimeChange(newTime)
     setShowTimePicker(false)
@@ -533,12 +534,11 @@ export const RecurringScheduleConfig: React.FC<
                     <SelectValue placeholder='Select timezone' />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value='(GMT-4:00) New York'>
-                      (GMT-4:00) New York
-                    </SelectItem>
-                    <SelectItem value='(GMT+5:00) Pakistan'>
-                      (GMT+5:00) Pakistan
-                    </SelectItem>
+                    {TIMEZONE_OPTIONS.map(timezone => (
+                      <SelectItem key={timezone.value} value={timezone.value}>
+                        {timezone.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

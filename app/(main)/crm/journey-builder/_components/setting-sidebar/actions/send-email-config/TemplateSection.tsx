@@ -21,6 +21,8 @@ export const TemplateSection = ({
             src="/images/send-an-email.svg"
             alt="Email template"
             className='mb-4 h-32 w-32'
+            width={25}
+            height={25}
           />
           <p className='mb-4 text-gray-600'>
             Select an existing template, or create new one with Walter

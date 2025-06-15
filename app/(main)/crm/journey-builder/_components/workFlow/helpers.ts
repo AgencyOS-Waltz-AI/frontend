@@ -1,13 +1,26 @@
-import { Node,Edge } from "reactflow"
+import { Node, Edge } from 'reactflow'
 
 export const formatNodes = (journeyNodes: Node[]) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return journeyNodes.map((node: any) => {
     const baseData = {
       label: node.label,
       settings: node.settings,
       icon: node.icon,
-      nodeType: node.nodeType, // Preserve nodeType
+      nodeType: node.nodeType
+    }
+
+    // If this is a placeholder node, add isPlaceholder to data
+    if (node.type === 'triggerNode' && node.id === 'trigger-placeholder') {
+      return {
+        ...node,
+        data: {
+          ...baseData,
+          isPlaceholder: true,
+          label: node.label,
+          details: node.details || 'Add trigger here'
+        }
+      }
     }
 
     if (node.type === 'triggerNode') {
@@ -85,9 +98,7 @@ export const handleDuplicateHelper = (
     // Update the original edge to point to the new node
     setEdges((prevEdges: Edge[]) =>
       prevEdges.map((edge: Edge) =>
-        edge.id === outgoingEdge.id
-          ? { ...edge, target: newNode.id }
-          : edge
+        edge.id === outgoingEdge.id ? { ...edge, target: newNode.id } : edge
       )
     )
 
@@ -113,7 +124,6 @@ export const handleDeleteHelper = (
   setShowTooltip?: (value: boolean) => void,
   saveToHistory?: (nodes: Node[], edges: Edge[]) => void
 ) => {
-  console.log("Starting handleDeleteHelper for node:", id);
   const currentNode = nodes.find(node => node.id === id)
   if (!currentNode) return
 
@@ -132,21 +142,28 @@ export const handleDeleteHelper = (
   }
 
   // Check if this is a branching node
-  const isBranchingNode = currentNode.data?.label?.toLowerCase().includes('if') ||
+  const isBranchingNode =
+    currentNode.data?.label?.toLowerCase().includes('if') ||
     currentNode.data?.label?.toLowerCase().includes('ab split') ||
     currentNode.data?.label?.toLowerCase().includes('a/b split')
 
   if (isBranchingNode) {
     // For branching nodes, we need to handle both yes and no paths
-    const yesEdge = outgoingEdges.find(edge => edge.data?.branchType === 'yes' || edge.data?.branchType === 'a')
-    const noEdge = outgoingEdges.find(edge => edge.data?.branchType === 'no' || edge.data?.branchType === 'b')
-    const exitNode = noEdge ? nodes.find(node => node.id === noEdge.target) : null
+    const yesEdge = outgoingEdges.find(
+      edge => edge.data?.branchType === 'yes' || edge.data?.branchType === 'a'
+    )
+    const noEdge = outgoingEdges.find(
+      edge => edge.data?.branchType === 'no' || edge.data?.branchType === 'b'
+    )
+    const exitNode = noEdge
+      ? nodes.find(node => node.id === noEdge.target)
+      : null
     const noPathNodes = new Set<string>()
-    
+
     if (exitNode) {
       noPathNodes.add(exitNode.id)
-      const connectedEdges = edges.filter(edge => 
-        edge.source === exitNode.id || edge.target === exitNode.id
+      const connectedEdges = edges.filter(
+        edge => edge.source === exitNode.id || edge.target === exitNode.id
       )
       connectedEdges.forEach(edge => {
         if (edge.source === exitNode.id) noPathNodes.add(edge.target)
@@ -155,60 +172,68 @@ export const handleDeleteHelper = (
     }
 
     // Calculate new nodes and edges first
-    const newNodes = nodes.filter(node => 
-      node.id !== id && !noPathNodes.has(node.id)
-    );
+    const newNodes = nodes.filter(
+      node => node.id !== id && !noPathNodes.has(node.id)
+    )
 
-    const filteredEdges = edges.filter(edge => 
-      edge.source !== id && 
-      edge.target !== id && 
-      !noPathNodes.has(edge.source) && 
-      !noPathNodes.has(edge.target)
-    );
+    const filteredEdges = edges.filter(
+      edge =>
+        edge.source !== id &&
+        edge.target !== id &&
+        !noPathNodes.has(edge.source) &&
+        !noPathNodes.has(edge.target)
+    )
 
-    const newEdges = incomingEdges.length > 0 && yesEdge
-      ? incomingEdges.map(incomingEdge => ({
-          id: `edge-${incomingEdge.source}-${yesEdge.target}`,
-          source: incomingEdge.source,
-          target: yesEdge.target,
-          type: 'customEdge',
-          data: {
-            ...incomingEdge.data,
+    const newEdges =
+      incomingEdges.length > 0 && yesEdge
+        ? incomingEdges.map(incomingEdge => ({
+            id: `edge-${incomingEdge.source}-${yesEdge.target}`,
             source: incomingEdge.source,
-            target: yesEdge.target
-          }
-        }))
-      : [];
+            target: yesEdge.target,
+            type: 'customEdge',
+            data: {
+              ...incomingEdge.data,
+              source: incomingEdge.source,
+              target: yesEdge.target
+            }
+          }))
+        : []
 
     const finalEdges = [...filteredEdges, ...newEdges];
 
     // Update state and save to history in one go
-    setNodes(newNodes);
-    setEdges(finalEdges);
+    setNodes(newNodes)
+    setEdges(finalEdges)
     if (saveToHistory) {
-      console.log("Saving branching node deletion to history");
-      saveToHistory(newNodes, finalEdges);
+      console.log('Saving branching node deletion to history')
+      saveToHistory(newNodes, finalEdges)
     }
   } else {
     // For non-branching nodes
-    const updatedNodes = nodes.filter(node => node.id !== id);
-    
+    const updatedNodes = nodes.filter(node => node.id !== id)
+
     // Check if we need to add a placeholder trigger
     if (currentNode.type === 'triggerNode') {
-      const sortedNodes = [...updatedNodes].sort((a, b) => a.position.y - b.position.y);
-      const firstRealNode = sortedNodes.find(node => node.type !== 'exitNode');
-      if (firstRealNode && (firstRealNode.type === 'actionNode' || firstRealNode.type === 'ruleNode')) {
+      const sortedNodes = [...updatedNodes].sort(
+        (a, b) => a.position.y - b.position.y
+      )
+      const firstRealNode = sortedNodes.find(node => node.type !== 'exitNode')
+      if (
+        firstRealNode &&
+        (firstRealNode.type === 'actionNode' ||
+          firstRealNode.type === 'ruleNode')
+      ) {
         const placeholderTrigger: Node = {
           id: 'trigger-placeholder',
           type: 'triggerNode',
           position: {
             x: firstRealNode.position.x,
-              y: (firstRealNode.position.y-400)
+            y: firstRealNode.position.y - 400
           },
           data: {
             isPlaceholder: true,
             label: 'Add trigger here',
-            _skipAutoLayout: true 
+            _skipAutoLayout: true
           },
           style: {
             width: 400,
@@ -229,31 +254,34 @@ export const handleDeleteHelper = (
       }
     }
 
-    const filteredEdges = edges.filter(edge => edge.source !== id && edge.target !== id);
-    
-    const newEdges = incomingEdges.length > 0 && outgoingEdges[0]
-      ? incomingEdges.map(incomingEdge => ({
-          id: `edge-${incomingEdge.source}-${outgoingEdges[0].target}`,
-          source: incomingEdge.source,
-          target: outgoingEdges[0].target,
-          type: 'customEdge',
-          data: {
-            ...incomingEdge.data,
-            source: incomingEdge.source,
-            target: outgoingEdges[0].target
-          }
-        }))
-      : [];
+    const filteredEdges = edges.filter(
+      edge => edge.source !== id && edge.target !== id
+    )
 
-    const finalEdges = [...filteredEdges, ...newEdges];
+    const newEdges =
+      incomingEdges.length > 0 && outgoingEdges[0]
+        ? incomingEdges.map(incomingEdge => ({
+            id: `edge-${incomingEdge.source}-${outgoingEdges[0].target}`,
+            source: incomingEdge.source,
+            target: outgoingEdges[0].target,
+            type: 'customEdge',
+            data: {
+              ...incomingEdge.data,
+              source: incomingEdge.source,
+              target: outgoingEdges[0].target
+            }
+          }))
+        : []
+
+    const finalEdges = [...filteredEdges, ...newEdges]
 
     // Update state and save to history in one go
-    setNodes(updatedNodes);
-    setEdges(finalEdges);
+    setNodes(updatedNodes)
+    setEdges(finalEdges)
     if (saveToHistory) {
-      saveToHistory(updatedNodes, finalEdges);
+      saveToHistory(updatedNodes, finalEdges)
     }
   }
 
-  if (setShowTooltip) setShowTooltip(false);
-};
+  if (setShowTooltip) setShowTooltip(false)
+}

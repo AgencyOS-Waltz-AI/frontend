@@ -1,11 +1,12 @@
 'use client'
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState } from 'react'
 import { Handle, Position, NodeProps,Node,Edge } from 'reactflow'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import Image from 'next/image'
 import { ToolTip } from './TootlTip'
-import { handleDeleteHelper, handleDuplicateHelper } from '../helpers'
-import { edgeServerPages } from 'next/dist/build/webpack/plugins/pages-manifest-plugin'
+import { handleDeleteHelper } from '../helpers'
+// import { handleDuplicateHelper } from '../helpers'
+// import { edgeServerPages } from 'next/dist/build/webpack/plugins/pages-manifest-plugin'
 
 export const TriggerNode = ({ data, id }: NodeProps) => {
   const { setSelectedNode,nodes,setNodes,edges,setEdges,saveToHistory } = useJourney()
@@ -65,8 +66,6 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
     e.stopPropagation()
     handleDeleteHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip,saveToHistory)
   }
- 
-
 
   if (data?.isPlaceholder) {
     return (

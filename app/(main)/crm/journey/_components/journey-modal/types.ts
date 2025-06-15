@@ -1,4 +1,4 @@
-export type ModalType = 'create' | 'delete' | 'duplicate' | 'editName' | 'activate' | 'pause' | 'deactivate'
+export type ModalType = 'create' | 'delete' | 'duplicate' | 'editName' | 'activate' | 'pause' | 'inactive'
 
 export interface ModalContentProps {
   type: ModalType | null

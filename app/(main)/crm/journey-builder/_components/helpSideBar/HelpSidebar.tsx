@@ -1,8 +1,7 @@
-import { Sheet, SheetContent, SheetFooter } from '@/components/ui/sidebarSheet'
+import { Sheet, SheetContent } from '@/components/ui/sidebarSheet'
 import HelpSidebarHeader from './HelpSidebarHeader'
 import SearchBar from './SearchBar'
 import QAList from './QAList'
-import Button from '@/components/ui/Button'
 import { useState } from 'react'
 
 interface HelpSidebarProps {
@@ -30,7 +29,7 @@ function HelpSidebar({ open, onOpenChange }: HelpSidebarProps) {
         <div className="flex-1 overflow-auto">
           <QAList searchQuery={searchQuery} />
         </div>
-        <SheetFooter className="bg-gray-100 !justify-center py-4">
+        {/* <SheetFooter className="bg-gray-100 !justify-center py-4">
           <Button
             variant="cta"
             size="cta"
@@ -38,7 +37,7 @@ function HelpSidebar({ open, onOpenChange }: HelpSidebarProps) {
           >
             Contact Us
           </Button>
-        </SheetFooter>
+        </SheetFooter> */}
       </SheetContent>
     </Sheet>
   )

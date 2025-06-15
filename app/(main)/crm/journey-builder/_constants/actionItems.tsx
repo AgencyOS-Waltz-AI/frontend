@@ -12,12 +12,12 @@ export const ACTIONS = [
     type: 'actionNode' as const,
     icon: '/images/tag-action.svg',
     nodeType: 'TAG_UNTAG'
-  },
-  {
-    id: 'unsubscribe',
-    label: 'Unsubscribe',
-    type: 'actionNode' as const,
-    icon: '/images/mail-remove-action.svg',
-    nodeType: 'UNSUBSCRIBED'
   }
-];
+  // {
+  //   id: 'unsubscribe',
+  //   label: 'Unsubscribe',
+  //   type: 'actionNode' as const,
+  //   icon: '/images/mail-remove-action.svg',
+  //   nodeType: 'UNSUBSCRIBED'
+  // }
+]

@@ -92,8 +92,9 @@ type JourneyContextType = FlowState &
     redo: () => void
     canUndo: boolean
     canRedo: boolean
-    saveToHistory: (nodes: Node[], edges: Edge[]) => void  
-
+    saveToHistory: (nodes: Node[], edges: Edge[]) => void
+    updateJourneyName: (newName: string) => void
+    updateJourneyStatus: (newStatus: string) => void
   }
 const JourneyContext = createContext<JourneyContextType | null>(null)
 
@@ -126,7 +127,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
   const saveToHistory = useCallback(
     (newNodes: Node[], newEdges: Edge[]) => {
       if (isPerformingUndoRedo) {
-        return;
+        return
       }
 
       if (
@@ -147,17 +148,21 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
         const clonedEdges = JSON.parse(JSON.stringify(newEdges))
 
         setHistory(prev => {
-          const newHistory = historyIndex < prev.length - 1
-            ? [...prev.slice(0, historyIndex + 1), { nodes: clonedNodes, edges: clonedEdges }]
-            : [...prev, { nodes: clonedNodes, edges: clonedEdges }]
+          const newHistory =
+            historyIndex < prev.length - 1
+              ? [
+                  ...prev.slice(0, historyIndex + 1),
+                  { nodes: clonedNodes, edges: clonedEdges }
+                ]
+              : [...prev, { nodes: clonedNodes, edges: clonedEdges }]
           return newHistory
-        });
+        })
         setHistoryIndex(prev => {
           const newIndex = prev + 1
           return newIndex
-        });
-      }, 300);
-  
+        })
+      }, 300)
+
       setDebounceTimer(timer)
     },
     [historyIndex, history, debounceTimer, isPerformingUndoRedo]
@@ -172,20 +177,20 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     }
   }, [debounceTimer])
 
-  useEffect(() => {
-    console.log('Histroy index is as', history)
-    console.log('History index is as', historyIndex)
-  }, [history, historyIndex])
+  // useEffect(() => {
+  //   console.log('Histroy index is as', history)
+  //   console.log('History index is as', historyIndex)
+  // }, [history, historyIndex])
 
-  // Function to get all edges associated with a node
-  const getAssociatedEdges = useCallback(
-    (nodeId: string, currentEdges: Edge[]) => {
-      return currentEdges.filter(
-        edge => edge.source === nodeId || edge.target === nodeId
-      )
-    },
-    []
-  )
+  // // Function to get all edges associated with a node
+  // const getAssociatedEdges = useCallback(
+  //   (nodeId: string, currentEdges: Edge[]) => {
+  //     return currentEdges.filter(
+  //       edge => edge.source === nodeId || edge.target === nodeId
+  //     )
+  //   },
+  //   []
+  // )
 
   const undo = useCallback(() => {
     if (historyIndex > 0) {
@@ -209,35 +214,36 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
 
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => {
+      const isOnlySettingsOrSelectUpdate = changes.every(
+        change =>
+          (change.type === 'dimensions' &&
+            'data' in change &&
+            change.data &&
+            'settings' in (change.data as { settings?: unknown })) ||
+          change.type === 'select'
+      )
 
-      const isOnlySettingsOrSelectUpdate = changes.every(change => 
-        (change.type === 'dimensions' && 
-          'data' in change && 
-          change.data && 
-          'settings' in (change.data as { settings?: unknown })) ||
-        change.type === 'select'
-      );
-  
       if (isOnlySettingsOrSelectUpdate) {
-        setNodes(nds => applyNodeChanges(changes, nds));
-        return;
+        setNodes(nds => applyNodeChanges(changes, nds))
+        return
       }
-  
+
       // Handle edge updates when nodes are deleted
       const deletedNodeIds = changes
         .filter(change => change.type === 'remove')
-        .map(change => change.id);
-  
-  
+        .map(change => change.id)
+
       if (deletedNodeIds.length > 0) {
         setEdges(currentEdges => {
           const newEdges = currentEdges.filter(
-            edge => !deletedNodeIds.includes(edge.source) && !deletedNodeIds.includes(edge.target)
-          );
-          return newEdges;
-        });
+            edge =>
+              !deletedNodeIds.includes(edge.source) &&
+              !deletedNodeIds.includes(edge.target)
+          )
+          return newEdges
+        })
       }
-  
+
       // Then update nodes
       setNodes(nds => {
         const newNodes = applyNodeChanges(changes, nds)
@@ -342,7 +348,18 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     journeyId: string,
     journeyName: string
   ): JourneyPayload => {
-    const formattedNodes = nodes.map(node => {
+    // Filter out the placeholder trigger node and its edges
+    const filteredNodes = nodes.filter(
+      node =>
+        !(node.type === 'triggerNode' && node.id === 'trigger-placeholder')
+    )
+    const filteredEdges = edges.filter(
+      edge =>
+        edge.source !== 'trigger-placeholder' &&
+        edge.target !== 'trigger-placeholder'
+    )
+
+    const formattedNodes = filteredNodes.map(node => {
       return {
         id: node.id,
         type: node.type || 'default',
@@ -359,7 +376,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     }) as JourneyNode[]
 
     // Build the "next" connections for each node
-    edges.forEach(edge => {
+    filteredEdges.forEach(edge => {
       const sourceNode = formattedNodes.find(n => n.id === edge.source)
       if (sourceNode) {
         // For A/B Split nodes, use A/B keys
@@ -413,16 +430,42 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       status: 'ACTIVE', // Set to ACTIVE when activating
       steps: {
         nodes: formattedNodes,
-        edges: edges.map(edge => ({
+        edges: filteredEdges.map(edge => ({
           id: edge.id,
           source: edge.source,
           target: edge.target,
-          type: edge.type || 'default'
+          type: edge.type || 'default',
+          data: edge.data || {}
         }))
       },
       initialTriggers
     }
   }
+
+  const updateJourneyName = useCallback(
+    (newName: string) => {
+      setJourneyName(newName)
+      if (journeyData) {
+        setJourneyData({
+          ...journeyData,
+          name: newName
+        })
+      }
+    },
+    [journeyData]
+  )
+
+  const updateJourneyStatus = useCallback(
+    (newStatus: string) => {
+      if (journeyData) {
+        setJourneyData({
+          ...journeyData,
+          status: newStatus
+        })
+      }
+    },
+    [journeyData]
+  )
 
   const value = {
     nodes,
@@ -454,9 +497,11 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     prepareJourneyPayload,
     undo,
     redo,
-    saveToHistory,  
+    saveToHistory,
     canUndo: historyIndex > 0,
-    canRedo: historyIndex < history.length - 1
+    canRedo: historyIndex < history.length - 1,
+    updateJourneyName,
+    updateJourneyStatus
   }
 
   return (

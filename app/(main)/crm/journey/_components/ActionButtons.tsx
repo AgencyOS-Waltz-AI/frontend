@@ -36,11 +36,11 @@ const ActionButtons = ({ status, setModalType }: ActionButtonsProps) => {
           </div>
           <div
             className='h-5 w-5 cursor-pointer'
-            onClick={() => setModalType('deactivate')}
+            onClick={() => setModalType('inactive')}
           >
             <Image
               src='/images/stop.svg'
-              alt='Deactivate Journey'
+              alt='Inactive Journey'
               width={20}
               height={20}
             />
@@ -64,11 +64,11 @@ const ActionButtons = ({ status, setModalType }: ActionButtonsProps) => {
           </div>
           <div
             className='h-5 w-5 cursor-pointer'
-            onClick={() => setModalType('deactivate')}
+            onClick={() => setModalType('inactive')}
           >
             <Image
               src='/images/stop.svg'
-              alt='Deactivate Journey'
+              alt='Inactive Journey'
               width={20}
               height={20}
             />

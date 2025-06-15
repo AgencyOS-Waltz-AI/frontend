@@ -17,6 +17,6 @@ export interface Journey {
 export type JourneyModalType =
   | 'activate'
   | 'pause'
-  | 'deactivate'
+  | 'inactive'
   | 'editName'
   | null

@@ -16,7 +16,7 @@ export const contentMap = {
   },
   activate: {
     title: 'Activate Journey',
-    description: 'New contacts matching your triggers will enter the journey. You can pause or deactivate the journey as needed.',
+    description: 'New contacts matching your triggers will enter the journey. You can pause or inactivate the journey as needed.',
     confirmText: 'Activate'
   },
   pause: {
@@ -24,9 +24,9 @@ export const contentMap = {
     description: 'No new contacts will be admitted into the journey, and existing contacts will proceed through each step until completion. To permit the entry of new contacts, please activate your journey.Do you really want to pause your journey?',
     confirmText: 'Pause Journey'
   },
-  deactivate: {
-    title: 'Deactivate Journey',
+  inactive: {
+    title: 'Inactivate Journey',
     description: 'No new contacts will be admitted into the journey until you enable it...',
-    confirmText: 'Deactivate Journey'
+    confirmText: 'Inactivate Journey'
   }
 }

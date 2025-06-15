@@ -98,9 +98,35 @@ const FlowWorkspace = () => {
 
   useEffect(() => {
     if (journey?.steps) {
-      const { nodes: journeyNodes, edges: journeyEdges } = journey.steps
-      const formattedNodes = formatNodes(journeyNodes)
-      setNodes(formattedNodes)
+      let { nodes: journeyNodes } = journey.steps
+      const { edges: journeyEdges } = journey.steps
+
+      // If there is no real trigger node, add the placeholder
+      const hasRealTrigger = journeyNodes.some(
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (node: any) =>
+          node.type === 'triggerNode' && node.id !== 'trigger-placeholder'
+      )
+      console.log('has real trigger: ', hasRealTrigger)
+
+      if (!hasRealTrigger) {
+        journeyNodes = [
+          {
+            id: 'trigger-placeholder',
+            type: 'triggerNode',
+            label: 'Add trigger here',
+            nodeType: 'EXIT',
+            icon: '',
+            position: { x: 12, y: -138 },
+            settings: { nodeId: 'trigger-placeholder' },
+            next: {},
+            data: { isPlaceholder: true, label: 'Add trigger here' }
+          },
+          ...journeyNodes
+        ]
+      }
+
+      setNodes(formatNodes(journeyNodes))
       setEdges(journeyEdges)
     } else {
       setNodes([])

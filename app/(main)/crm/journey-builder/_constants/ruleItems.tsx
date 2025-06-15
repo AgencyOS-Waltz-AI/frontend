@@ -13,13 +13,13 @@ export const RULES = [
     icon: '/images/fork.svg',
     nodeType: 'AB_SPLIT'
   },
-  {
-    id: 'wait-for-trigger',
-    label: 'Wait for trigger',
-    type: 'ruleNode' as const,
-    icon: '/images/pause-circle.svg',
-    nodeType: 'WAIT_FOR_TRIGGER'
-  },
+  // {
+  //   id: 'wait-for-trigger',
+  //   label: 'Wait for trigger',
+  //   type: 'ruleNode' as const,
+  //   icon: '/images/pause-circle.svg',
+  //   nodeType: 'WAIT_FOR_TRIGGER'
+  // },
   {
     id: 'time-delay',
     label: 'Time delay',
@@ -27,4 +27,4 @@ export const RULES = [
     icon: '/images/clock-rule.svg',
     nodeType: 'TIME_DELAY'
   }
-];
+]

@@ -41,7 +41,7 @@ const ActionButton: React.FC<{
   text: string
   variant?: 'primary' | 'secondary' | 'ghost' | 'plain' | 'plainBlue' | 'danger'
   className?: string
-  asButton?: boolean 
+  asButton?: boolean
 }> = ({
   onClick,
   disabled,
@@ -53,11 +53,7 @@ const ActionButton: React.FC<{
   asButton = false
 }) =>
   asButton ? (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className={className}
-    >
+    <button onClick={onClick} disabled={disabled} className={className}>
       {loading ? loadingText : text}
     </button>
   ) : (
@@ -81,15 +77,36 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
   journeyName
 }) => {
   const { mutate: updateJourney, isLoading: isActivating } = useUpdateJourney()
-  const { nodes, edges, prepareJourneyPayload } = useJourney()
+  const {
+    nodes,
+    edges,
+    prepareJourneyPayload,
+    updateJourneyName,
+    updateJourneyStatus
+  } = useJourney()
 
   const handleEditSubmit = () => {
     if (!journeyId || !journeyName?.trim()) return
     updateJourney(
       { journeyId, data: { name: journeyName.trim() } },
       {
-        onSuccess: () => onClose(),
-        onError: error => console.error('Failed to update journey name:', error)
+        onSuccess: () => {
+          updateJourneyName(journeyName.trim())
+          toast({
+            description: 'Journey name updated successfully',
+            variant: 'default',
+            duration: 3000
+          })
+          onClose()
+        },
+        onError: error => {
+          toast({
+            description: 'Failed to update journey name',
+            variant: 'destructive',
+            duration: 3000
+          })
+          console.error('Failed to update journey name:', error)
+        }
       }
     )
   }
@@ -100,7 +117,7 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
     const statusMap = {
       pause: 'PAUSED',
       activate: 'ACTIVE',
-      deactivate: 'INACTIVE'
+      inactive: 'INACTIVE'
     }
 
     const status = statusMap[type as keyof typeof statusMap]
@@ -109,7 +126,10 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
     updateJourney(
       { journeyId, data: { status } },
       {
-        onSuccess: () => onClose(),
+        onSuccess: () => {
+          updateJourneyStatus(status)
+          onClose()
+        },
         onError: error =>
           console.error('Failed to update journey status:', error)
       }
@@ -117,21 +137,13 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
   }
 
   const handleActivate = () => {
-    if (!journeyId) return
-
-    const payload = isJourneyBuilder
-      ? prepareJourneyPayload(nodes, edges, journeyId, journeyName!)
-      : { status: 'ACTIVE' }
-
-      console.log('payload: ', payload)
-
+    if (!journeyId || !journeyName) return
+    const payload = prepareJourneyPayload(nodes, edges, journeyId, journeyName)
     updateJourney(
-      {
-        journeyId,
-        data: payload
-      },
+      { journeyId, data: { ...payload, status: 'ACTIVE' } },
       {
         onSuccess: () => {
+          updateJourneyStatus('ACTIVE')
           toast({
             description: 'Journey activated successfully',
             variant: 'default',
@@ -154,7 +166,11 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
   if (type === 'activate') {
     return (
       <div className='flex justify-end gap-3'>
-        <CancelButton onClick={onClose} disabled={isActivating}  variant='secondary' />
+        <CancelButton
+          onClick={onClose}
+          disabled={isActivating}
+          variant='secondary'
+        />
         <ActionButton
           onClick={handleActivate}
           disabled={isActivating}
@@ -171,7 +187,11 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
   if (type === 'pause') {
     return (
       <div className='flex justify-end gap-3'>
-        <CancelButton onClick={onClose} disabled={isActivating} variant='secondary' />
+        <CancelButton
+          onClick={onClose}
+          disabled={isActivating}
+          variant='secondary'
+        />
         <ActionButton
           onClick={handleStatusUpdate}
           disabled={isActivating}
@@ -221,10 +241,11 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
         loading={isActivating}
         loadingText='Updating...'
         text={modalProps?.confirmText}
-        variant={type !== 'deactivate' ? 'plainBlue' : 'danger'}
+        variant={type !== 'inactive' ? 'plainBlue' : 'danger'}
         className={cn(
           'rounded-[40px]',
-          type === 'deactivate' && 'bg-[#EB0004] px-6 py-2 text-white hover:bg-[#EB0004] disabled:opacity-50'
+          type === 'inacive' &&
+            'bg-[#EB0004] px-6 py-2 text-white hover:bg-[#EB0004] disabled:opacity-50'
         )}
       />
     </div>

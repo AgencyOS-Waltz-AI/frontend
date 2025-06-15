@@ -5,17 +5,27 @@ import Image from 'next/image'
 import JourneyModal from '@/app/(main)/crm/journey/_components/journey-modal/JourneyModal'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import HelpSidebar from '../helpSideBar/HelpSidebar'
-import { useJourneyById } from '@/hooks/useJourneys'
+import { useJourneyById, useUpdateJourney } from '@/hooks/useJourneys'
 import { useParams } from 'next/navigation'
 import LeftSection from './LeftSection'
 import RightSection from './RightSection'
 import { canActivateJourney } from './helper'
+import { toast } from '@/components/ui/use-toast'
 
 type StatusType = 'active' | 'paused' | 'drafted' | 'completed' | 'inactive'
 
 export const JourneyBuilderHeader = () => {
-  const { setJourneyData, journeyData, nodes, undo, redo, canUndo, canRedo } =
-    useJourney()
+  const {
+    setJourneyData,
+    journeyData,
+    nodes,
+    edges,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    prepareJourneyPayload
+  } = useJourney()
   const params = useParams()
   const journeyId = params.journeyId as string
   const { data: journey, isLoading } = useJourneyById(journeyId)
@@ -23,6 +33,7 @@ export const JourneyBuilderHeader = () => {
   const [modalType, setModalType] = useState<
     'none' | 'editName' | 'activate' | 'pause' | 'delete'
   >('none')
+  const { mutate: updateJourney } = useUpdateJourney()
 
   useEffect(() => {
     if (journey) {
@@ -36,6 +47,35 @@ export const JourneyBuilderHeader = () => {
 
   const status = (journeyData?.status?.toLowerCase() ?? 'drafted') as StatusType
   const canActivate = React.useMemo(() => canActivateJourney(nodes), [nodes])
+
+  const handleSaveJourney = () => {
+    const payload = prepareJourneyPayload(
+      nodes,
+      edges,
+      journeyId,
+      journeyData?.name || ''
+    )
+    console.log('payload: ', payload)
+    updateJourney(
+      { journeyId, data: payload },
+      {
+        onSuccess: () => {
+          toast({
+            description: 'Journey saved successfully',
+            variant: 'default',
+            duration: 3000
+          })
+        },
+        onError: () => {
+          toast({
+            description: 'Failed to save journey',
+            variant: 'destructive',
+            duration: 3000
+          })
+        }
+      }
+    )
+  }
 
   return (
     <>
@@ -54,14 +94,14 @@ export const JourneyBuilderHeader = () => {
             disabled={!canUndo}
             className={`rounded-md p-2 transition-colors hover:bg-gray-100 ${!canUndo ? 'cursor-not-allowed opacity-50' : ''}`}
           >
-            <Image src='/images/undo.svg' alt='Undo' width={24} height={24} />
+            <Image src='/images/Undo.svg' alt='Undo' width={24} height={24} />
           </button>
           <button
             onClick={redo}
             // disabled={!canRedo}
             className={`rounded-md p-2 transition-colors hover:bg-gray-100 ${!canRedo ? 'cursor-not-allowed opacity-50' : ''}`}
           >
-            <Image src='/images/redo.svg' alt='Redo' width={24} height={24} />
+            <Image src='/images/Redo.svg' alt='Redo' width={24} height={24} />
           </button>
         </div>
 
@@ -79,6 +119,7 @@ export const JourneyBuilderHeader = () => {
               setModalType('activate')
             }
           }}
+          onSaveClick={handleSaveJourney}
           status={status}
         />
       </div>

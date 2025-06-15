@@ -22,7 +22,7 @@ const contentMap = {
   activate: {
     title: 'Activate journey',
     description:
-      'New contacts matching your triggers will enter the journey. You can pause or deactivate the journey as needed.',
+      'New contacts matching your triggers will enter the journey. You can pause or inactivate the journey as needed.',
     confirmText: 'Activate journey'
   },
   pause: {
@@ -31,11 +31,11 @@ const contentMap = {
       'No new contacts will be admitted into the journey, and existing contacts will proceed through each step until completion. To permit the entry of new contacts, please activate your journey. Do you really want to pause your journey?',
     confirmText: 'Pause journey'
   },
-  deactivate: {
-    title: 'Deactivate journey',
+  inactive: {
+    title: 'Inactivate journey',
     description:
-      'No new contacts will be admitted into the journey until you enable it, and all contacts currently in the journey will be deactivated from it. Do you really want to deactivate this journey?',
-    confirmText: 'Deactivate journey'
+      'No new contacts will be admitted into the journey until you enable it, and all contacts currently in the journey will be inactivated from it. Do you really want to inactivate this journey?',
+    confirmText: 'Inactivete journey'
   }
 }
 
@@ -98,10 +98,10 @@ const JourneyModal: React.FC<ModalContentProps> = ({
                 {isJourneyBuilder ? 'Back to editor' : 'Cancel'}
               </Button>
               <Button
-                variant={type !== 'deactivate' ? 'plainBlue' : undefined}
+                variant={type !== 'inactive' ? 'plainBlue' : undefined}
                 className={cn(
                   'rounded-[40px]',
-                  type === 'deactivate' &&
+                  type === 'inactive' &&
                     'bg-[#FF5C39] text-white hover:bg-[#e25432]'
                 )}
               >

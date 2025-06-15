@@ -14,6 +14,7 @@ import { Header } from '../components/Header'
 import { InfoBox } from '../components/InfoBox'
 import { Footer } from '../components/Footer'
 import { Calendar } from 'lucide-react'
+import { TIMEZONE_OPTIONS } from './timezoneConstants'
 
 interface SpecificDateSettings {
   type: 'specific_date'
@@ -68,10 +69,9 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
     initialSettings || {
       type: 'specific_date',
       dateTime: '',
-      timezone: '(GMT-4:00) New York'
+      timezone: ''
     }
   )
-  console.log('date time: ', initialSettings?.dateTime)
 
   const [dateTimeInput, setDateTimeInput] = useState<string>(
     formatDateForInput(initialSettings?.dateTime || '')
@@ -191,13 +191,11 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
                   <SelectValue placeholder='Select timezone' />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='(GMT-4:00) New York'>
-                    (GMT-4:00) New York
-                  </SelectItem>
-                  <SelectItem value='(GMT+5:00) Pakistan'>
-                    (GMT+5:00) Pakistan
-                  </SelectItem>
-                  {/* Add more timezone options */}
+                  {TIMEZONE_OPTIONS.map(timezone => (
+                    <SelectItem key={timezone.value} value={timezone.value}>
+                      {timezone.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

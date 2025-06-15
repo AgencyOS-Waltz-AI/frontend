@@ -8,8 +8,6 @@ import { useJourneys } from '@/hooks/useJourneys'
 import { debounce } from 'lodash'
 import { useSearchParams } from 'next/navigation'
 
-
-
 const JourneyList = () => {
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
@@ -44,11 +42,13 @@ const JourneyList = () => {
 
   return (
     <div className='space-y-4'>
-      {data.data.map(journey => (
+      {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        data.data.map((journey: any) => (
           <JourneyCard
             key={journey.id}
             journey={{
-            id: journey.id.toString(),
+              id: journey.id.toString(),
               title: journey.name,
               startDate:
                 journey.startedAt !== null
@@ -62,7 +62,8 @@ const JourneyList = () => {
               }
             }}
           />
-      ))}
+        ))
+      }
       <JourneyPagination
         pageSize={pageSize}
         setPageSize={debouncedSetPageSize}

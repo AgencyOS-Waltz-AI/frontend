@@ -1,11 +1,11 @@
 import React from 'react'
 import Button from '@/components/ui/Button'
 
-
 interface RightSectionProps {
   canActivate: boolean
   onHelpClick: () => void
   onActivateClick: () => void
+  onSaveClick: () => void
   status: 'active' | 'paused' | 'drafted' | 'inactive' | 'completed'
 }
 
@@ -13,9 +13,10 @@ const RightSection: React.FC<RightSectionProps> = ({
   canActivate,
   onHelpClick,
   onActivateClick,
+  onSaveClick,
   status
 }) => {
-  const isActive = status === 'active';
+  const isActive = status === 'active'
 
   return (
     <div className='flex h-full items-center gap-3'>
@@ -27,16 +28,23 @@ const RightSection: React.FC<RightSectionProps> = ({
         Help
       </Button>
       <Button
-       disabled={!canActivate}
+        disabled={!canActivate}
         className={
           isActive
-            ? 'min-w-[141px] h-10 rounded-full border bg-white text-[16px] font-medium px-4 py-2'
-            : 'min-w-[141px] h-10 rounded-full bg-blue-500 text-white text-[16px] font-medium px-4 py-2'
+            ? 'h-10 min-w-[141px] rounded-full border bg-white px-4 py-2 text-[16px] font-medium'
+            : 'h-10 min-w-[141px] rounded-full bg-blue-500 px-4 py-2 text-[16px] font-medium text-white'
         }
         onClick={onActivateClick}
-        type="button"
+        type='button'
       >
         {isActive ? 'Pause Journey' : 'Activate Journey'}
+      </Button>
+      <Button
+        className='h-10 min-w-[141px] rounded-full bg-blue-500 px-4 py-2 text-[16px] font-medium text-white'
+        onClick={onSaveClick}
+        type='button'
+      >
+        Save Journey
       </Button>
     </div>
   )

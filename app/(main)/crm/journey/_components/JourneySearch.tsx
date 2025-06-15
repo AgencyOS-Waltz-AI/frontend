@@ -56,7 +56,7 @@ export default function JourneySearch() {
           <option value='active'>Active</option>
           <option value='paused'>Paused</option>
           <option value='drafted'>Drafted</option>
-          <option value='deactivated'>Deactivated</option>
+          <option value='inactive'>Inactive</option>
         </select>
         <div className='pointer-events-none absolute inset-y-0 right-3 flex items-center'>
           <ChevronDownIcon />
