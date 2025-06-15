@@ -96,7 +96,7 @@ const HeaderAuthControls = ({ user, remainingCredits, planName, nextChargeDate }
           </PopoverContent>
         </Popover>
       )}
-      <div className='flex h-full items-center'>
+      <div className='hidden md:flex h-full items-center'>
         <DropdownMenu>
           <DropdownMenuTrigger className='flex h-full items-center space-x-1 px-2 text-sm text-gray-700 hover:text-gray-900 md:px-0'>
             <span className='my-auto'>English</span>

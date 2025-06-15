@@ -51,7 +51,7 @@ const GenericBreadcrumb = ({ path, resolveLabel }: GenericBreadcrumbProps) => {
                 </BreadcrumbSeparator>
               </>
             ) : (
-              <BreadcrumbPage className='text-ui-plainBlue'>
+              <BreadcrumbPage className='text-ui-plainBlue break-words max-w-xs md:max-w-lg'>
                 {item.label}
               </BreadcrumbPage>
             )}

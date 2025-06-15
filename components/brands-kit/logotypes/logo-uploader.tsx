@@ -5,6 +5,7 @@ import { useDropzone } from 'react-dropzone'
 import { cn } from '@/lib/classMerge'
 import { Loader2, UploadCloud } from 'lucide-react'
 import { Logo } from './types'
+import { useToast } from '@/hooks/use-toast'
 
 interface LogoUploaderProps {
   onLogoUpload: (logo: File) => void
@@ -19,6 +20,7 @@ export function LogoUploader({
   loading,
   fileInputRef
 }: LogoUploaderProps) {
+  const { toast } = useToast()
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
       if (acceptedFiles.length > 0) {
@@ -26,12 +28,19 @@ export function LogoUploader({
 
         const isValidFormat = /\.(svg|png|jpe?g)$/i.test(file.name)
         if (!isValidFormat) {
-          alert('Please upload only SVG, PNG, or JPEG files.')
+          toast({
+            title: "Please upload only SVG, PNG, or JPEG files.",
+            variant: 'destructive',
+          })
           return
         }
 
         if (file.size > 15 * 1024 * 1024) {
-          alert('File size exceeds 15MB limit.')
+          toast({
+            title: "File size exceeds 15MB limit.",
+            variant: 'destructive',
+          })
+          
           return
         }
 

@@ -70,7 +70,7 @@ export function AddSocialMediaDialog({
   }
 
   const handleSubmit = () => {
-    if (!platform || !url  || !validateUrl(url)) return
+    if (!platform || !url  || !validateUrl(url) || !icon) return
 
     const newSocialMedia: SocialMedia = {
       platform,
@@ -156,7 +156,7 @@ export function AddSocialMediaDialog({
           <div className='flex justify-end'>
             <Button
               onClick={handleSubmit}
-              disabled={!platform || !url || !!urlError}
+              disabled={!platform || !url || !!urlError || !icon}
               className='mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
             >
               {loading ? <Loader2 className='h-4 w-4 animate-spin' /> : 'Add Social Media'}

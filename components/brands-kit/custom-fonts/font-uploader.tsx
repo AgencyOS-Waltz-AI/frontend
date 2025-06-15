@@ -60,7 +60,11 @@ export default function FontUploader({
     const maxSizeInBytes = 15 * 1024 * 1024 // 15MB in bytes
 
     if (!validExtensions.includes(fileExtension)) {
-      alert('Please upload a valid font file (TTF, OTF, or WOFF)')
+      toast({
+            title: "Please upload a valid font file (TTF, OTF, or WOFF)",
+            variant: 'destructive',
+          })
+          
       return
     }
 

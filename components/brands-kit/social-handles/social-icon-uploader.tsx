@@ -5,7 +5,7 @@ import { useDropzone } from 'react-dropzone'
 import { CloudUpload, X } from 'lucide-react'
 import { cn } from '@/lib/classMerge'
 import Image from 'next/image'
-
+import { useToast } from '@/hooks/use-toast'
 
 interface SocialIconUploaderProps {
   onIconUpload: (icon: File | null) => void
@@ -15,6 +15,8 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
   const [isDragging, setIsDragging] = useState(false)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
+  const { toast } = useToast()
+
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
       if (acceptedFiles.length > 0) {
@@ -22,12 +24,19 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
 
         const isValidFormat = /\.(svg|png|jpe?g|gif)$/i.test(file.name)
         if (!isValidFormat) {
-          alert('Please upload only SVG, PNG, JPG or GIF files.')
+          toast({
+            title: 'Please upload only SVG, PNG, JPG or GIF files.',
+            variant: 'destructive'
+          })
+
           return
         }
 
         if (file.size > 15 * 1024 * 1024) {
-          alert('File size exceeds 15MB limit.')
+          toast({
+            title: 'File size exceeds 15MB limit.',
+            variant: 'destructive'
+          })
           return
         }
 
@@ -68,6 +77,8 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
         </button>
         <Image
           src={previewUrl}
+          width={200}
+          height={200}
           alt='Uploaded social icon'
           className='mx-auto max-h-48 object-contain'
         />
@@ -90,12 +101,12 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
         <div className='mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100'>
           <CloudUpload className='h-6 w-6 text-blue-500' />
         </div>
-        <h3 className='mb-1 text-sm sm:text-base font-medium text-[#1D2126] text-center'>
-  Upload Icon For Social Media
-</h3>
-<p className='text-xs sm:text-sm text-slate-500 text-center'>
-  SVG, PNG, JPG or GIF (max. 15MB)
-</p>
+        <h3 className='mb-1 text-center text-sm font-medium text-[#1D2126] sm:text-base'>
+          Upload Icon For Social Media
+        </h3>
+        <p className='text-center text-xs text-slate-500 sm:text-sm'>
+          SVG, PNG, JPG or GIF (max. 15MB)
+        </p>
       </div>
     </div>
   )

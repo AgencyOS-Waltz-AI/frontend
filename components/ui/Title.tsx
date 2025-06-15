@@ -14,7 +14,7 @@ const Title: React.FC<ITitleProps> = ({
   return (
     <Tag
       className={cn(
-        'text-balance text-[32px] font-bold leading-[56px] text-black',
+        'text-balance text-[32px] font-bold leading-[56px] text-black  w-full  max-w-xs lg:max-w-2xl truncate',
         'lg:text-[40px]',
         className
       )}

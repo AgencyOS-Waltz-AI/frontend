@@ -146,7 +146,7 @@ export default function BrandKitCard({
             </div>
           </CardContent>
         </Card>
-        <h3 className='text-base font-semibold'>{displayName}</h3>
+        <h3 className='text-base font-semibold truncate'>{displayName}</h3>
       </div>
 
       {isDeleteModalOpen && (
