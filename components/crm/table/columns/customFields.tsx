@@ -178,7 +178,7 @@ export default function CustomFieldsPage({
             }}
             className='flex h-8 items-center space-x-2 text-red-500 2xl:h-10'
           >
-            <Image src="/images/iconBtn.png" alt="" width={24} height={24} />
+            <Image src="/images/del-btn.png" alt="" width={24} height={24} />
           </div>
         </div>
       ),

@@ -127,14 +127,14 @@ export function CustomFieldsList({ register, errors }: CustomFieldsListProps) {
                         onClick={() => handleEdit(field)}
                         className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
                       >
-                        <Image src="/images/edit.svg" alt="" width={24} height={24} />
+                        <Image src="/images/edit-alt.png" alt="" width={24} height={24} />
                       </button>
                       <button
                         type='button'
                         onClick={() => handleDelete(field.fieldId)}
                         className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-red-600'
                       >
-                        <Image src="/images/iconBtn.png" alt="" width={24} height={24} />
+                        <Image src="/images/del-btn.png" alt="" width={24} height={24} />
                       </button>
                     </div>
                   </td>
