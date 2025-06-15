@@ -2,7 +2,7 @@
 import EventTypeBooking from '@/components/calcom/event-types/EventTypeBooking'
 
 interface IPageParams {
-  userId: string
+  userName: string
   slug: string
 }
 
@@ -11,7 +11,6 @@ interface IPageProps {
 }
 
 export default function CalPage({ params }: IPageProps): JSX.Element {
-  const { userId, slug } = params
-
-  return <EventTypeBooking userId={userId} slug={slug} />
+  const { userName, slug } = params
+  return <EventTypeBooking userName={userName} slug={slug} />
 }

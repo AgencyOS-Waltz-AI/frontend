@@ -8,7 +8,8 @@ const CalendarView = ({
   onDateSelect,
   className = '',
   className2 = '',
-  disabledDates = []
+  disabledDates = [],
+  onMonthChange
 }: ICalendarViewProps) => {
   // Calendar logic
   const currentDate = selectedDate || dayjs() // Use current date for display if no date selected
@@ -30,6 +31,14 @@ const CalendarView = ({
     return disabledDates.includes(date.format('YYYY-MM-DD'))
   }
 
+  const handleMonthChange = (newDate: Dayjs) => {
+    onDateSelect(newDate)
+    onMonthChange?.(newDate)
+  }
+
+  // Disable back button if we're in current month
+  const isCurrentMonth = currentDate.isSame(today, 'month')
+
   return (
     <div
       className={`relative flex flex-col items-center bg-white px-4 py-6 sm:px-8 sm:py-10 ${className}`}
@@ -48,16 +57,17 @@ const CalendarView = ({
         </div>
         <div>
           <Button
-            className='ml-4 border-none bg-transparent p-1 px-2 text-gray-400 shadow-none transition-colors hover:text-blue-500 sm:ml-6'
-            onClick={() => onDateSelect(currentDate.subtract(1, 'month'))}
+            className={`ml-4 border-none bg-transparent p-1 px-2 text-gray-400 shadow-none transition-colors hover:text-blue-500 sm:ml-6 ${isCurrentMonth ? 'cursor-not-allowed opacity-30' : ''}`}
+            onClick={() => handleMonthChange(currentDate.subtract(1, 'month'))}
             aria-label='Previous month'
             tabIndex={0}
+            disabled={isCurrentMonth}
           >
             {'<'}
           </Button>
           <Button
             className='ml-2 border-none bg-transparent p-1 px-2 text-gray-400 shadow-none transition-colors hover:text-blue-500'
-            onClick={() => onDateSelect(currentDate.add(1, 'month'))}
+            onClick={() => handleMonthChange(currentDate.add(1, 'month'))}
             aria-label='Next month'
             tabIndex={0}
           >

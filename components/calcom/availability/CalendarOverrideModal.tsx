@@ -162,7 +162,7 @@ export default function CalendarOverrideModal({
               Select the dates to override
             </h2>
             <CalendarView
-              selectedDate={selectedDate}
+              selectedDate={selectedDate || dayjs()}
               onDateSelect={setSelectedDate}
               className='w-full py-3 lg:w-[490px] lg:py-5'
               className2='border-none'

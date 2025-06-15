@@ -34,7 +34,7 @@ export default function EventTypes() {
   const router = useRouter()
   const [search, setSearch] = React.useState('')
   const [showDeleteId, setShowDeleteId] = React.useState<number | null>(null)
-  const { eventTypes, setEventTypes } = useCal()
+  const { eventTypes, setEventTypes, sanatizeUserName } = useCal()
   const [showCreateModal, setShowCreateModal] = React.useState(false)
   const [creating, setCreating] = React.useState(false)
   const [loading, setLoading] = React.useState(true)
@@ -307,6 +307,10 @@ export default function EventTypes() {
             <div
               key={event.id}
               className='relative flex flex-col rounded-xl border border-gray-200 bg-white px-3 py-3 shadow-sm transition sm:px-4 sm:py-4 md:px-6'
+              onDoubleClick={() =>
+                router.push(`/cal/event-types/${event.id}/edit`)
+              }
+              style={{ cursor: 'pointer' }}
             >
               <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4'>
                 <div className='flex flex-col gap-1'>
@@ -335,8 +339,8 @@ export default function EventTypes() {
                     disabled={togglingVisibility.includes(event.id)}
                   />
                   <div className='flex items-center gap-1'>
-                    <PreviewButton slug={event.slug} />
-                    <CopyButton slug={event.slug} />
+                    <PreviewButton slug={event.slug} userName={sanatizeUserName} />
+                    <CopyButton slug={event.slug} userName={sanatizeUserName} />
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <div

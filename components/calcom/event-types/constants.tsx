@@ -14,27 +14,24 @@ import Clock3 from '@/components/icons/Clock3'
 import CalendarIcon from '@/components/icons/CalendarIcon'
 import { toast } from '@/hooks/use-toast'
 
-export const PreviewButton: React.FC<{ slug: string; className?: string }> = ({
-  slug,
-  className
-}) => {
+export const PreviewButton: React.FC<{
+  slug: string
+  className?: string
+  userName?: string
+}> = ({ slug, className, userName }) => {
   const { handlePreview } = useCal()
 
   const handleClick = () => {
-    const user = localStorage.getItem('user')
-    if (user) {
-      try {
-        const userData = JSON.parse(user)
-        const userId = userData?.userInfo?.user?.userId
-        if (userId) {
-          const url = `${window.location.origin}/cal/${userId}/${slug}`
-          window.open(url, '_blank', 'noopener,noreferrer')
-          return
-        }
-      } catch (error) {
-        console.error('Error accessing user data:', error)
+    try {
+      if (userName) {
+        const url = `${window.location.origin}/cal/${userName}/${slug}`
+        window.open(url, '_blank', 'noopener,noreferrer')
+        return
       }
+    } catch (error) {
+      console.error('Error accessing user data:', error)
     }
+
     // Fallback to original behavior if user data is not found or invalid
     handlePreview(slug)
   }
@@ -54,38 +51,26 @@ export const PreviewButton: React.FC<{ slug: string; className?: string }> = ({
   )
 }
 
-export const CopyButton: React.FC<{ slug: string; className?: string }> = ({
-  slug,
-  className
-}) => {
+export const CopyButton: React.FC<{
+  slug: string
+  className?: string
+  userName?: string
+}> = ({ slug, className, userName }) => {
   const handleCopy = async () => {
-    const user = localStorage.getItem('user')
-    if (user) {
-      try {
-        const userData = JSON.parse(user)
-        const userId = userData?.userInfo?.user?.userId
-        if (userId) {
-          const url = `${window.location.origin}/cal/${userId}/${slug}`
-          await navigator.clipboard.writeText(url)
-          toast({
-            title: 'Link copied!',
-            description: 'The event link has been copied to your clipboard.',
-            variant: 'default'
-          })
-          return
-        }
-      } catch (error) {
-        console.error('Error accessing user data:', error)
+    try {
+      if (userName) {
+        const url = `${window.location.origin}/cal/${userName}/${slug}`
+        await navigator.clipboard.writeText(url)
+        toast({
+          title: 'Link copied!',
+          description: 'The event link has been copied to your clipboard.',
+          variant: 'default'
+        })
+        return
       }
+    } catch (error) {
+      console.error('Error accessing user data:', error)
     }
-    // Fallback to original behavior if user data is not found or invalid
-    const url = `${window.location.origin}/${slug}`
-    await navigator.clipboard.writeText(url)
-    toast({
-      title: 'Link copied!',
-      description: 'The event link has been copied to your clipboard.',
-      variant: 'default'
-    })
   }
 
   return (
@@ -135,21 +120,14 @@ export const commonButtonStyles = {
 
 export const LOCATION_GROUPED_OPTIONS = [
   {
-    group: 'Conferencing',
+    group: 'Attendee In Person',
     options: [
       {
-        value: 'google_meet',
-        type: 'integrations:google:meet',
-        integration: 'google_meet',
-        text: 'Google Meet',
-        icon: <GoogleMeetIcon className='mr-2 h-4 w-4' />
-      },
-      {
-        value: 'zoom',
-        type: 'integrations:zoom',
-        integration: 'zoom',
-        text: 'Zoom',
-        icon: <ZoomVideoIcon className='mr-2 h-4 w-4' />
+        value: 'attendeeInPerson',
+        type: 'attendeeInPerson',
+        integration: '',
+        text: 'attendee In Person',
+        icon: <MapPin className='mr-2 h-4 w-4' />
       }
     ]
   },
@@ -168,13 +146,6 @@ export const LOCATION_GROUPED_OPTIONS = [
   {
     group: 'Other',
     options: [
-      {
-        value: 'custom',
-        type: 'custom',
-        integration: '',
-        text: 'Custom',
-        icon: <Users className='mr-2 h-4 w-4' />
-      },
       {
         value: 'phone',
         type: 'phone',

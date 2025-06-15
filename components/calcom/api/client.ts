@@ -1,7 +1,9 @@
 import { IEventType } from '../types/event'
 import { IApiResponse } from './api.types'
 import { calcomHeaders } from './api.constant'
+import { ITimezone } from '../types/event'
 import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
+import { ISlotsResponse } from '../types/slots'
 
 export const calcomApi = {
   getEventTypes: async (): Promise<IApiResponse<IEventType[]>> => {
@@ -26,6 +28,31 @@ export const calcomApi = {
       const response = await apiClient.get(`/calcom/event-types/${id}`, {
         headers: calcomHeaders
       })
+      return {
+        data: response.data,
+        status: response.status
+      }
+    } catch (error: unknown) {
+      console.error('Error getting event type:', error)
+      throw new Error('Failed to fetch event type')
+    }
+  },
+
+  getEventTypeBySlug: async ({
+    slug,
+    userName
+  }: {
+    slug: string
+    userName: string
+  }): Promise<IApiResponse<IEventType>> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.get(
+        `/calcom/event-types/${userName}/${slug}`,
+        {
+          headers: calcomHeaders
+        }
+      )
       return {
         data: response.data,
         status: response.status
@@ -85,6 +112,8 @@ export const calcomApi = {
     eventType: Partial<IEventType>
   ): Promise<IApiResponse<IEventType>> => {
     try {
+      // Remove bookingFields from eventType
+      delete eventType.bookingFields
       const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.patch(
         `/calcom/event-types/${id}`,
@@ -116,6 +145,46 @@ export const calcomApi = {
     } catch (error: unknown) {
       console.error('Error deleting event type:', error)
       throw new Error('Failed to delete event type')
+    }
+  },
+
+  getAvailableSlots: async (
+    eventTypeId: number,
+    start: string,
+    end: string,
+    timeZone: string
+  ): Promise<IApiResponse<ISlotsResponse>> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.get(
+        `/calcom/slots?eventTypeId=${eventTypeId}&start=${start}&end=${end}&timeZone=${timeZone}`,
+        {
+          headers: calcomHeaders
+        }
+      )
+      return {
+        data: response.data,
+        status: response.status
+      }
+    } catch (error: unknown) {
+      console.error('Error getting available slots:', error)
+      throw new Error('Failed to fetch available slots')
+    }
+  },
+
+  getTimezones: async (): Promise<IApiResponse<ITimezone[]>> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.get('/calcom/timezones', {
+        headers: calcomHeaders
+      })
+      return {
+        data: response.data || [],
+        status: response.status
+      }
+    } catch (error: unknown) {
+      console.error('Error getting timezones:', error)
+      throw new Error('Failed to fetch timezones')
     }
   }
 }

@@ -5,7 +5,11 @@ import { Switch } from '@/components/ui/switch'
 import { FieldValues, useForm } from 'react-hook-form'
 import { Check, ChevronDown, XCircle } from 'lucide-react'
 import { calcomApi } from '../api/client'
-import { IEventTypeEditFormProps, ILocationOption } from '../types/event'
+import {
+  IEventType,
+  IEventTypeEditFormProps,
+  ILocationOption
+} from '../types/event'
 import { LOCATION_GROUPED_OPTIONS } from './constants'
 import { toast } from '@/hooks/use-toast'
 import { handleApiError } from '@/utils/utils'
@@ -22,10 +26,10 @@ export default function EventTypeEditForm({
     Array.isArray(event?.locations) && event.locations.length > 0
       ? event.locations.map(loc => ({
           type: loc.type || '',
-          value: loc.value || '',
-          integration: loc.integration || ''
+          value: loc.type || '',
+          integration: ''
         }))
-      : [{ type: '', integration: '', value: '' }]
+      : [{ type: '', value: '', integration: '' }]
   )
   const [dropdownOpenIndex, setDropdownOpenIndex] = useState<number | null>(
     null
@@ -48,20 +52,21 @@ export default function EventTypeEditForm({
   })
 
   const handleLocationSelect = (idx: number, loc: ILocationOption) => {
-    // Check for duplicate
-    // if (locations.some((loc, i) => loc.value === value && i !== idx)) {
-    //   setError('This location already exists. Please select a new location');
-    //   setTimeout(() => setError(null), 3000);
-    //   return;
-    // }
+    // Check if this location type is already selected
+    if (locations.some((l, i) => i !== idx && l.type === loc.type)) {
+      setError('This location type is already selected')
+      setTimeout(() => setError(null), 3000)
+      return
+    }
+
     setLocations(prev =>
       prev.map((opt, i) =>
         i === idx
           ? {
               ...opt,
-              value: loc.value,
-              integration: loc.integration || '',
-              type: loc.type || ''
+              value: loc.type,
+              type: loc.type,
+              integration: ''
             }
           : opt
       )
@@ -84,7 +89,13 @@ export default function EventTypeEditForm({
   }
 
   const addLocationField = () => {
-    setLocations(prev => [...prev, { value: '', integration: '', type: '' }])
+    // Check if there's any empty location
+    if (locations.some(loc => !loc.type)) {
+      setError('Please select a location type for all added locations')
+      setTimeout(() => setError(null), 3000)
+      return
+    }
+    setLocations(prev => [...prev, { value: '', type: '', integration: '' }])
   }
   const removeLocationField = (idx: number) => {
     setLocations(prev =>
@@ -93,6 +104,13 @@ export default function EventTypeEditForm({
   }
 
   const onSubmit = async (data: FieldValues) => {
+    // Validate locations before submitting
+    if (locations.some(loc => !loc.type)) {
+      setError('Please select a location type for all added locations')
+      setTimeout(() => setError(null), 3000)
+      return
+    }
+
     if (typeof eventTypeId === 'number' && !isNaN(eventTypeId)) {
       try {
         const updatedEventType = {
@@ -100,16 +118,21 @@ export default function EventTypeEditForm({
           title: data.title,
           description: data.description,
           length: Number(data.duration),
-          locations: locations,
+          locations: locations.map(loc => ({
+            type: loc.type,
+            value: loc.value,
+            integration: loc.integration
+          })),
           slug: data.slug,
           autoTranslateDescriptionEnabled: autoTranslateDescriptionEnabled,
-          hidden: data.hidden,
-          // add todo booking fields we have to check with adil
-          bookingFields: []
+          hidden: data.hidden
         }
 
-        await calcomApi.updateEventTypeAPI(eventTypeId, updatedEventType)
-        updateEventType(eventTypeId, updatedEventType)
+        await calcomApi.updateEventTypeAPI(
+          eventTypeId,
+          updatedEventType as IEventType
+        )
+        updateEventType(eventTypeId, updatedEventType as IEventType)
         toast({ title: 'Event type updated successfully' })
       } catch (error) {
         handleApiError(error, 'Failed to update event type')
@@ -133,10 +156,10 @@ export default function EventTypeEditForm({
         Array.isArray(event?.locations) && event.locations.length > 0
           ? event.locations.map(loc => ({
               type: loc.type || '',
-              value: loc.value || '',
-              integration: loc.integration || ''
+              value: loc.type || '',
+              integration: ''
             }))
-          : [{ type: '', integration: '', value: '' }]
+          : [{ type: '', value: '', integration: '' }]
       )
       setAutoTranslateDescriptionEnabled(
         !!event.autoTranslateDescriptionEnabled
@@ -191,10 +214,10 @@ export default function EventTypeEditForm({
               type='text'
               className='w-full rounded-lg border px-4 py-2'
               placeholder={`${window.location.origin}/your-event-name`}
-              value={`${window.location.origin}/${event?.slug || ''}`}
+              value={`${window.location.origin}/cal/${event?.id}/${event?.slug || ''}`}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                 const value = e.target.value
-                const prefix = `${window.location.origin}/`
+                const prefix = `${window.location.origin}/cal/${event?.id}/`
                 if (value.startsWith(prefix)) {
                   const newSlug = value.slice(prefix.length)
                   if (typeof eventTypeId === 'number' && !isNaN(eventTypeId)) {
@@ -272,7 +295,7 @@ export default function EventTypeEditForm({
                   {(() => {
                     let found
                     for (const group of LOCATION_GROUPED_OPTIONS) {
-                      found = group.options.find(opt => opt.value === loc.value)
+                      found = group.options.find(opt => opt.type === loc.type)
                       if (found) break
                     }
                     return found ? (
@@ -295,27 +318,35 @@ export default function EventTypeEditForm({
                         <div className='px-3 pb-1 pt-3 text-xs font-semibold uppercase text-gray-500'>
                           {group.group}
                         </div>
-                        {group.options.map(option => (
-                          <div
-                            key={option.value}
-                            className={`flex cursor-pointer items-center gap-2 p-3 hover:bg-[#EAF0FF] ${loc.value === option.value ? 'bg-[#EAF0FF]' : ''}`}
-                            onClick={() => handleLocationSelect(idx, option)}
-                          >
-                            {option.icon}
-                            <span
-                              className={
-                                loc.value === option.value
-                                  ? 'text-[#2E6CFF]'
-                                  : ''
-                              }
+                        {group.options
+                          .filter(
+                            option =>
+                              // Only show options that aren't already selected in other locations
+                              !locations.some(
+                                (l, i) => i !== idx && l.type === option.type
+                              )
+                          )
+                          .map(option => (
+                            <div
+                              key={option.type}
+                              className={`flex cursor-pointer items-center gap-2 p-3 hover:bg-[#EAF0FF] ${loc.type === option.type ? 'bg-[#EAF0FF]' : ''}`}
+                              onClick={() => handleLocationSelect(idx, option)}
                             >
-                              {option.text}
-                            </span>
-                            {loc.value === option.value && (
-                              <Check className='ml-auto h-4 w-4 text-[#2E6CFF]' />
-                            )}
-                          </div>
-                        ))}
+                              {option.icon}
+                              <span
+                                className={
+                                  loc.type === option.type
+                                    ? 'text-[#2E6CFF]'
+                                    : ''
+                                }
+                              >
+                                {option.text}
+                              </span>
+                              {loc.type === option.type && (
+                                <Check className='ml-auto h-4 w-4 text-[#2E6CFF]' />
+                              )}
+                            </div>
+                          ))}
                       </div>
                     ))}
                   </div>

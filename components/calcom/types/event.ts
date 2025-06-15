@@ -76,6 +76,21 @@ export interface IDurationLimitItem {
   value: string
 }
 
+export interface IEventTypeUser {
+  name: string
+  avatarUrl: string | null
+  username: string
+  id: number
+  nonProfileUsername: string
+  profile: {
+    id: number | null
+    upId: string
+    username: string
+    organizationId: number | null
+    organization: Record<string,unknown>[] | null
+  }
+}
+
 export interface IEventType {
   id: number
   title: string
@@ -86,7 +101,7 @@ export interface IEventType {
   // Add other fields as needed
   teamId: number | null
   schedulingType: string | null
-  userId: number | null
+  userId: number
   metadata: Record<string, unknown> | null
   interfaceLanguage: string | null
   requiresConfirmation: boolean
@@ -129,31 +144,30 @@ export interface IEventType {
   isInstantEvent: boolean
   instantMeetingExpiryTimeOffsetInSeconds: number
   instantMeetingParameters: string[]
-  // aiPhoneCallConfig: Record<string, unknown> | null
+  // aiPhoneCallConfig: any | null
   assignAllTeamMembers: boolean
   isRRWeightsEnabled: boolean
   rescheduleWithSameRoundRobinHost: boolean
-  recurringEvent: Record<string, unknown> | null
-  // add todo locations we have to check with adil
-  locations?: ILocationOption[] | null
+  recurringEvent: Record<string,unknown>[] | null
+  locations: ILocationOption[] | null
   bookingFields: IBookingField[] | null
   useEventTypeDestinationCalendarEmail: boolean
   secondaryEmailId: number | null
   bookingLimits: IBookingLimits | null
   durationLimits: IDurationLimits | null
-  eventTypeColor: Record<string, unknown> | null // jsonb
+  eventTypeColor: string | null
   hideCalendarEventDetails: boolean
-  rrSegmentQueryValue: Record<string, unknown> | null // jsonb
+  rrSegmentQueryValue: string | null
   assignRRMembersUsingSegment: boolean
   maxLeadThreshold: number | null
   useEventLevelSelectedCalendars: boolean
   customReplyToEmail: string | null
-  // extra fields not in DB schema but present in your original interface
-  hashedLink: Record<string, unknown>[]
-  users: Record<string, unknown>[]
-  children: Record<string, unknown>[]
-  hosts: Record<string, unknown>[]
+  hashedLink: Record<string,unknown>[]
+  users: IEventTypeUser[]
+  children: Record<string,unknown>[]
+  hosts: Record<string,unknown>[]
   safeDescription: string | null
+  schedule: number
 }
 
 export interface IGroupOption {
@@ -286,9 +300,16 @@ export interface ILocalStorageData {
   userInfo: IUserInfo
   agencyIds: string[]
   landingId: string | null
+  eventId: string
+  slug: string
 }
 
 export interface IEventTypeBookingProps {
-  userId: string
+  userName: string
   slug: string
+}
+
+export interface ITimezone {
+  timezone: string
+  city: string
 }

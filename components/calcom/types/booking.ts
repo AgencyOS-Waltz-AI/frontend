@@ -1,4 +1,6 @@
 import { Dayjs } from 'dayjs'
+import { IEventType } from './event'
+import { ReactNode } from 'react'
 
 export interface IBookingCancellationFormProps {
   bookingId?: string
@@ -7,32 +9,25 @@ export interface IBookingCancellationFormProps {
 }
 
 export interface IBookingConfirmationFormProps {
-  booking: {
-    user: string
-    initials: string
-    title: string
-    details: Array<{
-      icon: React.ReactNode
-      text: string
-    }>
-  }
+  booking: IBooking
   selectedDate: Dayjs
   selectedSlot: Dayjs
   onBack: () => void
-  onSubmit?: (formData: IBookingFormData) => void
+  onSubmit: (data: IBookingFormData) => void
+  selectedTimezone?: string
 }
 
 export interface IBookingFormData {
   name: string
   email: string
-  location: 'google-meet' | 'zoom'
-  notes?: string
+  location: string
+  notes: string
   guests?: string[]
 }
 
 export interface IBookingDetail {
   icon: React.ReactNode
-  text: string
+  text: string | React.ReactNode
 }
 
 export interface IBooking {
@@ -40,7 +35,11 @@ export interface IBooking {
   user: string
   initials: string
   title: string
-  details: IBookingDetail[]
+  details: {
+    icon: ReactNode
+    text: ReactNode
+  }[]
+  singleEvent?: IEventType
 }
 
 export interface IBookingDetailsProps {
@@ -49,11 +48,13 @@ export interface IBookingDetailsProps {
 }
 
 export interface ICalendarViewProps {
-  selectedDate: Dayjs | null
+  selectedDate: Dayjs
   onDateSelect: (date: Dayjs) => void
   className?: string
   className2?: string
   disabledDates?: string[]
+  onMonthChange?: (date: Dayjs) => void
+  minDate?: Dayjs
 }
 
 export interface IEditLocationModalProps {
@@ -82,11 +83,13 @@ export interface IRequestRescheduleModalProps {
 export interface ITimeSlotsProps {
   selectedDate: Dayjs
   selectedSlot: Dayjs | null
-  slots: Dayjs[]
+  slots?: Dayjs[]
   hourFormat: '12' | '24'
   onSlotSelect: (slot: Dayjs) => void
   onHourFormatChange: (format: '12' | '24') => void
   className?: string
+  availableSlots?: Record<string, { start: string }[]>
+  isLoadingSlots?: boolean
 }
 
 export interface IMetaData {

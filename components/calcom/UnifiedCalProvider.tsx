@@ -4,13 +4,16 @@ import React, {
   useContext,
   useState,
   ReactNode,
-  useCallback
+  useCallback,
+  useEffect
 } from 'react'
 import { toast } from '@/hooks/use-toast'
 import { calcomApi } from './api/client'
-import { IEventType, ILocationOption } from './types/event'
+import { IEventType, ILocationOption, ITimezone } from './types/event'
 import { ISchedule } from './types/availability'
 import { IAllBooking } from './types/booking'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
+import { sanitizeEmail } from './utils/commonUtils'
 
 //Todo - We will move this while implementation
 export interface Schedule {
@@ -37,12 +40,17 @@ export interface UnifiedCalContextProps {
   setSingleEvent: React.Dispatch<React.SetStateAction<IEventType | null>>
   isLoadingEvent: boolean
   fetchSingleEvent: (id: number) => Promise<void>
+  fetchSingleEventBySlug: (slug: string, userName: string) => Promise<void>
   bookings: IAllBooking[]
   fetchBookings: () => Promise<void>
   isLoadingBookings: boolean
   cancelBooking: (id: number) => Promise<void>
   requestReschedule: (reason: string) => Promise<void>
   updateBookingLocation: (location: string) => Promise<void>
+  // Add timezone related props
+  timezones: ITimezone[]
+  fetchTimezones: () => Promise<void>
+  sanatizeUserName: string
 }
 
 const UnifiedCalContext = createContext<UnifiedCalContextProps | undefined>(
@@ -55,9 +63,12 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
   const [eventTypes, setEventTypes] = useState<IEventType[]>([])
   const [schedules, setSchedules] = useState<ISchedule[]>([])
   const [singleEvent, setSingleEvent] = useState<IEventType | null>(null)
-  const [isLoadingEvent, setIsLoadingEvent] = useState<boolean>(false)
+  const [isLoadingEvent, setIsLoadingEvent] = useState<boolean>(true)
   const [bookings, setBookings] = useState<IAllBooking[]>([])
   const [isLoadingBookings, setIsLoadingBookings] = useState<boolean>(false)
+  // Add timezone states
+  const [timezones, setTimezones] = useState<ITimezone[]>([])
+  const [sanatizeUserName, setSanatizeUserName] = useState<string>('')
 
   const fetchSingleEvent = async (id: number) => {
     try {
@@ -65,12 +76,28 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
       const response = await calcomApi.getEventTypeById(id)
       // Todo - we will figure out when we work on location options
       if (response.data) {
-        // Set bookingFields as empty array
-        const modifiedEvent = {
-          ...response.data,
-          bookingFields: []
-        }
-        setSingleEvent(modifiedEvent)
+        setSingleEvent(response.data)
+      } else {
+        setSingleEvent(null)
+      }
+    } catch (error) {
+      console.error('Error fetching event type:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to fetch event type',
+        variant: 'destructive'
+      })
+    } finally {
+      setIsLoadingEvent(false)
+    }
+  }
+
+  const fetchSingleEventBySlug = async (slug: string, userName: string) => {
+    try {
+      setIsLoadingEvent(true)
+      const response = await calcomApi.getEventTypeBySlug({ slug, userName })
+      if (response.data) {
+        setSingleEvent(response.data)
       } else {
         setSingleEvent(null)
       }
@@ -200,6 +227,26 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  // Add fetchTimezones function
+  const fetchTimezones = async () => {
+    try {
+      const response = await calcomApi.getTimezones()
+      setTimezones(response.data || [])
+    } catch (error) {
+      console.error('Error fetching timezones:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to fetch timezones',
+        variant: 'destructive'
+      })
+    }
+  }
+
+  useEffect(() => {
+    const user = getUserData()
+    setSanatizeUserName(sanitizeEmail(user?.email || ''))
+  }, [])
+
   return (
     <UnifiedCalContext.Provider
       value={{
@@ -219,7 +266,12 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         isLoadingBookings,
         cancelBooking,
         requestReschedule,
-        updateBookingLocation
+        updateBookingLocation,
+        fetchSingleEventBySlug,
+        // Add timezone related values
+        timezones,
+        fetchTimezones,
+        sanatizeUserName
       }}
     >
       {children}

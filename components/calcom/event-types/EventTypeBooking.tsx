@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import dayjs from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
-import { Calendar, Clock, MapPin, Globe, Building2, User } from 'lucide-react'
+import { Clock, MapPin, Globe, User } from 'lucide-react'
 import BookingDetails from '@/components/calcom/bookings/BookingDetails'
 import CalendarView from '@/components/calcom/bookings/CalendarView'
 import TimeSlots from '@/components/calcom/bookings/TimeSlots'
@@ -11,12 +11,20 @@ import BookingConfirmationForm from '@/components/calcom/bookings/BookingConfirm
 import MeetingScheduledConfirmation from '@/components/calcom/bookings/MeetingScheduledConfirmation'
 import { IBooking, IBookingFormData } from '@/components/calcom/types/booking'
 import {
-  IEventTypeBookingProps,
-  ILocalStorageData
+  IEventType,
+  IEventTypeBookingProps
 } from '@/components/calcom/types/event'
-import { Loading } from '../ui/loading'
-import Image from 'next/image'
-
+import { BookingCalendarSkeleton } from '../ui/loading'
+import { useCal } from '../UnifiedCalProvider'
+import { calcomApi } from '../api/client'
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem
+} from '@/components/ui/select'
+import { getLocationText } from '../utils/commonUtils'
 
 if (!dayjs.prototype.tz) {
   dayjs.extend(utc)
@@ -24,43 +32,42 @@ if (!dayjs.prototype.tz) {
 }
 
 const TIMEZONE = 'Asia/Kolkata'
-
-function generateTimeSlots(date: dayjs.Dayjs, duration: number): dayjs.Dayjs[] {
-  const slots: dayjs.Dayjs[] = []
-  let current = date.hour(0).minute(0).second(0)
-  const end = date.hour(23).minute(59).second(59)
-  while (current.isBefore(end)) {
-    slots.push(current.clone())
-    current = current.add(duration, 'minute')
-  }
-  return slots
-}
-
 export default function EventTypeBooking({
-  userId,
+  userName,
   slug
 }: IEventTypeBookingProps): JSX.Element {
+  const {
+    fetchSingleEventBySlug,
+    singleEvent,
+    isLoadingEvent,
+    timezones,
+    fetchTimezones
+  } = useCal()
   const [selectedDate, setSelectedDate] = useState<dayjs.Dayjs>(
     dayjs().tz(TIMEZONE)
   )
   const [selectedSlot, setSelectedSlot] = useState<dayjs.Dayjs | null>(null)
   const [hourFormat, setHourFormat] = useState<'12' | '24'>('24')
-  const [booking, setBooking] = useState<IBooking | null>(null)
-  const [loading, setLoading] = useState<boolean>(true)
+  const [booking, setBooking] = useState<IBooking>({
+    id: '',
+    user: '',
+    initials: '',
+    title: '',
+    details: [],
+    singleEvent: singleEvent as IEventType
+  })
   const [showConfirmationForm, setShowConfirmationForm] =
     useState<boolean>(false)
   const [showScheduledConfirmation, setShowScheduledConfirmation] =
     useState<boolean>(false)
   const [showCancellationForm, setShowCancellationForm] =
     useState<boolean>(false)
-
-  // Extract duration from booking details
-  const durationDetail = booking?.details.find(
-    d => typeof d.text === 'string' && d.text.endsWith('m')
-  )
-  const duration = durationDetail ? parseInt(durationDetail.text) : 30
-  // Time slots
-  const slots = generateTimeSlots(selectedDate, duration)
+  const [selectedTimezone, setSelectedTimezone] = useState<string>('')
+  const [isLoadingSlots, setIsLoadingSlots] = useState<boolean>(false)
+  const [availableSlots, setAvailableSlots] = useState<
+    Record<string, { start: string }[]>
+  >({})
+  const [disabledDates, setDisabledDates] = useState<string[]>([])
 
   const handleSlotSelect = (slot: dayjs.Dayjs): void => {
     setSelectedSlot(slot)
@@ -91,71 +98,174 @@ export default function EventTypeBooking({
     // Depending on the cancellation logic, you might navigate away or show a different state
   }
 
-  // Load user data from localStorage
+  // Function to fetch available slots
+  const fetchAvailableSlots = async (date: dayjs.Dayjs = selectedDate) => {
+    if (!userName || !selectedTimezone || !singleEvent?.id) return
+
+    try {
+      setIsLoadingSlots(true)
+      const today = dayjs().tz(selectedTimezone)
+      const isCurrentMonth = date.isSame(today, 'month')
+
+      // If current month, start from today, otherwise start from beginning of month
+      const start = isCurrentMonth
+        ? today.format('YYYY-MM-DD')
+        : date.startOf('month').format('YYYY-MM-DD')
+
+      const end = date.endOf('month').format('YYYY-MM-DD')
+
+      const response = await calcomApi.getAvailableSlots(
+        singleEvent.id,
+        start,
+        end,
+        selectedTimezone
+      )
+
+      // Set available slots from the response
+      setAvailableSlots(response.data ?? {})
+
+      // Calculate disabled dates
+      const allDates: string[] = []
+      let currentDate = dayjs(start)
+      const endDate = dayjs(end)
+
+      // First, add all dates that don't have any slots in the response
+      while (
+        currentDate.isBefore(endDate) ||
+        currentDate.isSame(endDate, 'day')
+      ) {
+        const dateStr = currentDate.format('YYYY-MM-DD')
+        if (!response.data[dateStr]) {
+          allDates.push(dateStr)
+        }
+        currentDate = currentDate.add(1, 'day')
+      }
+
+      // Add all dates before today to disabled dates
+      let pastDate = dayjs(start)
+      while (pastDate.isBefore(today)) {
+        const pastDateStr = pastDate.format('YYYY-MM-DD')
+        if (!allDates.includes(pastDateStr)) {
+          allDates.push(pastDateStr)
+        }
+        pastDate = pastDate.add(1, 'day')
+      }
+
+      setDisabledDates(allDates)
+
+      // Find the first available date and set it as selected
+      const availableDates = Object.keys(response.data || {})
+      if (availableDates.length > 0) {
+        const firstAvailableDate = dayjs(availableDates[0])
+        setSelectedDate(firstAvailableDate)
+      }
+    } catch (error) {
+      console.error('Error fetching available slots:', error)
+    } finally {
+      setIsLoadingSlots(false)
+    }
+  }
+
+  // Handle month change
+  const handleMonthChange = (newDate: dayjs.Dayjs) => {
+    fetchAvailableSlots(newDate)
+  }
+
+  // Fetch slots when timezone changes and we have event data
+  useEffect(() => {
+    if (selectedTimezone && singleEvent?.id) {
+      fetchAvailableSlots()
+    }
+  }, [selectedTimezone, singleEvent])
+
+  // Fetch event data when component mounts
+  useEffect(() => {
+    if (userName) {
+      fetchSingleEventBySlug(slug, userName)
+    }
+  }, [userName, slug])
+
+  // Fetch timezones on mount
+  useEffect(() => {
+    if (singleEvent?.id) {
+      fetchTimezones()
+    }
+  }, [singleEvent])
+
+  // Set default timezone from event, fallback to user's current timezone
+  useEffect(() => {
+    if (singleEvent?.timeZone) {
+      setSelectedTimezone(singleEvent.timeZone)
+    } else {
+      setSelectedTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone)
+    }
+  }, [singleEvent])
+
+  // Update booking details when singleEvent or selectedTimezone changes
   useEffect(() => {
     const loadUserData = (): void => {
       try {
-        const storedUser = localStorage.getItem('user')
-        if (storedUser) {
-          const userData: ILocalStorageData = JSON.parse(storedUser)
-          const {
-            firstName,
-            lastName,
-            email,
-            companyName,
-            businessRole,
-            industry
-          } = userData.userInfo.user
-
-          // Create booking object from user data
+        if (singleEvent) {
           const userBooking: IBooking = {
-            id: userId,
-            user: `${firstName} ${lastName}`,
-            initials: `${firstName[0]}${lastName[0]}`,
-            title: `${businessRole} at ${companyName}`,
+            id: String(singleEvent.id),
+            user: `${singleEvent.users[0].name}`,
+            initials: `${(singleEvent.users[0] as { name: string }).name.slice(0, 2)}`,
+            title: singleEvent.title,
             details: [
               {
                 icon: <User className='h-4 w-4 text-gray-400' />,
-                text: `${firstName} ${lastName}`
+                text: `${singleEvent.users[0].name}`
               },
               {
                 icon: <Clock className='h-4 w-4 text-gray-400' />,
-                text: '30m'
+                text: `${singleEvent.length}m`
               },
               {
-                icon: <Building2 className='h-4 w-4 text-gray-400' />,
-                text: companyName
+                icon: <MapPin className='h-4 w-4 text-gray-400' />,
+                text:
+                  singleEvent?.locations?.length === 1
+                    ? getLocationText(singleEvent.locations[0].type)
+                    : `${singleEvent?.locations?.length || 0} location options`
               },
               {
                 icon: <Globe className='h-4 w-4 text-gray-400' />,
-                text: industry
-              },
-              {
-                icon: (
-                  <Image
-                    src='https://upload.wikimedia.org/wikipedia/commons/5/5c/Google_Meet_logo_%282020%29.svg'
-                    alt='Google Meet'
-                    className='h-4 w-4'
-                  />
-                ),
-                text: 'Google meet'
+                text: (
+                  <Select
+                    value={selectedTimezone}
+                    onValueChange={setSelectedTimezone}
+                  >
+                    <SelectTrigger className='w-full'>
+                      <SelectValue placeholder='Select timezone' />
+                    </SelectTrigger>
+                    <SelectContent className='max-h-60 min-w-[260px] p-0'>
+                      {timezones.map(tz => (
+                        <SelectItem
+                          key={tz.timezone}
+                          value={tz.timezone}
+                          className='text-sm font-medium'
+                        >
+                          {tz.timezone}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )
               }
-            ]
+            ],
+            singleEvent: singleEvent as IEventType
           }
           setBooking(userBooking)
         }
       } catch (error) {
         console.error('Error loading user data:', error)
-      } finally {
-        setLoading(false)
       }
     }
 
     loadUserData()
-  }, [userId])
+  }, [singleEvent, selectedTimezone, timezones])
 
-  if (loading || !booking) {
-    return <Loading />
+  if (isLoadingEvent || isLoadingSlots) {
+    return <BookingCalendarSkeleton />
   }
 
   // Render scheduled confirmation if state is true
@@ -192,6 +302,7 @@ export default function EventTypeBooking({
             setSelectedSlot(null)
           }}
           onSubmit={handleConfirmationSubmit}
+          selectedTimezone={selectedTimezone}
         />
       </div>
     )
@@ -209,17 +320,19 @@ export default function EventTypeBooking({
           <CalendarView
             selectedDate={selectedDate}
             onDateSelect={setSelectedDate}
+            onMonthChange={handleMonthChange}
             className='w-full lg:w-[580px]'
+            disabledDates={disabledDates}
           />
           {/* Right: Time slots */}
           <TimeSlots
             selectedDate={selectedDate}
             selectedSlot={selectedSlot}
-            slots={slots}
             hourFormat={hourFormat}
             onSlotSelect={handleSlotSelect}
             onHourFormatChange={setHourFormat}
             className='w-full lg:w-[320px]'
+            availableSlots={availableSlots}
           />
         </div>
       </div>

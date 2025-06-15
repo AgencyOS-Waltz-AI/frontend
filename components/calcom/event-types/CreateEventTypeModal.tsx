@@ -61,7 +61,7 @@ export default function CreateEventTypeModal({
           <Label text='URL' className='text-xs font-medium sm:text-sm' />
           <div className='flex w-full items-center rounded-lg border border-[#d3d6da] px-3 py-1.5 sm:px-4 sm:py-2'>
             <span className='text-xs text-gray-500 sm:text-sm'>
-              https://waltzai.com/
+              {window.location.origin}/cal/[event_id]/
             </span>
             <input
               type='text'

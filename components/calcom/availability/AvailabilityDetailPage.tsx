@@ -39,6 +39,7 @@ import {
 import { formatTime24to12 } from '@/components/calcom/utils/formatTime24to12'
 import { Loading } from '../ui/loading'
 import { DAY_NAMES, TIME_OPTIONS, TimeDropdown } from './constants'
+import { useCal } from '@/components/calcom/UnifiedCalProvider'
 
 export default function AvailabilityDetailPage({
   params
@@ -47,6 +48,7 @@ export default function AvailabilityDetailPage({
 }) {
   const router = useRouter()
   const { toast } = useToast()
+  const { timezones, fetchTimezones } = useCal()
 
   const [days, setDays] = useState<IDaySchedule[]>([])
   const [timezone, setTimezone] = useState('')
@@ -521,6 +523,7 @@ export default function AvailabilityDetailPage({
     }
 
     fetchSchedule()
+    fetchTimezones() // Fetch timezones when component mounts
   }, [params.id, router])
 
   // Handle click outside
@@ -855,11 +858,11 @@ export default function AvailabilityDetailPage({
                   <SelectValue placeholder='Select a timezone' />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value='America/New_York'>
-                    America/New_York
-                  </SelectItem>
-                  <SelectItem value='Europe/London'>Europe/London</SelectItem>
-                  <SelectItem value='Asia/Calcutta'>Asia/Kolkata</SelectItem>
+                  {timezones.map(tz => (
+                    <SelectItem key={tz.timezone} value={tz.timezone}>
+                      {tz.city} ({tz.timezone})
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

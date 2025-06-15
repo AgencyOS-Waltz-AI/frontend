@@ -17,15 +17,15 @@ export const inputStyles = cva('', {
       plain: [
         'rounded-lg bg-transparent px-4 py-3 text-sm font-medium outline-none border border-gray-200 focus:border-ui-black placeholder:text-neutral-500 placeholder:disabled:text-neutral-400'
       ],
-        primary: [
+      primary: [
         'w-[480px]',
         'rounded-md',
-        'border', 
+        'border',
         'border-[#2E6CFF]',
-        'bg-white', 
+        'bg-white',
         'px-4',
         'py-[12px]',
-        'text-base', 
+        'text-base',
         'font-medium',
         'outline-none',
         'focus:ring-2',
@@ -34,23 +34,22 @@ export const inputStyles = cva('', {
         '!bg-white'
       ],
       secondary: [
-        'w-full', 
+        'w-full',
         'rounded-md',
-        'border', 
+        'border',
         'border-gray-200',
-        'bg-white', 
+        'bg-white',
         'px-4',
         'py-[12px]',
-        'text-base', 
+        'text-base',
         'font-medium',
         'outline-none',
         'focus:ring-2',
-        'focus:ring-gray-200', 
-        'focus:border-gray-200', 
+        'focus:ring-gray-200',
+        'focus:border-gray-200',
         'placeholder:text-gray-400',
         '!bg-white'
       ]
-      
     }
   },
   defaultVariants: {
@@ -73,6 +72,7 @@ export interface IInputProps extends VariantProps<typeof inputStyles> {
   iconClassName?: string
   icon?: React.ElementType
   error?: string | FieldErrors<FormData>
+  min?: number
 }
 
 export default function Input({
@@ -88,6 +88,7 @@ export default function Input({
   icon: Icon,
   iconClassName,
   error,
+  min,
   ...props
 }: IInputProps) {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -104,6 +105,7 @@ export default function Input({
         onChange={handleChange}
         {...props}
         disabled={disabled}
+        min={min}
       />
       {Icon && (
         <Icon

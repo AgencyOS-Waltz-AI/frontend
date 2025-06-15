@@ -81,7 +81,9 @@ export default function Reschedule({ bookingId }: { bookingId: string }) {
   const durationDetail = booking?.details.find(
     d => typeof d.text === 'string' && d.text.endsWith('m')
   )
-  const duration = durationDetail ? parseInt(durationDetail.text) : 30
+  const duration = durationDetail
+    ? parseInt(String(durationDetail.text).replace('m', ''))
+    : 30
   // Time slots
   const slots = generateTimeSlots(selectedDate, duration)
 

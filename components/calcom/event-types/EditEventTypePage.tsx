@@ -34,7 +34,7 @@ export function EditEventTypePage() {
   const limitsSettingsRef = useRef<{ handleSave: () => void } | null>(null)
   const availabilityTabRef = useRef<EventAvailabilityTabRef>(null)
 
-  const { updateEventType, singleEvent, isLoadingEvent, fetchSingleEvent } =
+  const { updateEventType, singleEvent, isLoadingEvent, fetchSingleEvent, sanatizeUserName } =
     useCal()
 
   const handleVisibilityToggle = async (event: IEventType | null) => {
@@ -46,8 +46,6 @@ export function EditEventTypePage() {
       await calcomApi.updateEventTypeAPI(event.id, {
         ...event,
         hidden: !event.hidden,
-        // add todo booking fields we have to check with adil
-        bookingFields: []
       })
 
       updateEventType(event.id, {
@@ -129,8 +127,14 @@ export function EditEventTypePage() {
             disabled={isTogglingVisibility}
           />
           <hr className='mx-2 hidden h-4 w-[1px] bg-[#E3E5E8] sm:block' />
-          <PreviewButton slug={singleEvent?.slug || ''} />
-          <CopyButton slug={singleEvent?.slug || ''} />
+          <PreviewButton
+            slug={singleEvent?.slug || ''}
+            userName={sanatizeUserName}
+          />
+          <CopyButton
+            slug={singleEvent?.slug || ''}
+            userName={sanatizeUserName}
+          />
           <Button
             variant='clear'
             onClick={() => setShowDeleteId(singleEvent?.id || null)}

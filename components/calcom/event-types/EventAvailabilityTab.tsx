@@ -150,7 +150,7 @@ const EventAvailabilityTab = forwardRef<
             <AvailabilitySummary
               key={schedule.id}
               days={transformedDays(schedule)}
-              location={schedule.locations || ''}
+              location={schedule.timeZone || ''}
               scheduleId={schedule.id}
             />
           )

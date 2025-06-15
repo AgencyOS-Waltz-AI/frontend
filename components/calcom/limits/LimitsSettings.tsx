@@ -128,9 +128,7 @@ const LimitsSettings = forwardRef((props, ref) => {
   )
 
   const [showCalendar, setShowCalendar] = useState(false)
-  const [selectedEndDate, setSelectedEndDate] = useState<Dayjs | null>(
-    dayjs(dateEnd)
-  )
+  const [selectedEndDate, setSelectedEndDate] = useState<Dayjs>(dayjs(dateEnd))
 
   const calendarRef = useRef<HTMLDivElement>(null)
 
@@ -173,8 +171,7 @@ const LimitsSettings = forwardRef((props, ref) => {
         periodDays: limitFuture && !showDateRange ? Number(futureDays) : null,
         periodStartDate: limitFuture && showDateRange ? dateStart : null,
         periodEndDate: limitFuture && showDateRange ? dateEnd : null,
-        periodCountCalendarDays: periodCountCalendarDays,
-        bookingFields: []
+        periodCountCalendarDays: periodCountCalendarDays
       }
 
       await calcomApi.updateEventTypeAPI(singleEvent.id, updatedEventType)
@@ -361,7 +358,16 @@ const LimitsSettings = forwardRef((props, ref) => {
               Limit how many times this event can be booked
             </div>
           </div>
-          <Switch checked={limitFreq} onCheckedChange={setLimitFreq} />
+          <Switch
+            checked={limitFreq}
+            onCheckedChange={checked => {
+              setLimitFreq(checked)
+              // When toggle is turned on and list is empty, add default "per day" option
+              if (checked && limitFreqList.length === 0) {
+                setLimitFreqList([{ type: 'PER_DAY', value: '1' }])
+              }
+            }}
+          />
         </div>
         {limitFreq && (
           <div className='mt-4 flex flex-col gap-2'>
@@ -370,7 +376,12 @@ const LimitsSettings = forwardRef((props, ref) => {
                 <Input
                   type='number'
                   value={item.value}
+                  min={1}
                   onChange={value => {
+                    if (value.startsWith('-')) {
+                      return
+                    }
+
                     const list = [...limitFreqList]
                     list[i].value = value
                     setLimitFreqList(list)
@@ -407,14 +418,19 @@ const LimitsSettings = forwardRef((props, ref) => {
                     ))}
                   </SelectContent>
                 </Select>
-                <Button
-                  variant='clear'
-                  onClick={() =>
-                    setLimitFreqList(list => list.filter((_, idx) => idx !== i))
-                  }
-                >
-                  <BinIcon />
-                </Button>
+                {/* Only show delete button if there's more than one item */}
+                {limitFreqList.length > 1 && (
+                  <Button
+                    variant='clear'
+                    onClick={() =>
+                      setLimitFreqList(list =>
+                        list.filter((_, idx) => idx !== i)
+                      )
+                    }
+                  >
+                    <BinIcon />
+                  </Button>
+                )}
               </div>
             ))}
             {limitFreqList.length < BOOKING_LIMIT_OPTIONS.length && (
