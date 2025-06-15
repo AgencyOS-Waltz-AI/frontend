@@ -99,16 +99,16 @@ export default function CreditDetailsBars() {
       return null;
     }
   };
-  
+
   const daysUntilBilling = calculateDaysUntilNextBilling(nextCharge);
 
   const activeServices: UsageInfo[] = (userCreditsSummary?.usageBreakdown || [])
-      .filter(item => item?.credits > 0)
-      .map(item => ({
-        ...item,
-        percentage: total > 0 ? (item.credits / total) * 100 : 0,
-        color: usageColors[item.type] || '#999999'
-      }));
+    .filter(item => item?.credits > 0)
+    .map(item => ({
+      ...item,
+      percentage: total > 0 ? (item.credits / total) * 100 : 0,
+      color: usageColors[item.type] || '#999999'
+    }));
 
   const remainingPercentage = total > 0 ? (remainingCredits / total) * 100 : 0;
   const hasMultiple = activeServices.length > 1;
@@ -150,10 +150,10 @@ export default function CreditDetailsBars() {
       'object-removal',
       'email-sending'
     ];
-    
+
     // Combine credits where needed
     const combinedFeatureUsage: Record<string, number> = {};
-  
+
     for (const [key, credits] of Object.entries(value.feature_usage)) {
       if (key === 'web-page-generation' || key === 'web-page-editing') {
         combinedFeatureUsage['web-page-generation'] = (combinedFeatureUsage['web-page-generation'] || 0) + credits;
@@ -161,7 +161,7 @@ export default function CreditDetailsBars() {
         combinedFeatureUsage[key] = (combinedFeatureUsage[key] || 0) + credits;
       }
     }
-  
+
     // Create and sort the usage breakdown
     const usageBreakdown = featureOrder
       .filter(key => combinedFeatureUsage[key] !== undefined)
@@ -177,7 +177,7 @@ export default function CreditDetailsBars() {
       usageBreakdown
     };
   }
-  
+
 
   const handleBarLeave = () => {
     setHoverPosition(null)
@@ -222,9 +222,9 @@ export default function CreditDetailsBars() {
               </p>
             </div>
             {daysUntilBilling && (
-                <div className='inline-flex justify-center items-center rounded-[6px] border-[1px] border-[#66ABFF] px-4 lg:h-[24px] h-[28px] text-center lg:mt-1.5 min-w-[167px]'>
-                    <p className='lg:text-[14px] text-[12px] font-normal xl:text-[16px] text-blue-500'>Renewed in {daysUntilBilling} days</p> 
-                </div>
+              <div className='flex justify-center items-center rounded-[6px] border-[1px] border-[#66ABFF] w-auto min-h-[24px] text-center'>
+                <p className='lg:text-[14px] text-[12px] font-normal py-1 px-1 xl:text-[16px] text-blue-500'>Renewed in {daysUntilBilling} Days</p>
+              </div>
             )}
           </div>
         </div>
@@ -265,14 +265,14 @@ export default function CreditDetailsBars() {
                 key={item.type}
                 className={`h-full ${hasMultiple && index > 0 ? 'ml-0.5' : ''} ${isFirst ? 'rounded-l-[8px]' : ''} `}
                 style={{
-                width: `${Math.max(item.percentage, 1)}%`,
+                  width: `${Math.max(item.percentage, 1)}%`,
                   backgroundColor: item.color
                 }}
                 onMouseMove={e => handleBarHover(e, item)}
               />
             )
           })}
-          {( remainingCredits >= 0) && (
+          {(remainingCredits >= 0) && (
             <div
               className="h-full rounded-md"
               style={{
