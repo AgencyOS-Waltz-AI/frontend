@@ -51,7 +51,7 @@ import {
   getAIUsagePercentage
 } from '@/utils/usage'
 import { getCreditSettings, getCreditsLogs } from '@/lib/credits-service'
-
+import { useCredits } from "@/context/credits-context/Credits-context";
 
 
 interface UploadResponse {
@@ -208,6 +208,8 @@ const Images = () => {
   const router = useRouter()
   const params = useParams()
   const { toast } = useToast()
+  const { creditsSummary, fetchCreditsSummary } = useCredits();
+  const isNoCredits = !creditsSummary || creditsSummary.remaining <= 0;
 
   const {
     folders,
@@ -258,13 +260,13 @@ const Images = () => {
 
   useEffect(() => {
     fetchCreditData()
+    fetchCreditsSummary(); 
     const interval = setInterval(fetchCreditData, 60000)
     return () => clearInterval(interval)
-  }, [fetchCreditData])
-
+  }, [fetchCreditData, fetchCreditsSummary])
   useEffect(() => {
     fetchUserUsage()
-  }, [])
+  }, [fetchUserUsage])
 
   useEffect(() => {
     const initializeData = async () => {
@@ -283,7 +285,7 @@ const Images = () => {
     if (currentFolder) {
       setSelectedFolderName(currentFolder.folder_name)
     }
-  }, [folders, selectedFolderName])
+  }, [folders, selectedFolderName, setSelectedFolderName])
 
   useEffect(() => {
     const getUser = () => {
@@ -326,7 +328,7 @@ const Images = () => {
     if (!isAssetsLoading) {
       fetchUserUsage()
     }
-  }, [isAssetsLoading])
+  }, [isAssetsLoading, fetchUserUsage])
 
   const handleCreateFolder = async (folderName: string) => {
     const response = await createFolder(folderName)
@@ -427,7 +429,6 @@ const Images = () => {
 
   return (
     <div className='container mx-auto flex flex-col gap-[24px] px-6 py-8'>
-      {/* Only render Chatbot when data is loaded */}
 
       {isDataLoaded && selectedFolderName && !isAICapReachedFlag && (
         <Chatbot
@@ -437,7 +438,7 @@ const Images = () => {
             showNewMessage: true,
             showHistory: true
           }}
-          setIsOpenState={setIsChatbotVisible} // Add this prop
+          setIsOpenState={setIsChatbotVisible}
           flowHandler={imageGenerationChatFlow}
           initialData={{
             selectedFolderName: selectedFolderName,
@@ -448,7 +449,6 @@ const Images = () => {
           selectedFolderName={selectedFolderName}
         />
       )}
-      {/* <AssetsHeader title='Images' /> */}
       <div className='flex justify-between border-b border-gray-200 pb-5'>
         <div>
           <Title
@@ -460,55 +460,58 @@ const Images = () => {
             Create impactful designs and marketing assets effortlessly with AI.
           </h3>
         </div>
-        <div className='flex items-center gap-3'>
-          {/* Add Folder Button */}
-          <button
-            onClick={() => setIsModalOpen(true)}
-            className='flex items-center gap-2 whitespace-nowrap rounded-full border bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100'
-          >
-            <FolderPlus size={16} />
-            Add Folder
-          </button>
+        <div className='flex flex-col items-end gap-2'>
+      
+          <div className='flex items-center gap-3'>
+            {/* Add Folder Button */}
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className='flex items-center gap-2 whitespace-nowrap rounded-full border bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-100'
+            >
+              <FolderPlus size={16} />
+              Add Folder
+            </button>
 
-          {/* Generate Image Button */}
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className='group relative inline-block'>
-                  <button
-                    onClick={() => setIsChatbotVisible(true)}
-                    disabled={isAICapReachedFlag}
-                    className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-white transition ${
-                      isAICapReachedFlag
-                        ? 'cursor-not-allowed bg-gray-400 opacity-70'
-                        : 'bg-gradient-to-r from-blue-500 to-pink-500 hover:opacity-80'
-                    }`}
-                  >
-                    <Sparkles size={16} />
-                    Generate Image
-                  </button>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent
-                side='bottom'
-                align='center'
-                className='rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm text-white'
-              >
-                <div className='whitespace-nowrap text-center'>
-                  Generating uses 1 Walter credit
-                </div>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+            {/* Generate Image Button */}
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className='group relative inline-block'>
+                    <button
+                      onClick={() => setIsChatbotVisible(true)}
+                      disabled={isNoCredits || isAICapReachedFlag}
+                      className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium text-white transition ${
+                        isNoCredits || isAICapReachedFlag
+                          ? 'cursor-not-allowed bg-gray-400 opacity-70'
+                          : 'bg-gradient-to-r from-blue-500 to-pink-500 hover:opacity-80'
+                      }`}
+                    >
+                      <Sparkles size={16} />
+                      Generate Image
+                    </button>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent
+                  side='bottom'
+                  align='center'
+                  className='rounded-lg bg-[#1E1E1E] px-4 py-2 text-sm text-white'
+                >
+                  <div className='whitespace-nowrap text-center'>
+                    Generating uses 1 Walter credit
+                  </div>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
 
-          {/* Upload Image Button */}
-          <button
-            onClick={() => setIsFileModalOpen(true)}
-            className='flex items-center gap-2 whitespace-nowrap rounded-full bg-blue-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-600'
-          >
-            <ImagePlus size={16} />
-            Upload Image
-          </button>
+            {/* Upload Image Button */}
+            <button
+              onClick={() => setIsFileModalOpen(true)}
+              className='flex items-center gap-2 whitespace-nowrap rounded-full bg-blue-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-600'
+            >
+              <ImagePlus size={16} />
+              Upload Image
+            </button>
+          </div>
         </div>
       </div>
       <div className='flex'>
@@ -526,6 +529,7 @@ const Images = () => {
             size={16}
           />
         </div>
+      </div>
 
         {/* Email Credits Container aligned to right */}
         {/* <div className='ml-auto flex items-center gap-4'>
@@ -632,7 +636,7 @@ const Images = () => {
               )}
             </div>
           )}
-        </div> */}
+        </div>
       </div>
 
       {isUserDataLoaded && isAgencyOwner && isAICapReachedFlag && (

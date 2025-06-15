@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import {
   Figtree,
@@ -20,6 +20,7 @@ import { useToast } from '@/hooks/use-toast'
 import { Loader } from 'lucide-react'
 import { EmailCredits1, getEmailsMyUsage } from '@/lib/email-services'
 import { useSettings } from '@/context/settings-context/SettingsContext'
+import { useCredits } from "@/context/credits-context/Credits-context"
 
 import { useSettingsActions } from '@/context/settings-context/actions'
 import { SettingsProvider } from '@/context/settings-context/SettingsContext'
@@ -107,22 +108,34 @@ const ImageEditor = () => {
   const [imageName, setImageName] = useState('')
   const [imageAltText, setImageAltText] = useState('')
 
+
+
+  const { settingsState } = useSettings()
+
+  const { fetchUserUsage } = useSettingsActions()
+  const { user } = settingsState
+  const { creditsSummary } = useCredits();
+
+  console.log("isAIFeatureDisabled",  creditsSummary?.remaining, )
+  // const isNoCredits = typeof creditsSummary?.remaining === 'number' && creditsSummary.remaining <= 0;
+
   const sidebarOptions = [
     {
       id: 'crop',
       label: 'Crop',
       icon: '/images/CropImage.svg'
     },
+       {
+      id: 'ai-replace',
+      label: 'Magic Replace',
+      icon: '/images/AIReplaceText.svg'
+    },
     {
       id: 'ai-brush',
       label: 'AI Brush ',
       icon: '/images/AIBrush.svg'
     },
-    {
-      id: 'ai-replace',
-      label: 'AI Replace',
-      icon: '/images/AIReplaceText.svg'
-    },
+ 
     {
       id: 'add-text',
       label: 'Add Text',
@@ -152,7 +165,6 @@ const ImageEditor = () => {
     }
   }
 
-  // When setting activeObject, use type assertion
   const [activeListStyle, setActiveListStyle] = useState('bullet') // Or 'number' by default
 
   const setListStyle = (style: 'bullet' | 'number') => {
@@ -163,13 +175,11 @@ const ImageEditor = () => {
     const isActive = activeObj.listStyle === style
 
     if (isActive) {
-      // Toggle off
       const lines = activeObj.text.split('\n')
       const cleanedLines = lines.map(line => line.replace(/^\d+\.\s|•\s/, ''))
       activeObj.set({ text: cleanedLines.join('\n'), listStyle: undefined })
       setActiveListStyle('')
     } else {
-      // Apply style
       const lines = activeObj.text.split('\n')
       if (style === 'bullet') {
         const bulletLines = lines.map(
@@ -251,29 +261,24 @@ const ImageEditor = () => {
           setCanvas(null)
         }
 
-        // Get original image dimensions
+    
         const dimensions = await getImageDimensions(imageUrl)
 
-        // Calculate maximum available space (accounting for padding and sidebar)
+     
         const maxWidth = window.innerWidth - 160 // 120px sidebar + 40px padding
         const maxHeight = window.innerHeight - 120 // navbar + padding
 
-        // Calculate scaled dimensions while maintaining aspect ratio
         const { width, height, scale } = calculateAspectRatioFit(
           dimensions.width,
           dimensions.height,
           maxWidth,
           maxHeight
         )
-
-        // Store both original and scaled dimensions
         setImageDimensions({
           original: dimensions,
           scaled: { width, height },
           scale
         })
-
-        // Initialize main canvas with scaled dimensions
         const newCanvas = new fabric.Canvas(canvasRef.current!, {
           width,
           height,
@@ -333,8 +338,6 @@ const ImageEditor = () => {
       maskCanvas.dispose()
       setMaskCanvas(null)
     }
-
-    // Create mask canvas with original dimensions for accuracy
     const newMaskCanvas = new fabric.Canvas(maskCanvasRef.current, {
       width: imageDimensions.original.width,
       height: imageDimensions.original.height,
@@ -342,7 +345,6 @@ const ImageEditor = () => {
       backgroundColor: 'black'
     })
 
-    // Setup brushes with proper scaling
     const scaledBrushSize = brushSize / imageDimensions.scale
 
     const maskBrush = new fabric.PencilBrush(newMaskCanvas)
@@ -350,14 +352,13 @@ const ImageEditor = () => {
     maskBrush.width = scaledBrushSize
     newMaskCanvas.freeDrawingBrush = maskBrush
 
-    // Setup main canvas brush
+
     canvas.isDrawingMode = true
     const mainBrush = new fabric.PencilBrush(canvas)
     mainBrush.color = '#D1050F80'
     mainBrush.width = brushSize
     canvas.freeDrawingBrush = mainBrush
 
-    // Sync strokes between canvases with proper scaling
     canvas.on('path:created', e => {
       const path = e.path as fabric.Path
       if (path && newMaskCanvas) {
@@ -434,7 +435,7 @@ const ImageEditor = () => {
     if (!canvas || undoStack.length === 0) return
 
     try {
-      // Save current state for redo
+
       const currentObjects = canvas.getObjects()
       const currentState = {
         objects: currentObjects.map(obj => obj.toJSON()),
@@ -444,15 +445,14 @@ const ImageEditor = () => {
               ...canvas.backgroundImage.toObject()
             }
           : null,
-        modifiedImage: modifiedImage // Store current modifiedImage
+        modifiedImage: modifiedImage 
       }
       setRedoStack(prev => [...prev, JSON.stringify(currentState)])
 
-      // Load previous state
+
       const previousState = JSON.parse(undoStack[undoStack.length - 1])
       setUndoStack(prev => prev.slice(0, -1))
 
-      // Clear canvas and reload objects
       canvas.remove(...canvas.getObjects())
 
       if (previousState.backgroundImage && previousState.backgroundImage.src) {
@@ -474,7 +474,6 @@ const ImageEditor = () => {
           canvas.set('backgroundImage', fabricImage)
           setBackgroundImage(fabricImage)
 
-          // Restore text objects if they exist
           if (previousState.objects && Array.isArray(previousState.objects)) {
             previousState.objects.forEach((objData: TextObjectData) => {
               if (objData.type === 'i-text' && objData.text) {
@@ -495,7 +494,6 @@ const ImageEditor = () => {
 
           canvas.renderAll()
 
-          // Restore the modifiedImage from the previous state
           setModifiedImage(previousState.modifiedImage || null)
         }
       }
@@ -700,8 +698,8 @@ const ImageEditor = () => {
     }
   }
 
-  const { settingsState } = useSettings()
-  const { fetchUserUsage } = useSettingsActions()
+  // const { settingsState } = useSettings()
+  // const { fetchUserUsage } = useSettingsActions()
   const { data: usageData } = settingsState.userUsage
 
   useEffect(() => {
@@ -1669,10 +1667,8 @@ const ImageEditor = () => {
 
   return (
     <div className='flex h-screen w-screen flex-col bg-[#F6F6F6]'>
-      {/* Navbar */}
       <div className='flex h-16 items-center justify-between bg-white px-4'>
         <div className='flex items-center space-x-2'>
-          {/* Left section - Logo and title */}
           <div className='flex items-center gap-2'>
             <Image
               src='/images/waltzlogo.svg'
@@ -1689,7 +1685,6 @@ const ImageEditor = () => {
               Edit image
             </span>
           </div>
-          {/* Center section - Undo/Redo */}
 
           <div className='absolute left-1/2 flex -translate-x-1/2 items-center gap-2'>
             <button
@@ -1709,7 +1704,6 @@ const ImageEditor = () => {
           </div>
         </div>
 
-        {/* Save button */}
         <button
           onClick={handleSaveAndReturn}
           disabled={isSaving}
@@ -1735,9 +1729,9 @@ const ImageEditor = () => {
           {sidebarOptions.map(option => {
             const isAIOption =
               option.id === 'ai-brush' || option.id === 'ai-replace'
-            const isAIDisabled = isAIOption && isImageEditingLimitReached
+            const isAIDisabled = isAIOption && (creditsSummary?.remaining === 0||!creditsSummary)
             const isActive = activeOption === option.id
-
+   
             const button = (
               <button
                 disabled={isAIDisabled}
@@ -1789,7 +1783,6 @@ const ImageEditor = () => {
                 </span>
               </button>
             )
-
             return (
               <div key={option.id} className='group relative'>
                 {isAIDisabled && isAIOption ? (
@@ -1807,12 +1800,11 @@ const ImageEditor = () => {
                           billing cycle or buy more.
                         </p>
                         <Link
-                          href='/settings/workspace?view=credits'
+                          href='/settings?view=credits'
                           className='font-medium text-blue-300'
                         >
-                          Get more credits
+                          Upgrade Plan
                         </Link>
-                        {/* <TooltipArrow className='fill-[#1C1C1C] transition-all duration-200 ease-in-out' /> */}
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
@@ -1866,13 +1858,12 @@ const ImageEditor = () => {
         </div>
 
         {isAIReplaceMode && (
-          <div className='absolute left-[128px] top-[164px] h-[356px] w-[323px] rounded-[8px] bg-white px-4 pb-6 pt-3 shadow-lg'>
+          <div className='absolute left-[128px] top-[102px] h-[318px] w-[323px] rounded-[8px] bg-white px-5   shadow-lg'>
             {/* Header with close button */}
-            <div className='flex justify-end'>
+              <div className='flex justify-end mt-4'>
               <button
                 onClick={() => {
-                  setIsAIReplaceMode(false)
-                  setIsModalOpen(false)
+                  setIsAIBrushMode(false)
                   if (canvas) {
                     canvas.isDrawingMode = false
                   }
@@ -1880,7 +1871,6 @@ const ImageEditor = () => {
                     maskCanvas.dispose()
                   }
                   setMaskCanvas(null)
-                  setReplaceText('')
                 }}
                 className='self-end'
               >
@@ -1904,12 +1894,12 @@ const ImageEditor = () => {
             {/* Info Section */}
             <div className='relative'>
               <div className='my-4 flex h-[80px] w-[291px] items-center rounded-[16px] bg-[#F6F6F6]'>
-                <div className='h-[80px] w-[80px]'>
+                <div className='h-[80px] w-[100px]'>
                   <Image
                     src='/images/AIReplaceTextImage.png'
                     alt='Prompt Image Editor'
-                    width={80}
-                    height={80}
+                    width={100}
+                    height={100}
                     className='h-full w-full rounded-l-[16px] object-cover'
                   />
                 </div>
@@ -1925,37 +1915,41 @@ const ImageEditor = () => {
             </div>
 
             {/* Brush Size Control */}
-            <div className='mb-4'>
-              <label className='mb-2 block text-sm font-medium text-gray-700'>
+              <div className='mb-4 flex items-center gap-3'>
+              <label className='text-sm font-medium text-gray-700 whitespace-nowrap mb-0'>
                 Brush sizes
               </label>
-              <input
-                type='range'
-                min='1'
-                max='50'
-                value={brushSize}
-                onChange={e => {
-                  const size = parseInt(e.target.value)
-                  setBrushSize(size)
-                  if (canvas?.freeDrawingBrush) {
-                    canvas.freeDrawingBrush.width = size
-                  }
-                  if (maskCanvas?.freeDrawingBrush) {
-                    maskCanvas.freeDrawingBrush.width = size
-                  }
-                }}
-                className='h-2 w-full cursor-pointer appearance-none rounded-lg bg-gray-200'
-              />
+            <input
+  type="range"
+  min="1"
+  max="50"
+  value={brushSize}
+  onChange={e => {
+    const size = parseInt(e.target.value)
+    setBrushSize(size)
+    if (canvas?.freeDrawingBrush) {
+      canvas.freeDrawingBrush.width = size
+    }
+    if (maskCanvas?.freeDrawingBrush) {
+      maskCanvas.freeDrawingBrush.width = size
+    }
+  }}
+  className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-gray-200"
+  style={{
+    background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${(brushSize - 1) * 2}%, #e5e7eb ${(brushSize - 1) * 2}%, #e5e7eb 100%)`
+  }}
+/>
+
             </div>
 
             {/* Text Input */}
             <div className='mb-4'>
-              <label className='mb-2 block text-sm font-medium text-gray-700'>
-                Change to
+              <label className='mb-2 block text-sm font-normal text-gray-700'>
+                Change text to
               </label>
               <input
                 type='text'
-                placeholder='Ex. Replace Cat'
+                placeholder='Ex. My Text ...'
                 value={replaceText}
                 onChange={e => setReplaceText(e.target.value)}
                 className='w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none'
@@ -1976,73 +1970,23 @@ const ImageEditor = () => {
                 </>
               ) : (
                 <>
-                  <svg
-                    width='20'
-                    height='20'
-                    viewBox='0 0 20 20'
-                    fill='none'
-                    xmlns='http://www.w3.org/2000/svg'
-                  >
-                    <path
-                      d='M10.8333 9.16667L17.6667 2.33333M17.6667 2.33333H12.5M17.6667 2.33333V7.5'
-                      stroke='white'
-                      strokeWidth='1.67'
-                      strokeLinecap='round'
-                      strokeLinejoin='round'
-                    />
-                    <path
-                      d='M17.5 11.6667V16.6667C17.5 17.1087 17.3244 17.5326 17.0118 17.8452C16.6993 18.1577 16.2754 18.3333 15.8333 18.3333H3.33333C2.89131 18.3333 2.46738 18.1577 2.15482 17.8452C1.84226 17.5326 1.66667 17.1087 1.66667 16.6667V4.16667C1.66667 3.72464 1.84226 3.30072 2.15482 2.98816C2.46738 2.67559 2.89131 2.5 3.33333 2.5H8.33333'
-                      stroke='white'
-                      strokeWidth='1.67'
-                      strokeLinecap='round'
-                      strokeLinejoin='round'
-                    />
-                  </svg>
-                  <span>Generate</span>
+                      <Image
+                    src='/images/star.svg'
+                    alt='AI Brush '
+                    width={24}
+                    height={24}
+                  />
+                  <span>Generate for 1 credit</span>
                 </>
               )}
             </button>
-            <div className='group relative mt-2 flex items-center justify-center text-xs'>
-              <div>Available {imageEditingQuota?.remaining} image edits</div>
-
-              <div className='relative ml-1'>
-                <svg
-                  width='21'
-                  height='20'
-                  viewBox='0 0 21 20'
-                  fill='none'
-                  xmlns='http://www.w3.org/2000/svg'
-                  className='cursor-pointer'
-                >
-                  <path
-                    d='M11.2204 6.56632C11.229 6.16405 10.9053 5.83329 10.503 5.83329C10.1008 5.83329 9.77712 6.16376 9.7855 6.56585L9.87875 11.0446C9.88581 11.3835 10.1625 11.6545 10.5015 11.6545C10.8403 11.6545 11.117 11.3838 11.1242 11.045L11.2204 6.56632Z'
-                    fill='#5C6167'
-                  />
-                  <path
-                    d='M9.91039 13.909C10.0745 14.0807 10.2715 14.1666 10.5013 14.1666C10.6528 14.1666 10.7904 14.1277 10.9142 14.0499C11.0404 13.9694 11.1415 13.862 11.2172 13.7278C11.2955 13.5936 11.3346 13.4447 11.3346 13.281C11.3346 13.0394 11.2513 12.8328 11.0846 12.661C10.9205 12.4892 10.7261 12.4033 10.5013 12.4033C10.2715 12.4033 10.0745 12.4892 9.91039 12.661C9.74878 12.8328 9.66797 13.0394 9.66797 13.281C9.66797 13.5279 9.74878 13.7372 9.91039 13.909Z'
-                    fill='#5C6167'
-                  />
-                  <path
-                    fillRule='evenodd'
-                    clipRule='evenodd'
-                    d='M18.8346 9.99996C18.8346 14.6023 15.1037 18.3333 10.5013 18.3333C5.89893 18.3333 2.16797 14.6023 2.16797 9.99996C2.16797 5.39759 5.89893 1.66663 10.5013 1.66663C15.1037 1.66663 18.8346 5.39759 18.8346 9.99996ZM17.5846 9.99996C17.5846 13.912 14.4133 17.0833 10.5013 17.0833C6.58929 17.0833 3.41797 13.912 3.41797 9.99996C3.41797 6.08794 6.58929 2.91663 10.5013 2.91663C14.4133 2.91663 17.5846 6.08794 17.5846 9.99996Z'
-                    fill='#5C6167'
-                  />
-                </svg>
-
-                {/* Tooltip */}
-                <div className='absolute left-1/2 top-full z-10 mt-1 w-max -translate-x-1/2 whitespace-nowrap rounded bg-gray-700 px-2 py-1 text-xs text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100'>
-                  You can avail 40 image edits
-                </div>
-              </div>
-            </div>
+           
           </div>
         )}
 
-        {/* AI Brush Controls */}
+
         {isAIBrushMode && (
-          <div className='absolute left-[128px] top-[164px] h-[290px] w-[326px] rounded-[8px] bg-white px-4 pb-6 pt-3 shadow-lg'>
-            {/* Header with close button */}
+          <div className='absolute left-[128px] top-[185px] h-[230px] w-[326px] rounded-[8px] bg-white px-4 pb-6 pt-3 shadow-lg'>
             <div className='flex justify-end'>
               <button
                 onClick={() => {
@@ -2098,27 +2042,31 @@ const ImageEditor = () => {
             </div>
 
             {/* Brush Size Control */}
-            <div className='mb-4'>
-              <label className='mb-2 block text-sm font-medium text-gray-700'>
+            <div className='mb-4 flex items-center gap-2'>
+              <label className='text-sm font-medium text-gray-700 whitespace-nowrap mb-0'>
                 Brush size
               </label>
-              <input
-                type='range'
-                min='1'
-                max='50'
-                value={brushSize}
-                onChange={e => {
-                  const size = parseInt(e.target.value)
-                  setBrushSize(size)
-                  if (canvas?.freeDrawingBrush) {
-                    canvas.freeDrawingBrush.width = size
-                  }
-                  if (maskCanvas?.freeDrawingBrush) {
-                    maskCanvas.freeDrawingBrush.width = size
-                  }
-                }}
-                className='h-2 w-full cursor-pointer appearance-none rounded-lg bg-gray-200'
-              />
+           <input
+  type="range"
+  min="1"
+  max="50"
+  value={brushSize}
+  onChange={e => {
+    const size = parseInt(e.target.value)
+    setBrushSize(size)
+    if (canvas?.freeDrawingBrush) {
+      canvas.freeDrawingBrush.width = size
+    }
+    if (maskCanvas?.freeDrawingBrush) {
+      maskCanvas.freeDrawingBrush.width = size
+    }
+  }}
+  className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-gray-200"
+  style={{
+    background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${(brushSize - 1) * 2}%, #e5e7eb ${(brushSize - 1) * 2}%, #e5e7eb 100%)`
+  }}
+/>
+
             </div>
 
             {/* Action Button */}
@@ -2146,7 +2094,7 @@ const ImageEditor = () => {
                         <path
                           fillRule='evenodd'
                           clipRule='evenodd'
-                          d='M7.19669 8.81776L15.682 17.3031L21.3388 11.6462C22.5104 10.4746 22.5104 8.57512 21.3388 7.40354L17.0962 3.16091C15.9246 1.98933 14.0251 1.98933 12.8536 3.16091L7.19669 8.81776ZM20.2782 10.5855L15.682 15.1817L9.31801 8.81776L13.9142 4.22157C14.5 3.63578 15.4497 3.63578 16.0355 4.22157L20.2782 8.4642C20.864 9.04999 20.864 9.99974 20.2782 10.5855Z'
+                          d='M7.19669 8.81776L15.682 17.3031L21.3388 11.6462C22.5104 10.4746 22.5104 8.57512 21.3388 7.40354L17.0962 3.16091C15.9246 1.98933 14.0251 1.98933 12.8536 3.16091L7.19669 8.81776ZM20.2782 10.5855L15.682 15.1817L9.31801 8.81776L13.9142 4.22157C14.5 3.63578 15.4497 3.63578 16.0355  4.22157L20.2782 8.4642C20.864 9.04999 20.864 9.99974 20.2782 10.5855Z'
                           fill='#EDEDED'
                         />
                         <path
@@ -2170,43 +2118,14 @@ const ImageEditor = () => {
                       </g>
                     </g>
                   </svg>
-                  <span>Erase</span>
+                  <span>Erase for 15 Credits</span>
                 </>
               )}
             </button>
             <div className='group relative mt-2 flex items-center justify-center text-xs'>
-              <div>Available {imageEditingQuota?.remaining} image edits</div>
+           
 
-              <div className='relative ml-1'>
-                <svg
-                  width='21'
-                  height='20'
-                  viewBox='0 0 21 20'
-                  fill='none'
-                  xmlns='http://www.w3.org/2000/svg'
-                  className='cursor-pointer'
-                >
-                  <path
-                    d='M11.2204 6.56632C11.229 6.16405 10.9053 5.83329 10.503 5.83329C10.1008 5.83329 9.77712 6.16376 9.7855 6.56585L9.87875 11.0446C9.88581 11.3835 10.1625 11.6545 10.5015 11.6545C10.8403 11.6545 11.117 11.3838 11.1242 11.045L11.2204 6.56632Z'
-                    fill='#5C6167'
-                  />
-                  <path
-                    d='M9.91039 13.909C10.0745 14.0807 10.2715 14.1666 10.5013 14.1666C10.6528 14.1666 10.7904 14.1277 10.9142 14.0499C11.0404 13.9694 11.1415 13.862 11.2172 13.7278C11.2955 13.5936 11.3346 13.4447 11.3346 13.281C11.3346 13.0394 11.2513 12.8328 11.0846 12.661C10.9205 12.4892 10.7261 12.4033 10.5013 12.4033C10.2715 12.4033 10.0745 12.4892 9.91039 12.661C9.74878 12.8328 9.66797 13.0394 9.66797 13.281C9.66797 13.5279 9.74878 13.7372 9.91039 13.909Z'
-                    fill='#5C6167'
-                  />
-                  <path
-                    fillRule='evenodd'
-                    clipRule='evenodd'
-                    d='M18.8346 9.99996C18.8346 14.6023 15.1037 18.3333 10.5013 18.3333C5.89893 18.3333 2.16797 14.6023 2.16797 9.99996C2.16797 5.39759 5.89893 1.66663 10.5013 1.66663C15.1037 1.66663 18.8346 5.39759 18.8346 9.99996ZM17.5846 9.99996C17.5846 13.912 14.4133 17.0833 10.5013 17.0833C6.58929 17.0833 3.41797 13.912 3.41797 9.99996C3.41797 6.08794 6.58929 2.91663 10.5013 2.91663C14.4133 2.91663 17.5846 6.08794 17.5846 9.99996Z'
-                    fill='#5C6167'
-                  />
-                </svg>
-
-                {/* Tooltip */}
-                <div className='absolute left-1/2 top-full z-10 mt-1 w-max -translate-x-1/2 whitespace-nowrap rounded bg-gray-700 px-2 py-1 text-xs text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100'>
-                  You can avail 40 image edits
-                </div>
-              </div>
+             
             </div>
           </div>
         )}
@@ -2509,7 +2428,7 @@ const ImageEditor = () => {
                       fill='#132D6B'
                     />
                     <path
-                      d='M2.6665 15.2087C2.32133 15.2087 2.0415 15.4885 2.0415 15.8337C2.0415 16.1788 2.32133 16.4587 2.6665 16.4587H14.3332C14.6783 16.4587 14.9582 16.1788 14.9582 15.8337C14.9582 15.4885 14.6783 15.2087 14.3332 15.2087H2.6665Z'
+                      d='M2.6665 15.2087C2.32133 15.2087 2.0415 15.4885 2.0415 15.833C2.0415 16.1788 2.32133 16.4587 2.6665 16.4587H14.3332C14.6783 16.4587 14.9582 16.1788 14.9582 15.833C14.9582 15.4885 14.6783 15.2087 14.3332 15.2087H2.6665Z'
                       fill='#132D6B'
                     />
                   </svg>
@@ -2608,12 +2527,11 @@ const ImageEditor = () => {
                       fill='#363538'
                     />
                     <path
-                      d='M0.488666 9.87429V9.27415L1.89092 7.97576C2.01018 7.86035 2.1102 7.75648 2.19099 7.66415C2.27306 7.57182 2.33526 7.48142 2.37757 7.39293C2.41989 7.30317 2.44105 7.20635 2.44105 7.10248C2.44105 6.98707 2.41476 6.88769 2.36219 6.80433C2.30961 6.7197 2.2378 6.65494 2.14675 6.61006C2.0557 6.56389 1.95247 6.54081 1.83706 6.54081C1.71652 6.54081 1.61137 6.56517 1.5216 6.6139C1.43184 6.66263 1.36259 6.73252 1.31386 6.82357C1.26513 6.91462 1.24077 7.02297 1.24077 7.14864H0.450195C0.450195 6.89089 0.508543 6.66712 0.625237 6.47733C0.741931 6.28754 0.905431 6.14071 1.11574 6.03684C1.32604 5.93297 1.56841 5.88104 1.84283 5.88104C2.12495 5.88104 2.37052 5.93105 2.57955 6.03107C2.78985 6.12981 2.95335 6.26703 3.07005 6.44271C3.18674 6.61839 3.24509 6.81972 3.24509 7.0467C3.24509 7.19545 3.21559 7.34228 3.15661 7.48719C3.0989 7.63209 2.99567 7.79303 2.84692 7.96999C2.69816 8.14568 2.4885 8.35662 2.21792 8.60284L1.64279 9.16643V9.19336H3.29702V9.87429H0.488666Z'
+                      d='M4.94157 15.833C4.94157 16.6384 4.28865 17.2913 3.48324 17.2913C2.67782 17.2913 2.0249 16.6384 2.0249 15.833C2.0249 15.0276 2.67782 14.3747 3.48324 14.3747C4.28865 14.3747 4.94157 15.0276 4.94157 15.833Z'
                       fill='#363538'
                     />
                     <path
-                      d='M1.17729 16.03C1.4017 16.1288 1.65753 16.1782 1.94478 16.1782C2.23972 16.1782 2.50132 16.1281 2.72958 16.0281C2.95784 15.9281 3.13673 15.7909 3.26625 15.6165C3.39705 15.4421 3.46181 15.2427 3.46052 15.0183C3.46181 14.7733 3.38615 14.5694 3.23355 14.4066C3.08223 14.2424 2.86166 14.1418 2.57185 14.1046V14.0738C2.79242 14.0341 2.9713 13.9404 3.10852 13.793C3.24701 13.6455 3.31562 13.4615 3.31433 13.2409C3.31562 13.0332 3.25919 12.846 3.14506 12.6792C3.03222 12.5113 2.87385 12.3779 2.66995 12.2792C2.46606 12.1804 2.22818 12.131 1.95632 12.131C1.68703 12.131 1.4453 12.1804 1.23115 12.2792C1.01828 12.3766 0.849008 12.5119 0.723337 12.685C0.597666 12.8581 0.532907 13.0582 0.52906 13.2852H1.32733C1.33117 13.1851 1.36131 13.0979 1.41773 13.0236C1.47416 12.9492 1.54917 12.8921 1.64279 12.8524C1.7364 12.8113 1.83963 12.7908 1.95247 12.7908C2.06404 12.7908 2.1615 12.812 2.24485 12.8543C2.32949 12.8966 2.39489 12.9556 2.44105 13.0313C2.4885 13.1056 2.51222 13.1922 2.51222 13.2909C2.51222 13.3948 2.48529 13.4858 2.43143 13.5641C2.37757 13.641 2.30192 13.7013 2.20446 
-                      13.7449C2.10828 13.7885 1.99736 13.8103 1.87169 13.8103H1.50429V14.422H1.87169C2.02044 14.422 2.14867 14.445 2.25639 14.4912C2.36539 14.5374 2.44875 14.6015 2.50645 14.6836C2.56544 14.7644 2.59493 14.8573 2.59493 14.9625C2.59493 15.0663 2.56736 15.158 2.51222 15.2375C2.45708 15.317 2.38078 15.3792 2.28332 15.4241C2.18586 15.469 2.07366 15.4914 1.9467 15.4914C1.82488 15.4914 1.71524 15.4716 1.61778 15.4318C1.52032 15.3921 1.4421 15.3363 1.38311 15.2645C1.3254 15.1914 1.29398 15.1067 1.28886 15.0106H0.450195C0.454042 15.2401 0.520084 15.4427 0.648319 15.6184C0.777837 15.7928 0.954161 15.93 1.17729 16.03Z'
+                      d='M3.48324 11.458C4.28865 11.458 4.94157 10.8051 4.94157 9.99967C4.94157 9.19426 4.28865 8.54134 3.48324 8.54134C2.67782 8.54134 2.0249 9.19426 2.0249 9.99967C2.0249 10.8051 2.67782 11.458 3.48324 11.458Z'
                       fill='#363538'
                     />
                   </svg>
