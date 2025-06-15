@@ -1,3 +1,5 @@
+
+
 'use client'
 
 import React, { useState } from 'react'
@@ -5,7 +7,6 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { ColumnDef, Row } from '@tanstack/react-table'
 import DataTable from '../table'
 import moment from 'moment'
-import { Pencil, Trash2 } from 'lucide-react'
 import ModalCreateCustomField from '../../modals/ModalCreateCustomField'
 import {
   useCustomFields,
@@ -13,6 +14,7 @@ import {
 } from '@/hooks/business-logic-hooks/useCustomFields'
 import ModalUpdateCustomField from '../../modals/ModalUpdateCustomField'
 import ModalDeleteCustomField from '../../modals/ModalDeleteCustomField'
+import Image from 'next/image'
 
 interface CustomFieldsPageProps {
   activeModal: 'create' | 'delete' | 'update' | null
@@ -73,7 +75,7 @@ export default function CustomFieldsPage({
       id: 'select',
       header: () => (
         <Checkbox
-          className='border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
+          className='border-gray-400 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
           checked={
             selectedCustomFields.length === customFields?.length &&
             customFields?.length > 0
@@ -83,7 +85,7 @@ export default function CustomFieldsPage({
       ),
       cell: ({ row }: { row: Row<ICustomField> }) => (
         <Checkbox
-          className='border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
+          className='border-gray-300 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
           checked={isSelected(row.original.id)}
           onCheckedChange={() => toggleSelect(row.original)}
         />
@@ -130,30 +132,30 @@ export default function CustomFieldsPage({
       ),
       enableSorting: true
     },
-    {
-      accessorKey: 'createdAt',
-      header: 'Created Date',
-      cell: ({ row }: { row: Row<ICustomField> }) => (
-        <span className='text-xs'>
-          {row.original.createdAt
-            ? moment(row.original.createdAt).format('MMM D, YYYY hh:mm a')
-            : '-'}
-        </span>
-      ),
-      enableSorting: true
-    },
-    {
-      accessorKey: 'updatedAt',
-      header: 'Update Date',
-      cell: ({ row }: { row: Row<ICustomField> }) => (
-        <span className='text-xs'>
-          {row.original.updatedAt
-            ? moment(row.original.updatedAt).format('MMM D, YYYY hh:mm a')
-            : '-'}
-        </span>
-      ),
-      enableSorting: true
-    },
+    // {
+    //   accessorKey: 'createdAt',
+    //   header: 'Created Date',
+    //   cell: ({ row }: { row: Row<ICustomField> }) => (
+    //     <span className='text-xs'>
+    //       {row.original.createdAt
+    //         ? moment(row.original.createdAt).format('MMM D, YYYY hh:mm a')
+    //         : '-'}
+    //     </span>
+    //   ),
+    //   enableSorting: true
+    // },
+    // {
+    //   accessorKey: 'updatedAt',
+    //   header: 'Update Date',
+    //   cell: ({ row }: { row: Row<ICustomField> }) => (
+    //     <span className='text-xs'>
+    //       {row.original.updatedAt
+    //         ? moment(row.original.updatedAt).format('MMM D, YYYY hh:mm a')
+    //         : '-'}
+    //     </span>
+    //   ),
+    //   enableSorting: true
+    // },
     {
       id: 'actions',
       accessorKey: 'actions',
@@ -167,7 +169,7 @@ export default function CustomFieldsPage({
             }}
             className='flex h-8 items-center space-x-2 2xl:h-10'
           >
-            <Pencil size={20} />
+            <Image src="/images/edit-alt.png" alt="" width={22} height={24} />
           </div>
           <div
             onClick={() => {
@@ -176,7 +178,7 @@ export default function CustomFieldsPage({
             }}
             className='flex h-8 items-center space-x-2 text-red-500 2xl:h-10'
           >
-            <Trash2 size={20} />
+            <Image src="/images/iconBtn.png" alt="" width={24} height={24} />
           </div>
         </div>
       ),

@@ -1047,11 +1047,12 @@ export const createCustomField = async (
 }
 
 interface CustomField {
+  id:string
   type: string
   name: string
   description: string
   isActive: boolean
-  created_method: string
+  createdMethod: string
   validation: Record<string, unknown>
   // add other fields as per your API response
 }

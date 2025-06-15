@@ -1,13 +1,20 @@
+
 import type React from "react"
 import type { Lead } from "@/hooks/business-logic-hooks/useLeads"
 
 export type FieldType = "text" | "dateTime" | "dateRange" | "number" | "location" | "link" | "image"
 
 export interface AddFieldFormData {
+  fieldId:string,
   fieldType: FieldType
   fieldName: string
   fieldLabel: string
   fieldPlaceholder: string
+  createdMethod:string
+  description:string
+  isActive:boolean
+  validation:any
+
 }
 
 export enum TemplateBuildType {
@@ -295,11 +302,13 @@ export const FIELD_TYPE_OPTIONS: FieldTypeInfo[] = [
 ];
 
 export interface CustomField {
+
+  id:string
   type: string
   name: string
   description: string
   isActive: boolean
-  created_method: string
+  createdMethod: string
   validation: Record<string, unknown>
 }
 

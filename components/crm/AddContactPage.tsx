@@ -4,8 +4,8 @@ import React, { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { AddFieldModal } from './AddFieldModal'
-
+// import { AddFieldModal } from './AddFieldModal'
+import ModalCreateCustomField from './modals/ModalSimpleCreateCustomField'
 import { ActionButtons } from './CrmActionsButton'
 import { CustomFieldsSection } from './CustomFieldsSection'
 import { TagsSection } from './TagsSection'
@@ -14,6 +14,7 @@ import { X } from 'lucide-react'
 import { AddTagModal } from './AddTagModal'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 import { checkExistingLead } from '@/lib/crm-services'
+import { useCustomFields } from '@/hooks/business-logic-hooks/useCustomFields'
 
 interface AddContactFormData {
   email: string
@@ -47,6 +48,8 @@ export function AddContactPage({
   const { crmState, crmDispatch } = useCRM()
   const [agencyUserId, setAgencyUserId] = useState<string>('')
   const [addingContact, setAddingContact] = useState<boolean>(false)
+  const { refetchCustomFields } = useCustomFields()
+
   const {
     register,
     handleSubmit,
@@ -223,16 +226,10 @@ export function AddContactPage({
                 +1
               </div> */}
               <input
-                type='tel'
+                type='text'
                 {...register('areaCode', {
                   pattern: /^\+?\d{1,3}$/,
-                  required: 'Area code is required',
-                  onChange: e => {
-                    const value = e.target.value
-                    if (!/^\+?\d{0,3}$/.test(value)) {
-                      e.target.value = value.replace(/[^\d+]/g, '')
-                    }
-                  }
+                  required: 'Area code is required'
                 })}
                 className='w-[72px] flex-1 items-center justify-center border-r border-[#D3D6DA] bg-white p-3 text-[14px] outline-none focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
                 defaultValue='+1'
@@ -368,22 +365,57 @@ export function AddContactPage({
           ))}
         </div>
         <CustomFieldsSection onAddField={handleAddField} />
-        {crmState.customFields.length > 0 && (
-          <CustomFieldsList
-            fields={crmState.customFields}
-          // register={register}
-          />
+        {crmState.customFields.filter(field => field.createdMethod === 'Custom')
+          .length > 0 && (
+          <CustomFieldsList register={register} errors={errors} />
+
         )}
 
-        {/* can and save button */}
         <ActionButtons
           onCancel={onCancel}
           submitText={isEdit ? 'Save Changes' : 'Add Contact'}
           addingContact={addingContact}
         />
       </form>
+      {/* {crmState.isAddingField && <AddFieldModal onClose={() => crmDispatch({ type: 'SET_IS_ADDING_FIELD', payload: false })} />} */}
+      {crmState.isAddingField && (
+        <ModalCreateCustomField
+          onClose={() =>
+            crmDispatch({ type: 'SET_IS_ADDING_FIELD', payload: false })
+          }
+          onCreated={async () => {
+            console.log('Starting refetch...')
+            try {
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              const response: any = await refetchCustomFields()   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 
-      {crmState.isAddingField && <AddFieldModal />}
+              // Update CRM context with the new field
+              if (response?.data) {
+                const newField = {
+                  fieldId: response.data.id,
+                  fieldType: response.data.type,
+                  fieldName: response.data.name,
+                  fieldLabel: response.data.name,
+                  fieldPlaceholder: `Enter ${response.data.name}`,
+                  description: response.data.description,
+                  createdMethod: response.data.createdMethod || 'Custom',
+                  isActive: response.data.isActive,
+                  validation: response.data.validation || {}
+                }
+
+                crmDispatch({
+                  type: 'ADD_FIELD',
+                  payload: newField
+                })
+              }
+
+              crmDispatch({ type: 'SET_IS_ADDING_FIELD', payload: false })
+            } catch (error) {
+              console.error('Error refreshing custom fields:', error)
+            }
+          }}
+        />
+      )}
       {crmState.isAddingTagModal && (
         <AddTagModal
           onClose={() =>

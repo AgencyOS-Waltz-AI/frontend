@@ -153,7 +153,7 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
     case "DELETE_FIELD":
       return {
         ...state,
-        customFields: state.customFields.filter((field) => field.fieldName !== action.payload),
+        customFields: state.customFields.filter((field) => field.fieldId !== action.payload),
       }
 
     case "UPDATE_FIELD":

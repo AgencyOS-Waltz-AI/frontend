@@ -1,10 +1,12 @@
+
 "use client"
 
 import type React from "react"
 
 import { createContext, useContext, useReducer, type ReactNode, useEffect } from "react"
 import { crmReducer, initialCRMState } from "@/context/crm-context/reducer"
-import type { CRMAction, CRMState } from "@/context/crm-context/types"
+import type { CRMAction, CRMState, FieldType } from "@/context/crm-context/types"
+import { getCustomFields } from "@/lib/crm-services"
 
 interface CRMContextProps {
   crmState: CRMState
@@ -15,6 +17,45 @@ const CRMContext = createContext<CRMContextProps | undefined>(undefined)
 
 export function CRMProvider({ children }: { children: ReactNode }) {
   const [crmState, crmDispatch] = useReducer(crmReducer, initialCRMState)
+
+  useEffect(() => {
+    const loadCustomFields = async () => {
+      try {
+        const response = await getCustomFields({
+          page: 1,
+          items_per_page: 100,
+          sort_order: "asc",
+        }, (loading) => {
+        })
+    
+        if (response?.data) {
+          const formattedFields = response.data.map(field => ({
+            fieldId: field.id,
+            fieldType: field.type as FieldType,
+            fieldName: field.name,
+            fieldLabel: field.name,
+            fieldPlaceholder: `Enter ${field.name}`,
+            name: field.name,
+            type: field.type,
+            label: field.name,
+            placeholder: '',
+            description: field.description,
+            createdMethod: field.createdMethod,
+            isActive: field.isActive,
+            validation: field.validation
+          }))
+          // crmDispatch({ type: "ADD_FIELD", payload: formattedFields })
+          formattedFields.forEach(field => {
+            crmDispatch({ type: "ADD_FIELD", payload: field })
+          })
+        }
+      } catch (error) {
+        console.error("Error loading custom fields:", error)
+      }
+    }
+
+    loadCustomFields()
+  }, [])
 
   useEffect(() => {
     const storedState = localStorage.getItem("crmState")

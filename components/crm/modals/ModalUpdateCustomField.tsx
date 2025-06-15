@@ -1,5 +1,7 @@
-'use client'
 
+
+'use client'
+import { useCRM } from '@/context/crm-context/CRMContext'
 import React from 'react'
 import Button from '@/components/ui/Button'
 import { Loader, X } from 'lucide-react'
@@ -10,6 +12,8 @@ import {
 import FormSelect from '@/components/ui/Forms/FormSelect'
 import { customFieldTypeOptions } from '@/utils/constants'
 import { Control, FieldValues, useForm, useWatch } from 'react-hook-form'
+import { FieldType } from '@/context/crm-context/types'
+
 
 interface UpdateCustomFieldForm {
   name: string
@@ -42,6 +46,8 @@ export default function ModalUpdateCustomField({
     }
   })
 
+  const { crmDispatch } = useCRM()  // Add this line
+
   const nameValue = useWatch({
     control,
     name: 'name'
@@ -50,6 +56,23 @@ export default function ModalUpdateCustomField({
   const onSubmit = async (data: UpdateCustomFieldForm) => {
     try {
       await updateCustomFields(customFieldId, data)
+      crmDispatch({
+        type: "UPDATE_FIELD",
+        payload: {
+          oldFieldName: initialValue.name || '',
+          updatedField: {
+            fieldId: customFieldId,
+            fieldType: data.type as FieldType,
+            fieldName: data.name,
+            fieldLabel: data.name,
+            fieldPlaceholder: `Enter ${data.name}`,
+            description: data.description,
+            createdMethod: data.createdMethod,
+            isActive: data.isActive,
+            validation: {}
+          }
+        }
+      })
       onUpdated?.()
       onClose()
     } catch (error) {
@@ -70,7 +93,11 @@ export default function ModalUpdateCustomField({
           </button>
         </div>
         
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={(e) => {
+  e.preventDefault()
+  e.stopPropagation()
+  handleSubmit(onSubmit)(e)
+}}>
           <FormSelect
             id='type'
             label='Select from field type'
@@ -114,11 +141,16 @@ export default function ModalUpdateCustomField({
               Cancel
             </button>
             <Button
-              type='submit'
+              type='button'
               variant={'orange'}
               size={'cta'}
               className='rounded-[50px] bg-[#FE6434] text-white duration-100 ease-in-out hover:bg-[#FE6434]/90 hover:text-white'
               disabled={isSubmitting || !nameValue?.trim()}
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                handleSubmit(onSubmit)(e)
+              }}
             >
               {isSubmitting ? (
                 <Loader className='h-4 w-4 animate-spin' />
@@ -127,9 +159,9 @@ export default function ModalUpdateCustomField({
               )}
             </Button>
           </div>
-        </form>
+          </form>
+        </div>
       </div>
-    </div>
   )
 }
 

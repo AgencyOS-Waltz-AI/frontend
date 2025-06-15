@@ -10,6 +10,7 @@ export interface ICustomField {
   isActive: boolean
   createdAt: string
   updatedAt: string
+  validation: Record<string, unknown>
 }
 
 export const useCustomFields = () => {
@@ -44,8 +45,8 @@ export const useCustomFields = () => {
         sort_by,
         sort_order
       })
-      
-      if(response?.data) { 
+
+      if(response?.data) {
         setCustomFields(response.data)
         setTotalPages(response.meta.total_pages)
       }
