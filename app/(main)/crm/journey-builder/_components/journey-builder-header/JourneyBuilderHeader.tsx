@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import Image from 'next/image'
 import JourneyModal from '@/app/(main)/crm/journey/_components/journey-modal/JourneyModal'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import HelpSidebar from '../helpSideBar/HelpSidebar'
@@ -87,23 +86,11 @@ export const JourneyBuilderHeader = () => {
           isLoading={isLoading}
           status={status}
           onEditClick={() => setModalType('editName')}
+          undo={undo}
+          redo={redo}
+          canUndo={canUndo}
+          canRedo={canRedo}
         />
-        <div className='flex items-center gap-4'>
-          <button
-            onClick={undo}
-            disabled={!canUndo}
-            className={`rounded-md p-2 transition-colors hover:bg-gray-100 ${!canUndo ? 'cursor-not-allowed opacity-50' : ''}`}
-          >
-            <Image src='/images/Undo.svg' alt='Undo' width={24} height={24} />
-          </button>
-          <button
-            onClick={redo}
-            // disabled={!canRedo}
-            className={`rounded-md p-2 transition-colors hover:bg-gray-100 ${!canRedo ? 'cursor-not-allowed opacity-50' : ''}`}
-          >
-            <Image src='/images/Redo.svg' alt='Redo' width={24} height={24} />
-          </button>
-        </div>
 
         <RightSection
           canActivate={canActivate}

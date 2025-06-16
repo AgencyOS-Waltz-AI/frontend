@@ -22,7 +22,15 @@ const RightSection: React.FC<RightSectionProps> = ({
     <div className='flex h-full items-center gap-3'>
       <Button
         variant='secondary'
-        className='rounded-[40px] px-4 py-2'
+        className='rounded-[40px] px-4 py-1'
+        onClick={onSaveClick}
+        type='button'
+      >
+        Save
+      </Button>
+      <Button
+        variant='secondary'
+        className='rounded-[40px] px-4 py-1'
         onClick={onHelpClick}
       >
         Help
@@ -32,19 +40,12 @@ const RightSection: React.FC<RightSectionProps> = ({
         className={
           isActive
             ? 'h-10 min-w-[141px] rounded-full border bg-white px-4 py-2 text-[16px] font-medium'
-            : 'h-10 min-w-[141px] rounded-full bg-blue-500 px-4 py-2 text-[16px] font-medium text-white'
+            : 'h-10 min-w-[141px] rounded-full bg-[#FE6434] px-4 py-2 text-[16px] font-medium text-white'
         }
         onClick={onActivateClick}
         type='button'
       >
         {isActive ? 'Pause Journey' : 'Activate Journey'}
-      </Button>
-      <Button
-        className='h-10 min-w-[141px] rounded-full bg-blue-500 px-4 py-2 text-[16px] font-medium text-white'
-        onClick={onSaveClick}
-        type='button'
-      >
-        Save Journey
       </Button>
     </div>
   )

@@ -1,6 +1,6 @@
 'use client'
 import React, { useState } from 'react'
-import { Handle, Position, NodeProps,Node,Edge } from 'reactflow'
+import { Handle, Position, NodeProps, Node, Edge } from 'reactflow'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import Image from 'next/image'
 import { ToolTip } from './TootlTip'
@@ -9,7 +9,8 @@ import { handleDeleteHelper } from '../helpers'
 // import { edgeServerPages } from 'next/dist/build/webpack/plugins/pages-manifest-plugin'
 
 export const TriggerNode = ({ data, id }: NodeProps) => {
-  const { setSelectedNode,nodes,setNodes,edges,setEdges,saveToHistory } = useJourney()
+  const { setSelectedNode, nodes, setNodes, edges, setEdges, saveToHistory } =
+    useJourney()
   const [showTooltip, setShowTooltip] = useState(false)
 
   const handleClick = () => {
@@ -59,12 +60,18 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
       setShowTooltip(false)
       return
     }
-
-   
   }
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation()
-    handleDeleteHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip,saveToHistory)
+    handleDeleteHelper(
+      id,
+      nodes,
+      edges,
+      setNodes,
+      setEdges,
+      setShowTooltip,
+      saveToHistory
+    )
   }
 
   if (data?.isPlaceholder) {
@@ -74,8 +81,8 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
           width: '400px',
           height: '100px',
           borderRadius: '12px',
-          backgroundColor: 'rgba(224, 231, 255, 0.7)',
-          border: '2px dashed #3b82f6',
+          backgroundColor: '#FDE9E4',
+          border: '2px solid #F9B6A3',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center'
@@ -84,7 +91,7 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
       >
         <div
           style={{
-            color: '#3b82f6',
+            color: '#FE6434',
             fontSize: '32px',
             fontWeight: 'normal',
             textAlign: 'center'
@@ -109,16 +116,11 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
   return (
     <div
       onClick={handleClick}
-      className='relative w-[400px] cursor-pointer overflow-visible rounded-lg border border-gray-200 bg-white shadow-sm'
+      className='relative w-[400px] cursor-pointer overflow-visible rounded-lg border border-gray-200 bg-white shadow-md'
     >
       <div className='flex'>
-        <div className='flex w-[70px] items-center justify-center bg-[#FEF1F5] py-6'>
-          <Image 
-            src={data?.icon}
-            alt={data?.label}
-            width={25}
-            height={25}
-          />
+        <div className='flex w-[70px] items-center justify-center bg-[#E5FCFF] py-6'>
+          <Image src={data?.icon} alt={data?.label} width={25} height={25} />
         </div>
         <div className='flex-1'>
           <div className='relative flex items-center justify-between p-2'>
@@ -144,7 +146,7 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
             </button>
 
             {showTooltip && (
-             <ToolTip onDuplicate={handleDuplicate} onDelete={handleDelete}/>
+              <ToolTip onDuplicate={handleDuplicate} onDelete={handleDelete} />
             )}
           </div>
           <div className='p-2 text-sm text-gray-500'>

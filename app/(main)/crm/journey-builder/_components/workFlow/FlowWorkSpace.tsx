@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react'
-import ReactFlow, { Background, Controls, BackgroundVariant } from 'reactflow'
+import ReactFlow from 'reactflow'
 import 'reactflow/dist/style.css'
 import { useAutoLayout } from '@/hooks/journey/auto-layout/useAutoLayout'
 
@@ -142,8 +142,15 @@ const FlowWorkspace = () => {
 
       isLayouting = true
       try {
+        // Get viewport dimensions from the wrapper
+        const viewportWidth = reactFlowWrapper.current?.clientWidth || 1000
+        const viewportHeight = reactFlowWrapper.current?.clientHeight || 600
+
         const { nodes: layoutedNodes, edges: layoutedEdges } =
-          await getLayoutedElements(nodes, edges)
+          await getLayoutedElements(nodes, edges, {
+            width: viewportWidth,
+            height: viewportHeight
+          })
 
         setNodes([...layoutedNodes])
         setEdges([...layoutedEdges])
@@ -195,8 +202,6 @@ const FlowWorkspace = () => {
             nodesDraggable={false}
             style={{ width: '100%', height: '100%' }}
           >
-            <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
-            <Controls />
           </ReactFlow>
 
           {nodes.length === 0 && <EmptyCanvas />}

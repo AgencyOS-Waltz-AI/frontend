@@ -24,7 +24,7 @@ const AddJourneyHeader = () => {
             </Link>
 
             <Image
-              src={'/images/waltz-ai-logo.svg'}
+              src={'/images/newLogo.svg'}
               alt='Waltz AI'
               width={60}
               height={30}
@@ -35,6 +35,31 @@ const AddJourneyHeader = () => {
             <div className='mx-2 h-6 border-r border-[#A7A5A5]'></div>
 
             <span className='text-xl font-semibold'>Build journey</span>
+
+            <div className='mx-2 h-6 border-r border-[#A7A5A5]'></div>
+
+            <div className='flex items-center gap-4'>
+              <button
+                className={`hover:bg-gray-100'} rounded-md p-2 transition-colors`}
+              >
+                <Image
+                  src='/images/Undo.svg'
+                  alt='Undo'
+                  width={24}
+                  height={24}
+                />
+              </button>
+              <button
+                className={`rounded-md p-2 transition-colors`}
+              >
+                <Image
+                  src='/images/Redo.svg'
+                  alt='Redo'
+                  width={24}
+                  height={24}
+                />
+              </button>
+            </div>
           </div>
         </div>
       </div>

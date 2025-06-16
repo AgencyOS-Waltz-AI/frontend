@@ -12,8 +12,8 @@ export default function JourneyHeader() {
     <div className='mb-4 flex items-center justify-between'>
       <h1 className='text-2xl font-bold'>All Journeys</h1>
       <Button
-        variant='primary'
-        className='rounded-full bg-blue-500 px-4 py-2 text-white hover:bg-blue-600'
+        // variant='primary'
+        className='rounded-full text-[14px] font-[600] bg-[#FE6434] px-4 py-2 text-white'
         onClick={handleCreateJourney}
       >
         Create journey

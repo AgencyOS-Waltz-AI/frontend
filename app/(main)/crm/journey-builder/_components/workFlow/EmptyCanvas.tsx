@@ -8,7 +8,7 @@ const EmptyCanvasState = () => {
       {/* Container for blue area and slider with proper positioning */}
       <div className='relative mb-20 flex items-center justify-center'>
         {/* Blue dashed area with lightning icon */}
-        <div className='flex h-[91px] w-[219px] items-center justify-center rounded-lg border-2 border-dashed border-[#4D7DF3] bg-[#EEF3FF]'>
+        <div className='flex h-[91px] w-[219px] items-center justify-center rounded-lg border border-2 border-[#FFB8A2] bg-[#FFCFC0]'>
           <svg
             width='13'
             height='19'
@@ -18,7 +18,7 @@ const EmptyCanvasState = () => {
           >
             <path
               d='M7.25021 1.61808C7.25021 0.299053 5.47207 -0.120711 4.88218 1.05907L0.191196 10.441C-0.224367 11.2722 0.380002 12.25 1.30923 12.25H5.75021V17.382C5.75021 18.701 7.52836 19.1208 8.11825 17.941L12.8092 8.55906C13.2248 7.72794 12.6204 6.75005 11.6912 6.75005H7.25021V1.61808Z'
-              fill='#2E6CFF'
+              fill='#FE6434'
             />
           </svg>
         </div>

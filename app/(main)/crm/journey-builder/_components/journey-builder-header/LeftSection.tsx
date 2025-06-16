@@ -14,6 +14,14 @@ interface LeftSectionProps {
   isLoading?: boolean
   onEditClick: () => void
   status?: StatusType
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  undo: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  redo: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  canUndo: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  canRedo: any
 }
 
 const badgeStyles: Partial<Record<StatusType, { bg: string; text: string }>> = {
@@ -60,7 +68,11 @@ const LeftSection: React.FC<LeftSectionProps> = ({
   journeyName,
   isLoading = false,
   onEditClick,
-  status
+  status,
+  undo,
+  redo,
+  canUndo,
+  canRedo
 }) => {
   const router = useRouter()
 
@@ -89,7 +101,7 @@ const LeftSection: React.FC<LeftSectionProps> = ({
       </button>
 
       <Image
-        src='/images/waltz-ai-logo.svg'
+        src='/images/newLogo.svg'
         alt='Waltz AI'
         width={60}
         height={30}
@@ -115,6 +127,25 @@ const LeftSection: React.FC<LeftSectionProps> = ({
         priority
         onClick={onEditClick}
       />
+
+      <div className='mx-2 h-6 border-r border-[#A7A5A5]'></div>
+
+      <div className='flex items-center gap-4'>
+        <button
+          onClick={undo}
+          disabled={!canUndo}
+          className={`rounded-md p-2 transition-colors hover:bg-gray-100 ${!canUndo ? 'cursor-not-allowed opacity-50' : ''}`}
+        >
+          <Image src='/images/Undo.svg' alt='Undo' width={24} height={24} />
+        </button>
+        <button
+          onClick={redo}
+          // disabled={!canRedo}
+          className={`rounded-md p-2 transition-colors hover:bg-gray-100 ${!canRedo ? 'cursor-not-allowed opacity-50' : ''}`}
+        >
+          <Image src='/images/Redo.svg' alt='Redo' width={24} height={24} />
+        </button>
+      </div>
     </div>
   )
 }

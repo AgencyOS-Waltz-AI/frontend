@@ -68,7 +68,7 @@ const AddJourneyForm = () => {
               <ButtonSchadcnui
                 type='submit'
                 disabled={!journeyName.trim() || isLoading}
-                className='rounded-[48px] bg-[#2E6CFF] px-6 py-2 text-white hover:bg-blue-700'
+                className='rounded-[48px] bg-[#FE6434] px-6 py-2 text-white'
               >
                 {isLoading ? 'Creating...' : 'Build Journey'}
               </ButtonSchadcnui>

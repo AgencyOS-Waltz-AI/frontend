@@ -39,8 +39,8 @@ export default function EmptyState({
       {/* Action Button (Optional) */}
       {buttonText && buttonAction && (
         <Button
-          variant='primary'
-          className='rounded-full bg-blue-500 px-6 py-2 text-white hover:bg-blue-600'
+          // variant='primary'
+          className='rounded-full bg-[#2E6CFF] px-6 py-2 text-white hover:bg-blue-600'
           onClick={buttonAction}
         >
           {buttonText}

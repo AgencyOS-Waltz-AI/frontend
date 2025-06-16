@@ -200,7 +200,7 @@ export const CustomEdge = ({
               </div>
             ) : (
               <button
-                className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-blue-500 text-2xl text-white transition-all duration-200'
+                className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#FE6434] text-2xl text-white transition-all duration-200'
                 aria-label='Add item'
               >
                 +

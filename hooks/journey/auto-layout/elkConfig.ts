@@ -11,7 +11,10 @@ export const defaultSpacing: SpacingConfig = {
   branchSeparation: 400
 }
 
-export const createElkConfig = (spacing: SpacingConfig) => ({
+export const createElkConfig = (
+  spacing: SpacingConfig,
+  additionalProps = {}
+) => ({
   'elk.algorithm': 'layered',
   'elk.direction': 'DOWN',
   'elk.spacing.nodeNode': spacing.branchSeparation.toString(),
@@ -19,5 +22,6 @@ export const createElkConfig = (spacing: SpacingConfig) => ({
   'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
   'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
   'elk.layered.nodePlacement.favorStraightEdges': true,
-  'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES'
+  'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+  ...additionalProps
 })

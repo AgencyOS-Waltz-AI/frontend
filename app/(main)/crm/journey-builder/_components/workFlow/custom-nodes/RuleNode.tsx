@@ -1,12 +1,13 @@
 'use client'
 import React, { useState } from 'react'
-import { Handle, Position, NodeProps,Node,Edge } from 'reactflow'
+import { Handle, Position, NodeProps, Node, Edge } from 'reactflow'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import Image from 'next/image'
 import { ToolTip } from './TootlTip'
 import { handleDeleteHelper, handleDuplicateHelper } from '../helpers'
 export const RuleNode: React.FC<NodeProps> = ({ data, id }) => {
-  const { setSelectedNode,nodes,setNodes,edges,setEdges,saveToHistory } = useJourney()
+  const { setSelectedNode, nodes, setNodes, edges, setEdges, saveToHistory } =
+    useJourney()
   const [showTooltip, setShowTooltip] = useState(false)
 
   const handleClick = () => {
@@ -24,22 +25,34 @@ export const RuleNode: React.FC<NodeProps> = ({ data, id }) => {
     if (!currentNode) return
 
     // Check if this is a branching node (if/ab split)
-    const isBranchingNode = currentNode.data?.label?.toLowerCase().includes('if') ||
+    const isBranchingNode =
+      currentNode.data?.label?.toLowerCase().includes('if') ||
       currentNode.data?.label?.toLowerCase().includes('ab split') ||
       currentNode.data?.label?.toLowerCase().includes('a/b split')
 
     if (!isBranchingNode) {
-      handleDuplicateHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip)
+      handleDuplicateHelper(
+        id,
+        nodes,
+        edges,
+        setNodes,
+        setEdges,
+        setShowTooltip
+      )
       setShowTooltip(false)
       return
     }
 
     // Find all outgoing edges from this rule node
     const outgoingEdges = edges.filter(edge => edge.source === id)
-    
+
     // Find the yes and no paths
-    const yesEdge = outgoingEdges.find(edge => edge.data?.branchType === 'yes' || edge.data?.branchType === 'a')
-    const noEdge = outgoingEdges.find(edge => edge.data?.branchType === 'no' || edge.data?.branchType === 'b')
+    const yesEdge = outgoingEdges.find(
+      edge => edge.data?.branchType === 'yes' || edge.data?.branchType === 'a'
+    )
+    const noEdge = outgoingEdges.find(
+      edge => edge.data?.branchType === 'no' || edge.data?.branchType === 'b'
+    )
 
     const newNode: Node = {
       ...currentNode,
@@ -71,9 +84,7 @@ export const RuleNode: React.FC<NodeProps> = ({ data, id }) => {
       // Update original yes edge to point to new node
       setEdges(prevEdges =>
         prevEdges.map(edge =>
-          edge.id === yesEdge.id
-            ? { ...edge, target: newNode.id }
-            : edge
+          edge.id === yesEdge.id ? { ...edge, target: newNode.id } : edge
         )
       )
 
@@ -109,34 +120,38 @@ export const RuleNode: React.FC<NodeProps> = ({ data, id }) => {
     setShowTooltip(false)
   }
 
-
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation()
-    handleDeleteHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip,saveToHistory)
+    handleDeleteHelper(
+      id,
+      nodes,
+      edges,
+      setNodes,
+      setEdges,
+      setShowTooltip,
+      saveToHistory
+    )
   }
 
   return (
     <div
-      className='w-[400px] cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm'
+      className='w-[400px] cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md'
       onClick={handleClick}
     >
       <div className='flex'>
-        <div className='flex w-[70px] items-center justify-center bg-[#FFF7EF] py-4'>
-          <Image 
-            src={data?.icon}
-            alt={data?.label}
-            width={25}
-            height={25}
-          />
+        <div className='flex w-[60px] items-center justify-center bg-[#FFF0B3] py-4'>
+          <Image src={data?.icon} alt={data?.label} width={25} height={25} />
         </div>
         <div className='flex-1'>
           <div className='flex items-center justify-between p-4'>
             <h3 className='text-lg font-medium text-gray-800'>{data?.label}</h3>
-            <button className='text-gray-400 hover:text-gray-600'
-             onClick={e => {
-              e.stopPropagation()
-              setShowTooltip(prev => !prev)
-            }}>
+            <button
+              className='text-gray-400 hover:text-gray-600'
+              onClick={e => {
+                e.stopPropagation()
+                setShowTooltip(prev => !prev)
+              }}
+            >
               <svg
                 width='20'
                 height='20'
@@ -150,8 +165,11 @@ export const RuleNode: React.FC<NodeProps> = ({ data, id }) => {
               </svg>
             </button>
             {showTooltip && (
-             <ToolTip onDuplicate={handleDuplicate} onDelete={handleDelete}/>
+              <ToolTip onDuplicate={handleDuplicate} onDelete={handleDelete} />
             )}
+          </div>
+          <div className='p-4 text-sm text-gray-500'>
+            {data?.details || 'Filter details here'}
           </div>
         </div>
       </div>

@@ -1,12 +1,13 @@
 'use client'
 import React, { useState } from 'react'
-import { Handle, Position, NodeProps,Node,Edge } from 'reactflow'
+import { Handle, Position, NodeProps } from 'reactflow'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import Image from 'next/image'
 import { ToolTip } from './TootlTip'
 import { handleDeleteHelper, handleDuplicateHelper } from '../helpers'
 export const ActionNode: React.FC<NodeProps> = ({ data, id }) => {
-  const { setSelectedNode,nodes,setNodes,edges,setEdges,saveToHistory } = useJourney()
+  const { setSelectedNode, nodes, setNodes, edges, setEdges, saveToHistory } =
+    useJourney()
   const [showTooltip, setShowTooltip] = useState(false)
 
   const handleClick = () => {
@@ -23,30 +24,35 @@ export const ActionNode: React.FC<NodeProps> = ({ data, id }) => {
   }
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation()
-    handleDeleteHelper(id, nodes, edges, setNodes, setEdges, setShowTooltip,saveToHistory)
+    handleDeleteHelper(
+      id,
+      nodes,
+      edges,
+      setNodes,
+      setEdges,
+      setShowTooltip,
+      saveToHistory
+    )
   }
   return (
     <div
-      className='w-[400px] cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm'
+      className='w-[400px] cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md'
       onClick={handleClick}
     >
       <div className='flex'>
-        <div className='flex w-[70px] items-center justify-center bg-[#F0F4FF] py-6'>
-          <Image 
-            src={data?.icon}
-            alt={data?.label}
-            width={25}
-            height={25}
-          />
+        <div className='flex w-[70px] items-center justify-center bg-[#E5F1FF] py-6'>
+          <Image src={data?.icon} alt={data?.label} width={25} height={25} />
         </div>
         <div className='flex-1'>
           <div className='flex items-center justify-between p-2'>
             <h3 className='text-lg font-medium text-gray-800'>{data?.label}</h3>
-            <button className='text-gray-400 hover:text-gray-600'
-             onClick={e => {
-              e.stopPropagation()
-              setShowTooltip(prev => !prev)
-            }}>
+            <button
+              className='text-gray-400 hover:text-gray-600'
+              onClick={e => {
+                e.stopPropagation()
+                setShowTooltip(prev => !prev)
+              }}
+            >
               <svg
                 width='20'
                 height='20'
@@ -60,7 +66,7 @@ export const ActionNode: React.FC<NodeProps> = ({ data, id }) => {
               </svg>
             </button>
             {showTooltip && (
-             <ToolTip onDuplicate={handleDuplicate} onDelete={handleDelete}/>
+              <ToolTip onDuplicate={handleDuplicate} onDelete={handleDelete} />
             )}
           </div>
           <div className='p-2 text-sm text-gray-500'>

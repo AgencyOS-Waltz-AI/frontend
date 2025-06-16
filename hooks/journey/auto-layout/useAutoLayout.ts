@@ -18,7 +18,11 @@ import { SpacingConfig, NodeConnection } from './types'
 const elk = new ELK()
 
 export const useAutoLayout = (spacing: SpacingConfig = defaultSpacing) => {
-  const getLayoutedElements = async (nodes: Node[], edges: Edge[]) => {
+  const getLayoutedElements = async (
+    nodes: Node[],
+    edges: Edge[],
+    viewport?: { width: number; height: number }
+  ) => {
     if (!nodes.length) return { nodes, edges }
 
     const triggerPlaceholder = nodes.find(n => n.id === 'trigger-placeholder')
@@ -29,11 +33,22 @@ export const useAutoLayout = (spacing: SpacingConfig = defaultSpacing) => {
     const elkNodes = otherNodes.map(node => createElkNode(node, spacing))
     const elkEdges = edges.map(edge => createElkEdge(edge, otherNodes))
 
+    // Add padding based on viewport dimensions if available
+    let additionalProps = {}
+    if (viewport) {
+      const centerX = Math.max(100, viewport.width / 3)
+      const centerY = Math.max(50, viewport.height / 4)
+      additionalProps = {
+        ...additionalProps,
+        ['elk.padding']: `[top=${centerY}, left=${centerX}, bottom=0, right=0]`
+      }
+    }
+
     const elkGraph = {
       id: 'root',
       children: elkNodes,
       edges: elkEdges,
-      properties: createElkConfig(spacing)
+      properties: createElkConfig(spacing, additionalProps)
     }
 
     const layoutedGraph = await elk.layout(elkGraph)

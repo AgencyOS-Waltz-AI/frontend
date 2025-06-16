@@ -16,6 +16,7 @@ interface JourneyPaginationProps {
   totalPages: number
   currentPage: number
   setCurrentPage: (value: number) => void
+  totalJourneys: number
 }
 
 export const JourneyPagination = ({
@@ -23,12 +24,13 @@ export const JourneyPagination = ({
   setPageSize,
   totalPages,
   currentPage,
-  setCurrentPage
+  setCurrentPage,
+  totalJourneys
 }: JourneyPaginationProps) => {
   const handlePageSizeChange = (value: string) => {
     const newSize = parseInt(value)
     setPageSize(newSize)
-    setCurrentPage(1) // reset to page 1
+    setCurrentPage(1)
   }
 
   const getVisiblePages = () => {
@@ -51,16 +53,19 @@ export const JourneyPagination = ({
   }
 
   return (
-    <div className='my-2 flex items-center justify-between px-4 text-xs'>
-      {/* Items per page */}
-      <span className='flex items-center space-x-2 text-sm text-gray-600'>
-        <div>Items per page:</div>
-        <div>
+    <div className='my-2 flex items-center justify-end px-4 text-xs'>
+      <div className='flex items-center gap-2'>
+        <span className='mr-4 text-sm text-gray-600'>
+          {totalJourneys} Results
+        </span>
+
+        <span className='flex items-center space-x-2 text-sm text-gray-600'>
+          <div>Show:</div>
           <Select
             value={pageSize.toString()}
             onValueChange={handlePageSizeChange}
           >
-            <SelectTrigger className='w-[70px] border-none outline-none focus:outline-none focus:ring-0 focus:ring-offset-0'>
+            <SelectTrigger className='w-[70px] rounded-md border border-gray-300 bg-white px-2 py-1 focus:outline-none focus:ring-0 focus:ring-offset-0'>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -71,48 +76,46 @@ export const JourneyPagination = ({
               ))}
             </SelectContent>
           </Select>
+        </span>
+        <div className='ml-4 flex gap-2'>
+          <Button
+            disabled={currentPage === 1}
+            className='border-0 bg-transparent px-2 py-1 hover:bg-transparent disabled:opacity-40'
+            onClick={() => setCurrentPage(Math.max(currentPage - 1, 1))}
+          >
+            <ChevronLeft className='h-4 w-4' />
+          </Button>
+
+          {getVisiblePages().map((page, idx) =>
+            typeof page === 'string' ? (
+              <span key={idx} className='px-1 text-gray-500'>
+                {page}
+              </span>
+            ) : (
+              <Button
+                key={page}
+                className={`flex h-6 w-6 items-center justify-center rounded-full px-4 py-4 ${
+                  page === currentPage
+                    ? 'bg-[#FE6434] text-white'
+                    : 'border border-gray-200 bg-white text-gray-600'
+                }`}
+                onClick={() => setCurrentPage(page)}
+              >
+                {page}
+              </Button>
+            )
+          )}
+
+          <Button
+            disabled={currentPage === totalPages}
+            className='border-0 bg-transparent px-2 py-1 hover:bg-transparent disabled:opacity-40'
+            onClick={() =>
+              setCurrentPage(Math.min(currentPage + 1, totalPages))
+            }
+          >
+            <ChevronRight className='h-4 w-4' />
+          </Button>
         </div>
-      </span>
-
-      {/* Pagination controls */}
-      <div className='flex gap-2'>
-        {/* Prev */}
-        <Button
-          disabled={currentPage === 1}
-          className='border-0 bg-transparent px-2 py-1 hover:bg-transparent disabled:opacity-40'
-          onClick={() => setCurrentPage(Math.max(currentPage - 1, 1))}
-        >
-          <ChevronLeft className='h-4 w-4' />
-        </Button>
-
-        {getVisiblePages().map((page, idx) =>
-          typeof page === 'string' ? (
-            <span key={idx} className='px-1 text-gray-500'>
-              {page}
-            </span>
-          ) : (
-            <Button
-              key={page}
-              className={`border px-2 py-1 ${
-                page === currentPage
-                  ? 'bg-blue-100 text-gray-600'
-                  : 'border border-gray-200 bg-white text-gray-600'
-              }`}
-              onClick={() => setCurrentPage(page)}
-            >
-              {page}
-            </Button>
-          )
-        )}
-
-        {/* Next */}
-        <Button
-          disabled={currentPage === totalPages}
-          className='border-0 bg-transparent px-2 py-1 hover:bg-transparent disabled:opacity-40'
-          onClick={() => setCurrentPage(Math.min(currentPage + 1, totalPages))}
-        >
-          <ChevronRight className='h-4 w-4' />
-        </Button>
       </div>
     </div>
   )

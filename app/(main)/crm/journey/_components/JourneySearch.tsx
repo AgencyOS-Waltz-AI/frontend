@@ -1,8 +1,14 @@
 'use client'
-// import React, { useState, useCallback } from 'react'
-import { SearchIcon, ChevronDownIcon } from '../_components/icons'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useDebouncedCallback } from 'use-debounce'
+import { Search } from 'lucide-react'
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem
+} from '@/components/ui/select'
 
 export default function JourneySearch() {
   const router = useRouter()
@@ -21,46 +27,44 @@ export default function JourneySearch() {
 
   const handleStatusChange = (status: string) => {
     const params = new URLSearchParams(searchParams)
-    if (status && status !== 'All') {
-      params.set('status', status.toUpperCase())
-    } else {
+    if (status === 'all') {
       params.delete('status')
+    } else {
+      params.set('status', status.toUpperCase())
     }
     router.push(`${pathname}?${params.toString()}`)
   }
 
   return (
-    <div className='mb-6 flex max-w-[600px] gap-4'>
-      {/* Search input */}
-      <div className='relative w-[250px]'>
-        <div className='pointer-events-none absolute inset-y-0 left-3 flex items-center'>
-          <SearchIcon />
-        </div>
+    <div className='mb-6 flex items-center space-x-4'>
+      <div className='relative w-[300px]'>
+        <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform text-gray-400' />
         <input
           type='text'
-          className='w-full rounded-full border border-gray-300 py-2 pl-10 pr-3 focus:outline-none'
-          placeholder='Search for journey'
+          placeholder='Search Journeys'
+          className='w-full rounded-lg border border-gray-200 bg-white px-10 py-2.5 focus:outline-none focus:ring-0 focus:ring-offset-0'
+          value={searchParams.get('search') || ''}
           onChange={e => handleSearch(e.target.value)}
-          defaultValue={searchParams.get('name') ?? ''}
         />
       </div>
 
       {/* Dropdown */}
       <div className='relative w-[180px]'>
-        <select
-          className='w-full appearance-none rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-gray-800 focus:outline-none'
-          value={searchParams.get('status')?.toLowerCase() || 'All'}
-          onChange={(e) => handleStatusChange(e.target.value)}
+        <Select
+          value={searchParams.get('status')?.toLowerCase() || 'all'}
+          onValueChange={value => handleStatusChange(value)}
         >
-          <option value='All'>All</option>
-          <option value='active'>Active</option>
-          <option value='paused'>Paused</option>
-          <option value='drafted'>Drafted</option>
-          <option value='inactive'>Inactive</option>
-        </select>
-        <div className='pointer-events-none absolute inset-y-0 right-3 flex items-center'>
-          <ChevronDownIcon />
-        </div>
+          <SelectTrigger className='w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-gray-800 focus:outline-none focus:ring-0 focus:ring-offset-0'>
+            <SelectValue placeholder='Select Status' />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value='all'>All</SelectItem>
+            <SelectItem value='active'>Active</SelectItem>
+            <SelectItem value='paused'>Paused</SelectItem>
+            <SelectItem value='drafted'>Drafted</SelectItem>
+            <SelectItem value='inactive'>Inactive</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
     </div>
   )

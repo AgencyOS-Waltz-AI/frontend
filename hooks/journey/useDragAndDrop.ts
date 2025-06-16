@@ -729,8 +729,9 @@ export function useDragAndDrop({
 
       // If it's a trigger node, handle it specially
       if (item.type === 'triggerNode') {
-
-        const triggerPlaceholder = nodes.find(n => n.id === TRIGGER_PLACEHOLDER_ID)
+        const triggerPlaceholder = nodes.find(
+          n => n.id === TRIGGER_PLACEHOLDER_ID
+        )
 
         if (triggerPlaceholder) {
           // Create trigger node at placeholder position
@@ -741,7 +742,11 @@ export function useDragAndDrop({
               x: triggerPlaceholder.position.x,
               y: triggerPlaceholder.position.y
             },
-            data: { label: item.label, icon: item.icon, nodeType: item.nodeType }
+            data: {
+              label: item.label,
+              icon: item.icon,
+              nodeType: item.nodeType
+            }
           }
 
           // Find the next node to connect to
@@ -1039,7 +1044,6 @@ export function useDragAndDrop({
               height: 100,
               borderRadius: 12,
               backgroundColor: 'rgba(224, 231, 255, 0.7)',
-              border: '2px dashed #3b82f6',
               color: '#3b82f6',
               fontSize: '32px',
               fontWeight: 'normal',

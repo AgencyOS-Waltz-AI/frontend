@@ -1,17 +1,17 @@
 import clsx from 'clsx'
 
 const statusColors: Record<string, string> = {
-  active: 'bg-[#A4DE1B] text-black',
-  paused: 'bg-[#9B56FE] text-white',
-  inactive: 'bg-[#EDEDED] text-gray-800',
-  drafted: 'bg-[#EDEDED] text-gray-800'
+  active: 'bg-[#EBF9ED]',
+  paused: 'bg-[#ECE9FB]',
+  inactive: 'bg-[#DBDEE1]',
+  drafted: 'bg-[#DBDEE1]'
 }
 
 const JourneyStatusBadge = ({ status }: { status: string }) => {
   return (
     <span
       className={clsx(
-        'mt-1 inline-block rounded-[24px] px-3 py-1 text-xs',
+        'mt-1 inline-block rounded-[6px] px-3 py-1 text-xs text-black',
         statusColors[status.toLocaleLowerCase()]
       )}
     >

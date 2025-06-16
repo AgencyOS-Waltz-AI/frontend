@@ -3,7 +3,7 @@ import React from 'react'
 import { Handle, Position, NodeProps } from 'reactflow'
 
 export const ExitNode: React.FC<NodeProps> = () => (
-  <div className='flex w-[120px] items-center gap-2 rounded-md border border-gray-200 bg-gray-100 px-4 py-3 shadow-sm'>
+  <div className='flex w-[120px] items-center gap-2 rounded-md border border-gray-200 bg-[#ECEDEF] px-4 py-3 shadow-sm'>
     <svg
       width='22'
       height='22'
