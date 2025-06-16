@@ -233,15 +233,15 @@ export function AddCompaignPage({
   const [isLoading, setIsLoading] = useState(true)
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
   const user = getUserData()
-  const { fetchCreditsSummary, creditStatus } = useCredits()
+  const { fetchCreditsSummary, creditStatus, creditsSummary } = useCredits()
   const isMobile = useIsMobile()
 
   const [sendToEmails, setSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.emails ||
-    (getLocalStorage('selectedEmails') !== null
-      ? JSON.parse(getLocalStorage('selectedEmails')!)
-      : []) ||
-    []
+      (getLocalStorage('selectedEmails') !== null
+        ? JSON.parse(getLocalStorage('selectedEmails')!)
+        : []) ||
+      []
   )
   const [dontSendToEmails, setDontSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.exclude_emails || []
@@ -493,44 +493,47 @@ export function AddCompaignPage({
         </div>
       ) : (
         <>
-          <div className='mb-3 text-xs lg:text-sm text-[#E3E5E8]'>
-            <Link href='/crm/main' className='text-[#5C6167] text-sm'>
+          <div className='mb-3 text-xs text-[#E3E5E8] lg:text-sm'>
+            <Link href='/crm/main' className='text-sm text-[#5C6167]'>
               CRM
             </Link>{' '}
             |{' '}
-            <Link href='/crm/email-campaigns' className='text-[#5C6167] text-sm'>
+            <Link
+              href='/crm/email-campaigns'
+              className='text-sm text-[#5C6167]'
+            >
               Email Campaign
             </Link>{' '}
             | <span className='text-[#FE6434]'>Campaign Name</span>
           </div>
 
-          {creditStatus && creditStatus.isLowCredit && creditStatus.currentBalance > 0 && (
-            <div className="my-4">
-              <NotificationBar
-                mainMessage="Your credit balance is low"
-                message={`You currently have ${creditStatus.currentBalance} credits remaining. Add more to avoid interruption to campaigns or AI tools.`}
-                variant="warning"
-                buttonText="Top Up Now"
-                buttonLink="/settings/workspace?view=credits"
-              />
-            </div>
-          )}
+          {creditStatus &&
+            creditStatus.isLowCredit &&
+            creditStatus.currentBalance > 0 && (
+              <div className='my-4'>
+                <NotificationBar
+                  mainMessage='Your credit balance is low'
+                  message={`You currently have ${creditStatus.currentBalance} credits remaining. Add more to avoid interruption to campaigns or AI tools.`}
+                  variant='warning'
+                  buttonText='Top Up Now'
+                  buttonLink='/settings/workspace?view=credits'
+                />
+              </div>
+            )}
 
-          <div className='flex items-center justify-between flex-wrap gap-3'>
-            <div className='flex align-center gap-3'>
-
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <div className='align-center flex gap-3'>
               {editName ? (
                 <input
                   onChange={e => setName(e.target.value)}
                   value={name}
-                  className='rounded-lg border border-[#D3D6DA] p-3 text-[15px] bg-white outline-none placeholder:text-[#9BA2AB]'
+                  className='rounded-lg border border-[#D3D6DA] bg-white p-3 text-[15px] outline-none placeholder:text-[#9BA2AB]'
                   placeholder='Enter Campaign Name'
                 />
               ) : (
-                <div className='text-2xl text-[#1D2126] font-bold'>
+                <div className='text-2xl font-bold text-[#1D2126]'>
                   {name || 'Campaign Name'}
                 </div>
-
               )}
               <Button
                 type='button'
@@ -542,7 +545,6 @@ export function AddCompaignPage({
             </div>
 
             <div className='flex space-x-2'>
-
               <Button
                 onClick={() => {
                   crmDispatch({
@@ -592,7 +594,7 @@ export function AddCompaignPage({
               )}
               <div className='grid grid-cols-1 gap-4'>
                 <div>
-                  <div className='text-xl text-[#1D2126] font-semibold'>
+                  <div className='text-xl font-semibold text-[#1D2126]'>
                     Recipients
                   </div>
                   <div className='text-xs text-[#5C6167] lg:text-sm'>
@@ -608,7 +610,7 @@ export function AddCompaignPage({
                     {sendToEmails.map(email => (
                       <div
                         key={email}
-                        className='flex items-center rounded-md bg-[#FFF0EB] text-[#1D2126] px-2 py-1 text-xs lg:text-sm'
+                        className='flex items-center rounded-md bg-[#FFF0EB] px-2 py-1 text-xs text-[#1D2126] lg:text-sm'
                       >
                         {email}
                         <button
@@ -622,7 +624,7 @@ export function AddCompaignPage({
                     ))}
                     <input
                       type='email'
-                      className='flex-1 border-none outline-none text-sm text-[#1D2126]'
+                      className='flex-1 border-none text-sm text-[#1D2126] outline-none'
                       placeholder='Type email and press Enter...'
                       onKeyDown={e => handleAddEmail(e, 'send')}
                     />
@@ -637,7 +639,7 @@ export function AddCompaignPage({
                         }
                       })
                     }}
-                    className='mt-3 flex cursor-pointer items-center space-x-2 text-xs text-[#5C6167] px-4 lg:text-sm'
+                    className='mt-3 flex cursor-pointer items-center space-x-2 px-4 text-xs text-[#5C6167] lg:text-sm'
                   >
                     <CloudUpload size={20} />
                     <div className='font-semibold'>Upload from tags</div>
@@ -685,7 +687,7 @@ export function AddCompaignPage({
                     {dontSendToEmails.map(email => (
                       <div
                         key={email}
-                        className='flex items-center rounded-md bg-[#FFF0EB] text-[#1D2126] px-2 py-1 text-xs lg:text-sm '
+                        className='flex items-center rounded-md bg-[#FFF0EB] px-2 py-1 text-xs text-[#1D2126] lg:text-sm'
                       >
                         {email}
                         <button
@@ -699,7 +701,7 @@ export function AddCompaignPage({
                     ))}
                     <input
                       type='email'
-                      className='flex-1 border-none outline-none focus:ring-0 text-sm text-[#1D2126]'
+                      className='flex-1 border-none text-sm text-[#1D2126] outline-none focus:ring-0'
                       placeholder='Type email and press Enter...'
                       onKeyDown={e => handleAddEmail(e, 'dontSend')}
                     />
@@ -714,7 +716,7 @@ export function AddCompaignPage({
                         }
                       })
                     }}
-                    className='mt-3 flex cursor-pointer items-center space-x-2 text-xs text-[#5C6167] px-4 lg:text-sm'
+                    className='mt-3 flex cursor-pointer items-center space-x-2 px-4 text-xs text-[#5C6167] lg:text-sm'
                   >
                     <CloudUpload size={20} />
                     <div className='font-semibold'>Upload from tags</div>
@@ -745,10 +747,22 @@ export function AddCompaignPage({
                     ))}
                   </div>
                 </div>
+
+                {creditsSummary?.remaining === 0 && (
+                  <div className='my-4'>
+                    <NotificationBar
+                      mainMessage="You've reached your credits"
+                      message={`You’ve used up your credits this month. To continue sending emails, please get extra credits or waiting to the next billing cycle.`}
+                      variant='warning'
+                      buttonText='Get More Credits'
+                      buttonLink='/settings/workspace?view=credits'
+                    />
+                  </div>
+                )}
                 <hr className='border-0.5 border-[#E3E5E8]' />
 
                 <div className='mt-5'>
-                  <div className='text-xl text-[#1D2126] font-semibold'>
+                  <div className='text-xl font-semibold text-[#1D2126]'>
                     Sender
                   </div>
                   <div className='text-xs text-[#5C6167] lg:text-sm'>
@@ -800,10 +814,15 @@ export function AddCompaignPage({
                 </div>
                 <hr className='border-0.5 border-[#E3E5E8]' />
 
-                <div className='flex flex-col alsign-center gap-2'>
-                  <div className='text-xl font-semibold text-[#1D2126]'>Subject</div>
-                  <div className='text-sm text-[#5C6167] font-normal'>
-                    Add a subject line for this campaign. It&apos;s the first thing a recipient sees and is crucial in capturing attention, conveying the email&apos;s purpose, and encouraging the recipient to open and read the message.
+                <div className='alsign-center flex flex-col gap-2'>
+                  <div className='text-xl font-semibold text-[#1D2126]'>
+                    Subject
+                  </div>
+                  <div className='text-sm font-normal text-[#5C6167]'>
+                    Add a subject line for this campaign. It&apos;s the first
+                    thing a recipient sees and is crucial in capturing
+                    attention, conveying the email&apos;s purpose, and
+                    encouraging the recipient to open and read the message.
                   </div>
                 </div>
                 <div>
@@ -834,7 +853,7 @@ export function AddCompaignPage({
                   <div className='flex items-center space-x-2'>
                     <input
                       {...register('scheduled')}
-                      className='h-4 min-h-4 w-4 min-w-4 appearance-none rounded-lg border-4 border-[#D3D6DA] bg-white checked:border-[#FE6434] checked:bg-white focus:ring-0 focus:ring-offset-0 focus:outline-none'
+                      className='h-4 min-h-4 w-4 min-w-4 appearance-none rounded-lg border-4 border-[#D3D6DA] bg-white checked:border-[#FE6434] checked:bg-white focus:outline-none focus:ring-0 focus:ring-offset-0'
                       placeholder=''
                       type='radio'
                       id='send-now'
@@ -850,7 +869,7 @@ export function AddCompaignPage({
                   <div className='flex items-center space-x-2'>
                     <input
                       {...register('scheduled')}
-                      className='h-4 min-h-4 w-4 min-w-4 appearance-none rounded-lg border-4 border-[#D3D6DA] bg-white checked:border-[#FE6434] checked:bg-white focus:ring-0 focus:ring-offset-0 focus:outline-none'
+                      className='h-4 min-h-4 w-4 min-w-4 appearance-none rounded-lg border-4 border-[#D3D6DA] bg-white checked:border-[#FE6434] checked:bg-white focus:outline-none focus:ring-0 focus:ring-offset-0'
                       placeholder=''
                       type='radio'
                       id='schedule'
@@ -889,7 +908,7 @@ export function AddCompaignPage({
                     <div className='flex space-x-2'>
                       <input
                         {...register('trackClick')}
-                        className='h-4 min-h-4 w-4 min-w-4 cursor-pointer appearance-none rounded border-2 border-[#DBDEE1] bg-[#DBDEE1] checked:border-[#FE6434] checked:bg-[#FE6434] checked:bg-[url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMjAuMjg1NyA1LjI4NTcxTDEwIDIxTDMuNzE0MjkgMTQuNzE0M0w1LjI4NTcxIDEzLjE0MjlMMTAgMTcuODU3MUwxOC43MTQzIDMuNzE0MjlMMjAuMjg1NyA1LjI4NTcxWiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=")] bg-center bg-no-repeat focus:outline-none'
+                        className='h-4 min-h-4 w-4 min-w-4 cursor-pointer appearance-none rounded border-2 border-[#DBDEE1] bg-[#DBDEE1] bg-center bg-no-repeat checked:border-[#FE6434] checked:bg-[#FE6434] checked:bg-[url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMjAuMjg1NyA1LjI4NTcxTDEwIDIxTDMuNzE0MjkgMTQuNzE0M0w1LjI4NTcxIDEzLjE0MjlMMTAgMTcuODU3MUwxOC43MTQzIDMuNzE0MjlMMjAuMjg1NyA1LjI4NTcxWiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=")] focus:outline-none'
                         placeholder=''
                         type='checkbox'
                         id='track-clicks'
@@ -901,7 +920,7 @@ export function AddCompaignPage({
                         >
                           Track clicks
                         </label>
-                        <div className='text-xs lg:text-sm text-[#5C6167]'>
+                        <div className='text-xs text-[#5C6167] lg:text-sm'>
                           Discover which email links were clicked, how many
                           times they were clicked, and who did the clicking.
                         </div>
@@ -910,7 +929,7 @@ export function AddCompaignPage({
                     <div className='flex space-x-2'>
                       <input
                         {...register('trackOpen')}
-                        className='h-4 min-h-4 w-4 min-w-4 cursor-pointer appearance-none rounded border-2 border-[#DBDEE1] bg-[#DBDEE1] checked:border-[#FE6434] checked:bg-[#FE6434] checked:bg-[url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMjAuMjg1NyA1LjI4NTcxTDEwIDIxTDMuNzE0MjkgMTQuNzE0M0w1LjI4NTcxIDEzLjE0MjlMMTAgMTcuODU3MUwxOC43MTQzIDMuNzE0MjlMMjAuMjg1NyA1LjI4NTcxWiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=")] bg-center bg-no-repeat focus:outline-none'
+                        className='h-4 min-h-4 w-4 min-w-4 cursor-pointer appearance-none rounded border-2 border-[#DBDEE1] bg-[#DBDEE1] bg-center bg-no-repeat checked:border-[#FE6434] checked:bg-[#FE6434] checked:bg-[url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMjAuMjg1NyA1LjI4NTcxTDEwIDIxTDMuNzE0MjkgMTQuNzE0M0w1LjI4NTcxIDEzLjE0MjlMMTAgMTcuODU3MUwxOC43MTQzIDMuNzE0MjlMMjAuMjg1NyA1LjI4NTcxWiIgZmlsbD0id2hpdGUiLz48L3N2Zz4=")] focus:outline-none'
                         placeholder=''
                         type='checkbox'
                         id='track-opens'
@@ -922,7 +941,7 @@ export function AddCompaignPage({
                         >
                           Track opens
                         </label>
-                        <div className='text-xs lg:text-sm text-[#5C6167]'>
+                        <div className='text-xs text-[#5C6167] lg:text-sm'>
                           Discover who opens your emails by tracking the number
                           of times an invisible web beacon embedded in the email
                           is downloaded.
@@ -938,10 +957,11 @@ export function AddCompaignPage({
                 <Button
                   type='submit'
                   // disabled={isFormDisabled}
-                  className={`flex ${isMobile ? 'w-full' : 'min-w-40'} items-center justify-center rounded-[48px] px-4 py-2.5 text-[15px] font-medium text-white ${isFormDisabled
-                    ? 'cursor-not-allowed bg-gray-400'
-                    : 'bg-[#FE6434] hover:bg-[#FE6434]/90'
-                    }`}
+                  className={`flex ${isMobile ? 'w-full' : 'min-w-40'} items-center justify-center rounded-[48px] px-4 py-2.5 text-[15px] font-medium text-white ${
+                    isFormDisabled
+                      ? 'cursor-not-allowed bg-gray-400'
+                      : 'bg-[#FE6434] hover:bg-[#FE6434]/90'
+                  }`}
                 >
                   {!campaignStartModal ? (
                     edit ? (
@@ -955,7 +975,7 @@ export function AddCompaignPage({
                 </Button>
               </div>
             </form>
-            <div className='pointer-events-none max-h-[600px] min-h-[500px] w-full select-none px-5 py-5 bg-[#FFF0EB] pb-0 rounded-lg overflow-auto'>
+            <div className='pointer-events-none max-h-[600px] min-h-[500px] w-full select-none overflow-auto rounded-lg bg-[#FFF0EB] px-5 py-5 pb-0'>
               {htmlState.isLoading ? (
                 <div className='h-full w-full animate-pulse space-y-4 bg-gray-50 p-4'>
                   {/* Header skeleton */}
