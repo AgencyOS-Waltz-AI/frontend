@@ -1,5 +1,4 @@
 "use client";
-
 import React, {
   createContext,
   useState,
@@ -13,12 +12,9 @@ import { getCreditStatus, type CreditStatus } from "@/lib/services";
 import { useCreditWebSocket } from "@/hooks/useCreditWebSocket";
 import { getUserData } from "@/app/(main)/agency/(auth)/helper";
 import { User } from '@prisma/client'
-
-
 interface FeatureUsage {
   [key: string]: number;
 }
-
 interface CreditsSummary {
   total_available: number;
   total_used: number;
@@ -27,8 +23,6 @@ interface CreditsSummary {
   next_charge_date?: string;
   feature_usage: FeatureUsage;
 }
-
-
 interface CreditsContextType {
   creditsSummary: CreditsSummary | null;
   creditStatus: CreditStatus | null;
@@ -36,11 +30,7 @@ interface CreditsContextType {
   error: string | null;
   fetchCreditsSummary: () => Promise<void>;
 }
-
-
 const CreditsContext = createContext<CreditsContextType | undefined>(undefined);
-
-
 export const CreditsProvider = ({ children }: { children: ReactNode }) => {
   const [creditsSummary, setCreditsSummary] = useState<CreditsSummary | null>(null);
   const [creditStatus, setCreditStatus] = useState<CreditStatus | null>(null);
@@ -48,15 +38,12 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
   const [error, setError] = useState<string | null>(null);
   const { creditStatus: wsCreditStatus, error: wsError, isConnected } = useCreditWebSocket();
   const [user, setUser] = useState<User | null>(null)
-
-
   useEffect(() => {
     const userData = getUserData();
     if (userData) {
       setUser(userData);
     }
   }, []);
-
   const fetchCreditsSummary = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -70,7 +57,6 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
       setLoading(false);
     }
   }, []);
-
   useEffect(() => {
     const fetchCreditStatus = async () => {
       try {
@@ -83,23 +69,19 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
         setError("Failed to fetch credit status");
       }
     };
-
     fetchCreditStatus();
   }, []);
-
   useEffect(() => {
     if (wsCreditStatus) {
       setCreditStatus(wsCreditStatus);
     }
   }, [wsCreditStatus]);
-
   useEffect(() => {
     if (wsError) {
       setError(wsError);
       console.error("WebSocket error:", wsError);
     }
   }, [wsError]);
-
   return (
     <CreditsContext.Provider
       value={{
@@ -114,8 +96,7 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
     </CreditsContext.Provider>
   );
 };
-
-// 5️⃣ Custom Hook
+// :five: Custom Hook
 export const useCredits = () => {
   const context = useContext(CreditsContext);
   if (!context) {
@@ -123,5 +104,4 @@ export const useCredits = () => {
   }
   return context;
 };
-
 export default CreditsProvider;

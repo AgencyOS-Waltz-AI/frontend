@@ -8,6 +8,7 @@ import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
 import { useToast } from '@/hooks/use-toast'
+import { useWebSocket } from '@/context/websocket-context/WebSocketContext'
 
 const creditOptions = [
   { package: "offer_1", credits: 500, cost: 5 },
@@ -32,6 +33,7 @@ const GetMoreCredits: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast()
+  const { isConnected, sendMessage } = useWebSocket()
 
   const handleCreditChange = (value: string) => {
     // If empty, reset all values
@@ -144,6 +146,16 @@ const GetMoreCredits: React.FC = () => {
         if (response.data.url) {
           window.location.href = response.data.url
         } else {
+          const userData = localStorage.getItem('user')
+          console.log('User data from localStorage:', userData) // Add this log
+          const parsedUserData = userData ? JSON.parse(userData) : null
+          const agencyId = parsedUserData?.agencyIds?.[0]
+          sendMessage({
+            type: 'credit_usage',
+            payload: {
+              agency_id: agencyId
+            }
+          })
           // Otherwise, redirect back to settings
           handleBackToSettings()
         }
