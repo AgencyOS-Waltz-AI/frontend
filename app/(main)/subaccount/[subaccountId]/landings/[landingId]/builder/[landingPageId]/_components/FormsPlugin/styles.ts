@@ -101,7 +101,7 @@ export const formStyles: FormStyles = {
     borderRadius: '6px',
     border: 'none',
     backgroundColor: 'var(--primary)',
-    color: 'white',
+    color: 'black',
     cursor: 'pointer',
     transition: 'background-color 0.2s',
     '&:hover': {

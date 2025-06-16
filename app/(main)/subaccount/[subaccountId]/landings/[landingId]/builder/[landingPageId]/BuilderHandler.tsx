@@ -18,42 +18,43 @@ type Props = {
 }
 
 export default function BuilderHandler({ landingPageDetails, params }: Props) {
-
   const [blocksAnimationLoading, setBlocksAnimationLoading] = useState(false)
   const [content, setContent] = useState('')
   const [streamingProgress, setStreamingProgress] = useState(0)
   const [isStreaming, setIsStreaming] = useState(false)
-  const [generatedPages, setGeneratedPages] = useState<Record<string, string>>({})
+  const [generatedPages, setGeneratedPages] = useState<Record<string, string>>(
+    {}
+  )
   const [activePage, setActivePage] = useState<string>('home')
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [pageData, setPageData] = useState<any>(null)
   const [isMobile, setIsMobile] = useState(false)
-  const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] = useState(false)
+  const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] =
+    useState(false)
   const searchParams = useSearchParams()
-  const promptFromUrl = searchParams.get('prompt') || "make a site";
+  const promptFromUrl = searchParams.get('prompt') || 'make a site'
   console.log('promptFromUrl', promptFromUrl)
 
   // Use a ref for the editor instance
-  const editorRef = useRef<Editor | null>(null);
-  
+  const editorRef = useRef<Editor | null>(null)
+
   // Create a function to get the editor instance
-  const getEditorInstance = () => editorRef.current;
-  
+  const getEditorInstance = () => editorRef.current
+
   // Callback for when editor is initialized
   const handleEditorInitialized = (editor: Editor) => {
-    editorRef.current = editor;
-  };
-
+    editorRef.current = editor
+  }
 
   // Add useEffect to detect mobile
   useEffect(() => {
     const checkIfMobile = () => {
       setIsMobile(window.innerWidth < 768)
     }
-    
+
     checkIfMobile()
     window.addEventListener('resize', checkIfMobile)
-    
+
     return () => window.removeEventListener('resize', checkIfMobile)
   }, [])
   // Enhanced content handler for multi-page support
@@ -121,34 +122,45 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         setPage={setPageData}
       /> */}
 
-      <GrapesEditor 
+      <GrapesEditor
         content={content}
         landingDomain={landingPageDetails.Landing.domain || ''}
         siteName={landingPageDetails.name}
         siteId={landingPageDetails.siteId}
         landingPageId={params.landingPageId}
-        subaccountId={params.subaccountId || "undefined"}
+        subaccountId={params.subaccountId || 'undefined'}
         landingId={landingPageDetails.landingId}
         landingPageDetails={landingPageDetails}
         html={content}
-        openSignupModal={() => { throw new Error('Function not implemented.') }}
+        openSignupModal={() => {
+          throw new Error('Function not implemented.')
+        }}
         currentGeneratedPage={activePage}
         setPage={setPageData}
         onEditorInitialized={handleEditorInitialized}
       />
 
-      {isStreaming && !isMobile && activePage === 'home' && Object.keys(generatedPages).length === 0 && (
-        <StreamingProgressBar progress={streamingProgress} isStreaming={isStreaming} />
-      )}
-      {isGeneratingSectionPrompts && !isMobile && activePage === 'home' && Object.keys(generatedPages).length === 0 && (
-      <div className="absolute inset-0 z-40 flex lg:items-center lg:justify-start items-center justify-center bg-white/90 backdrop-blur-sm">
-        <div className="w-10/12 max-w-3xl flex flex-col items-center lg:mt-20 lg:ml-20">
-          <SectionPromptLoader isLoading={true} />
-        </div>
-      </div>
-    )}
+      {isStreaming &&
+        !isMobile &&
+        activePage === 'home' &&
+        Object.keys(generatedPages).length === 0 && (
+          <StreamingProgressBar
+            progress={streamingProgress}
+            isStreaming={isStreaming}
+          />
+        )}
+      {isGeneratingSectionPrompts &&
+        !isMobile &&
+        activePage === 'home' &&
+        Object.keys(generatedPages).length === 0 && (
+          <div className='absolute inset-0 z-40 flex items-center justify-center bg-white/90 backdrop-blur-sm lg:items-center lg:justify-start'>
+            <div className='flex w-10/12 max-w-3xl flex-col items-center lg:ml-20 lg:mt-20'>
+              <SectionPromptLoader isLoading={true} />
+            </div>
+          </div>
+        )}
 
-        <Chatbot
+      <Chatbot
         setContent={handleSetContent}
         setBlocksAnimationLoading={setBlocksAnimationLoading}
         config={{
@@ -161,7 +173,7 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         setStreamingProgress={setStreamingProgress}
         setIsStreaming={setIsStreaming}
         setIsGeneratingSectionPrompts={setIsGeneratingSectionPrompts}
-        getEditorInstance={getEditorInstance} 
+        getEditorInstance={getEditorInstance}
       />
     </>
   )

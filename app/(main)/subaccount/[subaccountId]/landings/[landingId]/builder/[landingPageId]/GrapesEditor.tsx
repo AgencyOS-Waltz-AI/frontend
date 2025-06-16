@@ -78,6 +78,7 @@ import { uploadImageToBucket } from '@/lib/templatesImageUpload'
 import PasteSanitizerPlugin from './_components/PasteSanitizerPlugin'
 import { initializeFunnelTracking } from './_components/FunnelTrackingSystem'
 import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
+import { getCustomFields } from '@/lib/crm-services'
 
 declare global {
   interface Window {
@@ -210,6 +211,11 @@ const getCompleteProjectData = (editor: Editor): GrapesProjectData | null => {
   }
 }
 
+interface CustomFieldOption {
+  value: string
+  label: string
+}
+
 export default function GrapesEditor({
   landingPageId,
   landingPageDetails,
@@ -229,6 +235,7 @@ export default function GrapesEditor({
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [editorInitialized, setEditorInitialized] = useState(false)
   const agencyIdRef = useRef<string | null>(null)
+  const [customFields, setCustomFields] = useState<CustomFieldOption[]>([])
 
   const { toast } = useToast()
   // Create a ref to store the URLs that can be accessed by event listeners
@@ -1386,6 +1393,35 @@ export default function GrapesEditor({
   }
 
   useEffect(() => {
+    const loadCustomFields = async () => {
+      try {
+        const response = await getCustomFields(
+          {
+            page: 1,
+            items_per_page: 100,
+            sort_order: 'asc'
+          },
+          loading => {}
+        )
+        if (response?.data) {
+          const formattedFields: CustomFieldOption[] = response.data.map(
+            field => ({
+              value: field.name,
+              label: field.name
+            })
+          )
+          setCustomFields(formattedFields)
+          // crmDispatch({ type: "SET_CUSTOM_FIELDS", payload: formattedFields })
+        }
+      } catch (error) {
+        console.error('Error loading custom fields:', error)
+      }
+    }
+
+    loadCustomFields()
+  }, [])
+
+  useEffect(() => {
     // console.log('Initializing editor for landingPage:', {
     //   id: landingPageId,
     //   // pageId: page?.pageId,
@@ -1521,7 +1557,7 @@ export default function GrapesEditor({
             }
             return wrappedPresetNewsletter(editor)
           },
-          editor => FormPlugin(editor),
+          editor => FormPlugin(editor, customFields),
           // gjsPresetWebpage,
           plugin,
           swiperPlugin,
@@ -1791,6 +1827,18 @@ export default function GrapesEditor({
                 }
 
                 async function handleFormSubmit(e: Event) {
+                  const storedData = localStorage.getItem('user')
+
+                  let agencyUserId
+
+                  if (storedData) {
+                    const parsedData = JSON.parse(storedData)
+                    agencyUserId = parsedData.agencyUser?.id
+
+                    console.log('Agency User ID:', agencyUserId)
+                  } else {
+                    console.log('No data found in localStorage')
+                  }
                   e.preventDefault()
                   const form = e.target as HTMLFormElement
                   const formData = new FormData(form)
@@ -1870,7 +1918,7 @@ export default function GrapesEditor({
                       typeOf: form.getAttribute('form_type') || 'Lead',
                       userEmail: jsonData.email || '',
                       formData: jsonData,
-                      agencyUserId: form.getAttribute('agency_user_id'),
+                      agencyUserId: agencyUserId,
                       lpSource: form.getAttribute('lpSource') || 'notprovided',
                       formName,
                       // sectionId,

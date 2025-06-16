@@ -8,12 +8,138 @@ import gjsForms from 'grapesjs-plugin-forms'
 import { radioComponent } from './constant'
 import { formStyles } from './styles'
 
-const FormPlugin = (editor: Editor) => {
+interface CustomFieldOption {
+  value: string
+  label: string
+}
+
+const FormPlugin = (editor: Editor, customFields: CustomFieldOption[]) => {
   const wrappedGJSForms = (editor: Editor) => {
     const category = 'Forms'
     const bm = editor.BlockManager
     const domc = editor.DomComponents
     const originalAdd = bm.add.bind(bm)
+
+    // Add button component with accessibility
+    domc.addType('button', {
+      extend: 'button',
+      model: {
+        defaults: {
+          tagName: 'button',
+          style: formStyles.button,
+          attributes: {
+            type: 'submit',
+            'aria-label': 'Submit form',
+            'data-loading': 'false',
+            'aria-busy': 'false',
+            'data-testid': 'form-button'
+          },
+          content: 'Submit',
+          traits: [
+            {
+              type: 'select',
+              label: 'Type',
+              name: 'type',
+              options: [
+                { value: 'submit', name: 'Submit' },
+                { value: 'reset', name: 'Reset' },
+                { value: 'button', name: 'Button' }
+              ]
+            },
+            {
+              type: 'text',
+              name: 'aria-label',
+              label: 'Aria Label'
+            }
+          ]
+        }
+      }
+    })
+
+    bm.add = (id: string, opts: BlockProperties) => {
+      let options = { ...opts }
+
+      if (opts?.label === 'Form') {
+        options = {
+          ...opts,
+          content: {
+            ...(opts.content as ComponentDefinition),
+            attributes: {
+              ...(opts.content as ComponentDefinition)?.attributes,
+              'data-gjs-type': 'form',
+              method: 'POST'
+            },
+            components: (
+              (opts?.content as ComponentDefinition)
+                ?.components as ComponentDefinition[]
+            )?.map((item: ComponentDefinition) => {
+              if (
+                Array.isArray(item?.components) &&
+                typeof item?.components?.[0] !== 'string' &&
+                item?.components?.[0]?.components === 'Gender'
+              ) {
+                return radioComponent
+              }
+              // Check if this is a container with a button
+              if (
+                item?.components?.length === 1 &&
+                typeof item?.components[0] !== 'string' &&
+                item?.components[0]?.type === 'button'
+              ) {
+                // This is the button container
+                return {
+                  ...item,
+                  // Container styling
+                  style: {
+                    display: 'flex',
+                    justifyContent: 'center',
+                    marginTop: '1.5rem',
+                    width: '100%'
+                  },
+                  components: [
+                    {
+                      type: 'button',
+                      tagName: 'button',
+                      // Apply button styling to match the image
+                      style: {
+                        padding: '10px 20px',
+                        width: '100%',
+                        textAlign: 'center',
+                        backgroundColor: 'white',
+                        color: 'black',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '20px',
+                        fontSize: '16px',
+                        cursor: 'pointer',
+                        fontWeight: 'normal',
+                        margin: '0',
+                        boxShadow: 'none',
+                        display: 'block'
+                      },
+                      attributes: {
+                        type: 'submit',
+                        'data-gjs-type': 'button',
+                        'aria-label': 'Submit form',
+                        'data-loading': 'false',
+                        'aria-busy': 'false',
+                        'data-testid': 'form-button'
+                      },
+                      content: 'Send'
+                    }
+                  ]
+                }
+              }
+
+              return item
+            }) as ComponentDefinition[]
+          } as ComponentDefinition
+        }
+      }
+
+      return originalAdd(id, { ...options, category })
+    }
+
+    gjsForms(editor, {})
 
     // Helper functions
     const checkIfInPreview = (ev: Event) => {
@@ -37,6 +163,7 @@ const FormPlugin = (editor: Editor) => {
 
     // Add form submission handling
     domc.addType('form', {
+      extend: 'form',
       model: {
         defaults: {
           tagName: 'form',
@@ -78,7 +205,9 @@ const FormPlugin = (editor: Editor) => {
     })
 
     // Add value persistence to input components
+    // Add value persistence to input components
     domc.addType('input', {
+      extend: 'input',
       model: {
         defaults: {
           tagName: 'input',
@@ -89,10 +218,16 @@ const FormPlugin = (editor: Editor) => {
             'aria-required': false,
             autocomplete: 'on',
             'aria-invalid': false,
-            'data-testid': 'form-input'
+            'data-testid': 'form-input',
+            type: 'text' // Keep this default type
           },
           traits: [
-            'name',
+            {
+              type: 'select',
+              name: 'name_label',
+              label: 'Name',
+              options: customFields
+            },
             'placeholder',
             {
               type: 'select',
@@ -104,7 +239,11 @@ const FormPlugin = (editor: Editor) => {
                 { id: 'number', name: 'Number' }
               ]
             },
-            'required',
+            {
+              type: 'checkbox',
+              name: 'required',
+              label: 'Required'
+            },
             {
               type: 'text',
               name: 'aria-label',
@@ -116,26 +255,51 @@ const FormPlugin = (editor: Editor) => {
               label: 'Description ID'
             }
           ]
+        },
+        init() {
+          this.on('change:attributes:name_label', this.handleNameChange)
+          this.on('change:attributes:type', this.handleTypeChange)
+        },
+        handleNameChange() {
+          const selectedLabel = this.get('attributes')?.['name_label'] || ''
+
+          const selectedField = customFields.find(
+            field => field.label === selectedLabel
+          )
+
+          if (selectedField) {
+            this.setAttributes({ name: selectedField.value }) // used in <input name="">
+          }
+        },
+        handleTypeChange() {
+          const el = this.view?.el as HTMLInputElement
+          if (el) {
+            el.type = this.getAttributes().type
+          }
         }
-        // init() {
-        //   this.on('change:attributes:value', this.handleValueChange)
-        // },
-        // handleValueChange() {
-        //   const value = this.getAttributes().value || ''
-        //   this.set('content', value)
-        // }
       },
       view: {
         events: {
-          input(e: Event) {
-            const value = (e.target as HTMLInputElement).value
-            this.model.setAttributes({ value })
-          }
+          // REMOVE THE input EVENT LISTENER THAT UPDATES ATTRIBUTES
+          // input(e: Event) {
+          //   const value = (e.target as HTMLInputElement).value
+          //   const currentAttrs = this.model.getAttributes()
+          //   this.model.setAttributes({
+          //     ...currentAttrs,
+          //     value
+          //   })
+          //   console.log('Current name attribute:', currentAttrs.name)
+          // }
         },
         onRender() {
           const value = this.model.getAttributes().value
           if (value) {
             ;(this.el as HTMLInputElement).value = value
+          }
+          // Ensure the type is set on the DOM element during rendering
+          const type = this.model.getAttributes().type
+          if (type) {
+            ;(this.el as HTMLInputElement).type = type
           }
         }
       }
@@ -143,6 +307,7 @@ const FormPlugin = (editor: Editor) => {
 
     // Add value persistence to textarea components
     domc.addType('textarea', {
+      extend: 'textarea',
       model: {
         defaults: {
           tagName: 'textarea',
@@ -156,9 +321,18 @@ const FormPlugin = (editor: Editor) => {
             rows: 4
           },
           traits: [
-            'name',
+            {
+              type: 'select',
+              name: 'name_label',
+              label: 'Name',
+              options: customFields
+            },
             'placeholder',
-            'required',
+            {
+              type: 'checkbox',
+              name: 'required',
+              label: 'Required'
+            },
             {
               type: 'text',
               name: 'aria-label',
@@ -170,26 +344,45 @@ const FormPlugin = (editor: Editor) => {
               label: 'Description ID'
             }
           ]
+        },
+        init() {
+          this.on('change:attributes:name_label', this.handleNameChange)
+        },
+        handleNameChange() {
+          const selectedLabel = this.get('attributes')?.['name_label'] || ''
+
+          const selectedField = customFields.find(
+            field => field.label === selectedLabel
+          )
+
+          if (selectedField) {
+            this.setAttributes({ name: selectedField.value }) // used in <input name="">
+          }
         }
-        // init() {
-        //   this.on('change:attributes:value', this.handleValueChange)
-        // },
-        // handleValueChange() {
-        //   const value = this.getAttributes().value || ''
-        //   this.set('content', value)
-        // }
       },
       view: {
         events: {
           input(e: Event) {
-            const value = (e.target as HTMLTextAreaElement).value
-            this.model.setAttributes({ value })
+            const value = (e.target as HTMLInputElement).value
+
+            // Get all current attributes to preserve them
+            const currentAttrs = this.model.getAttributes()
+
+            // Update only the value while preserving all other attributes including name
+            this.model.setAttributes({
+              ...currentAttrs,
+              value
+            })
+
+            // Debug: Log what name is currently set to
+            console.log('Current name attribute:', currentAttrs.name)
           }
         },
         onRender() {
+          // Same approach here - preserve name when rendering
           const value = this.model.getAttributes().value
           if (value) {
-            ;(this.el as HTMLTextAreaElement).value = value
+            ;(this.el as HTMLInputElement).value = value
           }
         }
       }
@@ -197,6 +390,7 @@ const FormPlugin = (editor: Editor) => {
 
     // Add label component with accessibility
     domc.addType('label', {
+      extend: 'label',
       model: {
         defaults: {
           tagName: 'label',
@@ -216,43 +410,9 @@ const FormPlugin = (editor: Editor) => {
       }
     })
 
-    // Add button component with accessibility
-    domc.addType('button', {
-      model: {
-        defaults: {
-          tagName: 'button',
-          style: formStyles.button,
-          attributes: {
-            type: 'submit',
-            'aria-label': 'Submit form',
-            'data-loading': 'false',
-            'aria-busy': 'false',
-            'data-testid': 'form-button'
-          },
-          content: 'Submit',
-          traits: [
-            {
-              type: 'select',
-              label: 'Type',
-              name: 'type',
-              options: [
-                { value: 'submit', name: 'Submit' },
-                { value: 'reset', name: 'Reset' },
-                { value: 'button', name: 'Button' }
-              ]
-            },
-            {
-              type: 'text',
-              name: 'aria-label',
-              label: 'Aria Label'
-            }
-          ]
-        }
-      }
-    })
-
     // Add select component with custom styling
     domc.addType('select', {
+      extend: 'select',
       isComponent: el => el.tagName == 'SELECT',
 
       model: {
@@ -272,12 +432,21 @@ const FormPlugin = (editor: Editor) => {
             createOption('opt3', 'Option 3')
           ],
           traits: [
-            'name',
+            {
+              type: 'select',
+              name: 'name',
+              label: 'Name',
+              options: customFields
+            },
             {
               name: 'options',
               type: 'select-options'
             },
-            'required',
+            {
+              type: 'checkbox',
+              name: 'required',
+              label: 'Required'
+            },
             {
               type: 'text',
               name: 'aria-label',
@@ -290,13 +459,6 @@ const FormPlugin = (editor: Editor) => {
             }
           ]
         }
-        // init() {
-        //   this.on('change:attributes:value', this.handleValueChange)
-        // },
-        // handleValueChange() {
-        //   const value = this.getAttributes().value || ''
-        //   this.set('content', value)
-        // }
       },
 
       view: {
@@ -336,40 +498,6 @@ const FormPlugin = (editor: Editor) => {
       }
     })
 
-    bm.add = (id: string, opts: BlockProperties) => {
-      let options = { ...opts }
-
-      if (opts?.label === 'Form') {
-        options = {
-          ...opts,
-          content: {
-            ...(opts.content as ComponentDefinition),
-            attributes: {
-              ...(opts.content as ComponentDefinition)?.attributes,
-              'data-gjs-type': 'form',
-              method: 'POST'
-            },
-            components: (
-              (opts?.content as ComponentDefinition)
-                ?.components as ComponentDefinition[]
-            )?.map((item: ComponentDefinition) => {
-              if (
-                Array.isArray(item?.components) &&
-                typeof item?.components?.[0] !== 'string' &&
-                item?.components?.[0]?.components === 'Gender'
-              ) {
-                return radioComponent
-              }
-              return item
-            }) as ComponentDefinition[]
-          } as ComponentDefinition
-        }
-      }
-
-      return originalAdd(id, { ...options, category })
-    }
-
-    gjsForms(editor, {})
     bm.add = originalAdd
   }
 

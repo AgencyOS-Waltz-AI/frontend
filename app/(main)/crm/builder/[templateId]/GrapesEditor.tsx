@@ -483,7 +483,7 @@ export default function GrapesEditor({
             }
             return wrappedPresetNewsletter(editor)
           },
-          editor => FormPlugin(editor),
+          editor => FormPlugin(editor, []),
           plugin,
           swiperPlugin,
           rulersPlugin
