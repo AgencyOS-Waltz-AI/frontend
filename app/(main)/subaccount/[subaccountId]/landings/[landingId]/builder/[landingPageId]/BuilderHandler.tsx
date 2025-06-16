@@ -1,11 +1,14 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Chatbot from '@/components/shared/chatbox/Chatbot'
-import GrapesEditor from './GrapesEditor'
+// import GrapesEditor from './GrapesEditor'
 import BuildingBlocksAnimation from '@/app/builder/_components/BuildingBlocksAnimation'
 import StreamingProgressBar from '@/app/builder/_components/StreamingProgressBar'
 import SectionPromptLoader from '@/components/shared/chatbox/components/SectionPromptLoader'
+import GrapesEditor from '@/app/builderV2/_components/editor'
+import { useSearchParams } from 'next/navigation'
+import type { Editor } from 'grapesjs'
 
 type Props = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,16 +23,26 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
   const [content, setContent] = useState('')
   const [streamingProgress, setStreamingProgress] = useState(0)
   const [isStreaming, setIsStreaming] = useState(false)
-  // Track all generated pages
-  const [generatedPages, setGeneratedPages] = useState<Record<string, string>>(
-    {}
-  )
-  // Track current active page
+  const [generatedPages, setGeneratedPages] = useState<Record<string, string>>({})
   const [activePage, setActivePage] = useState<string>('home')
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [pageData, setPageData] = useState<any>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] = useState(false)
+  const searchParams = useSearchParams()
+  const promptFromUrl = searchParams.get('prompt') || "make a site";
+  console.log('promptFromUrl', promptFromUrl)
+
+  // Use a ref for the editor instance
+  const editorRef = useRef<Editor | null>(null);
+  
+  // Create a function to get the editor instance
+  const getEditorInstance = () => editorRef.current;
+  
+  // Callback for when editor is initialized
+  const handleEditorInitialized = (editor: Editor) => {
+    editorRef.current = editor;
+  };
 
 
   // Add useEffect to detect mobile
@@ -92,7 +105,7 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         `}
       </style>
 
-      <GrapesEditor
+      {/* <GrapesEditor
         landingDomain={landingPageDetails.Landing.domain || ''}
         siteName={landingPageDetails.name}
         siteId={landingPageDetails.siteId}
@@ -106,6 +119,22 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         }}
         currentGeneratedPage={activePage} // Pass the current page name to the editor
         setPage={setPageData}
+      /> */}
+
+      <GrapesEditor 
+        content={content}
+        landingDomain={landingPageDetails.Landing.domain || ''}
+        siteName={landingPageDetails.name}
+        siteId={landingPageDetails.siteId}
+        landingPageId={params.landingPageId}
+        subaccountId={params.subaccountId || "undefined"}
+        landingId={landingPageDetails.landingId}
+        landingPageDetails={landingPageDetails}
+        html={content}
+        openSignupModal={() => { throw new Error('Function not implemented.') }}
+        currentGeneratedPage={activePage}
+        setPage={setPageData}
+        onEditorInitialized={handleEditorInitialized}
       />
 
       {isStreaming && !isMobile && activePage === 'home' && Object.keys(generatedPages).length === 0 && (
@@ -119,8 +148,7 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
       </div>
     )}
 
-      <Chatbot
-        // generatedResponse={''}
+        <Chatbot
         setContent={handleSetContent}
         setBlocksAnimationLoading={setBlocksAnimationLoading}
         config={{
@@ -129,10 +157,11 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
           showNewMessage: true,
           showHistory: true
         }}
-        pageDetails={pageData}
+        pageDetails={landingPageDetails}
         setStreamingProgress={setStreamingProgress}
         setIsStreaming={setIsStreaming}
-        setIsGeneratingSectionPrompts={setIsGeneratingSectionPrompts} 
+        setIsGeneratingSectionPrompts={setIsGeneratingSectionPrompts}
+        getEditorInstance={getEditorInstance} 
       />
     </>
   )

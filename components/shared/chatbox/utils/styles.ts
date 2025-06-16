@@ -1,4 +1,4 @@
-export const chatbotStyles = ` 
+export const chatbotStyles = `
   .chatbot-responsive-width {
     width: 100%;
     height: calc(100vh - 40px) !important;
@@ -16,6 +16,31 @@ export const chatbotStyles = `
     }
   }
   
+  /* Default (large screens) */
+   @media (min-width: 1025px) {
+    .chatbot-responsive-width {
+      width: 480px;
+    }
+  }
+  
+   /* Tablet view */
+  @media (min-width: 768px) and (max-width: 1024px) {
+    .chatbot-responsive-width {
+      width: 400px !important;
+      max-width: 400px !important;
+      top: 20px !important;
+      margin-right: 0 !important;
+      padding-right: 0 !important;
+    }
+  }
+  
+  /* Mobile view - full screen */
+  @media (max-width: 767px) {
+    .chatbot-responsive-width {
+      width: 100% !important;
+    }
+  }
+  
   /* Fix specifically for iPad Mini 2021 dimensions */
   @media screen and (width: 744px) and (height: 1059px), 
          screen and (width: 1059px) and (height: 744px),
@@ -25,6 +50,8 @@ export const chatbotStyles = `
       height: 100% !important;
       max-height: 100% !important;
       bottom: 0 !important;
+      width: 400px !important;
+      max-width: 400px !important;
     }
     
     /* Force the container to fill available space */
@@ -170,135 +197,67 @@ export const chatbotStyles = `
       width: 100%;
     }
   }
-`
+`;
 
 export const injectChatbotStyles = () => {
-  // Check if styles are already injected
-  if (document.getElementById('walter-chatbot-styles')) return
-
-  const styleElement = document.createElement('style')
-  styleElement.id = 'walter-chatbot-styles'
-
-  styleElement.innerHTML = `
-    /* Chatbot container styles */
-    .chatbot-container {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-      --primary-color: #2E6CFF;
-      --primary-dark: #2558CC;
-      --text-color: #1E1E1E;
-      --bg-color: #FFFFFF;
-      --border-radius: 16px;
-    }
-    
-    /* Responsive width for different screen sizes */
-    @media (max-width: 640px) {
-      .chatbot-responsive-width {
-        width: 100%;
-        height: 100%;
-        border-radius: 0;
+  // Check if the styles are already injected
+  if (!document.getElementById('chatbot-responsive-styles')) {
+    const styleTag = document.createElement('style');
+    styleTag.id = 'chatbot-responsive-styles';
+    styleTag.innerHTML = chatbotStyles;
+    document.head.appendChild(styleTag);
+  }
+  
+  // Add meta viewport tag to ensure proper rendering on mobile devices
+  if (!document.querySelector('meta[name="viewport"][content*="viewport-fit=cover"]')) {
+    const existingViewport = document.querySelector('meta[name="viewport"]');
+    if (existingViewport) {
+      const content = existingViewport.getAttribute('content') || '';
+      if (!content.includes('viewport-fit=cover')) {
+        existingViewport.setAttribute('content', `${content}, viewport-fit=cover`);
       }
+    } else {
+      const viewportMeta = document.createElement('meta');
+      viewportMeta.name = 'viewport';
+      viewportMeta.content = 'width=device-width, initial-scale=1, viewport-fit=cover';
+      document.head.appendChild(viewportMeta);
     }
-    
-    @media (min-width: 641px) {
-      .chatbot-responsive-width {
-        width: 360px;
-        height: 500px;
-        border-radius: var(--border-radius);
-      }
+  }
+  
+  // Check for iPad Mini and apply special fix
+  if (typeof window !== 'undefined') {
+    const isIPadMini = detectIPadMini();
+    if (isIPadMini) {
+      document.documentElement.classList.add('ipad-mini');
+      
+      // Force layout recalculation for iPad Mini
+      setTimeout(() => {
+        const event = new Event('resize');
+        window.dispatchEvent(event);
+      }, 300);
     }
-    
-    /* Smooth transitions */
-    .chatbot-container, 
-    .chatbot-container * {
-      transition: all 0.2s ease-in-out;
-    }
-    
-    /* iPad Mini specific styles */
-    .ipad-mini-chatbot {
-      width: 320px !important;
-      height: 480px !important;
-    }
-    
-    .ipad-mini-container {
-      border-radius: var(--border-radius) !important;
-    }
-    
-    .ipad-mini-input {
-      padding-bottom: 16px !important;
-    }
-    
-    /* Draggable styles */
-    .chatbot-draggable {
-      cursor: grab;
-    }
-    
-    .chatbot-draggable:active {
-      cursor: grabbing;
-    }
-    
-    /* Message animations */
-    @keyframes message-appear {
-      from { 
-        opacity: 0; 
-        transform: translateY(10px);
-      }
-      to { 
-        opacity: 1; 
-        transform: translateY(0);
-      }
-    }
-    
-    .message-animation {
-      animation: message-appear 0.3s ease-out forwards;
-    }
-    
-    /* Custom scrollbar */
-    .chatbot-messages::-webkit-scrollbar {
-      width: 6px;
-    }
-    
-    .chatbot-messages::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    
-    .chatbot-messages::-webkit-scrollbar-thumb {
-      background-color: rgba(0, 0, 0, 0.1);
-      border-radius: 20px;
-    }
-    
-    .chatbot-messages::-webkit-scrollbar-thumb:hover {
-      background-color: rgba(0, 0, 0, 0.2);
-    }
-  `
-
-  document.head.appendChild(styleElement)
-}
+  }
+};
 
 // Helper function to detect iPad Mini
 function detectIPadMini() {
-  if (typeof window === 'undefined') return false
-
+  if (typeof window === 'undefined') return false;
+  
   // iPad Mini 2021 viewport dimensions are around 744 x 1059
-  const viewportWidth = window.innerWidth
-  const viewportHeight = window.innerHeight
-
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  
   // Check for iPad Mini in both orientations
-  const isIPadMiniPortrait =
-    viewportWidth >= 740 &&
-    viewportWidth <= 750 &&
-    viewportHeight >= 1050 &&
-    viewportHeight <= 1070
-
-  const isIPadMiniLandscape =
-    viewportWidth >= 1050 &&
-    viewportWidth <= 1070 &&
-    viewportHeight >= 740 &&
-    viewportHeight <= 750
-
+  const isIPadMiniPortrait = 
+    (viewportWidth >= 740 && viewportWidth <= 750) && 
+    (viewportHeight >= 1050 && viewportHeight <= 1070);
+    
+  const isIPadMiniLandscape = 
+    (viewportWidth >= 1050 && viewportWidth <= 1070) && 
+    (viewportHeight >= 740 && viewportHeight <= 750);
+  
   // Also check for iOS/iPadOS
-  const isIOS =
-    /iPad|iPhone|iPod/.test(navigator.userAgent) &&
-    !(window as unknown as { MSStream: unknown }).MSStream
-
-  return (isIPadMiniPortrait || isIPadMiniLandscape) && isIOS
-}
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as unknown as { MSStream: unknown }).MSStream;
+  
+  return (isIPadMiniPortrait || isIPadMiniLandscape) && isIOS;
+} 

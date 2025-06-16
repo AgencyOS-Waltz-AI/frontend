@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Editor } from 'grapesjs'
 
 import { BrandRepositoryResponse } from '@/lib/brand-repo-services'
 import { SetStateAction } from 'react'
@@ -66,6 +67,7 @@ export interface ChatbotProps {
   setStreamingProgress?: (progress: number) => void
   setIsStreaming?: (isStreaming: boolean) => void
   setIsGeneratingSectionPrompts?: (isGenerating: boolean) => void
+  getEditorInstance?: () => Editor | null;
 }
 
 // Generic state type for flow handlers

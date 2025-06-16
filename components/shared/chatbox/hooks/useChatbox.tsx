@@ -59,7 +59,7 @@ export const useChatbot = (
   const [currentState, setCurrentState] = useState(
     chatFlow.getInitialState(initialData)
   )
-  const [isLoadingMessages, setIsLoadingMessages] = useState(!flowHandler)
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false)
   // Track when a new page is being generated
   const [isGeneratingPage, setIsGeneratingPage] = useState(false)
   // Track available pages for the website
@@ -889,10 +889,7 @@ export const useChatbot = (
 
   useEffect(() => {
     const loadMessages = async () => {
-      if (!initialData.pageDetails?.landingPageId) return
-
-      setIsLoadingMessages(true)
-
+      setIsLoadingMessages(false)
       try {
         // Fetch chat threads
         const result = await getChatThreads(

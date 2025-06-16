@@ -1,21 +1,41 @@
 import React, { useState, useEffect, useRef } from 'react'
 
 interface ChatInputProps {
-  onSend: (input: string) => Promise<void>
-  className?: string
-  disabled?: boolean
-  placeholder?: string
+  onSend: (input: string) => Promise<void>;
+  className?: string;
+  disabled?: boolean;
+  placeholder?: string;
+  isDefaultFlow?: boolean;
+  onToolClick?: (toolTitle: string) => void;
+  activeToolOverlay?: string | null;
 }
 
-export const ChatInput: React.FC<ChatInputProps> = ({
-  onSend,
-  className,
-  disabled,
-  placeholder = 'Type a message...'
+export interface ToolInfo {
+  title: string;
+  icon: string;
+  alt: string;
+}
+
+export const tools: ToolInfo[] = [
+  { title: 'Open Blocks', icon: '/images/builder-pages.svg', alt: 'Pages' },
+  { title: 'Open Layer Manager', icon: '/images/builder-layers.svg', alt: 'Layers' },
+  { title: 'Settings', icon: '/images/builder-settings.svg', alt: 'Settings' },
+  { title: 'Open Style Manager', icon: '/images/builder-paint-brush.svg', alt: 'Edit' },
+  { title: 'AI Content', icon: '/images/builder-utm-AI.svg', alt: 'Add' }
+];
+
+export const ChatInput: React.FC<ChatInputProps> = ({ 
+  onSend, 
+  className, 
+  disabled, 
+  placeholder = 'Type a message...', 
+  isDefaultFlow,
+  onToolClick,
+  activeToolOverlay
 }) => {
-  const [input, setInput] = useState('')
-  const [textareaHeight, setTextareaHeight] = useState('h-10')
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const [input, setInput] = useState('');
+  const [textareaHeight, setTextareaHeight] = useState('h-10');
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const handleSend = () => {
     if (input.trim()) {
@@ -60,9 +80,51 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     }
   }, [input])
 
+  // Default flow version
+  if (isDefaultFlow) {
+    return (
+      <div className={`${className || ''} w-full p-5`}>
+        <div className="w-full rounded-lg bg-[#292A2D] border border-[#3A3A3C] px-4 py-3">
+          <textarea
+            ref={textareaRef}
+            value={input}
+            onChange={handleInput}
+            onKeyDown={handleKeyPress}
+            placeholder="Ask Walter..."
+            disabled={disabled || !!activeToolOverlay}
+            className="w-full bg-transparent text-white placeholder-gray-400 text-base resize-none focus:outline-none"
+          />
+          <div className="flex items-center justify-between mt-2">
+            <div className="flex items-center">
+              {tools.map((tool, index) => (
+                <button 
+                  key={index}
+                  onClick={() => onToolClick?.(tool.title)}
+                  className={`text-gray-400 hover:text-white p-2 ${activeToolOverlay === tool.title ? 'text-white bg-[#3A3A3C] rounded' : ''}`}
+                >
+                  <img src={tool.icon} alt={tool.alt} width={24} height={24} />
+                </button>
+              ))}
+            </div>
+            <div>
+              <button
+                onClick={handleSend}
+                disabled={disabled || !input.trim() || !!activeToolOverlay}
+                className={`rounded-full bg-[#FE6434] p-2 ${(!input.trim() || !!activeToolOverlay) ? 'opacity-50' : ''}`}
+              >
+                <img src="/images/builder-arrow-up.svg" alt="Send" width={20} height={20} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Regular version
   return (
-    <div className={`border-t bg-white${className || ''} min-h-[72px]`}>
-      <div className='mt-[6px] flex items-center justify-center'>
+    <div className={`border-t bg-white ${className || ''} min-h-[72px]`}>
+      <div className="flex items-center justify-center mt-[6px]">
         <textarea
           ref={textareaRef}
           value={input}
@@ -70,22 +132,24 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           onKeyDown={handleKeyPress}
           placeholder={placeholder}
           disabled={disabled}
-          className={`flex-1 resize-none rounded-lg border-none px-4 pt-[17px] text-left text-base leading-[24px] focus:outline-none ${disabled ? 'bg-gray-100 text-gray-500' : 'bg-white placeholder-gray-500'} ${textareaHeight}`}
+          className={`flex-1 text-left text-base leading-[24px] rounded-lg border-none px-4 pt-[17px] focus:outline-none resize-none
+            ${disabled ? 'bg-gray-100 text-gray-500' : 'bg-white placeholder-gray-500'} 
+            ${textareaHeight}`}
         />
 
         <button
           onClick={handleSend}
           disabled={disabled || !input.trim()}
-          className='flex items-center justify-center'
+          className="flex items-center justify-center"
         >
-          <img
-            src='/images/send-button.svg'
-            alt='Send'
+          <img 
+            src="/images/send-button.svg" 
+            alt="Send"
             width={24}
             height={24}
           />
         </button>
       </div>
     </div>
-  )
-}
+  );
+};

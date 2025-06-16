@@ -165,3 +165,27 @@ export const createLanding = async (subAccountId: string) => {
     handleApiError(error, 'Failed to create Landing Page')
   }
 }
+
+
+export const saveLandingPage = async (
+  landing_page_id: string,
+  page_id: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  content: Record<string, any>,
+  utm_params?: string,
+  url: string = ''
+) => {
+  try {
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post('/landing-page/save-landing-page', {
+      landing_page_id,
+      page_id,
+      content,
+      utm_params,
+      url
+    });
+    return response.data;
+  } catch (error) {
+    handleApiError(error, 'Failed to save landing page');
+  }
+};

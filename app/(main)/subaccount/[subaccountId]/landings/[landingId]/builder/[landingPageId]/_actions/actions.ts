@@ -56,7 +56,7 @@ export async function saveLandingPage(
 ) {
   try {
     // Start a transaction to ensure all updates are atomic
-
+    console.log("============== saveLandingPage =============")
     const wrapper = content.pages?.[0]?.frames?.[0]?.component
     const sections = (wrapper?.components?.filter(comp => {
       const section = comp as Section
@@ -135,6 +135,8 @@ export async function saveLandingPage(
             }
           })
         } else {
+
+          console.log('===== page.update ====',page.pageId)
           // Update existing page with new content
           page = await tx.page.update({
             where: { pageId: page.pageId },
@@ -481,7 +483,9 @@ export async function saveCustomPage(
   pageId?: string
 ) {
   try {
+    console.log("====== pageId =======",pageId)
     if (pageId) {
+      console.log('=== yes page id ===')
       const existingPage = await prisma.page.findFirst({
         where: {
           landingPageId,
@@ -508,7 +512,7 @@ export async function saveCustomPage(
     }
       
     if(!pageId){
-          
+          console.log('=== no page id ===')
     const result = await prisma.$transaction(
       async tx => {
         // 1. Update Landing Page

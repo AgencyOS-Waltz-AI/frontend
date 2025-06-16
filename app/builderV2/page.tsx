@@ -1,12 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+import 'grapesjs/dist/css/grapes.min.css';
 
-import Chatbot from '@/components/shared/chatbox/Chatbot'
-import Editor from './_components/editor'
-import StreamingProgressBar from '../builder/_components/StreamingProgressBar'
-
-import 'grapesjs/dist/css/grapes.min.css'
+const Editor = dynamic(() => import('./_components/editor'), { ssr: false });
+const Chatbot = dynamic(() => import('@/components/shared/chatbox/Chatbot'), { ssr: false });
+const StreamingProgressBar = dynamic(() => import('../builder/_components/StreamingProgressBar'), { ssr: false });
 
 export default function BuilderV2() {
   const [content, setContent] = useState('')
@@ -15,8 +15,8 @@ export default function BuilderV2() {
   const [isStreaming, setIsStreaming] = useState(false)
 
   useEffect(() => {
-    console.log('streamingProgress: ', streamingProgress)
-  }, [streamingProgress])
+    console.log('streamingProgress: ', streamingProgress);
+  }, [streamingProgress]);
 
   const handleContent = (html: string) => {
     setContent(html)
