@@ -366,7 +366,7 @@ model Ticket {
 
 model Journey {
   id             String   @id @default(cuid())
-  name           String
+  name           String   @unique
   createdAt      DateTime @default(now())
   status         Status   @default(DRAFTED)
   updatedAt      DateTime @default(now()) @updatedAt
