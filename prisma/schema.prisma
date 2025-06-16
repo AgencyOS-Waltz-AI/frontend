@@ -309,6 +309,9 @@ model EmailCampaign {
   emailCampaignTagId        String?
   startDate                 DateTime
   endDate                   DateTime?
+  retryCount                Int               @default(0)
+  lastError                 String?
+  lastTriedAt               DateTime?
   AgencyUser                AgencyUser        @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
   EmailCampaignTag          EmailCampaignTag? @relation(fields: [emailCampaignTagId], references: [id])
 
@@ -1018,6 +1021,7 @@ enum CampaignStatus {
   IN_PROGRESS
   SENT
   CREATED
+  FAILED
 }
 
 enum StripeMode {
