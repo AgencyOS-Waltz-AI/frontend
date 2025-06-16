@@ -9,6 +9,23 @@ export type Invitation = {
   roleName: string
 }
 
+interface QueryParams {
+  page?: number
+  limit?: number
+  search?: string
+  status?: string
+  role?: string
+}
+
+interface ApiParams {
+  agency_id: string
+  page?: number
+  limit?: number
+  search?: string
+  status?: string
+  role?: string
+}
+
 // Function to get the correct API base URL
 const getApiBaseUrl = () => {
   // Use the environment variable directly as it already includes /py
@@ -45,12 +62,39 @@ export const inviteTeamMembers = async (invitations: Invitation[]) => {
   }
 }
 
-export const getInviteTeamMembers = async (agency_id: string) => {
+export const getInviteTeamMembers = async (
+  agency_id: string, 
+  queryParams?: QueryParams
+) => {
   try {
     const apiClient = await getAxiosApiClientByUser()
+    
+    const params: ApiParams = { 
+      agency_id 
+    }
+    
+    if (queryParams) {
+      if (queryParams.page) {
+        params.page = queryParams.page
+      }
+      if (queryParams.limit) {
+        params.limit = queryParams.limit
+      }
+      if (queryParams.search && queryParams.search.trim()) {
+        params.search = queryParams.search.trim()
+      }
+      if (queryParams.status) {
+        params.status = queryParams.status
+      }
+      if (queryParams.role) {
+        params.role = queryParams.role
+      }
+    }
+    
     const response = await apiClient.get('/invitations/allinvites/', {
-      params: { agency_id }
+      params
     })
+    
     return response.data
   } catch (error) {
     handleApiError(error, 'Error Sending Invites')
