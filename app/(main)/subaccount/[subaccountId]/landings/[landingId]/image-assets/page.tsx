@@ -266,7 +266,7 @@ const Images = () => {
   }, [fetchCreditData, fetchCreditsSummary])
   useEffect(() => {
     fetchUserUsage()
-  }, [fetchUserUsage])
+  }, [])
 
   useEffect(() => {
     const initializeData = async () => {
@@ -328,7 +328,7 @@ const Images = () => {
     if (!isAssetsLoading) {
       fetchUserUsage()
     }
-  }, [isAssetsLoading, fetchUserUsage])
+  }, [isAssetsLoading])
 
   const handleCreateFolder = async (folderName: string) => {
     const response = await createFolder(folderName)
