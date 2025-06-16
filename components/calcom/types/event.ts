@@ -1,3 +1,5 @@
+import { Dayjs } from "dayjs"
+
 export interface ILocationOption {
   type: string
   integration: string
@@ -34,6 +36,7 @@ export interface IBookingField {
   sources: IBookingFieldSource[]
   views?: IBookingFieldView[]
   getOptionsAt?: string
+  label?:string
   optionsInputs?: {
     attendeeInPerson?: IBookingFieldOptionsInput
     somewhereElse?: IBookingFieldOptionsInput
@@ -312,4 +315,27 @@ export interface IEventTypeBookingProps {
 export interface ITimezone {
   timezone: string
   city: string
+}
+
+export interface ICalcomAttendee {
+  name: string
+  email: string
+  timeZone: string
+  language: string
+}
+
+export interface ICalcomLocation {
+  type: string
+  address?: string
+  phone?: string
+  location?: string
+}
+
+export interface ICreateBookingData {
+  start: Dayjs | string
+  attendee: ICalcomAttendee
+  eventTypeId?: number
+  bookingFieldsResponses: Record<string, unknown>
+  guests: string[]
+  location: ICalcomLocation
 }

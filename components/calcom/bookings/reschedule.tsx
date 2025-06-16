@@ -9,9 +9,8 @@ import CalendarView from './CalendarView'
 import TimeSlots from './TimeSlots'
 import BookingConfirmationForm from './BookingConfirmationForm'
 import MeetingScheduledConfirmation from './MeetingScheduledConfirmation'
-import { IBooking, IBookingFormData } from '../types/booking'
+import { IBooking, IBookingFormData, IApiBookingResponse } from '../types/booking'
 import { Loading } from '../ui/loading'
-import Image from 'next/image'
 
 
 if (!dayjs.prototype.tz) {
@@ -43,7 +42,7 @@ const DUMMY_BOOKINGS: Record<string, IBooking> = {
       },
       {
         icon: (
-          <Image
+          <img
             src='https://upload.wikimedia.org/wikipedia/commons/5/5c/Google_Meet_logo_%282020%29.svg'
             alt='Google Meet'
             className='h-4 w-4'
@@ -76,7 +75,7 @@ export default function Reschedule({ bookingId }: { bookingId: string }) {
   const [showScheduledConfirmation, setShowScheduledConfirmation] =
     useState(false)
   const [showCancellationForm, setShowCancellationForm] = useState(false)
-
+  const [scheduledData, setScheduledData] = useState<IApiBookingResponse | null>(null)
   // Extract duration from booking details
   const durationDetail = booking?.details.find(
     d => typeof d.text === 'string' && d.text.endsWith('m')
@@ -87,13 +86,10 @@ export default function Reschedule({ bookingId }: { bookingId: string }) {
   // Time slots
   const slots = generateTimeSlots(selectedDate, duration)
 
-  const handleConfirmationSubmit = (formData: IBookingFormData) => {
-    // Handle form submission
-    console.log('Form submitted:', formData)
-    // Assuming rescheduling is successful, show the confirmation UI
+  const handleConfirmationSubmit = (apiResponse: IApiBookingResponse) => {
     setShowConfirmationForm(false)
     setShowScheduledConfirmation(true)
-    // No need to update booking state here, as the confirmation UI uses existing booking data
+    setScheduledData(apiResponse)
   }
 
   const handleCancelClick = () => {
@@ -106,7 +102,6 @@ export default function Reschedule({ bookingId }: { bookingId: string }) {
   }
 
   const handleCancellationConfirm = (reason: string) => {
-    console.log('Cancellation reason:', reason)
     // TODO: Implement actual cancellation logic
     setShowCancellationForm(false)
     // Depending on the cancellation logic, you might navigate away or show a different state
@@ -135,17 +130,15 @@ export default function Reschedule({ bookingId }: { bookingId: string }) {
   }
 
   // Render scheduled confirmation if state is true
-  if (showScheduledConfirmation && selectedSlot) {
-    const scheduledTime = selectedDate
-      .hour(selectedSlot.hour())
-      .minute(selectedSlot.minute())
+  if (showScheduledConfirmation && scheduledData) {
     return (
       <div className='fixed inset-0 z-50 bg-white'>
         <MeetingScheduledConfirmation
-          booking={booking}
-          scheduledTime={scheduledTime}
+          booking={scheduledData}
+          scheduledTime={dayjs(scheduledData.start)}
           onBackToBookings={() => {
             setShowScheduledConfirmation(false)
+            setScheduledData(null)
           }}
           onCancelClick={handleCancelClick}
           showCancellationForm={showCancellationForm}

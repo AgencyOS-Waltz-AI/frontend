@@ -227,7 +227,7 @@ export default function EventTypeEditForm({
               }}
             />
           </div>
-          <div className='flex items-center gap-2'>
+          {/* <div className='flex items-center gap-2'>
             <Switch
               id='translate'
               checked={autoTranslateDescriptionEnabled}
@@ -239,7 +239,7 @@ export default function EventTypeEditForm({
               text="Translate title/description to the visitor's browser language
               using AI"
             />
-          </div>
+          </div> */}
         </div>
         {/* Duration Section */}
         <div className='mb-6 rounded-lg border border-gray-200 bg-white p-6 [&_label]:text-[#1D2126]'>
@@ -255,7 +255,7 @@ export default function EventTypeEditForm({
             className='mb-4 w-full'
             {...register('duration')}
           />
-          <div className='flex items-center gap-2'>
+          {/* <div className='flex items-center gap-2'>
             <Switch
               id='allow-duration-select'
               checked={allowDurationSelect}
@@ -266,7 +266,7 @@ export default function EventTypeEditForm({
               className='text-sm text-gray-600'
               text='Allow booker to select duration'
             />
-          </div>
+          </div> */}
         </div>
         {/* Location Section */}
         <div className='mb-6 rounded-lg border border-gray-200 bg-white p-6 [&_label]:text-[#1D2126]'>
@@ -413,13 +413,13 @@ export default function EventTypeEditForm({
               <span>{error}</span>
             </div>
           )}
-          <p className='mt-2 text-sm text-gray-400'>
+          {/* <p className='mt-2 text-sm text-gray-400'>
             Can&apos;t find the right conferencing app? Visit our{' '}
             <a href='#' className='text-blue-500 underline'>
               App Store
             </a>
             .
-          </p>
+          </p> */}
         </div>
 
         {/* <div className="flex justify-end">

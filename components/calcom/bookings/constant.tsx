@@ -63,3 +63,10 @@ export function NoBookings({ tab }: { tab: string }) {
     </div>
   )
 }
+
+export const TAB_STATUS_MAP: Record<string, string> = {
+  Upcoming: 'upcoming',
+  Unconfirmed: 'unconfirmed',
+  Past: 'past',
+  Canceled: 'canceled'
+}

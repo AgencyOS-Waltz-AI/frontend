@@ -9,7 +9,7 @@ import CalendarView from '@/components/calcom/bookings/CalendarView'
 import TimeSlots from '@/components/calcom/bookings/TimeSlots'
 import BookingConfirmationForm from '@/components/calcom/bookings/BookingConfirmationForm'
 import MeetingScheduledConfirmation from '@/components/calcom/bookings/MeetingScheduledConfirmation'
-import { IBooking, IBookingFormData } from '@/components/calcom/types/booking'
+import { IApiBookingResponse, IBooking, IBookingFormData } from '@/components/calcom/types/booking'
 import {
   IEventType,
   IEventTypeBookingProps
@@ -25,6 +25,7 @@ import {
   SelectItem
 } from '@/components/ui/select'
 import { getLocationText } from '../utils/commonUtils'
+import { useRouter } from 'next/navigation'
 
 if (!dayjs.prototype.tz) {
   dayjs.extend(utc)
@@ -43,6 +44,7 @@ export default function EventTypeBooking({
     timezones,
     fetchTimezones
   } = useCal()
+  const router = useRouter()
   const [selectedDate, setSelectedDate] = useState<dayjs.Dayjs>(
     dayjs().tz(TIMEZONE)
   )
@@ -68,18 +70,21 @@ export default function EventTypeBooking({
     Record<string, { start: string }[]>
   >({})
   const [disabledDates, setDisabledDates] = useState<string[]>([])
+  const [scheduledData, setScheduledData] = useState<IApiBookingResponse | null>(null)
+
 
   const handleSlotSelect = (slot: dayjs.Dayjs): void => {
     setSelectedSlot(slot)
     setShowConfirmationForm(true)
   }
 
-  const handleConfirmationSubmit = (formData: IBookingFormData): void => {
+  const handleConfirmationSubmit = (apiResponse: IApiBookingResponse) => {
     // Handle form submission
-    console.log('Form submitted:', formData)
     // Assuming booking is successful, show the confirmation UI
     setShowConfirmationForm(false)
     setShowScheduledConfirmation(true)
+    setScheduledData(apiResponse)
+
   }
 
   const handleCancelClick = (): void => {
@@ -92,7 +97,6 @@ export default function EventTypeBooking({
   }
 
   const handleCancellationConfirm = (reason: string): void => {
-    console.log('Cancellation reason:', reason)
     // TODO: Implement actual cancellation logic
     setShowCancellationForm(false)
     // Depending on the cancellation logic, you might navigate away or show a different state
@@ -129,26 +133,17 @@ export default function EventTypeBooking({
       let currentDate = dayjs(start)
       const endDate = dayjs(end)
 
-      // First, add all dates that don't have any slots in the response
+      // Loop through all dates in the range
       while (
         currentDate.isBefore(endDate) ||
         currentDate.isSame(endDate, 'day')
       ) {
         const dateStr = currentDate.format('YYYY-MM-DD')
-        if (!response.data[dateStr]) {
+
+        if (currentDate.isBefore(dayjs(), 'day') || !response.data[dateStr]) {
           allDates.push(dateStr)
         }
         currentDate = currentDate.add(1, 'day')
-      }
-
-      // Add all dates before today to disabled dates
-      let pastDate = dayjs(start)
-      while (pastDate.isBefore(today)) {
-        const pastDateStr = pastDate.format('YYYY-MM-DD')
-        if (!allDates.includes(pastDateStr)) {
-          allDates.push(pastDateStr)
-        }
-        pastDate = pastDate.add(1, 'day')
       }
 
       setDisabledDates(allDates)
@@ -269,17 +264,14 @@ export default function EventTypeBooking({
   }
 
   // Render scheduled confirmation if state is true
-  if (showScheduledConfirmation && selectedSlot) {
-    const scheduledTime = selectedDate
-      .hour(selectedSlot.hour())
-      .minute(selectedSlot.minute())
+  if (showScheduledConfirmation && scheduledData) {
     return (
       <div className='fixed inset-0 z-50 bg-white'>
         <MeetingScheduledConfirmation
-          booking={booking}
-          scheduledTime={scheduledTime}
+          booking={scheduledData}
+          scheduledTime={dayjs(scheduledData.start)}
           onBackToBookings={() => {
-            setShowScheduledConfirmation(false)
+            router.push('/cal/bookings')
           }}
           onCancelClick={handleCancelClick}
           showCancellationForm={showCancellationForm}

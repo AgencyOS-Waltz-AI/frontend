@@ -3,6 +3,7 @@ import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
 import { IEventType, TCreateEventForm } from '../types/event'
 import Label from '@/components/ui/Label'
+import { useCal } from '../UnifiedCalProvider'
 
 interface CreateEventTypeModalProps {
   show: boolean
@@ -23,6 +24,7 @@ export default function CreateEventTypeModal({
   duplicateEvent,
   creating
 }: CreateEventTypeModalProps) {
+  const { sanatizeUserName } = useCal()
   if (!show) return null
 
   return (
@@ -59,9 +61,9 @@ export default function CreateEventTypeModal({
         </div>
         <div>
           <Label text='URL' className='text-xs font-medium sm:text-sm' />
-          <div className='flex w-full items-center rounded-lg border border-[#d3d6da] px-3 py-1.5 sm:px-4 sm:py-2'>
-            <span className='text-xs text-gray-500 sm:text-sm'>
-              {window.location.origin}/cal/[event_id]/
+          <div className='flex w-full flex-col items-stretch rounded-lg border border-[#d3d6da] px-3 py-1.5 sm:flex-row sm:items-center sm:px-4 sm:py-2'>
+            <span className='overflow-x-auto break-all text-xs text-gray-500 sm:whitespace-nowrap sm:break-normal sm:text-sm'>
+              {window.location.origin}/cal/{sanatizeUserName}/
             </span>
             <input
               type='text'
@@ -78,7 +80,7 @@ export default function CreateEventTypeModal({
                   hasEditedSlug: true
                 })
               }}
-              className='flex-1 border-0 bg-transparent text-sm outline-none focus:ring-0 sm:text-base'
+              className='min-w-0 flex-1 border-0 bg-transparent text-sm outline-none focus:ring-0 sm:text-base'
             />
           </div>
         </div>

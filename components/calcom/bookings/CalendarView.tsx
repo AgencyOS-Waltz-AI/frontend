@@ -12,7 +12,7 @@ const CalendarView = ({
   onMonthChange
 }: ICalendarViewProps) => {
   // Calendar logic
-  const currentDate = selectedDate || dayjs() // Use current date for display if no date selected
+  const currentDate = dayjs(selectedDate) || dayjs() // Ensure currentDate is always a Dayjs object
   const monthStart = currentDate.startOf('month')
   const monthEnd = currentDate.endOf('month')
   const startDay = monthStart.day()

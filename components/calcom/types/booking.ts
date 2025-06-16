@@ -48,7 +48,7 @@ export interface IBookingDetailsProps {
 }
 
 export interface ICalendarViewProps {
-  selectedDate: Dayjs
+  selectedDate: Dayjs | string
   onDateSelect: (date: Dayjs) => void
   className?: string
   className2?: string
@@ -64,8 +64,57 @@ export interface IEditLocationModalProps {
   onSubmit: (location: string) => void
 }
 
+export interface IApiBookingResponse {
+  id: number | string
+  uid?: string
+  title: string
+  description?: string
+  hosts?: Array<{
+    id: number
+    name: string
+    email: string
+    username?: string
+    timeZone?: string
+  }>
+  status?: string
+  start: string
+  end: string
+  duration?: number
+  eventTypeId?: number
+  eventType?: {
+    id: number
+    slug: string
+  }
+  meetingUrl?: string
+  location?: string
+  absentHost?: boolean
+  createdAt?: string
+  updatedAt?: string
+  metadata?: {
+    notes?: string
+    title?: string
+    description?: string
+    rescheduleReason?: string
+    attendeeInPersonAddress?: string
+  }
+  rating?: {
+    rating: number
+    comment?: string
+  }
+  icsUid?: string
+  attendees?: Array<{
+    name: string
+    email: string
+    timeZone?: string
+    language?: string
+    absent?: boolean
+  }>
+  guests?: string[]
+  bookingFieldsResponses?: Record<string, unknown>
+}
+
 export interface IMeetingScheduledConfirmationProps {
-  booking: IBooking
+  booking: IApiBookingResponse
   scheduledTime: Dayjs
   onBackToBookings: () => void
   onCancelClick: () => void
@@ -90,6 +139,7 @@ export interface ITimeSlotsProps {
   className?: string
   availableSlots?: Record<string, { start: string }[]>
   isLoadingSlots?: boolean
+  selectedTimezone?: string
 }
 
 export interface IMetaData {
@@ -118,12 +168,12 @@ export interface IAllBooking {
   title: string
   userPrimaryEmail: string
   description: string
-  customInputs: Record<string, null>
+  customInputs?: Record<string, unknown>
   startTime: string
   createdAt: string
   updatedAt: string
   endTime: string
-  metadata: Record<string, null>
+  metadata?: Record<string, unknown>
   uid: string
   responses: {
     name: string
@@ -135,13 +185,10 @@ export interface IAllBooking {
   location: string
   status: string
   paid: boolean
-  //We Will to discuss this as we dont know the data which comes in this fields
-  fromReschedule: null
-  //We Will to discuss this as we dont know the data which comes in this fields
-  rescheduled: null
+  fromReschedule: unknown
+  rescheduled: unknown
   isRecorded: boolean
-  //We Will to discuss this as we dont know the data which comes in this fields
-  routedFromRoutingFormReponse: null
+  routedFromRoutingFormReponse: unknown
   eventType: {
     slug: string
     id: number
@@ -162,10 +209,9 @@ export interface IAllBooking {
     disableRescheduling: boolean
     schedulingType: string
     length: number
-    //We Will to discuss this as we dont know the data which comes in this fields
-    team: null
+    team: unknown
   }
-  references: {
+  references: Array<{
     id: number
     type: string
     uid: string
@@ -179,17 +225,26 @@ export interface IAllBooking {
     thirdPartyRecurringEventId: string | null
     domainWideDelegationCredentialId: string | null
     delegationCredentialId: string | null
-  }[]
-  //We Will to discuss this as we dont know the data which comes in this fields
-  payment: string[]
+  }>
+  payment: Array<{
+    id: string
+    amount: number
+    currency: string
+    status: string
+  }>
   user: IUser
   attendees: IAttendee[]
-  //We Will to discuss this as we dont know the data which comes in this fields
-  seatsReferences: string[]
-  //We Will to discuss this as we dont know the data which comes in this fields
-  assignmentReason: string[]
-  //We Will to discuss this as we dont know the data which comes in this fields
-  rescheduler: null
+  seatsReferences: Array<{
+    id: string
+    seatId: string
+    bookingId: number
+  }>
+  assignmentReason: Array<{
+    id: string
+    reason: string
+    bookingId: number
+  }>
+  rescheduler: unknown
 }
 
 export type TFormatBookingDateParams = {

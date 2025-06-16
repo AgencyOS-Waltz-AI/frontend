@@ -9,6 +9,7 @@ import React, {
 } from 'react'
 import { toast } from '@/hooks/use-toast'
 import { calcomApi } from './api/client'
+import { bookingApi } from './api/booking'
 import { IEventType, ILocationOption, ITimezone } from './types/event'
 import { ISchedule } from './types/availability'
 import { IAllBooking } from './types/booking'
@@ -42,7 +43,7 @@ export interface UnifiedCalContextProps {
   fetchSingleEvent: (id: number) => Promise<void>
   fetchSingleEventBySlug: (slug: string, userName: string) => Promise<void>
   bookings: IAllBooking[]
-  fetchBookings: () => Promise<void>
+  fetchBookings: (status?: string) => Promise<void>
   isLoadingBookings: boolean
   cancelBooking: (id: number) => Promise<void>
   requestReschedule: (reason: string) => Promise<void>
@@ -144,13 +145,11 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const fetchBookings = async () => {
+  const fetchBookings = async (status?: string) => {
     try {
       setIsLoadingBookings(true)
-      // TODO: Replace with actual API call
-      // const response = await calcomApi.getBookings()
-      // setBookings(response.data || [])
-      setBookings([])
+      const response = await bookingApi.getAllBookings(status)
+      setBookings(response.data || [])
     } catch (error) {
       console.error('Error fetching booking:', error)
       toast({

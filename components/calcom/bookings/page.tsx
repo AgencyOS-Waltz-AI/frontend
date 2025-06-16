@@ -16,9 +16,9 @@ import Pagination from '../ui/pagination'
 import { useRouter } from 'next/navigation'
 import RequestRescheduleModal from './RequestRescheduleModal'
 import EditLocationModal from './EditLocationModal'
-import { FILTERS, NoBookings, TABS } from './constant'
+import { FILTERS, NoBookings, TAB_STATUS_MAP, TABS } from './constant'
 import { useCal } from '../UnifiedCalProvider'
-import { Loading } from '../ui/loading'
+import { BookingListSkeleton } from '../ui/loading'
 import dayjs, { Dayjs } from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
@@ -31,7 +31,131 @@ import {
   TooltipProvider,
   TooltipTrigger
 } from '@/components/ui/tooltip'
-import { IAttendee, IUser, TFormatBookingDateParams } from '../types/booking'
+import { IAttendee, IUser, TFormatBookingDateParams, IAllBooking } from '../types/booking'
+
+interface IHost {
+  id: number;
+  name: string;
+  email: string;
+  username: string;
+  timeZone: string;
+}
+
+interface IEventType {
+  id: number;
+  slug: string;
+}
+
+interface IBookingMetadata {
+  notes?: string;
+  title?: string;
+  description?: string;
+  rescheduleReason?: string;
+  attendeeInPersonAddress?: string;
+  somewhereElseLocation?: string;
+}
+
+interface IApiBookingResponse {
+  id: number | string;
+  uid?: string;
+  title: string;
+  description?: string;
+  hosts?: IHost[];
+  status?: string;
+  start: string;
+  end: string;
+  duration?: number;
+  eventTypeId?: number;
+  eventType?: IEventType;
+  meetingUrl?: string;
+  location?: string;
+  absentHost?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  metadata?: IBookingMetadata;
+  rating?: {
+    rating: number;
+    comment?: string;
+  };
+  icsUid?: string;
+  attendees?: Array<{
+    name: string;
+    email: string;
+    timeZone?: string;
+    language?: string;
+    absent?: boolean;
+  }>;
+  guests?: string[];
+  bookingFieldsResponses?: Record<string, unknown>;
+}
+
+interface ITransformedAttendee {
+  name: string;
+  email: string;
+}
+
+// Add this function to transform the booking data
+const transformBookingData = (booking: IAllBooking) => {
+  const apiBooking: IApiBookingResponse = {
+    id: booking.id,
+    title: booking.title,
+    description: booking.description,
+    start: booking.startTime,
+    end: booking.endTime,
+    status: booking.status,
+    hosts: [{
+      id: booking.user?.id,
+      name: booking.user?.name || '',
+      email: booking.user?.email,
+      username: '',
+      timeZone: 'UTC' // Default timezone since it's not available in IUser
+    }],
+    attendees: booking.attendees.map((attendee: IAttendee) => ({
+      name: attendee.name,
+      email: attendee.email,
+      timeZone: attendee.timeZone,
+      language: attendee.locale,
+      absent: attendee.noShow
+    })),
+    metadata: booking.metadata as IBookingMetadata,
+    location: booking.location,
+    meetingUrl: booking.location
+  };
+
+  return {
+    id: Number(apiBooking.id),
+    title: apiBooking.metadata?.title || apiBooking.title,
+    description: apiBooking.metadata?.description || apiBooking.description,
+    startTime: apiBooking.start,
+    endTime: apiBooking.end,
+    status: apiBooking.status === 'accepted' ? 'Upcoming' : 'Unconfirmed',
+    attendees: apiBooking.attendees?.map((attendee): ITransformedAttendee => ({
+      name: attendee.name,
+      email: attendee.email
+    })) || [],
+    user: apiBooking.hosts?.[0] ? {
+      id: apiBooking.hosts[0].id,
+      name: apiBooking.hosts[0].name,
+      email: apiBooking.hosts[0].email,
+      timeZone: apiBooking.hosts[0].timeZone
+    } : {
+      id: 0,
+      name: '',
+      email: '',
+      timeZone: ''
+    },
+    links: [
+      {
+        type: apiBooking.location?.includes('Google Meet')
+          ? 'Google Meet'
+          : apiBooking.location?.includes('Zoom')
+            ? 'Zoom'
+            : 'In Person',
+        url: apiBooking.meetingUrl || apiBooking.location || ''
+      }
+    ]
+  }
+}
 
 if (!dayjs.prototype.tz) {
   dayjs.extend(utc)
@@ -67,7 +191,6 @@ export const formatTime = (
   timeFormat?: number | null,
   timeZone?: string | null
 ) => {
-  // console.log(timeZone, date);
   return timeZone
     ? dayjs(date)
         .tz(timeZone)
@@ -75,7 +198,7 @@ export const formatTime = (
     : dayjs(date).format(timeFormat === 12 ? 'h:mma' : 'HH:mm')
 }
 
-export function renderAttendeeNames(attendees: IAttendee[], userData: IUser) {
+export function renderAttendeeNames(attendees: ITransformedAttendee[], userData: IUser) {
   // Get current user email from localStorage
   const storedUserEmail = (() => {
     try {
@@ -179,7 +302,9 @@ export default function CalBookingsPage() {
     updateBookingLocation
   } = useCal()
 
-  const filteredBookings = bookings.filter(b => {
+  const transformedBookings = bookings.map(transformBookingData)
+
+  const filteredBookings = transformedBookings.filter(b => {
     if (activeTab === 'Upcoming') return b.status === 'Upcoming'
     if (activeTab === 'Unconfirmed') return b.status === 'Unconfirmed'
     return false
@@ -226,8 +351,8 @@ export default function CalBookingsPage() {
   }, [filteredBookings.length, activeTab, page, showPerPage])
 
   useEffect(() => {
-    fetchBookings()
-  }, [])
+    fetchBookings(TAB_STATUS_MAP[activeTab])
+  }, [activeTab])
 
   return (
     <div className='mx-auto max-h-[calc(100vh-68px)] w-full p-3 md:p-6'>
@@ -289,12 +414,12 @@ export default function CalBookingsPage() {
       </div>
 
       {/* Booking List */}
-      <div className='rounded-2xl border border-gray-200 bg-gray-50'>
+      <div className='overflow-hidden rounded-2xl border border-gray-200 bg-gray-50'>
         <div className='border-b border-[#E3E5E8] px-3 py-2 text-xs font-semibold text-[#F9FAFA] md:px-6'>
           NEXT
         </div>
         {isLoadingBookings ? (
-          <Loading />
+          <BookingListSkeleton count={2} />
         ) : paginatedBookings.length === 0 ? (
           <NoBookings tab={activeTab} />
         ) : (
@@ -430,7 +555,7 @@ export default function CalBookingsPage() {
                         <li
                           className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
                           onClick={() => {
-                            // setCurrentLocation(b.links[0]?.type || '')
+                            setCurrentLocation(b.links[0]?.type || '')
                             setShowLocationModal(true)
                             setShowEdit(null)
                           }}

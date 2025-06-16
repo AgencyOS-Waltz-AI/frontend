@@ -1,3 +1,5 @@
+import { Skeleton } from '@/components/ui/skeleton'
+
 export const Loading = () => {
   return (
     <div className='flex min-h-screen items-center justify-center'>
@@ -59,5 +61,44 @@ export function BookingCalendarSkeleton() {
         </div>
       </div>
     </div>
+  )
+}
+
+export function BookingListSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <>
+      {Array.from({ length: count }).map((_, i) => (
+        <div
+          key={i}
+          className='flex flex-row items-center justify-between gap-4 overflow-x-auto border-t bg-white p-3 last:rounded-b-[inherit] md:p-4'
+        >
+          {/* Left column: Date, Time, Meeting Links */}
+          <div className='flex min-w-[140px] flex-shrink-0 flex-col gap-2'>
+            <Skeleton className='mb-1 h-6 w-28 rounded-md' /> {/* Date */}
+            <Skeleton className='mb-2 h-4 w-32 rounded' /> {/* Time */}
+            <div className='mb-1 flex items-center gap-2'>
+              <Skeleton className='h-4 w-4 rounded' />
+              <Skeleton className='h-4 w-24 rounded' />
+            </div>
+            <div className='flex items-center gap-2'>
+              <Skeleton className='h-4 w-4 rounded' />
+              <Skeleton className='h-4 w-20 rounded' />
+            </div>
+          </div>
+
+          {/* Middle column: Title, Attendees */}
+          <div className='flex min-w-0 flex-1 flex-col justify-center gap-2 px-4'>
+            <Skeleton className='mb-2 h-6 w-3/4 rounded-md' /> {/* Title */}
+            <Skeleton className='h-4 w-1/2 rounded' /> {/* Attendees */}
+          </div>
+
+          {/* Right column: Buttons */}
+          <div className='flex flex-shrink-0 flex-row items-center gap-2'>
+            <Skeleton className='h-9 w-32 rounded-full' /> {/* Cancel Event */}
+            <Skeleton className='h-9 w-16 rounded-full' /> {/* Edit */}
+          </div>
+        </div>
+      ))}
+    </>
   )
 }

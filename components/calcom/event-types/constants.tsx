@@ -120,46 +120,51 @@ export const commonButtonStyles = {
 
 export const LOCATION_GROUPED_OPTIONS = [
   {
-    group: 'Attendee In Person',
+    group: 'In Person',
     options: [
       {
-        value: 'attendeeInPerson',
+        value: 'attendeeAddress',
         type: 'attendeeInPerson',
         integration: '',
-        text: 'attendee In Person',
+        text: 'In Person (Attendee Address)',
         icon: <MapPin className='mr-2 h-4 w-4' />
       }
     ]
   },
   {
-    group: 'In person',
+    group: 'Others',
     options: [
       {
-        value: 'in_person',
-        type: 'in_person',
+        value: 'attendeeDefined',
+        type: 'somewhereElse',
         integration: '',
-        text: 'In-person',
-        icon: <MapPin className='mr-2 h-4 w-4' />
+        text: 'Custom Attendee Location',
+        icon: <Users className='mr-2 h-4 w-4' />
       }
     ]
   },
   {
-    group: 'Other',
+    group: 'phone',
     options: [
       {
         value: 'phone',
         type: 'phone',
         integration: '',
-        text: 'Phone call',
+        text: 'Attendee Phone Number',
         icon: <Phone className='mr-2 h-4 w-4' />
-      },
-      {
-        value: 'tbd',
-        type: 'tbd',
-        integration: '',
-        text: 'To be decided later',
-        icon: <Clock3 className='mr-2 h-4 w-4' />
       }
     ]
   }
+  // {
+  //   group: "Organizer's Default App",
+  //   options: [
+  //     {
+  //       value: 'organizersDefaultApp',
+  //       type: 'organizersDefaultApp',
+  //       integration: '',
+  //       text: "Organizer's Default App",
+  //       icon: <CalendarIcon className='mr-2 h-4 w-4' />
+  //     }
+  //   ]
+  // }
 ]

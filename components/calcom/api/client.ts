@@ -1,4 +1,4 @@
-import { IEventType } from '../types/event'
+import { ICreateBookingData, IEventType } from '../types/event'
 import { IApiResponse } from './api.types'
 import { calcomHeaders } from './api.constant'
 import { ITimezone } from '../types/event'
@@ -169,6 +169,22 @@ export const calcomApi = {
     } catch (error: unknown) {
       console.error('Error getting available slots:', error)
       throw new Error('Failed to fetch available slots')
+    }
+  },
+
+  createBooking: async (bookingData: ICreateBookingData ): Promise<IApiResponse<unknown>> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.post('/calcom/bookings', bookingData, {
+        headers: calcomHeaders
+      })
+      return {
+        data: response.data,
+        status: response.status
+      }
+    } catch (error: unknown) {
+      console.error('Error creating booking:', error)
+      throw new Error('Failed to create booking')
     }
   },
 
