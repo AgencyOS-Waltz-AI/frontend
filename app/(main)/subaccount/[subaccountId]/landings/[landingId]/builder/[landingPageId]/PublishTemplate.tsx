@@ -20,7 +20,9 @@ import SyncDomainDnsModal from './blocks/publish/modals/SyncDomainDnsModal'
 interface PublishTemplateProps {
   onClose: () => void
   onOpen: () => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   landingPageDetails: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   editor: Editor | null
 }
 
@@ -96,7 +98,7 @@ export default function PublishTemplate({
     setSubDomain(
       `${formatClientName(userRef.current?.email)}-${formatPageName(landingPageDetails?.name || '')}`
     )
-  }, [userRef.current, landingPageDetails?.name])
+  }, [landingPageDetails?.name])
 
   const [step, setStep] = useState(PUBLISH_STEPS.MAIN)
   const [subDomain, setSubDomain] = useState('')
@@ -112,9 +114,12 @@ export default function PublishTemplate({
   const [isDnsSetupModalOpen, setIsDnsSetupModalOpen] = useState(false)
   const [isSyncDomainDNSModalOpen, setIsSyncDomainDNSModalOpen] =
     useState(false)
-  const [isPublishing, setIsPublishing] = useState(false)
+  const [isPublishing, setIsPublishing] = useState<boolean>(false)
   const [isShowDomainDropdown, setIsShowDomainDropdown] = useState(false)
-  const [dnsRecord, setDnsRecord] = useState<any>({
+  const [dnsRecord, setDnsRecord] = useState<{
+    validation: { name: string; value: string }
+    distribution: { name: string; value: string }
+  }>({
     validation: { name: '', value: '' },
     distribution: { name: '', value: '' }
   })
@@ -127,47 +132,6 @@ export default function PublishTemplate({
     certAttached?: boolean | ''
     allocatedDomainPublishedAt?: string | Date
   }>({})
-
-  useEffect(() => {
-    if (subDomain === domainData?.allocatedDomain) {
-      setIsPublishDisabled(false)
-      setIsStagingViewDisabled(false)
-    } else if (subDomain === domainData?.userDomain) {
-      if (domainData?.certAttached) {
-        setIsPublishDisabled(false)
-        setIsStagingViewDisabled(false)
-      } else {
-        setIsPublishDisabled(true)
-        setIsStagingViewDisabled(true)
-        handleCustomDomainSelection()
-      }
-    } else {
-      setIsPublishDisabled(false)
-      setIsStagingViewDisabled(true)
-    }
-  }, [subDomain, domainData])
-
-  // Add click outside handler for domain dropdown
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      const dropdownBtn = document.querySelector('#domain-dropdown-btn')
-      const dropdown = document.querySelector('#domain-dropdown')
-
-      if (
-        dropdownBtn &&
-        dropdown &&
-        !dropdownBtn.contains(e.target as Node) &&
-        !dropdown.contains(e.target as Node)
-      ) {
-        setIsShowDomainDropdown(false)
-      }
-    }
-
-    document.addEventListener('click', handleClickOutside)
-    return () => {
-      document.removeEventListener('click', handleClickOutside)
-    }
-  }, [])
 
   const handleCustomDomainSelection = async () => {
     if (domainData?.certAttached) {
@@ -221,6 +185,47 @@ export default function PublishTemplate({
       })
     }
   }
+
+  useEffect(() => {
+    if (subDomain === domainData?.allocatedDomain) {
+      setIsPublishDisabled(false)
+      setIsStagingViewDisabled(false)
+    } else if (subDomain === domainData?.userDomain) {
+      if (domainData?.certAttached) {
+        setIsPublishDisabled(false)
+        setIsStagingViewDisabled(false)
+      } else {
+        setIsPublishDisabled(true)
+        setIsStagingViewDisabled(true)
+        handleCustomDomainSelection()
+      }
+    } else {
+      setIsPublishDisabled(false)
+      setIsStagingViewDisabled(true)
+    }
+  }, [subDomain, domainData, handleCustomDomainSelection])
+
+  // Add click outside handler for domain dropdown
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const dropdownBtn = document.querySelector('#domain-dropdown-btn')
+      const dropdown = document.querySelector('#domain-dropdown')
+
+      if (
+        dropdownBtn &&
+        dropdown &&
+        !dropdownBtn.contains(e.target as Node) &&
+        !dropdown.contains(e.target as Node)
+      ) {
+        setIsShowDomainDropdown(false)
+      }
+    }
+
+    document.addEventListener('click', handleClickOutside)
+    return () => {
+      document.removeEventListener('click', handleClickOutside)
+    }
+  }, [])
 
   const onBackStep = () => {
     switch (step) {
@@ -939,8 +944,8 @@ export default function PublishTemplate({
               </div>
             </div>
             <div className='mb-6 text-xs text-[#a3a3a3]'>
-              You'll need to log in to your domain provider to update your DNS
-              records. We'll guide you through this steps.
+              You&apos;ll need to log in to your domain provider to update your
+              DNS records. We&apos;ll guide you through this steps.
             </div>
             <button
               disabled={!domainName}

@@ -3,6 +3,7 @@ import React from 'react'
 
 interface DnsSetupModalProps {
   open: boolean
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   dnsRecord: any
   onClose: () => void
   onOpen: () => void
@@ -59,10 +60,10 @@ function SyncDomainDnsModal({
             Syncing your domain to the internet
           </h2>
           <p className='font-inter mb-8 px-[60px] text-center text-[14px] font-normal leading-[20px] text-gray-600'>
-            You're welcome to leave this page and return later. Once your DNS
-            records have been updated, we will notify you with a success
+            You&apos;re welcome to leave this page and return later. Once your
+            DNS records have been updated, we will notify you with a success
             message. Additionally, when the domain connection process is fully
-            completed, you'll receive a notification.
+            completed, you&apos;ll receive a notification.
           </p>
         </div>
         <div className='text-left'>
@@ -71,9 +72,9 @@ function SyncDomainDnsModal({
           </h3>
           <p className='font-inter mb-4 text-[14px] font-normal leading-[20px] text-gray-600'>
             Copy the necessary data sets provided below and enter them into the
-            appropriate record fields on your domain provider's website. Please
-            keep in mind that name server updates may take some time. After
-            verification, you'll receive an estimated wait time.
+            appropriate record fields on your domain provider&apos;s website.
+            Please keep in mind that name server updates may take some time.
+            After verification, you&apos;ll receive an estimated wait time.
           </p>
         </div>
         <div className='mt-4 rounded-lg bg-white'>

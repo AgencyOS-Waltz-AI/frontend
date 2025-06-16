@@ -4,7 +4,9 @@ import React, { useState } from 'react'
 
 interface DnsSetupModalProps {
   open: boolean
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   dnsRecord: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   landingPageDetails: any
   onClose: () => void
   onNext: () => void
@@ -17,7 +19,7 @@ export default function DnsSetupModal({
   landingPageDetails,
   onNext
 }: DnsSetupModalProps) {
-  const [isVerifyingDomain, setIsVerifyingDomain] = useState(false)
+  const [isVerifyingDomain, setIsVerifyingDomain] = useState<boolean>(false)
 
   const { toast } = useToast()
 
@@ -111,14 +113,14 @@ export default function DnsSetupModal({
 
         <div className='text-center'>
           <h2 className='font-inter mb-4 text-[18px] font-bold leading-6'>
-            You're ready to set up your hosting
+            You&apos;re ready to set up your hosting
           </h2>
           <p className='font-inter mb-4 px-[60px] text-[14px] font-normal leading-5 text-gray-600'>
-            Updating your domain provider's DNS settings should take
+            Updating your domain provider&apos;s DNS settings should take
             approximately 5–10 minutes. After that, it may take an additional
             10–70 minutes for our system to verify the changes and complete the
-            connection. You're welcome to leave this page and check back later
-            at your convenience.
+            connection. You&apos;re welcome to leave this page and check back
+            later at your convenience.
           </p>
         </div>
 
@@ -171,9 +173,10 @@ export default function DnsSetupModal({
               </h3>
               <p className='font-inter mt-1 text-left text-[14px] font-normal leading-5 text-gray-600'>
                 Copy the necessary data sets provided below and enter them into
-                the appropriate record fields on your domain provider's website.
-                Please keep in mind that name server updates may take some time.
-                After verification, you'll receive an estimated wait time.
+                the appropriate record fields on your domain provider&apos;s
+                website. Please keep in mind that name server updates may take
+                some time. After verification, you&apos;ll receive an estimated
+                wait time.
               </p>
             </div>
           </div>
