@@ -11,14 +11,14 @@ interface CustomFieldsPageProps {
 
 export function CustomFieldsHeader({ toggleModal }: CustomFieldsPageProps) {
   return (
-    <div className='flex items-center justify-between border-b border-gray-200 pb-5'>
+    <div className='flex items-center justify-between border-b border-gray-200 pb-5 flex-wrap gap-4'>
       <div>
         <Title
           tag='h2'
           text='Custom Fields'
           className='text-2xl leading-[56px] text-[#1D2126]'
         />
-        <p className='mt-1 text-[#5C6167] text-sm'>Create and manage your custom fields for forms and CRM</p>
+        <p className='text-[#5C6167] text-sm'>Create and manage your custom fields for forms and CRM</p>
       </div>
 
       <div className='flex items-center gap-3'>

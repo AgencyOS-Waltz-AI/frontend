@@ -118,7 +118,7 @@ export const TableHeader = <T,>({
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setSearchTerm?.(e.target.value)
               }
-              className='h-10 rounded-3xl border-gray-200 pl-10 placeholder-gray-200 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
+              className='h-10 rounded-3xl border-[#D3D6DA] pl-10 placeholder-gray-200 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
             />
           </div>
           {selectedData?.length > 0 && (
@@ -142,7 +142,7 @@ export const TableHeader = <T,>({
           )}
         </div>
       ) : title === 'Custom Fields' ? (
-        <div className='mb-5 flex items-center space-x-4'>
+        <div className='mb-5 flex items-center space-x-4 flex-wrap gap-2'>
           <div className='relative w-64'>
             <Search className='absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400' />
             <InputShadcnui
@@ -154,12 +154,12 @@ export const TableHeader = <T,>({
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setSearchTerm?.(e.target.value)
               }
-              className='h-10 rounded-3xl border-gray-200 pl-10 placeholder-gray-200 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
+              className='h-10 rounded-3xl border-[#D3D6DA] pl-10 placeholder-gray-200 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
             />
           </div>
           <div className='relative'>
             <Select value={searchType} onValueChange={setSearchType}>
-              <SelectTrigger className='w-[240px]'>
+              <SelectTrigger className='w-[240px] border-[#D3D6DA] focus:ring-0 focus:ring-offset-0 focus:outline-none focus:border-[#D3D6DA]'>
                 <SelectValue placeholder='Type' />
               </SelectTrigger>
               <SelectContent>
@@ -179,7 +179,7 @@ export const TableHeader = <T,>({
               value={searchCreatedMethod}
               onValueChange={setSearchCreatedMethod}
             >
-              <SelectTrigger className='w-[240px]'>
+              <SelectTrigger className='w-[240px] border-[#D3D6DA] focus:ring-0 focus:ring-offset-0 focus:outline-none focus:border-[#D3D6DA]'>
                 <SelectValue placeholder='Created Method' />
               </SelectTrigger>
               <SelectContent>

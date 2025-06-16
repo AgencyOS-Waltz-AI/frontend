@@ -194,7 +194,7 @@ export default function TemplatesOverview() {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>{
                     setSearchString?.(e.target.value)
                   }}
-                  className='h-10 rounded-3xl border-gray-200 pl-10 placeholder-[#646363] focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
+                  className='h-10 rounded-3xl border-[#D3D6DA] pl-10 placeholder-[#646363] focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-ring focus-visible:ring-offset-0'
                 />
               </div>
               <Select
@@ -206,7 +206,7 @@ export default function TemplatesOverview() {
                   setCurrentPage(1)
                 }}
               >
-                <SelectTrigger className='w-[240px]'>
+                <SelectTrigger className='w-[240px] border-[#D3D6DA] focus:ring-0 focus:ring-offset-0 focus:outline-none focus:border-[#D3D6DA]'>
                   <SelectValue placeholder='Select template type' />
                 </SelectTrigger>
                 <SelectContent>

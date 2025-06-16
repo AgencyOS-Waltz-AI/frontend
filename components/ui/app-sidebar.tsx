@@ -108,48 +108,46 @@ export function AppSidebar() {
   const renderSidebarItems = (links: ISidebarLink[]) => {
     return links.map(link => (
       <SidebarMenuItem key={link.id}>
-        <div className='flex items-center'>
+        <div className={`flex items-center ${isLinkActive(link)
+          ? 'bg-[#FFF0EB] text-[#5C6167]'
+          : ''
+          } hover:bg-[#FFF0EB] hover:text-[#5C6167] rounded-lg focus:outline-none focus-visible:outline-none`}>
           <SidebarMenuButton
             asChild
-            className={`py-[24px] ${
-              isLinkActive(link) 
-                ? link.path === 'crm/main' 
-                  ? 'text-[#FE6434] bg-[#FFF0EB]' 
-                  : 'text-[#2E6CFF]' 
-                : ''
-            } ${
-              link.path === 'crm/main' 
-                ? 'hover:bg-[#FFF0EB] hover:text-[#FE6434]' 
-                : ''
-            }`}
+            className={`py-[22px] ${isLinkActive(link)
+              ? 'bg-[#FFF0EB] text-[#5C6167]'
+              : ''
+              } hover:bg-[#FFF0EB] hover:text-[#5C6167]`}
           >
             <Link href={getFullPath(link)} className='flex items-center gap-2'>
-              {link.icon &&
-                React.createElement(link.icon, {
-                  className: `h-4 w-4 ${
-                    isLinkActive(link) 
-                      ? link.path === 'crm/main' 
-                        ? 'text-[#FE6434]' 
-                        : 'text-[#FE6434]' 
-                      : link.path === 'crm/main' 
-                        ? 'text-[#FE6434] group-hover:text-[#FE6434]' 
-                        : 'text-foreground'
-                  }`
-                })}
+              {link.icon && (
+                <div className={`flex items-center justify-center h-5 w-5 rounded ${
+                  isLinkActive(link) || link.subLinks?.some(subLink => isSubLinkExactlyActive(subLink))
+                    ? 'text-[#FE6434]'
+                    : ''
+                }`}>
+                  {React.createElement(link.icon, {
+                    className: `h-5 w-5 ${
+                      isLinkActive(link) || link.subLinks?.some(subLink => isSubLinkExactlyActive(subLink))
+                        ? 'text-[#FE6434]'
+                        : 'text-[#5C6167] group-hover:text-[#5C6167]'
+                    }`,
+                    style: {
+                      color: isLinkActive(link) || link.subLinks?.some(subLink => isSubLinkExactlyActive(subLink))
+                        ? '[#FE6434]'
+                        : '#5C6167'
+                    }
+                  })}
+                </div>
+              )}
               <span
-                className={`${
-                  open
-                    ? 'visible'
-                    : 'hidden group-data-[collapsible=icon]:hidden'
-                } ${
-                  isLinkActive(link) 
-                    ? link.path === 'crm/main' 
-                      ? 'text-[#FE6434]' 
-                      : 'text-[#2E6CFF]' 
-                    : link.path === 'crm/main'
-                      ? 'group-hover:text-[#FE6434]'
-                      : ''
-                }`}
+                className={`${open
+                  ? 'visible'
+                  : 'hidden group-data-[collapsible=icon]:hidden'
+                  } ${isLinkActive(link)
+                    ? 'text-[#5C6167]'
+                    : 'text-[#5C6167] group-hover:text-[#5C6167] font-medium'
+                  }`}
               >
                 {link.title}
               </span>
@@ -159,12 +157,11 @@ export function AppSidebar() {
           {link.subLinks && link.subLinks.length > 0 && open && (
             <button
               onClick={() => toggleSubmenu(link.id)}
-              className='ml-2 rounded p-1 hover:bg-[EAF0FF]'
+              className='ml-2 rounded p-1 hover:bg-[#FFF0EB]'
             >
               <ChevronRight
-                className={`h-4 w-4 transition-transform ${
-                  openMenus[link.id] ? 'rotate-90' : ''
-                } ${isLinkActive(link) ? 'text-[#2E6CFF]' : ''}`}
+                className={`h-4 w-4 transition-transform ${openMenus[link.id] ? 'rotate-90' : ''
+                  } ${isLinkActive(link) ? 'text-[#5C6167]' : 'text-[#5C6167]'}`}
               />
             </button>
           )}
@@ -178,28 +175,25 @@ export function AppSidebar() {
                   <SidebarMenuSubButton
                     asChild
                     className={`
-                      ${isSubLinkExactlyActive(subLink) 
-                        ? link.path === 'crm/main' 
-                          ? 'text-[#FE6434] bg-[#FFF0EB]' 
-                          : 'text-[#2E6CFF]' 
-                        : ''}
-                      hover:bg-[${link.path === 'crm/main' ? '#FFF0EB' : ''}]
-                      hover:text-[${link.path === 'crm/main' ? '#FE6434' : ''}]
+                      ${isSubLinkExactlyActive(subLink)
+                        ? 'bg-[#FFF0EB] text-[#5C6167]'
+                        : 'text-[#5C6167]'
+                      }
+                      hover:bg-[#FFF0EB] hover:text-[#5C6167] font-medium
                     `}
                   >
                     <span className='flex items-center'>
-                      {subLink.icon &&
-                        React.createElement(subLink.icon, {
-                          className: `mr-2 h-4 w-4 ${
-                            isSubLinkExactlyActive(subLink) 
-                              ? link.path === 'crm/main' 
-                                ? 'text-[#FE6434]' 
-                                : 'text-[#2E6CFF]' 
-                              : link.path === 'crm/main' 
-                                ? 'text-[#FE6434]' 
-                                : 'text-foreground'
-                          }`
-                        })}
+                      {subLink.icon && (
+                        <div className={`flex items-center justify-center h-5 w-5 rounded mr-2 ${isSubLinkExactlyActive(subLink) ? 'bg-[#FE6434]' : ''
+                          }`}>
+                          {React.createElement(subLink.icon, {
+                            className: `h-3 w-3 ${isSubLinkExactlyActive(subLink)
+                              ? 'text-white'
+                              : 'text-[#5C6167]'
+                              }`
+                          })}
+                        </div>
+                      )}
                       <span>{subLink.title}</span>
                     </span>
                   </SidebarMenuSubButton>
