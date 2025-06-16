@@ -9,6 +9,7 @@ import SectionPromptLoader from '@/components/shared/chatbox/components/SectionP
 import GrapesEditor from '@/app/builderV2/_components/editor'
 import { useSearchParams } from 'next/navigation'
 import type { Editor } from 'grapesjs'
+import PublishTemplate from './PublishTemplate'
 
 type Props = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -18,6 +19,7 @@ type Props = {
 }
 
 export default function BuilderHandler({ landingPageDetails, params }: Props) {
+  const [publishOpen, setPublishOpen] = useState(false)
   const [blocksAnimationLoading, setBlocksAnimationLoading] = useState(false)
   const [content, setContent] = useState('')
   const [streamingProgress, setStreamingProgress] = useState(0)
@@ -70,6 +72,11 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
 
     // Update the main content for the editor
     setContent(newContent)
+  }
+
+  const handlePublish = (editor: Editor) => {
+    editorRef.current = editor
+    setPublishOpen(true)
   }
 
   return (
@@ -138,6 +145,7 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         currentGeneratedPage={activePage}
         setPage={setPageData}
         onEditorInitialized={handleEditorInitialized}
+        onPublish={handlePublish}
       />
 
       {isStreaming &&
@@ -159,6 +167,15 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
             </div>
           </div>
         )}
+
+      {publishOpen && (
+        <PublishTemplate
+          onOpen={() => setPublishOpen(true)}
+          onClose={() => setPublishOpen(false)}
+          landingPageDetails={landingPageDetails}
+          editor={editorRef.current}
+        />
+      )}
 
       <Chatbot
         setContent={handleSetContent}

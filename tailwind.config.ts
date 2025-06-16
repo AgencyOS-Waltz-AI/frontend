@@ -12,14 +12,14 @@ const config: Config = {
   theme: {
     extend: {
       screens: {
-        sm: "640px",
-        md: "768px",
-        lg: "1024px",
-        xl: "1280px",
-        "2xl": "1400px"
+        sm: '640px',
+        md: '768px',
+        lg: '1024px',
+        xl: '1280px',
+        '2xl': '1400px'
       },
       fontFamily: {
-        montserrat: ['Montserrat', 'sans-serif'],
+        montserrat: ['Montserrat', 'sans-serif']
         // inter: ['Inter', 'sans-serif']
       },
       spacing: {
@@ -67,7 +67,8 @@ const config: Config = {
           600: '#E75B2F',
           700: '#B44725',
           800: '#612614',
-          900: '#3C1C12'
+          900: '#3C1C12',
+          wz: '#FE6434'
         },
         gray: {
           0: '#FFFFFF',
@@ -85,7 +86,8 @@ const config: Config = {
           700: '#353A41',
           800: '#2D3239',
           900: '#1D2126',
-          custom:'#D3D6DA'
+          custom: '#D3D6DA',
+          disabled: '#A7A5A5'
         },
         blue: {
           50: '#E5F1FF',
@@ -154,11 +156,11 @@ const config: Config = {
         // Base colors
         white: '#FFFFFF',
         black: '#000000',
-        
+
         // Text color variables
         'text-title': '#FFF',
         'text-error': '#F36B6D',
-        
+
         // Legacy/existing colors - keeping for backward compatibility
         menubar: {
           'selected-menu-bg': '#EAF0FF',
@@ -185,11 +187,11 @@ const config: Config = {
           cinnabar: '#EB0004',
           solitude: '#EAF0FF',
           // orange:'#FE6434'
-          orange:'#FF6600'
+          orange: '#FF6600'
         },
-        heading:{
-           black:'#1D2126',
-           lightblack:'#5C6167'
+        heading: {
+          black: '#1D2126',
+          lightblack: '#5C6167'
         },
         // ShadCN colors
         background: 'hsl(var(--background))',
@@ -242,8 +244,8 @@ const config: Config = {
       },
       borderRadius: {
         // Project radius system
-        'none': '0',
-        'sm': '2px',
+        none: '0',
+        sm: '2px',
         '4': '4px',
         // 'md': '6px', // Keep existing for ShadCN compatibility
         '8': '8px',
@@ -254,16 +256,16 @@ const config: Config = {
         '28': '28px',
         // Existing ShadCN values
         lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
+        md: 'calc(var(--radius) - 2px)'
         // sm: 'calc(var(--radius) - 4px)' // Commented to use custom 2px
       },
       boxShadow: {
         // Project shadow system - using CSS variables
-        's100': '0px 1px 1px 0px var(--shadow-s100), 0px 0px 1px 0px var(--shadow-default)',
-        's200': '0px 3px 5px 0px var(--shadow-s200), 0px 0px 1px 0px var(--shadow-default)',
-        's300': '0px 8px 12px 0px var(--shadow-s300), 0px 0px 1px 0px var(--shadow-default)',
-        's400': '0px 10px 18px 0px var(--shadow-s400), 0px 0px 1px 0px var(--shadow-default)',
-        's500': '0px 18px 28px 0px var(--shadow-s500), 0px 0px 1px 0px var(--shadow-default)',
+        s100: '0px 1px 1px 0px var(--shadow-s100), 0px 0px 1px 0px var(--shadow-default)',
+        s200: '0px 3px 5px 0px var(--shadow-s200), 0px 0px 1px 0px var(--shadow-default)',
+        s300: '0px 8px 12px 0px var(--shadow-s300), 0px 0px 1px 0px var(--shadow-default)',
+        s400: '0px 10px 18px 0px var(--shadow-s400), 0px 0px 1px 0px var(--shadow-default)',
+        s500: '0px 18px 28px 0px var(--shadow-s500), 0px 0px 1px 0px var(--shadow-default)',
         'text-error': '0px 4px 4px rgba(0, 0, 0, 0.25)'
       },
       fontSize: {
@@ -271,21 +273,20 @@ const config: Config = {
         'display-1': ['72px', { lineHeight: '104px', fontWeight: '800' }],
         'display-2': ['64px', { lineHeight: '88px', fontWeight: '800' }],
         'display-3': ['56px', { lineHeight: '72px', fontWeight: '800' }],
-        'h1': ['48px', { lineHeight: '64px', fontWeight: '700' }],
-        'h2': ['40px', { lineHeight: '56px', fontWeight: '700' }],
-        'h3': ['36px', { lineHeight: '48px', fontWeight: '700' }],
+        h1: ['48px', { lineHeight: '64px', fontWeight: '700' }],
+        h2: ['40px', { lineHeight: '56px', fontWeight: '700' }],
+        h3: ['36px', { lineHeight: '48px', fontWeight: '700' }],
         'h3-lighter': ['36px', { lineHeight: '48px', fontWeight: '600' }],
-        'h4': ['32px', { lineHeight: '44px', fontWeight: '700' }],
-        'h5': ['24px', { lineHeight: '32px', fontWeight: '700' }],
-        'h6': ['18px', { lineHeight: '28px', fontWeight: '700' }],
-        'title': ['14px', { lineHeight: '22px', fontWeight: '600' }],
-        'title-text': ['20px', { lineHeight: '24px', fontWeight: '600' }],
-        'offer': ['14px', { lineHeight: '16px', fontWeight: '400' }],
-        'regular': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        h4: ['32px', { lineHeight: '44px', fontWeight: '700' }],
+        h5: ['24px', { lineHeight: '32px', fontWeight: '700' }],
+        h6: ['18px', { lineHeight: '28px', fontWeight: '700' }],
+        title: ['14px', { lineHeight: '22px', fontWeight: '600' }],
+        offer: ['14px', { lineHeight: '16px', fontWeight: '400' }],
+        regular: ['16px', { lineHeight: '24px', fontWeight: '400' }],
         'regular-bolder': ['16px', { lineHeight: '24px', fontWeight: '600' }],
         'regular-normal': ['14px', { lineHeight: '22px', fontWeight: '400' }],
         'error-caption': ['12px', { lineHeight: '18px', fontWeight: '400' }],
-        'subtitle': ['13px', { lineHeight: '20px', fontWeight: '600' }]
+        subtitle: ['13px', { lineHeight: '20px', fontWeight: '600' }]
       },
       keyframes: {
         'accordion-down': {
@@ -312,7 +313,7 @@ const config: Config = {
             strokeDashoffset: '0'
           }
         },
-        'checkmark': {
+        checkmark: {
           '0%': {
             opacity: '0',
             transform: 'scale(0)'
@@ -327,7 +328,7 @@ const config: Config = {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'circle-completion': 'circle-completion 1s ease-in-out forwards',
-        'checkmark': 'checkmark 0.5s ease-in-out 0.7s forwards'
+        checkmark: 'checkmark 0.5s ease-in-out 0.7s forwards'
       }
     },
     container: {
