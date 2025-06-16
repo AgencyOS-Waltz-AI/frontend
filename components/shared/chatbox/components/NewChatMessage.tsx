@@ -51,7 +51,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
       }`}
     >
       <div
-        className={`mt-1 flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-full ${
+        className={`mt-1 flex flex-shrink-0 items-center justify-center overflow-hidden rounded-full ${
           message.sender === 'user' ? 'bg-white bg-opacity-80' : ''
         }`}
       >
@@ -62,16 +62,17 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               : '/images/walter-logo.png'
           }
           alt={message.sender === 'user' ? 'User' : 'AI'}
-          width={30}
-          height={30}
+          width={36}
+          height={36}
           className='flex-shrink-0'
         />
       </div>
       <div
         className={`max-w-[80%] rounded-2xl bg-black bg-opacity-15 px-4 py-3`}
       >
-        <ReactMarkdown>{message.text}</ReactMarkdown>
-        
+        <div className='text-white'>
+          <ReactMarkdown>{message.text}</ReactMarkdown>
+        </div>
 
         {message.sender === 'bot' &&
           message.choices &&

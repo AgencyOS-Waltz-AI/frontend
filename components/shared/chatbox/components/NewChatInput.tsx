@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import React, { useState, useEffect, useRef } from 'react'
 
 interface ChatInputProps {
@@ -72,10 +73,17 @@ export const ChatInput: React.FC<ChatInputProps> = ({
 
   return (
     <div
-      className={`bg-white bg-opacity-50 px-4 py-5 ${className || ''} min-h-[72px] ${!isExpanded && 'rounded-b-24'}`}
+      className={`px-4 py-5 ${className || ''} min-h-[72px] ${!isExpanded && 'rounded-b-24'}`}
     >
       <div
         className={`flex items-center gap-2 rounded-[${borderRadius}] bg-black bg-opacity-30 px-4 py-[3px] pr-[3px]`}
+        style={{
+          boxShadow: `
+        1px 0.5px 0px rgba(255, 255, 255, 0.7),
+        -1px -1.25px 0px rgba(255, 255, 255, 0.7),
+        -1px 0px 0px rgba(255, 255, 255, 0.7)
+      `
+        }}
       >
         <textarea
           ref={textareaRef}
@@ -90,23 +98,14 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         <button
           onClick={handleSend}
           disabled={disabled || !input.trim()}
-          className={`flex h-14 w-14 items-center justify-center rounded-full ${input.trim() ? 'bg-[#2E6CFF] text-white' : 'bg-gray-200 text-gray-400'} transition-colors`}
+          className={`flex h-14 w-14 items-center justify-center rounded-full ${input.trim() ? 'bg-[#FE6434] text-white' : 'bg-gray-200 text-gray-400'} transition-colors`}
         >
-          <svg
-            width='20'
-            height='20'
-            viewBox='0 0 24 24'
-            fill='none'
-            xmlns='http://www.w3.org/2000/svg'
-          >
-            <path
-              d='M22 2L11 13M22 2L15 22L11 13M11 13L2 9L22 2'
-              stroke='currentColor'
-              strokeWidth='2'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-            />
-          </svg>
+          <Image
+            src='/images/AI-msg-send.svg'
+            alt='Chatbot'
+            width={30}
+            height={30}
+          />
         </button>
       </div>
     </div>

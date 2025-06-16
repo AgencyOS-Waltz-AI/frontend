@@ -330,7 +330,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
         ? 'h-[640px] w-[786px]'
         : 'h-[350px] w-[420px]'
   }
-  bg-black bg-opacity-40 backdrop-blur-[2px] rounded-24 shadow-lg overflow-hidden transition-all duration-300 ease-in-out
+  bg-black bg-opacity-20 backdrop-blur-[3.5px] rounded-24 shadow-lg overflow-hidden transition-all duration-300 ease-in-out
   ${isIPadMini ? 'ipad-mini-container' : ''}
 `.trim()
 
@@ -349,8 +349,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
     // position: 'fixed',
     zIndex: 50
   }
-
-  console.log('isExpanded: ', isExpanded)
 
   const laptopWalterButtonStyles = `flex item-center gap-4 shadow-lg py-1 px-4 bg-black bg-opacity-5 border-2 border-white`
 
@@ -379,16 +377,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
             onExpand={handleExpand}
             isExpanded={isExpanded}
             className='flex-none'
-            title={
-              currentPage !== 'home'
-                ? `${config.title} - ${currentPage.charAt(0).toUpperCase() + currentPage.slice(1)} Page`
-                : config.title || 'Default Title'
-            }
-            showNewMessage={config.showNewMessage ?? true}
-            showHistory={config.showHistory ?? true}
-            onNewChat={createNewThread}
-            onShowHistory={toggleThreadHistory}
-            loading={loading}
+            title={'Walter'}
           />
 
           {/* Add Thread History Popup */}
@@ -423,9 +412,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
             </div>
           )}
 
-          <div
-            className={`walter-scrollbar flex-1 overflow-y-auto bg-white bg-opacity-50`}
-          >
+          <div className={`walter-scrollbar flex-1 overflow-y-auto`}>
             {isLoadingMessages ? (
               <div className='flex h-full items-center justify-center'>
                 <div className='border-primary h-8 w-8 animate-spin rounded-full border-b-2' />
