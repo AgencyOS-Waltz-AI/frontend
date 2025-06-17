@@ -366,7 +366,7 @@ model Ticket {
 
 model Journey {
   id             String   @id @default(cuid())
-  name           String   @unique
+  name           String   
   createdAt      DateTime @default(now())
   status         Status   @default(DRAFTED)
   updatedAt      DateTime @default(now()) @updatedAt
@@ -378,6 +378,9 @@ model Journey {
   AgencyUser      AgencyUser            @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
   steps          Json?
   initialTriggers JourneyTriggerTypes[]
+
+  @@unique([agencyUserId, name])
+  @@index([agencyUserId])
 }
 
 
