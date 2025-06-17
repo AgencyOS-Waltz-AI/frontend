@@ -1,29 +1,34 @@
-import { ChatFlowHandler, Question } from '../types';
+import { ChatFlowHandler, Question } from '../types'
 import {
-//   generateHeroVariants,
+  //   generateHeroVariants,
   generateContentForTemplate,
-  analyzeQuestionsForTemplate,
-//   sectionPrompts
-} from './api';
+  analyzeQuestionsForTemplate
+  //   sectionPrompts
+} from './api'
 
 interface UIBuilderState {
-  userPrompt: string;
-  questionsHistory: Question[];
-  currentQuestion: string | null;
-  currentChoices: string[] | null;
-  conversationComplete: boolean;
+  userPrompt: string
+  questionsHistory: Question[]
+  currentQuestion: string | null
+  currentChoices: string[] | null
+  conversationComplete: boolean
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  analyzedData: any;
+  analyzedData: any
 }
 
 export const templateChatFlow: ChatFlowHandler = {
   getInitialMessages: initialData => {
-    return initialData?.user_prompt ? [
-      { text: initialData.user_prompt, sender: 'user' },
-      { text: initialData.appreciation, sender: 'bot' }
-    ] : [{
-      text: 'Hi, I’m Walter! I’m here to help you create your email campaign. Just let me know what kind of Email Template you’d like to generate, and I’ll get started for you!', sender: 'bot'
-    }];
+    return initialData?.user_prompt
+      ? [
+          { text: initialData.user_prompt, sender: 'user' },
+          { text: initialData.appreciation, sender: 'bot' }
+        ]
+      : [
+          {
+            text: 'Hi, I’m Walter! I’m here to help you create your email campaign. Just let me know what kind of Email Template you’d like to generate, and I’ll get started for you!',
+            sender: 'bot'
+          }
+        ]
   },
 
   getInitialState: initialData => {
@@ -34,12 +39,12 @@ export const templateChatFlow: ChatFlowHandler = {
       currentChoices: initialData?.choices || null,
       conversationComplete: !initialData?.question || false,
       analyzedData: initialData || {}
-    } as UIBuilderState;
+    } as UIBuilderState
   },
 
   initialize: async (state: UIBuilderState, sendMessage) => {
     if (state.currentQuestion) {
-      await sendMessage(state.currentQuestion);
+      await sendMessage(state.currentQuestion)
     }
   },
 
@@ -48,13 +53,13 @@ export const templateChatFlow: ChatFlowHandler = {
     const analyzedData = await analyzeQuestionsForTemplate({
       user_prompt: state.userPrompt,
       questions: []
-    });
+    })
 
-    return analyzedData;
+    return analyzedData
   },
 
   handleUserInput: async (input, state, sendMessage) => {
-    const newState = { ...state };
+    const newState = { ...state }
 
     try {
       // Add answer to question history
@@ -62,148 +67,149 @@ export const templateChatFlow: ChatFlowHandler = {
         newState.questionsHistory = [
           ...newState.questionsHistory,
           { q: newState.currentQuestion, a: input }
-        ];
+        ]
       }
 
       // Get next step from API
       const analyzedData = await analyzeQuestionsForTemplate({
         user_prompt: newState.userPrompt,
         questions: newState.questionsHistory
-      });
+      })
 
-      newState.analyzedData = analyzedData;
-      newState.currentQuestion = analyzedData.question || null;
+      newState.analyzedData = analyzedData
+      newState.currentQuestion = analyzedData.question || null
 
       // Show appreciation if available
       if (analyzedData.appreciation) {
-        await sendMessage(analyzedData.appreciation);
+        await sendMessage(analyzedData.appreciation)
       }
 
       // Check if we need to ask more questions
       if (analyzedData.question) {
-        await sendMessage(analyzedData.question);
-        return { newState };
+        await sendMessage(analyzedData.question)
+        return { newState }
       }
 
       // If no more questions, generate template
       newState.userPrompt = analyzedData.user_prompt
-      newState.conversationComplete = true;
+      newState.conversationComplete = true
       const template = await generateContentForTemplate({
-        prompt: newState.userPrompt,
+        prompt: newState.userPrompt
         // questions: newState.questionsHistory
-      });
+      })
 
-      await sendMessage("I've generated the complete content based on your needs. You can now view the full website!", { template, sender: 'bot' });
-
+      await sendMessage(
+        "I've generated the complete content based on your needs. You can now view the full email campaign!",
+        { template, sender: 'bot' }
+      )
 
       return {
         newState,
-        template,
-      };
-
+        template
+      }
     } catch (error) {
-      console.error(error);
+      console.error(error)
       await sendMessage(
         'Sorry, I encountered an error generating your template. Please try again.',
-        {sender: 'bot'}
-      );
-      return { newState };
+        { sender: 'bot' }
+      )
+      return { newState }
     }
   },
 
-//   handleUserInput: async (input, state: UIBuilderState, sendMessage) => {
-//     const newState = { ...state };
+  //   handleUserInput: async (input, state: UIBuilderState, sendMessage) => {
+  //     const newState = { ...state };
 
-//     if (newState.currentQuestion) {
-//       newState.questionsHistory = [
-//         ...newState.questionsHistory,
-//         { q: newState.currentQuestion, a: input }
-//       ];
-//     }
+  //     if (newState.currentQuestion) {
+  //       newState.questionsHistory = [
+  //         ...newState.questionsHistory,
+  //         { q: newState.currentQuestion, a: input }
+  //       ];
+  //     }
 
-//     const analyzedData = await analyzeQuestionsForTemplate({
-//       user_prompt: newState.userPrompt,
-//       questions: newState.questionsHistory
-//     });
+  //     const analyzedData = await analyzeQuestionsForTemplate({
+  //       user_prompt: newState.userPrompt,
+  //       questions: newState.questionsHistory
+  //     });
 
-//     newState.analyzedData = analyzedData;
+  //     newState.analyzedData = analyzedData;
 
-//     if (analyzedData.appreciation) {
-//       await sendMessage(analyzedData.appreciation);
-//     }
+  //     if (analyzedData.appreciation) {
+  //       await sendMessage(analyzedData.appreciation);
+  //     }
 
-//     newState.currentQuestion = analyzedData.question || null;
-//     newState.currentChoices = analyzedData.choices || null;
+  //     newState.currentQuestion = analyzedData.question || null;
+  //     newState.currentChoices = analyzedData.choices || null;
 
-//     if(analyzedData.question) {
-//       await sendMessage(analyzedData.question);
-//     } else {
-//       newState.conversationComplete = true;
-//       const generatedContent = await generateContentForTemplate({
-//         prompt: analyzedData.user_prompt
-//       })
+  //     if(analyzedData.question) {
+  //       await sendMessage(analyzedData.question);
+  //     } else {
+  //       newState.conversationComplete = true;
+  //       const generatedContent = await generateContentForTemplate({
+  //         prompt: analyzedData.user_prompt
+  //       })
 
-//       await sendMessage("I've generated the complete content based on your needs. You can now view the full website!");
+  //       await sendMessage("I've generated the complete content based on your needs. You can now view the full website!");
 
-//       return {
-//         newState,
-//         content: generatedContent
-//       };
-//     }
+  //       return {
+  //         newState,
+  //         content: generatedContent
+  //       };
+  //     }
 
-//     // if (analyzedData.question) {
-//     //   await sendMessage(analyzedData.question);
-//     // } else {
-//     //   newState.conversationComplete = true;
+  //     // if (analyzedData.question) {
+  //     //   await sendMessage(analyzedData.question);
+  //     // } else {
+  //     //   newState.conversationComplete = true;
 
-//     //   await sendMessage('Generating Some Variants about your provided information...');
-//     // //   const { variants } = await generateHeroVariants({ prompt: analyzedData.user_prompt });
+  //     //   await sendMessage('Generating Some Variants about your provided information...');
+  //     // //   const { variants } = await generateHeroVariants({ prompt: analyzedData.user_prompt });
 
-//     //   await sendMessage("I've generated 4 variants. Please select the one you prefer:", { showVariants: true });
+  //     //   await sendMessage("I've generated 4 variants. Please select the one you prefer:", { showVariants: true });
 
-//     //   return {
-//     //     newState,
-//     //     variants
-//     //   };
-//     // }
+  //     //   return {
+  //     //     newState,
+  //     //     variants
+  //     //   };
+  //     // }
 
-//     return { newState };
-//   },
+  //     return { newState };
+  //   },
 
-//   generateVariants: async (state: UIBuilderState) => {
-//     const { variants } = await generateHeroVariants({
-//       prompt: state.analyzedData.user_prompt
-//     });
-//     return { variants };
-//   },
+  //   generateVariants: async (state: UIBuilderState) => {
+  //     const { variants } = await generateHeroVariants({
+  //       prompt: state.analyzedData.user_prompt
+  //     });
+  //     return { variants };
+  //   },
 
   generateTemplate: async (state: UIBuilderState) => {
-    const template  = await generateContentForTemplate({
+    const template = await generateContentForTemplate({
       prompt: state.analyzedData.user_prompt
-    });
-    return { template };
-  },
+    })
+    return { template }
+  }
 
-//   handleVariantSelection: async (variant, state: UIBuilderState, sendMessage) => {
-//     await sendMessage(`You've selected variant ${variant.id}: ${variant.description}`);
-//     await sendMessage('Generating Sections for your website...');
+  //   handleVariantSelection: async (variant, state: UIBuilderState, sendMessage) => {
+  //     await sendMessage(`You've selected variant ${variant.id}: ${variant.description}`);
+  //     await sendMessage('Generating Sections for your website...');
 
-//     // const sectionPromptsResponse = await sectionPrompts({
-//     //   user_prompt: state.analyzedData.user_prompt,
-//     //   selected_hero: variant.html
-//     // });
+  //     // const sectionPromptsResponse = await sectionPrompts({
+  //     //   user_prompt: state.analyzedData.user_prompt,
+  //     //   selected_hero: variant.html
+  //     // });
 
-//     await sendMessage('Generating Content for your website...');
+  //     await sendMessage('Generating Content for your website...');
 
-//     const content = await generateContentForTemplate({
-//       prompt: state.analyzedData.user_prompt,
-//     });
+  //     const content = await generateContentForTemplate({
+  //       prompt: state.analyzedData.user_prompt,
+  //     });
 
-//     await sendMessage("I've generated the complete content based on your selected variant. You can now view the full website!");
+  //     await sendMessage("I've generated the complete content based on your selected variant. You can now view the full website!");
 
-//     return {
-//       content,
-//       closeChat: true
-//     };
-//   }
-};
+  //     return {
+  //       content,
+  //       closeChat: true
+  //     };
+  //   }
+}
