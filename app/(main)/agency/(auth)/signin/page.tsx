@@ -22,7 +22,7 @@ export default function Signin() {
   }
 
   return (
-    <div className='w-full px-[26px] sm:max-w-[47%] sm:px-0'>
+    <div className='w-full px-4 md:max-w-[480px] lg:max-w-[47%] md:px-0'>
       <Title
         tag='h3'
         text='Sign In'

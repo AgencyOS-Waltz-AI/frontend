@@ -406,7 +406,7 @@ export default function SignupFormFirst({
         <FormInput
           type='email'
           variant='primary'
-          placeholder='Email'
+          placeholder='youremail@domain.com'
           label='Email Address'
           id='signup-form-email'
           labelClassName='text-ui-black'
@@ -424,7 +424,7 @@ export default function SignupFormFirst({
             ) : emailValidationStatus.isValid ? (
               <span className='text-green-600'>✓ Email is available</span>
             ) : emailValidationStatus.message ? (
-              <span className='text-red-600'>{emailValidationStatus.message}</span>
+              <span className='text-red-600'>❗ {emailValidationStatus.message}</span>
             ) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? (
               <span className='text-gray-600'>📧 Valid email format</span>
             ) : null}
@@ -434,7 +434,7 @@ export default function SignupFormFirst({
         <FormInput
           type='password'
           variant='primary'
-          placeholder='Password'
+          placeholder='**********'
           label='Enter Password'
           wrapperClassName='mt-6'
           id='signup-form-password'
@@ -447,7 +447,7 @@ export default function SignupFormFirst({
         <FormInput
           type='password'
           variant='primary'
-          placeholder='Confirm your password'
+          placeholder='**********'
           label='Confirm Password'
           id='signup-form-confirm-password'
           labelClassName='text-ui-black'

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import Modal from '@/components/shared/Modal'
 import Button from '@/components/ui/Button'
 import FormInput from '@/components/ui/Forms/FormInput'
@@ -27,6 +27,7 @@ export default function SignupModal({
 }: IModalProps) {
   const searchParams = useSearchParams()
   const encryptedEmailParam = searchParams.get('user')
+  
   const {
     isLoading,
     register,
@@ -190,7 +191,7 @@ export default function SignupModal({
         <FormInput
           type='email'
           variant='primary'
-          placeholder='Email'
+          placeholder='youremail@domain.com'
           label='Emai Address'
           id='signup-form-email'
           labelClassName='text-ui-black'
@@ -202,7 +203,7 @@ export default function SignupModal({
         <FormInput
           type='password'
           variant='primary'
-          placeholder='Password'
+          placeholder='**********'
           label='Enter Password'
           wrapperClassName='mt-6'
           id='signup-form-password'
@@ -215,7 +216,7 @@ export default function SignupModal({
         <FormInput
           type='password'
           variant='primary'
-          placeholder='Confirm your password'
+          placeholder='**********'
           label='Confirm Password'
           id='signup-form-confirm-password'
           labelClassName='text-ui-black'
@@ -270,23 +271,23 @@ export default function SignupModal({
         </Link>
       </div> */}
       <div className='mt-6 flex flex-col items-start gap-3'>
-        <p className='text-sm text-gray-500'>
+        <p className='text-regular-normal text-gray-500'>
           By continuing, you agree with{' '}
-          <Link href='#' className='text-[#2E6CFF] underline'>
+          <Link href='#' className='link text-primary-600'>
             Terms of Use
           </Link>{' '}
           &{' '}
-          <Link href='#' className='text-[#2E6CFF] underline'>
+          <Link href='#' className='link text-primary-600'>
             Privacy Policy
           </Link>
         </p>
 
         <div className='flex items-center gap-2'>
-          <p className='text-sm text-gray-500'>Already have an account?</p>
+          <p className='text-regular-normal text-gray-500'>Already have an account?</p>
           <Link
             href='#'
             onClick={openSigninModal}
-            className='text-sm font-medium text-[#2E6CFF] underline'
+            className='link'
           >
             Sign in
           </Link>

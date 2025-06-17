@@ -8,6 +8,7 @@ import signupImage from '@/public/images/SignUp.png'
 import signinImage from '@/public/images/SignIn.png'
 import { usePathname, useSearchParams } from 'next/navigation'
 import InviteRightSide from '@/components/pages/auth/InviteRightSide'
+import Link from 'next/link'
 
 // import Title from '@/components/ui/Title'
 // import Header from '@/components/shared/Header/Header'
@@ -39,21 +40,51 @@ export default function AuthLayout({
 
   return (
     <div className='flex min-h-screen flex-col'>
-      <div className='flex min-h-screen w-full'>
-        <div className={`fixed mb-6  mt-6 flex items-center justify-start gap-2 ${
-            isPaymentCheckout ? 'sm:ml-[100px] ml-[31px]' : 'sm:ml-16 ml-[31px]'}`}>
-          <Image
-            src='/images/waltzlogo.svg'
-            alt='Waltz AI'
-            width={108}
-            height={40}
-            // className='md:w-[150px] md:h-[40px] h-[30px] w-[108px] flex-shrink-0'
-            className='h-[40px] w-[150px] flex-shrink-0'
-            style={{ objectFit: 'contain' }}
-            priority
-          />
-          {/* <span className='text-2xl font-bold uppercase tracking-normal'>WALTZ AI</span> */}
+      {/* Mobile and Tablet Navbar */}
+      <nav className='fixed top-0 left-0 right-0 z-[1000] bg-white border-b border-gray-100 shadow-sm lg:hidden'>
+        <div className='h-16 flex items-center justify-between px-6'>
+          <div className='flex items-center'>
+            <Link href='/' className='flex items-center'>
+              <Image
+                src='/images/waltzLogoSm.svg'
+                alt='Waltz AI'
+                width={48}
+                height={24}
+                className='h-[24px] w-[48px] flex-shrink-0 md:hidden'
+                style={{ objectFit: 'contain' }}
+                priority
+              />
+              <Image
+                src='/images/waltzlogo.svg'
+                alt='Waltz AI'
+                width={145.5}
+                height={23}
+                className='hidden md:block h-[23px] w-[145.5px] flex-shrink-0'
+                style={{ objectFit: 'contain' }}
+                priority
+              />
+            </Link>
+          </div>
         </div>
+      </nav>
+
+      <div className='flex min-h-screen w-full'>
+        {/* Desktop Logo - positioned absolute */}
+        <div className={`hidden lg:flex fixed mb-6 mt-6 z-10 items-center justify-start gap-2 ${
+            isPaymentCheckout ? 'sm:ml-[100px] ml-[31px]' : 'sm:ml-16 ml-[31px]'}`}>
+          <Link href='/' className='flex items-center'>
+            <Image
+              src='/images/waltzlogo.svg'
+              alt='Waltz AI'
+              width={145.5}
+              height={23}
+              className='h-[23px] w-[145.5px] flex-shrink-0'
+              style={{ objectFit: 'contain' }}
+              priority
+            />
+          </Link>
+        </div>
+        
         <div
           className={`hide-scrollbar flex h-screen flex-1 items-start justify-center overflow-x-auto ${
             isPaymentCheckout ? '' : 'pb-[60px] pt-[120px]'
@@ -62,7 +93,7 @@ export default function AuthLayout({
           {children}
         </div>
         {showRightPanel && (
-          <div className='relative hidden h-screen w-[40%] sm:block'>
+          <div className='relative hidden h-screen w-[40%] lg:block'>
             {isInviteMembers ? (
               <InviteRightSide />
             ) : (
@@ -72,7 +103,7 @@ export default function AuthLayout({
                   alt='Experience the Future of marketing with Waltz-AI'
                   className='!static'
                   fill
-                  sizes='(max-width: 624px) 100vw'
+                  sizes='(max-width: 1024px) 100vw'
                   priority
                 />
                 <div className='absolute inset-0 flex flex-col justify-end bg-black/30 px-12 pb-20 text-white'>
