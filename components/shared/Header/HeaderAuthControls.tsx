@@ -85,7 +85,7 @@ const HeaderAuthControls = ({ user, remainingCredits, planName, nextChargeDate }
               <p className='font-semibold text-[16px] leading-[24px]'>{planName}</p>
               <div className='bg-[#FFF0EB] w-full h-12 rounded-lg flex justify-between items-center px-2'>
                 <div className='flex gap-1'>
-                  <Image src="/images/CreditsIconHolllow.svg" alt="Credits Image" width={15} height={15} className='w-[15px] h-[15px] object-cover'/>
+                  <Image src="/images/CreditsIconHollow.svg" alt="Credits Image" width={15} height={15} className='w-[15px] h-[15px] object-cover'/>
                   <p className='text-[#FE6434] pl-2 text-[12px] leading-[18px]'>{remainingCredits} available credits</p>
                 </div>
                 <Button onClick={handleGetMoreCredit} variant="clear" className='font-semibold text-[12px] leading-[20px] px-4 py-2 rounded-[3rem] bg-[#FE6434] text-white'>

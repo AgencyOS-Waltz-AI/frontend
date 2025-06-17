@@ -260,7 +260,7 @@ const GetMoreCredits: React.FC = () => {
       </div>
       <div className='w-full hidden md:w-2/5 bg-gradient-to-br from-[#F6F4F8] via-[#FCEEE0F7] to-[#FFECB9] md:flex justify-center items-center p-5'>
         <Image
-          src="/images/Bill.png"
+          src="/images/Bill.svg"
           alt='Receipt image'
           width={350}
           height={350}
