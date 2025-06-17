@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/select'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import React from 'react'
+import React, { useEffect } from 'react'
 
 interface PaginationProps {
   pageSize?: number
@@ -28,8 +28,8 @@ interface PaginationProps {
   visibleCount?: number
   setPaginationLoading?: React.Dispatch<React.SetStateAction<boolean>>
   setIsSearchingInPopover?: (field: boolean) => void
-  setSearchTerm?: (field: string) => void,
-  setSearchLeadsResult?: (field: []) => void,
+  setSearchTerm?: (field: string) => void
+  setSearchLeadsResult?: (field: []) => void
 }
 
 export const Pagination = ({
@@ -67,6 +67,12 @@ export const Pagination = ({
       setSearchLeadsResult([])
     }
   }
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages)
+    }
+  }, [totalPages])
 
   return (
     <div className='mt-4 flex flex-col gap-2'>
