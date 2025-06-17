@@ -6,13 +6,9 @@ export default function AddJourneyPage() {
   return (
     <>
       {/* Main content */}
-      <div className='relative flex h-[calc(100vh-8vh)]'>
-        <div className='relative z-10'>
-          <JourneySideBar />
-        </div>
-        <div className='relative z-0'>
-          <JourneyWorkSpace />
-        </div>
+      <div className='flex h-[calc(100vh-8vh)]'>
+        <JourneySideBar />
+        <JourneyWorkSpace />
       </div>
 
       {/* Mobile overlay */}
