@@ -43,7 +43,7 @@ export default function JourneySearch() {
           type='text'
           placeholder='Search Journeys'
           className='w-full rounded-lg border border-gray-200 bg-white px-10 py-2.5 focus:outline-none focus:ring-0 focus:ring-offset-0'
-          value={searchParams.get('search') || ''}
+          value={searchParams.get('name') || ''}
           onChange={e => handleSearch(e.target.value)}
         />
       </div>
