@@ -19,7 +19,7 @@ interface QueryParams {
 
 interface ApiParams {
   agency_id: string
-  page?: number
+  offset?: number  
   limit?: number
   search?: string
   status?: string
@@ -53,7 +53,6 @@ export const inviteTeamMembers = async (invitations: Invitation[]) => {
     const payload = {
       invitations
     }
-    console.log('Invitations Payload:', payload)
     const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post(`/invitations/send-invite`, payload)
     return response.data
@@ -74,8 +73,8 @@ export const getInviteTeamMembers = async (
     }
     
     if (queryParams) {
-      if (queryParams.page) {
-        params.page = queryParams.page
+      if (queryParams.page && queryParams.limit) {
+        params.offset = (queryParams.page - 1) * queryParams.limit
       }
       if (queryParams.limit) {
         params.limit = queryParams.limit

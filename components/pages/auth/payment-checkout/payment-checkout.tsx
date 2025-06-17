@@ -16,8 +16,6 @@ import Button from '@/components/ui/Button'
 import Image from 'next/image'
 import {
   createPaymentIntent,
-  // confirmPaymentIntent,
-  // createSetupIntent,
   createSubscription,
   updateUserPlan
 } from '@/lib/strip-service'
@@ -67,7 +65,6 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
   const stripe = useStripe()
   const elements = useElements()
   const [isLoading, setIsLoading] = useState(false)
-  // const [paymentMethod, setPaymentMethod] = useState<any>(null)
   const [email, setEmail] = useState('')
 
   useEffect(() => {
@@ -268,10 +265,10 @@ export default function PaymentCheckout() {
         setSubscriptionId(subId)
         setSubscriptionStatus(subStatus)
 
-        // Find plan details
         const planNameMap: Record<string, string> = {
           pro: 'Pro',
           promo: 'Business Trial',
+          basic: 'Business Trial',
           enterprise: 'Enterprise'
         }
 
@@ -430,7 +427,6 @@ export default function PaymentCheckout() {
 
   return (
     <div className='container mx-auto h-full pt-[100px] sm:p-0 sm:pt-0'>
-      {/* Back Button */}
       <div className='fixed left-2 top-[62px] sm:top-8'>
         <Button
           onClick={handleBackClick}
@@ -504,7 +500,6 @@ export default function PaymentCheckout() {
             </div>
           </div>
 
-          {/* Show Update button only if user has existing subscription */}
           {shouldShowUpdateButton && (
             <Button
               variant='orange'
@@ -518,7 +513,6 @@ export default function PaymentCheckout() {
           )}
         </div>
 
-        {/* Right Section - Payment Form */}
         {shouldShowStripeCheckout && (
           <div className='mt-8 p-6 sm:mt-0 sm:w-1/2'>
             <div className='mx-auto max-w-sm'>
