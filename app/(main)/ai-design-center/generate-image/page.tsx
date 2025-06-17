@@ -230,6 +230,8 @@ function GenerateImageComponent() {
   const maskCanvasRef = useRef<HTMLCanvasElement>(null)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isSaving, setIsSaving] = useState(false)
+  const [isCancel,setIsCancel]=useState(false);
+
   // const router = useRouter()
   // const searchParams = useSearchParams()
   const { toast } = useToast()
@@ -2224,6 +2226,13 @@ function GenerateImageComponent() {
       setPrompt('')
     }
   }
+  const handleCancel = () => {
+    setIsEditOpen(false);
+    setIsCancel(true);
+    setIsRetouchMode(false);
+    setCanvasHasImage(false);
+    setIsEditOpen(false)
+  }
 
   return (
     <div className='flex'>
@@ -2238,8 +2247,11 @@ function GenerateImageComponent() {
           handleAIReplaceClick={handleAIReplaceClick}
           handleAIBrushClick={handleAIBrushClick}
           isRetouchMode={isRetouchMode}
+          isAIBrushMode={isAIBrushMode}
+          isAIReplaceMode={isAIReplaceMode}
           canvasHasImage={canvasHasImage}
           applyAIReplace={applyAIReplace}
+          isCancel={isCancel}
           activeOption={activeOption}
           selectedChatImage={selectedChatImage}
           setGalleryImages={setGalleryImages}
@@ -2722,14 +2734,7 @@ function GenerateImageComponent() {
                 <div className='mt-14 flex gap-4'>
                   <button
                       // onClick={() => setIsCancelImageModalOpen(true)}
-                      onClick={() =>
-                        { 
-                        setIsEditOpen(false);
-                        setIsRetouchMode(false);
-                        setCanvasHasImage(false);
-                        setIsEditOpen(false)
-                        }
-                        }
+                      onClick={handleCancel}
                       
                       // disabled={isSaving}
                       className={`${inter.className} flex items-center justify-center gap-2 rounded-[48px] border border-[#2D3239] px-5 py-2 text-base font-medium leading-6 text-[#E3E5E8] disabled:opacity-50`}

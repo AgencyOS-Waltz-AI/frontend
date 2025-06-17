@@ -145,6 +145,9 @@ interface ChatGenerationProps {
   setPrompt: (value: string) => void;
   onRetouchSubmit: (prompt: string) => Promise<void>;
   isOverallGenerating: boolean;
+  isAIBrushMode: boolean;
+  isAIReplaceMode:boolean;
+  isCancel:boolean
 }
 
 export default function ChatGeneration({
@@ -160,7 +163,9 @@ export default function ChatGeneration({
   prompt, setPrompt,
   onRetouchSubmit,
   isOverallGenerating,
-
+  isAIBrushMode,
+  isAIReplaceMode,
+  isCancel,
   onSelectResizeValue, onFontChange, fontSize, onFontSizeChange, activeObject, canvas, lineHeight, onLineHeightChange, charSpacing, onCharspacingChange, toggleTextStyle, setTextAlign, setListStyle, textColor, handleTextColor, onClickAddText,
   closeAllOverlays,
 }: ChatGenerationProps) {
@@ -227,13 +232,24 @@ export default function ChatGeneration({
       setMessages(JSON.parse(savedMessages))
     }
   }, [])
+
+  useEffect(()=>{
+    console.log("Is Cancel si clicked",isCancel)
+    if(isCancel)
+    {
+      setIsResizeOpen(false)
+      setIsTextEditorOpen(false)
+    }
+
+  },[isCancel])
+
+
   const [isTyping, setIsTyping] = useState(false)
   const chatContainerRef = useRef<HTMLDivElement>(null)
   const [selectedImage, setSelectedImage] = useState<ImageItem | null>(null)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [imageLoadingStates, setImageLoadingStates] = useState<LoadingState>({})
-  const [isRebaseActive, setIsRebaseActive] = useState(false)
-  const [isActiveBrush, setIsActiveBrush] = useState(false)
+
 
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -914,8 +930,6 @@ const isInputDisabled = () => {
                           closeAllOverlays();
                           setIsSettingsOpen(!isSettingsOpen)
                           setIsResizeOpen(false)
-                          setIsActiveBrush(false)
-                          setIsRebaseActive(false)
                           setIsTextEditorOpen(false)
                         }}
                       />
@@ -935,14 +949,12 @@ const isInputDisabled = () => {
                           closeAllOverlays()
                           setIsResizeOpen(!isResizeOpen)
                           setIsSettingsOpen(false)
-                          setIsRebaseActive(false)
-                          setIsActiveBrush(false)
                           setIsTextEditorOpen(false)
                         }}
                       />
                     </div>
                    
-                    <div className={`${isRebaseActive ? 'bg-[#5c6167] rounded-full' : ''}`}>
+                    <div className={`${isAIReplaceMode? 'bg-[#5c6167] rounded-full' : ''}`}>
                       <Image
                         src='/images/rebase.svg'
                         alt='Rebase'
@@ -955,14 +967,12 @@ const isInputDisabled = () => {
                           setIsSettingsOpen(false)
                           setIsResizeOpen(false)
                           setIsTextEditorOpen(false)
-                          setIsActiveBrush(false)
-                          setIsRebaseActive(!isRebaseActive)
                           handleAIReplaceClick()
                         }}
                       />
                     </div>
 
-                     <div className={`${isActiveBrush ? 'bg-[#5c6167] rounded-full' : ''}`}>
+                     <div className={`${isAIBrushMode ? 'bg-[#5c6167] rounded-full' : ''}`}>
                     <Image
                       src='/images/ai-brush.svg'
                       alt='AI-Brush'
@@ -972,10 +982,8 @@ const isInputDisabled = () => {
                       onClick={() => {
                         if (areModelButtonsDisabled) return
                         closeAllOverlays()
-                        setIsActiveBrush(!isActiveBrush)
                         setIsSettingsOpen(false)
                         setIsResizeOpen(false)
-                        setIsRebaseActive(false)
                         setIsTextEditorOpen(false)
                         handleAIBrushClick()
                       }}
@@ -993,8 +1001,6 @@ const isInputDisabled = () => {
                           closeAllOverlays()
                           setIsTextEditorOpen(!isTextEditorOpen)
                           setIsSettingsOpen(false)
-                          setIsActiveBrush(false)
-                          setIsRebaseActive(false)
                           setIsResizeOpen(false)
                           onClickAddText()
                         }}
