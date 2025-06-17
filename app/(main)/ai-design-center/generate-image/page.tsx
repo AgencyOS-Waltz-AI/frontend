@@ -42,6 +42,7 @@ import SaveImageModal from '../components/SaveImageModal'
 import axios from 'axios'
 import { User } from '../lib/types'
 import ImageModal from '../components/ImageModal'
+import { useCredits } from '@/context/credits-context/Credits-context'
 
 const inter = Inter({ subsets: ['latin'] })
 const roboto = Roboto({ weight: ['400', '700'], subsets: ['latin'] })
@@ -867,6 +868,7 @@ function GenerateImageComponent() {
   const { settingsState } = useSettings()
   const { fetchUserUsage } = useSettingsActions()
   const { data: usageData } = settingsState.userUsage
+  const { creditsSummary } = useCredits()
 
   useEffect(() => {
     fetchUserUsage()
@@ -881,6 +883,9 @@ function GenerateImageComponent() {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const isImageEditingLimitReached =
     imageEditingQuota && imageEditingQuota.remaining <= 0
+
+  // Check if AI features should be disabled based on credits
+  const isAIDisabled = !creditsSummary || creditsSummary.remaining === 0
 
   useEffect(() => {
     fetchUserUsage()
@@ -2412,8 +2417,12 @@ function GenerateImageComponent() {
                     // onClick={applyAIReplace}
                     // onClick={() => applyAIReplace(prompt)}
                     onClick={() => handleRetouchSubmission(prompt)}
-                    disabled={isGenerating}
-                    className='flex items-center justify-center rounded-[40px] bg-[#FE6434] px-3 py-2 text-white hover:bg-[#FE6434]/90 disabled:bg-gray-300'
+                    disabled={isGenerating || isAIDisabled}
+                    className={`flex items-center justify-center rounded-[40px] px-3 py-2 text-white transition-colors ${
+                      !isAIDisabled && !isGenerating
+                        ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
+                        : 'bg-[#FE6434]/50 cursor-not-allowed'
+                    } disabled:bg-gray-300`}
                   >
                     {isGenerating ? (
                       <>
@@ -2511,8 +2520,12 @@ function GenerateImageComponent() {
                   />
                   <button
                     onClick={applyAIBrush}
-                    disabled={isGenerating}
-                    className='flex items-center justify-center rounded-[40px] bg-[#FE6434] px-4 py-2 text-white hover:bg-[#FE6434]/90 disabled:bg-gray-300'
+                    disabled={isGenerating || isAIDisabled}
+                    className={`flex items-center justify-center rounded-[40px] px-4 py-2 text-white transition-colors ${
+                      !isAIDisabled && !isGenerating
+                        ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
+                        : 'bg-[#FE6434]/50 cursor-not-allowed'
+                    } disabled:bg-gray-300`}
                   >
                     {isGenerating ? (
                       <>
@@ -2565,7 +2578,7 @@ function GenerateImageComponent() {
                     <div key={option.id} className='group relative'>
                       {isAIDisabled && (
                         <div className='absolute left-full top-1/2 z-10 ml-2 -translate-y-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-[10px] text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100'>
-                          You’ve used all 40 edits this month. Wait for next billing
+                          You've used all 40 edits this month. Wait for next billing
                           cycle.
                         </div>
                       )}

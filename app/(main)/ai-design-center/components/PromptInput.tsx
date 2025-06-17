@@ -3,6 +3,7 @@
 import Image from "next/image"
 import { useRef, useState } from "react"
 import { PromptInputOptions } from "../lib/types"
+import { useCredits } from "@/context/credits-context/Credits-context"
 
 interface PromptInputProps {
   value: string
@@ -95,6 +96,10 @@ export default function PromptInput({
     aspectRatio: null,
     imagesCount: null
   })
+  const { creditsSummary } = useCredits();
+
+  console.log("isAIFeatureDisabled",  creditsSummary?.remaining, )
+ 
 
   const openSelect = (key: keyof typeof selectRefs.current) => {
     const el = selectRefs.current[key]
@@ -110,7 +115,7 @@ export default function PromptInput({
   }
 
   const handleGenerate = () => {
-    if (!value.trim()) return;
+    if (isButtonDisabled) return;
     if (activeTab === 'image') {
       onGenerate({
         quality: 'Super',
@@ -121,6 +126,9 @@ export default function PromptInput({
       onGenerate(promptInputOptions)
     }
   }
+  
+  const isAIDisabled = !creditsSummary || creditsSummary.remaining === 0;
+  const isButtonDisabled = !value.trim() || isAIDisabled;
 
   return (
     <div className='mx-auto w-full'>
@@ -141,7 +149,7 @@ export default function PromptInput({
               placeholder='Write your prompt to generate'
               className='flex-grow rounded-l-full bg-transparent px-6 py-4 text-[#1E1E1E] placeholder-[#9CA3AF] focus:outline-none'
               onKeyPress={e => {
-                if (e.key === 'Enter' && value.trim()) {
+                if (e.key === 'Enter' && !isButtonDisabled) {
                   handleGenerate()
                 }
               }}
@@ -150,18 +158,37 @@ export default function PromptInput({
               onClick={handleGenerate}
               className={`
                 flex items-center gap-2 rounded-full
-                ${value.trim()
+                ${!isButtonDisabled
                   ? 'bg-[#FE6434] hover:bg-[#e55a2f]'
                   : 'bg-[#FE6434]/50 cursor-not-allowed'
                 } mr-2 px-6 py-3 font-semibold text-white transition-colors
               `}
-              disabled={!value.trim()}
+              disabled={isButtonDisabled}
             >
               <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'>
                 <path d='M5.31919 1.7878C5.09504 1.18206 4.23829 1.18206 4.01415 1.7878L3.70387 2.62631C3.6334 2.81675 3.48325 2.9669 3.29281 3.03737L2.45431 3.34764C1.84857 3.57179 1.84856 4.42854 2.45431 4.65268L3.29281 4.96296C3.48325 5.03343 3.6334 5.18358 3.70387 5.37402L4.01415 6.21252C4.23829 6.81826 5.09504 6.81827 5.31919 6.21252L5.62946 5.37402C5.69993 5.18358 5.85008 5.03343 6.04052 4.96296L6.87903 4.65268C7.48477 4.42854 7.48477 3.57179 6.87903 3.34764L6.04052 3.03737C5.85008 2.9669 5.69993 2.81675 5.62946 2.62631L5.31919 1.7878Z' fill='white' />
                 <path d='M10.8901 5.51865C10.4699 4.38289 8.86347 4.38289 8.4432 5.51865L7.86143 7.09085C7.7293 7.44793 7.44776 7.72946 7.09068 7.86159L5.51849 8.44336C4.38273 8.86363 4.38273 10.47 5.51849 10.8903L7.09068 11.4721C7.44776 11.6042 7.7293 11.8857 7.86143 12.2428L8.44319 13.815C8.86346 14.9508 10.4699 14.9508 10.8901 13.815L11.4719 12.2428C11.604 11.8857 11.8856 11.6042 12.2427 11.4721L13.8148 10.8903C14.9506 10.47 14.9506 8.86363 13.8148 8.44336L12.2427 7.86159C11.8856 7.72946 11.604 7.44793 11.4719 7.09085L10.8901 5.51865Z' fill='white' />
               </svg>
+              <>
               <span>Generate</span>
+                        <svg
+                          xmlns='http://www.w3.org/2000/svg'
+                          width='17'
+                          height='16'
+                          viewBox='0 0 17 16'
+                          fill='none'
+                        >
+                          <path
+                            d='M10.5 9.99984C10.5 12.209 8.70914 13.9998 6.5 13.9998C4.29086 13.9998 2.5 12.209 2.5 9.99984C2.5 7.7907 4.29086 5.99984 6.5 5.99984C8.70914 5.99984 10.5 7.7907 10.5 9.99984Z'
+                            fill='white'
+                          />
+                          <path
+                            d='M11.1261 10.6178C13.0378 10.3173 14.5 8.66264 14.5 6.6665C14.5 4.45736 12.7091 2.6665 10.5 2.6665C8.75637 2.6665 7.27331 3.78214 6.72572 5.33853C9.19822 5.45628 11.1667 7.49818 11.1667 9.99984C11.1667 10.2093 11.1529 10.4156 11.1261 10.6178Z'
+                            fill='white'
+                          />
+                        </svg>
+                        <span>4</span>
+                      </>
             </button>
           </div>
           <div className="flex flex-wrap gap-2 items-center mt-4">
