@@ -207,6 +207,10 @@ const AiDesignCenterPage = () => {
       folder_name: folderName
     })
 
+    if (response?.assetId) {
+      setSelectedAssetId(response.assetId)
+    }
+
     toast({
       title: response?.message ? 'Success' : 'Error',
       description: response?.message,

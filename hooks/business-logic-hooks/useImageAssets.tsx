@@ -906,14 +906,27 @@ export const useImageAssets = ({
           agency_user_id
         }
       )
-      setAssetFolders([
-        {
-          assetName: response.data.folderName,
-          totalFiles: 0,
-          assetId: response.data.assetId
-        },
-        ...assetFolders
-      ])
+      // setAssetFolders([
+      //   {
+      //     assetName: response.data.folderName,
+      //     totalFiles: 0,
+      //     assetId: response.data.assetId
+      //   },
+      //   ...assetFolders
+      // ])
+
+      const newFolder = {
+        assetName: response.data.folderName,
+        totalFiles: 0,
+        assetId: response.data.assetId
+      }
+      
+      setAssetFolders(prevFolders => [newFolder, ...prevFolders])
+      
+      // If this is the first folder, automatically select it
+      if (!selectedAssetId) {
+        setSelectedAssetId(response.data.assetId)
+      }
       return response.data
     } catch (error) {
       console.error('Error creating asset folder:', error)

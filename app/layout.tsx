@@ -36,7 +36,7 @@ export default function RootLayout({
             <WebSocketProvider>
               <CreditsProvider>
                 <main className='min-h-screen'>{children}</main>
-                <ChatbotWrapper />
+                {/* <ChatbotWrapper /> */}
                 <NewChatbotWrapper />
                 <ConditionalToaster />
                 <UrlChecker />

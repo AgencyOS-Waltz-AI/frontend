@@ -378,7 +378,7 @@ export default function ChatGeneration({
 
         // Send message with generated images
         await sendBotMessage(
-          `Please check the ${imageCount} images on canvas and select for editing one`,
+          `Please check the ${response?.count || '0'} images on canvas and select for editing one`,
           {
             images: images?.map(img => ({
               url: img.url,
@@ -417,7 +417,7 @@ export default function ChatGeneration({
       setIsGenerating(true)
       setError(null)
       setGalleryImagesLoading(true);
-      await sendBotMessage(`Hey, your image with ${selectedAspectRatio} ratio, ${selectedQuality} quality, are generating now...`)
+      await sendBotMessage(`Hey, your image with ${aspectRatio} ratio, ${quality} quality, are generating now...`)
       // Add user's prompt to messages
       setMessages(prev => [...prev, { text: initialPrompt, sender: 'user' }])
       const prompt = initialPrompt
@@ -454,7 +454,7 @@ export default function ChatGeneration({
 
         // Send message with generated images
         await sendBotMessage(
-          `Please check the ${imageCount} images on canvas and select for editing one`,
+          `Please check the ${response?.count || '0'} images on canvas and select for editing one`,
           {
             images: images.map(img => ({
               url: img.url,

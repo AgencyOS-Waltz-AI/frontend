@@ -4,9 +4,7 @@ import { Loader } from 'lucide-react'
 import { Suspense } from 'react'
 // import { useRouter } from 'next/navigation'
 // import Image from 'next/image'
-import { generateImage } from '@/components/shared/chatbox/utils/api'
 // import ImageModal from '../components/ImageModal'
-import { getAgencyUser, getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 import { RoleName } from '@prisma/client'
 // import { User } from '@prisma/client'
@@ -98,21 +96,6 @@ interface AspectRatio {
 //   credits: string
 // }
 
-interface Message {
-  text: string
-  sender: 'bot' | 'user'
-  images?: Array<{
-    url: string
-    prompt?: string
-    aspect_ratio?: string
-    output_quality?: number
-    actionButton?: {
-      text: string
-      onClick: () => void
-    }
-  }>
-}
-
 export interface UserData {
   id: string
   Agency?: {
@@ -155,11 +138,7 @@ function GenerateImageComponent() {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [prompt, setPrompt] = useState('')
   const [selectedAspectRatio, setSelectedAspectRatio] = useState('1:1')
-  const [selectedQuality, setSelectedQuality] = useState<'super' | 'ultra'>(
-    'super'
-  )
   const [isEditOpen, setIsEditOpen] = useState(false)
-  const [imageCount, setImageCount] = useState(4)
   const [isGenerating, setIsGenerating] = useState(false)
   // const [isSettingsOpen, setIsSettingsOpen] = useState(true)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -172,12 +151,6 @@ function GenerateImageComponent() {
   //       sender: 'bot'
   //     }
   //   ])
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      text: `Hey, your image with ${selectedAspectRatio} ratio, ${selectedQuality} quality, are generating now...`,
-      sender: 'bot'
-    }
-  ])
   const {
     assetFolders,
     isAssetFilesLoading,
@@ -191,8 +164,6 @@ function GenerateImageComponent() {
     shouldFetchFolders: true,
     disableOldFolderLogic: true
   })
-  const [isTyping, setIsTyping] = useState(false)
-  const chatContainerRef = useRef<HTMLDivElement>(null)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [selectedImage, setSelectedImage] = useState<ImageItem | null>(null)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -2017,13 +1988,6 @@ function GenerateImageComponent() {
   };
 
   useEffect(() => {
-    const savedMessages = localStorage.getItem('waltz-chat-messages')
-    if (savedMessages) {
-      setMessages(JSON.parse(savedMessages))
-    }
-  }, [])
-
-  useEffect(() => {
     const imageUrl = searchParams.get('imageUrl')
     if (imageUrl) {
       setIsEditOpen(true)
@@ -2031,264 +1995,6 @@ function GenerateImageComponent() {
     }
   }, [searchParams])
 
-  const sendBotMessage = async (
-    text: string,
-    options: {
-      images?: Array<{
-        url: string
-        prompt?: string
-        aspect_ratio?: string
-        output_quality?: number
-      }>
-    } = {}
-  ) => {
-    setIsTyping(true)
-
-    // Simulate typing delay for natural feel
-    await new Promise(resolve => setTimeout(resolve, 500))
-
-    // setMessages(prev => [...prev, { text, sender: 'bot', ...options }])
-
-    setMessages(prev => {
-      const newMessages = [
-        ...prev,
-        {
-          text,
-          sender: 'bot' as const,
-          ...options
-        }
-      ]
-      if (options.images && options.images.length > 0) {
-        setLatestImageMessageIndex(newMessages.length - 1)
-      }
-      return newMessages
-    })
-    setIsTyping(false)
-  }
-
-  // const handleGenerateImage = async () => {
-  //   if (!prompt.trim()) {
-  //     setError('Please enter a prompt')
-  //     return
-  //   }
-
-  //   try {
-  //     setIsGenerating(true)
-  //     setError(null)
-
-  //     // Store the current prompt for later use
-  //     const currentPrompt = prompt
-  //     setPrompt('')
-
-  //     // Add user's prompt to messages
-  //     setMessages(prev => [...prev, { text: currentPrompt, sender: 'user' }])
-
-  //     // Send "generating" message
-  //     await sendBotMessage('Here we go! Working on those images as we speak.')
-
-  //     const response = await generateImage({
-  //       prompt: currentPrompt,
-  //       go_fast: selectedQuality === 'super',
-  //       megapixels: '1',
-  //       num_outputs: imageCount,
-  //       aspect_ratio: selectedAspectRatio,
-  //       output_format: 'png',
-  //       output_quality: selectedQuality === 'ultra' ? 100 : 30,
-  //       num_inference_steps: selectedQuality === 'ultra' ? 4 : 4
-  //     })
-
-  //     if (
-  //       response &&
-  //       Array.isArray(response?.image_data) &&
-  //       response?.image_data?.length > 0
-  //     ) {
-  //       const images = response.image_data.map((item, index) => ({
-  //         url: item.url,
-  //         id: `${index}-${Date.now()}`,
-  //         prompt: item.prompt,
-  //         aspect_ratio: item.aspect_ratio,
-  //         output_quality: item.output_quality
-  //       }))
-
-  //       // Send message with generated images
-  //       await sendBotMessage(
-  //         'Here are your generated images! You can generate more by entering another prompt.',
-  //         {
-  //           images: images?.map(img => ({
-  //             url: img.url,
-  //             prompt: img?.prompt,
-  //             aspect_ratio: img?.aspect_ratio,
-  //             output_quality: img?.output_quality
-  //           })),
-  //         }
-  //       )
-  //     } else {
-  //       throw new Error('Invalid response format from image generation')
-  //     }
-  //   } catch (err) {
-  //     const errorMessage =
-  //       err instanceof Error ? err.message : 'Failed to generate images'
-  //     setError(errorMessage)
-
-  //     // Send error message to chat
-  //     await sendBotMessage(
-  //       errorMessage === 'Image generation quota exceeded'
-  //         ? 'You have reached your image generation quota limit. Please try again later.'
-  //         : 'I apologize, but I encountered an error generating your images. Please try again.'
-  //     )
-  //   } finally {
-  //     setIsGenerating(false);
-  //   }
-  // }
-
-  const handleInitialGeneration = async (
-    initialPrompt: string,
-    quality: 'super' | 'ultra',
-    aspectRatio: string,
-    imagesCount: number
-  ) => {
-    try {
-      if (!initialPrompt) return
-      setIsGenerating(true)
-      setError(null)
-
-      // Add user's prompt to messages
-      setMessages(prev => [...prev, { text: initialPrompt, sender: 'user' }])
-      const prompt = initialPrompt
-      setPrompt('')
-      // Send "generating" message
-      const agencyUser= getAgencyUser()
-
-      const response = await generateImage({
-        prompt: prompt,
-        go_fast: quality === 'super' || selectedQuality === 'super',
-        megapixels: '1',
-        num_outputs: imagesCount || imageCount,
-        aspect_ratio: aspectRatio || selectedAspectRatio,
-        output_format: 'png',
-        output_quality: quality === 'ultra' ? 100 : 30,
-        num_inference_steps: quality === 'ultra' ? 4 : 4,
-        agency_user_id:agencyUser?.agencyUserId?.id
-      })
-
-      if (
-        response &&
-        Array.isArray(response.image_data) &&
-        response.image_data.length > 0
-      ) {
-        const images = response.image_data.map((item, index: number) => ({
-          url: item.url,
-          id: `${index}-${Date.now()}`,
-          prompt: initialPrompt,
-          aspect_ratio: aspectRatio,
-          output_quality: quality === 'ultra' ? 100 : 30
-        }))
-
-        // Send message with generated images
-        await sendBotMessage(
-          'Here are your generated images! You can generate more by entering another prompt.',
-          {
-            images: images.map(img => ({
-              url: img.url,
-              prompt: img.prompt,
-              aspect_ratio: img.aspect_ratio,
-              output_quality: img.output_quality
-            }))
-          }
-        )
-      } else {
-        throw new Error('Invalid response format from image generation')
-      }
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : 'Failed to generate images'
-      // setError(errorMessage)
-
-      // Send error message to chat
-      await sendBotMessage(
-        errorMessage === 'Image generation quota exceeded'
-          ? 'You have reached your image generation quota limit. Please try again later.'
-          : 'I apologize, but I encountered an error generating your images. Please try again.'
-      )
-    } finally {
-      setIsGenerating(false)
-    }
-  }
-
-  // const handleImageDelete = (imageUrl: string) => {
-  //   setMessages(prev =>
-  //     prev.map(msg => {
-  //       if (msg.images) {
-  //         return {
-  //           ...msg,
-  //           images: msg.images.filter(img => img.url !== imageUrl)
-  //         }
-  //       }
-  //       return msg
-  //     })
-  //   )
-  //   setSelectedImage(null)
-  // }
-
-  useEffect(() => {
-    if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight
-    }
-  }, [messages, isTyping])
-
-  // useEffect(() => {
-  //   setMounted(true)
-
-  //   setUser(getUserData() as User)
-  // }, [])
-
-  useEffect(() => {
-    setMounted(true)
-    const userData = getUserData()
-    setUser(userData ? { ...userData, id: userData?.userId } : null)
-  }, [])
-
-  useEffect(() => {
-    if (messages.length > 0) {
-      localStorage.setItem('waltz-chat-messages', JSON.stringify(messages))
-    }
-  }, [messages])
-
-  useEffect(() => {
-    // const initialPrompt = localStorage.getItem('waltz-initial-prompt')
-    const initialPrompt = searchParams.get('prompt')
-    const quality = searchParams.get('quality')
-    const aspectRatio = searchParams.get('aspectRatio')
-    const imagesCount = searchParams.get('imagesCount')
-    setPrompt(initialPrompt ?? '')
-    setSelectedQuality((quality?.toLowerCase() as 'super' | 'ultra') ?? 'super')
-    setSelectedAspectRatio(aspectRatio ?? '1:1')
-    setImageCount(parseInt(imagesCount || '1'))
-    handleInitialGeneration(
-      initialPrompt ?? '',
-      quality?.toLowerCase() as 'super' | 'ultra',
-      aspectRatio ?? '1:1',
-      parseInt(imagesCount || '1')
-    )
-  }, [])
-
-  // const handleEditImage = (imageUrl: string) => {
-  //   const agencyUserId = currentUser?.Agency?.AgencyUser?.[0]?.id || ''
-  //   router.push(
-  //     `/ai-design-center/generate-image?imageUrl=${encodeURIComponent(imageUrl)}&agencyUserId=${agencyUserId}`
-  //   )
-  // }
-
-  // const handleImageGenerated = (newImage: { url: string }) => {
-  //   setMessages(prev => [
-  //     ...prev,
-  //     {
-  //       text: 'Here is your recreated image!',
-  //       sender: 'bot',
-  //       images: [{ url: newImage.url }]
-  //     }
-  //   ])
-  // }
 
   const handleDownloadImage = async (imageUrl: string) => {
     try {
@@ -2459,76 +2165,6 @@ function GenerateImageComponent() {
     canvas.renderAll()
   }
 
-  // const handleRecreateImage = async (
-  //   imageUrl: string,
-  //   imageIndex: number,
-  //   message: Message
-  // ) => {
-  //   try {
-  //     // Set loading state for this specific image
-  //     setImageLoadingStates(prev => ({ ...prev, [imageUrl]: true }))
-
-  //     // Find the user's prompt message that came before this bot message
-  //     const messageIndex = messages.findIndex(msg => msg === message)
-  //     const lastUserMessage = messages
-  //       .slice(0, messageIndex)
-  //       .reverse()
-  //       .find(msg => msg.sender === 'user')
-  //     const userPrompt = lastUserMessage?.text || ''
-
-  //     const response = await generateImage({
-  //       prompt: userPrompt,
-  //       go_fast: selectedQuality === 'super',
-  //       megapixels: '1',
-  //       num_outputs: 1,
-  //       aspect_ratio: selectedAspectRatio,
-  //       output_format: 'png',
-  //       output_quality: selectedQuality === 'ultra' ? 100 : 30,
-  //       num_inference_steps: selectedQuality === 'ultra' ? 4 : 4
-  //     })
-
-  //     console.log("response.image_data[0] --- ", response?.image_data[0])
-
-  //     if (
-  //       response &&
-  //       Array.isArray(response.image_data) &&
-  //       response.image_data.length > 0
-  //     ) {
-  //       // Create a new Image object to preload the image
-  //       const img = new window.Image()
-  //       img.src = response.image_data[0]?.url
-
-  //       // Wait for the image to load before updating the state
-  //       await new Promise((resolve, reject) => {
-  //         img.onload = resolve
-  //         img.onerror = reject
-  //       })
-
-  //       // Update just this specific image in the message
-  //       setMessages(prev =>
-  //         prev.map(msg => {
-  //           if (msg === message && msg.images) {
-  //             const newImages = [...msg.images]
-  //             newImages[imageIndex] = {
-  //               url: response?.image_data[0]?.url,
-  //               prompt: response?.image_data[0]?.prompt,
-  //               aspect_ratio: response?.image_data[0]?.aspect_ratio,
-  //               output_quality: response?.image_data[0]?.output_quality === 100 ? 100 : 30
-  //             }
-  //             return { ...msg, images: newImages }
-  //           }
-  //           return msg
-  //         })
-  //       )
-  //     }
-  //   } catch (error) {
-  //     console.error('Error recreating image:', error)
-  //   } finally {
-  //     // Remove loading state after image is loaded or if there's an error
-  //     setImageLoadingStates(prev => ({ ...prev, [imageUrl]: false }))
-  //   }
-  // }
-
   useEffect(() => {
     const getUser = () => {
       const response = getAgencyUserData()
@@ -2556,34 +2192,6 @@ function GenerateImageComponent() {
   // useImageAssets({ shouldFetchFolders: false });
   const [galleryImages, setGalleryImages] = useState<ImageItem[]>([])
   const [galleryImagesLoading, setGalleryImagesLoading] = useState(false)
-
-  // useEffect(() => {
-  //   (async () => {
-  //     try {
-  //       console.log("fetch ---- ");
-  //       await fetchPreGeneratedImages("mygenerated")
-  //     } catch (err) {
-  //       console.error('Error fetching pre-generated images:', err)
-  //     }
-  //   })()
-  // }, [fetchPreGeneratedImages])
-
-  // useEffect(() => {
-  //   console.log("---", preGeneratedImages);
-
-  //   const mapImages = preGeneratedImages?.map((item) => {
-  //     return {
-  //       id: item.assetId,
-  //       url: item.url,
-  //       title: item.imageName || '',
-  //       category: item.imageCategory,
-  //       prompt: item.prompt || undefined,
-  //       aspect_ratio: item.aspectRatio || undefined,
-  //       quality: parseInt(item?.imageQuality || '0') > 99 ? "ultra" as const : "super" as const
-  //     }
-  //   });
-  //   setGalleryImages(mapImages || []);
-  // }, [preGeneratedImages])
 
   const handleRetouchSubmission = async (submittedPrompt: string) => {
     if (!submittedPrompt.trim()) {
@@ -3021,7 +2629,7 @@ function GenerateImageComponent() {
 
               {/* Main Canvas */}
 
-              <div className='flex w-full flex-col items-center justify-start overflow-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
+              <div className='flex w-full flex-col items-center justify-start overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
               <div className='flex w-full justify-center gap-4 pb-[76px] pr-[24px] pt-[24px]'>
                   <div className='flex items-center gap-2'>
                     <button
