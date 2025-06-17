@@ -139,6 +139,7 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
   const handleActivate = () => {
     if (!journeyId || !journeyName) return
     const payload = prepareJourneyPayload(nodes, edges, journeyId, journeyName)
+    // console.log('payload: ', payload)
     updateJourney(
       { journeyId, data: { ...payload, status: 'ACTIVE' } },
       {
@@ -199,7 +200,7 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
           loadingText='Pausing...'
           text='Pause Journey'
           variant='primary'
-          className='rounded-[48px] bg-blue-600 px-6 py-2'
+          className='rounded-[48px] bg-[#FE6434] px-6 py-2'
         />
       </div>
     )
@@ -211,8 +212,7 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
         <CancelButton
           onClick={onClose}
           text='Cancel'
-          variant='ghost'
-          className='rounded-full px-6 py-2 text-gray-600 hover:bg-gray-100'
+          variant='secondary'
         />
         <ActionButton
           onClick={handleEditSubmit}
@@ -221,7 +221,7 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
           loadingText='Updating...'
           text='Update'
           asButton
-          className='rounded-full bg-blue-600 px-6 py-2 text-white hover:bg-blue-700 disabled:opacity-50'
+          className='rounded-full bg-[#FE6434] px-6 py-2 text-white disabled:opacity-50'
         />
       </div>
     )
@@ -232,7 +232,7 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
       <CancelButton
         onClick={onClose}
         text={isJourneyBuilder ? 'Back to editor' : 'Cancel'}
-        variant='plain'
+        variant='secondary'
         className='rounded-[40px] px-4'
       />
       <ActionButton
@@ -241,11 +241,10 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
         loading={isActivating}
         loadingText='Updating...'
         text={modalProps?.confirmText}
-        variant={type !== 'inactive' ? 'plainBlue' : 'danger'}
         className={cn(
           'rounded-[40px]',
-          type === 'inacive' &&
-            'bg-[#EB0004] px-6 py-2 text-white hover:bg-[#EB0004] disabled:opacity-50'
+          type === 'inactive' &&
+            'bg-[#EB0004] px-6 py-2 text-white disabled:opacity-50'
         )}
       />
     </div>

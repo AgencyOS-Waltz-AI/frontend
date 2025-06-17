@@ -70,7 +70,6 @@ export const EmailNotOpenedConfig: React.FC<EmailNotOpenedConfigProps> = ({
   }
 
   const handleSave = () => {
-    // Only save to backend when Save is clicked
     updateNodeSettings(nodeId, {
       triggerType: 'email_not_opened',
       nodeId,
@@ -83,7 +82,6 @@ export const EmailNotOpenedConfig: React.FC<EmailNotOpenedConfigProps> = ({
   }
 
   const handleCancel = () => {
-    // Discard changes by not saving them
     onClose()
   }
 

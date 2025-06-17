@@ -13,6 +13,7 @@ import { useNodeFilters } from '@/hooks/journey/use-node-filters/useNodeFilters'
 import { Header } from '../components/Header'
 import { Footer } from '../components/Footer'
 import { InfoBox } from '../components/InfoBox'
+import Image from 'next/image'
 
 interface DelayedAfterActionSettings {
   type: 'delayed_after_action'
@@ -83,6 +84,25 @@ export const DelayedAfterActionConfig: React.FC<
     }
 
     setSettings(newSettings)
+  }
+
+  // New function to handle deleting filters
+  const handleDeleteFilters = () => {
+    updateFiltersForNode(nodeId, [])
+    const newSettings = { ...settings, filterGroups: [] }
+    setSettings(newSettings)
+    // Also update journey state
+    updateNodeSettings(nodeId, {
+      nodeId,
+      triggerType: 'delayed_after_action',
+      actionType: newSettings.actionType,
+      delay: newSettings.delay,
+      filterGroups: []
+    })
+  }
+
+  const handleEditFiltersClick = () => {
+    setIsFiltersModalOpen(true)
   }
 
   const handleSave = () => {
@@ -205,20 +225,62 @@ export const DelayedAfterActionConfig: React.FC<
                     Contact filters
                   </span>
                 </div>
-                <button
-                  onClick={() => setIsFiltersModalOpen(true)}
-                  className='rounded-md bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700'
-                >
-                  {(settings.filterGroups || []).length > 0 ? 'Edit' : 'Add'}
-                </button>
+                {/* Conditional rendering for Edit/Delete or Add button */}
+                <div className='flex items-center gap-2'>
+                  {(settings.filterGroups || []).length > 0 ? (
+                    <>
+                      <button
+                        onClick={handleEditFiltersClick}
+                        className='rounded-md p-1 text-gray-500 hover:bg-gray-100'
+                        title='Edit filters'
+                      >
+                        <Image
+                          src='/images/editsidebar.svg'
+                          alt='Edit'
+                          width={25}
+                          height={25}
+                        />
+                      </button>
+                      <button
+                        onClick={handleDeleteFilters}
+                        className='rounded-md p-1 text-red-500 hover:bg-red-50'
+                        title='Delete filters'
+                      >
+                        <Image
+                          src='/images/trashsidebar.svg'
+                          alt='Delete'
+                          width={25}
+                          height={25}
+                        />
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      onClick={handleEditFiltersClick}
+                      className='rounded-[48px] bg-[#FE6434] px-3 py-1 text-sm font-medium text-white'
+                    >
+                      Add
+                    </button>
+                  )}
+                </div>
               </div>
               <p className='mt-1 text-sm text-gray-600'>
                 Define the contacts to include in your automation using filters.
               </p>
 
+              {/* Display filter groups as badges */}
               {(settings.filterGroups || []).length > 0 && (
-                <div className='mt-2 text-sm text-gray-600'>
-                  {(settings.filterGroups || []).length} filter group(s) applied
+                <div className='mt-3 flex flex-wrap gap-2'>
+                  {settings.filterGroups?.map((group, index) =>
+                    group.conditions.map((condition, condIndex) => (
+                      <span
+                        key={`${index}-${condIndex}`}
+                        className='inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-600'
+                      >
+                        {condition.field}
+                      </span>
+                    ))
+                  )}
                 </div>
               )}
             </div>

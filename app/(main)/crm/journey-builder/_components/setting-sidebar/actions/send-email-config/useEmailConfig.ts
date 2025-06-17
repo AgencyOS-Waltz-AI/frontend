@@ -3,14 +3,17 @@ import { getSenderEmails } from '@/lib/crm-services'
 import { SendEmailSettings, EmailObject } from './types'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 
-export const useEmailConfig = (nodeId: string, initialSettings?: SendEmailSettings) => {
+export const useEmailConfig = (
+  nodeId: string,
+  initialSettings?: SendEmailSettings
+) => {
   const { updateNodeSettings } = useJourney()
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState(() => {
     if (initialSettings?.templateId) {
-      return {templateId: initialSettings?.templateId}
+      return { templateId: initialSettings?.templateId }
     }
-    return null;
+    return null
   })
   const [settings, setSettings] = useState<SendEmailSettings>(
     initialSettings || {
@@ -18,7 +21,9 @@ export const useEmailConfig = (nodeId: string, initialSettings?: SendEmailSettin
       fromEmail: '',
       fromName: '',
       templateId: '',
-      subject: ''
+      subject: '',
+      trackClicks: false,
+      trackOpens: false
     }
   )
   const [senderEmails, setSenderEmails] = useState<string[]>([])
@@ -36,17 +41,19 @@ export const useEmailConfig = (nodeId: string, initialSettings?: SendEmailSettin
       templateId: updatedSettings.templateId,
       fromEmail: updatedSettings.fromEmail,
       fromName: updatedSettings.fromName,
-      subject: updatedSettings.subject,
+      subject: updatedSettings.subject
+      // trackClicks: updatedSettings.trackClicks,
+      // trackOpens: updatedSettings.trackOpens
     })
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleTemplateSelect = (template: any) => {
-    setSelectedTemplate(template?.id)
-    
+    setSelectedTemplate(template)
+
     handleSettingsChange({
       templateId: template.id,
-      subject: template.subject || settings.subject,
+      subject: template.subject || settings.subject
     })
 
     setIsEmailModalOpen(false)
@@ -55,8 +62,8 @@ export const useEmailConfig = (nodeId: string, initialSettings?: SendEmailSettin
   const handleTemplateDelete = () => {
     setSelectedTemplate(null)
     handleSettingsChange({
-      templateId: '',
-      subject: ''
+      templateId: undefined,
+      subject: undefined
     })
   }
 
@@ -65,11 +72,13 @@ export const useEmailConfig = (nodeId: string, initialSettings?: SendEmailSettin
       setIsLoading(true)
       try {
         const [emails] = await Promise.all([getSenderEmails()])
-        
+
         if (emails && Array.isArray(emails)) {
-          const emailList = emails.map((emailObj: EmailObject) => emailObj.email)
+          const emailList = emails.map(
+            (emailObj: EmailObject) => emailObj.email
+          )
           setSenderEmails(emailList)
-          
+
           if (!selectedSenderEmail) {
             const defaultEmail = emailList[0] || ''
             setSelectedSenderEmail(defaultEmail)

@@ -2,7 +2,7 @@
 import * as React from 'react'
 import Button from '@/components/ui/Button'
 import { useState } from 'react'
-import { Search, Sparkles } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
 import {
   Select,

@@ -6,11 +6,28 @@ import { RULES } from '../../_constants/ruleItems'
 
 interface ItemListProps {
   activeTab: 'Triggers' | 'Actions' | 'Rules'
+  search: string
 }
 
-const ItemList = ({ activeTab }: ItemListProps) => {
+const ItemList = ({ activeTab, search }: ItemListProps) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const filterItems = (items: any[]) => {
+    if (!search) return items
+    const searchLower = search.toLowerCase()
+    return items.filter(
+      item =>
+        item.label.toLowerCase().includes(searchLower) ||
+        item.description?.toLowerCase().includes(searchLower)
+    )
+  }
+
   // For Triggers tab
   if (activeTab === 'Triggers') {
+    const filteredTriggers = TRIGGERS.map(group => ({
+      ...group,
+      items: filterItems(group.items)
+    })).filter(group => group.items.length > 0)
+
     return (
       <div className='flex flex-col p-4'>
         <p className='mb-6 text-sm font-normal text-[#646363]'>
@@ -18,7 +35,7 @@ const ItemList = ({ activeTab }: ItemListProps) => {
           it to the canvas.
         </p>
 
-        {TRIGGERS.map(group => (
+        {filteredTriggers.map(group => (
           <TriggerGroup
             key={group.groupLabel}
             title={group.groupLabel}
@@ -31,10 +48,11 @@ const ItemList = ({ activeTab }: ItemListProps) => {
 
   // For Actions tab
   if (activeTab === 'Actions') {
+    const filteredActions = filterItems(ACTIONS)
     return (
       <div className='flex flex-col p-4'>
         <ul className='space-y-3'>
-          {ACTIONS.map(item => (
+          {filteredActions.map(item => (
             <ItemCard key={item.id} item={item} />
           ))}
         </ul>
@@ -44,10 +62,11 @@ const ItemList = ({ activeTab }: ItemListProps) => {
 
   // For Rules tab
   if (activeTab === 'Rules') {
+    const filteredRules = filterItems(RULES)
     return (
       <div className='flex flex-col p-4'>
         <ul className='space-y-3'>
-          {RULES.map(item => (
+          {filteredRules.map(item => (
             <ItemCard key={item.id} item={item} />
           ))}
         </ul>

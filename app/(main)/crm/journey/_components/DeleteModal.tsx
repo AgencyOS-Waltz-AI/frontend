@@ -31,7 +31,7 @@ interface DeleteModalProps {
             variant='danger'
             onClick={onDelete}
             disabled={isDeleting}
-            className='rounded-full bg-[#EB0004] px-6 py-2 text-white hover:bg-[#EB0004] disabled:opacity-50'
+            className='rounded-full bg-[#EB0004] px-6 py-2 text-white bg-[#EB0004] disabled:opacity-50'
           >
             {isDeleting ? 'Deleting...' : 'Delete Journey'}
           </Button>

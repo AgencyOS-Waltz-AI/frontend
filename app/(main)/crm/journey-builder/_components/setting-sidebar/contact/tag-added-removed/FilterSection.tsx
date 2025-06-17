@@ -2,7 +2,7 @@ import React from 'react'
 import { ContactFiltersModal } from '../../modals/contact-filters/ContactFiltersModal'
 import { TagSettings } from './types'
 import { FilterGroup } from '../../modals/contact-filters/types'
-import { Pencil, Trash2 } from 'lucide-react'
+import Image from 'next/image'
 
 interface FilterSectionProps {
   settings: TagSettings
@@ -42,20 +42,30 @@ export const FilterSection: React.FC<FilterSectionProps> = ({
                   className='rounded-md p-1 text-gray-500 hover:bg-gray-100'
                   title='Edit filters'
                 >
-                  <Pencil className='h-5 w-5' />
+                  <Image
+                    src='/images/editsidebar.svg'
+                    alt='Delete'
+                    width={25}
+                    height={25}
+                  />
                 </button>
                 <button
                   onClick={onDeleteClick}
                   className='rounded-md p-1 text-red-500 hover:bg-red-50'
                   title='Delete filters'
                 >
-                  <Trash2 className='h-5 w-5' />
+                  <Image
+                    src='/images/trashsidebar.svg'
+                    alt='Delete'
+                    width={25}
+                    height={25}
+                  />
                 </button>
               </>
             ) : (
               <button
                 onClick={() => setIsFiltersModalOpen(true)}
-                className='rounded-[48px] bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700'
+                className='rounded-[48px] bg-[#FE6434] px-3 py-1 text-sm font-medium text-white'
               >
                 Add
               </button>

@@ -10,13 +10,13 @@ const Footer = ({ onClose }: FooterProps) => {
       <div className='flex justify-end gap-3'>
         <button
           onClick={onClose}
-          className='rounded-md px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100'
+          className='border-1 rounded-[28px] border border-[#D3D6DA] bg-[#FFF] px-4 py-2 text-sm font-medium text-gray-700'
         >
           Cancel
         </button>
         <button
           onClick={onClose}
-          className='rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700'
+          className='rounded-[28px] bg-[#FE6434] px-4 py-2 text-sm font-medium text-white'
         >
           Save
         </button>

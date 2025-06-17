@@ -168,9 +168,6 @@ export const RuleNode: React.FC<NodeProps> = ({ data, id }) => {
               <ToolTip onDuplicate={handleDuplicate} onDelete={handleDelete} />
             )}
           </div>
-          <div className='p-4 text-sm text-gray-500'>
-            {data?.details || 'Filter details here'}
-          </div>
         </div>
       </div>
       <Handle

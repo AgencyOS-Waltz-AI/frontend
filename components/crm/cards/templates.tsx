@@ -19,11 +19,12 @@ interface ITemplateCardProps {
   title?: string
   imageUrl?: string | null
   id: string
-  setId: (id: string) => void
+  setId?: (id: string) => void
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  setSelectedTemplate: (template: any) => void
+  setSelectedTemplate?: (template: any) => void
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: any
+  hideActions?: boolean
 }
 
 export default function TemplateCard({
@@ -32,7 +33,8 @@ export default function TemplateCard({
   id,
   setId,
   setSelectedTemplate,
-  data
+  data,
+  hideActions
 }: ITemplateCardProps) {
   const [isHovered, setIsHovered] = React.useState(false)
   const navigate = useRouter()
@@ -40,7 +42,7 @@ export default function TemplateCard({
   const isMobile = useIsMobile()
 
   return (
-    <div className='w-full rounded-lg border border-[#EDEDED]'>
+    <div className='flex h-[250px] w-full flex-col rounded-lg border border-[#EDEDED]'>
       <div
         className='relative z-0 mb-4 min-h-44 w-full overflow-hidden rounded-lg'
         onMouseEnter={() => setIsHovered(true)}
@@ -71,7 +73,7 @@ export default function TemplateCard({
             }}
           />
         )}
-        {(isHovered || isMobile) && (
+        {!hideActions && (isHovered || isMobile) && (
           <div className='absolute inset-0 flex items-center justify-center bg-black bg-opacity-20'>
             <div className='flex w-full flex-col items-center justify-center space-y-2 px-2'>
               <Button
@@ -111,12 +113,11 @@ export default function TemplateCard({
         )}
       </div>
       <div className='my-2 flex items-start justify-between px-4 text-center'>
-        <div></div>
         {title && (
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger>
-                <div className='whitespace-wrap line-clamp-2 max-w-[150px] break-words text-xs font-semibold text-[#646363] sm:text-sm md:text-base lg:text-lg'>
+                <div className='whitespace-wrap line-clamp-2 break-words text-left text-xs font-semibold text-[#646363] sm:text-sm md:text-base lg:text-lg'>
                   {title}
                 </div>
               </TooltipTrigger>
@@ -126,49 +127,56 @@ export default function TemplateCard({
             </Tooltip>
           </TooltipProvider>
         )}
-        <div className='group relative cursor-pointer text-[#646363]'>
-          <Image src={'/images/dots-v.svg'} alt='dots' width={20} height={20} />
-          <div className='absolute right-0 z-10 mt-0 hidden w-40 whitespace-nowrap rounded-md bg-white py-2 text-xs shadow-lg group-hover:block 2xl:text-sm'>
-            <div
-              onClick={() => {
-                crmDispatch({
-                  type: 'SET_IS_SHOWING_TEMPLATE_RENAME_MODAL',
-                  payload: true
-                })
-                crmDispatch({
-                  type: 'SET_TEMP_RENAME',
-                  payload: data?.name
-                })
+        {!hideActions && (
+          <div className='group relative cursor-pointer text-[#646363]'>
+            <Image
+              src={'/images/dots-v.svg'}
+              alt='dots'
+              width={20}
+              height={20}
+            />
+            <div className='absolute right-0 z-10 mt-0 hidden w-40 whitespace-nowrap rounded-md bg-white py-2 text-xs shadow-lg group-hover:block 2xl:text-sm'>
+              <div
+                onClick={() => {
+                  crmDispatch({
+                    type: 'SET_IS_SHOWING_TEMPLATE_RENAME_MODAL',
+                    payload: true
+                  })
+                  crmDispatch({
+                    type: 'SET_TEMP_RENAME',
+                    payload: data?.name
+                  })
 
-                setId(id)
-                setSelectedTemplate(data)
-              }}
-              className='flex h-8 items-center space-x-2 px-4 hover:bg-[#FFCFC0] 2xl:h-10'
-            >
-              <PenLine size={20} />
-              <div>Rename</div>
-            </div>
-            {/* <div 
+                  setId?.(id)
+                  setSelectedTemplate?.(data)
+                }}
+                className='flex h-8 items-center space-x-2 px-4 hover:bg-[#FFCFC0] 2xl:h-10'
+              >
+                <PenLine size={20} />
+                <div>Rename</div>
+              </div>
+              {/* <div 
               onClick={() => handleCopyToClipboard(row?.original?.id)}
               className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'>
                 <Copy size={20} />
                 <div>Copy</div>
               </div> */}
-            <div
-              onClick={() => {
-                crmDispatch({
-                  type: 'SET_IS_SHOWING_TEMPLATE_DELETE_MODAL',
-                  payload: true
-                })
-                setId(id)
-              }}
-              className='flex h-8 items-center space-x-2 px-4 hover:bg-[#FFCFC0] 2xl:h-10'
-            >
-              <Trash2 size={20} />
-              <div>Delete</div>
+              <div
+                onClick={() => {
+                  crmDispatch({
+                    type: 'SET_IS_SHOWING_TEMPLATE_DELETE_MODAL',
+                    payload: true
+                  })
+                  setId?.(id)
+                }}
+                className='flex h-8 items-center space-x-2 px-4 hover:bg-[#FFCFC0] 2xl:h-10'
+              >
+                <Trash2 size={20} />
+                <div>Delete</div>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   )

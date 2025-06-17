@@ -16,9 +16,7 @@ const JourneySideBar = () => {
 
   // If a node is selected, show settings instead of the default sidebar
   if (selectedNode) {
-    return (
-      <NodeSettingsSidebar />
-    )
+    return <NodeSettingsSidebar />
   }
 
   // Default sidebar with triggers/actions/rules
@@ -44,7 +42,7 @@ const JourneySideBar = () => {
       </div>
 
       <div className='flex-1 overflow-y-auto'>
-        <ItemList activeTab={activeTab} />
+        <ItemList activeTab={activeTab} search={search} />
       </div>
     </div>
   )

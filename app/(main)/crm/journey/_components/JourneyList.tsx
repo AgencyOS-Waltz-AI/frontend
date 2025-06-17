@@ -70,7 +70,7 @@ const JourneyList = () => {
         totalPages={data.meta.total_pages}
         currentPage={currentPage}
         setCurrentPage={setCurrentPage}
-        totalJourneys={data.data.length}
+        totalJourneys={data.meta.total}
       />
     </div>
   )
