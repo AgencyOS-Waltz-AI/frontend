@@ -253,3 +253,57 @@ export type TFormatBookingDateParams = {
   userTimeZone?: string
   language?: string
 }
+
+
+export type THost = {
+  id: number
+  name: string
+  email: string
+  username?: string
+  timeZone?: string
+}
+
+export type TAttendee = {
+  name: string
+  email: string
+  timeZone?: string
+  language?: string
+  absent?: boolean
+}
+
+export interface IFormData {
+  name: string
+  email: string
+  guests: string[]
+  location: string
+  notes: string
+  title: string
+  attendeeInPersonAddress: string
+  phoneNumber: string
+  somewhereElseLocation: string
+  [key: string]: string | string[] // For dynamic fields from bookingFields
+}
+
+export interface IBookingConfirmationFormPropsFixed
+  extends Omit<IBookingConfirmationFormProps, 'onSubmit'> {
+  onSubmit: (data: IApiBookingResponse) => void
+}
+
+export interface IBookingEventType {
+  id: number;
+  slug: string;
+}
+
+export interface IBookingMetadata {
+  notes?: string;
+  title?: string;
+  description?: string;
+  rescheduleReason?: string;
+  attendeeInPersonAddress?: string;
+  somewhereElseLocation?: string;
+}
+
+export interface ITransformedAttendee {
+  name: string;
+  email: string;
+}

@@ -45,7 +45,7 @@ export interface UnifiedCalContextProps {
   bookings: IAllBooking[]
   fetchBookings: (status?: string) => Promise<void>
   isLoadingBookings: boolean
-  cancelBooking: (id: number) => Promise<void>
+  cancelBooking: (uid: string) => Promise<void>
   requestReschedule: (reason: string) => Promise<void>
   updateBookingLocation: (location: string) => Promise<void>
   // Add timezone related props
@@ -162,15 +162,13 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const cancelBooking = async (id: number) => {
+  const cancelBooking = async (uid: string) => {
     try {
-      // TODO: Replace with actual API call
-      // await calcomApi.cancelBooking(id, reason)
+      await bookingApi.cancelBooking(uid, 'User requested cancellation', false)
       setBookings(prev => {
-        const updatedBookings = prev.filter(b => b.id !== id)
+        const updatedBookings = prev.filter(b => b.uid !== uid)
         return updatedBookings
       })
-
       toast({
         title: 'Success',
         description: 'Booking cancelled successfully',

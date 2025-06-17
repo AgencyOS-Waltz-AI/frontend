@@ -9,7 +9,10 @@ import CalendarView from '@/components/calcom/bookings/CalendarView'
 import TimeSlots from '@/components/calcom/bookings/TimeSlots'
 import BookingConfirmationForm from '@/components/calcom/bookings/BookingConfirmationForm'
 import MeetingScheduledConfirmation from '@/components/calcom/bookings/MeetingScheduledConfirmation'
-import { IApiBookingResponse, IBooking, IBookingFormData } from '@/components/calcom/types/booking'
+import {
+  IApiBookingResponse,
+  IBooking
+} from '@/components/calcom/types/booking'
 import {
   IEventType,
   IEventTypeBookingProps
@@ -70,8 +73,8 @@ export default function EventTypeBooking({
     Record<string, { start: string }[]>
   >({})
   const [disabledDates, setDisabledDates] = useState<string[]>([])
-  const [scheduledData, setScheduledData] = useState<IApiBookingResponse | null>(null)
-
+  const [scheduledData, setScheduledData] =
+    useState<IApiBookingResponse | null>(null)
 
   const handleSlotSelect = (slot: dayjs.Dayjs): void => {
     setSelectedSlot(slot)
@@ -84,7 +87,6 @@ export default function EventTypeBooking({
     setShowConfirmationForm(false)
     setShowScheduledConfirmation(true)
     setScheduledData(apiResponse)
-
   }
 
   const handleCancelClick = (): void => {
@@ -266,7 +268,7 @@ export default function EventTypeBooking({
   // Render scheduled confirmation if state is true
   if (showScheduledConfirmation && scheduledData) {
     return (
-      <div className='fixed inset-0 z-50 bg-white'>
+      <div className='fixed inset-0 z-[100] bg-white'>
         <MeetingScheduledConfirmation
           booking={scheduledData}
           scheduledTime={dayjs(scheduledData.start)}
@@ -284,7 +286,7 @@ export default function EventTypeBooking({
 
   if (showConfirmationForm && selectedSlot) {
     return (
-      <div className='fixed inset-0 z-50 bg-white'>
+      <div className='fixed inset-0 z-[100] bg-white'>
         <BookingConfirmationForm
           booking={booking}
           selectedDate={selectedDate}
@@ -301,31 +303,35 @@ export default function EventTypeBooking({
   }
 
   return (
-    <div className='fixed inset-0 z-50 bg-white'>
-      <div className='flex h-full w-full items-center justify-center p-4'>
-        <div className='flex w-full max-w-[1200px] flex-col overflow-hidden border bg-white/90 shadow-xl backdrop-blur-md lg:flex-row'>
+    <div className='fixed inset-0 z-[100] overflow-y-auto bg-white'>
+      <div className='flex min-h-full w-full items-center justify-center p-4'>
+        <div className='flex w-full max-w-[1200px] flex-col border bg-white/90 shadow-xl backdrop-blur-md lg:flex-row'>
           {/* Left: Booking details */}
-          <div className='flex w-full flex-col items-start bg-white px-6 py-8 lg:w-[300px] lg:px-10 lg:py-12'>
+          <div className='flex w-full flex-col items-start overflow-y-auto bg-white px-6 py-8 lg:w-[300px] lg:px-10 lg:py-12'>
             <BookingDetails booking={booking} />
           </div>
           {/* Center: Calendar */}
-          <CalendarView
-            selectedDate={selectedDate}
-            onDateSelect={setSelectedDate}
-            onMonthChange={handleMonthChange}
-            className='w-full lg:w-[580px]'
-            disabledDates={disabledDates}
-          />
+          <div className='w-full overflow-y-auto lg:w-[580px]'>
+            <CalendarView
+              selectedDate={selectedDate}
+              onDateSelect={setSelectedDate}
+              onMonthChange={handleMonthChange}
+              className='w-full'
+              disabledDates={disabledDates}
+            />
+          </div>
           {/* Right: Time slots */}
-          <TimeSlots
-            selectedDate={selectedDate}
-            selectedSlot={selectedSlot}
-            hourFormat={hourFormat}
-            onSlotSelect={handleSlotSelect}
-            onHourFormatChange={setHourFormat}
-            className='w-full lg:w-[320px]'
-            availableSlots={availableSlots}
-          />
+          <div className='w-full overflow-y-auto lg:w-[320px]'>
+            <TimeSlots
+              selectedDate={selectedDate}
+              selectedSlot={selectedSlot}
+              hourFormat={hourFormat}
+              onSlotSelect={handleSlotSelect}
+              onHourFormatChange={setHourFormat}
+              className='w-full'
+              availableSlots={availableSlots}
+            />
+          </div>
         </div>
       </div>
     </div>

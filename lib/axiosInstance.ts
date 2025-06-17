@@ -19,7 +19,9 @@ const noAuthEndpoints = [
   '/auth/verify-otp',
   '/auth/complete-signup',
   '/auth/complete-signup-debug',
-  '/auth/resend-otp'
+  '/auth/resend-otp',
+  '/calcom/slots',
+  '/calcom/timezones',
 ]
 
 const multipartRoutes = [

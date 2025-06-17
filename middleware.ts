@@ -12,7 +12,8 @@ const publicRoutes: string[] = [
   '/cookie-policy',
   '/privacy-policy',
   '/marketing-page',
-  '/marketing-page-v2'
+  '/marketing-page-v2',
+  '/cal/:userName/:slug'
 ]
 
 export async function middleware(request: NextRequest) {
@@ -26,7 +27,10 @@ export async function middleware(request: NextRequest) {
   }
 
   //Allow access to public routes without authentication
-  if (publicRoutes.includes(pathname)) {
+  const isPublic = publicRoutes.some(route =>
+    new RegExp('^' + route.replace(/:[^/]+/g, '[^/]+') + '$').test(pathname)
+  );
+  if (isPublic) {
     return NextResponse.next() // No auth check for public routes
   }
 

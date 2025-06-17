@@ -31,68 +31,15 @@ import {
   TooltipProvider,
   TooltipTrigger
 } from '@/components/ui/tooltip'
-import { IAttendee, IUser, TFormatBookingDateParams, IAllBooking } from '../types/booking'
-
-interface IHost {
-  id: number;
-  name: string;
-  email: string;
-  username: string;
-  timeZone: string;
-}
-
-interface IEventType {
-  id: number;
-  slug: string;
-}
-
-interface IBookingMetadata {
-  notes?: string;
-  title?: string;
-  description?: string;
-  rescheduleReason?: string;
-  attendeeInPersonAddress?: string;
-  somewhereElseLocation?: string;
-}
-
-interface IApiBookingResponse {
-  id: number | string;
-  uid?: string;
-  title: string;
-  description?: string;
-  hosts?: IHost[];
-  status?: string;
-  start: string;
-  end: string;
-  duration?: number;
-  eventTypeId?: number;
-  eventType?: IEventType;
-  meetingUrl?: string;
-  location?: string;
-  absentHost?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-  metadata?: IBookingMetadata;
-  rating?: {
-    rating: number;
-    comment?: string;
-  };
-  icsUid?: string;
-  attendees?: Array<{
-    name: string;
-    email: string;
-    timeZone?: string;
-    language?: string;
-    absent?: boolean;
-  }>;
-  guests?: string[];
-  bookingFieldsResponses?: Record<string, unknown>;
-}
-
-interface ITransformedAttendee {
-  name: string;
-  email: string;
-}
+import {
+  IAttendee,
+  IUser,
+  TFormatBookingDateParams,
+  IAllBooking,
+  IBookingMetadata,
+  ITransformedAttendee,
+  IApiBookingResponse
+} from '../types/booking'
 
 // Add this function to transform the booking data
 const transformBookingData = (booking: IAllBooking) => {
@@ -103,13 +50,15 @@ const transformBookingData = (booking: IAllBooking) => {
     start: booking.startTime,
     end: booking.endTime,
     status: booking.status,
-    hosts: [{
-      id: booking.user?.id,
-      name: booking.user?.name || '',
-      email: booking.user?.email,
-      username: '',
-      timeZone: 'UTC' // Default timezone since it's not available in IUser
-    }],
+    hosts: [
+      {
+        id: booking.user?.id,
+        name: booking.user?.name || '',
+        email: booking.user?.email,
+        username: '',
+        timeZone: 'UTC' // Default timezone since it's not available in IUser
+      }
+    ],
     attendees: booking.attendees.map((attendee: IAttendee) => ({
       name: attendee.name,
       email: attendee.email,
@@ -119,8 +68,9 @@ const transformBookingData = (booking: IAllBooking) => {
     })),
     metadata: booking.metadata as IBookingMetadata,
     location: booking.location,
-    meetingUrl: booking.location
-  };
+    meetingUrl: booking.location,
+    uid: booking.uid
+  }
 
   return {
     id: Number(apiBooking.id),
@@ -129,21 +79,26 @@ const transformBookingData = (booking: IAllBooking) => {
     startTime: apiBooking.start,
     endTime: apiBooking.end,
     status: apiBooking.status === 'accepted' ? 'Upcoming' : 'Unconfirmed',
-    attendees: apiBooking.attendees?.map((attendee): ITransformedAttendee => ({
-      name: attendee.name,
-      email: attendee.email
-    })) || [],
-    user: apiBooking.hosts?.[0] ? {
-      id: apiBooking.hosts[0].id,
-      name: apiBooking.hosts[0].name,
-      email: apiBooking.hosts[0].email,
-      timeZone: apiBooking.hosts[0].timeZone
-    } : {
-      id: 0,
-      name: '',
-      email: '',
-      timeZone: ''
-    },
+    attendees:
+      apiBooking.attendees?.map(
+        (attendee): ITransformedAttendee => ({
+          name: attendee.name,
+          email: attendee.email
+        })
+      ) || [],
+    user: apiBooking.hosts?.[0]
+      ? {
+          id: apiBooking.hosts[0].id,
+          name: apiBooking.hosts[0].name,
+          email: apiBooking.hosts[0].email,
+          timeZone: apiBooking.hosts[0].timeZone
+        }
+      : {
+          id: 0,
+          name: '',
+          email: '',
+          timeZone: ''
+        },
     links: [
       {
         type: apiBooking.location?.includes('Google Meet')
@@ -153,7 +108,8 @@ const transformBookingData = (booking: IAllBooking) => {
             : 'In Person',
         url: apiBooking.meetingUrl || apiBooking.location || ''
       }
-    ]
+    ],
+    uid: apiBooking.uid
   }
 }
 
@@ -198,7 +154,10 @@ export const formatTime = (
     : dayjs(date).format(timeFormat === 12 ? 'h:mma' : 'HH:mm')
 }
 
-export function renderAttendeeNames(attendees: ITransformedAttendee[], userData: IUser) {
+export function renderAttendeeNames(
+  attendees: ITransformedAttendee[],
+  userData: IUser
+) {
   // Get current user email from localStorage
   const storedUserEmail = (() => {
     try {
@@ -455,7 +414,7 @@ export default function CalBookingsPage() {
                   </div>
 
                   {/* Meeting Links */}
-                  <div className='mt-2 flex flex-col gap-1 md:ml-4 md:mt-0 lg:ml-0 lg:mt-2'>
+                  {/* <div className='mt-2 flex flex-col gap-1 md:ml-4 md:mt-0 lg:ml-0 lg:mt-2'>
                     {[
                       {
                         type: 'Google Meet',
@@ -480,7 +439,7 @@ export default function CalBookingsPage() {
                         {link.icon}Join {link.type}
                       </a>
                     ))}
-                  </div>
+                  </div> */}
                 </div>
 
                 {/* Event Details Section */}
@@ -511,7 +470,7 @@ export default function CalBookingsPage() {
               {/* Action Buttons */}
               <div className='flex w-full flex-row items-center gap-2 lg:w-auto lg:flex-shrink-0'>
                 <Button
-                  onClick={() => cancelBooking(b.id)}
+                  onClick={() => cancelBooking(b.uid || '')}
                   variant={'clear'}
                   className='flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-3 py-[6px] text-xs text-gray-700 hover:bg-gray-100 md:px-4 md:py-[7px] md:text-sm lg:flex-none'
                 >
@@ -539,26 +498,26 @@ export default function CalBookingsPage() {
                       <ul className='py-2 text-sm text-gray-700'>
                         <li
                           className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
-                          onClick={() => router.push(`/cal/bookings/${b.id}`)}
+                          // onClick={() => router.push(`/cal/bookings/${b.id}`)}
                         >
                           <RefreshCw className='h-4 w-4' /> Reschedule booking
                         </li>
                         <li
                           className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
-                          onClick={() => {
-                            setShowRescheduleModal(true)
-                            setShowEdit(null)
-                          }}
+                          // onClick={() => {
+                          //   setShowRescheduleModal(true)
+                          //   setShowEdit(null)
+                          // }}
                         >
                           <Send className='h-4 w-4' /> Request reschedule
                         </li>
                         <li
                           className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
-                          onClick={() => {
-                            setCurrentLocation(b.links[0]?.type || '')
-                            setShowLocationModal(true)
-                            setShowEdit(null)
-                          }}
+                          // onClick={() => {
+                          //   setCurrentLocation(b.links[0]?.type || '')
+                          //   setShowLocationModal(true)
+                          //   setShowEdit(null)
+                          // }}
                         >
                           <MapPin className='h-4 w-4' /> Edit location
                         </li>

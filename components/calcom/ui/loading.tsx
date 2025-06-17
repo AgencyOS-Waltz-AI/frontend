@@ -10,7 +10,7 @@ export const Loading = () => {
 
 export function BookingCalendarSkeleton() {
   return (
-    <div className='fixed inset-0 z-50 bg-white'>
+    <div className='fixed inset-0 z-[100] bg-white'>
       <div className='flex h-full w-full items-center justify-center p-4'>
         <div className='flex w-full max-w-[1200px] flex-col overflow-hidden border bg-white/90 shadow-xl backdrop-blur-md lg:flex-row'>
           {/* Left: Booking details skeleton */}
