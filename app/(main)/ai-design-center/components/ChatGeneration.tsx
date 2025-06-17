@@ -670,6 +670,10 @@ const isInputDisabled = () => {
         return false;
       }
 
+  if (!isRetouchMode && canvasHasImage) {
+    return true;
+  }    
+
   if (activeOption === 'ai-brush') {
     return true;
   }
