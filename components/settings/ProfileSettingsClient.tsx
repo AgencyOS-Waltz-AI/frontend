@@ -1,6 +1,6 @@
 'use client'
 
-import Loader from '@/components/ui/loader'
+// import Loader from '@/components/ui/loader'
 import useFetchUser from '@/hooks/business-logic-hooks/useFetchUser'
 import { loadStripe } from '@stripe/stripe-js'
 import { Elements } from '@stripe/react-stripe-js'
@@ -15,6 +15,7 @@ import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
 import GetMoreCredits from '@/components/settings/GetMoreCredits'
 import { useSearchParams } from 'next/navigation'
 import ProfileSettingsTabsWrapper from './ProfileSettingsTabsWrapper'
+import Loader from '../shared/Loader/Loader'
 
 export default function ProfileSettingsClient() {
   const {
@@ -120,7 +121,11 @@ export default function ProfileSettingsClient() {
   ])
 
   if (isFetchingTabsData) {
-    return <Loader className='mt-24' />
+    return (
+      <div className='min-h-screen flex items-center justify-center'>
+        <Loader />
+      </div>
+    )
   }
 
   if (view === 'credits') {

@@ -1,6 +1,6 @@
 'use client'
 
-import Loader from '@/components/ui/loader'
+// import Loader from '@/components/ui/loader'
 import WorkspaceSettingsTabsWrapper from '@/components/settings/WorkspaceSettingsTabsWrapper'
 import useFetchUser from '@/hooks/business-logic-hooks/useFetchUser'
 import { loadStripe } from '@stripe/stripe-js'
@@ -15,6 +15,7 @@ import { getAgencyUserData } from '../../app/(main)/agency/(auth)/helper'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
 import GetMoreCredits from '@/components/settings/GetMoreCredits'
 import { useSearchParams } from 'next/navigation'
+import Loader from '../shared/Loader/Loader'
 
 export default function WorkspaceSettingsClient() {
   const {
@@ -120,7 +121,11 @@ export default function WorkspaceSettingsClient() {
   ])
 
   if (isFetchingTabsData) {
-    return <Loader className='mt-24' />
+    return (
+      <div className='flex min-h-screen items-center justify-center'>
+        <Loader />
+      </div>
+    )
   }
 
   if (view === 'credits') {

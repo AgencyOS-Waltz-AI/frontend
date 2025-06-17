@@ -27,7 +27,7 @@ const RepositorySelect = ({ repo, onSelect, isSelected = false, colors }: Props)
         {/* Top colorful section */}
         {hasColors ? (
           <div className="flex h-28 w-full">
-            {colors.map((color, index) => (
+            {colors.slice(0, 3).map((color, index) => (
               <div key={index} className="flex-1 h-full" style={{ backgroundColor: color }} />
             ))}
           </div>

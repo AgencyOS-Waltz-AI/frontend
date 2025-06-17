@@ -7,6 +7,7 @@ import JourneyEmptyState from './JourneyEmptyState'
 import { useJourneys } from '@/hooks/useJourneys'
 import { debounce } from 'lodash'
 import { useSearchParams } from 'next/navigation'
+import Loader from '@/components/shared/Loader/Loader'
 
 const JourneyList = () => {
   const [currentPage, setCurrentPage] = useState(1)
@@ -30,8 +31,8 @@ const JourneyList = () => {
 
   if (isLoading || isFetching) {
     return (
-      <div className='flex min-h-[200px] items-center justify-center'>
-        <div className='h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600'></div>
+      <div className='flex min-h-screen items-center justify-center'>
+        <Loader />
       </div>
     )
   }

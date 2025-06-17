@@ -17,16 +17,15 @@ import GrapesJSLayersPanel from '@/app/builderV2/_components/panels/GrapesJSLaye
 import GrapesJSStylePanel from '@/app/builderV2/_components/panels/GrapesJSStylePanel'
 import GrapesJSTraitPanel from '@/app/builderV2/_components/panels/GrapesJSTraitPanel'
 
-
-const Chatbot: React.FC<ChatbotProps> = ({ 
-  generatedResponse = {}, 
+const Chatbot: React.FC<ChatbotProps> = ({
+  generatedResponse = {},
   setContent = () => {},
   setBlocksAnimationLoading,
   config = {
-    title: "Walter AI",
+    title: 'Walter AI',
     initialOpen: true,
     showNewMessage: true,
-    showHistory: true,
+    showHistory: true
   },
   pageDetails,
   flowHandler,
@@ -46,28 +45,30 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const [windowWidth, setWindowWidth] = useState(0)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const chatContainerRef = useRef<HTMLDivElement>(null)
-  const [isEditModeEnabled, setIsEditModeEnabled] = useState(false);
-  const isDefaultFlow = !flowHandler;
+  const [isEditModeEnabled, setIsEditModeEnabled] = useState(false)
+  const isDefaultFlow = !flowHandler
   const [isLaptop, setIsLaptop] = useState(false)
   // Tool overlay state
-  const [activeToolOverlay, setActiveToolOverlay] = useState<string | null>(null);
-  const [isOverlayExpanded, setIsOverlayExpanded] = useState(false);
-  
+  const [activeToolOverlay, setActiveToolOverlay] = useState<string | null>(
+    null
+  )
+  const [isOverlayExpanded, setIsOverlayExpanded] = useState(false)
+
   const chatbotData = {
     ...generatedResponse,
     ...initialData,
     pageDetails
-  };
-  
+  }
+
   // Enhanced content handler for multi-page support
   const handleSetContent = (content: string, pageName: string = 'home') => {
-    setContent(content, pageName);
-    setCurrentPage(pageName);
-  };
-  
-  const { 
-    isTyping, 
-    messages, 
+    setContent(content, pageName)
+    setCurrentPage(pageName)
+  }
+
+  const {
+    isTyping,
+    messages,
     handleUserInput,
     handleChoiceSelect,
     heroVariants,
@@ -79,118 +80,126 @@ const Chatbot: React.FC<ChatbotProps> = ({
     availablePages,
     currentState,
     resetChat,
-    isLoadingMessages
+    isLoadingMessages,
+    handleRepoIgnore,
+    handleRepoSelect,
+    selectedRepoId
   } = useChatbot(
     {
       ...chatbotData,
-      isEditModeEnabled, // Pass the edit mode state
-    }, 
-    handleSetContent, 
-    setIsOpen, 
-    flowHandler, 
+      isEditModeEnabled // Pass the edit mode state
+    },
+    handleSetContent,
+    setIsOpen,
+    flowHandler,
     setBlocksAnimationLoading,
     setStreamingProgress,
     setIsStreaming,
     setIsGeneratingSectionPrompts
-    )
+  )
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
   const handleSetIsOpen = (value: boolean) => {
-    setIsOpen(value);
-    setIsOpenProp?.(value); 
-  };
-  
+    setIsOpen(value)
+    setIsOpenProp?.(value)
+  }
+
   const handleToolClick = (toolTitle: string) => {
     // If clicking the same tool that's already active, close it
     if (activeToolOverlay === toolTitle) {
-      setActiveToolOverlay(null);
-      return;
+      setActiveToolOverlay(null)
+      return
     }
-    
+
     // Open new overlay with the same expanded state as the previous one
-    setActiveToolOverlay(toolTitle);
+    setActiveToolOverlay(toolTitle)
     // No need to change isOverlayExpanded state as it will persist
-  };
+  }
 
   const handleCloseOverlay = () => {
-    setActiveToolOverlay(null);
-  };
+    setActiveToolOverlay(null)
+  }
 
   const handleToggleExpand = () => {
-    setIsOverlayExpanded(!isOverlayExpanded);
-  };
+    setIsOverlayExpanded(!isOverlayExpanded)
+  }
 
   // Render appropriate content based on the active tool
   const renderToolOverlayContent = () => {
-    const editor = getEditorInstance ? getEditorInstance() : null;
+    const editor = getEditorInstance ? getEditorInstance() : null
     switch (activeToolOverlay) {
       case 'Open Blocks':
-        return <GrapesJSBlocksPanel editor={editor} />;
+        return <GrapesJSBlocksPanel editor={editor} />
       case 'Open Layer Manager':
-        return <GrapesJSLayersPanel editor={editor} />;
+        return <GrapesJSLayersPanel editor={editor} />
       case 'Settings':
-        return <GrapesJSTraitPanel editor={editor} />;
+        return <GrapesJSTraitPanel editor={editor} />
       case 'Open Style Manager':
-        return <GrapesJSStylePanel editor={editor} />;
+        return <GrapesJSStylePanel editor={editor} />
       case 'AI Content':
         return (
-          <div className="flex items-center justify-center h-full text-gray-400">
+          <div className='flex h-full items-center justify-center text-gray-400'>
             AI Content generation panel will be implemented soon
           </div>
-        );
+        )
       default:
         return (
-          <div className="flex items-center justify-center h-full text-gray-400">
+          <div className='flex h-full items-center justify-center text-gray-400'>
             {activeToolOverlay} panel content will be implemented soon
           </div>
-        );
+        )
     }
-  };
-  
+  }
+
   // Detect iPad Mini
   const detectIPadMini = () => {
-    if (typeof window === 'undefined') return false;
-    
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-    
+    if (typeof window === 'undefined') return false
+
+    const viewportWidth = window.innerWidth
+    const viewportHeight = window.innerHeight
+
     // iPad Mini 2021 viewport dimensions are around 744 x 1059
-    const isIPadMiniPortrait = 
-      (viewportWidth >= 740 && viewportWidth <= 750) && 
-      (viewportHeight >= 1050 && viewportHeight <= 1070);
-      
-    const isIPadMiniLandscape = 
-      (viewportWidth >= 1050 && viewportWidth <= 1070) && 
-      (viewportHeight >= 740 && viewportHeight <= 750);
-    
-    return isIPadMiniPortrait || isIPadMiniLandscape;
-  };
+    const isIPadMiniPortrait =
+      viewportWidth >= 740 &&
+      viewportWidth <= 750 &&
+      viewportHeight >= 1050 &&
+      viewportHeight <= 1070
+
+    const isIPadMiniLandscape =
+      viewportWidth >= 1050 &&
+      viewportWidth <= 1070 &&
+      viewportHeight >= 740 &&
+      viewportHeight <= 750
+
+    return isIPadMiniPortrait || isIPadMiniLandscape
+  }
 
   // Update the device detection logic
   useEffect(() => {
     const checkDeviceType = () => {
-      const width = window.innerWidth;
-      setWindowWidth(width);
-      setIsMobile(width < 768);
-      setIsTablet(width >= 768 && width <= 1024);
-      setIsLaptop(width >= 1024);
-      setIsIPadMini(detectIPadMini());
+      const width = window.innerWidth
+      setWindowWidth(width)
+      setIsMobile(width < 768)
+      setIsTablet(width >= 768 && width <= 1024)
+      setIsLaptop(width >= 1024)
+      setIsIPadMini(detectIPadMini())
     }
-    
-    checkDeviceType();
-    window.addEventListener('resize', checkDeviceType);
-    return () => window.removeEventListener('resize', checkDeviceType);
-  }, []);
+
+    checkDeviceType()
+    window.addEventListener('resize', checkDeviceType)
+    return () => window.removeEventListener('resize', checkDeviceType)
+  }, [])
 
   useEffect(() => {
     const handleResize = () => {
       if (window.visualViewport) {
-        const isKeyboardVisible = window.visualViewport.height < window.innerHeight * 0.7
+        const isKeyboardVisible =
+          window.visualViewport.height < window.innerHeight * 0.7
         setKeyboardVisible(isKeyboardVisible)
-        
+
         if (chatContainerRef.current && isKeyboardVisible) {
           chatContainerRef.current.style.height = `${window.visualViewport.height}px`
         }
@@ -199,15 +208,16 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', handleResize)
-      return () => window.visualViewport?.removeEventListener('resize', handleResize)
+      return () =>
+        window.visualViewport?.removeEventListener('resize', handleResize)
     }
-    
+
     // Initial detection
-    setIsIPadMini(detectIPadMini());
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    setIsIPadMini(detectIPadMini())
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
   }, [])
-  
+
   // Inject styles
   useEffect(() => {
     injectChatbotStyles()
@@ -227,27 +237,29 @@ const Chatbot: React.FC<ChatbotProps> = ({
     }
   }, [isOpen])
 
-    // Add effect to reset chat when edit mode changes
-    useEffect(() => {
-      if (resetChat) {
-        resetChat();
-      }
-    }, [isEditModeEnabled]);
+  // Add effect to reset chat when edit mode changes
+  useEffect(() => {
+    if (resetChat) {
+      resetChat()
+    }
+  }, [isEditModeEnabled])
 
   // Generate suggestions for available pages
   const getPageSuggestions = () => {
-    if (!availablePages || availablePages.length === 0) return null;
-    
+    if (!availablePages || availablePages.length === 0) return null
+
     return (
-      <div className="mt-4 mb-2">
-        <p className="text-sm text-gray-500 mb-2">Available pages to generate:</p>
-        <div className="flex flex-wrap gap-2">
+      <div className='mb-2 mt-4'>
+        <p className='mb-2 text-sm text-gray-500'>
+          Available pages to generate:
+        </p>
+        <div className='flex flex-wrap gap-2'>
           {availablePages.map((page, index) => (
             <button
               key={index}
-              className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm hover:bg-blue-200 transition-colors"
+              className='rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-800 transition-colors hover:bg-blue-200'
               onClick={() => {
-                handleUserInput(`Generate ${page} page`) 
+                handleUserInput(`Generate ${page} page`)
                 setCurrentPage(page)
               }}
             >
@@ -256,8 +268,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
           ))}
         </div>
       </div>
-    );
-  };
+    )
+  }
 
   // if (isLoadingMessages) {
   //   return (
@@ -269,54 +281,61 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
   const chatboxContainerClass = `
     flex flex-col 
-    ${isLaptop ? 'h-full' : ((windowWidth >= 768 && windowWidth <= 820) ? 'h-[104%]' : 'h-[106%]')}
+    ${isLaptop ? 'h-full' : windowWidth >= 768 && windowWidth <= 820 ? 'h-[104%]' : 'h-[106%]'}
     w-full ${isDefaultFlow ? 'bg-[#1E1E1E]' : 'bg-white'} md:rounded-lg md:shadow-lg overflow-hidden
     ${isIPadMini ? 'ipad-mini-container' : ''}
-  `.trim();
+  `.trim()
 
   return (
-    <div 
+    <div
       ref={chatContainerRef}
-      className={`
-        fixed z-50
-        ${isOpen 
-          ? `chatbot-responsive-width ${isDefaultFlow ? 'left-0' : 'right-0'} top-0 lg:top-[40px]` 
+      className={`fixed z-50 ${
+        isOpen
+          ? `chatbot-responsive-width ${isDefaultFlow ? 'left-0' : 'right-0'} top-0 lg:top-[40px]`
           : `bottom-4 ${isDefaultFlow ? 'left-4' : 'right-4'}`
-        }
-        ${isIPadMini ? 'ipad-mini-chatbot' : ''}
-      `}
+      } ${isIPadMini ? 'ipad-mini-chatbot' : ''} `}
     >
       {isOpen ? (
         <div className={chatboxContainerClass}>
-          {!isDefaultFlow && (<ChatHeader 
-            onClose={() => handleSetIsOpen(false)}
-            className={`flex-none border-b ${isDefaultFlow ? 'bg-[#1E1E1E] text-white border-gray-700' : ''}`}
-            title={currentPage !== 'home' ? `${config.title} - ${currentPage.charAt(0).toUpperCase() + currentPage.slice(1)} Page` : config.title || "Default Title"}
-            showNewMessage={config.showNewMessage ?? true}
-            showHistory={config.showHistory ?? true}
-          />)}
+          {!isDefaultFlow && (
+            <ChatHeader
+              onClose={() => handleSetIsOpen(false)}
+              className={`flex-none border-b ${isDefaultFlow ? 'border-gray-700 bg-[#1E1E1E] text-white' : ''}`}
+              title={
+                currentPage !== 'home'
+                  ? `${config.title} - ${currentPage.charAt(0).toUpperCase() + currentPage.slice(1)} Page`
+                  : config.title || 'Default Title'
+              }
+              showNewMessage={config.showNewMessage ?? true}
+              showHistory={config.showHistory ?? true}
+            />
+          )}
 
           {isDefaultFlow && (
-            <div className="lg:hidden flex-none border-b bg-[#1E1E1E] text-white border-gray-700 py-2 px-4 flex justify-end mt-10">
+            <div className='mt-10 flex flex-none justify-end border-b border-gray-700 bg-[#1E1E1E] px-4 py-2 text-white lg:hidden'>
               <button
                 onClick={() => handleSetIsOpen(false)}
-                className="text-white transition-colors hover:text-gray-200"
+                className='text-white transition-colors hover:text-gray-200'
               >
-                <img 
-                  src="/images/close.svg" 
-                  alt="Close"
+                <img
+                  src='/images/close.svg'
+                  alt='Close'
                   width={20}
                   height={20}
                 />
               </button>
             </div>
           )}
-          
-          <div className={`flex-1 overflow-y-auto ${isDefaultFlow ? 'bg-[#1E1E1E] text-white' : 'bg-white'} max-h-[calc(100vh-95px)] max-h-[calc(100svh-95px)] relative`}>
-          {/* Tool overlay - rendered at the Chatbot level */}
-          {isDefaultFlow && activeToolOverlay && (
-            <div className={`absolute left-0 right-0 ${isOverlayExpanded ? 'top-0 bottom-0 z-20' : 'bottom-0 h-1/2 z-10'} transition-all duration-300`}>
-              <ToolOverlay 
+
+          <div
+            className={`flex-1 overflow-y-auto ${isDefaultFlow ? 'bg-[#1E1E1E] text-white' : 'bg-white'} relative max-h-[calc(100svh-95px)] max-h-[calc(100vh-95px)]`}
+          >
+            {/* Tool overlay - rendered at the Chatbot level */}
+            {isDefaultFlow && activeToolOverlay && (
+              <div
+                className={`absolute left-0 right-0 ${isOverlayExpanded ? 'bottom-0 top-0 z-20' : 'bottom-0 z-10 h-1/2'} transition-all duration-300`}
+              >
+                <ToolOverlay
                   title={activeToolOverlay}
                   onClose={handleCloseOverlay}
                   onExpand={handleToggleExpand}
@@ -324,66 +343,76 @@ const Chatbot: React.FC<ChatbotProps> = ({
                 >
                   {renderToolOverlayContent()}
                 </ToolOverlay>
-            </div>
-          )}
-          
-          {/* Rest of the chat content */}
-          {isLoadingMessages ? 
-            <div className="flex items-center justify-center h-full">
-              <div className={`animate-spin rounded-full h-8 w-8 border-b-2 ${isDefaultFlow ? 'border-blue-400' : 'border-primary'}`} />
-            </div> 
-          : (isMobile || (currentPage !== 'home')) && 
-            (isGeneratingSectionPromptsInternal || isGeneratingContent || isGeneratingPage) ? (
-            <div className="h-full flex items-center justify-center p-4">
-              {isGeneratingSectionPromptsInternal ? (
-                <SectionPromptLoader isLoading={true} />
-              ) : (
-                <StreamingProgressBar 
-                  progress={currentState.streamingProgress || 0} 
-                  isStreaming={true} 
-                  inChatMode={true}
+              </div>
+            )}
+
+            {/* Rest of the chat content */}
+            {isLoadingMessages ? (
+              <div className='flex h-full items-center justify-center'>
+                <div
+                  className={`h-8 w-8 animate-spin rounded-full border-b-2 ${isDefaultFlow ? 'border-blue-400' : 'border-primary'}`}
                 />
-              )}
-            </div>
-          ) : (
-              <div className={`p-4 ${isDefaultFlow ? 'space-y-0' : 'space-y-4'} ${activeToolOverlay && !isOverlayExpanded ? 'pb-[50%]' : ''}`}>
+              </div>
+            ) : (isMobile || currentPage !== 'home') &&
+              (isGeneratingSectionPromptsInternal ||
+                isGeneratingContent ||
+                isGeneratingPage) ? (
+              <div className='flex h-full items-center justify-center p-4'>
+                {isGeneratingSectionPromptsInternal ? (
+                  <SectionPromptLoader isLoading={true} />
+                ) : (
+                  <StreamingProgressBar
+                    progress={currentState.streamingProgress || 0}
+                    isStreaming={true}
+                    inChatMode={true}
+                  />
+                )}
+              </div>
+            ) : (
+              <div
+                className={`p-4 ${isDefaultFlow ? 'space-y-0' : 'space-y-4'} ${activeToolOverlay && !isOverlayExpanded ? 'pb-[50%]' : ''}`}
+              >
                 {messages.map((message, index) => (
-                  <ChatMessage 
-                    key={index} 
+                  <ChatMessage
+                    key={index}
                     message={message}
                     heroVariants={message.showVariants ? heroVariants : null}
                     onVariantSelect={handleVariantSelect}
                     selectedVariantId={selectedVariantId}
                     onChoiceSelect={handleChoiceSelect}
                     isDefaultFlow={isDefaultFlow}
+                    repos={message.repos}
+                    onRepoSelect={handleRepoSelect}
+                    onRepoIgnore={handleRepoIgnore}
+                    selectedRepoId={selectedRepoId}
                   />
                 ))}
                 {isTyping && <TypingIndicator />}
-                
+
                 {/* Show available pages when hero is selected and home page is generated */}
-                {!isTyping && 
-                  !isGeneratingContent && 
-                  availablePages && 
-                  availablePages.length > 0 && 
-                  (!currentState.isEditMode || !currentState.currentEditRequest) && 
-                  getPageSuggestions()
-                }
-                
+                {!isTyping &&
+                  !isGeneratingContent &&
+                  availablePages &&
+                  availablePages.length > 0 &&
+                  (!currentState.isEditMode ||
+                    !currentState.currentEditRequest) &&
+                  getPageSuggestions()}
+
                 <div ref={messagesEndRef} />
               </div>
             )}
-        </div>
+          </div>
 
-          <ChatInput 
-            onSend={handleUserInput} 
-            className={`flex-none chatbot-input-container border-t ${isDefaultFlow ? 'bg-[#1E1E1E] text-white border-gray-700' : 'bg-white'} ${isIPadMini ? 'ipad-mini-input' : ''}`}
+          <ChatInput
+            onSend={handleUserInput}
+            className={`chatbot-input-container flex-none border-t ${isDefaultFlow ? 'border-gray-700 bg-[#1E1E1E] text-white' : 'bg-white'} ${isIPadMini ? 'ipad-mini-input' : ''}`}
             disabled={isGeneratingContent || isGeneratingPage}
             placeholder={
-              isGeneratingContent 
-                ? "Generating home page..." 
-                : isGeneratingPage 
-                  ? `Generating ${currentPage} page...` 
-                  : "Type your message..."
+              isGeneratingContent
+                ? 'Generating home page...'
+                : isGeneratingPage
+                  ? `Generating ${currentPage} page...`
+                  : 'Type your message...'
             }
             isDefaultFlow={isDefaultFlow}
             onToolClick={handleToolClick}
@@ -395,11 +424,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
           onClick={() => setIsOpen(true)}
           className={`fixed bottom-4 ${isDefaultFlow ? 'left-4' : 'right-4'} flex h-12 w-12 items-center justify-center rounded-full bg-[#2E6CFF] shadow-lg transition-colors hover:bg-blue-600`}
         >
-          <img 
-            src="/images/AI.svg" 
-            alt="Chatbot"
-            className="min-h-6 min-w-6"
-          />
+          <img src='/images/AI.svg' alt='Chatbot' className='min-h-6 min-w-6' />
         </button>
       )}
     </div>

@@ -15,6 +15,7 @@ import { useBrandKits } from '@/hooks/brands-repo/use-brandkits'
 import { createBrandRepository } from '@/lib/brand-repo-services'
 import { useToast } from '@/hooks/use-toast'
 import { checkIfBrandRepoNameAlreadyExist } from '@/utils/brandkit'
+import Loader from '@/components/shared/Loader/Loader'
 
 const BrandsKitPage = () => {
   const router = useRouter()
@@ -99,7 +100,7 @@ const BrandsKitPage = () => {
 
       {loading ? (
         <div className='flex justify-center py-12'>
-          <div className='h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent'></div>
+          <Loader />
         </div>
       ) : brandKitList.length === 0 ? (
         <EmptyBrandKitPage handleOpenModal={openModal} />

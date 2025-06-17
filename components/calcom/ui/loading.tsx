@@ -1,9 +1,10 @@
+import Loader from '@/components/shared/Loader/Loader'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export const Loading = () => {
   return (
-    <div className='flex min-h-screen items-center justify-center'>
-      <div className='border-primary h-8 w-8 animate-spin rounded-full border-b-2'></div>
+    <div className='flex h-[50vh] items-center justify-center'>
+      <Loader />
     </div>
   )
 }

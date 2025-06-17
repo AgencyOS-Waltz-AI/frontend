@@ -38,6 +38,7 @@ import ModalDeleteTeamMember from './modals/ModalDeleteTeamMember'
 import ModalPromoteTeamMember from './modals/ModalPromoteAdmin'
 import ModalAddTeamMember from './modals/ModalAddTeamMember'
 import { debounce } from 'lodash'
+import Loader from '../shared/Loader/Loader'
 
 // Define interfaces for type safety
 interface TeamMember {
@@ -272,7 +273,7 @@ const TeamMemberTable: React.FC = () => {
     ]
     return colors[(name?.length || 0) % colors.length]
   }
-  
+
   const handlePageSizeChange = (e: ChangeEvent<HTMLSelectElement>): void => {
     const newPageSize = Number(e.target.value)
     setPageSize(newPageSize)
@@ -360,9 +361,8 @@ const TeamMemberTable: React.FC = () => {
       {/* Table Container */}
       {loading ? (
         <div className='mx-auto w-full max-w-7xl bg-white p-6'>
-          <div className='flex items-center justify-center py-12'>
-            <Loader2 className='h-8 w-8 animate-spin text-orange-500' />
-            <span className='ml-2 text-gray-600'>Loading team members...</span>
+          <div className='flex h-[50vh] items-center justify-center'>
+            <Loader />
           </div>
         </div>
       ) : (
