@@ -148,6 +148,7 @@ interface ChatGenerationProps {
   isAIBrushMode: boolean;
   isAIReplaceMode:boolean;
   isCancel:boolean
+  onCancelChange: (value: boolean) => void
 }
 
 export default function ChatGeneration({
@@ -168,6 +169,7 @@ export default function ChatGeneration({
   isCancel,
   onSelectResizeValue, onFontChange, fontSize, onFontSizeChange, activeObject, canvas, lineHeight, onLineHeightChange, charSpacing, onCharspacingChange, toggleTextStyle, setTextAlign, setListStyle, textColor, handleTextColor, onClickAddText,
   closeAllOverlays,
+  onCancelChange,
 }: ChatGenerationProps) {
   // type Props = {
   //   onSelectResizeValue: (value: AspectRatio) => void,
@@ -234,13 +236,15 @@ export default function ChatGeneration({
   }, [])
 
   useEffect(()=>{
-    console.log("Is Cancel si clicked",isCancel)
     if(isCancel)
     {
       setIsResizeOpen(false)
       setIsTextEditorOpen(false)
+      // Reset isCancel after closing modals
+      if (typeof onCancelChange === 'function') {
+        onCancelChange(false)
+      }
     }
-
   },[isCancel])
 
 
@@ -688,7 +692,7 @@ const isInputDisabled = () => {
 
   if (!isRetouchMode && canvasHasImage) {
     return true;
-  }    
+      }
 
   if (activeOption === 'ai-brush') {
     return true;

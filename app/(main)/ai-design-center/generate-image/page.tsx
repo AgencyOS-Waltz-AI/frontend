@@ -2252,6 +2252,7 @@ function GenerateImageComponent() {
           canvasHasImage={canvasHasImage}
           applyAIReplace={applyAIReplace}
           isCancel={isCancel}
+          onCancelChange={setIsCancel}
           activeOption={activeOption}
           selectedChatImage={selectedChatImage}
           setGalleryImages={setGalleryImages}
@@ -2690,7 +2691,7 @@ function GenerateImageComponent() {
                     width: '467px  !important',
                     height: imageDimensions?.scaled.height
                       ? `${imageDimensions.scaled.height}px`
-                      : 'auto'
+                      : '480px'
                   }}
                 >
                   <canvas
