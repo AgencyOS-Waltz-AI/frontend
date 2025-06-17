@@ -13,7 +13,8 @@ const EXCLUDED_STATIC_PATHS = [
   '/',
   '/forgot-password',
   '/crm/builder',
-  '/builder'
+  '/builder',
+  '/ai-design-center/generate-image'
 ]
 
 // Path patterns to exclude (for dynamic routes)
@@ -27,7 +28,13 @@ const EXCLUDED_PATH_PATTERNS = [
   /^\/agency\/[^/]+\/invite-members$/
 ]
 
-export default function ChatbotWrapper() {
+export default function ChatbotWrapper({
+  isOpen,
+  setIsOpen
+}: {
+  isOpen: boolean
+  setIsOpen: (isOpen: boolean) => void
+}) {
   const pathname = usePathname()
 
   // Check if current path should be excluded
@@ -56,11 +63,13 @@ export default function ChatbotWrapper() {
     <NewChatbot
       flowHandler={walterHandler}
       config={{
-        title: `Walter AI`,
+        title: `Walter`,
         initialOpen: false,
         showNewMessage: true,
         showHistory: true
       }}
+      isOpen={isOpen}
+      setIsOpen={setIsOpen}
     />
   )
 }

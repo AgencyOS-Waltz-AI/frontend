@@ -36,9 +36,11 @@ const Chatbot: React.FC<ChatbotProps> = ({
   setIsOpenState: setIsOpenProp,
   setStreamingProgress,
   setIsStreaming,
-  setIsGeneratingSectionPrompts
+  setIsGeneratingSectionPrompts,
+  isOpen,
+  setIsOpen
 }) => {
-  const [isOpen, setIsOpen] = useState(config.initialOpen)
+  // const [isOpen, setIsOpen] = useState(config.initialOpen)
   const isMobile = useIsMobile()
   const [isIPadMini, setIsIPadMini] = useState(false)
   const [isTablet, setIsTablet] = useState(false)
@@ -116,11 +118,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
         block: 'end'
       })
     }
-  }
-
-  const handleSetIsOpen = (value: boolean) => {
-    setIsOpen(value)
-    setIsOpenProp?.(value)
   }
 
   const handleExpand = () => {
@@ -268,8 +265,11 @@ const Chatbot: React.FC<ChatbotProps> = ({
   }, [])
 
   useEffect(() => {
-    setIsOpen(config.initialOpen)
-  }, [config.initialOpen])
+    // Respect the initialOpen config only if no external isOpen is provided initially
+    if (isOpen === undefined && config.initialOpen) {
+      setIsOpen!(true)
+    }
+  }, [config.initialOpen, setIsOpen])
 
   useEffect(() => {
     scrollToBottom()
@@ -339,7 +339,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
       position.x === 0 && position.y === 0
         ? isMobile
           ? `translate3d(0, 0, 0)`
-          : `translate3d(-20%, 0, 0)`
+          : `translate3d(-50%, 0, 0)`
         : `translate3d(${position.x}px, ${position.y}px, 0)`,
     // willChange: 'transform',
     transformOrigin: 'center center',
@@ -350,21 +350,13 @@ const Chatbot: React.FC<ChatbotProps> = ({
     zIndex: 50
   }
 
-  const laptopWalterButtonStyles = `flex item-center gap-4 shadow-lg py-1 px-4 bg-black bg-opacity-5 border-2 border-white`
-
   return (
     <div
       ref={chatContainerRef}
-      className={`fixed z-50 ${
-        isOpen
-          ? 'right-4 top-4'
-          : isMobile
-            ? 'bottom-4 right-4'
-            : 'left-[50%] top-[1%] translate-x-[-50%]'
-      } ${isIPadMini ? 'ipad-mini-chatbot' : ''} transition-all duration-300`}
-      style={isOpen && !isMobile ? positionStyle : {}}
+      className={`fixed z-50 transition-all duration-300 ${isIPadMini ? 'ipad-mini-chatbot' : ''}`}
+      style={isOpen ? positionStyle : {}}
     >
-      {isOpen ? (
+      {isOpen && (
         <div
           className={`custom-scrollbar ${chatboxContainerClass} border border-white ${isDragging ? 'select-none' : ''}`}
           onMouseDown={handleMouseDown}
@@ -373,7 +365,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
           }}
         >
           <ChatHeader
-            onClose={() => handleSetIsOpen(false)}
+            onClose={() => setIsOpen!(false)}
             onExpand={handleExpand}
             isExpanded={isExpanded}
             className='flex-none'
@@ -495,20 +487,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
             }
           />
         </div>
-      ) : (
-        <button
-          onClick={() => setIsOpen(true)}
-          className={`flex items-center ${isLaptop ? laptopWalterButtonStyles : ''} justify-center rounded-full transition-transform hover:scale-105`}
-        >
-          <img
-            src='/images/walter-logo.png'
-            alt='Chatbot'
-            className='max-h-8 min-h-6 min-w-6 max-w-8'
-          />
-          {isLaptop && (
-            <p className='text-lg font-medium'>How can I help you?</p>
-          )}
-        </button>
       )}
     </div>
   )

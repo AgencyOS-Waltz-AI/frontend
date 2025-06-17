@@ -8,6 +8,8 @@ export interface ISidebarLink {
   subLinks?: ISidebarLink[]
   id: string
   icon?: FC<React.SVGProps<SVGSVGElement>>
+  iconOutlinedUrl?: string
+  iconFilledUrl?: string
 }
 export interface ISortOption {
   title: string

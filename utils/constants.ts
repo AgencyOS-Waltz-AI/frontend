@@ -32,7 +32,6 @@ import {
   Calendar,
   Hash,
   ChevronDown
-
 } from 'lucide-react'
 import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
 import { device_type } from '@/context/analytics-context/types'
@@ -57,6 +56,8 @@ export const sidebarLinks: ISidebarLink[] = [
     path: 'landings',
     id: uuid(),
     icon: AppWindow,
+    iconOutlinedUrl: '/images/sidebar/browser-outlined.svg',
+    iconFilledUrl: '/images/sidebar/browser-filled.svg',
     subLinks: [
       {
         title: 'Create Web Pages',
@@ -110,7 +111,9 @@ export const sidebarLinks: ISidebarLink[] = [
     title: 'AI Design Center',
     path: 'ai-design-center/main',
     id: uuid(),
-    icon: Image
+    icon: Image,
+    iconOutlinedUrl: '/images/sidebar/image-AI-outlined.svg',
+    iconFilledUrl: '/images/sidebar/image-AI-filled.svg'
   },
   // {
   //   title: 'Assets',
@@ -145,6 +148,8 @@ export const sidebarLinks: ISidebarLink[] = [
     path: 'crm/main',
     id: uuid(),
     icon: AnalyticsIcon,
+    iconOutlinedUrl: '/images/sidebar/chart-up-outlined.svg',
+    iconFilledUrl: '/images/sidebar/chart-up-filled.svg',
     subLinks: [
       // {
       //   title: 'Forms',
@@ -177,13 +182,17 @@ export const sidebarLinks: ISidebarLink[] = [
     title: 'Brand kits',
     path: 'brand-kits',
     id: uuid(),
-    icon: Palette
+    icon: Palette,
+    iconOutlinedUrl: '/images/sidebar/palette-outlined.svg',
+    iconFilledUrl: '/images/sidebar/palette-filled.svg'
   },
   {
     title: 'Calendar',
     path: 'cal/event-types',
     id: uuid(),
     icon: Calendar,
+    iconOutlinedUrl: '/images/sidebar/calendar-outlined.svg',
+    iconFilledUrl: '/images/sidebar/calendar-filled.svg',
     subLinks: [
       {
         title: 'Event Types',
@@ -212,6 +221,8 @@ export const sidebarLinks: ISidebarLink[] = [
     path: 'settings',
     id: uuid(),
     icon: Settings,
+    iconOutlinedUrl: '/images/sidebar/settings-alt-outlined.svg',
+    iconFilledUrl: '/images/sidebar/settings-alt-filled.svg'
   }
 ]
 
@@ -1008,7 +1019,7 @@ export const selfServiceCards: Card[] = [
       'Basic AI A/b testing',
       'Email support',
       '24/7 Live Chat Support'
-    ],
+    ]
     // priceNote: 'First 3 months, then $49.99/month'
   },
   {
@@ -1025,7 +1036,6 @@ export const selfServiceCards: Card[] = [
     isEnterprise: true
   }
 ]
-
 
 export const managedServiceCards: Card[] = [
   {
@@ -1120,9 +1130,9 @@ export const filedFilterOptions = [
 ]
 
 export const customFieldTypeOptions = [
-  { text: 'Boolean', value: 'Boolean',icon: Hash },
+  { text: 'Boolean', value: 'Boolean', icon: Hash },
   { text: 'Date', value: 'Date', icon: Calendar },
-  { text: 'DropDown', value: 'DropDown',icon: StretchHorizontal },
+  { text: 'DropDown', value: 'DropDown', icon: StretchHorizontal },
   { text: 'Number', value: 'Number', icon: Hash },
   { text: 'Selector', value: 'Selector', icon: ChevronDown },
   { text: 'String', value: 'String', icon: Type }

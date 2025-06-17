@@ -6,8 +6,8 @@ import { SetStateAction } from 'react'
 import { Dispatch } from 'react'
 
 export interface Repo {
-  id: string,
-  name: string,
+  id: string
+  name: string
   colors?: []
 }
 
@@ -64,6 +64,8 @@ export interface ChatbotProps {
   initialData?: Record<string, any>
   selectedFolderName?: string
   setIsOpenState?: (isOpen: boolean) => void
+  setIsOpen?: (isOpen: boolean) => void
+  isOpen?: boolean
   setStreamingProgress?: (progress: number) => void
   setIsStreaming?: (isStreaming: boolean) => void
   setIsGeneratingSectionPrompts?: (isGenerating: boolean) => void
