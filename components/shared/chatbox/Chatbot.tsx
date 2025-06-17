@@ -1,13 +1,13 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { ChatHeader } from './components/ChatHeader'
 import { ChatMessage } from './components/ChatMessage'
 import { ChatInput, tools } from './components/ChatInput'
 import { TypingIndicator } from './components/TypingIndicator'
 import { useChatbot } from './hooks/useChatbox'
-import { injectChatbotStyles } from './utils/styles'
 import type { ChatbotProps } from './types'
+import { injectChatbotStyles } from './utils/styles'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
 import StreamingProgressBar from '@/app/builder/_components/StreamingProgressBar'
 import SectionPromptLoader from './components/SectionPromptLoader'
@@ -31,7 +31,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
   pageDetails,
   flowHandler,
   initialData = {},
-  selectedFolderName,
   setIsOpenState: setIsOpenProp,
   setStreamingProgress,
   setIsStreaming,
@@ -57,7 +56,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const chatbotData = {
     ...generatedResponse,
     ...initialData,
-    selectedFolderName,
     pageDetails
   };
   

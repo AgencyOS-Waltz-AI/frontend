@@ -29,6 +29,7 @@ const HeaderAuthControls = ({ user, remainingCredits, planName, nextChargeDate }
   const handleSignOut = async () => {
     setIsLoggingOut(true)
     localStorage.removeItem('landingPage')
+    localStorage.removeItem('waltz-chat-messages')
     await signOut()
     setIsLoggingOut(false)
     router.push('/agency/signin')

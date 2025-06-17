@@ -108,7 +108,7 @@ export const sidebarLinks: ISidebarLink[] = [
 
   {
     title: 'AI Design Center',
-    path: 'image-assets',
+    path: 'ai-design-center/main',
     id: uuid(),
     icon: Image
   },

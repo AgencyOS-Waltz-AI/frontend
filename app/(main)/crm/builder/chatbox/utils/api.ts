@@ -152,6 +152,7 @@ interface GenerateImagePayload {
   output_format?: string
   output_quality?: number
   num_inference_steps?: number
+  agency_user_id?:string
 }
 
 export const generateImage = async (payload: GenerateImagePayload) => {

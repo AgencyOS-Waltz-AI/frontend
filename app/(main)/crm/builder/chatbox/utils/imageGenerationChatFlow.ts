@@ -1,3 +1,4 @@
+import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import { ChatFlowHandler } from '../types'
 import { generateImage } from './api'
 
@@ -80,6 +81,7 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
       await sendMessage('Here we go! Working on those images as we speak.', {
         isGenerating: true // Pass loading state to message
       })
+      const agencyUser= getAgencyUser()
 
       const response = await generateImage({
         prompt: input,
@@ -89,7 +91,8 @@ export const imageGenerationChatFlow: ChatFlowHandler = {
         aspect_ratio: '1:1',
         output_format: 'png',
         output_quality: 100,
-        num_inference_steps: 4
+        num_inference_steps: 4,
+        agency_user_id:agencyUser?.agencyUserId?.id
       })
 
       newState.isGenerating = false

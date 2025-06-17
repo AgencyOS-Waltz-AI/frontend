@@ -149,7 +149,7 @@ const ImageEditor = () => {
   ]
 
   const { replaceTextInImage, removeObjectFromImage, handleUploadImage } =
-    useImageAssets()
+    useImageAssets({})
 
   const calculateAspectRatioFit = (
     srcWidth: number,
@@ -1386,9 +1386,6 @@ const ImageEditor = () => {
       const response = await removeObjectFromImage(
         sourceImageUrl,
         resizedMaskData,
-        agencyUserId,
-        // folderName
-        'object-removal-masks'
       )
 
       const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' })
@@ -1582,9 +1579,7 @@ const ImageEditor = () => {
         sourceImageUrl,
         resizedMaskData,
         replaceText,
-        agencyUserId,
         // folderName
-        'edit-text-masks'
       )
 
       // console.log("replaceTextInImage response", response)

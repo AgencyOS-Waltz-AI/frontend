@@ -67,6 +67,9 @@ export const TableHeader = <T,>({
     //   return []
     // }
     try {
+      if (typeof window === 'undefined' || !window.localStorage) {
+        return []
+      }
       return JSON.parse(localStorage.getItem('selectedEmails') || '[]')
     } catch (e) {
       console.error('Error parsing selected emails:', e)

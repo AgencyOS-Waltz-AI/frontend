@@ -1,7 +1,24 @@
 'use client'
 import { useState, useCallback, useEffect } from 'react'
 import { ListObjectsResponse } from '@/lib/services'
-import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
+// import clientApi from '@/utils/clientAxios'
+// import apiClient from '@/lib/axiosInstance'
+import { ImageGallery } from '@/app/(main)/ai-design-center/lib/types'
+import {
+  AssetFileInfo,
+  AssetFileListResponse,
+  AssetInfo,
+  AssetListResponse,
+  CreateAssetFileRequest,
+  CreateAssetFileResponse,
+  CreateAssetFolderResponse,
+  DeleteAssetFileRequest,
+  DeleteAssetFolderRequest,
+  GeneratePresignedUrlRequest,
+  GeneratePresignedUrlResponse,
+  MoveAssetFileRequest
+} from '@/types/design-center/assets'
+import { getAgencyUser, getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
 
 interface Folder {
@@ -28,8 +45,14 @@ interface SaveImagePayload {
     type: 'url' | 'base64'
     data: string
     fileName?: string
-    image_name?: string
+    imageName?: string
     alt_text?: string
+    format?: string
+    pre_generated?: boolean
+    image_category?: string
+    aspect_ratio?: string
+    prompt?: string
+    image_quality?: string
   }>
 }
 
@@ -39,16 +62,31 @@ interface CreateFolderResponse {
   folder_name: string
 }
 
-interface PaginationToken {
-  page_number: number
-  next_continuation_token: string | null
+interface UseImageAssetsProps {
+  shouldFetchFolders?: boolean
+  disableOldFolderLogic?: boolean
 }
 
-export const useImageAssets = () => {
+
+export const useImageAssets = ({
+  shouldFetchFolders = false,
+  disableOldFolderLogic = true
+}: UseImageAssetsProps) => {
   const [folders, setFolders] = useState<Folder[]>([])
+
   const [folderAssets, setFolderAssets] = useState<ListObjectsResponse | null>(
     null
   )
+
+  const [assetFolders, setAssetFolders] = useState<AssetInfo[]>([])
+  const [assetFiles, setAssetFiles] = useState<AssetFileInfo[]>([])
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null)
+  const [isAssetFoldersLoading, setIsAssetFoldersLoading] = useState(false)
+  const [isAssetFilesLoading, setIsAssetFilesLoading] = useState(false)
+  const [assetFileCurrentPage, setAssetFileCurrentPage] = useState(1)
+  const [assetFileTotalPages, setAssetFileTotalPages] = useState(1)
+  const [assetFilesPageSize, setAssetFilesPageSize] = useState(10)
+
   const [isFoldersLoading, setIsFoldersLoading] = useState(false)
   const [isAssetsLoading, setIsAssetsLoading] = useState(false)
   const [agencyId, setAgencyId] = useState<string | null>(null)
@@ -58,10 +96,14 @@ export const useImageAssets = () => {
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [isPaginationLoading, setIsPaginationLoading] = useState(false)
-  const [paginationTokens, setPaginationTokens] = useState<PaginationToken[]>(
+  // const [paginationTokens, setPaginationTokens] = useState<PaginationToken[]>(
+  //   []
+  // )
+  const [pageSize, setPageSize] = useState(10)
+  const [preGeneratedImages, setPreGeneratedImages] = useState<ImageGallery[]>(
     []
   )
-  const [pageSize, setPageSize] = useState(10)
+  const [isPreGeneratedLoading, setIsPreGeneratedLoading] = useState(false)
 
   useEffect(() => {
     const getAgencyId = async () => {
@@ -73,8 +115,24 @@ export const useImageAssets = () => {
     getAgencyId()
   }, [])
 
+  useEffect(() => {
+    if (agencyId && shouldFetchFolders) {
+      fetchAssetFoldersList({ agency_id: agencyId })
+    }
+  }, [agencyId, shouldFetchFolders])
+
+  useEffect(() => {
+    if (selectedAssetId) {
+      fetchAssetFilesList({
+        asset_id: selectedAssetId,
+        page: assetFileCurrentPage,
+        page_size: assetFilesPageSize
+      })
+    }
+  }, [selectedAssetId, assetFileCurrentPage, assetFilesPageSize])
+
   const fetchFolders = useCallback(async () => {
-    if (!agencyId) return
+    if (!agencyId || disableOldFolderLogic) return
 
     setIsFoldersLoading(true)
     try {
@@ -91,12 +149,18 @@ export const useImageAssets = () => {
     } finally {
       setIsFoldersLoading(false)
     }
-  }, [agencyId])
+  }, [agencyId, disableOldFolderLogic])
 
   const fetchFolderAssets = useCallback(
     async (folderName: string, continuationToken?: string | null) => {
-      if (!agencyId || !folderName) return
+      if (!agencyId || !folderName || disableOldFolderLogic) return
+
       setIsAssetsLoading(true)
+      console.log('calling this', {
+        disableOldFolderLogic,
+        agencyId,
+        folderName
+      })
       try {
         const response = await listFolderObjects(
           agencyId,
@@ -111,7 +175,7 @@ export const useImageAssets = () => {
         setIsAssetsLoading(false)
       }
     },
-    [agencyId, pageSize]
+    [agencyId, pageSize, disableOldFolderLogic]
   )
 
   // Initial folders fetch
@@ -253,50 +317,83 @@ export const useImageAssets = () => {
       folder_name: string,
       fileOrBase64: File | string,
       agency_user_id: string,
-      options?: { image_name?: string; alt_text?: string }
-      // type: string
+      options?: {
+        image_name?: string
+        alt_text?: string
+        type?: 'base64' | 'url'
+        format?: string
+        pre_generated?: boolean
+        image_category?: string
+        aspect_ratio?: string
+        prompt?: string
+        image_quality?: string
+      }
     ): Promise<UploadResponse | undefined> => {
       if (!agencyId) return undefined
-      try {
-        let base64: string
-        // Check if input is File or base64 string
-        if (fileOrBase64 instanceof File) {
-          // const isHeif = /\.(heif|heic)$/i.test(fileOrBase64.name)
 
-          // if (isHeif) {
-          //   const pngFile = await convertHeifToPng(fileOrBase64)
-          //   base64 = await fileToBase64(pngFile)
-          // } else {
-          // }
-          base64 = await fileToBase64(fileOrBase64)
+      try {
+        // 1) Convert File → base64 or strip “data:…” prefix
+        let dataString: string
+        if (options?.type === 'url' && typeof fileOrBase64 === 'string') {
+          dataString = fileOrBase64
+        } else if (fileOrBase64 instanceof File) {
+          dataString = await fileToBase64(fileOrBase64)
         } else {
-          // base64 = fileOrBase64;
-          base64 = fileOrBase64.includes('data:image')
+          dataString = fileOrBase64.includes('data:image')
             ? fileOrBase64.replace(/^data:image\/[a-z]+;base64,/, '')
             : fileOrBase64
         }
 
+        // 2) Build the image object, only inserting fields if they exist
+        const imagePayload: SaveImagePayload['images'][0] = {
+          data: dataString,
+          type: options?.type ?? 'base64'
+        }
+
+        // Always send `type`, defaulting to 'base64' if not provided:
+        imagePayload.type = options?.type ?? 'base64'
+
+        imagePayload.pre_generated = options?.pre_generated ?? false
+        // Only add these keys if the caller passed them:
+        if (options?.image_name) {
+          imagePayload.imageName = options.image_name
+        }
+        if (options?.alt_text) {
+          imagePayload.alt_text = options.alt_text
+        }
+        if (options?.format) {
+          imagePayload.format = options.format
+        }
+        // if (options?.pre_generated !== undefined) {
+        //   imagePayload.pre_generated = options.pre_generated
+        // }
+        if (options?.image_category) {
+          imagePayload.image_category = options.image_category
+        }
+        if (options?.aspect_ratio) {
+          imagePayload.aspect_ratio = options.aspect_ratio
+        }
+        if (options?.prompt) {
+          imagePayload.prompt = options.prompt
+        }
+        if (options?.image_quality) {
+          imagePayload.image_quality = options.image_quality
+        }
+
+        // 3) Send exactly those fields to the API (nothing undefined/empty)
         const response = (await saveImageToS3({
           agency_id: agencyId,
           agency_user_id,
           folder_name,
-          images: [
-            {
-              type: 'base64',
-              data: base64,
-              image_name: options?.image_name || '',
-              alt_text: options?.alt_text || ''
-            }
-          ]
+          images: [imagePayload]
         })) as unknown as UploadResponse
 
-        // Update both folders and assets after upload
+        // Refresh after a successful upload
         await Promise.all([fetchFolders(), fetchFolderAssets(folder_name)])
-
         return response
       } catch (error) {
         console.error('Error uploading image:', error)
-        return undefined
+        throw error
       }
     },
     [agencyId, fetchFolders, fetchFolderAssets]
@@ -336,12 +433,13 @@ export const useImageAssets = () => {
   const replaceTextInImage = async (
     image: string,
     mask: string,
-    prompt: string,
-    agency_user_id: string,
-    folder_name: string
+    prompt: string
+    // agency_user_id: string,
+    // folder_name: string
   ): Promise<string> => {
     try {
       const apiClient = await getAxiosApiClientByUser()
+      const agencyUser=getAgencyUser();
       const response = await apiClient.post(
         '/image-generation/edit-text',
         {
@@ -349,8 +447,8 @@ export const useImageAssets = () => {
           mask,
           prompt,
           agency_id: agencyId,
-          agency_user_id,
-          folder_name
+          agency_user_id:agencyUser?.agencyUserId?.id
+          // folder_name
         },
         {
           responseType: 'blob',
@@ -369,19 +467,20 @@ export const useImageAssets = () => {
   const removeObjectFromImage = async (
     org_image: string,
     mask_image: string,
-    agency_user_id: string,
-    folder_name: string
+    // agency_user_id: string,
+    // folder_name: string
   ): Promise<string> => {
     try {
       const apiClient = await getAxiosApiClientByUser()
+      const agencyUser=getAgencyUser();
       const response = await apiClient.post(
         '/image-generation/remove-object',
         {
           org_image,
           mask_image,
           agency_id: agencyId,
-          agency_user_id,
-          folder_name
+          agency_user_id:agencyUser?.agencyUserId?.id
+          // folder_name
         },
         {
           responseType: 'blob',
@@ -575,39 +674,39 @@ export const useImageAssets = () => {
     [agencyId, fetchFolders, selectedFolderName]
   )
 
-  const handleNextPage = useCallback(async () => {
-    if (!selectedFolderName || isPaginationLoading || currentPage >= totalPages)
-      return
+  // const handleNextPage = useCallback(async () => {
+  //   if (!selectedFolderName || isPaginationLoading || currentPage >= totalPages)
+  //     return
 
-    const nextToken =
-      paginationTokens[currentPage]?.next_continuation_token || null
+  //   const nextToken =
+  //     paginationTokens[currentPage]?.next_continuation_token || null
 
-    setCurrentPage(prev => prev + 1)
-    await fetchFolderAssets(selectedFolderName, nextToken)
-  }, [
-    selectedFolderName,
-    isPaginationLoading,
-    currentPage,
-    totalPages,
-    paginationTokens,
-    fetchFolderAssets
-  ])
+  //   setCurrentPage(prev => prev + 1)
+  //   await fetchFolderAssets(selectedFolderName, nextToken)
+  // }, [
+  //   selectedFolderName,
+  //   isPaginationLoading,
+  //   currentPage,
+  //   totalPages,
+  //   paginationTokens,
+  //   fetchFolderAssets
+  // ])
 
-  const handlePrevPage = useCallback(async () => {
-    if (!selectedFolderName || isPaginationLoading || currentPage <= 1) return
+  // const handlePrevPage = useCallback(async () => {
+  //   if (!selectedFolderName || isPaginationLoading || currentPage <= 1) return
 
-    const prevToken =
-      paginationTokens[currentPage - 2]?.next_continuation_token || null
+  //   const prevToken =
+  //     paginationTokens[currentPage - 2]?.next_continuation_token || null
 
-    setCurrentPage(prev => prev - 1)
-    await fetchFolderAssets(selectedFolderName, prevToken)
-  }, [
-    selectedFolderName,
-    isPaginationLoading,
-    currentPage,
-    paginationTokens,
-    fetchFolderAssets
-  ])
+  //   setCurrentPage(prev => prev - 1)
+  //   await fetchFolderAssets(selectedFolderName, prevToken)
+  // }, [
+  //   selectedFolderName,
+  //   isPaginationLoading,
+  //   currentPage,
+  //   paginationTokens,
+  //   fetchFolderAssets
+  // ])
 
   const saveImageToS3 = async (payload: SaveImagePayload): Promise<void> => {
     try {
@@ -623,41 +722,16 @@ export const useImageAssets = () => {
     }
   }
 
-  const fetchPaginationTokens = useCallback(
-    async (folderName: string) => {
-      if (!agencyId || !folderName) return
-      setIsPaginationLoading(true)
-      try {
-        const apiClient = await getAxiosApiClientByUser()
-        const response = await apiClient.post(
-          '/image-generation/list-s3-tokens',
-          {
-            agency_id: agencyId,
-            folder_name: folderName,
-            page_size: pageSize
-          }
-        )
-        setPaginationTokens(response?.data?.tokens || [])
-      } catch (err) {
-        console.error('Error fetching tokens:', err)
-        setPaginationTokens([])
-      } finally {
-        setIsPaginationLoading(false)
-      }
-    },
-    [agencyId, pageSize]
-  )
-
   useEffect(() => {
     if (agencyId && selectedFolderName) {
-      fetchPaginationTokens(selectedFolderName)
+      // fetchPaginationTokens(selectedFolderName)
       setCurrentPage(1)
       fetchFolderAssets(selectedFolderName, null)
     }
   }, [
     agencyId,
     selectedFolderName,
-    fetchPaginationTokens,
+    // fetchPaginationTokens,
     fetchFolderAssets,
     pageSize
   ])
@@ -680,6 +754,419 @@ export const useImageAssets = () => {
     }
   }
 
+  const fetchPreGeneratedImages = useCallback(
+    async (category: string): Promise<ImageGallery[] | null> => {
+      if (!agencyId) return null
+      setIsPreGeneratedLoading(true)
+      try {
+        const apiClient = await getAxiosApiClientByUser()
+        const response = await apiClient.get(
+          '/image-generation/list-pre-generated-images',
+          {
+            params: { category }
+          }
+        )
+        const data = response?.data || []
+        setPreGeneratedImages(data)
+        return data
+      } catch (error) {
+        console.error('Error fetching pre-generated images:', error)
+        setPreGeneratedImages([])
+        return null
+      } finally {
+        setIsPreGeneratedLoading(false)
+      }
+    },
+    [agencyId]
+  )
+
+  const fetchAssetFoldersList = async ({
+    agency_id
+  }: {
+    agency_id: string
+  }): Promise<AssetListResponse | null> => {
+    try {
+      setIsAssetFoldersLoading(true)
+
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.post<AssetListResponse>(
+        '/image-generation/list-assets',
+        {
+          agency_id
+        }
+      )
+      setAssetFolders(response.data?.assets || [])
+      if (response.data?.assets?.length > 0) {
+        setSelectedAssetId(response.data?.assets[0].assetId)
+      }
+      return response.data
+    } catch (error) {
+      console.error('Error fetching asset folders list:', error)
+      return null
+    } finally {
+      setIsAssetFoldersLoading(false)
+    }
+  }
+
+  const fetchAssetFilesList = async ({
+    asset_id,
+    page = 1,
+    page_size = 10
+  }: {
+    asset_id: string
+    page?: number
+    page_size?: number
+  }): Promise<AssetFileListResponse | null> => {
+    try {
+      setIsAssetFilesLoading(true)
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.post<AssetFileListResponse>(
+        '/image-generation/list-asset-files',
+        {
+          asset_id,
+          page,
+          page_size
+        }
+      )
+      const cleanedFiles = (response.data?.files || []).map(file => {
+        try {
+          // parse with the built-in URL class
+          const u = new URL(file.fileUrl)
+          // collapse any `//` in the pathname to a single `/`
+          u.pathname = u.pathname.replace(/\/{2,}/g, '/')
+          return { ...file, fileUrl: u.toString() }
+        } catch {
+          // if it's not a valid absolute URL (e.g. an s3:// URL),
+          // fall back to collapsing `//` everywhere except after the colon
+          return {
+            ...file,
+            fileUrl: file.fileUrl.replace(/([^:]\/)\/+/g, '$1')
+          }
+        }
+      })
+
+      setAssetFiles(cleanedFiles)
+      setAssetFileTotalPages(response?.data?.totalPages || 1)
+      return response.data
+    } catch (error) {
+      console.error('Error fetching asset files list:', error)
+      return null
+    } finally {
+      setIsAssetFilesLoading(false)
+    }
+  }
+
+  const updateAssetFolderName = async ({
+    asset_id,
+    agency_id,
+    folder_name
+  }: {
+    asset_id: string
+    agency_id: string
+    folder_name: string
+  }): Promise<boolean> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      await apiClient.put('/image-generation/update-asset-folder', {
+        asset_id,
+        folder_name,
+        agency_id
+      })
+
+      const updatedAssetFolders = assetFolders.map(asset => {
+        if (asset.assetId === asset_id) {
+          return { ...asset, assetName: folder_name }
+        }
+        return asset
+      })
+      setAssetFolders(updatedAssetFolders)
+      return true
+    } catch (error) {
+      console.error('Error updating asset folder name:', error)
+      return false
+    }
+  }
+
+  const createAssetFolder = async ({
+    agency_id,
+    folder_name,
+    agency_user_id
+  }: {
+    agency_id: string
+    folder_name: string
+    agency_user_id: string
+  }): Promise<CreateAssetFolderResponse | null> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.post<CreateAssetFolderResponse>(
+        '/image-generation/create-asset-folder',
+        {
+          agency_id,
+          folder_name,
+          agency_user_id
+        }
+      )
+      setAssetFolders([
+        {
+          assetName: response.data.folderName,
+          totalFiles: 0,
+          assetId: response.data.assetId
+        },
+        ...assetFolders
+      ])
+      return response.data
+    } catch (error) {
+      console.error('Error creating asset folder:', error)
+      return null
+    }
+  }
+
+  const getPresignedUrl = async ({
+    agency_id,
+    asset_id,
+    file_name,
+    file_type
+  }: GeneratePresignedUrlRequest): Promise<string> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.post<GeneratePresignedUrlResponse>(
+        '/image-generation/generate-presigned-url',
+        {
+          agency_id,
+          asset_id,
+          file_name,
+          file_type
+        }
+      )
+      return response.data.presignedUrl
+    } catch (error) {
+      console.error('Error getting presigned url:', error)
+      throw error
+    }
+  }
+
+  const createAssetFile = async ({
+    asset_id,
+    url,
+    type,
+    size,
+    extension,
+    alt,
+    metadata
+  }: CreateAssetFileRequest): Promise<AssetFileInfo> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.post<CreateAssetFileResponse>(
+        '/image-generation/create-asset-file',
+        {
+          asset_id,
+          url,
+          type,
+          size,
+          extension,
+          alt,
+          metadata
+        }
+      )
+      const responseData = response.data
+
+      const assetFile = {
+        fileId: responseData.id,
+        fileName: responseData.name,
+        fileUrl: responseData.url,
+        fileSize: responseData.size,
+        fileType: responseData.type,
+        extension: responseData.extension,
+        updatedAt: responseData.updatedAt,
+        createdAt: responseData.createdAt,
+        isLoading: false
+      }
+
+      if (selectedAssetId === asset_id)
+        setAssetFiles([assetFile, ...assetFiles])
+
+      setAssetFolders(
+        assetFolders.map(asset => {
+          if (asset.assetId === asset_id) {
+            return { ...asset, totalFiles: asset.totalFiles + 1 }
+          }
+          return asset
+        })
+      )
+      return assetFile
+    } catch (error) {
+      console.log('Error creating asset file:', error)
+      throw error
+    }
+  }
+
+  const deleteAssetFile = async ({
+    agency_id,
+    asset_id,
+    file_id,
+    file_key
+  }: DeleteAssetFileRequest): Promise<boolean> => {
+    try {
+      setAssetFiles(
+        assetFiles.map(file => {
+          if (file.fileId === file_id) {
+            return { ...file, isLoading: true }
+          }
+          return file
+        })
+      )
+      const apiClient = await getAxiosApiClientByUser()
+      await apiClient.delete('/image-generation/delete-asset-file', {
+        data: {
+          agency_id,
+          asset_id,
+          file_id,
+          file_key
+        }
+      })
+      setAssetFiles(assetFiles.filter(file => file.fileId !== file_id))
+      setAssetFolders(
+        assetFolders.map(asset => {
+          if (asset.assetId === asset_id) {
+            return { ...asset, totalFiles: Math.max(0, asset.totalFiles - 1) }
+          }
+          return asset
+        })
+      )
+      return true
+    } catch (error) {
+      console.error('Error deleting asset file:', error)
+      return false
+    }
+  }
+
+  const deleteAssetFolder = async ({
+    agency_id,
+    asset_id
+  }: DeleteAssetFolderRequest): Promise<void> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      await apiClient.delete('/image-generation/delete-asset-folder', {
+        data: {
+          agency_id,
+          asset_id
+        }
+      })
+      setAssetFiles([])
+      setAssetFolders(assetFolders.filter(asset => asset.assetId !== asset_id))
+    } catch (error) {
+      console.error('Error deleting asset folder:', error)
+    }
+  }
+
+  const moveAssetFileFromOneAssetToAnother = async ({
+    agency_id,
+    source_asset_id,
+    destination_asset_id,
+    asset_file_id,
+    asset_file_key
+  }: MoveAssetFileRequest): Promise<void> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      await apiClient.post('/image-generation/move-asset-file', {
+        agency_id,
+        source_asset_id,
+        destination_asset_id,
+        asset_file_id,
+        asset_file_key
+      })
+
+      setAssetFiles(assetFiles.filter(file => file.fileId !== asset_file_id))
+      setAssetFolders(
+        assetFolders.map(asset => {
+          if (asset.assetId === source_asset_id) {
+            return { ...asset, totalFiles: asset.totalFiles - 1 }
+          } else if (asset.assetId === destination_asset_id) {
+            return { ...asset, totalFiles: asset.totalFiles + 1 }
+          }
+          return asset
+        })
+      )
+    } catch (error) {
+      console.error('Error moving asset file:', error)
+    }
+  }
+
+  const handleUploadImageFromUrl = useCallback(
+    async (
+      url: string,
+      asset_id?: string,
+      options?: {
+        content_type?: string
+        image_category?: string
+        image_name?: string
+        size?: number
+        type?: string
+        format?: string
+        alt_text?: string
+        pre_generated?: boolean
+        aspect_ratio?: string
+        prompt?: string
+        image_quality?: string
+      }
+    ): Promise<AssetFileInfo[] | undefined> => {
+      if (!agencyId || !asset_id) throw 'Agency Id or Asset Id not Found'
+
+      const img = {
+        data: url,
+        // always include “type” (with a default)
+        type: options?.type ?? 'image',
+
+        ...(options?.content_type && { content_type: options.content_type }),
+        ...(options?.image_category && {
+          image_category: options.image_category
+        }),
+        ...(options?.image_name && { image_name: options.image_name }),
+        ...(options?.size && { size: options.size }),
+        ...(options?.format && { format: options.format }),
+        ...(options?.alt_text && { alt_text: options.alt_text }),
+        ...(options?.pre_generated && { pre_generated: options.pre_generated }),
+        ...(options?.aspect_ratio && { aspect_ratio: options.aspect_ratio }),
+        ...(options?.prompt && { prompt: options.prompt }),
+        ...(options?.image_quality && {
+          image_quality: String(options.image_quality)
+        })
+      }
+
+      try {
+        const apiClient = await getAxiosApiClientByUser()
+        const agencyUser=getAgencyUser();
+        const { data } = await apiClient.post(
+          '/image-generation/create-asset-file-from-url',
+          {
+            agency_user_id: agencyUser?.agencyUserId?.id,
+            asset_id: asset_id,
+            images: [img]
+          }
+        )
+
+        // setAssetFiles(prev => [...data.files, ...prev])
+
+        // setAssetFolders(prev =>
+        //   prev.map(f =>
+        //     f.assetId === selectedAssetId
+        //       ? { ...f, totalFiles: f.totalFiles + data.files.length }
+        //       : f
+        //   )
+        // )
+
+        return data
+      } catch (err) {
+        console.error('Error uploading from URL:', err)
+        throw err
+      }
+    },
+    [
+      agencyId
+      // selectedAssetId
+    ]
+  )
+
   return {
     folders,
     folderAssets,
@@ -701,13 +1188,39 @@ export const useImageAssets = () => {
     handleDeleteFolder,
     currentPage,
     totalPages,
-    handleNextPage,
-    handlePrevPage,
+    // handleNextPage,
+    // handlePrevPage,
     isPaginationLoading,
     setCurrentPage,
-    paginationTokens,
+    // paginationTokens,
     pageSize,
     setPageSize,
-    fetchPaginationTokens
+    // fetchPaginationTokens,
+    preGeneratedImages,
+    isPreGeneratedLoading,
+    fetchPreGeneratedImages,
+
+    // asset folders and files changes,
+    fetchAssetFoldersList,
+    fetchAssetFilesList,
+    assetFolders,
+    assetFiles,
+    selectedAssetId,
+    setSelectedAssetId,
+    isAssetFoldersLoading,
+    isAssetFilesLoading,
+    setAssetFileCurrentPage,
+    setAssetFilesPageSize,
+    updateAssetFolderName,
+    createAssetFolder,
+    getPresignedUrl,
+    createAssetFile,
+    deleteAssetFile,
+    deleteAssetFolder,
+    assetFileCurrentPage,
+    assetFilesPageSize,
+    moveAssetFileFromOneAssetToAnother,
+    handleUploadImageFromUrl,
+    assetFileTotalPages
   }
 }

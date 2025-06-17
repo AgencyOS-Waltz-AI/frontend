@@ -58,10 +58,11 @@ const ImagesModal: React.FC<ImagesModalProps> = ({
       setError('');
     }
   }
-  
+
 
   return (
     <Modal onClose={onClose} title={title}>
+      <div onMouseDown={e => e.stopPropagation()}>
       <Input
         name='image-modal'
         id='image-modal-input'
@@ -72,8 +73,8 @@ const ImagesModal: React.FC<ImagesModalProps> = ({
         className='w-full'
         label={label}
         disabled={isSubmitting}
-        />
-        {error && <p className='mt-1 text-sm text-red-500'>{error}</p>}
+      />
+      {error && <p className='mt-1 text-sm text-red-500'>{error}</p>}
       <div className='mt-6 flex justify-end gap-3'>
         {cancelBtn && (
           <Button
@@ -85,14 +86,15 @@ const ImagesModal: React.FC<ImagesModalProps> = ({
           </Button>
         )}
         <Button
-        variant='primary'
-        onClick={handleSubmit}
-        disabled={isSubmitting || !inputValue.trim() || !!error} // add `!!error` here
-        className='flex w-[132px] items-center justify-center rounded-full py-3'
-      >
-        {isSubmitting ? <Loader className='animate-spin' /> : submitLabel}
-      </Button>
+          variant='primary'
+          onClick={handleSubmit}
+          disabled={isSubmitting || !inputValue.trim() || !!error} // add `!!error` here
+          className='flex w-[132px] items-center justify-center rounded-full py-3 bg-[#FE6434]'
+        >
+          {isSubmitting ? <Loader className='animate-spin' /> : submitLabel}
+        </Button>
       </div>
+    </div>
     </Modal>
   )
 }

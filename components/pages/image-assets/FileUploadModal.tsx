@@ -1,14 +1,16 @@
 'use client'
 
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { Loader, X } from 'lucide-react'
 import Image from 'next/image'
 import { useToast } from '@/hooks/use-toast' // Add this import
+import { AssetInfo } from '@/types/design-center/assets'
 
 interface FileUploadModalProps {
   onClose: () => void
-  onUpload: (file: File, folderName: string) => Promise<void>
-  folders: { folder_name: string; path: string }[]
+  onUpload: (file: File, assetId: string) => Promise<void>
+  assetFolders: AssetInfo[]
+  defaultSelectedAssetId: string
 }
 
 interface UploadResponse {
@@ -19,17 +21,24 @@ interface UploadResponse {
 const FileUploadModal: React.FC<FileUploadModalProps> = ({
   onClose,
   onUpload,
-  folders
+  assetFolders,
+  defaultSelectedAssetId
 }) => {
   const [step, setStep] = useState<1 | 2>(1)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [selectedFolder, setSelectedFolder] = useState<string>(
-    folders[0]?.folder_name || ''
+  const [selectedAssetId, setSelectedAssetId] = useState<string>(
+    defaultSelectedAssetId
   )
   const [previewUrl, setPreviewUrl] = useState<string>('')
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [isUploading, setIsUploading] = useState(false)
   const { toast } = useToast()
+
+  useEffect(() => {
+    if (defaultSelectedAssetId) {
+      setSelectedAssetId(defaultSelectedAssetId)
+    }
+  }, [defaultSelectedAssetId])
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
@@ -53,7 +62,8 @@ const FileUploadModal: React.FC<FileUploadModalProps> = ({
   }
 
   const handleUpload = async () => {
-    if (!selectedFile || !selectedFolder) {
+
+    if (!selectedFile || !selectedAssetId) {
       toast({
         title: 'Error',
         description: 'Please select a file and folder',
@@ -63,12 +73,41 @@ const FileUploadModal: React.FC<FileUploadModalProps> = ({
       return
     }
 
+    const ACCEPTED_FILE_TYPES: Record<string, string[]> = {
+      'image/png': ['.png'],
+      'image/jpeg': ['.jpg', '.jpeg'],
+      'image/jpg': ['.jpg']
+    } as const;
+
+    // Stricter validation
+    const fileType = selectedFile.type;
+    const fileExtension = '.' + selectedFile.name.split('.').pop()?.toLowerCase();
+
+    // Check if both mime type and extension match our accepted types
+    const isValidType = Object.keys(ACCEPTED_FILE_TYPES).includes(fileType);
+    const isValidExtension = isValidType && ACCEPTED_FILE_TYPES[fileType as keyof typeof ACCEPTED_FILE_TYPES].includes(fileExtension as string);
+
+    if (!isValidType || !isValidExtension) {
+      toast({
+        title: 'Invalid file type',
+        description: 'Only PNG, JPG, or JPEG images are allowed',
+        variant: 'destructive',
+        duration: 3000
+      });
+      return;
+    }
+
+
+
     try {
       setIsUploading(true)
-      ;(await onUpload(
-        selectedFile,
-        selectedFolder
-      )) as unknown as UploadResponse
+
+        ; (await onUpload(
+          selectedFile,
+          selectedAssetId
+        )) as unknown as UploadResponse
+      console.log("handle upload 8---- ");
+
     } catch (error) {
       console.error('Upload failed:', error)
       toast({
@@ -103,13 +142,13 @@ const FileUploadModal: React.FC<FileUploadModalProps> = ({
             <div className='mb-4'>
               <label className='mb-1 block text-sm font-medium'>Folder</label>
               <select
-                value={selectedFolder}
-                onChange={e => setSelectedFolder(e.target.value)}
+                value={selectedAssetId}
+                onChange={e => setSelectedAssetId(e.target.value)}
                 className='flex h-[48px] w-full items-center gap-4 rounded-lg border border-[#EDEDED] bg-white px-4 py-3 focus:outline-none focus:ring-1 focus:ring-blue-500'
               >
-                {folders.map(folder => (
-                  <option key={folder.path} value={folder.folder_name}>
-                    {folder.folder_name}
+                {assetFolders.map(folder => (
+                  <option key={folder.assetId} value={folder.assetId}>
+                    {folder.assetName}
                   </option>
                 ))}
               </select>
@@ -164,7 +203,7 @@ const FileUploadModal: React.FC<FileUploadModalProps> = ({
                 ref={fileInputRef}
                 type='file'
                 className='hidden'
-                accept='image/*'
+                accept=".png,.jpg,.jpeg,image/png,image/jpeg"
                 onChange={e => {
                   const file = e.target.files?.[0]
                   if (file) handleFileSelect(file)
@@ -179,13 +218,13 @@ const FileUploadModal: React.FC<FileUploadModalProps> = ({
             <div className='mb-4'>
               <label className='mb-1 block text-sm font-medium'>Folder</label>
               <select
-                value={selectedFolder}
-                onChange={e => setSelectedFolder(e.target.value)}
+                value={selectedAssetId}
+                onChange={e => setSelectedAssetId(e.target.value)}
                 className='flex h-[48px] w-full items-center gap-4 rounded-lg border border-[#EDEDED] bg-white px-4 py-3 focus:outline-none focus:ring-1 focus:ring-blue-500'
               >
-                {folders.map(folder => (
-                  <option key={folder.path} value={folder.folder_name}>
-                    {folder.folder_name}
+                {assetFolders.map(folder => (
+                  <option key={folder.assetId} value={folder.assetId}>
+                    {folder.assetName}
                   </option>
                 ))}
               </select>
@@ -196,6 +235,8 @@ const FileUploadModal: React.FC<FileUploadModalProps> = ({
                 <Image
                   src={previewUrl}
                   alt='Preview'
+                  width={137}
+                  height={107}
                   className='h-[107px] w-[137px] flex-shrink-0 rounded-[4px] bg-gray-300 object-cover'
                   style={{
                     aspectRatio: '137/107'
@@ -217,7 +258,7 @@ const FileUploadModal: React.FC<FileUploadModalProps> = ({
                 <button
                   onClick={handleUpload}
                   disabled={isUploading}
-                  className='flex items-center gap-2 rounded-full bg-[#2E6CFF] px-6 py-2 text-white disabled:opacity-50'
+                  className='flex items-center gap-2 rounded-full bg-[#FE6434] px-6 py-2 text-white disabled:opacity-50'
                 >
                   {isUploading ? (
                     <>

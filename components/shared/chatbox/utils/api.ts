@@ -1,5 +1,5 @@
 import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
-import clientApi from '@/utils/clientAxios'
+// import clientApi from '@/utils/clientAxios'
 import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
 import { Question } from '../types'
 
@@ -223,26 +223,31 @@ interface GenerateImagePayload {
   output_format?: string
   output_quality?: number
   num_inference_steps?: number
+  agency_user_id?:string
 }
 
 export const generateImage = async (payload: GenerateImagePayload) => {
   try {
-    const response = await clientApi.post('/image-generation/generate-image', {
-      ...payload,
-      go_fast: true,
-      megapixels: '1',
-      num_outputs: 3,
-      aspect_ratio: '1:1',
-      output_format: 'png',
-      output_quality: 100,
-      num_inference_steps: 4
-    })
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post<GenerateImageResponse>(
+      '/image-generation/generate-image',
+      {
+        ...payload
+        // go_fast: true,
+        // megapixels: '1',
+        // num_outputs: 3,
+        // aspect_ratio: '1:1',
+        // output_format: 'png',
+        // output_quality: 100,
+        // num_inference_steps: 4
+      }
+    )
 
-    if (!response.data) {
+    if (!response?.data) {
       throw new Error('No data received from image generation')
     }
 
-    return response.data
+    return response?.data
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error('Error generating images:', error)

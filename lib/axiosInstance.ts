@@ -59,7 +59,7 @@ const getAxiosApiClient = async (
       'Content-Type': 'application/json',
       'ngrok-skip-browser-warning': true
     },
-    timeout: 60000,
+    timeout: 120000,
     withCredentials: true
   })
   apiClient.interceptors.request.use(
