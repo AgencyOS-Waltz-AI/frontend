@@ -19,7 +19,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
 
   const handleNavigate = () => {
     onClose()
-    localStorage.setItem('templateContent','')
+    localStorage.setItem('templateContent', '')
     crmDispatch({ type: 'SET_IS_SHOWING_COPILOT_SIDEBAR', payload: false })
     crmDispatch({
       type: 'SET_CAMPAIGN_TEMPLATE_TYPE',
@@ -29,10 +29,12 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
   }
 
   return (
-    <div className='fixed inset-0 z-[999] flex items-end md:items-center justify-center bg-black bg-opacity-50'>
-      <div className='w-full md:max-w-[600px] bg-white rounded-t-2xl md:rounded-2xl p-4 sm:p-6 max-h-[90vh] overflow-y-auto'>
-        <div className='flex w-full items-center justify-between mb-6'>
-          <h3 className='text-xl font-semibold text-gray-900'>Let&apos;s start to build your email campaign</h3>
+    <div className='fixed inset-0 z-[990] flex items-end justify-center bg-black bg-opacity-50 md:items-center'>
+      <div className='max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 sm:p-6 md:max-w-[600px] md:rounded-2xl'>
+        <div className='mb-6 flex w-full items-center justify-between'>
+          <h3 className='text-xl font-semibold text-gray-900'>
+            Let&apos;s start to build your email campaign
+          </h3>
           <button
             className='rounded-full p-2 hover:bg-gray-100'
             onClick={onClose}
@@ -48,12 +50,12 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
           </p>
         </div>
 
-        <div className='mt-10 flex w-full max-w-[600px] justify-center gap-3 flex-wrap md:flex-nowrap'>
+        <div className='mt-10 flex w-full max-w-[600px] flex-wrap justify-center gap-3 md:flex-nowrap'>
           <button
             className='w-[200px] cursor-pointer rounded-2xl border border-[#D3D6DA] bg-white'
             onClick={() => {
               onClose()
-              localStorage.setItem("templateContent", '');
+              localStorage.setItem('templateContent', '')
               crmDispatch({
                 type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
                 payload: false
@@ -76,7 +78,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
                 height={118}
               />
             </div>
-            <div className=' rounded-b-2xl p-3 text-center'>
+            <div className='rounded-b-2xl p-3 text-center'>
               <h4 className='font-semibold text-black'>From Scratch</h4>
             </div>
           </button>
@@ -100,7 +102,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
             className='w-[200px] cursor-pointer rounded-2xl border border-[#D3D6DA] bg-white'
             onClick={() => {
               onClose()
-              localStorage.setItem("templateContent", '');
+              localStorage.setItem('templateContent', '')
               crmDispatch({
                 type: 'SET_IS_SHOWING_COPILOT_SIDEBAR',
                 payload: false
@@ -115,7 +117,7 @@ const ModalCreateEmailCampaign: React.FC<ModalCreateEmailCampaignProps> = ({
               })
             }}
           >
-            <div className='flex h-[120px] overflow-hidden justify-center rounded-t-2xl bg-[#FFF0EB]'>
+            <div className='flex h-[120px] justify-center overflow-hidden rounded-t-2xl bg-[#FFF0EB]'>
               <Image
                 src='/images/AI-copilot-2-new.png'
                 alt='Waltz AI'
