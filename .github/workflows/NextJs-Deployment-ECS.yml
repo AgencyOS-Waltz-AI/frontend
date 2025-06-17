@@ -10,7 +10,7 @@ on:
       - pre-prod
 
 env:
-  AWS_REGION: eu-west-1
+  AWS_REGION: ${{ vars.AWS_REGION }}
 
 jobs:
   build-and-deploy:
@@ -78,11 +78,11 @@ jobs:
               echo "ECS_TASK_DEFINITION=waltzai-preprod-FE-service-task-def" >> $GITHUB_ENV
               ;;
             "main")
-              echo "ECR_REGISTRY=149536497554.dkr.ecr.eu-west-1.amazonaws.com" >> $GITHUB_ENV
-              echo "REPOSITORY_NAME=waltzai-prod-fe-nextjs-repo" >> $GITHUB_ENV
-              echo "ECS_CLUSTER=waltz-ai-prod-cluster" >> $GITHUB_ENV
-              echo "ECS_SERVICE=waltzai-prod-FE-service" >> $GITHUB_ENV
-              echo "ECS_TASK_DEFINITION=waltzai-prod-FE-service-task-def" >> $GITHUB_ENV
+              echo "ECR_REGISTRY=149536497554.dkr.ecr.us-east-1.amazonaws.com" >> $GITHUB_ENV
+              echo "REPOSITORY_NAME=waltz-ai-prod-fe-nextjs-repo" >> $GITHUB_ENV
+              echo "ECS_CLUSTER=waltz-ai-production-cluster" >> $GITHUB_ENV
+              echo "ECS_SERVICE=waltz-ai-prod-FE-service" >> $GITHUB_ENV
+              echo "ECS_TASK_DEFINITION=waltz-ai-prod-nextjs" >> $GITHUB_ENV
               ;;
           esac
 
