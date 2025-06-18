@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 // import { generateImage } from '../../crm/builder/chatbox/utils/api'
 import { getAgencyUserData } from '../../agency/(auth)/helper'
 import type { ImageGallery, User } from '../lib/types'
-import { Loader } from 'lucide-react'
+import { MainLoader } from '@/components/ui/loading_'
 
 interface ImageItem {
   id: string
@@ -112,7 +112,7 @@ export default function ImageGallery({
     <>
       {isLoading && (
         <div className='flex w-full h-[260px] items-center justify-center py-8'>
-          <Loader className='h-6 w-6 animate-spin text-[#FE6434]' />
+        <MainLoader />
         </div>
       )}
       {!isLoading && galleryImages.length <= 0 && (
@@ -123,7 +123,7 @@ export default function ImageGallery({
       {!isLoading && galleryImages.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {galleryImages.map((image) => (
-            <div key={image.id} className="w-[260px]">
+            <div key={image.id} className="w-full">
               <div
                 className="group relative aspect-square cursor-pointer overflow-hidden rounded-lg bg-[#FBFBFB]"
                 onClick={() => setSelectedImage(image)}

@@ -7,6 +7,7 @@ import ImagesModal from '@/components/pages/image-assets/ImagesModal'
 import MoveModel from '@/components/pages/image-assets/MoveModal'
 import Chatbot from '@/components/shared/chatbox/Chatbot'
 import { imageGenerationChatFlow } from '@/components/shared/chatbox/utils/imageGenerationChatFlow'
+import { MainLoader } from '@/components/ui/loading_'
 import Title from '@/components/ui/Title'
 import { useSettingsActions } from '@/context/settings-context/actions'
 import {
@@ -493,7 +494,7 @@ const AiDesignCenterPage = () => {
         >
           {isAssetFoldersLoading ? (
             <div className='flex w-full items-center justify-center py-8'>
-              <Loader className='h-6 w-6 animate-spin text-[#FE6434]' />
+              <MainLoader />
             </div>
           ) : filteredFolders.length === 0 ? (
             <div className='flex w-full items-center justify-center py-8 text-[#EDEDED]'>
@@ -622,7 +623,7 @@ const AiDesignCenterPage = () => {
 
           {isAssetFilesLoading ? (
             <div className='flex items-center justify-center py-12'>
-              <Loader className='h-6 w-6 animate-spin text-[#FE6434]' />
+              <MainLoader />
             </div>
           ) : filteredAssetFiles.length === 0 ? (
             <div className='flex items-center justify-center py-12 text-gray-500'>
@@ -635,7 +636,7 @@ const AiDesignCenterPage = () => {
                   key={assetFile.fileId}
                   className='flex items-center justify-center py-12'
                 >
-                  <Loader className='h-6 w-6 animate-spin text-[#FE6434]' />
+                  <MainLoader />
                 </div>
               ) : (
                 <div

@@ -284,14 +284,18 @@ export default function ChatGeneration({
 
   useEffect(() => {
     if (selectedChatImage) {
-      setMessages(prev => [
-        ...prev,
-        {
-          text: "You select to edit next image",
-          sender: 'bot',
-          images: [{ url: selectedChatImage.url }]
-        }
-      ]);
+      const newMessage: Message = {
+        text: "You select to edit next image",
+        sender: 'bot' as const,
+        images: [{ url: selectedChatImage.url }]
+      };
+      
+      // Directly update messages without checking for duplicates
+      setMessages(prev => {
+        const updatedMessages = [...prev, newMessage];
+        localStorage.setItem('waltz-chat-messages', JSON.stringify(updatedMessages));
+        return updatedMessages;
+      });
     }
   }, [selectedChatImage]);
 
@@ -354,6 +358,7 @@ export default function ChatGeneration({
           await sendBotMessage('Retouching the selected area...')
           // Call the unified retouch submission handler from page.tsx
           await onRetouchSubmit(currentPrompt)
+          await sendBotMessage('Retouching completed! Your image has been updated.')
         } catch (error) {
           console.error('Retouch error:', error)
           await sendBotMessage('Sorry, I encountered an error while retouching the image. Please try again.')
@@ -716,124 +721,50 @@ const isInputDisabled = () => {
               {messages.map((message, index) => (
                 <div key={index} className='mb-8'>
                   {message.sender === 'bot' ? (
-                    // Bot message - Left side
-                    <div className='flex items-start gap-3'>
-                      <div className='flex h-10 w-10 items-center justify-center text-white'>
-                        <Image
-                          src='/images/walter-icon-orange.svg'
-                          alt='Walter'
-                          width={24}
-                          height={24}
-                        />
-                      </div>
-                      <p className='flex-1 text-base leading-7 text-white'>
-                        {message.text}
-                      </p>
-                    </div>
-                  ) : (
-                    // User message - Right side
-                    <div className='flex items-start justify-end gap-3'>
-                      <div className='flex items-center gap-2'>
-                        <p className='rounded-lg bg-gray-800 px-4 py-2 text-base leading-7 text-white'>
+                    <div>
+                      {/* Bot message with icon and text */}
+                      <div className='flex items-start gap-3'>
+                        <div className='flex h-10 w-10 items-center justify-center text-white'>
+                          <Image
+                            src='/images/walter-icon-orange.svg'
+                            alt='Walter'
+                            width={24}
+                            height={24}
+                          />
+                        </div>
+                        <p className='flex-1 text-base leading-7 text-white'>
                           {message.text}
                         </p>
-                        {/* {mounted && (
-                          <div className='flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF0EB] text-sm font-medium text-[#FE6434]'>
-                            {user?.email &&
-                              user.email[0].toUpperCase() +
-                              (
-                                user.email.split('@')[0][1] || ''
-                              ).toUpperCase()}
-                          </div>
-                        )} */}
                       </div>
-                    </div>
-                  )}
 
-                  {/* {message.images && (
-                    <div className='mt-4 grid grid-cols-1 gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
-                      {message?.images.map((image, imgIndex) => {
-                        return (
-                          <div key={imgIndex} className='w-[240px]'>
-                            <div
-                              className='group relative aspect-square cursor-pointer overflow-hidden rounded-[16px] bg-[#FBFBFB]'
-                              onClick={() =>
-                                setSelectedImage({
-                                  id: String(Date.now()),
-                                  url: image.url,
-                                  title: 'Generated Image',
-                                  category: 'AI Generated',
-                                  prompt: image?.prompt,
-                                  quality:
-                                    image?.output_quality === 100
-                                      ? 'ultra'
-                                      : 'super',
-                                  aspect_ratio: image?.aspect_ratio,
-                                  metadata: {
-                                    prompt: prompt,
-                                    quality: selectedQuality,
-                                    aspect_ratio: selectedAspectRatio,
-                                    num_outputs: 1,
-                                    output_quality:
-                                      selectedQuality === 'ultra' ? 100 : 30,
-                                    num_inference_steps:
-                                      selectedQuality === 'ultra' ? 8 : 4
-                                  }
-                                })
-                              }
-                            >
+                      {/* Only show images for "You select to edit next image" messages */}
+                      {message.text === 'You select to edit next image' && message.images && message.images.length > 0 && (
+                        <div className='mt-4'>
+                          <div className='w-[240px]'>
+                            <div className='bg-[#FBFBFB0 group relative ml-[50px] aspect-square overflow-hidden rounded-[16px]'>
                               <Image
-                                src={image?.url}
-                                alt='Generated image'
+                                src={message.images[0].url}
+                                alt='Selected image'
                                 width={260}
                                 height={260}
                                 className='h-[260px] w-[260px] object-cover'
                                 priority
                               />
-                              {imageLoadingStates[image.url] && (
-                                <div className='absolute inset-0 flex items-center justify-center bg-black/30'>
-                                  <div className='flex flex-col items-center gap-2'>
-                                    <div className='h-8 w-8 animate-spin rounded-full border-4 border-white border-t-transparent'></div>
-                                    <span className='text-sm text-white'>
-                                      Regenerating...
-                                    </span>
-                                  </div>
-                                </div>
-                              )}
                             </div>
                           </div>
-                        )
-                      })}
-                    </div>
-                  )} */}
-                  {selectedChatImage &&
-                    message.sender === 'bot' &&
-                    message.text === 'You select to edit next image' && (
-                      <div className='mt-4'>
-                        <div className='w-[240px]'>
-                          <div className='bg-[#FBFBFB0 group relative ml-[50px] aspect-square overflow-hidden rounded-[16px]'>
-                            <Image
-                              src={selectedChatImage.url}
-                              alt='Selected image'
-                              width={260}
-                              height={260}
-                              className='h-[260px] w-[260px] object-cover'
-                              priority
-                            />
-                            {imageLoadingStates[selectedChatImage.url] && (
-                              <div className='absolute inset-0 flex items-center justify-center bg-black/30'>
-                                <div className='flex flex-col items-center gap-2'>
-                                  <div className='h-8 w-8 animate-spin rounded-full border-4 border-white border-t-transparent'></div>
-                                  <span className='text-sm text-white'>
-                                    Regenerating...
-                                  </span>
-                                </div>
-                              </div>
-                            )}
-                          </div>
                         </div>
+                      )}
+                    </div>
+                  ) : (
+                    // User message rendering stays the same
+                    <div className='flex items-start justify-end gap-3'>
+                      <div className='flex items-center gap-2'>
+                        <p className='rounded-lg bg-gray-800 px-4 py-2 text-base leading-7 text-white'>
+                          {message.text}
+                        </p>
                       </div>
-                    )}
+                    </div>
+                  )}
                 </div>
               ))}
 

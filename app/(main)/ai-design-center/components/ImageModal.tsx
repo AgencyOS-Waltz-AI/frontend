@@ -208,7 +208,7 @@ export default function ImageModal({
 
   return (
     <div className='fixed inset-0 z-50 flex items-center justify-center bg-[#141619]/50'>
-      <div className='flex h-[70%] max-w-[70%] rounded-2xl bg-[#141619] text-white'>
+      <div className='flex h-[70%] max-w-[70%] rounded-2xl bg-[#141619] text-white justify-between '>
         {/* Left side - Image */}
         <div className='p-8'>
           <div className='h-full overflow-hidden'>
@@ -226,7 +226,7 @@ export default function ImageModal({
         </div>
 
         {/* Right side - Details */}
-        <div>
+        <div className='max-w-[50%] min-w-[300px]'>
           {/* Header */}
           <div className='flex min-w-[300px] items-center justify-end px-4 pt-4'>
             <div className='flex justify-end'>
@@ -255,7 +255,7 @@ export default function ImageModal({
           <div className='space-y-6 pr-10'>
             {/* Check Image Section */}
             <div className='flex items-center justify-between'>
-              <span className='text-sm' ref={textRef}>
+              <span className='text-sm truncate' ref={textRef}>
                 {/* Check your Image Here */}
                 {currentImage?.prompt}
               </span>

@@ -1,6 +1,5 @@
 'use client'
 // import { useEffect, useRef, useState } from 'react'
-import { Loader } from 'lucide-react'
 import { Suspense } from 'react'
 // import { useRouter } from 'next/navigation'
 // import Image from 'next/image'
@@ -43,6 +42,7 @@ import axios from 'axios'
 import { User } from '../lib/types'
 import ImageModal from '../components/ImageModal'
 import { useCredits } from '@/context/credits-context/Credits-context'
+import { MainLoader } from '@/components/ui/loading_'
 
 const inter = Inter({ subsets: ['latin'] })
 const roboto = Roboto({ weight: ['400', '700'], subsets: ['latin'] })
@@ -2441,8 +2441,7 @@ function GenerateImageComponent() {
                   >
                     {isGenerating ? (
                       <>
-                        <Loader className='h-4 w-4 animate-spin' />
-                        <span>Retouching</span>
+                        <span>Retouching...</span>
                       </>
                     ) : (
                       <>
@@ -2544,7 +2543,6 @@ function GenerateImageComponent() {
                   >
                     {isGenerating ? (
                       <>
-                        <Loader className='h-4 w-4 animate-spin' />
                         <span>Erasing...</span>
                       </>
                     ) : (
@@ -2730,7 +2728,7 @@ function GenerateImageComponent() {
                           : 'auto'
                       }}
                     >
-                      <Loader className='h-8 w-8 animate-spin text-white' />
+                      <MainLoader/>
                     </div>
                   )}
                 </div>
@@ -3364,11 +3362,11 @@ function GenerateImageComponent() {
         )}
 
         {!isEditOpen && (
-          <div className='px-8 pt-8'>
+          <div className='px-8 pt-8 w-full'>
             {/* <ImageEditorWrapper /> */}
             {galleryImagesLoading && (
               <div className='flex h-[260px] w-full items-center justify-center py-8'>
-                <Loader className='h-6 w-6 animate-spin text-[#FE6434]' />
+                <MainLoader />
               </div>
             )}
 
@@ -3393,7 +3391,7 @@ function GenerateImageComponent() {
                 <p className='text-white'>{galleryImages[0]?.prompt}</p>
                 <div className='mt-4 grid grid-cols-1 gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
                   {galleryImages.map(image => (
-                    <div key={image?.id} className='w-[260px]'>
+                    <div key={image?.id} className='w-full'>
                       <div
                         className='group relative aspect-square cursor-pointer overflow-hidden rounded-lg bg-[#FBFBFB]'
                       onClick={() => setSelectedImage(image)}
