@@ -366,7 +366,7 @@ export default function Sidebar({
             </PopoverTrigger>
             <PopoverContent
               align='start'
-              className='mt-2 flex w-[340px] rounded-2xl border-0 p-6 [box-shadow:-4px_4px_7px_rgba(0,0,0,0.1),2px_-2px_5px_rgba(0,0,0,0.05)]'
+              className='mt-2 flex md:w-[340px] w-[calc(100vw-2.5rem)] mx-7 md:mx-0 rounded-2xl border-0 md:p-6 p-4 [box-shadow:-4px_4px_7px_rgba(0,0,0,0.1),2px_-2px_5px_rgba(0,0,0,0.05)]'
             >
               <div className='flex w-full flex-col gap-2'>
                 <p className='text-[16px] font-semibold leading-[24px]'>
@@ -375,7 +375,7 @@ export default function Sidebar({
                 <div className='flex h-12 w-full items-center justify-between rounded-lg bg-[#FFF0EB] px-2'>
                   <div className='flex gap-1'>
                     <Image
-                      src='/images/CreditsIconHolllow.svg'
+                      src='/images/CreditsIconHollow.svg'
                       alt='Credits Image'
                       width={15}
                       height={15}

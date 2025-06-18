@@ -241,19 +241,37 @@ export function CreditTable<TData, TValue>({
           </button>
 
           {(() => {
-            const pageCount = total_pages
-            const currentPage = table.getState().pagination.pageIndex
-            const pages: (number | string)[] = []
-            const showPagesAround = 2
+            const pageCount = total_pages;
+            const currentPage = filters.page;
+            const pages: (number | string)[] = [];
+            const showPagesAround = 1; // Show 1 page before and after current page
 
-            const start = Math.max(1, currentPage - showPagesAround)
-            const end = Math.min(pageCount - 2, currentPage + showPagesAround)
+            // Always add first page
+            pages.push(1);
 
-            pages.push(0)
-            if (start > 1) pages.push('...')
-            for (let i = start; i <= end; i++) pages.push(i)
-            if (end < pageCount - 2) pages.push('...')
-            if (pageCount > 1) pages.push(pageCount - 1)
+            // Calculate start and end of visible pages
+            const start = Math.max(2, currentPage - showPagesAround);
+            const end = Math.min(pageCount - 1, currentPage + showPagesAround);
+
+            // Add ellipsis after first page if needed
+            if (start > 2) {
+              pages.push('...');
+            }
+
+            // Add visible pages
+            for (let i = start; i <= end; i++) {
+              pages.push(i);
+            }
+
+            // Add ellipsis before last page if needed
+            if (end < pageCount - 1) {
+              pages.push('...');
+            }
+
+            // Always add last page if there is more than one page
+            if (pageCount > 1) {
+              pages.push(pageCount);
+            }
 
             return pages.map((page, index) =>
               typeof page === 'string' ? (
@@ -267,19 +285,19 @@ export function CreditTable<TData, TValue>({
                 <button
                   key={page}
                   className={`flex lg:h-8 lg:w-8 w-5 h-5 items-center justify-center rounded-full lg:text-[14px] text-[12px] font-semibold ${
-                    (filters.page === page + 1) 
+                    currentPage === page
                       ? 'bg-[#FE6434] text-white'
                       : 'text-[#5C6167]'
                   }`}
                   onClick={() => {
-                    table.setPageIndex(page);
-                    setfilter({ ...filters, page: page + 1 }); // Add 1 because API uses 1-based indexing
+                    setfilter({ ...filters, page });
+                    table.setPageIndex(page - 1);
                   }}
                 >
-                  {page + 1}
+                  {page}
                 </button>
               )
-            )
+            );
           })()}
 
           <button

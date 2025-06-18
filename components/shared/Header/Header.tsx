@@ -25,6 +25,7 @@ export default function BuilderHeader() {
   const [isIPadMini, setIsIPadMini] = useState(false)
   const [isTablet, setIsTablet] = useState(false)
   const { creditsSummary, fetchCreditsSummary } = useCredits()
+  const { creditUsage, isConnected } = useCreditUsage()
 
   const detectIPadMini = () => {
     if (typeof window === 'undefined') return false
@@ -122,7 +123,9 @@ export default function BuilderHeader() {
             {user ? (
               <HeaderAuthControls
                 user={user}
-                remainingCredits={creditsSummary?.remaining}
+                remainingCredits={
+                  creditUsage?.available || creditsSummary?.remaining
+                }
                 planName={creditsSummary?.plan_name}
                 nextChargeDate={creditsSummary?.next_charge_date}
               />

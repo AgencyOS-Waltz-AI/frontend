@@ -8,6 +8,7 @@ import { getCreditsSummary } from '@/lib/credits-service'
 import Loader from '@/components/ui/loader'
 import { useSettings } from '@/context/settings-context/SettingsContext'
 import { useCredits } from "@/context/credits-context/Credits-context";
+import { useCreditUsage } from '@/hooks/useCreditUsage'
 
 type UsageInfo = {
   type: string
@@ -69,11 +70,12 @@ export default function CreditDetailsBars() {
   const { settingsState } = useSettings()
   const [userCreditsSummary, setCreditsSummary] = useState<CreditsSummary | null>(null)
   const { creditsSummary } = useCredits();
+  const { creditUsage } = useCreditUsage()
 
   
 
-  const totalUsed = userCreditsSummary?.used || 0;
-  const remainingCredits = userCreditsSummary?.available || 0;
+  const totalUsed = creditUsage?.used || userCreditsSummary?.used || 0;
+  const remainingCredits = creditUsage?.available || userCreditsSummary?.available || 0;
   const total = totalUsed + remainingCredits;
   const { nextCharge } = settingsState.userPlan.data
 
@@ -215,16 +217,16 @@ export default function CreditDetailsBars() {
           <div className='w-full flex flex-row items-start md:flex-col xl:flex-row flex-wrap gap-4'>
             <div>
               <h2 className='font-bold text-gray-900 lg:text-[18px] xl:text-[24px] text-[14px]'>
-                Available Credits: {userCreditsSummary?.available}
+                Available Credits: {creditUsage?.available || userCreditsSummary?.available || 0 }
               </h2>
               <p className='text-[14px] font-normal text-[#1D2126]'>
-                Credits Used: {userCreditsSummary?.used}
+                Credits Used: {creditUsage?.used|| userCreditsSummary?.used || 0 }
               </p>
             </div>
             {daysUntilBilling && (
-              <div className='flex justify-center items-center rounded-[6px] border-[1px] border-[#66ABFF] w-auto min-h-[24px] text-center'>
-                <p className='lg:text-[14px] text-[12px] font-normal py-1 px-1 xl:text-[16px] text-blue-500'>Renewed in {daysUntilBilling} Days</p>
-              </div>
+             <div className='inline-flex justify-center items-center rounded-[6px] border-[1px] border-[#66ABFF] px-4 lg:h-[24px] h-[28px] text-center lg:mt-1.5 min-w-[167px]'>
+                    <p className='lg:text-[14px] text-[12px] font-normal xl:text-[16px] text-blue-500'>Renewed in {daysUntilBilling} days</p>
+                </div>
             )}
           </div>
         </div>
@@ -238,7 +240,7 @@ export default function CreditDetailsBars() {
                 What Can Credits Buy?
               </button>
             </DialogTrigger>
-            <DialogContent className='rounded-[16px] bg-[#FFFFFF] sm:max-w-[560px] max-h-[80vh] overflow-y-auto  md:translate-y-[-70%] md:mt-[86px] [&>button]:hidden'>
+            <DialogContent className='bg-[#FFFFFF] sm:max-w-[560px] max-h-[80vh] overflow-y-auto  md:translate-y-[-70%] md:mt-[86px] [&>button]:hidden w-[calc(100%-17px)] md:rounded-[16px] rounded-[16px]'>
               <CreditDetailsPopup />
             </DialogContent>
           </Dialog>

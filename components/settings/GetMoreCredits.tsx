@@ -146,16 +146,6 @@ const GetMoreCredits: React.FC = () => {
         if (response.data.url) {
           window.location.href = response.data.url
         } else {
-          const userData = localStorage.getItem('user')
-          console.log('User data from localStorage:', userData) // Add this log
-          const parsedUserData = userData ? JSON.parse(userData) : null
-          const agencyId = parsedUserData?.agencyIds?.[0]
-          sendMessage({
-            type: 'credit_usage',
-            payload: {
-              agency_id: agencyId
-            }
-          })
           // Otherwise, redirect back to settings
           handleBackToSettings()
         }
@@ -186,7 +176,7 @@ const GetMoreCredits: React.FC = () => {
         <div className='w-full space-y-6 p-5'>
           <Card className='space-y-4 rounded-xl p-4'>
             <h2 className='text-base text-gray-900 font-semibold'>Custom credit amount</h2>
-            <div className='flex flex-col sm:flex-row sm:flex-wrap items-end gap-3'>
+            <div className='flex flex-col md:flex-col lg:flex-row sm:flex-wrap lg:items-end gap-3'>
               <div className='flex-1 w-full sm:w-auto'>
                 <label htmlFor='credits' className='text-sm text-gray-900 font-medium'>Credits</label>
                 <Input
@@ -215,7 +205,7 @@ const GetMoreCredits: React.FC = () => {
               <Button
                 onClick={handleBuyNow}
                 disabled={isLoading || !purchaseDetails}
-                className='w-full sm:w-[100px] rounded-2xl bg-orange-500 px-5 py-2 text-[14px] leading-[20px] text-white hover:bg-orange-600 disabled:opacity-50'
+                className='w-full lg:w-[100px] rounded-2xl bg-orange-500 px-5 py-2 text-[14px] leading-[20px] text-white hover:bg-orange-600 disabled:opacity-50'
               >
                 {isLoading ? 'Loading...' : 'Buy Now'}
               </Button>
