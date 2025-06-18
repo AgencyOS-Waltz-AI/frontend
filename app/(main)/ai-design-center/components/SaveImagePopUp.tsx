@@ -46,11 +46,13 @@ const SaveImagePopUp: React.FC<SaveImageModalProps> = ({
             })
             return
         }
+        const sanitizedImageName = imageName.trim().replace(/\s+/g, '-')
         const validNameRegex = /^[A-Za-z0-9_-]+$/
-        if (!validNameRegex.test(imageName)) {
+        
+        if (!validNameRegex.test(sanitizedImageName)) {
             toast({
                 title: 'Invalid Name',
-                description: 'Image name must not contain spaces or special characters. Use letters, numbers, hyphens or underscores.',
+                description: 'Image name must not contain special characters. Use letters, numbers, hyphens or underscores.',
                 variant: 'destructive',
                 duration: 3000
             })
@@ -59,7 +61,7 @@ const SaveImagePopUp: React.FC<SaveImageModalProps> = ({
 
         try {
             setIsSaving(true)
-            await onUpload(selectedFile, imageName, selectedAssetId)
+            await onUpload(selectedFile, sanitizedImageName, selectedAssetId)
             onClose()
         } catch (error) {
             console.error('Upload error', error)

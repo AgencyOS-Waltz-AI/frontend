@@ -201,10 +201,12 @@ const AiDesignCenterPage = () => {
   }, [])
 
   const handleCreateFolder = async (folderName: string) => {
+    const sanitizedFolderName = folderName.trim().replace(/\s+/g, '-')
+
     const response = await createAssetFolder({
       agency_id: currentUser?.Agency?.id || '',
       agency_user_id: agencyUserId,
-      folder_name: folderName
+      folder_name: sanitizedFolderName
     })
 
     if (response?.assetId) {

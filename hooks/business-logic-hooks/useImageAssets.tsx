@@ -897,6 +897,7 @@ export const useImageAssets = ({
     agency_user_id: string
   }): Promise<CreateAssetFolderResponse | null> => {
     try {
+      setIsAssetFoldersLoading(true)
       const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.post<CreateAssetFolderResponse>(
         '/image-generation/create-asset-folder',
@@ -931,6 +932,9 @@ export const useImageAssets = ({
     } catch (error) {
       console.error('Error creating asset folder:', error)
       return null
+    }finally{
+      setIsAssetFoldersLoading(false)
+
     }
   }
 
