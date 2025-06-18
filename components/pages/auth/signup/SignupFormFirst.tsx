@@ -12,6 +12,7 @@ import { convertToFormData } from '@/utils/formDataConverter'
 import { decryptEmailParams } from '@/utils/encryption'
 import { useSearchParams } from 'next/navigation'
 import { checkEmailStatus, initialSignup } from '@/lib/auth-service'
+import { IconWarning } from '@/components/icons'
 
 interface ISignupFormFirstProps {
   moveToSecondStep: (data: FieldValues) => void
@@ -33,7 +34,9 @@ export default function SignupFormFirst({
   })
 
   // Cache for email validation results to avoid duplicate API calls
-  const [emailValidationCache, setEmailValidationCache] = useState<Map<string, { success: boolean; type: string; message?: string }>>(new Map())
+  const [emailValidationCache, setEmailValidationCache] = useState<
+    Map<string, { success: boolean; type: string; message?: string }>
+  >(new Map())
 
   const {
     isLoading,
@@ -49,55 +52,40 @@ export default function SignupFormFirst({
   const password = watch('password')
   const confirmPassword = watch('confirmPassword')
   const email = watch('email')
-  
+
   // Password validation criteria
   const passwordValidations = {
     minLength: (password?.length || 0) >= 8,
     hasUppercase: /[A-Z]/.test(password || ''),
     hasLowercase: /[a-z]/.test(password || ''),
     hasNumber: /[0-9]/.test(password || ''),
-    hasSpecialChar: /[^a-zA-Z0-9]/.test(password || ''),
+    hasSpecialChar: /[^a-zA-Z0-9]/.test(password || '')
   }
-  
-  const isPasswordValid = password && 
+
+  const isPasswordValid =
+    password &&
     passwordValidations.minLength &&
     passwordValidations.hasUppercase &&
     passwordValidations.hasLowercase &&
     passwordValidations.hasNumber &&
     passwordValidations.hasSpecialChar
 
-  const isPasswordsMatch = password && confirmPassword && password === confirmPassword
-  
+  const isPasswordsMatch =
+    password && confirmPassword && password === confirmPassword
+
   // Optimized form validation: allow submission if email format is valid and passwords are good
   // Don't block on email availability check
-  const isBasicFormValid = email && 
-                          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
-                          isPasswordValid &&
-                          isPasswordsMatch &&
-                          !errors.password?.message &&
-                          !errors.confirmPassword?.message
+  const isBasicFormValid =
+    email &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+    isPasswordValid &&
+    isPasswordsMatch &&
+    !errors.password?.message &&
+    !errors.confirmPassword?.message
 
   // Full form validation (including email availability)
-  const isFormValid = isBasicFormValid &&
-                     emailValidationStatus.isValid &&
-                     !errors.email?.message
-
-  // // Debug logging
-  // useEffect(() => {
-  //   console.log('Form validation status:', {
-  //     email: !!email,
-  //     isPasswordValid,
-  //     isPasswordsMatch,
-  //     emailValidationStatus,
-  //     isBasicFormValid,
-  //     errors: {
-  //       email: errors.email?.message,
-  //       password: errors.password?.message,
-  //       confirmPassword: errors.confirmPassword?.message
-  //     },
-  //     isFormValid
-  //   })
-  // }, [email, isPasswordValid, isPasswordsMatch, emailValidationStatus, errors.email, errors.password, errors.confirmPassword, isFormValid, isBasicFormValid])
+  const isFormValid =
+    isBasicFormValid && emailValidationStatus.isValid && !errors.email?.message
 
   // Optimized email validation with caching and longer debounce
   useEffect(() => {
@@ -124,7 +112,10 @@ export default function SignupFormFirst({
       const cachedResult = emailValidationCache.get(email)
       if (cachedResult) {
         setEmailValidationStatus({
-          isValid: cachedResult.success && (cachedResult.type === 'available' || cachedResult.type === 'invited'),
+          isValid:
+            cachedResult.success &&
+            (cachedResult.type === 'available' ||
+              cachedResult.type === 'invited'),
           isChecking: false,
           message: cachedResult.message
         })
@@ -139,15 +130,15 @@ export default function SignupFormFirst({
 
     const timeoutId = setTimeout(async () => {
       try {
-        // console.log('Checking email status for:', email)
         const emailStatus = await checkEmailStatus(email)
-        // console.log('Email status response:', emailStatus)
-        
+
         // Cache the result
         if (emailStatus) {
-          setEmailValidationCache(prev => new Map([...prev, [email, emailStatus]]))
+          setEmailValidationCache(
+            prev => new Map([...prev, [email, emailStatus]])
+          )
         }
-        
+
         if (!emailStatus) {
           setEmailValidationStatus({
             isValid: false,
@@ -157,7 +148,10 @@ export default function SignupFormFirst({
           return
         }
 
-        if (emailStatus.success && (emailStatus.type === 'available' || emailStatus.type === 'invited')) {
+        if (
+          emailStatus.success &&
+          (emailStatus.type === 'available' || emailStatus.type === 'invited')
+        ) {
           setEmailValidationStatus({
             isValid: true,
             isChecking: false
@@ -198,7 +192,7 @@ export default function SignupFormFirst({
           message: 'Failed to validate email. Please try again.'
         })
       }
-    }, 2000) // Increased to 2 seconds debounce for better performance
+    }, 2000) 
 
     return () => clearTimeout(timeoutId)
   }, [email, setError, clearErrors, emailValidationCache])
@@ -227,19 +221,20 @@ export default function SignupFormFirst({
     try {
       // If email validation is still in progress or failed, check it now
       if (emailValidationStatus.isChecking || !emailValidationStatus.isValid) {
-        // console.log('Email validation incomplete, checking now...')
-        
+
         // Check cache first
         let emailStatus = emailValidationCache.get(data.email)
-        
+
         if (!emailStatus) {
           // Make fresh API call
           emailStatus = await checkEmailStatus(data.email)
           if (emailStatus) {
-            setEmailValidationCache(prev => new Map(prev.set(data.email, emailStatus!)))
+            setEmailValidationCache(
+              prev => new Map(prev.set(data.email, emailStatus!))
+            )
           }
         }
-        
+
         if (!emailStatus) {
           setError('root', {
             type: 'manual',
@@ -265,15 +260,20 @@ export default function SignupFormFirst({
 
         // Update email validation status
         setEmailValidationStatus({
-          isValid: emailStatus.success && (emailStatus.type === 'available' || emailStatus.type === 'invited'),
+          isValid:
+            emailStatus.success &&
+            (emailStatus.type === 'available' ||
+              emailStatus.type === 'invited'),
           isChecking: false,
           message: emailStatus.message
         })
       }
-      
+
       // Get the current email status (either from validation or fresh check)
-      const emailStatus = emailValidationCache.get(data.email) || await checkEmailStatus(data.email)
-      
+      const emailStatus =
+        emailValidationCache.get(data.email) ||
+        (await checkEmailStatus(data.email))
+
       if (!emailStatus) {
         setError('root', {
           type: 'manual',
@@ -296,7 +296,7 @@ export default function SignupFormFirst({
         })
         return
       }
-      
+
       if (emailStatus.type === 'invited' && emailStatus.data) {
         const signupData = {
           ...data,
@@ -313,14 +313,13 @@ export default function SignupFormFirst({
           password: data.password,
           agencyId: emailStatus.data.agencyId
         })
-        
+
         if (response?.success) {
           // Clear any previous user data before proceeding with new user
-          // console.log('New invited user signup successful, clearing previous user data')
           sessionStorage.removeItem('companyData')
           sessionStorage.removeItem('signupStep')
           sessionStorage.removeItem('signupData')
-          
+
           // Also clear localStorage if it belongs to a different user
           const userData = localStorage.getItem('user')
           if (userData) {
@@ -328,7 +327,6 @@ export default function SignupFormFirst({
               const user = JSON.parse(userData)
               const storedEmail = user.userInfo?.user?.email
               if (storedEmail && storedEmail !== data.email) {
-                // console.log('Clearing localStorage data for different user:', storedEmail)
                 localStorage.removeItem('user')
               }
             } catch (error) {
@@ -337,7 +335,7 @@ export default function SignupFormFirst({
               localStorage.removeItem('user')
             }
           }
-          
+
           moveToSecondStep(signupData)
         } else {
           setError('root', {
@@ -355,14 +353,13 @@ export default function SignupFormFirst({
           email: data.email,
           password: data.password
         })
-        
+
         if (response?.success) {
           // Clear any previous user data before proceeding with new user
-          // console.log('New user signup successful, clearing previous user data')
           sessionStorage.removeItem('companyData')
           sessionStorage.removeItem('signupStep')
           sessionStorage.removeItem('signupData')
-          
+
           // Also clear localStorage if it belongs to a different user
           const userData = localStorage.getItem('user')
           if (userData) {
@@ -370,7 +367,6 @@ export default function SignupFormFirst({
               const user = JSON.parse(userData)
               const storedEmail = user.userInfo?.user?.email
               if (storedEmail && storedEmail !== data.email) {
-                // console.log('Clearing localStorage data for different user:', storedEmail)
                 localStorage.removeItem('user')
               }
             } catch (error) {
@@ -379,18 +375,20 @@ export default function SignupFormFirst({
               localStorage.removeItem('user')
             }
           }
-          
+
           moveToSecondStep(data)
         } else {
           setError('root', {
             type: 'manual',
-            message: response?.message || 'Failed to create account. Please try again.'
+            message:
+              response?.message || 'Failed to create account. Please try again.'
           })
         }
       }
     } catch (error: unknown) {
       console.error('Error during signup:', error)
-      const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred'
+      const errorMessage =
+        error instanceof Error ? error.message : 'An unexpected error occurred'
       setError('root', {
         type: 'manual',
         message: errorMessage
@@ -400,9 +398,7 @@ export default function SignupFormFirst({
 
   return (
     <>
-      <form
-        onSubmit={handleSubmit(handleCheckEmail)}
-      >
+      <form onSubmit={handleSubmit(handleCheckEmail)}>
         <FormInput
           type='email'
           variant='primary'
@@ -420,17 +416,21 @@ export default function SignupFormFirst({
         {email && !errors.email?.message && (
           <div className='mt-1 text-sm'>
             {emailValidationStatus.isChecking ? (
-              <span className='text-blue-600'>⏳ Checking email availability...</span>
+              <span className='text-blue-600'>
+                ⏳ Checking email availability...
+              </span>
             ) : emailValidationStatus.isValid ? (
               <span className='text-green-600'>✓ Email is available</span>
             ) : emailValidationStatus.message ? (
-              <span className='text-red-600'>❗ {emailValidationStatus.message}</span>
+              <span className='flex items-center gap-1.5 text-xs font-semibold text-red-500'>
+                <IconWarning /> {emailValidationStatus.message}
+              </span>
             ) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? (
               <span className='text-gray-600'>📧 Valid email format</span>
             ) : null}
           </div>
         )}
-        
+
         <FormInput
           type='password'
           variant='primary'
@@ -460,21 +460,19 @@ export default function SignupFormFirst({
 
         <div className='mt-2'>
           {password && (
-            <PasswordValidation 
-              password={password} 
+            <PasswordValidation
+              password={password}
               showPasswordsMatch={!!confirmPassword}
               confirmPassword={confirmPassword}
             />
           )}
         </div>
-        
+
         {/* Display root errors */}
         {errors.root?.message && (
-          <div className='mt-3 text-sm text-red-600'>
-            {errors.root.message}
-          </div>
+          <div className='mt-3 text-sm text-red-600'>{errors.root.message}</div>
         )}
-        
+
         {/* <p className='mb-5 mt-3 text-sm'>
         Password must contain at least 8 characters, including a number and a
         special character
@@ -512,11 +510,11 @@ export default function SignupFormFirst({
       <div className='mt-6 flex flex-col items-start gap-3'>
         <p className='text-sm text-gray-500'>
           By continuing, you agree with{' '}
-          <Link href='#' className='text-[#FE6434] underline'>
+          <Link href='#' className='text-[#FE6434] font-medium underline'>
             Terms of Use
           </Link>{' '}
           &{' '}
-          <Link href='#' className='text-[#FE6434] underline'>
+          <Link href='#' className='text-[#FE6434] font-medium underline'>
             Privacy Policy
           </Link>
         </p>

@@ -62,43 +62,33 @@ export const inviteTeamMembers = async (invitations: Invitation[]) => {
 }
 
 export const getInviteTeamMembers = async (
-  agency_id: string, 
+  agency_id: string,
   queryParams?: QueryParams
 ) => {
   try {
     const apiClient = await getAxiosApiClientByUser()
-    
-    const params: ApiParams = { 
-      agency_id 
+
+    const params: ApiParams = {
+      agency_id,
+      ...(queryParams?.limit && queryParams?.page && {
+        offset: (queryParams.page - 1) * queryParams.limit,
+      }),
+      ...(queryParams?.limit && { limit: queryParams.limit }),
+      ...(queryParams?.search?.trim() && { search: queryParams.search.trim() }),
+      ...(queryParams?.status && { status: queryParams.status }),
+      ...(queryParams?.role && { role: queryParams.role }),
     }
-    
-    if (queryParams) {
-      if (queryParams.page && queryParams.limit) {
-        params.offset = (queryParams.page - 1) * queryParams.limit
-      }
-      if (queryParams.limit) {
-        params.limit = queryParams.limit
-      }
-      if (queryParams.search && queryParams.search.trim()) {
-        params.search = queryParams.search.trim()
-      }
-      if (queryParams.status) {
-        params.status = queryParams.status
-      }
-      if (queryParams.role) {
-        params.role = queryParams.role
-      }
-    }
-    
+
     const response = await apiClient.get('/invitations/allinvites/', {
-      params
+      params,
     })
-    
+
     return response.data
   } catch (error) {
     handleApiError(error, 'Error Sending Invites')
   }
 }
+
 
 export const deleteTeamMembers = async (email: string) => {
   try {
