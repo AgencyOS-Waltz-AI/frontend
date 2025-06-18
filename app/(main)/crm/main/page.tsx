@@ -32,6 +32,7 @@ export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
   const { toast } = useToast()
   const { leads, agencyUserId, isLoading, fetchLeads } = useLeads()
+  console.log('CRM Page Render - Leads:', leads); // Debug log
   const [hasDomain, setHasDomain] = useState(false)
   const router = useRouter()
 

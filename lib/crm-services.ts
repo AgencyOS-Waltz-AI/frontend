@@ -1046,6 +1046,8 @@ export const createCustomField = async (
   }
 }
 
+
+
 interface CustomField {
   id:string
   type: string
@@ -1224,6 +1226,62 @@ export const deleteCustomFields = async (customFieldId: string) => {
     return await makeApiRequest(`/custom-fields/${customFieldId}`, {}, 'delete')
   } catch (error) {
     console.error('Error deleting tags:', error)
+    throw error
+  }
+}
+
+interface CreateUnifiedfiltrs  {
+column:string
+label:string
+operator:string
+value:string
+}
+
+interface FilterItem {
+  column: string
+  operator: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  value: any
+}
+
+type SortOrder = 'asc' | 'desc'
+
+interface ExtendedFilterRequest {
+  filters: FilterItem[]
+  sortBy?: string
+  sortOrder?: SortOrder
+  page?: number
+  pageSize?: number
+}
+
+// unified filters 
+
+export const getUniFiedFilters = async (payload: ExtendedFilterRequest) => {
+  try {
+    const response = await makeApiRequest('/form/contacts/filters', payload, 'post')
+    return response
+  } catch (error) {
+    console.error('Error creating tag with leads:', error)
+    throw error
+  }
+}
+
+export const setUniFiedFilters = async (payload: ExtendedFilterRequest) => {
+  try {
+    const response = await makeApiRequest('/user/agency-user/lead-view-preferences', payload, 'patch')
+    return response
+  } catch (error) {
+    console.error('Error creating tag with leads:', error)
+    throw error
+  }
+}
+
+export const getStoredUniFiedFilters = async () => {
+  try {
+    const response = await makeApiRequest('/user/agency-user/lead-view-preferences', {}, 'get')
+    return response
+  } catch (error) {
+    console.error('Error creating tag with leads:', error)
     throw error
   }
 }

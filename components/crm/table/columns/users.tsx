@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Row } from '@tanstack/react-table'
 import ConfirmDeleteModal from '../../modals/ConfirmDeleteLead'
@@ -33,7 +33,9 @@ export default function UsersPage({
   const [visibleCount, setVisibleCount] = useState<any>(5)
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null)
+  const [isInitialLoading, setIsInitialLoading] = useState(true); // Add this
   const { toast } = useToast()
+  const { isTableLoading } = crmState // Get the loading state from CRM context
   const navigate = useRouter()
   const {
     leads,
@@ -80,6 +82,34 @@ export default function UsersPage({
     handleSelectAll,
     toggleColumnVisibility
   } = useUserDetail(leads, searchLeadsResult)
+  // Use useEffect with a cleanup to prevent multiple calls
+
+// Also modify your useEffect to prevent unnecessary fetches
+useEffect(() => {
+  let mounted = true;
+  
+  const initializeData = async () => {
+    if (!crmState.leads.length && mounted) {
+      setIsInitialLoading(true); // Use local loading state
+      try {
+        await fetchLeads();
+      } finally {
+        if (mounted) {
+          setIsInitialLoading(false);
+        }
+      }
+    } else {
+      setIsInitialLoading(false);
+    }
+  };
+
+  initializeData();
+
+  return () => {
+    mounted = false;
+  };
+}, [crmState.leads.length, fetchLeads]);
+
 
   const handleDeleteLead = async (leadId: string) => {
     try {
@@ -163,7 +193,7 @@ export default function UsersPage({
       enableSorting: true,
       cell: ({ row }: { row: Row<Lead> }) => (
         <div className='text-[#FE6434]'>
-          {row?.original?.tagAndLeads?.[0]?.lpSource || '-'}
+          {row?.original?.leadToTag?.[0]?.lpSource || '-'}
         </div>
       )
     },
@@ -182,7 +212,7 @@ export default function UsersPage({
       cell: ({ row }: { row: Row<Lead> }) => (
         <div className='flex flex-wrap gap-1'>
           {// eslint-disable-next-line @typescript-eslint/no-explicit-any
-          row?.original?.tagAndLeads.map((tag: any, index: number) => (
+          row?.original?.leadToTag.map((tag: any, index: number) => (
             <span
               key={index}
               className='whitespace-nowrap rounded-lg border border-[#66ABFF] bg-transparent px-2.5 py-1 text-xs font-medium text-[#002E66]'
@@ -289,9 +319,11 @@ export default function UsersPage({
     })
   )
 
-  if (isLoading) {
+  if (isInitialLoading || crmState.isFilterLoading) {
     return (
+    
       <div className='p-4'>
+
         <div className='overflow-x-auto'>
           <table className='min-w-full divide-y divide-gray-200'>
             <thead>
@@ -331,8 +363,11 @@ export default function UsersPage({
     )
   }
 
+ else{
   return (
     <>
+
+   
       <div className={cn('mt-10', className)}>
         <DataTable
           columns={columns}
@@ -346,7 +381,7 @@ export default function UsersPage({
           toggleColumnVisibility={toggleColumnVisibility}
           filteredEmails={filteredEmails}
           filteredSearchUsers={filteredSearchUsers}
-          isLoading={isLoading}
+          isLoading={crmState.isTableLoading}
           isPaginationClicked={isPaginationClicked}
           setIsPaginationClicked={setIsPaginationClicked}
           searchLoading={searchLoading}
@@ -392,4 +427,5 @@ export default function UsersPage({
       />
     </>
   )
+ }
 }

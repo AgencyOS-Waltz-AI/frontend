@@ -53,6 +53,7 @@ export interface ColumnMapping {
 }
 
 export interface ImportState {
+  isTableLoading: boolean
   currentStep: ImportStep
   file: File | null
   importOption: "new" | "existing"
@@ -62,6 +63,9 @@ export interface ImportState {
 }
 
 export interface CRMState {
+  isTableLoading: boolean 
+  isFilterLoading: boolean;
+  leads: Lead[]
   isAddingContact: boolean
   isAddingField: boolean
   customFields: AddFieldFormData[]
@@ -111,6 +115,9 @@ export interface KeywordFilter {
 }
 
 export type CRMAction =
+  | { type: 'SET_TABLE_LOADING'; payload: boolean }
+  | { type: 'SET_FILTER_LOADING'; payload: boolean }
+  | { type: 'SET_LEADS'; payload: Lead[] }  // Add this
   | { type: "SET_IS_ADDING_CONTACT"; payload: boolean }
   | { type: "SET_IS_ADDING_FIELD"; payload: boolean }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

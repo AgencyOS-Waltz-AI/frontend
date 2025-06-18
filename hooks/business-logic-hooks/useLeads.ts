@@ -1,6 +1,7 @@
 import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { createLeadForm, getFormLeads } from '@/lib/crm-services'
+import { useFilter } from '@/context/crm-context/UniFiedFilterContext'
+import { createLeadForm, getFormLeads, getStoredUniFiedFilters, getUniFiedFilters } from '@/lib/crm-services'
 import { SortingState } from '@tanstack/react-table'
 import moment from 'moment'
 import { useCallback, useEffect, useState } from 'react'
@@ -26,7 +27,9 @@ export type Lead = {
   updatedAt?: string | null
   fields?: any[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  tagAndLeads: any // Assuming this is an array of objects with tag names
+  leadToTag: any, // Assuming this is an array of objects with tag names
+   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  tagAndLeads?: any,
 }
 interface LeadFormData {
   firstName?: string
@@ -39,7 +42,10 @@ interface LeadFormData {
   state?: string
   streetAddress?: string
   zip?: string
-}
+  
+  leadToTag:any
+  }[]
+
 
 interface LeadPayload {
   agencyUserId: string
@@ -54,7 +60,7 @@ interface LeadPayload {
 
 export const useLeads = () => {
   const [leads, setLeads] = useState<Lead[]>([])
-
+  const { crmState, crmDispatch } = useCRM()
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(5)
   const [totalPages, setTotalPages] = useState<number>(1)
@@ -74,16 +80,17 @@ export const useLeads = () => {
   const [agencyUserId, setAgencyUserId] = useState<string>('')
   const [isExporting, setIsExporting] = useState<boolean>(false)
   const [isSearchingInPopover, setIsSearchingInPopover] = useState(false)
+
   const [sortOrder, setSortOrder] = useState<SortingState>([
     {
       desc: true,
       id: 'createdAt'
     }
   ])
-  const { crmState, crmDispatch } = useCRM()
+
 
   useEffect(() => {
-    const trimmed = searchTerm.trim()
+    const trimmed = searchTerm?.trim()
 
     if (trimmed.length > 0) {
       setSearchLoading(true)
@@ -100,82 +107,77 @@ export const useLeads = () => {
     return () => clearTimeout(handler)
   }, [searchTerm])
 
-  const fetchLeads = useCallback(async () => {
+  const fetchLeads = useCallback(async (filterPayload?: any) => {
     try {
-      const currentUser = getAgencyUser()
-      const agencyUser = currentUser?.agencyUserId?.id
-      if (!agencyUser) throw new Error('No agency user ID found')
-      setAgencyUserId(agencyUser)
+      // Only set loading if we're not already loading
 
-      const page1 = isPaginationClicked ? currentPage : searchCurrentPage
-      const page2 =
-        debouncedSearchTerm.length > 0 ? searchCurrentPage : currentPage
-      const search = crmState?.crm_columns_selected.map(item => item.value)
-      const filter_field = crmState?.crm_columns_selected.map(item => item.key)
+        crmDispatch({
+          type: 'SET_TABLE_LOADING',
+          payload: true
+        });
+      
+    
+      const currentUser = getAgencyUser();
+      const agencyUser = currentUser?.agencyUserId?.id;
+      if (!agencyUser) throw new Error('No agency user ID found');
+      setAgencyUserId(agencyUser);
 
-      const payload = {
-        agency_user_id: agencyUser,
-        page: currentPage,
-        items_per_page: pageSize,
-        sort_by: sortOrder[0]?.id || '',
-        sort_order: sortOrder[0]?.desc ? 'desc' : 'asc',
-        tags: [],
-        export: false,
-        start_date: moment(
-          crmState?.datePicker?.dateRange[0]?.startDate
-        ).format('YYYY-MM-DDTHH:mm:ss'),
-        end_date: moment(crmState?.datePicker?.dateRange[0]?.endDate).format(
-          'YYYY-MM-DDTHH:mm:ss'
-        ),
-        filter_field: filterField
-          ? [filterField]
-          : debouncedSearchTerm
-            ? ['userEmail']
-            : [],
-        filter_type:
-          crmState?.crm_columns_selected[0]?.filter?.toLowerCase() ||
-          'contains',
-        search:
-          search?.length > 0
-            ? search
-            : debouncedSearchTerm
-              ? [debouncedSearchTerm]
-              : []
+      // Use the provided filterPayload or get stored filters only if necessary
+      let filtersToUse = filterPayload;
+      if (!filterPayload) {
+        const storedFilters = await getStoredUniFiedFilters();
+        filtersToUse = storedFilters.leadViewPreferences || { filters: [] };
       }
 
-      if (!debouncedSearchTerm && !isPaginationClicked && !paginationLoading) {
-        setIsLoading(true)
+      const response = await getUniFiedFilters(filtersToUse);
+
+      // Update state only if component is still mounted
+      crmDispatch({
+        type: 'SET_LEADS',
+        payload: response.leads || []
+      });
+
+      if (isPaginationClicked || !searchTerm || debouncedSearchTerm) {
+        setLeads(response.leads || []);
       }
 
-      const response = await getFormLeads(payload)
+      setTotalPages(response.total_pages || 1);
+      setTotal(response.total || 0);
 
-      if (
-        isPaginationClicked ||
-        searchTerm?.length == 0 ||
-        debouncedSearchTerm.length > 0
-      ) {
-        setLeads(response.leads || [])
-        setTotalPages(response.total_pages || 1)
-      }
-
-      setTotal(response.total || 0)
-      setTotalPages(response.total_pages || 1)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      console.error(`Error fetching leads: ${err.message}`)
+      console.error(`Error fetching leads: ${err.message}`);
     } finally {
-      setPaginationLoading(false)
-      setIsLoading(false)
+      crmDispatch({
+        type: 'SET_TABLE_LOADING',
+        payload: false
+      });
+      setPaginationLoading(false);
+      setIsLoading(false);
     }
-  }, [
-    debouncedSearchTerm,
-    currentPage,
-    pageSize,
-    sortOrder,
-    crmState?.datePicker.isApplyFilter,
-    crmState?.crm_columns_selected,
-    isPaginationClicked
-  ])
+  }, [crmDispatch, isPaginationClicked, searchTerm, debouncedSearchTerm]);
+
+  // Optimize the useEffect to prevent unnecessary calls
+  // useEffect(() => {
+  //   let mounted = true;
+    
+  //   const initializeData = async () => {
+  //     // Only fetch if we don't have leads and aren't already loading
+  //     if (!crmState.leads.length && !crmState.isTableLoading && mounted) {
+  //       await fetchLeads();
+  //     }
+  //   };
+
+  //   initializeData();
+
+  //   return () => {
+  //     mounted = false;
+  //   };
+  // }, [fetchLeads, crmState.leads.length]);
+
+
+
+
+
 
   const fetchLeadsForPopover = useCallback(
     async (append = false) => {
@@ -298,7 +300,7 @@ export const useLeads = () => {
 
   const exportLeads = useCallback(
     async (selectedEmails: string[] = []) => {
-      console.log(selectedEmails)
+
       try {
         setIsLoading(true)
         setIsExporting(true)
@@ -334,7 +336,9 @@ export const useLeads = () => {
           payload.filter_field = ['userEmail']
           payload.filter_type = 'equals'
         }
-        console.log('payload: ', payload)
+
+
+      
 
         const response = await getFormLeads(payload)
 
@@ -395,7 +399,9 @@ export const useLeads = () => {
   )
 
   return {
-    leads,
+    
+    leads: crmState.leads,
+    fetchLeads,
     total,
     searchLeadsResult,
     setSearchTerm,
@@ -418,10 +424,13 @@ export const useLeads = () => {
     sortOrder,
     agencyUserId,
     isLoading,
+    setIsLoading,
     exportLeads,
     isExporting,
-    fetchLeads,
     setIsSearchingInPopover,
-    setSearchLeadsResult
+    setSearchLeadsResult,
+    
+    
+
   }
 }

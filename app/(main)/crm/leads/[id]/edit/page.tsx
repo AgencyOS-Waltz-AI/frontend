@@ -77,7 +77,9 @@ export default function EditContactPage() {
             city: formData.city || '',
             streetAddress: formData.streetAddress || '',
             fields: formData.customFields || [],
-            tagAndLeads: leadData.tagAndLeads || []
+            tagAndLeads: leadData.tagAndLeads || [],
+            leadToTag: leadData.leadToTag || [] 
+            
           }
 
           setLeadData(data)
