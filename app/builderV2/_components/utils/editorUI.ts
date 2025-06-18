@@ -54,7 +54,7 @@ export function setupEditorUI(
   // Add orange-AI to center group
   const orangeAIContainer = document.createElement('div')
   orangeAIContainer.className = 'orange-ai-container'
-  orangeAIContainer.innerHTML = `<img src="/images/waltz-logo-orange.svg" alt="Waltz AI" style="height: 24px;">`
+  orangeAIContainer.innerHTML = `<img src="/images/waltzLogoSm.svg" alt="Waltz AI" style="height: 24px;">`
   centerGroup.innerHTML = '' // Clear center group first
   centerGroup.appendChild(orangeAIContainer)
 
