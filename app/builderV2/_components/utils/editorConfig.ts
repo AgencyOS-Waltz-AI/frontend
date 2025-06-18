@@ -10,6 +10,7 @@ import { loadEditorContent } from './editorSave';
 import { PageData } from '../types';
 import { StripeButtonPlugin } from '../blocks/stripe';
 import buildFetchTagsCallback from './createFetchTagsCallback';
+import { WhoopGoBlockManager } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/blocks/whoopgo';
 
 /**
  * Initialize the GrapesJS editor with all plugins and configuration
@@ -49,6 +50,7 @@ export async function initializeEditor(
       editor => customFormPlugin(editor, fetchTagsCallback ? buildFetchTagsCallback([]) : buildFetchTagsCallback([])),
       editor => wrappedGJSForms(editor),
       editor => new StripeButtonPlugin(editor),
+      editor => new WhoopGoBlockManager(editor),
       plugin,
     ],
     canvas: {
