@@ -2229,6 +2229,8 @@ function GenerateImageComponent() {
   const handleCancel = () => {
     setIsEditOpen(false);
     setIsCancel(true);
+    setIsAIBrushMode(false)
+    setIsAIReplaceMode(false)
     setIsRetouchMode(false);
     setCanvasHasImage(false);
     setIsEditOpen(false)
@@ -2732,7 +2734,7 @@ function GenerateImageComponent() {
                     </div>
                   )}
                 </div>
-                <div className='mt-14 flex gap-4'>
+                <div className='mt-14 flex gap-4 relative z-10'>
                   <button
                       // onClick={() => setIsCancelImageModalOpen(true)}
                       onClick={handleCancel}
