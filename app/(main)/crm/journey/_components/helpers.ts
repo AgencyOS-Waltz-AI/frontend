@@ -1,11 +1,22 @@
 export const formatStartDate = (dateString: string) => {
-  const [datePart, timePart] = dateString.split(', ')
-  const [day, month, year] = datePart.split('/')
-  const [hour, minute, second] = timePart.split(':')
+  if (!dateString) return 'Invalid date'
 
-  const dateObject = new Date(
-    `${year}-${month}-${day}T${hour}:${minute}:${second}`
-  )
+  let dateObject = new Date(dateString)
+
+  if (isNaN(dateObject.getTime()) && dateString.includes('/')) {
+    const [datePart, timePart] = dateString.split(', ')
+    if (datePart && timePart) {
+      const [day, month, year] = datePart.split('/')
+      const [hour = '00', minute = '00', second = '00'] = timePart.split(':')
+      if (day && month && year) {
+        dateObject = new Date(
+          `${year}-${month}-${day}T${hour}:${minute}:${second}`
+        )
+      }
+    }
+  }
+
+  if (isNaN(dateObject.getTime())) return 'Invalid date'
 
   const dateOptions: Intl.DateTimeFormatOptions = {
     year: 'numeric',
@@ -24,7 +35,6 @@ export const formatStartDate = (dateString: string) => {
   let formattedTime = new Intl.DateTimeFormat('en-US', timeOptions).format(
     dateObject
   )
-
   formattedTime = formattedTime.replace('AM', 'am').replace('PM', 'pm')
 
   return `${formattedDate} ${formattedTime}`
