@@ -7,8 +7,8 @@ const Loader = () => {
   return (
     <div >
       <div className='relative h-32 w-32'>
-        <div className='animate-bounce-left absolute h-24 w-24 rounded-full bg-orange-500'></div>
-        <div className='animate-bounce-right glass-circle absolute h-24 w-24 rounded-full'></div>
+        <div className='animate-bounce-left absolute h-16 w-16 rounded-full bg-orange-500'></div>
+        <div className='animate-bounce-right glass-circle absolute h-16 w-16 rounded-full'></div>
       </div>
 
       <style jsx>{`
@@ -55,11 +55,11 @@ const Loader = () => {
         }
 
         .animate-bounce-left {
-          animation: bounceLeft 3s ease-in-out infinite;
+          animation: bounceLeft 2.5s ease-in-out infinite;
         }
 
         .animate-bounce-right {
-          animation: bounceRight 3s ease-in-out infinite;
+          animation: bounceRight 2.5s ease-in-out infinite;
         }
 
         .glass-circle {

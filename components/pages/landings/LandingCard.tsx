@@ -107,7 +107,7 @@ export default function LandingCard({
                 <Button
                   variant={'cta'}
                   size={'cta'}
-                  className='flex w-full flex-grow items-center justify-center gap-2 bg-[#2E6CFF] px-4 py-3 text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+                  className='flex w-full flex-grow items-center justify-center gap-2 bg-orange-500 px-4 py-3 text-white duration-100 ease-in-out hover:bg-orange-600 hover:text-white'
                   onClick={(e) => {
                     e.stopPropagation()
                     handleEditClick()
@@ -150,7 +150,7 @@ export default function LandingCard({
         </div>
         <button
           onClick={handleViewLanding}
-          className='mt-2 block text-sm font-semibold text-ui-blue text-left'
+          className='mt-2 block text-sm font-semibold text-orange-500 text-left'
         >
           View Web Page
         </button>

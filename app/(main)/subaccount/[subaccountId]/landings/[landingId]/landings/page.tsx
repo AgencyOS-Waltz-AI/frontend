@@ -233,9 +233,9 @@ function LandingsContent() {
           variant={'cta'}
           size={'cta'}
           className={cn(
-            'flex items-center gap-2 whitespace-nowrap rounded-full bg-[#2E6CFF] px-6 py-3 text-white',
+            'flex items-center gap-2 whitespace-nowrap rounded-full bg-orange-500 px-6 py-3 text-white',
             'text-sm sm:text-base',
-            'transition duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+            'transition duration-100 ease-in-out hover:bg-orange-600 hover:text-white'
           )}
           onClick={handleOpenModal}
         >

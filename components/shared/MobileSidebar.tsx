@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react'
 import { ISidebarLink } from '@/types/projectTypes'
 import { sidebarLinks } from '@/utils/constants'
-import { ChevronDown, ChevronRight, LogOut, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, LogOut, X, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { useParams, usePathname, useRouter } from 'next/navigation'
 import Image from 'next/image'
@@ -426,7 +426,15 @@ export default function Sidebar({
               </span>
             </div>
             <button
-              className='flex items-center gap-3 text-sm text-gray-700 hover:bg-gray-100'
+              className='flex items-center gap-3 text-sm text-gray-700 hover:bg-orange-100'
+              onClick={navigateToProfile}
+              disabled={isLoggingOut}
+            >
+              <Settings className='h-[18px] w-[18px] text-gray-500' />
+              <p>Profile Settings</p>
+            </button>
+            <button
+              className='flex items-center gap-3 text-sm text-gray-700 hover:bg-orange-100'
               onClick={handleSignOut}
               disabled={isLoggingOut}
             >
