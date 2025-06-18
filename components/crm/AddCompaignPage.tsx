@@ -30,6 +30,10 @@ import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import NotificationBar from '../shared/NotificationBar'
 import { useIsMobile } from '@/hooks/use-mobile'
 
+import dayjs from 'dayjs'
+import utc from 'dayjs/plugin/utc';
+import tz from "dayjs/plugin/timezone";
+
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -166,6 +170,8 @@ export function AddCompaignPage({
   templateDetail,
   campaignStartModal
 }: AddCompaignFormDataProps) {
+  dayjs.extend(tz)
+  dayjs.extend(utc)
   const defaultValues = useMemo(
     (): EmailCampaignData => ({
       send_to_emails:
@@ -182,8 +188,8 @@ export function AddCompaignPage({
       description: templateDetail?.description || '',
       scheduled: !templateDetail?.scheduled ? 'send-now' : 'schedule',
       scheduledAt: templateDetail?.scheduledAt
-        ? templateDetail?.scheduledAt
-        : new Date().toISOString(),
+        ? dayjs.utc(templateDetail.scheduledAt).tz(dayjs.tz.guess()).format('YYYY-MM-DDTHH:mm')
+        : dayjs().format('YYYY-MM-DDTHH:mm'),
       isSentAll: templateDetail?.isSentAll || false,
       status: templateDetail?.status || 'CREATED',
       numberOfEmailsOpened: templateDetail?.numberOfEmailsOpened || 0,

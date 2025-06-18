@@ -14,6 +14,9 @@ import { MainLoader } from '@/components/ui/loading_'
 import { toast } from '@/hooks/use-toast'
 import { useRouter } from 'next/navigation'
 import { EmailCampaignData, TemplateDetail } from '@/utils/interfaces'
+import dayjs from 'dayjs'
+import utc from 'dayjs/plugin/utc';
+import tz from "dayjs/plugin/timezone";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function TemplatesOverview({ params }: any) {
@@ -129,6 +132,8 @@ export default function TemplatesOverview({ params }: any) {
       }
 
       setIsCampaignStartModal(true)
+      dayjs.extend(tz)
+      dayjs.extend(utc)
       const currentUser = getAgencyUser()
       formData = {
         name: formData?.name || 'Test Campaign',
@@ -140,7 +145,9 @@ export default function TemplatesOverview({ params }: any) {
         content: templateDetail?.content || {},
         contentHtml: templateDetail?.contentHtml || {},
         scheduled: formData?.scheduled === 'send-now' ? false : true,
-        scheduledAt: formData.scheduledAt || new Date().toISOString(),
+        scheduledAt: formData.scheduledAt
+                  ? dayjs.tz(formData.scheduledAt, dayjs.tz.guess()).utc().format()
+                  : new Date().toISOString(),
         isSentAll: templateDetail?.isSentAll || false,
         status: formData.scheduled !== 'send-now' ? 'CREATED' : 'SENT',
         numberOfEmailsOpened: 0,
