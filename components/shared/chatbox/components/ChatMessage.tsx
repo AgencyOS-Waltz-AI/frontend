@@ -74,7 +74,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
         />
       </div>
       <div
-        className={`max-w-[90%] rounded-lg px-4 py-2 ${
+        className={`max-w-full rounded-lg px-4 py-2 ${
           message.sender === 'user'
             ? isDefaultFlow ? 'bg-[#1E1E1E] text-white' : 'bg-[#2E6CFF] text-white'
             : isDefaultFlow ? 'bg-[#1E1E1E] text-white' : 'bg-[#F3F4F6] text-gray-900'
@@ -194,6 +194,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               />
             </div>
           )}
+
+          
 
         {message.sender === 'bot' ? (
           heroVariants ? (
