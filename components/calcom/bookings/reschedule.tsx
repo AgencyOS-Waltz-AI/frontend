@@ -9,9 +9,12 @@ import CalendarView from './CalendarView'
 import TimeSlots from './TimeSlots'
 import BookingConfirmationForm from './BookingConfirmationForm'
 import MeetingScheduledConfirmation from './MeetingScheduledConfirmation'
-import { IBooking, IBookingFormData, IApiBookingResponse } from '../types/booking'
+import {
+  IBooking,
+  IBookingFormData,
+  IApiBookingResponse
+} from '../types/booking'
 import { Loading } from '../ui/loading'
-
 
 if (!dayjs.prototype.tz) {
   dayjs.extend(utc)
@@ -75,7 +78,8 @@ export default function Reschedule({ bookingId }: { bookingId: string }) {
   const [showScheduledConfirmation, setShowScheduledConfirmation] =
     useState(false)
   const [showCancellationForm, setShowCancellationForm] = useState(false)
-  const [scheduledData, setScheduledData] = useState<IApiBookingResponse | null>(null)
+  const [scheduledData, setScheduledData] =
+    useState<IApiBookingResponse | null>(null)
   // Extract duration from booking details
   const durationDetail = booking?.details.find(
     d => typeof d.text === 'string' && d.text.endsWith('m')

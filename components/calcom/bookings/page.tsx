@@ -47,8 +47,8 @@ const transformBookingData = (booking: IAllBooking) => {
     id: booking.id,
     title: booking.title,
     description: booking.description,
-    start: booking.startTime,
-    end: booking.endTime,
+    start: booking.start,
+    end: booking.end,
     status: booking.status,
     hosts: [
       {
@@ -74,11 +74,11 @@ const transformBookingData = (booking: IAllBooking) => {
 
   return {
     id: Number(apiBooking.id),
-    title: apiBooking.metadata?.title || apiBooking.title,
-    description: apiBooking.metadata?.description || apiBooking.description,
+    title: apiBooking.title,
+    description: apiBooking.description,
     startTime: apiBooking.start,
     endTime: apiBooking.end,
-    status: apiBooking.status === 'accepted' ? 'Upcoming' : 'Unconfirmed',
+    status: apiBooking.status,
     attendees:
       apiBooking.attendees?.map(
         (attendee): ITransformedAttendee => ({
@@ -218,7 +218,7 @@ export function renderAttendeeNames(
     output.push(
       <span key={`visible-${a.email}`}>
         {prefix}
-        {renderTooltip(a.email, a.name, a.email)}
+        {renderTooltip(a.email, a.name || a.email, a.email)}
       </span>
     )
   })
@@ -263,13 +263,7 @@ export default function CalBookingsPage() {
 
   const transformedBookings = bookings.map(transformBookingData)
 
-  const filteredBookings = transformedBookings.filter(b => {
-    if (activeTab === 'Upcoming') return b.status === 'Upcoming'
-    if (activeTab === 'Unconfirmed') return b.status === 'Unconfirmed'
-    return false
-  })
-
-  const paginatedBookings = filteredBookings.slice(
+  const paginatedBookings = transformedBookings.slice(
     (page - 1) * showPerPage,
     page * showPerPage
   )
@@ -302,12 +296,12 @@ export default function CalBookingsPage() {
   }, [showFilters, showEdit])
 
   useEffect(() => {
-    const totalPages = Math.ceil(filteredBookings.length / showPerPage)
+    const totalPages = Math.ceil(transformedBookings.length / showPerPage)
     // If current page is greater than total pages, go to previous page
     if (page > totalPages && page !== 1) {
       setPage(prev => Math.max(1, prev - 1))
     }
-  }, [filteredBookings.length, activeTab, page, showPerPage])
+  }, [transformedBookings.length, activeTab, page, showPerPage])
 
   useEffect(() => {
     fetchBookings(TAB_STATUS_MAP[activeTab])
@@ -444,7 +438,9 @@ export default function CalBookingsPage() {
 
                 {/* Event Details Section */}
                 <div className='min-w-0 flex-1'>
-                  <div className='text-sm font-semibold text-gray-900 md:text-base'>
+                  <div
+                    className={`text-sm font-semibold text-gray-900 md:text-base ${b.status === 'cancelled' ? 'line-through' : ''}`}
+                  >
                     {b.title}
                   </div>
                   {b.description && (
@@ -468,70 +464,77 @@ export default function CalBookingsPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className='flex w-full flex-row items-center gap-2 lg:w-auto lg:flex-shrink-0'>
-                <Button
-                  onClick={() => cancelBooking(b.uid || '')}
-                  variant={'clear'}
-                  className='flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-3 py-[6px] text-xs text-gray-700 hover:bg-gray-100 md:px-4 md:py-[7px] md:text-sm lg:flex-none'
-                >
-                  <LucideX className='h-3 w-3 md:h-4 md:w-4' />
-                  <span className='hidden sm:inline'>Cancel Event</span>
-                  <span className='sm:hidden'>Cancel</span>
-                </Button>
-                <div className='relative flex-1 lg:flex-none'>
+              {activeTab !== 'Canceled' && (
+                <div className='flex w-full flex-row items-center gap-2 lg:w-auto lg:flex-shrink-0'>
                   <Button
+                    onClick={() => cancelBooking(b.uid || '')}
                     variant={'clear'}
-                    className='flex w-full items-center justify-center gap-1 whitespace-nowrap rounded-full border px-3 py-[6px] text-xs text-gray-700 hover:bg-gray-100 md:px-4 md:py-[7px] md:text-sm lg:w-auto'
-                    onClick={() => {
-                      setShowEdit(b.id === showEdit ? null : b.id)
-                      setShowFilters(false)
-                    }}
-                    type='button'
+                    className='flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-3 py-[6px] text-xs text-gray-700 hover:bg-gray-100 md:px-4 md:py-[7px] md:text-sm lg:flex-none'
                   >
-                    Edit <ChevronDown className='h-3 w-3 md:h-4 md:w-4' />
+                    <LucideX className='h-3 w-3 md:h-4 md:w-4' />
+                    <span className='hidden sm:inline'>Cancel Event</span>
+                    <span className='sm:hidden'>Cancel</span>
                   </Button>
-                  {showEdit === b.id && (
-                    <div
-                      ref={editDropdownRef}
-                      className={`dropdown absolute right-0 z-20 mt-2 w-48 rounded-lg bg-white shadow-lg`}
+                  <div className='relative flex-1 lg:flex-none'>
+                    <Button
+                      variant={'clear'}
+                      className='flex w-full items-center justify-center gap-1 whitespace-nowrap rounded-full border px-3 py-[6px] text-xs text-gray-700 hover:bg-gray-100 md:px-4 md:py-[7px] md:text-sm lg:w-auto'
+                      onClick={() => {
+                        setShowEdit(b.id === showEdit ? null : b.id)
+                        setShowFilters(false)
+                      }}
+                      type='button'
                     >
-                      <ul className='py-2 text-sm text-gray-700'>
-                        <li
-                          className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
-                          // onClick={() => router.push(`/cal/bookings/${b.id}`)}
-                        >
-                          <RefreshCw className='h-4 w-4' /> Reschedule booking
-                        </li>
-                        <li
-                          className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
-                          // onClick={() => {
-                          //   setShowRescheduleModal(true)
-                          //   setShowEdit(null)
-                          // }}
-                        >
-                          <Send className='h-4 w-4' /> Request reschedule
-                        </li>
-                        <li
-                          className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
-                          // onClick={() => {
-                          //   setCurrentLocation(b.links[0]?.type || '')
-                          //   setShowLocationModal(true)
-                          //   setShowEdit(null)
-                          // }}
-                        >
-                          <MapPin className='h-4 w-4' /> Edit location
-                        </li>
-                        <li className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'>
-                          <UserPlus className='h-4 w-4' /> Add guests
-                        </li>
-                        <li className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'>
-                          <Users className='h-4 w-4' /> Reassign
-                        </li>
-                      </ul>
-                    </div>
-                  )}
+                      Edit <ChevronDown className='h-3 w-3 md:h-4 md:w-4' />
+                    </Button>
+                    {showEdit === b.id && (
+                      <div
+                        ref={editDropdownRef}
+                        className={`dropdown absolute right-0 z-20 mt-2 w-48 rounded-lg bg-white shadow-lg`}
+                      >
+                        <ul className='py-2 text-sm text-gray-700'>
+                          {activeTab !== 'Past' && (
+                            <>
+                              <li
+                                className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
+                                // onClick={() => router.push(`/cal/bookings/${b.id}`)}
+                              >
+                                <RefreshCw className='h-4 w-4' /> Reschedule
+                                booking
+                              </li>
+                              <li
+                                className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
+                                // onClick={() => {
+                                //   setShowRescheduleModal(true)
+                                //   setShowEdit(null)
+                                // }}
+                              >
+                                <Send className='h-4 w-4' /> Request reschedule
+                              </li>
+                            </>
+                          )}
+                          <li
+                            className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
+                            // onClick={() => {
+                            //   setCurrentLocation(b.links[0]?.type || '')
+                            //   setShowLocationModal(true)
+                            //   setShowEdit(null)
+                            // }}
+                          >
+                            <MapPin className='h-4 w-4' /> Edit location
+                          </li>
+                          <li className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'>
+                            <UserPlus className='h-4 w-4' /> Add guests
+                          </li>
+                          <li className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'>
+                            <Users className='h-4 w-4' /> Reassign
+                          </li>
+                        </ul>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           ))
         )}
@@ -553,7 +556,7 @@ export default function CalBookingsPage() {
       {/* Pagination */}
       <div className='mt-4'>
         <Pagination
-          totalItems={filteredBookings.length}
+          totalItems={transformedBookings.length}
           itemsPerPage={showPerPage}
           currentPage={page}
           onPageChange={setPage}

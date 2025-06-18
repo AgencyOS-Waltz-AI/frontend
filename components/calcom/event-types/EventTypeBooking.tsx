@@ -45,7 +45,8 @@ export default function EventTypeBooking({
     singleEvent,
     isLoadingEvent,
     timezones,
-    fetchTimezones
+    fetchTimezones,
+    cancelBooking
   } = useCal()
   const router = useRouter()
   const [selectedDate, setSelectedDate] = useState<dayjs.Dayjs>(
@@ -75,6 +76,8 @@ export default function EventTypeBooking({
   const [disabledDates, setDisabledDates] = useState<string[]>([])
   const [scheduledData, setScheduledData] =
     useState<IApiBookingResponse | null>(null)
+  const [cancelReason, setCancelReason] = useState<string>('')
+  const [localCancelSuccess, setLocalCancelSuccess] = useState<boolean>(false)
 
   const handleSlotSelect = (slot: dayjs.Dayjs): void => {
     setSelectedSlot(slot)
@@ -99,9 +102,12 @@ export default function EventTypeBooking({
   }
 
   const handleCancellationConfirm = (reason: string): void => {
-    // TODO: Implement actual cancellation logic
-    setShowCancellationForm(false)
-    // Depending on the cancellation logic, you might navigate away or show a different state
+    cancelBooking(scheduledData?.uid || '', reason).then(() => {
+      setShowCancellationForm(false)
+      setCancelReason(reason)
+      setLocalCancelSuccess(true)
+      setShowScheduledConfirmation(true)
+    })
   }
 
   // Function to fetch available slots
@@ -234,7 +240,7 @@ export default function EventTypeBooking({
                     <SelectTrigger className='w-full'>
                       <SelectValue placeholder='Select timezone' />
                     </SelectTrigger>
-                    <SelectContent className='max-h-60 min-w-[260px] p-0'>
+                    <SelectContent className='z-[200] max-h-60 min-w-[260px] p-0'>
                       {timezones.map(tz => (
                         <SelectItem
                           key={tz.timezone}
@@ -273,12 +279,16 @@ export default function EventTypeBooking({
           booking={scheduledData}
           scheduledTime={dayjs(scheduledData.start)}
           onBackToBookings={() => {
+            setLocalCancelSuccess(false)
+            setCancelReason('')
             router.push('/cal/bookings')
           }}
           onCancelClick={handleCancelClick}
           showCancellationForm={showCancellationForm}
           onNevermind={handleCancellationNevermind}
           onCancelEvent={handleCancellationConfirm}
+          mode={localCancelSuccess ? 'canceled' : 'confirmed'}
+          cancelReason={cancelReason}
         />
       </div>
     )

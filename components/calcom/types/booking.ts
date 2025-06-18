@@ -169,10 +169,10 @@ export interface IAllBooking {
   userPrimaryEmail: string
   description: string
   customInputs?: Record<string, unknown>
-  startTime: string
+  start: string
   createdAt: string
   updatedAt: string
-  endTime: string
+  end: string
   metadata?: Record<string, unknown>
   uid: string
   responses: {

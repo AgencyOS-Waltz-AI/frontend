@@ -45,7 +45,7 @@ export interface UnifiedCalContextProps {
   bookings: IAllBooking[]
   fetchBookings: (status?: string) => Promise<void>
   isLoadingBookings: boolean
-  cancelBooking: (uid: string) => Promise<void>
+  cancelBooking: (uid: string, reason?: string) => Promise<void>
   requestReschedule: (reason: string) => Promise<void>
   updateBookingLocation: (location: string) => Promise<void>
   // Add timezone related props
@@ -162,9 +162,9 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const cancelBooking = async (uid: string) => {
+  const cancelBooking = async (uid: string, reason?: string) => {
     try {
-      await bookingApi.cancelBooking(uid, 'User requested cancellation', false)
+      await bookingApi.cancelBooking(uid, reason)
       setBookings(prev => {
         const updatedBookings = prev.filter(b => b.uid !== uid)
         return updatedBookings
@@ -181,6 +181,7 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         description: 'Failed to cancel booking',
         variant: 'destructive'
       })
+      throw error
     }
   }
 
