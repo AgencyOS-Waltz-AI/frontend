@@ -184,8 +184,8 @@ export const CustomEdge = ({
                   console.log('placeholder clicked')
                   onPlaceholderClick()
                 }}
-                className={`flex h-[60px] w-[200px] items-center justify-center rounded-lg border-2 border-dashed border-blue-500 bg-blue-50/80 text-sm font-medium text-blue-500 transition-all duration-200 ${
-                  selectedItem ? 'cursor-pointer hover:bg-blue-100' : ''
+                className={`flex h-[60px] w-[200px] items-center justify-center rounded-lg border-2 border-[#FE6434] border-solid bg-[#FE6434] text-sm font-medium text-white transition-all duration-200 ${
+                  selectedItem ? 'cursor-pointer hover:bg-orange' : ''
                 }`}
                 style={{
                   position: 'absolute',

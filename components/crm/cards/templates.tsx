@@ -42,7 +42,7 @@ export default function TemplateCard({
   const isMobile = useIsMobile()
 
   return (
-    <div className='flex h-[250px] w-full flex-col rounded-lg border border-[#EDEDED]'>
+    <div className='w-full rounded-lg border border-[#EDEDED]'>
       <div
         className='relative z-0 mb-4 min-h-44 w-full overflow-hidden rounded-lg'
         onMouseEnter={() => setIsHovered(true)}

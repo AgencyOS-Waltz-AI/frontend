@@ -9,7 +9,8 @@ import { useParams } from 'next/navigation'
 import LeftSection from './LeftSection'
 import RightSection from './RightSection'
 import { canActivateJourney } from './helper'
-import { toast } from '@/components/ui/use-toast'
+import { toast } from '@/hooks/use-toast'
+import { validateJourneySettings } from '@/app/(main)/crm/journey/_components/helpers/ValidateJourneySettings'
 
 type StatusType = 'active' | 'paused' | 'drafted' | 'completed' | 'inactive'
 
@@ -54,9 +55,27 @@ export const JourneyBuilderHeader = () => {
       journeyId,
       journeyData?.name || ''
     )
-    console.log('payload: ', payload)
+    const validationError = validateJourneySettings(payload)
+
+    if (validationError) {
+      toast({
+        description: validationError,
+        variant: 'destructive',
+        duration: 3000
+      })
+      return
+    }
+
+    // Include current status with the steps
+    const savePayload = {
+      steps: payload.steps,
+      status: journeyData?.status
+    }
+
+    console.log('payload: ', savePayload)
+
     updateJourney(
-      { journeyId, data: payload },
+      { journeyId, data: savePayload },
       {
         onSuccess: () => {
           toast({
@@ -65,9 +84,10 @@ export const JourneyBuilderHeader = () => {
             duration: 3000
           })
         },
-        onError: () => {
+        onError: error => {
+          console.error('Failed to save journey:', error)
           toast({
-            description: 'Failed to save journey',
+            description: 'Failed to save journey. Please try again.',
             variant: 'destructive',
             duration: 3000
           })

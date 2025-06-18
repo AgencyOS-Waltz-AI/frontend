@@ -5,21 +5,47 @@ import { useRouter } from 'next/navigation'
 import { ButtonSchadcnui } from '@/components/ui/ButtonSchadcnui'
 import { useCreateJourney } from '@/hooks/useJourneys'
 import LeftSection from './LeftSection'
+import { useToast } from '@/hooks/use-toast'
 
 const AddJourneyForm = () => {
   const [journeyName, setJourneyName] = useState('')
   const router = useRouter()
   const { mutate: createJourney, isLoading } = useCreateJourney()
+  const { toast } = useToast()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     createJourney(journeyName.trim(), {
-      onSuccess: (data) => {
-        console.log('data of journey: ', data)
+      onSuccess: data => {
+        toast({
+          variant: 'default',
+          description: 'Journey created successfully!'
+        })
         router.push(`/crm/journey-builder/${data.id}`)
       },
-      onError: error => {
-        console.error('Failed to create journey:', error)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onError: (error: any) => {
+        const message =
+          error?.response?.data?.message ||
+          error?.message ||
+          error?.toString() ||
+          ''
+
+        if (
+          message.toLowerCase().includes('already exists') ||
+          message.toLowerCase().includes('duplicate')
+        ) {
+          toast({
+            variant: 'destructive',
+            description:
+              'A journey with this name already exists. Please use a different name.'
+          })
+        } else {
+          toast({
+            variant: 'destructive',
+            description: 'Failed to create journey. Please try again.'
+          })
+        }
       }
     })
   }

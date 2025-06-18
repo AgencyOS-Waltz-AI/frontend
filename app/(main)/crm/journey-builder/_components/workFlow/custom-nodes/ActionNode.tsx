@@ -31,7 +31,8 @@ export const ActionNode: React.FC<NodeProps> = ({ data, id }) => {
       setNodes,
       setEdges,
       setShowTooltip,
-      saveToHistory
+      saveToHistory,
+      setSelectedNode
     )
   }
   return (

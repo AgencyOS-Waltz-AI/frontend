@@ -15,7 +15,7 @@ import SidebarLoader from '../../Loader'
 interface EmailNotDeliveredSettings {
   type: 'email_not_delivered'
   emailCampaignId: string
-  bounceType: 'hard' | 'soft' | 'any'
+  bounceType: 'hard' | 'soft'
   filterGroups?: FilterGroup[]
 }
 
@@ -36,7 +36,7 @@ export const EmailNotDeliveredConfig: React.FC<
     initialSettings || {
       type: 'email_not_delivered',
       emailCampaignId: '',
-      bounceType: 'any',
+      bounceType: 'soft',
       filterGroups: []
     }
   )

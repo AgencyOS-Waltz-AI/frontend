@@ -9,6 +9,7 @@ export interface DragAndDropProps {
   dropTargetEdge: Edge | null
   edgeMidpoints: Record<string, { x: number; y: number }>
   resetEdgeStyles: () => void
+  setSelectedNode: (node: Node | null) => void
 }
 
 export interface DroppedItem {

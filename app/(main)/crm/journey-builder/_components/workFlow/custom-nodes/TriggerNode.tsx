@@ -70,7 +70,8 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
       setNodes,
       setEdges,
       setShowTooltip,
-      saveToHistory
+      saveToHistory,
+      setSelectedNode
     )
   }
 

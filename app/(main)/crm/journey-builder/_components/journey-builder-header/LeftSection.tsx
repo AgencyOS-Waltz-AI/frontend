@@ -134,7 +134,7 @@ const LeftSection: React.FC<LeftSectionProps> = ({
         <button
           onClick={undo}
           disabled={!canUndo}
-          className={`rounded-md p-2 transition-colors hover:bg-gray-100 ${!canUndo ? 'cursor-not-allowed opacity-50' : ''}`}
+          className={`rounded-md p-2 transition-colors hover:bg-gray-100 ${!canUndo ? 'cursor-not-allowed opacity-50' : 'text-black'}`}
         >
           <Image src='/images/Undo.svg' alt='Undo' width={24} height={24} />
         </button>

@@ -4,6 +4,7 @@ import { cn } from '@/lib/classMerge'
 import { useUpdateJourney } from '@/hooks/useJourneys'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import { toast } from '@/hooks/use-toast'
+import { validateJourneySettings } from '../helpers/ValidateJourneySettings'
 
 interface ModalActionsProps {
   isEdit: boolean
@@ -138,8 +139,18 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
 
   const handleActivate = () => {
     if (!journeyId || !journeyName) return
+
     const payload = prepareJourneyPayload(nodes, edges, journeyId, journeyName)
-    // console.log('payload: ', payload)
+    const validationError = validateJourneySettings(payload)
+
+    if (validationError) {
+      toast({
+        variant: 'destructive',
+        description: validationError
+      })
+      return
+    }
+
     updateJourney(
       { journeyId, data: { ...payload, status: 'ACTIVE' } },
       {
@@ -209,11 +220,7 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
   if (isEdit) {
     return (
       <div className='flex justify-end gap-4'>
-        <CancelButton
-          onClick={onClose}
-          text='Cancel'
-          variant='secondary'
-        />
+        <CancelButton onClick={onClose} text='Cancel' variant='secondary' />
         <ActionButton
           onClick={handleEditSubmit}
           disabled={isActivating}
