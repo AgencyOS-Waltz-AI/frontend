@@ -3,6 +3,7 @@ import { Editor } from 'grapesjs';
 import { getPresetNewsLetter } from '../blocks/basic/getPresetNewsLetter';
 import customFormPlugin from '../blocks/forms';
 import wrappedGJSForms from '../blocks/forms/wrappedGJSForms';
+import FormPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/FormsPlugin';
 import plugin from 'grapesjs-tailwind';
 import { registerAllBlocks } from '../blocks';
 import { addCustomStyles } from './customStyles';
@@ -10,7 +11,17 @@ import { loadEditorContent } from './editorSave';
 import { PageData } from '../types';
 import { StripeButtonPlugin } from '../blocks/stripe';
 import buildFetchTagsCallback from './createFetchTagsCallback';
+import animationPlugin from './animationPlugin';
+import {
+  handleScrollAnimations,
+  importContentWithAnimations,
+  processAnimationsAndInteractions,
+  setupAnimationCommands,
+  setupAnimationHandlers,
+  patchEditorSetComponents
+} from './animationUtils';
 import { WhoopGoBlockManager } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/blocks/whoopgo';
+import parserPostCSS from 'grapesjs-parser-postcss';
 
 /**
  * Initialize the GrapesJS editor with all plugins and configuration
@@ -20,7 +31,8 @@ export async function initializeEditor(
   landingPageId?: string,
   currentGeneratedPage?: string,
   fetchTagsCallback?: (query: string) => void,
-  content?: string
+  content?: string,
+  customFields?: { value: string, label: string }[]
 ): Promise<Editor> {
   const grapesjs = (await import('grapesjs')).default;
 
@@ -48,18 +60,25 @@ export async function initializeEditor(
       'grapesjs-mjml',
       editor => getPresetNewsLetter(editor),
       editor => customFormPlugin(editor, fetchTagsCallback ? buildFetchTagsCallback([]) : buildFetchTagsCallback([])),
-      editor => wrappedGJSForms(editor),
+      editor => FormPlugin(editor, customFields || []),
       editor => new StripeButtonPlugin(editor),
+      editor => animationPlugin(editor),
       editor => new WhoopGoBlockManager(editor),
       plugin,
+      parserPostCSS
     ],
     canvas: {
       styles: [
         'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css',
         'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css',
+        'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css',
+         // Add additional animation libraries
+        'https://unpkg.com/aos@next/dist/aos.css', // AOS animations
+        'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css',
       ],
       scripts: [
         'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js',
+        'https://unpkg.com/aos@next/dist/aos.js',
       ],
     },
     storageManager: {
@@ -69,6 +88,13 @@ export async function initializeEditor(
       type: 'local',
     },
   });
+
+  
+  setupAnimationHandlers(editor, content);
+  
+  setupAnimationCommands(editor);
+  
+  patchEditorSetComponents(editor);
 
   addCustomStyles(editor);
 
@@ -92,8 +118,6 @@ export async function initializeEditor(
     attributes: { title: 'Add element' },
   });
 
-  
-
   return editor;
 }
 
@@ -107,10 +131,20 @@ export async function loadEditorData(
 ) {
   if (existingPage?.pageId) {
     const loaded = await loadEditorContent(editor, existingPage.pageId);
-    if (!loaded && content) {
-      editor.setComponents(content, { clearStyles: true });
+    if (loaded) {
+      const currentContent = editor.getHtml() + '<style>' + editor.getCss() + '</style>';
+      processAnimationsAndInteractions(editor, currentContent);
+      setTimeout(() => {
+        handleScrollAnimations(editor);
+      }, 300);
+      return true;
+    } else if (content) {
+      importContentWithAnimations(editor, content);
+      return true;
     }
   } else if (content) {
-    editor.setComponents(content, { clearStyles: true });
+    importContentWithAnimations(editor, content);
+    return true;
   }
+  return false;
 }

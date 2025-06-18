@@ -232,7 +232,7 @@ const SectionPromptLoader: React.FC<SectionPromptLoaderProps> = ({ isLoading }) 
   return (
     <div 
       ref={containerRef} 
-      className="w-full h-full flex-1 bg-white overflow-hidden flex items-center justify-center rounded-lg shadow-md"
+      className="fixed left-1/2 translate-x-[20%] top-1/2 -translate-y-1/2 w-[450px] h-full max-h-[500px] bg-white overflow-hidden flex items-center justify-center rounded-lg shadow-md z-50"
     />
   )
 }

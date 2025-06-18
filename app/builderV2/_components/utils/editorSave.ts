@@ -4,6 +4,7 @@
 import type { Editor, ProjectData } from 'grapesjs';
 import { saveLandingPage } from '@/lib/landing-service';
 import { getPageDataById } from '@/lib/pages-service';
+import { toast } from '@/hooks/use-toast';
 
 export async function loadEditorContent(editor: Editor, pageId?: string) {
   if (!pageId) return false;
@@ -43,10 +44,21 @@ export async function loadEditorContent(editor: Editor, pageId?: string) {
             
             // Load the complete project data
             editor.loadProjectData(projectData);
+            
+            // Make sure we preserve sections and process animations
+            const frameDoc = editor.Canvas.getDocument();
+            if (frameDoc) {
+              setTimeout(() => {
+                // Make all sections visible in the editor
+                frameDoc.querySelectorAll('section').forEach(section => {
+                  section.classList.add('visible');
+                });
+              }, 200);
+            }
           }
         } else if (content?.components) {
           // Handle legacy content format
-          editor.setComponents(content.components);
+          editor.setComponents(content.components, { clearStyles: false });
           if (content.styles) {
             editor.setStyle(content.styles);
           }
@@ -57,6 +69,11 @@ export async function loadEditorContent(editor: Editor, pageId?: string) {
     }
   } catch (error) {
     console.error('Load error:', error);
+    toast({
+      title: "Error Loading Content",
+      description: "Unable to load the page content. Please try again.",
+      variant: "destructive",
+    });
   }
   return false;
 }
@@ -68,29 +85,80 @@ export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?:
   let isSaving = false;
   let currentPageId = pageId; // Track current page ID
   let saveTimer: NodeJS.Timeout | null = null;
+  let lastSaveTime = 0;
   
   editor.Panels.addButton('options', {
     id: 'save-btn',
     className: 'fa fa-save',
-    command: () => save(),
+    command: () => {
+      // Show toast notification for manual save
+      toast({
+        title: "Saving...",
+        description: "Saving your changes...",
+      });
+      save(true);
+    },
     attributes: { title: 'Save changes' }
   });
   
-  const markChanged = () => needsSave = true;
-  const events = ['component:update', 'component:add', 'component:remove', 'style:update'];
+  const markChanged = () => {
+    needsSave = true;
+  };
+  
+  // Add all editor events that might trigger changes
+  const events = [
+    'component:update', 
+    'component:add', 
+    'component:remove', 
+    'style:update',
+    'component:selected',
+    'component:drag',
+    'component:drag:end',
+    'block:drag:stop',
+    'canvas:drop'
+  ];
+  
+  // Unbind any existing events to prevent duplicates
+  events.forEach(event => editor.off(event, markChanged));
+  
+  // Bind the events
   events.forEach(event => editor.on(event, markChanged));
   
-  const save = async () => {
-    if (isSaving || !needsSave) return;
+  const save = async (isManualSave = false) => {
+    if (isSaving || !needsSave) {
+      return;
+    }
+    
     isSaving = true;
     
     try {
-      console.log('====== save ====',currentPageId)
-      // Use the current page ID for saving
-      await saveLandingPage(landingPageId, currentPageId, editor.getProjectData());
+      const projectData = editor.getProjectData();
+      await saveLandingPage(landingPageId, currentPageId, projectData);
       needsSave = false;
+      lastSaveTime = Date.now();
+      
+      // Show toast notification
+      if (isManualSave) {
+        toast({
+          title: "Saved!",
+          description: "Your changes have been saved successfully.",
+          className: "border-green-500",
+          duration: 3000,
+        });
+      } else {
+        toast({
+          description: "Autosaved successfully",
+          className: "border-green-500",
+          duration: 2000,
+        });
+      }
     } catch (error) {
       console.error('Save error:', error);
+      toast({
+        title: "Save Failed",
+        description: "There was an error saving your changes. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       isSaving = false;
     }
@@ -98,6 +166,8 @@ export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?:
 
   // Function to update the current page ID and restart autosave
   const updatePageId = (newPageId: string) => {
+    if (currentPageId === newPageId) return;
+    
     currentPageId = newPageId;
     // Reset save state when switching pages
     needsSave = false;
@@ -108,6 +178,11 @@ export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?:
       clearInterval(saveTimer);
     }
     startAutosave();
+    
+    toast({
+      description: `Switched to page ${newPageId}`,
+      duration: 2000,
+    });
   };
   
   // Setup autosave and beforeunload
@@ -116,12 +191,29 @@ export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?:
     if (saveTimer) {
       clearInterval(saveTimer);
     }
+    
     // Start new timer
-    saveTimer = setInterval(save, 30000);
+    saveTimer = setInterval(() => {
+      // If there are changes to save
+      if (needsSave) {
+        // If it's been more than 5 seconds since last save
+        if (Date.now() - lastSaveTime > 5000) {
+          save();
+        }
+      }
+    }, 30000); // 30 seconds
   };
 
   // Start initial autosave
   startAutosave();
+
+  // Initial notification
+  setTimeout(() => {
+    toast({
+      description: "Autosave enabled",
+      duration: 3000,
+    });
+  }, 2000);
 
   window.addEventListener('beforeunload', e => {
     if (needsSave) {
@@ -131,6 +223,20 @@ export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?:
     }
   });
   
+  // Store the save instance on the editor for external access
+  const saveInstance = {
+    save,
+    updatePageId,
+    startAutosave,
+    triggerSave: () => {
+      needsSave = true;
+      save(true);
+    }
+  };
+  
+  // Attach the save instance to the editor for external reference
+  (editor as any).__saveInstance = saveInstance;
+  
   // Cleanup function
   return () => {
     if (saveTimer) {
@@ -139,13 +245,26 @@ export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?:
     }
     events.forEach(event => editor.off(event, markChanged));
     window.removeEventListener('beforeunload', e => {});
+    (editor as any).__saveInstance = null;
   };
 }
 
-// Export a function to update page ID for external use
+// Update the external function to work with the __saveInstance
 export function updateEditorPageId(editor: Editor, newPageId: string) {
   const saveInstance = (editor as any).__saveInstance;
   if (saveInstance && typeof saveInstance.updatePageId === 'function') {
     saveInstance.updatePageId(newPageId);
+  } else {
+    console.error('Save instance not found on editor object');
+  }
+}
+
+// Add a function to manually trigger a save from outside
+export function triggerEditorSave(editor: Editor) {
+  const saveInstance = (editor as any).__saveInstance;
+  if (saveInstance && typeof saveInstance.triggerSave === 'function') {
+    saveInstance.triggerSave();
+  } else {
+    console.error('Save instance not found on editor object');
   }
 }

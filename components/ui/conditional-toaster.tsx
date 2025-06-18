@@ -7,5 +7,5 @@ export default function ConditionalToaster() {
   const pathname = usePathname()
   const isGrapesEditor = pathname.includes('/builder/')
   
-  return <Toaster position={isGrapesEditor ? 'left' : 'right'} />
+  return <Toaster position={isGrapesEditor ? 'right' : 'right'} />
 }

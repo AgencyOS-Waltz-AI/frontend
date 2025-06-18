@@ -158,8 +158,51 @@ function hideDefaultDevicesPanel(editor: Editor) {
  * Set up toolbar buttons (preview, fullscreen, import, export, clear)
  */
 function setupToolbarButtons(editor: Editor) {
+  editor.Panels.removeButton('options', 'open-blocks') // Add this line to remove the plus icon
   editor.Panels.removeButton('options', 'preview')
-  editor.Panels.addButton('options', {
+  editor.Commands.add('preview', {
+    run: function(editor) {
+      // First apply custom preview CSS to ensure fullscreen in preview mode
+      const styleEl = document.createElement('style');
+      styleEl.id = 'gjs-preview-fullscreen-style';
+      styleEl.innerHTML = `
+        .gjs-cv-canvas {
+          left: 0 !important;
+          width: 100% !important;
+          z-index: 99;
+        }
+  
+        /* Hide chatbot in preview mode */
+        .chatbot-responsive-width, 
+        [class*="chatbot"], 
+        button[class*="fixed bottom-4"] {
+          display: none !important;
+        }
+      `;
+      document.head.appendChild(styleEl);
+      
+      // Then run the core preview command
+      editor.runCommand('core:preview');
+    },
+    stop: function(editor) {
+      // Remove the custom preview styles when exiting preview mode
+      const styleEl = document.getElementById('gjs-preview-fullscreen-style');
+      if (styleEl) {
+        styleEl.remove();
+      }
+      
+      // Run the core stop command
+      editor.stopCommand('core:preview');
+    }
+  });
+
+  editor.BlockManager.add('h2-block', {
+    label: 'Heading',
+    content: '<h1>Hi</h1>'
+  })
+
+   
+   editor.Panels.addButton('options', {
     id: 'preview',
     command: 'preview',
     label: SVG_ICONS.eye,
@@ -167,6 +210,35 @@ function setupToolbarButtons(editor: Editor) {
   })
 
   editor.Panels.removeButton('options', 'fullscreen')
+  editor.Commands.add('fullscreen', {
+    run: function(editor) {
+      // Create a style element for fullscreen mode
+      const styleEl = document.createElement('style');
+      styleEl.id = 'gjs-fullscreen-style';
+      styleEl.innerHTML = `
+        .gjs-cv-canvas {
+          left: 0 !important;
+          width: 100% !important;
+          z-index: 99;
+        }
+      `;
+      document.head.appendChild(styleEl);
+      
+      // Run the core fullscreen command
+      editor.runCommand('core:fullscreen');
+    },
+    stop: function(editor) {
+      // Remove the fullscreen styles when exiting
+      const styleEl = document.getElementById('gjs-fullscreen-style');
+      if (styleEl) {
+        styleEl.remove();
+      }
+      
+      // Stop the core command
+      editor.stopCommand('core:fullscreen');
+    }
+  });
+
   editor.Panels.addButton('options', {
     id: 'fullscreen',
     command: 'fullscreen',

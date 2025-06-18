@@ -7,11 +7,12 @@ import createFetchTagsCallback from './utils/createFetchTagsCallback'
 import { setupEditorSave } from './utils/editorSave'
 import { initializeEditor, loadEditorData } from './utils/editorConfig'
 import { setupEditorUI } from './utils/editorUI'
+import { fetchCustomFields } from './utils/api';
 
 import 'grapesjs/dist/css/grapes.min.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
 import { getAllPagesByLandingId } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
-import { EditorProps, PageData } from './types'
+import { CustomFieldOption, EditorProps, PageData } from './types'
 import { addPagesPanel } from './utils/addPagesPanel'
 
 export default function GrapesEditor({
@@ -21,20 +22,6 @@ export default function GrapesEditor({
   openSignupModal,
   currentGeneratedPage,
   landingPageDetails,
-
-  // content,
-  // landingDomain,
-  // siteName,
-  // siteId,
-  // landingPageId,
-  // subaccountId,
-  // landingId,
-  // landingPageDetails,
-  // html,
-  // // openSignupModal,
-  // currentGeneratedPage,
-  // setPage,
-
   onEditorInitialized,
   onPublish
 }: EditorProps) {
@@ -45,12 +32,12 @@ export default function GrapesEditor({
     pageId: currentGeneratedPage
   })
   const cleanupSaveRef = useRef<(() => void) | null>(null)
+  const [customFields, setCustomFields] = useState<CustomFieldOption[]>([])
   const [currentPage, setCurrentPage] = useState<PageData | null>(
-    // landingPageDetails.Page[0]
     landingPageDetails?.Page[0]
       ? {
           ...landingPageDetails.Page[0],
-          tagName: landingPageDetails?.Page[0].tagName || null // Ensure proper null handling
+          tagName: landingPageDetails?.Page[0].tagName || null
         }
       : null
   )
@@ -62,10 +49,18 @@ export default function GrapesEditor({
     isLoading
   ])
 
+  // Load custom fields from separate service
+  useEffect(() => {
+    const loadCustomFields = async () => {
+      const fields = await fetchCustomFields()
+      setCustomFields(fields)
+    }
+
+    loadCustomFields()
+  }, [])
+
   /* ───────────── initialise ONCE ───────────── */
   useEffect(() => {
-    if (!hostRef.current || initPromiseRef.current) return
-    if (!hostRef.current || initPromiseRef.current) return
     if (!hostRef.current || initPromiseRef.current) return
 
     initPromiseRef.current = (async () => {
@@ -73,7 +68,9 @@ export default function GrapesEditor({
         hostRef.current!,
         landingPageId,
         currentGeneratedPage,
-        fetchTagsCallback
+        fetchTagsCallback,
+        undefined,
+        customFields
       )
       editorRef.current = editor
 
@@ -145,7 +142,7 @@ export default function GrapesEditor({
     })()
 
     return () => {}
-  }, [landingPageId, subaccountId, currentGeneratedPage, content])
+  }, [landingPageId, subaccountId, currentGeneratedPage, content, customFields])
 
   useEffect(() => {
     return () => {
@@ -153,11 +150,6 @@ export default function GrapesEditor({
         cleanupSaveRef.current()
         cleanupSaveRef.current = null
       }
-
-      // initPromiseRef.current?.then(() => {
-      //   editorRef.current?.destroy();
-      //   editorRef.current = null;
-      // });
     }
   }, [])
 

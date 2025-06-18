@@ -422,7 +422,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className={`fixed bottom-4 ${isDefaultFlow ? 'left-4' : 'right-4'} flex h-12 w-12 items-center justify-center rounded-full bg-[#2E6CFF] shadow-lg transition-colors hover:bg-blue-600`}
+          className={`fixed bottom-4 ${isDefaultFlow ? 'left-4' : 'right-4'} flex h-12 w-12 items-center justify-center rounded-full bg-[#FF6600] shadow-lg transition-colors hover:bg-blue-600`}
         >
           <img src='/images/AI.svg' alt='Chatbot' className='min-h-6 min-w-6' />
         </button>

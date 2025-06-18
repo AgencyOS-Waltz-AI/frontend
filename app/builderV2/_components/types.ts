@@ -17,7 +17,13 @@ export interface EditorProps {
   currentGeneratedPage?: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setPage?: (data: any) => void
-  onEditorInitialized?: (editor: Editor) => void // Add this line
+  onEditorInitialized?: (editor: Editor) => void 
+  getCustomFields?: () => Promise<CustomFieldOption[]>
+}
+
+export interface CustomFieldOption {
+  value: string
+  label: string
 }
 
 export interface PageData {
