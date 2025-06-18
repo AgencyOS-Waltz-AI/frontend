@@ -196,7 +196,7 @@ export function CompactCookieBanner() {
               size="outline"
               className="flex-1"
             >
-              Settings
+              Customize
             </Button>
             <Button 
               onClick={() => handleAction(rejectAll)}
@@ -204,7 +204,7 @@ export function CompactCookieBanner() {
               size="outline"
               className="flex-1"
             >
-              Reject
+              Reject All
             </Button>
             <Button 
               onClick={() => handleAction(acceptAll)}
@@ -212,7 +212,7 @@ export function CompactCookieBanner() {
               size="outline"
               className="flex-1"
             >
-              Accept
+              Accept All
             </Button>
           </div>
         </div>
