@@ -9,8 +9,6 @@ on:
       - staging
       - pre-prod
 
-env:
-  AWS_REGION: eu-west-1
 
 jobs:
   build-and-deploy:
@@ -62,6 +60,7 @@ jobs:
               echo "ECS_CLUSTER=waltz-ai-dev-cluster" >> $GITHUB_ENV
               echo "ECS_SERVICE=waltz-ai-dev-FE-service" >> $GITHUB_ENV
               echo "ECS_TASK_DEFINITION=waltz-ai-dev-FE-service-task-def" >> $GITHUB_ENV
+              echo "AWS_REGION=eu-west-1" >> $GITHUB_ENV
               ;;
             "staging")
               echo "ECR_REGISTRY=825765413740.dkr.ecr.eu-west-1.amazonaws.com" >> $GITHUB_ENV
@@ -69,6 +68,7 @@ jobs:
               echo "ECS_CLUSTER=waltz-ai-test-cluster" >> $GITHUB_ENV
               echo "ECS_SERVICE=waltz-ai-test-FE-service" >> $GITHUB_ENV
               echo "ECS_TASK_DEFINITION=waltz-ai-test-FE-service-task-def" >> $GITHUB_ENV
+              echo "AWS_REGION=eu-west-1" >> $GITHUB_ENV
               ;;  
             "pre-prod")
               echo "ECR_REGISTRY=119684128621.dkr.ecr.eu-west-1.amazonaws.com" >> $GITHUB_ENV
@@ -76,13 +76,15 @@ jobs:
               echo "ECS_CLUSTER=waltz-ai-preprod-cluster" >> $GITHUB_ENV
               echo "ECS_SERVICE=waltzai-preprod-FE-service" >> $GITHUB_ENV
               echo "ECS_TASK_DEFINITION=waltzai-preprod-FE-service-task-def" >> $GITHUB_ENV
+              echo "AWS_REGION=eu-west-1" >> $GITHUB_ENV
               ;;
             "main")
-              echo "ECR_REGISTRY=149536497554.dkr.ecr.eu-west-1.amazonaws.com" >> $GITHUB_ENV
-              echo "REPOSITORY_NAME=waltzai-prod-fe-nextjs-repo" >> $GITHUB_ENV
-              echo "ECS_CLUSTER=waltz-ai-prod-cluster" >> $GITHUB_ENV
-              echo "ECS_SERVICE=waltzai-prod-FE-service" >> $GITHUB_ENV
-              echo "ECS_TASK_DEFINITION=waltzai-prod-FE-service-task-def" >> $GITHUB_ENV
+              echo "ECR_REGISTRY=149536497554.dkr.ecr.us-east-1.amazonaws.com" >> $GITHUB_ENV
+              echo "REPOSITORY_NAME=waltz-ai-prod-fe-nextjs-repo" >> $GITHUB_ENV
+              echo "ECS_CLUSTER=waltz-ai-production-cluster" >> $GITHUB_ENV
+              echo "ECS_SERVICE=waltz-ai-prod-FE-service" >> $GITHUB_ENV
+              echo "ECS_TASK_DEFINITION=waltz-ai-prod-nextjs" >> $GITHUB_ENV
+              echo "AWS_REGION=us-east-1" >> $GITHUB_ENV
               ;;
           esac
 
@@ -120,6 +122,7 @@ jobs:
           NEXT_PUBLIC_DOMAIN: ${{ vars.NEXT_PUBLIC_DOMAIN }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_WEBSOCKET_URL: ${{vars.NEXT_PUBLIC_WEBSOCKET_URL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           echo "Building the Docker image..."
@@ -143,6 +146,7 @@ jobs:
             --build-arg SUPABASE_SECRET_KEY=$SUPABASE_SECRET_KEY \
             --build-arg NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY \
             --build-arg NEXT_PUBLIC_BACKEND_API_URL=$NEXT_PUBLIC_BACKEND_API_URL \
+            --build-arg NEXT_PUBLIC_WEBSOCKET_URL=$NEXT_PUBLIC_WEBSOCKET_URL \
             --build-arg ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY .
 
       # Tag Docker images
