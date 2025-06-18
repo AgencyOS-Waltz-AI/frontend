@@ -228,9 +228,6 @@ export default function UnifiedFilter({
   }
 
   const handleClearAll = async () => {
-    if (leads.length === 0) {
-      router.refresh()
-    }
     try {
       crmDispatch({
         type: 'SET_FILTER_LOADING',
@@ -238,7 +235,7 @@ export default function UnifiedFilter({
       })
 
       await clearAllFilters()
-      await fetchLeads({}) // fetch default data
+      await fetchLeads({}) 
     } catch (err) {
       console.error('Error clearing filters:', err)
     } finally {

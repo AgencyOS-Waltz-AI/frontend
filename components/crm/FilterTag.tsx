@@ -5,6 +5,7 @@ import { useFilter } from "@/context/crm-context/UniFiedFilterContext"
 import { useCRM } from "@/context/crm-context/CRMContext"
 import { getUniFiedFilters, setUniFiedFilters } from "@/lib/crm-services"
 import { useLeads } from "@/hooks/business-logic-hooks/useLeads"
+import { useState } from "react"
 
 interface FilterTagProps {
     filterId: string
@@ -16,8 +17,9 @@ interface FilterTagProps {
 
 export function FilterTag({ filterId, label, operator, value }: FilterTagProps) {
   const { removeFilter, activeFilters } = useFilter()
-  const { crmDispatch, crmState } = useCRM()
-  const { setIsLoading, isLoading } = useLeads()
+  const { crmDispatch } = useCRM()
+  const [isRemoving, setIsRemoving] = useState(false)
+
 
   const getOperatorText = (op: string) => {
     switch (op) {
@@ -35,6 +37,7 @@ export function FilterTag({ filterId, label, operator, value }: FilterTagProps) 
   const handleRemoveFilter = async () => {
 
     try {
+      
       crmDispatch({
         type: 'SET_FILTER_LOADING',
         payload: true
@@ -85,9 +88,9 @@ export function FilterTag({ filterId, label, operator, value }: FilterTagProps) 
   return (
     <div className="inline-flex items-center gap-2 bg-primary-50 text-gray-700 px-3 py-1 rounded-lg text-sm">
       <span>
-        {label}: <span className="text-blue-300"> {value}</span>
+        {label}: <span className="text-primary-500"> {value}</span>
       </span>
-      <button onClick={handleRemoveFilter} className="hover:bg-gray-200 text-blue-300 rounded-full p-0.5 transition-colors">
+      <button onClick={handleRemoveFilter} className="hover:bg-gray-200 text-primary-500 rounded-full p-0.5 transition-colors">
         <X className="w-3 h-3" />
       </button>
     </div>
