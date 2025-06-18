@@ -212,14 +212,28 @@ useEffect(() => {
       cell: ({ row }: { row: Row<Lead> }) => (
         <div className='flex flex-wrap gap-1'>
           {// eslint-disable-next-line @typescript-eslint/no-explicit-any
-          row?.original?.leadToTag.map((tag: any, index: number) => (
-            <span
-              key={index}
-              className='whitespace-nowrap rounded-lg border border-[#66ABFF] bg-transparent px-2.5 py-1 text-xs font-medium text-[#002E66]'
-            >
-              {tag?.emailCampaignTag?.name || 'N/A'}
-            </span>
-          ))}
+            row?.original?.leadToTag?.map((tag: any, index: number) => (
+              <>
+                {(row?.original?.leadToTag.length > 1 && tag?.emailCampaignTag?.name) ? (
+                  <span
+                    key={index}
+                    className='whitespace-nowrap rounded-lg border border-[#66ABFF] bg-transparent px-2.5 py-1 text-xs font-medium text-[#002E66]'
+                  >
+                    {tag?.emailCampaignTag?.name || 'N/A'}
+                  </span>
+                )
+                  :
+                  (row?.original?.leadToTag?.length <= 1) && (
+                    <span
+                      key={index}
+                      className='whitespace-nowrap rounded-lg border border-[#66ABFF] bg-transparent px-2.5 py-1 text-xs font-medium text-[#002E66]'
+                    >
+                      {tag?.emailCampaignTag?.name || 'N/A'}
+                    </span>
+                  )
+                }
+              </>
+            ))}
         </div>
       )
     },
