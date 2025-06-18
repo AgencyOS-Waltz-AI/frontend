@@ -1,7 +1,7 @@
 'use client'
 
 import { Card, CardContent } from '@/components/ui/card'
-import { Edit, ExternalLink, MoreVertical, Trash } from 'lucide-react'
+import { Edit, ExternalLink, MoreVertical, Palette, Trash } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -135,18 +135,29 @@ export default function BrandKitCard({
             </div>
 
             <div className='flex items-center justify-center gap-4 py-10'>
-              {colors.map((color, index) => (
-                <div
-                  key={index}
-                  className='h-12 w-12 rounded-full'
-                  style={{ backgroundColor: color }}
-                  aria-label={`Brand color ${index + 1}`}
-                />
-              ))}
+              {colors && colors.length > 0 ? (
+                colors
+                  .slice(0, 3)
+                  .map((color, index) => (
+                    <div
+                      key={index}
+                      className='h-12 w-12 rounded-full '
+                      style={{ backgroundColor: color }}
+                      aria-label={`Brand color ${index + 1}`}
+                    />
+                  ))
+              ) : (
+
+                  <div className='flex flex-col items-center text-center text-gray-400 h-12'>
+                    <Palette className='mb-1 h-6 w-6' />
+                    <span className='text-xs'>Add info to repo</span>
+                  </div>
+
+              )}
             </div>
           </CardContent>
         </Card>
-        <h3 className='text-base font-semibold truncate'>{displayName}</h3>
+        <h3 className='truncate text-base font-semibold'>{displayName}</h3>
       </div>
 
       {isDeleteModalOpen && (

@@ -26,7 +26,8 @@ const BrandsKitPage = () => {
     brandKitList,
     filteredBrandKits,
     isBrandKitListEmpty,
-    handleSearchChange
+    handleSearchChange,
+    extractMaxThreeColors
   } = useBrandKits()
 
   const { toast } = useToast()
@@ -99,7 +100,7 @@ const BrandsKitPage = () => {
       />
 
       {loading ? (
-        <div className='flex justify-center py-12'>
+        <div className='flex justify-center items-center py-12 h-[50vh]'>
           <Loader />
         </div>
       ) : brandKitList.length === 0 ? (
@@ -118,7 +119,7 @@ const BrandsKitPage = () => {
               id={brandKit.id}
               name={brandKit.name}
               styleAssets={brandKit.styleAssets}
-              colors={brandKit.colors}
+              colors={extractMaxThreeColors(brandKit)}
               brandKitList={brandKitList}
             />
           ))}
