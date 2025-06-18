@@ -12,10 +12,13 @@ import { useCreditUsage } from '@/hooks/useCreditUsage' // Import the new hookim
 import ChatbotWrapper from '../chatbox/NewChatbotWrapper'
 import MobileSidebar from '../MobileSidebar'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useChatbot } from '@/context/chatbot-context/chatbotContext'
 
 export default function BuilderHeader() {
   const [user, setUser] = useState<User | null>(null)
-  const [isChatbotOpen, setIsChatbotOpen] = useState(false)
+  // const [isChatbotOpen, setIsChatbotOpen] = useState(false)
+  const { isChatbotOpen, setIsChatbotOpen } = useChatbot()
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [windowWidth, setWindowWidth] = useState(0)
   const [isLaptop, setIsLaptop] = useState(false)

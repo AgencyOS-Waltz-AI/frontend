@@ -50,6 +50,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         )}
       </button>
       <div className='h-6 w-[1px] bg-white bg-opacity-30' />
+
       <button
         onClick={onClose}
         className='text-white transition-colors hover:text-gray-600'

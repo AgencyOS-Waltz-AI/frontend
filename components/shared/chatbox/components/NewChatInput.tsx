@@ -76,12 +76,13 @@ export const ChatInput: React.FC<ChatInputProps> = ({
       className={`px-4 py-5 ${className || ''} min-h-[72px] ${!isExpanded && 'rounded-b-24'}`}
     >
       <div
-        className={`flex items-center gap-2 rounded-[${borderRadius}] bg-black bg-opacity-30 px-4 py-[3px] pr-[3px]`}
+        className={`flex items-center gap-2 rounded-[${borderRadius}] bg-black bg-opacity-30 px-4 py-[7px] pr-[7px]`}
         style={{
           boxShadow: `
-        1px 0.5px 0px rgba(255, 255, 255, 0.7),
-        -1px -1.25px 0px rgba(255, 255, 255, 0.7),
-        -1px 0px 0px rgba(255, 255, 255, 0.7)
+          -1px -1.2px 0.75px -0.5px rgba(255, 255, 255, 0.7),
+        2px 2px 0.75px -1.25px rgba(255, 255, 255, 0.7),
+        2px 2px 10px 0px rgba(0, 0, 0, 0.05) inset,
+        -2px -2px 10px 0px rgba(0, 0, 0, 0.05) inset
       `
         }}
       >
@@ -98,13 +99,13 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         <button
           onClick={handleSend}
           disabled={disabled || !input.trim()}
-          className={`flex h-14 w-14 items-center justify-center rounded-full ${input.trim() ? 'bg-[#FE6434] text-white' : 'bg-gray-200 text-gray-400'} transition-colors`}
+          className={`flex h-11 w-11 items-center justify-center rounded-full disabled:bg-white disabled:bg-opacity-20 ${input.trim() ? 'bg-[#FE6434] text-white' : 'bg-gray-200 text-gray-400'} transition-colors`}
         >
           <Image
             src='/images/AI-msg-send.svg'
             alt='Chatbot'
-            width={30}
-            height={30}
+            width={25}
+            height={25}
           />
         </button>
       </div>

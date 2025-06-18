@@ -7,6 +7,7 @@ import { ChatMessage } from './components/NewChatMessage'
 import { ChatInput } from './components/NewChatInput'
 import { TypingIndicator } from './components/NewTypingIndicator'
 import { useChatbot } from './hooks/useChatbox'
+import { useChatbot as useChatbotContext } from '@/context/chatbot-context/chatbotContext'
 import { injectChatbotStyles } from './utils/styles'
 import type { ChatbotProps } from './types'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
@@ -18,6 +19,8 @@ import './styles.css'
 import { useCredits } from '@/context/credits-context/Credits-context'
 import NotificationBar from '@/components/shared/NotificationBar'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { CHAT_MESSAGE_KEY } from './utils/walterHandler'
+import { set } from 'date-fns/fp'
 
 const Chatbot: React.FC<ChatbotProps> = ({
   generatedResponse = {},
@@ -53,8 +56,11 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const isDefaultFlow = !flowHandler
   const [isLaptop, setIsLaptop] = useState(false)
   const { creditStatus } = useCredits()
-  const [isExpanded, setIsExpanded] = useState(false)
-  const [position, setPosition] = useState({ x: 0, y: 0 })
+  // const [isExpanded, setIsExpanded] = useState(false)
+  // const [position, setPosition] = useState({ x: 0, y: 0 })
+  const { position, setPosition, isExpanded, setIsExpanded } =
+    useChatbotContext()
+
   const [isDragging, setIsDragging] = useState(false)
   const dragStartRef = useRef({ x: 0, y: 0, posX: 0, posY: 0 })
   const [loading, setLoading] = useState(false)
@@ -330,7 +336,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
         ? 'h-[640px] w-[786px]'
         : 'h-[350px] w-[420px]'
   }
-  bg-black bg-opacity-20 backdrop-blur-[3.5px] rounded-24 shadow-lg overflow-hidden transition-all duration-300 ease-in-out
+  bg-black bg-opacity-20 backdrop-blur-[2.5px] rounded-t-[28px] rounded-b-[38px] shadow-lg overflow-hidden transition-all duration-300 ease-in-out
   ${isIPadMini ? 'ipad-mini-container' : ''}
 `.trim()
 
@@ -350,6 +356,16 @@ const Chatbot: React.FC<ChatbotProps> = ({
     zIndex: 50
   }
 
+  const handleCloseWalter = () => {
+    try {
+      resetChat()
+      localStorage.setItem(CHAT_MESSAGE_KEY, '')
+      setIsOpen!(false)
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
   return (
     <div
       ref={chatContainerRef}
@@ -358,14 +374,22 @@ const Chatbot: React.FC<ChatbotProps> = ({
     >
       {isOpen && (
         <div
-          className={`custom-scrollbar ${chatboxContainerClass} border border-white ${isDragging ? 'select-none' : ''}`}
+          className={`custom-scrollbar ${chatboxContainerClass} ${isDragging ? 'select-none' : ''}`}
           onMouseDown={handleMouseDown}
           style={{
-            cursor: isDragging ? 'grabbing' : 'default'
+            cursor: isDragging ? 'grabbing' : 'default',
+            boxShadow: `
+          -1px -1.2px 0.75px -0.5px rgba(255, 255, 255, 1),
+        2px 2px 0.75px -1.25px rgba(255, 255, 255, 1),
+        0.1px 0.1px 3px 0px rgba(0, 0, 0, 0.2),
+        -0.1px -0.1px 3px 0px rgba(0, 0, 0, 0.2),
+        2px 2px 10px 0px rgba(0, 0, 0, 0.05) inset,
+        -2px -2px 10px 0px rgba(0, 0, 0, 0.05) inset
+      `
           }}
         >
           <ChatHeader
-            onClose={() => setIsOpen!(false)}
+            onClose={handleCloseWalter}
             onExpand={handleExpand}
             isExpanded={isExpanded}
             className='flex-none'
