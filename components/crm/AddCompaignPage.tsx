@@ -182,8 +182,8 @@ export function AddCompaignPage({
       description: templateDetail?.description || '',
       scheduled: !templateDetail?.scheduled ? 'send-now' : 'schedule',
       scheduledAt: templateDetail?.scheduledAt
-        ? templateDetail?.scheduledAt.slice(0, 10)
-        : new Date().toISOString().split('T')[0],
+        ? templateDetail?.scheduledAt
+        : new Date().toISOString(),
       isSentAll: templateDetail?.isSentAll || false,
       status: templateDetail?.status || 'CREATED',
       numberOfEmailsOpened: templateDetail?.numberOfEmailsOpened || 0,
@@ -889,7 +889,7 @@ export function AddCompaignPage({
                       </label>
                       <input
                         {...register('scheduledAt')}
-                        type='date'
+                        type='datetime-local'
                         className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[15px] placeholder:text-[#9BA2AB] focus:outline-none'
                         placeholder='moyoroseibrahim@waltz.ai'
                       />

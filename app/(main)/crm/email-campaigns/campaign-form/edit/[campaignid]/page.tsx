@@ -142,7 +142,7 @@ export default function TemplatesOverview({ params }: any) {
         scheduled: formData?.scheduled === 'send-now' ? false : true,
         scheduledAt: formData.scheduledAt || new Date().toISOString(),
         isSentAll: templateDetail?.isSentAll || false,
-        status: formData.scheduled !== 'send-now' ? 'IN_PROGRESS' : 'SENT',
+        status: formData.scheduled !== 'send-now' ? 'CREATED' : 'SENT',
         numberOfEmailsOpened: 0,
         numberOfLeadsCame: 0,
         numberOfEmailsWhenSending: 0,
