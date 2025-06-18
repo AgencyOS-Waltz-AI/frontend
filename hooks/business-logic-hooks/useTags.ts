@@ -9,7 +9,7 @@ export interface ITag {
   createdAt: string
 }
 
-export const useTags = () => {
+export const useTags = (fetchAll: boolean = false) => {
   const [tags, setTags] = useState<ITag[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
@@ -39,8 +39,7 @@ export const useTags = () => {
       setError(null)
       const agencyUser = getAgencyUserData()
       const agencyUserId =
-      agencyUser?.id ||
-        '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
+        agencyUser?.id || '3d0b971c-fcf9-49a1-b90a-66cf092ac189'
 
       // console.log(currentUser, agencyUserId)
       const sort_by = sortOrder[0]?.id || 'createdAt'
@@ -52,7 +51,7 @@ export const useTags = () => {
       const response = await getPaginatedTags({
         agency_user_id: agencyUserId,
         page: currentPage,
-        items_per_page: pageSize,
+        items_per_page: fetchAll ? 60 : pageSize,
         search: searchTerm,
         sort_by: adjustedSortBy,
         sort_order,

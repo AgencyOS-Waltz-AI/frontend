@@ -31,7 +31,7 @@ export const EmailLinkClickedConfig: React.FC<EmailLinkClickedConfigProps> = ({
   onClose
 }) => {
   const { updateNodeSettings } = useJourney()
-  const { emailCampaigns, isCampaignLoaded } = useEmailCampaigns()
+  const { emailCampaigns, isCampaignLoaded } = useEmailCampaigns(true)
 
   // Temporary settings for editing
   const [tempSettings, setTempSettings] = useState<EmailLinkClickedSettings>(

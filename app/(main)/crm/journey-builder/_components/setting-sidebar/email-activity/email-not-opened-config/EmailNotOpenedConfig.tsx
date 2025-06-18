@@ -32,7 +32,7 @@ export const EmailNotOpenedConfig: React.FC<EmailNotOpenedConfigProps> = ({
   onClose
 }) => {
   const { updateNodeSettings } = useJourney()
-  const { emailCampaigns, isCampaignLoaded } = useEmailCampaigns()
+  const { emailCampaigns, isCampaignLoaded } = useEmailCampaigns(true)
 
   // Temporary settings for editing
   const [tempSettings, setTempSettings] = useState<EmailNotOpenedSettings>(

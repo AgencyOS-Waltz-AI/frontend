@@ -32,7 +32,7 @@ export const TagUntagConfig: React.FC<TagUntagConfigProps> = ({
   onClose
 }) => {
   const { updateNodeSettings } = useJourney()
-  const { tags, isLoading } = useTags()
+  const { tags, isLoading } = useTags(true)
   const [settings, setSettings] = React.useState<TagUntagSettings>(
     initialSettings || {
       type: 'tag_untag',

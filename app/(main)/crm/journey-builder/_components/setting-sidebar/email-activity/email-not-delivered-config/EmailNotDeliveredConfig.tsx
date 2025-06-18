@@ -29,7 +29,7 @@ export const EmailNotDeliveredConfig: React.FC<
   EmailNotDeliveredConfigProps
 > = ({ nodeId, initialSettings, onClose }) => {
   const { updateNodeSettings } = useJourney()
-  const { emailCampaigns, isCampaignLoaded } = useEmailCampaigns()
+  const { emailCampaigns, isCampaignLoaded } = useEmailCampaigns(true)
 
   // Temporary settings for editing
   const [tempSettings, setTempSettings] = useState<EmailNotDeliveredSettings>(
