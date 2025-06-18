@@ -14,13 +14,13 @@ model AgencyUser {
   agencyId           String
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @updatedAt
-  roleName           RoleName
-  checkout_message   String?
-  live_private_key   String?
-  live_publish_key   String?
-  stripe_mode        StripeMode           @default(TEST)
-  test_private_key   String?
   test_publish_key   String?
+  test_private_key   String?
+  live_publish_key   String?
+  live_private_key   String?
+  checkout_message   String?
+  stripe_mode        StripeMode           @default(TEST)
+  roleName           RoleName
   agency             Agency               @relation(fields: [agencyId], references: [id])
   role               Role                 @relation(fields: [roleName], references: [roleName])
   user               User                 @relation(fields: [userId], references: [userId])
@@ -29,6 +29,7 @@ model AgencyUser {
   PaymentTransaction PaymentTransaction[]
   Permissions        Permissions[]
   SystemLog          SystemLog[]
+  Product            Product[]
   Ticket             Ticket[]
   EmailCampaignTags  EmailCampaignTag[]
   BrandRepository    BrandRepository[]
@@ -37,7 +38,6 @@ model AgencyUser {
   leadViewPreferences Json?
   EmailTemplate      EmailTemplate[]
   Leads              Leads[]              @relation("AgencyUserToLeads")
-  Product            Product[]
   Asset              Asset[]
   AudienceGrowth     AudienceGrowth[]
 
@@ -98,6 +98,17 @@ model User {
   Calcom                     Calcom?
 
   @@index([agencyId])
+}
+
+model Product {
+  id              String     @id @default(uuid())
+  stripeProductId String
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  agencyUserId    String
+  agencyUser      AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+
+  @@index([agencyUserId])
 }
 
 model Permissions {
@@ -450,17 +461,6 @@ model Contact {
   Ticket       Ticket[]
 
   @@index([subAccountId])
-}
-
-model Product {
-  id              String     @id @default(uuid())
-  stripeProductId String
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
-  agencyUserId    String
-  agencyUser      AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
-
-  @@index([agencyUserId])
 }
 
 model SubscriptionPlan {
