@@ -151,11 +151,11 @@ export const sidebarLinks: ISidebarLink[] = [
     iconOutlinedUrl: '/images/sidebar/chart-up-outlined.svg',
     iconFilledUrl: '/images/sidebar/chart-up-filled.svg',
     subLinks: [
-      // {
-      //   title: 'Forms',
-      //   path: 'crm/forms',
-      //   id: uuid()
-      // },
+      {
+        title: 'Contacts',
+        path: 'crm/main',
+        id: uuid()
+      },
       {
         title: 'Email Campaigns',
         path: 'crm/email-campaigns',
