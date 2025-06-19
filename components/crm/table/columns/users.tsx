@@ -5,6 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Row } from '@tanstack/react-table'
 import ConfirmDeleteModal from '../../modals/ConfirmDeleteLead'
 import { Eye, MoreVertical, Trash2 } from 'lucide-react'
+import { getCustomFields } from '@/lib/crm-services'
 import {
   Popover,
   PopoverContent,
@@ -24,16 +25,26 @@ interface UsersPageProps {
   tableClassName?: string
 }
 
+
+interface CustomField {
+  id: string
+  name: string
+  // add other relevant properties
+}
+
 export default function UsersPage({
   className,
   tableClassName
 }: UsersPageProps) {
   const { crmState, crmDispatch } = useCRM()
+  const columnVisibility = crmState.columnVisibility
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [visibleCount, setVisibleCount] = useState<any>(5)
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null)
   const [isInitialLoading, setIsInitialLoading] = useState(true); // Add this
+  const [customFields, setCustomFields] = useState<CustomField[]>([])
+  const { isFilterLoading } = crmState
   const { toast } = useToast()
   const { isTableLoading } = crmState // Get the loading state from CRM context
   const navigate = useRouter()
@@ -83,6 +94,30 @@ export default function UsersPage({
     toggleColumnVisibility
   } = useUserDetail(leads, searchLeadsResult)
   // Use useEffect with a cleanup to prevent multiple calls
+
+  useEffect(() => {
+    const fetchCustomFields = async () => {
+      try {
+        const response = await getCustomFields(
+          {
+            page: 1,
+            items_per_page: 100,
+            sort_order: 'asc'
+          },
+          loading => {
+            // Empty callback function since we're not using the loading state here
+          }
+        )
+        if (response?.data) {
+          setCustomFields(response.data)
+        }
+      } catch (error) {
+        console.error('Error fetching custom fields:', error)
+      }
+    }
+
+    fetchCustomFields()
+  }, [setCustomFields])
 
 // Also modify your useEffect to prevent unnecessary fetches
 useEffect(() => {
@@ -211,32 +246,41 @@ useEffect(() => {
       header: 'Tags',
       cell: ({ row }: { row: Row<Lead> }) => (
         <div className='flex flex-wrap gap-1'>
-          {// eslint-disable-next-line @typescript-eslint/no-explicit-any
-            row?.original?.leadToTag?.map((tag: any, index: number) => (
-              <>
-                {(row?.original?.leadToTag.length > 1 && tag?.emailCampaignTag?.name) ? (
-                  <span
-                    key={index}
-                    className='whitespace-nowrap rounded-lg border border-[#66ABFF] bg-transparent px-2.5 py-1 text-xs font-medium text-[#002E66]'
-                  >
-                    {tag?.emailCampaignTag?.name || 'N/A'}
-                  </span>
-                )
-                  :
-                  (row?.original?.leadToTag?.length <= 1) && (
-                    <span
-                      key={index}
-                      className='whitespace-nowrap rounded-lg border border-[#66ABFF] bg-transparent px-2.5 py-1 text-xs font-medium text-[#002E66]'
-                    >
-                      {tag?.emailCampaignTag?.name || 'N/A'}
-                    </span>
-                  )
-                }
-              </>
-            ))}
-        </div>
+        {// eslint-disable-next-line @typescript-eslint/no-explicit-any
+        row?.original?.leadToTag?.map((tag: any, index: number) => (
+          <>
+            {row?.original?.leadToTag.length > 1 &&
+            tag?.emailCampaignTag?.name ? (
+              <span
+                key={index}
+                className='whitespace-nowrap rounded-lg border border-[#66ABFF] bg-transparent px-2.5 py-1 text-xs font-medium text-[#002E66]'
+              >
+                {tag?.emailCampaignTag?.name || 'N/A'}
+              </span>
+            ) : (
+              row?.original?.leadToTag?.length <= 1 && (
+                <span
+                  key={index}
+                  className='whitespace-nowrap rounded-lg border border-[#66ABFF] bg-transparent px-2.5 py-1 text-xs font-medium text-[#002E66]'
+                >
+                  {tag?.emailCampaignTag?.name || 'N/A'}
+                </span>
+              )
+            )}
+          </>
+        ))}
+      </div>
       )
     },
+
+    ...customFields.map(field => ({
+      accessorKey: field.name,
+      header: field.name,
+      enableSorting: true,
+      cell: ({ row }: { row: Row<Lead> }) => (
+        <div className=''>{row?.original[field.name as keyof Lead] || '-'}</div>
+      )
+    })),
 
     {
       accessorKey: 'actions',
@@ -289,9 +333,15 @@ useEffect(() => {
     }
   ]
 
-  const visibleColumns = columns.filter(
-    col => !hiddenColumns.includes(col.accessorKey || '')
-  )
+
+
+  const visibleColumns = columns.filter(col => {
+    const key = 'accessorKey' in col ? col.accessorKey : col.id
+    if (typeof key !== 'string') return true // fallback
+
+    // Show column if visible or not defined (default true for default fields)
+    return columnVisibility[key] !== false
+  })
 
   const filteredData = (filteredUsers ?? []).filter(user =>
     crmState.crm_columns_selected.every(filter => {

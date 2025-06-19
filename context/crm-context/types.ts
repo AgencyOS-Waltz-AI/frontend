@@ -63,6 +63,7 @@ export interface ImportState {
 }
 
 export interface CRMState {
+  columnVisibility: Record<string, boolean>
   isTableLoading: boolean 
   isFilterLoading: boolean;
   leads: Lead[]
@@ -115,6 +116,7 @@ export interface KeywordFilter {
 }
 
 export type CRMAction =
+  | { type: 'SET_COLUMN_VISIBILITY'; payload: Record<string, boolean> }
   | { type: 'SET_TABLE_LOADING'; payload: boolean }
   | { type: 'SET_FILTER_LOADING'; payload: boolean }
   | { type: 'SET_LEADS'; payload: Lead[] }  // Add this
