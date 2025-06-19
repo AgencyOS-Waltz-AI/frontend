@@ -17,6 +17,7 @@ import { deleteTags } from '@/lib/crm-services'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { clearSelectedEmails } from '@/utils/utils'
 import ModalGetCampaignName from '../../modals/ModalGetTemplateName'
+import { MainLoader } from '@/components/ui/loading_'
 
 interface TagsPageProps {
   activeModal: 'create' | 'delete' | 'rename' | 'bulk' | null
@@ -113,7 +114,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
       accessorKey: 'name',
       header: 'Tag Name',
       cell: ({ row }: { row: Row<ITag> }) => (
-        <span className='rounded-[24px] bg-white border border-[#66ABFF] px-2.5 py-1 text-xs font-medium text-[#002E66]'>
+        <span className='rounded-[24px] border border-[#66ABFF] bg-white px-2.5 py-1 text-xs font-medium text-[#002E66]'>
           {row.original.name}
         </span>
       ),
@@ -185,7 +186,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
         {isLoading && (
           <div className='absolute inset-0 z-10 flex items-center justify-center bg-white bg-opacity-50'>
             {/* You can replace this div with an animated spinner or any custom loader */}
-            <div className='h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent' />
+            <MainLoader />
           </div>
         )}
 
@@ -203,10 +204,10 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
             setCurrentPage,
             totalPages,
             setPageSize,
-            setIsPaginationClicked: () => { },
+            setIsPaginationClicked: () => {},
             isPaginationClicked: false,
-            setVisibleCount: () => { },
-            setPaginationLoading: () => { },
+            setVisibleCount: () => {},
+            setPaginationLoading: () => {},
             visibleCount: 0
           }}
           sorting={sortOrder}
@@ -214,7 +215,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
           onBulkDelete={handleBulkDelete}
           setFormattedDateRange={setFormattedDateRange}
           showDateTimePickerActionBtn={false}
-          tableType="tags"
+          tableType='tags'
         />
 
         {/* Modals */}

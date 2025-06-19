@@ -38,14 +38,14 @@ export function CRMTags({ tagStats, loading }: any) {
     <div className='flex items-center justify-between py-3'>
       <div className='flex items-center gap-4'>
         <span className='text-2xl font-semibold text-[#1D2126]'>{count}</span>
-        <span className='cursor-pointer rounded-lg bg-transparent px-3 py-0.5 border border-[#66ABFF] text-sm font-medium text-[#002E66] hover:underline'>
+        <span className='cursor-pointer rounded-lg border border-[#66ABFF] bg-transparent px-3 py-0.5 text-sm font-medium text-[#002E66] hover:underline'>
           {tag === 'Untagged' ? 'Not Assigned' : tag}
         </span>
       </div>
       <Button
         variant='ghost'
         onClick={onSendEmail}
-        className='flex items-center gap-2 text-[#5C6167] font-medium hover:bg-transparent'
+        className='flex items-center gap-2 font-medium text-[#5C6167] hover:bg-transparent'
       >
         <Send className='h-5 w-5' />
         Send Email
@@ -59,7 +59,9 @@ export function CRMTags({ tagStats, loading }: any) {
       <div className='rounded-xl border border-[#E3E5E8] sm:col-span-2'>
         <div className='flex items-center justify-between p-4'>
           <div>
-            <h2 className='text-lg font-semibold 2xl:text-xl text-[#1D2126]'>Tags</h2>
+            <h2 className='text-lg font-semibold text-[#1D2126] 2xl:text-xl'>
+              Tags
+            </h2>
             <p className='mt-1 text-sm text-[#5C6167]'>
               Your contacts, organized by your tags.
             </p>
@@ -75,7 +77,7 @@ export function CRMTags({ tagStats, loading }: any) {
 
         <div className='overflow-y-scoll max-h-52 min-h-52 p-4'>
           {loading ? (
-            <div className='flex h-full min-h-52 max-h-52 items-center justify-center'>
+            <div className='flex h-full max-h-52 min-h-52 items-center justify-center'>
               <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-blue-500'></div>
             </div>
           ) : tagStats && tagStats.length > 0 ? (
@@ -90,7 +92,9 @@ export function CRMTags({ tagStats, loading }: any) {
                   crmDispatch({
                     type: 'SET_CAMPAIGN_INCLUDED_TAGS',
                     payload: {
-                      campaignIncludedTags: [{ id: tag?.id , name: tag?.tagName }]
+                      campaignIncludedTags: [
+                        { id: tag?.id, name: tag?.tagName }
+                      ]
                     }
                   })
                   localStorage.setItem('massEmail', 'false')
@@ -101,17 +105,20 @@ export function CRMTags({ tagStats, loading }: any) {
                 }}
               />
             ))
-          ):  (
-            <div className='flex h-full min-h-52 max-h-52 items-center justify-center'>
+          ) : (
+            <div className='flex h-full max-h-52 min-h-52 items-center justify-center'>
               <p className='text-gray-500'>No data available</p>
-            </div>)}
+            </div>
+          )}
         </div>
       </div>
 
       {/* Audience Growth Section */}
       <div className='flex flex-col justify-between rounded-xl border border-[#E3E5E8] p-3'>
         <div className='flex flex-col'>
-          <h2 className='text-lg font-semibold 2xl:text-xl text-[#1D2126]'>Audience growth</h2>
+          <h2 className='text-lg font-semibold text-[#1D2126] 2xl:text-xl'>
+            Audience growth
+          </h2>
           <p className='mt-1 text-sm text-[#5C6167]'>{formattedDateRange}</p>
 
           <div className='mt-6'>
@@ -121,7 +128,7 @@ export function CRMTags({ tagStats, loading }: any) {
               </div>
             ) : (
               <div className='flex items-baseline justify-between'>
-                <span className='text-2xl font-bold xl:text-4xl text-[#1D2126]'>
+                <span className='text-2xl font-bold text-[#1D2126] xl:text-4xl'>
                   {audienceData?.total_count || 0}
                 </span>
                 {/* <span className='text-lg text-green-500'>

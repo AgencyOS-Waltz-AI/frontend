@@ -6,6 +6,7 @@ import { useCRM } from '@/context/crm-context/CRMContext'
 import Chatbot from './chatbox/Chatbot'
 import { templateChatFlow } from './chatbox/utils/templateChatFlow'
 import { getTemplateVariables } from '@/lib/crm-services'
+import { MainLoader } from '@/components/ui/loading_'
 
 const GrapesEditor = dynamic(() => import('./[templateId]/GrapesEditor'), {
   ssr: false
@@ -49,7 +50,7 @@ export default function BuilderPage() {
   if (crmState.isLoadingBuilder || !isTemplateReady) {
     return (
       <div className='fixed inset-0 z-[9999] flex h-screen w-full items-center justify-center bg-white'>
-        <div className='h-32 w-32 animate-spin rounded-full border-b-2 border-t-2 border-blue-500'></div>
+        <MainLoader />
       </div>
     )
   }

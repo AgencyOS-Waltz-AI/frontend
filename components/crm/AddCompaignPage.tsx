@@ -9,6 +9,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { useCredits } from '@/context/credits-context/Credits-context'
+import { MainLoader } from '@/components/ui/loading_'
 import {
   exportEmailHtml,
   formatPercentage,
@@ -31,10 +32,9 @@ import NotificationBar from '../shared/NotificationBar'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useCreditUsage } from '@/hooks/useCreditUsage'
 
-
 import dayjs from 'dayjs'
-import utc from 'dayjs/plugin/utc';
-import tz from "dayjs/plugin/timezone";
+import utc from 'dayjs/plugin/utc'
+import tz from 'dayjs/plugin/timezone'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
@@ -192,7 +192,10 @@ export function AddCompaignPage({
       description: templateDetail?.description || '',
       scheduled: !templateDetail?.scheduled ? 'send-now' : 'schedule',
       scheduledAt: templateDetail?.scheduledAt
-        ? dayjs.utc(templateDetail.scheduledAt).tz(dayjs.tz.guess()).format('YYYY-MM-DDTHH:mm')
+        ? dayjs
+            .utc(templateDetail.scheduledAt)
+            .tz(dayjs.tz.guess())
+            .format('YYYY-MM-DDTHH:mm')
         : dayjs().format('YYYY-MM-DDTHH:mm'),
       isSentAll: templateDetail?.isSentAll || false,
       status: templateDetail?.status || 'CREATED',
@@ -292,7 +295,6 @@ export function AddCompaignPage({
       return ''
     }
   }, [templateDetail])
-
 
   useEffect(() => {
     const fetchData = async () => {
@@ -495,10 +497,7 @@ export function AddCompaignPage({
       {isLoading ? (
         <div className='flex h-[calc(100vh-200px)] items-center justify-center'>
           <div className='flex flex-col items-center space-y-4'>
-            <Loader className='h-8 w-8 animate-spin text-[#2E6CFF]' />
-            <div className='text-sm text-[#5C6167]'>
-              Loading campaign form...
-            </div>
+            <MainLoader />
           </div>
         </div>
       ) : (
