@@ -436,126 +436,6 @@ function GenerateImageComponent() {
     return addDeleteControl(text)
   }
 
-  // useEffect(() => {
-  //   console.log("in usefect before", !canvasRef.current || !imageUrl , selectedImageUrl)
-  //   // if (!canvasRef.current || !imageUrl || !selectedImageUrl) return
-  //   console.log("in usefect after", selectedImageUrl)
-
-  //   const initCanvas = async () => {
-  //     try {
-  //       if (canvas) {
-  //         canvas.dispose()
-  //         setCanvas(null)
-  //       }
-
-  //       // Get original image dimensions first
-  //       const dimensions = await getImageDimensions(imageUrl)
-
-  //       // Calculate height while maintaining aspect ratio with fixed width of 467
-  //       const fixedWidth = 467
-  //       const aspectRatio = dimensions.height / dimensions.width
-  //       const calculatedHeight = Math.round(fixedWidth * aspectRatio)
-
-  //       // Set canvas dimensions
-  //       canvasRef.current!.width = fixedWidth
-  //       canvasRef.current!.height = calculatedHeight
-  //       canvasRef.current!.style.width = `${fixedWidth}px`
-  //       canvasRef.current!.style.height = `${calculatedHeight}px`
-
-  //       const newCanvas = new fabric.Canvas(canvasRef.current!, {
-  //         width: fixedWidth,
-  //         height: calculatedHeight,
-  //         backgroundColor: 'transparent',
-  //         selection: false
-  //       })
-
-  //       // Force dimensions after initialization
-  //       newCanvas.setDimensions({
-  //         width: fixedWidth,
-  //         height: calculatedHeight
-  //       }, {
-  //         cssOnly: false
-  //       })
-
-  //       return new Promise((resolve, reject) => {
-  //         const img = document.createElement('img')
-  //         img.crossOrigin = 'anonymous'
-  //         img.src = imageUrl || selectedImageUrl
-
-  //         img.onload = () => {
-  //           // Calculate scale to fit width while maintaining aspect ratio
-  //           const scale = fixedWidth / dimensions.width
-
-  //           // Image will be scaled proportionally
-  //           const scaledWidth = dimensions.width * scale
-  //           const scaledHeight = dimensions.height * scale
-  //           const left = 0 // Image will take full width
-  //           const top = 0  // Image will take full height
-
-  //           const fabricImage = new fabric.Image(img, {
-  //             scaleX: scale,
-  //             scaleY: scale,
-  //             left: left,
-  //             top: top,
-  //             selectable: false,
-  //             evented: false
-  //           })
-
-  //           newCanvas.set('backgroundImage', fabricImage)
-  //           newCanvas.on('object:added', () => {
-  //             // if we're not in a redo operation, clear the redo history
-  //             if (!isRedoing) {
-  //               redoStackHistory = []
-  //             }
-  //             // reset the flag every time an object is added
-  //             isRedoing = false
-  //           })
-  //           newCanvas.renderAll()
-  //           setCanvas(newCanvas)
-  //           setBackgroundImage(fabricImage)
-  //           setOriginalImageUrl(imageUrl || selectedImageUrl)
-  //           setImageDimensions({
-  //             original: dimensions,
-  //             scaled: { width: scaledWidth, height: scaledHeight },
-  //             scale
-  //           })
-
-  //           // Force canvas element styles
-  //           newCanvas.lowerCanvasEl.style.width = `${fixedWidth}px`
-  //           newCanvas.lowerCanvasEl.style.height = `${calculatedHeight}px`
-  //           newCanvas.upperCanvasEl.style.width = `${fixedWidth}px`
-  //           newCanvas.upperCanvasEl.style.height = `${calculatedHeight}px`
-  //           // Rest of your code...
-  //           newCanvas.setZoom(1)
-  //           newCanvas.calcOffset()
-
-  //           saveCanvasState()
-  //           setIsCanvasLoading(false)
-  //           resolve(true)
-  //         }
-
-  //         img.onerror = (error) => {
-  //           setIsCanvasLoading(false)
-  //           reject(error)
-  //         }
-  //       })
-  //     } catch (error) {
-  //       console.error('Error initializing canvas:', error)
-  //       setIsCanvasLoading(false)
-  //       throw error
-  //     }
-  //   }
-
-  //   setIsCanvasLoading(true)
-  //   initCanvas()
-
-  //   return () => {
-  //     if (canvas) {
-  //       canvas.dispose()
-  //       setCanvas(null)
-  //     }
-  //   }
-  // }, [imageUrl, selectedImageUrl])
 
   useEffect(() => {
     if (!canvasRef.current) return
@@ -682,113 +562,130 @@ function GenerateImageComponent() {
     }
   }, [imageUrl, selectedImageUrl, selectedChatImage])
 
-  const setupMaskCanvas = () => {
-    if (
-      !maskCanvasRef.current ||
-      !canvas ||
-      !backgroundImage ||
-      !imageDimensions
-    )
-      return
 
-    if (maskCanvas) {
-      maskCanvas.dispose()
-      setMaskCanvas(null)
-    }
-
-    // Get original image dimensions
-    const originalWidth = imageDimensions.original.width
-    const originalHeight = imageDimensions.original.height
-
-    const displayWidth = 467
-    const displayHeight = Math.round(
-      displayWidth * (originalHeight / originalWidth)
-    )
-
-    // Force canvas element size to match original image dimensions
-    maskCanvasRef.current.width = originalWidth
-    maskCanvasRef.current.height = originalHeight
-    maskCanvasRef.current.style.width = `${displayWidth}px`
-    maskCanvasRef.current.style.height = `${displayHeight}px`
-
-    // Create mask canvas with original image dimensions
-    const newMaskCanvas = new fabric.Canvas(maskCanvasRef.current, {
-      width: originalWidth,
-      height: originalHeight,
-      isDrawingMode: true,
-      backgroundColor: 'black' // Set background to black
-    })
-
-    newMaskCanvas.setDimensions(
-      {
-        width: `${displayWidth}px`,
-        height: `${displayHeight}px`
-      },
-      {
-        cssOnly: true
-      }
-    )
-
-    // Remove the background image setup - we want pure black background
-    // Calculate scale for brush size
-    const displayScale = 467 / originalWidth
-    const scaledBrushSize = brushSize / displayScale
-
-    // Rest of the brush setup
-    const maskBrush = new fabric.PencilBrush(newMaskCanvas)
-    maskBrush.color = 'white' // White brush for masking
-    maskBrush.width = scaledBrushSize
-    newMaskCanvas.freeDrawingBrush = maskBrush
-
-    // Fix the viewport and prevent image movement
-    canvas.preserveObjectStacking = true
-    canvas.selection = false // Disable group selection
-    canvas.hoverCursor = 'default'
-
-    // Setup main canvas brush
-    canvas.isDrawingMode = true
-    const mainBrush = new fabric.PencilBrush(canvas)
-    mainBrush.color = '#D1050F80'
-    mainBrush.width = brushSize
-    canvas.freeDrawingBrush = mainBrush
-
-    // Update path creation scaling
-    canvas.on('path:created', e => {
-      const path = e.path as fabric.Path
-      if (path && newMaskCanvas) {
-        // Deep clone and scale the path data
-        const scaledPathData = path.path.map(cmd => {
-          // cmd is an array like ['M', x, y] or ['L', x, y] etc.
-          return cmd.map((val, idx) => {
-            // Only scale numeric values (skip the command letter at idx 0)
-            if (idx === 0) return val
-            return typeof val === 'number' ? val / displayScale : val
-          })
-        })
-
-        const pathString = scaledPathData.map(cmd => cmd.join(' ')).join(' ')
-
-        // ...use scaledPathData here to create the maskPath
-        const maskPath = new fabric.Path(pathString, {
-          stroke: 'white',
-          strokeWidth: path.strokeWidth / displayScale,
-          fill: undefined,
-          left: path.left! / displayScale,
-          top: path.top! / displayScale,
-          scaleX: 1,
-          scaleY: 1,
-          selectable: false,
-          evented: false
-        })
-
-        newMaskCanvas.add(maskPath)
-        newMaskCanvas.renderAll()
-      }
-    })
-
-    setMaskCanvas(newMaskCanvas)
-    newMaskCanvas.renderAll()
+const setupMaskCanvas = () => {
+  if (!maskCanvasRef.current || !canvas || !backgroundImage || !imageDimensions) return
+  
+  if (maskCanvas) {
+    maskCanvas.dispose()
+    setMaskCanvas(null)
   }
+
+  // Get current background image for exact dimensions
+  const currentBg = canvas.backgroundImage as fabric.Image
+  const currentImgElement = currentBg.getElement() as HTMLImageElement
+  
+  // Use exact natural dimensions from the current image
+  const originalWidth = currentImgElement.naturalWidth
+  const originalHeight = currentImgElement.naturalHeight
+
+  const displayWidth = 467
+  const displayHeight = Math.round(displayWidth * (originalHeight / originalWidth))
+
+  // Force canvas element size to match exact original image dimensions
+  maskCanvasRef.current.width = originalWidth
+  maskCanvasRef.current.height = originalHeight
+  maskCanvasRef.current.style.width = `${displayWidth}px`
+  maskCanvasRef.current.style.height = `${displayHeight}px`
+
+  // Create mask canvas with exact original image dimensions
+  const newMaskCanvas = new fabric.Canvas(maskCanvasRef.current, {
+    width: originalWidth,
+    height: originalHeight,
+    isDrawingMode: true,
+    backgroundColor: 'black'
+  })
+
+  // Set display dimensions
+  newMaskCanvas.setDimensions(
+    {
+      width: `${displayWidth}px`,
+      height: `${displayHeight}px`
+    },
+    {
+      cssOnly: true
+    }
+  )
+
+  // Calculate exact scale for brush size
+  const exactScale = originalWidth / displayWidth
+  const scaledBrushSize = brushSize * exactScale
+
+  // Enhanced brush setup with optimized settings
+  const maskBrush = new fabric.PencilBrush(newMaskCanvas)
+  maskBrush.color = 'white'
+  maskBrush.width = scaledBrushSize
+  // Add these new properties to improve stroke quality
+  maskBrush.decimate = 2 // Reduce point decimation for larger brushes
+  maskBrush.strokeLineCap = 'round'
+  maskBrush.strokeLineJoin = 'round'
+  newMaskCanvas.freeDrawingBrush = maskBrush
+
+  // Setup main canvas brush with matching settings
+  canvas.isDrawingMode = true
+  const mainBrush = new fabric.PencilBrush(canvas)
+  mainBrush.color = '#D1050F80'
+  mainBrush.width = brushSize
+  mainBrush.decimate = 2
+  mainBrush.strokeLineCap = 'round'
+  mainBrush.strokeLineJoin = 'round'
+  canvas.freeDrawingBrush = mainBrush
+
+  // Optimize path creation with enhanced point handling
+  canvas.on('path:created', e => {
+    const path = e.path as fabric.Path
+    if (path && newMaskCanvas) {
+      // Use exact scaling based on current dimensions
+      const pathPoints = path.path.map(cmd => {
+        return cmd.map((val, idx) => {
+          if (idx === 0) return val
+          return typeof val === 'number' ? val * exactScale : val
+        })
+      })
+
+      // Add interpolation points for large brush sizes
+      if (brushSize > 25) {
+        pathPoints.forEach((cmd, i) => {
+          if (i > 0 && cmd[0] === 'L') {
+            const prevCmd = pathPoints[i - 1]
+            const x1 = prevCmd[1] as number
+            const y1 = prevCmd[2] as number
+            const x2 = cmd[1] as number
+            const y2 = cmd[2] as number
+            
+            // Add intermediate points for smoother curves
+            const midX = (x1 + x2) / 2
+            const midY = (y1 + y2) / 2
+            pathPoints.splice(i, 0, ['L', midX, midY])
+          }
+        })
+      }
+
+      const pathString = pathPoints.map(cmd => cmd.join(' ')).join(' ')
+
+      const maskPath = new fabric.Path(pathString, {
+        stroke: 'white',
+        strokeWidth: path.strokeWidth * exactScale,
+        fill: undefined,
+        left: path.left! * exactScale,
+        top: path.top! * exactScale,
+        scaleX: 1,
+        scaleY: 1,
+        selectable: false,
+        evented: false,
+        strokeLineCap: 'round',
+        strokeLineJoin: 'round'
+      })
+
+      newMaskCanvas.add(maskPath)
+      newMaskCanvas.renderAll()
+    }
+  })
+
+  setMaskCanvas(newMaskCanvas)
+  newMaskCanvas.renderAll()
+}
+
 
   const setupMainCanvas = () => {
     if (!canvas) return
@@ -1000,12 +897,6 @@ function GenerateImageComponent() {
     let finalImageData: string
 
     if (modifiedImage) {
-      // For modified image (from AI operations) with potential text overlays
-      const tempCanvas = document.createElement('canvas')
-      tempCanvas.width = canvas.width!
-      tempCanvas.height = canvas.height!
-      const ctx = tempCanvas.getContext('2d')!
-
       // Draw modified background
       const img = document.createElement('img')
       await new Promise((resolve, reject) => {
@@ -1013,18 +904,36 @@ function GenerateImageComponent() {
         img.onerror = reject
         img.src = modifiedImage
       })
-      ctx.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height)
+
+      const tempCanvas = document.createElement('canvas')
+      tempCanvas.width = img.naturalWidth  // Use natural (original) width
+      tempCanvas.height = img.naturalHeight // Use natural (original) height
+      const ctx = tempCanvas.getContext('2d')!
+  
+      // Draw modified background at original size
+      ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight)
 
       // Add text overlays if any exist
       const objects = canvas?.getObjects() || []
       if (objects.length > 0) {
         const objCanvas = new fabric.Canvas(document.createElement('canvas'), {
-          width: canvas?.width,
-          height: canvas?.height
+          width: img.naturalWidth,
+          height: img.naturalHeight
         })
+
+          // Scale factor to match original dimensions
+        const scaleX = img.naturalWidth / canvas.width!
+        const scaleY = img.naturalHeight / canvas.height!
 
         for (const obj of objects) {
           const clonedObj = await obj.clone()
+          // Scale the object to match original dimensions
+          clonedObj.set({
+            left: clonedObj.left! * scaleX,
+            top: clonedObj.top! * scaleY,
+            scaleX: clonedObj.scaleX! * scaleX,
+            scaleY: clonedObj.scaleY! * scaleY
+          })
           objCanvas.add(clonedObj)
         }
 
@@ -1050,20 +959,22 @@ function GenerateImageComponent() {
         // Convert background image URL to base64
         const base64Background = await urlToBase64(bgImage.getSrc())
 
+
+      const img = document.createElement('img')
+      await new Promise((resolve, reject) => {
+        img.onload = resolve
+        img.onerror = reject
+        img.src = base64Background
+      })
+
         // Create new canvas with base64 image
         const tempCanvas = document.createElement('canvas')
-        tempCanvas.width = canvas.width!
-        tempCanvas.height = canvas.height!
+        tempCanvas.width = img.naturalWidth
+        tempCanvas.height = img.naturalHeight
         const ctx = tempCanvas.getContext('2d')!
 
-        // Draw background
-        const img = document.createElement('img')
-        await new Promise((resolve, reject) => {
-          img.onload = resolve
-          img.onerror = reject
-          img.src = base64Background
-        })
-        ctx.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height)
+        ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight)
+
 
         // Add text overlays if any exist
         const objects = canvas?.getObjects() || []
@@ -1071,13 +982,22 @@ function GenerateImageComponent() {
           const objCanvas = new fabric.Canvas(
             document.createElement('canvas'),
             {
-              width: canvas?.width,
-              height: canvas?.height
+              width: img.naturalWidth,
+              height: img.naturalHeight
             }
           )
 
+          const scaleX = img.naturalWidth / canvas.width!
+        const scaleY = img.naturalHeight / canvas.height!
+
           for (const obj of objects) {
             const clonedObj = await obj.clone()
+            clonedObj.set({
+              left: clonedObj.left! * scaleX,
+              top: clonedObj.top! * scaleY,
+              scaleX: clonedObj.scaleX! * scaleX,
+              scaleY: clonedObj.scaleY! * scaleY
+            })
             objCanvas.add(clonedObj)
           }
 
@@ -1453,68 +1373,75 @@ function GenerateImageComponent() {
     }
   }
 
-  const resizeBase64Image = (
-    base64Str: string,
-    targetWidth: number,
-    targetHeight: number
-  ): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const img = new window.Image()
-      img.crossOrigin = 'anonymous'
-      img.src = base64Str
+  // const resizeBase64Image = (
+  //   base64Str: string,
+  //   targetWidth: number,
+  //   targetHeight: number
+  // ): Promise<string> => {
+  //   return new Promise((resolve, reject) => {
+  //     const img = new window.Image()
+  //     img.crossOrigin = 'anonymous'
+  //     img.src = base64Str
 
-      img.onload = () => {
-        const canvas = document.createElement('canvas')
-        canvas.width = targetWidth
-        canvas.height = targetHeight
+  //     img.onload = () => {
+  //       const canvas = document.createElement('canvas')
+  //       canvas.width = targetWidth
+  //       canvas.height = targetHeight
 
-        const ctx = canvas.getContext('2d')
-        if (!ctx) {
-          reject(new Error('Failed to get canvas context'))
-          return
-        }
+  //       const ctx = canvas.getContext('2d')
+  //       if (!ctx) {
+  //         reject(new Error('Failed to get canvas context'))
+  //         return
+  //       }
 
-        // Clear canvas with black background
-        ctx.fillStyle = 'black'
-        ctx.fillRect(0, 0, targetWidth, targetHeight)
+  //       // Clear canvas with black background
+  //       ctx.fillStyle = 'black'
+  //       ctx.fillRect(0, 0, targetWidth, targetHeight)
 
-        // Draw image maintaining aspect ratio
-        ctx.drawImage(img, 0, 0, targetWidth, targetHeight)
+  //       // Draw image maintaining aspect ratio
+  //       ctx.drawImage(img, 0, 0, targetWidth, targetHeight)
 
-        resolve(canvas.toDataURL('image/png', 1.0))
-      }
+  //       resolve(canvas.toDataURL('image/png', 1.0))
+  //     }
 
-      img.onerror = () => reject(new Error('Failed to load image'))
-    })
-  }
+  //     img.onerror = () => reject(new Error('Failed to load image'))
+  //   })
+  // }
 
   const applyAIBrush = async () => {
     if (!canvas || !maskCanvas || !backgroundImage) return
 
     try {
+
+      const currentBg = canvas.backgroundImage as fabric.Image
+      const currentImgElement = currentBg.getElement() as HTMLImageElement
+  
+
       // Get mask image at original resolution
       const maskImageData = maskCanvas.toDataURL({
         format: 'png',
         quality: 1,
-        multiplier: 1
+        // multiplier: 1
+        multiplier: currentImgElement.naturalWidth / maskCanvas.width!
+
       })
 
       const sourceImageUrl = modifiedImage || originalImageUrl
 
-      const getImgDimesions = await getImageDimensions(sourceImageUrl)
+      // const getImgDimesions = await getImageDimensions(sourceImageUrl)
 
       setIsGenerating(true)
       setIsCanvasLoading(true)
 
-      const resizedMaskData = await resizeBase64Image(
-        maskImageData,
-        getImgDimesions?.width,
-        getImgDimesions?.height
-      )
+      // const resizedMaskData = await resizeBase64Image(
+      //   maskImageData,
+      //   getImgDimesions?.width,
+      //   getImgDimesions?.height
+      // )
 
       const response = await removeObjectFromImage(
         sourceImageUrl,
-        resizedMaskData
+        maskImageData,
       )
 
       const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' })
@@ -1533,33 +1460,19 @@ function GenerateImageComponent() {
       img.src = url
 
       img.onload = () => {
-        const newImgWidth = img.naturalWidth
-        const newImgHeight = img.naturalHeight
-        const maxWidth = window.innerWidth - 160
-        const maxHeight = window.innerHeight - 120
-
-        const {
-          width: scaledWidth,
-          height: scaledHeight,
-          scale
-        } = calculateAspectRatioFit(
-          newImgWidth,
-          newImgHeight,
-          maxWidth,
-          maxHeight
-        )
-
-        canvas.setDimensions({
-          width: scaledWidth,
-          height: scaledHeight
+        // Use existing canvas dimensions and scale
+        const currentBackgroundImage = canvas.backgroundImage as fabric.Image
+  
+        const fabricImage = new fabric.Image(img, {
+          scaleX: currentBackgroundImage.scaleX,
+          scaleY: currentBackgroundImage.scaleY,
+          left: currentBackgroundImage.left,
+          top: currentBackgroundImage.top,
+          selectable: false,
+          evented: false
         })
-
-        setImageDimensions({
-          original: { width: newImgWidth, height: newImgHeight },
-          scaled: { width: scaledWidth, height: scaledHeight },
-          scale
-        })
-
+  
+        // Save current state for undo/redo
         const currentObjects = canvas?.getObjects()
         const currentState = {
           objects: currentObjects.map(obj => obj.toJSON()),
@@ -1567,21 +1480,9 @@ function GenerateImageComponent() {
         }
         setUndoStack(prev => [...prev, JSON.stringify(currentState)])
         setRedoStack([])
-
-        const fabricImage = new fabric.Image(img, {
-          scaleX: scale,
-          scaleY: scale,
-          left: 0,
-          top: 0,
-          selectable: false,
-          evented: false
-        })
-
         canvas.set('backgroundImage', fabricImage)
         canvas.renderAll()
         setBackgroundImage(fabricImage)
-
-        // Reset states
         cleanupCanvas()
       }
     } catch (error) {
@@ -1682,36 +1583,33 @@ function GenerateImageComponent() {
         return
       }
 
-      // const folderName = searchParams.get('folderName')
-      // const agencyUserId = searchParams.get('agencyUserId')
-      // if (!agencyUserId) {
-      //   toast({
-      //     title: 'Error',
-      //     description: 'Missing required parameters',
-      //     variant: 'destructive'
-      //   })
-      //   return
-      // }
       setReplaceText(prompt)
-      const maskImageData = maskCanvas.toDataURL()
+      // const maskImageData = maskCanvas.toDataURL()
       const sourceImageUrl = modifiedImage || originalImageUrl
-      const getImgDimesions = await getImageDimensions(sourceImageUrl)
-      const resizedMaskData = await resizeBase64Image(
-        maskImageData,
-        getImgDimesions?.width,
-        getImgDimesions?.height
-      )
+      // const getImgDimesions = await getImageDimensions(sourceImageUrl)
+      // const resizedMaskData = await resizeBase64Image(
+      //   maskImageData,
+      //   getImgDimesions?.width,
+      //   getImgDimesions?.height
+      // )
+
+      // Get the current image dimensions
+      const currentBg = canvas.backgroundImage as fabric.Image
+      const currentImgElement = currentBg.getElement() as HTMLImageElement
+
+      // Get mask at original resolution
+      const maskImageData = maskCanvas.toDataURL({
+        format: 'png',
+        quality: 1,
+        multiplier: currentImgElement.naturalWidth / maskCanvas.width!
+      })
       setIsGenerating(true)
       setIsCanvasLoading(true)
       const response = await replaceTextInImage(
         sourceImageUrl,
-        resizedMaskData,
-        // replaceText,
+        // resizedMaskData,
+        maskImageData,
         prompt
-        // agencyId,
-        // agencyUserId,
-        // folderName
-        // 'edit-text-masks'
       )
       const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' })
       const url = URL.createObjectURL(modifiedImageBlob) // Convert Blob to base64
@@ -1720,46 +1618,27 @@ function GenerateImageComponent() {
         reader.onloadend = () => resolve(reader.result)
         reader.readAsDataURL(modifiedImageBlob)
       })
+
       setModifiedImage(base64Data as string)
       const img = document.createElement('img')
       img.src = url
       await new Promise((resolve, reject) => {
         img.onload = () => {
-          const newImgWidth = img.naturalWidth
-          const newImgHeight = img.naturalHeight
-          const maxWidth = window.innerWidth - 160
-          const maxHeight = window.innerHeight - 120
-          const {
-            width: scaledWidth,
-            height: scaledHeight,
-            scale
-          } = calculateAspectRatioFit(
-            newImgWidth,
-            newImgHeight,
-            maxWidth,
-            maxHeight
-          )
-          canvas.setDimensions({
-            width: scaledWidth,
-            height: scaledHeight
-          })
-          setImageDimensions({
-            original: { width: newImgWidth, height: newImgHeight },
-            scaled: { width: scaledWidth, height: scaledHeight },
-            scale
-          })
+          // Use existing canvas dimensions and scale
+          const currentBackgroundImage = canvas.backgroundImage as fabric.Image
+  
           const fabricImage = new fabric.Image(img, {
-            scaleX: scale,
-            scaleY: scale,
-            left: 0,
-            top: 0,
+            scaleX: currentBackgroundImage.scaleX,
+            scaleY: currentBackgroundImage.scaleY,
+            left: currentBackgroundImage.left,
+            top: currentBackgroundImage.top,
             selectable: false,
             evented: false
           })
+
           canvas.set('backgroundImage', fabricImage)
           canvas.renderAll()
           setBackgroundImage(fabricImage)
-          // Clean up
           URL.revokeObjectURL(url)
           cleanupCanvas()
           resolve(null)
@@ -1772,6 +1651,7 @@ function GenerateImageComponent() {
     } finally {
       setIsGenerating(false)
       setIsCanvasLoading(false)
+      setIsRetouchMode(false);
     }
   }
 
@@ -1991,6 +1871,9 @@ function GenerateImageComponent() {
       setCanvas(null)
     }
 
+      // Reset modified image state when selecting new image
+      setModifiedImage(null);
+    
     // Reset the image URL to null first, then set it to the new URL
     // This will force the useEffect to trigger
     setSelectedImageUrl(null)
