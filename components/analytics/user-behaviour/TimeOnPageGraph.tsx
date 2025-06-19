@@ -233,7 +233,7 @@ const TimeOnPageGraph = React.memo(
           </div>
         ) : processedData.length === 0 ? (
           <div className='aspect-video w-full'>
-            <div className='flex aspect-video h-full w-full items-center justify-center'>
+            <div className='flex aspect-video sm:h-full w-full items-center justify-center'>
               <NotFound />
             </div>
           </div>

@@ -440,7 +440,7 @@ import { AnalyticsPageWrapper } from '@/components/analytics/AnalyticsPageWrappe
         ) : (
           <div className='flex w-full flex-col gap-4'>
             {/* {children} */}
-          <div className='grid grid-cols-2 gap-4 mt-4'>
+          <div className='grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4'>
           <SpeedPerformanceBarGraph
             title='Page Load time'
             avg_page_load={true}

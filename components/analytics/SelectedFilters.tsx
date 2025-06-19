@@ -45,7 +45,7 @@ const SelectedFilters: React.FC<SelectedFiltersProps> = ({ analyticsType }) => {
           <span>{key === 'locations' ? value?.length > 1 ? value?.join(', ') : value : value}</span>
           <button 
             onClick={() => handleRemoveFilter(key)}
-            className='ml-1 cursor-pointer text-xl hover:text-blue-800'
+            className='ml-1 cursor-pointer text-xl hover:text-orange-500'
           >
             ×
           </button>
