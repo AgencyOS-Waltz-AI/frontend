@@ -27,8 +27,8 @@ export default function ModalPromoteTeamMember({
       await promoteTeamMember(email)
 
       toast({
-        title: 'Team member successfully promoted',
-        variant: 'default'
+        variant: 'success',
+        title: 'Team member successfully promoted'
       })
       onClose()
       onSuccess()

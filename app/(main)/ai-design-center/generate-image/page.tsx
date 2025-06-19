@@ -1944,7 +1944,7 @@ function GenerateImageComponent() {
         metadata: {}
       })
 
-      toast({ title: 'Success', description: 'Image uploaded successfully' })
+                  toast({ variant: 'success', title: 'Success', description: 'Image uploaded successfully' })
       // router.push("/ai-design-center/manage-assets");
     } catch (error) {
       console.error('Error while uploading image', error)

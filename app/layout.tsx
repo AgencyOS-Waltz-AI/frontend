@@ -2,16 +2,7 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import React from 'react'
-import ConditionalToaster from '@/components/ui/conditional-toaster'
-import UrlChecker from '@/components/shared/UrlChecker'
-import { QueryProvider } from '@/providers/query/query-provider'
-import { WebSocketProvider } from '@/context/websocket-context/WebSocketContext'
-import ChatbotWrapper from '@/components/shared/chatbox/ChatbotWrapper'
-import NewChatbotWrapper from '@/components/shared/chatbox/NewChatbotWrapper'
-import { CreditsProvider } from '@/context/credits-context/Credits-context'
-import { CookieConsentProvider } from '@/context/cookie-consent-context/CookieConsentContext'
-import { CookieConsentWrapper } from '@/components/cookie-consent'
-import { ChatbotProvider } from '@/context/chatbot-context/chatbotContext'
+import ClientLayout from './client-layout'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -32,21 +23,9 @@ export default function RootLayout({
         <meta name='viewport' content='width=device-width, initial-scale=1' />
       </head>
       <body className={`${inter.className} antialiased`}>
-        <ChatbotProvider>
-          <CookieConsentProvider>
-            <QueryProvider>
-              <WebSocketProvider>
-                <CreditsProvider>
-                  <main className='min-h-screen'>{children}</main>
-                  <ChatbotWrapper />
-                  <ConditionalToaster />
-                  <UrlChecker />
-                  <CookieConsentWrapper />
-                </CreditsProvider>
-              </WebSocketProvider>
-            </QueryProvider>
-          </CookieConsentProvider>
-        </ChatbotProvider>
+        <ClientLayout>
+          <main className='min-h-screen'>{children}</main>
+        </ClientLayout>
       </body>
     </html>
   )

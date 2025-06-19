@@ -53,7 +53,7 @@ export function EditEventTypePage() {
         hidden: !event.hidden
       })
 
-      toast({ title: !event.hidden ? 'Event visible' : 'Event hidden' })
+      toast({ variant: 'success', title: !event.hidden ? 'Event visible' : 'Event hidden' })
     } catch (error) {
       toast({
         title: 'Failed to update event visibility',
@@ -70,7 +70,7 @@ export function EditEventTypePage() {
       await calcomApi.deleteEventType(id)
       setShowDeleteId(null)
       router.push('/cal/event-types')
-      toast({ title: 'Event type deleted.' })
+      toast({ variant: 'success', title: 'Event type deleted.' })
     } catch (error) {
       handleApiError(error, 'Failed to delete event type')
     }

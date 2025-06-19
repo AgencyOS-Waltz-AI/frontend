@@ -69,9 +69,9 @@ export default function ModalCreateEmail({
       if (response && response.success) {
         fetchEmailCredits()
         toast({
+          variant: 'success',
           title: 'Success',
-          description: 'Email created successfully',
-          variant: 'default'
+          description: 'Email created successfully'
         })
         if (onSuccess) {
           try {
