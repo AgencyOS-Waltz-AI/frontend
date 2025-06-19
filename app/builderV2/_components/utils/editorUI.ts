@@ -196,12 +196,6 @@ function setupToolbarButtons(editor: Editor) {
     }
   });
 
-  editor.BlockManager.add('h2-block', {
-    label: 'Heading',
-    content: '<h1>Hi</h1>'
-  })
-
-   
    editor.Panels.addButton('options', {
     id: 'preview',
     command: 'preview',

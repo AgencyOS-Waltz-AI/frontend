@@ -1,5 +1,5 @@
 'use client'
-import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
+// import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 import ClickStreamDataDetailsGraph from '@/components/analytics/graphs/ClickStreamDataDetailsGraph'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
@@ -82,7 +82,7 @@ const AnalyticsClickStreamDetailPage = () => {
             isFetching={isFetching}
           />
 
-          <AiPrediction isClickStream={true} />
+          {/* <AiPrediction isClickStream={true} /> */}
         </div>
       )}
     </div>

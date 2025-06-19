@@ -13,6 +13,7 @@ import {
   SortingState
 } from '@tanstack/react-table'
 import { Checkbox } from '@/components/ui/checkbox'
+// import { MainLoader } from '@/components/ui/loading_'
 import { Filter, Search, SlidersHorizontal } from 'lucide-react'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
 import { BaseRecord } from '@refinedev/core'
@@ -171,29 +172,30 @@ export const Tbody = <T extends BaseRecord>({
   }, [tableType])
 
   return (
-    <div className="w-full rounded-xl ">
+    <div className='w-full rounded-xl'>
       <table className='w-full border-collapse text-left'>
-        <thead className='bg-[#F9FAFA] text-[#9BA2AB] uppercase'>
+        <thead className='bg-[#F9FAFA] uppercase text-[#9BA2AB]'>
           {getHeaderGroups().map(headerGroup => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map(header => (
                 <th
                   key={header.id}
-                  className={`${(header.id === 'userEmail' ||
+                  className={`${
+                    (header.id === 'userEmail' ||
                       header.id === 'select' ||
                       header.id === 'firstName' ||
                       header.id === 'lastName' ||
                       header.id === 'lpSource' ||
                       header.id === 'phoneNumber' ||
                       header.id === 'tags') &&
-                      isPopoverOpen
+                    isPopoverOpen
                       ? 'h-12 bg-blue-100 px-4 py-2 text-sm font-normal'
                       : 'h-12 px-4 py-2 text-sm font-normal'
-                    } text-ellipsis whitespace-nowrap`}
+                  } text-ellipsis whitespace-nowrap`}
                 >
                   <div className='flex items-center justify-between gap-2'>
                     <span
-                      className={`truncate cursor-pointer ${header.column.getCanSort() ? 'hover:text-[#9BA2AB]/90' : ''}`}
+                      className={`cursor-pointer truncate ${header.column.getCanSort() ? 'hover:text-[#9BA2AB]/90' : ''}`}
                       onClick={() => {
                         if (header.column.getCanSort()) {
                           const currentSort = header.column.getIsSorted()
@@ -207,9 +209,9 @@ export const Tbody = <T extends BaseRecord>({
                     >
                       {typeof header.column.columnDef.header === 'function'
                         ? flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )
                         : header.column.columnDef.header}
                     </span>
 
@@ -232,15 +234,16 @@ export const Tbody = <T extends BaseRecord>({
                           >
                             <PopoverTrigger asChild>
                               <Filter
-                                className={`h-4 w-4 cursor-pointer ${openPopovers[header.column.id]
+                                className={`h-4 w-4 cursor-pointer ${
+                                  openPopovers[header.column.id]
                                     ? 'fill-[#FE6434] text-[#FE6434]'
                                     : 'text-gray-500 hover:text-black'
-                                  }`}
+                                }`}
                               />
                             </PopoverTrigger>
                             <PopoverContent
                               align='end'
-                              className='mt-2 w-[315px] translate-x-[45px] px-0 py-2 border-[#DBDEE1]'
+                              className='mt-2 w-[315px] translate-x-[45px] border-[#DBDEE1] px-0 py-2'
                               forceMount
                             >
                               <div className='relative w-full px-4'>
@@ -258,7 +261,9 @@ export const Tbody = <T extends BaseRecord>({
                                     const term = e.target.value.trim()
                                     setVisibleCount?.(pageSize || 5)
 
-                                    const updatedSearchTerms = { ...searchTerms }
+                                    const updatedSearchTerms = {
+                                      ...searchTerms
+                                    }
                                     Object.keys(updatedSearchTerms).forEach(
                                       key => {
                                         if (key !== columnId) {
@@ -310,116 +315,119 @@ export const Tbody = <T extends BaseRecord>({
                                       {((filteredSearchUsers &&
                                         filteredSearchUsers?.length > 0) ||
                                         paginatedData.length > 0) && (
-                                          <>
-                                            <div className='mb-2 flex items-center space-x-2'>
+                                        <>
+                                          <div className='mb-2 flex items-center space-x-2'>
+                                            <Checkbox
+                                              checked={(searchTerms?.[
+                                                header.column.id
+                                              ] &&
+                                              (filteredSearchUsers?.length ??
+                                                0) > 0
+                                                ? filteredSearchUsers || []
+                                                : paginatedData || []
+                                              ).every(item =>
+                                                selectedEmails?.includes(
+                                                  item.userEmail
+                                                )
+                                              )}
+                                              onCheckedChange={e => {
+                                                const isChecked = e as boolean
+                                                if (
+                                                  searchTerms[header.column.id]
+                                                ) {
+                                                  const emailsToToggle =
+                                                    filteredSearchUsers?.map(
+                                                      item => item.userEmail
+                                                    ) || []
+
+                                                  emailsToToggle.forEach(
+                                                    email => {
+                                                      if (
+                                                        isChecked !==
+                                                        selectedEmails?.includes(
+                                                          email
+                                                        )
+                                                      ) {
+                                                        handleEmailToggle?.(
+                                                          email
+                                                        )
+                                                      }
+                                                    }
+                                                  )
+                                                }
+                                              }}
+                                              className='border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
+                                            />
+                                            <span className='text-sm'>
+                                              Select All
+                                            </span>
+                                          </div>
+                                          {(searchTerms[header.column.id] &&
+                                          filteredSearchUsers &&
+                                          filteredSearchUsers.length > 0
+                                            ? filteredSearchUsers
+                                            : []
+                                          ).map((item, index) => (
+                                            <div
+                                              key={index}
+                                              className='flex items-center space-x-2 py-1'
+                                            >
                                               <Checkbox
-                                                checked={(searchTerms?.[
-                                                  header.column.id
-                                                ] &&
-                                                  (filteredSearchUsers?.length ?? 0) >
-                                                  0
-                                                  ? filteredSearchUsers || []
-                                                  : paginatedData || []
-                                                ).every(item =>
-                                                  selectedEmails?.includes(
+                                                className='border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
+                                                checked={selectedEmails?.includes(
+                                                  item.userEmail
+                                                )}
+                                                onCheckedChange={() =>
+                                                  handleEmailToggle?.(
                                                     item.userEmail
                                                   )
-                                                )}
-                                                onCheckedChange={e => {
-                                                  const isChecked = e as boolean
-                                                  if (
-                                                    searchTerms[header.column.id]
-                                                  ) {
-                                                    const emailsToToggle =
-                                                      filteredSearchUsers?.map(
-                                                        item => item.userEmail
-                                                      ) || []
-
-                                                    emailsToToggle.forEach(
-                                                      email => {
-                                                        if (
-                                                          isChecked !==
-                                                          selectedEmails?.includes(
-                                                            email
-                                                          )
-                                                        ) {
-                                                          handleEmailToggle?.(email)
-                                                        }
-                                                      }
-                                                    )
-                                                  }
-                                                }}
-                                                className='border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
+                                                }
                                               />
                                               <span className='text-sm'>
-                                                Select All
+                                                {header.column.id ===
+                                                'lpSource' ? (
+                                                  item?.tagAndLeads?.[0]
+                                                    ?.lpSource || '-'
+                                                ) : header.column.id ===
+                                                  'name' ? (
+                                                  item?.tagAndLeads?.map(
+                                                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                                    (tag: any, idx: number) => (
+                                                      <span
+                                                        key={idx}
+                                                        className='whitespace-nowrap rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'
+                                                      >
+                                                        {tag?.emailCampaignTag
+                                                          ?.name || 'N/A'}
+                                                      </span>
+                                                    )
+                                                  )
+                                                ) : (
+                                                  <span
+                                                    className='max-w-[200px] truncate text-sm text-gray-500'
+                                                    title={
+                                                      item[
+                                                        header.column
+                                                          .id as keyof T
+                                                      ] || '-'
+                                                    }
+                                                  >
+                                                    {item[
+                                                      header.column
+                                                        .id as keyof T
+                                                    ]?.length > 25
+                                                      ? `${item[header.column.id as keyof T]?.substring(0, 25)}...`
+                                                      : item[
+                                                          header.column
+                                                            .id as keyof T
+                                                        ] || '-'}
+                                                  </span>
+                                                )}
                                               </span>
                                             </div>
-                                            {(searchTerms[header.column.id] &&
-                                              filteredSearchUsers &&
-                                              filteredSearchUsers.length > 0
-                                              ? filteredSearchUsers
-                                              : []
-                                            ).map((item, index) => (
-                                              <div
-                                                key={index}
-                                                className='flex items-center space-x-2 py-1'
-                                              >
-                                                <Checkbox
-                                                  className='border-none bg-[#DBDEE1] data-[state=checked]:bg-[#FE6434] data-[state=checked]:text-white'
-                                                  checked={selectedEmails?.includes(
-                                                    item.userEmail
-                                                  )}
-                                                  onCheckedChange={() =>
-                                                    handleEmailToggle?.(
-                                                      item.userEmail
-                                                    )
-                                                  }
-                                                />
-                                                <span className='text-sm'>
-                                                  {header.column.id ===
-                                                    'lpSource' ? (
-                                                    item?.tagAndLeads?.[0]
-                                                      ?.lpSource || '-'
-                                                  ) : header.column.id ===
-                                                    'name' ? (
-                                                    item?.tagAndLeads?.map(
-                                                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                                      (tag: any, idx: number) => (
-                                                        <span
-                                                          key={idx}
-                                                          className='whitespace-nowrap rounded-[24px] bg-[#E0F4FF] px-2.5 py-1 text-xs font-semibold text-[#3762D0]'
-                                                        >
-                                                          {tag?.emailCampaignTag
-                                                            ?.name || 'N/A'}
-                                                        </span>
-                                                      )
-                                                    )
-                                                  ) : (
-                                                    <span
-                                                      className='max-w-[200px] truncate text-sm text-gray-500'
-                                                      title={
-                                                        item[
-                                                        header.column
-                                                          .id as keyof T
-                                                        ] || '-'
-                                                      }
-                                                    >
-                                                      {item[
-                                                        header.column.id as keyof T
-                                                      ]?.length > 25
-                                                        ? `${item[header.column.id as keyof T]?.substring(0, 25)}...`
-                                                        : item[
-                                                        header.column
-                                                          .id as keyof T
-                                                        ] || '-'}
-                                                    </span>
-                                                  )}
-                                                </span>
-                                              </div>
-                                            ))}
-                                          </>
-                                        )}
+                                          ))}
+                                        </>
+                                      )}
                                     </div>
                                   )}
                                 </InfiniteScrollList>
@@ -435,10 +443,11 @@ export const Tbody = <T extends BaseRecord>({
                             {header.id !== 'select' &&
                               header.id !== 'actions' && (
                                 <SlidersHorizontal
-                                  className={`h-4 w-4 cursor-pointer ${openPopovers[header.column.id]
+                                  className={`h-4 w-4 cursor-pointer ${
+                                    openPopovers[header.column.id]
                                       ? 'fill-[#FE6434] text-blue-500'
                                       : 'text-gray-500 hover:text-[#FE6434]'
-                                    }`}
+                                  }`}
                                 />
                               )}
                           </PopoverTrigger>
@@ -485,12 +494,13 @@ export const Tbody = <T extends BaseRecord>({
                                 />
                                 <label
                                   htmlFor='select-all-columns'
-                                  className={`cursor-pointer text-sm font-medium ${Object.values(visibleColumnsState).every(
-                                    v => v !== false
-                                  )
+                                  className={`cursor-pointer text-sm font-medium ${
+                                    Object.values(visibleColumnsState).every(
+                                      v => v !== false
+                                    )
                                       ? 'opacity-50'
                                       : ''
-                                    }`}
+                                  }`}
                                 >
                                   Select All
                                 </label>
@@ -545,10 +555,11 @@ export const Tbody = <T extends BaseRecord>({
                               onClick={() =>
                                 setIsDatePickerOpen(!isDatePickerOpen)
                               }
-                              className={`h-4 w-4 cursor-pointer select-none ${isDatePickerOpen
+                              className={`h-4 w-4 cursor-pointer select-none ${
+                                isDatePickerOpen
                                   ? 'fill-[#FE6434] text-[#FE6434]'
                                   : 'text-gray-500 hover:text-black'
-                                }`}
+                              }`}
                             />
                           </div>
                           {isDatePickerOpen && (
@@ -581,7 +592,7 @@ export const Tbody = <T extends BaseRecord>({
                 {Array.from({ length: visibleColumns.length }).map(
                   (_, cellIndex) => (
                     <td key={cellIndex} className='px-4 py-3'>
-                      <div className='h-4 w-full animate-pulse rounded '></div>
+                      <div className='h-4 w-full animate-pulse rounded'></div>
                     </td>
                   )
                 )}
@@ -606,7 +617,7 @@ export const Tbody = <T extends BaseRecord>({
                 colSpan={visibleColumns.length}
                 className='py-4 text-center text-gray-500'
               >
-                No data available
+                {/* <MainLoader /> */}
               </td>
             </tr>
           )}

@@ -22,6 +22,7 @@ import {
 } from './animationUtils';
 import { WhoopGoBlockManager } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/blocks/whoopgo';
 import parserPostCSS from 'grapesjs-parser-postcss';
+import { CalendarButtonPlugin } from '../blocks/calander';
 
 /**
  * Initialize the GrapesJS editor with all plugins and configuration
@@ -64,6 +65,7 @@ export async function initializeEditor(
       editor => new StripeButtonPlugin(editor),
       editor => animationPlugin(editor),
       editor => new WhoopGoBlockManager(editor),
+      editor => new CalendarButtonPlugin(editor),
       plugin,
       parserPostCSS
     ],

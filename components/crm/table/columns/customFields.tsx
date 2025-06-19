@@ -1,5 +1,3 @@
-
-
 'use client'
 
 import React, { useState } from 'react'
@@ -15,6 +13,7 @@ import {
 import ModalUpdateCustomField from '../../modals/ModalUpdateCustomField'
 import ModalDeleteCustomField from '../../modals/ModalDeleteCustomField'
 import Image from 'next/image'
+import { MainLoader } from '@/components/ui/loading_'
 
 interface CustomFieldsPageProps {
   activeModal: 'create' | 'delete' | 'update' | null
@@ -58,7 +57,7 @@ export default function CustomFieldsPage({
       return exists ? prev.filter(t => t.id !== tag.id) : [...prev, tag]
     })
   }
-  
+
   const handleSelectAll = () => {
     if (selectedCustomFields.length === customFields?.length) {
       setSelectedCustomFields([])
@@ -169,7 +168,7 @@ export default function CustomFieldsPage({
             }}
             className='flex h-8 items-center space-x-2 2xl:h-10'
           >
-            <Image src="/images/edit-alt.png" alt="" width={22} height={24} />
+            <Image src='/images/edit-alt.png' alt='' width={22} height={24} />
           </div>
           <div
             onClick={() => {
@@ -178,7 +177,7 @@ export default function CustomFieldsPage({
             }}
             className='flex h-8 items-center space-x-2 text-red-500 2xl:h-10'
           >
-            <Image src="/images/del-btn.png" alt="" width={24} height={24} />
+            <Image src='/images/del-btn.png' alt='' width={24} height={24} />
           </div>
         </div>
       ),
@@ -193,7 +192,7 @@ export default function CustomFieldsPage({
         {isLoading && (
           <div className='absolute inset-0 z-10 flex items-center justify-center bg-white bg-opacity-50'>
             {/* You can replace this div with an animated spinner or any custom loader */}
-            <div className='h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent' />
+            <MainLoader />
           </div>
         )}
 

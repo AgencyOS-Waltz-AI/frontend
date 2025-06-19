@@ -1224,38 +1224,57 @@ export default function GrapesEditor({
 
         const loader = document.createElement('div')
         loader.id = 'grapesjs-loader'
+        loader.style.position = 'fixed'
+        loader.style.top = '0'
+        loader.style.left = '0'
+        loader.style.right = '0'
+        loader.style.bottom = '0'
+        loader.style.background = 'rgba(255,255,255,0.8)'
+        loader.style.zIndex = '9999'
+        loader.style.display = 'flex'
+        loader.style.alignItems = 'center'
+        loader.style.justifyContent = 'center'
+
         loader.innerHTML = `
-          <div style="
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.3);
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          ">
+          <div style="position: relative; width: 128px; height: 128px;">
             <div style="
-              width: 48px;
-              height: 48px;
-              border: 5px solid #3b82f6;
-              border-top: 5px solid transparent;
+              position: absolute;
+              width: 64px; height: 64px;
               border-radius: 50%;
-              animation: spin 1s linear infinite;
+              background: #f97316;
+              animation: bounceLeft 2.5s ease-in-out infinite;
+            "></div>
+            <div style="
+              position: absolute;
+              width: 64px; height: 64px;
+              border-radius: 50%;
+              background: white;
+              left: 0;
+              animation: bounceRight 2.5s ease-in-out infinite;
+              box-shadow: 0 8px 32px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -1px 0 rgba(255,255,255,0.2);
             "></div>
           </div>
           <style>
-            @keyframes spin {
-              0% { transform: rotate(0deg); }
-              100% { transform: rotate(360deg); }
+            @keyframes bounceLeft {
+              0% { transform: translateX(0px);}
+              20% { transform: translateX(72px);}
+              45% { transform: translateX(72px);}
+              65% { transform: translateX(0px);}
+              90% { transform: translateX(0px);}
+              100% { transform: translateX(0px);}
+            }
+            @keyframes bounceRight {
+              0% { transform: translateX(72px);}
+              20% { transform: translateX(0px);}
+              45% { transform: translateX(0px);}
+              65% { transform: translateX(72px);}
+              90% { transform: translateX(72px);}
+              100% { transform: translateX(72px);}
             }
           </style>
         `
         document.body.appendChild(loader)
       }
-
       const hideLoader = () => {
         const loader = document.getElementById('grapesjs-loader')
         if (loader) loader.remove()

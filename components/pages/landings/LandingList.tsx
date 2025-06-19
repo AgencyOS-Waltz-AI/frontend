@@ -461,7 +461,7 @@ export default function LandingList({
                 setCurrentPage(currentPage + 1)
               }}
               disabled={isFetching}
-              className='flex h-[40px] min-w-[150px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'
+              className='flex h-[40px] min-w-[150px] items-center justify-center gap-[8px] rounded-[48px] bg-orange-500 px-4 py-3 text-white hover:bg-orange-700'
             >
               {!isFetching ? 'Load More' : <Loader className='animate-spin' />}
             </Button>
