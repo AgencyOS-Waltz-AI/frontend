@@ -12,6 +12,7 @@ const formatTimeForDatePicker = (date: Date): string => {
 }
 
 export const initialCRMState: CRMState = {
+  columnVisibility: {},
   isTableLoading: false, 
   isFilterLoading:false,
   leads: [],
@@ -68,12 +69,18 @@ export const initialCRMState: CRMState = {
 
 export function crmReducer(state: CRMState, action: CRMAction): CRMState {
   switch (action.type) {
+    case 'SET_COLUMN_VISIBILITY':
+      return {
+        ...state,
+        columnVisibility: action.payload
+      }
     
     case 'SET_LEADS':
       return {
         ...state,
         leads: action.payload
       }
+      
       case 'SET_TABLE_LOADING':
         return {
           ...state,
@@ -84,6 +91,7 @@ export function crmReducer(state: CRMState, action: CRMAction): CRMState {
             ...state,
             isFilterLoading: action.payload
           }
+          
     case "SET_IS_ADDING_CONTACT":
       return {
         ...state,
