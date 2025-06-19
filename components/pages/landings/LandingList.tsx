@@ -337,11 +337,11 @@ export default function LandingList({
           width={192}
           height={192}
         />
-        <Title
-          tag='h2'
-          text="You haven't created any web pages yet."
-          className='mt-6 text-center text-2xl font-semibold leading-[32px] text-[#010101]'
-        />
+          <Title
+            tag='h2'
+            text="You haven't created any web pages yet."
+            className='mt-6 text-center text-2xl font-semibold leading-[32px] md:leading-[40px] lg:leading-[48px] text-[#010101]'
+          />
         <p className='mt-3 text-center text-base text-gray-500'>
           Start by creating your first one - it&apos;s quick and easy.
         </p>
