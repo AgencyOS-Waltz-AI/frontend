@@ -291,7 +291,6 @@ export default function TemplatesOverview({ params }: any) {
         })
         return
       }
-      setIsCampaignStartModal(true)
       dayjs.extend(tz)
       dayjs.extend(utc)
       const currentUser = getAgencyUser()
@@ -350,16 +349,16 @@ export default function TemplatesOverview({ params }: any) {
       }
 
       setFormData(formData)
-      setIsCampaignStartModal(false)
       crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: true })
       // console.log('formData', formData)
     } catch (error) {
-      setIsCampaignStartModal(false)
       console.error('Error adding contact:', {
         error,
         formData,
         timestamp: new Date().toISOString()
       })
+    } finally {
+      setIsCampaignStartModal(false)
     }
   }
 
@@ -510,6 +509,7 @@ export default function TemplatesOverview({ params }: any) {
         templateDetail={templateDetail}
         onSubmit={handleCompaign}
         campaignStartModal={isCampaignStartModal}
+        setIsCampaignStartModal={setIsCampaignStartModal}
       // handleRequestMoreEmails={handleRequestMoreEmails}
       />
       {crmState.isShowingCampaignTagModal && (

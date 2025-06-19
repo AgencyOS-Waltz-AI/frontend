@@ -38,6 +38,7 @@ import tz from "dayjs/plugin/timezone";
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
+  setIsCampaignStartModal: (data: boolean) => void
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   templateDetail?: any
   edit?: boolean
@@ -170,7 +171,8 @@ export function AddCompaignPage({
   onSubmit,
   edit,
   templateDetail,
-  campaignStartModal
+  campaignStartModal,
+  setIsCampaignStartModal
 }: AddCompaignFormDataProps) {
   dayjs.extend(tz)
   dayjs.extend(utc)
@@ -429,6 +431,7 @@ export function AddCompaignPage({
   }
 
   const handleFormSubmit = async (data: EmailCampaignData) => {
+    setIsCampaignStartModal(true)
     const formData = {
       ...data,
       name: name
@@ -487,7 +490,6 @@ export function AddCompaignPage({
     isEmailFeatureAvailable,
     85
   )
-
   return (
     <div className='p-6'>
       {isLoading ? (
@@ -760,7 +762,7 @@ export function AddCompaignPage({
                   <div className='my-4'>
                     <NotificationBar
                       mainMessage="You've reached your credits"
-                      message={`You’ve used up your credits this month. To continue sending emails, please get extra credits or waiting to the next billing cycle.`}
+                      message={`You've used up your credits this month. To continue sending emails, please get extra credits or waiting to the next billing cycle.`}
                       variant='warning'
                       buttonText='Get More Credits'
                       buttonLink='/settings/workspace?view=credits'

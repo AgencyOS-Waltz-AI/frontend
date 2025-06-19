@@ -230,6 +230,7 @@ export default function TemplatesOverview({ params }: any) {
           onSubmit={handleCompaign}
           edit={true}
           campaignStartModal={isCampaignStartModal}
+          setIsCampaignStartModal={setIsCampaignStartModal}
         />
       )}
 
