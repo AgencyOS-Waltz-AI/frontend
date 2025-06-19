@@ -15,7 +15,7 @@ export const HeroVariantsGrid: React.FC<HeroVariantsGridProps> = ({
   onSelect,
   selectedId 
 }) => (
-  <div className="grid grid-cols-1 gap-3">
+  <div className="grid grid-cols-1 gap-3 overflow-hidden">
     {variants?.map(variant => (
       <HeroVariant
         key={variant.id}
