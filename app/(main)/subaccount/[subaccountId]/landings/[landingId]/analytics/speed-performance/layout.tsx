@@ -2,7 +2,7 @@
 import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 import React, { useEffect, useMemo, useState } from 'react'
-import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
+// import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import { MainLoader } from '@/components/ui/loading_'
 import { EmptyLandingPage } from '@/components/ui/EmptyLandingPage'
 import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
@@ -477,7 +477,7 @@ import { AnalyticsPageWrapper } from '@/components/analytics/AnalyticsPageWrappe
           isFetching= {isFetching}
           onDeviceTypeChange={handleDeviceTypeChange}
         />  
-        <AiPrediction />
+        {/* <AiPrediction /> */}
           </div>
         )}
       </div>

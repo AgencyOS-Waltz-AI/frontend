@@ -3,7 +3,7 @@ import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInter
 import { useAnalytics } from '@/context/analytics-context/AnalyticsContext'
 // import useFetchPredictiveModeling from '@/hooks/business-logic-hooks/useFetchPredictiveModeling'
 import React from 'react'
-import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
+// import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import { MainLoader } from '@/components/ui/loading_'
 import { useCreateLandingPage } from '@/hooks/business-logic-hooks/useCreateLandingPage'
 import { EmptyLandingPage } from '@/components/ui/EmptyLandingPage'
@@ -62,7 +62,7 @@ const PredictiveModelingLayout = ({
       ) : (
         <div className='flex flex-col gap-4'>
           {children}
-          <AiPrediction />
+          {/* <AiPrediction /> */}
         </div>
       )}
     </div>

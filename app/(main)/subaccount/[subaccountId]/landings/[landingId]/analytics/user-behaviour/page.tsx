@@ -1,5 +1,5 @@
 'use client'
-import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
+// import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
 import HeatmapGraph from '@/components/analytics/user-behaviour/HeatmapGraph'
@@ -207,7 +207,7 @@ const AnalyticsUserBehaviourDetailPage = () => {
           </div>
           <div className='mt-4'>
             <div className='mb-4'>
-              <AiPrediction isClickStream={true} predictionType='user-behavior' />
+              {/* <AiPrediction isClickStream={true} predictionType='user-behavior' /> */}
             </div>
             <ScrollDepthGraph
               IsAiPredictionPart={true}
