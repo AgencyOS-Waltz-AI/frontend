@@ -103,7 +103,7 @@ export default function BrandKitCard({
   return (
     <>
       <div className='w-full space-y-2 sm:max-w-xs'>
-        <Card className='w-full overflow-hidden rounded-sm border-2 border-[#EFF2F9]'>
+        <Card className='w-full overflow-hidden rounded-md border-4 border-[#EFF2F9]'>
           <CardContent className='relative p-6'>
             <div className='absolute right-2 top-2'>
               <DropdownMenu>
@@ -141,23 +141,26 @@ export default function BrandKitCard({
                   .map((color, index) => (
                     <div
                       key={index}
-                      className='h-12 w-12 rounded-full '
+                      className='h-12 w-12 rounded-full'
                       style={{ backgroundColor: color }}
                       aria-label={`Brand color ${index + 1}`}
                     />
                   ))
               ) : (
-
-                  <div className='flex flex-col items-center text-center text-gray-400 h-12'>
-                    <Palette className='mb-1 h-6 w-6' />
-                    <span className='text-xs'>Add info to repo</span>
-                  </div>
-
+                <div className='flex h-12 flex-col items-center text-center text-gray-400'>
+                  <Palette className='mb-1 h-6 w-6' />
+                  <span className='text-xs'>Add info to repo</span>
+                </div>
               )}
             </div>
           </CardContent>
         </Card>
-        <h3 className='truncate text-base font-semibold'>{displayName}</h3>
+        <h3
+          title={displayName}
+          className='truncate text-base font-semibold text-gray-900'
+        >
+          {displayName}
+        </h3>
       </div>
 
       {isDeleteModalOpen && (

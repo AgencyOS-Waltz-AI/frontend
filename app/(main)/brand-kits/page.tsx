@@ -78,9 +78,9 @@ const BrandsKitPage = () => {
           variant='cta'
           size='cta'
           className={cn(
-            'flex items-center gap-2 whitespace-nowrap rounded-full bg-[#2E6CFF] px-6 py-3 text-white',
+            'flex items-center gap-2 whitespace-nowrap rounded-full bg-orange-500 px-5 py-2 text-white',
             'text-sm sm:text-base',
-            'transition duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+            'transition duration-100 ease-in-out hover:bg-orange-600 hover:text-white'
           )}
           onClick={openModal}
         >
@@ -94,8 +94,8 @@ const BrandsKitPage = () => {
         placeholder='Search Brand Kits'
         onChange={e => handleSearchChange(e.target.value)}
         wrapperClassName={cn(
-          'w-full max-w-[300px] rounded-xl bg-white border border-[#EAECF2]',
-          'xl:max-w-[400px]'
+          'w-full max-w-full rounded-full bg-white border border-gray-100',
+          'sm:max-w-[300px]'
         )}
       />
 
