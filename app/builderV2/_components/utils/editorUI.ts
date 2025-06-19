@@ -283,7 +283,6 @@ function setupSpecialButtons(
   //   attributes: { title: 'Ask Walter', 'data-group': 'special' },
   //   label: '<span class="ask-walter-icon"></span> Ask Walter',
   // });
-
   // editor.Commands.add('ask-walter-command', {
   //   run: () => {
   //     if (typeof openSignupModal === 'function') {
@@ -291,7 +290,6 @@ function setupSpecialButtons(
   //     }
   //   }
   // });
-
   // Setup Publish button
   editor.Panels.addButton('options', {
     id: 'publish-button',

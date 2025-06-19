@@ -17,15 +17,16 @@ import GrapesJSLayersPanel from '@/app/builderV2/_components/panels/GrapesJSLaye
 import GrapesJSStylePanel from '@/app/builderV2/_components/panels/GrapesJSStylePanel'
 import GrapesJSTraitPanel from '@/app/builderV2/_components/panels/GrapesJSTraitPanel'
 
-const Chatbot: React.FC<ChatbotProps> = ({
-  generatedResponse = {},
+
+const Chatbot: React.FC<ChatbotProps> = ({ 
+  generatedResponse = {}, 
   setContent = () => {},
   setBlocksAnimationLoading,
   config = {
-    title: 'Walter AI',
+    title: "Walter AI",
     initialOpen: true,
     showNewMessage: true,
-    showHistory: true
+    showHistory: true,
   },
   pageDetails,
   flowHandler,
@@ -45,8 +46,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const [windowWidth, setWindowWidth] = useState(0)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const chatContainerRef = useRef<HTMLDivElement>(null)
-  const [isEditModeEnabled, setIsEditModeEnabled] = useState(false)
-  const isDefaultFlow = !flowHandler
+  const [isEditModeEnabled, setIsEditModeEnabled] = useState(false);
+  const isDefaultFlow = !flowHandler;
   const [isLaptop, setIsLaptop] = useState(false)
   // Tool overlay state
   const [activeToolOverlay, setActiveToolOverlay] = useState<string | null>(
@@ -62,13 +63,13 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
   // Enhanced content handler for multi-page support
   const handleSetContent = (content: string, pageName: string = 'home') => {
-    setContent(content, pageName)
-    setCurrentPage(pageName)
-  }
-
-  const {
-    isTyping,
-    messages,
+    setContent(content, pageName);
+    setCurrentPage(pageName);
+  };
+  
+  const { 
+    isTyping, 
+    messages, 
     handleUserInput,
     handleChoiceSelect,
     heroVariants,
@@ -87,25 +88,27 @@ const Chatbot: React.FC<ChatbotProps> = ({
   } = useChatbot(
     {
       ...chatbotData,
-      isEditModeEnabled // Pass the edit mode state
-    },
-    handleSetContent,
-    setIsOpen,
-    flowHandler,
+      isEditModeEnabled, // Pass the edit mode state
+    }, 
+    handleSetContent, 
+    setIsOpen, 
+    flowHandler, 
     setBlocksAnimationLoading,
     setStreamingProgress,
     setIsStreaming,
     setIsGeneratingSectionPrompts
-  )
+    )
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
   const handleSetIsOpen = (value: boolean) => {
-    setIsOpen(value)
-    setIsOpenProp?.(value)
-  }
+    setIsOpen(value);
+    setIsOpenProp?.(value); 
+  };
+  
+  
 
   const handleToolClick = (toolTitle: string) => {
     // If clicking the same tool that's already active, close it
@@ -156,50 +159,45 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
   // Detect iPad Mini
   const detectIPadMini = () => {
-    if (typeof window === 'undefined') return false
-
-    const viewportWidth = window.innerWidth
-    const viewportHeight = window.innerHeight
-
+    if (typeof window === 'undefined') return false;
+    
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    
     // iPad Mini 2021 viewport dimensions are around 744 x 1059
-    const isIPadMiniPortrait =
-      viewportWidth >= 740 &&
-      viewportWidth <= 750 &&
-      viewportHeight >= 1050 &&
-      viewportHeight <= 1070
-
-    const isIPadMiniLandscape =
-      viewportWidth >= 1050 &&
-      viewportWidth <= 1070 &&
-      viewportHeight >= 740 &&
-      viewportHeight <= 750
-
-    return isIPadMiniPortrait || isIPadMiniLandscape
-  }
+    const isIPadMiniPortrait = 
+      (viewportWidth >= 740 && viewportWidth <= 750) && 
+      (viewportHeight >= 1050 && viewportHeight <= 1070);
+      
+    const isIPadMiniLandscape = 
+      (viewportWidth >= 1050 && viewportWidth <= 1070) && 
+      (viewportHeight >= 740 && viewportHeight <= 750);
+    
+    return isIPadMiniPortrait || isIPadMiniLandscape;
+  };
 
   // Update the device detection logic
   useEffect(() => {
     const checkDeviceType = () => {
-      const width = window.innerWidth
-      setWindowWidth(width)
-      setIsMobile(width < 768)
-      setIsTablet(width >= 768 && width <= 1024)
-      setIsLaptop(width >= 1024)
-      setIsIPadMini(detectIPadMini())
+      const width = window.innerWidth;
+      setWindowWidth(width);
+      setIsMobile(width < 768);
+      setIsTablet(width >= 768 && width <= 1024);
+      setIsLaptop(width >= 1024);
+      setIsIPadMini(detectIPadMini());
     }
-
-    checkDeviceType()
-    window.addEventListener('resize', checkDeviceType)
-    return () => window.removeEventListener('resize', checkDeviceType)
-  }, [])
+    
+    checkDeviceType();
+    window.addEventListener('resize', checkDeviceType);
+    return () => window.removeEventListener('resize', checkDeviceType);
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
       if (window.visualViewport) {
-        const isKeyboardVisible =
-          window.visualViewport.height < window.innerHeight * 0.7
+        const isKeyboardVisible = window.visualViewport.height < window.innerHeight * 0.7
         setKeyboardVisible(isKeyboardVisible)
-
+        
         if (chatContainerRef.current && isKeyboardVisible) {
           chatContainerRef.current.style.height = `${window.visualViewport.height}px`
         }
@@ -208,16 +206,15 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', handleResize)
-      return () =>
-        window.visualViewport?.removeEventListener('resize', handleResize)
+      return () => window.visualViewport?.removeEventListener('resize', handleResize)
     }
-
+    
     // Initial detection
-    setIsIPadMini(detectIPadMini())
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
+    setIsIPadMini(detectIPadMini());
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, [])
-
+  
   // Inject styles
   useEffect(() => {
     injectChatbotStyles()
@@ -237,29 +234,27 @@ const Chatbot: React.FC<ChatbotProps> = ({
     }
   }, [isOpen])
 
-  // Add effect to reset chat when edit mode changes
-  useEffect(() => {
-    if (resetChat) {
-      resetChat()
-    }
-  }, [isEditModeEnabled])
+    // Add effect to reset chat when edit mode changes
+    useEffect(() => {
+      if (resetChat) {
+        resetChat();
+      }
+    }, [isEditModeEnabled]);
 
   // Generate suggestions for available pages
   const getPageSuggestions = () => {
-    if (!availablePages || availablePages.length === 0) return null
-
+    if (!availablePages || availablePages.length === 0) return null;
+    
     return (
-      <div className='mb-2 mt-4'>
-        <p className='mb-2 text-sm text-gray-500'>
-          Available pages to generate:
-        </p>
-        <div className='flex flex-wrap gap-2'>
+      <div className="mt-4 mb-2">
+        <p className="text-sm text-gray-500 mb-2">Available pages to generate:</p>
+        <div className="flex flex-wrap gap-2">
           {availablePages.map((page, index) => (
             <button
               key={index}
-              className='rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-800 transition-colors hover:bg-blue-200'
+              className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm hover:bg-blue-200 transition-colors"
               onClick={() => {
-                handleUserInput(`Generate ${page} page`)
+                handleUserInput(`Generate ${page} page`) 
                 setCurrentPage(page)
               }}
             >
@@ -268,8 +263,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
           ))}
         </div>
       </div>
-    )
-  }
+    );
+  };
 
   // if (isLoadingMessages) {
   //   return (
@@ -284,10 +279,10 @@ const Chatbot: React.FC<ChatbotProps> = ({
     ${isLaptop ? 'h-full' : windowWidth >= 768 && windowWidth <= 820 ? 'h-[104%]' : 'h-[106%]'}
     w-full ${isDefaultFlow ? 'bg-[#1E1E1E]' : 'bg-white'} md:rounded-lg md:shadow-lg overflow-hidden
     ${isIPadMini ? 'ipad-mini-container' : ''}
-  `.trim()
+  `.trim();
 
   return (
-    <div
+    <div 
       ref={chatContainerRef}
       className={`fixed z-50 ${
         isOpen
@@ -373,8 +368,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
                 className={`p-4 ${isDefaultFlow ? 'space-y-0' : 'space-y-4'} ${activeToolOverlay && !isOverlayExpanded ? 'pb-[50%]' : ''}`}
               >
                 {messages.map((message, index) => (
-                  <ChatMessage
-                    key={index}
+                  <ChatMessage 
+                    key={index} 
                     message={message}
                     heroVariants={message.showVariants ? heroVariants : null}
                     onVariantSelect={handleVariantSelect}
@@ -388,7 +383,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
                   />
                 ))}
                 {isTyping && <TypingIndicator />}
-
+                
                 {/* Show available pages when hero is selected and home page is generated */}
                 {!isTyping &&
                   !isGeneratingContent &&
@@ -401,18 +396,18 @@ const Chatbot: React.FC<ChatbotProps> = ({
                 <div ref={messagesEndRef} />
               </div>
             )}
-          </div>
+        </div>
 
           <ChatInput
             onSend={handleUserInput}
             className={`chatbot-input-container flex-none border-t ${isDefaultFlow ? 'border-gray-700 bg-[#1E1E1E] text-white' : 'bg-white'} ${isIPadMini ? 'ipad-mini-input' : ''}`}
             disabled={isGeneratingContent || isGeneratingPage}
             placeholder={
-              isGeneratingContent
-                ? 'Generating home page...'
-                : isGeneratingPage
-                  ? `Generating ${currentPage} page...`
-                  : 'Type your message...'
+              isGeneratingContent 
+                ? "Generating home page..." 
+                : isGeneratingPage 
+                  ? `Generating ${currentPage} page...` 
+                  : "Type your message..."
             }
             isDefaultFlow={isDefaultFlow}
             onToolClick={handleToolClick}
@@ -424,7 +419,11 @@ const Chatbot: React.FC<ChatbotProps> = ({
           onClick={() => setIsOpen(true)}
           className={`fixed bottom-4 ${isDefaultFlow ? 'left-4' : 'right-4'} flex h-12 w-12 items-center justify-center rounded-full bg-[#FF6600] shadow-lg transition-colors hover:bg-blue-600`}
         >
-          <img src='/images/AI.svg' alt='Chatbot' className='min-h-6 min-w-6' />
+          <img 
+            src="/images/AI.svg" 
+            alt="Chatbot"
+            className="min-h-6 min-w-6"
+          />
         </button>
       )}
     </div>
