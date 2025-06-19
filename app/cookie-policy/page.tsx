@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { CookieSettingsButton } from '@/components/cookie-consent'
 // import { Cookie, Shield, Info, Globe, Lock, Eye, Settings, Users, FileText } from 'lucide-react'
 import { Icon } from '@/components/ui/Icon'
-import { BackButton } from './BackButton'
+import { BackButton } from '@/components/ui/BackButton'
 
 export default function CookiePolicyPage() {
   return (
