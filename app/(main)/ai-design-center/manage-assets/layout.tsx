@@ -17,7 +17,9 @@ export default function AIDesignCenterLayout({
     <div className='flex flex-col h-screen'>
       <Navbar /> 
       <div className='flex flex-1'>
-      <Sidebar /> 
+        <div className='hidden md:block'>
+          <Sidebar />
+        </div>
         <main className='flex-1 overflow-auto bg-white'>
           {children}
         </main>

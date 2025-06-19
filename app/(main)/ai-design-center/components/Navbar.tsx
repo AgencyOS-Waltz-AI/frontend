@@ -15,7 +15,8 @@ import { signOut } from '@/lib/auth-service'
 import { User } from '@prisma/client'
 import Link from 'next/link'
 import { useCredits } from '@/context/credits-context/Credits-context'
-
+import { useIsMobile } from '@/hooks/use-mobile'
+import MobileSidebar from './MobileSideBar'
 export default function Navbar() {
   const router = useRouter()
   const pathname = usePathname()
@@ -23,6 +24,8 @@ export default function Navbar() {
   const [user, setUserData] = useState<User | null>(null)
   const [mounted, setMounted] = useState(false)
   const { creditsSummary, fetchCreditsSummary } = useCredits();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const isMobile = useIsMobile()
 
   useEffect(() => {
     setMounted(true)
@@ -57,9 +60,11 @@ export default function Navbar() {
             <>
               <button onClick={() => router.push('/ai-design-center/main')}>
                 <Image src='/images/back-icon.svg' alt='Back' width={24} height={24} />
-                </button>
+              </button>
               <Link className='ml-6 flex' href='/ai-design-center/main'>
-                <Image src='/images/walter-logo.svg' alt='Walter' width={32} height={32} />
+                <Image
+                  src={isMobile ? '/images/AiLogoWithoutText.svg' : '/images/walter-logo.svg'}
+                  alt='Walter' width={32} height={32} />
                 <div className='ml-6 mr-4 border-l border-[#2D3239] pl-4 text-[18px] font-bold leading-[28px] text-white'>
                   Waltz AI Builder
                 </div>
@@ -67,13 +72,21 @@ export default function Navbar() {
             </>
           ) : (
             <Link href='/ai-design-center/main'>
-              <Image src='/images/ai-design-center-logo.svg' alt='Waltz AI' width={120} height={32} />
+              <Image
+                src={isMobile ? '/images/AiLogoWithoutText.svg' : '/images/ai-design-center-logo.svg'}
+                alt='Waltz AI'
+                width={108}
+                height={40}
+                className={'h-[30px] w-[108px] md:h-[40px] md:w-[150px]'}
+                style={{ objectFit: 'contain' }}
+                priority
+              />
             </Link>
           )}
         </div>
 
         {/* Right Section */}
-        <div className='ml-auto flex items-center gap-6'>
+        <div className={`flex items-center gap-6 ${isMobile ? 'w-full flex justify-between' : 'ml-auto'}`}>
           {/* Score */}
           <div className='flex items-center gap-2'>
             <span className='flex items-center'>
@@ -84,53 +97,76 @@ export default function Navbar() {
               <span className={`${isDarkMode ? 'text-white' : ''}`}>{creditsSummary?.remaining}</span>
             </span>
           </div>
+          {isMobile ? (
+            <div className='order-4'>
+              <button
+                className='flex h-full items-center'
+                onClick={() => setIsSidebarOpen(prev => !prev)}
+              >
+                <Image
+                  src={'/images/hamburger-menu.svg'}
+                  alt='Menu'
+                  className='h-5 w-5'
+                  width={10}
+                  height={10}
+                />
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* Ask Walter button */}
+              {!isAskWalterHidden && (
+                <button
+                  className='flex items-center gap-2 rounded-[28px] px-5 py-2 text-sm font-medium hover:opacity-90'
+                  onClick={() => router.push('/ai-design-center/generate-image')}
+                >
+                  <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'>
+                    <path d='M6.64898 2.23439C6.3688 1.47721 5.29787 1.47721 5.01769 2.23439L4.62984 3.28252C4.54175 3.52057 4.35406 3.70826 4.11601 3.79635L3.06788 4.18419C2.31071 4.46437 2.31071 5.53531 3.06788 5.81549L4.11601 6.20333C4.35406 6.29142 4.54175 6.47911 4.62984 6.71716L5.01768 7.76529C5.29787 8.52246 6.3688 8.52247 6.64898 7.76529L7.03682 6.71716C7.12491 6.47911 7.3126 6.29142 7.55066 6.20333L8.59879 5.81549C9.35596 5.53531 9.35596 4.46437 8.59878 4.18419L7.55066 3.79635C7.3126 3.70826 7.12491 3.52057 7.03682 3.28252L6.64898 2.23439Z' fill='url(#paint0_linear)' />
+                    <path d='M13.6127 6.89795C13.0873 5.47825 11.0793 5.47824 10.554 6.89795L9.82679 8.86319C9.66162 9.30954 9.30971 9.66146 8.86336 9.82663L6.89811 10.5538C5.47841 11.0792 5.47841 13.0872 6.89811 13.6125L8.86335 14.3397C9.3097 14.5049 9.66162 14.8568 9.82679 15.3032L10.554 17.2684C11.0793 18.6881 13.0873 18.6881 13.6127 17.2684L14.3399 15.3032C14.505 14.8568 14.857 14.5049 15.3033 14.3397L17.2686 13.6125C18.6883 13.0872 18.6883 11.0792 17.2686 10.5538L15.3033 9.82663C14.857 9.66146 14.505 9.30954 14.3399 8.86319L13.6127 6.89795Z' fill='url(#paint1_linear)' />
+                  </svg>
+                  <span className='bg-gradient-to-r from-[#5477CA] to-[#E231D3] bg-clip-text text-transparent'>Ask Walter</span>
+                </button>
+              )}
 
-          {/* Ask Walter button */}
-          {!isAskWalterHidden && (
-            <button
-              className='flex items-center gap-2 rounded-[28px] px-5 py-2 text-sm font-medium hover:opacity-90'
-              onClick={() => router.push('/ai-design-center/generate-image')}
-            >
-              <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'>
-                <path d='M6.64898 2.23439C6.3688 1.47721 5.29787 1.47721 5.01769 2.23439L4.62984 3.28252C4.54175 3.52057 4.35406 3.70826 4.11601 3.79635L3.06788 4.18419C2.31071 4.46437 2.31071 5.53531 3.06788 5.81549L4.11601 6.20333C4.35406 6.29142 4.54175 6.47911 4.62984 6.71716L5.01768 7.76529C5.29787 8.52246 6.3688 8.52247 6.64898 7.76529L7.03682 6.71716C7.12491 6.47911 7.3126 6.29142 7.55066 6.20333L8.59879 5.81549C9.35596 5.53531 9.35596 4.46437 8.59878 4.18419L7.55066 3.79635C7.3126 3.70826 7.12491 3.52057 7.03682 3.28252L6.64898 2.23439Z' fill='url(#paint0_linear)' />
-                <path d='M13.6127 6.89795C13.0873 5.47825 11.0793 5.47824 10.554 6.89795L9.82679 8.86319C9.66162 9.30954 9.30971 9.66146 8.86336 9.82663L6.89811 10.5538C5.47841 11.0792 5.47841 13.0872 6.89811 13.6125L8.86335 14.3397C9.3097 14.5049 9.66162 14.8568 9.82679 15.3032L10.554 17.2684C11.0793 18.6881 13.0873 18.6881 13.6127 17.2684L14.3399 15.3032C14.505 14.8568 14.857 14.5049 15.3033 14.3397L17.2686 13.6125C18.6883 13.0872 18.6883 11.0792 17.2686 10.5538L15.3033 9.82663C14.857 9.66146 14.505 9.30954 14.3399 8.86319L13.6127 6.89795Z' fill='url(#paint1_linear)' />
-              </svg>
-              <span className='bg-gradient-to-r from-[#5477CA] to-[#E231D3] bg-clip-text text-transparent'>Ask Walter</span>
-            </button>
-          )}
+              {/* Notification */}
+              <button className='flex items-center justify-center hover:opacity-80'>
+                <Image src='/images/Notification.svg' alt='Notifications' width={isDarkMode ? 32 : 24} height={isDarkMode ? 32 : 24} />
+              </button>
 
-          {/* Notification */}
-          <button className='flex items-center justify-center hover:opacity-80'>
-            <Image src='/images/Notification.svg' alt='Notifications' width={isDarkMode ? 32 : 24} height={isDarkMode ? 32 : 24} />
-          </button>
-
-          {/* Dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger className={`flex items-center space-x-3 px-2 text-sm ${!isDarkMode ? 'hover:bg-gray-50' : ''}`}>
-              <div className='flex items-center space-x-3'>
-                {mounted && user?.avatarUrl ? (
-                  <div className='relative h-8 w-8 overflow-hidden rounded-full'>
-                    <Image src={`${user.avatarUrl}?t=${Date.now()}`} alt='User avatar' fill className='object-cover' unoptimized />
+              {/* Dropdown */}
+              <DropdownMenu>
+                <DropdownMenuTrigger className={`flex items-center space-x-3 px-2 text-sm ${!isDarkMode ? 'hover:bg-gray-50' : ''}`}>
+                  <div className='flex items-center space-x-3'>
+                    {mounted && user?.avatarUrl ? (
+                      <div className='relative h-8 w-8 overflow-hidden rounded-full'>
+                        <Image src={`${user.avatarUrl}?t=${Date.now()}`} alt='User avatar' fill className='object-cover' unoptimized />
+                      </div>
+                    ) : (
+                      <div className='flex h-8 w-8 items-center justify-center rounded-full bg-[#FFF0EB] text-sm font-medium text-[#FE6434]'>
+                        {mounted && user?.email?.[0]?.toUpperCase()}
+                      </div>
+                    )}
+                    <span className={`font-inter text-[14px] font-semibold leading-[22px] ${isDarkMode ? 'text-white' : 'text-[#5C6167]'}`}>
+                      {mounted && user?.email?.split('@')[0]}
+                    </span>
+                    <ChevronDown className={`h-6 w-6 ${isDarkMode ? 'text-gray-40' : 'text-gray-500'}`} />
                   </div>
-                ) : (
-                  <div className='flex h-8 w-8 items-center justify-center rounded-full bg-[#FFF0EB] text-sm font-medium text-[#FE6434]'>
-                    {mounted && user?.email?.[0]?.toUpperCase()}
-                  </div>
-                )}
-                <span className={`font-inter text-[14px] font-semibold leading-[22px] ${isDarkMode ? 'text-white' : 'text-[#5C6167]'}`}>
-                  {mounted && user?.email?.split('@')[0]}
-                </span>
-                <ChevronDown className={`h-6 w-6 ${isDarkMode ? 'text-gray-40' : 'text-gray-500'}`} />
-              </div>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className='mt-1 w-48 rounded-md border border-gray-200 bg-white shadow-lg'>
-              <DropdownMenuItem className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100' onClick={handleSignOut} disabled={isLoggingOut}>
-                Sign out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className='mt-1 w-48 rounded-md border border-gray-200 bg-white shadow-lg'>
+                  <DropdownMenuItem className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100' onClick={handleSignOut} disabled={isLoggingOut}>
+                    Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          )
+          }
         </div>
       </div>
+      {isSidebarOpen && user && (
+        <MobileSidebar isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} remainingCredits={creditsSummary?.remaining} planName={creditsSummary?.plan_name}
+          nextChargeDate={creditsSummary?.next_charge_date} user={user} />
+      )}
     </div>
   )
 }

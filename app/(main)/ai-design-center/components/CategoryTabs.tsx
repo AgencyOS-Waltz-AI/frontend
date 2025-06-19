@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-
+import { useIsMobile } from '@/hooks/use-mobile'
 interface CategoryTypes {
   label: string, value: string
 }
@@ -16,6 +16,7 @@ export default function CategoryTabs({
   onSelect,
   isLoading
 }: CategoryTabsProps) {
+  const isMobile = useIsMobile()
   const [selectedCategory, setSelectedCategory] = useState<string>(categories[0]?.value)
 
   const handleSelect = (category: string) => {
@@ -24,7 +25,7 @@ export default function CategoryTabs({
   }
 
   return (
-    <div className='mb-6 flex gap-4 overflow-x-auto border-b border-[#E3E5E8]'>
+    <div className={`mb-6 flex overflow-x-auto border-b border-[#E3E5E8] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
       {categories.map(category => (
         <div
           key={category?.value}
@@ -35,10 +36,10 @@ export default function CategoryTabs({
         >
           <button
             onClick={() => handleSelect(category?.value)}
-            className={`whitespace-nowrap text-sm font-semibold transition-colors disabled:opacity-50 ${selectedCategory === category?.value
+            className={`whitespace-nowrap font-semibold transition-colors disabled:opacity-50 ${selectedCategory === category?.value
               ? 'text-[#1D2126]'
               : 'text-[#5C6167]'
-              } `}
+              } ${isMobile ? 'text-[13px]' : 'text-sm'}`}
             disabled={isLoading}
           >
             {category?.label}

@@ -11,8 +11,9 @@ import {
 } from '../lib/constants'
 import { PromptInputOptions } from '../lib/types'
 import { useImageAssets } from '@/hooks/business-logic-hooks/useImageAssets'
-
+import { useIsMobile } from '@/hooks/use-mobile'
 export default function AIDesignCenter() {
+  const isMobile = useIsMobile()
   const [selectedCategory, setSelectedCategory] = useState(categories[0])
   const [prompt, setPrompt] = useState('')
   const router = useRouter()
@@ -52,7 +53,7 @@ export default function AIDesignCenter() {
   }
 
   return (
-    <div className='flex flex-col px-6 py-8'>
+    <div className={`flex flex-col ${isMobile ? 'py-6 px-4' : 'py-6 px-8'}`}>
       <div className='mb-8 text-center'>
         {/* <h1 className="text-2xl font-bold mb-2">
           Describe your ideas and generate images
@@ -75,7 +76,7 @@ export default function AIDesignCenter() {
       </section> */}
 
       <section>
-        <h2 className='mb-4 text-lg font-semibold'>
+        <h2 className='mb-4 text-lg max-md:text-[16px] font-semibold'>
           Start your prompt with our crafted templates
         </h2>
         <CategoryTabs categories={categories} onSelect={handleCategorySelect} isLoading={isPreGeneratedLoading} />
