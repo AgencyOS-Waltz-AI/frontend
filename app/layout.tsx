@@ -8,7 +8,12 @@ const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: 'Waltz AI',
-  description: 'Create your own website with Waltz AI website builder'
+  description: 'Create your own website with Waltz AI website builder',
+  icons: {
+    icon: '/icon.svg',
+    shortcut: '/favicon.ico',
+    apple: '/icon.svg',
+  }
 }
 
 export default function RootLayout({
@@ -19,7 +24,7 @@ export default function RootLayout({
   return (
     <html lang='en'>
       <head>
-        <link rel='icon' href='/favicon.ico' sizes='any' />
+        {/* <link rel='icon' href='/favicon.ico' sizes='any' /> */}
         <meta name='viewport' content='width=device-width, initial-scale=1' />
       </head>
       <body className={`${inter.className} antialiased`}>
