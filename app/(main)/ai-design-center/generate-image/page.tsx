@@ -43,6 +43,14 @@ import { User } from '../lib/types'
 import ImageModal from '../components/ImageModal'
 import { useCredits } from '@/context/credits-context/Credits-context'
 import { MainLoader } from '@/components/ui/loading_'
+import {
+  Tooltip,
+  TooltipArrow,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
+import Link from 'next/link'
 
 const inter = Inter({ subsets: ['latin'] })
 const roboto = Roboto({ weight: ['400', '700'], subsets: ['latin'] })
@@ -180,7 +188,6 @@ function GenerateImageComponent() {
   )
   const [hasTextModifications, setHasTextModifications] = useState(false)
 
-
   // const [selectedChatImage, setSelectedChatImage] = useState<ImageItem | null>(null);
 
   const aspectRatios: AspectRatio[] = [
@@ -230,7 +237,7 @@ function GenerateImageComponent() {
   const maskCanvasRef = useRef<HTMLCanvasElement>(null)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isSaving, setIsSaving] = useState(false)
-  const [isCancel,setIsCancel]=useState(false);
+  const [isCancel, setIsCancel] = useState(false)
 
   // const router = useRouter()
   // const searchParams = useSearchParams()
@@ -553,8 +560,8 @@ function GenerateImageComponent() {
   useEffect(() => {
     if (!canvasRef.current) return
     // Use selectedImageUrl if available, otherwise fall back to imageUrl
-    const currentImageUrl = selectedImageUrl || imageUrl;
-    if (!currentImageUrl) return;
+    const currentImageUrl = selectedImageUrl || imageUrl
+    if (!currentImageUrl) return
 
     const initCanvas = async () => {
       try {
@@ -672,8 +679,8 @@ function GenerateImageComponent() {
         canvas.dispose()
         setCanvas(null)
       }
-    };
-  }, [imageUrl, selectedImageUrl, selectedChatImage]);
+    }
+  }, [imageUrl, selectedImageUrl, selectedChatImage])
 
   const setupMaskCanvas = () => {
     if (
@@ -951,8 +958,6 @@ function GenerateImageComponent() {
     }
   }
 
-  
-
   const handleAddText = async (): Promise<void> => {
     if (!canvas) return
     cleanupPreviousOption()
@@ -974,8 +979,6 @@ function GenerateImageComponent() {
     canvas.renderAll()
     saveCanvasState() // Save state after adding text
     setHasTextModifications(true)
-
- 
   }
 
   // Utility function for URL to base64 conversion
@@ -1105,7 +1108,7 @@ function GenerateImageComponent() {
     if (!canvas) return
     const activeObject = canvas.getActiveObject()
     if (activeObject && activeObject.type === 'i-text') {
-      ; (activeObject as fabric.IText).set('fontFamily', font)
+      ;(activeObject as fabric.IText).set('fontFamily', font)
       switch (font) {
         case 'Roboto':
           activeObject.set('fontFamily', roboto.style.fontFamily)
@@ -1146,7 +1149,7 @@ function GenerateImageComponent() {
     if (!canvas) return
     const obj = canvas.getActiveObject()
     if (obj && obj.type === 'i-text') {
-      ; (obj as fabric.IText).set('fontSize', size)
+      ;(obj as fabric.IText).set('fontSize', size)
       canvas.renderAll()
       setFontSize(size)
       setHasTextModifications(true)
@@ -1180,7 +1183,7 @@ function GenerateImageComponent() {
     if (!canvas) return
     const activeObject = canvas.getActiveObject()
     if (activeObject && activeObject.type === 'i-text') {
-      ; (activeObject as fabric.IText).set('charSpacing', spacing)
+      ;(activeObject as fabric.IText).set('charSpacing', spacing)
       canvas.renderAll()
     }
   }
@@ -1489,7 +1492,6 @@ function GenerateImageComponent() {
     if (!canvas || !maskCanvas || !backgroundImage) return
 
     try {
-
       // Get mask image at original resolution
       const maskImageData = maskCanvas.toDataURL({
         format: 'png',
@@ -1512,7 +1514,7 @@ function GenerateImageComponent() {
 
       const response = await removeObjectFromImage(
         sourceImageUrl,
-        resizedMaskData,
+        resizedMaskData
       )
 
       const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' })
@@ -1944,7 +1946,11 @@ function GenerateImageComponent() {
         metadata: {}
       })
 
-                  toast({ variant: 'success', title: 'Success', description: 'Image uploaded successfully' })
+      toast({
+        variant: 'success',
+        title: 'Success',
+        description: 'Image uploaded successfully'
+      })
       // router.push("/ai-design-center/manage-assets");
     } catch (error) {
       console.error('Error while uploading image', error)
@@ -1975,24 +1981,24 @@ function GenerateImageComponent() {
   }
 
   const handleEdit = (imageUrl: string) => {
-    const selectedImage = galleryImages.find(img => img.url === imageUrl);
+    const selectedImage = galleryImages.find(img => img.url === imageUrl)
     if (selectedImage) {
       setSelectedChatImage(selectedImage)
     }
-    
+
     if (canvas) {
-      canvas.dispose();
-      setCanvas(null);
+      canvas.dispose()
+      setCanvas(null)
     }
-    
+
     // Reset the image URL to null first, then set it to the new URL
     // This will force the useEffect to trigger
-    setSelectedImageUrl(null);
+    setSelectedImageUrl(null)
     setTimeout(() => {
-    setSelectedImageUrl(imageUrl);
-    setIsEditOpen(true);
-    }, 0);
-  };
+      setSelectedImageUrl(imageUrl)
+      setIsEditOpen(true)
+    }, 0)
+  }
 
   useEffect(() => {
     const imageUrl = searchParams.get('imageUrl')
@@ -2001,7 +2007,6 @@ function GenerateImageComponent() {
       setSelectedImageUrl(imageUrl)
     }
   }, [searchParams])
-
 
   const handleDownloadImage = async (imageUrl: string) => {
     try {
@@ -2227,12 +2232,12 @@ function GenerateImageComponent() {
     }
   }
   const handleCancel = () => {
-    setIsEditOpen(false);
-    setIsCancel(true);
+    setIsEditOpen(false)
+    setIsCancel(true)
     setIsAIBrushMode(false)
     setIsAIReplaceMode(false)
-    setIsRetouchMode(false);
-    setCanvasHasImage(false);
+    setIsRetouchMode(false)
+    setCanvasHasImage(false)
     setIsEditOpen(false)
   }
 
@@ -2259,7 +2264,9 @@ function GenerateImageComponent() {
           selectedChatImage={selectedChatImage}
           setGalleryImages={setGalleryImages}
           setGalleryImagesLoading={setGalleryImagesLoading}
-          onSelectResizeValue={(value: AspectRatio) => handleAspectRatioSelect(value)}
+          onSelectResizeValue={(value: AspectRatio) =>
+            handleAspectRatioSelect(value)
+          }
           onFontChange={handleFontChange}
           fontSize={fontSize}
           onFontSizeChange={handleFontSize}
@@ -2295,16 +2302,18 @@ function GenerateImageComponent() {
                   <div key={i} className='flex w-full flex-col items-center'>
                     <button
                       onClick={() => handleAspectRatioSelect(ratio)}
-                      className={`flex h-[64px] w-full items-center justify-center rounded-[8px] border text-xs ${selectedAspectRatio === ratio.label
-                        ? 'border border-orange-500 bg-[#FFF0EB]'
-                        : 'text-gray-700'
-                        }`}
+                      className={`flex h-[64px] w-full items-center justify-center rounded-[8px] border text-xs ${
+                        selectedAspectRatio === ratio.label
+                          ? 'border border-orange-500 bg-[#FFF0EB]'
+                          : 'text-gray-700'
+                      }`}
                     >
                       <div
-                        className={`rounded-[4px] ${selectedAspectRatio === ratio.label
-                          ? 'bg-orange-500'
-                          : 'bg-[#F4F5F6]'
-                          }`}
+                        className={`rounded-[4px] ${
+                          selectedAspectRatio === ratio.label
+                            ? 'bg-orange-500'
+                            : 'bg-[#F4F5F6]'
+                        }`}
                         style={{
                           width: `${ratio.w}px`,
                           height: `${ratio.h}px`
@@ -2428,44 +2437,70 @@ function GenerateImageComponent() {
                       background: `linear-gradient(to right, #FE6434 0%, #FE6434 ${((brushSize - 1) / 49) * 100}%, #1D2126 ${((brushSize - 1) / 49) * 100}%, #1D2126 100%)`
                     }}
                   />
-                  <button
-                    // onClick={applyAIReplace}
-                    // onClick={() => applyAIReplace(prompt)}
-                    onClick={() => handleRetouchSubmission(prompt)}
-                    disabled={isGenerating || isAIDisabled}
-                    className={`flex items-center justify-center rounded-[40px] px-3 py-2 text-white transition-colors ${
-                      !isAIDisabled && !isGenerating
-                        ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
-                        : 'bg-[#FE6434]/50 cursor-not-allowed'
-                    } disabled:bg-gray-300`}
-                  >
-                    {isGenerating ? (
-                      <>
-                        <span>Retouching...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className='pr-2'>Retouch</span>
-                        <svg
-                          xmlns='http://www.w3.org/2000/svg'
-                          width='17'
-                          height='16'
-                          viewBox='0 0 17 16'
-                          fill='none'
+
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span>
+                          <button
+                            // onClick={applyAIReplace}
+                            // onClick={() => applyAIReplace(prompt)}
+                            onClick={() => handleRetouchSubmission(prompt)}
+                            disabled={isGenerating || isAIDisabled}
+                            className={`flex items-center justify-center rounded-[40px] px-3 py-2 text-white transition-colors ${
+                              !isAIDisabled && !isGenerating
+                                ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
+                                : 'cursor-not-allowed bg-[#FE6434]/50'
+                            } disabled:bg-gray-300`}
+                          >
+                            {isGenerating ? (
+                              <>
+                                <span>Retouching...</span>
+                              </>
+                            ) : (
+                              <>
+                                <span className='pr-2'>Retouch</span>
+                                <svg
+                                  xmlns='http://www.w3.org/2000/svg'
+                                  width='17'
+                                  height='16'
+                                  viewBox='0 0 17 16'
+                                  fill='none'
+                                >
+                                  <path
+                                    d='M10.5 9.99984C10.5 12.209 8.70914 13.9998 6.5 13.9998C4.29086 13.9998 2.5 12.209 2.5 9.99984C2.5 7.7907 4.29086 5.99984 6.5 5.99984C8.70914 5.99984 10.5 7.7907 10.5 9.99984Z'
+                                    fill='white'
+                                  />
+                                  <path
+                                    d='M11.1261 10.6178C13.0378 10.3173 14.5 8.66264 14.5 6.6665C14.5 4.45736 12.7091 2.6665 10.5 2.6665C8.75637 2.6665 7.27331 3.78214 6.72572 5.33853C9.19822 5.45628 11.1667 7.49818 11.1667 9.99984C11.1667 10.2093 11.1529 10.4156 11.1261 10.6178Z'
+                                    fill='white'
+                                  />
+                                </svg>
+                                <span>1</span>
+                              </>
+                            )}
+                          </button>
+                        </span>
+                      </TooltipTrigger>
+                      {isAIDisabled && (
+                        <TooltipContent
+                          className='rounded-md border-none bg-[#353A41] text-sm font-normal shadow-lg'
+                          side='top'
                         >
-                          <path
-                            d='M10.5 9.99984C10.5 12.209 8.70914 13.9998 6.5 13.9998C4.29086 13.9998 2.5 12.209 2.5 9.99984C2.5 7.7907 4.29086 5.99984 6.5 5.99984C8.70914 5.99984 10.5 7.7907 10.5 9.99984Z'
-                            fill='white'
-                          />
-                          <path
-                            d='M11.1261 10.6178C13.0378 10.3173 14.5 8.66264 14.5 6.6665C14.5 4.45736 12.7091 2.6665 10.5 2.6665C8.75637 2.6665 7.27331 3.78214 6.72572 5.33853C9.19822 5.45628 11.1667 7.49818 11.1667 9.99984C11.1667 10.2093 11.1529 10.4156 11.1261 10.6178Z'
-                            fill='white'
-                          />
-                        </svg>
-                        <span>1</span>
-                      </>
-                    )}
-                  </button>
+                          <p>
+                            You’ve used all credits this month. Wait for next
+                            billing cycle or buy more.
+                          </p>
+                          <Link
+                            href='/settings?view=credits'
+                            className='font-medium text-blue-300 hover:text-blue-400'
+                          >
+                            Get More Credits
+                          </Link>
+                        </TooltipContent>
+                      )}
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
               </div>
             </div>
@@ -2532,42 +2567,68 @@ function GenerateImageComponent() {
                       background: `linear-gradient(to right, #FE6434 0%, #FE6434 ${((brushSize - 1) / 49) * 100}%, #1D2126 ${((brushSize - 1) / 49) * 100}%, #1D2126 100%)`
                     }}
                   />
-                  <button
-                    onClick={applyAIBrush}
-                    disabled={isGenerating || isAIDisabled}
-                    className={`flex items-center justify-center rounded-[40px] px-4 py-2 text-white transition-colors ${
-                      !isAIDisabled && !isGenerating
-                        ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
-                        : 'bg-[#FE6434]/50 cursor-not-allowed'
-                    } disabled:bg-gray-300`}
-                  >
-                    {isGenerating ? (
-                      <>
-                        <span>Erasing...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className='pr-2'>Erase</span>
-                        <svg
-                          xmlns='http://www.w3.org/2000/svg'
-                          width='17'
-                          height='16'
-                          viewBox='0 0 17 16'
-                          fill='none'
+
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span>
+                          <button
+                            onClick={applyAIBrush}
+                            disabled={isGenerating || isAIDisabled}
+                            className={`flex items-center justify-center rounded-[40px] px-4 py-2 text-white transition-colors ${
+                              !isAIDisabled && !isGenerating
+                                ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
+                                : 'cursor-not-allowed bg-[#FE6434]/50'
+                            } disabled:bg-gray-300`}
+                          >
+                            {isGenerating ? (
+                              <>
+                                <span>Erasing...</span>
+                              </>
+                            ) : (
+                              <>
+                                <span className='pr-2'>Erase</span>
+                                <svg
+                                  xmlns='http://www.w3.org/2000/svg'
+                                  width='17'
+                                  height='16'
+                                  viewBox='0 0 17 16'
+                                  fill='none'
+                                >
+                                  <path
+                                    d='M10.5 9.99984C10.5 12.209 8.70914 13.9998 6.5 13.9998C4.29086 13.9998 2.5 12.209 2.5 9.99984C2.5 7.7907 4.29086 5.99984 6.5 5.99984C8.70914 5.99984 10.5 7.7907 10.5 9.99984Z'
+                                    fill='white'
+                                  />
+                                  <path
+                                    d='M11.1261 10.6178C13.0378 10.3173 14.5 8.66264 14.5 6.6665C14.5 4.45736 12.7091 2.6665 10.5 2.6665C8.75637 2.6665 7.27331 3.78214 6.72572 5.33853C9.19822 5.45628 11.1667 7.49818 11.1667 9.99984C11.1667 10.2093 11.1529 10.4156 11.1261 10.6178Z'
+                                    fill='white'
+                                  />
+                                </svg>
+                                <span>1</span>
+                              </>
+                            )}
+                          </button>
+                        </span>
+                      </TooltipTrigger>
+                      {isAIDisabled && (
+                        <TooltipContent
+                          className='rounded-md border-none bg-[#353A41] text-sm font-normal shadow-lg'
+                          side='top'
                         >
-                          <path
-                            d='M10.5 9.99984C10.5 12.209 8.70914 13.9998 6.5 13.9998C4.29086 13.9998 2.5 12.209 2.5 9.99984C2.5 7.7907 4.29086 5.99984 6.5 5.99984C8.70914 5.99984 10.5 7.7907 10.5 9.99984Z'
-                            fill='white'
-                          />
-                          <path
-                            d='M11.1261 10.6178C13.0378 10.3173 14.5 8.66264 14.5 6.6665C14.5 4.45736 12.7091 2.6665 10.5 2.6665C8.75637 2.6665 7.27331 3.78214 6.72572 5.33853C9.19822 5.45628 11.1667 7.49818 11.1667 9.99984C11.1667 10.2093 11.1529 10.4156 11.1261 10.6178Z'
-                            fill='white'
-                          />
-                        </svg>
-                        <span>1</span>
-                      </>
-                    )}
-                  </button>
+                          <p>
+                            You’ve used all credits this month. Wait for next
+                            billing cycle or buy more.
+                          </p>
+                          <Link
+                            href='/settings?view=credits'
+                            className='font-medium text-blue-300 hover:text-blue-400'
+                          >
+                            Get More Credits
+                          </Link>
+                        </TooltipContent>
+                      )}
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
               </div>
             </div>
@@ -2656,7 +2717,7 @@ function GenerateImageComponent() {
               {/* Main Canvas */}
 
               <div className='flex w-full flex-col items-center justify-start overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
-              <div className='flex w-full justify-center gap-4 pb-[76px] pr-[24px] pt-[24px]'>
+                <div className='flex w-full justify-center gap-4 pb-[76px] pr-[24px] pt-[24px]'>
                   <div className='flex items-center gap-2'>
                     <button
                       className='rounded-md p-2 text-[#E3E5E8]'
@@ -2673,7 +2734,7 @@ function GenerateImageComponent() {
                     <button
                       className='rounded-md p-2 text-[#E3E5E8]'
                       onClick={handleRedoHistory}
-                    // disabled={redoStack.length === 0}
+                      // disabled={redoStack.length === 0}
                     >
                       <Image
                         src='/images/Redo.svg'
@@ -2682,8 +2743,8 @@ function GenerateImageComponent() {
                         height={24}
                       />
                     </button>
-                  </div> 
                   </div>
+                </div>
                 {/* </div> */}
                 <div
                   className='relative'
@@ -2728,49 +2789,47 @@ function GenerateImageComponent() {
                           : 'auto'
                       }}
                     >
-                      <MainLoader/>
+                      <MainLoader />
                     </div>
                   )}
                 </div>
-                <div className='mt-14 flex gap-4 relative z-10'>
+                <div className='relative z-10 mt-14 flex gap-4'>
                   <button
-                      // onClick={() => setIsCancelImageModalOpen(true)}
-                      onClick={handleCancel}
-                      
-                      // disabled={isSaving}
-                      className={`${inter.className} flex items-center justify-center gap-2 rounded-[48px] border border-[#2D3239] px-5 py-2 text-base font-medium leading-6 text-[#E3E5E8] disabled:opacity-50`}
-                    >
-                      <span>Cancel</span>
-                    </button>
-                    <button
-                      onClick={() => {
-                        if (!isSaveImageModalOpen) handleSaveAndReturn()
-                        setIsSaveImageModalOpen(!isSaveImageModalOpen)
-                      }}
-                      // onClick={() => setIsSaveImageModalOpen(!isSaveImageModalOpen)}
-                      disabled={!modifiedImage && !hasTextModifications}
-                      className={`${inter.className} flex items-center justify-center gap-2 rounded-[48px] bg-[#FE6434] px-5 py-2 text-base font-medium leading-6 text-[#EDEDED] hover:bg-[#FE6434]/90 disabled:opacity-50`}
-                    >
-                      <Image
-                        src='/images/SaveImage.svg'
-                        alt='Save'
-                        width={20}
-                        height={17}
-                      />
-                      <span>Save</span>
-                    </button>
-                    {isSaveImageModalOpen && (
-                      <SaveImageModal
-                        selectedFile={modifiedImage}
-                        assetFolders={assetFolders}
-                        isAssetFilesLoading={isAssetFilesLoading}
-                        handleCreateFolder={handleCreateFolder}
-                        onUpload={handleUpload}
-                        onClose={() => setIsSaveImageModalOpen(false)}
-                      />
-                    )}
+                    // onClick={() => setIsCancelImageModalOpen(true)}
+                    onClick={handleCancel}
+                    // disabled={isSaving}
+                    className={`${inter.className} flex items-center justify-center gap-2 rounded-[48px] border border-[#2D3239] px-5 py-2 text-base font-medium leading-6 text-[#E3E5E8] disabled:opacity-50`}
+                  >
+                    <span>Cancel</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (!isSaveImageModalOpen) handleSaveAndReturn()
+                      setIsSaveImageModalOpen(!isSaveImageModalOpen)
+                    }}
+                    // onClick={() => setIsSaveImageModalOpen(!isSaveImageModalOpen)}
+                    disabled={!modifiedImage && !hasTextModifications}
+                    className={`${inter.className} flex items-center justify-center gap-2 rounded-[48px] bg-[#FE6434] px-5 py-2 text-base font-medium leading-6 text-[#EDEDED] hover:bg-[#FE6434]/90 disabled:opacity-50`}
+                  >
+                    <Image
+                      src='/images/SaveImage.svg'
+                      alt='Save'
+                      width={20}
+                      height={17}
+                    />
+                    <span>Save</span>
+                  </button>
+                  {isSaveImageModalOpen && (
+                    <SaveImageModal
+                      selectedFile={modifiedImage}
+                      assetFolders={assetFolders}
+                      isAssetFilesLoading={isAssetFilesLoading}
+                      handleCreateFolder={handleCreateFolder}
+                      onUpload={handleUpload}
+                      onClose={() => setIsSaveImageModalOpen(false)}
+                    />
+                  )}
                 </div>
-                
               </div>
 
               {/* {activeOption === 'ai-replace' && (
@@ -2932,11 +2991,12 @@ function GenerateImageComponent() {
                   <div className='mb-2 flex h-[40px] w-[294px] items-center justify-between rounded-lg border border-gray-200'>
                     <button
                       onClick={() => toggleTextStyle('bold')}
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base font-bold ${activeObject?.fontWeight === 'bold' &&
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base font-bold ${
+                        activeObject?.fontWeight === 'bold' &&
                         canvas?.getActiveObject() === activeObject
-                        ? 'bg-[#EAF0FF]'
-                        : ''
-                        }`}
+                          ? 'bg-[#EAF0FF]'
+                          : ''
+                      }`}
                     >
                       <svg
                         width='20'
@@ -2955,11 +3015,12 @@ function GenerateImageComponent() {
                     </button>
                     <button
                       onClick={() => toggleTextStyle('italic')}
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base italic ${activeObject?.fontStyle === 'italic' &&
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base italic ${
+                        activeObject?.fontStyle === 'italic' &&
                         canvas?.getActiveObject() === activeObject
-                        ? 'bg-[#EAF0FF]'
-                        : ''
-                        }`}
+                          ? 'bg-[#EAF0FF]'
+                          : ''
+                      }`}
                     >
                       <svg
                         width='20'
@@ -2976,11 +3037,12 @@ function GenerateImageComponent() {
                     </button>
                     <button
                       onClick={() => toggleTextStyle('underline')}
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base underline ${activeObject?.underline &&
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base underline ${
+                        activeObject?.underline &&
                         canvas?.getActiveObject() === activeObject
-                        ? 'bg-[#EAF0FF]'
-                        : ''
-                        }`}
+                          ? 'bg-[#EAF0FF]'
+                          : ''
+                      }`}
                     >
                       <svg
                         width='14'
@@ -3001,11 +3063,12 @@ function GenerateImageComponent() {
                     </button>
                     <button
                       onClick={() => toggleTextStyle('strikethrough')}
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base line-through ${activeObject?.linethrough &&
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base line-through ${
+                        activeObject?.linethrough &&
                         canvas?.getActiveObject() === activeObject
-                        ? 'bg-[#EAF0FF]'
-                        : ''
-                        }`}
+                          ? 'bg-[#EAF0FF]'
+                          : ''
+                      }`}
                     >
                       <svg
                         width='16'
@@ -3030,11 +3093,12 @@ function GenerateImageComponent() {
                     </button>
                     <button
                       onClick={() => toggleTextStyle('case')}
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base ${activeObject?.isUppercase &&
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base ${
+                        activeObject?.isUppercase &&
                         canvas?.getActiveObject() === activeObject
-                        ? 'bg-[#EAF0FF]'
-                        : ''
-                        }`}
+                          ? 'bg-[#EAF0FF]'
+                          : ''
+                      }`}
                     >
                       <svg
                         width='20'
@@ -3065,11 +3129,12 @@ function GenerateImageComponent() {
                     <div className='flex flex-1 items-center justify-center gap-1 rounded-lg border border-gray-200'>
                       <button
                         onClick={() => setTextAlign('left')}
-                        className={`flex h-9 w-9 items-center justify-center rounded-lg ${activeObject?.textAlign === 'left' &&
+                        className={`flex h-9 w-9 items-center justify-center rounded-lg ${
+                          activeObject?.textAlign === 'left' &&
                           canvas?.getActiveObject() === activeObject
-                          ? 'bg-[#EAF0FF]'
-                          : ''
-                          }`}
+                            ? 'bg-[#EAF0FF]'
+                            : ''
+                        }`}
                       >
                         <svg
                           width='21'
@@ -3097,10 +3162,10 @@ function GenerateImageComponent() {
                         className={`flex h-9 w-9 items-center justify-center rounded-lg ${
                           // activeObject?.textAlign === 'center' ? 'bg-[#EAF0FF]' : ''
                           activeObject?.textAlign === 'center' &&
-                            canvas?.getActiveObject() === activeObject
+                          canvas?.getActiveObject() === activeObject
                             ? 'bg-[#EAF0FF]'
                             : ''
-                          }`}
+                        }`}
                       >
                         <svg
                           width='21'
@@ -3128,10 +3193,10 @@ function GenerateImageComponent() {
                         className={`flex h-9 w-9 items-center justify-center rounded-lg ${
                           // activeObject?.textAlign === 'right' ? 'bg-[#EAF0FF]' : ''
                           activeObject?.textAlign === 'right' &&
-                            canvas?.getActiveObject() === activeObject
+                          canvas?.getActiveObject() === activeObject
                             ? 'bg-[#EAF0FF]'
                             : ''
-                          }`}
+                        }`}
                       >
                         <svg
                           width='21'
@@ -3362,7 +3427,7 @@ function GenerateImageComponent() {
         )}
 
         {!isEditOpen && (
-          <div className='px-8 pt-8 w-full'>
+          <div className='w-full px-8 pt-8'>
             {/* <ImageEditorWrapper /> */}
             {galleryImagesLoading && (
               <div className='flex h-[260px] w-full items-center justify-center py-8'>
@@ -3394,19 +3459,19 @@ function GenerateImageComponent() {
                     <div key={image?.id} className='w-full'>
                       <div
                         className='group relative aspect-square cursor-pointer overflow-hidden rounded-lg bg-[#FBFBFB]'
-                      onClick={() => setSelectedImage(image)}
-                    >
-                      <Image
-                        src={image?.url}
-                        alt={image?.title}
-                        fill
+                        onClick={() => setSelectedImage(image)}
+                      >
+                        <Image
+                          src={image?.url}
+                          alt={image?.title}
+                          fill
                           className='object-cover transition-transform group-hover:scale-105'
-                      />
+                        />
 
-                      {/* Icons overlay */}
+                        {/* Icons overlay */}
                         <div className='absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3 transition-opacity'>
                           <div className='flex items-center justify-between'>
-                          <button
+                            <button
                               onClick={e => {
                                 e.stopPropagation()
                                 handleDownloadImage(image.url)
@@ -3428,16 +3493,16 @@ function GenerateImageComponent() {
                                   d='M2.5 10C2.5 9.17157 3.17157 8.5 4 8.5C4.27614 8.5 4.5 8.27614 4.5 8C4.5 7.72386 4.27614 7.5 4 7.5C2.61929 7.5 1.5 8.61929 1.5 10V11.3333C1.5 13.0822 2.91777 14.5 4.66667 14.5H11.3333C13.0822 14.5 14.5 13.0822 14.5 11.3333V10C14.5 8.61929 13.3807 7.5 12 7.5C11.7239 7.5 11.5 7.72386 11.5 8C11.5 8.27614 11.7239 8.5 12 8.5C12.8284 8.5 13.5 9.17157 13.5 10V11.3333C13.5 12.53 12.53 13.5 11.3333 13.5H4.66667C3.47005 13.5 2.5 12.53 2.5 11.3333V10Z'
                                   fill='currentColor'
                                 />
-                            </svg>
-                          </button>
+                              </svg>
+                            </button>
                             <div className='flex gap-1'>
-                            <button
+                              <button
                                 onClick={e => {
                                   e.stopPropagation()
-                                // handleEditImage(image.url);
+                                  // handleEditImage(image.url);
 
-                                handleEdit(image.url)
-                              }}
+                                  handleEdit(image.url)
+                                }}
                                 className='p-2 text-white hover:text-gray-200'
                               >
                                 <svg
@@ -3490,10 +3555,10 @@ function GenerateImageComponent() {
         image={selectedImage}
         onClose={() => setSelectedImage(null)}
         handleEdit={handleEdit}
-      // onImageGenerated={handleImageGenerated}
-      // onImageDelete={handleImageDelete}
+        // onImageGenerated={handleImageGenerated}
+        // onImageDelete={handleImageDelete}
       />
-    </div >
+    </div>
   )
 }
 
