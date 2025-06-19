@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import React from 'react'
 import ClientLayout from './client-layout'
+import AuthSyncWrapper from '@/components/AuthSyncWrapper'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -29,7 +30,9 @@ export default function RootLayout({
       </head>
       <body className={`${inter.className} antialiased`}>
         <ClientLayout>
-          <main className='min-h-screen'>{children}</main>
+          <AuthSyncWrapper>
+            <main className='min-h-screen'>{children}</main>
+          </AuthSyncWrapper>
         </ClientLayout>
       </body>
     </html>

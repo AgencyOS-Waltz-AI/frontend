@@ -4,10 +4,10 @@ import { handleApiError } from '@/utils/utils'
 import axios from 'axios'
 
 export type Invitation = {
-  email: string;
-  full_name: string;
-  roleName: string;
-};
+  email: string
+  full_name: string
+  roleName: string
+}
 
 // Function to get the correct API base URL
 const getApiBaseUrl = () => {
@@ -52,6 +52,7 @@ export const signOut = async () => {
     clearApiClients()
 
     removeUser()
+    localStorage.setItem('logout_event', Date.now().toString())
     return response
   } catch (error) {
     handleApiError(error, 'Log out Failed')
@@ -156,14 +157,13 @@ export const getUserDataRegion = async (email: string) => {
 }
 
 export const checkEmailStatus = async (email: string) => {
-  
   try {
     const apiClient = await getAxiosApiClientByUser()
-    
+
     const url = `/auth/check-email/${email}`
-    
+
     const response = await apiClient.get(url)
-    
+
     return response.data
   } catch (error: unknown) {
     // Type guard for axios error
