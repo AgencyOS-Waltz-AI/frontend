@@ -28,6 +28,7 @@ import { getCreditSettings, getCreditsLogs } from '@/lib/credits-service'
 import { useIsMobile } from '@/hooks/use-mobile'
 import MobileLandingOverlay from '@/components/shared/MobileLandingOverlay'
 import { useParams } from 'next/navigation'
+import { HeroVariant } from '@/components/shared/chatbox/components/HeroVariant'
 
 export default function LandingsOverview() {
   return (
@@ -257,6 +258,8 @@ function LandingsContent() {
             )}
           />
         </div>
+
+        
 
         {/* {hasQuotaData && (
           <div

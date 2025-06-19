@@ -412,12 +412,14 @@ export function addCustomStyles(editor: Editor) {
       max-width: 1200px;
       margin: 0 auto;
       padding: 0 1rem;
+      box-sizing: border-box;
     }
 
     /* Responsive images */
     img {
       max-width: 100%;
       height: auto;
+      display: block;
     }
 
     /* Responsive tables */
@@ -431,11 +433,14 @@ export function addCustomStyles(editor: Editor) {
     /* Responsive iframes */
     iframe {
       max-width: 100%;
+      width: 100%;
     }
 
     /* Responsive text */
     p, h1, h2, h3, h4, h5, h6 {
       word-wrap: break-word;
+      margin: 0;
+      padding: 0;
     }
 
     /* Responsive grid system */
@@ -443,13 +448,44 @@ export function addCustomStyles(editor: Editor) {
       display: flex;
       flex-wrap: wrap;
       margin: 0 -15px;
+      width: 100%;
+      box-sizing: border-box;
     }
 
     .col {
       flex: 1 0 0%;
       padding: 0 15px;
+      box-sizing: border-box;
     }
 
+    /* Responsive navigation */
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav li {
+      margin: 0;
+      padding: 0;
+    }
+
+    nav a {
+      display: block;
+      padding: 8px 12px;
+      text-decoration: none;
+    }
+
+    /* Responsive sections */
+    section {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 20px;
+    }
+
+    /* Mobile styles */
     @media (max-width: 768px) {
       .container {
         padding: 0 0.5rem;
@@ -457,12 +493,86 @@ export function addCustomStyles(editor: Editor) {
       
       .row {
         flex-direction: column;
+        margin: 0;
       }
       
       .col {
         width: 100%;
+        padding: 0;
         margin-bottom: 1rem;
       }
+
+      nav ul {
+        flex-direction: column;
+      }
+
+      nav li {
+        width: 100%;
+        text-align: center;
+      }
+
+      nav a {
+        padding: 12px;
+      }
+
+      section {
+        padding: 15px;
+      }
+
+      /* Adjust header for mobile */
+      header {
+        padding: 15px;
+      }
+
+      header h1 {
+        font-size: 24px;
+      }
+
+      header p {
+        font-size: 14px;
+      }
+
+      /* Adjust form elements for mobile */
+      input, select, textarea {
+        width: 100%;
+        margin-bottom: 10px;
+      }
+
+      /* Stack buttons vertically on mobile */
+      .button-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .button-group button {
+        width: 100%;
+      }
+    }
+
+    /* Tablet styles */
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .container {
+        padding: 0 1rem;
+      }
+
+      .col {
+        flex: 0 0 50%;
+        max-width: 50%;
+      }
+    }
+
+    /* Ensure all elements use border-box */
+    *, *:before, *:after {
+      box-sizing: border-box;
+    }
+
+    /* Add viewport meta tag styles */
+    @viewport {
+      width: device-width;
+      initial-scale: 1.0;
+      maximum-scale: 1.0;
+      user-scalable: no;
     }
   `;
   
