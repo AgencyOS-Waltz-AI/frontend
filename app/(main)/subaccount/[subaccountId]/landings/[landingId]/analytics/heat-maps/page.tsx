@@ -1,5 +1,5 @@
 'use client'
-import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
+// import AiPrediction from '@/components/analytics/AI-prediction/AiPrediction'
 import AnalyticsHeader from '@/components/analytics/AnalyticsHeader'
 import AnalyticsHeaderInternal from '@/components/analytics/AnalyticsHeaderInternal'
 import AnalyticsMap from '@/components/analytics/AnalyticsMap'
@@ -191,7 +191,7 @@ const AnalyticsHeatMapsDetailPage = () => {
               showExploreButton={false}
             />
             <div>
-              <AiPrediction predictionType='heat-map' />
+              {/* <AiPrediction predictionType='heat-map' /> */}
             </div>
           </div>
         )}
