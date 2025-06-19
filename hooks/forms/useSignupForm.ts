@@ -273,6 +273,7 @@ export const useSignupFormThirdStep = () => {
 
               if (response.user) {
                 user.userInfo.user = response.user
+                user.agencyUser = response.agencyUser
                 localStorage.setItem('user', JSON.stringify(user))
               } else {
                 console.warn('No user object in response')
