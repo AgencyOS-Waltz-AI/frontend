@@ -253,7 +253,7 @@ export default function SignupModal({
           size='primary'
           className='mt-7 w-full'
           type='submit'
-          disabled={isLoading || !isFormValid}
+          disabled={isLoading}
         >
           Continue
         </Button>
