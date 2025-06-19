@@ -29,6 +29,8 @@ import { toast } from '@/components/ui/use-toast'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import NotificationBar from '../shared/NotificationBar'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useCreditUsage } from '@/hooks/useCreditUsage'
+
 
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc';
@@ -119,16 +121,16 @@ const getEmailCreditsMessage = (
     }
   }
 
-  if (emailCredits.emailQuota === 0) {
-    return {
-      mainMessage: 'No Email Credits Available',
-      message:
-        'You have no email credits available. Upgrade your plan to start sending emails.',
-      variant: 'error',
-      buttonText: 'Get More Credits',
-      buttonLink: '/settings/workspace?view=credits'
-    }
-  }
+  // if (emailCredits.emailQuota === 0) {
+  //   return {
+  //     mainMessage: 'No Email Credits Available',
+  //     message:
+  //       'You have no email credits available. Upgrade your plan to start sending emails.',
+  //     variant: 'error',
+  //     buttonText: 'Get More Credits',
+  //     buttonLink: '/settings/workspace?view=credits'
+  //   }
+  // }
 
   if (emailCredits.emailRemaining <= 0) {
     return {
@@ -239,7 +241,8 @@ export function AddCompaignPage({
   const [isLoading, setIsLoading] = useState(true)
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
   const user = getUserData()
-  const { fetchCreditsSummary, creditStatus, creditsSummary } = useCredits()
+  const { creditStatus, creditsSummary } = useCredits()
+  const { creditUsage } = useCreditUsage()
   const isMobile = useIsMobile()
 
   const [sendToEmails, setSendToEmails] = useState<string[]>(
@@ -288,9 +291,6 @@ export function AddCompaignPage({
     }
   }, [templateDetail])
 
-  useEffect(() => {
-    fetchCreditsSummary()
-  }, [])
 
   useEffect(() => {
     const fetchData = async () => {
@@ -472,7 +472,9 @@ export function AddCompaignPage({
       return true
     }
     return (
-      emailCredits.emailQuota === 0 ||
+      // emailCredits.emailQuota === 0 ||
+      creditUsage?.available === 0 ||
+      creditsSummary?.remaining === 0 ||
       emailCredits.emailRemaining <= 0 ||
       totalEmailsToSend > emailCredits.emailRemaining
     )

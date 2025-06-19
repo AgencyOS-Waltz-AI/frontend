@@ -172,7 +172,7 @@ export const defaultChatFlow: ChatFlowHandler = {
             text: 'Landing Page',
             description:
               'A landing page focused on converting visitors. Great for marketing campaigns or product launches.',
-            tooltip: 'Cost: 80 credits'
+            tooltip: 'Cost: 30 credits'
           },
           {
             id: 2,
@@ -186,7 +186,7 @@ export const defaultChatFlow: ChatFlowHandler = {
             text: 'Multi Page',
             description:
               'A complete website with multiple pages. Ideal for comprehensive business sites with distinct sections.',
-            tooltip: 'Cost: 30 credits'
+            tooltip: 'Cost: 60 credits'
           }
         ]
       }
