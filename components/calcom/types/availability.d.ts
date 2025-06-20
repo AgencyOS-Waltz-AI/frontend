@@ -1,3 +1,5 @@
+import { ResponseStatus } from './common'
+
 export interface IDayAvailability {
   name: string
   available: boolean
@@ -87,4 +89,10 @@ export interface ISchedule {
   readOnly: boolean
   locations?: string
   days: IDaySchedule[]
+}
+
+export interface IScheduleDeleteResponse {
+  success: ResponseStatus
+  newDefaultId?: number
+  message: string
 }
