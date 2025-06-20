@@ -156,8 +156,12 @@ const InviteTeamMembers: React.FC = () => {
           </svg>
           Add New
         </button>
-        {errors.emails && (
-          <p className='mt-1 text-sm text-red-500'>{errors.emails.message}</p>
+        {Array.isArray(errors.emails) ? (
+          <p className='mt-1 text-sm text-red-500'>
+            {errors.emails[0].email.message}
+          </p>
+        ) : (
+          <p className='mt-1 text-sm text-red-500'>{errors?.emails?.message}</p>
         )}
 
         <div className='mt-4 space-y-4'>
@@ -166,7 +170,11 @@ const InviteTeamMembers: React.FC = () => {
             size='primary'
             className='mt-7 w-full'
             type='submit'
-            disabled={isLoading || (emails.length === 0 && (!currentEmail || !currentName || !currentRole))}
+            disabled={
+              isLoading ||
+              (emails.length === 0 &&
+                (!currentEmail || !currentName || !currentRole))
+            }
           >
             {isLoading ? 'Processing...' : 'Invite'}
           </Button>
