@@ -122,17 +122,6 @@ const getEmailCreditsMessage = (
     }
   }
 
-  // if (emailCredits.emailQuota === 0) {
-  //   return {
-  //     mainMessage: 'No Email Credits Available',
-  //     message:
-  //       'You have no email credits available. Upgrade your plan to start sending emails.',
-  //     variant: 'error',
-  //     buttonText: 'Get More Credits',
-  //     buttonLink: '/settings/workspace?view=credits'
-  //   }
-  // }
-
   if (emailCredits.emailRemaining <= 0) {
     return {
       mainMessage: 'Email Credits Exhausted',
@@ -249,7 +238,6 @@ export function AddCompaignPage({
   const { creditStatus, creditsSummary } = useCredits()
   const { creditUsage } = useCreditUsage()
   const isMobile = useIsMobile()
-
   const [sendToEmails, setSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.emails ||
       (getLocalStorage('selectedEmails') !== null
@@ -469,21 +457,13 @@ export function AddCompaignPage({
 
   // Check if form should be disabled
   const isFormDisabled = useMemo(() => {
-    if (
+    return (
       !isEmailFeatureAvailable ||
       senderEmails.length === 0 ||
-      !isEmailCreditsValid(emailCredits)
-    ) {
-      return true
-    }
-    return (
-      // emailCredits.emailQuota === 0 ||
-      creditUsage?.available === 0 ||
       creditsSummary?.remaining === 0 ||
-      emailCredits.emailRemaining <= 0 ||
-      totalEmailsToSend > emailCredits.emailRemaining
+      creditUsage?.available === 0
     )
-  }, [emailCredits, totalEmailsToSend, senderEmails, isEmailFeatureAvailable])
+  }, [emailCredits, senderEmails, isEmailFeatureAvailable])
 
   const notification = getEmailCreditsMessage(
     emailCredits,
@@ -965,7 +945,7 @@ export function AddCompaignPage({
               <div className='flex justify-start gap-3 pt-4'>
                 <Button
                   type='submit'
-                  // disabled={isFormDisabled}
+                  disabled={isFormDisabled}
                   className={`flex ${isMobile ? 'w-full' : 'min-w-40'} items-center justify-center rounded-[48px] px-4 py-2.5 text-[15px] font-medium text-white ${
                     isFormDisabled
                       ? 'cursor-not-allowed bg-gray-400'
