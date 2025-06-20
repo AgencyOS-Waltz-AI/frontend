@@ -420,10 +420,6 @@ export default function PublishTemplate({
 
       setIsPublishDisabled(true)
       setIsStagingViewDisabled(true)
-      await landingPageService.purifySection({
-        page_id: currentPageRef.current?.pageId || '',
-        purificationType: 'context'
-      })
       const response = await landingPageService.publishTemplate({
         subdomain,
         landingPageId: landingPageDetails?.landingPageId || '',
