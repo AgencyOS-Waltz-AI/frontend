@@ -83,7 +83,9 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
     edges,
     prepareJourneyPayload,
     updateJourneyName,
-    updateJourneyStatus
+    updateJourneyStatus,
+    setJourneyData,
+    journeyData
   } = useJourney()
 
   const handleEditSubmit = () => {
@@ -138,41 +140,79 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
   }
 
   const handleActivate = () => {
-    if (!journeyId || !journeyName) return
+    if (!journeyId) return
 
-    const payload = prepareJourneyPayload(nodes, edges, journeyId, journeyName)
-    const validationError = validateJourneySettings(payload)
+    if (isJourneyBuilder) {
+      // Full payload with steps, etc.
+      if (!journeyName) return
+      const payload = prepareJourneyPayload(
+        nodes,
+        edges,
+        journeyId,
+        journeyName
+      )
+      const validationError = validateJourneySettings(payload)
 
-    if (validationError) {
-      toast({
-        variant: 'destructive',
-        description: validationError
-      })
-      return
-    }
-
-    updateJourney(
-      { journeyId, data: { ...payload, status: 'ACTIVE' } },
-      {
-        onSuccess: () => {
-          updateJourneyStatus('ACTIVE')
-          toast({
-            description: 'Journey activated successfully',
-            variant: 'default',
-            duration: 3000
-          })
-          onClose()
-        },
-        onError: error => {
-          toast({
-            description: 'Failed to activate journey',
-            variant: 'destructive',
-            duration: 3000
-          })
-          console.error('Failed to activate journey:', error)
-        }
+      if (validationError) {
+        toast({
+          variant: 'destructive',
+          description: validationError
+        })
+        return
       }
-    )
+
+      updateJourney(
+        { journeyId, data: { ...payload, status: 'ACTIVE' } },
+        {
+          onSuccess: () => {
+            updateJourneyStatus('ACTIVE')
+            setJourneyData({
+              ...journeyData!,
+              steps: payload.steps,
+              status: 'ACTIVE'
+            })
+            toast({
+              description: 'Journey activated successfully',
+              variant: 'default',
+              duration: 3000
+            })
+            onClose()
+          },
+          onError: error => {
+            toast({
+              description: 'Failed to activate journey',
+              variant: 'destructive',
+              duration: 3000
+            })
+            console.error('Failed to activate journey:', error)
+          }
+        }
+      )
+    } else {
+      // Only update status
+      updateJourney(
+        { journeyId, data: { status: 'ACTIVE' } },
+        {
+          onSuccess: () => {
+            updateJourneyStatus('ACTIVE')
+            toast({
+              description: 'Journey activated successfully',
+              variant: 'default',
+              duration: 3000
+            })
+            onClose()
+          },
+          onError: error => {
+            toast({
+              description: 'Failed to activate journey',
+              variant: 'destructive',
+              duration: 3000
+            })
+            console.error('Failed to activate journey:', error)
+          }
+        }
+      )
+    }
   }
 
   if (type === 'activate') {
