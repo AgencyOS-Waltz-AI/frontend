@@ -174,7 +174,7 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className='space-y-4'>
-      <div className='space-y-4 rounded-md bg-white p-4 shadow-lg'>
+      <div className='space-y-4 rounded-md bg-white p-4 shadow-xl'>
         <div className='flex items-center justify-between'>
           <span className='text-sm font-medium text-gray-700'>Email</span>
           <span className='text-sm text-black'>{email}</span>
@@ -427,7 +427,7 @@ export default function PaymentCheckout() {
 
   return (
     <div className='container mx-auto h-full pt-[100px] sm:p-0 sm:pt-0'>
-      <div className='fixed left-2 top-[62px] sm:top-8'>
+      <div className='fixed left-0 sm:left-2 top-[60px] sm:top-5'>
         <Button
           onClick={handleBackClick}
           variant='back'
@@ -514,7 +514,7 @@ export default function PaymentCheckout() {
         </div>
 
         {shouldShowStripeCheckout && (
-          <div className='mt-8 p-6 sm:mt-0 sm:w-1/2'>
+          <div className='md:mt-8 p-6 mt-0 sm:w-1/2'>
             <div className='mx-auto max-w-sm'>
               <Elements stripe={stripePromise}>
                 <CheckoutForm
