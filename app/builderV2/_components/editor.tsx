@@ -7,7 +7,7 @@ import createFetchTagsCallback from './utils/createFetchTagsCallback'
 import { setupEditorSave } from './utils/editorSave'
 import { initializeEditor, loadEditorData } from './utils/editorConfig'
 import { setupEditorUI } from './utils/editorUI'
-import { fetchCustomFields } from './utils/api';
+import { fetchCustomFields } from './utils/api'
 
 import 'grapesjs/dist/css/grapes.min.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
@@ -33,6 +33,10 @@ export default function GrapesEditor({
   })
   const cleanupSaveRef = useRef<(() => void) | null>(null)
   const [customFields, setCustomFields] = useState<CustomFieldOption[]>([])
+  const placeholderFields = useRef<CustomFieldOption[]>([
+    { label: 'Loading...', value: '' }
+  ])
+
   const [currentPage, setCurrentPage] = useState<PageData | null>(
     landingPageDetails?.Page[0]
       ? {
@@ -42,16 +46,16 @@ export default function GrapesEditor({
       : null
   )
   const isPageSwitching = useRef(false)
-  
+
   // Add change tracking state
   const [changeCount, setChangeCount] = useState(0)
   const [editorInitialized, setEditorInitialized] = useState(false)
 
   const { tags, isLoading } = useFetchTags()
-  const fetchTagsCallback = useCallback(createFetchTagsCallback(tags), [
-    tags,
-    isLoading
-  ])
+  const fetchTagsCallback = useCallback(
+    () => createFetchTagsCallback(tags),
+    [tags, isLoading]
+  )
 
   // Load custom fields from separate service
   useEffect(() => {
@@ -63,20 +67,71 @@ export default function GrapesEditor({
     loadCustomFields()
   }, [])
 
+  useEffect(() => {
+    if (customFields.length && editorRef.current) {
+      const domc = editorRef.current.DomComponents
+
+      const updateTraitOptions = (type: string) => {
+        const typeDef = domc.getType(type)
+        if (!typeDef) return
+
+        const modelDefaults = typeDef.model.prototype.defaults
+        const traits = modelDefaults.traits
+
+        if (!traits) return
+
+        modelDefaults.traits = traits.map((trait: { name?: string }) => {
+          if (typeof trait === 'object' && trait.name === 'name_label') {
+            return {
+              ...trait,
+              options: customFields
+            }
+          }
+          return trait
+        })
+      }
+
+      // Update the registered component types
+      updateTraitOptions('input')
+      updateTraitOptions('textarea')
+      updateTraitOptions('select')
+
+      // Also update components already in canvas
+      editorRef.current
+        ?.getWrapper()
+        ?.components()
+        ?.forEach(component => {
+          if (
+            ['input', 'textarea', 'select'].includes(
+              component.get('type') ?? ''
+            )
+          ) {
+            component.get('traits')?.forEach(trait => {
+              if (trait.get('name') === 'name_label') {
+                trait.set('options', customFields)
+              }
+            })
+          }
+        })
+    }
+  }, [customFields])
+
   // Handle meaningful change with counter
   const handleMeaningfulChange = useCallback(async () => {
     if (!editorInitialized) return
-    
+
     const newCount = changeCount + 1
     setChangeCount(newCount)
-    
+
     // Store editor data in IndexedDB after each meaningful change
     if (editorRef.current) {
       try {
         // Import the helper function and addItem
-        const { getCompleteProjectData } = await import('./utils/getCompleteProjectData')
+        const { getCompleteProjectData } = await import(
+          './utils/getCompleteProjectData'
+        )
         const { addItem } = await import('@/lib/dexie')
-        
+
         // Get complete project data and store it
         const completeProjectData = getCompleteProjectData(editorRef.current)
         if (completeProjectData) {
@@ -86,7 +141,7 @@ export default function GrapesEditor({
         console.error('Failed to save to IndexedDB:', error)
       }
     }
-    
+
     // After 5 changes, show the signup modal
     if (newCount >= 5 && openSignupModal) {
       openSignupModal()
@@ -104,7 +159,7 @@ export default function GrapesEditor({
         currentGeneratedPage,
         fetchTagsCallback,
         undefined,
-        customFields
+        placeholderFields.current // don't block editor load
       )
       editorRef.current = editor
 
@@ -173,7 +228,7 @@ export default function GrapesEditor({
 
       const form = editorRef.current.DomComponents.getType('form')
       const traits = form?.model.prototype.defaults.traits
-      
+
       // Set editor as initialized after a short delay
       setTimeout(() => {
         setEditorInitialized(true)
@@ -188,7 +243,7 @@ export default function GrapesEditor({
     if (!editorRef.current || !editorInitialized) return
 
     const editor = editorRef.current
-    
+
     // Track state to avoid duplicate events
     const state = {
       dragging: false,
@@ -196,13 +251,13 @@ export default function GrapesEditor({
       editing: false,
       lastActionTime: 0
     }
-    
+
     // Debounce timers
     const timers = {
       content: null as NodeJS.Timeout | null,
       style: null as NodeJS.Timeout | null
     }
-    
+
     const DEBOUNCE_TIME = 500
 
     // Record a change with debouncing
