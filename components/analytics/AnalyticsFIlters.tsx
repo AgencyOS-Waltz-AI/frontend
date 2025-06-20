@@ -193,7 +193,7 @@ useEffect(() => {
   }, [isOpen])
 
   return (
-    <div className='flex items-center gap-2 py-4'>
+    <div className='flex flex-wrap items-center gap-2 py-4'>
       <Select
         value={selectedLandingPageId}
         onValueChange={handleSelectedLandingPageIdChange}

@@ -27,8 +27,8 @@ export default function ModalDeleteTeamMember({
       await deleteTeamMembers(email)
 
       toast({
-        title: 'Team member has been removed successfully',
-        variant: 'default'
+        variant: 'success',
+        title: 'Team member has been removed successfully'
       })
       onClose()
       onSuccess()

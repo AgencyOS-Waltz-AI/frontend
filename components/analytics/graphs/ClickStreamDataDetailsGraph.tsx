@@ -247,7 +247,7 @@ const ClickStreamDataDetailsGraph = ({
               item =>
                 item['click-dimension']?.length > 0 && item['click-count'] > 0
             ) ? (
-            <div className='flex h-full w-full items-center justify-center'>
+            <div className='flex sm:h-full w-full items-center justify-center'>
               <NotFound />
             </div>
           ) : (

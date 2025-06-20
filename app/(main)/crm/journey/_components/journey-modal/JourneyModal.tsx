@@ -30,11 +30,14 @@ const JourneyModal: React.FC<ModalContentProps> = ({
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className='!rounded-[16px] sm:max-w-[560px] 'hideCloseButton>
+      <DialogContent
+        className='!rounded-[16px] sm:max-w-[560px]'
+        hideCloseButton
+      >
         <button
           onClick={onClose}
           aria-label='Close'
-          className='absolute top-4 right-6 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F6F6]  transition'
+          className='absolute right-6 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F6F6] transition'
           style={{ boxShadow: '0px 1px 2px 0px rgba(16, 24, 40, 0.05)' }}
         >
           <svg width='40' height='40' viewBox='0 0 32 32' fill='none'>

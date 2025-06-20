@@ -74,7 +74,7 @@ export default function UnifiedFilter({
   const [isOpen, setIsOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const { crmState, crmDispatch } = useCRM()
-  const { fetchLeads, setIsLoading, leads } = useLeads()
+  const { fetchLeads, leads } = useLeads()
   const [openFilterId, setOpenFilterId] = useState<string | null>(null)
   const [filterOptions, setFilterOptions] =
     useState<FilterOption[]>(defaultFilterOptions)
@@ -106,7 +106,7 @@ export default function UnifiedFilter({
             items_per_page: 100,
             sort_order: 'asc'
           },
-          setIsLoading
+          () => {} // Empty loading handler since we're managing loading state ourselves
         )
 
         const customFilterOptions: FilterOption[] =
@@ -215,7 +215,7 @@ export default function UnifiedFilter({
       crmDispatch({ type: 'SET_FILTER_LOADING', payload: true })
       const res = await setUniFiedFilters(payload)
       if (res) {
-        await fetchLeads(payload)
+        await fetchLeads()
       }
       onFiltersApply?.(payload)
       setIsOpen(false)
@@ -235,7 +235,7 @@ export default function UnifiedFilter({
       })
 
       await clearAllFilters()
-      await fetchLeads({}) 
+      await fetchLeads() 
     } catch (err) {
       console.error('Error clearing filters:', err)
     } finally {

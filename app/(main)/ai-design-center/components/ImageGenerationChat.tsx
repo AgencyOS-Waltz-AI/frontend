@@ -1,4 +1,3 @@
-
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -93,18 +92,20 @@ export default function GenerateImage() {
   //       sender: 'bot'
   //     }
   //   ])
-  const [messages, setMessages] = useState<Message[]>([{
-            text: "Hi, I'm Walter! I'm here to help you create your cool images. Just let me know what kind of image you'd like to create, and I'll get started for you!",
-            sender: 'bot'
-  }]);
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      text: "Hi, I'm Walter! I'm here to help you create your cool images. Just let me know what kind of image you'd like to create, and I'll get started for you!",
+      sender: 'bot'
+    }
+  ])
 
   // Move localStorage logic to useEffect
   useEffect(() => {
-    const savedMessages = localStorage.getItem('waltz-chat-messages');
+    const savedMessages = localStorage.getItem('waltz-chat-messages')
     if (savedMessages) {
-      setMessages(JSON.parse(savedMessages));
+      setMessages(JSON.parse(savedMessages))
     }
-  }, []);
+  }, [])
   const [isTyping, setIsTyping] = useState(false)
   const chatContainerRef = useRef<HTMLDivElement>(null)
   const [selectedImage, setSelectedImage] = useState<ImageItem | null>(null)
@@ -112,7 +113,7 @@ export default function GenerateImage() {
   const [latestImageMessageIndex, setLatestImageMessageIndex] =
     useState<number>(-1)
   const [currentUser, setCurrentUser] = useState<UserData | null>(null)
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(null)
 
   // const aspectRatios: AspectRatio[] = [
   //   { id: '1:1', label: '1:1', value: 'square', w: 25, h: 25 },
@@ -133,12 +134,12 @@ export default function GenerateImage() {
     text: string,
     options: {
       images?: Array<{
-        url: string,
-        prompt?: string,
-        aspect_ratio?: string,
+        url: string
+        prompt?: string
+        aspect_ratio?: string
         output_quality?: number
       }>
-    } = {},
+    } = {}
   ) => {
     setIsTyping(true)
 
@@ -151,7 +152,9 @@ export default function GenerateImage() {
       const newMessages = [
         ...prev,
         {
-          text, sender: 'bot' as const, ...options
+          text,
+          sender: 'bot' as const,
+          ...options
         }
       ]
       if (options.images && options.images.length > 0) {
@@ -181,7 +184,7 @@ export default function GenerateImage() {
 
       // Send "generating" message
       await sendBotMessage('Here we go! Working on those images as we speak.')
-      const agencyUser= getAgencyUser()
+      const agencyUser = getAgencyUser()
 
       const response = await generateImage({
         prompt: currentPrompt,
@@ -192,7 +195,7 @@ export default function GenerateImage() {
         output_format: 'png',
         output_quality: selectedQuality === 'ultra' ? 100 : 30,
         num_inference_steps: selectedQuality === 'ultra' ? 4 : 4,
-        agency_user_id:agencyUser?.agencyUserId?.id
+        agency_user_id: agencyUser?.agencyUserId?.id
       })
 
       if (
@@ -217,7 +220,7 @@ export default function GenerateImage() {
               prompt: img?.prompt,
               aspect_ratio: img?.aspect_ratio,
               output_quality: img?.output_quality
-            })),
+            }))
           }
         )
       } else {
@@ -235,21 +238,26 @@ export default function GenerateImage() {
           : 'I apologize, but I encountered an error generating your images. Please try again.'
       )
     } finally {
-      setIsGenerating(false);
+      setIsGenerating(false)
     }
   }
 
-  const handleInitialGeneration = async (initialPrompt: string, quality: 'super' | 'ultra', aspectRatio: string, imagesCount: number) => {
+  const handleInitialGeneration = async (
+    initialPrompt: string,
+    quality: 'super' | 'ultra',
+    aspectRatio: string,
+    imagesCount: number
+  ) => {
     try {
-      if (!initialPrompt) return;
+      if (!initialPrompt) return
       setIsGenerating(true)
       setError(null)
 
       // Add user's prompt to messages
       setMessages(prev => [...prev, { text: initialPrompt, sender: 'user' }])
-      const prompt = initialPrompt;
+      const prompt = initialPrompt
       setPrompt('')
-      const agencyUser= getAgencyUser()
+      const agencyUser = getAgencyUser()
 
       // Send "generating" message
       const response = await generateImage({
@@ -261,7 +269,7 @@ export default function GenerateImage() {
         output_format: 'png',
         output_quality: quality === 'ultra' ? 100 : 30,
         num_inference_steps: quality === 'ultra' ? 4 : 4,
-        agency_user_id:agencyUser?.agencyUserId?.id
+        agency_user_id: agencyUser?.agencyUserId?.id
       })
 
       if (
@@ -269,22 +277,21 @@ export default function GenerateImage() {
         Array.isArray(response.image_data) &&
         response.image_data.length > 0
       ) {
-        const images = response.image_data.map(
-          (item, index: number) => ({
-            url: item.url,
-            id: `${index}-${Date.now()}`,
-            prompt: initialPrompt,
-            aspect_ratio: aspectRatio,
-            output_quality: quality === 'ultra' ? 100 : 30
-          })
-        )
+        const images = response.image_data.map((item, index: number) => ({
+          url: item.url,
+          id: `${index}-${Date.now()}`,
+          prompt: initialPrompt,
+          aspect_ratio: aspectRatio,
+          output_quality: quality === 'ultra' ? 100 : 30
+        }))
 
         // Send message with generated images
         await sendBotMessage(
           'Here are your generated images! You can generate more by entering another prompt.',
           {
             images: images.map(img => ({
-              url: img.url, prompt: img.prompt,
+              url: img.url,
+              prompt: img.prompt,
               aspect_ratio: img.aspect_ratio,
               output_quality: img.output_quality
             }))
@@ -343,15 +350,20 @@ export default function GenerateImage() {
 
   useEffect(() => {
     // const initialPrompt = localStorage.getItem('waltz-initial-prompt')
-    const initialPrompt = searchParams.get('prompt');
-    const quality = searchParams.get('quality');
-    const aspectRatio = searchParams.get('aspectRatio');
-    const imagesCount = searchParams.get('imagesCount');
-    setPrompt(initialPrompt ?? '');
-    setSelectedQuality(quality?.toLowerCase() as 'super' | 'ultra' ?? 'super')
-    setSelectedAspectRatio(aspectRatio ?? '1:1');
-    setImageCount(parseInt(imagesCount || "1"))
-    handleInitialGeneration(initialPrompt ?? '', quality?.toLowerCase() as 'super' | 'ultra', aspectRatio ?? '1:1', parseInt(imagesCount || "1"));
+    const initialPrompt = searchParams.get('prompt')
+    const quality = searchParams.get('quality')
+    const aspectRatio = searchParams.get('aspectRatio')
+    const imagesCount = searchParams.get('imagesCount')
+    setPrompt(initialPrompt ?? '')
+    setSelectedQuality((quality?.toLowerCase() as 'super' | 'ultra') ?? 'super')
+    setSelectedAspectRatio(aspectRatio ?? '1:1')
+    setImageCount(parseInt(imagesCount || '1'))
+    handleInitialGeneration(
+      initialPrompt ?? '',
+      quality?.toLowerCase() as 'super' | 'ultra',
+      aspectRatio ?? '1:1',
+      parseInt(imagesCount || '1')
+    )
   }, [])
 
   const handleEditImage = (imageUrl: string) => {
@@ -405,7 +417,7 @@ export default function GenerateImage() {
         .reverse()
         .find(msg => msg.sender === 'user')
       const userPrompt = lastUserMessage?.text || ''
-      const agencyUser= getAgencyUser()
+      const agencyUser = getAgencyUser()
 
       const response = await generateImage({
         prompt: userPrompt,
@@ -416,10 +428,10 @@ export default function GenerateImage() {
         output_format: 'png',
         output_quality: selectedQuality === 'ultra' ? 100 : 30,
         num_inference_steps: selectedQuality === 'ultra' ? 4 : 4,
-        agency_user_id:agencyUser?.agencyUserId?.id
+        agency_user_id: agencyUser?.agencyUserId?.id
       })
 
-      console.log("response.image_data[0] --- ", response?.image_data[0])
+      console.log('response.image_data[0] --- ', response?.image_data[0])
 
       if (
         response &&
@@ -445,7 +457,8 @@ export default function GenerateImage() {
                 url: response?.image_data[0]?.url,
                 prompt: response?.image_data[0]?.prompt,
                 aspect_ratio: response?.image_data[0]?.aspect_ratio,
-                output_quality: response?.image_data[0]?.output_quality === 100 ? 100 : 30
+                output_quality:
+                  response?.image_data[0]?.output_quality === 100 ? 100 : 30
               }
               return { ...msg, images: newImages }
             }
@@ -488,52 +501,52 @@ export default function GenerateImage() {
     <div className='flex'>
       {/* Main Content Area - Scrollable */}
       <div className='flex flex-1 flex-col'>
-      {/* Chat Area */}
-        <div className='flex h-[calc(100vh-85px)] flex-col max-w-[1100px] mx-auto px-[40px]'>
-        <div
-          ref={chatContainerRef}
-          className='flex-1 overflow-y-auto scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden'
-        >
+        {/* Chat Area */}
+        <div className='mx-auto flex h-[calc(100vh-85px)] max-w-[1100px] flex-col px-[40px]'>
+          <div
+            ref={chatContainerRef}
+            className='flex-1 overflow-y-auto scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+          >
             <div className='mx-auto max-w-[1136px] py-8'>
               {/* Messages */}
-          {messages.map((message, index) => (
-            <div key={index} className='mb-8'>
-              {message.sender === 'bot' ? (
+              {messages.map((message, index) => (
+                <div key={index} className='mb-8'>
+                  {message.sender === 'bot' ? (
                     // Bot message - Left side
-                <div className='flex items-start gap-3'>
-                  <div className='flex h-10 w-10 items-center justify-center rounded-full bg-[#FE6434] text-white'>
-                    <Image
-                      src='/images/walter-icon.svg'
-                      alt='Walter'
-                      width={24}
-                      height={24}
-                    />
-                  </div>
-                  <p className='flex-1 text-base leading-7 text-[#1D2126]'>
-                    {message.text}
-                  </p>
-                </div>
-              ) : (
-                    // User message - Right side
-                <div className='flex items-start justify-end gap-3'>
-                  <div className='flex items-center gap-2'>
-                    <p className='rounded-full bg-[#FE6434] px-4 py-2 text-base leading-7 text-white'>
-                      {message.text}
-                    </p>
-                    {mounted && (
-                      <div className='flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF0EB] text-sm font-medium text-[#FE6434]'>
-                        {user?.email &&
-                          user.email[0].toUpperCase() +
-                              (
-                                user.email.split('@')[0][1] || ''
-                              ).toUpperCase()}
+                    <div className='flex items-start gap-3'>
+                      <div className='flex h-10 w-10 items-center justify-center rounded-full bg-[#FE6434] text-white'>
+                        <Image
+                          src='/images/walter-icon.svg'
+                          alt='Walter'
+                          width={24}
+                          height={24}
+                        />
                       </div>
-                    )}
-                  </div>
-                </div>
-              )}
-              {message.images && (
-                    <div className='mt-4 grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 '>
+                      <p className='flex-1 text-base leading-7 text-[#1D2126]'>
+                        {message.text}
+                      </p>
+                    </div>
+                  ) : (
+                    // User message - Right side
+                    <div className='flex items-start justify-end gap-3'>
+                      <div className='flex items-center gap-2'>
+                        <p className='rounded-full bg-[#FE6434] px-4 py-2 text-base leading-7 text-white'>
+                          {message.text}
+                        </p>
+                        {mounted && (
+                          <div className='flex h-10 w-10 items-center justify-center rounded-full bg-[#FFF0EB] text-sm font-medium text-[#FE6434]'>
+                            {user?.email &&
+                              user.email[0].toUpperCase() +
+                                (
+                                  user.email.split('@')[0][1] || ''
+                                ).toUpperCase()}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {message.images && (
+                    <div className='mt-4 grid grid-cols-1 gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
                       {message?.images.map((image, imgIndex) => {
                         return (
                           <div key={imgIndex} className='w-[240px]'>
@@ -546,7 +559,10 @@ export default function GenerateImage() {
                                   title: 'Generated Image',
                                   category: 'AI Generated',
                                   prompt: image?.prompt,
-                                  quality: image?.output_quality === 100 ? 'ultra' : 'super',
+                                  quality:
+                                    image?.output_quality === 100
+                                      ? 'ultra'
+                                      : 'super',
                                   aspect_ratio: image?.aspect_ratio,
                                   metadata: {
                                     prompt: prompt,
@@ -561,31 +577,31 @@ export default function GenerateImage() {
                                 })
                               }
                             >
-                      <Image
+                              <Image
                                 src={image?.url}
-                        alt='Generated image'
+                                alt='Generated image'
                                 width={260}
                                 height={260}
                                 className='h-[260px] w-[260px] object-cover'
                                 priority
-                      />
-                      {imageLoadingStates[image.url] && (
+                              />
+                              {imageLoadingStates[image.url] && (
                                 <div className='absolute inset-0 flex items-center justify-center bg-black/30'>
-                          <div className='flex flex-col items-center gap-2'>
-                            <div className='h-8 w-8 animate-spin rounded-full border-4 border-white border-t-transparent'></div>
-                            <span className='text-sm text-white'>
-                              Regenerating...
-                            </span>
-                          </div>
-                        </div>
-                      )}
+                                  <div className='flex flex-col items-center gap-2'>
+                                    <div className='h-8 w-8 animate-spin rounded-full border-4 border-white border-t-transparent'></div>
+                                    <span className='text-sm text-white'>
+                                      Regenerating...
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
                             </div>
                             <div className='mt-2 flex justify-between'>
-                        <div>
-                          <button
-                            onClick={() => handleDownloadImage(image.url)}
-                            className='p-2 disabled:opacity-50'
-                          >
+                              <div>
+                                <button
+                                  onClick={() => handleDownloadImage(image.url)}
+                                  className='p-2 disabled:opacity-50'
+                                >
                                   <svg
                                     xmlns='http://www.w3.org/2000/svg'
                                     width='16'
@@ -601,23 +617,23 @@ export default function GenerateImage() {
                                       d='M2.5 10C2.5 9.17157 3.17157 8.5 4 8.5C4.27614 8.5 4.5 8.27614 4.5 8C4.5 7.72386 4.27614 7.5 4 7.5C2.61929 7.5 1.5 8.61929 1.5 10V11.3333C1.5 13.0822 2.91777 14.5 4.66667 14.5H11.3333C13.0822 14.5 14.5 13.0822 14.5 11.3333V10C14.5 8.61929 13.3807 7.5 12 7.5C11.7239 7.5 11.5 7.72386 11.5 8C11.5 8.27614 11.7239 8.5 12 8.5C12.8284 8.5 13.5 9.17157 13.5 10V11.3333C13.5 12.53 12.53 13.5 11.3333 13.5H4.66667C3.47005 13.5 2.5 12.53 2.5 11.3333V10Z'
                                       fill='#5C6167'
                                     />
-                            </svg>
-                          </button>
-                        </div>
-                        <div className='flex gap-1'>
-                          {index === latestImageMessageIndex && (
-                            <div>
-                              <button
-                                onClick={() =>
-                                  handleRecreateImage(
-                                    image.url,
-                                    imgIndex,
-                                    message
-                                  )
-                                }
-                                disabled={imageLoadingStates[image.url]}
-                                className='p-2 disabled:opacity-50'
-                              >
+                                  </svg>
+                                </button>
+                              </div>
+                              <div className='flex gap-1'>
+                                {index === latestImageMessageIndex && (
+                                  <div>
+                                    <button
+                                      onClick={() =>
+                                        handleRecreateImage(
+                                          image.url,
+                                          imgIndex,
+                                          message
+                                        )
+                                      }
+                                      disabled={imageLoadingStates[image.url]}
+                                      className='p-2 disabled:opacity-50'
+                                    >
                                       <svg
                                         xmlns='http://www.w3.org/2000/svg'
                                         width='16'
@@ -633,14 +649,14 @@ export default function GenerateImage() {
                                           d='M0.980431 8.14628C0.785169 8.34155 0.785169 8.65813 0.980431 8.85339C1.17569 9.04865 1.49228 9.04865 1.68754 8.85339L2.17841 8.36252C2.36567 11.4152 4.90079 13.8332 8.00065 13.8332C9.84303 13.8332 11.4861 12.9785 12.5544 11.6459C12.7382 11.4165 12.9052 11.1729 13.0533 10.9169C13.1916 10.6778 13.1099 10.372 12.8708 10.2337C12.6318 10.0954 12.3259 10.1771 12.1877 10.4161C12.065 10.6282 11.9266 10.8302 11.7741 11.0204C10.8875 12.1264 9.52678 12.8332 8.00065 12.8332C5.4623 12.8332 3.38096 10.8764 3.18276 8.38905L3.6471 8.85339C3.84236 9.04865 4.15894 9.04865 4.3542 8.85339C4.54947 8.65813 4.54947 8.34155 4.3542 8.14628L3.02087 6.81295C2.82561 6.61769 2.50903 6.61769 2.31376 6.81295L0.980431 8.14628Z'
                                           fill='#5C6167'
                                         />
-                                </svg>
-                              </button>
-                            </div>
-                          )}
-                          <button
-                            onClick={() => handleEditImage(image.url)}
-                            className='p-2'
-                          >
+                                      </svg>
+                                    </button>
+                                  </div>
+                                )}
+                                <button
+                                  onClick={() => handleEditImage(image.url)}
+                                  className='p-2'
+                                >
                                   <svg
                                     xmlns='http://www.w3.org/2000/svg'
                                     width='16'
@@ -658,55 +674,55 @@ export default function GenerateImage() {
                                       d='M8 12.8336C7.72386 12.8336 7.5 13.0574 7.5 13.3336C7.5 13.6097 7.72386 13.8336 8 13.8336H12.6667C12.9428 13.8336 13.1667 13.6097 13.1667 13.3336C13.1667 13.0574 12.9428 12.8336 12.6667 12.8336H8Z'
                                       fill='#5C6167'
                                     />
-                            </svg>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
+                                  </svg>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
                         )
                       })}
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {/* Typing Indicator */}
+              {isTyping && (
+                <div className='mb-8 flex items-start gap-3'>
+                  <div className='flex h-8 w-8 items-center justify-center rounded-full bg-[#FE6434] text-white'>
+                    <Image
+                      src='/images/walter-icon.svg'
+                      alt='Walter'
+                      width={16}
+                      height={16}
+                      className='h-4 w-4'
+                    />
+                  </div>
+                  <div className='flex space-x-2'>
+                    <div className='h-3 w-3 animate-bounce rounded-full bg-gray-200'></div>
+                    <div className='h-3 w-3 animate-bounce rounded-full bg-gray-200 delay-100'></div>
+                    <div className='h-3 w-3 animate-bounce rounded-full bg-gray-200 delay-200'></div>
+                  </div>
                 </div>
               )}
             </div>
-          ))}
-
-              {/* Typing Indicator */}
-          {isTyping && (
-            <div className='mb-8 flex items-start gap-3'>
-              <div className='flex h-8 w-8 items-center justify-center rounded-full bg-[#FE6434] text-white'>
-                <Image
-                  src='/images/walter-icon.svg'
-                  alt='Walter'
-                  width={16}
-                  height={16}
-                  className='h-4 w-4'
-                />
-              </div>
-              <div className='flex space-x-2'>
-                <div className='h-3 w-3 animate-bounce rounded-full bg-gray-200'></div>
-                <div className='h-3 w-3 animate-bounce rounded-full bg-gray-200 delay-100'></div>
-                <div className='h-3 w-3 animate-bounce rounded-full bg-gray-200 delay-200'></div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+          </div>
 
           {/* Input Area - Fixed at bottom */}
           <div className='w-full pt-3'>
-        <div className='relative flex items-center'>
-          <input
-            type='text'
-            value={prompt}
-            onChange={e => setPrompt(e.target.value)}
+            <div className='relative flex items-center'>
+              <input
+                type='text'
+                value={prompt}
+                onChange={e => setPrompt(e.target.value)}
                 placeholder='Write your prompt to generate'
-            className='h-[48px] min-w-[80px] flex-1 rounded-[28px] border border-[#FE6434] px-6 text-base focus:outline-none'
-          />
-          <button
-            onClick={handleGenerateImage}
-            disabled={isGenerating}
-            className='absolute right-2 flex h-[32px] min-w-[111px] items-center justify-center gap-2 rounded-[28px] bg-[#FE6434] px-4 py-[8px] text-white transition-colors hover:bg-[#e55a2f] disabled:opacity-50'
-          >
+                className='h-[48px] min-w-[80px] flex-1 rounded-[28px] border border-[#FE6434] px-6 text-base focus:outline-none'
+              />
+              <button
+                onClick={handleGenerateImage}
+                disabled={isGenerating}
+                className='absolute right-2 flex h-[32px] min-w-[111px] items-center justify-center gap-2 rounded-[28px] bg-[#FE6434] px-4 py-[8px] text-white transition-colors hover:bg-[#e55a2f] disabled:opacity-50'
+              >
                 <Image
                   src='/images/walter-icon.svg'
                   alt='Walter'
@@ -714,9 +730,9 @@ export default function GenerateImage() {
                   height={16}
                   className='h-4 w-4'
                 />
-            <span className='text-sm font-semibold'>
-              {isGenerating ? 'Generating...' : 'Generate'}
-            </span>
+                <span className='text-sm font-semibold'>
+                  {isGenerating ? 'Generating...' : 'Generate'}
+                </span>
               </button>
             </div>
             {error && <p className='mt-2 text-sm text-red-500'>{error}</p>}

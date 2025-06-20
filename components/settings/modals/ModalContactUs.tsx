@@ -30,7 +30,7 @@ const ModalContactUs = ({ planName, onClose }: IModalContactUs) => { //NEXT_PUBL
 
   const onSuccess = () => {
     toast({
-      variant: 'default',
+      variant: 'success',
       description: 'Thank you! We will get back to you soon.',
       duration: 5000
     })

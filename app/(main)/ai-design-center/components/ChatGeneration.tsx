@@ -12,6 +12,7 @@ import SettingsModal from './SettingsModal'
 import ResizeModal from './ResizeModal'
 import TextEditModal from './TextEditModal'
 import { Canvas } from 'fabric'
+
 interface ImageQuality {
   id: string
   label: string
@@ -111,28 +112,30 @@ interface LoadingState {
 }
 
 interface ChatGenerationProps {
-  handleAIReplaceClick: () => void;
-  handleAIBrushClick: () => void;
-  isRetouchMode?: boolean;
-  canvasHasImage?: boolean;
-  applyAIReplace?: (prompt: string) => Promise<string | undefined>;
-  activeOption?: string | null;
-  selectedChatImage: ImageItem | null;
-  setGalleryImages: (images: ImageItem[]) => void;
-  setGalleryImagesLoading: (loading: boolean) => void;
+  handleAIReplaceClick: () => void
+  handleAIBrushClick: () => void
+  isRetouchMode?: boolean
+  canvasHasImage?: boolean
+  applyAIReplace?: (prompt: string) => Promise<string | undefined>
+  activeOption?: string | null
+  selectedChatImage: ImageItem | null
+  setGalleryImages: (images: ImageItem[]) => void
+  setGalleryImagesLoading: (loading: boolean) => void
 
-  onSelectResizeValue: (value: AspectRatio) => void,
-  onFontChange: (value: string) => void,
-  fontSize: number,
-  onFontSizeChange: (value: number) => void,
+  onSelectResizeValue: (value: AspectRatio) => void
+  onFontChange: (value: string) => void
+  fontSize: number
+  onFontSizeChange: (value: number) => void
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  activeObject: any,
+  activeObject: any
   canvas: Canvas | null
   lineHeight: number
   onLineHeightChange: (value: number) => void
   charSpacing: number
   onCharspacingChange: (value: number) => void
-  toggleTextStyle: (style: 'bold' | 'italic' | 'underline' | 'strikethrough' | 'case') => void
+  toggleTextStyle: (
+    style: 'bold' | 'italic' | 'underline' | 'strikethrough' | 'case'
+  ) => void
   setTextAlign: (text: 'left' | 'center' | 'right') => void
   setListStyle: (value: 'bullet' | 'number') => void
   textColor: string
@@ -141,13 +144,13 @@ interface ChatGenerationProps {
   onApplyCrop: () => void
   onCancelCrop: () => void
   closeAllOverlays: () => void
-  prompt: string;
-  setPrompt: (value: string) => void;
-  onRetouchSubmit: (prompt: string) => Promise<void>;
-  isOverallGenerating: boolean;
-  isAIBrushMode: boolean;
-  isAIReplaceMode:boolean;
-  isCancel:boolean
+  prompt: string
+  setPrompt: (value: string) => void
+  onRetouchSubmit: (prompt: string) => Promise<void>
+  isOverallGenerating: boolean
+  isAIBrushMode: boolean
+  isAIReplaceMode: boolean
+  isCancel: boolean
   onCancelChange: (value: boolean) => void
 }
 
@@ -160,16 +163,34 @@ export default function ChatGeneration({
   activeOption,
   onApplyCrop,
   onCancelCrop,
-  selectedChatImage, setGalleryImages, setGalleryImagesLoading,
-  prompt, setPrompt,
+  selectedChatImage,
+  setGalleryImages,
+  setGalleryImagesLoading,
+  prompt,
+  setPrompt,
   onRetouchSubmit,
   isOverallGenerating,
   isAIBrushMode,
   isAIReplaceMode,
   isCancel,
-  onSelectResizeValue, onFontChange, fontSize, onFontSizeChange, activeObject, canvas, lineHeight, onLineHeightChange, charSpacing, onCharspacingChange, toggleTextStyle, setTextAlign, setListStyle, textColor, handleTextColor, onClickAddText,
+  onSelectResizeValue,
+  onFontChange,
+  fontSize,
+  onFontSizeChange,
+  activeObject,
+  canvas,
+  lineHeight,
+  onLineHeightChange,
+  charSpacing,
+  onCharspacingChange,
+  toggleTextStyle,
+  setTextAlign,
+  setListStyle,
+  textColor,
+  handleTextColor,
+  onClickAddText,
   closeAllOverlays,
-  onCancelChange,
+  onCancelChange
 }: ChatGenerationProps) {
   // type Props = {
   //   onSelectResizeValue: (value: AspectRatio) => void,
@@ -207,15 +228,8 @@ export default function ChatGeneration({
   const [isResizeOpen, setIsResizeOpen] = useState(false)
   const [isTextEditorOpen, setIsTextEditorOpen] = useState(false)
 
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const bottomRef = useRef<HTMLDivElement | null>(null)
 
-
-  //   const [messages, setMessages] = useState<Message[]>([
-  //     {
-  //       text: "Hi, I'm Walter! I'm here to help you create your cool images. Just let me know what kind of image you'd like to create, and I'll get started for you!",
-  //       sender: 'bot'
-  //     }
-  //   ])
   const [messages, setMessages] = useState<Message[]>([
     {
       text: "Hi, I'm Walter! I'm here to help you create your cool images. Just let me know what kind of image you'd like to create, and I'll get started for you!",
@@ -224,8 +238,8 @@ export default function ChatGeneration({
   ])
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [JSON.stringify(messages)]);
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [JSON.stringify(messages)])
 
   // Move localStorage logic to useEffect
   useEffect(() => {
@@ -235,9 +249,8 @@ export default function ChatGeneration({
     }
   }, [])
 
-  useEffect(()=>{
-    if(isCancel)
-    {
+  useEffect(() => {
+    if (isCancel) {
       setIsResizeOpen(false)
       setIsTextEditorOpen(false)
       // Reset isCancel after closing modals
@@ -245,8 +258,7 @@ export default function ChatGeneration({
         onCancelChange(false)
       }
     }
-  },[isCancel])
-
+  }, [isCancel])
 
   const [isTyping, setIsTyping] = useState(false)
   const chatContainerRef = useRef<HTMLDivElement>(null)
@@ -254,18 +266,16 @@ export default function ChatGeneration({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [imageLoadingStates, setImageLoadingStates] = useState<LoadingState>({})
 
-
-
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [latestImageMessageIndex, setLatestImageMessageIndex] =
     useState<number>(-1)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [currentUser, setCurrentUser] = useState<UserData | null>(null)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(null)
 
-  const areModelButtonsDisabled = !canvasHasImage;
-  const isSettingsDisabled = canvasHasImage;
+  const areModelButtonsDisabled = !canvasHasImage
+  const isSettingsDisabled = canvasHasImage
 
   // const aspectRatios: AspectRatio[] = [
   //   { id: '1:1', label: '1:1', value: 'square', w: 25, h: 25 },
@@ -285,19 +295,22 @@ export default function ChatGeneration({
   useEffect(() => {
     if (selectedChatImage) {
       const newMessage: Message = {
-        text: "You select to edit next image",
+        text: 'You select to edit next image',
         sender: 'bot' as const,
         images: [{ url: selectedChatImage.url }]
-      };
-      
+      }
+
       // Directly update messages without checking for duplicates
       setMessages(prev => {
-        const updatedMessages = [...prev, newMessage];
-        localStorage.setItem('waltz-chat-messages', JSON.stringify(updatedMessages));
-        return updatedMessages;
-      });
+        const updatedMessages = [...prev, newMessage]
+        localStorage.setItem(
+          'waltz-chat-messages',
+          JSON.stringify(updatedMessages)
+        )
+        return updatedMessages
+      })
     }
-  }, [selectedChatImage]);
+  }, [selectedChatImage])
 
   const sendBotMessage = async (
     text: string,
@@ -342,7 +355,7 @@ export default function ChatGeneration({
 
     try {
       setIsGenerating(true)
-      setGalleryImagesLoading(true);
+      setGalleryImagesLoading(true)
       setError(null)
 
       // Store the current prompt for later use
@@ -358,10 +371,14 @@ export default function ChatGeneration({
           await sendBotMessage('Retouching the selected area...')
           // Call the unified retouch submission handler from page.tsx
           await onRetouchSubmit(currentPrompt)
-          await sendBotMessage('Retouching completed! Your image has been updated.')
+          await sendBotMessage(
+            'Retouching completed! Your image has been updated.'
+          )
         } catch (error) {
           console.error('Retouch error:', error)
-          await sendBotMessage('Sorry, I encountered an error while retouching the image. Please try again.')
+          await sendBotMessage(
+            'Sorry, I encountered an error while retouching the image. Please try again.'
+          )
           throw error
         }
         return
@@ -369,8 +386,10 @@ export default function ChatGeneration({
 
       // If not in retouch mode, proceed with normal image generation
       // await sendBotMessage('Here we go! Working on those images as we speak.')
-      await sendBotMessage(`Hey, your image with ${selectedAspectRatio} ratio, ${selectedQuality} quality, are generating now...`)
-      const agencyUser= getAgencyUser()
+      await sendBotMessage(
+        `Hey, your image with ${selectedAspectRatio} ratio, ${selectedQuality} quality, are generating now...`
+      )
+      const agencyUser = getAgencyUser()
 
       const response = await generateImage({
         prompt: currentPrompt,
@@ -381,7 +400,7 @@ export default function ChatGeneration({
         output_format: 'png',
         output_quality: selectedQuality === 'ultra' ? 100 : 30,
         num_inference_steps: selectedQuality === 'ultra' ? 4 : 4,
-        agency_user_id:agencyUser?.agencyUserId?.id
+        agency_user_id: agencyUser?.agencyUserId?.id
       })
 
       if (
@@ -399,7 +418,7 @@ export default function ChatGeneration({
           category: 'AI Generated'
         }))
 
-        setGalleryImages(images || []);
+        setGalleryImages(images || [])
 
         // Send message with generated images
         await sendBotMessage(
@@ -417,7 +436,8 @@ export default function ChatGeneration({
         throw new Error('Invalid response format from image generation')
       }
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to generate images'
+      const errorMessage =
+        err instanceof Error ? err.message : 'Failed to generate images'
       // setError(errorMessage)
 
       await sendBotMessage(
@@ -426,8 +446,8 @@ export default function ChatGeneration({
           : 'I apologize, but I encountered an error generating your images. Please try again.'
       )
     } finally {
-      setIsGenerating(false);
-      setGalleryImagesLoading(false);
+      setIsGenerating(false)
+      setGalleryImagesLoading(false)
     }
   }
 
@@ -441,8 +461,10 @@ export default function ChatGeneration({
       if (!initialPrompt) return
       setIsGenerating(true)
       setError(null)
-      setGalleryImagesLoading(true);
-      await sendBotMessage(`Hey, your image with ${aspectRatio} ratio, ${quality} quality, are generating now...`)
+      setGalleryImagesLoading(true)
+      await sendBotMessage(
+        `Hey, your image with ${aspectRatio} ratio, ${quality} quality, are generating now...`
+      )
       // Add user's prompt to messages
       setMessages(prev => [...prev, { text: initialPrompt, sender: 'user' }])
       const prompt = initialPrompt
@@ -458,7 +480,7 @@ export default function ChatGeneration({
         output_format: 'png',
         output_quality: quality === 'ultra' ? 100 : 30,
         num_inference_steps: quality === 'ultra' ? 4 : 4,
-        agency_user_id:agencyUser?.agencyUserId?.id
+        agency_user_id: agencyUser?.agencyUserId?.id
       })
 
       if (
@@ -475,7 +497,7 @@ export default function ChatGeneration({
           title: 'Generated Image',
           category: 'AI Generated'
         }))
-        setGalleryImages(images || []);
+        setGalleryImages(images || [])
 
         // Send message with generated images
         await sendBotMessage(
@@ -505,7 +527,7 @@ export default function ChatGeneration({
       )
     } finally {
       setIsGenerating(false)
-      setGalleryImagesLoading(false);
+      setGalleryImagesLoading(false)
     }
   }
 
@@ -685,26 +707,25 @@ export default function ChatGeneration({
     getUser()
   }, [])
 
+  const isInputDisabled = () => {
+    if (isTextEditorOpen || isResizeOpen || isOverallGenerating) {
+      return true
+    }
 
-const isInputDisabled = () => {
-  if (isTextEditorOpen || isResizeOpen || isOverallGenerating) {
-    return true;
+    if (isRetouchMode && canvasHasImage) {
+      return false
+    }
+
+    if (!isRetouchMode && canvasHasImage) {
+      return true
+    }
+
+    if (activeOption === 'ai-brush') {
+      return true
+    }
+
+    return false
   }
-
-  if (isRetouchMode && canvasHasImage) {
-        return false;
-      }
-
-  if (!isRetouchMode && canvasHasImage) {
-    return true;
-      }
-
-  if (activeOption === 'ai-brush') {
-    return true;
-  }
-
-  return false;
-};
 
   return (
     <div className='flex'>
@@ -738,22 +759,24 @@ const isInputDisabled = () => {
                       </div>
 
                       {/* Only show images for "You select to edit next image" messages */}
-                      {message.text === 'You select to edit next image' && message.images && message.images.length > 0 && (
-                        <div className='mt-4'>
-                          <div className='w-[240px]'>
-                            <div className='bg-[#FBFBFB0 group relative ml-[50px] aspect-square overflow-hidden rounded-[16px]'>
-                              <Image
-                                src={message.images[0].url}
-                                alt='Selected image'
-                                width={260}
-                                height={260}
-                                className='h-[260px] w-[260px] object-cover'
-                                priority
-                              />
+                      {message.text === 'You select to edit next image' &&
+                        message.images &&
+                        message.images.length > 0 && (
+                          <div className='mt-4'>
+                            <div className='w-[240px]'>
+                              <div className='bg-[#FBFBFB0 group relative ml-[50px] aspect-square overflow-hidden rounded-[16px]'>
+                                <Image
+                                  src={message.images[0].url}
+                                  alt='Selected image'
+                                  width={260}
+                                  height={260}
+                                  className='h-[260px] w-[260px] object-cover'
+                                  priority
+                                />
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        )}
                     </div>
                   ) : (
                     // User message rendering stays the same
@@ -853,16 +876,18 @@ const isInputDisabled = () => {
                 />
                 <div className='mt-3 flex items-center justify-between gap-4'>
                   <div className='relative flex items-center gap-4'>
-                  <div className={`${isSettingsOpen ? 'bg-[#5c6167] rounded-full' : ''}`}>
+                    <div
+                      className={`${isSettingsOpen ? 'rounded-full bg-[#5c6167]' : ''}`}
+                    >
                       <Image
                         src='/images/settings-icon.svg'
                         alt='Settings'
                         width={24}
                         height={24}
-                        className={`cursor-pointer text-white ${isSettingsDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        className={`cursor-pointer text-white ${isSettingsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
                         onClick={() => {
-                          if (isSettingsDisabled) return;
-                          closeAllOverlays();
+                          if (isSettingsDisabled) return
+                          closeAllOverlays()
                           setIsSettingsOpen(!isSettingsOpen)
                           setIsResizeOpen(false)
                           setIsTextEditorOpen(false)
@@ -871,7 +896,7 @@ const isInputDisabled = () => {
                     </div>
 
                     <div
-                      className={`rounded-full ${isResizeOpen ? 'bg-[#5c6167] rounded-full' : ' '}`}
+                      className={`rounded-full ${isResizeOpen ? 'rounded-full bg-[#5c6167]' : ' '}`}
                     >
                       <Image
                         src='/images/crop.svg'
@@ -888,8 +913,10 @@ const isInputDisabled = () => {
                         }}
                       />
                     </div>
-                   
-                    <div className={`${isAIReplaceMode? 'bg-[#5c6167] rounded-full' : ''}`}>
+
+                    <div
+                      className={`${isAIReplaceMode ? 'rounded-full bg-[#5c6167]' : ''}`}
+                    >
                       <Image
                         src='/images/rebase.svg'
                         alt='Rebase'
@@ -907,32 +934,37 @@ const isInputDisabled = () => {
                       />
                     </div>
 
-                     <div className={`${isAIBrushMode ? 'bg-[#5c6167] rounded-full' : ''}`}>
-                    <Image
-                      src='/images/ai-brush.svg'
-                      alt='AI-Brush'
-                      width={24}
-                      height={24}
-                      className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
-                      onClick={() => {
-                        if (areModelButtonsDisabled) return
-                        closeAllOverlays()
-                        setIsSettingsOpen(false)
-                        setIsResizeOpen(false)
-                        setIsTextEditorOpen(false)
-                        handleAIBrushClick()
-                      }}
-                    />
+                    <div
+                      className={`${isAIBrushMode ? 'rounded-full bg-[#5c6167]' : ''}`}
+                    >
+                      <Image
+                        src='/images/ai-brush.svg'
+                        alt='AI-Brush'
+                        width={24}
+                        height={24}
+                        className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
+                        onClick={() => {
+                          if (areModelButtonsDisabled) return
+                          closeAllOverlays()
+                          setIsSettingsOpen(false)
+                          setIsResizeOpen(false)
+                          setIsTextEditorOpen(false)
+                          handleAIBrushClick()
+                        }}
+                      />
                     </div>
-                     <div className={` ${isTextEditorOpen ? 'bg-[#5c6167] rounded-full' : ''}`}>
+
+                    <div
+                      className={` ${isTextEditorOpen ? 'rounded-full bg-[#5c6167]' : ''}`}
+                    >
                       <Image
                         src='/images/edit-text.svg'
                         alt='Edit Text'
                         width={24}
                         height={24}
-                        className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
                         onClick={() => {
-                          if (areModelButtonsDisabled) return;
+                          if (areModelButtonsDisabled) return
                           closeAllOverlays()
                           setIsTextEditorOpen(!isTextEditorOpen)
                           setIsSettingsOpen(false)

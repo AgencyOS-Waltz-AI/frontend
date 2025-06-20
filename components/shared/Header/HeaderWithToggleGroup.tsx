@@ -25,12 +25,12 @@ const HeaderWithToggleGroup = ({
               className='!h-6 !w-6'
               fill={
                 deviceType === device_type.desktop
-                  ? 'rgba(46, 108, 255, 1)'
+                  ? 'rgba(254, 100, 52, 1)'
                   : 'none'
               }
               stroke={
                 deviceType === device_type.desktop
-                  ? 'rgba(46, 108, 255, 1)'
+                  ? 'rgba(254, 100, 52, 1)'
                   : '#64748b'
               }
             />
@@ -40,12 +40,12 @@ const HeaderWithToggleGroup = ({
               className='!h-6 !w-6'
               fill={
                 deviceType === device_type.tab
-                  ? 'rgba(46, 108, 255, 1)'
+                  ? 'rgba(254, 100, 52, 1)'
                   : 'none'
               }
               stroke={
                 deviceType === device_type.tab
-                  ? 'rgba(46, 108, 255, 1)'
+                  ? 'rgba(254, 100, 52, 1)'
                   : '#64748b'
               }
             />
@@ -55,12 +55,12 @@ const HeaderWithToggleGroup = ({
               className='!h-6 !w-6'
               fill={
                 deviceType === device_type.mobile
-                  ? 'rgba(46, 108, 255, 1)'
+                  ? 'rgba(254, 100, 52, 1)'
                   : 'none'
               }
               stroke={
                 deviceType ===  device_type.mobile
-                  ? 'rgba(46, 108, 255, 1)'
+                  ? 'rgba(254, 100, 52, 1)'
                   : '#64748b'
               }
             />

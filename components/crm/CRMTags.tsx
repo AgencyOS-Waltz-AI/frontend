@@ -159,7 +159,7 @@ export function CRMTags({ tagStats, loading }: any) {
           <Image
             src='/images/email-icon.svg'
             alt='Email Icon'
-            className='absolute -left-6 h-28 object-cover md:-left-6 md:h-32 md:w-32'
+            className='absolute md:-left-6 md:h-32 md:w-32 object-cover h-28 w-28 -left-6'
             width={32}
             height={32}
           />

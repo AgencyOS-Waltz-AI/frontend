@@ -70,7 +70,7 @@ export const useEmailCampaignTemplates = () => {
 
       if (response) {
         toast({
-          variant: 'default',
+          variant: 'success',
           description: 'Template deleted successfully',
           duration: 5000
         })
@@ -122,7 +122,7 @@ export const useEmailCampaignTemplates = () => {
           })
         )
         toast({
-          variant: 'default',
+          variant: 'success',
           description: 'Template renamed successfully',
           duration: 5000
         })

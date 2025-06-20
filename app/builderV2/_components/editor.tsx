@@ -42,6 +42,10 @@ export default function GrapesEditor({
       : null
   )
   const isPageSwitching = useRef(false)
+  
+  // Add change tracking state
+  const [changeCount, setChangeCount] = useState(0)
+  const [editorInitialized, setEditorInitialized] = useState(false)
 
   const { tags, isLoading } = useFetchTags()
   const fetchTagsCallback = useCallback(createFetchTagsCallback(tags), [
@@ -58,6 +62,36 @@ export default function GrapesEditor({
 
     loadCustomFields()
   }, [])
+
+  // Handle meaningful change with counter
+  const handleMeaningfulChange = useCallback(async () => {
+    if (!editorInitialized) return
+    
+    const newCount = changeCount + 1
+    setChangeCount(newCount)
+    
+    // Store editor data in IndexedDB after each meaningful change
+    if (editorRef.current) {
+      try {
+        // Import the helper function and addItem
+        const { getCompleteProjectData } = await import('./utils/getCompleteProjectData')
+        const { addItem } = await import('@/lib/dexie')
+        
+        // Get complete project data and store it
+        const completeProjectData = getCompleteProjectData(editorRef.current)
+        if (completeProjectData) {
+          await addItem('grapesEditor_content', completeProjectData)
+        }
+      } catch (error) {
+        console.error('Failed to save to IndexedDB:', error)
+      }
+    }
+    
+    // After 5 changes, show the signup modal
+    if (newCount >= 5 && openSignupModal) {
+      openSignupModal()
+    }
+  }, [changeCount, editorInitialized, openSignupModal])
 
   /* ───────────── initialise ONCE ───────────── */
   useEffect(() => {
@@ -139,10 +173,131 @@ export default function GrapesEditor({
 
       const form = editorRef.current.DomComponents.getType('form')
       const traits = form?.model.prototype.defaults.traits
+      
+      // Set editor as initialized after a short delay
+      setTimeout(() => {
+        setEditorInitialized(true)
+      }, 800)
     })()
 
     return () => {}
   }, [landingPageId, subaccountId, currentGeneratedPage, content, customFields])
+
+  // Set up change tracking system
+  useEffect(() => {
+    if (!editorRef.current || !editorInitialized) return
+
+    const editor = editorRef.current
+    
+    // Track state to avoid duplicate events
+    const state = {
+      dragging: false,
+      styling: false,
+      editing: false,
+      lastActionTime: 0
+    }
+    
+    // Debounce timers
+    const timers = {
+      content: null as NodeJS.Timeout | null,
+      style: null as NodeJS.Timeout | null
+    }
+    
+    const DEBOUNCE_TIME = 500
+
+    // Record a change with debouncing
+    const recordChange = () => {
+      const now = Date.now()
+      if (now - state.lastActionTime > DEBOUNCE_TIME) {
+        handleMeaningfulChange()
+        state.lastActionTime = now
+      }
+    }
+
+    // Event handlers for different types of changes
+    const handlers = {
+      drag: {
+        start: () => {
+          state.dragging = true
+        },
+        stop: () => {
+          if (state.dragging) {
+            recordChange()
+            state.dragging = false
+          }
+        }
+      },
+
+      content: () => {
+        if (state.dragging) return
+        state.editing = true
+
+        if (timers.content) clearTimeout(timers.content)
+        timers.content = setTimeout(() => {
+          if (state.editing) {
+            recordChange()
+            state.editing = false
+          }
+        }, DEBOUNCE_TIME)
+      },
+
+      style: () => {
+        if (state.dragging) return
+        state.styling = true
+
+        if (timers.style) clearTimeout(timers.style)
+        timers.style = setTimeout(() => {
+          if (state.styling) {
+            recordChange()
+            state.styling = false
+          }
+        }, DEBOUNCE_TIME)
+      },
+
+      direct: () => {
+        if (!state.dragging) recordChange()
+      }
+    }
+
+    // Map events to handlers
+    const eventMap = {
+      'block:drag:start': handlers.drag.start,
+      'component:drag:start': handlers.drag.start,
+      'component:drag': handlers.drag.start,
+      'block:drag:stop': handlers.drag.stop,
+      'component:drag:stop': handlers.drag.stop,
+      'component:drag:end': handlers.drag.stop,
+      'component:update:content': handlers.content,
+      'style:update': handlers.style,
+      'styleManager:change': handlers.style,
+      'component:styleUpdate': handlers.style,
+      'component:update:style': handlers.style,
+      'component:update:position': handlers.style,
+      'component:add': handlers.direct,
+      'component:remove': handlers.direct,
+      'component:move': handlers.direct,
+      'asset:add': handlers.direct,
+      'trait:update': handlers.direct
+    }
+
+    // Register all event handlers
+    Object.entries(eventMap).forEach(([event, handler]) => {
+      editor.on(event, handler)
+    })
+
+    // Clean up event handlers when component unmounts
+    return () => {
+      if (editor) {
+        Object.entries(eventMap).forEach(([event, handler]) => {
+          editor.off(event, handler)
+        })
+
+        // Clear timers
+        if (timers.content) clearTimeout(timers.content)
+        if (timers.style) clearTimeout(timers.style)
+      }
+    }
+  }, [editorRef.current, editorInitialized, handleMeaningfulChange])
 
   useEffect(() => {
     return () => {

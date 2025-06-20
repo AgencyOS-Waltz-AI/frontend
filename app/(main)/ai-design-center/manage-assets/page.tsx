@@ -25,7 +25,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  Loader,
   Search
 } from 'lucide-react'
 import Image from 'next/image' // Add this import
@@ -250,7 +249,7 @@ const AiDesignCenterPage = () => {
     }
   }
 
-    const handleDownloadImage = async (imageUrl: string, fileName: string) => {
+  const handleDownloadImage = async (imageUrl: string, fileName: string) => {
     try {
       const response = await fetch(imageUrl)
       const blob = await response.blob()
@@ -298,7 +297,7 @@ const AiDesignCenterPage = () => {
             Capture, manage, and engage your assets in one place
           </h3>
         </div>
-        <div className='flex items-center gap-3'>
+        <div className='flex items-center gap-3 max-sm:flex-col max-sm:items-start'>
           <button
             disabled={isAssetFoldersLoading}
             onClick={() => setIsModalOpen(true)}
@@ -345,14 +344,13 @@ const AiDesignCenterPage = () => {
         </div>
 
         {/* Email Credits Container aligned to right */}
-        <div className='flex items-center gap-4'>
+        <div className='flex items-center gap-4 max-sm:flex-col max-sm:items-start'>
           {usageData && (
             <div
-              className={`flex items-center justify-center rounded-lg p-2 text-center text-sm ${
-                isImageEditingLimitReached
-                  ? 'bg-[#FFEFEB] text-[#B54128]'
-                  : 'bg-gray-100'
-              }`}
+              className={`flex items-center justify-center rounded-lg p-2 text-center text-sm ${isImageEditingLimitReached
+                ? 'bg-[#FFEFEB] text-[#B54128]'
+                : 'bg-gray-100'
+                }`}
             >
               <div className='group relative mx-2'>
                 {imageEditingQuota?.used}/{imageEditingQuota?.total} AI Image
@@ -400,11 +398,10 @@ const AiDesignCenterPage = () => {
           {/* Duplicate box, if needed */}
           {usageData && (
             <div
-              className={`flex items-center justify-center rounded-lg p-2 text-center text-sm ${
-                isImageGenerationLimitReached
-                  ? 'bg-[#FFEFEB] text-[#B54128]'
-                  : 'bg-gray-100'
-              }`}
+              className={`flex items-center justify-center rounded-lg p-2 text-center text-sm ${isImageGenerationLimitReached
+                ? 'bg-[#FFEFEB] text-[#B54128]'
+                : 'bg-gray-100'
+                }`}
             >
               <div className='group relative mx-2'>
                 {imageGenerationQuota?.used}/{imageGenerationQuota?.total}{' '}
@@ -505,11 +502,10 @@ const AiDesignCenterPage = () => {
               <div
                 key={index}
                 onClick={() => setSelectedAssetId(folder.assetId)}
-                className={`w-[288px] flex-shrink-0 cursor-pointer items-center justify-between rounded-lg border ${
-                  selectedAssetId === folder.assetId
-                    ? 'border-[#FE6434]'
-                    : 'border-gray-300'
-                } p-4 transition hover:shadow-md`}
+                className={`w-[288px] flex-shrink-0 cursor-pointer items-center justify-between rounded-lg border ${selectedAssetId === folder.assetId
+                  ? 'border-[#FE6434]'
+                  : 'border-gray-300'
+                  } p-4 transition hover:shadow-md`}
               >
                 <div className='relative flex items-center justify-between'>
                   <div className='flex items-center gap-3'>
@@ -593,8 +589,8 @@ const AiDesignCenterPage = () => {
             )
           </span>
         </p>
-        <div className='rounded-2xl border border-[#E3E5E8] bg-white'>
-          <div className='grid grid-cols-[1fr_1fr_1fr_1fr_1.5fr_0.1fr] gap-4 rounded-t-2xl border-b bg-gray-50 px-4 py-3 text-sm font-medium text-gray-600'>
+        <div className='rounded-2xl border border-[#E3E5E8] bg-white overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden w-full'>
+          <div className='min-w-[1000px] grid grid-cols-[1.5fr_0.5fr_0.5fr_0.5fr_1.5fr_0.1fr] gap-4 rounded-t-2xl border-b bg-gray-50 px-4 py-3 text-sm font-medium text-gray-600'>
             {/* <div className='flex items-center gap-3'>
               <input
                 type='checkbox'
@@ -641,7 +637,7 @@ const AiDesignCenterPage = () => {
               ) : (
                 <div
                   key={index}
-                  className='grid grid-cols-[1fr_1fr_1fr_1fr_1.5fr_0.1fr] items-center gap-4 border-b px-4 py-3 text-sm transition hover:bg-gray-50'
+                  className='min-w-[1000px] grid grid-cols-[1.5fr_0.5fr_0.5fr_0.5fr_1.5fr_0.1fr] items-center gap-4 border-b px-4 py-3 text-sm transition hover:bg-gray-50'
                 >
                   {/* <div className='flex items-center gap-3'>
                     <input
@@ -658,7 +654,7 @@ const AiDesignCenterPage = () => {
                         className='h-full w-full object-cover'
                       />
                     </div>
-                    <span className='max-w-[150px] text-[14px] font-normal'>
+                    <span className='max-w-[200px] text-[14px] font-normal  break-all'>
                       {assetFile.fileName}
                     </span>
                   </div>
@@ -746,8 +742,7 @@ const AiDesignCenterPage = () => {
                   return (
                     <button
                       key={index}
-                      className={`h-[24px] min-w-[24px] rounded-md px-2 ${
-                        assetFileCurrentPage === page
+                      className={`h-[24px] min-w-[24px] rounded-md px-2 ${assetFileCurrentPage === page
                           ? 'bg-[#FE6434] text-[#FFFFFF]'
                           : 'hover:bg-gray-100'
                       }`}

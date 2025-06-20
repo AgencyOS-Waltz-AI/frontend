@@ -133,7 +133,7 @@ export default function EventTypeEditForm({
           updatedEventType as IEventType
         )
         updateEventType(eventTypeId, updatedEventType as IEventType)
-        toast({ title: 'Event type updated successfully' })
+        toast({ variant: 'success', title: 'Event type updated successfully' })
       } catch (error) {
         handleApiError(error, 'Failed to update event type')
         toast({

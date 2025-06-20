@@ -295,7 +295,7 @@ export default function AvailabilityDetailPage({
     )
     setCopyPopover({ open: false, dayIdx: null })
     setCopySelections([])
-    toast({ title: 'Copied!', description: 'Times copied to selected days.' })
+              toast({ variant: 'success', title: 'Copied!', description: 'Times copied to selected days.' })
   }
 
   const handleEditOverride = (date: string) => {

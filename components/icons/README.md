@@ -185,6 +185,16 @@ Current icons in the registry:
 - `copy` - Copy/duplicate icon  
 - `calendar` - Calendar/date icon
 - `globe` - Globe/world icon
+- `info-blue` - Blue information icon
+- `error` - Error/cross icon (red)
+- `warning` - Warning/alert triangle icon (yellow)
+- `success` - Success/checkmark icon (green)
+- `cookie` - Cookie icon
+- `eye` - Eye/visibility icon
+- `lock-alt` - Lock/security icon
+- `message-1` - Message/chat icon
+- `settings` - Settings/gear icon
+- `shield` - Shield/protection icon
 
 To see all available icons:
 
@@ -192,6 +202,26 @@ To see all available icons:
 import { getAvailableIcons } from '@/components/icons';
 console.log(getAvailableIcons());
 ```
+
+### Status Icons
+
+The icon system includes a set of status icons for different states:
+
+```tsx
+// Information
+<Icon name="info-blue" color="#0050B2" />
+
+// Error
+<Icon name="error" color="#EB0004" />
+
+// Warning
+<Icon name="warning" color="#D38705" />
+
+// Success
+<Icon name="success" color="#278B38" />
+```
+
+These status icons are commonly used to provide visual feedback in forms, alerts, and notifications.
 
 ## Best Practices
 

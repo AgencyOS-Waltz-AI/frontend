@@ -48,6 +48,10 @@ export default function Signup() {
   }, [])
 
   useEffect(() => {
+    onGetSignUpData();
+  }, [isHydrated]);
+
+  useEffect(() => {
     if (!isHydrated) return // Wait for hydration
     
     const urlStep = searchParams.get('step')

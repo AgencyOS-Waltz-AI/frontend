@@ -191,7 +191,7 @@ const UserBehaviourAnalysisGraph = () => {
         ) : hasData ? (
           <Doughnut data={chartData} options={options} />
         ) : (
-          <div className='flex h-full w-full items-center justify-center'>
+          <div className='flex sm:h-full w-full items-center justify-center'>
             <NotFound />
           </div>
         )}

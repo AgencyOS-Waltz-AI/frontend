@@ -4,7 +4,13 @@ import Image from "next/image"
 import { useRef, useState } from "react"
 import { PromptInputOptions } from "../lib/types"
 import { useCredits } from "@/context/credits-context/Credits-context"
-
+import { useIsMobile } from '@/hooks/use-mobile'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
 interface PromptInputProps {
   value: string
   onChange: (value: string) => void
@@ -75,12 +81,12 @@ interface PromptInputProps {
 //   )
 // }
 
-
 export default function PromptInput({
   value,
   onChange,
   onGenerate
 }: PromptInputProps) {
+  const isMobile = useIsMobile()
   const [activeTab, setActiveTab] = useState('');
   const [promptInputOptions, setPromptInputOptions] = useState<PromptInputOptions>({
     quality: 'Super',
@@ -98,9 +104,6 @@ export default function PromptInput({
   })
   const { creditsSummary } = useCredits();
 
-  console.log("isAIFeatureDisabled",  creditsSummary?.remaining, )
- 
-
   const openSelect = (key: keyof typeof selectRefs.current) => {
     const el = selectRefs.current[key]
     if (el) {
@@ -110,12 +113,12 @@ export default function PromptInput({
   }
 
   function handleTab(tab: 'image' | 'social') {
-    setActiveTab(tab);
-    onChange('');
+    setActiveTab(tab)
+    onChange('')
   }
 
   const handleGenerate = () => {
-    if (isButtonDisabled) return;
+    if (isButtonDisabled) return
     if (activeTab === 'image') {
       onGenerate({
         quality: 'Super',
@@ -126,51 +129,66 @@ export default function PromptInput({
       onGenerate(promptInputOptions)
     }
   }
-  
-  const isAIDisabled = !creditsSummary || creditsSummary.remaining === 0;
-  const isButtonDisabled = !value.trim() || isAIDisabled;
+
+  const isAIDisabled = !creditsSummary || creditsSummary.remaining === 0
+  const isButtonDisabled = !value.trim() || isAIDisabled
 
   return (
     <div className='mx-auto w-full'>
-      <div className='mx-auto rounded-[24px] bg-[#FFF5F2] px-8 py-12'>
-        <h2 className='mb-2 text-center text-[24px] font-bold text-[#1D2126]'>
+      <div className={`mx-auto rounded-[24px] bg-[#FFF5F2] ${isMobile ? 'px-2 py-6' : 'px-8 py-12'}`}>
+        <h2 className={`mb-2 text-center font-bold text-[#1D2126] ${isMobile ? 'text-[18px]' : 'text-[24px]'}`}>
           Let&apos;s create together today
         </h2>
-        <p className='mb-6 text-center text-base text-[#5C6167] text-[16px]'>
+        <p className={`mb-6 text-center text-base text-[#5C6167] ${isMobile ? '!text-[13px]' : 'text-[16px]'}`}>
           Transform your words into visual masterpieces: Leverage AI technology
           to craft breathtaking images.
         </p>
-        <div className='max-w-[800px] mx-auto flex flex-col'>
+        <div className='mx-auto flex max-w-[800px] flex-col'>
           <div className='flex w-full items-center rounded-full border border-[#E5E7EB] bg-white shadow-sm'>
             <input
               type='text'
               value={value}
               onChange={e => onChange(e.target.value)}
               placeholder='Write your prompt to generate'
-              className='flex-grow rounded-l-full bg-transparent px-6 py-4 text-[#1E1E1E] placeholder-[#9CA3AF] focus:outline-none'
+              className={`flex-grow w-full rounded-l-full bg-transparent text-[#1E1E1E] placeholder-[#9CA3AF] focus:outline-none ${isMobile ? 'text-[13px] px-2 py-4' : 'text-[16px] px-6 py-4'}`}
               onKeyPress={e => {
                 if (e.key === 'Enter' && !isButtonDisabled) {
                   handleGenerate()
                 }
               }}
             />
-            <button
-              onClick={handleGenerate}
-              className={`
-                flex items-center gap-2 rounded-full
-                ${!isButtonDisabled
-                  ? 'bg-[#FE6434] hover:bg-[#e55a2f]'
-                  : 'bg-[#FE6434]/50 cursor-not-allowed'
-                } mr-2 px-6 py-3 font-semibold text-white transition-colors
-              `}
-              disabled={isButtonDisabled}
-            >
-              <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'>
-                <path d='M5.31919 1.7878C5.09504 1.18206 4.23829 1.18206 4.01415 1.7878L3.70387 2.62631C3.6334 2.81675 3.48325 2.9669 3.29281 3.03737L2.45431 3.34764C1.84857 3.57179 1.84856 4.42854 2.45431 4.65268L3.29281 4.96296C3.48325 5.03343 3.6334 5.18358 3.70387 5.37402L4.01415 6.21252C4.23829 6.81826 5.09504 6.81827 5.31919 6.21252L5.62946 5.37402C5.69993 5.18358 5.85008 5.03343 6.04052 4.96296L6.87903 4.65268C7.48477 4.42854 7.48477 3.57179 6.87903 3.34764L6.04052 3.03737C5.85008 2.9669 5.69993 2.81675 5.62946 2.62631L5.31919 1.7878Z' fill='white' />
-                <path d='M10.8901 5.51865C10.4699 4.38289 8.86347 4.38289 8.4432 5.51865L7.86143 7.09085C7.7293 7.44793 7.44776 7.72946 7.09068 7.86159L5.51849 8.44336C4.38273 8.86363 4.38273 10.47 5.51849 10.8903L7.09068 11.4721C7.44776 11.6042 7.7293 11.8857 7.86143 12.2428L8.44319 13.815C8.86346 14.9508 10.4699 14.9508 10.8901 13.815L11.4719 12.2428C11.604 11.8857 11.8856 11.6042 12.2427 11.4721L13.8148 10.8903C14.9506 10.47 14.9506 8.86363 13.8148 8.44336L12.2427 7.86159C11.8856 7.72946 11.604 7.44793 11.4719 7.09085L10.8901 5.51865Z' fill='white' />
-              </svg>
-              <>
-              <span>Generate</span>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={handleGenerate}
+                    className={`flex items-center gap-2 rounded-full ${!isButtonDisabled
+                      ? 'bg-[#FE6434] hover:bg-[#e55a2f]'
+                      : 'cursor-not-allowed bg-[#FE6434]/50'
+                      } mr-2 px-6 py-3 font-semibold text-white transition-colors`}
+                    disabled={isButtonDisabled}
+                  >
+                    {!isMobile && (
+                      <svg
+                        xmlns='http://www.w3.org/2000/svg'
+                        width='16'
+                        height='16'
+                        viewBox='0 0 16 16'
+                        fill='none'
+                      >
+                        <path
+                          d='M5.31919 1.7878C5.09504 1.18206 4.23829 1.18206 4.01415 1.7878L3.70387 2.62631C3.6334 2.81675 3.48325 2.9669 3.29281 3.03737L2.45431 3.34764C1.84857 3.57179 1.84856 4.42854 2.45431 4.65268L3.29281 4.96296C3.48325 5.03343 3.6334 5.18358 3.70387 5.37402L4.01415 6.21252C4.23829 6.81826 5.09504 6.81827 5.31919 6.21252L5.62946 5.37402C5.69993 5.18358 5.85008 5.03343 6.04052 4.96296L6.87903 4.65268C7.48477 4.42854 7.48477 3.57179 6.87903 3.34764L6.04052 3.03737C5.85008 2.9669 5.69993 2.81675 5.62946 2.62631L5.31919 1.7878Z'
+                          fill='white'
+                        />
+                        <path
+                          d='M10.8901 5.51865C10.4699 4.38289 8.86347 4.38289 8.4432 5.51865L7.86143 7.09085C7.7293 7.44793 7.44776 7.72946 7.09068 7.86159L5.51849 8.44336C4.38273 8.86363 4.38273 10.47 5.51849 10.8903L7.09068 11.4721C7.44776 11.6042 7.7293 11.8857 7.86143 12.2428L8.44319 13.815C8.86346 14.9508 10.4699 14.9508 10.8901 13.815L11.4719 12.2428C11.604 11.8857 11.8856 11.6042 12.2427 11.4721L13.8148 10.8903C14.9506 10.47 14.9506 8.86363 13.8148 8.44336L12.2427 7.86159C11.8856 7.72946 11.604 7.44793 11.4719 7.09085L10.8901 5.51865Z'
+                          fill='white'
+                        />
+                      </svg>
+                    )}
+                    <>
+                      <span>Generate</span>
+                      {!isMobile && (
                         <svg
                           xmlns='http://www.w3.org/2000/svg'
                           width='17'
@@ -187,22 +205,37 @@ export default function PromptInput({
                             fill='white'
                           />
                         </svg>
+                      )}
+                      {!isMobile && (
                         <span>4</span>
-                      </>
-            </button>
+                      )}
+                    </>
+                  </button>
+                </TooltipTrigger>
+                {isButtonDisabled && (
+                  <TooltipContent
+                    side='bottom'
+                    className='rounded-md border-none text-sm font-normal shadow-lg'
+                  >
+                    Generating uses 1 Walter credit
+                  </TooltipContent>
+                )}
+              </Tooltip>
+            </TooltipProvider>
           </div>
-          <div className="flex flex-wrap gap-2 items-center mt-4">
+          <div className="flex w-full overflow-x-auto gap-2 items-center mt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
             {!activeTab && (
-              <div className='self-start flex gap-2'>
+              <div className='flex gap-2 self-start'>
                 <button
                   onClick={() => handleTab('image')}
-                  className="px-4 py-2 rounded-full border bg-white text-[#1E1E1E] border-[#E5E7EB]"
+                  className="px-4 py-2 rounded-full border bg-white text-[#1E1E1E] border-[#E5E7EB] text-nowrap max-md:text-[14px]"
                 >
                   Image Generation
                 </button>
                 <button
                   onClick={() => handleTab('social')}
-                  className="px-4 py-2 rounded-full border bg-white text-[#1E1E1E] border-[#E5E7EB]"
+                  className="px-4 py-2 rounded-full border bg-white text-[#1E1E1E] border-[#E5E7EB] text-nowrap max-md:text-[14px]"
                 >
                   Social Media Content
                 </button>
@@ -211,16 +244,25 @@ export default function PromptInput({
             {/* Image pill */}
             {activeTab === 'image' && (
               <div className="flex items-center rounded-full  border border-[#E5E7EB] px-4 py-2 bg-[#FE6434]">
-                <span className="text-white">Image Generation</span>
+                <span className="text-white text-nowrap">Image Generation</span>
                 <button
                   onClick={() => {
                     setActiveTab('')
                     onChange('')
                   }}
-                  className="ml-2 text-gray-400 hover:text-gray-600"
+                  className='ml-2 text-gray-400 hover:text-gray-600'
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M4.35355 3.64645C4.15829 3.45118 3.84171 3.45118 3.64645 3.64645C3.45118 3.84171 3.45118 4.15829 3.64645 4.35355L7.29289 8L3.64645 11.6464C3.45118 11.8417 3.45118 12.1583 3.64645 12.3536C3.84171 12.5488 4.15829 12.5488 4.35355 12.3536L8 8.70711L11.6464 12.3536C11.8417 12.5488 12.1583 12.5488 12.3536 12.3536C12.5488 12.1583 12.5488 11.8417 12.3536 11.6464L8.70711 8L12.3536 4.35355C12.5488 4.15829 12.5488 3.84171 12.3536 3.64645C12.1583 3.45118 11.8417 3.45118 11.6464 3.64645L8 7.29289L4.35355 3.64645Z" fill="white" />
+                  <svg
+                    xmlns='http://www.w3.org/2000/svg'
+                    width='16'
+                    height='16'
+                    viewBox='0 0 16 16'
+                    fill='none'
+                  >
+                    <path
+                      d='M4.35355 3.64645C4.15829 3.45118 3.84171 3.45118 3.64645 3.64645C3.45118 3.84171 3.45118 4.15829 3.64645 4.35355L7.29289 8L3.64645 11.6464C3.45118 11.8417 3.45118 12.1583 3.64645 12.3536C3.84171 12.5488 4.15829 12.5488 4.35355 12.3536L8 8.70711L11.6464 12.3536C11.8417 12.5488 12.1583 12.5488 12.3536 12.3536C12.5488 12.1583 12.5488 11.8417 12.3536 11.6464L8.70711 8L12.3536 4.35355C12.5488 4.15829 12.5488 3.84171 12.3536 3.64645C12.1583 3.45118 11.8417 3.45118 11.6464 3.64645L8 7.29289L4.35355 3.64645Z'
+                      fill='white'
+                    />
                   </svg>
                 </button>
               </div>
@@ -230,13 +272,25 @@ export default function PromptInput({
             {activeTab === 'social' && (
               <>
                 <div className="flex items-center rounded-full border border-[#E5E7EB] px-4 py-2 bg-[#FE6434]">
-                  <span className="text-white">Social Media Content</span>
+                  <span className="text-white text-nowrap">Social Media Content</span>
                   <button
-                    onClick={() => { onChange(''); setActiveTab('') }}
-                    className="ml-2 text-gray-400 hover:text-gray-600"
+                    onClick={() => {
+                      onChange('')
+                      setActiveTab('')
+                    }}
+                    className='ml-2 text-gray-400 hover:text-gray-600'
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path d="M4.35355 3.64645C4.15829 3.45118 3.84171 3.45118 3.64645 3.64645C3.45118 3.84171 3.45118 4.15829 3.64645 4.35355L7.29289 8L3.64645 11.6464C3.45118 11.8417 3.45118 12.1583 3.64645 12.3536C3.84171 12.5488 4.15829 12.5488 4.35355 12.3536L8 8.70711L11.6464 12.3536C11.8417 12.5488 12.1583 12.5488 12.3536 12.3536C12.5488 12.1583 12.5488 11.8417 12.3536 11.6464L8.70711 8L12.3536 4.35355C12.5488 4.15829 12.5488 3.84171 12.3536 3.64645C12.1583 3.45118 11.8417 3.45118 11.6464 3.64645L8 7.29289L4.35355 3.64645Z" fill="white" />
+                    <svg
+                      xmlns='http://www.w3.org/2000/svg'
+                      width='16'
+                      height='16'
+                      viewBox='0 0 16 16'
+                      fill='none'
+                    >
+                      <path
+                        d='M4.35355 3.64645C4.15829 3.45118 3.84171 3.45118 3.64645 3.64645C3.45118 3.84171 3.45118 4.15829 3.64645 4.35355L7.29289 8L3.64645 11.6464C3.45118 11.8417 3.45118 12.1583 3.64645 12.3536C3.84171 12.5488 4.15829 12.5488 4.35355 12.3536L8 8.70711L11.6464 12.3536C11.8417 12.5488 12.1583 12.5488 12.3536 12.3536C12.5488 12.1583 12.5488 11.8417 12.3536 11.6464L8.70711 8L12.3536 4.35355C12.5488 4.15829 12.5488 3.84171 12.3536 3.64645C12.1583 3.45118 11.8417 3.45118 11.6464 3.64645L8 7.29289L4.35355 3.64645Z'
+                        fill='white'
+                      />
                     </svg>
                   </button>
                 </div>
@@ -244,15 +298,22 @@ export default function PromptInput({
                 {/* Quality */}
                 <div className='relative'>
                   <select
-                    ref={el => { selectRefs.current.quality = el }}
+                    ref={el => {
+                      selectRefs.current.quality = el
+                    }}
                     value={promptInputOptions?.quality}
-                    onChange={e => setPromptInputOptions((prev) => ({ ...prev, quality: e.target.value as PromptInputOptions['quality'] }))}
-                    className="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-sm appearance-none pr-8"
+                    onChange={e =>
+                      setPromptInputOptions(prev => ({
+                        ...prev,
+                        quality: e.target.value as PromptInputOptions['quality']
+                      }))
+                    }
+                    className='appearance-none rounded-full border border-[#E5E7EB] bg-white px-4 py-2 pr-8 text-sm'
                   >
                     <option>Super</option>
                     <option>Ultra</option>
                   </select>
-                  <div className="pointer-events-none">
+                  <div className='pointer-events-none'>
                     <Image
                       src='/images/manage-assests-dropdown-icon.svg'
                       alt='AI Design Center Logo'
@@ -268,14 +329,32 @@ export default function PromptInput({
                 <div className='relative'>
                   <select
                     defaultValue={promptInputOptions.aspectRatio}
-                    ref={el => { selectRefs.current.aspectRatio = el }}
-                    onChange={e => setPromptInputOptions((prev) => ({ ...prev, aspectRatio: e.target.value as PromptInputOptions['aspectRatio'] }))}
-                    className="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-sm appearance-none pr-8"
+                    ref={el => {
+                      selectRefs.current.aspectRatio = el
+                    }}
+                    onChange={e =>
+                      setPromptInputOptions(prev => ({
+                        ...prev,
+                        aspectRatio: e.target
+                          .value as PromptInputOptions['aspectRatio']
+                      }))
+                    }
+                    className='appearance-none rounded-full border border-[#E5E7EB] bg-white px-4 py-2 pr-8 text-sm'
                   >
-                    {[{ label: 'Image Ratio 1:1', value: '1:1' }, { label: 'Image Ratio 4:3', value: '4:3' }, { label: 'Image Ratio 3:2', value: '3:2' }, { label: 'Image Ratio 16:9', value: '16:9' }, { label: 'Image Ratio 3:4', value: '3:4' }, { label: 'Image Ratio 2:3', value: '2:3' }]
-                      .map(obj => <option key={obj?.value} value={obj?.value}>{obj?.label}</option>)}
+                    {[
+                      { label: 'Image Ratio 1:1', value: '1:1' },
+                      { label: 'Image Ratio 4:3', value: '4:3' },
+                      { label: 'Image Ratio 3:2', value: '3:2' },
+                      { label: 'Image Ratio 16:9', value: '16:9' },
+                      { label: 'Image Ratio 3:4', value: '3:4' },
+                      { label: 'Image Ratio 2:3', value: '2:3' }
+                    ].map(obj => (
+                      <option key={obj?.value} value={obj?.value}>
+                        {obj?.label}
+                      </option>
+                    ))}
                   </select>
-                  <div className="pointer-events-none">
+                  <div className='pointer-events-none'>
                     <Image
                       src='/images/manage-assests-dropdown-icon.svg'
                       alt='AI Design Center Logo'
@@ -290,15 +369,31 @@ export default function PromptInput({
                 <div className='relative'>
                   <select
                     defaultValue={promptInputOptions.imagesCount}
-                    ref={el => { selectRefs.current.imagesCount = el }}
+                    ref={el => {
+                      selectRefs.current.imagesCount = el
+                    }}
                     value={promptInputOptions?.imagesCount}
-                    onChange={e => setPromptInputOptions((prev) => ({ ...prev, imagesCount: e.target.value as PromptInputOptions['imagesCount'] }))}
-                    className="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-sm appearance-none pr-8"
+                    onChange={e =>
+                      setPromptInputOptions(prev => ({
+                        ...prev,
+                        imagesCount: e.target
+                          .value as PromptInputOptions['imagesCount']
+                      }))
+                    }
+                    className='appearance-none rounded-full border border-[#E5E7EB] bg-white px-4 py-2 pr-8 text-sm'
                   >
-                    {[{ label: '1 Image', value: 1 }, { label: '2 Images', value: 2 }, { label: '3 Images', value: 3 }, { label: '4 Images', value: 4 },]
-                      .map((obj, index) => <option key={index} value={obj?.value}>{obj?.label}</option>)}
+                    {[
+                      { label: '1 Image', value: 1 },
+                      { label: '2 Images', value: 2 },
+                      { label: '3 Images', value: 3 },
+                      { label: '4 Images', value: 4 }
+                    ].map((obj, index) => (
+                      <option key={index} value={obj?.value}>
+                        {obj?.label}
+                      </option>
+                    ))}
                   </select>
-                  <div className="pointer-events-none">
+                  <div className='pointer-events-none'>
                     <Image
                       src='/images/manage-assests-dropdown-icon.svg'
                       alt='AI Design Center Logo'
@@ -310,10 +405,11 @@ export default function PromptInput({
                   </div>
                 </div>
               </>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+            )
+            }
+          </div >
+        </div >
+      </div >
+    </div >
   )
 }

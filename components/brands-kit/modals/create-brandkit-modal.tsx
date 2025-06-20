@@ -81,13 +81,13 @@ export default function CreateBrandkitModal({
   return (
     <Modal title={title} onClose={handleClose}>
       <div className='px-1'>
-        <p className='mb-6 text-sm font-medium text-[#646363]'>
+        <p className='mb-6 text-sm font-medium text-gray-500'>
           {description}
         </p>
 
         <label
           htmlFor='create-brand-kit-input'
-          className='mb-2 block text-sm font-semibold text-[#1D2126]'
+          className='mb-2 block text-sm font-semibold text-gray-900'
         >
           {isEditMode ? 'New Name' : 'Brand Kit Name'}
         </label>
@@ -96,7 +96,7 @@ export default function CreateBrandkitModal({
           type='text'
           placeholder='Enter name'
           className={cn(
-            'w-full rounded-xl border border-[#EAECF2] bg-transparent bg-white py-3 pl-2.5 pr-4 text-base font-medium outline-none focus:border-blue-500',
+            'w-full rounded-xl placeholder:text-gray-300 border border-gray-100 bg-transparent bg-white py-3 pl-2.5 pr-4 text-base font-regular outline-none focus:border-gray-200',
             error ? 'border-red-500' : ''
           )}
           name='create-brandkit'
@@ -115,7 +115,7 @@ export default function CreateBrandkitModal({
         <Button
           variant='cta'
           size='cta'
-          className='float-right mt-6 rounded-full bg-blue-500 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
+          className='float-right mt-6 rounded-full bg-orange-500 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-orange-600'
           onClick={handleSubmitAction}
           disabled={isSubmitting || value.trim().length === 0}
         >

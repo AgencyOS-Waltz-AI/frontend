@@ -42,9 +42,9 @@ export default function ModalDeleteEmail({
       fetchEmailCredits()
 
       toast({
+        variant: 'success',
         title: 'Success',
-        description: 'Email deleted successfully',
-        variant: 'default'
+        description: 'Email deleted successfully'
       })
       if (onSuccess) onSuccess()
       onClose()
