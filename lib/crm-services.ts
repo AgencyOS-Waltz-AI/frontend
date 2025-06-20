@@ -58,6 +58,10 @@ const showToast = (message: string, isSuccess: true | false) => {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+const filterCache = new Map<string, { data: any; expiry: number }>()
+const filterCacheTime = 1000 * 60 * 2 // 2 minutes
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const makeApiRequest = async (
   endpoint: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -159,11 +163,13 @@ export const getFormLeads = async ({
 
   const queryString = params.toString() ? `?${params.toString()}` : ''
 
-  return makeApiRequest(
+  const response = await makeApiRequest(
     `/form/leads/${agency_user_id}${queryString}`,
     {},
     'get'
   )
+
+  return response
 }
 
 export const getEmailCampaignTemplates = async ({
@@ -1257,8 +1263,20 @@ interface ExtendedFilterRequest {
 // unified filters 
 
 export const getUniFiedFilters = async (payload: ExtendedFilterRequest) => {
+  const currentUser = getAgencyUser()
+  const agencyUser = currentUser?.agencyUserId?.id
+  if (!agencyUser) throw new Error('No agency user ID found')
+  
+  const cacheKey = JSON.stringify({...payload,agencyUserId:agencyUser})
+  if (filterCache.has(cacheKey)) {
+    const cachedData = filterCache.get(cacheKey)
+    return cachedData?.data
+  }
+
+
   try {
     const response = await makeApiRequest('/form/contacts/filters', payload, 'post')
+    filterCache.set(cacheKey, { data: response, expiry: Date.now() + filterCacheTime })
     return response
   } catch (error) {
     console.error('Error creating tag with leads:', error)

@@ -162,61 +162,19 @@ export default function UnifiedFilter({
     }
   }
 
-  // const handleApply = async () => {
-  //   let payload;
-  //   if (openFilterId) {
-  //     updateFilterValue(openFilterId, inputValue)
-  //     // Build payload manually to include the latest value
-  //     payload = getFilterPayload()
-  //     // Find and update the relevant filter in the payload
-  //     if (payload && payload.filters) {
-  //       payload.filters = payload.filters.map(f =>
-  //         f.id === openFilterId ? { ...f, value: inputValue } : f
-  //       )
-  //     }
-  //   } else {
-  //     payload = getFilterPayload()
-  //   }
-  //   try {
-  //     // Set loading state
-  //     crmDispatch({
-  //       type: 'SET_FILTER_LOADING',
-  //       payload: true
-  //     })
-
-  //     const payload = getFilterPayload()
-
-  //     console.log('payload to store getting from state', payload)
-
-  //     // Combine both operations into a single API call
-  //     const res = await setUniFiedFilters(payload)
-
-  //     if (res) {
-  //       // Use the same payload for fetching leads to avoid another API call to get stored filters
-  //       await fetchLeads(payload)
-  //     }
-
-  //     onFiltersApply?.(payload)
-  //     setIsOpen(false)
-  //   } catch (err) {
-  //     console.error('Error applying filters:', err)
-  //   } finally {
-  //     crmDispatch({
-  //       type: 'SET_FILTER_LOADING',
-  //       payload: false
-  //     })
-  //   }
-  // }
 
   const handleApply = async () => {
     setApplyLoading(true)
     const payload = getFilterPayload()
     try {
       crmDispatch({ type: 'SET_FILTER_LOADING', payload: true })
-      const res = await setUniFiedFilters(payload)
-      if (res) {
-        await fetchLeads()
-      }
+       setUniFiedFilters(payload)
+      crmDispatch({
+        type: 'SET_LEADS_FILTERS',
+        payload: payload.filters || []
+      });
+      await fetchLeads(true,true,payload)
+      
       onFiltersApply?.(payload)
       setIsOpen(false)
     } catch (err) {
@@ -234,8 +192,12 @@ export default function UnifiedFilter({
         payload: true
       })
 
-      await clearAllFilters()
-      await fetchLeads() 
+      clearAllFilters()
+      crmDispatch({
+        type: 'SET_LEADS_FILTERS',
+        payload: []
+      });
+      await fetchLeads(true,true,{filters:[]}) 
     } catch (err) {
       console.error('Error clearing filters:', err)
     } finally {

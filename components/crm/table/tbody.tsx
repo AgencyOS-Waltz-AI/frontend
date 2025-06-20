@@ -20,14 +20,14 @@ import {
   SelectItem
 } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Filter, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, Filter, Search, SlidersHorizontal } from 'lucide-react'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
 import { BaseRecord } from '@refinedev/core'
 import CalendarWithTime from '../DateTimePicker'
-// import { saveAs } from 'file-saver'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
 import { getUniFiedFilters } from '@/lib/crm-services'
+import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 
 interface TbodyProps<T extends BaseRecord> {
   visibleColumns: ColumnDef<T, unknown>[]
@@ -110,13 +110,20 @@ export const Tbody = <T extends BaseRecord>({
   }>({})
   const { crmDispatch } = useCRM()
 
-  const handleApplyFilter = (columnId: string) => {
-    if (!selectedEmails || selectedEmails.length === 0) {
-      setFilteredData(paginatedData)
-      return
-    }
+  const {fetchLeads} = useLeads()
 
-    // Find the header from getHeaderGroups
+  const handleApplyFilter = (columnId: string) => {
+
+    fetchLeads(true,true,{
+      filters: [
+        {
+          column: columnId,
+          operator: 'in',
+          value: selectedEmails?.map(item => item) || []
+        }
+      ]
+    })
+
     const headerGroup = getHeaderGroups()[0]
     const header = headerGroup.headers.find(h => h.id === columnId)
 
@@ -130,12 +137,6 @@ export const Tbody = <T extends BaseRecord>({
             : header.column.columnDef.header
       })
     }
-
-    const filtered = paginatedData.filter(item =>
-      selectedEmails.includes(item.userEmail)
-    )
-
-    setFilteredData(filtered)
 
     // Close the popover
     setOpenPopovers(prev => ({
@@ -314,6 +315,49 @@ export const Tbody = <T extends BaseRecord>({
       setApiPopoverData(null)
     }
   }, [searchTerms, selectedOperator, currentFilterHeader, openPopovers])
+
+  if(loading){
+    return (
+      <div className='p-4'>
+      <div className='overflow-x-auto'>
+        <table className='min-w-full divide-y divide-gray-200'>
+        <thead>
+              <tr>
+                {[
+                  'Email',
+                  'First Name',
+                  'Last Name',
+                  'Source',
+                  'Phone Number',
+                  'Tags'
+                ].map(header => (
+                  <th
+                    key={header}
+                    scope='col'
+                    className='bg-gray-50 px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500'
+                  >
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+
+          <tbody className='divide-y divide-gray-200 bg-white'>
+            {Array.from({ length: 5 }).map((_, index) => (
+              <tr key={index}>
+                {Array.from({ length: 6 }).map((__, cellIndex) => (
+                  <td key={cellIndex} className='px-6 py-4'>
+                    <div className='h-4 w-3/4 animate-pulse rounded bg-gray-200'></div>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    )
+  }
 
   return (
     <div className='w-full rounded-xl'>
@@ -768,6 +812,29 @@ export const Tbody = <T extends BaseRecord>({
                             </div>
                           )}
                         </div>
+                      )}
+                    </div>
+                    <div>
+                      {header.column.getCanSort() && (
+                        <button
+                          onClick={(e) => {
+                            const sortConfig = header.column.getToggleSortingHandler();
+                            if (sortConfig) {
+                              sortConfig(e);
+                            }
+                          }}
+                          className="flex items-center gap-1 hover:text-[#FE6434] transition-colors"
+                        >
+                          <span className="inline-block ml-1 text-xs">
+                            {header.column.getIsSorted() === "asc" ? (
+                              <ArrowUp className="w-4 h-4 ml-1 inline" />
+                            ) : header.column.getIsSorted() === "desc" ? (
+                              <ArrowDown className="w-4 h-4 ml-1 inline" />
+                            ) : (
+                              <ArrowUpDown className="w-4 h-4 ml-1 inline" />
+                            )}
+                          </span>
+                        </button>
                       )}
                     </div>
                   </div>

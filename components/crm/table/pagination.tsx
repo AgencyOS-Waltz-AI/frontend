@@ -6,6 +6,8 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
+import { useCRM } from '@/context/crm-context/CRMContext'
+import { CRMState } from '@/context/crm-context/types'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import React, { useEffect } from 'react'
@@ -33,11 +35,9 @@ interface PaginationProps {
 }
 
 export const Pagination = ({
-  pageSize,
   setPageSize,
-  totalPages,
-  currentPage,
   setCurrentPage,
+  currentPage,
   setIsPaginationClicked,
   setVisibleCount,
   setPaginationLoading,
@@ -47,7 +47,7 @@ export const Pagination = ({
   visibleCount
 }: PaginationProps) => {
   const isMobile = useIsMobile()
-  
+  const { crmState } = useCRM()
   const handlePageSizeChange = (value: string) => {
     const newPageSize = parseInt(value)
     setPageSize?.(newPageSize)
@@ -68,23 +68,44 @@ export const Pagination = ({
     }
   }
 
+  const {
+    leadsPaginationMeta
+  } = crmState as CRMState
+
+  const {
+    totalPages,
+    total,
+    pageSize
+  } = leadsPaginationMeta
+
   useEffect(() => {
     if (currentPage > totalPages) {
       setCurrentPage(totalPages)
     }
   }, [totalPages])
 
+  useEffect(() => {
+    if(leadsPaginationMeta.page !== currentPage){
+      setCurrentPage(leadsPaginationMeta.page)
+    }
+  }, [leadsPaginationMeta])
+
+  if(totalPages < 1 || crmState.isLoadingLeadsTable){
+    return null
+  }
+  
+
   return (
     <div className='mt-4 flex flex-col gap-2'>
       {/* Results count - always visible */}
       <div className='text-sm text-[#5C6167] md:hidden'>
-        {visibleCount} Results
+        {total} Results
       </div>
       
       <div className={`flex ${isMobile ? 'flex-col items-center' : 'items-center justify-end'} gap-4`}>
         {/* Only show on desktop */}
         <div className='hidden text-sm text-[#5C6167] md:block'>
-          {visibleCount} Results
+          {total} Results
         </div>
         
         <div className={`flex ${isMobile ? 'w-full justify-between' : 'items-center justify-between flex-wrap'}`}>
@@ -93,6 +114,7 @@ export const Pagination = ({
             <span className='mr-2 text-sm font-semibold'>Show:</span>
             <Select
               defaultValue={pageSize?.toString()}
+              value={pageSize?.toString()}
               onValueChange={handlePageSizeChange}
             >
               <SelectTrigger className='w-[60px] border border-[#D3D6DA] px-3 focus:outline-none focus:ring-0 focus:ring-offset-0'>
