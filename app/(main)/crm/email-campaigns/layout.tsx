@@ -6,8 +6,8 @@ import { AppSidebar } from '@/components/ui/app-sidebar'
 import { CRMProvider } from '@/context/crm-context/CRMContext'
 
 export const metadata: Metadata = {
-  title: 'CRM - Waltz AI',
-  description: 'CRM/FORMS'
+  title: 'Email Campaigns - Waltz AI',
+  description: 'Email Campaigns'
 }
 
 export default function CRMLayout({
