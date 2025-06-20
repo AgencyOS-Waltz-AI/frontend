@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { generateImage } from '@/components/shared/chatbox/utils/api'
 import ImageModal from '../components/ImageModal'
@@ -274,6 +274,8 @@ export default function ChatGeneration({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [user, setUser] = useState<User | null>(null)
 
+  const router = useRouter()
+
   const areModelButtonsDisabled = !canvasHasImage
   const isSettingsDisabled = canvasHasImage
 
@@ -432,6 +434,16 @@ export default function ChatGeneration({
             }))
           }
         )
+      } else if (
+        response &&
+        response?.type === 'navigation' &&
+        response?.status === 200 &&
+        response?.result
+      ) {
+        await sendBotMessage(
+          response.message || 'Navigating to the requested page...'
+        )
+        router.push(response.result)
       } else {
         throw new Error('Invalid response format from image generation')
       }
