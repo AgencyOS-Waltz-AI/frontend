@@ -17,10 +17,10 @@ const Loader = () => {
             transform: translateX(0px);
           }
           20% {
-            transform: translateX(72px);
+            transform: translateX(50px);
           }
           45% {
-            transform: translateX(72px);
+            transform: translateX(50px);
           }
           65% {
             transform: translateX(0px);
@@ -35,7 +35,7 @@ const Loader = () => {
 
         @keyframes bounceRight {
           0% {
-            transform: translateX(72px);
+            transform: translateX(50px);
           }
           20% {
             transform: translateX(0px);
@@ -44,13 +44,13 @@ const Loader = () => {
             transform: translateX(0px);
           }
           65% {
-            transform: translateX(72px);
+            transform: translateX(50px);
           }
           90% {
-            transform: translateX(72px);
+            transform: translateX(50px);
           }
           100% {
-            transform: translateX(72px);
+            transform: translateX(50px);
           }
         }
 

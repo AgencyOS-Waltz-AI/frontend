@@ -21,7 +21,7 @@ export default function Sidebar() {
 
   return (
     <div
-      className={`${isOpen ? 'w-64' : 'w-20'} border-r border-gray-200 bg-white pt-4 transition-all duration-300`}
+      className={`${isOpen ? 'w-64' : 'w-20'} border-r border-gray-200 bg-white pt-4 transition-all duration-300 h-full`}
     >
       <nav className='flex h-screen flex-col px-5'>
         {/* Back to Waltz button */}

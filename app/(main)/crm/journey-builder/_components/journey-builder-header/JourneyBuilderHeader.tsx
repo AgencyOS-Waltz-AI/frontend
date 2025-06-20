@@ -5,12 +5,14 @@ import JourneyModal from '@/app/(main)/crm/journey/_components/journey-modal/Jou
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import HelpSidebar from '../helpSideBar/HelpSidebar'
 import { useJourneyById, useUpdateJourney } from '@/hooks/useJourneys'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import LeftSection from './LeftSection'
 import RightSection from './RightSection'
 import { canActivateJourney } from './helper'
 import { toast } from '@/hooks/use-toast'
 import { validateJourneySettings } from '@/app/(main)/crm/journey/_components/helpers/ValidateJourneySettings'
+import UnsavedChangesModal from '../journey-builder-header/UnsavedChangesModal'
+import { hasUnsavedNodeChanges, getUnsavedNodeIds } from './helpers'
 
 type StatusType = 'active' | 'paused' | 'drafted' | 'completed' | 'inactive'
 
@@ -31,9 +33,10 @@ export const JourneyBuilderHeader = () => {
   const { data: journey, isLoading } = useJourneyById(journeyId)
   const [isHelpOpen, setIsHelpOpen] = useState(false)
   const [modalType, setModalType] = useState<
-    'none' | 'editName' | 'activate' | 'pause' | 'delete'
+    'none' | 'editName' | 'activate' | 'pause' | 'delete' | 'unsaved'
   >('none')
   const { mutate: updateJourney } = useUpdateJourney()
+  const router = useRouter()
 
   useEffect(() => {
     if (journey) {
@@ -83,6 +86,11 @@ export const JourneyBuilderHeader = () => {
             variant: 'default',
             duration: 3000
           })
+          // Update journeyData.steps to match current nodes/edges after save
+          setJourneyData({
+            ...journeyData!,
+            steps: payload.steps
+          })
         },
         onError: error => {
           console.error('Failed to save journey:', error)
@@ -96,12 +104,45 @@ export const JourneyBuilderHeader = () => {
     )
   }
 
+  // Compare current nodes to saved journeyData.steps.nodes (only check for added/removed nodes)
+  const savedNodes = journeyData?.steps?.nodes || []
+  const currentNodes = nodes || []
+  const hasUnsavedChanges = React.useCallback(() => {
+    return hasUnsavedNodeChanges(savedNodes, currentNodes)
+  }, [savedNodes, currentNodes])
+
+  // Generate unsaved steps (added nodes)
+  const unsavedSteps = React.useCallback(() => {
+    const unsavedNodeIds = getUnsavedNodeIds(savedNodes, currentNodes)
+    return currentNodes
+      .filter(n => unsavedNodeIds.includes(n.id))
+      .map(n => `${n.type}: ${n.data?.label || n.id}`)
+  }, [savedNodes, currentNodes])
+
+  // Handle back navigation with unsaved changes check
+  const handleBackClick = () => {
+    if (hasUnsavedChanges()) {
+      setModalType('unsaved')
+    } else {
+      router.push('/crm/journey')
+    }
+  }
+
+  // Handle modal confirm/cancel
+  const handleUnsavedConfirm = () => {
+    setModalType('none')
+    router.push('/crm/journey')
+  }
+  const handleUnsavedCancel = () => {
+    setModalType('none')
+  }
+
   return (
     <>
       <div className='flex h-16 items-center justify-between border-b border-gray-200 px-6'>
         <LeftSection
-          canActivate={canActivate}
-          setModalType={setModalType}
+          // canActivate={canActivate}
+          // setModalType={setModalType}
           journeyName={journeyData?.name}
           isLoading={isLoading}
           status={status}
@@ -110,6 +151,7 @@ export const JourneyBuilderHeader = () => {
           redo={redo}
           canUndo={canUndo}
           canRedo={canRedo}
+          onBackClick={handleBackClick}
         />
 
         <RightSection
@@ -131,13 +173,22 @@ export const JourneyBuilderHeader = () => {
         />
       </div>
 
-      {modalType !== 'none' && (
+      {modalType !== 'none' && modalType !== 'unsaved' && (
         <JourneyModal
           type={modalType}
           onClose={() => setModalType('none')}
           source='journeyBuilder'
           journeyId={journeyId}
           currentName={journeyData?.name}
+        />
+      )}
+
+      {modalType === 'unsaved' && (
+        <UnsavedChangesModal
+          open={modalType === 'unsaved'}
+          onConfirm={handleUnsavedConfirm}
+          onCancel={handleUnsavedCancel}
+          unsavedSteps={unsavedSteps()}
         />
       )}
 

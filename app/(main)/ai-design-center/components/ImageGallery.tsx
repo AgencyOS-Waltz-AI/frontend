@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { getAgencyUserData } from '../../agency/(auth)/helper'
 import type { ImageGallery, User } from '../lib/types'
 import { MainLoader } from '@/components/ui/loading_'
-
+import { useIsMobile } from '@/hooks/use-mobile'
 interface ImageItem {
   id: string
   url: string
@@ -36,6 +36,7 @@ export default function ImageGallery({
   onImageGenerated,
   isLoading
 }: ImageGalleryProps) {
+  const isMobile = useIsMobile()
   const [selectedImage, setSelectedImage] = useState<ImageItem | null>(null)
   const [galleryImages, setGalleryImages] = useState<ImageItem[]>([])
   const router = useRouter()
@@ -121,7 +122,7 @@ export default function ImageGallery({
         </div>
       )}
       {!isLoading && galleryImages.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className={`grid grid-cols-1 xm:grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${isMobile ? 'gap-[22px]' : 'gap-6'}`}>
           {galleryImages.map((image) => (
             <div key={image.id} className="w-full">
               <div

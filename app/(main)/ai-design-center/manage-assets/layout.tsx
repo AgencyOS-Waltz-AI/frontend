@@ -4,8 +4,8 @@ import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
 
 export const metadata: Metadata = {
-  title: 'AI Design Center - Waltz AI',
-  description: 'Create and manage AI-powered designs with Waltz AI'
+  title: 'Manage Assets - Waltz AI',
+  description: 'Manage AI-powered assets with Waltz AI'
 }
 
 export default function AIDesignCenterLayout({
@@ -14,13 +14,13 @@ export default function AIDesignCenterLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className='flex flex-col h-screen'>
-      <Navbar /> 
+    <div className='flex h-screen flex-col'>
+      <Navbar />
       <div className='flex flex-1'>
-      <Sidebar /> 
-        <main className='flex-1 overflow-auto bg-white'>
-          {children}
-        </main>
+        <div className='hidden md:block'>
+          <Sidebar />
+        </div>
+        <main className='flex-1 overflow-auto bg-white'>{children}</main>
       </div>
     </div>
   )

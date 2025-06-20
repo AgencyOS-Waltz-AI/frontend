@@ -521,7 +521,7 @@ const AnalyticsFilterModal = ({
               setLocationType('')
               onClear()
             }}
-            className='rounded-full border text-gray-600 hover:bg-gray-100'
+            className='rounded-full border text-gray-600'
           >
             Clear All
           </Button>
@@ -559,7 +559,7 @@ const AnalyticsFilterModal = ({
 
               onApply(filters)
             }}
-            className='rounded-full bg-blue-600 px-8 text-white hover:bg-blue-700'
+            className='rounded-full bg-orange-500 px-8 text-white hover:bg-orange-600'
           >
             Apply
           </Button>

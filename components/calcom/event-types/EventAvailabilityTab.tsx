@@ -59,7 +59,7 @@ const EventAvailabilityTab = forwardRef<
       try {
         await calcomApi.updateEventTypeAPI(eventTypeId, singleEvent)
         updateEventType(eventTypeId, singleEvent)
-        toast({ title: 'Availability updated successfully' })
+        toast({ variant: 'success', title: 'Availability updated successfully' })
       } catch (error) {
         handleApiError(error, 'Failed to update availability')
         toast({

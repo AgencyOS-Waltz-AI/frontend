@@ -106,7 +106,7 @@ const AnalyticsHeaderInternal = ({
         </div>
       </div>
       <div
-        className='item-center mt-4 flex gap-4'
+        className='item-center mt-4 flex gap-4 flex-wrap justify-between'
         style={{ alignItems: 'center' }}
       >
         <AnalyticsFIlters

@@ -8,6 +8,9 @@ export interface ISidebarLink {
   icon?: LucideIcon | string
   isHeader?: boolean
   className?: string
+  subLinks?: ISidebarLink[]
+  iconFilledUrl?: string
+  iconOutlinedUrl?: string
 }
 
 export interface Tool {

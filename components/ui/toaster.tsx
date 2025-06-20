@@ -5,20 +5,27 @@ import {
   Toast,
   ToastClose,
   ToastDescription,
-  ToastProvider,
   ToastTitle,
   ToastViewport,
+  ToastAction,
+  getDefaultIcon,
 } from "@/components/ui/toast"
+import { Icon } from "@/components/ui/Icon"
 
-export function Toaster({ position = 'left' }: { position?: 'left' | 'right' }) {
+export function Toaster({ position }: { position?: 'left' | 'right' }) {
   const { toasts } = useToast()
 
   return (
-    <ToastProvider>
-      {toasts.map(function ({ id, title, description, action, ...props }) {
+    <>
+      {toasts.map(function ({ id, title, description, action, variant, ...props }) {
+        const iconName = getDefaultIcon(variant || 'default')
+        
         return (
-          <Toast key={id} position={position} {...props}>
-            <div className="grid gap-1">
+          <Toast key={id} variant={variant} {...props}>
+            {iconName && (
+              <Icon name={iconName} size="md" />
+            )}
+            <div className="flex-1">
               {title && <ToastTitle>{title}</ToastTitle>}
               {description && (
                 <ToastDescription>{description}</ToastDescription>
@@ -30,6 +37,6 @@ export function Toaster({ position = 'left' }: { position?: 'left' | 'right' }) 
         )
       })}
       <ToastViewport position={position} />
-    </ToastProvider>
+    </>
   )
 }

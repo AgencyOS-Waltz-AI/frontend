@@ -43,6 +43,14 @@ import { User } from '../lib/types'
 import ImageModal from '../components/ImageModal'
 import { useCredits } from '@/context/credits-context/Credits-context'
 import { MainLoader } from '@/components/ui/loading_'
+import {
+  Tooltip,
+  TooltipArrow,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
+import Link from 'next/link'
 
 const inter = Inter({ subsets: ['latin'] })
 const roboto = Roboto({ weight: ['400', '700'], subsets: ['latin'] })
@@ -180,7 +188,6 @@ function GenerateImageComponent() {
   )
   const [hasTextModifications, setHasTextModifications] = useState(false)
 
-
   // const [selectedChatImage, setSelectedChatImage] = useState<ImageItem | null>(null);
 
   const aspectRatios: AspectRatio[] = [
@@ -230,7 +237,7 @@ function GenerateImageComponent() {
   const maskCanvasRef = useRef<HTMLCanvasElement>(null)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isSaving, setIsSaving] = useState(false)
-  const [isCancel,setIsCancel]=useState(false);
+  const [isCancel, setIsCancel] = useState(false)
 
   // const router = useRouter()
   // const searchParams = useSearchParams()
@@ -429,132 +436,12 @@ function GenerateImageComponent() {
     return addDeleteControl(text)
   }
 
-  // useEffect(() => {
-  //   console.log("in usefect before", !canvasRef.current || !imageUrl , selectedImageUrl)
-  //   // if (!canvasRef.current || !imageUrl || !selectedImageUrl) return
-  //   console.log("in usefect after", selectedImageUrl)
-
-  //   const initCanvas = async () => {
-  //     try {
-  //       if (canvas) {
-  //         canvas.dispose()
-  //         setCanvas(null)
-  //       }
-
-  //       // Get original image dimensions first
-  //       const dimensions = await getImageDimensions(imageUrl)
-
-  //       // Calculate height while maintaining aspect ratio with fixed width of 467
-  //       const fixedWidth = 467
-  //       const aspectRatio = dimensions.height / dimensions.width
-  //       const calculatedHeight = Math.round(fixedWidth * aspectRatio)
-
-  //       // Set canvas dimensions
-  //       canvasRef.current!.width = fixedWidth
-  //       canvasRef.current!.height = calculatedHeight
-  //       canvasRef.current!.style.width = `${fixedWidth}px`
-  //       canvasRef.current!.style.height = `${calculatedHeight}px`
-
-  //       const newCanvas = new fabric.Canvas(canvasRef.current!, {
-  //         width: fixedWidth,
-  //         height: calculatedHeight,
-  //         backgroundColor: 'transparent',
-  //         selection: false
-  //       })
-
-  //       // Force dimensions after initialization
-  //       newCanvas.setDimensions({
-  //         width: fixedWidth,
-  //         height: calculatedHeight
-  //       }, {
-  //         cssOnly: false
-  //       })
-
-  //       return new Promise((resolve, reject) => {
-  //         const img = document.createElement('img')
-  //         img.crossOrigin = 'anonymous'
-  //         img.src = imageUrl || selectedImageUrl
-
-  //         img.onload = () => {
-  //           // Calculate scale to fit width while maintaining aspect ratio
-  //           const scale = fixedWidth / dimensions.width
-
-  //           // Image will be scaled proportionally
-  //           const scaledWidth = dimensions.width * scale
-  //           const scaledHeight = dimensions.height * scale
-  //           const left = 0 // Image will take full width
-  //           const top = 0  // Image will take full height
-
-  //           const fabricImage = new fabric.Image(img, {
-  //             scaleX: scale,
-  //             scaleY: scale,
-  //             left: left,
-  //             top: top,
-  //             selectable: false,
-  //             evented: false
-  //           })
-
-  //           newCanvas.set('backgroundImage', fabricImage)
-  //           newCanvas.on('object:added', () => {
-  //             // if we're not in a redo operation, clear the redo history
-  //             if (!isRedoing) {
-  //               redoStackHistory = []
-  //             }
-  //             // reset the flag every time an object is added
-  //             isRedoing = false
-  //           })
-  //           newCanvas.renderAll()
-  //           setCanvas(newCanvas)
-  //           setBackgroundImage(fabricImage)
-  //           setOriginalImageUrl(imageUrl || selectedImageUrl)
-  //           setImageDimensions({
-  //             original: dimensions,
-  //             scaled: { width: scaledWidth, height: scaledHeight },
-  //             scale
-  //           })
-
-  //           // Force canvas element styles
-  //           newCanvas.lowerCanvasEl.style.width = `${fixedWidth}px`
-  //           newCanvas.lowerCanvasEl.style.height = `${calculatedHeight}px`
-  //           newCanvas.upperCanvasEl.style.width = `${fixedWidth}px`
-  //           newCanvas.upperCanvasEl.style.height = `${calculatedHeight}px`
-  //           // Rest of your code...
-  //           newCanvas.setZoom(1)
-  //           newCanvas.calcOffset()
-
-  //           saveCanvasState()
-  //           setIsCanvasLoading(false)
-  //           resolve(true)
-  //         }
-
-  //         img.onerror = (error) => {
-  //           setIsCanvasLoading(false)
-  //           reject(error)
-  //         }
-  //       })
-  //     } catch (error) {
-  //       console.error('Error initializing canvas:', error)
-  //       setIsCanvasLoading(false)
-  //       throw error
-  //     }
-  //   }
-
-  //   setIsCanvasLoading(true)
-  //   initCanvas()
-
-  //   return () => {
-  //     if (canvas) {
-  //       canvas.dispose()
-  //       setCanvas(null)
-  //     }
-  //   }
-  // }, [imageUrl, selectedImageUrl])
 
   useEffect(() => {
     if (!canvasRef.current) return
     // Use selectedImageUrl if available, otherwise fall back to imageUrl
-    const currentImageUrl = selectedImageUrl || imageUrl;
-    if (!currentImageUrl) return;
+    const currentImageUrl = selectedImageUrl || imageUrl
+    if (!currentImageUrl) return
 
     const initCanvas = async () => {
       try {
@@ -672,116 +559,133 @@ function GenerateImageComponent() {
         canvas.dispose()
         setCanvas(null)
       }
-    };
-  }, [imageUrl, selectedImageUrl, selectedChatImage]);
-
-  const setupMaskCanvas = () => {
-    if (
-      !maskCanvasRef.current ||
-      !canvas ||
-      !backgroundImage ||
-      !imageDimensions
-    )
-      return
-
-    if (maskCanvas) {
-      maskCanvas.dispose()
-      setMaskCanvas(null)
     }
+  }, [imageUrl, selectedImageUrl, selectedChatImage])
 
-    // Get original image dimensions
-    const originalWidth = imageDimensions.original.width
-    const originalHeight = imageDimensions.original.height
 
-    const displayWidth = 467
-    const displayHeight = Math.round(
-      displayWidth * (originalHeight / originalWidth)
-    )
-
-    // Force canvas element size to match original image dimensions
-    maskCanvasRef.current.width = originalWidth
-    maskCanvasRef.current.height = originalHeight
-    maskCanvasRef.current.style.width = `${displayWidth}px`
-    maskCanvasRef.current.style.height = `${displayHeight}px`
-
-    // Create mask canvas with original image dimensions
-    const newMaskCanvas = new fabric.Canvas(maskCanvasRef.current, {
-      width: originalWidth,
-      height: originalHeight,
-      isDrawingMode: true,
-      backgroundColor: 'black' // Set background to black
-    })
-
-    newMaskCanvas.setDimensions(
-      {
-        width: `${displayWidth}px`,
-        height: `${displayHeight}px`
-      },
-      {
-        cssOnly: true
-      }
-    )
-
-    // Remove the background image setup - we want pure black background
-    // Calculate scale for brush size
-    const displayScale = 467 / originalWidth
-    const scaledBrushSize = brushSize / displayScale
-
-    // Rest of the brush setup
-    const maskBrush = new fabric.PencilBrush(newMaskCanvas)
-    maskBrush.color = 'white' // White brush for masking
-    maskBrush.width = scaledBrushSize
-    newMaskCanvas.freeDrawingBrush = maskBrush
-
-    // Fix the viewport and prevent image movement
-    canvas.preserveObjectStacking = true
-    canvas.selection = false // Disable group selection
-    canvas.hoverCursor = 'default'
-
-    // Setup main canvas brush
-    canvas.isDrawingMode = true
-    const mainBrush = new fabric.PencilBrush(canvas)
-    mainBrush.color = '#D1050F80'
-    mainBrush.width = brushSize
-    canvas.freeDrawingBrush = mainBrush
-
-    // Update path creation scaling
-    canvas.on('path:created', e => {
-      const path = e.path as fabric.Path
-      if (path && newMaskCanvas) {
-        // Deep clone and scale the path data
-        const scaledPathData = path.path.map(cmd => {
-          // cmd is an array like ['M', x, y] or ['L', x, y] etc.
-          return cmd.map((val, idx) => {
-            // Only scale numeric values (skip the command letter at idx 0)
-            if (idx === 0) return val
-            return typeof val === 'number' ? val / displayScale : val
-          })
-        })
-
-        const pathString = scaledPathData.map(cmd => cmd.join(' ')).join(' ')
-
-        // ...use scaledPathData here to create the maskPath
-        const maskPath = new fabric.Path(pathString, {
-          stroke: 'white',
-          strokeWidth: path.strokeWidth / displayScale,
-          fill: undefined,
-          left: path.left! / displayScale,
-          top: path.top! / displayScale,
-          scaleX: 1,
-          scaleY: 1,
-          selectable: false,
-          evented: false
-        })
-
-        newMaskCanvas.add(maskPath)
-        newMaskCanvas.renderAll()
-      }
-    })
-
-    setMaskCanvas(newMaskCanvas)
-    newMaskCanvas.renderAll()
+const setupMaskCanvas = () => {
+  if (!maskCanvasRef.current || !canvas || !backgroundImage || !imageDimensions) return
+  
+  if (maskCanvas) {
+    maskCanvas.dispose()
+    setMaskCanvas(null)
   }
+
+  // Get current background image for exact dimensions
+  const currentBg = canvas.backgroundImage as fabric.Image
+  const currentImgElement = currentBg.getElement() as HTMLImageElement
+  
+  // Use exact natural dimensions from the current image
+  const originalWidth = currentImgElement.naturalWidth
+  const originalHeight = currentImgElement.naturalHeight
+
+  const displayWidth = 467
+  const displayHeight = Math.round(displayWidth * (originalHeight / originalWidth))
+
+  // Force canvas element size to match exact original image dimensions
+  maskCanvasRef.current.width = originalWidth
+  maskCanvasRef.current.height = originalHeight
+  maskCanvasRef.current.style.width = `${displayWidth}px`
+  maskCanvasRef.current.style.height = `${displayHeight}px`
+
+  // Create mask canvas with exact original image dimensions
+  const newMaskCanvas = new fabric.Canvas(maskCanvasRef.current, {
+    width: originalWidth,
+    height: originalHeight,
+    isDrawingMode: true,
+    backgroundColor: 'black'
+  })
+
+  // Set display dimensions
+  newMaskCanvas.setDimensions(
+    {
+      width: `${displayWidth}px`,
+      height: `${displayHeight}px`
+    },
+    {
+      cssOnly: true
+    }
+  )
+
+  // Calculate exact scale for brush size
+  const exactScale = originalWidth / displayWidth
+  const scaledBrushSize = brushSize * exactScale
+
+  // Enhanced brush setup with optimized settings
+  const maskBrush = new fabric.PencilBrush(newMaskCanvas)
+  maskBrush.color = 'white'
+  maskBrush.width = scaledBrushSize
+  // Add these new properties to improve stroke quality
+  maskBrush.decimate = 2 // Reduce point decimation for larger brushes
+  maskBrush.strokeLineCap = 'round'
+  maskBrush.strokeLineJoin = 'round'
+  newMaskCanvas.freeDrawingBrush = maskBrush
+
+  // Setup main canvas brush with matching settings
+  canvas.isDrawingMode = true
+  const mainBrush = new fabric.PencilBrush(canvas)
+  mainBrush.color = '#D1050F80'
+  mainBrush.width = brushSize
+  mainBrush.decimate = 2
+  mainBrush.strokeLineCap = 'round'
+  mainBrush.strokeLineJoin = 'round'
+  canvas.freeDrawingBrush = mainBrush
+
+  // Optimize path creation with enhanced point handling
+  canvas.on('path:created', e => {
+    const path = e.path as fabric.Path
+    if (path && newMaskCanvas) {
+      // Use exact scaling based on current dimensions
+      const pathPoints = path.path.map(cmd => {
+        return cmd.map((val, idx) => {
+          if (idx === 0) return val
+          return typeof val === 'number' ? val * exactScale : val
+        })
+      })
+
+      // Add interpolation points for large brush sizes
+      if (brushSize > 25) {
+        pathPoints.forEach((cmd, i) => {
+          if (i > 0 && cmd[0] === 'L') {
+            const prevCmd = pathPoints[i - 1]
+            const x1 = prevCmd[1] as number
+            const y1 = prevCmd[2] as number
+            const x2 = cmd[1] as number
+            const y2 = cmd[2] as number
+            
+            // Add intermediate points for smoother curves
+            const midX = (x1 + x2) / 2
+            const midY = (y1 + y2) / 2
+            pathPoints.splice(i, 0, ['L', midX, midY])
+          }
+        })
+      }
+
+      const pathString = pathPoints.map(cmd => cmd.join(' ')).join(' ')
+
+      const maskPath = new fabric.Path(pathString, {
+        stroke: 'white',
+        strokeWidth: path.strokeWidth * exactScale,
+        fill: undefined,
+        left: path.left! * exactScale,
+        top: path.top! * exactScale,
+        scaleX: 1,
+        scaleY: 1,
+        selectable: false,
+        evented: false,
+        strokeLineCap: 'round',
+        strokeLineJoin: 'round'
+      })
+
+      newMaskCanvas.add(maskPath)
+      newMaskCanvas.renderAll()
+    }
+  })
+
+  setMaskCanvas(newMaskCanvas)
+  newMaskCanvas.renderAll()
+}
+
 
   const setupMainCanvas = () => {
     if (!canvas) return
@@ -951,8 +855,6 @@ function GenerateImageComponent() {
     }
   }
 
-  
-
   const handleAddText = async (): Promise<void> => {
     if (!canvas) return
     cleanupPreviousOption()
@@ -974,8 +876,6 @@ function GenerateImageComponent() {
     canvas.renderAll()
     saveCanvasState() // Save state after adding text
     setHasTextModifications(true)
-
- 
   }
 
   // Utility function for URL to base64 conversion
@@ -997,12 +897,6 @@ function GenerateImageComponent() {
     let finalImageData: string
 
     if (modifiedImage) {
-      // For modified image (from AI operations) with potential text overlays
-      const tempCanvas = document.createElement('canvas')
-      tempCanvas.width = canvas.width!
-      tempCanvas.height = canvas.height!
-      const ctx = tempCanvas.getContext('2d')!
-
       // Draw modified background
       const img = document.createElement('img')
       await new Promise((resolve, reject) => {
@@ -1010,18 +904,36 @@ function GenerateImageComponent() {
         img.onerror = reject
         img.src = modifiedImage
       })
-      ctx.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height)
+
+      const tempCanvas = document.createElement('canvas')
+      tempCanvas.width = img.naturalWidth  // Use natural (original) width
+      tempCanvas.height = img.naturalHeight // Use natural (original) height
+      const ctx = tempCanvas.getContext('2d')!
+  
+      // Draw modified background at original size
+      ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight)
 
       // Add text overlays if any exist
       const objects = canvas?.getObjects() || []
       if (objects.length > 0) {
         const objCanvas = new fabric.Canvas(document.createElement('canvas'), {
-          width: canvas?.width,
-          height: canvas?.height
+          width: img.naturalWidth,
+          height: img.naturalHeight
         })
+
+          // Scale factor to match original dimensions
+        const scaleX = img.naturalWidth / canvas.width!
+        const scaleY = img.naturalHeight / canvas.height!
 
         for (const obj of objects) {
           const clonedObj = await obj.clone()
+          // Scale the object to match original dimensions
+          clonedObj.set({
+            left: clonedObj.left! * scaleX,
+            top: clonedObj.top! * scaleY,
+            scaleX: clonedObj.scaleX! * scaleX,
+            scaleY: clonedObj.scaleY! * scaleY
+          })
           objCanvas.add(clonedObj)
         }
 
@@ -1047,20 +959,22 @@ function GenerateImageComponent() {
         // Convert background image URL to base64
         const base64Background = await urlToBase64(bgImage.getSrc())
 
+
+      const img = document.createElement('img')
+      await new Promise((resolve, reject) => {
+        img.onload = resolve
+        img.onerror = reject
+        img.src = base64Background
+      })
+
         // Create new canvas with base64 image
         const tempCanvas = document.createElement('canvas')
-        tempCanvas.width = canvas.width!
-        tempCanvas.height = canvas.height!
+        tempCanvas.width = img.naturalWidth
+        tempCanvas.height = img.naturalHeight
         const ctx = tempCanvas.getContext('2d')!
 
-        // Draw background
-        const img = document.createElement('img')
-        await new Promise((resolve, reject) => {
-          img.onload = resolve
-          img.onerror = reject
-          img.src = base64Background
-        })
-        ctx.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height)
+        ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight)
+
 
         // Add text overlays if any exist
         const objects = canvas?.getObjects() || []
@@ -1068,13 +982,22 @@ function GenerateImageComponent() {
           const objCanvas = new fabric.Canvas(
             document.createElement('canvas'),
             {
-              width: canvas?.width,
-              height: canvas?.height
+              width: img.naturalWidth,
+              height: img.naturalHeight
             }
           )
 
+          const scaleX = img.naturalWidth / canvas.width!
+        const scaleY = img.naturalHeight / canvas.height!
+
           for (const obj of objects) {
             const clonedObj = await obj.clone()
+            clonedObj.set({
+              left: clonedObj.left! * scaleX,
+              top: clonedObj.top! * scaleY,
+              scaleX: clonedObj.scaleX! * scaleX,
+              scaleY: clonedObj.scaleY! * scaleY
+            })
             objCanvas.add(clonedObj)
           }
 
@@ -1105,7 +1028,7 @@ function GenerateImageComponent() {
     if (!canvas) return
     const activeObject = canvas.getActiveObject()
     if (activeObject && activeObject.type === 'i-text') {
-      ; (activeObject as fabric.IText).set('fontFamily', font)
+      ;(activeObject as fabric.IText).set('fontFamily', font)
       switch (font) {
         case 'Roboto':
           activeObject.set('fontFamily', roboto.style.fontFamily)
@@ -1146,7 +1069,7 @@ function GenerateImageComponent() {
     if (!canvas) return
     const obj = canvas.getActiveObject()
     if (obj && obj.type === 'i-text') {
-      ; (obj as fabric.IText).set('fontSize', size)
+      ;(obj as fabric.IText).set('fontSize', size)
       canvas.renderAll()
       setFontSize(size)
       setHasTextModifications(true)
@@ -1180,7 +1103,7 @@ function GenerateImageComponent() {
     if (!canvas) return
     const activeObject = canvas.getActiveObject()
     if (activeObject && activeObject.type === 'i-text') {
-      ; (activeObject as fabric.IText).set('charSpacing', spacing)
+      ;(activeObject as fabric.IText).set('charSpacing', spacing)
       canvas.renderAll()
     }
   }
@@ -1450,69 +1373,75 @@ function GenerateImageComponent() {
     }
   }
 
-  const resizeBase64Image = (
-    base64Str: string,
-    targetWidth: number,
-    targetHeight: number
-  ): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const img = new window.Image()
-      img.crossOrigin = 'anonymous'
-      img.src = base64Str
+  // const resizeBase64Image = (
+  //   base64Str: string,
+  //   targetWidth: number,
+  //   targetHeight: number
+  // ): Promise<string> => {
+  //   return new Promise((resolve, reject) => {
+  //     const img = new window.Image()
+  //     img.crossOrigin = 'anonymous'
+  //     img.src = base64Str
 
-      img.onload = () => {
-        const canvas = document.createElement('canvas')
-        canvas.width = targetWidth
-        canvas.height = targetHeight
+  //     img.onload = () => {
+  //       const canvas = document.createElement('canvas')
+  //       canvas.width = targetWidth
+  //       canvas.height = targetHeight
 
-        const ctx = canvas.getContext('2d')
-        if (!ctx) {
-          reject(new Error('Failed to get canvas context'))
-          return
-        }
+  //       const ctx = canvas.getContext('2d')
+  //       if (!ctx) {
+  //         reject(new Error('Failed to get canvas context'))
+  //         return
+  //       }
 
-        // Clear canvas with black background
-        ctx.fillStyle = 'black'
-        ctx.fillRect(0, 0, targetWidth, targetHeight)
+  //       // Clear canvas with black background
+  //       ctx.fillStyle = 'black'
+  //       ctx.fillRect(0, 0, targetWidth, targetHeight)
 
-        // Draw image maintaining aspect ratio
-        ctx.drawImage(img, 0, 0, targetWidth, targetHeight)
+  //       // Draw image maintaining aspect ratio
+  //       ctx.drawImage(img, 0, 0, targetWidth, targetHeight)
 
-        resolve(canvas.toDataURL('image/png', 1.0))
-      }
+  //       resolve(canvas.toDataURL('image/png', 1.0))
+  //     }
 
-      img.onerror = () => reject(new Error('Failed to load image'))
-    })
-  }
+  //     img.onerror = () => reject(new Error('Failed to load image'))
+  //   })
+  // }
 
   const applyAIBrush = async () => {
     if (!canvas || !maskCanvas || !backgroundImage) return
 
     try {
 
+      const currentBg = canvas.backgroundImage as fabric.Image
+      const currentImgElement = currentBg.getElement() as HTMLImageElement
+  
+
       // Get mask image at original resolution
       const maskImageData = maskCanvas.toDataURL({
         format: 'png',
         quality: 1,
-        multiplier: 1
+        // multiplier: 1
+        multiplier: currentImgElement.naturalWidth / maskCanvas.width!
+
       })
 
       const sourceImageUrl = modifiedImage || originalImageUrl
 
-      const getImgDimesions = await getImageDimensions(sourceImageUrl)
+      // const getImgDimesions = await getImageDimensions(sourceImageUrl)
 
       setIsGenerating(true)
       setIsCanvasLoading(true)
 
-      const resizedMaskData = await resizeBase64Image(
-        maskImageData,
-        getImgDimesions?.width,
-        getImgDimesions?.height
-      )
+      // const resizedMaskData = await resizeBase64Image(
+      //   maskImageData,
+      //   getImgDimesions?.width,
+      //   getImgDimesions?.height
+      // )
 
       const response = await removeObjectFromImage(
         sourceImageUrl,
-        resizedMaskData,
+        maskImageData,
       )
 
       const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' })
@@ -1531,33 +1460,19 @@ function GenerateImageComponent() {
       img.src = url
 
       img.onload = () => {
-        const newImgWidth = img.naturalWidth
-        const newImgHeight = img.naturalHeight
-        const maxWidth = window.innerWidth - 160
-        const maxHeight = window.innerHeight - 120
-
-        const {
-          width: scaledWidth,
-          height: scaledHeight,
-          scale
-        } = calculateAspectRatioFit(
-          newImgWidth,
-          newImgHeight,
-          maxWidth,
-          maxHeight
-        )
-
-        canvas.setDimensions({
-          width: scaledWidth,
-          height: scaledHeight
+        // Use existing canvas dimensions and scale
+        const currentBackgroundImage = canvas.backgroundImage as fabric.Image
+  
+        const fabricImage = new fabric.Image(img, {
+          scaleX: currentBackgroundImage.scaleX,
+          scaleY: currentBackgroundImage.scaleY,
+          left: currentBackgroundImage.left,
+          top: currentBackgroundImage.top,
+          selectable: false,
+          evented: false
         })
-
-        setImageDimensions({
-          original: { width: newImgWidth, height: newImgHeight },
-          scaled: { width: scaledWidth, height: scaledHeight },
-          scale
-        })
-
+  
+        // Save current state for undo/redo
         const currentObjects = canvas?.getObjects()
         const currentState = {
           objects: currentObjects.map(obj => obj.toJSON()),
@@ -1565,21 +1480,9 @@ function GenerateImageComponent() {
         }
         setUndoStack(prev => [...prev, JSON.stringify(currentState)])
         setRedoStack([])
-
-        const fabricImage = new fabric.Image(img, {
-          scaleX: scale,
-          scaleY: scale,
-          left: 0,
-          top: 0,
-          selectable: false,
-          evented: false
-        })
-
         canvas.set('backgroundImage', fabricImage)
         canvas.renderAll()
         setBackgroundImage(fabricImage)
-
-        // Reset states
         cleanupCanvas()
       }
     } catch (error) {
@@ -1680,36 +1583,33 @@ function GenerateImageComponent() {
         return
       }
 
-      // const folderName = searchParams.get('folderName')
-      // const agencyUserId = searchParams.get('agencyUserId')
-      // if (!agencyUserId) {
-      //   toast({
-      //     title: 'Error',
-      //     description: 'Missing required parameters',
-      //     variant: 'destructive'
-      //   })
-      //   return
-      // }
       setReplaceText(prompt)
-      const maskImageData = maskCanvas.toDataURL()
+      // const maskImageData = maskCanvas.toDataURL()
       const sourceImageUrl = modifiedImage || originalImageUrl
-      const getImgDimesions = await getImageDimensions(sourceImageUrl)
-      const resizedMaskData = await resizeBase64Image(
-        maskImageData,
-        getImgDimesions?.width,
-        getImgDimesions?.height
-      )
+      // const getImgDimesions = await getImageDimensions(sourceImageUrl)
+      // const resizedMaskData = await resizeBase64Image(
+      //   maskImageData,
+      //   getImgDimesions?.width,
+      //   getImgDimesions?.height
+      // )
+
+      // Get the current image dimensions
+      const currentBg = canvas.backgroundImage as fabric.Image
+      const currentImgElement = currentBg.getElement() as HTMLImageElement
+
+      // Get mask at original resolution
+      const maskImageData = maskCanvas.toDataURL({
+        format: 'png',
+        quality: 1,
+        multiplier: currentImgElement.naturalWidth / maskCanvas.width!
+      })
       setIsGenerating(true)
       setIsCanvasLoading(true)
       const response = await replaceTextInImage(
         sourceImageUrl,
-        resizedMaskData,
-        // replaceText,
+        // resizedMaskData,
+        maskImageData,
         prompt
-        // agencyId,
-        // agencyUserId,
-        // folderName
-        // 'edit-text-masks'
       )
       const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' })
       const url = URL.createObjectURL(modifiedImageBlob) // Convert Blob to base64
@@ -1718,46 +1618,27 @@ function GenerateImageComponent() {
         reader.onloadend = () => resolve(reader.result)
         reader.readAsDataURL(modifiedImageBlob)
       })
+
       setModifiedImage(base64Data as string)
       const img = document.createElement('img')
       img.src = url
       await new Promise((resolve, reject) => {
         img.onload = () => {
-          const newImgWidth = img.naturalWidth
-          const newImgHeight = img.naturalHeight
-          const maxWidth = window.innerWidth - 160
-          const maxHeight = window.innerHeight - 120
-          const {
-            width: scaledWidth,
-            height: scaledHeight,
-            scale
-          } = calculateAspectRatioFit(
-            newImgWidth,
-            newImgHeight,
-            maxWidth,
-            maxHeight
-          )
-          canvas.setDimensions({
-            width: scaledWidth,
-            height: scaledHeight
-          })
-          setImageDimensions({
-            original: { width: newImgWidth, height: newImgHeight },
-            scaled: { width: scaledWidth, height: scaledHeight },
-            scale
-          })
+          // Use existing canvas dimensions and scale
+          const currentBackgroundImage = canvas.backgroundImage as fabric.Image
+  
           const fabricImage = new fabric.Image(img, {
-            scaleX: scale,
-            scaleY: scale,
-            left: 0,
-            top: 0,
+            scaleX: currentBackgroundImage.scaleX,
+            scaleY: currentBackgroundImage.scaleY,
+            left: currentBackgroundImage.left,
+            top: currentBackgroundImage.top,
             selectable: false,
             evented: false
           })
+
           canvas.set('backgroundImage', fabricImage)
           canvas.renderAll()
           setBackgroundImage(fabricImage)
-          // Clean up
           URL.revokeObjectURL(url)
           cleanupCanvas()
           resolve(null)
@@ -1770,6 +1651,7 @@ function GenerateImageComponent() {
     } finally {
       setIsGenerating(false)
       setIsCanvasLoading(false)
+      setIsRetouchMode(false);
     }
   }
 
@@ -1944,7 +1826,11 @@ function GenerateImageComponent() {
         metadata: {}
       })
 
-      toast({ title: 'Success', description: 'Image uploaded successfully' })
+      toast({
+        variant: 'success',
+        title: 'Success',
+        description: 'Image uploaded successfully'
+      })
       // router.push("/ai-design-center/manage-assets");
     } catch (error) {
       console.error('Error while uploading image', error)
@@ -1975,24 +1861,27 @@ function GenerateImageComponent() {
   }
 
   const handleEdit = (imageUrl: string) => {
-    const selectedImage = galleryImages.find(img => img.url === imageUrl);
+    const selectedImage = galleryImages.find(img => img.url === imageUrl)
     if (selectedImage) {
       setSelectedChatImage(selectedImage)
     }
-    
+
     if (canvas) {
-      canvas.dispose();
-      setCanvas(null);
+      canvas.dispose()
+      setCanvas(null)
     }
+
+      // Reset modified image state when selecting new image
+      setModifiedImage(null);
     
     // Reset the image URL to null first, then set it to the new URL
     // This will force the useEffect to trigger
-    setSelectedImageUrl(null);
+    setSelectedImageUrl(null)
     setTimeout(() => {
-    setSelectedImageUrl(imageUrl);
-    setIsEditOpen(true);
-    }, 0);
-  };
+      setSelectedImageUrl(imageUrl)
+      setIsEditOpen(true)
+    }, 0)
+  }
 
   useEffect(() => {
     const imageUrl = searchParams.get('imageUrl')
@@ -2001,7 +1890,6 @@ function GenerateImageComponent() {
       setSelectedImageUrl(imageUrl)
     }
   }, [searchParams])
-
 
   const handleDownloadImage = async (imageUrl: string) => {
     try {
@@ -2227,12 +2115,12 @@ function GenerateImageComponent() {
     }
   }
   const handleCancel = () => {
-    setIsEditOpen(false);
-    setIsCancel(true);
+    setIsEditOpen(false)
+    setIsCancel(true)
     setIsAIBrushMode(false)
     setIsAIReplaceMode(false)
-    setIsRetouchMode(false);
-    setCanvasHasImage(false);
+    setIsRetouchMode(false)
+    setCanvasHasImage(false)
     setIsEditOpen(false)
   }
 
@@ -2259,7 +2147,9 @@ function GenerateImageComponent() {
           selectedChatImage={selectedChatImage}
           setGalleryImages={setGalleryImages}
           setGalleryImagesLoading={setGalleryImagesLoading}
-          onSelectResizeValue={(value: AspectRatio) => handleAspectRatioSelect(value)}
+          onSelectResizeValue={(value: AspectRatio) =>
+            handleAspectRatioSelect(value)
+          }
           onFontChange={handleFontChange}
           fontSize={fontSize}
           onFontSizeChange={handleFontSize}
@@ -2295,16 +2185,18 @@ function GenerateImageComponent() {
                   <div key={i} className='flex w-full flex-col items-center'>
                     <button
                       onClick={() => handleAspectRatioSelect(ratio)}
-                      className={`flex h-[64px] w-full items-center justify-center rounded-[8px] border text-xs ${selectedAspectRatio === ratio.label
-                        ? 'border border-orange-500 bg-[#FFF0EB]'
-                        : 'text-gray-700'
-                        }`}
+                      className={`flex h-[64px] w-full items-center justify-center rounded-[8px] border text-xs ${
+                        selectedAspectRatio === ratio.label
+                          ? 'border border-orange-500 bg-[#FFF0EB]'
+                          : 'text-gray-700'
+                      }`}
                     >
                       <div
-                        className={`rounded-[4px] ${selectedAspectRatio === ratio.label
-                          ? 'bg-orange-500'
-                          : 'bg-[#F4F5F6]'
-                          }`}
+                        className={`rounded-[4px] ${
+                          selectedAspectRatio === ratio.label
+                            ? 'bg-orange-500'
+                            : 'bg-[#F4F5F6]'
+                        }`}
                         style={{
                           width: `${ratio.w}px`,
                           height: `${ratio.h}px`
@@ -2428,44 +2320,70 @@ function GenerateImageComponent() {
                       background: `linear-gradient(to right, #FE6434 0%, #FE6434 ${((brushSize - 1) / 49) * 100}%, #1D2126 ${((brushSize - 1) / 49) * 100}%, #1D2126 100%)`
                     }}
                   />
-                  <button
-                    // onClick={applyAIReplace}
-                    // onClick={() => applyAIReplace(prompt)}
-                    onClick={() => handleRetouchSubmission(prompt)}
-                    disabled={isGenerating || isAIDisabled}
-                    className={`flex items-center justify-center rounded-[40px] px-3 py-2 text-white transition-colors ${
-                      !isAIDisabled && !isGenerating
-                        ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
-                        : 'bg-[#FE6434]/50 cursor-not-allowed'
-                    } disabled:bg-gray-300`}
-                  >
-                    {isGenerating ? (
-                      <>
-                        <span>Retouching...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className='pr-2'>Retouch</span>
-                        <svg
-                          xmlns='http://www.w3.org/2000/svg'
-                          width='17'
-                          height='16'
-                          viewBox='0 0 17 16'
-                          fill='none'
+
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span>
+                          <button
+                            // onClick={applyAIReplace}
+                            // onClick={() => applyAIReplace(prompt)}
+                            onClick={() => handleRetouchSubmission(prompt)}
+                            disabled={isGenerating || isAIDisabled}
+                            className={`flex items-center justify-center rounded-[40px] px-3 py-2 text-white transition-colors ${
+                              !isAIDisabled && !isGenerating
+                                ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
+                                : 'cursor-not-allowed bg-[#FE6434]/50'
+                            } disabled:bg-gray-300`}
+                          >
+                            {isGenerating ? (
+                              <>
+                                <span>Retouching...</span>
+                              </>
+                            ) : (
+                              <>
+                                <span className='pr-2'>Retouch</span>
+                                <svg
+                                  xmlns='http://www.w3.org/2000/svg'
+                                  width='17'
+                                  height='16'
+                                  viewBox='0 0 17 16'
+                                  fill='none'
+                                >
+                                  <path
+                                    d='M10.5 9.99984C10.5 12.209 8.70914 13.9998 6.5 13.9998C4.29086 13.9998 2.5 12.209 2.5 9.99984C2.5 7.7907 4.29086 5.99984 6.5 5.99984C8.70914 5.99984 10.5 7.7907 10.5 9.99984Z'
+                                    fill='white'
+                                  />
+                                  <path
+                                    d='M11.1261 10.6178C13.0378 10.3173 14.5 8.66264 14.5 6.6665C14.5 4.45736 12.7091 2.6665 10.5 2.6665C8.75637 2.6665 7.27331 3.78214 6.72572 5.33853C9.19822 5.45628 11.1667 7.49818 11.1667 9.99984C11.1667 10.2093 11.1529 10.4156 11.1261 10.6178Z'
+                                    fill='white'
+                                  />
+                                </svg>
+                                <span>1</span>
+                              </>
+                            )}
+                          </button>
+                        </span>
+                      </TooltipTrigger>
+                      {isAIDisabled && (
+                        <TooltipContent
+                          className='rounded-md border-none bg-[#353A41] text-sm font-normal shadow-lg'
+                          side='top'
                         >
-                          <path
-                            d='M10.5 9.99984C10.5 12.209 8.70914 13.9998 6.5 13.9998C4.29086 13.9998 2.5 12.209 2.5 9.99984C2.5 7.7907 4.29086 5.99984 6.5 5.99984C8.70914 5.99984 10.5 7.7907 10.5 9.99984Z'
-                            fill='white'
-                          />
-                          <path
-                            d='M11.1261 10.6178C13.0378 10.3173 14.5 8.66264 14.5 6.6665C14.5 4.45736 12.7091 2.6665 10.5 2.6665C8.75637 2.6665 7.27331 3.78214 6.72572 5.33853C9.19822 5.45628 11.1667 7.49818 11.1667 9.99984C11.1667 10.2093 11.1529 10.4156 11.1261 10.6178Z'
-                            fill='white'
-                          />
-                        </svg>
-                        <span>1</span>
-                      </>
-                    )}
-                  </button>
+                          <p>
+                            You’ve used all credits this month. Wait for next
+                            billing cycle or buy more.
+                          </p>
+                          <Link
+                            href='/settings?view=credits'
+                            className='font-medium text-blue-300 hover:text-blue-400'
+                          >
+                            Get More Credits
+                          </Link>
+                        </TooltipContent>
+                      )}
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
               </div>
             </div>
@@ -2532,42 +2450,68 @@ function GenerateImageComponent() {
                       background: `linear-gradient(to right, #FE6434 0%, #FE6434 ${((brushSize - 1) / 49) * 100}%, #1D2126 ${((brushSize - 1) / 49) * 100}%, #1D2126 100%)`
                     }}
                   />
-                  <button
-                    onClick={applyAIBrush}
-                    disabled={isGenerating || isAIDisabled}
-                    className={`flex items-center justify-center rounded-[40px] px-4 py-2 text-white transition-colors ${
-                      !isAIDisabled && !isGenerating
-                        ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
-                        : 'bg-[#FE6434]/50 cursor-not-allowed'
-                    } disabled:bg-gray-300`}
-                  >
-                    {isGenerating ? (
-                      <>
-                        <span>Erasing...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className='pr-2'>Erase</span>
-                        <svg
-                          xmlns='http://www.w3.org/2000/svg'
-                          width='17'
-                          height='16'
-                          viewBox='0 0 17 16'
-                          fill='none'
+
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span>
+                          <button
+                            onClick={applyAIBrush}
+                            disabled={isGenerating || isAIDisabled}
+                            className={`flex items-center justify-center rounded-[40px] px-4 py-2 text-white transition-colors ${
+                              !isAIDisabled && !isGenerating
+                                ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
+                                : 'cursor-not-allowed bg-[#FE6434]/50'
+                            } disabled:bg-gray-300`}
+                          >
+                            {isGenerating ? (
+                              <>
+                                <span>Erasing...</span>
+                              </>
+                            ) : (
+                              <>
+                                <span className='pr-2'>Erase</span>
+                                <svg
+                                  xmlns='http://www.w3.org/2000/svg'
+                                  width='17'
+                                  height='16'
+                                  viewBox='0 0 17 16'
+                                  fill='none'
+                                >
+                                  <path
+                                    d='M10.5 9.99984C10.5 12.209 8.70914 13.9998 6.5 13.9998C4.29086 13.9998 2.5 12.209 2.5 9.99984C2.5 7.7907 4.29086 5.99984 6.5 5.99984C8.70914 5.99984 10.5 7.7907 10.5 9.99984Z'
+                                    fill='white'
+                                  />
+                                  <path
+                                    d='M11.1261 10.6178C13.0378 10.3173 14.5 8.66264 14.5 6.6665C14.5 4.45736 12.7091 2.6665 10.5 2.6665C8.75637 2.6665 7.27331 3.78214 6.72572 5.33853C9.19822 5.45628 11.1667 7.49818 11.1667 9.99984C11.1667 10.2093 11.1529 10.4156 11.1261 10.6178Z'
+                                    fill='white'
+                                  />
+                                </svg>
+                                <span>1</span>
+                              </>
+                            )}
+                          </button>
+                        </span>
+                      </TooltipTrigger>
+                      {isAIDisabled && (
+                        <TooltipContent
+                          className='rounded-md border-none bg-[#353A41] text-sm font-normal shadow-lg'
+                          side='top'
                         >
-                          <path
-                            d='M10.5 9.99984C10.5 12.209 8.70914 13.9998 6.5 13.9998C4.29086 13.9998 2.5 12.209 2.5 9.99984C2.5 7.7907 4.29086 5.99984 6.5 5.99984C8.70914 5.99984 10.5 7.7907 10.5 9.99984Z'
-                            fill='white'
-                          />
-                          <path
-                            d='M11.1261 10.6178C13.0378 10.3173 14.5 8.66264 14.5 6.6665C14.5 4.45736 12.7091 2.6665 10.5 2.6665C8.75637 2.6665 7.27331 3.78214 6.72572 5.33853C9.19822 5.45628 11.1667 7.49818 11.1667 9.99984C11.1667 10.2093 11.1529 10.4156 11.1261 10.6178Z'
-                            fill='white'
-                          />
-                        </svg>
-                        <span>1</span>
-                      </>
-                    )}
-                  </button>
+                          <p>
+                            You’ve used all credits this month. Wait for next
+                            billing cycle or buy more.
+                          </p>
+                          <Link
+                            href='/settings?view=credits'
+                            className='font-medium text-blue-300 hover:text-blue-400'
+                          >
+                            Get More Credits
+                          </Link>
+                        </TooltipContent>
+                      )}
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
               </div>
             </div>
@@ -2656,7 +2600,7 @@ function GenerateImageComponent() {
               {/* Main Canvas */}
 
               <div className='flex w-full flex-col items-center justify-start overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
-              <div className='flex w-full justify-center gap-4 pb-[76px] pr-[24px] pt-[24px]'>
+                <div className='flex w-full justify-center gap-4 pb-[76px] pr-[24px] pt-[24px]'>
                   <div className='flex items-center gap-2'>
                     <button
                       className='rounded-md p-2 text-[#E3E5E8]'
@@ -2673,7 +2617,7 @@ function GenerateImageComponent() {
                     <button
                       className='rounded-md p-2 text-[#E3E5E8]'
                       onClick={handleRedoHistory}
-                    // disabled={redoStack.length === 0}
+                      // disabled={redoStack.length === 0}
                     >
                       <Image
                         src='/images/Redo.svg'
@@ -2682,8 +2626,8 @@ function GenerateImageComponent() {
                         height={24}
                       />
                     </button>
-                  </div> 
                   </div>
+                </div>
                 {/* </div> */}
                 <div
                   className='relative'
@@ -2728,49 +2672,47 @@ function GenerateImageComponent() {
                           : 'auto'
                       }}
                     >
-                      <MainLoader/>
+                      <MainLoader />
                     </div>
                   )}
                 </div>
-                <div className='mt-14 flex gap-4 relative z-10'>
+                <div className='relative z-10 mt-14 flex gap-4'>
                   <button
-                      // onClick={() => setIsCancelImageModalOpen(true)}
-                      onClick={handleCancel}
-                      
-                      // disabled={isSaving}
-                      className={`${inter.className} flex items-center justify-center gap-2 rounded-[48px] border border-[#2D3239] px-5 py-2 text-base font-medium leading-6 text-[#E3E5E8] disabled:opacity-50`}
-                    >
-                      <span>Cancel</span>
-                    </button>
-                    <button
-                      onClick={() => {
-                        if (!isSaveImageModalOpen) handleSaveAndReturn()
-                        setIsSaveImageModalOpen(!isSaveImageModalOpen)
-                      }}
-                      // onClick={() => setIsSaveImageModalOpen(!isSaveImageModalOpen)}
-                      disabled={!modifiedImage && !hasTextModifications}
-                      className={`${inter.className} flex items-center justify-center gap-2 rounded-[48px] bg-[#FE6434] px-5 py-2 text-base font-medium leading-6 text-[#EDEDED] hover:bg-[#FE6434]/90 disabled:opacity-50`}
-                    >
-                      <Image
-                        src='/images/SaveImage.svg'
-                        alt='Save'
-                        width={20}
-                        height={17}
-                      />
-                      <span>Save</span>
-                    </button>
-                    {isSaveImageModalOpen && (
-                      <SaveImageModal
-                        selectedFile={modifiedImage}
-                        assetFolders={assetFolders}
-                        isAssetFilesLoading={isAssetFilesLoading}
-                        handleCreateFolder={handleCreateFolder}
-                        onUpload={handleUpload}
-                        onClose={() => setIsSaveImageModalOpen(false)}
-                      />
-                    )}
+                    // onClick={() => setIsCancelImageModalOpen(true)}
+                    onClick={handleCancel}
+                    // disabled={isSaving}
+                    className={`${inter.className} flex items-center justify-center gap-2 rounded-[48px] border border-[#2D3239] px-5 py-2 text-base font-medium leading-6 text-[#E3E5E8] disabled:opacity-50`}
+                  >
+                    <span>Cancel</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (!isSaveImageModalOpen) handleSaveAndReturn()
+                      setIsSaveImageModalOpen(!isSaveImageModalOpen)
+                    }}
+                    // onClick={() => setIsSaveImageModalOpen(!isSaveImageModalOpen)}
+                    disabled={!modifiedImage && !hasTextModifications}
+                    className={`${inter.className} flex items-center justify-center gap-2 rounded-[48px] bg-[#FE6434] px-5 py-2 text-base font-medium leading-6 text-[#EDEDED] hover:bg-[#FE6434]/90 disabled:opacity-50`}
+                  >
+                    <Image
+                      src='/images/SaveImage.svg'
+                      alt='Save'
+                      width={20}
+                      height={17}
+                    />
+                    <span>Save</span>
+                  </button>
+                  {isSaveImageModalOpen && (
+                    <SaveImageModal
+                      selectedFile={modifiedImage}
+                      assetFolders={assetFolders}
+                      isAssetFilesLoading={isAssetFilesLoading}
+                      handleCreateFolder={handleCreateFolder}
+                      onUpload={handleUpload}
+                      onClose={() => setIsSaveImageModalOpen(false)}
+                    />
+                  )}
                 </div>
-                
               </div>
 
               {/* {activeOption === 'ai-replace' && (
@@ -2932,11 +2874,12 @@ function GenerateImageComponent() {
                   <div className='mb-2 flex h-[40px] w-[294px] items-center justify-between rounded-lg border border-gray-200'>
                     <button
                       onClick={() => toggleTextStyle('bold')}
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base font-bold ${activeObject?.fontWeight === 'bold' &&
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base font-bold ${
+                        activeObject?.fontWeight === 'bold' &&
                         canvas?.getActiveObject() === activeObject
-                        ? 'bg-[#EAF0FF]'
-                        : ''
-                        }`}
+                          ? 'bg-[#EAF0FF]'
+                          : ''
+                      }`}
                     >
                       <svg
                         width='20'
@@ -2955,11 +2898,12 @@ function GenerateImageComponent() {
                     </button>
                     <button
                       onClick={() => toggleTextStyle('italic')}
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base italic ${activeObject?.fontStyle === 'italic' &&
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base italic ${
+                        activeObject?.fontStyle === 'italic' &&
                         canvas?.getActiveObject() === activeObject
-                        ? 'bg-[#EAF0FF]'
-                        : ''
-                        }`}
+                          ? 'bg-[#EAF0FF]'
+                          : ''
+                      }`}
                     >
                       <svg
                         width='20'
@@ -2976,11 +2920,12 @@ function GenerateImageComponent() {
                     </button>
                     <button
                       onClick={() => toggleTextStyle('underline')}
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base underline ${activeObject?.underline &&
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base underline ${
+                        activeObject?.underline &&
                         canvas?.getActiveObject() === activeObject
-                        ? 'bg-[#EAF0FF]'
-                        : ''
-                        }`}
+                          ? 'bg-[#EAF0FF]'
+                          : ''
+                      }`}
                     >
                       <svg
                         width='14'
@@ -3001,11 +2946,12 @@ function GenerateImageComponent() {
                     </button>
                     <button
                       onClick={() => toggleTextStyle('strikethrough')}
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base line-through ${activeObject?.linethrough &&
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base line-through ${
+                        activeObject?.linethrough &&
                         canvas?.getActiveObject() === activeObject
-                        ? 'bg-[#EAF0FF]'
-                        : ''
-                        }`}
+                          ? 'bg-[#EAF0FF]'
+                          : ''
+                      }`}
                     >
                       <svg
                         width='16'
@@ -3030,11 +2976,12 @@ function GenerateImageComponent() {
                     </button>
                     <button
                       onClick={() => toggleTextStyle('case')}
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base ${activeObject?.isUppercase &&
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-base ${
+                        activeObject?.isUppercase &&
                         canvas?.getActiveObject() === activeObject
-                        ? 'bg-[#EAF0FF]'
-                        : ''
-                        }`}
+                          ? 'bg-[#EAF0FF]'
+                          : ''
+                      }`}
                     >
                       <svg
                         width='20'
@@ -3065,11 +3012,12 @@ function GenerateImageComponent() {
                     <div className='flex flex-1 items-center justify-center gap-1 rounded-lg border border-gray-200'>
                       <button
                         onClick={() => setTextAlign('left')}
-                        className={`flex h-9 w-9 items-center justify-center rounded-lg ${activeObject?.textAlign === 'left' &&
+                        className={`flex h-9 w-9 items-center justify-center rounded-lg ${
+                          activeObject?.textAlign === 'left' &&
                           canvas?.getActiveObject() === activeObject
-                          ? 'bg-[#EAF0FF]'
-                          : ''
-                          }`}
+                            ? 'bg-[#EAF0FF]'
+                            : ''
+                        }`}
                       >
                         <svg
                           width='21'
@@ -3097,10 +3045,10 @@ function GenerateImageComponent() {
                         className={`flex h-9 w-9 items-center justify-center rounded-lg ${
                           // activeObject?.textAlign === 'center' ? 'bg-[#EAF0FF]' : ''
                           activeObject?.textAlign === 'center' &&
-                            canvas?.getActiveObject() === activeObject
+                          canvas?.getActiveObject() === activeObject
                             ? 'bg-[#EAF0FF]'
                             : ''
-                          }`}
+                        }`}
                       >
                         <svg
                           width='21'
@@ -3128,10 +3076,10 @@ function GenerateImageComponent() {
                         className={`flex h-9 w-9 items-center justify-center rounded-lg ${
                           // activeObject?.textAlign === 'right' ? 'bg-[#EAF0FF]' : ''
                           activeObject?.textAlign === 'right' &&
-                            canvas?.getActiveObject() === activeObject
+                          canvas?.getActiveObject() === activeObject
                             ? 'bg-[#EAF0FF]'
                             : ''
-                          }`}
+                        }`}
                       >
                         <svg
                           width='21'
@@ -3362,7 +3310,7 @@ function GenerateImageComponent() {
         )}
 
         {!isEditOpen && (
-          <div className='px-8 pt-8 w-full'>
+          <div className='w-full px-8 pt-8'>
             {/* <ImageEditorWrapper /> */}
             {galleryImagesLoading && (
               <div className='flex h-[260px] w-full items-center justify-center py-8'>
@@ -3394,19 +3342,19 @@ function GenerateImageComponent() {
                     <div key={image?.id} className='w-full'>
                       <div
                         className='group relative aspect-square cursor-pointer overflow-hidden rounded-lg bg-[#FBFBFB]'
-                      onClick={() => setSelectedImage(image)}
-                    >
-                      <Image
-                        src={image?.url}
-                        alt={image?.title}
-                        fill
+                        onClick={() => setSelectedImage(image)}
+                      >
+                        <Image
+                          src={image?.url}
+                          alt={image?.title}
+                          fill
                           className='object-cover transition-transform group-hover:scale-105'
-                      />
+                        />
 
-                      {/* Icons overlay */}
+                        {/* Icons overlay */}
                         <div className='absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3 transition-opacity'>
                           <div className='flex items-center justify-between'>
-                          <button
+                            <button
                               onClick={e => {
                                 e.stopPropagation()
                                 handleDownloadImage(image.url)
@@ -3428,16 +3376,16 @@ function GenerateImageComponent() {
                                   d='M2.5 10C2.5 9.17157 3.17157 8.5 4 8.5C4.27614 8.5 4.5 8.27614 4.5 8C4.5 7.72386 4.27614 7.5 4 7.5C2.61929 7.5 1.5 8.61929 1.5 10V11.3333C1.5 13.0822 2.91777 14.5 4.66667 14.5H11.3333C13.0822 14.5 14.5 13.0822 14.5 11.3333V10C14.5 8.61929 13.3807 7.5 12 7.5C11.7239 7.5 11.5 7.72386 11.5 8C11.5 8.27614 11.7239 8.5 12 8.5C12.8284 8.5 13.5 9.17157 13.5 10V11.3333C13.5 12.53 12.53 13.5 11.3333 13.5H4.66667C3.47005 13.5 2.5 12.53 2.5 11.3333V10Z'
                                   fill='currentColor'
                                 />
-                            </svg>
-                          </button>
+                              </svg>
+                            </button>
                             <div className='flex gap-1'>
-                            <button
+                              <button
                                 onClick={e => {
                                   e.stopPropagation()
-                                // handleEditImage(image.url);
+                                  // handleEditImage(image.url);
 
-                                handleEdit(image.url)
-                              }}
+                                  handleEdit(image.url)
+                                }}
                                 className='p-2 text-white hover:text-gray-200'
                               >
                                 <svg
@@ -3490,10 +3438,10 @@ function GenerateImageComponent() {
         image={selectedImage}
         onClose={() => setSelectedImage(null)}
         handleEdit={handleEdit}
-      // onImageGenerated={handleImageGenerated}
-      // onImageDelete={handleImageDelete}
+        // onImageGenerated={handleImageGenerated}
+        // onImageDelete={handleImageDelete}
       />
-    </div >
+    </div>
   )
 }
 

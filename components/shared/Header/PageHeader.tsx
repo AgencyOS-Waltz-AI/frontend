@@ -13,7 +13,7 @@ export const PageHeader = ({
   children
 }: PropsWithChildren<Props>) => {
   return (
-    <div className='flex items-center justify-between border-b border-gray-200 pb-5 flex-wrap gap-4'>
+    <div className='flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-5'>
       <HeaderContent title={title} description={description} />
       {children}
     </div>
@@ -27,9 +27,9 @@ const HeaderContent = ({ title, description }: Props) => (
     <Title
       tag='h5'
       text={title}
-      className='font-inter text-[32px] font-bold leading-[40px] text-[#1D2126]'
+      className='font-inter text-2xl font-bold text-gray-900'
     />
-    <h3 className='font-inter mt-1 text-[14px] font-normal leading-[22px] text-[#5C6167]'>
+    <h3 className='font-inter mt-1 text-sm font-normal text-gray-500'>
       {description}{' '}
     </h3>
   </div>

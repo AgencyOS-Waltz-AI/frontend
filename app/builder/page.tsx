@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, Suspense, useRef } from 'react'
 // import GrapesEditor from './_components/GrapesEditor';
-import GrapesEditor from '../(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/GrapesEditor'
+import GrapesEditor from '@/app/builderV2/_components/editor'
 // import Navbar from './_components/Navbar'
 // import HeroSection from './_components/HeroSection'
 import Chatbot from '@/components/shared/chatbox/Chatbot'
@@ -15,6 +15,7 @@ import ModalSignup from '@/components/crm/modals/ModalSignup'
 import SigninModal from '@/components/crm/modals/ModalSignIn'
 import { addItem } from '@/lib/dexie'
 import { useSearchParams } from 'next/navigation'
+import type { Editor } from 'grapesjs'
 
 function BuilderPage() {
   // const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -38,6 +39,17 @@ function BuilderPage() {
   const searchParams = useSearchParams()
   const promptFromUrl = searchParams.get('prompt') || "make a site";
   console.log('promptFromUrl', promptFromUrl)
+
+  // Use a ref for the editor instance
+  const editorRef = useRef<Editor | null>(null)
+
+  // Create a function to get the editor instance
+  const getEditorInstance = () => editorRef.current
+
+  // Callback for when editor is initialized
+  const handleEditorInitialized = (editor: Editor) => {
+    editorRef.current = editor
+  }
 
   useEffect(() => {
     setViewportHeight(window.innerHeight)
@@ -82,7 +94,7 @@ function BuilderPage() {
     data = { ...data, step: 2, isComingFromGrapes: true }
     await addItem('auth_data', data)
 
-    router.push('/agency/signup')
+    router.push('/agency/signup?step=otp')
   }
 
   // const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -145,11 +157,12 @@ function BuilderPage() {
               </div>
             </div> */}
             <GrapesEditor
-              html={content}
+              content={content}
               openSignupModal={() => {
                 // eslint-disable-next-line @typescript-eslint/no-unused-expressions
                 setIsSignupOpen(true), setIsSigninOpen(false)
               }}
+              onEditorInitialized={handleEditorInitialized}
             />
           {/* </div>
           {blocksAnimationLoading && !content && <BuildingBlocksAnimation />}
@@ -171,6 +184,7 @@ function BuilderPage() {
               pageDetails={''}
               setStreamingProgress={setStreamingProgress}
               setIsStreaming={setIsStreaming}
+              getEditorInstance={getEditorInstance}
             />
           {/* )}
         </div>

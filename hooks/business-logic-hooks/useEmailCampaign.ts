@@ -82,7 +82,7 @@ export const useEmailCampaigns = (fetchAll: boolean = false) => {
 
       if (response) {
         toast({
-          variant: 'default',
+          variant: 'success',
           description: 'Campaign deleted successfully',
           duration: 5000
         })
@@ -123,7 +123,7 @@ export const useEmailCampaigns = (fetchAll: boolean = false) => {
           })
         )
         toast({
-          variant: 'default',
+          variant: 'success',
           description: 'Campaign renamed successfully',
           duration: 5000
         })

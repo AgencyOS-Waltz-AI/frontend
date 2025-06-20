@@ -13,6 +13,7 @@ export function useUpdateEmailSuccessToast() {
     const searchParams = new URLSearchParams(window.location.search)
     if (searchParams.get('update-email') === 'success') {
       toast({
+        variant: 'success',
         title: 'Your email has been updated successfully!',
         duration: 5000
       })

@@ -22,10 +22,10 @@ export const EmptyBrandKitPage: React.FC<EmptyBrandKitPageProps> = ({
           className='flex-shrink-0'
         />
       </div>
-      <h1 className='font-inter text-center text-[18px] font-bold leading-[28px] tracking-normal'>
+      <h2 className='font-inter text-center text-lg font-bold tracking-normal text-gray-900'>
         There are no available brand kit to show
-      </h1>
-      <div className='font-inter text-center text-[14px] font-normal leading-[22px] tracking-normal text-[#646363]'>
+      </h2>
+      <div className='font-inter text-center text-sm font-normal tracking-normal text-gray-300'>
         Add your first brand kit to start bringing your assets in builder
       </div>
 
@@ -33,7 +33,7 @@ export const EmptyBrandKitPage: React.FC<EmptyBrandKitPageProps> = ({
         onClick={handleOpenModal}
         variant={'cta'}
         size={'cta'}
-        className='mx-auto my-8 flex items-center gap-2 bg-[#2E6CFF] py-2 text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+        className='mx-auto my-8 flex items-center gap-2 bg-orange-500 py-2 text-white duration-100 ease-in-out hover:bg-orange-600 hover:text-white'
       >
         <Plus className='h-4 w-4 sm:h-5 sm:w-5' /> Create New Brand Kit
       </Button>

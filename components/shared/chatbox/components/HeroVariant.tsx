@@ -1,6 +1,6 @@
-
 'use client'
-import { useRef, useEffect } from 'react'
+
+import { useRef, useEffect, useState } from 'react'
 interface HeroVariant {
   id: number
   description: string
@@ -13,14 +13,13 @@ interface HeroVariantProps {
   isSelected?: boolean
 }
 
-
-
-
 export function HeroVariant({
   onSelect,
   variant,
   isSelected
 }: HeroVariantProps) {
+  const [isHovered, setIsHovered] = useState(false)
+
   const iframeRef = useRef<HTMLIFrameElement | null>(null)
   const handleClick = () => {
     onSelect(variant)
@@ -38,6 +37,7 @@ export function HeroVariant({
             margin: 0;
             padding: 0;
             overflow: hidden;
+            pointer-events: none;
           }
         </style>
         ${variant.html}
@@ -48,25 +48,28 @@ export function HeroVariant({
   }, [variant.html])
 
   return (
-    <div className={`cursor-pointer rounded-lg border-2 transition-all hover:border-[#2E6CFF] ${
-      isSelected ? 'border-[#2E6CFF]' : 'border-gray-200'
-    }`} onClick={handleClick}>
-
-    <div className='h-40 w-[1000px] md:w-[1470px] rounded-sm overflow-hidden' >
+    <div className='relative h-40 w-[1149px] overflow-hidden rounded-sm lg:w-[1470px]'>
       <iframe
         ref={iframeRef}
-        className='h-full w-full border-0'
+        className='h-full w-full'
         style={{
           transform: 'scale(0.25)',
           transformOrigin: 'top left',
-          width: '200%',
           height: '400%',
-          pointerEvents: 'none'
+          pointerEvents: 'none',
+          border: '5px solid',
+          borderColor: isHovered || isSelected ? '#ed7226' : 'white'
         }}
         title='Hero Preview'
         sandbox='allow-same-origin'
       />
-    </div>
+      <div
+        className='absolute inset-0 z-10'
+        style={{ cursor: 'pointer', background: 'transparent' }}
+        onClick={handleClick}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      />
     </div>
   )
 }
