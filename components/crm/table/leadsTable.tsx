@@ -299,6 +299,7 @@ export default function LeadsTableCore({
         setSorting={setSortOrder}
         className={tableClassName}
         showHeader={false}
+        tableType="leads"
       />
     </div>
   )
