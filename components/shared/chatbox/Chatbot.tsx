@@ -323,23 +323,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
           )}
 
           <div
-            className={`flex-1 overflow-y-auto ${isDefaultFlow ? 'bg-[#1E1E1E] text-white' : 'bg-white'} relative max-h-[calc(100svh-95px)] max-h-[calc(100vh-95px)]`}
+            className={`flex-1 overflow-y-auto ${isDefaultFlow ? 'bg-[#1E1E1E] text-white' : 'bg-white'} relative max-h-[calc(100svh-95px)]`}
           >
-            {/* Tool overlay - rendered at the Chatbot level */}
-            {isDefaultFlow && activeToolOverlay && (
-              <div
-                className={`absolute left-0 right-0 ${isOverlayExpanded ? 'bottom-0 top-0 z-20' : 'bottom-0 z-10 h-1/2'} transition-all duration-300`}
-              >
-                <ToolOverlay
-                  title={activeToolOverlay}
-                  onClose={handleCloseOverlay}
-                  onExpand={handleToggleExpand}
-                  isExpanded={isOverlayExpanded}
-                >
-                  {renderToolOverlayContent()}
-                </ToolOverlay>
-              </div>
-            )}
 
             {/* Rest of the chat content */}
             {isLoadingMessages ? (
@@ -397,6 +382,30 @@ const Chatbot: React.FC<ChatbotProps> = ({
               </div>
             )}
         </div>
+
+        {/* Tool overlay */}
+        {isDefaultFlow && (
+            <div
+              className={`absolute left-0 right-0 ${
+                isOverlayExpanded 
+                  ? 'top-0 bottom-0 z-20' 
+                  : 'bottom-[170px] z-10 h-1/2'
+              } transition-all duration-300 ${
+                activeToolOverlay 
+                  ? 'opacity-100 translate-y-0' 
+                  : 'opacity-0 translate-y-full pointer-events-none'
+              }`}
+            >
+              <ToolOverlay
+                title={activeToolOverlay || ''}
+                onClose={handleCloseOverlay}
+                onExpand={handleToggleExpand}
+                isExpanded={isOverlayExpanded}
+              >
+                {activeToolOverlay && renderToolOverlayContent()}
+              </ToolOverlay>
+            </div>
+          )}
 
           <ChatInput
             onSend={handleUserInput}
