@@ -11,11 +11,10 @@ import { useToast } from '@/hooks/use-toast'
 import { useWebSocket } from '@/context/websocket-context/WebSocketContext'
 
 const creditOptions = [
-  { package: "offer_1", credits: 500, cost: 5 },
-  { package: "offer_2", credits: 1200, cost: 10 },
-  { package: "offer_3", credits: 2800, cost: 20, recommended: true },
-  { package: "offer_4", credits: 4200, cost: 30 },
-  { package: "offer_5", credits: 5800, cost: 40 }
+  { package: "offer_1", credits: 100, cost: 5 },
+  { package: "offer_2", credits: 200, cost: 10 },
+  { package: "offer_3", credits: 500, cost: 20, recommended: true },
+  { package: "offer_4", credits: 1000, cost: 35 }
 ]
 
 type PurchaseDetails = {
@@ -48,12 +47,12 @@ const GetMoreCredits: React.FC = () => {
     if (/^\d+$/.test(value)) {
       const numericValue = Number.parseInt(value, 10)
       setCustomCredits(value)
-      setCustomCost((numericValue / 100).toString())
+      setCustomCost((numericValue / 20).toString())
       setSelectedIndex(null)
       setPurchaseDetails({
         package: null,
         credits: numericValue,
-        cost: numericValue / 100,
+        cost: numericValue / 20,
       })
     }
   }
@@ -75,7 +74,7 @@ const GetMoreCredits: React.FC = () => {
     }
 
     if (!isNaN(numericValue)) {
-      const credits = Math.floor(numericValue * 100)
+      const credits = Math.floor(numericValue * 20)
       setCustomCost(numericString)
       setCustomCredits(credits.toString())
       setSelectedIndex(null)
@@ -182,7 +181,7 @@ const GetMoreCredits: React.FC = () => {
                 <Input
                   id='credits'
                   name='credits'
-                  placeholder='300'
+                  placeholder='20'
                   value={customCredits}
                   onChange={handleCreditChange}
                   type='text'
@@ -194,7 +193,7 @@ const GetMoreCredits: React.FC = () => {
                 <Input
                   id='cost'
                   name='cost'
-                  placeholder='3'
+                  placeholder='1'
                   value={customCost}
                   onChange={handleCostChange}
                   type='text'
