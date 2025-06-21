@@ -9,9 +9,7 @@ export default function TagsPage() {
     'create' | 'delete' | 'update' | null
   >(null)
 
-  const toggleModal = (
-    modal: 'create' | 'delete' | 'update' | null
-  ) => {
+  const toggleModal = (modal: 'create' | 'delete' | 'update' | null) => {
     setActiveModal(prev => (prev === modal ? null : modal)) // Close if already open
   }
 
