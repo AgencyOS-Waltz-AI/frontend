@@ -4,6 +4,8 @@ import Button from '@/components/ui/Button'
 import { IEventType, TCreateEventForm } from '../types/event'
 import Label from '@/components/ui/Label'
 import { useCal } from '../UnifiedCalProvider'
+import { processSlug, validateSlug } from '../utils/slugUtils'
+import { processDuration, validateDuration } from '../utils/durationUtils'
 
 interface CreateEventTypeModalProps {
   show: boolean
@@ -25,6 +27,56 @@ export default function CreateEventTypeModal({
   creating
 }: CreateEventTypeModalProps) {
   const { sanatizeUserName } = useCal()
+
+  // Get validation states using utilities
+  const slugValidation = validateSlug(createForm.slug)
+  const durationValidation = validateDuration(createForm.duration)
+  const isSlugValid = !slugValidation
+  const isDurationValid = !durationValidation
+  const isFormValid = createForm.title.trim() && isSlugValid && isDurationValid
+
+  // Duration input handlers using useCallback
+  const handleDurationKeyDown = React.useCallback(
+    (e: React.KeyboardEvent<HTMLInputElement>) => {
+      // Allow: backspace, delete, tab, escape, enter, and navigation keys
+      if ([8, 9, 27, 13, 46, 37, 38, 39, 40].includes(e.keyCode)) {
+        return
+      }
+      // Allow only digits (0-9)
+      if (!/[0-9]/.test(e.key)) {
+        e.preventDefault()
+      }
+    },
+    []
+  )
+
+  const handleDurationPaste = React.useCallback(
+    (e: React.ClipboardEvent<HTMLInputElement>) => {
+      e.preventDefault()
+      const pastedText = e.clipboardData.getData('text')
+      const { processedDuration } = processDuration(pastedText)
+      if (processedDuration) {
+        setCreateForm({
+          ...createForm,
+          duration: processedDuration
+        })
+      }
+    },
+    [setCreateForm, createForm]
+  )
+
+  const handleDurationChange = React.useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value
+      const { processedDuration } = processDuration(value)
+      setCreateForm({
+        ...createForm,
+        duration: processedDuration
+      })
+    },
+    [setCreateForm, createForm]
+  )
+
   if (!show) return null
 
   return (
@@ -47,14 +99,13 @@ export default function CreateEventTypeModal({
               id='event-type-title'
               placeholder='Quick Chat'
               value={createForm.title}
-              onChange={e => {
-                const newTitle = e.target.value
+              onChange={e =>
                 setCreateForm({
                   ...createForm,
-                  title: newTitle,
+                  title: e.target.value,
                   hasEditedSlug: false
                 })
-              }}
+              }
               className='mt-1 w-full rounded-lg border border-[#d3d6da] px-3 py-1.5 text-sm focus:border-[#b8bbc0] focus:ring-[#d3d6da]/30 sm:px-4 sm:py-2 sm:text-base'
             />
           </div>
@@ -71,18 +122,22 @@ export default function CreateEventTypeModal({
               placeholder=''
               value={createForm.slug}
               onChange={e => {
-                const newSlug = e.target.value
-                  .toLowerCase()
-                  .replace(/[^a-z0-9-]+/g, '-')
+                const rawSlug = e.target.value
+                const { processedSlug } = processSlug(rawSlug)
                 setCreateForm({
                   ...createForm,
-                  slug: newSlug,
+                  slug: processedSlug,
                   hasEditedSlug: true
                 })
               }}
-              className='min-w-0 flex-1 border-0 bg-transparent text-sm outline-none focus:ring-0 sm:text-base'
+              className={`min-w-0 flex-1 border-0 bg-transparent text-sm outline-none focus:ring-0 sm:text-base ${
+                !isSlugValid ? 'text-red-500' : ''
+              }`}
             />
           </div>
+          {!isSlugValid && createForm.slug && (
+            <p className='mt-1 text-xs text-red-500'>{slugValidation}</p>
+          )}
         </div>
         <div>
           <div className='relative'>
@@ -103,21 +158,27 @@ export default function CreateEventTypeModal({
         </div>
         <div>
           <div className='relative'>
-            <Label text='Duration' className='text-xs font-medium sm:text-sm' />
+            <Label
+              text='Duration (minutes)'
+              className='text-xs font-medium sm:text-sm'
+            />
             <input
               type='number'
               id='event-type-duration'
               placeholder='15'
+              min='1'
               value={createForm.duration}
-              onChange={e =>
-                setCreateForm({
-                  ...createForm,
-                  duration: e.target.value
-                })
-              }
-              className='mt-1 w-full rounded-lg border border-[#d3d6da] px-3 py-1.5 text-sm focus:border-[#b8bbc0] focus:ring-[#d3d6da]/30 sm:px-4 sm:py-2 sm:text-base'
+              onKeyDown={handleDurationKeyDown}
+              onPaste={handleDurationPaste}
+              onChange={handleDurationChange}
+              className={`mt-1 w-full rounded-lg border border-[#d3d6da] px-3 py-1.5 text-sm focus:border-[#b8bbc0] focus:ring-[#d3d6da]/30 sm:px-4 sm:py-2 sm:text-base ${
+                !isDurationValid ? 'border-red-500' : ''
+              }`}
             />
           </div>
+          {!isDurationValid && (
+            <p className='mt-1 text-xs text-red-500'>{durationValidation}</p>
+          )}
         </div>
         <div className='mt-3 flex justify-end gap-2 sm:mt-4 sm:gap-3'>
           <Button
@@ -134,7 +195,7 @@ export default function CreateEventTypeModal({
             size='primary'
             className='px-3 py-1 text-sm sm:px-4 sm:py-1.5 sm:text-base'
             onClick={onSubmit}
-            disabled={creating || !createForm.title.trim()}
+            disabled={creating || !isFormValid}
           >
             Continue
           </Button>
