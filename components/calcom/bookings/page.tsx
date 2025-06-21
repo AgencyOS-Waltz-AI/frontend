@@ -254,6 +254,7 @@ export default function CalBookingsPage() {
   const editDropdownRef = useRef<HTMLDivElement>(null)
   const {
     bookings,
+    bookingsPagination,
     isLoadingBookings,
     fetchBookings,
     cancelBooking,
@@ -295,17 +296,26 @@ export default function CalBookingsPage() {
     return () => document.removeEventListener('mousedown', handleClick)
   }, [showFilters, showEdit])
 
+  // Fetch bookings when tab, page, or perPage changes
   useEffect(() => {
-    const totalPages = Math.ceil(transformedBookings.length / showPerPage)
-    // If current page is greater than total pages, go to previous page
-    if (page > totalPages && page !== 1) {
-      setPage(prev => Math.max(1, prev - 1))
-    }
-  }, [transformedBookings.length, activeTab, page, showPerPage])
+    const skip = (page - 1) * showPerPage
+    fetchBookings(TAB_STATUS_MAP[activeTab], showPerPage, skip)
+  }, [activeTab, page, showPerPage])
 
+  // Reset to first page if activeTab or showPerPage changes
   useEffect(() => {
-    fetchBookings(TAB_STATUS_MAP[activeTab])
-  }, [activeTab])
+    setPage(1)
+  }, [activeTab, showPerPage])
+
+  // Sync local page state with provider's currentPage
+  useEffect(() => {
+    if (
+      bookingsPagination?.currentPage &&
+      bookingsPagination.currentPage !== page
+    ) {
+      setPage(bookingsPagination.currentPage)
+    }
+  }, [bookingsPagination?.currentPage])
 
   return (
     <div className='mx-auto max-h-[calc(100vh-68px)] w-full p-3 md:p-6'>
@@ -373,13 +383,13 @@ export default function CalBookingsPage() {
         </div>
         {isLoadingBookings ? (
           <BookingListSkeleton count={2} />
-        ) : paginatedBookings.length === 0 ? (
+        ) : transformedBookings.length === 0 ? (
           <NoBookings tab={activeTab} />
         ) : (
-          paginatedBookings.map(b => (
+          transformedBookings.map(b => (
             <div
               key={b.id}
-              className={`flex flex-col justify-between border-t bg-white p-3 last:rounded-b-[inherit] md:p-4 lg:flex-row lg:items-start ${paginatedBookings.length > 1 && '[&:last-child_.dropdown]:bottom-12'}`}
+              className={`flex flex-col justify-between border-t bg-white p-3 last:rounded-b-[inherit] md:p-4 lg:flex-row lg:items-start ${transformedBookings.length > 1 && '[&:last-child_.dropdown]:bottom-12'}`}
             >
               <div className='mb-3 flex flex-1 flex-col gap-3 lg:mb-0 lg:flex-row lg:items-start lg:gap-6'>
                 {/* Date and Time Section */}
@@ -556,11 +566,14 @@ export default function CalBookingsPage() {
       {/* Pagination */}
       <div className='mt-4'>
         <Pagination
-          totalItems={transformedBookings.length}
-          itemsPerPage={showPerPage}
-          currentPage={page}
+          totalItems={bookingsPagination?.totalItems || 0}
+          itemsPerPage={bookingsPagination?.itemsPerPage || showPerPage}
+          currentPage={bookingsPagination?.currentPage || 1}
           onPageChange={setPage}
-          onPerPageChange={setShowPerPage}
+          onPerPageChange={count => {
+            setShowPerPage(count)
+            setPage(1)
+          }}
         />
       </div>
     </div>
