@@ -34,11 +34,12 @@ export const FONT_SETTINGS = {
 export const TEXT_STYLE_CATEGORY: Array<{
   category: TextStyleCategory
   title: string
+  titleStyleClass: string
 }> = [
-  { category: 'heading', title: 'Heading' },
-  { category: 'subheading', title: 'Subheading' },
-  { category: 'body', title: 'Body' },
-  { category: 'buttons', title: 'Buttons' }
+  { category: 'heading', title: 'Heading', titleStyleClass: 'font-bold text-gray-900 text-1xl sm:text-2xl md:text-3xl' },
+  { category: 'subheading', title: 'Subheading', titleStyleClass: 'font-regular text-gray-900 text-base sm:text-lg' },
+  { category: 'body', title: 'Body', titleStyleClass: 'font-regular text-gray-900 text-base sm:text-lg' },
+  { category: 'buttons', title: 'Buttons', titleStyleClass: 'font-semibold text-gray-900 text-base sm:text-lg' }
 ]
 
 export const FONT_OPTIONS = [

@@ -15,7 +15,7 @@ export default function FontSelect({
 }: FontSelectProps) {
   return (
     <Select value={value} onValueChange={onValueChange}>
-      <SelectTrigger className='focus:ring-primary-500 h-10 rounded-lg border border-gray-300 text-sm focus:ring-2'>
+      <SelectTrigger className='focus:ring-primary-100 h-10 rounded-lg border border-gray-300 text-sm focus:ring-1 focus:border-0'>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

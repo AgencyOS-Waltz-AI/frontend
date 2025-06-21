@@ -70,7 +70,7 @@ export function RenameLogoDialog({
         <Button
           variant='cta'
           size='cta'
-          className='float-right mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
+          className='float-right mt-6 rounded-full bg-primary-500 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-primary-600'
           onClick={handleSubmitAction}
           disabled={isSubmitting || value.trim().length === 0}
         >

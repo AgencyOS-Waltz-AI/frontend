@@ -33,7 +33,7 @@ const FontFamilySelector = ({
         Font Family
       </label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className='focus:ring-primary-500 h-8 rounded-lg border border-gray-300 text-sm focus:ring-2'>
+        <SelectTrigger className='focus:ring-primary-100 focus:border-0 h-8 rounded-lg border border-gray-300 text-sm focus:ring-2'>
           <SelectValue placeholder='Select font' />
         </SelectTrigger>
         <SelectContent className='max-h-80 min-w-[260px]'>

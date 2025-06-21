@@ -29,6 +29,7 @@ import { LogotypesSection } from '@/components/brands-kit/logotypes/logotypes-se
 import GenericBreadcrumb from '@/components/shared/Breadcrumbs/GenericBreadcrumb'
 import PageHeader from '@/components/shared/Header/PageHeader'
 import Loader from '@/components/shared/Loader/Loader'
+import { useToast } from '@/hooks/use-toast'
 
 export default function Page({ params }: { params: { id: string } }) {
   const { id } = params
@@ -50,6 +51,7 @@ export default function Page({ params }: { params: { id: string } }) {
   const [error, setError] = useState<string | null>(null)
   const [isSharing, setIsSharing] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
+  const { toast } = useToast()
 
   // Fetch repository data when component mounts
   useEffect(() => {
@@ -82,6 +84,11 @@ export default function Page({ params }: { params: { id: string } }) {
 
     if (success) {
       // Navigate back to the main brand kits page
+      toast({
+        title: 'Brand kit',
+        description: 'Brand kit deleted successfully',
+        variant: 'success'
+      })
       router.push('/brand-kits')
     } else {
       setLoading(false)
@@ -103,8 +110,20 @@ export default function Page({ params }: { params: { id: string } }) {
 
         await navigator.clipboard.writeText(fullShareUrl)
       }
+      toast({
+        title: 'Brand kit',
+        description: 'Brand kit Share link generated successfully!',
+        variant: 'success'
+      })
     } catch (error) {
       console.error('Error sharing brand kit:', error)
+      if (error) {
+        toast({
+          title: 'Brand kit',
+          description: 'Brand kit Share link generated successfully!',
+          variant: 'destructive'
+        })
+      }
     } finally {
       setIsSharing(false)
     }

@@ -57,7 +57,6 @@ export function AddSocialMediaDialog({
     setCustomIcon(true)
   }
 
-
   const validateUrl = (value: string) => {
     try {
       new URL(value)
@@ -70,11 +69,11 @@ export function AddSocialMediaDialog({
   }
 
   const handleSubmit = () => {
-    if (!platform || !url  || !validateUrl(url) || !icon) return
+    if (!platform || !url || !validateUrl(url) || !icon) return
 
     const newSocialMedia: SocialMedia = {
       platform,
-      accountUrl: url,
+      accountUrl: url
     }
 
     onAdd(newSocialMedia, icon)
@@ -97,7 +96,7 @@ export function AddSocialMediaDialog({
         onOpenChange(newOpen)
       }}
     >
-      <DialogContent className="w-[calc(100%-2rem)] max-w-[560px] sm:w-full sm:mx-0 sm:p-6 p-4 max-h-[90vh] overflow-y-auto rounded-2xl">
+      <DialogContent className='max-h-[90vh] w-[calc(100%-2rem)] max-w-[560px] overflow-y-auto rounded-2xl p-4 sm:mx-0 sm:w-full sm:p-6'>
         <DialogHeader>
           <DialogTitle>Add Social Media</DialogTitle>
         </DialogHeader>
@@ -122,7 +121,7 @@ export function AddSocialMediaDialog({
             </Select>
           </div>
 
-<div className='space-y-2'>
+          <div className='space-y-2'>
             <Label
               text='Enter your Account URL'
               className='text-sm font-semibold text-[#1D2126]'
@@ -132,7 +131,7 @@ export function AddSocialMediaDialog({
               className={cn(
                 'w-full rounded-xl border',
                 urlError ? 'border-red-500' : 'border-[#EAECF2]',
-                'bg-white py-3 pl-2.5 pr-4 text-sm font-normal text-[#1D2126] outline-none focus:border-blue-500'
+                'bg-white py-3 pl-2.5 pr-4 text-sm font-normal text-[#1D2126] outline-none focus:border-primary-500'
               )}
               value={url}
               onChange={(e: ChangeEvent<HTMLInputElement>) => {
@@ -157,9 +156,13 @@ export function AddSocialMediaDialog({
             <Button
               onClick={handleSubmit}
               disabled={!platform || !url || !!urlError || !icon}
-              className='mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
+              className='mt-6 rounded-full bg-primary-500 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-primary-600'
             >
-              {loading ? <Loader2 className='h-4 w-4 animate-spin' /> : 'Add Social Media'}
+              {loading ? (
+                <Loader2 className='h-4 w-4 animate-spin' />
+              ) : (
+                'Add Social Media'
+              )}
             </Button>
           </div>
         </div>

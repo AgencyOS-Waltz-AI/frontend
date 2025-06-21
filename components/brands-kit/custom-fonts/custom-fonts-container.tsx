@@ -10,6 +10,7 @@ import { handleFontUpload } from './helper'
 import { updateBrandRepository } from '@/lib/brand-repo-services'
 import { useBrandKit } from '@/context/brands-kit/brandskit-context'
 import { Loader2 } from 'lucide-react'
+import { useToast } from '@/hooks/use-toast'
 
 interface CustomFontsContainerProps {
   initialFonts?: FontFile[] | null
@@ -24,6 +25,7 @@ export default function CustomFontsContainer({
   const [loading, setLoading] = useState(false)
   const [deletingFontId, setDeletingFontId] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const { toast } = useToast()
 
   const { brandKitId, repository, setRepository } = useBrandKit()
 
@@ -95,6 +97,11 @@ export default function CustomFontsContainer({
         )
         if (response?.fontAssets?.fontConfigs) {
           setRepository(response)
+          toast({
+            title: 'Brand kit',
+            description: 'Brand kit font added successfully!',
+            variant: 'success'
+          })
         }
       } catch (err) {
         console.error('Error updating font:', err)
@@ -137,7 +144,7 @@ export default function CustomFontsContainer({
   }
 
   return (
-    <div className='w-full overflow-hidden rounded-xl border border-[#EAECF2] bg-white'>
+    <div className='w-full overflow-hidden rounded-xl border border-gray-100 bg-white'>
       <CustomFontsHeader
         fileInputRef={fileInputRef}
         onFileSelected={handleFileSelected}
@@ -145,8 +152,10 @@ export default function CustomFontsContainer({
 
       {/* Existing fonts display */}
       {repository?.fontAssets?.fontConfigs?.length > 0 && (
-        <div className='border-b p-6'>
-          <h3 className='mb-4 text-[16px] font-medium'>Your Custom Fonts</h3>
+        <div className='p-6'>
+          <h3 className='mb-4 text-lg font-medium text-gray-900'>
+            Your Custom Fonts
+          </h3>
           <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
             {(repository?.fontAssets?.fontConfigs as FontFile[])?.map(font => (
               <div
@@ -177,10 +186,10 @@ export default function CustomFontsContainer({
 
       <div className='flex flex-col gap-0'>
         <div className='px-6 pb-2 pt-6'>
-          <h2 className='mb-1 text-[18px] font-bold leading-[28px] text-[#1D2126]'>
+          <h2 className='mb-1 text-lg font-bold text-gray-900'>
             Upload Custom fonts file
           </h2>
-          <p className='text-[14px] text-gray-600'>
+          <p className='font-regular text-sm text-gray-600'>
             Add custom fonts to your font list. For maximum browser support,
             upload in TTF, OTF and WOFF formats.
           </p>

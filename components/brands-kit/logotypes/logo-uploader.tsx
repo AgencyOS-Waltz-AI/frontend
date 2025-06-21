@@ -80,26 +80,26 @@ export function LogoUploader({
       {...getRootProps()}
       onClick={handleClick} // Add explicit click handler
       className={cn(
-        'flex min-h-[180px] w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#B2DDFF] py-8 transition-colors',
-        isDragActive ? 'bg-[#F5F8FF]' : 'bg-white hover:bg-[#F5F8FF]',
+        'flex min-h-[180px] w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-100 py-8 transition-colors',
+        isDragActive ? 'bg-primary-50 border-orange-200' : 'bg-white hover:bg-primary-50',
         loading && 'cursor-not-allowed opacity-50',
         className
       )}
     >
       <input {...getInputProps()} disabled={loading} ref={fileInputRef} />
       <div className='flex flex-col items-center'>
-        <div className='mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#E9F3FF]'>
+        <div className='mb-4 flex h-14 w-14 items-center justify-center text-primary-500 rounded-full bg-primary-100'>
           {loading ? (
-            <Loader2 className='h-4 w-4 animate-spin' />
+            <Loader2 className='h-5 w-5 animate-spin' />
           ) : (
-            <UploadCloud className='h-4 w-4' />
+            <UploadCloud className='h-5 w-5' />
           )}
         </div>
         <div className='text-center'>
-          <div className='font-inter text-[16px] font-medium leading-[24px] text-[#1D2126]'>
+          <div className='font-inter text-base font-regular text-gray-900'>
             Add a logo or just drag and drop one
           </div>
-          <div className='font-inter mt-1 text-[12px] leading-[22px] text-[#9BA2AB]'>
+          <div className='font-inter mt-1 text-xs text-gray-300'>
             SVG, PNG, JPG or GIF (max. 15MB)
           </div>
         </div>

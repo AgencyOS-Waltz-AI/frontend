@@ -11,7 +11,7 @@ export default function FontList({ fonts, onEdit, onDelete }: FontListProps) {
 
   return (
     <div className='space-y-4'>
-      <h2 className='text-xl font-semibold'>Your Custom Fonts</h2>
+      <h2 className='text-lg font-semibold text-gray-900'>Your Custom Fonts</h2>
       <div className='space-y-2'>
         {fonts.map(font => (
           <div

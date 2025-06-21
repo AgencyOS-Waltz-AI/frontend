@@ -6,6 +6,7 @@ import Textarea from '@/components/ui/Forms/FormTextArea'
 import { updateBrandRepository } from '@/lib/brand-repo-services'
 import { useBrandKit } from '@/context/brands-kit/brandskit-context'
 import { Loader2 } from 'lucide-react'
+import { useToast } from '@/hooks/use-toast'
 
 export interface Tagline {
   id: string
@@ -31,6 +32,7 @@ export default function TaglineForm({
   const maxLength = 500
 
   const { brandKitId } = useBrandKit()
+  const { toast } = useToast()
 
   const handleSave = async () => {
     if (!text.trim() || loading) return
@@ -41,6 +43,11 @@ export default function TaglineForm({
         tagline: text.trim()
       })
       onSave(response?.styleAssets?.tagline?.trim())
+      toast({
+        title: 'Brand kit',
+        description: 'Brand kit tag line successfully saved.',
+        variant: 'success'
+      })
     } catch (err) {
       console.error(err)
     } finally {
@@ -54,7 +61,7 @@ export default function TaglineForm({
         <Textarea
           placeholder='Your tagline here'
           id='tagline-title'
-          className='font-inter min-h-[86px] w-full max-w-[640px] resize-none rounded-[8px] border border-[#EAECF2] bg-transparent p-[12px] text-[16px] text-[#111827] outline-none transition-colors focus:border-[#2563eb] focus:ring-1 focus:ring-[#2563eb]'
+          className='font-inter min-h-[86px] w-full max-w-[640px] resize-none rounded-[8px] border border-[#EAECF2] bg-transparent p-[12px] text-[16px] text-[#111827] outline-none transition-colors focus:border-primary-100 focus:ring-1 focus:ring-primary-100'
           value={text}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
             if (e.target.value.length <= maxLength) setText(e.target.value)
@@ -68,14 +75,14 @@ export default function TaglineForm({
         <Button
           variant='secondary'
           onClick={onCancel}
-          className='w-full rounded-full border border-[#2563eb] bg-white px-6 py-2 font-medium text-[#2563eb] hover:bg-blue-50 sm:w-auto'
+          className='w-full rounded-full border border-primary-100 bg-white px-6 py-2 font-medium text-primary-500 hover:bg-primary-50 sm:w-auto'
         >
           Cancel
         </Button>
         <Button
           onClick={handleSave}
           disabled={!text.trim() || loading}
-          className='w-full rounded-full bg-[#2563eb] px-6 py-2 font-medium text-white hover:bg-[#1d4ed8] sm:w-auto'
+          className='w-full rounded-full bg-primary-500 px-6 py-2 font-medium text-white hover:bg-primary-600 sm:w-auto'
         >
           {loading ? <Loader2 className='h-4 w-4 animate-spin' /> : 'Save'}
         </Button>
