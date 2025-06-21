@@ -1276,6 +1276,7 @@ export const getUniFiedFilters = async (payload: ExtendedFilterRequest) => {
 
   try {
     const response = await makeApiRequest('/form/contacts/filters', payload, 'post')
+    filterCache.clear()
     filterCache.set(cacheKey, { data: response, expiry: Date.now() + filterCacheTime })
     return response
   } catch (error) {

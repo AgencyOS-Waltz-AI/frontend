@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 export type Lead = {
   leadsId: string
+  LeadsId?:string
   agencyId: string
   userEmail: string
   firstName?: string | null
@@ -106,6 +107,7 @@ export const useLeads = () => {
   }, [searchTerm])
 
   const fetchLeads = useCallback(async (isFilters?:boolean,defaultPage?:boolean,filtersPayload?:any) => {
+    console.log("filtersPayload", filtersPayload)
 
     try {
 
@@ -164,10 +166,12 @@ export const useLeads = () => {
         const modifiedPayloadFilters = {
           filters: filtersPayload?.filters || crmState?.leadsFilters || [],
           page:defaultPage ? 1 : currentPage || 1,
-          pageSize:pageSize || 5,
-          sortBy: sortOrder[0]?.id || undefined,
-          sortOrder: sortOrder[0]?.desc ? 'desc' : 'asc' as SortOrder,
+          pageSize:filtersPayload?.pageSize || pageSize || 5,
+          sortBy: filtersPayload?.sortBy || undefined,
+          sortOrder: filtersPayload?.sortOrder || undefined,
         }
+
+       
 
 
 
@@ -314,13 +318,8 @@ export const useLeads = () => {
     if(crmState?.leadsPaginationMeta.page !== currentPage || crmState?.leadsPaginationMeta.pageSize !== pageSize){
       fetchLeads(true)
     }
-  }, [currentPage, sortOrder, pageSize])
+  }, [currentPage, pageSize])
 
-  useEffect(() => {
-    if(sortOrder.length > 0 && sortOrder[0]?.id ){
-      fetchLeads(true)
-    }
-  }, [sortOrder])
 
 
   // For search

@@ -18,6 +18,7 @@ import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/classMerge'
 import { useToast } from '@/hooks/use-toast'
 import { deleteLeads, getCustomFields } from '@/lib/crm-services'
+import { CRMState } from '@/context/crm-context/types'
 
 interface UsersPageProps {
   className?: string
@@ -265,7 +266,7 @@ export default function UsersPage({
               <div className='py-2'>
                 <div
                   onClick={() => {
-                    navigate.push(`/crm/leads/${row.original.leadsId}`)
+                    navigate.push(`/crm/leads/${row.original.LeadsId}`)
                     crmDispatch({
                       type: 'CONTACT_PROFILE_DETAIL_SCREEN_DATA',
                       payload: {
@@ -281,7 +282,7 @@ export default function UsersPage({
                 <div
                   className='flex cursor-pointer items-center px-4 py-2 text-sm hover:bg-gray-50'
                   onClick={() => {
-                    setSelectedLeadId(row.original.leadsId)
+                    setSelectedLeadId(row.original.LeadsId || null)
                     setDeleteModalOpen(true)
                   }}
                 >
@@ -296,6 +297,8 @@ export default function UsersPage({
       enableSorting: false
     }
   ]
+
+ 
 
 
 
@@ -347,6 +350,10 @@ export default function UsersPage({
     })
   )
 
+
+
+
+
   if (isLoading) {
     return (
       <div className='p-4 border border-1 border-gray-100'>
@@ -388,6 +395,16 @@ export default function UsersPage({
       </div>
     )
   }
+
+  const {
+    leadsPaginationMeta
+  } = crmState as CRMState
+
+  const {
+    totalPages: leadsTotalPages,
+    total: leadsTotal,
+    pageSize: leadsPageSize
+  } = leadsPaginationMeta
 
   return (
     <>
@@ -432,11 +449,11 @@ export default function UsersPage({
             isPaginationClicked,
             setVisibleCount,
             setPaginationLoading,
-            visibleCount,
+            visibleCount: leadsTotal,
             currentPage,
             setCurrentPage,
-            totalPages,
-            pageSize,
+            totalPages: leadsTotalPages,
+            pageSize: leadsPageSize,
             setPageSize
           }}
           sorting={sortOrder}

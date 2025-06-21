@@ -49,7 +49,7 @@ export function ImportContactsContent({ onComplete }: ImportContactsProps) {
         });
         setTimeout(() => {
           router.push('/crm/main');
-        }, 3000);
+        }, 2000);
         
       } else {
         toast({

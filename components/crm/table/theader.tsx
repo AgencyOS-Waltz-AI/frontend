@@ -89,6 +89,8 @@ export const TableHeader = <T,>({
 
   const data = getData()
 
+  console.log("data==>", data)
+  
   const handleExportLeads = async () => {
     try {
       crmDispatch({ type: 'SET_EXPORT_DATA_STATUS', payload: true })
