@@ -78,7 +78,7 @@ export function CRMFilter({ title }: CrmFilterProps) {
   // console.log(crmState?.crm_columns_selected, 'crmState?.crm_columns_selected')
   return (
     <>
-      <div className='mt-6 flex items-center pb-2'>
+      <div className='mt-6 flex items-center pb-2 gap-x-4'>
         <UnifiedFilter />
         <div className='flex gap-3'>
           <CRMFieldFilter

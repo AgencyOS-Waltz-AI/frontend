@@ -213,7 +213,7 @@ export const TableHeader = <T,>({
                   })
                   localStorage.setItem('massEmail', 'false')
                 }}
-                className='flex items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
+                className='flex h-[40px] items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
               >
                 <Image
                   src={'/images/mail-time.svg'}
@@ -222,6 +222,7 @@ export const TableHeader = <T,>({
                   height={20}
                 />
                 Send Email
+                {/* <span className='hidden sm:inline'>Send Email</span> */}
               </Button>
             </div>
           )}
@@ -229,7 +230,7 @@ export const TableHeader = <T,>({
         {tableType === "leads" && (
           <div className='flex gap-2'>
             <Button
-              className='flex items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
+              className='flex h-[40px] items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
               onClick={handleExportLeads}
               disabled={isExporting}
             >
@@ -246,17 +247,17 @@ export const TableHeader = <T,>({
                     width={20}
                     height={20}
                   />
-                  Export Leads
+                  <span className='hidden sm:inline'>Export Leads</span>
                 </>
               )}
             </Button>
             <div className='group relative'>
               <Button
-                className='flex items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
+                className='flex h-[40px] items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
                 onMouseEnter={() => setIsPopupOpen(true)}
               >
                 <Settings className='h-4 w-4' />
-                Manage Columns
+                <span className='hidden sm:inline'>Manage Columns</span>
               </Button>
               <div
                 className={`absolute right-0 z-50 mt-2 max-h-[400px] min-w-[300px] overflow-y-auto rounded-lg border border-gray-200 bg-white p-3 shadow-lg ${isPopupOpen ? 'block' : 'hidden'}`}
