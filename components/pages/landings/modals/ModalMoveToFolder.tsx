@@ -24,7 +24,7 @@ export default function ModalMoveToFolder({ onClose }: IModalProps) {
           Cancel
         </Button>
         <Button
-          className='bg-[#2E6CFF] text-white hover:bg-ui-blue'
+          className='bg-orange-500 text-white hover:bg-orange-600'
           variant='cta'
           size='cta'
         >

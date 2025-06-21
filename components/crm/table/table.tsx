@@ -141,6 +141,7 @@ export default function DataTable<T extends BaseRecord>({
           setSearchCreatedMethod={setSearchCreatedMethod}
           title={title}
           onBulkDelete={onBulkDelete}
+          tableType={tableType}
         />
       )}
       <div className='mt-0 rounded-xl border border-[#E3E5E8] overflow-hidden'>

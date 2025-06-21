@@ -74,7 +74,7 @@ export default function CustomFieldsPage({
       id: 'select',
       header: () => (
         <Checkbox
-          className='border-gray-400 data-[state=checked]:bg-[#2E6CFF] data-[state=checked]:text-white'
+          className=' bg-gray-50 data-[state=checked]:bg-primary-500 data-[state=checked]:text-white'
           checked={
             selectedCustomFields.length === customFields?.length &&
             customFields?.length > 0
@@ -198,6 +198,7 @@ export default function CustomFieldsPage({
 
         {error && <div className='mb-2 text-red-500'>Error: {error}</div>}
         <DataTable
+        showHeader={false}
           columns={customFieldColumns}
           visibleColumns={customFieldColumns}
           visibleCount={visibleCount}

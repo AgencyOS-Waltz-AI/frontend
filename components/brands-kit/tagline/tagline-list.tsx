@@ -34,21 +34,21 @@ export default function TaglineList({
           background: '#fff'
         }}
       >
-        <span className='truncate text-[16px] font-normal'>{tagline}</span>
+        <span className='truncate text-[16px] font-normal text-gray-900'>{tagline}</span>
         <div className='flex gap-[10px]'>
           <Button
-            variant='ghost'
+            variant='cta'
             size='icon'
             onClick={() => onEdit(tagline)}
-            className='h-8 w-8'
+            className='h-8 w-8 bg-primary-50 text-primary-500'
           >
             <Pencil className='h-4 w-4' />
           </Button>
           <Button
-            variant='ghost'
+            variant='cta'
             size='icon'
             onClick={() => onDelete(tagline)}
-            className='h-8 w-8 text-red-500 hover:text-red-600'
+            className='h-8 w-8 text-red-500 hover:text-red-600 bg-red-100'
           >
             {loading ? (
               <Loader2 className='h-4 w-4 animate-spin' />

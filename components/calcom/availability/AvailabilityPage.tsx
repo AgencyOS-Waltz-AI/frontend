@@ -113,8 +113,19 @@ export default function AvailabilityPage() {
 
     setOperationState({ loading: true, type: 'delete', scheduleId })
     try {
-      await availabilityApi.deleteSchedule(scheduleId)
-      setSchedules(prev => prev.filter(s => s.id !== scheduleId))
+      const {
+        data: { newDefaultId }
+      } = await availabilityApi.deleteSchedule(scheduleId)
+
+      setSchedules(prev => {
+        const filtered = prev.filter(s => s.id !== scheduleId)
+        if (newDefaultId) {
+          return filtered.map(s =>
+            s.id === newDefaultId ? { ...s, isDefault: true } : s
+          )
+        }
+        return filtered
+      })
 
       toast({
         title: 'Success',

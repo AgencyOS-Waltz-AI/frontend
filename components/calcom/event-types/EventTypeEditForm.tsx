@@ -124,8 +124,7 @@ export default function EventTypeEditForm({
             integration: loc.integration
           })),
           slug: data.slug,
-          autoTranslateDescriptionEnabled: autoTranslateDescriptionEnabled,
-          hidden: data.hidden
+          autoTranslateDescriptionEnabled: autoTranslateDescriptionEnabled
         }
 
         await calcomApi.updateEventTypeAPI(

@@ -33,6 +33,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           width={26}
           height={26}
           className='flex-shrink-0'
+          loading='eager'
         />
       </div>
       <h3 className='font-medium text-white'>{title}</h3>

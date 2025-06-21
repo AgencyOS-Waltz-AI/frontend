@@ -8,6 +8,7 @@ const TextStyleSection = ({
   title,
   fontSettings,
   editingCategory,
+  titleStyleClass,
   onEdit,
   onCancel,
   onSave,
@@ -16,6 +17,7 @@ const TextStyleSection = ({
 }: {
   category: TextStyleCategory
   title: string
+  titleStyleClass: string
   fontSettings: FontSettings
   editingCategory: TextStyleCategory | null
   onEdit: () => void
@@ -30,10 +32,10 @@ const TextStyleSection = ({
   const isEditing = editingCategory === category
 
   return (
-    <div className='border-t pt-6'>
+    <div className='border-t border-gray-100 pt-6'>
       <div className='flex flex-row items-center justify-between'>
         <h3
-          className={`font-bold ${category === 'heading' ? 'text-2xl' : 'text-lg'} text-[#1D2126]`}
+          className={titleStyleClass}
         >
           {title}
         </h3>

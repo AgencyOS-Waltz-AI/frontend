@@ -54,7 +54,11 @@ const BrandsKitPage = () => {
 
       if (response && response.id) {
         closeModal()
-
+        toast({
+          title: 'Brand kit',
+          description: 'Brand kit created successfully',
+          variant: 'success'
+        })
         setTimeout(() => {
           router.push(`/brand-kits/${response.id}`)
         }, 100)
@@ -100,7 +104,7 @@ const BrandsKitPage = () => {
       />
 
       {loading ? (
-        <div className='flex justify-center items-center py-12 h-[50vh]'>
+        <div className='flex h-[50vh] items-center justify-center py-12'>
           <Loader />
         </div>
       ) : brandKitList.length === 0 ? (

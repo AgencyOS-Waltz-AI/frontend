@@ -17,6 +17,7 @@ import Link from 'next/link'
 import { useCredits } from '@/context/credits-context/Credits-context'
 import { useIsMobile } from '@/hooks/use-mobile'
 import MobileSidebar from './MobileSideBar'
+import { useCreditUsage } from '@/hooks/useCreditUsage'
 export default function Navbar() {
   const router = useRouter()
   const pathname = usePathname()
@@ -26,6 +27,7 @@ export default function Navbar() {
   const { creditsSummary, fetchCreditsSummary } = useCredits();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const isMobile = useIsMobile()
+  const { creditUsage, isConnected } = useCreditUsage()
 
   useEffect(() => {
     setMounted(true)
@@ -94,7 +96,7 @@ export default function Navbar() {
                 <path d='M12.5 12.5C12.5 15.2616 10.2614 17.5 7.5 17.5C4.73858 17.5 2.5 15.2616 2.5 12.5C2.5 9.73874 4.73858 7.5 7.5 7.5C10.2614 7.5 12.5 9.73874 12.5 12.5Z' fill='#FE6434' />
                 <path d='M13.2826 13.2726C15.6723 12.897 17.5 10.8287 17.5 8.3335C17.5 5.57207 15.2614 3.3335 12.5 3.3335C10.3205 3.3335 8.46664 4.72804 7.78215 6.67353C10.8728 6.82072 13.3333 9.37309 13.3333 12.5C13.3333 12.762 13.3161 13.0199 13.2826 13.2726Z' fill='#FE6434' />
               </svg>
-              <span className={`${isDarkMode ? 'text-white' : ''}`}>{creditsSummary?.remaining}</span>
+              <span className={`${isDarkMode ? 'text-white' : ''}`}>{creditUsage?.available || creditsSummary?.remaining}</span>
             </span>
           </div>
           {isMobile ? (
@@ -164,7 +166,7 @@ export default function Navbar() {
         </div>
       </div>
       {isSidebarOpen && user && (
-        <MobileSidebar isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} remainingCredits={creditsSummary?.remaining} planName={creditsSummary?.plan_name}
+        <MobileSidebar isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} remainingCredits={creditUsage?.available || creditsSummary?.remaining} planName={creditsSummary?.plan_name}
           nextChargeDate={creditsSummary?.next_charge_date} user={user} />
       )}
     </div>

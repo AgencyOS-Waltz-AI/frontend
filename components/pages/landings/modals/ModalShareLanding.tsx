@@ -54,7 +54,7 @@ export default function ModalSharelanding({ onClose, landingPageId }: IModalProp
         <Button
           variant={'cta'}
           size={'cta'}
-          className='flex items-center gap-2 bg-[#2E6CFF] text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+          className='flex items-center gap-2 bg-orange-500 text-white duration-100 ease-in-out hover:bg-orange-600 hover:text-white'
         >
           <Copy />
           Copy

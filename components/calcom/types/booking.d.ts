@@ -254,7 +254,6 @@ export type TFormatBookingDateParams = {
   language?: string
 }
 
-
 export type THost = {
   id: number
   name: string
@@ -290,20 +289,63 @@ export interface IBookingConfirmationFormPropsFixed
 }
 
 export interface IBookingEventType {
-  id: number;
-  slug: string;
+  id: number
+  slug: string
 }
 
 export interface IBookingMetadata {
-  notes?: string;
-  title?: string;
-  description?: string;
-  rescheduleReason?: string;
-  attendeeInPersonAddress?: string;
-  somewhereElseLocation?: string;
+  notes?: string
+  title?: string
+  description?: string
+  rescheduleReason?: string
+  attendeeInPersonAddress?: string
+  somewhereElseLocation?: string
 }
 
 export interface ITransformedAttendee {
-  name: string;
-  email: string;
+  name: string
+  email: string
+}
+
+export type FilterOperator =
+  | 'is'
+  | 'is not'
+  | 'contains'
+  | 'does not contain'
+  | 'starts with'
+  | 'ends with'
+  | 'is empty'
+  | 'not empty'
+
+export type Option = { value: string; label: string }
+
+export type Filter =
+  | {
+      type: 'Event Type' | 'Member'
+      value: string[]
+      operator: null
+      search?: string
+    }
+  | {
+      type: 'Attendee Email'
+      value: string
+      operator: FilterOperator
+      search?: string
+    }
+
+// Add pagination meta type for paginated bookings
+export interface IBookingsPagination {
+  totalItems: number
+  remainingItems: number
+  itemsPerPage: number
+  currentPage: number
+  totalPages: number
+  hasNextPage: boolean
+  hasPreviousPage: boolean
+}
+
+// Add paginated bookings response type
+export interface IPaginatedBookingsResponse {
+  data: IAllBooking[]
+  pagination: IBookingsPagination
 }

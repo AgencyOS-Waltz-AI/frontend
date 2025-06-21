@@ -11,6 +11,7 @@ import { Logo } from './types'
 import ListLogos from './list-logos'
 import { updateBrandRepository } from '@/lib/brand-repo-services'
 import { useBrandKit } from '@/context/brands-kit/brandskit-context'
+import { useToast } from '@/hooks/use-toast'
 
 export function LogotypesSection() {
   const [logo, setLogo] = useState<Logo>()
@@ -20,6 +21,7 @@ export function LogotypesSection() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const { toast } = useToast()
 
   const { repository, brandKitId } = useBrandKit()
 
@@ -39,8 +41,20 @@ export function LogotypesSection() {
         newLogo
       )
       setLogo(response?.styleAssets?.logo)
+      toast({
+        title: 'Brand kit',
+        description: 'Brand kit logo added successfully!',
+        variant: 'success'
+      })
     } catch (error) {
       console.error(error)
+      if (error) {
+        toast({
+          title: 'Brand kit',
+          description: 'Unable to add logo!',
+          variant: 'destructive'
+        })
+      }
     } finally {
       setLoading(false)
     }
@@ -59,6 +73,11 @@ export function LogotypesSection() {
           }
         })
         setLogo(response?.styleAssets?.logo)
+        toast({
+          title: 'Brand kit',
+          description: 'Brand kit logo deleted successfully!',
+          variant: 'success'
+        })
       }
       setDeleteDialogOpen(false)
       setLogoToDelete(null)
@@ -78,6 +97,11 @@ export function LogotypesSection() {
       })
       setLogo(response?.styleAssets?.logo)
       setRenameDialogOpen(false)
+      toast({
+        title: 'Brand kit',
+        description: 'Brand kit logo renamed successfully!',
+        variant: 'success'
+      })
     } catch (error) {
       console.error(error)
     } finally {
@@ -102,16 +126,16 @@ export function LogotypesSection() {
   }
 
   return (
-    <div className='w-full overflow-hidden rounded-xl border border-[#EAECF2] bg-white'>
-      <div className='flex items-center justify-between border-b border-[#EAECF2] p-4'>
-        <h1 className='font-inter text-[18px] font-bold leading-[32px] text-[#1D2126]'>
+    <div className='w-full overflow-hidden rounded-xl border border-gray-100 bg-white'>
+      <div className='flex items-center justify-between p-4'>
+        <h1 className='font-inter text-lg font-bold text-gray-900'>
           Logotypes
         </h1>
         {!logo?.id && (
           <Button
             variant='default'
             onClick={handleAddNewClick}
-            className='flex items-center gap-2 rounded-full border bg-white px-5 py-2 text-[13px] font-medium text-[#5C6167] shadow-none hover:bg-[#F5F8FF]'
+            className='flex items-center gap-2 rounded-full border border-gray-100 bg-white px-5 py-2 text-[13px] font-medium text-gray-500 shadow-none hover:border-orange-100 hover:bg-orange-100 hover:text-orange-500'
           >
             <Plus className='h-5 w-5' />
             Add New

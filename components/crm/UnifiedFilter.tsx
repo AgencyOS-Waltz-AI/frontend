@@ -162,61 +162,19 @@ export default function UnifiedFilter({
     }
   }
 
-  // const handleApply = async () => {
-  //   let payload;
-  //   if (openFilterId) {
-  //     updateFilterValue(openFilterId, inputValue)
-  //     // Build payload manually to include the latest value
-  //     payload = getFilterPayload()
-  //     // Find and update the relevant filter in the payload
-  //     if (payload && payload.filters) {
-  //       payload.filters = payload.filters.map(f =>
-  //         f.id === openFilterId ? { ...f, value: inputValue } : f
-  //       )
-  //     }
-  //   } else {
-  //     payload = getFilterPayload()
-  //   }
-  //   try {
-  //     // Set loading state
-  //     crmDispatch({
-  //       type: 'SET_FILTER_LOADING',
-  //       payload: true
-  //     })
-
-  //     const payload = getFilterPayload()
-
-  //     console.log('payload to store getting from state', payload)
-
-  //     // Combine both operations into a single API call
-  //     const res = await setUniFiedFilters(payload)
-
-  //     if (res) {
-  //       // Use the same payload for fetching leads to avoid another API call to get stored filters
-  //       await fetchLeads(payload)
-  //     }
-
-  //     onFiltersApply?.(payload)
-  //     setIsOpen(false)
-  //   } catch (err) {
-  //     console.error('Error applying filters:', err)
-  //   } finally {
-  //     crmDispatch({
-  //       type: 'SET_FILTER_LOADING',
-  //       payload: false
-  //     })
-  //   }
-  // }
 
   const handleApply = async () => {
     setApplyLoading(true)
     const payload = getFilterPayload()
     try {
       crmDispatch({ type: 'SET_FILTER_LOADING', payload: true })
-      const res = await setUniFiedFilters(payload)
-      if (res) {
-        await fetchLeads()
-      }
+       setUniFiedFilters(payload)
+      crmDispatch({
+        type: 'SET_LEADS_FILTERS',
+        payload: payload.filters || []
+      });
+      await fetchLeads(true,true,payload)
+      
       onFiltersApply?.(payload)
       setIsOpen(false)
     } catch (err) {
@@ -234,8 +192,12 @@ export default function UnifiedFilter({
         payload: true
       })
 
-      await clearAllFilters()
-      await fetchLeads() 
+      clearAllFilters()
+      crmDispatch({
+        type: 'SET_LEADS_FILTERS',
+        payload: []
+      });
+      await fetchLeads(true,true,{filters:[]}) 
     } catch (err) {
       console.error('Error clearing filters:', err)
     } finally {
@@ -272,12 +234,12 @@ export default function UnifiedFilter({
   const hasMoreFilters = appliedFilters.length > 3
 
   return (
-    <div className='flex flex-wrap items-center gap-4'>
+    <div className='flex flex-wrap items-center gap-x-4'>
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
-          <button className='flex items-center gap-2 rounded-full bg-primary-500 px-3 py-1 text-white transition-colors'>
-            <Image src='/images/filter.svg' alt='' width={24} height={24} />
-            Filter
+          <button className='flex items-center gap-1 rounded-full bg-primary-500 px-3 py-2 h-[40px] text-sm text-white transition-colors sm:gap-2 sm:px-4 sm:text-base'>
+            <Image src='/images/filter.svg' alt='' width={16} height={16} className='sm:h-6 sm:w-6' />
+            <span className='whitespace-nowrap'>Filter</span>
           </button>
         </PopoverTrigger>
         <PopoverContent className='mt-2 w-96 p-0' align='start'>

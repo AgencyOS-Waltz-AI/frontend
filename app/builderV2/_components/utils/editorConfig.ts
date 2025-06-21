@@ -27,6 +27,7 @@ import { CalendarButtonPlugin } from '../blocks/calander'
 /**
  * Update section positions and ensure all sections have required attributes
  */
+
 function updateSectionPositions(editor: Editor) {
   const wrapper = editor.getWrapper()
   if (!wrapper) return
@@ -45,6 +46,8 @@ function updateSectionPositions(editor: Editor) {
     const sectionName = attributes['data-section-name']
     const blockId = component.get('blockId') || component.get('type')
     const tagName = 'Section Block' // Default tagName
+    console.log('sectionName', sectionName)
+    console.log('blockId', blockId)
 
     // Check if it's a WhoopGo component
     if (

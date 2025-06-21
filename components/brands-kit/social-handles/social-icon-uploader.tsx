@@ -9,9 +9,10 @@ import { useToast } from '@/hooks/use-toast'
 
 interface SocialIconUploaderProps {
   onIconUpload: (icon: File | null) => void
+  loading: boolean
 }
 
-export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
+export function SocialIconUploader({ onIconUpload, loading }: SocialIconUploaderProps) {
   const [isDragging, setIsDragging] = useState(false)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
@@ -25,7 +26,8 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
         const isValidFormat = /\.(svg|png|jpe?g|gif)$/i.test(file.name)
         if (!isValidFormat) {
           toast({
-            title: 'Please upload only SVG, PNG, JPG or GIF files.',
+            title: 'File Type',
+            description: 'Please upload only SVG, PNG, JPG or GIF files.',
             variant: 'destructive'
           })
 
@@ -34,7 +36,8 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
 
         if (file.size > 15 * 1024 * 1024) {
           toast({
-            title: 'File size exceeds 15MB limit.',
+            title: 'File size',
+            description: 'File size exceeds 15MB limit.',
             variant: 'destructive'
           })
           return
@@ -69,6 +72,7 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
     return (
       <div className='relative w-full rounded-lg border p-4'>
         <button
+        disabled={loading}
           onClick={removeImage}
           className='absolute right-2 top-2 text-red-500 hover:text-red-700'
           aria-label='Remove uploaded image'
@@ -92,14 +96,14 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
       className={cn(
         'flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 transition-colors',
         isDragging || isDragActive
-          ? 'border-[#66ABFF] bg-blue-50'
-          : 'border-slate-200 hover:bg-slate-100'
+          ? 'border-gray-100 bg-primary-50'
+          : 'border-gray-100 hover:bg-primary-50'
       )}
     >
       <input {...getInputProps()} />
       <div className='flex flex-col items-center justify-center py-6 text-center'>
-        <div className='mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100'>
-          <CloudUpload className='h-6 w-6 text-blue-500' />
+        <div className='mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-100'>
+          <CloudUpload className='h-6 w-6 text-primary-500' />
         </div>
         <h3 className='mb-1 text-center text-sm font-medium text-[#1D2126] sm:text-base'>
           Upload Icon For Social Media

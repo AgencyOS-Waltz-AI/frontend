@@ -270,6 +270,7 @@ export default function PublishTemplate({
         }
         setDnsRecord(dnsRecords)
         setIsDnsSetupModalOpen(true)
+        onClose()
       } else {
         throw new Error('Failed to create infrastructure')
       }
@@ -289,6 +290,23 @@ export default function PublishTemplate({
     } finally {
       setIsReviewingDomain(false)
     }
+  }
+
+  const handleViewStaging = () => {
+    const urlToOpen =
+      publishedUrlsRef.current.utmUrl || publishedUrlsRef.current.url
+
+    if (!urlToOpen) {
+      toast({
+        variant: 'destructive',
+        description:
+          'No published URL available. Please publish the page first.',
+        duration: 3000
+      })
+      return
+    }
+
+    window.open(urlToOpen, '_blank')?.focus()
   }
 
   const handleCopyPage = async () => {
@@ -404,8 +422,30 @@ export default function PublishTemplate({
     }
   }
 
+  const handleSelectDomain = async (value: string) => {
+    if (domainData?.allocatedDomain) {
+      if (value === domainData.allocatedDomain) {
+        setIsPublishDisabled(false)
+      } else if (value === domainData.userDomain) {
+        if (domainData.certAttached) {
+          setIsPublishDisabled(false)
+          setIsStagingViewDisabled(false)
+        } else {
+          handleCustomDomainSelection()
+        }
+      } else {
+        setIsPublishDisabled(true)
+        setIsStagingViewDisabled(true)
+      }
+    } else if (domainData?.userDomain) {
+      handleCustomDomainSelection()
+    }
+  }
+
   const onPublish = async () => {
     setIsPublishing(true)
+    setIsPublishDisabled(true)
+    setIsStagingViewDisabled(true)
     try {
       const isCustomDomain = subDomain === domainData?.userDomain
       const subdomain = isCustomDomain
@@ -418,8 +458,6 @@ export default function PublishTemplate({
               ? subDomain.replace('.waltz-ai.com', '')
               : `${subDomain.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
 
-      setIsPublishDisabled(true)
-      setIsStagingViewDisabled(true)
       await landingPageService.purifySection({
         page_id: currentPageRef.current?.pageId || '',
         purificationType: 'context'
@@ -492,57 +530,19 @@ export default function PublishTemplate({
               currentPageRef.current?.pageId || ''
             )
               .then(createHeatMapResponse => {
-                // console.log(
-                //   'createHeatMapResponse',
-                //   createHeatMapResponse
-                // )
                 return updatePage(currentPageRef.current?.pageId || '', {
                   siteHsrId: createHeatMapResponse?.idSiteHsr || -1
                 })
               })
-              .then(addIdHsrResponse => {
-                // console.log(
-                //   'AddIdHsrToPage Response:',
-                //   addIdHsrResponse
-                // )
-                // console.log(
-                //   'All operations completed successfully.'
-                // )
+              .then(() => {
                 if (
                   publishedUrlsRef.current.url ||
                   publishedUrlsRef.current.utmUrl
                 ) {
-                  // console.log(
-                  //   'Enabling viewStagingBtn after successful publish.'
-                  // )
-                  setIsStagingViewDisabled(false) // Explicitly enable button here
+                  setIsStagingViewDisabled(false)
                 }
                 setIsPublishDisabled(false)
-                // viewStagingBtn.disabled = false;
-              }),
-            // Update pages panel content if it's visible
-            getAllPagesByLandingId(
-              landingPageDetails?.landingPageId || ''
-            ).then(pagesResult => {
-              if (pagesResult?.success) {
-                // Also update DOM if panel is visible
-                const pagesList = document.querySelector('#pages-panel')
-                if (pagesList) {
-                  const items = pagesList.querySelectorAll('.page-item')
-                  items.forEach(item => {
-                    const pageId = item.getAttribute('data-page-id')
-                    if (pageId === currentPageRef.current?.pageId) {
-                      const statusSpan = item.querySelector('.status')
-                      if (statusSpan) {
-                        statusSpan.classList.remove('text-red-500')
-                        statusSpan.classList.add('text-green-500')
-                        statusSpan.textContent = '● Published'
-                      }
-                    }
-                  })
-                }
-              }
-            })
+              })
           ])
         }
       } else {
@@ -577,15 +577,7 @@ export default function PublishTemplate({
       const landingPageData = await getLandingPageDataById(
         landingPageDetails?.landingPageId || ''
       )
-      console.log('landingPageData.data', landingPageData.data)
       setDomainData({
-        userDomain: landingPageData?.data?.userDomain || '',
-        allocatedDomain: landingPageData?.data?.allocatedDomain || '',
-        certAttached: landingPageData?.data?.certAttached || '',
-        allocatedDomainPublishedAt:
-          landingPageData?.data?.allocatedDomainPublishedAt || ''
-      })
-      console.log('first', {
         userDomain: landingPageData?.data?.userDomain || '',
         allocatedDomain: landingPageData?.data?.allocatedDomain || '',
         certAttached: landingPageData?.data?.certAttached || '',
@@ -661,7 +653,7 @@ export default function PublishTemplate({
                     </svg>
                     <span className='text-sm text-white'>
                       You have unpublished{' '}
-                      <a href='#' className='text-primary-wz underline'>
+                      <a href='#' className='text-primary-500 underline'>
                         {unpublishedCount} pages
                       </a>
                     </span>
@@ -688,6 +680,9 @@ export default function PublishTemplate({
                       <select
                         id='domain-type'
                         className='h-10 w-full cursor-pointer appearance-auto truncate rounded-md border border-gray-600 bg-gray-900 bg-[right_8px_center] bg-no-repeat px-3 py-2 pr-10 text-sm text-white outline-none'
+                        onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                          handleSelectDomain(e.target.value)
+                        }
                       >
                         {domainData?.allocatedDomain ? (
                           <option value={domainData?.allocatedDomain}>
@@ -700,6 +695,9 @@ export default function PublishTemplate({
                       <select
                         id='domain-type'
                         className='h-10 w-full cursor-pointer appearance-auto truncate rounded-md border border-gray-600 bg-gray-900 bg-[right_8px_center] bg-no-repeat px-3 py-2 pr-10 text-sm text-white outline-none'
+                        onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                          handleSelectDomain(e.target.value)
+                        }
                       >
                         {domainData?.allocatedDomain ? (
                           <option value={domainData?.allocatedDomain}>
@@ -828,7 +826,7 @@ export default function PublishTemplate({
                 <div className='mb-6'>
                   <button
                     id='add-domain-btn'
-                    className='disabled:text-gray-disabled disabled:hover:text-gray-disabled hover:text-primary-wz flex items-center gap-2 text-sm text-white'
+                    className='flex items-center gap-2 text-sm text-white hover:text-primary-500 disabled:text-gray-disabled disabled:hover:text-gray-disabled'
                     onClick={() => setStep(PUBLISH_STEPS.ADD_DOMAIN)}
                   >
                     <svg
@@ -849,7 +847,8 @@ export default function PublishTemplate({
                 <button
                   id='view-staging-btn'
                   disabled={isPublishing || isStagingViewDisabled}
-                  className='disabled:text-gray-disabled flex-1 rounded-full border-none bg-[#ff6b35] py-2 text-sm font-semibold text-white disabled:bg-gray-900'
+                  onClick={() => handleViewStaging()}
+                  className='flex-1 rounded-full border-none bg-[#ff6b35] py-2 text-sm font-semibold text-white disabled:bg-gray-900 disabled:text-gray-disabled'
                 >
                   {isPublishing ? (
                     <div className='flex items-center justify-center gap-2'>
@@ -934,8 +933,8 @@ export default function PublishTemplate({
                     fill='none'
                   >
                     <path
-                      fill-rule='evenodd'
-                      clip-rule='evenodd'
+                      fillRule='evenodd'
+                      clipRule='evenodd'
                       d='M2.74408 13.0893L11.25 4.58334C12.4006 3.43275 14.2661 3.43275 15.4167 4.58334C16.5673 5.73394 16.5673 7.59942 15.4167 8.75001L6.91074 17.2559C6.75446 17.4122 6.5425 17.5 6.32149 17.5H3.33333C2.8731 17.5 2.5 17.1269 2.5 16.6667V13.6785C2.5 13.4575 2.5878 13.2455 2.74408 13.0893ZM14.5328 7.86613L6.1489 16.25H3.75V13.8511L12.1339 5.46723C12.7963 4.80479 13.8703 4.80479 14.5328 5.46723C15.1952 6.12966 15.1952 7.20369 14.5328 7.86613Z'
                       fill='white'
                     />
@@ -966,7 +965,10 @@ export default function PublishTemplate({
       </div>
       <DnsSetupModal
         open={isDnsSetupModalOpen}
-        onClose={() => setIsDnsSetupModalOpen(false)}
+        onClose={() => {
+          setIsDnsSetupModalOpen(false)
+          onOpen()
+        }}
         dnsRecord={dnsRecord}
         landingPageDetails={landingPageDetails}
         onNext={() => {
@@ -975,8 +977,11 @@ export default function PublishTemplate({
         }}
       />
       <SyncDomainDnsModal
-        open={isDnsSetupModalOpen}
-        onClose={() => setIsDnsSetupModalOpen(false)}
+        open={isSyncDomainDNSModalOpen}
+        onClose={() => {
+          setIsSyncDomainDNSModalOpen(false)
+          onOpen()
+        }}
         dnsRecord={dnsRecord}
         onOpen={onOpen}
       />

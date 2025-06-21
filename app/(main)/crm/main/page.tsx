@@ -28,6 +28,7 @@ import AlertBanner from '@/components/shared/AlertBanner'
 import { Check } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
+import Loader from '@/components/shared/Loader/Loader'
 
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
@@ -406,7 +407,7 @@ export default function CRMPage() {
 
       {isLoading || statsLoading ? (
         <div className='flex min-h-[500px] w-full items-center justify-center'>
-          <div className='h-16 w-16 animate-spin rounded-full border-b-2 border-t-2 border-blue-500'></div>
+          <Loader />
         </div>
       ) : (
         <>

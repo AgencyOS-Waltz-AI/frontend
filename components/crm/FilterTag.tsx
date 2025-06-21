@@ -19,7 +19,7 @@ export function FilterTag({ filterId, label, operator, value }: FilterTagProps) 
   const { removeFilter, activeFilters } = useFilter()
   const { crmDispatch } = useCRM()
   const [isRemoving, setIsRemoving] = useState(false)
-
+  const { fetchLeads } = useLeads()
 
   const getOperatorText = (op: string) => {
     switch (op) {
@@ -54,23 +54,17 @@ export function FilterTag({ filterId, label, operator, value }: FilterTagProps) 
           value: filter.value
         }))
 
+
       // Update filters in database
-      await setUniFiedFilters({
+       setUniFiedFilters({
         filters: remainingFilters
       })
+      crmDispatch({
+        type: 'SET_LEADS_FILTERS',
+        payload: remainingFilters
+      });
+      await fetchLeads(true,true,{filters:remainingFilters,page:1, pageSize:5})
 
-      // Fetch leads with updated filters
-      const response = await getUniFiedFilters({ filters: remainingFilters })
-
-      // Update leads in CRM context
-      if (response) {
-        crmDispatch({
-          type: 'SET_LEADS',
-          payload: response.leads || []
-        })
-
-
-      }
 
     } catch (error) {
       console.error('Error removing filter:', error)
