@@ -24,7 +24,7 @@ import { Loader2 } from 'lucide-react'
 interface AddSocialMediaDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onAdd: (socialMedia: SocialMedia, icon: File | null) => void
+  onAdd: (socialMedia: SocialMedia, icon: File | null) => Promise<boolean>
   loading: boolean
 }
 
@@ -68,16 +68,20 @@ export function AddSocialMediaDialog({
     }
   }
 
-  const handleSubmit = () => {
-    if (!platform || !url || !validateUrl(url) || !icon) return
+  const handleSubmit = async () => {
+    try {
+      if (!platform || !url || !validateUrl(url) || !icon) return
 
-    const newSocialMedia: SocialMedia = {
-      platform,
-      accountUrl: url
+      const newSocialMedia: SocialMedia = {
+        platform,
+        accountUrl: url
+      }
+
+      await onAdd(newSocialMedia, icon)
+      resetForm()
+    } catch (err) {
+      console.error(err)
     }
-
-    onAdd(newSocialMedia, icon)
-    resetForm()
   }
 
   const resetForm = () => {
@@ -86,6 +90,7 @@ export function AddSocialMediaDialog({
     setUrlError('')
     setCustomIcon(false)
     setIconUrl('')
+    setIcon(null)
   }
 
   return (
@@ -107,7 +112,11 @@ export function AddSocialMediaDialog({
               text='Select Social Media'
               className='text-sm font-semibold text-[#1D2126]'
             />
-            <Select value={platform} onValueChange={setPlatform}>
+            <Select
+              value={platform}
+              onValueChange={setPlatform}
+              disabled={loading}
+            >
               <SelectTrigger id='social-platform'>
                 <SelectValue placeholder='Select from list' />
               </SelectTrigger>
@@ -127,6 +136,7 @@ export function AddSocialMediaDialog({
               className='text-sm font-semibold text-[#1D2126]'
             />
             <input
+              disabled={loading}
               placeholder='Put your Link here'
               className={cn(
                 'w-full rounded-xl border',
@@ -149,7 +159,10 @@ export function AddSocialMediaDialog({
               text='Upload Social Media Icon'
               className='text-sm font-semibold text-[#1D2126]'
             />
-            <SocialIconUploader onIconUpload={handleIconUpload} />
+            <SocialIconUploader
+              onIconUpload={handleIconUpload}
+              loading={loading}
+            />
           </div>
 
           <div className='flex justify-end'>

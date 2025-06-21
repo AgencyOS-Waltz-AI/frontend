@@ -26,10 +26,10 @@ export function LogoUploader({
       if (acceptedFiles.length > 0) {
         const file = acceptedFiles[0]
 
-        const isValidFormat = /\.(svg|png|jpe?g)$/i.test(file.name)
+        const isValidFormat = /\.(svg|png|jpe?g|gif)$/i.test(file.name)
         if (!isValidFormat) {
           toast({
-            title: "Please upload only SVG, PNG, or JPEG files.",
+            title: "Please upload only SVG, PNG, JPEG or GIF files.",
             variant: 'destructive',
           })
           return

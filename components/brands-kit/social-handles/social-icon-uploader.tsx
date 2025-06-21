@@ -9,9 +9,10 @@ import { useToast } from '@/hooks/use-toast'
 
 interface SocialIconUploaderProps {
   onIconUpload: (icon: File | null) => void
+  loading: boolean
 }
 
-export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
+export function SocialIconUploader({ onIconUpload, loading }: SocialIconUploaderProps) {
   const [isDragging, setIsDragging] = useState(false)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
@@ -71,6 +72,7 @@ export function SocialIconUploader({ onIconUpload }: SocialIconUploaderProps) {
     return (
       <div className='relative w-full rounded-lg border p-4'>
         <button
+        disabled={loading}
           onClick={removeImage}
           className='absolute right-2 top-2 text-red-500 hover:text-red-700'
           aria-label='Remove uploaded image'
