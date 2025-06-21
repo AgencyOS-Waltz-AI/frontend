@@ -273,11 +273,11 @@ export function setupAnimationCommands(editor: Editor) {
               }, 500);
             };
           }
-        }, 300);
-      
-      return result;
-    }
-    return null;
+        }, 100);
+        
+        return result;
+      }
+      return null;
     }
   });
 }
