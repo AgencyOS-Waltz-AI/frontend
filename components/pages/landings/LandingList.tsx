@@ -422,7 +422,7 @@ export default function LandingList({
           </div>
         )}
       {/* Wrapper that centers only on mobile */}
-      <div className='xs:grid-cols-2 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4'>
+      <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6'>
         {landingsToDisplay?.map(landing => (
           <LandingCard
             key={uuid()}
