@@ -646,8 +646,24 @@ const AiDesignCenterPage = () => {
                       className='h-5 w-5 rounded border-[#DBDEE1] bg-[#DBDEE1] text-[#DBDEE1]'
                     />
                   </div> */}
-                  <div className='flex h-full w-full items-center gap-3'>
-                    <div className='h-6 w-6 overflow-hidden rounded-md'>
+                  <div className='flex h-full w-full max-w-[150px] items-center'>
+                    <div className='h-6 w-6 flex-shrink-0 rounded-md'>
+                      <img
+                        src={assetFile.fileUrl}
+                        alt={assetFile.fileName ?? 'Untitled File'}
+                        className='h-full w-full object-cover rounded-md'
+                      />
+                    </div>
+                    <span
+                      className='ml-2 max-w-[150px] truncate text-[14px] font-normal'
+                      title={assetFile.fileName}
+                    >
+                      {assetFile.fileName}
+                    </span>
+                  </div>
+
+                  {/* <div className='flex h-full w-full items-center' style={{border: '1px solid red'}}>
+                    <div className='h-6 w-6 rounded-md'>
                       <img
                         src={assetFile.fileUrl}
                         alt={assetFile.fileName ?? 'Untitled File'}
@@ -657,7 +673,7 @@ const AiDesignCenterPage = () => {
                     <span className='max-w-[200px] text-[14px] font-normal  break-all'>
                       {assetFile.fileName}
                     </span>
-                  </div>
+                  </div> */}
                   <span className='text-[14px]'>
                     {assetFile.extension.toUpperCase()}
                   </span>
@@ -693,7 +709,10 @@ const AiDesignCenterPage = () => {
                               }).toString()
                           )
                         } else if (option === 'Download') {
-                          handleDownloadImage(assetFile.fileUrl, assetFile.fileName)
+                          handleDownloadImage(
+                            assetFile.fileUrl,
+                            assetFile.fileName
+                          )
                         }
                       }}
                       options={['Move', 'Delete', 'Edit', 'Download']}

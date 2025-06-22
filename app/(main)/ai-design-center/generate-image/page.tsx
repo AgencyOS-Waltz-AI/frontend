@@ -34,7 +34,7 @@ import {
 } from 'next/font/google'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useLayoutEffect } from 'react'
 import CancelImageModal from '../components/CancelImageModal'
 // import ImageGenerationChat from '../components/ImageGenerationChat'
 import SaveImageModal from '../components/SaveImageModal'
@@ -51,6 +51,7 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip'
 import Link from 'next/link'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 const inter = Inter({ subsets: ['latin'] })
 const roboto = Roboto({ weight: ['400', '700'], subsets: ['latin'] })
@@ -239,6 +240,15 @@ function GenerateImageComponent() {
   const [isSaving, setIsSaving] = useState(false)
   const [isCancel, setIsCancel] = useState(false)
 
+  const isMobile = useIsMobile()
+
+  useEffect(() => {
+    if (isMobile && isEditOpen) {
+      setIsEditOpenMobile(true)
+    } else {
+      setIsEditOpenMobile(false)
+    }
+  }, [isMobile, isEditOpen])
   // const router = useRouter()
   // const searchParams = useSearchParams()
   const { toast } = useToast()
@@ -249,6 +259,8 @@ function GenerateImageComponent() {
   const [isCancelImageModalOpen, setIsCancelImageModalOpen] = useState(false)
   const [imageName, setImageName] = useState('')
   const [imageAltText, setImageAltText] = useState('')
+  const [isEditOpenMobile, setIsEditOpenMobile] = useState(false)
+
   // const [selectedAspectRatio, setSelectedAspectRatio] = useState('1:1')
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [resizeDimensions, setResizeDimensions] = useState({
@@ -259,6 +271,25 @@ function GenerateImageComponent() {
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null)
   const [isRetouchMode, setIsRetouchMode] = useState(false)
   const [canvasHasImage, setCanvasHasImage] = useState(false)
+
+  const [value, setValue] = useState<number>(467)
+
+  useLayoutEffect(() => {
+    // defines what to do on each resize
+    const handleResize = () => {
+      setValue(window.innerWidth < 786 ? 343 : 467)
+    }
+
+    // run once immediately so we’re in sync before any paints
+    handleResize()
+
+    // subscribe to every resize event
+    window.addEventListener('resize', handleResize)
+
+    return () => {
+      window.removeEventListener('resize', handleResize)
+    }
+  }, [])
 
   // Initialize DELETE_ICON in useEffect
   useEffect(() => {
@@ -436,7 +467,6 @@ function GenerateImageComponent() {
     return addDeleteControl(text)
   }
 
-
   useEffect(() => {
     if (!canvasRef.current) return
     // Use selectedImageUrl if available, otherwise fall back to imageUrl
@@ -454,7 +484,8 @@ function GenerateImageComponent() {
         const dimensions = await getImageDimensions(currentImageUrl) // Use currentImageUrl here
 
         // Calculate height while maintaining aspect ratio with fixed width of 467
-        const fixedWidth = 467
+        // const fixedWidth = 467
+        const fixedWidth = value
         const aspectRatio = dimensions.height / dimensions.width
         const calculatedHeight = Math.round(fixedWidth * aspectRatio)
 
@@ -560,132 +591,139 @@ function GenerateImageComponent() {
         setCanvas(null)
       }
     }
-  }, [imageUrl, selectedImageUrl, selectedChatImage])
+  }, [imageUrl, selectedImageUrl, value, selectedChatImage])
 
+  const setupMaskCanvas = () => {
+    if (
+      !maskCanvasRef.current ||
+      !canvas ||
+      !backgroundImage ||
+      !imageDimensions
+    )
+      return
 
-const setupMaskCanvas = () => {
-  if (!maskCanvasRef.current || !canvas || !backgroundImage || !imageDimensions) return
-  
-  if (maskCanvas) {
-    maskCanvas.dispose()
-    setMaskCanvas(null)
-  }
-
-  // Get current background image for exact dimensions
-  const currentBg = canvas.backgroundImage as fabric.Image
-  const currentImgElement = currentBg.getElement() as HTMLImageElement
-  
-  // Use exact natural dimensions from the current image
-  const originalWidth = currentImgElement.naturalWidth
-  const originalHeight = currentImgElement.naturalHeight
-
-  const displayWidth = 467
-  const displayHeight = Math.round(displayWidth * (originalHeight / originalWidth))
-
-  // Force canvas element size to match exact original image dimensions
-  maskCanvasRef.current.width = originalWidth
-  maskCanvasRef.current.height = originalHeight
-  maskCanvasRef.current.style.width = `${displayWidth}px`
-  maskCanvasRef.current.style.height = `${displayHeight}px`
-
-  // Create mask canvas with exact original image dimensions
-  const newMaskCanvas = new fabric.Canvas(maskCanvasRef.current, {
-    width: originalWidth,
-    height: originalHeight,
-    isDrawingMode: true,
-    backgroundColor: 'black'
-  })
-
-  // Set display dimensions
-  newMaskCanvas.setDimensions(
-    {
-      width: `${displayWidth}px`,
-      height: `${displayHeight}px`
-    },
-    {
-      cssOnly: true
+    if (maskCanvas) {
+      maskCanvas.dispose()
+      setMaskCanvas(null)
     }
-  )
 
-  // Calculate exact scale for brush size
-  const exactScale = originalWidth / displayWidth
-  const scaledBrushSize = brushSize * exactScale
+    // Get current background image for exact dimensions
+    const currentBg = canvas.backgroundImage as fabric.Image
+    const currentImgElement = currentBg.getElement() as HTMLImageElement
 
-  // Enhanced brush setup with optimized settings
-  const maskBrush = new fabric.PencilBrush(newMaskCanvas)
-  maskBrush.color = 'white'
-  maskBrush.width = scaledBrushSize
-  // Add these new properties to improve stroke quality
-  maskBrush.decimate = 2 // Reduce point decimation for larger brushes
-  maskBrush.strokeLineCap = 'round'
-  maskBrush.strokeLineJoin = 'round'
-  newMaskCanvas.freeDrawingBrush = maskBrush
+    // Use exact natural dimensions from the current image
+    const originalWidth = currentImgElement.naturalWidth
+    const originalHeight = currentImgElement.naturalHeight
 
-  // Setup main canvas brush with matching settings
-  canvas.isDrawingMode = true
-  const mainBrush = new fabric.PencilBrush(canvas)
-  mainBrush.color = '#D1050F80'
-  mainBrush.width = brushSize
-  mainBrush.decimate = 2
-  mainBrush.strokeLineCap = 'round'
-  mainBrush.strokeLineJoin = 'round'
-  canvas.freeDrawingBrush = mainBrush
+    // const displayWidth = 467
+    const displayWidth = value
+    const displayHeight = Math.round(
+      displayWidth * (originalHeight / originalWidth)
+    )
 
-  // Optimize path creation with enhanced point handling
-  canvas.on('path:created', e => {
-    const path = e.path as fabric.Path
-    if (path && newMaskCanvas) {
-      // Use exact scaling based on current dimensions
-      const pathPoints = path.path.map(cmd => {
-        return cmd.map((val, idx) => {
-          if (idx === 0) return val
-          return typeof val === 'number' ? val * exactScale : val
-        })
-      })
+    // Force canvas element size to match exact original image dimensions
+    maskCanvasRef.current.width = originalWidth
+    maskCanvasRef.current.height = originalHeight
+    maskCanvasRef.current.style.width = `${displayWidth}px`
+    maskCanvasRef.current.style.height = `${displayHeight}px`
 
-      // Add interpolation points for large brush sizes
-      if (brushSize > 25) {
-        pathPoints.forEach((cmd, i) => {
-          if (i > 0 && cmd[0] === 'L') {
-            const prevCmd = pathPoints[i - 1]
-            const x1 = prevCmd[1] as number
-            const y1 = prevCmd[2] as number
-            const x2 = cmd[1] as number
-            const y2 = cmd[2] as number
-            
-            // Add intermediate points for smoother curves
-            const midX = (x1 + x2) / 2
-            const midY = (y1 + y2) / 2
-            pathPoints.splice(i, 0, ['L', midX, midY])
-          }
-        })
+    // Create mask canvas with exact original image dimensions
+    const newMaskCanvas = new fabric.Canvas(maskCanvasRef.current, {
+      width: originalWidth,
+      height: originalHeight,
+      isDrawingMode: true,
+      backgroundColor: 'black'
+    })
+
+    // Set display dimensions
+    newMaskCanvas.setDimensions(
+      {
+        width: `${displayWidth}px`,
+        height: `${displayHeight}px`
+      },
+      {
+        cssOnly: true
       }
+    )
 
-      const pathString = pathPoints.map(cmd => cmd.join(' ')).join(' ')
+    // Calculate exact scale for brush size
+    const exactScale = originalWidth / displayWidth
+    const scaledBrushSize = brushSize * exactScale
 
-      const maskPath = new fabric.Path(pathString, {
-        stroke: 'white',
-        strokeWidth: path.strokeWidth * exactScale,
-        fill: undefined,
-        left: path.left! * exactScale,
-        top: path.top! * exactScale,
-        scaleX: 1,
-        scaleY: 1,
-        selectable: false,
-        evented: false,
-        strokeLineCap: 'round',
-        strokeLineJoin: 'round'
-      })
+    // Enhanced brush setup with optimized settings
+    const maskBrush = new fabric.PencilBrush(newMaskCanvas)
+    maskBrush.color = 'white'
+    maskBrush.width = scaledBrushSize
+    // Add these new properties to improve stroke quality
+    maskBrush.decimate = 2 // Reduce point decimation for larger brushes
+    maskBrush.strokeLineCap = 'round'
+    maskBrush.strokeLineJoin = 'round'
+    newMaskCanvas.freeDrawingBrush = maskBrush
 
-      newMaskCanvas.add(maskPath)
-      newMaskCanvas.renderAll()
-    }
-  })
+    // Setup main canvas brush with matching settings
+    canvas.isDrawingMode = true
+    const mainBrush = new fabric.PencilBrush(canvas)
+    mainBrush.color = '#D1050F80'
+    mainBrush.width = brushSize
+    mainBrush.decimate = 2
+    mainBrush.strokeLineCap = 'round'
+    mainBrush.strokeLineJoin = 'round'
+    canvas.freeDrawingBrush = mainBrush
 
-  setMaskCanvas(newMaskCanvas)
-  newMaskCanvas.renderAll()
-}
+    // Optimize path creation with enhanced point handling
+    canvas.on('path:created', e => {
+      const path = e.path as fabric.Path
+      if (path && newMaskCanvas) {
+        // Use exact scaling based on current dimensions
+        const pathPoints = path.path.map(cmd => {
+          return cmd.map((val, idx) => {
+            if (idx === 0) return val
+            return typeof val === 'number' ? val * exactScale : val
+          })
+        })
 
+        // Add interpolation points for large brush sizes
+        if (brushSize > 25) {
+          pathPoints.forEach((cmd, i) => {
+            if (i > 0 && cmd[0] === 'L') {
+              const prevCmd = pathPoints[i - 1]
+              const x1 = prevCmd[1] as number
+              const y1 = prevCmd[2] as number
+              const x2 = cmd[1] as number
+              const y2 = cmd[2] as number
+
+              // Add intermediate points for smoother curves
+              const midX = (x1 + x2) / 2
+              const midY = (y1 + y2) / 2
+              pathPoints.splice(i, 0, ['L', midX, midY])
+            }
+          })
+        }
+
+        const pathString = pathPoints.map(cmd => cmd.join(' ')).join(' ')
+
+        const maskPath = new fabric.Path(pathString, {
+          stroke: 'white',
+          strokeWidth: path.strokeWidth * exactScale,
+          fill: undefined,
+          left: path.left! * exactScale,
+          top: path.top! * exactScale,
+          scaleX: 1,
+          scaleY: 1,
+          selectable: false,
+          evented: false,
+          strokeLineCap: 'round',
+          strokeLineJoin: 'round'
+        })
+
+        newMaskCanvas.add(maskPath)
+        newMaskCanvas.renderAll()
+      }
+    })
+
+    setMaskCanvas(newMaskCanvas)
+    newMaskCanvas.renderAll()
+  }
 
   const setupMainCanvas = () => {
     if (!canvas) return
@@ -906,10 +944,10 @@ const setupMaskCanvas = () => {
       })
 
       const tempCanvas = document.createElement('canvas')
-      tempCanvas.width = img.naturalWidth  // Use natural (original) width
+      tempCanvas.width = img.naturalWidth // Use natural (original) width
       tempCanvas.height = img.naturalHeight // Use natural (original) height
       const ctx = tempCanvas.getContext('2d')!
-  
+
       // Draw modified background at original size
       ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight)
 
@@ -921,7 +959,7 @@ const setupMaskCanvas = () => {
           height: img.naturalHeight
         })
 
-          // Scale factor to match original dimensions
+        // Scale factor to match original dimensions
         const scaleX = img.naturalWidth / canvas.width!
         const scaleY = img.naturalHeight / canvas.height!
 
@@ -959,13 +997,12 @@ const setupMaskCanvas = () => {
         // Convert background image URL to base64
         const base64Background = await urlToBase64(bgImage.getSrc())
 
-
-      const img = document.createElement('img')
-      await new Promise((resolve, reject) => {
-        img.onload = resolve
-        img.onerror = reject
-        img.src = base64Background
-      })
+        const img = document.createElement('img')
+        await new Promise((resolve, reject) => {
+          img.onload = resolve
+          img.onerror = reject
+          img.src = base64Background
+        })
 
         // Create new canvas with base64 image
         const tempCanvas = document.createElement('canvas')
@@ -974,7 +1011,6 @@ const setupMaskCanvas = () => {
         const ctx = tempCanvas.getContext('2d')!
 
         ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight)
-
 
         // Add text overlays if any exist
         const objects = canvas?.getObjects() || []
@@ -988,7 +1024,7 @@ const setupMaskCanvas = () => {
           )
 
           const scaleX = img.naturalWidth / canvas.width!
-        const scaleY = img.naturalHeight / canvas.height!
+          const scaleY = img.naturalHeight / canvas.height!
 
           for (const obj of objects) {
             const clonedObj = await obj.clone()
@@ -1412,10 +1448,8 @@ const setupMaskCanvas = () => {
     if (!canvas || !maskCanvas || !backgroundImage) return
 
     try {
-
       const currentBg = canvas.backgroundImage as fabric.Image
       const currentImgElement = currentBg.getElement() as HTMLImageElement
-  
 
       // Get mask image at original resolution
       const maskImageData = maskCanvas.toDataURL({
@@ -1423,7 +1457,6 @@ const setupMaskCanvas = () => {
         quality: 1,
         // multiplier: 1
         multiplier: currentImgElement.naturalWidth / maskCanvas.width!
-
       })
 
       const sourceImageUrl = modifiedImage || originalImageUrl
@@ -1441,7 +1474,7 @@ const setupMaskCanvas = () => {
 
       const response = await removeObjectFromImage(
         sourceImageUrl,
-        maskImageData,
+        maskImageData
       )
 
       const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' })
@@ -1462,7 +1495,7 @@ const setupMaskCanvas = () => {
       img.onload = () => {
         // Use existing canvas dimensions and scale
         const currentBackgroundImage = canvas.backgroundImage as fabric.Image
-  
+
         const fabricImage = new fabric.Image(img, {
           scaleX: currentBackgroundImage.scaleX,
           scaleY: currentBackgroundImage.scaleY,
@@ -1471,7 +1504,7 @@ const setupMaskCanvas = () => {
           selectable: false,
           evented: false
         })
-  
+
         // Save current state for undo/redo
         const currentObjects = canvas?.getObjects()
         const currentState = {
@@ -1626,7 +1659,7 @@ const setupMaskCanvas = () => {
         img.onload = () => {
           // Use existing canvas dimensions and scale
           const currentBackgroundImage = canvas.backgroundImage as fabric.Image
-  
+
           const fabricImage = new fabric.Image(img, {
             scaleX: currentBackgroundImage.scaleX,
             scaleY: currentBackgroundImage.scaleY,
@@ -1651,7 +1684,7 @@ const setupMaskCanvas = () => {
     } finally {
       setIsGenerating(false)
       setIsCanvasLoading(false)
-      setIsRetouchMode(false);
+      setIsRetouchMode(false)
     }
   }
 
@@ -1860,27 +1893,51 @@ const setupMaskCanvas = () => {
     })
   }
 
+  // const handleImageClickMobile = (imageUrl: string) => {
+  //   const image = galleryImages.find(img => img.url === imageUrl);
+  //   console.log("image is as",image,imageUrl)
+  //   if (image) {
+  //     setSelectedImage(image);
+  //   }
+  // }
+
   const handleEdit = (imageUrl: string) => {
     const selectedImage = galleryImages.find(img => img.url === imageUrl)
     if (selectedImage) {
       setSelectedChatImage(selectedImage)
     }
 
+    // Cleanup existing canvas
     if (canvas) {
+      canvas.off() // Remove all fabric event listeners
       canvas.dispose()
       setCanvas(null)
     }
+    if (maskCanvas) {
+      maskCanvas.off() // Remove all fabric event listeners
+      maskCanvas.dispose()
+      setMaskCanvas(null)
+    }
 
-      // Reset modified image state when selecting new image
-      setModifiedImage(null);
-    
+    // Reset modified image state when selecting new image
+    // setModifiedImage(null);
+
     // Reset the image URL to null first, then set it to the new URL
     // This will force the useEffect to trigger
-    setSelectedImageUrl(null)
-    setTimeout(() => {
-      setSelectedImageUrl(imageUrl)
-      setIsEditOpen(true)
-    }, 0)
+
+    // Reset all relevant states
+    setModifiedImage(null)
+    setSelectedImageUrl(null) // Reset to null first
+    setCanvasHasImage(false)
+
+    Promise.resolve().then(() => {
+      // Set new states after a brief delay
+      setTimeout(() => {
+        setSelectedImageUrl(imageUrl)
+        setIsEditOpen(true)
+        setIsEditOpenMobile(true)
+      }, 50)
+    })
   }
 
   useEffect(() => {
@@ -2122,13 +2179,23 @@ const setupMaskCanvas = () => {
     setIsRetouchMode(false)
     setCanvasHasImage(false)
     setIsEditOpen(false)
+    setIsEditOpenMobile(false)
   }
 
   return (
     <div className='flex'>
+      <ImageModal
+        image={selectedImage}
+        onClose={() => setSelectedImage(null)}
+        handleEdit={handleEdit}
+        // onImageGenerated={handleImageGenerated}
+        // onImageDelete={handleImageDelete}
+      />
       {/* Main Content Area */}
-      <div className='w-[392px] border-r border-gray-800 bg-heading-black'>
-        {/* <ChatGeneration handleCropClick={handleCropClick} handleAIReplaceClick={handleAIReplaceClick} handleAIBrushClick={handleAIBrushClick} handleSetting={() => setIsSettingsModalOpen(true)} /> */}
+      <div
+        className={`border-r border-gray-800 bg-heading-black md:block md:w-[392px]`}
+      >
+        {' '}
         <ChatGeneration
           prompt={prompt}
           setPrompt={setPrompt}
@@ -2155,6 +2222,8 @@ const setupMaskCanvas = () => {
           onFontSizeChange={handleFontSize}
           activeObject={activeObject}
           canvas={canvas}
+          //  handleEdit={handleImageClickMobile}
+          handleEdit={handleEdit}
           lineHeight={lineHeight}
           onLineHeightChange={(value: number) => {
             setLineHeight(value)
@@ -2174,6 +2243,7 @@ const setupMaskCanvas = () => {
           onApplyCrop={applyCrop}
           onCancelCrop={cancelCrop}
           closeAllOverlays={closeAllOverlays}
+          isEditOpenMobileView={isEditOpenMobile}
         />
         <div>
           {isCropMode && (
@@ -2256,7 +2326,7 @@ const setupMaskCanvas = () => {
           )}
 
           {isAIReplaceMode && (
-            <div className='absolute bottom-[125px] left-[15px] w-[360px] rounded-[20px] border border-[#5C6167] bg-[#2D3239] p-4 px-4 text-white'>
+            <div className='absolute bottom-[125px] left-[15px] z-[999] w-[360px] rounded-[20px] border border-[#5C6167] bg-[#2D3239] p-4 px-4 text-white'>
               {/* Brush Size Control */}
               <div className='mb-4'>
                 <div className='flex justify-between'>
@@ -2320,77 +2390,51 @@ const setupMaskCanvas = () => {
                       background: `linear-gradient(to right, #FE6434 0%, #FE6434 ${((brushSize - 1) / 49) * 100}%, #1D2126 ${((brushSize - 1) / 49) * 100}%, #1D2126 100%)`
                     }}
                   />
-
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span>
-                          <button
-                            // onClick={applyAIReplace}
-                            // onClick={() => applyAIReplace(prompt)}
-                            onClick={() => handleRetouchSubmission(prompt)}
-                            disabled={isGenerating || isAIDisabled}
-                            className={`flex items-center justify-center rounded-[40px] px-3 py-2 text-white transition-colors ${
-                              !isAIDisabled && !isGenerating
-                                ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
-                                : 'cursor-not-allowed bg-[#FE6434]/50'
-                            } disabled:bg-gray-300`}
-                          >
-                            {isGenerating ? (
-                              <>
-                                <span>Retouching...</span>
-                              </>
-                            ) : (
-                              <>
-                                <span className='pr-2'>Retouch</span>
-                                <svg
-                                  xmlns='http://www.w3.org/2000/svg'
-                                  width='17'
-                                  height='16'
-                                  viewBox='0 0 17 16'
-                                  fill='none'
-                                >
-                                  <path
-                                    d='M10.5 9.99984C10.5 12.209 8.70914 13.9998 6.5 13.9998C4.29086 13.9998 2.5 12.209 2.5 9.99984C2.5 7.7907 4.29086 5.99984 6.5 5.99984C8.70914 5.99984 10.5 7.7907 10.5 9.99984Z'
-                                    fill='white'
-                                  />
-                                  <path
-                                    d='M11.1261 10.6178C13.0378 10.3173 14.5 8.66264 14.5 6.6665C14.5 4.45736 12.7091 2.6665 10.5 2.6665C8.75637 2.6665 7.27331 3.78214 6.72572 5.33853C9.19822 5.45628 11.1667 7.49818 11.1667 9.99984C11.1667 10.2093 11.1529 10.4156 11.1261 10.6178Z'
-                                    fill='white'
-                                  />
-                                </svg>
-                                <span>1</span>
-                              </>
-                            )}
-                          </button>
-                        </span>
-                      </TooltipTrigger>
-                      {isAIDisabled && (
-                        <TooltipContent
-                          className='rounded-md border-none bg-[#353A41] text-sm font-normal shadow-lg'
-                          side='top'
+                  <button
+                    // onClick={applyAIReplace}
+                    // onClick={() => applyAIReplace(prompt)}
+                    onClick={() => handleRetouchSubmission(prompt)}
+                    disabled={isGenerating || isAIDisabled}
+                    className={`flex items-center justify-center rounded-[40px] px-3 py-2 text-white transition-colors ${
+                      !isAIDisabled && !isGenerating
+                        ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
+                        : 'cursor-not-allowed bg-[#FE6434]/50'
+                    } disabled:bg-gray-300`}
+                  >
+                    {isGenerating ? (
+                      <>
+                        <span>Retouching...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className='pr-2'>Retouch</span>
+                        <svg
+                          xmlns='http://www.w3.org/2000/svg'
+                          width='17'
+                          height='16'
+                          viewBox='0 0 17 16'
+                          fill='none'
                         >
-                          <p>
-                            You’ve used all credits this month. Wait for next
-                            billing cycle or buy more.
-                          </p>
-                          <Link
-                            href='/settings?view=credits'
-                            className='font-medium text-blue-300 hover:text-blue-400'
-                          >
-                            Get More Credits
-                          </Link>
-                        </TooltipContent>
-                      )}
-                    </Tooltip>
-                  </TooltipProvider>
+                          <path
+                            d='M10.5 9.99984C10.5 12.209 8.70914 13.9998 6.5 13.9998C4.29086 13.9998 2.5 12.209 2.5 9.99984C2.5 7.7907 4.29086 5.99984 6.5 5.99984C8.70914 5.99984 10.5 7.7907 10.5 9.99984Z'
+                            fill='white'
+                          />
+                          <path
+                            d='M11.1261 10.6178C13.0378 10.3173 14.5 8.66264 14.5 6.6665C14.5 4.45736 12.7091 2.6665 10.5 2.6665C8.75637 2.6665 7.27331 3.78214 6.72572 5.33853C9.19822 5.45628 11.1667 7.49818 11.1667 9.99984C11.1667 10.2093 11.1529 10.4156 11.1261 10.6178Z'
+                            fill='white'
+                          />
+                        </svg>
+                        <span>1</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
             </div>
           )}
 
           {isAIBrushMode && (
-            <div className='absolute bottom-[125px] left-[15px] w-[360px] rounded-[20px] border border-[#5C6167] bg-[#2D3239] p-4 px-4 text-white'>
+            <div className='absolute bottom-[125px] left-[15px] z-[999] w-[360px] rounded-[20px] border border-[#5C6167] bg-[#2D3239] p-4 px-4 text-white'>
               {/* Brush Size Control */}
               <div className='mb-4'>
                 <div className='flex justify-between'>
@@ -2450,153 +2494,54 @@ const setupMaskCanvas = () => {
                       background: `linear-gradient(to right, #FE6434 0%, #FE6434 ${((brushSize - 1) / 49) * 100}%, #1D2126 ${((brushSize - 1) / 49) * 100}%, #1D2126 100%)`
                     }}
                   />
-
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span>
-                          <button
-                            onClick={applyAIBrush}
-                            disabled={isGenerating || isAIDisabled}
-                            className={`flex items-center justify-center rounded-[40px] px-4 py-2 text-white transition-colors ${
-                              !isAIDisabled && !isGenerating
-                                ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
-                                : 'cursor-not-allowed bg-[#FE6434]/50'
-                            } disabled:bg-gray-300`}
-                          >
-                            {isGenerating ? (
-                              <>
-                                <span>Erasing...</span>
-                              </>
-                            ) : (
-                              <>
-                                <span className='pr-2'>Erase</span>
-                                <svg
-                                  xmlns='http://www.w3.org/2000/svg'
-                                  width='17'
-                                  height='16'
-                                  viewBox='0 0 17 16'
-                                  fill='none'
-                                >
-                                  <path
-                                    d='M10.5 9.99984C10.5 12.209 8.70914 13.9998 6.5 13.9998C4.29086 13.9998 2.5 12.209 2.5 9.99984C2.5 7.7907 4.29086 5.99984 6.5 5.99984C8.70914 5.99984 10.5 7.7907 10.5 9.99984Z'
-                                    fill='white'
-                                  />
-                                  <path
-                                    d='M11.1261 10.6178C13.0378 10.3173 14.5 8.66264 14.5 6.6665C14.5 4.45736 12.7091 2.6665 10.5 2.6665C8.75637 2.6665 7.27331 3.78214 6.72572 5.33853C9.19822 5.45628 11.1667 7.49818 11.1667 9.99984C11.1667 10.2093 11.1529 10.4156 11.1261 10.6178Z'
-                                    fill='white'
-                                  />
-                                </svg>
-                                <span>1</span>
-                              </>
-                            )}
-                          </button>
-                        </span>
-                      </TooltipTrigger>
-                      {isAIDisabled && (
-                        <TooltipContent
-                          className='rounded-md border-none bg-[#353A41] text-sm font-normal shadow-lg'
-                          side='top'
+                  <button
+                    onClick={applyAIBrush}
+                    disabled={isGenerating || isAIDisabled}
+                    className={`flex items-center justify-center rounded-[40px] px-4 py-2 text-white transition-colors ${
+                      !isAIDisabled && !isGenerating
+                        ? 'bg-[#FE6434] hover:bg-[#FE6434]/90'
+                        : 'cursor-not-allowed bg-[#FE6434]/50'
+                    } disabled:bg-gray-300`}
+                  >
+                    {isGenerating ? (
+                      <>
+                        <span>Erasing...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className='pr-2'>Erase</span>
+                        <svg
+                          xmlns='http://www.w3.org/2000/svg'
+                          width='17'
+                          height='16'
+                          viewBox='0 0 17 16'
+                          fill='none'
                         >
-                          <p>
-                            You’ve used all credits this month. Wait for next
-                            billing cycle or buy more.
-                          </p>
-                          <Link
-                            href='/settings?view=credits'
-                            className='font-medium text-blue-300 hover:text-blue-400'
-                          >
-                            Get More Credits
-                          </Link>
-                        </TooltipContent>
-                      )}
-                    </Tooltip>
-                  </TooltipProvider>
+                          <path
+                            d='M10.5 9.99984C10.5 12.209 8.70914 13.9998 6.5 13.9998C4.29086 13.9998 2.5 12.209 2.5 9.99984C2.5 7.7907 4.29086 5.99984 6.5 5.99984C8.70914 5.99984 10.5 7.7907 10.5 9.99984Z'
+                            fill='white'
+                          />
+                          <path
+                            d='M11.1261 10.6178C13.0378 10.3173 14.5 8.66264 14.5 6.6665C14.5 4.45736 12.7091 2.6665 10.5 2.6665C8.75637 2.6665 7.27331 3.78214 6.72572 5.33853C9.19822 5.45628 11.1667 7.49818 11.1667 9.99984C11.1667 10.2093 11.1529 10.4156 11.1261 10.6178Z'
+                            fill='white'
+                          />
+                        </svg>
+                        <span>1</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
             </div>
           )}
         </div>
       </div>
-      <div className='flex flex-1 justify-center bg-[#1D2126]'>
+      <div
+        className={` ${isMobile && isEditOpenMobile ? 'w-full' : 'hidden'} md:flex md:flex-1 md:justify-center md:bg-[#1D2126]`}
+      >
         {isEditOpen && (
           <div className='flex h-[calc(100vh-65px)] w-full flex-col overflow-y-auto'>
             <div className='flex flex-1 overflow-hidden'>
-              {/* Sidebar */}
-              {/* <div className='flex w-[120px] flex-col items-center gap-5 bg-white px-2 py-6'>
-                {sidebarOptions.map(option => {
-                  const isAIOption =
-                    option.id === 'ai-brush' || option.id === 'ai-replace'
-                  const isAIDisabled = isAIOption && isImageEditingLimitReached
-
-                  const isActive = activeOption === option.id
-
-                  return (
-                    <div key={option.id} className='group relative'>
-                      {isAIDisabled && (
-                        <div className='absolute left-full top-1/2 z-10 ml-2 -translate-y-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-[10px] text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100'>
-                          You've used all 40 edits this month. Wait for next billing
-                          cycle.
-                        </div>
-                      )}
-                      <button
-                        disabled={isAIDisabled}
-                        className={`flex h-[64px] w-[104px] flex-col items-center gap-[4px] rounded-[8px] p-[8px] transition-all duration-200 ease-in-out ${isAIDisabled
-                          ? 'cursor-not-allowed text-gray-400'
-                          : isActive
-                            ? 'bg-[#FFF0EB] text-[#2E6CFF]'
-                            : 'text-[#363538] hover:bg-[#FFF0EB] hover:text-[#FFF0EB]'
-                          }`}
-                        onClick={() => {
-                          if (isAIDisabled) return
-                          setIsCropMode(false)
-                          setIsModalOpen(true)
-                          setActiveOption(option.id)
-                          setIsSettingsModalOpen(false)
-
-                          if (option.id === 'add-text') {
-                            handleAddText()
-                          } else if (option.id === 'crop') {
-                            handleCropClick()
-                          } else if (option.id === 'ai-brush') {
-                            handleAIBrushClick()
-                            setIsModalOpen(true)
-                          } else if (option.id === 'ai-replace') {
-                            handleAIReplaceClick()
-                            setIsModalOpen(true)
-                          } else if (option.id === 'settings') {
-                            setIsSettingsModalOpen(true)
-                          }
-                        }}
-                      >
-                        <Image
-                          src={option.icon}
-                          alt={option.label}
-                          width={24}
-                          height={24}
-                          className={`transition-all duration-200 ease-in-out ${isAIDisabled
-                            ? 'opacity-40 grayscale'
-                            : isActive
-                              ? 'filter-[#2E6CFF]'
-                              : ''
-                            }`}
-                        />
-                        <span
-                          className={`${inter.className} text-center text-[12px] font-normal leading-4 transition-all duration-200 ease-in-out ${isAIDisabled
-                            ? 'text-gray-400'
-                            : isActive
-                              ? 'text-[#FE6434]'
-                              : 'text-[#5C6167]'
-                            }`}
-                        >
-                          {option.label}
-                        </span>
-                      </button>
-                    </div>
-                  )
-                })}
-              </div> */}
-
               {/* Main Canvas */}
 
               <div className='flex w-full flex-col items-center justify-start overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
@@ -2716,22 +2661,22 @@ const setupMaskCanvas = () => {
               </div>
 
               {/* {activeOption === 'ai-replace' && (
-                <div className='w-[376px] border-l border-gray-200 bg-white'>
-                  <ImageGenerationChat
-                  // isRetouchMode={true}
-                  // onRetouchApply={async (prompt) => {
-                  //   const retouchedImageUrl = await applyAIReplace(prompt)
-                  //   setActiveOption('ai-replace')
-                  //   return retouchedImageUrl
-                  // }}
-                  // onImageGenerated={({ url }) => {
-                  //   // Keep the chat open by not changing activeOption
-                  //   console.log('Image generated:', url)
-                  // }}
-                  // className="h-full"
-                  />
-                </div>
-              )} */}
+             <div className='w-[376px] border-l border-gray-200 bg-white'>
+               <ImageGenerationChat
+               // isRetouchMode={true}
+               // onRetouchApply={async (prompt) => {
+               //   const retouchedImageUrl = await applyAIReplace(prompt)
+               //   setActiveOption('ai-replace')
+               //   return retouchedImageUrl
+               // }}
+               // onImageGenerated={({ url }) => {
+               //   // Keep the chat open by not changing activeOption
+               //   console.log('Image generated:', url)
+               // }}
+               // className="h-full"
+               />
+             </div>
+           )} */}
 
               {/* Text Editor Modal */}
               {isModalOpen && activeOption === 'add-text' && (
@@ -3139,7 +3084,7 @@ const setupMaskCanvas = () => {
                           />
                           <path
                             d='M1.17729 16.03C1.4017 16.1288 1.65753 16.1782 1.94478 16.1782C2.23972 16.1782 2.50132 16.1281 2.72958 16.0281C2.95784 15.9281 3.13673 15.7909 3.26625 15.6165C3.39705 15.4421 3.46181 15.2427 3.46052 15.0183C3.46181 14.7733 3.38615 14.5694 3.23355 14.4066C3.08223 14.2424 2.86166 14.1418 2.57185 14.1046V14.0738C2.79242 14.0341 2.9713 13.9404 3.10852 13.793C3.24701 13.6455 3.31562 13.4615 3.31433 13.2409C3.31562 13.0332 3.25919 12.846 3.14506 12.6792C3.03222 12.5113 2.87385 12.3779 2.66995 12.2792C2.46606 12.1804 2.22818 12.131 1.95632 12.131C1.68703 12.131 1.4453 12.1804 1.23115 12.2792C1.01828 12.3766 0.849008 12.5119 0.723337 12.685C0.597666 12.8581 0.532907 13.0582 0.52906 13.2852H1.32733C1.33117 13.1851 1.36131 13.0979 1.41773 13.0236C1.47416 12.9492 1.54917 12.8921 1.64279 12.8524C1.7364 12.8113 1.83963 12.7908 1.95247 12.7908C2.06404 12.7908 2.1615 12.812 2.24485 12.8543C2.32949 12.8966 2.39489 12.9556 2.44105 13.0313C2.4885 13.1056 2.51222 13.1922 2.51222 13.2909C2.51222 13.3948 2.48529 13.4858 2.43143 13.5641C2.37757 13.641 2.30192 13.7013 2.20446 
-                          13.7449C2.10828 13.7885 1.99736 13.8103 1.87169 13.8103H1.50429V14.422H1.87169C2.02044 14.422 2.14867 14.445 2.25639 14.4912C2.36539 14.5374 2.44875 14.6015 2.50645 14.6836C2.56544 14.7644 2.59493 14.8573 2.59493 14.9625C2.59493 15.0663 2.56736 15.158 2.51222 15.2375C2.45708 15.317 2.38078 15.3792 2.28332 15.4241C2.18586 15.469 2.07366 15.4914 1.9467 15.4914C1.82488 15.4914 1.71524 15.4716 1.61778 15.4318C1.52032 15.3921 1.4421 15.3363 1.38311 15.2645C1.3254 15.1914 1.29398 15.1067 1.28886 15.0106H0.450195C0.454042 15.2401 0.520084 15.4427 0.648319 15.6184C0.777837 15.7928 0.954161 15.93 1.17729 16.03Z'
+                       13.7449C2.10828 13.7885 1.99736 13.8103 1.87169 13.8103H1.50429V14.422H1.87169C2.02044 14.422 2.14867 14.445 2.25639 14.4912C2.36539 14.5374 2.44875 14.6015 2.50645 14.6836C2.56544 14.7644 2.59493 14.8573 2.59493 14.9625C2.59493 15.0663 2.56736 15.158 2.51222 15.2375C2.45708 15.317 2.38078 15.3792 2.28332 15.4241C2.18586 15.469 2.07366 15.4914 1.9467 15.4914C1.82488 15.4914 1.71524 15.4716 1.61778 15.4318C1.52032 15.3921 1.4421 15.3363 1.38311 15.2645C1.3254 15.1914 1.29398 15.1067 1.28886 15.0106H0.450195C0.454042 15.2401 0.520084 15.4427 0.648319 15.6184C0.777837 15.7928 0.954161 15.93 1.17729 16.03Z'
                             fill='#363538'
                           />
                         </svg>
@@ -3419,28 +3364,21 @@ const setupMaskCanvas = () => {
           </div>
         )}
         {/* <div className='flex flex-1 items-center justify-center'>
-        <div className='flex flex-col items-center justify-center text-center'>
-          <Image
-            src='/images/walter-icon-orange.svg'
-            alt='Your creations will appear here'
-            width={40}
-            height={40}
-          />
-          <p className='mt-4 text-xl font-semibold text-white'>
-            Your creations will appear here
-          </p>
-          <p className='mt-2 text-base text-[#9A9A9A]'>
-            Start creating amazing images with your words
-          </p>
-        </div> */}
+     <div className='flex flex-col items-center justify-center text-center'>
+       <Image
+         src='/images/walter-icon-orange.svg'
+         alt='Your creations will appear here'
+         width={40}
+         height={40}
+       />
+       <p className='mt-4 text-xl font-semibold text-white'>
+         Your creations will appear here
+       </p>
+       <p className='mt-2 text-base text-[#9A9A9A]'>
+         Start creating amazing images with your words
+       </p>
+     </div> */}
       </div>
-      <ImageModal
-        image={selectedImage}
-        onClose={() => setSelectedImage(null)}
-        handleEdit={handleEdit}
-        // onImageGenerated={handleImageGenerated}
-        // onImageDelete={handleImageDelete}
-      />
     </div>
   )
 }
