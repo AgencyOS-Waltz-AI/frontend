@@ -1,7 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { CookieSettingsButton } from '@/components/cookie-consent'
+// import { CookieSettingsButton } from '@/components/cookie-consent'
 import { Icon } from '@/components/ui/Icon'
 import { BackButton } from '@/components/ui/BackButton'
 

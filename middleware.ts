@@ -11,6 +11,7 @@ const publicRoutes: string[] = [
   '/account-deleted',
   '/cookie-policy',
   '/privacy-policy',
+  '/terms-of-service',
   '/marketing-page',
   '/marketing-page-v2',
   '/cal/:userName/:slug'
