@@ -16,6 +16,8 @@ import { createHeatMap, updateMotomoSite } from '@/lib/services'
 import { updatePage } from '@/lib/pages-service'
 import DnsSetupModal from './blocks/publish/modals/DnsSetupModal'
 import SyncDomainDnsModal from './blocks/publish/modals/SyncDomainDnsModal'
+import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
+import { ProModal } from '@/components/shared/ProModal'
 
 interface PublishTemplateProps {
   onClose: () => void
@@ -110,6 +112,10 @@ export default function PublishTemplate({
   const [isLoading, setIsLoading] = useState(false)
   const [isCopying, setIsCopying] = useState(false)
   const [isReviewingDomain, setIsReviewingDomain] = useState(false)
+  const { plan } = useSubscription()
+  const isPro = plan && plan.toLowerCase().includes('pro')
+  const [proModalOpen, setProModalOpen] = useState(false)
+  const editorPath = typeof window !== 'undefined' ? window.location.pathname : '';
 
   const [isDnsSetupModalOpen, setIsDnsSetupModalOpen] = useState(false)
   const [isSyncDomainDNSModalOpen, setIsSyncDomainDNSModalOpen] =
@@ -826,8 +832,19 @@ export default function PublishTemplate({
                 <div className='mb-6'>
                   <button
                     id='add-domain-btn'
-                    className='flex items-center gap-2 text-sm text-white hover:text-primary-500 disabled:text-gray-disabled disabled:hover:text-gray-disabled'
-                    onClick={() => setStep(PUBLISH_STEPS.ADD_DOMAIN)}
+                    className={`flex items-center gap-2 text-sm ${
+                      isPro
+                        ? 'text-white hover:text-primary-500'
+                        : 'text-gray-400'
+                    }`}
+                    onClick={e => {
+                      if (!isPro) {
+                        setProModalOpen(true)
+                      } else {
+                        e.preventDefault()
+                        setStep(PUBLISH_STEPS.ADD_DOMAIN)
+                      }
+                    }}
                   >
                     <svg
                       width='20'
@@ -848,7 +865,7 @@ export default function PublishTemplate({
                   id='view-staging-btn'
                   disabled={isPublishing || isStagingViewDisabled}
                   onClick={() => handleViewStaging()}
-                  className='flex-1 rounded-full border-none bg-[#ff6b35] py-2 text-sm font-semibold text-white disabled:bg-gray-900 disabled:text-gray-disabled'
+                  className='disabled:text-gray-disabled flex-1 rounded-full border-none bg-[#ff6b35] py-2 text-sm font-semibold text-white disabled:bg-gray-900'
                 >
                   {isPublishing ? (
                     <div className='flex items-center justify-center gap-2'>
@@ -963,6 +980,15 @@ export default function PublishTemplate({
           </>
         )}
       </div>
+      {!isPro && (
+        <ProModal
+          open={proModalOpen}
+          onOpenChange={setProModalOpen}
+          title='Custom domain publishing'
+          imageSrc='/images/proplan/domain-pro-modal.png'
+          redirectURL={editorPath}
+        />
+      )}
       <DnsSetupModal
         open={isDnsSetupModalOpen}
         onClose={() => {

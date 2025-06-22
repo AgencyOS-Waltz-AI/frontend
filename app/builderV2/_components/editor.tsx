@@ -14,6 +14,8 @@ import '@fortawesome/fontawesome-free/css/all.min.css'
 import { getAllPagesByLandingId } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
 import { CustomFieldOption, EditorProps, PageData } from './types'
 import { addPagesPanel } from './utils/addPagesPanel'
+import { ProModal } from '@/components/shared/ProModal'
+import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
 
 export default function GrapesEditor({
   content,
@@ -36,6 +38,10 @@ export default function GrapesEditor({
   const placeholderFields = useRef<CustomFieldOption[]>([
     { label: 'Loading...', value: '' }
   ])
+  const { plan } = useSubscription()
+  const isPro = plan?.toLowerCase().includes('pro') || false
+  const [proModalOpen, setProModalOpen] = useState(false)
+  const editorPath = typeof window !== 'undefined' ? window.location.pathname : '';
 
   const [currentPage, setCurrentPage] = useState<PageData | null>(
     landingPageDetails?.Page[0]
@@ -151,6 +157,14 @@ export default function GrapesEditor({
   /* ───────────── initialise ONCE ───────────── */
   useEffect(() => {
     if (!hostRef.current || initPromiseRef.current) return
+
+    const win = window as typeof window & {
+      gjsIsPro?: boolean
+      gjsOpenProModal?: () => void
+    }
+
+    win.gjsIsPro = isPro
+    win.gjsOpenProModal = () => setProModalOpen(true)
 
     initPromiseRef.current = (async () => {
       const editor = await initializeEditor(
@@ -378,5 +392,16 @@ export default function GrapesEditor({
     })()
   }, [content])
 
-  return <div ref={hostRef} className='h-screen w-full' />
+  return (
+    <>
+      <div ref={hostRef} className='h-screen w-full' />
+      <ProModal
+        open={proModalOpen}
+        onOpenChange={setProModalOpen}
+        title='Stripe payment integration'
+        imageSrc='/images/proplan/upgrade-stripe.png'
+        redirectURL={editorPath}
+      />
+    </>
+  )
 }

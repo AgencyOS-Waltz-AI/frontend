@@ -5,6 +5,8 @@ import { useState, useEffect } from 'react'
 import { ChevronDown, Settings, LogOut } from 'lucide-react'
 import { signOut } from '@/lib/auth-service'
 import NewChatbot from '@/components/shared/chatbox/NewChatbot'
+import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
+import Image from 'next/image'
 
 import {
   DropdownMenu,
@@ -13,7 +15,6 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { User } from '@prisma/client'
-import Image from 'next/image'
 import {
   Popover,
   PopoverTrigger,
@@ -23,6 +24,7 @@ import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import { removeUser } from '@/app/(main)/agency/(auth)/helper'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { ProModal } from '@/components/shared/ProModal'
 
 const HeaderAuthControls = ({
   user,
@@ -40,11 +42,17 @@ const HeaderAuthControls = ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isNotification, setIsNotification] = useState<boolean>(true)
   const isMobile = useIsMobile()
+  const { plan } = useSubscription()
+  const isPro = plan && plan.toLowerCase().includes('pro')
+  const [proModalOpen, setProModalOpen] = useState(false)
+  const redirectURL =
+    typeof window !== 'undefined' ? window.location.pathname : ''
 
   const handleSignOut = async () => {
     setIsLoggingOut(true)
     localStorage.removeItem('landingPage')
     localStorage.removeItem('waltz-chat-messages')
+    localStorage.removeItem('user')
     await signOut()
     setIsLoggingOut(false)
     router.push('/agency/signin')
@@ -87,6 +95,21 @@ const HeaderAuthControls = ({
 
   return (
     <div className={`flex h-full items-center ${!isMobile ? 'space-x-6' : ''}`}>
+      {/* Upgrade button for non-Pro users */}
+      {!isPro && !isMobile && (
+        <button
+          className='mr-2 flex items-center gap-2 rounded-full border border-[#FE6434] bg-white px-4 py-2 transition-colors duration-150 hover:bg-[#FFF0EB]'
+          onClick={() => setProModalOpen(true)}
+        >
+          <Image
+            src='/images/proplan/upgrade.svg'
+            alt='Upgrade'
+            width={20}
+            height={20}
+          />
+          <span className='text-sm font-semibold text-[#FE6434]'>Upgrade</span>
+        </button>
+      )}
       {remainingCredits !== null && remainingCredits !== undefined && (
         <Popover>
           <PopoverTrigger asChild>
@@ -112,10 +135,10 @@ const HeaderAuthControls = ({
             align='start'
             className='mt-2 flex md:w-[340px] w-full  rounded-2xl border-0 p-6 [box-shadow:-4px_4px_7px_rgba(0,0,0,0.1),2px_-2px_5px_rgba(0,0,0,0.05)]'
           > */}
-                 <PopoverContent
-  align='start'
-  className='mt-2 flex md:w-[340px] w-[calc(100vw-2.5rem)] mx-7 md:mx-0 rounded-2xl border-0 md:p-6 p-4 [box-shadow:-4px_4px_7px_rgba(0,0,0,0.1),2px_-2px_5px_rgba(0,0,0,0.05)]'
->
+          <PopoverContent
+            align='start'
+            className='mx-7 mt-2 flex w-[calc(100vw-2.5rem)] rounded-2xl border-0 p-4 [box-shadow:-4px_4px_7px_rgba(0,0,0,0.1),2px_-2px_5px_rgba(0,0,0,0.05)] md:mx-0 md:w-[340px] md:p-6'
+          >
             <div className='flex w-full flex-col gap-2'>
               <p className='text-[16px] font-semibold leading-[24px]'>
                 {planName}
@@ -214,6 +237,13 @@ const HeaderAuthControls = ({
           </DropdownMenu>
         </div>
       )}
+      <ProModal
+        open={proModalOpen}
+        onOpenChange={setProModalOpen}
+        redirectURL={redirectURL}
+        title='Upgrade to Pro'
+        imageSrc='/images/proplan/CustomProPlanModalImage.png'
+      />
     </div>
   )
 }

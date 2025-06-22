@@ -14,6 +14,9 @@ import {
 import Button from '@/components/ui/Button'
 import { User } from '@prisma/client'
 import { signOut } from '@/lib/auth-service'
+import { UpgradeIconIfNeeded } from '@/components/ui/UpgradeIconIfNeeded'
+import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
+import { ProModal } from './ProModal'
 
 export default function Sidebar({
   isSidebarOpen,
@@ -36,6 +39,11 @@ export default function Sidebar({
   const pathname = usePathname()
   const router = useRouter()
   const params = useParams()
+  const { plan } = useSubscription()
+  const isPro = plan && plan.toLowerCase().includes('pro')
+  const [proModalOpen, setProModalOpen] = useState(false)
+  const redirectURL =
+    typeof window !== 'undefined' ? window.location.pathname : ''
 
   const toggleMenu = (id: string) => {
     if (!openMenus[id]) {
@@ -291,22 +299,23 @@ export default function Sidebar({
                     : 'text-gray-500'
                   return (
                     <div key={subLink.id} className='mt-2'>
-                      <div className='flex cursor-pointer items-center gap-4 px-3 py-2.5'>
+                      <div className='flex w-full cursor-pointer items-center gap-4 px-3 py-2.5'>
                         <Link
                           href={getFullPath(subLink)}
-                          className='flex items-center gap-4'
+                          className='flex w-full items-center gap-4'
                         >
-                          <div className='flex items-center gap-4'>
+                          <div className='flex w-full items-center gap-4'>
                             {subLink.icon
                               ? React.createElement(subLink.icon, {
                                   className: `h-5 w-5 ${subLinkTextColor}`
                                 })
                               : null}
                             <span
-                              className={`text-sm font-medium ${subLinkTextColor}`}
+                              className={`text-sm font-medium ${subLinkTextColor} w-full`}
                             >
                               {subLink.title}
                             </span>
+                            <UpgradeIconIfNeeded title={subLink.title} />
                           </div>
                         </Link>
                       </div>
@@ -366,7 +375,7 @@ export default function Sidebar({
             </PopoverTrigger>
             <PopoverContent
               align='start'
-              className='mt-2 flex md:w-[340px] w-[calc(100vw-2.5rem)] mx-7 md:mx-0 rounded-2xl border-0 md:p-6 p-4 [box-shadow:-4px_4px_7px_rgba(0,0,0,0.1),2px_-2px_5px_rgba(0,0,0,0.05)]'
+              className='mx-7 mt-2 flex w-[calc(100vw-2.5rem)] rounded-2xl border-0 p-4 [box-shadow:-4px_4px_7px_rgba(0,0,0,0.1),2px_-2px_5px_rgba(0,0,0,0.05)] md:mx-0 md:w-[340px] md:p-6'
             >
               <div className='flex w-full flex-col gap-2'>
                 <p className='text-[16px] font-semibold leading-[24px]'>
@@ -425,14 +434,22 @@ export default function Sidebar({
                 {user?.email?.split('@')[0]}
               </span>
             </div>
-            <button
-              className='flex items-center gap-3 text-sm text-gray-700 hover:bg-orange-100'
-              onClick={navigateToProfile}
-              disabled={isLoggingOut}
-            >
-              <Settings className='h-[18px] w-[18px] text-gray-500' />
-              <p>Profile Settings</p>
-            </button>
+            {!isPro && (
+              <button
+                className='mr-2 w-32 flex items-center gap-2 rounded-full border border-[#FE6434] bg-white px-4 py-2 transition-colors duration-150 hover:bg-[#FFF0EB]'
+                onClick={() => setProModalOpen(true)}
+              >
+                <Image
+                  src='/images/proplan/upgrade.svg'
+                  alt='Upgrade'
+                  width={20}
+                  height={20}
+                />
+                <span className='text-sm font-semibold text-[#FE6434]'>
+                  Upgrade
+                </span>
+              </button>
+            )}
             <button
               className='flex items-center gap-3 text-sm text-gray-700 hover:bg-orange-100'
               onClick={handleSignOut}
@@ -446,6 +463,13 @@ export default function Sidebar({
           <>{/* No User - Guest controls */}</>
         )}
       </div>
+      <ProModal
+        open={proModalOpen}
+        onOpenChange={setProModalOpen}
+        redirectURL={redirectURL}
+        title='Upgrade to Pro'
+        imageSrc='/images/proplan/CustomProPlanModalImage.png'
+      />
     </aside>
   )
 }

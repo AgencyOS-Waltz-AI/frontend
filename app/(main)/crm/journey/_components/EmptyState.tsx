@@ -8,6 +8,7 @@ interface EmptyStateProps {
   description: string
   buttonText?: string
   buttonAction?: () => void
+  buttonDisabled?: boolean 
 }
 
 export default function EmptyState({
@@ -15,7 +16,8 @@ export default function EmptyState({
   title,
   description,
   buttonText,
-  buttonAction
+  buttonAction,
+  buttonDisabled = false,
 }: EmptyStateProps) {
   return (
     <div className='flex flex-col items-center justify-center py-12 text-center'>
@@ -42,6 +44,7 @@ export default function EmptyState({
           // variant='primary'
           className='rounded-full bg-[#FE6434] px-6 py-2 text-white'
           onClick={buttonAction}
+          disabled={buttonDisabled}
         >
           {buttonText}
         </Button>

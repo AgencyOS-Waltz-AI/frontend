@@ -19,6 +19,7 @@ import {
   SidebarMenuSubButton,
   useSidebar
 } from '@/components/ui/sidebar'
+import { UpgradeIconIfNeeded } from './UpgradeIconIfNeeded'
 
 export function AppSidebar() {
   const { open } = useSidebar()
@@ -150,6 +151,7 @@ export function AppSidebar() {
                   }`}
               >
                 {link.title}
+              <UpgradeIconIfNeeded title={link.title} />
               </span>
             </Link>
           </SidebarMenuButton>
@@ -182,19 +184,9 @@ export function AppSidebar() {
                       hover:bg-[#FFF0EB] hover:text-[#5C6167] font-medium
                     `}
                   >
-                    <span className='flex items-center'>
-                      {subLink.icon && (
-                        <div className={`flex items-center justify-center h-5 w-5 rounded mr-2 ${isSubLinkExactlyActive(subLink) ? 'bg-[#FE6434]' : ''
-                          }`}>
-                          {React.createElement(subLink.icon, {
-                            className: `h-3 w-3 ${isSubLinkExactlyActive(subLink)
-                              ? 'text-white'
-                              : 'text-[#5C6167]'
-                              }`
-                          })}
-                        </div>
-                      )}
+                    <span className='flex items-center w-full justify-between'>
                       <span>{subLink.title}</span>
+                      <UpgradeIconIfNeeded title={subLink.title} />
                     </span>
                   </SidebarMenuSubButton>
                 </Link>
