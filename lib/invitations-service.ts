@@ -79,7 +79,7 @@ export const getInviteTeamMembers = async (
       ...(queryParams?.role && { role: queryParams.role }),
     }
 
-    const response = await apiClient.get('/invitations/allinvites/', {
+    const response = await apiClient.get('/invitations/allinvites', {
       params,
     })
 
