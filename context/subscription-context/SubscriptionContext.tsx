@@ -9,6 +9,7 @@ import React, {
 } from 'react'
 import { getUserPlan } from '@/lib/strip-service.ts'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
+import { usePathname } from 'next/navigation'
 
 type SubscriptionPlan = string
 
@@ -38,6 +39,7 @@ export const SubscriptionProvider = ({ children }: Props) => {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [testmode, setTestmode] = useState<number | null>(null)
+  const pathname = usePathname()
 
   useEffect(() => {
     const fetchPlan = async () => {
@@ -54,7 +56,6 @@ export const SubscriptionProvider = ({ children }: Props) => {
       try {
         const response = await getUserPlan(currentUser.userId)
         // console.log('----------------------\nresponse data\n', response.data);
-
         let currentPlan: string = ''
 
         if (response?.data && 'plan' in response.data) {
@@ -85,7 +86,7 @@ export const SubscriptionProvider = ({ children }: Props) => {
     }
 
     fetchPlan()
-  }, [])
+  }, [pathname])
 
   return (
     <SubscriptionContext.Provider value={{ plan, isLoading, testmode, error }}>
