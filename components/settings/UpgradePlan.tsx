@@ -20,9 +20,7 @@ import { getOneItem } from '@/lib/dexie'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { Plan } from '@/context/settings-context/types'
 import { useSettings } from '@/context/settings-context/SettingsContext'
-import {
-  User,
-} from '@prisma/client'
+import { User } from '@prisma/client'
 
 export default function UpgradePlan() {
   const { settingsState } = useSettings()
@@ -398,12 +396,7 @@ export default function UpgradePlan() {
                               }}
                             />
                             <span
-                              className={`text-regular-normal text-gray-500 ${
-                                !card.isEnterprise &&
-                                i >= card.features.length - 3
-                                  ? 'line-through'
-                                  : ''
-                              }`}
+                              className={`text-regular-normal text-gray-500`}
                             >
                               {feature}
                             </span>

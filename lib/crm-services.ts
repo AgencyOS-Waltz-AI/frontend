@@ -1130,7 +1130,8 @@ export const ImportContacts = async (
     const response = await apiClient.post(endpoint, formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
-      }
+      },
+      timeout: 300000
     })
 
     return response.data

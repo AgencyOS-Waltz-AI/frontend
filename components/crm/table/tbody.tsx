@@ -742,8 +742,8 @@ export const Tbody = <T extends BaseRecord>({
                           <PopoverTrigger asChild>
                             {header.id !== 'select' &&
                               header.id !== 'actions' && (
-                                <SlidersHorizontal
-                                  className={`h-4 w-4 cursor-pointer ${
+                                <Image src="/images/funnel.png" alt='' width={24} height={24}
+                                  className={` cursor-pointer ${
                                     openPopovers[header.column.id]
                                       ? 'fill-[#FE6434] text-blue-500'
                                       : 'text-gray-500 hover:text-[#FE6434]'
@@ -790,7 +790,7 @@ export const Tbody = <T extends BaseRecord>({
                                       actualColumn.toggleVisibility(!!checked)
                                     })
                                   }}
-                                  className='data-[disabled=true]:opacity-50'
+                                  className='data-[disabled=true]:opacity-50 outline-none'
                                 />
                                 <label
                                   htmlFor='select-all-columns'

@@ -139,9 +139,9 @@ export default function BuilderHandler({ landingPageDetails, params }: Props) {
         landingId={landingPageDetails.landingId}
         landingPageDetails={landingPageDetails}
         html={content}
-        openSignupModal={() => {
-          throw new Error('Function not implemented.')
-        }}
+        // openSignupModal={() => {
+        //   throw new Error('Function not implemented.')
+        // }}
         currentGeneratedPage={activePage}
         setPage={setPageData}
         onEditorInitialized={handleEditorInitialized}

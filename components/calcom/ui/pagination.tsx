@@ -101,7 +101,7 @@ const Pagination: React.FC<PaginationProps> = ({
 
         <Button
           className='flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100'
-          disabled={currentPage === totalPages}
+          disabled={currentPage === totalPages || totalItems === 0}
           onClick={() => onPageChange(currentPage + 1)}
           type='button'
         >

@@ -243,6 +243,7 @@ export default function PaymentCheckout() {
   )
   const [localUser, setLocalUser] = useState<User | null>(null)
   const planNameFromSearch = searchParams.get('plan') || ''
+  const redirectURL = searchParams.get('redirectURL') || ''
 
   useEffect(() => {
     const initializePayment = async () => {
@@ -343,7 +344,11 @@ export default function PaymentCheckout() {
         planToSend,
         isYearly ? 'yearly' : 'monthly'
       )
-      router.push('/settings/workspace?tab=plans_and_billings')
+      if (redirectURL) {
+        router.push(redirectURL)
+      } else {
+        router.push('/settings/workspace?tab=plans_and_billings')
+      }
     } catch (error) {
       console.error('Error updating payment plan:', error)
     } finally {
@@ -427,7 +432,7 @@ export default function PaymentCheckout() {
 
   return (
     <div className='container mx-auto h-full pt-[100px] sm:p-0 sm:pt-0'>
-      <div className='fixed left-0 sm:left-2 top-[60px] sm:top-5'>
+      <div className='fixed left-0 top-[60px] sm:left-2 sm:top-5'>
         <Button
           onClick={handleBackClick}
           variant='back'
@@ -514,7 +519,7 @@ export default function PaymentCheckout() {
         </div>
 
         {shouldShowStripeCheckout && (
-          <div className='md:mt-8 p-6 mt-0 sm:w-1/2'>
+          <div className='mt-0 p-6 sm:w-1/2 md:mt-8'>
             <div className='mx-auto max-w-sm'>
               <Elements stripe={stripePromise}>
                 <CheckoutForm

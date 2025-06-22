@@ -13,6 +13,7 @@ import ChatbotWrapper from '../chatbox/NewChatbotWrapper'
 import MobileSidebar from '../MobileSidebar'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useChatbot } from '@/context/chatbot-context/chatbotContext'
+import { ProModal } from '../ProModal'
 
 export default function BuilderHeader() {
   const [user, setUser] = useState<User | null>(null)
@@ -106,7 +107,7 @@ export default function BuilderHeader() {
             {!isChatbotOpen && (
               <button
                 onClick={() => setIsChatbotOpen(true)}
-                className={`${!isMobile ? 'absolute left-[50%] top-0 flex translate-y-[-50%]' : 'mr-0'} items-center ${walterButtonStyles} justify-center rounded-full transition-transform hover:scale-105`}
+                className={`${!isMobile ? 'absolute left-[45%] top-[-3px] flex translate-y-[-45%]' : 'mr-0'} items-center ${walterButtonStyles} justify-center rounded-full transition-transform hover:scale-105`}
               >
                 <Image
                   src='/images/walter-logo.png'

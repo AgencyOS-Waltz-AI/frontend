@@ -1,5 +1,27 @@
 import { Editor } from 'grapesjs'
 import { SVG_ICONS } from './iconSvgs'
+import { deletePage, getAllPagesByLandingId } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
+import { PageData } from '../types'
+import { loadEditorContent, updateEditorPageId } from './editorSave'
+
+// Define the type for the pages response
+interface PagesResponse {
+  success: boolean
+  data?: PageData[]
+  error?: string
+}
+
+// Define extended Editor interface with custom properties
+interface ExtendedEditor extends Editor {
+  allPages?: PagesResponse
+  selectedDropdownPage?: string
+}
+
+// Define the button model interface
+interface ButtonModel {
+  set: (property: string, value: string) => void
+  get: (property: string) => string | number | boolean | undefined
+}
 
 /**
  * Configure the editor UI with all buttons and panels
@@ -7,7 +29,12 @@ import { SVG_ICONS } from './iconSvgs'
 export function setupEditorUI(
   editor: Editor,
   openSignupModal?: () => void,
-  onPublish?: (editor: Editor) => void
+  onPublish?: (editor: Editor) => void,
+  allPages?: PagesResponse,
+  saveCustom?: (pages: PageData[]) => void,
+  onPageChange?: (pageName: string) => void,
+  isPageSwitching?: React.MutableRefObject<boolean>,
+  landingPageId?: string
 ) {
   // Create a single parent container for all toolbar elements
   const toolbarContainer = document.createElement('div')
@@ -61,6 +88,7 @@ export function setupEditorUI(
   // Setup panels and buttons
   hideDefaultDevicesPanel(editor)
   setupDeviceButtons(editor)
+  setupDropdownMenu(editor, saveCustom, allPages, onPageChange, isPageSwitching,landingPageId)
   setupToolbarButtons(editor)
   setupSpecialButtons(
     editor,
@@ -71,7 +99,6 @@ export function setupEditorUI(
 
   // Move device buttons to deviceContainer in left group
   moveDeviceButtonsToLeft(editor, deviceContainer)
-
   // Move editor buttons to right group
   moveEditorButtons(editor, editorIconsContainer)
   moveSaveButton(editor, editorIconsContainer)
@@ -153,6 +180,335 @@ function hideDefaultDevicesPanel(editor: Editor) {
     }
   })
 }
+
+
+export async function setupDropdownMenu(
+  editor: Editor,
+  saveCustom?: (pages: PageData[], onComplete?: () => void) => void,
+  allPages?: PagesResponse,
+  onPageChange?: (pageName: string) => void,
+  isPageSwitching?: React.MutableRefObject<boolean>,
+  landingPageId?:string
+) {
+  // Build menu items
+  const extendedEditor = editor as ExtendedEditor
+  const pagesData = extendedEditor.allPages?.data || allPages?.data || [];
+  const items: (PageData | { pageName: string })[] = [...pagesData];
+  items.push({ pageName: 'Create new Page' });
+  console.log("========== allPages?.data =======",pagesData)
+  // Initialize selected page
+  if (!extendedEditor.selectedDropdownPage) {
+    extendedEditor.selectedDropdownPage = items[0].pageName;
+  }
+
+  // Add the dropdown button; sender is the button model
+  editor.Panels.addButton('commands', {
+    id: 'device-dropdown',
+    className: 'device-dropdown-btn',
+    attributes: {
+      title: 'More Options',
+      'data-group': 'device',
+      style: 'font-size:14px; padding:0 8px; cursor:pointer; min-width:100px; text-align:left; margin-left:20px !important'
+    },
+    // Command object receives sender = button model
+    command: {
+      run(editor: Editor, sender: ButtonModel) {
+        // Update the model label so it persists
+        const sel = extendedEditor.selectedDropdownPage;
+        sender.set('label', `${SVG_ICONS.homeWhite}&nbsp;&nbsp;${sel}&nbsp;&nbsp;${SVG_ICONS.dropdown}`);
+
+        // Render the dropdown
+        const container = editor.getContainer();
+        if (!container) return;
+
+        // Remove any existing dropdown
+        const old = document.querySelector('.device-dropdown-content');
+        if (old) { old.remove(); return; }
+
+        const btnEl = container.querySelector('.device-dropdown-btn') as HTMLElement;
+        if (!btnEl) return;
+
+        const dropdown = document.createElement('div');
+        dropdown.className = 'device-dropdown-content';
+        dropdown.style.cssText = `
+          position: fixed;
+          background: white;
+          border: 1px solid #ddd;
+          border-radius: 4px;
+          box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+          z-index: 999999;
+          width: max-content;
+        `;
+
+        items.forEach(item => {
+          const itemEl = document.createElement('div');
+          itemEl.style.cssText = `
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+          `;
+
+          // Left: Page name (or plus icon for "Create new Page")
+          const leftContainer = document.createElement('div');
+          leftContainer.style.display = 'flex';
+          leftContainer.style.alignItems = 'center';
+          if (item.pageName === 'Create new Page') {
+            leftContainer.innerHTML = `<span style=\"font-size:18px; margin-right:6px; color:#6b7280;\">＋</span>`;
+          } else {
+            // Add the home icon before the page name
+            const iconSpan = document.createElement('span');
+            iconSpan.innerHTML = SVG_ICONS.home;
+            iconSpan.style.display = 'inline-flex';
+            iconSpan.style.marginRight = '6px';
+            leftContainer.appendChild(iconSpan);
+          }
+          const pageNameEl = document.createElement('span');
+          // Capitalize each word in the page name
+          pageNameEl.textContent = item.pageName.replace(/\b\w/g, (c: string) => c.toUpperCase());
+          pageNameEl.style.fontWeight = '400';
+          pageNameEl.style.fontSize = '14px';
+          pageNameEl.style.lineHeight = '20px';
+          leftContainer.appendChild(pageNameEl);
+
+          // Status badge (if not "Create new Page")
+          if (item.pageName !== 'Create new Page') {
+            const badge = document.createElement('span');
+            // Check if item has status property (PageData type)
+            const pageData = item as PageData;
+            const isPublished = pageData.status === true;
+            badge.textContent = isPublished ? 'Published' : 'Unpublished';
+            badge.style.cssText = `
+              border: 1px solid ${isPublished ? '#165020' : '#F79698'};
+              color: ${isPublished ? '#165020' : '#661300'};
+              border-radius: 16px;
+              padding: 2px 12px;
+              margin-left: 8px;
+              transition: border 0.2s;
+              display: inline-block;
+              vertical-align: middle;
+              text-align: center;
+              font-family: Inter, sans-serif;
+              font-weight: 400;
+              font-size: 14px;
+              line-height: 16px;
+              letter-spacing: 0;
+            `;
+            leftContainer.appendChild(badge);
+          }
+
+          // Right: Edit/Delete icons (hidden by default)
+          const rightContainer = document.createElement('div')
+          rightContainer.style.display = 'flex'
+          rightContainer.style.alignItems = 'center'
+          rightContainer.style.gap = '8px'
+
+          if (item.pageName !== 'Create new Page') {
+            // Show icons if this is the active page, otherwise hide by default
+            if (extendedEditor.selectedDropdownPage === item.pageName) {
+              rightContainer.style.cssText = `
+              display: flex;
+              gap: 4px;
+              margin-left: 8px;
+              opacity: 1;
+              pointer-events: auto;
+              transition: opacity 0.2s;
+            `
+            } else {
+              rightContainer.style.cssText = `
+              display: flex;
+              gap: 4px;
+              margin-left: 8px;
+              opacity: 0;
+              pointer-events: none;
+              transition: opacity 0.2s;
+            `
+            }
+            const editIcon = document.createElement('span')
+            editIcon.innerHTML = SVG_ICONS.edit.replace(
+              /fill="#CAC9C9"/g,
+              'fill="black"'
+            )
+            editIcon.style.cssText =
+              'margin-left: 1px; width: 20px; height: 20px;'
+            editIcon.title = 'Edit Page'
+            editIcon.addEventListener('click', e => {
+              e.stopPropagation()
+              console.log(`Edit page: ${item.pageName}`)
+            })
+
+            // Copy icon
+            const copyIcon = document.createElement('span')
+            copyIcon.innerHTML = SVG_ICONS.copy.replace(
+              /fill="#CAC9C9"/g,
+              'fill="black"'
+            )
+            copyIcon.style.cssText =
+              'margin-left: 1px; width: 20px; height: 20px;'
+            copyIcon.title = 'Copy Page'
+            copyIcon.addEventListener('click', e => {
+              e.stopPropagation()
+              console.log(`Copy page: ${item.pageName}`)
+            })
+
+            const deleteIcon = document.createElement('span')
+            deleteIcon.innerHTML = SVG_ICONS.delete.replace(
+              /fill="#CAC9C9"/g,
+              'fill="red"'
+            )
+            deleteIcon.style.cssText =
+              'margin-left: 1px; width: 20px; height: 20px;'
+            deleteIcon.title = 'Delete Page'
+            deleteIcon.addEventListener('click', async e => {
+              e.stopPropagation()
+              try {
+                const pageData = item as PageData;
+                const result = await deletePage(pageData.pageId)
+                if (!result?.success) {
+                  throw new Error(result?.error || 'Failed to delete page')
+                }
+                dropdown.remove()
+                const updatedPagesResult = await getAllPagesByLandingId(
+                  landingPageId || ''
+                )
+                if (
+                  !updatedPagesResult?.success ||
+                  !updatedPagesResult.data
+                ) {
+                  throw new Error('Failed to fetch updated pages list.')
+                }
+                const updatedPages = updatedPagesResult.data
+                let nextPage = null
+                if (updatedPages.length > 0) {
+                  nextPage = updatedPages[0]
+                }
+                if (nextPage) {
+                  extendedEditor.selectedDropdownPage = nextPage.pageName
+                  const success = await loadEditorContent(
+                    editor,
+                    nextPage.pageId
+                  )
+                  if (success) {
+                    updateEditorPageId(editor, nextPage.pageId)
+                  }
+                } else {
+                  extendedEditor.selectedDropdownPage = 'Create new Page'
+                  editor.runCommand('core:canvas-clear')
+                }
+                extendedEditor.allPages = updatedPagesResult
+                const btnModel = editor.Panels.getButton(
+                  'commands',
+                  'device-dropdown'
+                )
+                if (
+                  btnModel &&
+                  typeof btnModel === 'object' &&
+                  typeof btnModel.set === 'function'
+                ) {
+                  btnModel.set(
+                    'label',
+                    `${SVG_ICONS.homeWhite}&nbsp;&nbsp;${
+                      extendedEditor.selectedDropdownPage
+                    }&nbsp;&nbsp;${SVG_ICONS.dropdown}`
+                  )
+                }
+              } catch (error) {
+                console.error('Error during page deletion and refresh:', error)
+              }
+            })
+
+            rightContainer.appendChild(editIcon)
+            rightContainer.appendChild(copyIcon)
+            rightContainer.appendChild(deleteIcon)
+          }
+
+          // Show icons on hover
+          itemEl.addEventListener('mouseenter', () => {
+            itemEl.style.backgroundColor = '#E3E5E8'
+            if (item.pageName !== 'Create new Page') {
+              rightContainer.style.opacity = '1'
+              rightContainer.style.pointerEvents = 'auto'
+            }
+          })
+          itemEl.addEventListener('mouseleave', () => {
+            itemEl.style.backgroundColor =
+              extendedEditor.selectedDropdownPage === item.pageName
+                ? '#E3E5E8'
+                : 'white'
+            // Only hide icons if not the active page
+            if (
+              extendedEditor.selectedDropdownPage !== item.pageName &&
+              item.pageName !== 'Create new Page'
+            ) {
+              rightContainer.style.opacity = '0'
+              rightContainer.style.pointerEvents = 'none'
+            }
+          })
+
+          itemEl.appendChild(leftContainer)
+          itemEl.appendChild(rightContainer)
+
+          if (extendedEditor.selectedDropdownPage === item.pageName) {
+            itemEl.style.backgroundColor = '#E3E5E8'
+          }
+
+          itemEl.addEventListener('click', async () => {
+            if (item.pageName === 'Create new Page') {
+              if (typeof saveCustom === 'function') {
+                saveCustom(pagesData, () => dropdown.remove());
+              }
+            } else {
+              if (isPageSwitching && isPageSwitching.current) return
+              if (isPageSwitching) isPageSwitching.current = true
+              extendedEditor.selectedDropdownPage = item.pageName;
+              // Update the button model so the new label sticks
+              const btnModel = editor.Panels.getButton('commands', 'device-dropdown');
+              if (btnModel && typeof btnModel === 'object' && typeof btnModel.set === 'function') {
+                btnModel.set('label', `${SVG_ICONS.homeWhite}&nbsp;&nbsp;${item.pageName}&nbsp;&nbsp;${SVG_ICONS.dropdown}`);
+              }
+              dropdown.remove();
+              if (onPageChange) {
+                onPageChange(item.pageName)
+              }
+              const pageData = item as PageData;
+              const success = await loadEditorContent(editor, pageData.pageId)
+              if (success) {
+                updateEditorPageId(editor, pageData.pageId)
+              }
+              setTimeout(() => {
+                if (isPageSwitching) {
+                  isPageSwitching.current = false
+                }
+              }, 500)
+            }
+          });
+          dropdown.appendChild(itemEl);
+        });
+
+        // Position the dropdown
+        const rect = btnEl.getBoundingClientRect();
+        dropdown.style.top = `${rect.bottom + 5}px`;
+        dropdown.style.left = `${rect.left}px`;
+
+        // Close when clicking outside
+        const close = (e: MouseEvent) => {
+          if (!dropdown.contains(e.target as Node)) {
+            dropdown.remove();
+            document.removeEventListener('click', close);
+          }
+        };
+        document.body.appendChild(dropdown);
+        requestAnimationFrame(() => document.addEventListener('click', close));
+      }
+    },
+    // Initial label
+    label: `${SVG_ICONS.homeWhite}&nbsp;&nbsp;${extendedEditor.selectedDropdownPage}&nbsp;&nbsp;${SVG_ICONS.dropdown}`
+  });
+}
+
 
 /**
  * Set up toolbar buttons (preview, fullscreen, import, export, clear)
@@ -514,3 +870,4 @@ function ensureResponsiveStructure(editor: Editor) {
     }
   })
 }
+

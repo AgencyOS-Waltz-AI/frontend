@@ -277,7 +277,7 @@ export default function UsersPage({
                   className='flex cursor-pointer items-center px-4 py-2 bg-white text-sm hover:bg-gray-50'
                 >
                   <Eye className='mr-2 h-5 w-5 text-[#5C6167]' />
-                  <span className='text-[#5C6167]'>Preview</span>
+                  <span className='text-[#5C6167]'>View</span>
                 </div>
                 <div
                   className='flex cursor-pointer items-center px-4 py-2 text-sm hover:bg-gray-50'

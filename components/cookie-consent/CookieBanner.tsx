@@ -81,16 +81,16 @@ export function CookieBanner() {
                 We&apos;d like to use other cookies to analyse our website&apos;s performance and personalise ads, but only if you accept. Read our{' '}
                 <Link 
                   href="/cookie-policy" 
-                  className="link"
+                  className="link-sm regular-normal"
                 >
-                  Cookie Policy
+                  cookie policy
                 </Link>
                 .
               </p>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center flex-shrink-0 gap-3">
+            <div className="flex items-center flex-shrink-0 gap-4">
               <Button 
                 onClick={() => handlePreferences()}
                 variant="ghost"
@@ -161,60 +161,61 @@ export function CompactCookieBanner() {
           ? 'translate-y-0 opacity-100' 
           : 'translate-y-4 opacity-0'
       }`}
-      style={{ bottom: '5px' }}
+      style={{ bottom: '44px' }}
     >
-      <div className="bg-white rounded-12 shadow-s400 border border-gray-100">
-        <div className="p-4 space-y-3">
-          {/* Content Row */}
-          <div className="flex items-center gap-3">
-            <div className="flex-shrink-0">
-              <Image
-                src="/images/cookie-icon.svg"
-                alt="Cookie"
-                width={32}
-                height={32}
-                className="w-8 h-8"
-              />
-            </div>
-            <p className="flex-1 text-regular-normal text-gray-500">
-              We use cookies to analyse performance and personalise ads. Read our{' '}
-              <Link 
-                href="/cookie-policy" 
-                className="link"
-              >
-                Cookie Policy
-              </Link>
-              .
-            </p>
-          </div>
-          
-          {/* Button Row */}
-          <div className="flex gap-2">
-            <Button 
-              onClick={() => handlePreferences()}
-              variant="ghost"
-              size="outline"
-              className="flex-1"
-            >
-              Customize
-            </Button>
-            <Button 
-              onClick={() => handleAction(rejectAll)}
-              variant="outline"
-              size="outline"
-              className="flex-1"
-            >
-              Reject All
-            </Button>
-            <Button 
-              onClick={() => handleAction(acceptAll)}
-              variant="orange"
-              size="outline"
-              className="flex-1"
-            >
-              Accept All
-            </Button>
-          </div>
+      <div className="bg-white p-4 rounded-16 shadow-s500 border border-gray-100">
+        {/* Cookie Icon and Title */}
+        <div className="flex items-center gap-3">
+          <Image
+            src="/images/cookie-icon.svg"
+            alt="Cookie"
+            width={32}
+            height={32}
+            className="w-8 h-8"
+          />
+        </div>
+
+        {/* Title */}
+        {/* <h6 className="text-gray-900 text-h6 mt-6">Cookie Settings</h6> */}
+
+        {/* Description */}
+        <p className="text-gray-500 regular-normal mt-6 text-pretty">
+          We&apos;d like to use other cookies to analyse our website&apos;s performance and personalise ads, but only if you accept. Read our{' '}
+          <Link 
+            href="/cookie-policy" 
+            className="link-sm text-primary"
+          >
+            cookie policy
+          </Link>
+          .
+        </p>
+        
+        {/* Buttons */}
+        <div className="flex gap-3 mt-6">
+          <Button 
+            onClick={() => handlePreferences()}
+            variant="ghost"
+            size="outline"
+            className="w-full text-gray-500"
+          >
+            Customize
+          </Button>
+          <Button 
+            onClick={() => handleAction(rejectAll)}
+            variant="outline"
+            size="outline"
+            className="w-full text-gray-500"
+          >
+            Reject All
+          </Button>
+          <Button 
+            onClick={() => handleAction(acceptAll)}
+            variant="orange"
+            size="outline"
+            className="w-full"
+          >
+            Accept All
+          </Button>
         </div>
       </div>
     </div>

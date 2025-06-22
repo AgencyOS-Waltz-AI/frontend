@@ -989,36 +989,36 @@ export const selfServiceCards: Card[] = [
   // },
   {
     title: 'Business Trial',
-    description: 'Automatically renews at $49.99/month after 3 months',
+    description: 'Everything you need to get started',
     monthlyPrice: '$9.99',
     yearlyPrice: '$499.90',
     isHighlighted: false,
     buttonText: 'Start Today',
     features: [
-      '1000 credits',
-      'Up to 10 landing pages/month',
-      'Access to standard templates',
-      'Basic AI A/b testing',
-      'Email support',
-      '24/7 Live Chat Support'
+      '1,000 monthly credits',
+      'AI-powered Page Generation',
+      'AI Design Center+ for smart editing',
+      'Brand Kits',
+      'Analytics',
+      'CRM / Lead Management'
     ],
     // priceNote: 'First 3 months, then $49.99/month'
     priceNote: 'for 3 months'
   },
   {
     title: 'Pro',
-    description: 'For large organizations',
+    description: 'Designed for growth and advanced workflows',
     monthlyPrice: '$99.99',
     yearlyPrice: '$999.90',
     isHighlighted: false,
     buttonText: 'Start Today',
     features: [
-      '2,800 credits',
-      'Up to 10 landing pages/month',
-      'Access to standard templates',
-      'Basic AI A/b testing',
-      'Email support',
-      '24/7 Live Chat Support'
+      '2,800 monthly credits',
+      'All features in Business, plus:',
+      'Stripe Payment Integration',
+      'Custom Domain Publishing',
+      'Custom Fields in CRM',
+      'Trigger-based Journeys & Automations'
     ]
     // priceNote: 'First 3 months, then $49.99/month'
   },

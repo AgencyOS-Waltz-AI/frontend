@@ -46,8 +46,6 @@ function updateSectionPositions(editor: Editor) {
     const sectionName = attributes['data-section-name']
     const blockId = component.get('blockId') || component.get('type')
     const tagName = 'Section Block' // Default tagName
-    console.log('sectionName', sectionName)
-    console.log('blockId', blockId)
 
     // Check if it's a WhoopGo component
     if (
@@ -150,6 +148,12 @@ export async function initializeEditor(
     }
   })
 
+  
+  setupAnimationHandlers(editor, content);
+  
+  setupAnimationCommands(editor);
+  
+  // patchEditorSetComponents(editor);
   // Add section observer
   editor.on('component:add component:remove component:move', () => {
     updateSectionPositions(editor)

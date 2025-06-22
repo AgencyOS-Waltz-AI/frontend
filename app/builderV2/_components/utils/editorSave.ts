@@ -6,79 +6,171 @@ import { saveLandingPage } from '@/lib/landing-service';
 import { getPageDataById } from '@/lib/pages-service';
 import { toast } from '@/hooks/use-toast';
 
+// Global loader utility
+const GjsLoader = {
+  show() {
+    // Remove any existing loader first
+    this.hide();
+    
+    // Create and inject the loader styles if they don't exist
+    if (!document.getElementById('gjs-loader-styles')) {
+      const style = document.createElement('style');
+      style.id = 'gjs-loader-styles';
+      style.textContent = `
+        @keyframes gjs-spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+        #gjs-loader {
+          position: fixed;
+          bottom: 20px;
+          right: 20px;
+          width: 30px;
+          height: 30px;
+          border: 3px solid rgba(0, 0, 0, 0.1);
+          border-radius: 50%;
+          border-top: 3px solid #3498db;
+          animation: gjs-spin 1s linear infinite;
+          z-index: 9999;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+    
+    // Create and show the loader
+    const loader = document.createElement('div');
+    loader.id = 'gjs-loader';
+    document.body.appendChild(loader);
+  },
+  
+  hide() {
+    const loader = document.getElementById('gjs-loader');
+    if (loader) loader.remove();
+  }
+};
+
 export async function loadEditorContent(editor: Editor, pageId?: string) {
-  if (!pageId) return false;
+  if (!pageId) {
+    console.warn('No pageId provided to loadEditorContent');
+    return false;
+  }
+  
+  GjsLoader.show();
+  
   try {
     const pageData = await getPageDataById(pageId);
-    if (pageData?.data?.contentJson) {
-      // Ensure editor is properly initialized
-      if (editor.loadProjectData) {
-        const content = typeof pageData.data.contentJson === 'string' 
-          ? JSON.parse(pageData.data.contentJson) 
-          : pageData.data.contentJson;
-          
-        // Clear existing content first
-        editor.Components.clear();
-        editor.Css.clear();
-        
-        // Load the new content with proper structure
-        if (content?.pages) {
-          const mainPage = content.pages.find((p: any) => p.type === 'main');
-          if (mainPage?.frames?.[0]?.component) {
-            // Preserve the page structure
-            const projectData = {
-              pages: [{
-                id: mainPage.id,
-                type: 'main',
-                frames: [{
-                  component: {
-                    type: 'default-component',
-                    components: mainPage.frames[0].component.components || [],
-                    stylable: []
-                  }
-                }]
-              }],
-              styles: content.styles || [],
-              assets: content.assets || []
-            };
-            
-            // Load the complete project data
-            editor.loadProjectData(projectData);
-            
-            // Make sure we preserve sections and process animations
-            const frameDoc = editor.Canvas.getDocument();
-            if (frameDoc) {
-              setTimeout(() => {
-                // Make all sections visible in the editor
-                frameDoc.querySelectorAll('section').forEach(section => {
-                  section.classList.add('visible');
-                });
-              }, 200);
-            }
-          }
-        } else if (content?.components) {
-          // Handle legacy content format
-          editor.setComponents(content.components, { clearStyles: false });
-          if (content.styles) {
-            editor.setStyle(content.styles);
-          }
-        }
-        
-        return true;
+    if (!pageData?.data) {
+      console.error('No data property found in API response');
+      return false;
+    }
+    
+    if (!pageData.data.contentJson) {
+      console.error('No contentJson found in page data');
+      return false;
+    }
+    
+    // Parse content with extra safety checks
+    let content;
+    try {
+      content = typeof pageData.data.contentJson === 'string' 
+        ? JSON.parse(pageData.data.contentJson) 
+        : pageData.data.contentJson;
+    } catch (parseError) {
+      console.error('Error parsing contentJson:', parseError);
+      return false;
+    }
+    
+    // Create a minimal structure if needed
+    if (!editor.getWrapper() || !editor.Canvas.getBody()) {
+      try {
+        editor.DomComponents.addComponent({
+          type: 'wrapper',
+          components: [{ tagName: 'body' }]
+        });
+      } catch (err) {
+        console.error('Error creating wrapper:', err);
       }
     }
+    
+    // Clear the editor first to avoid conflicts
+    try {
+      editor.Components.clear();
+      editor.Css.clear();
+    } catch (err) {
+      console.error('Error clearing editor:', err);
+    }
+    
+    // Set styles if available
+    if (content?.styles) {
+      try {
+        editor.setStyle(content.styles);
+      } catch (err) {
+        console.error('Error setting styles:', err);
+      }
+    }
+    
+    // Handle different content structures
+    let componentsSet = false;
+    
+    if (content?.pages && Array.isArray(content.pages)) {
+      const mainPage = content.pages.find((p: any) => p.type === 'main');
+      if (mainPage?.frames?.[0]?.component) {
+        const components = mainPage.frames[0].component.components || [];
+        try {
+          editor.setComponents(components);
+          componentsSet = true;
+        } catch (err) {
+          console.error('Error setting components from pages:', err);
+        }
+      }
+    }
+    
+    if (!componentsSet && content?.components) {
+      try {
+        editor.setComponents(content.components);
+        componentsSet = true;
+      } catch (err) {
+        console.error('Error setting components directly:', err);
+      }
+    }
+    
+    if (!componentsSet && typeof content === 'string') {
+      try {
+        editor.setComponents(content);
+        componentsSet = true;
+      } catch (err) {
+        console.error('Error setting components from string:', err);
+      }
+    }
+    
+    // Force rendering and make sections visible
+    setTimeout(() => {
+      if (editor.Canvas && editor.Canvas.getDocument()) {
+        const frameDoc = editor.Canvas.getDocument();
+        if (frameDoc) {
+          frameDoc.querySelectorAll('section').forEach(section => {
+            section.classList.add('visible');
+          });
+        }
+      }
+      
+      GjsLoader.hide();
+    }, 200);
+    
+    return componentsSet;
   } catch (error) {
     console.error('Load error:', error);
-    toast({
-      title: "Error Loading Content",
-      description: "Unable to load the page content. Please try again.",
-      variant: "destructive",
-    });
+    return false;
+  } finally {
+    // Ensure loader is removed even if there's an error
+    setTimeout(() => {
+      GjsLoader.hide();
+    }, 200);
   }
-  return false;
 }
 
 export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?: string) {
+  console.log("====== setupEditorSave =====",pageId)
   if (!landingPageId || !pageId) return () => {};
   
   let needsSave = false;
@@ -91,11 +183,6 @@ export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?:
     id: 'save-btn',
     className: 'fa fa-save',
     command: () => {
-      // Show toast notification for manual save
-      toast({
-        title: "Saving...",
-        description: "Saving your changes...",
-      });
       save(true);
     },
     attributes: { title: 'Save changes' }
@@ -131,36 +218,24 @@ export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?:
     
     isSaving = true;
     
+    // Show loader only for manual saves
+    if (isManualSave) {
+      GjsLoader.show();
+    }
+    
     try {
       const projectData = editor.getProjectData();
+      console.log('===  currentPageId ====',currentPageId,projectData)
       await saveLandingPage(landingPageId, currentPageId, projectData);
       needsSave = false;
       lastSaveTime = Date.now();
-      
-      // Show toast notification
-      if (isManualSave) {
-        toast({
-          title: "Saved!",
-          description: "Your changes have been saved successfully.",
-          className: "border-green-500",
-          duration: 3000,
-        });
-      } else {
-        toast({
-          description: "Autosaved successfully",
-          className: "border-green-500",
-          duration: 2000,
-        });
-      }
     } catch (error) {
       console.error('Save error:', error);
-      toast({
-        title: "Save Failed",
-        description: "There was an error saving your changes. Please try again.",
-        variant: "destructive",
-      });
     } finally {
       isSaving = false;
+      if (isManualSave) {
+        GjsLoader.hide();
+      }
     }
   };
 
@@ -206,14 +281,6 @@ export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?:
 
   // Start initial autosave
   startAutosave();
-
-  // Initial notification
-  setTimeout(() => {
-    toast({
-      description: "Autosave enabled",
-      duration: 3000,
-    });
-  }, 2000);
 
   window.addEventListener('beforeunload', e => {
     if (needsSave) {

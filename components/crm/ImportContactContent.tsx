@@ -23,19 +23,26 @@ export function ImportContactsContent({ onComplete }: ImportContactsProps) {
   const { currentStep, file, columnMappings, handleNext, handleBack, importOption, setImportOption } = useImport()
   const [loading, setIsLoading] = useState(false);
   const handleFileImport = async () => {
+    if (!file || !columnMappings) {
+      toast({
+        variant: "destructive",
+        title: "Import Failed",
+        description: "File or column mappings are missing. Please try again.",
+      });
+      return;
+    }
+  
+    toast({
+      title: "Import Started",
+      variant: "success",
+      description: "Your contacts are being processed. Check back shortly.",
+      className: "bg-blue-50 border-blue-200 text-blue-600",
+      duration: 10000,
+    });
+  
     setIsLoading(true);
-  
+    
     try {
-      if (!file || !columnMappings) {
-        console.error('File or column mappings missing');
-        toast({
-          variant: "destructive",
-          title: "Import Failed",
-          description: "File or column mappings are missing. Please try again.",
-        });
-        return;
-      }
-  
       const response = await ImportContacts(file, columnMappings, importOption === "existing", setIsLoading);
       
       if (response?.success) {
@@ -50,23 +57,16 @@ export function ImportContactsContent({ onComplete }: ImportContactsProps) {
         setTimeout(() => {
           router.push('/crm/main');
         }, 2000);
-        
       } else {
         toast({
           variant: "default",
-          title: "Error",
-          description:"Failed to import Contact, Please Try again!",
-          className: "bg-red-50 border-red-200 text-red-600",
+          title: "Import Issue",
+          description: "There was a problem with your import. Please check your contacts list for partial imports.",
+          className: "bg-yellow-50 border-yellow-200 text-yellow-600",
         });
       }
     } catch (error) {
       console.error('Import failed:', error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "An error occurred while importing contacts.",
-        className: "bg-red-50 border-red-200 text-red-600",
-      });
     } finally {
       setIsLoading(false);
     }

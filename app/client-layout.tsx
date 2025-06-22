@@ -11,6 +11,7 @@ import { ChatbotProvider } from '@/context/chatbot-context/chatbotContext'
 import ChatbotWrapper from '@/components/shared/chatbox/ChatbotWrapper'
 import UrlChecker from '@/components/shared/UrlChecker'
 import { CookieConsentWrapper } from '@/components/cookie-consent'
+import { SubscriptionProvider } from '@/context/subscription-context/SubscriptionContext'
 
 export default function ClientLayout({
   children
@@ -18,22 +19,24 @@ export default function ClientLayout({
   children: React.ReactNode
 }) {
   return (
-    <ToastProvider>
-      <ChatbotProvider>
-        <CookieConsentProvider>
-          <QueryProvider>
-            <WebSocketProvider>
-              <CreditsProvider>
-                {children}
-                <ChatbotWrapper />
-                <UrlChecker />
-                <CookieConsentWrapper />
-              </CreditsProvider>
-            </WebSocketProvider>
-          </QueryProvider>
-        </CookieConsentProvider>
-      </ChatbotProvider>
-      <Toaster />
-    </ToastProvider>
+    <SubscriptionProvider>
+      <ToastProvider>
+        <ChatbotProvider>
+          <CookieConsentProvider>
+            <QueryProvider>
+              <WebSocketProvider>
+                <CreditsProvider>
+                  {children}
+                  <ChatbotWrapper />
+                  <UrlChecker />
+                  <CookieConsentWrapper />
+                </CreditsProvider>
+              </WebSocketProvider>
+            </QueryProvider>
+          </CookieConsentProvider>
+        </ChatbotProvider>
+        <Toaster />
+      </ToastProvider>
+    </SubscriptionProvider>
   )
-} 
+}
