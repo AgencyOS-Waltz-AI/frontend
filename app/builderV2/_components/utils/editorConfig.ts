@@ -148,6 +148,12 @@ export async function initializeEditor(
     }
   })
 
+  
+  setupAnimationHandlers(editor, content);
+  
+  setupAnimationCommands(editor);
+  
+  // patchEditorSetComponents(editor);
   // Add section observer
   editor.on('component:add component:remove component:move', () => {
     updateSectionPositions(editor)

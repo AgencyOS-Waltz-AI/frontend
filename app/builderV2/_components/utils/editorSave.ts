@@ -170,6 +170,7 @@ export async function loadEditorContent(editor: Editor, pageId?: string) {
 }
 
 export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?: string) {
+  console.log("====== setupEditorSave =====",pageId)
   if (!landingPageId || !pageId) return () => {};
   
   let needsSave = false;
@@ -224,6 +225,7 @@ export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?:
     
     try {
       const projectData = editor.getProjectData();
+      console.log('===  currentPageId ====',currentPageId,projectData)
       await saveLandingPage(landingPageId, currentPageId, projectData);
       needsSave = false;
       lastSaveTime = Date.now();
