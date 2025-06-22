@@ -130,7 +130,14 @@ export default function PublishTemplate({
     distribution: { name: '', value: '' }
   })
   const [isPublishDisabled, setIsPublishDisabled] = useState(false)
-  const [isStagingViewDisabled, setIsStagingViewDisabled] = useState(false)
+  const [isStagingViewDisabled, setIsStagingViewDisabled] = useState(
+    !publishedUrlsRef.current.url
+  )
+  useEffect(() => {
+    if (publishedUrlsRef.current.url) {
+      setIsStagingViewDisabled(false);
+    }
+  }, [publishedUrlsRef.current.url]);
   const [isCopyDisabled, setIsCopyDisabled] = useState(false)
   const [domainData, setDomainData] = useState<{
     userDomain?: string
@@ -194,22 +201,22 @@ export default function PublishTemplate({
 
   useEffect(() => {
     if (subDomain === domainData?.allocatedDomain) {
-      setIsPublishDisabled(false)
-      setIsStagingViewDisabled(false)
+      setIsPublishDisabled(false);
+      setIsStagingViewDisabled(!publishedUrlsRef.current.url);
     } else if (subDomain === domainData?.userDomain) {
       if (domainData?.certAttached) {
-        setIsPublishDisabled(false)
-        setIsStagingViewDisabled(false)
+        setIsPublishDisabled(false);
+        setIsStagingViewDisabled(!publishedUrlsRef.current.url);
       } else {
-        setIsPublishDisabled(true)
-        setIsStagingViewDisabled(true)
-        handleCustomDomainSelection()
+        setIsPublishDisabled(true);
+        setIsStagingViewDisabled(true);
+        handleCustomDomainSelection();
       }
     } else {
-      setIsPublishDisabled(false)
-      setIsStagingViewDisabled(true)
+      setIsPublishDisabled(false);
+      setIsStagingViewDisabled(!publishedUrlsRef.current.url);
     }
-  }, [subDomain, domainData, handleCustomDomainSelection])
+  }, [subDomain, domainData, handleCustomDomainSelection]);
 
   // Add click outside handler for domain dropdown
   useEffect(() => {
@@ -296,23 +303,6 @@ export default function PublishTemplate({
     } finally {
       setIsReviewingDomain(false)
     }
-  }
-
-  const handleViewStaging = () => {
-    const urlToOpen =
-      publishedUrlsRef.current.utmUrl || publishedUrlsRef.current.url
-
-    if (!urlToOpen) {
-      toast({
-        variant: 'destructive',
-        description:
-          'No published URL available. Please publish the page first.',
-        duration: 3000
-      })
-      return
-    }
-
-    window.open(urlToOpen, '_blank')?.focus()
   }
 
   const handleCopyPage = async () => {
@@ -464,10 +454,6 @@ export default function PublishTemplate({
               ? subDomain.replace('.waltz-ai.com', '')
               : `${subDomain.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
 
-      await landingPageService.purifySection({
-        page_id: currentPageRef.current?.pageId || '',
-        purificationType: 'context'
-      })
       const response = await landingPageService.publishTemplate({
         subdomain,
         landingPageId: landingPageDetails?.landingPageId || '',
@@ -861,11 +847,21 @@ export default function PublishTemplate({
                 </div>
               ) : null}
               <div className='mt-3 flex gap-3'>
-                <button
-                  id='view-staging-btn'
+              <button
+                  id="view-staging-btn"
                   disabled={isPublishing || isStagingViewDisabled}
-                  onClick={() => handleViewStaging()}
-                  className='disabled:text-gray-disabled flex-1 rounded-full border-none bg-[#ff6b35] py-2 text-sm font-semibold text-white disabled:bg-gray-900'
+                  className="disabled:text-gray-disabled flex-1 rounded-full border-none bg-[#ff6b35] py-2 text-sm font-semibold text-white disabled:bg-gray-900"
+                  onClick={() => {
+                    if (publishedUrlsRef.current.url) {
+                      window.open(publishedUrlsRef.current.url, '_blank');
+                    } else {
+                      toast({
+                        variant: 'destructive',
+                        description: 'Please publish the site first to preview it',
+                        duration: 3000
+                      });
+                    }
+                  }}
                 >
                   {isPublishing ? (
                     <div className='flex items-center justify-center gap-2'>
