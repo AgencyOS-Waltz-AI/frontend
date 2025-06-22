@@ -642,6 +642,27 @@ body {
     color: var(--primary-300) !important;
     text-decoration: underline !important;
   }
+
+  .link-sm {
+    /* font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 22px !important; */
+    color: var(--primary-500) !important;
+    text-decoration: none !important;
+    transition: color 0.15s ease-in-out, text-decoration 0.15s ease-in-out;
+  }
+  
+  .link-sm:hover {
+    color: var(--primary-400) !important;
+    text-decoration: underline !important;
+  }
+  
+  .link-sm:visited,
+  .link-sm:disabled,
+  .link-sm.inactive {
+    color: var(--primary-300) !important;
+    text-decoration: underline !important;
+  }
   
   /* .link-md {
     color: #FE6434; 
@@ -708,4 +729,67 @@ body {
     text-underline-offset: auto;
     text-underline-position: from-font;
   } */
+}
+
+@layer utilities {
+  /* Typography utility classes */
+  .text-display-1 {
+    @apply text-[72px] leading-[104px] font-extrabold;
+  }
+  
+  .text-display-2 {
+    @apply text-[64px] leading-[88px] font-extrabold;
+  }
+  
+  .text-display-3 {
+    @apply text-[56px] leading-[72px] font-extrabold;
+  }
+  
+  .text-h1 {
+    @apply text-[48px] leading-[64px] font-bold;
+  }
+  
+  .text-h2 {
+    @apply text-[40px] leading-[56px] font-bold;
+  }
+  
+  .text-h3 {
+    @apply text-[36px] leading-[48px] font-bold;
+  }
+  
+  .text-h4 {
+    @apply text-[32px] leading-[44px] font-bold;
+  }
+  
+  .text-h5 {
+    @apply text-[24px] leading-[32px] font-bold;
+  }
+  
+  .text-h6 {
+    @apply text-[18px] leading-[28px] font-bold;
+  }
+  
+  .text-title {
+    @apply text-[14px] leading-[22px] font-semibold;
+  }
+  
+  .text-title-text {
+    @apply text-[20px] leading-[24px] font-semibold;
+  }
+  
+  .text-regular {
+    @apply text-[16px] leading-[24px] font-normal;
+  }
+  
+  .text-regular-bolder {
+    @apply text-[16px] leading-[24px] font-semibold;
+  }
+  
+  .text-regular-normal {
+    @apply text-[14px] leading-[22px] font-normal;
+  }
+  
+  .text-subtitle {
+    @apply text-[13px] leading-[20px] font-semibold;
+  }
 } 

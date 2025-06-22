@@ -287,7 +287,8 @@ const config: Config = {
         'regular-normal': ['14px', { lineHeight: '22px', fontWeight: '400' }],
         'error-caption': ['12px', { lineHeight: '18px', fontWeight: '400' }],
         subtitle: ['13px', { lineHeight: '20px', fontWeight: '600' }],
-        link: ['14px', { lineHeight: '20px' }]
+        link: ['14px', { lineHeight: '20px' }],
+        'text-primary': ['14px', { lineHeight: '22px', fontWeight: '500' }]
       },
       keyframes: {
         'accordion-down': {
