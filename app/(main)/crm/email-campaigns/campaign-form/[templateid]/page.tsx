@@ -320,7 +320,7 @@ export default function TemplatesOverview({ params }: any) {
           ? dayjs.tz(formData.scheduledAt, dayjs.tz.guess()).utc().format()
           : new Date().toISOString(),
         isSentAll: localStorage.getItem('massEmail') === 'true' ? true : false,
-        status: formData.scheduled !== 'send-now' ? 'CREATED' : 'SENT',
+        status: 'CREATED',
         numberOfEmailsOpened: 0,
         numberOfLeadsCame: 0,
         numberOfEmailsWhenSending: 0,
