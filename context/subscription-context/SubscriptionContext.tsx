@@ -24,6 +24,16 @@ const SubscriptionContext = createContext<SubscriptionContextType | undefined>(
   undefined
 )
 
+const UNAUTHENTICATED_ROUTES = [
+  '/agency/signin',
+  '/agency/signup',
+  '/agency/signup?step=otp',
+  '/agency/signup?step=name',
+  '/agency/signup?step=company',
+  '/agency/password-recovery',
+  '/agency/reset-password'
+]
+
 interface Props {
   children: ReactNode
 }
@@ -34,6 +44,12 @@ const checkTestMode = async (): Promise<number> => {
   return Math.random() > 0.5 ? 1 : 0
 }
 
+const shouldSkipSubscriptionCheck = (pathname: string): boolean => {
+  return UNAUTHENTICATED_ROUTES.some(
+    route => pathname === route || pathname.startsWith(`${route}/`)
+  )
+}
+
 export const SubscriptionProvider = ({ children }: Props) => {
   const [plan, setPlan] = useState<SubscriptionPlan>('')
   const [isLoading, setIsLoading] = useState(true)
@@ -42,6 +58,13 @@ export const SubscriptionProvider = ({ children }: Props) => {
   const pathname = usePathname()
 
   useEffect(() => {
+    if (shouldSkipSubscriptionCheck(pathname)) {
+      setIsLoading(false)
+      setPlan('')
+      setError(null)
+      setTestmode(null)
+      return
+    }
     const fetchPlan = async () => {
       const currentUser = getUserData()
       // console.log('----------------------\ncurrentUser\n', currentUser);
