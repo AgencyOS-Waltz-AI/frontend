@@ -1,18 +1,28 @@
-import { IAllBooking } from '../types/booking'
+import { IPaginatedBookingsResponse } from '../types/booking'
 import { IApiResponse } from './api.types'
 import { calcomHeaders } from './api.constant'
 import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
 
 export const bookingApi = {
-  getAllBookings: async (status?: string): Promise<IApiResponse<IAllBooking[]>> => {
+  getAllBookings: async (
+    status?: string,
+    take?: number,
+    skip?: number
+  ): Promise<IApiResponse<IPaginatedBookingsResponse>> => {
     try {
       const apiClient = await getAxiosApiClientByUser()
+      const params = Object.assign(
+        {},
+        status && { status },
+        Number.isFinite(take) && { take },
+        Number.isFinite(skip) && { skip }
+      )
       const response = await apiClient.get('/calcom/bookings', {
         headers: calcomHeaders,
-        params: status ? { status } : undefined
+        params
       })
       return {
-        data: response.data || [],
+        data: response.data,
         status: response.status
       }
     } catch (error: unknown) {
@@ -49,4 +59,4 @@ export const bookingApi = {
       throw new Error('Failed to cancel booking')
     }
   }
-} 
+}

@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react'
 import FormInput from '@/components/ui/Forms/FormInput'
 import FormTextArea from '@/components/ui/Forms/FormTextArea'
-import { Switch } from '@/components/ui/switch'
 import { FieldValues, useForm } from 'react-hook-form'
 import { Check, ChevronDown, XCircle } from 'lucide-react'
 import { calcomApi } from '../api/client'
@@ -15,6 +14,8 @@ import { toast } from '@/hooks/use-toast'
 import { handleApiError } from '@/utils/utils'
 import Label from '@/components/ui/Label'
 import Button from '@/components/ui/Button'
+import { useCal } from '../UnifiedCalProvider'
+import { processSlug } from '@/components/calcom/utils/slugUtils'
 
 export default function EventTypeEditForm({
   event,
@@ -35,12 +36,14 @@ export default function EventTypeEditForm({
     null
   )
   const [error, setError] = useState<string | null>(null)
+  const [slugError, setSlugError] = useState<string | null>(null)
+
   const dropdownRefs = useRef<(HTMLDivElement | null)[]>([])
+  const { sanatizeUserName } = useCal()
 
   // Switch states
   const [autoTranslateDescriptionEnabled, setAutoTranslateDescriptionEnabled] =
     useState(!!event?.autoTranslateDescriptionEnabled)
-  const [allowDurationSelect, setAllowDurationSelect] = useState(false)
 
   const { register, handleSubmit, reset } = useForm<FieldValues>({
     defaultValues: {
@@ -111,6 +114,15 @@ export default function EventTypeEditForm({
       return
     }
 
+    // Validate slug before submitting
+    const rawSlug = data.slug || ''
+    const slugResult = processSlug(rawSlug)
+
+    if (!slugResult.isValid) {
+      setSlugError(slugResult.error)
+      return
+    }
+
     if (typeof eventTypeId === 'number' && !isNaN(eventTypeId)) {
       try {
         const updatedEventType = {
@@ -123,9 +135,8 @@ export default function EventTypeEditForm({
             value: loc.value,
             integration: loc.integration
           })),
-          slug: data.slug,
-          autoTranslateDescriptionEnabled: autoTranslateDescriptionEnabled,
-          hidden: data.hidden
+          slug: slugResult.processedSlug,
+          autoTranslateDescriptionEnabled: autoTranslateDescriptionEnabled
         }
 
         await calcomApi.updateEventTypeAPI(
@@ -143,6 +154,31 @@ export default function EventTypeEditForm({
       }
     }
   }
+
+  // Handler for event URL input
+  const handleEventUrlChange = React.useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value
+      const prefix = `${window.location.origin}/cal/${sanatizeUserName}/`
+      if (value.startsWith(prefix)) {
+        const rawSlug = value.slice(prefix.length)
+        const slugResult = processSlug(rawSlug)
+        setSlugError(slugResult.error)
+        if (typeof eventTypeId === 'number' && !isNaN(eventTypeId)) {
+          updateEventType(eventTypeId, {
+            slug: slugResult.processedSlug
+          })
+        }
+        const newValue = prefix + slugResult.processedSlug
+        if (newValue !== value) {
+          setTimeout(() => {
+            e.target.value = newValue
+          }, 0)
+        }
+      }
+    },
+    [sanatizeUserName, eventTypeId, updateEventType]
+  )
 
   useEffect(() => {
     if (event) {
@@ -164,6 +200,7 @@ export default function EventTypeEditForm({
       setAutoTranslateDescriptionEnabled(
         !!event.autoTranslateDescriptionEnabled
       )
+      setSlugError(null) // Clear error when form is reset
     }
   }, [event, reset])
 
@@ -214,18 +251,12 @@ export default function EventTypeEditForm({
               type='text'
               className='w-full rounded-lg border px-4 py-2'
               placeholder={`${window.location.origin}/your-event-name`}
-              value={`${window.location.origin}/cal/${event?.id}/${event?.slug || ''}`}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                const value = e.target.value
-                const prefix = `${window.location.origin}/cal/${event?.id}/`
-                if (value.startsWith(prefix)) {
-                  const newSlug = value.slice(prefix.length)
-                  if (typeof eventTypeId === 'number' && !isNaN(eventTypeId)) {
-                    updateEventType(eventTypeId, { slug: newSlug })
-                  }
-                }
-              }}
+              value={`${window.location.origin}/cal/${sanatizeUserName}/${event?.slug || ''}`}
+              onChange={handleEventUrlChange}
             />
+            {slugError && (
+              <div className='mt-2 text-sm text-red-600'>{slugError}</div>
+            )}
           </div>
           {/* <div className='flex items-center gap-2'>
             <Switch
@@ -253,6 +284,7 @@ export default function EventTypeEditForm({
             type='number'
             placeholder='15'
             className='mb-4 w-full'
+            min='1'
             {...register('duration')}
           />
           {/* <div className='flex items-center gap-2'>
@@ -413,20 +445,7 @@ export default function EventTypeEditForm({
               <span>{error}</span>
             </div>
           )}
-          {/* <p className='mt-2 text-sm text-gray-400'>
-            Can&apos;t find the right conferencing app? Visit our{' '}
-            <a href='#' className='text-blue-500 underline'>
-              App Store
-            </a>
-            .
-          </p> */}
         </div>
-
-        {/* <div className="flex justify-end">
-          <Button variant="primary" size="primary" className="!rounded-full px-6 py-2 text-base font-semibold" type="submit">
-            Save
-          </Button>
-        </div> */}
       </form>
     </div>
   )

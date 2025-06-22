@@ -34,8 +34,13 @@ export function EditEventTypePage() {
   const limitsSettingsRef = useRef<{ handleSave: () => void } | null>(null)
   const availabilityTabRef = useRef<EventAvailabilityTabRef>(null)
 
-  const { updateEventType, singleEvent, isLoadingEvent, fetchSingleEvent, sanatizeUserName } =
-    useCal()
+  const {
+    updateEventType,
+    singleEvent,
+    isLoadingEvent,
+    fetchSingleEvent,
+    sanatizeUserName
+  } = useCal()
 
   const handleVisibilityToggle = async (event: IEventType | null) => {
     if (event === null) {
@@ -45,7 +50,7 @@ export function EditEventTypePage() {
     try {
       await calcomApi.updateEventTypeAPI(event.id, {
         ...event,
-        hidden: !event.hidden,
+        hidden: !event.hidden
       })
 
       updateEventType(event.id, {

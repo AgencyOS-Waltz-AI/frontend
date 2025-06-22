@@ -24,6 +24,7 @@ import {
   renameLanding
 } from '@/lib/landing-service'
 import { useToast } from '@/hooks/use-toast'
+import { useRouter } from 'next/navigation'
 // import axios from 'axios'
 
 const landingDialogs: {
@@ -94,6 +95,7 @@ export default function LandingList({
   >([])
   const [isSearchFetching, setIsSearchFetching] = useState<boolean>(false)
   const { toast } = useToast()
+  const router = useRouter()
 
   const openDialog = (type: dialogInfo) => {
     setDialogInfo(type)
@@ -190,7 +192,10 @@ export default function LandingList({
       const user = getUserData()
       if (user !== null) {
         const newLanding = await createlandingPage(name, landingId)
-
+        const response = await getAllLandingPages(false, 1, 1)
+        if (response) {
+          router.push(`/subaccount/${response.landings[0].subAccountId}/landings/${response.landings[0].landingId}/builder/${newLanding.landingPageId}`)
+        }
         if (newLanding) {
           setlandings(landings => [newLanding, ...landings])
         }
@@ -337,11 +342,11 @@ export default function LandingList({
           width={192}
           height={192}
         />
-          <Title
-            tag='h2'
-            text="You haven't created any web pages yet."
-            className='mt-6 text-center text-2xl font-semibold leading-[32px] md:leading-[40px] lg:leading-[48px] text-[#010101]'
-          />
+        <Title
+          tag='h2'
+          text="You haven't created any web pages yet."
+          className='mt-6 text-center text-2xl font-semibold leading-[32px] text-[#010101] md:leading-[40px] lg:leading-[48px]'
+        />
         <p className='mt-3 text-center text-base text-gray-500'>
           Start by creating your first one - it&apos;s quick and easy.
         </p>
@@ -417,23 +422,21 @@ export default function LandingList({
           </div>
         )}
       {/* Wrapper that centers only on mobile */}
-      <div className='flex justify-center sm:block'>
-        <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6'>
-          {landingsToDisplay?.map(landing => (
-            <LandingCard
-              key={uuid()}
-              title={landing.name}
-              updateDate={landing.updatedAt}
-              imageUrl={landing.previewImage}
-              subaccountId={landing.subAccountId}
-              landingId={landing.landingId}
-              landingPageId={landing.landingPageId}
-              selectedDropDownId={selectedDropDownId}
-              handleSelectedDropDown={handleSelectedDropDown}
-              openDialog={openDialog}
-            />
-          ))}
-        </div>
+      <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6'>
+        {landingsToDisplay?.map(landing => (
+          <LandingCard
+            key={uuid()}
+            title={landing.name}
+            updateDate={landing.updatedAt}
+            imageUrl={landing.previewImage}
+            subaccountId={landing.subAccountId}
+            landingId={landing.landingId}
+            landingPageId={landing.landingPageId}
+            selectedDropDownId={selectedDropDownId}
+            handleSelectedDropDown={handleSelectedDropDown}
+            openDialog={openDialog}
+          />
+        ))}
       </div>
 
       {/* <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6 p-4'>

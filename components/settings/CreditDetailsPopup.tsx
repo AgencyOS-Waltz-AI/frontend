@@ -12,19 +12,19 @@ const CreditDetailsPopup = () => {
       title: 'Page generation with Walter',
       description:
         'Create fully generated pages tailored to your specifications. Ideal for building content-rich landing pages or emails.',
-      cost: '30-80 credits',
+      cost: '30-60 credits',
       showIcon: true
     },
     {
       title: 'Image generation with Walter',
       description:
         'Create fully generated pages tailored to your specifications. Ideal for building content-rich landing pages or emails.',
-      cost: '1 credit per image'
+      cost: '3 credits per image'
     },
     {
       title: 'AI image editing',
       description: 'Edit existing images to enhance or modify them.',
-      cost: '15 credits'
+      cost: '5 credits'
     },
     {
       title: 'AI object removal',

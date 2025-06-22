@@ -21,11 +21,6 @@ const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
   const receivedCompleteRef = useRef(false)
   
-  // Debug log for backend data
-  useEffect(() => {
-    console.log(`Backend progress: ${progress}%, isStreaming: ${isStreaming}`)
-  }, [progress, isStreaming])
-  
   // Effect to update target progress when progress prop changes
   useEffect(() => {
     if (!isStreaming) return
@@ -76,7 +71,7 @@ const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({
         
         return next
       })
-    }, 1000) // Exactly 1 second per increment
+    }, 400) // Exactly 1 second per increment
     
     // Cleanup
     return () => {

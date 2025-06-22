@@ -17,6 +17,14 @@ import Link from 'next/link'
 import { useCredits } from '@/context/credits-context/Credits-context'
 import { useIsMobile } from '@/hooks/use-mobile'
 import MobileSidebar from './MobileSideBar'
+import ChatbotWrapper from '@/components/shared/chatbox/NewChatbotWrapper'
+import { useChatbot } from '@/context/chatbot-context/chatbotContext'
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
+import Button from '@/components/ui/Button'
+import Portal from './Portal'
+
+
+import { useCreditUsage } from '@/hooks/useCreditUsage'
 export default function Navbar() {
   const router = useRouter()
   const pathname = usePathname()
@@ -26,6 +34,9 @@ export default function Navbar() {
   const { creditsSummary, fetchCreditsSummary } = useCredits();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const isMobile = useIsMobile()
+    const { isChatbotOpen, setIsChatbotOpen } = useChatbot()
+
+  const { creditUsage, isConnected } = useCreditUsage()
 
   useEffect(() => {
     setMounted(true)
@@ -46,10 +57,100 @@ export default function Navbar() {
     setIsLoggingOut(false)
     router.push('/agency/signin')
   }
+  const handleGetMoreCredit = () => {
+    router.push('/settings/workspace?view=credits')
+  }
+
+  const calculateDaysUntilNextBilling = (nextChargeDate: string) => {
+    if (!nextChargeDate) {
+      return 0
+    }
+    try {
+      const today = new Date()
+      const nextBillingDate = new Date(nextChargeDate)
+      if (isNaN(nextBillingDate.getTime())) {
+        return null
+      }
+      const diffTime = nextBillingDate.getTime() - today.getTime()
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+      if (diffDays < 0) {
+        return 0
+      }
+      return diffDays
+    } catch (error) {
+      console.error('Error calculating next billing date:', error)
+      return null
+    }
+  }
+
+  const daysUntilBilling =
+    creditsSummary?.next_charge_date && creditsSummary?.next_charge_date !== undefined
+      ? calculateDaysUntilNextBilling(creditsSummary?.next_charge_date)
+      : 0
 
   // Determine mode based on pathname
   const isDarkMode = pathname === '/ai-design-center/generate-image'
   const isAskWalterHidden = ['/ai-design-center/generate-image', '/ai-design-center/image-editor'].includes(pathname)
+  const walterButtonStyles = `flex item-center gap-4 shadow-lg py-1 ${isMobile ? 'px-6' : 'px-4'} bg-black bg-opacity-5 border-2 border-white`
+
+  if (isDarkMode&&isMobile)
+  {
+    return (
+      <div className='max-w-screen flex h-16 items-center justify-between border-b border-gray-800 bg-heading-black px-4'>
+        {/* Left Section: Back + Divider + Logo */}
+        <div className='flex items-center'>
+          {/* Back Icon */}
+          <button onClick={() => router.push('/ai-design-center/main')}>
+            <Image
+              src='/images/sidebar/back-icon.svg'
+              alt='Back'
+              width={32}
+              height={32}
+            />
+          </button>
+
+          {/* Vertical Red Divider */}
+          <div className='mx-3 h-6 w-px bg-gray-800' />
+
+          {/* Logo + Text */}
+          <div className='flex items-center gap-2'>
+            <Image
+              src='/images/AiLogoWithoutText.svg'
+              alt='Waltz Logo'
+              width={36}
+              height={36}
+            />
+            <span className='text-md font-semibold text-white'>
+              Waltz AI Builder
+            </span>
+          </div>
+        </div>
+
+        {/* Right: Hamburger Icon */}
+        <button onClick={() =>{ 
+          console.log("Humburgeris clciked",isSidebarOpen)
+          setIsSidebarOpen(prev => !prev)}}>
+          <Image
+            src='/images/hamburger-menu.svg'
+            alt='Menu'
+            width={20}
+            height={20}
+          />
+        </button>
+        {isSidebarOpen && user && (
+  <Portal>
+    <div className="fixed inset-0 z-[99999]">
+    <MobileSidebar 
+        isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} remainingCredits={creditsSummary?.remaining} planName={creditsSummary?.plan_name}
+          nextChargeDate={creditsSummary?.next_charge_date} user={user} />
+    </div>
+  </Portal>
+)}
+       
+      </div>
+    )    
+  }
+
 
   return (
     <div className={`w-full border-b ${isDarkMode ? 'border-gray-800 bg-heading-black' : 'border-gray-200 bg-white'}`}>
@@ -86,63 +187,114 @@ export default function Navbar() {
         </div>
 
         {/* Right Section */}
-        <div className={`flex items-center gap-6 ${isMobile ? 'w-full flex justify-between' : 'ml-auto'}`}>
+        <div className={`flex items-center gap-6 ${isMobile ? 'gap-8 w-full flex justify-end' : 'ml-auto'}`}>
           {/* Score */}
-          <div className='flex items-center gap-2'>
-            <span className='flex items-center'>
-              <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
-                <path d='M12.5 12.5C12.5 15.2616 10.2614 17.5 7.5 17.5C4.73858 17.5 2.5 15.2616 2.5 12.5C2.5 9.73874 4.73858 7.5 7.5 7.5C10.2614 7.5 12.5 9.73874 12.5 12.5Z' fill='#FE6434' />
-                <path d='M13.2826 13.2726C15.6723 12.897 17.5 10.8287 17.5 8.3335C17.5 5.57207 15.2614 3.3335 12.5 3.3335C10.3205 3.3335 8.46664 4.72804 7.78215 6.67353C10.8728 6.82072 13.3333 9.37309 13.3333 12.5C13.3333 12.762 13.3161 13.0199 13.2826 13.2726Z' fill='#FE6434' />
-              </svg>
-              <span className={`${isDarkMode ? 'text-white' : ''}`}>{creditsSummary?.remaining}</span>
-            </span>
-          </div>
+          <Popover>
+            <PopoverTrigger asChild>
+              <div className={`rounded-[3rem] ${isDarkMode?'hover:bg-[#E3E5E8]':''} cursor-pointer`}>
+                <Button
+                  variant='clear'
+                  className='flex items-center bg-transparent px-3 py-2'
+                >
+                  <Image
+                    src='/images/CreditsIconFill.svg'
+                    alt='Credits Image'
+                    width={15}
+                    height={15}
+                    className='h-[15px] w-[15px] object-cover'
+                  />
+                  <p className='pl-2 text-[14px] font-semibold leading-[24px] text-[#5C6167]'>
+                    {creditsSummary?.remaining}
+                  </p>
+                </Button>
+              </div>
+            </PopoverTrigger>
+            <PopoverContent
+              align='start'
+              className='mt-2 flex w-[calc(100vw-2.5rem)] md:max-w-[350px] mx-7 rounded-2xl border-0 p-4 [box-shadow:-4px_4px_7px_rgba(0,0,0,0.1),2px_-2px_5px_rgba(0,0,0,0.05)]'
+            >
+              <div className='flex w-full flex-col gap-2'>
+                <p className='text-[16px] font-semibold leading-[24px]'>
+                  {creditsSummary?.plan_name}
+                </p>
+                <div className='flex h-12 w-full items-center justify-between rounded-lg bg-[#FFF0EB] px-2'>
+                  <div className='flex gap-1'>
+                    <Image
+                      src='/images/CreditsIconHollow.svg'
+                      alt='Credits Image'
+                      width={15}
+                      height={15}
+                      className='h-[15px] w-[15px] object-cover'
+                    />
+                    <p className='pl-2 text-[12px] leading-[18px] text-[#FE6434]'>
+                      {creditsSummary?.remaining} available credits
+                    </p>
+                  </div>
+                  <Button
+                    onClick={handleGetMoreCredit}
+                    variant='clear'
+                    className='rounded-[3rem] bg-[#FE6434] px-4 py-2 text-[12px] font-semibold leading-[20px] text-white'
+                  >
+                    Get More
+                  </Button>
+                </div>
+                <p className='text-[12px] leading-[18px] text-[#5C6167]'>
+                  Use them to create, design and edit with Walter. Walter credits
+                  will be renewed in {daysUntilBilling} days.
+                </p>
+              </div>
+            </PopoverContent>
+          </Popover>
           {isMobile ? (
-            <div className='order-4'>
-              <button
-                className='flex h-full items-center'
-                onClick={() => setIsSidebarOpen(prev => !prev)}
-              >
-                <Image
-                  src={'/images/hamburger-menu.svg'}
-                  alt='Menu'
-                  className='h-5 w-5'
-                  width={10}
-                  height={10}
-                />
-              </button>
-            </div>
-          ) : (
             <>
-              {/* Ask Walter button */}
+              {/* Ask Walter button (mobile only) */}
               {!isAskWalterHidden && (
                 <button
-                  className='flex items-center gap-2 rounded-[28px] px-5 py-2 text-sm font-medium hover:opacity-90'
-                  onClick={() => router.push('/ai-design-center/generate-image')}
+                  className={`flex items-center border-2 border-red-500 gap-2 rounded-[28px] ${walterButtonStyles} px-5 py-2 text-sm font-medium hover:opacity-90}s`}
+                  onClick={() => setIsChatbotOpen(true)}
                 >
-                  <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'>
-                    <path d='M6.64898 2.23439C6.3688 1.47721 5.29787 1.47721 5.01769 2.23439L4.62984 3.28252C4.54175 3.52057 4.35406 3.70826 4.11601 3.79635L3.06788 4.18419C2.31071 4.46437 2.31071 5.53531 3.06788 5.81549L4.11601 6.20333C4.35406 6.29142 4.54175 6.47911 4.62984 6.71716L5.01768 7.76529C5.29787 8.52246 6.3688 8.52247 6.64898 7.76529L7.03682 6.71716C7.12491 6.47911 7.3126 6.29142 7.55066 6.20333L8.59879 5.81549C9.35596 5.53531 9.35596 4.46437 8.59878 4.18419L7.55066 3.79635C7.3126 3.70826 7.12491 3.52057 7.03682 3.28252L6.64898 2.23439Z' fill='url(#paint0_linear)' />
-                    <path d='M13.6127 6.89795C13.0873 5.47825 11.0793 5.47824 10.554 6.89795L9.82679 8.86319C9.66162 9.30954 9.30971 9.66146 8.86336 9.82663L6.89811 10.5538C5.47841 11.0792 5.47841 13.0872 6.89811 13.6125L8.86335 14.3397C9.3097 14.5049 9.66162 14.8568 9.82679 15.3032L10.554 17.2684C11.0793 18.6881 13.0873 18.6881 13.6127 17.2684L14.3399 15.3032C14.505 14.8568 14.857 14.5049 15.3033 14.3397L17.2686 13.6125C18.6883 13.0872 18.6883 11.0792 17.2686 10.5538L15.3033 9.82663C14.857 9.66146 14.505 9.30954 14.3399 8.86319L13.6127 6.89795Z' fill='url(#paint1_linear)' />
-                  </svg>
-                  <span className='bg-gradient-to-r from-[#5477CA] to-[#E231D3] bg-clip-text text-transparent'>Ask Walter</span>
+                  <Image
+                    src={'/images/walter-logo.png'}
+                    alt='Walter Logo'
+                    width={30}
+                    height={30}
+                  />
                 </button>
               )}
-
+              <div className='order-4'>
+                <button
+                  className='flex h-full items-center'
+                  onClick={() => setIsSidebarOpen(prev => !prev)}
+                >
+                  <Image
+                    src={'/images/hamburger-menu.svg'}
+                    alt='Menu'
+                    className='h-5 w-5'
+                    width={10}
+                    height={10}
+                  />
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
               {/* Notification */}
+              {isDarkMode && 
               <button className='flex items-center justify-center hover:opacity-80'>
                 <Image src='/images/Notification.svg' alt='Notifications' width={isDarkMode ? 32 : 24} height={isDarkMode ? 32 : 24} />
               </button>
+              }
 
               {/* Dropdown */}
               <DropdownMenu>
-                <DropdownMenuTrigger className={`flex items-center space-x-3 px-2 text-sm ${!isDarkMode ? 'hover:bg-gray-50' : ''}`}>
+                <DropdownMenuTrigger className='flex items-center space-x-3 px-2 text-sm'>
                   <div className='flex items-center space-x-3'>
                     {mounted && user?.avatarUrl ? (
                       <div className='relative h-8 w-8 overflow-hidden rounded-full'>
                         <Image src={`${user.avatarUrl}?t=${Date.now()}`} alt='User avatar' fill className='object-cover' unoptimized />
                       </div>
                     ) : (
-                      <div className='flex h-8 w-8 items-center justify-center rounded-full bg-[#FFF0EB] text-sm font-medium text-[#FE6434]'>
+                      <div className={`flex h-8 w-8 items-center justify-center rounded-full ${isDarkMode?'bg-primary-900 text-primary-500':'text-[#FE6434] bg-[#FFF0EB]'} text-sm font-medium `}>
                         {mounted && user?.email?.[0]?.toUpperCase()}
                       </div>
                     )}
@@ -159,14 +311,24 @@ export default function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             </>
-          )
-          }
+          )}
         </div>
       </div>
       {isSidebarOpen && user && (
-        <MobileSidebar isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} remainingCredits={creditsSummary?.remaining} planName={creditsSummary?.plan_name}
+        <MobileSidebar isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} remainingCredits={creditUsage?.available || creditsSummary?.remaining} planName={creditsSummary?.plan_name}
           nextChargeDate={creditsSummary?.next_charge_date} user={user} />
       )}
+      <ChatbotWrapper isOpen={isChatbotOpen} setIsOpen={setIsChatbotOpen} />
+      {/* {isMobile && (
+        <MobileSidebar
+          user={user!}
+          isSidebarOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
+          remainingCredits={creditsSummary?.remaining}
+          planName={creditsSummary?.plan_name}
+          nextChargeDate={creditsSummary?.next_charge_date}
+        />
+      )} */}
     </div>
   )
 }

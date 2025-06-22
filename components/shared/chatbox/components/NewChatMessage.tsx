@@ -65,6 +65,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           width={36}
           height={36}
           className='flex-shrink-0'
+          loading='eager'
         />
       </div>
       <div

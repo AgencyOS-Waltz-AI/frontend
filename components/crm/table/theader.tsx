@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { ColumnDef } from '@tanstack/react-table'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -44,6 +44,7 @@ interface TableHeaderProps<T> {
   searchCreatedMethod?: string
   setSearchCreatedMethod?: (createdMethod: string) => void
   onBulkDelete?: (selectedData: T[]) => Promise<void>
+  tableType?: string
 }
 
 const LOCAL_STORAGE_KEY = 'leads_column_visibility'
@@ -62,7 +63,8 @@ export const TableHeader = <T,>({
   selectedKeywords = [],
   removeKeyword,
   title,
-  onBulkDelete
+  onBulkDelete,
+  tableType
 }: TableHeaderProps<T>) => {
   const { crmDispatch } = useCRM()
   const { exportLeads, isExporting } = useLeads()
@@ -74,6 +76,7 @@ export const TableHeader = <T,>({
   const [columnVisibility, setColumnVisibility] = useState<
     Record<string, boolean>
   >({})
+  const popupRef = useRef<HTMLDivElement>(null)
 
   const getData = () => {
     try {
@@ -87,6 +90,8 @@ export const TableHeader = <T,>({
 
   const data = getData()
 
+  console.log("data==>", data)
+  
   const handleExportLeads = async () => {
     try {
       crmDispatch({ type: 'SET_EXPORT_DATA_STATUS', payload: true })
@@ -109,29 +114,32 @@ export const TableHeader = <T,>({
         if (response?.data) {
           setCustomFields(response.data)
           // Initialize custom fields as hidden by default
-          const initialVisibility = response.data.reduce((acc, field) => ({
-            ...acc,
-            [field.name]: false
-          }), {})
-          
+          const initialVisibility = response.data.reduce(
+            (acc, field) => ({
+              ...acc,
+              [field.name]: false
+            }),
+            {}
+          )
+
           // Load saved visibility settings from localStorage
           const saved = localStorage.getItem(LOCAL_STORAGE_KEY)
           const savedVisibility = saved ? JSON.parse(saved) : {}
-          
+
           // Merge saved settings with default settings, ensuring custom fields start hidden if not saved
           const mergedVisibility = {
             ...initialVisibility,
             ...savedVisibility
           }
-          
+
           setColumnVisibility(mergedVisibility)
-          
+
           // Update global state
           crmDispatch({
             type: 'SET_COLUMN_VISIBILITY',
             payload: mergedVisibility
           })
-          
+
           // Hide columns that should be hidden
           Object.entries(mergedVisibility).forEach(([key, visible]) => {
             if (!visible) toggleColumnVisibility?.(key)
@@ -187,6 +195,22 @@ export const TableHeader = <T,>({
     field.name?.toLowerCase().includes(columnSearchTerm.toLowerCase())
   )
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (popupRef.current && !popupRef.current.contains(event.target as Node)) {
+        setIsPopupOpen(false)
+      }
+    }
+
+    if (isPopupOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [isPopupOpen])
+
   return (
     <div>
       {/* Your existing CRMFilter / Tag / Custom Field UI skipped for brevity */}
@@ -208,7 +232,7 @@ export const TableHeader = <T,>({
                   })
                   localStorage.setItem('massEmail', 'false')
                 }}
-                className='flex items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
+                className='flex h-[40px] items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
               >
                 <Image
                   src={'/images/mail-time.svg'}
@@ -217,143 +241,150 @@ export const TableHeader = <T,>({
                   height={20}
                 />
                 Send Email
+                {/* <span className='hidden sm:inline'>Send Email</span> */}
               </Button>
             </div>
           )}
         </div>
-        <div className='flex gap-2'>
-          <Button
-            className='flex items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
-            onClick={handleExportLeads}
-            disabled={isExporting}
-          >
-            {isExporting ? (
-              <>
-                <Loader2 className='h-4 w-4 animate-spin' />
-                Exporting...
-              </>
-            ) : (
-              <>
-                <Image
-                  src={'/images/document-download.svg'}
-                  alt='download'
-                  width={20}
-                  height={20}
-                />
-                Export Leads
-              </>
-            )}
-          </Button>
-          <div className='group relative'>
+        {tableType === "leads" && (
+          <div className='flex gap-2'>
             <Button
-              className='flex items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
-              onMouseEnter={() => setIsPopupOpen(true)}
+              className='flex h-[40px] items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
+              onClick={handleExportLeads}
+              disabled={isExporting}
             >
-              <Settings className='h-4 w-4' />
-              Manage Columns
-            </Button>
-            <div
-              className={`absolute right-0 z-50 mt-2 max-h-[400px] min-w-[300px] overflow-y-auto rounded-lg border border-gray-200 bg-white p-3 shadow-lg ${isPopupOpen ? 'block' : 'hidden'}`}
-              onMouseEnter={() => setIsPopupOpen(true)}
-              onMouseLeave={() => setIsPopupOpen(false)}
-            >
-              {/* Search */}
-              <div className='mb-4'>
-                <div className='relative'>
-                  <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                  <input
-                    type='text'
-                    placeholder='Search'
-                    value={columnSearchTerm}
-                    onChange={e => setColumnSearchTerm(e.target.value)}
-                    className='w-full rounded-[25px] border border-gray-200 bg-white py-2 pl-9 pr-4 text-sm outline-none focus:border-gray-300'
+              {isExporting ? (
+                <>
+                  <Loader2 className='h-4 w-4 animate-spin' />
+                  Exporting...
+                </>
+              ) : (
+                <>
+                  <Image
+                    src={'/images/document-download.svg'}
+                    alt='download'
+                    width={20}
+                    height={20}
                   />
+                  <span className='hidden sm:inline'>Export Leads</span>
+                </>
+              )}
+            </Button>
+            {/* <div className='group relative'> */}
+            <div className='group relative' ref={popupRef}>
+              <Button
+                className='flex h-[40px] items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
+                // onMouseEnter={() => setIsPopupOpen(true)}
+                onClick={() => setIsPopupOpen(!isPopupOpen)}
+              >
+                <Settings className='h-4 w-4' />
+                <span className='hidden sm:inline'>Manage Columns</span>
+              </Button>
+              <div
+                className={`absolute right-0 z-50 mt-2 max-h-[400px] min-w-[300px] overflow-y-auto rounded-lg border border-gray-200 bg-white p-3 shadow-lg ${isPopupOpen ? 'block' : 'hidden'}`}
+                // onMouseEnter={() => setIsPopupOpen(true)}
+                // onMouseLeave={() => setIsPopupOpen(false)}
+              >
+                {/* Search */}
+                <div className='mb-4'>
+                  <div className='relative'>
+                    <Search className='absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                    <input
+                      type='text'
+                      placeholder='Search'
+                      value={columnSearchTerm}
+                      onChange={e => setColumnSearchTerm(e.target.value)}
+                      className='w-full rounded-[25px] border border-gray-200 bg-white py-2 pl-9 pr-4 text-sm outline-none focus:border-gray-300'
+                    />
+                  </div>
                 </div>
-              </div>
-              <hr className='-mx-3 my-2 w-[calc(100%+24px)] border-t border-gray-200' />
-              {/* Default Columns */}
-              <div className='mb-4'>
-                <h3 className='mb-3 text-base font-semibold text-gray-900'>
-                  Default Columns
-                </h3>
-                <div className='space-y-2'>
-                  {filteredDefaultColumns.map(col => {
-                    const columnKey = (
-                      'accessorKey' in col ? col.accessorKey : col.id
-                    )?.toString()
-                    if (!columnKey) return null
-                    const isChecked =
-                      columnVisibility[columnKey] !== undefined
-                        ? columnVisibility[columnKey]
-                        : true
+                <hr className='-mx-3 my-2 w-[calc(100%+24px)] border-t border-gray-200' />
+                {/* Default Columns */}
+                <div className='mb-4'>
+                  <h3 className='mb-3 text-base font-semibold text-gray-900'>
+                    Default Columns
+                  </h3>
+                  <div className='space-y-2'>
+                    {filteredDefaultColumns.map(col => {
+                      const columnKey = (
+                        'accessorKey' in col ? col.accessorKey : col.id
+                      )?.toString()
+                      if (!columnKey) return null
+                      const isChecked =
+                        columnVisibility[columnKey] !== undefined
+                          ? columnVisibility[columnKey]
+                          : true
 
-                    return (
-                      <label
-                        key={columnKey}
-                        className='flex cursor-pointer items-center gap-3 rounded-md px-1 py-1.5 hover:bg-gray-50'
-                      >
-                        <Checkbox
-                          checked={isChecked}
-                          onCheckedChange={() => handleToggleColumn(columnKey)}
-                          className='h-[18px] w-[18px] rounded-[4px] border-[#FF5C39] data-[state=checked]:bg-[#FF5C39]'
-                        />
-                        <span className='text-sm'>
-                          {typeof col.header === 'function'
-                            ? columnKey
-                            : col.header}
-                        </span>
-                      </label>
-                    )
-                  })}
+                      return (
+                        <label
+                          key={columnKey}
+                          className='flex cursor-pointer items-center gap-3 rounded-md px-1 py-1.5 hover:bg-gray-50'
+                        >
+                          <Checkbox
+                            checked={isChecked}
+                            onCheckedChange={() =>
+                              handleToggleColumn(columnKey)
+                            }
+                            className='h-[18px] w-[18px] rounded-[4px] border-[#FF5C39] data-[state=checked]:bg-[#FF5C39]'
+                          />
+                          <span className='text-sm'>
+                            {typeof col.header === 'function'
+                              ? columnKey
+                              : col.header}
+                          </span>
+                        </label>
+                      )
+                    })}
+                  </div>
                 </div>
-              </div>
-              {/* Custom Fields */}
-              <div>
-                <h3 className='mb-3 text-base font-semibold text-gray-900'>
-                  Custom
-                </h3>
-                <div className='space-y-2'>
-                  
-                  {isLoadingCustomFields ? (
-                    // Loading State
-                    <div className='flex items-center space-x-3 px-1 py-4'>
-                      <div className='animate-spin'>
-                        <Loader2 className='h-4 w-4 text-gray-400' />
+                {/* Custom Fields */}
+                <div>
+                  <h3 className='mb-3 text-base font-semibold text-gray-900'>
+                    Custom
+                  </h3>
+                  <div className='space-y-2'>
+                    {isLoadingCustomFields ? (
+                      // Loading State
+                      <div className='flex items-center space-x-3 px-1 py-4'>
+                        <div className='animate-spin'>
+                          <Loader2 className='h-4 w-4 text-gray-400' />
+                        </div>
+                        <span className='text-sm text-gray-500'>
+                          Loading custom fields...
+                        </span>
                       </div>
-                      <span className='text-sm text-gray-500'>
-                        Loading custom fields...
-                      </span>
-                    </div>
-                  ) : (
-                  
-                  filteredCustomFields.map(field => {
-                    const isChecked =
-                      columnVisibility[field.name] !== undefined
-                        ? columnVisibility[field.name]
-                        : false
+                    ) : (
+                      filteredCustomFields.map(field => {
+                        const isChecked =
+                          columnVisibility[field.name] !== undefined
+                            ? columnVisibility[field.name]
+                            : false
 
-                    return (
-                      <label
-                        key={field.id}
-                        className='flex cursor-pointer items-center gap-3 rounded-md px-1 py-1.5 hover:bg-gray-50'
-                      >
-                        <Checkbox
-                          checked={isChecked}
-                          onCheckedChange={() => handleToggleColumn(field.name)}
-                          className='h-[18px] w-[18px] rounded-[4px] border-gray-200 bg-gray-100 data-[state=checked]:bg-[#FF5C39]'
-                        />
-                        <span className='text-sm text-gray-700'>
-                          {field.name}
-                        </span>
-                      </label>
-                    )
-                  }))}
-                
+                        return (
+                          <label
+                            key={field.id}
+                            className='flex cursor-pointer items-center gap-3 rounded-md px-1 py-1.5 hover:bg-gray-50'
+                          >
+                            <Checkbox
+                              checked={isChecked}
+                              onCheckedChange={() =>
+                                handleToggleColumn(field.name)
+                              }
+                              className='h-[18px] w-[18px] rounded-[4px] border-gray-200 bg-gray-100 data-[state=checked]:bg-[#FF5C39]'
+                            />
+                            <span className='text-sm text-gray-700'>
+                              {field.name}
+                            </span>
+                          </label>
+                        )
+                      })
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {selectedKeywords?.length > 0 && (

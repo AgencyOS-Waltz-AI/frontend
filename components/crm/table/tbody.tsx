@@ -20,14 +20,16 @@ import {
   SelectItem
 } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Filter, Search, SlidersHorizontal } from 'lucide-react'
+import { Filter, Loader2, Search, SlidersHorizontal } from 'lucide-react'
 import { InputShadcnui } from '@/components/ui/InputShadcnui'
 import { BaseRecord } from '@refinedev/core'
 import CalendarWithTime from '../DateTimePicker'
-// import { saveAs } from 'file-saver'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
 import { getUniFiedFilters } from '@/lib/crm-services'
+import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
+import Image from 'next/image'
+import { update } from 'lodash'
 
 interface TbodyProps<T extends BaseRecord> {
   visibleColumns: ColumnDef<T, unknown>[]
@@ -97,7 +99,7 @@ export const Tbody = <T extends BaseRecord>({
   const [isDatePickerOpen, setIsDatePickerOpen] = useState<boolean>(false)
   const [filteredData, setFilteredData] = useState<T[]>([])
   const [selectedOperator, setSelectedOperator] = useState<string>('')
-  const [apiPopoverData, setApiPopoverData] = useState<T[] | null>(null)
+  const [apiPopoverData, setApiPopoverData] = useState<T[]>([])
   const [apisearchLoading, setAPISearchLoading] = useState(false)
   const [searchDebounceTimeout, setSearchDebounceTimeout] =
     useState<NodeJS.Timeout | null>(null)
@@ -110,13 +112,21 @@ export const Tbody = <T extends BaseRecord>({
   }>({})
   const { crmDispatch } = useCRM()
 
-  const handleApplyFilter = (columnId: string) => {
-    if (!selectedEmails || selectedEmails.length === 0) {
-      setFilteredData(paginatedData)
-      return
-    }
+  const {fetchLeads} = useLeads()
 
-    // Find the header from getHeaderGroups
+  const handleApplyFilter = (columnId: string) => {
+    console.log(apiPopoverData, paginatedData)
+
+    fetchLeads(true,true,{
+      filters: [
+        {
+          column: columnId,
+          operator: 'in',
+          value: [...apiPopoverData, ...paginatedData]?.filter(item => selectedEmails?.includes(item.userEmail)).map(item => item[columnId as keyof T]) || []
+        }
+      ]
+    })
+
     const headerGroup = getHeaderGroups()[0]
     const header = headerGroup.headers.find(h => h.id === columnId)
 
@@ -131,11 +141,8 @@ export const Tbody = <T extends BaseRecord>({
       })
     }
 
-    const filtered = paginatedData.filter(item =>
-      selectedEmails.includes(item.userEmail)
-    )
-
-    setFilteredData(filtered)
+    setApiPopoverData([])
+    localStorage.setItem('selectedEmails', JSON.stringify([]))
 
     // Close the popover
     setOpenPopovers(prev => ({
@@ -148,7 +155,35 @@ export const Tbody = <T extends BaseRecord>({
     columns: visibleColumns,
     data: filteredData.length > 0 ? filteredData : paginatedData, // Use filtered data if available
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange: (updater) => {
+
+      if (typeof updater === 'function') {
+        const newState = updater(sorting)
+        setSorting(newState)
+
+        fetchLeads(true,true,{
+          filters: crmState.leadsFilters,
+          sortBy: newState[0]?.id,
+          sortOrder: newState[0]?.desc ? 'desc' : 'asc',
+          pageSize:crmState.leadsPaginationMeta.pageSize
+          
+    
+          
+        })
+
+      } else {
+          setSorting(updater)
+          fetchLeads(true,true,{
+          filters: crmState.leadsFilters,
+          sortBy: updater[0]?.id,
+          sortOrder: updater[0]?.desc ? 'desc' : 'asc',
+          pageSize:crmState.leadsPaginationMeta.pageSize
+          
+
+          
+        })
+      }
+    },
     onColumnFiltersChange: updater => {
       if (typeof updater === 'function') {
         const newState = updater([])
@@ -193,7 +228,7 @@ export const Tbody = <T extends BaseRecord>({
     }
 
     setFormattedDateRange?.(selectedRange)
-  }, [dateRange])
+  }, [dateRange, setFormattedDateRange])
 
   useEffect(() => {
     const activeColumn = Object.keys(searchTerms).find(key => searchTerms[key])
@@ -286,7 +321,6 @@ export const Tbody = <T extends BaseRecord>({
       selectedOperator &&
       searchTermValue.length > 0
     ) {
-      setAPISearchLoading(true)
       if (searchDebounceTimeout) clearTimeout(searchDebounceTimeout)
       const timeout = setTimeout(async () => {
         try {
@@ -297,8 +331,10 @@ export const Tbody = <T extends BaseRecord>({
                 operator: selectedOperator,
                 value: searchTermValue
               }
-            ]
+            ],
+            pagination: false
           }
+          setAPISearchLoading(true)
           const response = await getUniFiedFilters(filterPayload)
           setApiPopoverData(response?.leads || [])
         } catch (error) {
@@ -306,14 +342,75 @@ export const Tbody = <T extends BaseRecord>({
         } finally {
           setAPISearchLoading(false)
         }
-      }, 400)
+      }, 600)
       setSearchDebounceTimeout(timeout)
       return () => clearTimeout(timeout)
     } else {
       // If search is cleared, show local data
-      setApiPopoverData(null)
+      setApiPopoverData([])
     }
   }, [searchTerms, selectedOperator, currentFilterHeader, openPopovers])
+
+  const fetchPopoverData = async () => {
+    try {
+      const filterPayload = {
+        filters: [],
+        pagination: false
+      }
+      setAPISearchLoading(true)
+      const response = await getUniFiedFilters(filterPayload)
+      setApiPopoverData(response?.leads || [])
+    } catch (error) {
+      setApiPopoverData([])
+    } finally {
+      setAPISearchLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if(openPopovers[currentFilterHeader.id]){
+      fetchPopoverData()
+    }
+  }, [openPopovers])
+
+  if(loading){
+    return (
+      <div className='p-4'>
+      <div className='overflow-x-auto'>
+        <table className='min-w-full divide-y divide-gray-200'>
+        <thead>
+              <tr>
+                {visibleColumns.map(column => (
+                  <th
+                    key={column.id}
+                    scope='col'
+                    className='bg-gray-50 px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500'
+                  >
+                    {typeof column.header === 'function'
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any 
+                      ? column.header({} as any) 
+                      : column.header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+
+          <tbody className='divide-y divide-gray-200 bg-white'>
+            {Array.from({ length: 5 }).map((_, index) => (
+              <tr key={index}>
+                {Array.from({ length: visibleColumns.length }).map((_, cellIndex) => (
+                  <td key={cellIndex} className='px-6 py-4'>
+                    <div className='h-4 w-3/4 animate-pulse rounded bg-gray-200'></div>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    )
+  }
 
   return (
     <div className='w-full rounded-xl'>
@@ -373,7 +470,7 @@ export const Tbody = <T extends BaseRecord>({
                             }
                           >
                             <PopoverTrigger asChild>
-                              <SlidersHorizontal
+                              <Image src="/images/Filtering.png" alt='' width={24} height={24}
                                 onClick={() => {
                                   setCurrentFilterHeader({
                                     id: header.id, // Use header.id directly
@@ -463,9 +560,9 @@ export const Tbody = <T extends BaseRecord>({
                                   const searchTerm =
                                     searchTerms[columnId]?.toLowerCase() || ''
                                   const popoverData = (
-                                    apiPopoverData !== null
-                                      ? apiPopoverData
-                                      : paginatedData || []
+                                  
+                                       apiPopoverData
+                                     
                                   ).filter(item => {
                                     // Only include items where the value exists and is not empty
                                     const value = item[columnId]
@@ -528,15 +625,20 @@ export const Tbody = <T extends BaseRecord>({
                                     }
                                   }
 
+                                  if(apisearchLoading){
+                                    return (
+                                      <div className='flex items-center justify-center py-2'>
+                                      <span className='text-xs text-gray-400 flex items-center gap-2'>
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                      
+                                      </span>
+                                    </div>
+                                    )
+                                  }
+
                                   return (
                                     <>
-                                      {searchLoading && (
-                                        <div className='flex items-center justify-center py-2'>
-                                          <span className='text-xs text-gray-400'>
-                                            Loading...
-                                          </span>
-                                        </div>
-                                      )}
+                                  
                                       {popoverData.length > 0 && (
                                         <div className='mb-2 flex items-center space-x-2 py-1'>
                                           <Checkbox
@@ -553,6 +655,13 @@ export const Tbody = <T extends BaseRecord>({
                                           />
                                           <span className='text-sm font-bold text-[#212121]'>
                                             Select All
+                                          </span>
+                                        </div>
+                                      )}
+                                      {popoverData.length === 0 && (
+                                        <div className='flex items-center justify-center py-2'>
+                                          <span className='text-xs text-gray-400'>
+                                            No data available
                                           </span>
                                         </div>
                                       )}
@@ -601,7 +710,7 @@ export const Tbody = <T extends BaseRecord>({
                                       )}
                                       {/* Footer bar */}
                                       <div className='mt-2 flex items-center justify-between rounded-b-xl border-t border-[#DBDEE1] bg-white px-4 py-3'>
-                                        <span className='text-xs font-medium text-[#9BA2AB]'>{`${selectedEmails?.filter(email => visibleOptions.some(item => item.userEmail === email)).length || 0}/${visibleOptions.length || 0}`}</span>
+                                        <span className='text-xs font-medium text-[#9BA2AB]'>{`${selectedEmails?.filter(email => visibleOptions.some(item => item.userEmail === email)).length || 0}/${popoverData.length || 0}`}</span>
                                         <button
                                           type='button'
                                           className='px-2 text-sm font-medium text-[#9BA2AB] hover:underline focus:outline-none'
@@ -633,8 +742,8 @@ export const Tbody = <T extends BaseRecord>({
                           <PopoverTrigger asChild>
                             {header.id !== 'select' &&
                               header.id !== 'actions' && (
-                                <SlidersHorizontal
-                                  className={`h-4 w-4 cursor-pointer ${
+                                <Image src="/images/funnel.png" alt='' width={24} height={24}
+                                  className={` cursor-pointer ${
                                     openPopovers[header.column.id]
                                       ? 'fill-[#FE6434] text-blue-500'
                                       : 'text-gray-500 hover:text-[#FE6434]'
@@ -681,7 +790,7 @@ export const Tbody = <T extends BaseRecord>({
                                       actualColumn.toggleVisibility(!!checked)
                                     })
                                   }}
-                                  className='data-[disabled=true]:opacity-50'
+                                  className='data-[disabled=true]:opacity-50 outline-none'
                                 />
                                 <label
                                   htmlFor='select-all-columns'
@@ -769,7 +878,31 @@ export const Tbody = <T extends BaseRecord>({
                           )}
                         </div>
                       )}
+                        <div>
+                      {header.column.getCanSort() && (
+                        <button
+                          onClick={(e) => {
+                            const sortConfig = header.column.getToggleSortingHandler();
+                            if (sortConfig) {
+                              sortConfig(e);
+                            }
+                          }}
+                          className="flex items-center gap-1 hover:text-[#FE6434] transition-colors"
+                        >
+                          <span className="inline-block  text-xs">
+                            {header.column.getIsSorted() === "asc" ? (
+                              <Image src="/images/Sorting.png" alt='' width={24} height={24} />
+                            ) : header.column.getIsSorted() === "desc" ? (
+                              <Image src="/images/Sorting.png" alt='' width={24} height={24} />
+                            ) : (
+                              <Image src="/images/Sorting.svg" alt='' width={24} height={24} />
+                            )}
+                          </span>
+                        </button>
+                      )}
                     </div>
+                    </div>
+                  
                   </div>
                 </th>
               ))}

@@ -49,7 +49,7 @@ export default function ActionModal({
             'rounded-full px-6 py-2 text-sm font-medium',
             variant === 'delete'
               ? 'bg-[#EA4335] text-white hover:bg-red-600'
-              : 'bg-[#0073FF] text-white hover:bg-blue-700',
+              : 'bg-orange-500 text-white hover:bg-orange-600',
             actionColor && 'bg-[${actionColor}]'
           )}
           variant='cta'

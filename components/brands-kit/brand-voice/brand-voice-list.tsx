@@ -32,21 +32,21 @@ export default function BrandVoiceList({
           background: '#fff'
         }}
       >
-        <span className='truncate text-[16px] font-normal'>{voice}</span>
+        <span className='truncate text-[16px] font-normal text-gray-900'>{voice}</span>
         <div className='flex gap-[10px]'>
           <Button
-            variant='ghost'
+            variant='cta'
             size='icon'
             onClick={() => onEdit(voice)}
-            className='h-8 w-8'
+            className='h-8 w-8 bg-primary-50 text-primary-500'
           >
             <Pencil className='h-4 w-4' />
           </Button>
           <Button
-            variant='ghost'
+            variant='cta'
             size='icon'
             onClick={() => onDelete(voice)}
-            className='h-8 w-8 text-red-500 hover:text-red-600'
+            className='h-8 w-8 text-red-500 hover:text-red-600 bg-red-100'
           >
             {loading ? (
               <Loader2 className='h-4 w-4 animate-spin' />

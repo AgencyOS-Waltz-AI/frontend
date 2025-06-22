@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { generateImage } from '@/components/shared/chatbox/utils/api'
 import ImageModal from '../components/ImageModal'
@@ -12,6 +12,7 @@ import SettingsModal from './SettingsModal'
 import ResizeModal from './ResizeModal'
 import TextEditModal from './TextEditModal'
 import { Canvas } from 'fabric'
+import ChatInputArea from './ChatInputArea'
 
 interface ImageQuality {
   id: string
@@ -73,6 +74,8 @@ interface Message {
       onClick: () => void
     }
   }>
+  imageGenerated?: boolean 
+
 }
 
 export interface UserData {
@@ -152,6 +155,8 @@ interface ChatGenerationProps {
   isAIReplaceMode: boolean
   isCancel: boolean
   onCancelChange: (value: boolean) => void
+  handleEdit: (imageUrl: string) => void
+  isEditOpenMobileView?: boolean;
 }
 
 export default function ChatGeneration({
@@ -190,7 +195,9 @@ export default function ChatGeneration({
   handleTextColor,
   onClickAddText,
   closeAllOverlays,
-  onCancelChange
+  onCancelChange,
+  handleEdit,
+  isEditOpenMobileView
 }: ChatGenerationProps) {
   // type Props = {
   //   onSelectResizeValue: (value: AspectRatio) => void,
@@ -227,6 +234,7 @@ export default function ChatGeneration({
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [isResizeOpen, setIsResizeOpen] = useState(false)
   const [isTextEditorOpen, setIsTextEditorOpen] = useState(false)
+  const [isEditOpenMobile, setIsEditOpenMobile] = useState(false);
 
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
@@ -273,6 +281,8 @@ export default function ChatGeneration({
   const [currentUser, setCurrentUser] = useState<UserData | null>(null)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [user, setUser] = useState<User | null>(null)
+
+  const router = useRouter()
 
   const areModelButtonsDisabled = !canvasHasImage
   const isSettingsDisabled = canvasHasImage
@@ -321,6 +331,7 @@ export default function ChatGeneration({
         aspect_ratio?: string
         output_quality?: number
       }>
+      imageGenerated?: boolean
     } = {}
   ) => {
     setIsTyping(true)
@@ -429,9 +440,20 @@ export default function ChatGeneration({
               prompt: img?.prompt,
               aspect_ratio: img?.aspect_ratio,
               output_quality: img?.output_quality
-            }))
+            })),
+            imageGenerated: true
           }
         )
+      } else if (
+        response &&
+        response?.type === 'navigation' &&
+        response?.status === 200 &&
+        response?.result
+      ) {
+        await sendBotMessage(
+          response.message || 'Navigating to the requested page...'
+        )
+        router.push(response.result)
       } else {
         throw new Error('Invalid response format from image generation')
       }
@@ -485,19 +507,21 @@ export default function ChatGeneration({
 
       if (
         response &&
-        Array.isArray(response.image_data) &&
-        response.image_data.length > 0
+        Array.isArray(response?.image_data) &&
+        response?.image_data?.length > 0
       ) {
-        const images = response.image_data.map((item, index: number) => ({
+        const images = response.image_data.map((item, index) => ({
           url: item.url,
           id: `${index}-${Date.now()}`,
-          prompt: initialPrompt,
-          aspect_ratio: aspectRatio,
-          output_quality: quality === 'ultra' ? 100 : 30,
+          prompt: item.prompt,
+          aspect_ratio: item.aspect_ratio,
+          output_quality: item.output_quality,
           title: 'Generated Image',
           category: 'AI Generated'
-        }))
-        setGalleryImages(images || [])
+        }));
+      
+        setGalleryImages(images || []);
+      
 
         // Send message with generated images
         await sendBotMessage(
@@ -508,9 +532,11 @@ export default function ChatGeneration({
               prompt: img.prompt,
               aspect_ratio: img.aspect_ratio,
               output_quality: img.output_quality
-            }))
+            })),
+            imageGenerated: true
           }
-        )
+        );
+      
       } else {
         throw new Error('Invalid response format from image generation')
       }
@@ -727,8 +753,33 @@ export default function ChatGeneration({
     return false
   }
 
+  useEffect(() => {
+    // Find the last message with imageGenerated === true
+    if (Array.isArray(messages)) {
+      for (let i = messages.length - 1; i >= 0; i--) {
+        const msg = messages[i];
+        if (msg.imageGenerated && Array.isArray(msg.images)) {
+          setGalleryImages(
+            msg.images.map((img, idx) => ({
+              id: `${idx}-${Date.now()}`,
+              url: img.url,
+              title: 'Generated Image',
+              category: 'AI Generated',
+              prompt: img.prompt,
+              quality: undefined,
+              aspect_ratio: img.aspect_ratio,
+              metadata: undefined,
+            }))
+          );
+          break;
+        }
+      }
+    }
+  }, [messages, setGalleryImages]);
+
   return (
-    <div className='flex'>
+  <div>
+    <div className={`flex ${isEditOpenMobileView ? 'hidden' : 'w-full'}`}>
       {/* Main Content Area - Scrollable */}
       <div className='flex flex-1 flex-col'>
         {/* Chat Area */}
@@ -759,24 +810,31 @@ export default function ChatGeneration({
                       </div>
 
                       {/* Only show images for "You select to edit next image" messages */}
-                      {message.text === 'You select to edit next image' &&
-                        message.images &&
-                        message.images.length > 0 && (
-                          <div className='mt-4'>
-                            <div className='w-[240px]'>
-                              <div className='bg-[#FBFBFB0 group relative ml-[50px] aspect-square overflow-hidden rounded-[16px]'>
+                      {message.images && message.images.length > 0 && (
+                        <div className='mt-4'>
+                          <div className='grid grid-cols-2 gap-2'>
+                            {message.images.map((img, idx) => (
+                              <div
+                                key={idx}
+                                className='group relative aspect-square overflow-hidden rounded-[16px] bg-[#FBFBFB0] w-full h-full cursor-pointe'
+                                onClick={() => {
+                                 setIsEditOpenMobile(true);
+                                  if(handleEdit){ handleEdit(img.url)}}
+                                }
+                              >
                                 <Image
-                                  src={message.images[0].url}
-                                  alt='Selected image'
-                                  width={260}
-                                  height={260}
-                                  className='h-[260px] w-[260px] object-cover'
+                                  src={img.url}
+                                  alt='Generated'
+                                  width={500}
+                                  height={500}
+                                  className='object-cover w-full h-full'
                                   priority
                                 />
                               </div>
-                            </div>
+                            ))}
                           </div>
-                        )}
+                        </div>
+                      )}
                     </div>
                   ) : (
                     // User message rendering stays the same
@@ -864,143 +922,28 @@ export default function ChatGeneration({
                 handleTextColor={handleTextColor}
               />
             )}
-            <div className='relative flex items-end'>
-              <div className='flex flex-1 flex-col rounded-xl border border-gray-500 bg-gray-800 p-4'>
-                <input
-                  type='text'
-                  value={prompt}
-                  onChange={e => setPrompt(e.target.value)}
-                  disabled={isInputDisabled()}
-                  placeholder='Ask Walter...'
-                  className='h-[48px] min-w-[80px] flex-1 bg-gray-800 text-base text-white placeholder-gray-400 focus:outline-none'
-                />
-                <div className='mt-3 flex items-center justify-between gap-4'>
-                  <div className='relative flex items-center gap-4'>
-                    <div
-                      className={`${isSettingsOpen ? 'rounded-full bg-[#5c6167]' : ''}`}
-                    >
-                      <Image
-                        src='/images/settings-icon.svg'
-                        alt='Settings'
-                        width={24}
-                        height={24}
-                        className={`cursor-pointer text-white ${isSettingsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
-                        onClick={() => {
-                          if (isSettingsDisabled) return
-                          closeAllOverlays()
-                          setIsSettingsOpen(!isSettingsOpen)
-                          setIsResizeOpen(false)
-                          setIsTextEditorOpen(false)
-                        }}
-                      />
-                    </div>
-
-                    <div
-                      className={`rounded-full ${isResizeOpen ? 'rounded-full bg-[#5c6167]' : ' '}`}
-                    >
-                      <Image
-                        src='/images/crop.svg'
-                        alt='Crop'
-                        width={24}
-                        height={24}
-                        className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
-                        onClick={() => {
-                          if (areModelButtonsDisabled) return
-                          closeAllOverlays()
-                          setIsResizeOpen(!isResizeOpen)
-                          setIsSettingsOpen(false)
-                          setIsTextEditorOpen(false)
-                        }}
-                      />
-                    </div>
-
-                    <div
-                      className={`${isAIReplaceMode ? 'rounded-full bg-[#5c6167]' : ''}`}
-                    >
-                      <Image
-                        src='/images/rebase.svg'
-                        alt='Rebase'
-                        width={24}
-                        height={24}
-                        className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
-                        onClick={() => {
-                          if (areModelButtonsDisabled) return
-                          closeAllOverlays()
-                          setIsSettingsOpen(false)
-                          setIsResizeOpen(false)
-                          setIsTextEditorOpen(false)
-                          handleAIReplaceClick()
-                        }}
-                      />
-                    </div>
-
-                    <div
-                      className={`${isAIBrushMode ? 'rounded-full bg-[#5c6167]' : ''}`}
-                    >
-                      <Image
-                        src='/images/ai-brush.svg'
-                        alt='AI-Brush'
-                        width={24}
-                        height={24}
-                        className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
-                        onClick={() => {
-                          if (areModelButtonsDisabled) return
-                          closeAllOverlays()
-                          setIsSettingsOpen(false)
-                          setIsResizeOpen(false)
-                          setIsTextEditorOpen(false)
-                          handleAIBrushClick()
-                        }}
-                      />
-                    </div>
-
-                    <div
-                      className={` ${isTextEditorOpen ? 'rounded-full bg-[#5c6167]' : ''}`}
-                    >
-                      <Image
-                        src='/images/edit-text.svg'
-                        alt='Edit Text'
-                        width={24}
-                        height={24}
-                        className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
-                        onClick={() => {
-                          if (areModelButtonsDisabled) return
-                          closeAllOverlays()
-                          setIsTextEditorOpen(!isTextEditorOpen)
-                          setIsSettingsOpen(false)
-                          setIsResizeOpen(false)
-                          onClickAddText()
-                        }}
-                      />
-                    </div>
-                  </div>
-                  <button
-                    onClick={handleGenerateImage}
-                    // disabled={isGenerating}
-                    disabled={isInputDisabled() || isGenerating}
-                    className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full transition-colors ${
-                      isInputDisabled()
-                        ? 'cursor-not-allowed bg-gray-400'
-                        : 'bg-[#FE6434] hover:bg-[#e55a2f]'
-                    } disabled:opacity-50`}
-                  >
-                    <svg
-                      width='20'
-                      height='20'
-                      viewBox='0 0 20 20'
-                      fill='none'
-                      xmlns='http://www.w3.org/2000/svg'
-                    >
-                      <path
-                        d='M9.96784 1.87581C9.97849 1.87527 9.98921 1.875 10 1.875C10.16 1.875 10.3199 1.93602 10.4419 2.05806L12.9419 4.55806C13.186 4.80214 13.186 5.19786 12.9419 5.44194C12.6979 5.68602 12.3021 5.68602 12.0581 5.44194L10.625 4.00888V17.5C10.625 17.8452 10.3452 18.125 10 18.125C9.65482 18.125 9.375 17.8452 9.375 17.5V4.00888L7.94194 5.44194C7.69786 5.68602 7.30214 5.68602 7.05806 5.44194C6.81398 5.19786 6.81398 4.80214 7.05806 4.55806L9.55806 2.05806C9.61798 1.99814 9.68704 1.95292 9.76076 1.92242C9.82507 1.89576 9.8948 1.87952 9.96784 1.87581Z'
-                        fill='white'
-                      />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-            {error && <p className='mt-2 text-sm text-red-500'>{error}</p>}
+            <ChatInputArea
+              prompt={prompt}
+              setPrompt={setPrompt}
+              isInputDisabled={isInputDisabled}
+              error={error}
+              isGenerating={isGenerating}
+              isSettingsOpen={isSettingsOpen}
+              isResizeOpen={isResizeOpen}
+              isTextEditorOpen={isTextEditorOpen}
+              isAIReplaceMode={isAIReplaceMode}
+              isAIBrushMode={isAIBrushMode}
+              isSettingsDisabled={!!isSettingsDisabled}
+              areModelButtonsDisabled={areModelButtonsDisabled}
+              handleGenerateImage={handleGenerateImage}
+              handleAIReplaceClick={handleAIReplaceClick}
+              handleAIBrushClick={handleAIBrushClick}
+              closeAllOverlays={closeAllOverlays}
+              setIsSettingsOpen={setIsSettingsOpen}
+              setIsResizeOpen={setIsResizeOpen}
+              setIsTextEditorOpen={setIsTextEditorOpen}
+              onClickAddText={onClickAddText}
+            />
           </div>
         </div>
       </div>
@@ -1011,6 +954,78 @@ export default function ChatGeneration({
         onImageGenerated={handleImageGenerated}
         onImageDelete={handleImageDelete}
       />
+      </div>
+      <div className={`${isEditOpenMobileView ? 'w-full absolute bottom-0 z-[999]' : 'hidden'}`}>
+        {isResizeOpen && (
+          <ResizeModal
+            onSelectResizeValue={onSelectResizeValue}
+            aspectRatios={aspectRatios}
+            selectedQuality={selectedQuality}
+            selectedAspectRatio={selectedAspectRatio}
+            imageCount={imageCount}
+            onQualityChange={quality => setSelectedQuality(quality)}
+            onAspectRatioChange={ratio => setSelectedAspectRatio(ratio)}
+            onImageCountChange={count => setImageCount(count)}
+            onClose={() => setIsResizeOpen(false)}
+            onApplyCrop={onApplyCrop}
+            onCancelCrop={onCancelCrop}
+          />
+        )}
+        {isSettingsOpen && (
+          <SettingsModal
+            qualities={qualities}
+            aspectRatios={aspectRatios}
+            selectedQuality={selectedQuality}
+            selectedAspectRatio={selectedAspectRatio}
+            imageCount={imageCount}
+            onQualityChange={quality => setSelectedQuality(quality)}
+            onAspectRatioChange={ratio => setSelectedAspectRatio(ratio)}
+            onImageCountChange={count => setImageCount(count)}
+            onClose={() => setIsSettingsOpen(false)}
+          />
+        )}
+        {isTextEditorOpen && (
+          <TextEditModal
+            onFontChange={onFontChange}
+            onClose={() => setIsTextEditorOpen(false)}
+            fontSize={fontSize}
+            onFontSizeChange={onFontSizeChange}
+            activeObject={activeObject}
+            canvas={canvas}
+            lineHeight={lineHeight}
+            onLineHeightChange={onLineHeightChange}
+            charSpacing={charSpacing}
+            onCharspacingChange={onCharspacingChange}
+            toggleTextStyle={toggleTextStyle}
+            setTextAlign={setTextAlign}
+            setListStyle={setListStyle}
+            textColor={textColor}
+            handleTextColor={handleTextColor}
+          />
+        )}
+        <ChatInputArea
+          prompt={prompt}
+          setPrompt={setPrompt}
+          isInputDisabled={isInputDisabled}
+          error={error}
+          isGenerating={isGenerating}
+          isSettingsOpen={isSettingsOpen}
+          isResizeOpen={isResizeOpen}
+          isTextEditorOpen={isTextEditorOpen}
+          isAIReplaceMode={isAIReplaceMode}
+          isAIBrushMode={isAIBrushMode}
+          isSettingsDisabled={!!isSettingsDisabled}
+          areModelButtonsDisabled={areModelButtonsDisabled}
+          handleGenerateImage={handleGenerateImage}
+          handleAIReplaceClick={handleAIReplaceClick}
+          handleAIBrushClick={handleAIBrushClick}
+          closeAllOverlays={closeAllOverlays}
+          setIsSettingsOpen={setIsSettingsOpen}
+          setIsResizeOpen={setIsResizeOpen}
+          setIsTextEditorOpen={setIsTextEditorOpen}
+          onClickAddText={onClickAddText}
+        />
+      </div>
     </div>
   )
 }

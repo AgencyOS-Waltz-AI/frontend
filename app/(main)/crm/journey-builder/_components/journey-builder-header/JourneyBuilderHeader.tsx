@@ -75,8 +75,6 @@ export const JourneyBuilderHeader = () => {
       status: journeyData?.status
     }
 
-    console.log('payload: ', savePayload)
-
     updateJourney(
       { journeyId, data: savePayload },
       {

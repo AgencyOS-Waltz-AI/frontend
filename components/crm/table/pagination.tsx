@@ -47,7 +47,7 @@ export const Pagination = ({
   visibleCount
 }: PaginationProps) => {
   const isMobile = useIsMobile()
-  
+
   const handlePageSizeChange = (value: string) => {
     const newPageSize = parseInt(value)
     setPageSize?.(newPageSize)
@@ -76,34 +76,38 @@ export const Pagination = ({
 
   return (
     <div className='mt-4 flex flex-col gap-2'>
-      {/* Results count - always visible */}
+      {/* Results count for mobile */}
       <div className='text-sm text-[#5C6167] md:hidden'>
         {visibleCount} Results
       </div>
-      
-      <div className={`flex ${isMobile ? 'flex-col items-center' : 'items-center justify-end'} gap-4`}>
-        {/* Only show on desktop */}
-        <div className='hidden text-sm text-[#5C6167] md:block'>
-          {visibleCount} Results
-        </div>
-        
-        <div className={`flex ${isMobile ? 'w-full justify-between' : 'items-center justify-between flex-wrap'}`}>
-          {/* Items per page selector */}
-          <div className={`${isMobile ? '' : 'mr-4'} flex items-center`}>
+
+      <div
+        className={`flex ${
+          isMobile ? 'flex-col items-center' : 'items-center justify-between'
+        } gap-4`}
+      >
+        {/* Left side: Results count and page size selector */}
+        <div className='flex items-center gap-4'>
+          <div className='hidden text-sm text-[#5C6167] md:block'>
+            {visibleCount} Results
+          </div>
+          <div className='flex items-center'>
             <span className='mr-2 text-sm font-semibold'>Show:</span>
             <Select
-              defaultValue={pageSize?.toString()}
+              defaultValue={pageSize?.toString() || "5"}
+              value={pageSize?.toString()}
               onValueChange={handlePageSizeChange}
             >
               <SelectTrigger className='w-[60px] border border-[#D3D6DA] px-3 focus:outline-none focus:ring-0 focus:ring-offset-0'>
-                <SelectValue placeholder='Page size' />
+                {/* <SelectValue placeholder='Page size' /> */}
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {[5, 10, 15, 20, 25, 50, 100].map(value => (
-                  <SelectItem 
-                    key={value} 
+                  <SelectItem
+                    key={value}
                     value={value.toString()}
-                    className="hover:bg-[#FFCFC0] focus:bg-[#FFCFC0] cursor-pointer"
+                    className='cursor-pointer hover:bg-[#FFCFC0] focus:bg-[#FFCFC0]'
                   >
                     {value}
                   </SelectItem>
@@ -111,99 +115,104 @@ export const Pagination = ({
               </SelectContent>
             </Select>
           </div>
-          
-          {/* Pagination controls */}
-          <div className='flex items-center space-x-1'>
-            {/* Previous button */}
-            <Button
-              className='flex h-8 w-8 items-center justify-center rounded-full border-0 bg-transparent hover:bg-gray-100'
-              disabled={currentPage === 1}
-              onClick={() => {
-                setCurrentPage(Math.max(currentPage - 1, 1))
-                setIsPaginationClicked?.(true)
-                setPaginationLoading?.(true)
-              }}
-            >
-              <ChevronLeft className='h-4 w-4' />
-            </Button>
+        </div>
 
-            {/* Page numbers */}
-            {isMobile ? (
-              <Button
-                className='flex h-8 w-8 items-center justify-center rounded-full bg-[#FE6434] text-white'
-              >
-                {currentPage}
-              </Button>
-            ) : (
-              (() => {
-                const pages: (number | string)[] = [];
-                
-                if (totalPages <= 7) {
-                  for (let i = 1; i <= totalPages; i++) {
-                    pages.push(i);
-                  }
-                } else {
-                  pages.push(1);
-                  
-                  if (currentPage > 3) {
-                    pages.push('...');
-                  }
-                  
-                  const start = Math.max(2, currentPage - 1);
-                  const end = Math.min(totalPages - 1, currentPage + 1);
-                  
-                  for (let i = start; i <= end; i++) {
-                    pages.push(i);
-                  }
-                  
-                  if (currentPage < totalPages - 2) {
-                    pages.push('...');
-                  }
-                  
-                  if (totalPages > 1) {
-                    pages.push(totalPages);
-                  }
+        {/* Right side: Pagination controls */}
+        <div
+          className={`flex ${
+            isMobile ? 'w-full justify-center' : 'items-center'
+          } space-x-1`}
+        >
+          {/* Previous button */}
+          <Button
+            className='flex h-8 w-8 items-center justify-center rounded-full border-0 bg-transparent hover:bg-gray-100'
+            disabled={currentPage === 1}
+            onClick={() => {
+              setCurrentPage(Math.max(currentPage - 1, 1))
+              setIsPaginationClicked?.(true)
+              setPaginationLoading?.(true)
+            }}
+          >
+            <ChevronLeft className='h-4 w-4' />
+          </Button>
+
+          {/* Page numbers */}
+          {isMobile ? (
+            <Button className='flex h-8 w-8 items-center justify-center rounded-full bg-[#FE6434] text-white'>
+              {currentPage}
+            </Button>
+          ) : (
+            (() => {
+              const pages: (number | string)[] = []
+
+              if (totalPages <= 7) {
+                for (let i = 1; i <= totalPages; i++) {
+                  pages.push(i)
                 }
-                
-                return pages.map((page, index) => 
-                  typeof page === 'string' ? (
-                    <span key={`ellipsis-${index}`} className="px-1 text-gray-500">
-                      ...
-                    </span>
-                  ) : (
-                    <Button
-                      key={page}
-                      className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                        currentPage === page
-                          ? 'bg-[#FE6434] text-white'
-                          : 'border-0 bg-transparent text-gray-700 hover:bg-gray-100'
-                      }`}
-                      onClick={() => {
-                        setCurrentPage(page)
-                        setIsPaginationClicked?.(true)
-                        setPaginationLoading?.(true)
-                      }}
-                    >
-                      {page}
-                    </Button>
-                  )
-                );
-              })()
-            )}
+              } else {
+                pages.push(1)
 
-            {/* Next button */}
-            <Button
-              className='flex h-8 w-8 items-center justify-center rounded-full border-0 bg-transparent hover:bg-gray-100'
-              disabled={currentPage === totalPages || !totalPages}
-              onClick={() => {
-                setCurrentPage(Math.min(currentPage + 1, totalPages))
-                setIsPaginationClicked?.(true)
-                setPaginationLoading?.(true)
-              }}
-            >
-              <ChevronRight className='h-4 w-4' />
-            </Button>
-          </div>
+                if (currentPage > 3) {
+                  pages.push('...')
+                }
+
+                const start = Math.max(2, currentPage - 1)
+                const end = Math.min(totalPages - 1, currentPage + 1)
+
+                for (let i = start; i <= end; i++) {
+                  pages.push(i)
+                }
+
+                if (currentPage < totalPages - 2) {
+                  pages.push('...')
+                }
+
+                if (totalPages > 1) {
+                  pages.push(totalPages)
+                }
+              }
+
+              return pages.map((page, index) =>
+                typeof page === 'string' ? (
+                  <span
+                    key={`ellipsis-${index}`}
+                    className='px-1 text-gray-500'
+                  >
+                    ...
+                  </span>
+                ) : (
+                  <Button
+                    key={page}
+                    className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                      currentPage === page
+                        ? 'bg-[#FE6434] text-white'
+                        : 'border-0 bg-transparent text-gray-700 hover:bg-gray-100'
+                    }`}
+                    onClick={() => {
+                      setCurrentPage(page)
+                      setIsPaginationClicked?.(true)
+                      setPaginationLoading?.(true)
+                    }}
+                  >
+                    {page}
+                  </Button>
+                )
+              )
+            })()
+          )}
+
+          {/* Next button */}
+          <Button
+            className='flex h-8 w-8 items-center justify-center rounded-full border-0 bg-transparent hover:bg-gray-100'
+            disabled={currentPage === totalPages || !totalPages}
+            onClick={() => {
+              setCurrentPage(Math.min(currentPage + 1, totalPages))
+              setIsPaginationClicked?.(true)
+              setPaginationLoading?.(true)
+            }}
+          >
+            <ChevronRight className='h-4 w-4' />
+          </Button>
         </div>
       </div>
     </div>

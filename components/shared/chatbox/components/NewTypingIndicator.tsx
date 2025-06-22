@@ -9,6 +9,7 @@ export const TypingIndicator = () => (
         width={30}
         height={30}
         className='flex-shrink-0'
+        loading='eager'
       />
     </div>
     <div className='rounded-2xl bg-transparent px-4 py-3 text-gray-900'>

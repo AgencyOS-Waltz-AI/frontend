@@ -61,6 +61,11 @@ export default function BrandKitCard({
     setIsDeleting(true)
     try {
       await handleDeleteBrandKit(id)
+      toast({
+        title: 'Brand kit',
+        description: 'Brand kit deleted successfully',
+        variant: 'success'
+      })
       window.location.reload()
     } catch (error) {
       console.error('Error deleting brand kit:', error)
@@ -86,6 +91,12 @@ export default function BrandKitCard({
       }
       const result = await updateBrandRepositoryName(id, newName)
       if (result) {
+        toast({
+          title: 'Brand kit',
+          description:
+            'Brand kit renamed successfully!',
+          variant: 'success'
+        })
         // If there's an onEdit callback, call it with the id and new name
         if (onEdit) {
           onEdit(id, newName)

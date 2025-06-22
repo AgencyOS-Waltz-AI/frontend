@@ -27,6 +27,7 @@ import { CalendarButtonPlugin } from '../blocks/calander'
 /**
  * Update section positions and ensure all sections have required attributes
  */
+
 function updateSectionPositions(editor: Editor) {
   const wrapper = editor.getWrapper()
   if (!wrapper) return
@@ -147,6 +148,12 @@ export async function initializeEditor(
     }
   })
 
+  
+  setupAnimationHandlers(editor, content);
+  
+  setupAnimationCommands(editor);
+  
+  // patchEditorSetComponents(editor);
   // Add section observer
   editor.on('component:add component:remove component:move', () => {
     updateSectionPositions(editor)

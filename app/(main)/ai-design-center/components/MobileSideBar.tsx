@@ -35,6 +35,7 @@ export default function MobileSidebar({
     const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false)
     const pathname = usePathname()
     const router = useRouter()
+    
 
     const toggleMenu = (id: string) => {
         if (!openMenus[id]) {
@@ -291,9 +292,10 @@ export default function MobileSidebar({
     const handleBackClick = (): void => {
         router.push(`/subaccount/${DEFAULT_SUBACCOUNT_ID}/landings/${DEFAULT_LANDING_ID}/landings`)
     }
+   
     return (
         <aside
-            className={`fixed left-0 top-0 z-50 flex h-full w-full flex-col bg-white p-6 transition-transform duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+            className={`fixed left-0 top-0 z-999 flex h-full w-full flex-col bg-white p-6 transition-transform duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
         >
             <div className='mb-7 flex w-full items-center justify-between'>
                 <Link href='/' className='flex h-full w-fit items-center'>

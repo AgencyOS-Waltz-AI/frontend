@@ -8,14 +8,18 @@ import TaglineList from './tagline-list'
 import Button from '@/components/ui/Button'
 import { Plus } from 'lucide-react'
 import { useBrandKit } from '@/context/brands-kit/brandskit-context'
-import { deleteBrandRepository, updateBrandRepository } from '@/lib/brand-repo-services'
+import {
+  deleteBrandRepository,
+  updateBrandRepository
+} from '@/lib/brand-repo-services'
+import { useToast } from '@/hooks/use-toast'
 
 export default function TaglineContainer() {
   const [showForm, setShowForm] = useState(false)
   const [tagline, setTagline] = useState<string>()
   const [loading, setLoading] = useState(false)
   const [editingTagline, setEditingTagline] = useState<string | null>(null)
-
+  const { toast } = useToast()
   const { repository, brandKitId } = useBrandKit()
 
   useEffect(() => {
@@ -47,7 +51,12 @@ export default function TaglineContainer() {
       const response = await updateBrandRepository(brandKitId ?? '', {
         tagline: ''
       })
-      setTagline("")
+      toast({
+        title: 'Brand kit',
+        description: 'Brand kit tag line deleted successfully!',
+        variant: 'success'
+      })
+      setTagline('')
     } catch (err) {
       console.error(err)
     } finally {
@@ -61,7 +70,7 @@ export default function TaglineContainer() {
   }
 
   return (
-    <div className='overflow-hidden rounded-lg border'>
+    <div className='overflow-hidden rounded-lg border border-gray-100'>
       <TaglineHeader />
       <div className='space-y-6 p-6'>
         <TaglineDescription />

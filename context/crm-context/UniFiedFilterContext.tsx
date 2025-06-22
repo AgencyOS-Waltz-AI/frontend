@@ -1,37 +1,46 @@
-"use client"
+'use client'
 
-import { useLeads } from "@/hooks/business-logic-hooks/useLeads"
-import { getStoredUniFiedFilters, getUniFiedFilters, setUniFiedFilters } from "@/lib/crm-services"
-import { createContext, useContext,  useEffect, useState, type ReactNode } from "react"
-import { useCRM } from "./CRMContext"
-
+import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
+import {
+  getStoredUniFiedFilters,
+  getUniFiedFilters,
+  setUniFiedFilters
+} from '@/lib/crm-services'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode
+} from 'react'
+import { useCRM } from './CRMContext'
 
 type FilterOperator =
-  | "equals"
-  | "not"
-  | "contains"
-  | "not_contains"
-  | "startsWith"
-  | "endsWith"
-  | "is_blank"
+  | 'equals'
+  | 'not'
+  | 'contains'
+  | 'not_contains'
+  | 'startsWith'
+  | 'endsWith'
+  | 'is_blank'
 
-  interface ActiveFilter {
-    id: string
-    label: string
-    operator: FilterOperator
-    value: string
-  }
+interface ActiveFilter {
+  id: string
+  label: string
+  operator: FilterOperator
+  value: string
+}
 
-  interface FilterContextType {
-    activeFilters: ActiveFilter[]
-    selectedFilters: string[]
-    addFilter: (filterId: string, label: string) => void
-    removeFilter: (filterId: string) => void
-    updateFilterOperator: (filterId: string, operator: FilterOperator) => void
-    updateFilterValue: (filterId: string, value: string) => void
-    clearAllFilters: () => void
-    getFilterPayload: () => any
-  }
+interface FilterContextType {
+  activeFilters: ActiveFilter[]
+  selectedFilters: string[]
+  addFilter: (filterId: string, label: string) => void
+  removeFilter: (filterId: string) => void
+  updateFilterOperator: (filterId: string, operator: FilterOperator) => void
+  updateFilterValue: (filterId: string, value: string) => void
+  clearAllFilters: () => void
+  getFilterPayload: () => any
+}
 
 const FilterContext = createContext<FilterContextType | undefined>(undefined)
 
@@ -41,21 +50,25 @@ export function FilterProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true)
   const { crmDispatch } = useCRM()
 
-   // Add function to load saved filters
-   const loadSavedFilters = async () => {
+  // Add function to load saved filters
+  const loadSavedFilters = async () => {
     try {
       setIsLoading(true)
       const response = await getStoredUniFiedFilters()
 
-      
       if (response?.leadViewPreferences?.filters) {
+        crmDispatch({
+          type: 'SET_LEADS_FILTERS',
+          payload: response?.leadViewPreferences?.filters || []
+        })
         // Convert the saved filters to the format we need
-        const savedActiveFilters: ActiveFilter[] = response.leadViewPreferences.filters.map((filter: any) => ({
-          id: filter.column,
-          label: filter.column, // You might want to map this to a proper label
-          operator: filter.operator,
-          value: filter.value
-        }))
+        const savedActiveFilters: ActiveFilter[] =
+          response.leadViewPreferences.filters.map((filter: any) => ({
+            id: filter.column,
+            label: filter.column, // You might want to map this to a proper label
+            operator: filter.operator,
+            value: filter.value
+          }))
 
         // Update both states
         setActiveFilters(savedActiveFilters)
@@ -68,83 +81,91 @@ export function FilterProvider({ children }: { children: ReactNode }) {
     }
   }
 
-   // Load saved filters when the provider mounts
-   useEffect(() => {
+  // Load saved filters when the provider mounts
+  useEffect(() => {
     loadSavedFilters()
   }, [])
 
   const addFilter = (filterId: string, label: string) => {
     if (!selectedFilters.includes(filterId)) {
-      setSelectedFilters((prev) => [...prev, filterId])
-      setActiveFilters((prev) => [
+      setSelectedFilters(prev => [...prev, filterId])
+      setActiveFilters(prev => [
         ...prev,
         {
           id: filterId,
           label,
-          operator: "equals",
-          value: "",
-        },
+          operator: 'equals',
+          value: ''
+        }
       ])
     }
   }
 
   const removeFilter = (filterId: string) => {
-    setSelectedFilters((prev) => prev.filter((id) => id !== filterId))
-    setActiveFilters((prev) => prev.filter((filter) => filter.id !== filterId))
+    setSelectedFilters(prev => prev.filter(id => id !== filterId))
+    setActiveFilters(prev => prev.filter(filter => filter.id !== filterId))
   }
 
   const updateFilterOperator = (filterId: string, operator: FilterOperator) => {
-    setActiveFilters((prev) => prev.map((filter) => (filter.id === filterId ? { ...filter, operator } : filter)))
+    setActiveFilters(prev =>
+      prev.map(filter =>
+        filter.id === filterId ? { ...filter, operator } : filter
+      )
+    )
   }
 
   const updateFilterValue = (filterId: string, value: string) => {
-    setActiveFilters((prev) => prev.map((filter) => (filter.id === filterId ? { ...filter, value } : filter)))
+    setActiveFilters(prev =>
+      prev.map(filter =>
+        filter.id === filterId ? { ...filter, value } : filter
+      )
+    )
   }
-
 
   const clearAllFilters = async () => {
     try {
-          // Set loading state to true
-    crmDispatch({
-      type: 'SET_TABLE_LOADING',
-      payload: true
-    })
+      // Set loading state to true
+      crmDispatch({
+        type: 'SET_TABLE_LOADING',
+        payload: true
+      })
       // Clear filters in the UI
       setSelectedFilters([])
       setActiveFilters([])
-  
+
       // Clear filters in the database by sending an empty filters array
       await setUniFiedFilters({
         filters: []
       })
 
       // After clearing filters, fetch leads with no filters
-      const response = await getUniFiedFilters({ filters: [] })
-      
-      // Dispatch the new leads to CRM context
-      if (response?.leads) {
-        crmDispatch({
-          type: 'SET_LEADS',
-          payload: response.leads
-        })
-      }
+      // const response = await getUniFiedFilters({ filters: [],page:1,pageSize:5 })
 
+      // // Dispatch the new leads to CRM context
+      // if (response?.leads) {
+      //   crmDispatch({
+      //     type: 'SET_LEADS',
+      //     payload: response.leads
+      //   })
+      // }
     } catch (error) {
       console.error('Error clearing filters from database:', error)
     } finally {
-          // Set loading state to true
-    crmDispatch({
-      type: 'SET_TABLE_LOADING',
-      payload: false
-    })
+      // Set loading state to true
+      crmDispatch({
+        type: 'SET_TABLE_LOADING',
+        payload: false
+      })
     }
   }
 
   const getFilterPayload = () => {
-    const validFilters = activeFilters.filter((filter) => filter.value.trim() !== "")
+    const validFilters = activeFilters.filter(
+      filter => filter.value.trim() !== ''
+    )
 
     return {
-      filters: validFilters.map((filter) => ({
+      filters: validFilters.map(filter => ({
         column: filter.id,
         operator: filter.operator,
         value: filter.value
@@ -160,16 +181,20 @@ export function FilterProvider({ children }: { children: ReactNode }) {
     updateFilterOperator,
     updateFilterValue,
     clearAllFilters,
-    getFilterPayload,
+    getFilterPayload
   }
 
-  return <FilterContext.Provider value={contextValue}>{children}</FilterContext.Provider>
+  return (
+    <FilterContext.Provider value={contextValue}>
+      {children}
+    </FilterContext.Provider>
+  )
 }
 
 export function useFilter() {
   const context = useContext(FilterContext)
   if (context === undefined) {
-    throw new Error("useFilter must be used within a FilterProvider")
+    throw new Error('useFilter must be used within a FilterProvider')
   }
   return context
 }

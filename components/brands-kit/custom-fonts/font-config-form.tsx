@@ -105,14 +105,14 @@ export default function FontConfigForm({
         <Button
           onClick={onCancel}
           disabled={loading}
-          className='float-right mt-6 rounded-full bg-gray-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-gray-700'
+          className='w-full rounded-full border border-primary-100 bg-white px-6 py-2 font-medium text-primary-500 hover:bg-primary-50 sm:w-auto'
         >
           Cancel
         </Button>
         <Button
           onClick={handleSave}
           disabled={loading}
-          className='float-right mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
+          className='w-full rounded-full bg-primary-500 px-6 py-2 font-medium text-white hover:bg-primary-600 sm:w-auto'
         >
           {loading ? <Loader2 className='h-4 w-4 animate-spin' /> : 'Save'}
         </Button>
