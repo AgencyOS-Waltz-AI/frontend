@@ -36,9 +36,9 @@ const AddJourneyHeader = () => {
 
             <span className='text-xl font-semibold'>Build journey</span>
 
-            <div className='mx-2 h-6 border-r border-[#A7A5A5]'></div>
+            {/* <div className='mx-2 h-6 border-r border-[#A7A5A5]'></div> */}
 
-            <div className='flex items-center gap-4'>
+            {/* <div className='flex items-center gap-4'>
               <button
                 className={`hover:bg-gray-100'} rounded-md p-2 transition-colors`}
               >
@@ -59,7 +59,7 @@ const AddJourneyHeader = () => {
                   height={24}
                 />
               </button>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
