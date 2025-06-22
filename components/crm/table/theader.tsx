@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { ColumnDef } from '@tanstack/react-table'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -76,6 +76,7 @@ export const TableHeader = <T,>({
   const [columnVisibility, setColumnVisibility] = useState<
     Record<string, boolean>
   >({})
+  const popupRef = useRef<HTMLDivElement>(null)
 
   const getData = () => {
     try {
@@ -194,6 +195,22 @@ export const TableHeader = <T,>({
     field.name?.toLowerCase().includes(columnSearchTerm.toLowerCase())
   )
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (popupRef.current && !popupRef.current.contains(event.target as Node)) {
+        setIsPopupOpen(false)
+      }
+    }
+
+    if (isPopupOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [isPopupOpen])
+
   return (
     <div>
       {/* Your existing CRMFilter / Tag / Custom Field UI skipped for brevity */}
@@ -253,18 +270,20 @@ export const TableHeader = <T,>({
                 </>
               )}
             </Button>
-            <div className='group relative'>
+            {/* <div className='group relative'> */}
+            <div className='group relative' ref={popupRef}>
               <Button
                 className='flex h-[40px] items-center gap-2 bg-transparent text-sm text-[#5C6167] hover:bg-transparent'
-                onMouseEnter={() => setIsPopupOpen(true)}
+                // onMouseEnter={() => setIsPopupOpen(true)}
+                onClick={() => setIsPopupOpen(!isPopupOpen)}
               >
                 <Settings className='h-4 w-4' />
                 <span className='hidden sm:inline'>Manage Columns</span>
               </Button>
               <div
                 className={`absolute right-0 z-50 mt-2 max-h-[400px] min-w-[300px] overflow-y-auto rounded-lg border border-gray-200 bg-white p-3 shadow-lg ${isPopupOpen ? 'block' : 'hidden'}`}
-                onMouseEnter={() => setIsPopupOpen(true)}
-                onMouseLeave={() => setIsPopupOpen(false)}
+                // onMouseEnter={() => setIsPopupOpen(true)}
+                // onMouseLeave={() => setIsPopupOpen(false)}
               >
                 {/* Search */}
                 <div className='mb-4'>
