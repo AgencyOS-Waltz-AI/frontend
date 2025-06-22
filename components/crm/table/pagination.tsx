@@ -94,12 +94,13 @@ export const Pagination = ({
           <div className='flex items-center'>
             <span className='mr-2 text-sm font-semibold'>Show:</span>
             <Select
-              defaultValue={pageSize?.toString()}
+              defaultValue={pageSize?.toString() || "5"}
               value={pageSize?.toString()}
               onValueChange={handlePageSizeChange}
             >
               <SelectTrigger className='w-[60px] border border-[#D3D6DA] px-3 focus:outline-none focus:ring-0 focus:ring-offset-0'>
-                <SelectValue placeholder='Page size' />
+                {/* <SelectValue placeholder='Page size' /> */}
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {[5, 10, 15, 20, 25, 50, 100].map(value => (
