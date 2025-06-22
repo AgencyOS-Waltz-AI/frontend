@@ -8,11 +8,11 @@ import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 
 const FEATURES = [
   { text: '2,800 credits' },
-  { text: 'Up to 10 landing page/month' },
-  { text: 'Access to standard templates' },
-  { text: 'Basic AI A/B testing', strike: true },
-  { text: 'Email support', strike: true },
-  { text: '24/7 Live Chat Support', strike: true }
+  { text: 'All features in Business, plus:' },
+  { text: 'Stripe Payment Integration' },
+  { text: 'Custom Domain Publishing' },
+  { text: 'Custom Fields in CRM' },
+  { text: 'Trigger-based Journeys & Automations' }
 ]
 
 export function ProModal({
@@ -108,7 +108,7 @@ export function ProModal({
                         <path d='M5 11l4 4L19 7' />
                       </svg>
                       <span
-                        className={`text-[14px] leading-[22px] text-[#5C6167] ${f.strike ? 'line-through' : ''}`}
+                        className={`text-[14px] leading-[22px] text-[#5C6167]`}
                       >
                         {f.text}
                       </span>
