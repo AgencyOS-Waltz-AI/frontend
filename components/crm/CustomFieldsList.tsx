@@ -219,7 +219,8 @@ export function CustomFieldsList({ register, errors }: CustomFieldsListProps) {
       description: fieldToEdit.description || '',
       type: fieldToEdit.fieldType,
       created_method: fieldToEdit.createdMethod || 'Custom',
-      isActive: fieldToEdit.isActive
+      isActive: fieldToEdit.isActive,
+      validation: fieldToEdit.validation || {}
     }}
   />
 )}

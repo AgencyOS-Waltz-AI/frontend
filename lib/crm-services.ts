@@ -1199,7 +1199,9 @@ export interface UpdateCustomFieldPayload {
   type?: string
   created_method?: string
   isActive?: boolean
-  validation?: unknown
+  validation: {
+    options?: string[];
+  };
 }
 
 export const createCustomFields = async (payload: CreateCustomFieldPayload) => {

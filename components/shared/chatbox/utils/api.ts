@@ -254,6 +254,8 @@ export const generateImage = async (payload: GenerateImagePayload) => {
       'Image generation quota exceeded'
     ) {
       errorMessage = error.response.data.detail?.message
+    }else if(error?.response?.data?.detail?.message?.includes("Insufficient credits")){
+      errorMessage = error.response.data.detail?.message
     }
 
     throw new Error(errorMessage)

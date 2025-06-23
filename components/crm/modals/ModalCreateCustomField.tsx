@@ -41,9 +41,25 @@ export default function ModalCreateCustomField({
   })
 
   const nameValue = useWatch({ control, name: 'name' })
+  const [optionInput, setOptionInput] = useState('')
+  const typeValue = useWatch({ control, name: 'type' })
 
   const [options, setOptions] = useState<string[]>([])
   const [optionError, setOptionError] = useState('')
+  const removeOption = (indexToRemove: number) => {
+    setOptions(options.filter((_, index) => index !== indexToRemove))
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      if (optionInput.trim()) {
+        setOptions([...options, optionInput.trim()])
+        setOptionInput('')
+        setOptionError('')
+      }
+    }
+  }
 
   const onSubmit = async (data: CreateCustomFieldForm) => {
     try {
@@ -97,7 +113,6 @@ export default function ModalCreateCustomField({
             labelClassName='text-sm font-medium text-[#1D2126] '
             className='outline:none border border-[#D3D6DA] text-sm placeholder:text-[#1D2126] hover:border-[#FE6434]'
           />
-
           <label className='mb-2 mt-2 block text-sm font-medium text-[#1D2126]'>
             Name
           </label>
@@ -109,8 +124,46 @@ export default function ModalCreateCustomField({
             disabled={isSubmitting}
           />
 
+         {typeValue === 'DropDown' && (
+            <div className='mt-2'>
+              <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
+                Options
+              </label>
+              <div className='relative'>
+                <input
+                  type='text'
+                  value={optionInput}
+                  onChange={(e) => setOptionInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder='Type and press Enter to add options'
+                  className='mb-2 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] focus:outline-none focus:ring-1 focus:ring-[#FE6434] focus:border-[#FE6434] hover:border-[#FE6434]'
+                />
+              </div>
+              {optionError && (
+                <p className='text-red-500 text-sm mb-2'>{optionError}</p>
+              )}
+              <div className='flex flex-wrap gap-2 mb-4'>
+                {options.map((option, index) => (
+                  <div
+                    key={index}
+                    className='flex items-center gap-1 rounded-full bg-primary-100 px-3 py-1 text-xs font-semibold text-primary-500'
+                  >
+                    <span>{option}</span>
+                    <button
+                      type='button'
+                      onClick={() => removeOption(index)}
+                      className='ml-1 focus:outline-none'
+                    >
+                      <X className='h-3 w-3 text-primary-500' />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
-            Description
+            Description (Optional)
           </label>
           <textarea
             {...register('description', { required: false })}
