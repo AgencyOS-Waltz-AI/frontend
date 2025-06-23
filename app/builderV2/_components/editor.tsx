@@ -71,14 +71,14 @@ export default function GrapesEditor({
   )
 
   // Load custom fields from separate service
-  useEffect(() => {
-    const loadCustomFields = async () => {
-      const fields = await fetchCustomFields()
-      setCustomFields(fields)
-    }
+  // useEffect(() => {
+  //   const loadCustomFields = async () => {
+  //     const fields = await fetchCustomFields()
+  //     setCustomFields(fields)
+  //   }
 
-    loadCustomFields()
-  }, [])
+  //   loadCustomFields()
+  // }, [])
 
   useEffect(() => {
     if (customFields.length && editorRef.current) {

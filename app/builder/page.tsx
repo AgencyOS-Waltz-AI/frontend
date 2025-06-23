@@ -8,6 +8,7 @@ import GrapesEditor from '@/app/builderV2/_components/editor'
 import Chatbot from '@/components/shared/chatbox/Chatbot'
 import BuildingBlocksAnimation from './_components/BuildingBlocksAnimation'
 import StreamingProgressBar from './_components/StreamingProgressBar'
+import SectionPromptLoader from '@/components/shared/chatbox/components/SectionPromptLoader'
 import { FieldValues } from 'react-hook-form'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -34,6 +35,9 @@ function BuilderPage() {
   )
   const [streamingProgress, setStreamingProgress] = useState(0)
   const [isStreaming, setIsStreaming] = useState(false)
+  const [isGeneratingSectionPrompts, setIsGeneratingSectionPrompts] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
+  const [activePage, setActivePage] = useState<string>('home')
   const router = useRouter()
 
   const searchParams = useSearchParams()
@@ -50,6 +54,18 @@ function BuilderPage() {
   const handleEditorInitialized = (editor: Editor) => {
     editorRef.current = editor
   }
+
+  // Add useEffect to detect mobile
+  useEffect(() => {
+    const checkIfMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+
+    checkIfMobile()
+    window.addEventListener('resize', checkIfMobile)
+
+    return () => window.removeEventListener('resize', checkIfMobile)
+  }, [])
 
   useEffect(() => {
     setViewportHeight(window.innerHeight)
@@ -76,6 +92,7 @@ function BuilderPage() {
     return () =>
       window.visualViewport?.removeEventListener('resize', handleResize)
   }, [])
+  
   const handleSetContent = (newContent: string, pageName: string = 'home') => {
     // Store the content for this specific page
     setGeneratedPages(prev => ({
@@ -84,50 +101,19 @@ function BuilderPage() {
     }))
 
     // Update active page
-    // setActivePage(pageName)
+    setActivePage(pageName)
 
     // Update the main content for the editor
     console.log(newContent, 'NEW CONTENT')
     setContent(newContent)
   }
+  
   const handleSignup = async (data: FieldValues) => {
     data = { ...data, step: 2, isComingFromGrapes: true }
     await addItem('auth_data', data)
 
     router.push('/agency/signup?step=otp')
   }
-
-  // const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-  //   e.preventDefault()
-  //   if (!prompt.trim()) return
-
-  //   setLoading(true)
-  //   try {
-  //     const response = await fetch(
-  //       `${process.env.NEXT_PUBLIC_MATOMO_API_URL}/ui-builder/analyze`,
-  //       {
-  //         method: 'POST',
-  //         headers: { 'Content-Type': 'application/json' },
-  //         body: JSON.stringify({
-  //           user_prompt: prompt.trim(),
-  //           questions: []
-  //         })
-  //       }
-  //     )
-
-  //     if (!response.ok) {
-  //       throw new Error('API request failed')
-  //     }
-
-  //     const apiResponse = await response.json()
-  //     apiResponse.user_prompt = prompt.trim()
-  //     setGeneratedResponse(apiResponse)
-  //   } catch (error) {
-  //     console.error('Error fetching questions:', error)
-  //   } finally {
-  //     setLoading(false)
-  //   }
-  // }
 
   return (
     <div
@@ -136,96 +122,53 @@ function BuilderPage() {
         height: isKeyboardVisible ? `${viewportHeight}px` : '100vh'
       }}
     >
-      {/* {generatedResponse ? (
-        <div className='relative h-full w-full'>
-          <div className='h-full w-full'>
-            <div className='relative flex w-full flex-col items-center justify-between bg-[#2E6CFF] px-4 py-1 shadow-lg md:flex-row md:px-8'>
-              <div className='flex items-center space-x-3'>
-                <p className='text-md font-medium text-white md:text-lg'>
-                  Join Waltz AI to edit and publish. Start your crafted
-                  experience today
-                </p>
-              </div>
-
-              <div className='mt-2 flex items-center md:mt-0'>
-                <button
-                  onClick={() => setIsSignupOpen(true)}
-                  className='text-md font-medium text-white underline transition-colors hover:text-blue-300'
-                >
-                  Sign Up
-                </button>
-              </div>
-            </div> */}
-            <GrapesEditor
-              content={content}
-              openSignupModal={() => {
-                // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-                setIsSignupOpen(true), setIsSigninOpen(false)
-              }}
-              onEditorInitialized={handleEditorInitialized}
-            />
-          {/* </div>
-          {blocksAnimationLoading && !content && <BuildingBlocksAnimation />}
-          {generatedResponse && ( */}
-
-            {isStreaming && Object.keys(generatedPages).length === 0 && (
-                    <StreamingProgressBar progress={streamingProgress} isStreaming={isStreaming} />
-                  )}
-            <Chatbot
-              generatedResponse={{promptFromUrl}}
-              setContent={handleSetContent}
-              setBlocksAnimationLoading={setBlocksAnimationLoading}
-              config={{
-                title: `Walter AI`,
-                initialOpen: true,
-                showNewMessage: true,
-                showHistory: true
-              }}
-              pageDetails={''}
-              setStreamingProgress={setStreamingProgress}
-              setIsStreaming={setIsStreaming}
-              getEditorInstance={getEditorInstance}
-            />
-          {/* )}
-        </div>
-      ) : (
-        <div
-          className='relative flex min-h-full w-full flex-col items-center justify-start text-white'
-          style={{
-            background: `
-              linear-gradient(180deg, #040F24 0%, #071530 20%, #0A1B3C 40%, #0D2148 60%, #102754 80%, #132E60 100%),
-              url('/images/grad1.svg') bottom left / 40% no-repeat,
-              url('/images/grad2.svg') bottom right / 40% no-repeat`,
-            backgroundBlendMode: 'normal, soft-light, soft-light',
-            backgroundSize: '100% 100%, 40%, 40%',
-            backgroundPosition: 'center, bottom left, bottom right',
-            backgroundAttachment: 'fixed'
-          }}
-        >
-          <Navbar
-            mobileMenuOpen={mobileMenuOpen}
-            setMobileMenuOpen={setMobileMenuOpen}
+      <GrapesEditor
+        content={content}
+        openSignupModal={() => {
+          // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+          setIsSignupOpen(true), setIsSigninOpen(false)
+        }}
+        onEditorInitialized={handleEditorInitialized}
+      />
+      
+      {isStreaming &&
+        !isMobile &&
+        activePage === 'home' &&
+        Object.keys(generatedPages).length === 0 && (
+          <StreamingProgressBar
+            progress={streamingProgress}
+            isStreaming={isStreaming}
           />
+        )}
 
-          {loading ? (
-            <div className='flex flex-1 items-center justify-center'>
-              <img
-                src='/images/loaderPrompt.png'
-                alt='Loading...'
-                className='h-auto w-auto max-w-md animate-pulse'
-              />
+      {isGeneratingSectionPrompts &&
+        !isMobile &&
+        activePage === 'home' &&
+        Object.keys(generatedPages).length === 0 && (
+          <div className='absolute inset-0 z-40 flex items-center justify-center bg-white/90 backdrop-blur-sm lg:items-center lg:justify-start'>
+            <div className='flex w-10/12 max-w-3xl flex-col items-center lg:ml-20 lg:mt-20'>
+              <SectionPromptLoader isLoading={true} />
             </div>
-          ) : (
-            <div className='w-full flex-1'>
-              <HeroSection
-                prompt={prompt}
-                setPrompt={setPrompt}
-                handleSubmit={handleSubmit}
-              />
-            </div>
-          )}
-        </div>
-      )} */}
+          </div>
+        )}
+
+      <Chatbot
+        generatedResponse={{promptFromUrl}}
+        setContent={handleSetContent}
+        setBlocksAnimationLoading={setBlocksAnimationLoading}
+        config={{
+          title: `Walter AI`,
+          initialOpen: true,
+          showNewMessage: true,
+          showHistory: true
+        }}
+        pageDetails={''}
+        setStreamingProgress={setStreamingProgress}
+        setIsStreaming={setIsStreaming}
+        setIsGeneratingSectionPrompts={setIsGeneratingSectionPrompts}
+        getEditorInstance={getEditorInstance}
+      />
+
       {isSignupOpen && (
         <ModalSignup
           onClose={() => setIsSignupOpen(false)}
