@@ -209,7 +209,7 @@ export default function Navbar() {
           {/* Score */}
           <Popover open={isCreditPopupOpen}>
             <PopoverTrigger asChild>
-              <div className={`rounded-[3rem] ${isDarkMode?'hover:bg-[#E3E5E8]':''} cursor-pointer`}
+              <div className={`rounded-[3rem] ${isDarkMode ? '':'hover:bg-[#E3E5E8]' } cursor-pointer`}
                 onClick={handleToggle}
               >
                 <Button

@@ -76,7 +76,7 @@ interface Message {
     }
   }>
   imageGenerated?: boolean 
-
+  imageEdit?: boolean
 }
 
 export interface UserData {
@@ -309,7 +309,8 @@ export default function ChatGeneration({
       const newMessage: Message = {
         text: 'You select to edit next image',
         sender: 'bot' as const,
-        images: [{ url: selectedChatImage.url }]
+        images: [{ url: selectedChatImage.url }],
+        imageEdit: true
       }
 
       // Directly update messages without checking for duplicates
@@ -811,45 +812,78 @@ export default function ChatGeneration({
                         </p>
                       </div>
 
-                      {/* Only show images for "You select to edit next image" messages */}
-                      {message.images && message.images.length > 0 && (
-                        <div className='mt-4'>
-                          <div className='grid grid-cols-2 gap-2'>
-                            {message.images.map((img, idx) => (
-                              <div
-                                key={idx}
-                                className='group relative aspect-square overflow-hidden rounded-[16px] bg-[#FBFBFB0] w-full h-full cursor-pointe'
-                                onClick={() => {
-                                 setIsEditOpenMobile(true);
-                                  if(handleEdit){ handleEdit(img.url)}}
-                                }
-                              >
-                                <Image
-                                  src={img.url}
-                                  alt='Generated'
-                                  width={500}
-                                  height={500}
-                                  className='object-cover w-full h-full'
-                                  priority
-                                />
+                        {/* Only show images for "You select to edit next image" messages */}
+                        {message.images && message.images.length > 0 && (
+                          <>
+                            {/* Desktop: show if NOT imageGenerated OR if it's an edit message (imageEdit) */}
+                            {(!message.imageGenerated || message.imageEdit) && (
+                              <div className='mt-4 hidden md:block'>
+                                <div className='grid grid-cols-2 gap-2'>
+                                  {message.images.map((img, idx) => (
+                                    <div
+                                      key={idx}
+                                      className='cursor-pointe group relative aspect-square h-full w-full overflow-hidden rounded-[16px] bg-[#FBFBFB0]'
+                                      onClick={() => {
+                                        setIsEditOpenMobile(true)
+                                        if (handleEdit) {
+                                          handleEdit(img.url)
+                                        }
+                                      }}
+                                    >
+                                      <Image
+                                        src={img.url}
+                                        alt='Generated'
+                                        width={500}
+                                        height={500}
+                                        className='h-full w-full object-cover'
+                                        priority
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    // User message rendering stays the same
-                    <div className='flex items-start justify-end gap-3'>
-                      <div className='flex items-center gap-2'>
-                        <p className='rounded-lg bg-gray-800 px-4 py-2 text-base leading-7 text-white'>
+                            )}
+                            {/* Mobile: always show */}
+                            <div className='mt-4 block md:hidden'>
+                              <div className='grid grid-cols-2 gap-2 '>
+                                {message.images.map((img, idx) => (
+                                  <div
+                                    key={idx}
+                                    className='cursor-pointe group relative aspect-square h-full w-full overflow-hidden rounded-[16px] bg-[#FBFBFB0]'
+                                    onClick={() => {
+                                      setIsEditOpenMobile(true)
+                                      if (handleEdit) {
+                                        handleEdit(img.url)
+                                      }
+                                    }}
+                                  >
+                                    <Image
+                                      src={img.url}
+                                      alt='Generated'
+                                      width={500}
+                                      height={500}
+                                      className='h-full w-full object-cover'
+                                      priority
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    ) : (
+                      // User message rendering stays the same
+                      <div className='flex items-start justify-end gap-3'>
+                        <div className='flex items-center gap-2 justify-end'>
+                        <p className='rounded-lg bg-gray-800 px-4 py-2 text-base leading-7 text-white whitespace-pre-line max-w-[85%]'>
                           {message.text}
                         </p>
                       </div>
-                    </div>
-                  )}
-                </div>
-              ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
 
               {/* Typing Indicator */}
               {isTyping && (
