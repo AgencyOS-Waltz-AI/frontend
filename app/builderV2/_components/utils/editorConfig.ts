@@ -21,6 +21,8 @@ import {
 } from './animationUtils'
 import { WhoopGoBlockManager } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/blocks/whoopgo'
 import { CalendarButtonPlugin } from '../blocks/calander'
+import SectionEditPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/SectionEditPlugin'
+import AIEditPlugin from '@/lib/ai-edit-plugin'
 
 /**
  * Update section positions and ensure all sections have required attributes
@@ -82,7 +84,8 @@ export async function initializeEditor(
   currentGeneratedPage?: string,
   fetchTagsCallback?: (query: string) => void,
   content?: string,
-  customFields?: { value: string; label: string }[]
+  customFields?: { value: string; label: string }[],
+  openSignupModal?: () => void
 ): Promise<Editor> {
   const flexboxPlugin = (await import('@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/FlexboxPlugin')).default
   const { FLEXBOX_PLUGIN_ID } = await import('@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/FlexboxPlugin')
@@ -182,7 +185,9 @@ export async function initializeEditor(
         }
         return wrappedPresetNewsletter(editor)
       },
-      parserPostCSS
+      parserPostCSS,
+      SectionEditPlugin,
+      AIEditPlugin
     ],
     pluginsOpts: {
       [FLEXBOX_PLUGIN_ID]: {
@@ -214,6 +219,22 @@ export async function initializeEditor(
       stepsBeforeSave: 1
     },
   })
+
+  if (typeof openSignupModal === 'function') {
+    editor.Commands.add('ai-edit-command', {
+      run: () => {
+        openSignupModal();
+        return false;
+      }
+    });
+    
+    editor.Commands.add('section-edit', {
+      run: () => {
+        openSignupModal();
+        return false;
+      }
+    });
+  }
 
   
   setupAnimationHandlers(editor, content);

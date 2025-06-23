@@ -116,6 +116,19 @@ function BuilderPage() {
   }
 
   return (
+    <>
+      <style>
+          {`
+            .gjs-toolbar-items {
+              display: flex;
+              align-items: center;
+              margin-right:27px;
+            },
+
+          `}
+      </style>
+
+
     <div
       className='w-full overflow-y-auto'
       style={{
@@ -189,6 +202,7 @@ function BuilderPage() {
         />
       )}
     </div>
+    </>
   )
 }
 
