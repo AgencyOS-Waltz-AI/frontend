@@ -958,7 +958,7 @@ export function AddCompaignPage({
                 </Button>
               </div>
             </form>
-            <div className='pointer-events-none max-h-[600px] min-h-[500px] w-full select-none overflow-auto rounded-lg bg-[#FFF0EB] px-5 py-5 pb-0'>
+            <div className='pointer-events-none min-h-[500px] w-full select-none rounded-lg bg-[#FFF0EB] px-5 py-5 pb-0'>
               {htmlState.isLoading ? (
                 <div className='h-full w-full animate-pulse space-y-4 bg-gray-50 p-4'>
                   {/* Header skeleton */}
