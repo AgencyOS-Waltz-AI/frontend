@@ -345,7 +345,7 @@ const AiDesignCenterPage = () => {
 
         {/* Email Credits Container aligned to right */}
         <div className='flex items-center gap-4 max-sm:flex-col max-sm:items-start'>
-          {usageData && (
+          {/* {usageData && (
             <div
               className={`flex items-center justify-center rounded-lg p-2 text-center text-sm ${isImageEditingLimitReached
                 ? 'bg-[#FFEFEB] text-[#B54128]'
@@ -393,10 +393,10 @@ const AiDesignCenterPage = () => {
                 </div>
               )}
             </div>
-          )}
+          )} */}
 
           {/* Duplicate box, if needed */}
-          {usageData && (
+          {/* {usageData && (
             <div
               className={`flex items-center justify-center rounded-lg p-2 text-center text-sm ${isImageGenerationLimitReached
                 ? 'bg-[#FFEFEB] text-[#B54128]'
@@ -446,11 +446,11 @@ const AiDesignCenterPage = () => {
                 </div>
               )}
             </div>
-          )}
+          )} */}
         </div>
       </div>
 
-      {usageData &&
+      {/* {usageData &&
         (isImageEditingLimitReached || isImageGenerationLimitReached) && (
           <div className='flex rounded-lg bg-[#FFFAE6] p-2'>
             <div className='mt-1'>
@@ -475,7 +475,7 @@ const AiDesignCenterPage = () => {
               beginning of your next billing cycle!
             </div>
           </div>
-        )}
+        )} */}
 
       <div className='relative'>
         <p className='mb-[16px] text-[18px] font-semibold'>

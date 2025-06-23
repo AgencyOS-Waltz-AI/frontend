@@ -48,8 +48,18 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   onClickAddText,
 }) => {
   const isMobile = useIsMobile();
+  const isDisableGenerateImageButton = isInputDisabled() || isGenerating
 
   let mobileIcon = null;
+  
+  const handleOnKeyDowGenerateImage = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if(isDisableGenerateImageButton) return
+    if (e.key === 'Enter') {
+      e.preventDefault() // Optional: prevent newline in textarea
+      handleGenerateImage()
+    }
+  }
+
   if (isMobile) {
     if (!isSettingsDisabled) {
       mobileIcon = (
@@ -152,6 +162,7 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
           type='text'
           value={prompt}
           onChange={e => setPrompt(e.target.value)}
+          onKeyDown={handleOnKeyDowGenerateImage}
           disabled={isInputDisabled()}
           placeholder='Ask Walter...'
           className='h-[48px] min-w-[80px] flex-1 bg-gray-800 text-base text-white placeholder-gray-400 focus:outline-none'
@@ -248,7 +259,7 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
           </div>
           <button
             onClick={handleGenerateImage}
-            disabled={isInputDisabled() || isGenerating}
+            disabled={isDisableGenerateImageButton}
             className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full transition-colors ${
               isInputDisabled()
                 ? 'cursor-not-allowed bg-gray-400'

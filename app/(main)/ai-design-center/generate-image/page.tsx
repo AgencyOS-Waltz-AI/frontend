@@ -144,6 +144,7 @@ interface LoadingState {
 
 function GenerateImageComponent() {
   const searchParams = useSearchParams()
+  const { creditsSummary, fetchCreditsSummary } = useCredits();
   // const router = useRouter()
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [prompt, setPrompt] = useState('')
@@ -812,7 +813,6 @@ function GenerateImageComponent() {
   const { settingsState } = useSettings()
   const { fetchUserUsage } = useSettingsActions()
   const { data: usageData } = settingsState.userUsage
-  const { creditsSummary } = useCredits()
 
   useEffect(() => {
     fetchUserUsage()
@@ -1644,6 +1644,7 @@ function GenerateImageComponent() {
         maskImageData,
         prompt
       )
+      fetchCreditsSummary()
       const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' })
       const url = URL.createObjectURL(modifiedImageBlob) // Convert Blob to base64
       const base64Data = await new Promise(resolve => {
