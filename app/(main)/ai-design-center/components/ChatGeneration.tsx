@@ -957,7 +957,7 @@ export default function ChatGeneration({
         onImageDelete={handleImageDelete}
       />
       </div>
-      <div className={`${isEditOpenMobileView ? 'w-full absolute bottom-0 z-[999]' : 'hidden'}`}>
+      <div className={`${isEditOpenMobileView ? 'w-full absolute bottom-0 z-[999] px-[16px] pb-[16px]' : 'hidden'}`}>
         {isResizeOpen && (
           <ResizeModal
             onSelectResizeValue={onSelectResizeValue}

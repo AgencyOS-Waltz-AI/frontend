@@ -297,7 +297,7 @@ const AiDesignCenterPage = () => {
             Capture, manage, and engage your assets in one place
           </h3>
         </div>
-        <div className='flex items-center gap-3 max-sm:flex-col max-sm:items-start'>
+        <div className='flex items-center gap-3 max-[400px]:flex-col max-[400px]:items-start'>
           <button
             disabled={isAssetFoldersLoading}
             onClick={() => setIsModalOpen(true)}
@@ -344,7 +344,7 @@ const AiDesignCenterPage = () => {
         </div>
 
         {/* Email Credits Container aligned to right */}
-        <div className='flex items-center gap-4 max-sm:flex-col max-sm:items-start'>
+        <div className='flex items-center gap-4 max-[400px]:flex-col max-[400px]:items-start'>
           {/* {usageData && (
             <div
               className={`flex items-center justify-center rounded-lg p-2 text-center text-sm ${isImageEditingLimitReached

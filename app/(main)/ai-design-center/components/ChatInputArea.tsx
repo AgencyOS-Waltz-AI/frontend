@@ -52,9 +52,9 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 
   let mobileIcon = null;
   
-  const handleOnKeyDowGenerateImage = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleOnKeyDowGenerateImage = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if(isDisableGenerateImageButton) return
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter'  && !e.shiftKey) {
       e.preventDefault() // Optional: prevent newline in textarea
       handleGenerateImage()
     }
@@ -157,15 +157,14 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
 
   return (
     <div className='relative flex items-end'>
-      <div className='flex flex-1 flex-col rounded-xl border border-gray-500 bg-gray-800 p-4'>
-        <input
-          type='text'
+      <div className='flex flex-1 flex-col rounded-[20px] border border-gray-500 bg-gray-800 p-4'>
+        <textarea
           value={prompt}
           onChange={e => setPrompt(e.target.value)}
           onKeyDown={handleOnKeyDowGenerateImage}
           disabled={isInputDisabled()}
           placeholder='Ask Walter...'
-          className='h-[48px] min-w-[80px] flex-1 bg-gray-800 text-base text-white placeholder-gray-400 focus:outline-none'
+          className='h-[48px] min-w-[80px] w-full bg-gray-800 text-base text-white placeholder-gray-400 focus:outline-none resize-none rounded-md p-2 leading-[1.2] align-middle overflow-y-auto scrollbar-hide [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
         />
         <div className='mt-3 flex items-center justify-between gap-4'>
           <div className='relative flex items-center gap-4'>

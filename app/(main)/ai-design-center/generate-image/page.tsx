@@ -2545,7 +2545,7 @@ function GenerateImageComponent() {
             <div className='flex flex-1 overflow-hidden'>
               {/* Main Canvas */}
 
-              <div className='flex w-full flex-col items-center justify-start overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
+              <div className='flex w-full flex-col items-center justify-start overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden h-full'>
                 <div className='flex w-full justify-center gap-4 pb-[76px] pr-[24px] pt-[24px]'>
                   <div className='flex items-center gap-2'>
                     <button
