@@ -3,6 +3,8 @@ import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
 import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
 import { Question } from '../types'
 
+const API_URL = process.env.NEXT_PUBLIC_MATOMO_API_URL
+
 interface GenerateHeroVariantsPayload {
   prompt: string
 }
@@ -45,20 +47,18 @@ export interface GenerateImageResponse {
 export const generateHeroVariants = async (
   payload: GenerateHeroVariantsPayload
 ) => {
-  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
-  const response = await fetch(`${baseUrl}/ui-builder/generate-hero-variants`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  })
-
-  if (!response.ok) {
+  try {
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post(
+      '/ui-builder/generate-hero-variants',
+      JSON.stringify(payload),
+      { timeout: 300000 } // 60 seconds timeout
+    )
+    return response.data
+  } catch (err) {
+    console.error('Failed to generate hero variants:', err)
     throw new Error('Failed to generate hero variants')
   }
-
-  return response.json()
 }
 
 interface GenerateContentPayload {
@@ -104,9 +104,7 @@ export const generateContent = async (
       }
     }
 
-    const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
-
-    const response = await fetch(`${baseUrl}/ui-builder/generate-content`, {
+    const response = await fetch(`${API_URL}/ui-builder/generate-content`, {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
@@ -196,24 +194,18 @@ export const analyzeQuestions = async (payload: AnalyzeQuestionsPayload) => {
 export const sectionPrompts = async (
   payload: GenerateSectionPromptsPayload
 ) => {
-  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
-
-  const response = await fetch(
-    `${baseUrl}/ui-builder/generate-section-prompts`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    }
-  )
-
-  if (!response.ok) {
+  try {
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post(
+      '/ui-builder/generate-section-prompts',
+      JSON.stringify(payload),
+      { timeout: 300000 } // 60 seconds timeout
+    )
+    return response.data
+  } catch (err) {
+    console.error('Failed to generate section prompts:', err)
     throw new Error('Failed to generate section prompts')
   }
-
-  return response.json()
 }
 
 interface GenerateImagePayload {

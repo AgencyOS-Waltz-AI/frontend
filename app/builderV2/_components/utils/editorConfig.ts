@@ -1,5 +1,4 @@
-// app/builderV2/_components/utils/editorConfig.ts
-import { Editor } from 'grapesjs'
+import { BlockProperties, Editor } from 'grapesjs'
 import { getPresetNewsLetter } from '../blocks/basic/getPresetNewsLetter'
 import customFormPlugin from '../blocks/forms'
 import wrappedGJSForms from '../blocks/forms/wrappedGJSForms'
@@ -21,8 +20,9 @@ import {
   patchEditorSetComponents
 } from './animationUtils'
 import { WhoopGoBlockManager } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/blocks/whoopgo'
-import parserPostCSS from 'grapesjs-parser-postcss'
 import { CalendarButtonPlugin } from '../blocks/calander'
+import SectionEditPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/SectionEditPlugin'
+import AIEditPlugin from '@/lib/ai-edit-plugin'
 
 /**
  * Update section positions and ensure all sections have required attributes
@@ -84,8 +84,15 @@ export async function initializeEditor(
   currentGeneratedPage?: string,
   fetchTagsCallback?: (query: string) => void,
   content?: string,
-  customFields?: { value: string; label: string }[]
+  customFields?: { value: string; label: string }[],
+  openSignupModal?: () => void
 ): Promise<Editor> {
+  const flexboxPlugin = (await import('@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/FlexboxPlugin')).default
+  const { FLEXBOX_PLUGIN_ID } = await import('@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/FlexboxPlugin')
+  const swiperPlugin = (await import('@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/swiper')).default
+  const presetNewsletter = (await import('grapesjs-preset-newsletter')).default
+  const plugin = (await import('grapesjs-tailwind')).default
+  const parserPostCSS = (await import('grapesjs-parser-postcss')).default
   const grapesjs = (await import('grapesjs')).default
 
   /** load plugins AFTER GrapesJS */
@@ -124,29 +131,110 @@ export async function initializeEditor(
       editor => new WhoopGoBlockManager(editor),
       editor => new CalendarButtonPlugin(editor),
       plugin,
-      parserPostCSS
+      parserPostCSS,
+      flexboxPlugin,
+      plugin, // Tailwind plugin
+      swiperPlugin,
+      editor => {
+        // This is the wrapped newsletter plugin from the old editor
+        const wrappedPresetNewsletter = (editor: Editor) => {
+          const category = 'Basic'
+          const bm = editor.BlockManager
+
+          // Store original add method with binding
+          const originalAdd = bm.add.bind(bm)
+
+          // Override add method to add blocks after flexbox blocks
+          bm.add = (id: string, opts: BlockProperties) => {
+            return originalAdd(id, {
+              ...opts,
+              category,
+              attributes: {
+                ...opts.attributes,
+                order: 2
+              }
+            })
+          }
+
+          presetNewsletter(editor, {
+            blocks: [
+              'divider',
+              'text',
+              'text-sect',
+              'image',
+              'link',
+              'link-block',
+              'quote',
+              'grid-items',
+              'list-items'
+            ],
+            useCustomTheme: true,
+            showBlocksOnLoad: true
+          })
+
+          // Restore original add method
+          const style = document.createElement('style')
+          style.innerHTML = `
+            span.gjs-pn-btn[title="View code"],
+            span[title="View code"].gjs-pn-btn {
+              display: none !important;
+            }
+          `
+          document.head.appendChild(style)
+          bm.add = originalAdd
+        }
+        return wrappedPresetNewsletter(editor)
+      },
+      parserPostCSS,
+      SectionEditPlugin,
+      AIEditPlugin
     ],
-    canvas: {
-      styles: [
-        'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css',
-        'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css',
-        'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css',
-        // Add additional animation libraries
-        'https://unpkg.com/aos@next/dist/aos.css', // AOS animations
-        'https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css'
-      ],
-      scripts: [
-        'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js',
-        'https://unpkg.com/aos@next/dist/aos.js'
-      ]
+    pluginsOpts: {
+      [FLEXBOX_PLUGIN_ID]: {
+        flexGrid: true,
+        stylePrefix: 'flexbox-',
+        addBasicStyle: true,
+        category: 'Layout',
+        blocks: ['column1', 'column2', 'column3', 'column3-7'],
+        rowHeight: 75, // Explicitly set the row height
+        labelColumn1: '1 Column',
+        labelColumn2: '2 Columns',
+        labelColumn3: '3 Columns',
+        labelColumn37: '2 Columns 3/7'
+      },
+      swiperComponent: {
+        slidesPerView: 1,
+        spaceBetween: 30,
+        pagination: {
+          el: '.swiper-pagination',
+          clickable: true
+        }
+      }
     },
     storageManager: {
       id: `gjs-${landingPageId || 'default'}-${currentGeneratedPage || 'home'}`,
-      autosave: false,
+      type: 'local',
       autoload: true,
-      type: 'local'
-    }
+      autosave: false,
+      stepsBeforeSave: 1
+    },
   })
+
+  if (typeof openSignupModal === 'function') {
+    editor.Commands.add('ai-edit-command', {
+      run: () => {
+        openSignupModal();
+        return false;
+      }
+    });
+    
+    editor.Commands.add('section-edit', {
+      run: () => {
+        openSignupModal();
+        return false;
+      }
+    });
+  }
 
   
   setupAnimationHandlers(editor, content);

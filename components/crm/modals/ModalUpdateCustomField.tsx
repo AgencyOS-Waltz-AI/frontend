@@ -210,20 +210,23 @@ export default function ModalUpdateCustomField({
           </label>
           <textarea
  
-            {...register('description', { required: true })}
+            {...register('description')}
+            rows={4}
             placeholder='Type description here'
             className='mb-4 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] focus:outline-none focus:ring-1 focus:ring-[#FE6434] focus:border-[#FE6434] hover:border-[#FE6434]'
             disabled={isSubmitting}
           />
 
           <div className='flex justify-between md:justify-end mt-6'>
-            <button
-              type='button'
+          <Button
+              type='submit'
+              variant={'plain'}
+              size={'cta'}
               onClick={onClose}
-              className='md:hidden rounded-[50px] border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50'
+              className='rounded-[50px] bg-none border-none hover:border-gray-300 text-gray ease-in-out'
             >
               Cancel
-            </button>
+            </Button>
             <Button
               type='button'
               variant={'orange'}

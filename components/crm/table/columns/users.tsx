@@ -120,8 +120,8 @@ export default function UsersPage({
         toast({
           title: 'Success',
           description: 'Contact deleted successfully',
+          variant: 'success',
           duration: 3000,
-          className: 'border-green-500'
         })
 
         fetchLeads()
@@ -130,12 +130,12 @@ export default function UsersPage({
       }
     } catch (error) {
       console.error('Error deleting lead:', error)
-      toast({
-        title: 'Error',
-        description: 'Failed to delete contact',
-        duration: 3000,
-        className: 'border-red-500'
-      })
+          toast({
+          title: 'Error',
+          description: 'Failed to delete contact',
+          variant: 'destructive',
+          duration: 3000,
+        })
     } finally {
       setDeleteModalOpen(false)
       setSelectedLeadId(null)

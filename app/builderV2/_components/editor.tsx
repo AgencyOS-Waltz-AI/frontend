@@ -71,14 +71,14 @@ export default function GrapesEditor({
   )
 
   // Load custom fields from separate service
-  useEffect(() => {
-    const loadCustomFields = async () => {
-      const fields = await fetchCustomFields()
-      setCustomFields(fields)
-    }
+  // useEffect(() => {
+  //   const loadCustomFields = async () => {
+  //     const fields = await fetchCustomFields()
+  //     setCustomFields(fields)
+  //   }
 
-    loadCustomFields()
-  }, [])
+  //   loadCustomFields()
+  // }, [])
 
   useEffect(() => {
     if (customFields.length && editorRef.current) {
@@ -487,7 +487,8 @@ export default function GrapesEditor({
         currentGeneratedPage,
         fetchTagsCallback,
         undefined,
-        placeholderFields.current // don't block editor load
+        placeholderFields.current, // don't block editor load
+        openSignupModal
       )
       editorRef.current = editor
 

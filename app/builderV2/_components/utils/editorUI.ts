@@ -89,7 +89,7 @@ export function setupEditorUI(
   hideDefaultDevicesPanel(editor)
   setupDeviceButtons(editor)
   setupDropdownMenu(editor, saveCustom, allPages, onPageChange, isPageSwitching,landingPageId)
-  setupToolbarButtons(editor)
+  setupToolbarButtons(editor, openSignupModal)
   setupSpecialButtons(
     editor,
     specialButtonsContainer,
@@ -513,7 +513,7 @@ export async function setupDropdownMenu(
 /**
  * Set up toolbar buttons (preview, fullscreen, import, export, clear)
  */
-function setupToolbarButtons(editor: Editor) {
+function setupToolbarButtons(editor: Editor, openSignupModal?: () => void) {
   editor.Panels.removeButton('options', 'open-blocks') // Add this line to remove the plus icon
   editor.Panels.removeButton('options', 'preview')
   editor.Commands.add('preview', {
@@ -606,12 +606,12 @@ function setupToolbarButtons(editor: Editor) {
     attributes: { title: 'Import Template' }
   })
 
-  editor.Panels.addButton('options', {
-    id: 'export-code',
-    command: 'export-template',
-    label: SVG_ICONS.code,
-    attributes: { title: 'Export Code' }
-  })
+  // editor.Panels.addButton('options', {
+  //   id: 'export-code',
+  //   command: 'export-template',
+  //   label: SVG_ICONS.code,
+  //   attributes: { title: 'Export Code' }
+  // })
 
   editor.Panels.removeButton('options', 'canvas-clear')
   editor.Panels.addButton('options', {
@@ -658,7 +658,9 @@ function setupSpecialButtons(
   editor.Commands.add('publish-command', {
     run: editor => {
       console.log('Publishing website...')
-      if (typeof onPublish === 'function') {
+      if (typeof openSignupModal === 'function') {
+        openSignupModal()
+      } else if (typeof onPublish === 'function') {
         onPublish(editor)
       }
     }
