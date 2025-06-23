@@ -15,7 +15,7 @@ import { User } from '@prisma/client'
 interface FeatureUsage {
   [key: string]: number;
 }
-interface CreditsSummary {
+export interface CreditsSummary {
   total_available: number;
   total_used: number;
   remaining: number;

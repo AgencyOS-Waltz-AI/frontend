@@ -12,7 +12,8 @@ import {
   // deleteSenderEmail
 } from '@/lib/email-services'
 import { useToast } from '@/hooks/use-toast'
-  import { getDomainOperationStatus } from '@/lib/crm-services'
+import { getDomainOperationStatus } from '@/lib/crm-services'
+import { useCredits } from '@/context/credits-context/Credits-context'
 
 
 const SubdomainAssignment = ({
@@ -42,6 +43,8 @@ const SubdomainAssignment = ({
   const [operationStatus, setOperationStatus] = useState<string | null>(null)
   const [taskId, setTaskId] = useState<string | null>(null)
   const { toast } = useToast()
+
+  const { creditsSummary } = useCredits()
 
   useEffect(() => {
     let intervalId: NodeJS.Timeout | null = null
@@ -145,7 +148,8 @@ const SubdomainAssignment = ({
     setOperationStatus('IN_PROGRESS')
   }
 
-  const emailLimitReached = emailCredits?.senderRemaining <= 0
+  // const emailLimitReached = emailCredits?.senderRemaining <= 0
+  const emailLimitReached = !creditsSummary || creditsSummary.remaining <= 0
   const isSubdomainProvisioned = status === 'VERIFIED'
 
   return (
