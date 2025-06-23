@@ -18,6 +18,7 @@ import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
 import { getSubscriptionPlans } from '@/lib/strip-service'
 import { getUserByEmail } from '@/lib/user-service'
 import { Loading } from '../calcom/ui/loading'
+import { useCredits } from '@/context/credits-context/Credits-context'
 
 interface EmailConfigurationProps {
   handleUpgradeClick: () => void
@@ -36,6 +37,8 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
   const [subDomain, setSubDomain] = useState('')
   const [loadingSubDomains, setLoadingSubDomains] = useState<boolean>(true)
   const [subscriptionStatus, setSubscriptionStatus] = useState<string>('')
+
+  const { creditsSummary } = useCredits()
 
   const fetchEmailCredits = async () => {
     if (isFeatureAvailable) {
@@ -146,7 +149,8 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
     return <Loading />
   }
 
-  const isQuotaExhausted = (emailCredits?.emailRemaining ?? -1) <= 0
+  const isQuotaExhausted =  !creditsSummary || creditsSummary?.remaining <= 0 
+
   const domainVerified = status === 'VERIFIED'
   const domainPending = status === 'PENDING_DNS'
   const domainVerifying = status === 'VERIFYING'
@@ -156,7 +160,7 @@ const EmailConfiguration: React.FC<EmailConfigurationProps> = ({
   return (
     <div className='flex flex-col gap-6'>
       {/* Only show the limit exhausted warning when quota is actually reached */}
-      {emailCredits && isQuotaExhausted && (
+      {isQuotaExhausted && (
         <LimitExhausted
           title='Emails sending limit reached'
           description='You have used up your quota for sending emails this month. To continue sending emails, please request an increase to your limit.'
