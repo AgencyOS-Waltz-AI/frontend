@@ -135,16 +135,6 @@ const getEmailCreditsMessage = (
     }
   }
 
-  if (totalEmailsToSend > emailCredits.emailRemaining) {
-    return {
-      mainMessage: 'Insufficient Email Credits',
-      message: `You have ${emailCredits.emailRemaining} out of ${emailCredits.emailQuota} email credits available, but your campaign requires ${totalEmailsToSend} emails. Request more credits to proceed.`,
-      variant: 'warning',
-      buttonText: 'Request More Credits',
-      buttonLink: '/settings/workspace?view=credits'
-    }
-  }
-
   const usagePercentage = getEmailCreditsUsagePercentage(emailCredits)
   if (usagePercentage >= threshold) {
     return {
