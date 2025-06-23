@@ -46,25 +46,6 @@ export const exportEmailHtml = (
   const idStyles = extractStyles(css, 'id')
   const classStyles = extractStyles(html, 'class')
 
-  newInlineHTML = newInlineHTML?.replace(
-    /<([a-zA-Z0-9]+)([^>]*)>/g,
-    (match: string, tagName: string, attributes: string): string => {
-      const sanitizedAttributes: string = attributes.replace(
-        /\s([a-zA-Z0-9-]+)(?:-\d+)(?:=|>|\s)/g, 
-        (attrMatch: string, attrName: string): string => {
-          if (attrName.includes('-')) {
-            return attrMatch.replace(
-              `${attrName}`, 
-              `data-${attrName.replace(/-/g, '-')}`
-            )
-          }
-          return attrMatch
-        }
-      )
-      return `<${tagName}${sanitizedAttributes}>`
-    }
-  )
-
   // First, preserve image dimensions by adding explicit styles
   newInlineHTML = newInlineHTML?.replace(
     /<img([^>]+)>/g,
