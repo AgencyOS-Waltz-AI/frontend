@@ -100,17 +100,6 @@ model User {
   @@index([agencyId])
 }
 
-model Product {
-  id              String     @id @default(uuid())
-  stripeProductId String
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
-  agencyUserId    String
-  agencyUser      AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
-
-  @@index([agencyUserId])
-}
-
 model Permissions {
   id           String      @id @default(uuid())
   email        String
@@ -245,6 +234,7 @@ model EmailEventLog {
   campaignId String
   eventType  String
   email      String
+  count      Int      @default(1)
   createdAt  DateTime @default(now())
 
   @@unique([campaignId, email, eventType])
@@ -461,6 +451,17 @@ model Contact {
   Ticket       Ticket[]
 
   @@index([subAccountId])
+}
+
+model Product {
+  id              String     @id @default(uuid())
+  stripeProductId String
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  agencyUserId    String
+  agencyUser      AgencyUser @relation(fields: [agencyUserId], references: [id], onDelete: Cascade)
+
+  @@index([agencyUserId])
 }
 
 model SubscriptionPlan {
