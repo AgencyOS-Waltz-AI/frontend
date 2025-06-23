@@ -17,7 +17,7 @@ import { useCRM } from '@/context/crm-context/CRMContext'
 import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/classMerge'
 import { useToast } from '@/hooks/use-toast'
-import { deleteLeads, getCustomFields } from '@/lib/crm-services'
+import { deleteLeads } from '@/lib/crm-services'
 import { CRMState } from '@/context/crm-context/types'
 
 interface UsersPageProps {
@@ -38,7 +38,6 @@ export default function UsersPage({
   const columnVisibility = crmState.columnVisibility
   const [visibleCount, setVisibleCount] = useState<number>(5)
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
-  const [customFields, setCustomFields] = useState<CustomField[]>([])
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null)
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(false)
 
@@ -89,27 +88,29 @@ export default function UsersPage({
     handleSelectAll,
     toggleColumnVisibility
   } = useUserDetail(crmState.leads, searchLeadsResult)
-  useEffect(() => {
-    const fetchCustomFields = async () => {
-      try {
-        const response = await getCustomFields(
-          {
-            page: 1,
-            items_per_page: 100,
-            sort_order: 'asc'
-          },
-          ()=>{}
-        )
-        if (response?.data) {
-          setCustomFields(response.data)
-        }
-      } catch (error) {
-        console.error('Error fetching custom fields:', error)
-      }
-    }
+  // useEffect(() => {
+  //   const fetchCustomFields = async () => {
+  //     try {
+  //       const response = await getCustomFields(
+  //         {
+  //           page: 1,
+  //           items_per_page: 100,
+  //           sort_order: 'asc'
+  //         },
+  //         ()=>{}
+  //       )
+  //       if (response?.data) {
+  //         setCustomFields(response.data)
+  //       }
+  //     } catch (error) {
+  //       console.error('Error fetching custom fields:', error)
+  //     }
+  //   }
 
-    fetchCustomFields()
-  }, [setCustomFields])
+  //   fetchCustomFields()
+  // }, [setCustomFields])
+    // Use global state instead:
+    const customFields = crmState.customFields
 
   const handleDeleteLead = async (leadId: string) => {
     try {
@@ -238,14 +239,25 @@ export default function UsersPage({
       )
     },
 
-    ...customFields.map(field => ({
-      accessorKey: field.name,
-      header: field.name,
-      enableSorting: true,
-      cell: ({ row }: { row: Row<Lead> }) => (
-        <div className=''>{row?.original[field.name as keyof Lead] || '-'}</div>
-      )
-    })),
+    // ...customFields.map(field => ({
+    //   accessorKey: field.fieldName,
+    //   header: field.fieldName,
+    //   enableSorting: true,
+    //   cell: ({ row }: { row: Row<Lead> }) => (
+    //     <div className=''>{row?.original[field.fieldName as keyof Lead] || '-'}</div>
+    //   )
+    // })),
+
+    ...customFields
+  .filter(field => columnVisibility[field.fieldName])
+  .map(field => ({
+    accessorKey: field.fieldName,
+    header: field.fieldName,
+    enableSorting: true,
+    cell: ({ row }: { row: Row<Lead> }) => (
+      <div className=''>{row?.original[field.fieldName as keyof Lead] || '-'}</div>
+    )
+  })),
 
     {
       accessorKey: 'actions',
