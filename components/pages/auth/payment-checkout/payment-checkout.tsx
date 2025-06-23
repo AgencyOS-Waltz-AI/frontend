@@ -22,6 +22,8 @@ import {
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { selfServiceCards } from '@/utils/constants'
 import { getUserByEmail } from '@/lib/user-service'
+import Loader from '@/components/shared/Loader/Loader'
+import { useToast } from '@/hooks/use-toast'
 
 // Initialize Stripe
 const stripePromise = loadStripe(
@@ -218,7 +220,11 @@ const CheckoutForm: React.FC<CheckoutFormProps> = ({
         className='font-regular mt-7 w-full rounded-full text-base'
         disabled={!stripe || isLoading}
       >
-        {isLoading ? 'Processing...' : 'Subscribe'}
+        {isLoading ? (
+          <div className='mx-auto h-6 w-6 animate-spin rounded-full border-4 border-white border-t-transparent'></div>
+        ) : (
+          'Subscribe'
+        )}
       </Button>
     </form>
   )
@@ -235,6 +241,7 @@ export default function PaymentCheckout() {
   const [clientSecret, setClientSecret] = useState('')
   const [paymentIntentId, setPaymentIntentId] = useState('')
   const [isLoading, setIsLoading] = useState(true)
+  const [isButtonLoading, setIsButtonLoading] = useState(true)
   const [error, setError] = useState('')
   const [isFromSettings, setIsFromSettings] = useState(false)
   const [subscriptionId, setSubscriptionId] = useState<string | null>(null)
@@ -244,6 +251,7 @@ export default function PaymentCheckout() {
   const [localUser, setLocalUser] = useState<User | null>(null)
   const planNameFromSearch = searchParams.get('plan') || ''
   const redirectURL = searchParams.get('redirectURL') || ''
+  const { toast } = useToast()
 
   useEffect(() => {
     const initializePayment = async () => {
@@ -337,13 +345,19 @@ export default function PaymentCheckout() {
 
     const planToSend =
       planNameFromSearch === 'promo' && isYearly ? 'basic' : planNameFromSearch
-    setIsLoading(true)
+    setIsButtonLoading(true)
     try {
       await updateUserPlan(
         localUser.userId,
         planToSend,
         isYearly ? 'yearly' : 'monthly'
       )
+      toast({
+        title: 'success',
+        description: 'Plan updated successfully',
+        variant: 'success',
+        duration: 5000
+      })
       if (redirectURL) {
         router.push(redirectURL)
       } else {
@@ -351,8 +365,14 @@ export default function PaymentCheckout() {
       }
     } catch (error) {
       console.error('Error updating payment plan:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to update plan. Please try again.',
+        variant: 'destructive',
+        duration: 5000
+      })
     } finally {
-      setIsLoading(false)
+      setIsButtonLoading(false)
     }
   }
 
@@ -386,11 +406,9 @@ export default function PaymentCheckout() {
 
   if (isLoading) {
     return (
-      <div className='flex min-h-screen items-center justify-center'>
-        <div className='text-center'>
-          <div className='mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-primary-500 border-t-transparent'></div>
-          <p className='text-gray-600'>Loading payment details...</p>
-        </div>
+      <div className='flex min-h-screen flex-col items-center justify-center'>
+        <Loader />
+        <p className='text-gray-600'>Loading payment details...</p>
       </div>
     )
   }
@@ -494,7 +512,7 @@ export default function PaymentCheckout() {
 
             <div className='flex items-center justify-between text-base text-gray-900'>
               <span>Fee</span>
-              <span>0,00 $</span>
+              <span>$0.00</span>
             </div>
 
             <div className='my-4 border-t'></div>
@@ -510,10 +528,14 @@ export default function PaymentCheckout() {
               variant='orange'
               size='default'
               className='font-regular mt-7 w-full rounded-full text-base'
-              disabled={isLoading}
+              disabled={isButtonLoading}
               onClick={handleUpdatePlan}
             >
-              {isLoading ? 'Processing...' : 'Update Subscription'}
+              {isButtonLoading ? (
+                <div className='mx-auto h-6 w-6 animate-spin rounded-full border-4 border-white border-t-transparent'></div>
+              ) : (
+                'Update Subscription'
+              )}
             </Button>
           )}
         </div>
