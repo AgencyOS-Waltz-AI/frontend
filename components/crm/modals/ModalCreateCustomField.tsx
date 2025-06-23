@@ -173,14 +173,16 @@ export default function ModalCreateCustomField({
             disabled={isSubmitting}
           />
 
-          <div className='mt-6 flex justify-between md:justify-end'>
-            <button
-              type='button'
+          <div className='mt-6 flex justify-between md:justify-end gap-3'>
+          <Button
+              type='submit'
+              variant={'plain'}
+              size={'cta'}
               onClick={onClose}
-              className='rounded-[50px] border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 md:hidden'
+              className='rounded-[50px] bg-none border-none hover:border-gray-300 text-gray ease-in-out'
             >
               Cancel
-            </button>
+            </Button>
             <Button
               type='submit'
               variant={'orange'}
