@@ -40,7 +40,6 @@ const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({
       return
     }
     
-    console.log(`Setting new target progress: ${newTarget}%`)
     setTargetProgress(newTarget)
   }, [progress, isStreaming, targetProgress])
   
@@ -71,7 +70,7 @@ const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({
         
         return next
       })
-    }, 400) // Exactly 1 second per increment
+    }, 50) // Exactly 1 second per increment
     
     // Cleanup
     return () => {

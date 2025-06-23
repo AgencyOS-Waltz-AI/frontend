@@ -13,6 +13,7 @@ import ResizeModal from './ResizeModal'
 import TextEditModal from './TextEditModal'
 import { Canvas } from 'fabric'
 import ChatInputArea from './ChatInputArea'
+import { useCredits } from '@/context/credits-context/Credits-context'
 
 interface ImageQuality {
   id: string
@@ -220,6 +221,7 @@ export default function ChatGeneration({
 
   // export default function GenerateImage({onSelectResizeValue, onFontChange, fontSize, onFontSizeChange, activeObject, canvas, lineHeight, onLineHeightChange, charSpacing, onCharspacingChange, toggleTextStyle, setTextAlign, setListStyle, textColor, handleTextColor, onClickAddText}: Props) {
   const searchParams = useSearchParams()
+  const { fetchCreditsSummary } = useCredits();
   // const [prompt, setPrompt] = useState('')  // const router = useRouter()
 
   const [selectedAspectRatio, setSelectedAspectRatio] = useState('1:1')
@@ -413,6 +415,9 @@ export default function ChatGeneration({
         num_inference_steps: selectedQuality === 'ultra' ? 4 : 4,
         agency_user_id: agencyUser?.agencyUserId?.id
       })
+      fetchCreditsSummary()
+
+
 
       if (
         response &&
@@ -462,11 +467,7 @@ export default function ChatGeneration({
         err instanceof Error ? err.message : 'Failed to generate images'
       // setError(errorMessage)
 
-      await sendBotMessage(
-        errorMessage === 'Image generation quota exceeded'
-          ? 'You have reached your image generation quota limit. Please try again later.'
-          : 'I apologize, but I encountered an error generating your images. Please try again.'
-      )
+      await sendBotMessage(errorMessage)
     } finally {
       setIsGenerating(false)
       setGalleryImagesLoading(false)
@@ -504,6 +505,7 @@ export default function ChatGeneration({
         num_inference_steps: quality === 'ultra' ? 4 : 4,
         agency_user_id: agencyUser?.agencyUserId?.id
       })
+      fetchCreditsSummary()
 
       if (
         response &&
@@ -955,7 +957,7 @@ export default function ChatGeneration({
         onImageDelete={handleImageDelete}
       />
       </div>
-      <div className={`${isEditOpenMobileView ? 'w-full absolute bottom-0 z-[999]' : 'hidden'}`}>
+      <div className={`${isEditOpenMobileView ? 'w-full absolute bottom-0 z-[999] px-[16px] pb-[16px]' : 'hidden'}`}>
         {isResizeOpen && (
           <ResizeModal
             onSelectResizeValue={onSelectResizeValue}

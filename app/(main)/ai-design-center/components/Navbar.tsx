@@ -31,11 +31,12 @@ export default function Navbar() {
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false)
   const [user, setUserData] = useState<User | null>(null)
   const [mounted, setMounted] = useState(false)
+  const [isCreditPopupOpen, setIsCreditPopupOpen] = useState<boolean>(false)
+
   const { creditsSummary, fetchCreditsSummary } = useCredits();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const isMobile = useIsMobile()
-    const { isChatbotOpen, setIsChatbotOpen } = useChatbot()
-
+  const { isChatbotOpen, setIsChatbotOpen } = useChatbot()
   const { creditUsage, isConnected } = useCreditUsage()
 
   useEffect(() => {
@@ -49,6 +50,23 @@ export default function Navbar() {
       fetchCreditsSummary();
     }
   }, [user]);
+
+  useEffect(() => {
+    const isShouldOpenPopup = shouldCreditPopupOpen()
+    setIsCreditPopupOpen(isShouldOpenPopup)
+  }, [JSON.stringify(creditsSummary)])
+  
+
+  function shouldCreditPopupOpen(): boolean{
+    if(creditsSummary && creditsSummary?.remaining < 4 && window?.location?.pathname === "/ai-design-center/generate-image"){
+      return true
+    }
+    return false
+  }
+
+  const handleToggle = () => {
+    setIsCreditPopupOpen(prev => !prev)
+  }
 
   const handleSignOut = async () => {
     setIsLoggingOut(true)
@@ -189,9 +207,11 @@ export default function Navbar() {
         {/* Right Section */}
         <div className={`flex items-center gap-6 ${isMobile ? 'gap-8 w-full flex justify-end' : 'ml-auto'}`}>
           {/* Score */}
-          <Popover>
+          <Popover open={isCreditPopupOpen}>
             <PopoverTrigger asChild>
-              <div className={`rounded-[3rem] ${isDarkMode?'hover:bg-[#E3E5E8]':''} cursor-pointer`}>
+              <div className={`rounded-[3rem] ${isDarkMode?'hover:bg-[#E3E5E8]':''} cursor-pointer`}
+                onClick={handleToggle}
+              >
                 <Button
                   variant='clear'
                   className='flex items-center bg-transparent px-3 py-2'
@@ -211,10 +231,10 @@ export default function Navbar() {
             </PopoverTrigger>
             <PopoverContent
               align='start'
-              className='mt-2 flex w-[calc(100vw-2.5rem)] md:max-w-[350px] mx-7 rounded-2xl border-0 p-4 [box-shadow:-4px_4px_7px_rgba(0,0,0,0.1),2px_-2px_5px_rgba(0,0,0,0.05)]'
+              className={`mt-2 flex w-[calc(100vw-2.5rem)] ${isDarkMode && 'bg-gray-800'} md:max-w-[350px] mx-7 rounded-2xl border-0 p-4 [box-shadow:-4px_4px_7px_rgba(0,0,0,0.1),2px_-2px_5px_rgba(0,0,0,0.05)]`}
             >
               <div className='flex w-full flex-col gap-2'>
-                <p className='text-[16px] font-semibold leading-[24px]'>
+                <p className={`text-[16px] font-semibold leading-[24px] ${isDarkMode && 'text-gray-0'}`}>
                   {creditsSummary?.plan_name}
                 </p>
                 <div className='flex h-12 w-full items-center justify-between rounded-lg bg-[#FFF0EB] px-2'>
@@ -238,7 +258,7 @@ export default function Navbar() {
                     Get More
                   </Button>
                 </div>
-                <p className='text-[12px] leading-[18px] text-[#5C6167]'>
+                <p className={`text-[12px] leading-[18px] ${isDarkMode? 'text-[#9A9A9A]': 'text-[#5C6167]'}`}>
                   Use them to create, design and edit with Walter. Walter credits
                   will be renewed in {daysUntilBilling} days.
                 </p>

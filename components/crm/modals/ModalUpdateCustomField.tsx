@@ -2,7 +2,7 @@
 
 'use client'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import React from 'react'
+import React, { useState, KeyboardEvent } from 'react'
 import Button from '@/components/ui/Button'
 import { Loader, X } from 'lucide-react'
 import {
@@ -46,16 +46,61 @@ export default function ModalUpdateCustomField({
     }
   })
 
-  const { crmDispatch } = useCRM()  // Add this line
+  
+  console.log('Initial value in modal:', initialValue); 
+ 
+
+  const { crmDispatch } = useCRM()  
+  // Add state for managing options
+  const [options, setOptions] = useState<string[]>(initialValue.validation?.options || [])
+  const [optionInput, setOptionInput] = useState('')
+  const [optionError, setOptionError] = useState('')
+
+
 
   const nameValue = useWatch({
     control,
     name: 'name'
   })
 
+  const typeValue = useWatch({
+    control,
+    name: 'type'
+  })
+
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      if (optionInput.trim()) {
+        setOptions([...options, optionInput.trim()])
+        setOptionInput('')
+        setOptionError('')
+      }
+    }
+  }
+
+  const removeOption = (indexToRemove: number) => {
+    setOptions(options.filter((_, index) => index !== indexToRemove))
+  }
+
   const onSubmit = async (data: UpdateCustomFieldForm) => {
     try {
-      await updateCustomFields(customFieldId, data)
+            // Add validation for dropdown options
+            if (data.type === 'DropDown' && options.length === 0) {
+              setOptionError('Please add at least one option for DropDown type')
+              return
+            }
+
+            const updateData = {
+              ...data,
+              validation: {
+                options: data.type === 'DropDown' ? options : []
+              }
+            }
+
+
+      await updateCustomFields(customFieldId, updateData)
       crmDispatch({
         type: "UPDATE_FIELD",
         payload: {
@@ -93,11 +138,11 @@ export default function ModalUpdateCustomField({
           </button>
         </div>
         
-        <form onSubmit={(e) => {
-  e.preventDefault()
-  e.stopPropagation()
-  handleSubmit(onSubmit)(e)
-}}>
+                <form onSubmit={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                handleSubmit(onSubmit)(e)
+              }}>
           <FormSelect
             id='type'
             label='Select from field type'
@@ -121,11 +166,50 @@ export default function ModalUpdateCustomField({
             disabled={isSubmitting}
           />
 
+            {/* Add options section for dropdown type */}
+            {typeValue === 'DropDown' && (
+            <div className=''>
+              <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
+                Options
+              </label>
+              <div className='relative'>
+                <input
+                  type='text'
+                  value={optionInput}
+                  onChange={(e) => setOptionInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder='Type and press Enter to add options'
+                  className='mb-2 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] focus:outline-none focus:ring-1 focus:ring-[#FE6434] focus:border-[#FE6434] hover:border-[#FE6434]'
+                />
+              </div>
+              {optionError && (
+                <p className='text-red-500 text-sm mb-2'>{optionError}</p>
+              )}
+              <div className='flex flex-wrap gap-2 mb-4'>
+                {options.map((option, index) => (
+                  <div
+                    key={index}
+                    className='flex items-center gap-1 rounded-full bg-primary-100 px-3 py-1 text-xs font-semibold text-primary-500'
+                  >
+                    <span>{option}</span>
+                    <button
+                      type='button'
+                      onClick={() => removeOption(index)}
+                      className='ml-1 focus:outline-none'
+                    >
+                      <X className='h-3 w-3 text-primary-500' />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
-            Description
+            Description (Optional)
           </label>
-          <input
-            type='text'
+          <textarea
+ 
             {...register('description', { required: true })}
             placeholder='Type description here'
             className='mb-4 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] focus:outline-none focus:ring-1 focus:ring-[#FE6434] focus:border-[#FE6434] hover:border-[#FE6434]'

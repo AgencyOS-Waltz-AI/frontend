@@ -281,7 +281,7 @@ const SidebarTrigger = React.forwardRef<
       size='icon'
       // className={cn("h-7 w-7", className)}
       className={cn(
-        'flex h-7 items-center gap-2',
+        'flex h-7 items-center gap-2 hover:bg-primary-50 hover:text-primary-500',
         open ? 'w-auto px-2' : 'w-7 justify-center',
         className
       )}

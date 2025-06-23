@@ -8,7 +8,7 @@ import { CloudUpload, Loader, PenLine, X } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { useCredits } from '@/context/credits-context/Credits-context'
+import { CreditsSummary, useCredits } from '@/context/credits-context/Credits-context'
 import { MainLoader } from '@/components/ui/loading_'
 import {
   exportEmailHtml,
@@ -84,7 +84,8 @@ const getEmailCreditsMessage = (
   totalEmailsToSend: number,
   senderEmails: string[],
   isEmailFeatureAvailable: boolean,
-  threshold: number = 85
+  threshold: number = 85,
+  creditsSummary?: CreditsSummary | null
 ): {
   message: string
   mainMessage?: string
@@ -92,6 +93,8 @@ const getEmailCreditsMessage = (
   buttonText?: string
   buttonLink?: string
 } | null => {
+
+  
   if (!isEmailFeatureAvailable) {
     return {
       mainMessage: 'Email Feature Unavailable',
@@ -122,21 +125,11 @@ const getEmailCreditsMessage = (
     }
   }
 
-  if (emailCredits.emailRemaining <= 0) {
+  if (!creditsSummary || creditsSummary.remaining <= 0) {
     return {
       mainMessage: 'Email Credits Exhausted',
-      message: `You've used all ${emailCredits.emailQuota} email credits this month. Request more credits or wait for the next billing cycle.`,
+      message: `You've used all ${creditsSummary?.total_used} credits this month. Request more credits or wait for the next billing cycle.`,
       variant: 'error',
-      buttonText: 'Request More Credits',
-      buttonLink: '/settings/workspace?view=credits'
-    }
-  }
-
-  if (totalEmailsToSend > emailCredits.emailRemaining) {
-    return {
-      mainMessage: 'Insufficient Email Credits',
-      message: `You have ${emailCredits.emailRemaining} out of ${emailCredits.emailQuota} email credits available, but your campaign requires ${totalEmailsToSend} emails. Request more credits to proceed.`,
-      variant: 'warning',
       buttonText: 'Request More Credits',
       buttonLink: '/settings/workspace?view=credits'
     }
@@ -470,7 +463,8 @@ export function AddCompaignPage({
     totalEmailsToSend,
     senderEmails,
     isEmailFeatureAvailable,
-    85
+    85,
+    creditsSummary,
   )
   return (
     <div className='p-6'>

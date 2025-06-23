@@ -9,57 +9,49 @@ declare module 'grapesjs' {
   }
 }
 
-/**
- * Processes animations and interactive elements in the editor content
- */
-
 export function processAnimationsAndInteractions(editor: Editor, content: string) {
   const frameDoc = editor.Canvas.getDocument();
-  const frameWin = editor.Canvas.getWindow();
-  
   if (!frameDoc) return;
   
-  // Extract all animation-related styles
-  const cssExtractors = [
-    { pattern: /@keyframes\s+([^{]+)\s*{([^}]*)}/g, type: 'keyframes' },
-    { pattern: /\.([^{]+)\s*{\s*animation\s*:([^}]*)}/g, type: 'animations' },
-    { pattern: /\.([^{]+)\s*{\s*transition\s*:([^}]*)}/g, type: 'transitions' },
-    { pattern: /\.([^{]+)\s*{\s*transform\s*:([^}]*)}/g, type: 'transforms' },
-    // Capture any CSS block that contains animation properties
-    { pattern: /\.([^{]+)\s*{[^}]*animation[^}]*}/g, type: 'animation-properties' },
-    // Capture any CSS block that contains transition properties
-    { pattern: /\.([^{]+)\s*{[^}]*transition[^}]*}/g, type: 'transition-properties' }
-  ];
-  
-  const styleEl = frameDoc.createElement('style');
-  let addedStyles = false;
-  
-  cssExtractors.forEach(extractor => {
-    let match;
-    while ((match = extractor.pattern.exec(content)) !== null) {
-      styleEl.textContent += match[0];
-      addedStyles = true;
-    }
-  });
-  
-  if (addedStyles) {
-    // Remove any existing animation styles to prevent duplicates
+  try {
     const existingStyles = frameDoc.querySelectorAll('style[data-animation-styles]');
     existingStyles.forEach(el => el.remove());
     
-    // Add our new styles
+    const styleEl = frameDoc.createElement('style');
     styleEl.setAttribute('data-animation-styles', 'true');
+    
+    const cssString = editor.getCss() || '';
+    const chunkSize = 5000;
+ 
+    let processedStyles = '';
+    
+    for (let i = 0; i < cssString.length; i += chunkSize) {
+      const chunk = cssString.substring(i, i + chunkSize);
+      
+      // Only extract crucial animation properties to reduce memory usage
+      if (chunk.includes('@keyframes') || 
+          chunk.includes('animation') || 
+          chunk.includes('transition') || 
+          chunk.includes('transform')) {
+        
+        processedStyles += chunk;
+      }
+    }
+    
+    styleEl.textContent = processedStyles;
     frameDoc.head.appendChild(styleEl);
+    
+    // Initialize interactive elements with a delay to avoid blocking the main thread
+    setTimeout(() => {
+      initializeInteractiveElements(editor);
+    }, 300);
+  } catch (err) {
+    console.error('Error processing animations:', err);
   }
-  
-  // Initialize interactive elements
-  setTimeout(() => {
-    initializeInteractiveElements(editor);
-  }, 300);
 }
 
 /**
- * Initialize interactive elements like carousels and animations
+ * Optimize the interactive element initialization
  */
 export function initializeInteractiveElements(editor: Editor) {
   const frameWin = editor.Canvas.getWindow();
@@ -69,53 +61,34 @@ export function initializeInteractiveElements(editor: Editor) {
   
   // Initialize animation libraries if they're available
   if (frameWin.AOS) {
-    frameWin.AOS.init();
+    try {
+      frameWin.AOS.init();
+    } catch (e) {
+      console.warn('AOS init error:', e);
+    }
   }
   
-  // Initialize Swiper carousels
+  // Only initialize visible Swiper elements to save memory
   if (frameWin.Swiper) {
-    const swiperElements = frameDoc.querySelectorAll('.swiper:not(.swiper-initialized)');
-    swiperElements.forEach(element => {
-      try {
-        // Get any custom options from data attributes
-        const dataOptions: Record<string, any> = {};
-            Array.from(element.attributes)
-              .filter(attr => attr.name.startsWith('data-swiper-'))
-              .forEach(attr => {
-                const option = attr.name.replace('data-swiper-', '');
-                let value: string | boolean | number = attr.value;
-                
-                // Parse boolean and numeric values
-                if (value === 'true') value = true;
-                else if (value === 'false') value = false;
-                else if (!isNaN(Number(value))) value = Number(value);
-                
-                dataOptions[option] = value;
-              });
-          
-        // Initialize with base options and data attributes
-        new frameWin.Swiper(element as HTMLElement, {
-          observer: true,
-          observeParents: true,
-          ...dataOptions
-        });
-      } catch (e) {
-        console.warn('Swiper init error:', e);
-      }
+    // Use requestAnimationFrame to defer initialization
+    requestAnimationFrame(() => {
+      // Limit the number of swipers initialized at once
+      const swiperElements = Array.from(
+        frameDoc.querySelectorAll('.swiper:not(.swiper-initialized)')
+      ).slice(0, 5); // Only initialize 5 swipers at a time
+      
+      swiperElements.forEach(element => {
+        try {
+          new frameWin.Swiper(element as HTMLElement, {
+            observer: true,
+            observeParents: true
+          });
+        } catch (e) {
+          console.warn('Swiper init error:', e);
+        }
+      });
     });
   }
-  
-  // Ensure CSS animations are visible in the editor
-  const animatedElements = frameDoc.querySelectorAll('[class*="animate-"], [class*="animation-"]');
-  animatedElements.forEach(el => {
-    // Force repaint to trigger animations
-    (el as HTMLElement).style.animationPlayState = 'running';
-  });
-  
-  // Trigger a resize event to ensure elements are properly sized
-  const resizeEvent = frameDoc.createEvent('HTMLEvents');
-  resizeEvent.initEvent('resize', true, false);
-  frameWin.dispatchEvent(resizeEvent);
 }
 
 /**
@@ -232,7 +205,7 @@ export function setupAnimationCommands(editor: Editor) {
     }
   });
 
-  // Add command for when template import is completed
+  // Fix the tlb-import command
   editor.Commands.add('tlb-import', {
     run(editor, sender, options = {}) {
       const command = editor.Commands.get('tlb-import');
@@ -366,36 +339,36 @@ export function patchEditorSetComponents(editor: Editor) {
       components.includes('visible');
     
     // Call the original method
-    const result = originalSetComponents.call(this, components, options);
-    
+      const result = originalSetComponents.call(this, components, options);
+      
     // After components are set, process animations
-    setTimeout(() => {
+      setTimeout(() => {
       const content = typeof components === 'string' ? components : this.getHtml() + '<style>' + this.getCss() + '</style>';
       processAnimationsAndInteractions(this, content);
-      
+            
       // Special handling for templates with fade-in sections
       if (hasFadeInSections) {
         const frameDoc = this.Canvas.getDocument();
-        if (frameDoc) {
+            if (frameDoc) {
           // Make all sections visible in the editor
-          frameDoc.querySelectorAll('section').forEach(section => {
-            section.classList.add('visible');
-          });
-          
+              frameDoc.querySelectorAll('section').forEach(section => {
+                section.classList.add('visible');
+              });
+              
           // Add inline style to ensure visibility
-          const styleEl = frameDoc.createElement('style');
-          styleEl.innerHTML = `
-            section {
-              opacity: 1 !important;
+              const styleEl = frameDoc.createElement('style');
+              styleEl.innerHTML = `
+                section {
+                  opacity: 1 !important;
               transform: translateY(0) !important;
-              transition: none !important;
+                  transition: none !important;
+                }
+              `;
+              frameDoc.head.appendChild(styleEl);
             }
-          `;
-          frameDoc.head.appendChild(styleEl);
         }
-      }
-    }, 100);
-    
-    return result;
+      }, 100);
+      
+      return result;
   };
 }
