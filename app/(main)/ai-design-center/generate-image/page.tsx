@@ -2656,6 +2656,7 @@ function GenerateImageComponent() {
                       handleCreateFolder={handleCreateFolder}
                       onUpload={handleUpload}
                       onClose={() => setIsSaveImageModalOpen(false)}
+                      defaultFolderId={searchParams.get('folderId') || ''}
                     />
                   )}
                 </div>
