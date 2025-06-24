@@ -6,12 +6,12 @@ import useFetchTags from '@/hooks/business-logic-hooks/useFetchTags'
 import createFetchTagsCallback from './utils/createFetchTagsCallback'
 import { setupEditorSave } from './utils/editorSave'
 import { initializeEditor, loadEditorData } from './utils/editorConfig'
-import { setupEditorUI } from './utils/editorUI'
+import { setupDropdownMenu, setupEditorUI } from './utils/editorUI'
 import { fetchCustomFields } from './utils/api'
 
 import 'grapesjs/dist/css/grapes.min.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
-import { getAllPagesByLandingId } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
+import { getAllPagesByLandingId, getPageDataById, saveCustomPage  } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
 import { CustomFieldOption, EditorProps, PageData } from './types'
 import { addPagesPanel } from './utils/addPagesPanel'
 import { ProModal } from '@/components/shared/ProModal'
@@ -19,6 +19,13 @@ import { useSubscription } from '@/context/subscription-context/SubscriptionCont
 import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
 import { getFromLocalStorage } from '@/lib/local-storage'
 import type { Component } from 'grapesjs'
+import { v4 as uuid } from 'uuid';
+import { toast } from '@/hooks/use-toast'
+// Define extended Editor interface with custom properties
+interface ExtendedEditor extends Editor {
+  allPages?: { success: boolean; data?: PageData[]; error?: string }
+  selectedDropdownPage?: string
+}
 
 interface RequestBody {
   typeOf: string;
@@ -157,6 +164,295 @@ export default function GrapesEditor({
     }
   }, [changeCount, editorInitialized, openSignupModal])
 
+  const saveCustom = async (pages: PageData[], onComplete?: () => void) => {
+    console.log('saveCustom', pages)
+    try {
+      isPageSwitching.current = true
+      if (cleanupSaveRef.current) {
+        console.log("====== if ======")
+        cleanupSaveRef.current()
+        cleanupSaveRef.current = null
+      }
+      let newPageNumber = 1
+      while (
+        pages.some(page => page.pageName === `Custom Page ${newPageNumber}`)
+      ) {
+        newPageNumber++
+      }
+  
+      const customPageName = `Custom Page ${newPageNumber}`
+      console.log("===== customPageName",customPageName)
+      const homePage = (Array.isArray(pages) ? pages : []).find(
+        p =>
+          p.pageName.toLowerCase() === 'home' ||
+          p.pageName.toLowerCase() === 'index.html'
+      )
+      if (!homePage || !homePage.pageId) {
+        throw new Error('Home page not found')
+      }
+  
+      const homePageData = await getPageDataById(
+        homePage.pageId
+      )
+      if (!homePageData?.success || !homePageData.data) {
+        throw new Error('Failed to load home page content')
+      }
+      const homeContent =
+        typeof homePageData.data.contentJson === 'string'
+          ? JSON.parse(homePageData.data.contentJson)
+          : homePageData.data.contentJson
+      const projectData = JSON.parse(JSON.stringify(homeContent))
+      const homeComponents =
+        projectData.pages?.[0]?.frames?.[0]?.component
+          ?.components
+      if (
+        !Array.isArray(homeComponents) ||
+        homeComponents.length === 0
+      ) {
+        throw new Error('Invalid home page structure')
+      }
+      let headerComponent = null
+      let navbarComponent = null
+      let footerComponent = null
+      for (let i = 0; i < homeComponents.length; i++) {
+        const comp = homeComponents[i]
+        if (comp.classes &&
+          comp.classes.includes('header-section')) {
+            headerComponent = comp
+          break
+        }
+      }
+      for (let i = 0; i < homeComponents.length; i++) {
+        const comp = homeComponents[i]
+        if (
+          comp.tagName === 'meta' ||
+          comp.tagName === 'title' ||
+          comp.tagName === 'link'
+        ) {
+          continue
+        }
+  
+        if (comp.tagName === 'section') {
+          navbarComponent = comp
+          break
+        }
+      }
+      for (let i = homeComponents.length - 1; i >= 0; i--) {
+        const comp = homeComponents[i]
+        if (
+          comp.attributes &&
+          (comp.attributes.id === 'footer' ||
+            (comp.classes &&
+              comp.classes.includes('footer-section')))
+        ) {
+          footerComponent = comp
+          break
+        }
+      }
+      if (!footerComponent) {
+        for (let i = homeComponents.length - 1; i >= 0; i--) {
+          const comp = homeComponents[i]
+          if (comp.tagName === 'section') {
+            footerComponent = comp
+            break
+          }
+        }
+      }
+      const newComponents = []
+                  
+      // Add meta components
+      for (let i = 0; i < homeComponents.length; i++) {
+        const comp = homeComponents[i]
+        if (
+          comp.tagName === 'meta' ||
+          comp.tagName === 'title' ||
+          comp.tagName === 'link'
+        ) {
+          newComponents.push(JSON.parse(JSON.stringify(comp)))
+        }
+      }
+      if (headerComponent) {
+        newComponents.push(JSON.parse(JSON.stringify(headerComponent)))
+      }
+  
+      // Add navbar if exists
+      if (navbarComponent) {
+        newComponents.push(JSON.parse(JSON.stringify(navbarComponent)))
+      }
+      const dragDropContainer = {
+        tagName: 'section',
+        attributes: {
+          id: 'custom-content-area',
+          'data-section-type': 'content',
+          'data-is-section': 'true',
+          'data-section-name': 'Content Section',
+          'data-block-id': ''
+        },
+        classes: [
+          'section-50',
+          'content-section',
+          'drag-drop-zone'
+        ],
+        style: {
+          height: '400px !important',
+          'min-height': '400px !important',
+          'margin-top': '80px !important',
+          'margin-bottom': '80px !important',
+          padding: '40px 20px !important',
+          'background-color': '#e2e8f0 !important',
+          border: '4px dashed #64748b !important',
+          'border-radius': '12px !important',
+          display: 'block !important',
+          position: 'relative !important',
+          'z-index': '10 !important'
+        },
+        components: [
+          {
+            tagName: 'div',
+            attributes: { class: 'container' },
+            components: [
+              {
+                tagName: 'div',
+                attributes: {
+                  class: 'row justify-content-center'
+                },
+                components: [
+                  {
+                    tagName: 'div',
+                    attributes: {
+                      class: 'col-md-10 text-center'
+                    },
+                    components: [
+                      {
+                        type: 'text',
+                        tagName: 'h2',
+                        content:
+                          'Drag & Drop to Build Your Custom Page',
+                        style: {
+                          'font-size': '28px',
+                          'font-weight': '700',
+                          color: '#334155',
+                          'margin-bottom': '20px'
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+      newComponents.push(dragDropContainer)
+      if (footerComponent) {
+        newComponents.push(JSON.parse(JSON.stringify(footerComponent)))
+      }
+      const newProjectData = {
+        pages: [
+          {
+            id: uuid(),
+            type: 'main',
+            frames: [
+              {
+                component: {
+                  type: 'default-component',
+                  components: newComponents,
+                  stylable: []
+                }
+              }
+            ]
+          }
+        ],
+        assets: [],
+        styles: [],
+        css: '',
+        html: ''
+      }
+      editorRef.current?.Components.clear();
+      editorRef.current?.setComponents(
+        newProjectData.pages[0].frames[0].component.components || []
+      )
+      const { getCompleteProjectData } = await import('./utils/getCompleteProjectData')
+      const finalProjectData = getCompleteProjectData(
+        editorRef.current as Editor
+      )
+      if (!finalProjectData) {
+        throw new Error('Failed to get project data')
+      }
+      const result = await saveCustomPage(
+        landingPageDetails?.landingPageId || '',
+        finalProjectData,
+        customPageName,
+        landingPageDetails?.utmParams || null,
+        '',
+        ''
+      )
+      if (result?.success) {
+        toast({
+          description: 'Custom page created successfully!',
+          duration: 2000,
+          className: 'border-green-500'
+        })
+        const newPage = result?.page
+        if (landingPageId && editorRef.current) {
+          console.log('====== landingPageId ======', newPage?.pageId)
+          cleanupSaveRef.current = setupEditorSave(
+            editorRef.current,
+            landingPageId,
+            newPage?.pageId
+          )
+        }
+        if (newPage) {
+          // Set as active page
+          setCurrentPage(newPage)
+          currentPageRef.current = { pageId: newPage.pageId }
+          setTimeout(() => {
+            isPageSwitching.current = false
+          }, 500)
+        }
+        // Fetch updated pages and refresh dropdown
+        const updatedPages = await getAllPagesByLandingId(landingPageDetails?.landingPageId || '')
+        if(editorRef.current){
+          // Remove the old dropdown button if it exists
+          const oldBtn = editorRef.current.Panels.getButton('commands', 'device-dropdown')
+          if (oldBtn) {
+            editorRef.current.Panels.removeButton('commands', 'device-dropdown')
+          }
+          // Set the selectedDropdownPage to the new page
+          (editorRef.current as ExtendedEditor).selectedDropdownPage = newPage?.pageName
+          // Re-setup the dropdown menu with the updated pages
+          setupDropdownMenu(editorRef.current, saveCustom, updatedPages, undefined, undefined, landingPageId)
+          // Re-run the full UI setup to restore custom UI
+          setupEditorUI(
+            editorRef.current,
+            openSignupModal,
+            onPublish,
+            updatedPages,
+            saveCustom,
+            undefined,
+            undefined,
+            landingPageId
+          )
+        }
+        
+        if (onComplete) onComplete()
+      }
+    }
+    catch (error){
+      console.error('Error creating custom page:', error)
+      toast({
+        variant: 'destructive',
+        description:
+          error instanceof Error
+            ? error.message
+            : 'Failed to create custom page',
+        duration: 3000
+      })
+      isPageSwitching.current = false
+    }
+  }
+  
+
   /* ───────────── initialise ONCE ───────────── */
   useEffect(() => {
     if (!hostRef.current || initPromiseRef.current) return
@@ -186,7 +482,12 @@ export default function GrapesEditor({
         onEditorInitialized(editor)
       }
 
-      setupEditorUI(editor, openSignupModal, onPublish)
+      const allPages = await getAllPagesByLandingId(landingPageId || '')
+      if (allPages?.success) {
+        console.log("allPages.data",allPages.data)
+      }
+
+      setupEditorUI(editor, openSignupModal, onPublish, allPages, saveCustom, undefined, undefined, landingPageId)
 
       if (currentGeneratedPage) {
         const currentPageNameLower = currentGeneratedPage.trim().toLowerCase()
@@ -201,7 +502,7 @@ export default function GrapesEditor({
 
           if (landingPageId) {
             cleanupSaveRef.current = setupEditorSave(
-              editor,
+              editorRef.current,
               landingPageId,
               existingPage?.pageId
             )
