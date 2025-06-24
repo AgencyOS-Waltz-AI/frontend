@@ -20,6 +20,7 @@ import {
 } from 'reactflow'
 import { FlowState, FlowActions } from '@/hooks/journey/useFlowState'
 import { NodeSettings } from '@/types/journeyNodeConfigs'
+import isEqual from 'lodash.isequal'
 
 interface JourneyData {
   id: string
@@ -130,6 +131,16 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
         return
       }
 
+      // Compare with current state at historyIndex
+      const currentState = history[historyIndex]
+      if (
+        currentState &&
+        isEqual(currentState.nodes, newNodes) &&
+        isEqual(currentState.edges, newEdges)
+      ) {
+        return // Don't push duplicate state
+      }
+
       if (
         newNodes.length === 0 &&
         newEdges.length === 0 &&
@@ -199,6 +210,12 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       setNodes(prevState.nodes)
       setEdges(prevState.edges)
       setHistoryIndex(prev => prev - 1)
+    } else if (historyIndex === 0 && history.length > 0) {
+      // If we're at the first entry, clear everything to empty state
+      setIsPerformingUndoRedo(true)
+      setNodes([])
+      setEdges([])
+      setHistoryIndex(-1)
     }
   }, [history, historyIndex])
 
@@ -467,6 +484,13 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     [journeyData]
   )
 
+  // Reset isPerformingUndoRedo after nodes or edges change (for undo/redo correctness)
+  useEffect(() => {
+    if (isPerformingUndoRedo) {
+      setIsPerformingUndoRedo(false)
+    }
+  }, [nodes, edges])
+
   const value = {
     nodes,
     edges,
@@ -498,7 +522,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     undo,
     redo,
     saveToHistory,
-    canUndo: historyIndex > 0,
+    canUndo: historyIndex > 0 || history.length > 0,
     canRedo: historyIndex < history.length - 1,
     updateJourneyName,
     updateJourneyStatus

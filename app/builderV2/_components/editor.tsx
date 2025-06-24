@@ -487,7 +487,8 @@ export default function GrapesEditor({
         currentGeneratedPage,
         fetchTagsCallback,
         undefined,
-        placeholderFields.current // don't block editor load
+        placeholderFields.current, // don't block editor load
+        openSignupModal
       )
       editorRef.current = editor
 

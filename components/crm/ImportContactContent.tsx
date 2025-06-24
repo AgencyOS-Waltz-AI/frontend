@@ -34,9 +34,8 @@ export function ImportContactsContent({ onComplete }: ImportContactsProps) {
   
     toast({
       title: "Import Started",
-      variant: "success",
+      variant: "info",
       description: "Your contacts are being processed. Check back shortly.",
-      className: "bg-blue-50 border-blue-200 text-blue-600",
       duration: 10000,
     });
   
@@ -51,18 +50,17 @@ export function ImportContactsContent({ onComplete }: ImportContactsProps) {
           description: importOption === "existing" 
             ? "Contacts updated and imported successfully!" 
             : "Contacts imported successfully!",
-          className: "bg-green-50 border-green-200 text-green-600", 
+          variant: "success",
           duration: 3000,
         });
         setTimeout(() => {
           router.push('/crm/main');
         }, 2000);
       } else {
-        toast({
-          variant: "default",
+          toast({
+          variant: "warning",
           title: "Import Issue",
           description: "There was a problem with your import. Please check your contacts list for partial imports.",
-          className: "bg-yellow-50 border-yellow-200 text-yellow-600",
         });
       }
     } catch (error) {
