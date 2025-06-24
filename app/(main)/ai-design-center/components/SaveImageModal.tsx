@@ -16,7 +16,8 @@ interface SaveImageModalProps {
   isAssetFilesLoading: boolean
   handleCreateFolder: (folderName: string) => Promise<void>
   onUpload: (file: File | string, imageName: string, folderId: string) => Promise<void>
-  onClose: () => void
+  onClose: () => void,
+  defaultFolderId?: string;
 }
 
 const SaveImageModal: React.FC<SaveImageModalProps> = ({
@@ -26,10 +27,11 @@ const SaveImageModal: React.FC<SaveImageModalProps> = ({
   isAssetFilesLoading,
   handleCreateFolder,
   onUpload,
-  onClose
+  onClose, 
+  defaultFolderId,
 }) => {
   const [imageName, setImageName] = useState('')
-  const [selectedAssetId, setSelectedAssetId] = useState('')
+  const [selectedAssetId, setSelectedAssetId] = useState(defaultFolderId || '');  
   const [isSaving, setIsSaving] = useState(false)
   const [isCreateFolderModalOpen, setIsCreateFolderModalOpen] = useState(false)
 
@@ -141,7 +143,7 @@ const SaveImageModal: React.FC<SaveImageModalProps> = ({
                 >
                   <>
                     <option value='' disabled>
-                      AI Generated Assets
+                      Choose Folder
                     </option>
                     {isAssetFilesLoading && (
                       <option value='' disabled>

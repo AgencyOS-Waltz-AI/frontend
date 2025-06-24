@@ -9,7 +9,7 @@ export interface ITag {
   createdAt: string
 }
 
-export const useTags = (fetchAll: boolean = false) => {
+export const useTags = (fetchAll: boolean = false, fromTagScreen: boolean = false) => {
   const [tags, setTags] = useState<ITag[]>([])
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
@@ -55,8 +55,8 @@ export const useTags = (fetchAll: boolean = false) => {
         search: searchTerm,
         sort_by: adjustedSortBy,
         sort_order,
-        start_date: startDate,
-        end_date: endDate
+        start_date: !fromTagScreen ? startDate : undefined,
+        end_date: !fromTagScreen ? endDate : undefined
       })
       setTags(response.tags)
       setTotalPages(response.total_pages)

@@ -28,8 +28,10 @@ export function ProModal({
   imageSrc: string
   redirectURL: string
 }) {
+  
   const [isYearly, setIsYearly] = useState(false)
   const router = useRouter()
+
   const navigateUpgradePlan = () => {
     const user = getUserData()
     if (!user) {
@@ -87,7 +89,7 @@ export function ProModal({
                 className='mb-8 w-full rounded-full bg-primary-500 py-3 text-base font-semibold text-white hover:bg-primary-600'
                 onClick={navigateUpgradePlan}
               >
-                Update To Pro
+                Upgrade To Pro
               </Button>
 
               <div className='w-full'>

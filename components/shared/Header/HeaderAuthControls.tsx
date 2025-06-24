@@ -189,7 +189,7 @@ const HeaderAuthControls = ({
       {!isMobile && (
         <div className='flex h-full items-center'>
           <DropdownMenu>
-            <DropdownMenuTrigger className='flex h-full items-center space-x-3 px-2 text-sm hover:bg-gray-50'>
+            <DropdownMenuTrigger className='flex h-full items-center space-x-3 px-2 text-sm hover:bg-primary-50'>
               <div className='my-auto flex items-center space-x-3'>
                 {user?.avatarUrl ? (
                   <div className='relative h-8 w-8 overflow-hidden rounded-full'>
@@ -202,7 +202,7 @@ const HeaderAuthControls = ({
                     />
                   </div>
                 ) : (
-                  <div className='flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-sm font-medium text-indigo-600'>
+                  <div className='flex h-8 w-8 items-center justify-center rounded-full bg-primary-100 text-sm font-medium text-primary-600'>
                     {user?.email?.[0]?.toUpperCase()}
                   </div>
                 )}
@@ -214,14 +214,14 @@ const HeaderAuthControls = ({
             </DropdownMenuTrigger>
             <DropdownMenuContent className='mt-1 w-48 rounded-md border border-gray-200 bg-white shadow-lg'>
               <DropdownMenuItem
-                className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100'
+                className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-primary-50'
                 onClick={navigateToProfile}
               >
                 <Settings className='me-1 h-6 w-6 text-gray-500' />
                 Profile Settings
               </DropdownMenuItem>
               <DropdownMenuItem
-                className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-gray-100'
+                className='cursor-pointer px-4 py-2 text-sm text-gray-700 hover:bg-primary-50'
                 onClick={handleSignOut}
                 disabled={isLoggingOut}
               >

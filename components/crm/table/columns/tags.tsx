@@ -46,7 +46,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
     setSearchTerm,
     refetchTags,
     setFormattedDateRange
-  } = useTags()
+  } = useTags(false, true)
 
   const toggleSelect = (tag: ITag) => {
     setSelectedTags(prev => {

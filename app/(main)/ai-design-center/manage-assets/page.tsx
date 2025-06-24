@@ -700,7 +700,7 @@ const AiDesignCenterPage = () => {
                             `/ai-design-center/generate-image?` +
                               new URLSearchParams({
                                 imageUrl: assetFile?.fileUrl || '',
-                                folderName: selectedAssetId || '',
+                                folderId: selectedAssetId || '',
                                 agencyId: currentUser?.Agency?.id || '',
                                 agencyUserId:
                                   currentUser?.Agency?.AgencyUser?.[0]?.id ||

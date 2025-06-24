@@ -14,6 +14,7 @@ import TextEditModal from './TextEditModal'
 import { Canvas } from 'fabric'
 import ChatInputArea from './ChatInputArea'
 import { useCredits } from '@/context/credits-context/Credits-context'
+import { CREDIT_COSTS, Feature } from '../lib/constants'
 
 interface ImageQuality {
   id: string
@@ -21,8 +22,8 @@ interface ImageQuality {
   credits: string
 }
 const qualities: ImageQuality[] = [
-  { id: 'super', label: 'Super', credits: '1 credit per image' },
-  { id: 'ultra', label: 'Ultra', credits: '3 credit per image' }
+  { id: 'super', label: 'Super', credits: `${CREDIT_COSTS[Feature.IMAGE_GENERATION_SUPER]} credit per image`},
+  { id: 'ultra', label: 'Ultra', credits: `${CREDIT_COSTS[Feature.IMAGE_GENERATION_ULTRA]} credit per image`}
 ]
 
 interface AspectRatio {

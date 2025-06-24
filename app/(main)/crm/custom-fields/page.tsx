@@ -7,7 +7,7 @@ import { useSubscription } from '@/context/subscription-context/SubscriptionCont
 import { ProModal } from '@/components/shared/ProModal'
 
 export default function TagsPage() {
-  const { plan } = useSubscription();
+  const { plan, isRedirected } = useSubscription();
   const isPro = plan && plan.toLowerCase().includes('pro');
   const [proModalOpen, setProModalOpen] = useState(!isPro);
   const [overlayActive, setOverlayActive] = useState(false);
@@ -41,7 +41,7 @@ export default function TagsPage() {
   return (
     <div className='p-6 relative'>
       {/* Overlay logic */}
-      {!isPro && overlayActive && (
+      {!isPro && overlayActive && !isRedirected && (
         <div
           className='absolute inset-0 z-30 bg-black bg-opacity-30 cursor-pointer'
           onClick={handleOverlayClick}
@@ -49,7 +49,7 @@ export default function TagsPage() {
         />
       )}
       {/* Modal logic */}
-      {!isPro && (
+      {!isPro && !isRedirected && (
         <ProModal
           open={proModalOpen}
           onOpenChange={handleModalChange}
@@ -59,7 +59,7 @@ export default function TagsPage() {
         />
       )}
       {/* Page content (greyed out if overlayActive) */}
-      <div className={(!isPro && (proModalOpen || overlayActive)) ? 'pointer-events-none opacity-60' : ''}>
+      <div className={(!isPro && (proModalOpen || (overlayActive && !isRedirected))) ? 'pointer-events-none opacity-60' : ''}>
         <CustomFieldsHeader toggleModal={toggleModal} />
         <CustomFieldsPage toggleModal={toggleModal} activeModal={activeModal} />
       </div>

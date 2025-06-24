@@ -52,6 +52,7 @@ import {
 } from '@/components/ui/tooltip'
 import Link from 'next/link'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { CREDIT_COSTS, Feature } from '../lib/constants'
 
 const inter = Inter({ subsets: ['latin'] })
 const roboto = Roboto({ weight: ['400', '700'], subsets: ['latin'] })
@@ -1476,6 +1477,7 @@ function GenerateImageComponent() {
         sourceImageUrl,
         maskImageData
       )
+      fetchCreditsSummary()
 
       const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' })
       const url = URL.createObjectURL(modifiedImageBlob) // Convert Blob to base64
@@ -2425,7 +2427,7 @@ function GenerateImageComponent() {
                             fill='white'
                           />
                         </svg>
-                        <span>1</span>
+                        <span>{CREDIT_COSTS[Feature.IMAGE_EDITING_RETOUCH]}</span>
                       </>
                     )}
                   </button>
@@ -2527,7 +2529,7 @@ function GenerateImageComponent() {
                             fill='white'
                           />
                         </svg>
-                        <span>1</span>
+                        <span>{CREDIT_COSTS[Feature.IMAGE_EDITING_ERASE]}</span>
                       </>
                     )}
                   </button>
@@ -2656,6 +2658,7 @@ function GenerateImageComponent() {
                       handleCreateFolder={handleCreateFolder}
                       onUpload={handleUpload}
                       onClose={() => setIsSaveImageModalOpen(false)}
+                      defaultFolderId={searchParams.get('folderId') || ''}
                     />
                   )}
                 </div>
