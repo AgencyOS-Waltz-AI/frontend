@@ -84,6 +84,15 @@ export default function GrapesEditor({
   )
 
   useEffect(() => {
+      const loadCustomFields = async () => {
+        const fields = await fetchCustomFields()
+        setCustomFields(fields)
+      }
+  
+      loadCustomFields()
+    }, [])
+
+  useEffect(() => {
     if (customFields.length && editorRef.current) {
       const domc = editorRef.current.DomComponents
 
