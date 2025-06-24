@@ -242,7 +242,7 @@ export default function PaymentCheckout() {
   const [clientSecret, setClientSecret] = useState('')
   const [paymentIntentId, setPaymentIntentId] = useState('')
   const [isLoading, setIsLoading] = useState(true)
-  const [isButtonLoading, setIsButtonLoading] = useState(true)
+  const [isButtonLoading, setIsButtonLoading] = useState(false)
   const [error, setError] = useState('')
   const [isFromSettings, setIsFromSettings] = useState(false)
   const [subscriptionId, setSubscriptionId] = useState<string | null>(null)
@@ -538,7 +538,7 @@ export default function PaymentCheckout() {
               {isButtonLoading ? (
                 <div className='mx-auto h-6 w-6 animate-spin rounded-full border-4 border-white border-t-transparent'></div>
               ) : (
-                'Update Subscription'
+                'Upgrade Subscription'
               )}
             </Button>
           )}
