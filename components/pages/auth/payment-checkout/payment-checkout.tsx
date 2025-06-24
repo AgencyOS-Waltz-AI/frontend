@@ -24,6 +24,7 @@ import { selfServiceCards } from '@/utils/constants'
 import { getUserByEmail } from '@/lib/user-service'
 import Loader from '@/components/shared/Loader/Loader'
 import { useToast } from '@/hooks/use-toast'
+import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
 
 // Initialize Stripe
 const stripePromise = loadStripe(
@@ -241,7 +242,7 @@ export default function PaymentCheckout() {
   const [clientSecret, setClientSecret] = useState('')
   const [paymentIntentId, setPaymentIntentId] = useState('')
   const [isLoading, setIsLoading] = useState(true)
-  const [isButtonLoading, setIsButtonLoading] = useState(true)
+  const [isButtonLoading, setIsButtonLoading] = useState(false)
   const [error, setError] = useState('')
   const [isFromSettings, setIsFromSettings] = useState(false)
   const [subscriptionId, setSubscriptionId] = useState<string | null>(null)
@@ -337,6 +338,8 @@ export default function PaymentCheckout() {
     }
   }, [getUserData])
 
+  const { setIsRedirected } = useSubscription()
+
   const handleUpdatePlan = async () => {
     if (!localUser) {
       console.error('User not loaded yet.')
@@ -359,6 +362,7 @@ export default function PaymentCheckout() {
         duration: 5000
       })
       if (redirectURL) {
+        setIsRedirected(true)
         router.push(redirectURL)
       } else {
         router.push('/settings/workspace?tab=plans_and_billings')
@@ -534,7 +538,7 @@ export default function PaymentCheckout() {
               {isButtonLoading ? (
                 <div className='mx-auto h-6 w-6 animate-spin rounded-full border-4 border-white border-t-transparent'></div>
               ) : (
-                'Update Subscription'
+                'Upgrade Subscription'
               )}
             </Button>
           )}

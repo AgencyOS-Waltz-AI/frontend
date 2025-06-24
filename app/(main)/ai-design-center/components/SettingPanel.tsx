@@ -9,6 +9,7 @@ import { getAgencyUser, getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 import { RoleName } from '@prisma/client'
 import { User } from '@prisma/client'
+import { CREDIT_COSTS, Feature } from '../lib/constants'
 
 interface AspectRatio {
   id: string
@@ -126,8 +127,8 @@ export default function GenerateImage() {
   ]
 
   const qualities: ImageQuality[] = [
-    { id: 'super', label: 'Super', credits: '1 credit per image' },
-    { id: 'ultra', label: 'Ultra', credits: '3 credit per image' }
+    { id: 'super', label: 'Super', credits: `${CREDIT_COSTS[Feature.IMAGE_GENERATION_SUPER]} credit per image`},
+    { id: 'ultra', label: 'Ultra', credits: `${CREDIT_COSTS[Feature.IMAGE_GENERATION_ULTRA]} credit per image`}
   ]
 
   const sendBotMessage = async (

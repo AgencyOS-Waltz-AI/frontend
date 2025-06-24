@@ -126,7 +126,7 @@ export default function CampaignsPage() {
     },
 
     {
-      accessorKey: 'delivery_date',
+      accessorKey: 'startDate',
       header: 'Start Date',
       cell: ({ row }: { row: Row<EmailCampaignData> }) => (
         <span key={row.original.startDate} className='text-xs'>
@@ -146,7 +146,7 @@ export default function CampaignsPage() {
       )
     },
     {
-      accessorKey: 'unique_clicks',
+      accessorKey: 'numberOfEmailsOpened',
       header: 'Unique Clicks',
       enableSorting: true,
       cell: ({ row }: { row: Row<EmailCampaignData> }) => (

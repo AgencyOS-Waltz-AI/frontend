@@ -14,7 +14,7 @@ const AddJourneyForm = () => {
   const router = useRouter()
   const { mutate: createJourney, isLoading } = useCreateJourney()
   const { toast } = useToast()
-  const { plan } = useSubscription()
+  const { plan, isRedirected } = useSubscription()
   const isPro = plan && plan.toLowerCase().includes('pro')
   const [proModalOpen, setProModalOpen] = useState(!isPro)
   const [overlayActive, setOverlayActive] = useState(false)
@@ -82,7 +82,7 @@ const AddJourneyForm = () => {
       {/* Right side with form */}
       <div className='relative flex w-full flex-col justify-center p-6 md:w-1/2 md:p-8'>
         {/* Overlay logic for just the form side */}
-        {!isPro && overlayActive && (
+        {!isPro && overlayActive && !isRedirected && (
           <div
             className='absolute inset-0 z-30 cursor-pointer bg-black bg-opacity-30'
             onClick={handleOverlayClick}
@@ -90,7 +90,7 @@ const AddJourneyForm = () => {
           />
         )}
         {/* Modal logic */}
-        {!isPro && (
+        {!isPro && !isRedirected && (
           <ProModal
             open={proModalOpen}
             onOpenChange={handleModalChange}
@@ -102,7 +102,7 @@ const AddJourneyForm = () => {
         {/* Page content (greyed out if overlayActive) */}
         <div
           className={
-            !isPro && (proModalOpen || overlayActive)
+            !isPro && (proModalOpen || (overlayActive && !isRedirected))
               ? 'pointer-events-none opacity-60'
               : ''
           }

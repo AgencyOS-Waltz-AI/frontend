@@ -114,7 +114,7 @@ const ImageEditor = () => {
 
   const { fetchUserUsage } = useSettingsActions()
   const { user } = settingsState
-  const { creditsSummary } = useCredits();
+  const { creditsSummary, fetchCreditsSummary } = useCredits();
 
   console.log("isAIFeatureDisabled",  creditsSummary?.remaining, )
   // const isNoCredits = typeof creditsSummary?.remaining === 'number' && creditsSummary.remaining <= 0;
@@ -1387,6 +1387,7 @@ const ImageEditor = () => {
         sourceImageUrl,
         resizedMaskData,
       )
+      fetchCreditsSummary()
 
       const modifiedImageBlob = new Blob([response], { type: 'image/jpeg' })
       const url = URL.createObjectURL(modifiedImageBlob) // Convert Blob to base64

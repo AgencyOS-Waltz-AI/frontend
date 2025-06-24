@@ -106,7 +106,7 @@ const SaveImagePopUp: React.FC<SaveImageModalProps> = ({
                         >
                             <>
                                 <option value='' disabled>
-                                    AI Generated Assets
+                                    Choose Folder
                                 </option>
                                 {isAssetFilesLoading && (
                                     <option value='' disabled>

@@ -1,9 +1,10 @@
-import { ImportProvider } from "@/context/crm-context/importContactsContext"
-import { ImportContactsContent, ImportContactsProps } from "@/components/crm/ImportContactContent"
-export function ImportContacts({ onComplete }: ImportContactsProps) {
+import { ImportProvider } from '@/context/crm-context/importContactsContext'
+import { ImportContactsContent } from '@/components/crm/ImportContactContent'
+
+export function ImportContacts() {
   return (
     <ImportProvider>
-      <ImportContactsContent onComplete={onComplete} />
+      <ImportContactsContent />
     </ImportProvider>
   )
 }
