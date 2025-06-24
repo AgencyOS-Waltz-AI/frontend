@@ -1052,10 +1052,8 @@ export const createCustomField = async (
   }
 }
 
-
-
 interface CustomField {
-  id:string
+  id: string
   type: string
   name: string
   description: string
@@ -1142,6 +1140,20 @@ export const ImportContacts = async (
     setIsLoading(false)
   }
 }
+
+export const getBackgroundTaskProgress = async (taskId: string) => {
+  try {
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.get(
+      `/form/background-task/${taskId}/progress`
+    )
+    return response.data
+  } catch (error) {
+    handleApiError(error, 'Failed to get task progress')
+    return null
+  }
+}
+
 interface GetPaginatedCustomFieldsParams {
   page: number
   items_per_page: number
@@ -1239,13 +1251,6 @@ export const deleteCustomFields = async (customFieldId: string) => {
   }
 }
 
-interface CreateUnifiedfiltrs  {
-column:string
-label:string
-operator:string
-value:string
-}
-
 interface FilterItem {
   column: string
   operator: string
@@ -1263,24 +1268,30 @@ interface ExtendedFilterRequest {
   pageSize?: number
 }
 
-// unified filters 
+// unified filters
 
 export const getUniFiedFilters = async (payload: ExtendedFilterRequest) => {
   const currentUser = getAgencyUser()
   const agencyUser = currentUser?.agencyUserId?.id
   if (!agencyUser) throw new Error('No agency user ID found')
-  
-  const cacheKey = JSON.stringify({...payload,agencyUserId:agencyUser})
+
+  const cacheKey = JSON.stringify({ ...payload, agencyUserId: agencyUser })
   if (filterCache.has(cacheKey)) {
     const cachedData = filterCache.get(cacheKey)
     return cachedData?.data
   }
 
-
   try {
-    const response = await makeApiRequest('/form/contacts/filters', payload, 'post')
+    const response = await makeApiRequest(
+      '/form/contacts/filters',
+      payload,
+      'post'
+    )
     filterCache.clear()
-    filterCache.set(cacheKey, { data: response, expiry: Date.now() + filterCacheTime })
+    filterCache.set(cacheKey, {
+      data: response,
+      expiry: Date.now() + filterCacheTime
+    })
     return response
   } catch (error) {
     console.error('Error creating tag with leads:', error)
@@ -1290,7 +1301,11 @@ export const getUniFiedFilters = async (payload: ExtendedFilterRequest) => {
 
 export const setUniFiedFilters = async (payload: ExtendedFilterRequest) => {
   try {
-    const response = await makeApiRequest('/user/agency-user/lead-view-preferences', payload, 'patch')
+    const response = await makeApiRequest(
+      '/user/agency-user/lead-view-preferences',
+      payload,
+      'patch'
+    )
     return response
   } catch (error) {
     console.error('Error creating tag with leads:', error)
@@ -1300,7 +1315,11 @@ export const setUniFiedFilters = async (payload: ExtendedFilterRequest) => {
 
 export const getStoredUniFiedFilters = async () => {
   try {
-    const response = await makeApiRequest('/user/agency-user/lead-view-preferences', {}, 'get')
+    const response = await makeApiRequest(
+      '/user/agency-user/lead-view-preferences',
+      {},
+      'get'
+    )
     return response
   } catch (error) {
     console.error('Error creating tag with leads:', error)
