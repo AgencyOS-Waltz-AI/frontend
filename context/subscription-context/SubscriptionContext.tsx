@@ -17,7 +17,8 @@ interface SubscriptionContextType {
   plan: SubscriptionPlan
   isLoading: boolean
   error: string | null
-  testmode: number | null
+  isRedirected: boolean
+  setIsRedirected: (value: boolean) => void
 }
 
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(
@@ -54,7 +55,7 @@ export const SubscriptionProvider = ({ children }: Props) => {
   const [plan, setPlan] = useState<SubscriptionPlan>('')
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [testmode, setTestmode] = useState<number | null>(null)
+  const [isRedirected, setIsRedirected] = useState(false)
   const pathname = usePathname()
 
   useEffect(() => {
@@ -62,7 +63,6 @@ export const SubscriptionProvider = ({ children }: Props) => {
       setIsLoading(false)
       setPlan('')
       setError(null)
-      setTestmode(null)
       return
     }
     const fetchPlan = async () => {
@@ -90,19 +90,11 @@ export const SubscriptionProvider = ({ children }: Props) => {
           setPlan('')
           setError(null)
         }
+        setIsRedirected(false)
 
-        // Run test mode check based on plan
-        if (!currentPlan.toLowerCase().includes('pro')) {
-          const mode = await checkTestMode()
-          //   console.log('----------------------\nTest Mode\n', mode);
-          setTestmode(mode)
-        } else {
-          setTestmode(null)
-        }
       } catch (err: any) {
         setError(err.message || 'Failed to fetch subscription plan')
         setPlan('')
-        setTestmode(await checkTestMode()) // Optional: still check testmode on error
       } finally {
         setIsLoading(false)
       }
@@ -112,13 +104,13 @@ export const SubscriptionProvider = ({ children }: Props) => {
   }, [pathname])
 
   return (
-    <SubscriptionContext.Provider value={{ plan, isLoading, testmode, error }}>
+    <SubscriptionContext.Provider value={{ plan, isLoading, isRedirected, error, setIsRedirected }}>
       {children}
     </SubscriptionContext.Provider>
   )
 }
 
-export const useSubscription = (): SubscriptionContextType => {
+export function useSubscription(): SubscriptionContextType {
   const context = useContext(SubscriptionContext)
   if (!context) {
     throw new Error(

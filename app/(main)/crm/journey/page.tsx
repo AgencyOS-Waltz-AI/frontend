@@ -7,7 +7,7 @@ import { useSubscription } from '@/context/subscription-context/SubscriptionCont
 import { ProModal } from '@/components/shared/ProModal'
 
 export default function JourneyPage() {
-  const { plan } = useSubscription();
+  const { plan, isRedirected } = useSubscription();
   const isPro = plan && plan.toLowerCase().includes('pro');
   const [proModalOpen, setProModalOpen] = useState(!isPro);
   const [overlayActive, setOverlayActive] = useState(false);
@@ -33,7 +33,7 @@ export default function JourneyPage() {
   return (
     <div className='min-h-screen p-6 relative'>
       {/* Overlay logic */}
-      {!isPro && overlayActive && (
+      {!isPro && overlayActive && !isRedirected && (
         <div
           className='absolute inset-0 z-30 bg-black bg-opacity-30 cursor-pointer'
           onClick={handleOverlayClick}
@@ -47,11 +47,11 @@ export default function JourneyPage() {
           onOpenChange={handleModalChange}
           title={modalTitle}
           imageSrc={modalImageSrc}
-          redirectURL={'/crm/custom-fields'}
+          redirectURL={'/crm/journey'}
         />
       )}
       {/* Page content (greyed out if overlayActive) */}
-      <div className={(!isPro && (proModalOpen || overlayActive)) ? 'pointer-events-none opacity-60' : ''}>
+      <div className={(!isPro && (proModalOpen || (overlayActive && !isRedirected))) ? 'pointer-events-none opacity-60' : ''}>
         <JourneyHeader />
         <div className='mb-4 border-b border-gray-200'></div>
         <Suspense fallback={<div>Loading...</div>}>

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
 
 export default function JourneyHeader() {
-  const {plan, isLoading, testmode, error} = useSubscription();
+  const {plan, isLoading, error} = useSubscription();
   const isPlanPro = plan.toLowerCase().includes('pro')
   const router = useRouter()
   // console.info("testmode", testmode, typeof testmode)
@@ -24,7 +24,7 @@ export default function JourneyHeader() {
       <Button
         className='mt-2 rounded-full bg-[#FE6434] px-4 py-2 text-[14px] font-[600] text-white sm:mt-0'
         onClick={handleCreateJourney}
-        disabled={isLoading || !(isPlanPro || testmode === 1)}
+        disabled={isLoading || !isPlanPro}
       >
         Create journey
       </Button>

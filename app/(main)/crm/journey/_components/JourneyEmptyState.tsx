@@ -6,11 +6,10 @@ import { useSubscription } from '@/context/subscription-context/SubscriptionCont
 
 export default function JourneyEmptyState() {
   const router = useRouter()
-  const { plan, testmode, isLoading } = useSubscription()
+  const { plan, isLoading } = useSubscription()
 
   const isPlanPro = plan.toLowerCase().includes('pro')
-  const canCreate = isPlanPro || testmode === 1
-  const shouldDisable = isLoading || !canCreate
+  const shouldDisable = isLoading || !isPlanPro
 
   return (
     <EmptyState
