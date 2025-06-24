@@ -1,28 +1,34 @@
-import Image from 'next/image';
-import React from 'react';
-import { useIsMobile } from '@/hooks/use-mobile';
+import Image from 'next/image'
+import { useIsMobile } from '@/hooks/use-mobile'
+import {
+  Tooltip,
+  TooltipArrow,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger
+} from '@/components/ui/tooltip'
 
 interface ChatInputAreaProps {
-  prompt: string;
-  setPrompt: (value: string) => void;
-  isInputDisabled: () => boolean;
-  error: string | null;
-  isGenerating: boolean;
-  isSettingsOpen: boolean;
-  isResizeOpen: boolean;
-  isTextEditorOpen: boolean;
-  isAIReplaceMode: boolean;
-  isAIBrushMode: boolean;
-  isSettingsDisabled: boolean;
-  areModelButtonsDisabled: boolean;
-  handleGenerateImage: () => void;
-  handleAIReplaceClick: () => void;
-  handleAIBrushClick: () => void;
-  closeAllOverlays: () => void;
-  setIsSettingsOpen: (v: boolean) => void;
-  setIsResizeOpen: (v: boolean) => void;
-  setIsTextEditorOpen: (v: boolean) => void;
-  onClickAddText: () => void;
+  prompt: string
+  setPrompt: (value: string) => void
+  isInputDisabled: () => boolean
+  error: string | null
+  isGenerating: boolean
+  isSettingsOpen: boolean
+  isResizeOpen: boolean
+  isTextEditorOpen: boolean
+  isAIReplaceMode: boolean
+  isAIBrushMode: boolean
+  isSettingsDisabled: boolean
+  areModelButtonsDisabled: boolean
+  handleGenerateImage: () => void
+  handleAIReplaceClick: () => void
+  handleAIBrushClick: () => void
+  closeAllOverlays: () => void
+  setIsSettingsOpen: (v: boolean) => void
+  setIsResizeOpen: (v: boolean) => void
+  setIsTextEditorOpen: (v: boolean) => void
+  onClickAddText: () => void
 }
 
 const ChatInputArea: React.FC<ChatInputAreaProps> = ({
@@ -45,16 +51,18 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   setIsSettingsOpen,
   setIsResizeOpen,
   setIsTextEditorOpen,
-  onClickAddText,
+  onClickAddText
 }) => {
-  const isMobile = useIsMobile();
+  const isMobile = useIsMobile()
   const isDisableGenerateImageButton = isInputDisabled() || isGenerating
 
-  let mobileIcon = null;
-  
-  const handleOnKeyDowGenerateImage = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if(isDisableGenerateImageButton) return
-    if (e.key === 'Enter'  && !e.shiftKey) {
+  let mobileIcon = null
+
+  const handleOnKeyDowGenerateImage = (
+    e: React.KeyboardEvent<HTMLTextAreaElement>
+  ) => {
+    if (isDisableGenerateImageButton) return
+    if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault() // Optional: prevent newline in textarea
       handleGenerateImage()
     }
@@ -63,95 +71,111 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
   if (isMobile) {
     if (!isSettingsDisabled) {
       mobileIcon = (
-        <div className={`${isSettingsOpen ? 'bg-[#5c6167] rounded-full' : ''}`}>
-          <Image
-            src='/images/settings-icon.svg'
-            alt='Settings'
-            width={24}
-            height={24}
-            className={`cursor-pointer text-white ${isSettingsDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-            onClick={() => {
-              if (isSettingsDisabled) return;
-              closeAllOverlays();
-              setIsSettingsOpen(!isSettingsOpen);
-              setIsResizeOpen(false);
-              setIsTextEditorOpen(false);
-            }}
-          />
+        <div className={`${isSettingsOpen ? 'rounded-full bg-[#5c6167]' : ''}`}>
+          <TooltipWrapper label='Generation Settings'>
+            <Image
+              src='/images/settings-icon.svg'
+              alt='Settings'
+              width={24}
+              height={24}
+              className={`cursor-pointer text-white ${isSettingsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
+              onClick={() => {
+                if (isSettingsDisabled) return
+                closeAllOverlays()
+                setIsSettingsOpen(!isSettingsOpen)
+                setIsResizeOpen(false)
+                setIsTextEditorOpen(false)
+              }}
+            />
+          </TooltipWrapper>
         </div>
-      );
+      )
     } else {
       mobileIcon = (
         <>
-        <div className={`rounded-full`}>
-          <Image
-            src='/images/crop.svg'
-            alt='Crop'
-            width={24}
-            height={24}
-            className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
-            onClick={() => {
-              if (areModelButtonsDisabled) return;
-              closeAllOverlays();
-              setIsResizeOpen(!isResizeOpen);
-              setIsSettingsOpen(false);
-              setIsTextEditorOpen(false);
-            }}
-          />
-        </div>
-        <div className={`${isAIReplaceMode ? 'bg-[#5c6167] rounded-full' : ''}`}>
-        <Image
-          src='/images/rebase.svg'
-          alt='Rebase'
-          width={24}
-          height={24}
-          className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
-          onClick={() => {
-            if (areModelButtonsDisabled) return;
-            closeAllOverlays();
-            setIsSettingsOpen(false);
-            setIsResizeOpen(false);
-            setIsTextEditorOpen(false);
-            handleAIReplaceClick();
-          }}
-        />
-      </div>
-      <div className={`${isAIBrushMode ? 'bg-[#5c6167] rounded-full' : ''}`}>
-      <Image
-        src='/images/ai-brush.svg'
-        alt='AI-Brush'
-        width={24}
-        height={24}
-        className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
-        onClick={() => {
-          if (areModelButtonsDisabled) return;
-          closeAllOverlays();
-          setIsSettingsOpen(false);
-          setIsResizeOpen(false);
-          setIsTextEditorOpen(false);
-          handleAIBrushClick();
-        }}
-      />
-    </div>
-    <div className={` ${isTextEditorOpen ? 'bg-[#5c6167] rounded-full' : ''}`}>
-          <Image
-            src='/images/edit-text.svg'
-            alt='Edit Text'
-            width={24}
-            height={24}
-            className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-            onClick={() => {
-              if (areModelButtonsDisabled) return;
-              closeAllOverlays();
-              setIsTextEditorOpen(!isTextEditorOpen);
-              setIsSettingsOpen(false);
-              setIsResizeOpen(false);
-              onClickAddText();
-            }}
-          />
-        </div>
-    </>
-      );
+          <div className={`rounded-full`}>
+            <TooltipWrapper label='Resize Image'>
+              <Image
+                src='/images/crop.svg'
+                alt='Resize Image'
+                width={24}
+                height={24}
+                className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
+                onClick={() => {
+                  if (areModelButtonsDisabled) return
+                  closeAllOverlays()
+                  setIsResizeOpen(!isResizeOpen)
+                  setIsSettingsOpen(false)
+                  setIsTextEditorOpen(false)
+                }}
+              />
+            </TooltipWrapper>
+          </div>
+          <div
+            className={`${isAIReplaceMode ? 'rounded-full bg-[#5c6167]' : ''}`}
+          >
+            <TooltipWrapper label='Retouch'>
+              <Image
+                src='/images/rebase.svg'
+                alt='Rebase'
+                width={24}
+                height={24}
+                className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
+                onClick={() => {
+                  if (areModelButtonsDisabled) return
+                  closeAllOverlays()
+                  setIsSettingsOpen(false)
+                  setIsResizeOpen(false)
+                  setIsTextEditorOpen(false)
+                  handleAIReplaceClick()
+                }}
+              />
+            </TooltipWrapper>
+          </div>
+          <div
+            className={`${isAIBrushMode ? 'rounded-full bg-[#5c6167]' : ''}`}
+          >
+            <TooltipWrapper label='Erase'>
+              <Image
+                src='/images/ai-brush.svg'
+                alt='AI-Brush'
+                width={24}
+                height={24}
+                className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
+                onClick={() => {
+                  if (areModelButtonsDisabled) return
+                  closeAllOverlays()
+                  setIsSettingsOpen(false)
+                  setIsResizeOpen(false)
+                  setIsTextEditorOpen(false)
+                  handleAIBrushClick()
+                }}
+              />
+            </TooltipWrapper>
+          </div>
+          <div
+            className={` ${isTextEditorOpen ? 'rounded-full bg-[#5c6167]' : ''}`}
+          >
+            <TooltipWrapper label='Add Text'>
+              <Image
+                src='/images/edit-text.svg'
+                alt='Edit Text'
+                width={24}
+                height={24}
+                className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
+                onClick={() => {
+                  if (areModelButtonsDisabled) return
+                  closeAllOverlays()
+                  setIsTextEditorOpen(!isTextEditorOpen)
+                  setIsSettingsOpen(false)
+                  setIsResizeOpen(false)
+                  onClickAddText()
+                }}
+              />
+            </TooltipWrapper>
+          </div>
+        </>
+      )
     }
   }
 
@@ -164,94 +188,116 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
           onKeyDown={handleOnKeyDowGenerateImage}
           disabled={isInputDisabled()}
           placeholder='Ask Walter...'
-          className='h-[48px] min-w-[80px] w-full bg-gray-800 text-base text-white placeholder-gray-400 focus:outline-none resize-none rounded-md p-2 leading-[1.2] align-middle overflow-y-auto scrollbar-hide [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+          className='scrollbar-hide h-[48px] w-full min-w-[80px] resize-none overflow-y-auto rounded-md bg-gray-800 p-2 align-middle text-base leading-[1.2] text-white placeholder-gray-400 [-ms-overflow-style:none] [scrollbar-width:none] focus:outline-none [&::-webkit-scrollbar]:hidden'
         />
         <div className='mt-3 flex items-center justify-between gap-4'>
           <div className='relative flex items-center gap-4'>
-            {isMobile ? mobileIcon : (
+            {isMobile ? (
+              mobileIcon
+            ) : (
               <>
-                <div className={`${isSettingsOpen ? 'bg-[#5c6167] rounded-full' : ''}`}>
-                  <Image
-                    src='/images/settings-icon.svg'
-                    alt='Settings'
-                    width={24}
-                    height={24}
-                    className={`cursor-pointer text-white ${isSettingsDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    onClick={() => {
-                      if (isSettingsDisabled) return;
-                      closeAllOverlays();
-                      setIsSettingsOpen(!isSettingsOpen);
-                      setIsResizeOpen(false);
-                      setIsTextEditorOpen(false);
-                    }}
-                  />
+                <div
+                  className={`${isSettingsOpen ? 'rounded-full bg-[#5c6167]' : ''}`}
+                >
+                  <TooltipWrapper label='Generation Settings'>
+                    <Image
+                      src='/images/settings-icon.svg'
+                      alt='Settings'
+                      width={24}
+                      height={24}
+                      className={`cursor-pointer text-white ${isSettingsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
+                      onClick={() => {
+                        if (isSettingsDisabled) return
+                        closeAllOverlays()
+                        setIsSettingsOpen(!isSettingsOpen)
+                        setIsResizeOpen(false)
+                        setIsTextEditorOpen(false)
+                      }}
+                    />
+                  </TooltipWrapper>
                 </div>
-                <div className={`rounded-full ${isResizeOpen ? 'bg-[#5c6167] rounded-full' : ' '}`}>
-                  <Image
-                    src='/images/crop.svg'
-                    alt='Crop'
-                    width={24}
-                    height={24}
-                    className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
-                    onClick={() => {
-                      if (areModelButtonsDisabled) return;
-                      closeAllOverlays();
-                      setIsResizeOpen(!isResizeOpen);
-                      setIsSettingsOpen(false);
-                      setIsTextEditorOpen(false);
-                    }}
-                  />
+                <div
+                  className={`rounded-full ${isResizeOpen ? 'rounded-full bg-[#5c6167]' : ' '}`}
+                >
+                  <TooltipWrapper label='Resize Image'>
+                    <Image
+                      src='/images/crop.svg'
+                      alt='Resize Image'
+                      width={24}
+                      height={24}
+                      className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
+                      onClick={() => {
+                        if (areModelButtonsDisabled) return
+                        closeAllOverlays()
+                        setIsResizeOpen(!isResizeOpen)
+                        setIsSettingsOpen(false)
+                        setIsTextEditorOpen(false)
+                      }}
+                    />
+                  </TooltipWrapper>
                 </div>
-                <div className={`${isAIReplaceMode ? 'bg-[#5c6167] rounded-full' : ''}`}>
-                  <Image
-                    src='/images/rebase.svg'
-                    alt='Rebase'
-                    width={24}
-                    height={24}
-                    className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
-                    onClick={() => {
-                      if (areModelButtonsDisabled) return;
-                      closeAllOverlays();
-                      setIsSettingsOpen(false);
-                      setIsResizeOpen(false);
-                      setIsTextEditorOpen(false);
-                      handleAIReplaceClick();
-                    }}
-                  />
+                <div
+                  className={`${isAIReplaceMode ? 'rounded-full bg-[#5c6167]' : ''}`}
+                >
+                  <TooltipWrapper label='Retouch'>
+                    <Image
+                      src='/images/rebase.svg'
+                      alt='Rebase'
+                      width={24}
+                      height={24}
+                      className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
+                      onClick={() => {
+                        if (areModelButtonsDisabled) return
+                        closeAllOverlays()
+                        setIsSettingsOpen(false)
+                        setIsResizeOpen(false)
+                        setIsTextEditorOpen(false)
+                        handleAIReplaceClick()
+                      }}
+                    />
+                  </TooltipWrapper>
                 </div>
-                <div className={`${isAIBrushMode ? 'bg-[#5c6167] rounded-full' : ''}`}>
-                  <Image
-                    src='/images/ai-brush.svg'
-                    alt='AI-Brush'
-                    width={24}
-                    height={24}
-                    className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
-                    onClick={() => {
-                      if (areModelButtonsDisabled) return;
-                      closeAllOverlays();
-                      setIsSettingsOpen(false);
-                      setIsResizeOpen(false);
-                      setIsTextEditorOpen(false);
-                      handleAIBrushClick();
-                    }}
-                  />
+                <div
+                  className={`${isAIBrushMode ? 'rounded-full bg-[#5c6167]' : ''}`}
+                >
+                  <TooltipWrapper label='Erase'>
+                    <Image
+                      src='/images/ai-brush.svg'
+                      alt='AI-Brush'
+                      width={24}
+                      height={24}
+                      className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
+                      onClick={() => {
+                        if (areModelButtonsDisabled) return
+                        closeAllOverlays()
+                        setIsSettingsOpen(false)
+                        setIsResizeOpen(false)
+                        setIsTextEditorOpen(false)
+                        handleAIBrushClick()
+                      }}
+                    />
+                  </TooltipWrapper>
                 </div>
-                <div className={` ${isTextEditorOpen ? 'bg-[#5c6167] rounded-full' : ''}`}>
-                  <Image
-                    src='/images/edit-text.svg'
-                    alt='Edit Text'
-                    width={24}
-                    height={24}
-                    className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    onClick={() => {
-                      if (areModelButtonsDisabled) return;
-                      closeAllOverlays();
-                      setIsTextEditorOpen(!isTextEditorOpen);
-                      setIsSettingsOpen(false);
-                      setIsResizeOpen(false);
-                      onClickAddText();
-                    }}
-                  />
+                <div
+                  className={` ${isTextEditorOpen ? 'rounded-full bg-[#5c6167]' : ''}`}
+                >
+                  <TooltipWrapper label='Add Text'>
+                    <Image
+                      src='/images/edit-text.svg'
+                      alt='Edit Text'
+                      width={24}
+                      height={24}
+                      className={`cursor-pointer text-white ${areModelButtonsDisabled ? 'cursor-not-allowed opacity-50' : ''}`}
+                      onClick={() => {
+                        if (areModelButtonsDisabled) return
+                        closeAllOverlays()
+                        setIsTextEditorOpen(!isTextEditorOpen)
+                        setIsSettingsOpen(false)
+                        setIsResizeOpen(false)
+                        onClickAddText()
+                      }}
+                    />
+                  </TooltipWrapper>
                 </div>
               </>
             )}
@@ -282,7 +328,26 @@ const ChatInputArea: React.FC<ChatInputAreaProps> = ({
       </div>
       {error && <p className='mt-2 text-sm text-red-500'>{error}</p>}
     </div>
-  );
-};
+  )
+}
 
-export default ChatInputArea; 
+export default ChatInputArea
+
+const TooltipWrapper: React.FC<{
+  label: string
+  children: React.ReactNode
+}> = ({ label, children }) => (
+  <TooltipProvider>
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent
+        className='rounded-md border-none bg-[#353A41] text-sm font-normal shadow-lg'
+        side='top'
+        sideOffset={4}
+      >
+        {label}
+        <TooltipArrow className='fill-black' />
+      </TooltipContent>
+    </Tooltip>
+  </TooltipProvider>
+)
