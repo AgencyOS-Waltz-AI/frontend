@@ -1,11 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import Button from '@/components/ui/Button'
 import Image from 'next/image'
 import { Switch } from '@/components/ui/switch'
 import { useRouter } from 'next/navigation'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
-import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
 
 const FEATURES = [
   { text: '2,800 credits' },
@@ -32,15 +31,6 @@ export function ProModal({
   
   const [isYearly, setIsYearly] = useState(false)
   const router = useRouter()
-  const { isRedirected, setIsRedirected } = useSubscription()
-
-  useEffect(() => {
-    if (isRedirected) {
-      onOpenChange(false)
-      setIsRedirected(false)
-    }
-  }, [isRedirected, onOpenChange, setIsRedirected])
-
 
   const navigateUpgradePlan = () => {
     const user = getUserData()

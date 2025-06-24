@@ -49,7 +49,7 @@ export default function TagsPage() {
         />
       )}
       {/* Modal logic */}
-      {!isPro && (
+      {!isPro && !isRedirected && (
         <ProModal
           open={proModalOpen}
           onOpenChange={handleModalChange}
