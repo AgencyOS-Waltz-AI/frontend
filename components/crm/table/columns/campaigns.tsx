@@ -152,7 +152,7 @@ export default function CampaignsPage() {
     },
     {
       accessorKey: 'numberOfEmailsOpened',
-      header: 'Unique Clicks',
+      header: 'Unique Opened',
       enableSorting: true,
       cell: ({ row }: { row: Row<EmailCampaignData> }) => (
         <span key={row.original.numberOfEmailsOpened} className='text-xs'>
