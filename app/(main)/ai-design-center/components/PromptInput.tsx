@@ -11,6 +11,9 @@ import {
   TooltipProvider,
   TooltipTrigger
 } from '@/components/ui/tooltip'
+import { CREDIT_COSTS, Feature } from '../lib/constants'
+import * as Select from '@radix-ui/react-select';
+
 interface PromptInputProps {
   value: string
   onChange: (value: string) => void
@@ -129,9 +132,36 @@ export default function PromptInput({
       onGenerate(promptInputOptions)
     }
   }
+  
 
   const isAIDisabled = !creditsSummary || creditsSummary.remaining === 0
   const isButtonDisabled = !value.trim() || isAIDisabled
+
+  
+  const getTotalCost = (activeTab: string, promptInputOptions: PromptInputOptions) => {
+    let imagesCount = 1;
+    let quality = 'Super';
+    if (activeTab === 'image') {
+      quality = promptInputOptions.quality;
+      imagesCount = parseInt(promptInputOptions.imagesCount, 10);
+    } else if (activeTab === 'social') {
+      quality = promptInputOptions.quality;
+      imagesCount = parseInt(promptInputOptions.imagesCount, 10);
+    }
+    const costPerImage = quality === 'Ultra'
+      ? CREDIT_COSTS[Feature.IMAGE_GENERATION_ULTRA]
+      : CREDIT_COSTS[Feature.IMAGE_GENERATION_SUPER];
+    return costPerImage * imagesCount;
+  }
+
+  const aspectRatioOptions = [
+    { label: 'Image Ratio 1:1', value: '1:1' },
+    { label: 'Image Ratio 4:3', value: '4:3' },
+    { label: 'Image Ratio 3:2', value: '3:2' },
+    { label: 'Image Ratio 16:9', value: '16:9' },
+    { label: 'Image Ratio 3:4', value: '3:4' },
+    { label: 'Image Ratio 2:3', value: '2:3' }
+  ];
 
   return (
     <div className='mx-auto w-full'>
@@ -207,7 +237,9 @@ export default function PromptInput({
                         </svg>
                       )}
                       {!isMobile && (
-                        <span>4</span>
+                        <span>
+                          {getTotalCost(activeTab, promptInputOptions)}
+                        </span>
                       )}
                     </>
                   </button>
@@ -229,13 +261,13 @@ export default function PromptInput({
               <div className='flex gap-2 self-start'>
                 <button
                   onClick={() => handleTab('image')}
-                  className="px-4 py-2 rounded-full border bg-white text-[#1E1E1E] border-[#E5E7EB] text-nowrap max-md:text-[14px]"
+                  className='text-nowrap rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[#1E1E1E] max-md:text-[14px]'
                 >
                   Image Generation
                 </button>
                 <button
                   onClick={() => handleTab('social')}
-                  className="px-4 py-2 rounded-full border bg-white text-[#1E1E1E] border-[#E5E7EB] text-nowrap max-md:text-[14px]"
+                  className='text-nowrap rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[#1E1E1E] max-md:text-[14px]'
                 >
                   Social Media Content
                 </button>
@@ -243,36 +275,11 @@ export default function PromptInput({
             )}
             {/* Image pill */}
             {activeTab === 'image' && (
-              <div className="flex items-center rounded-full  border border-[#E5E7EB] px-4 py-2 bg-[#FE6434]">
-                <span className="text-white text-nowrap">Image Generation</span>
-                <button
-                  onClick={() => {
-                    setActiveTab('')
-                    onChange('')
-                  }}
-                  className='ml-2 text-gray-400 hover:text-gray-600'
-                >
-                  <svg
-                    xmlns='http://www.w3.org/2000/svg'
-                    width='16'
-                    height='16'
-                    viewBox='0 0 16 16'
-                    fill='none'
-                  >
-                    <path
-                      d='M4.35355 3.64645C4.15829 3.45118 3.84171 3.45118 3.64645 3.64645C3.45118 3.84171 3.45118 4.15829 3.64645 4.35355L7.29289 8L3.64645 11.6464C3.45118 11.8417 3.45118 12.1583 3.64645 12.3536C3.84171 12.5488 4.15829 12.5488 4.35355 12.3536L8 8.70711L11.6464 12.3536C11.8417 12.5488 12.1583 12.5488 12.3536 12.3536C12.5488 12.1583 12.5488 11.8417 12.3536 11.6464L8.70711 8L12.3536 4.35355C12.5488 4.15829 12.5488 3.84171 12.3536 3.64645C12.1583 3.45118 11.8417 3.45118 11.6464 3.64645L8 7.29289L4.35355 3.64645Z'
-                      fill='white'
-                    />
-                  </svg>
-                </button>
-              </div>
-            )}
-
-            {/* Social Media pills + dropdowns */}
-            {activeTab === 'social' && (
-              <>
-                <div className="flex items-center rounded-full border border-[#E5E7EB] px-4 py-2 bg-[#FE6434]">
-                  <span className="text-white text-nowrap">Social Media Content</span>
+                <>
+                <div className='flex items-center rounded-full border border-[#E5E7EB] bg-[#FE6434] px-4 py-2'>
+                  <span className='text-nowrap text-white'>
+                    Image Generation
+                  </span>
                   <button
                     onClick={() => {
                       onChange('')
@@ -297,119 +304,293 @@ export default function PromptInput({
 
                 {/* Quality */}
                 <div className='relative'>
-                  <select
-                    ref={el => {
-                      selectRefs.current.quality = el
-                    }}
-                    value={promptInputOptions?.quality}
-                    onChange={e =>
+                  <Select.Root
+                    value={promptInputOptions.quality}
+                    onValueChange={value =>
                       setPromptInputOptions(prev => ({
                         ...prev,
-                        quality: e.target.value as PromptInputOptions['quality']
+                        quality: value as PromptInputOptions['quality']
                       }))
                     }
-                    className='appearance-none rounded-full border border-[#E5E7EB] bg-white px-4 py-2 pr-8 text-sm'
                   >
-                    <option>Super</option>
-                    <option>Ultra</option>
-                  </select>
-                  <div className='pointer-events-none'>
-                    <Image
-                      src='/images/manage-assests-dropdown-icon.svg'
-                      alt='AI Design Center Logo'
-                      width={15}
-                      height={15}
-                      className='absolute right-4 top-1/2 -translate-y-1/2 transform text-gray-400'
-                      onClick={() => openSelect('quality')}
-                    />
-                  </div>
+                    <Select.Trigger className='flex w-full text-nowrap items-center justify-between rounded-full bg-white px-4 py-2 text-base text-[#1D2126] shadow-sm border border-[#E5E7EB] data-[state=open]:border-[#FE6434]'>
+                      <span>
+                        {promptInputOptions.quality}
+                      </span>
+                      <Image
+                        src='/images/manage-assests-dropdown-icon.svg'
+                        alt='AI Design Center Logo'
+                        width={15}
+                        height={15}
+                        className='ml-2'
+                        onClick={() => openSelect('quality')}
+                      />
+                    </Select.Trigger>
+                    <Select.Content position="popper" className='z-50 mt-1 w-[100px] rounded-xl bg-white py-2 shadow-lg'>
+                      {[{ label: 'Super', value: 'Super' }, { label: 'Ultra', value: 'Ultra' }].map(option => (
+                        <Select.Item
+                          key={option.value}
+                          value={option.value}
+                          className='flex cursor-pointer text-nowrap text-[#5C6167] flex-col rounded-lg px-4 py-2 text-base text-[#1D2126] hover:bg-[#FFF0EB]'
+                        >
+                          <span>{option.label}</span>
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Root>
                 </div>
 
                 {/* aspectRatio */}
                 <div className='relative'>
-                  <select
-                    defaultValue={promptInputOptions.aspectRatio}
-                    ref={el => {
-                      selectRefs.current.aspectRatio = el
-                    }}
-                    onChange={e =>
+                  <Select.Root
+                    value={promptInputOptions.aspectRatio}
+                    onValueChange={value =>
                       setPromptInputOptions(prev => ({
                         ...prev,
-                        aspectRatio: e.target
-                          .value as PromptInputOptions['aspectRatio']
+                        aspectRatio: value as PromptInputOptions['aspectRatio']
                       }))
                     }
-                    className='appearance-none rounded-full border border-[#E5E7EB] bg-white px-4 py-2 pr-8 text-sm'
                   >
-                    {[
-                      { label: 'Image Ratio 1:1', value: '1:1' },
-                      { label: 'Image Ratio 4:3', value: '4:3' },
-                      { label: 'Image Ratio 3:2', value: '3:2' },
-                      { label: 'Image Ratio 16:9', value: '16:9' },
-                      { label: 'Image Ratio 3:4', value: '3:4' },
-                      { label: 'Image Ratio 2:3', value: '2:3' }
-                    ].map(obj => (
-                      <option key={obj?.value} value={obj?.value}>
-                        {obj?.label}
-                      </option>
-                    ))}
-                  </select>
-                  <div className='pointer-events-none'>
-                    <Image
-                      src='/images/manage-assests-dropdown-icon.svg'
-                      alt='AI Design Center Logo'
-                      width={15}
-                      height={15}
-                      className='absolute right-4 top-1/2 -translate-y-1/2 transform text-gray-400'
-                      onClick={() => openSelect('aspectRatio')}
-                    />
-                  </div>
+                    <Select.Trigger className='flex w-full  text-nowrap items-center justify-between rounded-full bg-white px-4 py-2 text-base text-[#1D2126] shadow-sm data-[state=open]:border data-[state=open]:border-[#FE6434]'>
+                      <span>
+                        {
+                          aspectRatioOptions.find(
+                            option =>
+                              option.value === promptInputOptions.aspectRatio
+                          )?.label
+                        }
+                      </span>
+                      <Image
+                        src='/images/manage-assests-dropdown-icon.svg'
+                        alt='AI Design Center Logo'
+                        width={15}
+                        height={15}
+                        className='ml-2'
+                        onClick={() => openSelect('quality')}
+                      />
+                    </Select.Trigger>
+                    <Select.Content position="popper" className='z-50 mt-2 w-[170px] rounded-xl bg-white py-2 shadow-lg'>
+                      {aspectRatioOptions.map(option => (
+                        <Select.Item
+                          key={option.value}
+                          value={option.value}
+                          className='flex cursor-pointer text-[#5C6167] flex-col rounded-lg px-4 py-2 text-base text-[#1D2126] hover:bg-[#FFF0EB]'
+                        >
+                          <span>{option.label}</span>
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Root>
                 </div>
                 {/* Images count */}
                 <div className='relative'>
-                  <select
-                    defaultValue={promptInputOptions.imagesCount}
-                    ref={el => {
-                      selectRefs.current.imagesCount = el
-                    }}
-                    value={promptInputOptions?.imagesCount}
-                    onChange={e =>
+                  <Select.Root
+                    value={promptInputOptions.imagesCount}
+                    onValueChange={value =>
                       setPromptInputOptions(prev => ({
                         ...prev,
-                        imagesCount: e.target
-                          .value as PromptInputOptions['imagesCount']
+                        imagesCount: value as PromptInputOptions['imagesCount']
                       }))
                     }
-                    className='appearance-none rounded-full border border-[#E5E7EB] bg-white px-4 py-2 pr-8 text-sm'
                   >
-                    {[
-                      { label: '1 Image', value: 1 },
-                      { label: '2 Images', value: 2 },
-                      { label: '3 Images', value: 3 },
-                      { label: '4 Images', value: 4 }
-                    ].map((obj, index) => (
-                      <option key={index} value={obj?.value}>
-                        {obj?.label}
-                      </option>
-                    ))}
-                  </select>
-                  <div className='pointer-events-none'>
-                    <Image
-                      src='/images/manage-assests-dropdown-icon.svg'
-                      alt='AI Design Center Logo'
-                      width={15}
-                      height={15}
-                      className='absolute right-4 top-1/2 -translate-y-1/2 transform text-gray-400'
-                      onClick={() => openSelect('imagesCount')}
-                    />
-                  </div>
+                    <Select.Trigger className='flex w-full text-nowrap items-center justify-between rounded-full bg-white px-4 py-2 text-base text-[#1D2126] shadow-sm data-[state=open]:border data-[state=open]:border-[#FE6434]'>
+                      <span>
+                        {(() => {
+                          const count = promptInputOptions.imagesCount;
+                          switch (count) {
+                            case '1': return '1 Image';
+                            case '2': return '2 Images';
+                            case '3': return '3 Images';
+                            case '4': return '4 Images';
+                            default: return `${count} Images`;
+                          }
+                        })()}
+                      </span>
+                      <Image
+                        src='/images/manage-assests-dropdown-icon.svg'
+                        alt='AI Design Center Logo'
+                        width={15}
+                        height={15}
+                        className='ml-2'
+                        onClick={() => openSelect('imagesCount')}
+                      />
+                    </Select.Trigger>
+                    <Select.Content position="popper" className='z-50 mt-1 w-[110px] rounded-xl bg-white py-2 shadow-lg'>
+                      {[{ label: '1 Image', value: '1' }, { label: '2 Images', value: '2' }, { label: '3 Images', value: '3' }, { label: '4 Images', value: '4' }].map(option => (
+                        <Select.Item
+                          key={option.value}
+                          value={option.value}
+                          className='flex cursor-pointer text-[#5C6167] flex-col rounded-lg px-4 py-2 text-base text-[#1D2126] hover:bg-[#FFF0EB]'
+                        >
+                          <span>{option.label}</span>
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Root>
                 </div>
               </>
-            )
-            }
-          </div >
-        </div >
-      </div >
-    </div >
+            )}
+
+            {/* Social Media pills + dropdowns */}
+            {activeTab === 'social' && (
+              <>
+                <div className='flex items-center rounded-full border border-[#E5E7EB] bg-[#FE6434] px-4 py-2'>
+                  <span className='text-nowrap text-white'>
+                    Social Media Content
+                  </span>
+                  <button
+                    onClick={() => {
+                      onChange('')
+                      setActiveTab('')
+                    }}
+                    className='ml-2 text-gray-400 hover:text-gray-600'
+                  >
+                    <svg
+                      xmlns='http://www.w3.org/2000/svg'
+                      width='16'
+                      height='16'
+                      viewBox='0 0 16 16'
+                      fill='none'
+                    >
+                      <path
+                        d='M4.35355 3.64645C4.15829 3.45118 3.84171 3.45118 3.64645 3.64645C3.45118 3.84171 3.45118 4.15829 3.64645 4.35355L7.29289 8L3.64645 11.6464C3.45118 11.8417 3.45118 12.1583 3.64645 12.3536C3.84171 12.5488 4.15829 12.5488 4.35355 12.3536L8 8.70711L11.6464 12.3536C11.8417 12.5488 12.1583 12.5488 12.3536 12.3536C12.5488 12.1583 12.5488 11.8417 12.3536 11.6464L8.70711 8L12.3536 4.35355C12.5488 4.15829 12.5488 3.84171 12.3536 3.64645C12.1583 3.45118 11.8417 3.45118 11.6464 3.64645L8 7.29289L4.35355 3.64645Z'
+                        fill='white'
+                      />
+                    </svg>
+                  </button>
+                </div>
+
+                {/* Quality */}
+                <div className='relative'>
+                  <Select.Root
+                    value={promptInputOptions.quality}
+                    onValueChange={value =>
+                      setPromptInputOptions(prev => ({
+                        ...prev,
+                        quality: value as PromptInputOptions['quality']
+                      }))
+                    }
+                  >
+                    <Select.Trigger className='flex w-full text-nowarp items-center justify-between rounded-full bg-white px-4 py-2 text-base text-[#1D2126] shadow-sm border border-[#E5E7EB] data-[state=open]:border-[#FE6434]'>
+                      <span>
+                        {promptInputOptions.quality}
+                      </span>
+                      <Image
+                        src='/images/manage-assests-dropdown-icon.svg'
+                        alt='AI Design Center Logo'
+                        width={15}
+                        height={15}
+                        className='ml-2'
+                        onClick={() => openSelect('quality')}
+                      />
+                    </Select.Trigger>
+                    <Select.Content className='z-50 mt-1 w-[100px] rounded-xl bg-white py-2 shadow-lg'>
+                      {[{ label: 'Super', value: 'Super' }, { label: 'Ultra', value: 'Ultra' }].map(option => (
+                        <Select.Item
+                          key={option.value}
+                          value={option.value}
+                          className='flex cursor-pointer text-[#5C6167] flex-col rounded-lg px-4 py-2 text-base text-[#1D2126] hover:bg-[#FFF0EB]'
+                        >
+                          <span>{option.label}</span>
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Root>
+                </div>
+
+                {/* aspectRatio */}
+                <div className='relative'>
+                  <Select.Root
+                    value={promptInputOptions.aspectRatio}
+                    onValueChange={value =>
+                      setPromptInputOptions(prev => ({
+                        ...prev,
+                        aspectRatio: value as PromptInputOptions['aspectRatio']
+                      }))
+                    }
+                  >
+                    <Select.Trigger className='flex w-full text-nowrap items-center justify-between rounded-full bg-white px-4 py-2 text-base text-[#1D2126] shadow-sm data-[state=open]:border data-[state=open]:border-[#FE6434]'>
+                      <span>
+                        {
+                          aspectRatioOptions.find(
+                            option =>
+                              option.value === promptInputOptions.aspectRatio
+                          )?.label
+                        }
+                      </span>
+                      <Image
+                        src='/images/manage-assests-dropdown-icon.svg'
+                        alt='AI Design Center Logo'
+                        width={15}
+                        height={15}
+                        className='ml-2'
+                        onClick={() => openSelect('quality')}
+                      />
+                    </Select.Trigger>
+                    <Select.Content className='z-50 mt-2 w-[170px] rounded-xl bg-white py-2 shadow-lg'>
+                      {aspectRatioOptions.map(option => (
+                        <Select.Item
+                          key={option.value}
+                          value={option.value}
+                          className='flex cursor-pointer text-[#5C6167] flex-col rounded-lg px-4 py-2 text-base text-[#1D2126] hover:bg-[#FFF0EB]'
+                        >
+                          <span>{option.label}</span>
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Root>
+                </div>
+                {/* Images count */}
+                <div className='relative'>
+                  <Select.Root
+                    value={promptInputOptions.imagesCount}
+                    onValueChange={value =>
+                      setPromptInputOptions(prev => ({
+                        ...prev,
+                        imagesCount: value as PromptInputOptions['imagesCount']
+                      }))
+                    }
+                  >
+                    <Select.Trigger className='flex w-full text-nowrap items-center justify-between rounded-full bg-white px-4 py-2 text-base text-[#1D2126] shadow-sm data-[state=open]:border data-[state=open]:border-[#FE6434]'>
+                      <span>
+                        {(() => {
+                          const count = promptInputOptions.imagesCount;
+                          switch (count) {
+                            case '1': return '1 Image';
+                            case '2': return '2 Images';
+                            case '3': return '3 Images';
+                            case '4': return '4 Images';
+                            default: return `${count} Images`;
+                          }
+                        })()}
+                      </span>
+                      <Image
+                        src='/images/manage-assests-dropdown-icon.svg'
+                        alt='AI Design Center Logo'
+                        width={15}
+                        height={15}
+                        className='ml-2'
+                        onClick={() => openSelect('imagesCount')}
+                      />
+                    </Select.Trigger>
+                    <Select.Content className='z-50 mt-1 w-[110px] rounded-xl bg-white py-2 shadow-lg'>
+                      {[{ label: '1 Image', value: '1' }, { label: '2 Images', value: '2' }, { label: '3 Images', value: '3' }, { label: '4 Images', value: '4' }].map(option => (
+                        <Select.Item
+                          key={option.value}
+                          value={option.value}
+                          className='flex cursor-pointer text-[#5C6167] flex-col rounded-lg px-4 py-2 text-base text-[#1D2126] hover:bg-[#FFF0EB]'
+                        >
+                          <span>{option.label}</span>
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select.Root>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }

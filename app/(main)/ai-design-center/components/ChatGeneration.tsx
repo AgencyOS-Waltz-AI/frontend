@@ -498,7 +498,8 @@ export default function ChatGeneration({
       const agencyUser = getAgencyUser()
       const response = await generateImage({
         prompt: prompt,
-        go_fast: quality === 'super' || selectedQuality === 'super',
+        // go_fast:go_fast,
+        go_fast: quality === 'super',
         megapixels: '1',
         num_outputs: imagesCount || imageCount,
         aspect_ratio: aspectRatio || selectedAspectRatio,
