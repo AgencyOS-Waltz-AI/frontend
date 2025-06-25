@@ -122,15 +122,8 @@ export default function PromptInput({
 
   const handleGenerate = () => {
     if (isButtonDisabled) return
-    if (activeTab === 'image') {
-      onGenerate({
-        quality: 'Super',
-        aspectRatio: '1:1',
-        imagesCount: '1'
-      })
-    } else {
-      onGenerate(promptInputOptions)
-    }
+    onGenerate(promptInputOptions)
+
   }
   
 
