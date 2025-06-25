@@ -1,0 +1,457 @@
+name: Deploy NextJs - New Infra
+
+# Trigger conditions
+on:
+  workflow_dispatch: # Allow manual triggers from the GitHub Actions UI
+    branches:
+      - main
+      - develop
+      - staging
+      - pre-prod
+
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    environment:
+      name:
+        ${{ github.ref_name == 'main' && 'NextJs-Production' || github.ref_name
+        == 'pre-prod' && 'NextJs-PreProd-New-Infra' || github.ref_name == 'staging' &&
+        'NextJs-Testing' || 'NextJs-Development' }}
+
+    steps:
+      # Checkout the repository
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # Get the Jira issue key from the commit messages
+      - name: Extract Jira Issue Key from Commit Message
+        id: extract_jira_key
+        run: |
+          # Extract Jira issue key (e.g., WAF-123) from the commit message
+          # Get the latest commit messages
+          COMMIT_MESSAGE=$(git log -1 --pretty=%B)
+          echo "Commit Message:$COMMIT_MESSAGE"
+
+          # Extract the Jira ticket ID (e.g., WAF-123) from the commit message
+          JIRA_TICKET_ID=$(echo "$COMMIT_MESSAGE" | grep -o 'WAF-[0-9]\+' | head -n 1 | tr -d '[:space:]')
+          echo "Jira Ticket ID: $JIRA_TICKET_ID"
+
+          # Construct the Jira URL
+          JIRA_URL="https://waltz-ai.atlassian.net"
+          echo "JIRA_URL=$JIRA_URL" >> $GITHUB_ENV
+
+          # Ensure extracted values are valid before assigning
+          if [[ -n "$JIRA_TICKET_ID" ]]; then
+            echo "JIRA_TICKET_ID=${JIRA_TICKET_ID}" >> "$GITHUB_ENV"
+          else
+            echo "Error: No valid Jira ticket ID found in commit message."
+          fi
+
+      # Set environment-specific variables
+      - name: Set environment-specific variables
+        run: |
+          case $GITHUB_REF_NAME in
+            "develop")
+              echo "ECR_REGISTRY=825765413740.dkr.ecr.eu-west-1.amazonaws.com" >> $GITHUB_ENV
+              echo "REPOSITORY_NAME=waltz-ai-dev-fe-nextjs-repo" >> $GITHUB_ENV
+              echo "ECS_CLUSTER=waltz-ai-dev-cluster" >> $GITHUB_ENV
+              echo "ECS_SERVICE=waltz-ai-dev-FE-service" >> $GITHUB_ENV
+              echo "ECS_TASK_DEFINITION=waltz-ai-dev-FE-service-task-def" >> $GITHUB_ENV
+              echo "AWS_REGION=eu-west-1" >> $GITHUB_ENV
+              ;;
+            "staging")
+              echo "ECR_REGISTRY=825765413740.dkr.ecr.eu-west-1.amazonaws.com" >> $GITHUB_ENV
+              echo "REPOSITORY_NAME=waltz-ai-test-fe-nextjs-repo" >> $GITHUB_ENV
+              echo "ECS_CLUSTER=waltz-ai-test-cluster" >> $GITHUB_ENV
+              echo "ECS_SERVICE=waltz-ai-test-FE-service" >> $GITHUB_ENV
+              echo "ECS_TASK_DEFINITION=waltz-ai-test-FE-service-task-def" >> $GITHUB_ENV
+              echo "AWS_REGION=eu-west-1" >> $GITHUB_ENV
+              ;;  
+            "pre-prod")
+              echo "ECR_REGISTRY=119684128621.dkr.ecr.eu-west-1.amazonaws.com" >> $GITHUB_ENV
+              echo "REPOSITORY_NAME=waltz-ai-pre-prod-eu-fe-nextjs-repo" >> $GITHUB_ENV
+              echo "ECS_CLUSTER=waltz-ai-preprod-cluster" >> $GITHUB_ENV
+              echo "ECS_SERVICE=waltzai-preprod-FE-service" >> $GITHUB_ENV
+              echo "ECS_TASK_DEFINITION=waltzai-preprod-FE-service-task-def" >> $GITHUB_ENV
+              echo "AWS_REGION=eu-west-1" >> $GITHUB_ENV
+              ;;
+            "main")
+              echo "ECR_REGISTRY=149536497554.dkr.ecr.us-east-1.amazonaws.com" >> $GITHUB_ENV
+              echo "REPOSITORY_NAME=waltz-ai-prod-fe-nextjs-repo" >> $GITHUB_ENV
+              echo "ECS_CLUSTER=waltz-ai-production-cluster" >> $GITHUB_ENV
+              echo "ECS_SERVICE=waltz-ai-prod-FE-service" >> $GITHUB_ENV
+              echo "ECS_TASK_DEFINITION=waltz-ai-prod-nextjs" >> $GITHUB_ENV
+              echo "AWS_REGION=us-east-1" >> $GITHUB_ENV
+              ;;
+          esac
+
+      # Configure AWS credentials
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v3
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # Login to Amazon ECR
+      - name: Login to Amazon ECR
+        id: ecr-login
+        run: |
+          echo "Logging in to Amazon ECR..."
+          aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+
+      # Build Docker images
+      - name: Build Docker image
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          NEXT_PUBLIC_REDIRECT_URL: ${{ vars.NEXT_PUBLIC_REDIRECT_URL }}
+          NEXT_OAUTH_REDIRECT_URL: ${{ vars.NEXT_OAUTH_REDIRECT_URL }}
+          NODE_ENV: ${{ vars.NODE_ENV }}
+          NEXT_PUBLIC_MATOMO_API_URL: ${{ vars.NEXT_PUBLIC_MATOMO_API_URL }}
+          NEXT_PUBLIC_MATOMO_API_URL_US: ${{ vars.NEXT_PUBLIC_MATOMO_API_URL_US }}
+          NEXT_PUBLIC_MATOMO_API_URL_EU: ${{ vars.NEXT_PUBLIC_MATOMO_API_URL_EU }}
+          NEXT_PUBLIC_CLOUDFRONT_EMAIL_REGION_MAPPER_URL: ${{ vars.NEXT_PUBLIC_CLOUDFRONT_EMAIL_REGION_MAPPER_URL }}
+          NEXT_PUBLIC_DEFAULT_FALLBACK_REGION: ${{ vars.NEXT_PUBLIC_DEFAULT_FALLBACK_REGION }}
+          NEXT_PUBLIC_BACKEND_API_URL: ${{ vars.NEXT_PUBLIC_BACKEND_API_URL }}
+          NEXT_PUBLIC_DOMAIN: ${{ vars.NEXT_PUBLIC_DOMAIN }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_WEBSOCKET_URL: ${{vars.NEXT_PUBLIC_WEBSOCKET_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          echo "Building the Docker image..."
+          IMAGE_TAG=${{ github.sha }}
+
+          docker build -t ${{ env.REPOSITORY_NAME }}:${{ github.sha }} \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY \
+            --build-arg DATABASE_URL=$DATABASE_URL \
+            --build-arg DIRECT_URL=$DIRECT_URL \
+            --build-arg NEXT_PUBLIC_REDIRECT_URL=$NEXT_PUBLIC_REDIRECT_URL \
+            --build-arg NEXT_OAUTH_REDIRECT_URL=$NEXT_OAUTH_REDIRECT_URL \
+            --build-arg NODE_ENV=$NODE_ENV \
+            --build-arg NEXT_PUBLIC_MATOMO_API_URL=$NEXT_PUBLIC_MATOMO_API_URL \
+            --build-arg NEXT_PUBLIC_MATOMO_API_URL_US=$NEXT_PUBLIC_MATOMO_API_URL_US \
+            --build-arg NEXT_PUBLIC_MATOMO_API_URL_EU=$NEXT_PUBLIC_MATOMO_API_URL_EU \
+            --build-arg NEXT_PUBLIC_DEFAULT_MATOMO_API_URL=$NEXT_PUBLIC_DEFAULT_MATOMO_API_URL \
+            --build-arg NEXT_PUBLIC_CLOUDFRONT_EMAIL_REGION_MAPPER_URL=$NEXT_PUBLIC_CLOUDFRONT_EMAIL_REGION_MAPPER_URL \
+            --build-arg NEXT_PUBLIC_DEFAULT_FALLBACK_REGION=$NEXT_PUBLIC_DEFAULT_FALLBACK_REGION \
+            --build-arg NEXT_PUBLIC_DOMAIN=$NEXT_PUBLIC_DOMAIN \
+            --build-arg SUPABASE_SECRET_KEY=$SUPABASE_SECRET_KEY \
+            --build-arg NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY \
+            --build-arg NEXT_PUBLIC_BACKEND_API_URL=$NEXT_PUBLIC_BACKEND_API_URL \
+            --build-arg NEXT_PUBLIC_WEBSOCKET_URL=$NEXT_PUBLIC_WEBSOCKET_URL \
+            --build-arg ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY .
+
+      # Tag Docker images
+      - name: Tag Docker images
+        run: |
+          IMAGE_TAG=${{ github.sha }}
+          docker tag ${{ env.REPOSITORY_NAME }}:${{ github.sha }} ${{ env.ECR_REGISTRY }}/${{ env.REPOSITORY_NAME }}:${{ github.sha }}
+
+      # Push Docker images to ECR
+      - name: Push Docker images to Amazon ECR
+        run: |
+          IMAGE_TAG=${{ github.sha }}
+          docker push ${{ env.ECR_REGISTRY }}/${{ env.REPOSITORY_NAME }}:${{ github.sha }}
+
+      # Update ECS service with new images
+      - name: Deploy to Amazon ECS
+        run: |
+          echo "Updating ECS service..."
+          IMAGE_URI=${{ env.ECR_REGISTRY }}/${{ env.REPOSITORY_NAME }}:${{ github.sha }}
+
+          TASK_DEFINITION=$(aws ecs describe-task-definition --task-definition $ECS_TASK_DEFINITION --region $AWS_REGION)
+
+          NEW_TASK_DEFINITION=$(echo $TASK_DEFINITION | jq --arg IMAGE_URI "$IMAGE_URI" '
+          .taskDefinition |
+          .containerDefinitions[0].image = $IMAGE_URI |
+          del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)
+          ')
+
+          echo "$NEW_TASK_DEFINITION" > task-definition.json
+
+          NEW_TASK_DEF_ARN=$(aws ecs register-task-definition --cli-input-json file://task-definition.json --query "taskDefinition.taskDefinitionArn" --output text)
+          echo "NEW_TASK_DEF_ARN=$NEW_TASK_DEF_ARN" >> $GITHUB_ENV
+
+          echo "Update ECS Cluster: " ${{ env.ECS_CLUSTER }}
+          echo "Service: " ${{ env.ECS_SERVICE }}
+          echo "Task Definition: " $NEW_TASK_DEF_ARN
+
+          DEPLOYMENT_RESPONSE=$(aws ecs update-service --cluster $ECS_CLUSTER --service $ECS_SERVICE --task-definition $NEW_TASK_DEF_ARN --force-new-deployment)
+
+          DEPLOYMENT_ID=$(echo $DEPLOYMENT_RESPONSE | jq -r '.service.deployments[0].id')
+          echo "DEPLOYMENT_ID=$DEPLOYMENT_ID" >> $GITHUB_ENV
+
+      - name: check_ecs_deployment_status
+        run: |
+          echo "Deployment triggered. Deployment ID: $DEPLOYMENT_ID"
+
+          while true; do
+            # Get the latest deployment status using the deployment ID from the update-service response
+            DEPLOYMENT_STATUS=$(aws ecs describe-services --cluster $ECS_CLUSTER --services $ECS_SERVICE \
+              --query "services[0].deployments[?id=='$DEPLOYMENT_ID'].status" --output text)
+
+            # Get the latest rollout state from the deployment
+            ROLLOUT_STATE=$(aws ecs describe-services --cluster $ECS_CLUSTER --services $ECS_SERVICE \
+              --query "services[0].deployments[?id=='$DEPLOYMENT_ID'].rolloutState" --output text)
+
+            echo "Current Deployment Status: $DEPLOYMENT_STATUS"
+            echo "Current Rollout State: $ROLLOUT_STATE"
+
+            # Handle failure and rollback
+            if [[ "$DEPLOYMENT_STATUS" == "FAILED" || "$ROLLOUT_STATE" == "ROLLBACK" ]]; then
+              echo "Deployment failed or rolled back. Exiting pipeline..."
+              DEPLOYMENT_SUCCESS="false"
+              echo "DEPLOYMENT_SUCCESS=false" >> "$GITHUB_ENV"
+              exit 1
+            fi
+
+            # Check if the deployment has completed successfully
+            if [[ "$DEPLOYMENT_STATUS" == "PRIMARY" && "$ROLLOUT_STATE" == "COMPLETED" ]]; then
+              echo "Deployment completed successfully with task definition $NEW_TASK_DEF_ARN."
+              DEPLOYMENT_SUCCESS="true"
+              echo "DEPLOYMENT_SUCCESS=true" >> "$GITHUB_ENV"
+              break
+            else
+              echo "Deployment is still in progress or not in a completed state yet. Waiting for completion.."
+            fi
+
+            # Optional: Check if the new task is running
+            TASK_ARNS=$(aws ecs list-tasks --cluster $ECS_CLUSTER --service-name $ECS_SERVICE --desired-status RUNNING --query "taskArns" --output text)
+
+            if [[ -n "$TASK_ARNS" ]]; then
+              echo "Currently running tasks: $TASK_ARNS"
+
+              # Describe tasks and check if they are using the new task definition
+              TASK_STATUS=$(aws ecs describe-tasks --cluster $ECS_CLUSTER --tasks $TASK_ARNS \
+                --query "tasks[?taskDefinitionArn=='$NEW_TASK_DEF_ARN'].taskArn" --output text)
+
+              if [[ -n "$TASK_STATUS" ]]; then
+                echo "New task is running."
+              else
+                echo "Waiting for new task to start."
+              fi
+            else
+              echo "No running tasks found."
+            fi
+
+            sleep 10
+          done
+
+          echo "Deployment process completed!"
+          echo "Deployment Status: $DEPLOYMENT_SUCCESS"
+
+      # Update Jira Ticket
+      - name: Update Jira Ticket on Success
+        if: env.DEPLOYMENT_SUCCESS == 'true'
+        run: |
+          echo "Updating Jira ticket status"
+
+          # Construct the desired lane based on the branch name
+          if [[ $GITHUB_REF_NAME == "main" ]]; then
+              LANE="Prod Deployed"
+              ENVIRONMENT="Production"
+              echo "LANE=Prod Deployed" >> $GITHUB_ENV
+              echo "ENVIRONMENT=Production" >> $GITHUB_ENV
+          elif [[ $GITHUB_REF_NAME == "staging" ]]; then
+              LANE="Staging Deployed"
+              ENVIRONMENT="Testing"
+              echo "LANE=Staging Deployed" >> $GITHUB_ENV
+              echo "ENVIRONMENT=Testing" >> $GITHUB_ENV
+          elif [[ $GITHUB_REF_NAME == "pre-prod" ]]; then
+              LANE="Pre-prod Deployed"
+              ENVIRONMENT="PreProd"
+              echo "LANE=Pre-prod Deployed" >> $GITHUB_ENV
+              echo "ENVIRONMENT=PreProd" >> $GITHUB_ENV
+          elif [[ $GITHUB_REF_NAME == "develop" ]]; then
+              LANE="Dev Deployed"
+              ENVIRONMENT="Development"
+              echo "LANE=Dev Deployed" >> $GITHUB_ENV
+              echo "ENVIRONMENT=Development" >> $GITHUB_ENV
+          fi
+
+          # Fetch the current status of the ticket
+
+          current_status=$(curl -X GET --url "$JIRA_URL/rest/api/3/issue/${JIRA_TICKET_ID}" \
+              --user "${{ secrets.JIRA_USER_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
+              --header "Accept: application/json" | jq -r '.fields.status.name')
+
+          echo "Current status of ticket $JIRA_TICKET_ID: $current_status"
+
+          # Check if the ticket is already in the desired lane
+          if [[ "$current_status" == "$LANE" ]]; then
+              COMMENT_BODY="Deployment Succeeded. The ticket is already in the $LANE lane."
+              curl --request POST \
+                  --url "$JIRA_URL/rest/api/2/issue/${JIRA_TICKET_ID}/comment" \
+                  --user "${{ secrets.JIRA_USER_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
+                  --header 'Accept: application/json' \
+                  --header 'Content-Type: application/json' \
+                  --data '{
+                      "body": "'"$COMMENT_BODY"'"
+                  }'
+
+              # Send message to Slack
+              echo "Sending Message to Slack"
+
+              echo "Environment: $ENVIRONMENT"
+
+              response=$(curl -s -o response.txt -w "%{http_code}" -X POST --data-urlencode "payload={\"username\": \"webhookbot\", \"text\": \"Changes related to the ${JIRA_TICKET_ID} is Deployed to $ENVIRONMENT environment.\", \"icon_emoji\": \":loudspeaker:\"}" "${{ vars.SLACK_WEBHOOK_URL }}")
+
+              # Read response
+              if [[ "$response" -ne 200 ]]; then
+                echo "Error: Failed to send message to Slack. HTTP Status: $response"
+                cat response.txt
+                exit 1
+              else
+                echo "Success: Message sent to Slack."
+              fi
+
+              # Clean up
+              rm -f response.txt
+
+              exit 0
+          fi
+
+          # Fetch the available transitions for the ticket
+          transitions=$(curl -X GET --url "$JIRA_URL/rest/api/3/issue/${JIRA_TICKET_ID}/transitions" \
+              --user "${{ secrets.JIRA_USER_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
+              --header "Accept: application/json")
+
+
+          # Find the transition ID that matches the desired lane
+          transition_id=""
+          for row in $(echo "$transitions" | jq -r '.transitions[] | @base64'); do
+              _jq() {
+                  echo ${row} | base64 --decode | jq -r ${1}
+              }
+
+              # Extract the target status name (to->name)
+              transition_target_name=$(_jq '.to.name')
+              
+              # Print for debugging
+              echo "Transition target name: $transition_target_name"
+
+              if [[ "$transition_target_name" == "$LANE" ]]; then
+                  transition_id=$(_jq '.id')
+                  echo "Found matching transition. Transition ID: $transition_id"
+                  break
+              fi
+          done
+
+          echo "Final Transition ID: $transition_id"
+
+          echo "Transition ID: $transition_id"
+
+          if [[ -z "$transition_id" ]]; then
+              echo "No valid transition found for lane $LANE"
+              echo "JIRA_UPDATE_SUCCESS=false" >> "$GITHUB_ENV"
+              JIRA_UPDATE_SUCCESS="false"
+          else
+              echo "Valid transition found: $transition_id"
+              echo "JIRA_UPDATE_SUCCESS=true" >> "$GITHUB_ENV"
+              JIRA_UPDATE_SUCCESS="true"
+          fi
+
+          if [[ "$JIRA_UPDATE_SUCCESS" == "true" ]]; then
+              echo "Performing transition for $LANE with ID $transition_id..."
+
+              curl -X POST --url "$JIRA_URL/rest/api/3/issue/${JIRA_TICKET_ID}/transitions" \
+                  --user "${{ secrets.JIRA_USER_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
+                  --header "Accept: application/json" \
+                  --header "Content-Type: application/json" \
+                  --data '{
+                      "transition": {
+                          "id": "'"$transition_id"'"
+                      }
+                  }'
+
+              curl --request POST \
+                  --url "$JIRA_URL/rest/api/2/issue/${JIRA_TICKET_ID}/comment" \
+                  --user "${{ secrets.JIRA_USER_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
+                  --header 'Accept: application/json' \
+                  --header 'Content-Type: application/json' \
+                  --data '{
+                      "body": "'"$LANE"' Succeeded. Transitioning card to '"$LANE"' lane."
+                  }'
+
+              # Send message to Slack
+              echo "Sending Message to Slack"
+
+              response=$(curl -s -o response.txt -w "%{http_code}" -X POST --data-urlencode "payload={\"username\": \"webhookbot\", \"text\": \"Changes related to the ${JIRA_TICKET_ID} is Deployed to ${ENVIRONMENT} environment.\", \"icon_emoji\": \":loudspeaker:\"}" "${{ vars.SLACK_WEBHOOK_URL }}")
+
+              # Read response
+              if [[ "$response" -ne 200 ]]; then
+                echo "Error: Failed to send message to Slack. HTTP Status: $response"
+                cat response.txt
+                exit 1
+              else
+                echo "Success: Message sent to Slack."
+              fi
+
+              # Clean up
+              rm -f response.txt
+          fi
+
+          if [[ "$JIRA_UPDATE_SUCCESS" == "false" ]]; then
+              curl --request POST \
+                  --url "$JIRA_URL/rest/api/2/issue/${JIRA_TICKET_ID}/comment" \
+                  --user "${{ secrets.JIRA_USER_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
+                  --header 'Accept: application/json' \
+                  --header 'Content-Type: application/json' \
+                  --data '{
+                      "body": "Ticket transition failed. Transition card to '"$LANE"' lane. Inform DevOps Team about this."
+                  }'
+
+              # Send message to Slack
+
+              response=$(curl -s -o response.txt -w "%{http_code}" -X POST --data-urlencode "payload={\"username\": \"webhookbot\", \"text\": \"Changes related to the ${JIRA_TICKET_ID} is Deployed to ${ENVIRONMENT} environment. But the Jira Update Failed. Please move the card manually. Thanks\", \"icon_emoji\": \":loudspeaker:\"}" "${{ vars.SLACK_WEBHOOK_URL }}")
+
+              # Read response
+              if [[ "$response" -ne 200 ]]; then
+                echo "Error: Failed to send message to Slack. HTTP Status: $response"
+                cat response.txt
+                exit 1
+              else
+                echo "Success: Message sent to Slack."
+              fi
+
+              # Clean up
+              rm -f response.txt
+          fi
+
+      - name: Update Jira Ticket on Failure
+        if: env.DEPLOYMENT_SUCCESS == 'false'
+        run: |
+          echo "Updating Jira ticket status for Deployment Failure"
+
+          curl --request POST \
+                  --url "$JIRA_URL/rest/api/2/issue/${JIRA_TICKET_ID}/comment" \
+                  --user "${{ secrets.JIRA_USER_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
+                  --header 'Accept: application/json' \
+                  --header 'Content-Type: application/json' \
+                  --data '{
+                      "body": "Deployment Failed. Please check the error. Thanks!"
+                  }'
+
+          # Send message to Slack
+
+              response=$(curl -s -o response.txt -w "%{http_code}" -X POST --data-urlencode "payload={\"username\": \"webhookbot\", \"text\": \"Deployment related to the ${JIRA_TICKET_ID} failed in ${ENVIRONMENT} environment. Please check the Github Action Logs\", \"icon_emoji\": \":loudspeaker:\"}" "${{ vars.SLACK_WEBHOOK_URL }}")
+
+              # Read response
+              if [[ "$response" -ne 200 ]]; then
+                echo "Error: Failed to send message to Slack. HTTP Status: $response"
+                cat response.txt
+                exit 1
+              else
+                echo "Success: Message sent to Slack."
+              fi
+
+              # Clean up
+              rm -f response.txt
