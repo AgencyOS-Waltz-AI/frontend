@@ -1,6 +1,6 @@
 'use client'
 
-import { ChangeEvent, useState } from 'react'
+import { ChangeEvent, SetStateAction, useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -23,6 +23,7 @@ import { Loader2 } from 'lucide-react'
 
 interface AddSocialMediaDialogProps {
   open: boolean
+  setOpen: React.Dispatch<SetStateAction<boolean>>
   onOpenChange: (open: boolean) => void
   onAdd: (socialMedia: SocialMedia, icon: File | null) => Promise<boolean>
   loading: boolean
@@ -41,6 +42,7 @@ const SOCIAL_PLATFORMS = [
 
 export function AddSocialMediaDialog({
   open,
+  setOpen,
   onOpenChange,
   onAdd,
   loading
@@ -79,6 +81,7 @@ export function AddSocialMediaDialog({
 
       await onAdd(newSocialMedia, icon)
       resetForm()
+      setOpen(false)
     } catch (err) {
       console.error(err)
     }
@@ -120,7 +123,7 @@ export function AddSocialMediaDialog({
               <SelectTrigger id='social-platform'>
                 <SelectValue placeholder='Select from list' />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className='z-[9999999999999]'>
                 {SOCIAL_PLATFORMS.map(platform => (
                   <SelectItem key={platform} value={platform}>
                     {platform}
@@ -168,7 +171,7 @@ export function AddSocialMediaDialog({
           <div className='flex justify-end'>
             <Button
               onClick={handleSubmit}
-              disabled={!platform || !url || !!urlError || !icon}
+              disabled={!platform || !url || !!urlError || !icon || loading}
               className='mt-6 rounded-full bg-primary-500 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-primary-600'
             >
               {loading ? (

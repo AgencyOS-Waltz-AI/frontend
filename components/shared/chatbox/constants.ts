@@ -1,0 +1,1 @@
+export const WALTER_CHAT_MESSAGE_KEY = 'walter-chat-messages'

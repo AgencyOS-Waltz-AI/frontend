@@ -9,6 +9,8 @@ import { createDefaultForm } from './templates'
 import { formStyles } from './styles'
 import { FormStateManager } from './utils/state-manager'
 import { initializeFormNavigation, updateFormButtons } from './utils/form-handlers'
+import { fetchCustomFields } from '../../utils/api'
+import type { CustomFieldOption } from '../../types'
 
 interface TagObject {
   value: string
@@ -27,7 +29,8 @@ export class customFormPlugin {
     this.init()
   }
 
-  private init() {
+   // CHANGE THIS METHOD:
+   private async init() {
     this.addStyles()
     registerFormComponent(
       this.editor,
@@ -35,7 +38,17 @@ export class customFormPlugin {
       this.fetchTagsCallback
     )
     registerStepComponent(this.editor)
-    registerFieldComponents(this.editor)
+
+    // --- ADD THIS BLOCK ---
+    let customFields: CustomFieldOption[] = []
+    try {
+      customFields = await fetchCustomFields()
+    } catch (e) {
+      customFields = []
+    }
+    registerFieldComponents(this.editor, customFields)
+    // --- END BLOCK ---
+
     registerAddStepCommand(this.editor)
     registerRemoveStepCommand(this.editor, this.stateManager)
     addFormPanel(this.editor)

@@ -9,7 +9,6 @@ on:
       - staging
       - pre-prod
 
-
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest

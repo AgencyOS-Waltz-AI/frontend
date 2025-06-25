@@ -15,6 +15,7 @@ import Button from '@/components/ui/Button'
 import { User } from '@prisma/client'
 import { signOut } from '@/lib/auth-service'
 import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
+import { WALTER_CHAT_MESSAGE_KEY } from '@/components/shared/chatbox/constants'
 export default function MobileSidebar({
     isSidebarOpen,
     onClose,
@@ -94,6 +95,7 @@ export default function MobileSidebar({
     const handleSignOut = async () => {
         setIsLoggingOut(true)
         localStorage.removeItem('landingPage')
+        localStorage.removeItem(WALTER_CHAT_MESSAGE_KEY)
         await signOut()
         setIsLoggingOut(false)
         router.push('/agency/signin')

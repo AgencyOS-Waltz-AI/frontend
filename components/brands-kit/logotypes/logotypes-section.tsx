@@ -23,7 +23,7 @@ export function LogotypesSection() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { toast } = useToast()
 
-  const { repository, brandKitId } = useBrandKit()
+  const { repository, brandKitId, setRepository } = useBrandKit()
 
   useEffect(() => {
     if (repository?.styleAssets?.logo) {
@@ -40,7 +40,7 @@ export function LogotypesSection() {
         {},
         newLogo
       )
-      setLogo(response?.styleAssets?.logo)
+      setRepository(response)
       toast({
         title: 'Brand kit',
         description: 'Brand kit logo added successfully!',
@@ -72,7 +72,7 @@ export function LogotypesSection() {
             size: null
           }
         })
-        setLogo(response?.styleAssets?.logo)
+        setRepository(response)
         toast({
           title: 'Brand kit',
           description: 'Brand kit logo deleted successfully!',
