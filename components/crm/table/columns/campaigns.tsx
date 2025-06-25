@@ -16,6 +16,11 @@ import ModalDeleteCampaign from '../../modals/ModalDeleteCampaign'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import ModalRename from '../../modals/ModalRename'
 import { toast } from '@/hooks/use-toast'
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent
+} from '@/components/ui/popover'
 // import { MainLoader } from '@/components/ui/loading_'
 
 export default function CampaignsPage() {
@@ -92,7 +97,7 @@ export default function CampaignsPage() {
       header: 'Campaign Details',
       enableSorting: true,
       cell: ({ row }: { row: Row<EmailCampaignData> }) => (
-        <span className="text-[#FE6434] font-semibold">
+        <span className='font-semibold text-[#FE6434]'>
           {row.original.name}
         </span>
       )
@@ -147,7 +152,7 @@ export default function CampaignsPage() {
     },
     {
       accessorKey: 'numberOfEmailsOpened',
-      header: 'Unique Clicks',
+      header: 'Unique Opened',
       enableSorting: true,
       cell: ({ row }: { row: Row<EmailCampaignData> }) => (
         <span key={row.original.numberOfEmailsOpened} className='text-xs'>
@@ -194,14 +199,21 @@ export default function CampaignsPage() {
               </Button>
             )}
           </div>
-          <div className='group relative cursor-pointer text-[#646363]'>
-            <Image
-              src={'/images/dots-v.svg'}
-              alt='dots'
-              width={20}
-              height={20}
-            />
-            <div className='absolute right-0 z-10 mt-0 hidden w-40 whitespace-nowrap rounded-md border bg-gray-100 py-2 text-xs shadow-lg group-hover:block 2xl:text-sm'>
+          <Popover>
+            <PopoverTrigger asChild>
+              <button className='flex cursor-pointer items-center justify-center rounded-full p-1 text-[#646363] hover:bg-gray-200'>
+                <Image
+                  src={'/images/dots-v.svg'}
+                  alt='dots'
+                  width={20}
+                  height={20}
+                />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent
+              align='end'
+              className='w-40 whitespace-nowrap rounded-md border bg-gray-100 p-0 py-2 text-xs shadow-lg 2xl:text-sm'
+            >
               <div
                 onClick={() => {
                   crmDispatch({
@@ -215,14 +227,14 @@ export default function CampaignsPage() {
                   setRenameField(row?.original)
                   setId(row?.original?.id)
                 }}
-                className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+                className='flex h-8 cursor-pointer items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
               >
                 <PenLine size={20} />
                 <div>Rename</div>
               </div>
               <div
                 onClick={() => handleCopyToClipboard(row?.original?.id)}
-                className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+                className='flex h-8 cursor-pointer items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
               >
                 <Copy size={20} />
                 <div>Copy</div>
@@ -235,13 +247,13 @@ export default function CampaignsPage() {
                   })
                   setId(row?.original?.id)
                 }}
-                className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+                className='flex h-8 cursor-pointer items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
               >
                 <Trash2 size={20} />
                 <div>Delete</div>
               </div>
-            </div>
-          </div>
+            </PopoverContent>
+          </Popover>
         </div>
       ),
       enableSorting: false
@@ -336,7 +348,7 @@ export default function CampaignsPage() {
         sorting={sortOrder}
         setSorting={setSortOrder}
         loading={isCampaignLoaded}
-        tableType="campaigns"
+        tableType='campaigns'
       />
       {/* )} */}
     </div>

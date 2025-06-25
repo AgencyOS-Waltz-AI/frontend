@@ -684,8 +684,8 @@ export const reasonsOfDeletion: { value: string; text: string }[] = [
     text: 'I no longer need a landing page builder or analytics tools.'
   },
   {
-    value: 'The features didn&apos;t meet my expectations.',
-    text: 'The features didn&apos;t meet my expectations.'
+    value: "The features didn't meet my expectations.",
+    text: "The features didn't meet my expectations."
   },
   {
     value: 'The pricing is too expensive for my needs.',

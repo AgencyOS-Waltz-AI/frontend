@@ -112,7 +112,7 @@ const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({
   // Different styling for content area
   const contentClassName = inChatMode
     ? "w-full flex flex-col items-center"
-    : "w-10/12 max-w-3xl flex flex-col items-center lg:mt-20 lg:ml-20"
+    : "w-[80%] sm:w-[70%] md:w-[60%] lg:w-[50%] xl:w-[40%] max-w-3xl flex flex-col items-center ml-4 sm:ml-8 md:ml-12 lg:ml-16 lg:mt-20"
   
   // Adjust title size for in-chat mode
   const titleClassName = inChatMode
