@@ -48,16 +48,16 @@ export const exportEmailHtml = (
 
   // First, preserve image dimensions by adding explicit styles
   newInlineHTML = newInlineHTML?.replace(
-    /<img([^>]+)>/g,
-    (match, attributes) => {
-      const width = attributes.match(/width="([^"]+)"/)?.[1]
-      const height = attributes.match(/height="([^"]+)"/)?.[1]
-      
-      if (width && height) {
-        return `<img${attributes} style="width:${width}px; height:${height}px; max-width:${width}px; max-height:${height}px; display:block;">`
-      }
-      return match
-    }
+    /<img([^>]*)width=["']\d+["']([^>]*)height=["']\d+["']([^>]*)/gi,
+    '<img$1$2$3'
+  )
+  newInlineHTML = newInlineHTML?.replace(
+    /<table([^>]*)width=["']\d+["']([^>]*)height=["']\d+["']([^>]*)/gi,
+    '<table$1$2$3'
+  )
+  newInlineHTML = newInlineHTML?.replace(
+    /<td([^>]*)width=["']\d+["']([^>]*)height=["']\d+["']([^>]*)/gi,
+    '<td$1$2$3'
   )
 
   // Apply ID styles
@@ -92,37 +92,68 @@ export const exportEmailHtml = (
   // Preserve image styles while replacing other styles
   newInlineHTML = newInlineHTML?.replace(/style="([^"]*)"/g, (match, style) => {
     // Don't modify styles for images that have explicit dimensions
-    if (match.includes('width:') && match.includes('height:') && match.includes('px')) {
+    if (
+      match.includes('width:') &&
+      match.includes('height:') &&
+      match.includes('px')
+    ) {
       return match
     }
 
     // Replace modern CSS with email-client compatible styles
     style = style.replace(/display:\s*flex/g, 'display: table; width: 100%')
-    style = style.replace(/flex-direction:\s*row/g, 'display: table-row; width: 100%')
-    style = style.replace(/flex-direction:\s*column/g, 'display: table-cell; width: 100%')
-    
+    style = style.replace(
+      /flex-direction:\s*row/g,
+      'display: table-row; width: 100%'
+    )
+    style = style.replace(
+      /flex-direction:\s*column/g,
+      'display: table-cell; width: 100%'
+    )
+
     // Better centering for different email clients
     style = style.replace(
       /justify-content:\s*center/g,
       'text-align: center; margin-left: auto; margin-right: auto'
     )
-    
+
     // Improved vertical alignment
-    style = style.replace(/align-items:\s*center/g, 'vertical-align: middle; text-align: center')
-    
+    style = style.replace(
+      /align-items:\s*center/g,
+      'vertical-align: middle; text-align: center'
+    )
+
     // Width and display handling (skip for images)
+    // Remove any fixed pixel widths and heights, prioritize max-width and auto height
+    style = style.replace(
+      /width:\s*(\d+)px/g,
+      'max-width:100% !important; width:100% !important;'
+    )
+    style = style.replace(/height:\s*(\d+)px/g, 'height:auto !important;')
+
     if (!match.includes('<img')) {
       style = style.replace(/flex-shrink:\s*0/g, 'width: auto; max-width: 100%')
       style = style.replace(/flex-wrap:\s*wrap/g, 'display: block; width: 100%')
       style = style.replace(/display:\s*block/g, 'display: block; width: 100%')
-      style = style.replace(/width:\s*100%/g, 'width: 100%; max-width: 600px')
+      // Override any fixed width or 100% width with max-width: 100% and display block
+      style = style.replace(
+        /width:\s*(\d+)(px|%)/g,
+        (m: string, val: string, unit: string) =>
+          `width:${val}${unit}; max-width:100% !important; display:block !important;`
+      )
+      style = style.replace(
+        /width:\s*100%/g,
+        'width: 100% !important; max-width: 100% !important; display:block !important;'
+      )
     }
-    
+
     // Better margin handling
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    style = style.replace(/margin:\s*([^\s;]*)/g, (match: any, value: any) => {
-      return value === 'auto' ? 'margin: 0 auto' : `margin: ${value}`
-    })
+    style = style.replace(
+      /margin:\s*([^\s;]*)/g,
+      (match: string, value: string) => {
+        return value === 'auto' ? 'margin: 0 auto' : `margin: 0`
+      }
+    )
 
     // Add email client specific styles
     style += [
@@ -137,7 +168,39 @@ export const exportEmailHtml = (
     return `style="${style}"`
   })
 
-  // Rest of the function remains the same...
+  let parsedHtml = juice(newInlineHTML || '')
+
+  // Inject responsive CSS into the <style> tag
+  parsedHtml = parsedHtml.replace(
+    /<style\b[^>]*>[\s\S]*?<\/style>/gi,
+    match => {
+      let styleContent = match.substring(
+        match.indexOf('>') + 1,
+        match.lastIndexOf('<')
+      )
+      // Remove !important from mso-cell-special-affect: shadow;
+      styleContent = styleContent.replace(
+        /mso-cell-special-affect: shadow !important;/g,
+        'mso-cell-special-affect: shadow;'
+      )
+
+      // Remove max-width: 600px from the style tag
+      styleContent = styleContent.replace(/max-width:\s*600px\s*;?/g, '')
+      // Add responsive styles for images and tables
+      const responsiveStyles = `
+          img { max-width: 100% !important; height: auto !important; box-sizing: border-box !important; }
+          table { width: 100% !important; table-layout: fixed !important; }
+          td { word-break: break-word !important; }
+        `
+      return `<style>${styleContent}${responsiveStyles}</style>`
+    }
+  )
+
+  // Final sanitization or replacement for MSO specific width attributes if still present
+  parsedHtml = parsedHtml
+    .replace(/<table([^>]+)width=["'][^"]+["']/g, '<table$1')
+    .replace(/<td([^>]+)width=["'][^"]+["']/g, '<td$1')
+
   return `
     <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
     <html xmlns="http://www.w3.org/1999/xhtml">
@@ -163,6 +226,8 @@ export const exportEmailHtml = (
             outline: none !important;
             text-decoration: none !important;
             -ms-interpolation-mode: bicubic !important;
+            height: auto !important;
+            box-sizing: border-box !important;
           }
           
           /* Client-specific styles */
@@ -170,7 +235,7 @@ export const exportEmailHtml = (
           table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
 
           /* Reset styles */
-          table { border-collapse: collapse !important; }
+          table { border-collapse: collapse !important; table-layout: fixed !important; }
           body { height: 100% !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
 
           /* iOS blue links */
@@ -182,6 +247,15 @@ export const exportEmailHtml = (
             font-weight: inherit !important;
             line-height: inherit !important;
           }
+
+          /* General responsive styles */
+          html, body, * { min-width: 0 !important; box-sizing: border-box !important; }
+          table, td {
+            height: auto !important;
+            box-sizing: border-box !important;
+          }
+          table { width: 100% !important; table-layout: fixed !important; }
+          td { word-break: break-word !important; } /* Apply word-break specifically to td */
           
           ${css}
         </style>
@@ -192,7 +266,7 @@ export const exportEmailHtml = (
         <tr>
         <td>
         <![endif]-->
-        ${newInlineHTML}
+        ${parsedHtml}
         <!--[if mso]>
         </td>
         </tr>
@@ -205,34 +279,7 @@ export const exportEmailHtml = (
 
 export const convertInternalCssToInline = (html: string, css: string) => {
   // Convert internal CSS to inline styles
-  let inlinedHtml = juice.inlineContent(html, css, {
-    removeStyleTags: true, // Removes <style> tags after conversion
-    applyStyleTags: true,
-    preserveMediaQueries: true, // Keeps media queries
-    preserveImportant: true
-  })
-
-  // Fix unsupported styles for emails
-  const unsupportedStyles = [
-    { prop: 'position: fixed', replacement: '' }, // Remove fixed positioning
-    {
-      prop: 'position: absolute',
-      replacement: 'position: relative; top: 0; left: 0'
-    }, // Remove absolute positioning
-    {
-      prop: 'display: flex',
-      replacement: 'display: table; vertical-align: middle;'
-    }, // Change flex to table
-    { prop: 'justify-content: center', replacement: 'text-align: center;' }, // Center align elements
-    { prop: 'align-items: center', replacement: 'vertical-align: middle;' }, // Adjust alignment
-    { prop: 'background-image', replacement: '' } // Remove background images (Gmail strips them)
-  ]
-
-  unsupportedStyles.forEach(({ prop, replacement }) => {
-    const regex = new RegExp(prop, 'g')
-    inlinedHtml = inlinedHtml.replace(regex, replacement)
-  })
-
+  const inlinedHtml = juice.inlineContent(html, css)
   return inlinedHtml
 }
 
@@ -250,87 +297,65 @@ export const getLocalStorage = (key: string) => {
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
+
 export const upsertObjectImmutable = (
   array: ExtendedLandingPage[],
   newObj: LandingPage,
   key: string
 ): ExtendedLandingPage[] => {
-  const exists = array.some(
-    item =>
-      item[key as keyof ExtendedLandingPage] ===
-      newObj[key as keyof LandingPage]
+  const existingIndex = array.findIndex(
+    (obj: ExtendedLandingPage) =>
+      obj[key as keyof ExtendedLandingPage] === newObj[key as keyof LandingPage]
   )
 
-  if (!exists) {
-    // Remove object if it exists
-    return [newObj as LandingPage, ...array]
-  } else {
-    // Add new object if it doesn't exist
-    const filteredArray = array.filter(
-      item =>
-        item[key as keyof ExtendedLandingPage] !==
-        newObj[key as keyof LandingPage]
+  if (existingIndex !== -1) {
+    // If object exists, update it immutably
+    return array.map((obj, index) =>
+      index === existingIndex ? { ...obj, ...newObj } : obj
     )
-    return [newObj, ...filteredArray]
+  } else {
+    // If object does not exist, add it immutably
+    return [...array, newObj]
   }
 }
 
 export const getLandingPageFromLocalStorage =
   (): ExtendedLandingPage | null => {
-    if (typeof window === 'undefined') {
-      return null // Return null if not in a browser environment
+    if (typeof window !== 'undefined') {
+      const storedData = localStorage.getItem('builder-content')
+      return storedData ? JSON.parse(storedData) : null
     }
-
-    const item = localStorage.getItem('landingPage')
-    return item ? (JSON.parse(item) as ExtendedLandingPage) : null
+    return null
   }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const handleApiError = (
-  error: any,
+  error: unknown,
   defaultMessage = 'Something went wrong'
 ) => {
-  // Only log errors in development
-  if (process.env.NODE_ENV === 'development') {
-    console.error('API Error:', error)
-  }
-
-  if (error.response) {
-    let errorMessage = defaultMessage
-
-    // Handle different response data formats
-    if (error.response.data?.detail) {
-      if (typeof error.response.data.detail === 'string') {
-        // Handle FastAPI string errors
-        errorMessage = error.response.data.detail.replace(/401:|500:|404:/g, '')
-      } else if (Array.isArray(error.response.data.detail)) {
-        // Handle FastAPI validation errors (array format)
-        errorMessage = error.response.data.detail
-          .map((err: any) => err.msg || err.message || String(err))
-          .join(', ')
-      } else {
-        // Handle other detail formats
-        errorMessage = String(error.response.data.detail)
-      }
-    } else if (error.response.data?.message) {
-      // Handle NestJS message format
-      errorMessage = String(error.response.data.message)
-    } else if (error.response.data?.error) {
-      // Handle generic error property
-      errorMessage = String(error.response.data.error)
-    }
-
-    throw new Error(errorMessage)
-  } else if (error.request) {
-    // Network error
-    throw new Error('Network error - unable to reach server')
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'response' in error &&
+    error.response &&
+    typeof error.response === 'object' &&
+    'data' in error.response &&
+    error.response.data &&
+    typeof error.response.data === 'object' &&
+    'message' in error.response.data &&
+    typeof error.response.data.message === 'string'
+  ) {
+    throw new Error(error.response.data.message)
+  } else if (error instanceof Error) {
+    throw new Error(error.message)
   } else {
-    // Other errors
-    throw new Error(error.message || defaultMessage)
+    throw new Error(defaultMessage)
   }
 }
 
 export const formatPercentage = (value: number): string => {
-  const rounded = Math.round(value * 10) / 10
-  return rounded % 1 === 0 ? rounded.toString() : rounded.toFixed(1)
+  return new Intl.NumberFormat('en-US', {
+    style: 'percent',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(value / 100)
 }
