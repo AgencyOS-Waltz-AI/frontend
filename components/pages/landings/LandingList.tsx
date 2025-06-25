@@ -99,6 +99,7 @@ export default function LandingList({
 
   const openDialog = (type: dialogInfo) => {
     setDialogInfo(type)
+    setSelectedDropDownId(null) 
   }
 
   const closeDialog = () => {
