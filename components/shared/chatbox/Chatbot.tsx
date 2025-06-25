@@ -1,13 +1,13 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { ChatHeader } from './components/ChatHeader'
 import { ChatMessage } from './components/ChatMessage'
 import { ChatInput, tools } from './components/ChatInput'
 import { TypingIndicator } from './components/TypingIndicator'
 import { useChatbot } from './hooks/useChatbox'
-import { injectChatbotStyles } from './utils/styles'
 import type { ChatbotProps } from './types'
+import { injectChatbotStyles } from './utils/styles'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
 import StreamingProgressBar from '@/app/builder/_components/StreamingProgressBar'
 import SectionPromptLoader from './components/SectionPromptLoader'
@@ -31,7 +31,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
   pageDetails,
   flowHandler,
   initialData = {},
-  selectedFolderName,
   setIsOpenState: setIsOpenProp,
   setStreamingProgress,
   setIsStreaming,
@@ -51,16 +50,17 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const isDefaultFlow = !flowHandler;
   const [isLaptop, setIsLaptop] = useState(false)
   // Tool overlay state
-  const [activeToolOverlay, setActiveToolOverlay] = useState<string | null>(null);
-  const [isOverlayExpanded, setIsOverlayExpanded] = useState(false);
-  
+  const [activeToolOverlay, setActiveToolOverlay] = useState<string | null>(
+    null
+  )
+  const [isOverlayExpanded, setIsOverlayExpanded] = useState(false)
+
   const chatbotData = {
     ...generatedResponse,
     ...initialData,
-    selectedFolderName,
     pageDetails
-  };
-  
+  }
+
   // Enhanced content handler for multi-page support
   const handleSetContent = (content: string, pageName: string = 'home') => {
     setContent(content, pageName);
@@ -81,7 +81,10 @@ const Chatbot: React.FC<ChatbotProps> = ({
     availablePages,
     currentState,
     resetChat,
-    isLoadingMessages
+    isLoadingMessages,
+    handleRepoIgnore,
+    handleRepoSelect,
+    selectedRepoId
   } = useChatbot(
     {
       ...chatbotData,
@@ -105,53 +108,55 @@ const Chatbot: React.FC<ChatbotProps> = ({
     setIsOpenProp?.(value); 
   };
   
+  
+
   const handleToolClick = (toolTitle: string) => {
     // If clicking the same tool that's already active, close it
     if (activeToolOverlay === toolTitle) {
-      setActiveToolOverlay(null);
-      return;
+      setActiveToolOverlay(null)
+      return
     }
-    
+
     // Open new overlay with the same expanded state as the previous one
-    setActiveToolOverlay(toolTitle);
+    setActiveToolOverlay(toolTitle)
     // No need to change isOverlayExpanded state as it will persist
-  };
+  }
 
   const handleCloseOverlay = () => {
-    setActiveToolOverlay(null);
-  };
+    setActiveToolOverlay(null)
+  }
 
   const handleToggleExpand = () => {
-    setIsOverlayExpanded(!isOverlayExpanded);
-  };
+    setIsOverlayExpanded(!isOverlayExpanded)
+  }
 
   // Render appropriate content based on the active tool
   const renderToolOverlayContent = () => {
-    const editor = getEditorInstance ? getEditorInstance() : null;
+    const editor = getEditorInstance ? getEditorInstance() : null
     switch (activeToolOverlay) {
       case 'Open Blocks':
-        return <GrapesJSBlocksPanel editor={editor} />;
+        return <GrapesJSBlocksPanel editor={editor} />
       case 'Open Layer Manager':
-        return <GrapesJSLayersPanel editor={editor} />;
+        return <GrapesJSLayersPanel editor={editor} />
       case 'Settings':
-        return <GrapesJSTraitPanel editor={editor} />;
+        return <GrapesJSTraitPanel editor={editor} />
       case 'Open Style Manager':
-        return <GrapesJSStylePanel editor={editor} />;
+        return <GrapesJSStylePanel editor={editor} />
       case 'AI Content':
         return (
-          <div className="flex items-center justify-center h-full text-gray-400">
+          <div className='flex h-full items-center justify-center text-gray-400'>
             AI Content generation panel will be implemented soon
           </div>
-        );
+        )
       default:
         return (
-          <div className="flex items-center justify-center h-full text-gray-400">
+          <div className='flex h-full items-center justify-center text-gray-400'>
             {activeToolOverlay} panel content will be implemented soon
           </div>
-        );
+        )
     }
-  };
-  
+  }
+
   // Detect iPad Mini
   const detectIPadMini = () => {
     if (typeof window === 'undefined') return false;
@@ -271,7 +276,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
   const chatboxContainerClass = `
     flex flex-col 
-    ${isLaptop ? 'h-full' : ((windowWidth >= 768 && windowWidth <= 820) ? 'h-[104%]' : 'h-[106%]')}
+    ${isLaptop ? 'h-full' : windowWidth >= 768 && windowWidth <= 820 ? 'h-[104%]' : 'h-[106%]'}
     w-full ${isDefaultFlow ? 'bg-[#1E1E1E]' : 'bg-white'} md:rounded-lg md:shadow-lg overflow-hidden
     ${isIPadMini ? 'ipad-mini-container' : ''}
   `.trim();
@@ -279,76 +284,74 @@ const Chatbot: React.FC<ChatbotProps> = ({
   return (
     <div 
       ref={chatContainerRef}
-      className={`
-        fixed z-50
-        ${isOpen 
-          ? `chatbot-responsive-width ${isDefaultFlow ? 'left-0' : 'right-0'} top-0 lg:top-[40px]` 
+      className={`fixed z-50 ${
+        isOpen
+          ? `chatbot-responsive-width ${isDefaultFlow ? 'left-0' : 'right-0'} top-0 lg:top-[40px]`
           : `bottom-4 ${isDefaultFlow ? 'left-4' : 'right-4'}`
-        }
-        ${isIPadMini ? 'ipad-mini-chatbot' : ''}
-      `}
+      } ${isIPadMini ? 'ipad-mini-chatbot' : ''} `}
     >
       {isOpen ? (
         <div className={chatboxContainerClass}>
-          {!isDefaultFlow && (<ChatHeader 
-            onClose={() => handleSetIsOpen(false)}
-            className={`flex-none border-b ${isDefaultFlow ? 'bg-[#1E1E1E] text-white border-gray-700' : ''}`}
-            title={currentPage !== 'home' ? `${config.title} - ${currentPage.charAt(0).toUpperCase() + currentPage.slice(1)} Page` : config.title || "Default Title"}
-            showNewMessage={config.showNewMessage ?? true}
-            showHistory={config.showHistory ?? true}
-          />)}
+          {!isDefaultFlow && (
+            <ChatHeader
+              onClose={() => handleSetIsOpen(false)}
+              className={`flex-none border-b ${isDefaultFlow ? 'border-gray-700 bg-[#1E1E1E] text-white' : ''}`}
+              title={
+                currentPage !== 'home'
+                  ? `${config.title} - ${currentPage.charAt(0).toUpperCase() + currentPage.slice(1)} Page`
+                  : config.title || 'Default Title'
+              }
+              showNewMessage={config.showNewMessage ?? true}
+              showHistory={config.showHistory ?? true}
+            />
+          )}
 
           {isDefaultFlow && (
-            <div className="lg:hidden flex-none border-b bg-[#1E1E1E] text-white border-gray-700 py-2 px-4 flex justify-end mt-10">
+            <div className='mt-10 flex flex-none justify-end border-b border-gray-700 bg-[#1E1E1E] px-4 py-2 text-white lg:hidden'>
               <button
                 onClick={() => handleSetIsOpen(false)}
-                className="text-white transition-colors hover:text-gray-200"
+                className='text-white transition-colors hover:text-gray-200'
               >
-                <img 
-                  src="/images/close.svg" 
-                  alt="Close"
+                <img
+                  src='/images/close.svg'
+                  alt='Close'
                   width={20}
                   height={20}
                 />
               </button>
             </div>
           )}
-          
-          <div className={`flex-1 overflow-y-auto ${isDefaultFlow ? 'bg-[#1E1E1E] text-white' : 'bg-white'} max-h-[calc(100vh-95px)] max-h-[calc(100svh-95px)] relative`}>
-          {/* Tool overlay - rendered at the Chatbot level */}
-          {isDefaultFlow && activeToolOverlay && (
-            <div className={`absolute left-0 right-0 ${isOverlayExpanded ? 'top-0 bottom-0 z-20' : 'bottom-0 h-1/2 z-10'} transition-all duration-300`}>
-              <ToolOverlay 
-                  title={activeToolOverlay}
-                  onClose={handleCloseOverlay}
-                  onExpand={handleToggleExpand}
-                  isExpanded={isOverlayExpanded}
-                >
-                  {renderToolOverlayContent()}
-                </ToolOverlay>
-            </div>
-          )}
-          
-          {/* Rest of the chat content */}
-          {isLoadingMessages ? 
-            <div className="flex items-center justify-center h-full">
-              <div className={`animate-spin rounded-full h-8 w-8 border-b-2 ${isDefaultFlow ? 'border-blue-400' : 'border-primary'}`} />
-            </div> 
-          : (isMobile || (currentPage !== 'home')) && 
-            (isGeneratingSectionPromptsInternal || isGeneratingContent || isGeneratingPage) ? (
-            <div className="h-full flex items-center justify-center p-4">
-              {isGeneratingSectionPromptsInternal ? (
-                <SectionPromptLoader isLoading={true} />
-              ) : (
-                <StreamingProgressBar 
-                  progress={currentState.streamingProgress || 0} 
-                  isStreaming={true} 
-                  inChatMode={true}
+
+          <div
+            className={`flex-1 overflow-y-auto ${isDefaultFlow ? 'bg-[#1E1E1E] text-white' : 'bg-white'} relative max-h-[calc(100svh-95px)]`}
+          >
+
+            {/* Rest of the chat content */}
+            {isLoadingMessages ? (
+              <div className='flex h-full items-center justify-center'>
+                <div
+                  className={`h-8 w-8 animate-spin rounded-full border-b-2 ${isDefaultFlow ? 'border-blue-400' : 'border-primary'}`}
                 />
-              )}
-            </div>
-          ) : (
-              <div className={`p-4 ${isDefaultFlow ? 'space-y-0' : 'space-y-4'} ${activeToolOverlay && !isOverlayExpanded ? 'pb-[50%]' : ''}`}>
+              </div>
+            ) : (isMobile || currentPage !== 'home') &&
+              (isGeneratingSectionPromptsInternal ||
+                isGeneratingContent ||
+                isGeneratingPage) ? (
+              <div className='flex h-full items-center justify-center p-4'>
+                {isGeneratingSectionPromptsInternal ? (
+                  <SectionPromptLoader isLoading={true} />
+                ) : (
+                  <StreamingProgressBar
+                    progress={currentState.streamingProgress || 0}
+                    isStreaming={true}
+                    inChatMode={true}
+                  />
+                )}
+              </div>
+            ) : (
+              <div
+                className={`p-4 ${isDefaultFlow ? 'space-y-0' : 'space-y-4'} ${activeToolOverlay && !isOverlayExpanded ? 'pb-[50%]' : ''}`}
+              >
                 {messages.map((message, index) => (
                   <ChatMessage 
                     key={index} 
@@ -358,27 +361,55 @@ const Chatbot: React.FC<ChatbotProps> = ({
                     selectedVariantId={selectedVariantId}
                     onChoiceSelect={handleChoiceSelect}
                     isDefaultFlow={isDefaultFlow}
+                    repos={message.repos}
+                    onRepoSelect={handleRepoSelect}
+                    onRepoIgnore={handleRepoIgnore}
+                    selectedRepoId={selectedRepoId}
                   />
                 ))}
                 {isTyping && <TypingIndicator />}
                 
                 {/* Show available pages when hero is selected and home page is generated */}
-                {!isTyping && 
-                  !isGeneratingContent && 
-                  availablePages && 
-                  availablePages.length > 0 && 
-                  (!currentState.isEditMode || !currentState.currentEditRequest) && 
-                  getPageSuggestions()
-                }
-                
+                {!isTyping &&
+                  !isGeneratingContent &&
+                  availablePages &&
+                  availablePages.length > 0 &&
+                  (!currentState.isEditMode ||
+                    !currentState.currentEditRequest) &&
+                  getPageSuggestions()}
+
                 <div ref={messagesEndRef} />
               </div>
             )}
         </div>
 
-          <ChatInput 
-            onSend={handleUserInput} 
-            className={`flex-none chatbot-input-container border-t ${isDefaultFlow ? 'bg-[#1E1E1E] text-white border-gray-700' : 'bg-white'} ${isIPadMini ? 'ipad-mini-input' : ''}`}
+        {/* Tool overlay */}
+        {isDefaultFlow && (
+            <div
+              className={`absolute left-0 right-0 ${
+                isOverlayExpanded 
+                  ? 'top-0 bottom-0 z-20' 
+                  : 'bottom-[170px] z-10 h-1/2'
+              } transition-all duration-300 ${
+                activeToolOverlay 
+                  ? 'opacity-100 translate-y-0' 
+                  : 'opacity-0 translate-y-full pointer-events-none'
+              }`}
+            >
+              <ToolOverlay
+                title={activeToolOverlay || ''}
+                onClose={handleCloseOverlay}
+                onExpand={handleToggleExpand}
+                isExpanded={isOverlayExpanded}
+              >
+                {activeToolOverlay && renderToolOverlayContent()}
+              </ToolOverlay>
+            </div>
+          )}
+
+          <ChatInput
+            onSend={handleUserInput}
+            className={`chatbot-input-container flex-none border-t ${isDefaultFlow ? 'border-gray-700 bg-[#1E1E1E] text-white' : 'bg-white'} ${isIPadMini ? 'ipad-mini-input' : ''}`}
             disabled={isGeneratingContent || isGeneratingPage}
             placeholder={
               isGeneratingContent 
@@ -395,7 +426,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
       ) : (
         <button
           onClick={() => setIsOpen(true)}
-          className={`fixed bottom-4 ${isDefaultFlow ? 'left-4' : 'right-4'} flex h-12 w-12 items-center justify-center rounded-full bg-[#2E6CFF] shadow-lg transition-colors hover:bg-blue-600`}
+          className={`fixed bottom-4 ${isDefaultFlow ? 'left-4' : 'right-4'} flex h-12 w-12 items-center justify-center rounded-full bg-[#FF6600] shadow-lg transition-colors hover:bg-blue-600`}
         >
           <img 
             src="/images/AI.svg" 

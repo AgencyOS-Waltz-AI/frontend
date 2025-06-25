@@ -7,6 +7,7 @@ import { ChatMessage } from './components/NewChatMessage'
 import { ChatInput } from './components/NewChatInput'
 import { TypingIndicator } from './components/NewTypingIndicator'
 import { useChatbot } from './hooks/useChatbox'
+import { useChatbot as useChatbotContext } from '@/context/chatbot-context/chatbotContext'
 import { injectChatbotStyles } from './utils/styles'
 import type { ChatbotProps } from './types'
 import ChatLoadingAnimation from '@/app/builder/_components/ChatLoadingAnimation'
@@ -18,6 +19,8 @@ import './styles.css'
 import { useCredits } from '@/context/credits-context/Credits-context'
 import NotificationBar from '@/components/shared/NotificationBar'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { CHAT_MESSAGE_KEY } from './utils/walterHandler'
+import { set } from 'date-fns/fp'
 
 const Chatbot: React.FC<ChatbotProps> = ({
   generatedResponse = {},
@@ -36,9 +39,11 @@ const Chatbot: React.FC<ChatbotProps> = ({
   setIsOpenState: setIsOpenProp,
   setStreamingProgress,
   setIsStreaming,
-  setIsGeneratingSectionPrompts
+  setIsGeneratingSectionPrompts,
+  isOpen,
+  setIsOpen
 }) => {
-  const [isOpen, setIsOpen] = useState(config.initialOpen)
+  // const [isOpen, setIsOpen] = useState(config.initialOpen)
   const isMobile = useIsMobile()
   const [isIPadMini, setIsIPadMini] = useState(false)
   const [isTablet, setIsTablet] = useState(false)
@@ -51,8 +56,11 @@ const Chatbot: React.FC<ChatbotProps> = ({
   const isDefaultFlow = !flowHandler
   const [isLaptop, setIsLaptop] = useState(false)
   const { creditStatus } = useCredits()
-  const [isExpanded, setIsExpanded] = useState(false)
-  const [position, setPosition] = useState({ x: 0, y: 0 })
+  // const [isExpanded, setIsExpanded] = useState(false)
+  // const [position, setPosition] = useState({ x: 0, y: 0 })
+  const { position, setPosition, isExpanded, setIsExpanded } =
+    useChatbotContext()
+
   const [isDragging, setIsDragging] = useState(false)
   const dragStartRef = useRef({ x: 0, y: 0, posX: 0, posY: 0 })
   const [loading, setLoading] = useState(false)
@@ -116,11 +124,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
         block: 'end'
       })
     }
-  }
-
-  const handleSetIsOpen = (value: boolean) => {
-    setIsOpen(value)
-    setIsOpenProp?.(value)
   }
 
   const handleExpand = () => {
@@ -268,8 +271,11 @@ const Chatbot: React.FC<ChatbotProps> = ({
   }, [])
 
   useEffect(() => {
-    setIsOpen(config.initialOpen)
-  }, [config.initialOpen])
+    // Respect the initialOpen config only if no external isOpen is provided initially
+    if (isOpen === undefined && config.initialOpen) {
+      setIsOpen!(true)
+    }
+  }, [config.initialOpen, setIsOpen])
 
   useEffect(() => {
     scrollToBottom()
@@ -325,12 +331,12 @@ const Chatbot: React.FC<ChatbotProps> = ({
   flex flex-col
   ${
     isMobile
-      ? `w-[95vw] ${isExpanded ? 'h-[95vh]' : 'h-[350px]'}`
+      ? `w-[95vw] ${isExpanded ? 'h-[98dvh]' : 'h-[350px]'}`
       : isExpanded
         ? 'h-[640px] w-[786px]'
         : 'h-[350px] w-[420px]'
   }
-  bg-black bg-opacity-20 backdrop-blur-[3.5px] rounded-24 shadow-lg overflow-hidden transition-all duration-300 ease-in-out
+  bg-black bg-opacity-20 backdrop-blur-[2.5px] rounded-t-[28px] rounded-b-[38px] shadow-lg overflow-hidden transition-all duration-300 ease-in-out
   ${isIPadMini ? 'ipad-mini-container' : ''}
 `.trim()
 
@@ -339,7 +345,7 @@ const Chatbot: React.FC<ChatbotProps> = ({
       position.x === 0 && position.y === 0
         ? isMobile
           ? `translate3d(0, 0, 0)`
-          : `translate3d(-20%, 0, 0)`
+          : `translate3d(-50%, 0, 0)`
         : `translate3d(${position.x}px, ${position.y}px, 0)`,
     // willChange: 'transform',
     transformOrigin: 'center center',
@@ -350,30 +356,40 @@ const Chatbot: React.FC<ChatbotProps> = ({
     zIndex: 50
   }
 
-  const laptopWalterButtonStyles = `flex item-center gap-4 shadow-lg py-1 px-4 bg-black bg-opacity-5 border-2 border-white`
+  const handleCloseWalter = () => {
+    try {
+      resetChat()
+      localStorage.setItem(CHAT_MESSAGE_KEY, '')
+      setIsOpen!(false)
+    } catch (err) {
+      console.error(err)
+    }
+  }
 
   return (
     <div
       ref={chatContainerRef}
-      className={`fixed z-50 ${
-        isOpen
-          ? 'right-4 top-4'
-          : isMobile
-            ? 'bottom-4 right-4'
-            : 'left-[50%] top-[1%] translate-x-[-50%]'
-      } ${isIPadMini ? 'ipad-mini-chatbot' : ''} transition-all duration-300`}
-      style={isOpen && !isMobile ? positionStyle : {}}
+      className={`fixed z-50 transition-all duration-300 ${isIPadMini ? 'ipad-mini-chatbot' : ''}`}
+      style={isOpen ? positionStyle : {}}
     >
-      {isOpen ? (
+      {isOpen && (
         <div
-          className={`custom-scrollbar ${chatboxContainerClass} border border-white ${isDragging ? 'select-none' : ''}`}
+          className={`custom-scrollbar ${chatboxContainerClass} ${isDragging ? 'select-none' : ''}`}
           onMouseDown={handleMouseDown}
           style={{
-            cursor: isDragging ? 'grabbing' : 'default'
+            cursor: isDragging ? 'grabbing' : 'default',
+            boxShadow: `
+          -1px -1.2px 0.75px -0.5px rgba(255, 255, 255, 1),
+        2px 2px 0.75px -1.25px rgba(255, 255, 255, 1),
+        0.1px 0.1px 3px 0px rgba(0, 0, 0, 0.2),
+        -0.1px -0.1px 3px 0px rgba(0, 0, 0, 0.2),
+        2px 2px 10px 0px rgba(0, 0, 0, 0.05) inset,
+        -2px -2px 10px 0px rgba(0, 0, 0, 0.05) inset
+      `
           }}
         >
           <ChatHeader
-            onClose={() => handleSetIsOpen(false)}
+            onClose={handleCloseWalter}
             onExpand={handleExpand}
             isExpanded={isExpanded}
             className='flex-none'
@@ -495,20 +511,6 @@ const Chatbot: React.FC<ChatbotProps> = ({
             }
           />
         </div>
-      ) : (
-        <button
-          onClick={() => setIsOpen(true)}
-          className={`flex items-center ${isLaptop ? laptopWalterButtonStyles : ''} justify-center rounded-full transition-transform hover:scale-105`}
-        >
-          <img
-            src='/images/walter-logo.png'
-            alt='Chatbot'
-            className='max-h-8 min-h-6 min-w-6 max-w-8'
-          />
-          {isLaptop && (
-            <p className='text-lg font-medium'>How can I help you?</p>
-          )}
-        </button>
       )}
     </div>
   )

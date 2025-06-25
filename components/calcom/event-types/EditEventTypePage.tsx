@@ -34,8 +34,13 @@ export function EditEventTypePage() {
   const limitsSettingsRef = useRef<{ handleSave: () => void } | null>(null)
   const availabilityTabRef = useRef<EventAvailabilityTabRef>(null)
 
-  const { updateEventType, singleEvent, isLoadingEvent, fetchSingleEvent, sanatizeUserName } =
-    useCal()
+  const {
+    updateEventType,
+    singleEvent,
+    isLoadingEvent,
+    fetchSingleEvent,
+    sanatizeUserName
+  } = useCal()
 
   const handleVisibilityToggle = async (event: IEventType | null) => {
     if (event === null) {
@@ -45,7 +50,7 @@ export function EditEventTypePage() {
     try {
       await calcomApi.updateEventTypeAPI(event.id, {
         ...event,
-        hidden: !event.hidden,
+        hidden: !event.hidden
       })
 
       updateEventType(event.id, {
@@ -53,7 +58,7 @@ export function EditEventTypePage() {
         hidden: !event.hidden
       })
 
-      toast({ title: !event.hidden ? 'Event visible' : 'Event hidden' })
+      toast({ variant: 'success', title: !event.hidden ? 'Event visible' : 'Event hidden' })
     } catch (error) {
       toast({
         title: 'Failed to update event visibility',
@@ -70,7 +75,7 @@ export function EditEventTypePage() {
       await calcomApi.deleteEventType(id)
       setShowDeleteId(null)
       router.push('/cal/event-types')
-      toast({ title: 'Event type deleted.' })
+      toast({ variant: 'success', title: 'Event type deleted.' })
     } catch (error) {
       handleApiError(error, 'Failed to delete event type')
     }

@@ -1,24 +1,31 @@
-import type { Editor } from 'grapesjs';
+import type { Editor } from 'grapesjs'
+
+function getWindowGlobals() {
+  return window as Window & {
+    gjsIsPro?: boolean
+    gjsOpenProModal?: () => void
+  }
+}
 
 export class StripeBlock {
-  private editor: Editor;
+  private editor: Editor
 
   constructor(editor: Editor) {
-    this.editor = editor;
+    this.editor = editor
   }
 
   register() {
-    // Create the Payment Collection category if it doesn't exist
-    const categories = this.editor.BlockManager.getCategories();
+    const categories = this.editor.BlockManager.getCategories()
     if (!categories.where({ id: 'Payment Collection' }).length) {
       this.editor.BlockManager.getCategories().add({
         id: 'Payment Collection',
         label: 'Payment Collection',
         order: 14
-      });
+      })
     }
-    
-    // Add the block
+
+    const { gjsIsPro } = getWindowGlobals()
+
     this.editor.BlockManager.add('stripe-button', {
       label: `
         <div class="template-block">
@@ -26,10 +33,21 @@ export class StripeBlock {
         </div>
       `,
       category: 'Payment Collection',
-      content: { type: 'stripe-button' },
+      content: '', // No content by default
       attributes: {
         class: 'fa fa-credit-card'
+      },
+      select: false,
+      activate: false,
+
+      onClick: () => {
+        const { gjsIsPro, gjsOpenProModal } = getWindowGlobals()
+        if (!gjsIsPro) {
+          gjsOpenProModal?.()
+        } else {
+          this.editor.addComponents({ type: 'stripe-button' })
+        }
       }
-    });
+    })
   }
-} 
+}

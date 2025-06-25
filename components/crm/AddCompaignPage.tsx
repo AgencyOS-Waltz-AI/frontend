@@ -8,7 +8,8 @@ import { CloudUpload, Loader, PenLine, X } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { useCredits } from '@/context/credits-context/Credits-context'
+import { CreditsSummary, useCredits } from '@/context/credits-context/Credits-context'
+import { MainLoader } from '@/components/ui/loading_'
 import {
   exportEmailHtml,
   formatPercentage,
@@ -29,9 +30,15 @@ import { toast } from '@/components/ui/use-toast'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import NotificationBar from '../shared/NotificationBar'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useCreditUsage } from '@/hooks/useCreditUsage'
+
+import dayjs from 'dayjs'
+import utc from 'dayjs/plugin/utc'
+import tz from 'dayjs/plugin/timezone'
 
 interface AddCompaignFormDataProps {
   onSubmit: (data: EmailCampaignData) => Promise<void>
+  setIsCampaignStartModal: (data: boolean) => void
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   templateDetail?: any
   edit?: boolean
@@ -77,7 +84,8 @@ const getEmailCreditsMessage = (
   totalEmailsToSend: number,
   senderEmails: string[],
   isEmailFeatureAvailable: boolean,
-  threshold: number = 85
+  threshold: number = 85,
+  creditsSummary?: CreditsSummary | null
 ): {
   message: string
   mainMessage?: string
@@ -85,6 +93,8 @@ const getEmailCreditsMessage = (
   buttonText?: string
   buttonLink?: string
 } | null => {
+
+  
   if (!isEmailFeatureAvailable) {
     return {
       mainMessage: 'Email Feature Unavailable',
@@ -115,32 +125,11 @@ const getEmailCreditsMessage = (
     }
   }
 
-  if (emailCredits.emailQuota === 0) {
-    return {
-      mainMessage: 'No Email Credits Available',
-      message:
-        'You have no email credits available. Upgrade your plan to start sending emails.',
-      variant: 'error',
-      buttonText: 'Get More Credits',
-      buttonLink: '/settings/workspace?view=credits'
-    }
-  }
-
-  if (emailCredits.emailRemaining <= 0) {
+  if (!creditsSummary || creditsSummary.remaining <= 0) {
     return {
       mainMessage: 'Email Credits Exhausted',
-      message: `You've used all ${emailCredits.emailQuota} email credits this month. Request more credits or wait for the next billing cycle.`,
+      message: `You've used all ${creditsSummary?.total_used} credits this month. Request more credits or wait for the next billing cycle.`,
       variant: 'error',
-      buttonText: 'Request More Credits',
-      buttonLink: '/settings/workspace?view=credits'
-    }
-  }
-
-  if (totalEmailsToSend > emailCredits.emailRemaining) {
-    return {
-      mainMessage: 'Insufficient Email Credits',
-      message: `You have ${emailCredits.emailRemaining} out of ${emailCredits.emailQuota} email credits available, but your campaign requires ${totalEmailsToSend} emails. Request more credits to proceed.`,
-      variant: 'warning',
       buttonText: 'Request More Credits',
       buttonLink: '/settings/workspace?view=credits'
     }
@@ -164,8 +153,11 @@ export function AddCompaignPage({
   onSubmit,
   edit,
   templateDetail,
-  campaignStartModal
+  campaignStartModal,
+  setIsCampaignStartModal
 }: AddCompaignFormDataProps) {
+  dayjs.extend(tz)
+  dayjs.extend(utc)
   const defaultValues = useMemo(
     (): EmailCampaignData => ({
       send_to_emails:
@@ -182,8 +174,11 @@ export function AddCompaignPage({
       description: templateDetail?.description || '',
       scheduled: !templateDetail?.scheduled ? 'send-now' : 'schedule',
       scheduledAt: templateDetail?.scheduledAt
-        ? templateDetail?.scheduledAt.slice(0, 10)
-        : new Date().toISOString().split('T')[0],
+        ? dayjs
+            .utc(templateDetail.scheduledAt)
+            .tz(dayjs.tz.guess())
+            .format('YYYY-MM-DDTHH:mm')
+        : dayjs().format('YYYY-MM-DDTHH:mm'),
       isSentAll: templateDetail?.isSentAll || false,
       status: templateDetail?.status || 'CREATED',
       numberOfEmailsOpened: templateDetail?.numberOfEmailsOpened || 0,
@@ -233,9 +228,9 @@ export function AddCompaignPage({
   const [isLoading, setIsLoading] = useState(true)
   const [emailCredits, setEmailCredits] = useState<EmailCredits | null>(null)
   const user = getUserData()
-  const { fetchCreditsSummary, creditStatus, creditsSummary } = useCredits()
+  const { creditStatus, creditsSummary } = useCredits()
+  const { creditUsage } = useCreditUsage()
   const isMobile = useIsMobile()
-
   const [sendToEmails, setSendToEmails] = useState<string[]>(
     templateDetail?.targetAudience?.emails ||
       (getLocalStorage('selectedEmails') !== null
@@ -281,10 +276,6 @@ export function AddCompaignPage({
       return ''
     }
   }, [templateDetail])
-
-  useEffect(() => {
-    fetchCreditsSummary()
-  }, [])
 
   useEffect(() => {
     const fetchData = async () => {
@@ -423,6 +414,7 @@ export function AddCompaignPage({
   }
 
   const handleFormSubmit = async (data: EmailCampaignData) => {
+    setIsCampaignStartModal(true)
     const formData = {
       ...data,
       name: name
@@ -458,37 +450,28 @@ export function AddCompaignPage({
 
   // Check if form should be disabled
   const isFormDisabled = useMemo(() => {
-    if (
+    return (
       !isEmailFeatureAvailable ||
       senderEmails.length === 0 ||
-      !isEmailCreditsValid(emailCredits)
-    ) {
-      return true
-    }
-    return (
-      emailCredits.emailQuota === 0 ||
-      emailCredits.emailRemaining <= 0 ||
-      totalEmailsToSend > emailCredits.emailRemaining
+      creditsSummary?.remaining === 0 ||
+      creditUsage?.available === 0
     )
-  }, [emailCredits, totalEmailsToSend, senderEmails, isEmailFeatureAvailable])
+  }, [emailCredits, senderEmails, isEmailFeatureAvailable])
 
   const notification = getEmailCreditsMessage(
     emailCredits,
     totalEmailsToSend,
     senderEmails,
     isEmailFeatureAvailable,
-    85
+    85,
+    creditsSummary,
   )
-
   return (
     <div className='p-6'>
       {isLoading ? (
         <div className='flex h-[calc(100vh-200px)] items-center justify-center'>
           <div className='flex flex-col items-center space-y-4'>
-            <Loader className='h-8 w-8 animate-spin text-[#2E6CFF]' />
-            <div className='text-sm text-[#5C6167]'>
-              Loading campaign form...
-            </div>
+            <MainLoader />
           </div>
         </div>
       ) : (
@@ -752,7 +735,7 @@ export function AddCompaignPage({
                   <div className='my-4'>
                     <NotificationBar
                       mainMessage="You've reached your credits"
-                      message={`You’ve used up your credits this month. To continue sending emails, please get extra credits or waiting to the next billing cycle.`}
+                      message={`You've used up your credits this month. To continue sending emails, please get extra credits or waiting to the next billing cycle.`}
                       variant='warning'
                       buttonText='Get More Credits'
                       buttonLink='/settings/workspace?view=credits'
@@ -889,7 +872,7 @@ export function AddCompaignPage({
                       </label>
                       <input
                         {...register('scheduledAt')}
-                        type='date'
+                        type='datetime-local'
                         className='w-full rounded-lg border border-[#D3D6DA] p-3 text-[15px] placeholder:text-[#9BA2AB] focus:outline-none'
                         placeholder='moyoroseibrahim@waltz.ai'
                       />
@@ -956,7 +939,7 @@ export function AddCompaignPage({
               <div className='flex justify-start gap-3 pt-4'>
                 <Button
                   type='submit'
-                  // disabled={isFormDisabled}
+                  disabled={isFormDisabled}
                   className={`flex ${isMobile ? 'w-full' : 'min-w-40'} items-center justify-center rounded-[48px] px-4 py-2.5 text-[15px] font-medium text-white ${
                     isFormDisabled
                       ? 'cursor-not-allowed bg-gray-400'
@@ -975,7 +958,7 @@ export function AddCompaignPage({
                 </Button>
               </div>
             </form>
-            <div className='pointer-events-none max-h-[600px] min-h-[500px] w-full select-none overflow-auto rounded-lg bg-[#FFF0EB] px-5 py-5 pb-0'>
+            <div className='pointer-events-none min-h-[500px] w-full select-none rounded-lg bg-[#FFF0EB] px-5 py-5 pb-0'>
               {htmlState.isLoading ? (
                 <div className='h-full w-full animate-pulse space-y-4 bg-gray-50 p-4'>
                   {/* Header skeleton */}

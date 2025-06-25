@@ -11,8 +11,10 @@ const publicRoutes: string[] = [
   '/account-deleted',
   '/cookie-policy',
   '/privacy-policy',
+  '/terms-of-service',
   '/marketing-page',
-  '/marketing-page-v2'
+  '/marketing-page-v2',
+  '/cal/:userName/:slug'
 ]
 
 export async function middleware(request: NextRequest) {
@@ -26,12 +28,14 @@ export async function middleware(request: NextRequest) {
   }
 
   //Allow access to public routes without authentication
-  if (publicRoutes.includes(pathname)) {
+  const isPublic = publicRoutes.some(route =>
+    new RegExp('^' + route.replace(/:[^/]+/g, '[^/]+') + '$').test(pathname)
+  );
+  if (isPublic) {
     return NextResponse.next() // No auth check for public routes
   }
 
   const accessToken = await request.cookies.get('sb-access-token')?.value
-
 
   // If authentication fails, redirect to sign-in
   if (!accessToken) {

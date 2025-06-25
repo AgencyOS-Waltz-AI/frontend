@@ -19,7 +19,9 @@ const noAuthEndpoints = [
   '/auth/verify-otp',
   '/auth/complete-signup',
   '/auth/complete-signup-debug',
-  '/auth/resend-otp'
+  '/auth/resend-otp',
+  '/calcom/slots',
+  '/calcom/timezones',
 ]
 
 const multipartRoutes = [
@@ -59,7 +61,7 @@ const getAxiosApiClient = async (
       'Content-Type': 'application/json',
       'ngrok-skip-browser-warning': true
     },
-    timeout: 60000,
+    timeout: 120000,
     withCredentials: true
   })
   apiClient.interceptors.request.use(

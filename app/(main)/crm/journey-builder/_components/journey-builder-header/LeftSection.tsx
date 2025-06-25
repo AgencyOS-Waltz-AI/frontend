@@ -1,15 +1,12 @@
 'use client'
 
-import React, { Dispatch, SetStateAction } from 'react'
+import React from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 
-type ModalType = 'none' | 'editName' | 'activate' | 'pause' | 'delete'
 type StatusType = 'active' | 'paused' | 'drafted' | 'inactive' | 'completed'
 
 interface LeftSectionProps {
-  canActivate: boolean
-  setModalType: Dispatch<SetStateAction<ModalType>>
   journeyName: string | undefined
   isLoading?: boolean
   onEditClick: () => void
@@ -22,6 +19,7 @@ interface LeftSectionProps {
   canUndo: any
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   canRedo: any
+  onBackClick?: () => void
 }
 
 const badgeStyles: Partial<Record<StatusType, { bg: string; text: string }>> = {
@@ -63,8 +61,6 @@ const badgeText = (status: StatusType) => {
 }
 
 const LeftSection: React.FC<LeftSectionProps> = ({
-  canActivate,
-  setModalType,
   journeyName,
   isLoading = false,
   onEditClick,
@@ -72,12 +68,17 @@ const LeftSection: React.FC<LeftSectionProps> = ({
   undo,
   redo,
   canUndo,
-  canRedo
+  canRedo,
+  onBackClick
 }) => {
   const router = useRouter()
 
   const handleBack = () => {
-    router.push('/crm/journey')
+    if (onBackClick) {
+      onBackClick()
+    } else {
+      router.push('/crm/journey')
+    }
   }
 
   const badgeStyle = status ? badgeStyles[status] : undefined
@@ -134,7 +135,7 @@ const LeftSection: React.FC<LeftSectionProps> = ({
         <button
           onClick={undo}
           disabled={!canUndo}
-          className={`rounded-md p-2 transition-colors hover:bg-gray-100 ${!canUndo ? 'cursor-not-allowed opacity-50' : ''}`}
+          className={`rounded-md p-2 transition-colors hover:bg-gray-100 ${!canUndo ? 'cursor-not-allowed opacity-50' : 'text-black'}`}
         >
           <Image src='/images/Undo.svg' alt='Undo' width={24} height={24} />
         </button>

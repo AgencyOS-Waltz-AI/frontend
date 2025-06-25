@@ -107,6 +107,22 @@ const makeApiRequest = async (
   }
 }
 
+interface GenerateImageResponse {
+  message: string
+  image_urls: string[]
+  count: number
+}
+interface GenerateImagePayload {
+  prompt: string
+  go_fast?: boolean
+  megapixels?: string
+  num_outputs?: number
+  aspect_ratio?: string
+  output_format?: string
+  output_quality?: number
+  num_inference_steps?: number
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getClickStreamVisitDetails = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -502,7 +518,36 @@ export const getPageImpactOnUserEngagement = async ({
     throw error
   }
 }
-
+export const generateImage = async ({
+  prompt,
+  go_fast = true,
+  megapixels = '1',
+  num_outputs = 3,
+  aspect_ratio = '1:1',
+  output_format = 'png',
+  output_quality = 100,
+  num_inference_steps = 4
+}: GenerateImagePayload): Promise<GenerateImageResponse | null> => {
+  try {
+    return makeApiRequest('/image-generation/generate-image', {
+      prompt,
+      go_fast,
+      megapixels,
+      num_outputs,
+      aspect_ratio,
+      output_format,
+      output_quality,
+      num_inference_steps
+    })
+  } catch (error: unknown) {
+    if (error instanceof Error &&
+        error.message.includes('Image generation quota exceeded')) {
+      throw new Error('Image generation quota exceeded')
+    }
+    console.error('Error generating images:', error)
+    throw new Error('Failed to generate images')
+  }
+}
 // Assuming no payload is required, but keeping signal for consistency
 export const getAllCountries = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

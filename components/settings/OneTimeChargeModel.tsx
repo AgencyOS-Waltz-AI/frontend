@@ -57,9 +57,9 @@ const OneTimeChargeModel = ({
       console.log(response.data,"One Time Charge Modal")
       if (response.data && response.data.success) {
         toast({
+          variant: "success",
           title: "Success",
-          description: "Credits purchased successfully!",
-          variant: "default"
+          description: "Credits purchased successfully!"
         })
         // **** If the API returns a URL (e.g. for Stripe checkout), redirect to it
         if (response.data.url) {

@@ -1,12 +1,15 @@
 import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { createLeadForm, getFormLeads } from '@/lib/crm-services'
+import { SortOrder } from '@/context/crm-context/types'
+import { createLeadForm, getFormLeads, getUniFiedFilters } from '@/lib/crm-services'
 import { SortingState } from '@tanstack/react-table'
 import moment from 'moment'
 import { useCallback, useEffect, useState } from 'react'
 
+
 export type Lead = {
   leadsId: string
+  LeadsId?:string
   agencyId: string
   userEmail: string
   firstName?: string | null
@@ -26,7 +29,9 @@ export type Lead = {
   updatedAt?: string | null
   fields?: any[]
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  tagAndLeads: any // Assuming this is an array of objects with tag names
+  tagAndLeads: any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  leadToTag:any
 }
 interface LeadFormData {
   firstName?: string
@@ -54,6 +59,7 @@ interface LeadPayload {
 
 export const useLeads = () => {
   const [leads, setLeads] = useState<Lead[]>([])
+
 
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(5)
@@ -100,8 +106,17 @@ export const useLeads = () => {
     return () => clearTimeout(handler)
   }, [searchTerm])
 
-  const fetchLeads = useCallback(async () => {
+  const fetchLeads = useCallback(async (isFilters?:boolean,defaultPage?:boolean,filtersPayload?:any) => {
+    console.log("filtersPayload", filtersPayload)
+
     try {
+
+      crmDispatch({
+        type: 'SET_IS_LOADING_LEADS_TABLE',
+        payload: true
+      })
+
+
       const currentUser = getAgencyUser()
       const agencyUser = currentUser?.agencyUserId?.id
       if (!agencyUser) throw new Error('No agency user ID found')
@@ -147,13 +162,51 @@ export const useLeads = () => {
         setIsLoading(true)
       }
 
-      const response = await getFormLeads(payload)
+      let response;
+        const modifiedPayloadFilters = {
+          filters: filtersPayload?.filters || crmState?.leadsFilters || [],
+          page:defaultPage ? 1 : currentPage || 1,
+          pageSize:filtersPayload?.pageSize || pageSize || 5,
+          sortBy: filtersPayload?.sortBy || undefined,
+          sortOrder: filtersPayload?.sortOrder || undefined,
+        }
+
+       
+
+
+
+        response = await getUniFiedFilters(modifiedPayloadFilters)
+
+        response = {
+          leads: response.leads,
+          total: response.meta.total,
+          total_pages: response.meta.total_pages,
+          pageSize: response.meta.limit,
+        }
+        if(defaultPage){
+        localStorage.removeItem("selectedEmails")
+        }
+        setLeads(response.leads || [])
+        crmDispatch({
+          type: 'SET_LEADS',
+          payload: response.leads || []
+        })
+        crmDispatch({
+          type: 'SET_LEADS_PAGINATION_META',
+          payload: {
+            total: response.total,
+            totalPages: response.total_pages,
+            page: currentPage || 1,
+            pageSize: pageSize || 5,
+          }
+        })
 
       if (
         isPaginationClicked ||
         searchTerm?.length == 0 ||
         debouncedSearchTerm.length > 0
       ) {
+
         setLeads(response.leads || [])
         setTotalPages(response.total_pages || 1)
       }
@@ -166,6 +219,10 @@ export const useLeads = () => {
     } finally {
       setPaginationLoading(false)
       setIsLoading(false)
+      crmDispatch({
+        type: 'SET_IS_LOADING_LEADS_TABLE',
+        payload: false
+      })
     }
   }, [
     debouncedSearchTerm,
@@ -256,9 +313,14 @@ export const useLeads = () => {
     [debouncedSearchTerm, searchCurrentPage, pageSize]
   )
 
+
   useEffect(() => {
-    fetchLeads()
-  }, [currentPage, sortOrder, pageSize])
+    if(crmState?.leadsPaginationMeta.page !== currentPage || crmState?.leadsPaginationMeta.pageSize !== pageSize){
+      fetchLeads(true)
+    }
+  }, [currentPage, pageSize])
+
+
 
   // For search
   useEffect(() => {
@@ -418,6 +480,7 @@ export const useLeads = () => {
     sortOrder,
     agencyUserId,
     isLoading,
+    setTotalPages,
     exportLeads,
     isExporting,
     fetchLeads,

@@ -70,7 +70,8 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
       setNodes,
       setEdges,
       setShowTooltip,
-      saveToHistory
+      saveToHistory,
+      setSelectedNode
     )
   }
 
@@ -149,9 +150,9 @@ export const TriggerNode = ({ data, id }: NodeProps) => {
               <ToolTip onDuplicate={handleDuplicate} onDelete={handleDelete} />
             )}
           </div>
-          <div className='p-2 text-sm text-gray-500'>
+          {/* <div className='p-2 text-sm text-gray-500'>
             {data?.details || 'Filter details here'}
-          </div>
+          </div> */}
         </div>
       </div>
       <Handle

@@ -1,24 +1,13 @@
 import React from 'react'
-import { MapPin, ArrowLeft, CheckCircle } from 'lucide-react'
+import { MapPin, ArrowLeft, CheckCircle, XCircle } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import BookingCancellationForm from './BookingCancellationForm'
-import { IMeetingScheduledConfirmationProps, IApiBookingResponse } from '../types/booking'
+import {
+  IMeetingScheduledConfirmationProps,
+  TAttendee,
+  THost
+} from '../types/booking'
 
-type Host = {
-  id: number;
-  name: string;
-  email: string;
-  username?: string;
-  timeZone?: string;
-}
-
-type Attendee = {
-  name: string;
-  email: string;
-  timeZone?: string;
-  language?: string;
-  absent?: boolean;
-}
 
 export default function MeetingScheduledConfirmation({
   booking,
@@ -27,164 +16,215 @@ export default function MeetingScheduledConfirmation({
   onCancelClick,
   showCancellationForm,
   onNevermind,
-  onCancelEvent
-}: IMeetingScheduledConfirmationProps) {
+  onCancelEvent,
+  mode = 'confirmed', // 'confirmed' or 'canceled'
+  cancelReason = ''
+}: IMeetingScheduledConfirmationProps & {
+  mode?: 'confirmed' | 'canceled'
+  cancelReason?: string
+}) {
   // Map API response fields
-  const title = booking.title;
-  const start = String(booking.start);
-  const end = String(booking.end);
-  const hosts = booking.hosts || [];
-  const attendees = booking.attendees || [];
-  const guests = booking.guests || [];
-  const location = booking.location ? String(booking.location) : '';
-  const metadata = booking.metadata || {};
-
-
-  // Format date/time
-  const formatDateTime = (iso: string) => {
-    if (!iso) return '';
-    const d = new Date(iso);
-    return d.toLocaleString('en-US', {
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-      hour: '2-digit', minute: '2-digit', hour12: true,
-      timeZoneName: 'short'
-    });
-  };
+  const title = booking.title
+  const start = String(booking.start)
+  const end = String(booking.end)
+  const hosts = booking.hosts || []
+  const attendees = booking.attendees || []
+  const location = booking.location ? String(booking.location) : ''
+  const metadata = booking.metadata || {}
 
   // Format date/time for 'When' section
-  const formatWhen = (startIso: string, endIso: string) => {
-    if (!startIso || !endIso) return '';
-    const startDate = new Date(startIso);
-    const endDate = new Date(endIso);
-    // Get timezone name from start date
-    const tzName = startDate.toLocaleTimeString('en-US', { timeZoneName: 'long' }).split(' ').slice(2).join(' ');
-    // Format date: Friday, June 20, 2025
+  const formatWhen = (startIso: string, endIso: string, strike = false) => {
+    if (!startIso || !endIso) return ''
+    const startDate = new Date(startIso)
+    const endDate = new Date(endIso)
+    const tzName = startDate
+      .toLocaleTimeString('en-US', { timeZoneName: 'long' })
+      .split(' ')
+      .slice(2)
+      .join(' ')
     const dateStr = startDate.toLocaleDateString('en-US', {
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-    });
-    // Format times: 11:00 AM - 11:15 AM
-    const startTime = startDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-    const endTime = endDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    })
+    const startTime = startDate.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    })
+    const endTime = endDate.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    })
     return (
-      <div className="flex flex-col">
-        <span>{dateStr}</span>
-        <span>{`${startTime} - ${endTime} (${tzName})`}</span>
+      <div className='flex flex-col'>
+        <span className={strike ? 'text-gray-400 line-through' : ''}>
+          {dateStr}
+        </span>
+        <span
+          className={strike ? 'text-gray-400 line-through' : ''}
+        >{`${startTime} - ${endTime} (${tzName})`}</span>
       </div>
-    );
-  };
+    )
+  }
 
   return (
-    <div className='relative flex h-full min-h-[600px] flex-col items-center justify-center bg-white/90 p-8 backdrop-blur-md'>
-      {/* Back Button */}
-      <Button
-        onClick={onBackToBookings}
-        variant='clear'
-        className='absolute left-4 top-4 flex items-center p-2 text-sm font-medium text-gray-600 hover:text-gray-900'
-      >
-        <ArrowLeft className='mr-1 h-4 w-4' />
-        Back To Bookings
-      </Button>
-
-      <CheckCircle className='mb-6 h-16 w-16 text-green-500' />
-      <h1 className='mb-6 max-w-[475px] text-2xl font-bold text-gray-800'>
-        This meeting is scheduled
-      </h1>
-      <p className='mb-6 max-w-[475px] text-center text-sm text-gray-600'>
-        We sent an email with a calendar invitation with the details to
-        everyone.
-      </p>
-
-      {/* Separator */}
-      <hr className='mb-6 w-full max-w-[475px] border-gray-200' />
-
-      <div className='flex w-full max-w-[475px] flex-col gap-6'>
-        <div className='flex'>
-          <span className='w-[164px] font-semibold text-gray-700'>What</span>
-          <span className='text-gray-900'>{title}</span>
-        </div>
-        <div className='flex'>
-          <span className='w-[164px] font-semibold text-gray-700'>When</span>
-          <div className='text-gray-900'>
-            {formatWhen(
-              typeof start === 'string' ? start : String(start),
-              typeof end === 'string' ? end : String(end)
-            )}
-          </div>
-        </div>
-        <div className='flex items-start'>
-          <span className='w-[164px] font-semibold text-gray-700'>Who</span>
-          <div className='flex flex-col text-gray-900'>
-            {hosts.map((h: Host) => (
-              <span key={h.email}>
-                {h.name} <span className='ml-1 rounded bg-gray-200 px-2 py-0.5 text-xs text-gray-600'>Host</span><br />
-                {h.email}
-                <div className='h-3'></div>
-              </span>
-            ))}
-            {attendees.map((a: Attendee) => (
-              <span key={a.email}>
-                {a.name && (
-                  <>
-                    {a.name}<br />
-                  </>
-                )}
-                {a.email}
-                <div className='h-3'></div>
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className='flex items-center'>
-          <span className='w-[164px] font-semibold text-gray-700'>Where</span>
-          <div className='flex items-center text-gray-900'>
-            <span>{location}</span>
-          </div>
-        </div>
-        <div className='flex items-center'>
-          <span className='w-[164px] font-semibold text-gray-700'>Additional notes</span>
-          <div className='flex items-center text-gray-900'>
-            <span>{metadata.notes}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Separator */}
-      <hr className='my-6 w-full max-w-[475px] border-gray-200' />
-
-      {/* Need to make a change section */}
-      {showCancellationForm ? (
-        <div className='mb-8 w-full max-w-[475px] text-center text-gray-700'>
-          <BookingCancellationForm
-            bookingId={booking.id.toString()}
-            onNevermind={onNevermind}
-            onCancelEvent={onCancelEvent}
-          />
-        </div>
-      ) : (
-        <div className='mb-8 w-full max-w-[475px] text-center text-gray-700'>
-          Need to make a change?{' '}
-          <a
-            // href={`/bookings/reschedule/${booking.id}`}
-            className='font-medium text-blue-600 hover:underline'
-          >
-            Reschedule
-          </a>{' '}
-          or{' '}
+    <div className='fixed inset-0 flex flex-col bg-white/90 backdrop-blur-md'>
+      {/* Scrollable container */}
+      <div className='relative flex h-full w-full flex-col overflow-y-auto'>
+        {/* Back Button - Fixed position */}
+        {localStorage.getItem('user') && (
           <Button
+            onClick={onBackToBookings}
             variant='clear'
-            // onClick={onCancelClick}
-            className='p-0 font-medium text-blue-600 hover:underline focus:outline-none'
+            className='fixed left-4 top-4 z-10 flex items-center p-2 text-sm font-medium text-gray-600 hover:text-gray-900'
           >
-            Cancel
+            <ArrowLeft className='mr-1 h-4 w-4' />
+            Back To Bookings
           </Button>
-        </div>
-      )}
+        )}
 
-      {/* Add to calendar */}
-      <div className='flex items-center'>
-        <span className='mr-2 text-gray-600'>Add to calendar</span>
-        <div className='flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 font-bold text-gray-600'>
-          G
+        {/* Main content - Centered with padding */}
+        <div className='flex min-h-full w-full flex-col items-center px-4 py-20 sm:px-8'>
+          <div className='w-full max-w-[475px]'>
+            <div className='flex flex-col items-center'>
+              {mode === 'canceled' ? (
+                <XCircle className='mb-6 h-16 w-16 text-red-500' />
+              ) : (
+                <CheckCircle className='mb-6 h-16 w-16 text-green-500' />
+              )}
+              <h1 className='mb-6 text-center text-2xl font-bold text-gray-800'>
+                {mode === 'canceled'
+                  ? 'This event is canceled'
+                  : 'This meeting is scheduled'}
+              </h1>
+              {mode === 'confirmed' && (
+                <p className='mb-6 text-center text-sm text-gray-600'>
+                  We sent an email with a calendar invitation with the details
+                  to everyone.
+                </p>
+              )}
+
+              {/* Separator */}
+              <hr className='mb-6 w-full border-gray-200' />
+
+              <div className='flex w-full flex-col gap-6'>
+                {mode === 'canceled' && (
+                  <div className='flex flex-col gap-2 sm:flex-row'>
+                    <span className='min-w-[164px] font-semibold text-gray-700'>
+                      Reason
+                    </span>
+                    <span className='flex-1 text-gray-900'>{cancelReason}</span>
+                  </div>
+                )}
+                <div className='flex flex-col gap-2 sm:flex-row'>
+                  <span className='min-w-[164px] font-semibold text-gray-700'>
+                    What
+                  </span>
+                  <span className='flex-1 text-gray-900'>{title}</span>
+                </div>
+
+                <div className='flex flex-col gap-2 sm:flex-row'>
+                  <span className='min-w-[164px] font-semibold text-gray-700'>
+                    When
+                  </span>
+                  <div className='flex-1 text-gray-900'>
+                    {formatWhen(
+                      typeof start === 'string' ? start : String(start),
+                      typeof end === 'string' ? end : String(end),
+                      mode === 'canceled'
+                    )}
+                  </div>
+                </div>
+
+                <div className='flex flex-col gap-2 sm:flex-row'>
+                  <span className='min-w-[164px] font-semibold text-gray-700'>
+                    Who
+                  </span>
+                  <div className='flex flex-1 flex-col text-gray-900'>
+                    {hosts.map((h: THost) => (
+                      <div key={h.email} className='mb-3'>
+                        <div className='flex items-center gap-2'>
+                          <span>{h.name}</span>
+                          <span className='rounded bg-[#E5F1FF] px-2 py-0.5 text-xs text-[#002E66]'>
+                            Host
+                          </span>
+                        </div>
+                        <div className='text-sm text-gray-600'>{h.email}</div>
+                      </div>
+                    ))}
+                    {attendees.map((a: TAttendee) => (
+                      <div key={a.email} className='mb-3'>
+                        {a.name && <div>{a.name}</div>}
+                        <div className='text-sm text-gray-600'>{a.email}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className='flex flex-col gap-2 sm:flex-row'>
+                  <span className='min-w-[164px] font-semibold text-gray-700'>
+                    Where
+                  </span>
+                  <span className='flex-1 text-gray-900'>{location}</span>
+                </div>
+
+                {metadata.notes && (
+                  <div className='flex flex-col gap-2 sm:flex-row'>
+                    <span className='min-w-[164px] font-semibold text-gray-700'>
+                      Additional notes
+                    </span>
+                    <span className='flex-1 text-gray-900'>
+                      {metadata.notes}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Separator */}
+              <hr className='my-6 w-full border-gray-200' />
+
+              {/* Only show these sections if not canceled */}
+              {mode === 'confirmed' && (
+                <>
+                  {showCancellationForm ? (
+                    <div className='w-full text-center text-gray-700'>
+                      <BookingCancellationForm
+                        bookingId={booking.id.toString()}
+                        onNevermind={onNevermind}
+                        onCancelEvent={onCancelEvent}
+                      />
+                    </div>
+                  ) : (
+                    <div className='w-full text-center text-gray-700'>
+                      Need to make a change?{' '}
+                      <a className='font-medium text-blue-600 hover:underline'>
+                        Reschedule
+                      </a>{' '}
+                      or{' '}
+                      <Button
+                        variant='clear'
+                        className='p-0 font-medium text-blue-600 hover:underline focus:outline-none'
+                        onClick={onCancelClick}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  )}
+
+                  {/* Add to calendar */}
+                  <div className='mt-6 flex items-center gap-2'>
+                    <span className='text-gray-600'>Add to calendar</span>
+                    <div className='flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 font-bold text-gray-600'>
+                      G
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>

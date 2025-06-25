@@ -13,8 +13,12 @@ import { useNodeFilters } from '@/hooks/journey/use-node-filters/useNodeFilters'
 import { Header } from '../components/Header'
 import { InfoBox } from '../components/InfoBox'
 import { Footer } from '../components/Footer'
-import { Calendar } from 'lucide-react'
 import { TIMEZONE_OPTIONS } from './timezoneConstants'
+import Image from 'next/image'
+import DatePicker from 'react-datepicker'
+import 'react-datepicker/dist/react-datepicker.css'
+import { Calendar } from 'lucide-react'
+
 
 interface SpecificDateSettings {
   type: 'specific_date'
@@ -27,36 +31,6 @@ interface SpecificDateConfigProps {
   nodeId: string
   initialSettings?: SpecificDateSettings
   onClose: () => void
-}
-
-// Format ISO to dd/mm/yyyy hh:mm
-const formatDateForInput = (iso: string): string => {
-  if (!iso) return ''
-  const date = new Date(iso)
-  if (isNaN(date.getTime())) return ''
-  const pad = (n: number) => n.toString().padStart(2, '0')
-
-  return `${pad(date.getUTCDate())}/${pad(date.getUTCMonth() + 1)}/${date.getUTCFullYear()} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`
-}
-
-// Convert dd/mm/yyyy hh:mm to ISO
-const parseInputToISO = (input: string): string | null => {
-  const match = input.match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/)
-  if (!match) return null
-
-  const [_, dd, mm, yyyy, hh, min] = match
-
-  const localDate = new Date(
-    Date.UTC(
-      parseInt(yyyy, 10),
-      parseInt(mm, 10) - 1,
-      parseInt(dd, 10),
-      parseInt(hh, 10),
-      parseInt(min, 10)
-    )
-  )
-
-  return isNaN(localDate.getTime()) ? null : localDate.toISOString()
 }
 
 export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
@@ -73,16 +47,17 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
     }
   )
 
-  const [dateTimeInput, setDateTimeInput] = useState<string>(
-    formatDateForInput(initialSettings?.dateTime || '')
-  )
-
   const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false)
   const { updateFiltersForNode } = useNodeFilters(nodeId, settings.filterGroups)
 
+  const [dateTime, setDateTime] = useState<Date | null>(
+    initialSettings?.dateTime ? new Date(initialSettings.dateTime) : null
+  )
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
+
   useEffect(() => {
     if (initialSettings?.dateTime) {
-      setDateTimeInput(formatDateForInput(initialSettings.dateTime))
+      setDateTime(new Date(initialSettings.dateTime))
     }
   }, [initialSettings?.dateTime])
 
@@ -101,21 +76,39 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
     setIsFiltersModalOpen(false)
   }
 
-  const handleDateTimeInputChange = (input: string) => {
-    setDateTimeInput(input)
+  const handleDeleteFilters = () => {
+    updateFiltersForNode(nodeId, [])
+    const newSettings = { ...settings, filterGroups: [] }
+    setSettings(newSettings)
+    updateNodeSettings(nodeId, {
+      nodeId,
+      triggerType: 'specific_date',
+      dateTime: newSettings.dateTime,
+      timezone: newSettings.timezone,
+      filterGroups: []
+    })
+  }
 
-    const isoString = parseInputToISO(input)
-    if (isoString) {
+  const handleEditFiltersClick = () => {
+    setIsFiltersModalOpen(true)
+  }
+
+  const handleDateChange = (date: Date | null) => {
+    setDateTime(date)
+    setIsDatePickerOpen(false)
+    if (date) {
+      // Format as local ISO string (YYYY-MM-DDTHH:mm:ss)
+      const pad = (n: number) => n.toString().padStart(2, '0')
+      const localIsoString = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:00`
       const newSettings = {
         ...settings,
-        dateTime: isoString
+        dateTime: localIsoString
       }
       setSettings(newSettings)
-
       updateNodeSettings(nodeId, {
         nodeId,
         triggerType: 'specific_date',
-        dateTime: isoString,
+        dateTime: localIsoString,
         timezone: settings.timezone,
         filterGroups: settings.filterGroups
       })
@@ -162,21 +155,27 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
                 Date & Time
               </label>
               <div className='relative'>
-                <input
-                  type='text'
-                  placeholder='dd/mm/yyyy hh:mm'
-                  value={dateTimeInput}
-                  onChange={e => handleDateTimeInputChange(e.target.value)}
+                <DatePicker
+                  selected={dateTime}
+                  onChange={handleDateChange}
+                  showTimeSelect
+                  timeFormat='HH:mm'
+                  timeIntervals={10}
+                  dateFormat='dd/MM/yyyy HH:mm'
+                  placeholderText='dd/mm/yyyy hh:mm'
                   className='w-full rounded-md border border-gray-300 px-3 py-2 pr-10 placeholder-gray-400 focus:border-blue-500 focus:outline-none'
+                  popperPlacement='bottom-start'
+                  open={isDatePickerOpen}
+                  onClickOutside={() => setIsDatePickerOpen(false)}
+                  shouldCloseOnSelect={false}
                 />
-                <div className='absolute right-3 top-1/2 -translate-y-1/2'>
+                <div
+                  className='absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer'
+                  onClick={() => setIsDatePickerOpen(true)}
+                >
                   <Calendar className='h-5 w-5 text-gray-400' />
                 </div>
               </div>
-              <p className='mt-1 text-xs text-gray-500'>
-                Format: dd/mm/yyyy hh:mm (24-hour clock, e.g., 13:30 for 1:30
-                PM)
-              </p>
             </div>
 
             <div>
@@ -216,20 +215,60 @@ export const SpecificDateConfig: React.FC<SpecificDateConfigProps> = ({
                     Contact filters
                   </span>
                 </div>
-                <button
-                  onClick={() => setIsFiltersModalOpen(true)}
-                  className='rounded-md bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700'
-                >
-                  {(settings.filterGroups || []).length > 0 ? 'Edit' : 'Add'}
-                </button>
+                <div className='flex items-center gap-2'>
+                  {(settings.filterGroups || []).length > 0 ? (
+                    <>
+                      <button
+                        onClick={handleEditFiltersClick}
+                        className='rounded-md p-1 text-gray-500 hover:bg-gray-100'
+                        title='Edit filters'
+                      >
+                        <Image
+                          src='/images/editsidebar.svg'
+                          alt='Edit'
+                          width={25}
+                          height={25}
+                        />
+                      </button>
+                      <button
+                        onClick={handleDeleteFilters}
+                        className='rounded-md p-1 text-red-500 hover:bg-red-50'
+                        title='Delete filters'
+                      >
+                        <Image
+                          src='/images/trashsidebar.svg'
+                          alt='Delete'
+                          width={25}
+                          height={25}
+                        />
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      onClick={handleEditFiltersClick}
+                      className='rounded-[48px] bg-[#FE6434] px-3 py-1 text-sm font-medium text-white'
+                    >
+                      Add
+                    </button>
+                  )}
+                </div>
               </div>
               <p className='mt-1 text-sm text-gray-600'>
                 Define the contacts to include in your automation using filters.
               </p>
 
               {(settings.filterGroups || []).length > 0 && (
-                <div className='mt-2 text-sm text-gray-600'>
-                  {(settings.filterGroups || []).length} filter group(s) applied
+                <div className='mt-3 flex flex-wrap gap-2'>
+                  {settings.filterGroups?.map((group, index) =>
+                    group.conditions.map((condition, condIndex) => (
+                      <span
+                        key={`${index}-${condIndex}`}
+                        className='inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-600'
+                      >
+                        {condition.field}
+                      </span>
+                    ))
+                  )}
                 </div>
               )}
             </div>

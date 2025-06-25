@@ -21,12 +21,12 @@ export const FontSizeSelector = ({
     </label>
     <div className='flex flex-col items-stretch gap-2 overflow-hidden rounded-lg border border-gray-300 sm:flex-row sm:items-center sm:gap-0'>
       <Button
-        variant='ghost'
+        variant='cta'
         size='icon'
-        className='flex h-8 w-full items-center justify-center rounded-none border-none bg-transparent sm:w-1/3'
+        className='flex h-8 w-full items-center text-gray-700 justify-center rounded-none border-none bg-transparent sm:w-1/3 hover:bg-primary-500 hover:text-white'
         onClick={onDecrement}
       >
-        <Minus className='h-3 w-3 text-gray-700 sm:mr-4' />
+        <Minus className='h-3 w-3 sm:mr-4' />
       </Button>
       <input
         type='text'
@@ -38,12 +38,12 @@ export const FontSizeSelector = ({
         id='fontSize'
       />
       <Button
-        variant='ghost'
+        variant='cta'
         size='icon'
-        className='flex h-8 w-full items-center justify-center rounded-none border-none bg-transparent sm:w-1/3'
+        className='flex h-8 w-full items-center text-gray-700 justify-center rounded-none border-none bg-transparent sm:w-1/3 hover:bg-primary-500 hover:text-white'
         onClick={onIncrement}
       >
-        <Plus className='h-3 w-3 text-gray-700 sm:ml-4' />
+        <Plus className='h-3 w-3 sm:ml-4' />
       </Button>
     </div>
   </div>

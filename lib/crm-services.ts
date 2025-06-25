@@ -58,6 +58,10 @@ const showToast = (message: string, isSuccess: true | false) => {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+const filterCache = new Map<string, { data: any; expiry: number }>()
+const filterCacheTime = 1000 * 60 * 2 // 2 minutes
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const makeApiRequest = async (
   endpoint: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -159,11 +163,13 @@ export const getFormLeads = async ({
 
   const queryString = params.toString() ? `?${params.toString()}` : ''
 
-  return makeApiRequest(
+  const response = await makeApiRequest(
     `/form/leads/${agency_user_id}${queryString}`,
     {},
     'get'
   )
+
+  return response
 }
 
 export const getEmailCampaignTemplates = async ({
@@ -1047,7 +1053,7 @@ export const createCustomField = async (
 }
 
 interface CustomField {
-  id:string
+  id: string
   type: string
   name: string
   description: string
@@ -1122,7 +1128,8 @@ export const ImportContacts = async (
     const response = await apiClient.post(endpoint, formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
-      }
+      },
+      timeout: 300000
     })
 
     return response.data
@@ -1133,6 +1140,20 @@ export const ImportContacts = async (
     setIsLoading(false)
   }
 }
+
+export const getBackgroundTaskProgress = async (taskId: string) => {
+  try {
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.get(
+      `/form/background-task/${taskId}/progress`
+    )
+    return response.data
+  } catch (error) {
+    handleApiError(error, 'Failed to get task progress')
+    return null
+  }
+}
+
 interface GetPaginatedCustomFieldsParams {
   page: number
   items_per_page: number
@@ -1190,7 +1211,9 @@ export interface UpdateCustomFieldPayload {
   type?: string
   created_method?: string
   isActive?: boolean
-  validation?: unknown
+  validation: {
+    options?: string[];
+  };
 }
 
 export const createCustomFields = async (payload: CreateCustomFieldPayload) => {
@@ -1224,6 +1247,82 @@ export const deleteCustomFields = async (customFieldId: string) => {
     return await makeApiRequest(`/custom-fields/${customFieldId}`, {}, 'delete')
   } catch (error) {
     console.error('Error deleting tags:', error)
+    throw error
+  }
+}
+
+interface FilterItem {
+  column: string
+  operator: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  value: any
+}
+
+type SortOrder = 'asc' | 'desc'
+
+interface ExtendedFilterRequest {
+  filters: FilterItem[]
+  sortBy?: string
+  sortOrder?: SortOrder
+  page?: number
+  pageSize?: number
+}
+
+// unified filters
+
+export const getUniFiedFilters = async (payload: ExtendedFilterRequest) => {
+  const currentUser = getAgencyUser()
+  const agencyUser = currentUser?.agencyUserId?.id
+  if (!agencyUser) throw new Error('No agency user ID found')
+
+  const cacheKey = JSON.stringify({ ...payload, agencyUserId: agencyUser })
+  if (filterCache.has(cacheKey)) {
+    const cachedData = filterCache.get(cacheKey)
+    return cachedData?.data
+  }
+
+  try {
+    const response = await makeApiRequest(
+      '/form/contacts/filters',
+      payload,
+      'post'
+    )
+    filterCache.clear()
+    filterCache.set(cacheKey, {
+      data: response,
+      expiry: Date.now() + filterCacheTime
+    })
+    return response
+  } catch (error) {
+    console.error('Error creating tag with leads:', error)
+    throw error
+  }
+}
+
+export const setUniFiedFilters = async (payload: ExtendedFilterRequest) => {
+  try {
+    const response = await makeApiRequest(
+      '/user/agency-user/lead-view-preferences',
+      payload,
+      'patch'
+    )
+    return response
+  } catch (error) {
+    console.error('Error creating tag with leads:', error)
+    throw error
+  }
+}
+
+export const getStoredUniFiedFilters = async () => {
+  try {
+    const response = await makeApiRequest(
+      '/user/agency-user/lead-view-preferences',
+      {},
+      'get'
+    )
+    return response
+  } catch (error) {
+    console.error('Error creating tag with leads:', error)
     throw error
   }
 }

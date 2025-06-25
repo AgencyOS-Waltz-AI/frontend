@@ -12,6 +12,7 @@ interface DragAndDropProps {
   edgeMidpoints: Record<string, { x: number; y: number }>
   resetEdgeStyles: () => void
   setSelectedNode: (node: Node | null) => void
+  setSelectedItem: (item: DroppedItem | null) => void
 }
 
 interface DroppedItem {
@@ -31,7 +32,8 @@ export function useDragAndDrop({
   dropTargetEdge,
   edgeMidpoints,
   resetEdgeStyles,
-  setSelectedNode
+  setSelectedNode,
+  setSelectedItem
 }: DragAndDropProps) {
   const { toast } = useToast()
   const VERTICAL_GAP = 300
@@ -711,6 +713,8 @@ export function useDragAndDrop({
       reactFlowWrapper: React.RefObject<HTMLDivElement>
     ) => {
       event.preventDefault()
+      setSelectedNode(null)
+      setSelectedItem(null)
 
       if (!reactFlowWrapper.current || !reactFlowInstance) return
 
@@ -1082,7 +1086,8 @@ export function useDragAndDrop({
       setEdges,
       handleDropOnEdge,
       toast,
-      setSelectedNode
+      setSelectedNode,
+      setSelectedItem
     ]
   )
 

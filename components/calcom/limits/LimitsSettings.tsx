@@ -176,7 +176,7 @@ const LimitsSettings = forwardRef((props, ref) => {
 
       await calcomApi.updateEventTypeAPI(singleEvent.id, updatedEventType)
       updateEventType(singleEvent.id, updatedEventType)
-      toast({ title: 'Limits settings updated successfully' })
+      toast({ variant: 'success', title: 'Limits settings updated successfully' })
     } catch (error) {
       handleApiError(error, 'Failed to update limits settings')
       toast({

@@ -8,6 +8,7 @@ import { SendEmailConfigProps } from './types'
 import EmailCampaignModal from '../../modals/email-campaign-modal/EmailCampaignModal'
 import Footer from '../components/Footer'
 import SidebarLoader from '../../Loader'
+// import { TrackingSection } from './TrackingSection'
 
 export const SendEmailConfig: React.FC<SendEmailConfigProps> = ({
   nodeId,
@@ -70,10 +71,14 @@ export const SendEmailConfig: React.FC<SendEmailConfigProps> = ({
                     handleSettingsChange({ subject: value })
                   }
                 />
+
+                {/* <TrackingSection
+                  settings={settings}
+                  handleSettingsChange={handleSettingsChange}
+                /> */}
               </div>
             </div>
           </div>
-
           <Footer onClose={onClose} />
         </>
       )}

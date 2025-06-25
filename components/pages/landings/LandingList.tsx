@@ -24,6 +24,7 @@ import {
   renameLanding
 } from '@/lib/landing-service'
 import { useToast } from '@/hooks/use-toast'
+import { useRouter } from 'next/navigation'
 // import axios from 'axios'
 
 const landingDialogs: {
@@ -94,6 +95,7 @@ export default function LandingList({
   >([])
   const [isSearchFetching, setIsSearchFetching] = useState<boolean>(false)
   const { toast } = useToast()
+  const router = useRouter()
 
   const openDialog = (type: dialogInfo) => {
     setDialogInfo(type)
@@ -190,7 +192,10 @@ export default function LandingList({
       const user = getUserData()
       if (user !== null) {
         const newLanding = await createlandingPage(name, landingId)
-
+        const response = await getAllLandingPages(false, 1, 1)
+        if (response) {
+          router.push(`/subaccount/${response.landings[0].subAccountId}/landings/${response.landings[0].landingId}/builder/${newLanding.landingPageId}`)
+        }
         if (newLanding) {
           setlandings(landings => [newLanding, ...landings])
         }
@@ -340,7 +345,7 @@ export default function LandingList({
         <Title
           tag='h2'
           text="You haven't created any web pages yet."
-          className='mt-6 text-center text-2xl font-semibold leading-[32px] text-[#010101]'
+          className='mt-6 text-center text-2xl font-semibold leading-[32px] text-[#010101] md:leading-[40px] lg:leading-[48px]'
         />
         <p className='mt-3 text-center text-base text-gray-500'>
           Start by creating your first one - it&apos;s quick and easy.
@@ -350,7 +355,7 @@ export default function LandingList({
             onClick={handleOpenModal}
             variant={'cta'}
             size={'cta'}
-            className='flex items-center gap-2 bg-[#2E6CFF] text-base text-white duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+            className='flex items-center gap-2 bg-orange-500 text-base text-white duration-100 ease-in-out hover:bg-orange-600 hover:text-white'
             disabled={isAgencyOwner && isAICapReached}
           >
             <Plus />
@@ -417,23 +422,21 @@ export default function LandingList({
           </div>
         )}
       {/* Wrapper that centers only on mobile */}
-      <div className='flex justify-center sm:block'>
-        <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6'>
-          {landingsToDisplay?.map(landing => (
-            <LandingCard
-              key={uuid()}
-              title={landing.name}
-              updateDate={landing.updatedAt}
-              imageUrl={landing.previewImage}
-              subaccountId={landing.subAccountId}
-              landingId={landing.landingId}
-              landingPageId={landing.landingPageId}
-              selectedDropDownId={selectedDropDownId}
-              handleSelectedDropDown={handleSelectedDropDown}
-              openDialog={openDialog}
-            />
-          ))}
-        </div>
+      <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6'>
+        {landingsToDisplay?.map(landing => (
+          <LandingCard
+            key={uuid()}
+            title={landing.name}
+            updateDate={landing.updatedAt}
+            imageUrl={landing.previewImage}
+            subaccountId={landing.subAccountId}
+            landingId={landing.landingId}
+            landingPageId={landing.landingPageId}
+            selectedDropDownId={selectedDropDownId}
+            handleSelectedDropDown={handleSelectedDropDown}
+            openDialog={openDialog}
+          />
+        ))}
       </div>
 
       {/* <div className='grid grid-cols-[repeat(auto-fill,minmax(191px,1fr))] gap-6 p-4'>
@@ -461,7 +464,7 @@ export default function LandingList({
                 setCurrentPage(currentPage + 1)
               }}
               disabled={isFetching}
-              className='flex h-[40px] min-w-[150px] items-center justify-center gap-[8px] rounded-[48px] bg-[#2E6CFF] px-4 py-3 text-white hover:bg-[#2E6CFF]/90'
+              className='flex h-[40px] min-w-[150px] items-center justify-center gap-[8px] rounded-[48px] bg-orange-500 px-4 py-3 text-white hover:bg-orange-700'
             >
               {!isFetching ? 'Load More' : <Loader className='animate-spin' />}
             </Button>

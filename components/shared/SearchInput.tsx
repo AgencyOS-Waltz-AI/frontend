@@ -23,14 +23,14 @@ export default function SearchInput({
       <div className='flex w-full items-center pl-1 pr-2'>
         {iconPosition === 'start' && (
           <Button variant='clear' size='clear'>
-            <SearchIcon className='ml-4 text-ui-gray' />
+            <SearchIcon className='ml-3 text-gray-500 w-5 h-5' />
           </Button>
         )}
         <input
           type='search'
           placeholder={placeholder}
           className={cn(
-            'w-full bg-transparent py-3 pl-2.5 pr-4 text-base font-medium outline-none focus:border-blue-500',
+            'w-full bg-transparent py-2 pl-2.5 pr-4 text-base font-medium outline-none',
             className
           )}
           onChange={onChange}

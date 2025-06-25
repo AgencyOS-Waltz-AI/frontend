@@ -59,7 +59,8 @@ const FlowWorkspace = () => {
     onConnect,
     resetEdgeStyles,
     setIsDragging,
-    setSelectedNode
+    setSelectedNode,
+    setSelectedItem
   } = useJourney()
 
   const { onEdgeClick } = useEdgeInteractions({
@@ -93,7 +94,8 @@ const FlowWorkspace = () => {
     dropTargetEdge,
     edgeMidpoints,
     resetEdgeStyles,
-    setSelectedNode
+    setSelectedNode,
+    setSelectedItem
   })
 
   useEffect(() => {
@@ -201,8 +203,7 @@ const FlowWorkspace = () => {
             maxZoom={4}
             nodesDraggable={false}
             style={{ width: '100%', height: '100%' }}
-          >
-          </ReactFlow>
+          ></ReactFlow>
 
           {nodes.length === 0 && <EmptyCanvas />}
         </>

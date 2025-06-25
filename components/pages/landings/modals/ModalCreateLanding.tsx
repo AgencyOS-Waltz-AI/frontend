@@ -88,19 +88,20 @@ export default function ModalCreateLanding({
             className={!!error ? `border-2 border-red-400` : ``}
           />
         </div>
-        <Button
-          variant={'cta'}
-          size={'cta'}
-          className='float-end mt-6 duration-100 ease-in-out hover:bg-ui-darkGray hover:text-white'
-          onClick={handleSubmitAction}
-          disabled={isSubmitting || value.trim().length === 0}
-        >
-          {isSubmitting ? (
-            <Loader className='animate-spin' />
-          ) : (
-            'Create Web Page'
-          )}
-        </Button>
+        <div className='mt-4 flex justify-end'>
+          <Button
+            variant='plainOrange'
+            size='plain'
+            onClick={handleSubmitAction}
+            disabled={isSubmitting || value.trim().length === 0}
+          >
+            {isSubmitting ? (
+              <Loader className='animate-spin' />
+            ) : (
+              'Create Web Page'
+            )}
+          </Button>
+        </div>
       </div>
     </Modal>
   )

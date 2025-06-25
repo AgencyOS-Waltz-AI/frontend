@@ -40,18 +40,20 @@ const CustomMenu: React.FC<ICustomMenu> = ({
       </DropdownMenuTrigger>
       <DropdownMenuContent className='w-40 rounded-lg border border-gray-200 bg-[#EDEDED] shadow-lg'>
         {menuOptions.map((option, index) => (
-          <>
+          <React.Fragment key={index}>
             <DropdownMenuItem
               disabled={option?.disabled || false}
-              key={index}
-              onClick={option.action}
+              onSelect={(e) => {
+                e.preventDefault() // Prevent default to ensure action fires
+                option.action()
+              }}
               className='flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-[#646363] hover:bg-gray-100'
             >
               <option.icon className='h-4 w-4' />
               {option.label}
             </DropdownMenuItem>
             {option.divider && <DropdownMenuSeparator />}
-          </>
+          </React.Fragment>
         ))}
       </DropdownMenuContent>
     </DropdownMenu>

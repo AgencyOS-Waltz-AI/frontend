@@ -1,4 +1,4 @@
-import { type CRMState, type CRMAction, type KeywordFilter, type Tag, TemplateBuildType } from "./types"
+import { type CRMState, type CRMAction, type KeywordFilter, type Tag, TemplateBuildType, FilterItem, type PaginationMeta } from "./types"
 import type { Lead } from "@/hooks/business-logic-hooks/useLeads"
 
 // Helper function to format time for date picker
@@ -12,6 +12,13 @@ const formatTimeForDatePicker = (date: Date): string => {
 }
 
 export const initialCRMState: CRMState = {
+  columnVisibility: {},
+  isTableLoading: false, 
+  isFilterLoading:false,
+  leadsFilters: [] as FilterItem[],
+  isLoadingLeadsTable: false,
+  leadsPaginationMeta: {} as PaginationMeta,
+  leads: [],
   isAddingContact: false,
   isAddingField: false,
   customFields: [],
@@ -61,10 +68,57 @@ export const initialCRMState: CRMState = {
   exportSuccess: false,
   exportError: null,
   isLoadingBuilder: false,
+  
 }
 
 export function crmReducer(state: CRMState, action: CRMAction): CRMState {
   switch (action.type) {
+
+    case 'SET_LEADS_FILTERS':
+      return {
+        ...state,
+        leadsFilters: action.payload as FilterItem[] || []
+      }
+
+    case 'SET_COLUMN_VISIBILITY':
+      return {
+        ...state,
+        columnVisibility: action.payload
+      }
+      
+    case 'SET_IS_LOADING_LEADS_TABLE':
+      return {
+        ...state,
+        isLoadingLeadsTable: action.payload
+      }
+    case 'SET_LEADS_PAGINATION_META':
+      return {
+        ...state,
+        leadsPaginationMeta: action.payload
+      }
+    case 'SET_LEADS':
+      return {
+        ...state,
+        leads: action.payload
+      }
+      
+      case 'SET_TABLE_LOADING':
+        return {
+          ...state,
+          isTableLoading: action.payload
+        }
+        case 'SET_FILTER_LOADING':
+          return {
+            ...state,
+            isFilterLoading: action.payload
+          }
+
+          case 'SET_COLUMN_VISIBILITY':
+      return {
+        ...state,
+        columnVisibility: action.payload
+      }
+          
     case "SET_IS_ADDING_CONTACT":
       return {
         ...state,

@@ -43,7 +43,7 @@ export const EdgePlaceholder = ({
             e.stopPropagation()
             onPlaceholderClick()
           }}
-          className='absolute h-[60px] w-[200px] rounded-lg border-2 border-dashed border-blue-500 bg-blue-50/80 text-sm font-medium text-blue-500 hover:bg-blue-100'
+          className='absolute h-[60px] w-[200px] rounded-lg border-2 border-dashed border-[#FE6434] bg-[#FE6434] text-sm font-medium text-white hover:bg-orange'
           style={{
             top: '50%',
             left: '50%',
@@ -57,7 +57,7 @@ export const EdgePlaceholder = ({
         </button>
       ) : (
         <button
-          className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-blue-500 text-2xl text-white transition-all duration-200'
+          className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#FE6434] text-2xl text-white transition-all duration-200'
           aria-label='Add item'
         >
           +

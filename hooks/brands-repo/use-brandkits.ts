@@ -3,7 +3,8 @@ import {
   createBrandRepository,
   fetchBrandRepositories,
   deleteBrandRepository,
-  updateBrandRepositoryName
+  updateBrandRepositoryName,
+  BrandRepositoryResponse
 } from '@/lib/brand-repo-services'
 
 export interface BrandKit {
@@ -21,7 +22,16 @@ export const useBrandKits = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [loading, setLoading] = useState(true)
   const [brandKitList, setBrandKitList] = useState<BrandKit[]>([])
+
+
+  const extractMaxThreeColors = (repo: BrandKit) => {
+    const primary = (repo.styleAssets?.colors?.primary as string[]) ?? []
+    const secondary = (repo.styleAssets?.colors?.secondary as string[]) ?? []
   
+    const combined = [...primary, ...secondary]
+    return combined
+  }
+
   useEffect(() => {
     const loadBrandKits = async () => {
       try {
@@ -138,6 +148,9 @@ export const useBrandKits = () => {
     handleSearchChange,
     handleCreateBrandKit,
     handleDeleteBrandKit,
-    handleEditBrandKit
+    handleEditBrandKit,
+    extractMaxThreeColors
   }
 }
+
+

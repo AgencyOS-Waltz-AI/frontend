@@ -53,6 +53,7 @@ export interface ColumnMapping {
 }
 
 export interface ImportState {
+  isTableLoading: boolean
   currentStep: ImportStep
   file: File | null
   importOption: "new" | "existing"
@@ -61,7 +62,20 @@ export interface ImportState {
   isImporting: boolean
 }
 
+export type FilterItem = {
+  column: string
+  operator: string
+  value: string
+}
+
 export interface CRMState {
+  columnVisibility: Record<string, boolean>
+  isTableLoading: boolean 
+  isFilterLoading: boolean;
+  isLoadingLeadsTable: boolean;
+  leadsPaginationMeta: PaginationMeta;
+  leadsFilters: FilterItem[];
+  leads: Lead[]
   isAddingContact: boolean
   isAddingField: boolean
   customFields: AddFieldFormData[]
@@ -110,9 +124,25 @@ export interface KeywordFilter {
   filter: string
 }
 
+export interface PaginationMeta {
+  page: number
+  pageSize: number
+  total: number
+  totalPages: number
+}
+
+export type SortOrder = 'asc' | 'desc'
+
 export type CRMAction =
+  | { type: 'SET_COLUMN_VISIBILITY'; payload: Record<string, boolean> }
+  | { type: 'SET_TABLE_LOADING'; payload: boolean }
+  | { type: 'SET_FILTER_LOADING'; payload: boolean }
+  | { type: 'SET_LEADS'; payload: Lead[] }  // Add this
   | { type: "SET_IS_ADDING_CONTACT"; payload: boolean }
   | { type: "SET_IS_ADDING_FIELD"; payload: boolean }
+  | { type: "SET_LEADS_FILTERS"; payload: FilterItem[] }
+  | { type: "SET_LEADS_PAGINATION_META"; payload: PaginationMeta }
+  | { type: "SET_IS_LOADING_LEADS_TABLE"; payload: boolean }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   | { type: "ADD_CONTACT"; payload: any }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

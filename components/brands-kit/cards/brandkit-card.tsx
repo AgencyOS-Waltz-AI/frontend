@@ -1,7 +1,7 @@
 'use client'
 
 import { Card, CardContent } from '@/components/ui/card'
-import { Edit, ExternalLink, MoreVertical, Trash } from 'lucide-react'
+import { Edit, ExternalLink, MoreVertical, Palette, Trash } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,6 +61,11 @@ export default function BrandKitCard({
     setIsDeleting(true)
     try {
       await handleDeleteBrandKit(id)
+      toast({
+        title: 'Brand kit',
+        description: 'Brand kit deleted successfully',
+        variant: 'success'
+      })
       window.location.reload()
     } catch (error) {
       console.error('Error deleting brand kit:', error)
@@ -86,6 +91,12 @@ export default function BrandKitCard({
       }
       const result = await updateBrandRepositoryName(id, newName)
       if (result) {
+        toast({
+          title: 'Brand kit',
+          description:
+            'Brand kit renamed successfully!',
+          variant: 'success'
+        })
         // If there's an onEdit callback, call it with the id and new name
         if (onEdit) {
           onEdit(id, newName)
@@ -103,7 +114,7 @@ export default function BrandKitCard({
   return (
     <>
       <div className='w-full space-y-2 sm:max-w-xs'>
-        <Card className='w-full overflow-hidden rounded-sm border-2 border-[#EFF2F9]'>
+        <Card className='w-full overflow-hidden rounded-md border-4 border-[#EFF2F9]'>
           <CardContent className='relative p-6'>
             <div className='absolute right-2 top-2'>
               <DropdownMenu>
@@ -135,18 +146,32 @@ export default function BrandKitCard({
             </div>
 
             <div className='flex items-center justify-center gap-4 py-10'>
-              {colors.map((color, index) => (
-                <div
-                  key={index}
-                  className='h-12 w-12 rounded-full'
-                  style={{ backgroundColor: color }}
-                  aria-label={`Brand color ${index + 1}`}
-                />
-              ))}
+              {colors && colors.length > 0 ? (
+                colors
+                  .slice(0, 3)
+                  .map((color, index) => (
+                    <div
+                      key={index}
+                      className='h-12 w-12 rounded-full'
+                      style={{ backgroundColor: color }}
+                      aria-label={`Brand color ${index + 1}`}
+                    />
+                  ))
+              ) : (
+                <div className='flex h-12 flex-col items-center text-center text-gray-400'>
+                  <Palette className='mb-1 h-6 w-6' />
+                  <span className='text-xs'>Add info to repo</span>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
-        <h3 className='text-base font-semibold truncate'>{displayName}</h3>
+        <h3
+          title={displayName}
+          className='truncate text-base font-semibold text-gray-900'
+        >
+          {displayName}
+        </h3>
       </div>
 
       {isDeleteModalOpen && (

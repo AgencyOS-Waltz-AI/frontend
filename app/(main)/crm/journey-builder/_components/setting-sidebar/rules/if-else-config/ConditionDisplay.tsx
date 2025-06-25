@@ -1,4 +1,3 @@
-// ConditionDisplay.tsx
 import React from 'react'
 import { FilterGroup } from './types'
 
@@ -9,17 +8,8 @@ interface ConditionDisplayProps {
 export const ConditionDisplay: React.FC<ConditionDisplayProps> = ({
   filterGroups
 }) => {
-  if (!filterGroups?.length) {
-    return (
-      <div className='text-center text-sm text-gray-500'>
-        No conditions added yet. Click the edit icon to create your first
-        condition.
-      </div>
-    )
-  }
 
   const getReadableFieldName = (field: string) => {
-    // Convert camelCase to display text (e.g., 'firstName' -> 'First name')
     return field
       .replace(/([A-Z])/g, ' $1')
       .replace(/^./, str => str.toUpperCase())
@@ -33,7 +23,7 @@ export const ConditionDisplay: React.FC<ConditionDisplayProps> = ({
           {group.conditions.map((condition, condIndex) => (
             <div
               key={`${groupIndex}-${condIndex}`}
-              className='rounded-[24px] bg-blue-100 px-3 py-2 text-sm font-medium text-[#2E6CFF]'
+              className='rounded-[6px] bg-[#E5F1FF] px-2 py-1 text-sm font-medium text-[#2E6CFF]'
             >
               {getReadableFieldName(condition.field)}
             </div>

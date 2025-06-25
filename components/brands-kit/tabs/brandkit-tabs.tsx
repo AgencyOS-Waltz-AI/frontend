@@ -9,20 +9,19 @@ import { ColorSelector } from '@/components/brands-kit/color-picker/color-select
 import { TextStyles } from '@/components/brands-kit/text-styles/text-styles'
 import { SocialHandlesSection } from '@/components/brands-kit/social-handles/social-handles-section'
 
-
 const BrandkitTabs = () => {
   return (
     <Tabs defaultValue='styles' className='w-full'>
-      <TabsList className='w-full justify-start overflow-x-auto rounded-none border-b bg-transparent'>
+      <TabsList className='w-full justify-start overflow-x-auto overflow-y-hidden rounded-none border-b bg-transparent pb-4'>
         <TabsTrigger
           value='styles'
-          className='relative top-1 bg-transparent after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-transparent data-[state=active]:text-ui-blue data-[state=active]:shadow-none data-[state=active]:after:bg-blue-300'
+          className='relative top-2.5 bg-transparent text-sm font-semibold text-gray-500 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none data-[state=active]:after:bg-orange-500'
         >
           Styles
         </TabsTrigger>
         <TabsTrigger
           value='fonts'
-          className='relative top-1 bg-transparent after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-transparent data-[state=active]:text-ui-blue data-[state=active]:shadow-none data-[state=active]:after:bg-blue-300'
+          className='relative top-2.5 bg-transparent text-sm font-semibold text-gray-500 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-transparent data-[state=active]:text-gray-900 data-[state=active]:shadow-none data-[state=active]:after:bg-orange-500'
         >
           Fonts
         </TabsTrigger>

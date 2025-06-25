@@ -31,7 +31,8 @@ export const ActionNode: React.FC<NodeProps> = ({ data, id }) => {
       setNodes,
       setEdges,
       setShowTooltip,
-      saveToHistory
+      saveToHistory,
+      setSelectedNode
     )
   }
   return (
@@ -69,9 +70,9 @@ export const ActionNode: React.FC<NodeProps> = ({ data, id }) => {
               <ToolTip onDuplicate={handleDuplicate} onDelete={handleDelete} />
             )}
           </div>
-          <div className='p-2 text-sm text-gray-500'>
+          {/* <div className='p-2 text-sm text-gray-500'>
             {data?.details || 'Filter details here'}
-          </div>
+          </div> */}
         </div>
       </div>
       <Handle

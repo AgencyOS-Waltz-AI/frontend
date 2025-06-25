@@ -122,10 +122,16 @@ export const handleDeleteHelper = (
   setNodes: (nodes: Node[] | ((prev: Node[]) => Node[])) => void,
   setEdges: (edges: Edge[] | ((prev: Edge[]) => Edge[])) => void,
   setShowTooltip?: (value: boolean) => void,
-  saveToHistory?: (nodes: Node[], edges: Edge[]) => void
+  saveToHistory?: (nodes: Node[], edges: Edge[]) => void,
+  setSelectedNode?: (node: Node | null) => void
 ) => {
   const currentNode = nodes.find(node => node.id === id)
   if (!currentNode) return
+
+  // Set selected node to null when deleting
+  if (setSelectedNode) {
+    setSelectedNode(null)
+  }
 
   const incomingEdges = edges.filter(edge => edge.target === id)
   const outgoingEdges = edges.filter(edge => edge.source === id)
@@ -135,7 +141,7 @@ export const handleDeleteHelper = (
     setNodes([])
     if (saveToHistory) {
       //saving empty state to history in case of delete
-      saveToHistory([], []);
+      saveToHistory([], [])
     }
     if (setShowTooltip) setShowTooltip(false)
     return
@@ -199,7 +205,7 @@ export const handleDeleteHelper = (
           }))
         : []
 
-    const finalEdges = [...filteredEdges, ...newEdges];
+    const finalEdges = [...filteredEdges, ...newEdges]
 
     // Update state and save to history in one go
     setNodes(newNodes)
@@ -250,7 +256,7 @@ export const handleDeleteHelper = (
             boxShadow: 'none'
           }
         }
-        updatedNodes.push(placeholderTrigger);
+        updatedNodes.push(placeholderTrigger)
       }
     }
 

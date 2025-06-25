@@ -1,15 +1,79 @@
-// app/builderV2/_components/utils/editorConfig.ts
-import { Editor } from 'grapesjs';
-import { getPresetNewsLetter } from '../blocks/basic/getPresetNewsLetter';
-import customFormPlugin from '../blocks/forms';
-import wrappedGJSForms from '../blocks/forms/wrappedGJSForms';
-import plugin from 'grapesjs-tailwind';
-import { registerAllBlocks } from '../blocks';
-import { addCustomStyles } from './customStyles';
-import { loadEditorContent } from './editorSave';
-import { PageData } from '../types';
-import { StripeButtonPlugin } from '../blocks/stripe';
-import buildFetchTagsCallback from './createFetchTagsCallback';
+import { BlockProperties, Editor } from 'grapesjs'
+import { getPresetNewsLetter } from '../blocks/basic/getPresetNewsLetter'
+import customFormPlugin from '../blocks/forms'
+import wrappedGJSForms from '../blocks/forms/wrappedGJSForms'
+import FormPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/FormsPlugin'
+import plugin from 'grapesjs-tailwind'
+import { registerAllBlocks } from '../blocks'
+import { addCustomStyles } from './customStyles'
+import { loadEditorContent } from './editorSave'
+import { PageData } from '../types'
+import { StripeButtonPlugin } from '../blocks/stripe'
+import buildFetchTagsCallback from './createFetchTagsCallback'
+import animationPlugin from './animationPlugin'
+import {
+  handleScrollAnimations,
+  importContentWithAnimations,
+  processAnimationsAndInteractions,
+  setupAnimationCommands,
+  setupAnimationHandlers,
+  patchEditorSetComponents
+} from './animationUtils'
+import { WhoopGoBlockManager } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/blocks/whoopgo'
+import { CalendarButtonPlugin } from '../blocks/calander'
+import SectionEditPlugin from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/SectionEditPlugin'
+import AIEditPlugin from '@/lib/ai-edit-plugin'
+
+/**
+ * Update section positions and ensure all sections have required attributes
+ */
+
+function updateSectionPositions(editor: Editor) {
+  const wrapper = editor.getWrapper()
+  if (!wrapper) return
+
+  const topLevelComponents = wrapper.components().filter(comp => {
+    const parent = comp.parent()
+    return Boolean(
+      parent &&
+        (parent.get('tagName') === 'wrapper' ||
+          parent.get('tagName') === 'body')
+    )
+  })
+
+  topLevelComponents.forEach((component, index) => {
+    const attributes = component.getAttributes()
+    const sectionName = attributes['data-section-name']
+    const blockId = component.get('blockId') || component.get('type')
+    const tagName = 'Section Block' // Default tagName
+
+    // Check if it's a WhoopGo component
+    if (
+      sectionName &&
+      /^(whoopgo-|saas- |simple-saas-|other-template-)/.test(sectionName)
+    ) {
+      const templateType = sectionName.split('-')[0]
+      component.addAttributes({
+        'data-section-position': (index + 1).toString(),
+        'data-section-type': templateType,
+        'data-is-section': 'true',
+        'data-block-id': blockId,
+        tagName: `${templateType.charAt(0).toUpperCase() + templateType.slice(1)} ${tagName}`
+      })
+    } else {
+      // Handle regular sections
+      if (attributes['attribute-for-section'] !== 'true') {
+        component.addAttributes({
+          'data-section-position': (index + 1).toString(),
+          'data-section-type': component.get('type'),
+          'data-is-section': 'true',
+          'data-block-id': blockId,
+          tagName: tagName
+        })
+      }
+    }
+  })
+}
 
 /**
  * Initialize the GrapesJS editor with all plugins and configuration
@@ -19,9 +83,17 @@ export async function initializeEditor(
   landingPageId?: string,
   currentGeneratedPage?: string,
   fetchTagsCallback?: (query: string) => void,
-  content?: string
+  content?: string,
+  customFields?: { value: string; label: string }[],
+  openSignupModal?: () => void
 ): Promise<Editor> {
-  const grapesjs = (await import('grapesjs')).default;
+  const flexboxPlugin = (await import('@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/FlexboxPlugin')).default
+  const { FLEXBOX_PLUGIN_ID } = await import('@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/FlexboxPlugin')
+  const swiperPlugin = (await import('@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_components/swiper')).default
+  const presetNewsletter = (await import('grapesjs-preset-newsletter')).default
+  const plugin = (await import('grapesjs-tailwind')).default
+  const parserPostCSS = (await import('grapesjs-parser-postcss')).default
+  const grapesjs = (await import('grapesjs')).default
 
   /** load plugins AFTER GrapesJS */
   await Promise.all([
@@ -30,8 +102,8 @@ export async function initializeEditor(
     import('grapesjs-plugin-forms'),
     import('grapesjs-parser-postcss'),
     import('grapesjs-tailwind'),
-    import('grapesjs-mjml'),
-  ]);
+    import('grapesjs-mjml')
+  ])
 
   /* create the studio */
   const editor = grapesjs.init({
@@ -46,69 +118,256 @@ export async function initializeEditor(
       'grapesjs-tailwind',
       'grapesjs-mjml',
       editor => getPresetNewsLetter(editor),
-      editor => customFormPlugin(editor, fetchTagsCallback ? buildFetchTagsCallback([]) : buildFetchTagsCallback([])),
-      editor => wrappedGJSForms(editor),
+      editor =>
+        customFormPlugin(
+          editor,
+          fetchTagsCallback
+            ? buildFetchTagsCallback([])
+            : buildFetchTagsCallback([])
+        ),
+      editor => FormPlugin(editor, customFields || []),
       editor => new StripeButtonPlugin(editor),
+      editor => animationPlugin(editor),
+      editor => new WhoopGoBlockManager(editor),
+      editor => new CalendarButtonPlugin(editor),
       plugin,
+      parserPostCSS,
+      flexboxPlugin,
+      plugin, // Tailwind plugin
+      swiperPlugin,
+      editor => {
+        // This is the wrapped newsletter plugin from the old editor
+        const wrappedPresetNewsletter = (editor: Editor) => {
+          const category = 'Basic'
+          const bm = editor.BlockManager
+
+          // Store original add method with binding
+          const originalAdd = bm.add.bind(bm)
+
+          // Override add method to add blocks after flexbox blocks
+          bm.add = (id: string, opts: BlockProperties) => {
+            return originalAdd(id, {
+              ...opts,
+              category,
+              attributes: {
+                ...opts.attributes,
+                order: 2
+              }
+            })
+          }
+
+          presetNewsletter(editor, {
+            blocks: [
+              'divider',
+              'text',
+              'text-sect',
+              'image',
+              'link',
+              'link-block',
+              'quote',
+              'grid-items',
+              'list-items'
+            ],
+            useCustomTheme: true,
+            showBlocksOnLoad: true
+          })
+
+          // Restore original add method
+          const style = document.createElement('style')
+          style.innerHTML = `
+            span.gjs-pn-btn[title="View code"],
+            span[title="View code"].gjs-pn-btn {
+              display: none !important;
+            }
+          `
+          document.head.appendChild(style)
+          bm.add = originalAdd
+        }
+        return wrappedPresetNewsletter(editor)
+      },
+      parserPostCSS,
+      SectionEditPlugin,
+      AIEditPlugin
     ],
-    canvas: {
-      styles: [
-        'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css',
-        'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css',
-      ],
-      scripts: [
-        'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js',
-      ],
+    pluginsOpts: {
+      [FLEXBOX_PLUGIN_ID]: {
+        flexGrid: true,
+        stylePrefix: 'flexbox-',
+        addBasicStyle: true,
+        category: 'Layout',
+        blocks: ['column1', 'column2', 'column3', 'column3-7'],
+        rowHeight: 75, // Explicitly set the row height
+        labelColumn1: '1 Column',
+        labelColumn2: '2 Columns',
+        labelColumn3: '3 Columns',
+        labelColumn37: '2 Columns 3/7'
+      },
+      swiperComponent: {
+        slidesPerView: 1,
+        spaceBetween: 30,
+        pagination: {
+          el: '.swiper-pagination',
+          clickable: true
+        }
+      }
     },
     storageManager: {
       id: `gjs-${landingPageId || 'default'}-${currentGeneratedPage || 'home'}`,
-      autosave: false,
-      autoload: true,
       type: 'local',
+      autoload: true,
+      autosave: false,
+      stepsBeforeSave: 1
     },
-  });
+  })
 
-  addCustomStyles(editor);
+  if (typeof openSignupModal === 'function') {
+    editor.Commands.add('ai-edit-command', {
+      run: () => {
+        openSignupModal();
+        return false;
+      }
+    });
+    
+    editor.Commands.add('section-edit', {
+      run: () => {
+        openSignupModal();
+        return false;
+      }
+    });
+  }
 
-  registerAllBlocks(editor);
+  
+  setupAnimationHandlers(editor, content);
+  
+  setupAnimationCommands(editor);
+  
+  // patchEditorSetComponents(editor);
+  // Add section observer
+  editor.on('component:add component:remove component:move', () => {
+    updateSectionPositions(editor)
+  })
+
+  setupAnimationHandlers(editor, content)
+
+  setupAnimationCommands(editor)
+
+  patchEditorSetComponents(editor)
+
+  addCustomStyles(editor)
+
+  registerAllBlocks(editor)
 
   editor.on('component:create', comp => {
-    const type = comp.get('type');
+    const type = comp.get('type')
     if (type === 'row' || type === 'cell') {
-      const uid = `${type}-${comp.cid}`;
-      comp.addClass(uid);
-      comp.getSelectors().forEach((sel: { getFullName(): string; set(key: string, value: number): void }) => {
-        if (sel.getFullName() === `.gjs-${type}`) sel.set('private', 1);
-      });
+      const uid = `${type}-${comp.cid}`
+      comp.addClass(uid)
+      comp
+        .getSelectors()
+        .forEach(
+          (sel: {
+            getFullName(): string
+            set(key: string, value: number): void
+          }) => {
+            if (sel.getFullName() === `.gjs-${type}`) sel.set('private', 1)
+          }
+        )
     }
-  });
+  })
 
   editor.Panels.addButton('options', {
     id: 'open-blocks',
     className: 'fa fa-plus',
     command: 'open-blocks',
-    attributes: { title: 'Add element' },
-  });
+    attributes: { title: 'Add element' }
+  })
 
-  
+  editor.on('component:add', component => {
+    const parent = component.parent()
+    const isRootLevel =
+      parent &&
+      (parent.get('tagName') === 'wrapper' || parent.get('tagName') === 'body')
 
-  return editor;
+    if (!isRootLevel) return
+
+    const componentTag = component.get('tagName')?.toLowerCase()
+    const isValidSectionTag =
+      componentTag && ['nav', 'section', 'footer'].includes(componentTag)
+
+    if (!isValidSectionTag) return
+
+    const existingAttributes = component.getAttributes()
+    const existingSectionName = existingAttributes['data-section-name']
+
+    if (
+      existingSectionName?.startsWith('whoopgo-') ||
+      existingSectionName?.startsWith('saas-') ||
+      existingSectionName?.startsWith('simple-saas-')
+    ) {
+      const templateType = existingSectionName.split('-')[0]
+      component.addAttributes({
+        'data-section-id': Date.now().toString(36),
+        'data-is-section': 'true',
+        'data-section-name': existingSectionName,
+        'data-section-type': templateType,
+        tagName: `${templateType.charAt(0).toUpperCase() + templateType.slice(1)} Section`
+      })
+    } else {
+      // Handle regular sections
+      const blockId = component.get('blockId') || component.get('type')
+      const blockMetadata = { name: blockId, description: `${blockId} section` }
+
+      if (blockId) {
+        const sectionName =
+          blockMetadata?.name ||
+          blockId
+            .split('-')
+            .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ')
+        const sectionDescription =
+          blockMetadata?.description || `${blockId} section`
+
+        component.addAttributes({
+          'data-block-id': blockId,
+          'data-section-name': sectionName,
+          'data-section-id': Date.now().toString(36),
+          'data-section-description': sectionDescription,
+          'data-section-type': blockId,
+          'data-section-category': 'Sections',
+          'data-is-section': 'true'
+        })
+      }
+    }
+  })
+
+  return editor
 }
 
 /**
  * Load content into the editor from saved data or provided content
  */
 export async function loadEditorData(
-  editor: Editor, 
-  existingPage?: PageData, 
+  editor: Editor,
+  existingPage?: PageData,
   content?: string
 ) {
   if (existingPage?.pageId) {
-    const loaded = await loadEditorContent(editor, existingPage.pageId);
-    if (!loaded && content) {
-      editor.setComponents(content, { clearStyles: true });
+    const loaded = await loadEditorContent(editor, existingPage.pageId)
+    if (loaded) {
+      const currentContent =
+        editor.getHtml() + '<style>' + editor.getCss() + '</style>'
+      processAnimationsAndInteractions(editor, currentContent)
+      setTimeout(() => {
+        handleScrollAnimations(editor)
+      }, 300)
+      return true
+    } else if (content) {
+      importContentWithAnimations(editor, content)
+      return true
     }
   } else if (content) {
-    editor.setComponents(content, { clearStyles: true });
+    importContentWithAnimations(editor, content)
+    return true
   }
+  return false
 }

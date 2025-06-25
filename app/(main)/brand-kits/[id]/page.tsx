@@ -3,7 +3,7 @@
 import ActionModal from '@/components/brands-kit/modals/action-brandkit-modal'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import Title from '@/components/ui/Title'
-import { Share2Icon, Tally1Icon, Copy, Loader } from 'lucide-react'
+import { Share2Icon, Tally1Icon, Copy, LoaderIcon } from 'lucide-react'
 import { ColorSelector } from '@/components/brands-kit/color-picker/color-selector'
 import { TextStyles } from '@/components/brands-kit/text-styles/text-styles'
 import { SocialHandlesSection } from '@/components/brands-kit/social-handles/social-handles-section'
@@ -28,6 +28,8 @@ import { useBrandKitActions } from '@/components/brands-kit/hooks/useBrandkitAct
 import { LogotypesSection } from '@/components/brands-kit/logotypes/logotypes-section'
 import GenericBreadcrumb from '@/components/shared/Breadcrumbs/GenericBreadcrumb'
 import PageHeader from '@/components/shared/Header/PageHeader'
+import Loader from '@/components/shared/Loader/Loader'
+import { useToast } from '@/hooks/use-toast'
 
 export default function Page({ params }: { params: { id: string } }) {
   const { id } = params
@@ -49,6 +51,7 @@ export default function Page({ params }: { params: { id: string } }) {
   const [error, setError] = useState<string | null>(null)
   const [isSharing, setIsSharing] = useState(false)
   const [shareUrl, setShareUrl] = useState('')
+  const { toast } = useToast()
 
   // Fetch repository data when component mounts
   useEffect(() => {
@@ -81,6 +84,11 @@ export default function Page({ params }: { params: { id: string } }) {
 
     if (success) {
       // Navigate back to the main brand kits page
+      toast({
+        title: 'Brand kit',
+        description: 'Brand kit deleted successfully',
+        variant: 'success'
+      })
       router.push('/brand-kits')
     } else {
       setLoading(false)
@@ -102,8 +110,20 @@ export default function Page({ params }: { params: { id: string } }) {
 
         await navigator.clipboard.writeText(fullShareUrl)
       }
+      toast({
+        title: 'Brand kit',
+        description: 'Brand kit Share link generated successfully!',
+        variant: 'success'
+      })
     } catch (error) {
       console.error('Error sharing brand kit:', error)
+      if (error) {
+        toast({
+          title: 'Brand kit',
+          description: 'Brand kit Share link generated successfully!',
+          variant: 'destructive'
+        })
+      }
     } finally {
       setIsSharing(false)
     }
@@ -112,7 +132,7 @@ export default function Page({ params }: { params: { id: string } }) {
   if (loading) {
     return (
       <div className='flex h-screen w-full items-center justify-center'>
-        <Loader className='h-8 w-8 animate-spin text-blue-500' />
+        <Loader />
       </div>
     )
   }
@@ -217,7 +237,7 @@ export default function Page({ params }: { params: { id: string } }) {
           actionLabel={
             isSharing ? (
               <span className='flex items-center gap-2'>
-                <Loader className='h-4 w-4 animate-spin' />
+                <LoaderIcon className='h-4 w-4 animate-spin' />
                 Generating...
               </span>
             ) : shareUrl ? (

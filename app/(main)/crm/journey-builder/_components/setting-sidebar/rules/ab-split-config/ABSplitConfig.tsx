@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
-import Header from './Header'
-import Footer from './Footer'
+import { Header } from '../components/Header'
+import { Footer } from '../components/Footer'
 import Body from './Body'
 
 interface ABSplitSettings {
@@ -47,16 +47,29 @@ export const ABSplitConfig: React.FC<ABSplitConfigProps> = ({
     })
   }
 
+  const handleSaveClick = () => {
+    handleSplitChange([settings.splitRatio.A])
+    onClose?.()
+  }
+
+  const handleCloseClick = () => {
+    onClose()
+  }
+
   return (
     <div className='flex h-full flex-col'>
       {/* Header */}
-      <Header nodeId={nodeId} onClose={onClose} />
+      <Header
+        title='A/B Split'
+        icon='/images/fork.svg'
+        onClose={handleCloseClick}
+      />
 
       {/* Content */}
       <Body settings={settings} handleSplitChange={handleSplitChange} />
 
       {/* Footer */}
-      <Footer onClose={onClose} />
+      <Footer onClose={handleCloseClick} onSave={handleSaveClick} />
     </div>
   )
 }

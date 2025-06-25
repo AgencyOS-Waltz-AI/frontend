@@ -38,7 +38,7 @@ const buttonStyles = cva(['inline-flex items-center whitespace-nowrap'], {
         'text-center text-base text-neutral-700 font-medium border border-gray-200 transition ease-in-out hover:border-ui-orange hover:text-ui-orange disabled:opacity-50 disabled:cursor-not-allowed'
       ],
       plainOrange: [
-        'text-center text-base text-white font-medium bg-ui-orange border border-ui-orange transition ease-in-out hover:bg-transparent hover:text-ui-orange disabled:opacity-50 disabled:cursor-not-allowed'
+        'text-center text-base text-white font-medium bg-ui-orange border border-ui-orange transition ease-in-out hover:bg-transparent hover:text-ui-orange disabled:opacity-50 disabled:cursor-not-allowed hover:border-ui-orange'
       ],
       plainBlueOpposite: [
         'text-center text-base text-ui-plainBlue font-medium bg-transparent border border-ui-plainBlue transition ease-in-out hover:bg-ui-plainBlue hover:text-white disabled:opacity-50 disabled:cursor-not-allowed'

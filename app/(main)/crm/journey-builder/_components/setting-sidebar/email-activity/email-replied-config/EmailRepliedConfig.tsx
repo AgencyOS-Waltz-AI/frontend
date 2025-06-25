@@ -29,7 +29,7 @@ export const EmailRepliedConfig: React.FC<EmailRepliedConfigProps> = ({
   onClose
 }) => {
   const { updateNodeSettings } = useJourney()
-  const { emailCampaigns, isCampaignLoaded } = useEmailCampaigns()
+  const { emailCampaigns, isCampaignLoaded } = useEmailCampaigns(true)
 
   // Temporary settings for editing
   const [tempSettings, setTempSettings] = useState<EmailRepliedSettings>(

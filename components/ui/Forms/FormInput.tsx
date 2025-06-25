@@ -6,6 +6,7 @@ import { inputStyles } from '@/components/ui/Input'
 import FormError from '@/components/ui/Forms/FormError'
 import { FieldErrors } from 'react-hook-form'
 import { cn } from '@/lib/classMerge'
+import { Eye, EyeOff } from 'lucide-react'
 
 export interface IFormInputProps extends VariantProps<typeof inputStyles> {
   type: HTMLInputTypeAttribute
@@ -94,15 +95,39 @@ const FormInput = React.forwardRef<HTMLInputElement, IFormInputProps>(
           </div>
         )}
         {Icon && (
-          <Icon
-            onClick={toggleFieldVisibility}
-            className={cn(
-              iconClassName
-                ? iconClassName
-                : 'absolute right-4 top-[43px] text-ui-gray',
-              isPasswordInput && 'cursor-pointer'
+          <>
+            {isPasswordInput ? (
+              isFieldVisible ? (
+                <EyeOff
+                  onClick={toggleFieldVisibility}
+                  className={cn(
+                    iconClassName
+                      ? iconClassName
+                      : 'absolute right-4 top-[43px] text-ui-gray cursor-pointer'
+                  )}
+                />
+              ) : (
+                <Eye
+                  onClick={toggleFieldVisibility}
+                  className={cn(
+                    iconClassName
+                      ? iconClassName
+                      : 'absolute right-4 top-[43px] text-ui-gray cursor-pointer'
+                  )}
+                />
+              )
+            ) : (
+              <Icon
+                onClick={toggleFieldVisibility}
+                className={cn(
+                  iconClassName
+                    ? iconClassName
+                    : 'absolute right-4 top-[43px] text-ui-gray',
+                  isPasswordInput && 'cursor-pointer'
+                )}
+              />
             )}
-          />
+          </>
         )}
         {!!error && (
           <FormError

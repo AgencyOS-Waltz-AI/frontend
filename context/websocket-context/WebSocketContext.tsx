@@ -9,6 +9,7 @@ import React, {
   useState
 } from 'react'
 import { createClient } from '@/utils/supabase/client'
+import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
 
 export interface WebSocketMessage {
   type:
@@ -155,7 +156,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({
     function hasValidToken(): boolean {
       try {
         const userInfo = JSON.parse(localStorage.getItem('user') || '{}')
-        return !!userInfo?.userInfo?.session?.access_token
+        return !!userInfo?.userInfo?.session?.access_token && !!userInfo?.userInfo?.user?.agencyId
       } catch {
         return false
       }

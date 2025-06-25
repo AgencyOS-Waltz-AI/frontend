@@ -1,7 +1,7 @@
 'use client'
 import React, { useState, useCallback } from 'react'
 import { ISidebarLink } from '@/types/projectTypes'
-import { sidebarLinks } from '@/utils/constants'
+import { sidebarLinks, proModalConfig } from '@/utils/constants'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { useParams, usePathname } from 'next/navigation'
@@ -19,12 +19,20 @@ import {
   SidebarMenuSubButton,
   useSidebar
 } from '@/components/ui/sidebar'
+import { UpgradeIconIfNeeded } from './UpgradeIconIfNeeded'
+import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
+import { ProModal } from '@/components/shared/ProModal'
 
 export function AppSidebar() {
   const { open } = useSidebar()
   const [openMenus, setOpenMenus] = useState<{ [key: string]: boolean }>({})
   const params = useParams()
   const pathname = usePathname()
+  const { plan } = useSubscription();
+  const isPro = plan && plan.toLowerCase().includes('pro');
+  const [proModalOpen, setProModalOpen] = useState(false);
+  const [proModalRedirect, setProModalRedirect] = useState('');
+  const [proModalDetails, setProModalDetails] = useState({ title: '', imageSrc: '' });
 
   const getFullPath = useCallback(
     (link: ISidebarLink) => {
@@ -105,6 +113,30 @@ export function AppSidebar() {
     }))
   }
 
+  const handleProSidebarClick = (e: React.MouseEvent, link: ISidebarLink) => {
+    if (!isPro && proModalConfig[link.title as keyof typeof proModalConfig]) {
+      e.preventDefault();
+      e.stopPropagation();
+      setProModalRedirect(getFullPath(link));
+      setProModalDetails(proModalConfig[link.title as keyof typeof proModalConfig]);
+      setProModalOpen(true);
+    }
+  };
+  const handleProSubSidebarClick = (e: React.MouseEvent, subLink: ISidebarLink) => {
+    if (
+      !isPro &&
+      proModalConfig[subLink.title as keyof typeof proModalConfig]
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+      setProModalRedirect(getFullPath(subLink));
+      setProModalDetails(
+        proModalConfig[subLink.title as keyof typeof proModalConfig]
+      );
+      setProModalOpen(true);
+    }
+  };
+
   const renderSidebarItems = (links: ISidebarLink[]) => {
     return links.map(link => (
       <SidebarMenuItem key={link.id}>
@@ -119,39 +151,85 @@ export function AppSidebar() {
               : ''
               } hover:bg-[#FFF0EB] hover:text-[#5C6167]`}
           >
-            <Link href={getFullPath(link)} className='flex items-center gap-2'>
-              {link.icon && (
-                <div className={`flex items-center justify-center h-5 w-5 rounded ${
-                  isLinkActive(link) || link.subLinks?.some(subLink => isSubLinkExactlyActive(subLink))
-                    ? 'text-[#FE6434]'
-                    : ''
-                }`}>
-                  {React.createElement(link.icon, {
-                    className: `h-5 w-5 ${
-                      isLinkActive(link) || link.subLinks?.some(subLink => isSubLinkExactlyActive(subLink))
-                        ? 'text-[#FE6434]'
-                        : 'text-[#5C6167] group-hover:text-[#5C6167]'
-                    }`,
-                    style: {
-                      color: isLinkActive(link) || link.subLinks?.some(subLink => isSubLinkExactlyActive(subLink))
-                        ? '[#FE6434]'
-                        : '#5C6167'
-                    }
-                  })}
-                </div>
-              )}
-              <span
-                className={`${open
-                  ? 'visible'
-                  : 'hidden group-data-[collapsible=icon]:hidden'
-                  } ${isLinkActive(link)
-                    ? 'text-[#5C6167]'
-                    : 'text-[#5C6167] group-hover:text-[#5C6167] font-medium'
-                  }`}
+            {(!isPro && (link.title === 'Journeys' || link.title === 'Custom Fields')) ? (
+              <button
+                type="button"
+                className='flex items-center gap-2 w-full bg-transparent border-0 p-0 m-0 text-left'
+                onClick={e => handleProSidebarClick(e, link)}
               >
-                {link.title}
-              </span>
-            </Link>
+                {link.icon && (
+                  <div className={`flex items-center justify-center h-5 w-5 rounded ${
+                    isLinkActive(link) || link.subLinks?.some(subLink => isSubLinkExactlyActive(subLink))
+                      ? 'text-[#FE6434]'
+                      : ''
+                  }`}>
+                    {React.createElement(link.icon, {
+                      className: `h-5 w-5 ${
+                        isLinkActive(link) || link.subLinks?.some(subLink => isSubLinkExactlyActive(subLink))
+                          ? 'text-[#FE6434]'
+                          : 'text-[#5C6167] group-hover:text-[#5C6167]'
+                      }`,
+                      style: {
+                        color: isLinkActive(link) || link.subLinks?.some(subLink => isSubLinkExactlyActive(subLink))
+                          ? '[#FE6434]'
+                          : '#5C6167'
+                      }
+                    })}
+                  </div>
+                )}
+                <span
+                  className={`${open
+                    ? 'visible'
+                    : 'hidden group-data-[collapsible=icon]:hidden'
+                    } ${isLinkActive(link)
+                      ? 'text-[#5C6167]'
+                      : 'text-[#5C6167] group-hover:text-[#5C6167] font-medium'
+                    }`}
+                >
+                  {link.title}
+                <UpgradeIconIfNeeded title={link.title} />
+                </span>
+              </button>
+            ) : (
+              <Link
+                href={getFullPath(link)}
+                className='flex items-center gap-2'
+                onClick={e => handleProSidebarClick(e, link)}
+              >
+                {link.icon && (
+                  <div className={`flex items-center justify-center h-5 w-5 rounded ${
+                    isLinkActive(link) || link.subLinks?.some(subLink => isSubLinkExactlyActive(subLink))
+                      ? 'text-[#FE6434]'
+                      : ''
+                  }`}>
+                    {React.createElement(link.icon, {
+                      className: `h-5 w-5 ${
+                        isLinkActive(link) || link.subLinks?.some(subLink => isSubLinkExactlyActive(subLink))
+                          ? 'text-[#FE6434]'
+                          : 'text-[#5C6167] group-hover:text-[#5C6167]'
+                      }`,
+                      style: {
+                        color: isLinkActive(link) || link.subLinks?.some(subLink => isSubLinkExactlyActive(subLink))
+                          ? '[#FE6434]'
+                          : '#5C6167'
+                      }
+                    })}
+                  </div>
+                )}
+                <span
+                  className={`${open
+                    ? 'visible'
+                    : 'hidden group-data-[collapsible=icon]:hidden'
+                    } ${isLinkActive(link)
+                      ? 'text-[#5C6167]'
+                      : 'text-[#5C6167] group-hover:text-[#5C6167] font-medium'
+                    }`}
+                >
+                  {link.title}
+                <UpgradeIconIfNeeded title={link.title} />
+                </span>
+              </Link>
+            )}
           </SidebarMenuButton>
 
           {link.subLinks && link.subLinks.length > 0 && open && (
@@ -171,7 +249,7 @@ export function AppSidebar() {
           <SidebarMenuSub>
             {link.subLinks.map(subLink => (
               <SidebarMenuSubItem key={subLink.id}>
-                <Link href={getFullPath(subLink)} passHref>
+                {(!isPro && (subLink.title === 'Journeys' || subLink.title === 'Custom Fields')) ? (
                   <SidebarMenuSubButton
                     asChild
                     className={`
@@ -182,22 +260,34 @@ export function AppSidebar() {
                       hover:bg-[#FFF0EB] hover:text-[#5C6167] font-medium
                     `}
                   >
-                    <span className='flex items-center'>
-                      {subLink.icon && (
-                        <div className={`flex items-center justify-center h-5 w-5 rounded mr-2 ${isSubLinkExactlyActive(subLink) ? 'bg-[#FE6434]' : ''
-                          }`}>
-                          {React.createElement(subLink.icon, {
-                            className: `h-3 w-3 ${isSubLinkExactlyActive(subLink)
-                              ? 'text-white'
-                              : 'text-[#5C6167]'
-                              }`
-                          })}
-                        </div>
-                      )}
+                    <button
+                      type="button"
+                      className="flex items-center w-full justify-between bg-transparent border-0 p-0 m-0 text-left"
+                      onClick={e => handleProSubSidebarClick(e, subLink)}
+                    >
                       <span>{subLink.title}</span>
-                    </span>
+                      <UpgradeIconIfNeeded title={subLink.title} />
+                    </button>
                   </SidebarMenuSubButton>
-                </Link>
+                ) : (
+                  <Link href={getFullPath(subLink)} passHref>
+                    <SidebarMenuSubButton
+                      asChild
+                      className={`
+                        ${isSubLinkExactlyActive(subLink)
+                          ? 'bg-[#FFF0EB] text-[#5C6167]'
+                          : 'text-[#5C6167]'
+                        }
+                        hover:bg-[#FFF0EB] hover:text-[#5C6167] font-medium
+                      `}
+                    >
+                      <span className='flex items-center w-full justify-between'>
+                        <span>{subLink.title}</span>
+                        <UpgradeIconIfNeeded title={subLink.title} />
+                      </span>
+                    </SidebarMenuSubButton>
+                  </Link>
+                )}
               </SidebarMenuSubItem>
             ))}
           </SidebarMenuSub>
@@ -223,6 +313,13 @@ export function AppSidebar() {
       <div className='flex justify-start p-2'>
         <SidebarTrigger open={open} />
       </div>
+      <ProModal
+        open={proModalOpen}
+        onOpenChange={setProModalOpen}
+        redirectURL={proModalRedirect}
+        title={proModalDetails.title}
+        imageSrc={proModalDetails.imageSrc}
+      />
     </Sidebar>
   )
 }

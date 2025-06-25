@@ -1,6 +1,6 @@
 'use client'
 
-import { ChangeEvent, useState } from 'react'
+import { ChangeEvent, SetStateAction, useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -23,8 +23,9 @@ import { Loader2 } from 'lucide-react'
 
 interface AddSocialMediaDialogProps {
   open: boolean
+  setOpen: React.Dispatch<SetStateAction<boolean>>
   onOpenChange: (open: boolean) => void
-  onAdd: (socialMedia: SocialMedia, icon: File | null) => void
+  onAdd: (socialMedia: SocialMedia, icon: File | null) => Promise<boolean>
   loading: boolean
 }
 
@@ -41,6 +42,7 @@ const SOCIAL_PLATFORMS = [
 
 export function AddSocialMediaDialog({
   open,
+  setOpen,
   onOpenChange,
   onAdd,
   loading
@@ -57,7 +59,6 @@ export function AddSocialMediaDialog({
     setCustomIcon(true)
   }
 
-
   const validateUrl = (value: string) => {
     try {
       new URL(value)
@@ -69,16 +70,21 @@ export function AddSocialMediaDialog({
     }
   }
 
-  const handleSubmit = () => {
-    if (!platform || !url  || !validateUrl(url) || !icon) return
+  const handleSubmit = async () => {
+    try {
+      if (!platform || !url || !validateUrl(url) || !icon) return
 
-    const newSocialMedia: SocialMedia = {
-      platform,
-      accountUrl: url,
+      const newSocialMedia: SocialMedia = {
+        platform,
+        accountUrl: url
+      }
+
+      await onAdd(newSocialMedia, icon)
+      resetForm()
+      setOpen(false)
+    } catch (err) {
+      console.error(err)
     }
-
-    onAdd(newSocialMedia, icon)
-    resetForm()
   }
 
   const resetForm = () => {
@@ -87,6 +93,7 @@ export function AddSocialMediaDialog({
     setUrlError('')
     setCustomIcon(false)
     setIconUrl('')
+    setIcon(null)
   }
 
   return (
@@ -97,7 +104,7 @@ export function AddSocialMediaDialog({
         onOpenChange(newOpen)
       }}
     >
-      <DialogContent className="w-[calc(100%-2rem)] max-w-[560px] sm:w-full sm:mx-0 sm:p-6 p-4 max-h-[90vh] overflow-y-auto rounded-2xl">
+      <DialogContent className='max-h-[90vh] w-[calc(100%-2rem)] max-w-[560px] overflow-y-auto rounded-2xl p-4 sm:mx-0 sm:w-full sm:p-6'>
         <DialogHeader>
           <DialogTitle>Add Social Media</DialogTitle>
         </DialogHeader>
@@ -108,11 +115,15 @@ export function AddSocialMediaDialog({
               text='Select Social Media'
               className='text-sm font-semibold text-[#1D2126]'
             />
-            <Select value={platform} onValueChange={setPlatform}>
+            <Select
+              value={platform}
+              onValueChange={setPlatform}
+              disabled={loading}
+            >
               <SelectTrigger id='social-platform'>
                 <SelectValue placeholder='Select from list' />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className='z-[9999999999999]'>
                 {SOCIAL_PLATFORMS.map(platform => (
                   <SelectItem key={platform} value={platform}>
                     {platform}
@@ -122,17 +133,18 @@ export function AddSocialMediaDialog({
             </Select>
           </div>
 
-<div className='space-y-2'>
+          <div className='space-y-2'>
             <Label
               text='Enter your Account URL'
               className='text-sm font-semibold text-[#1D2126]'
             />
             <input
+              disabled={loading}
               placeholder='Put your Link here'
               className={cn(
                 'w-full rounded-xl border',
                 urlError ? 'border-red-500' : 'border-[#EAECF2]',
-                'bg-white py-3 pl-2.5 pr-4 text-sm font-normal text-[#1D2126] outline-none focus:border-blue-500'
+                'bg-white py-3 pl-2.5 pr-4 text-sm font-normal text-[#1D2126] outline-none focus:border-primary-500'
               )}
               value={url}
               onChange={(e: ChangeEvent<HTMLInputElement>) => {
@@ -150,16 +162,23 @@ export function AddSocialMediaDialog({
               text='Upload Social Media Icon'
               className='text-sm font-semibold text-[#1D2126]'
             />
-            <SocialIconUploader onIconUpload={handleIconUpload} />
+            <SocialIconUploader
+              onIconUpload={handleIconUpload}
+              loading={loading}
+            />
           </div>
 
           <div className='flex justify-end'>
             <Button
               onClick={handleSubmit}
-              disabled={!platform || !url || !!urlError || !icon}
-              className='mt-6 rounded-full bg-blue-600 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-blue-700'
+              disabled={!platform || !url || !!urlError || !icon || loading}
+              className='mt-6 rounded-full bg-primary-500 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-primary-600'
             >
-              {loading ? <Loader2 className='h-4 w-4 animate-spin' /> : 'Add Social Media'}
+              {loading ? (
+                <Loader2 className='h-4 w-4 animate-spin' />
+              ) : (
+                'Add Social Media'
+              )}
             </Button>
           </div>
         </div>

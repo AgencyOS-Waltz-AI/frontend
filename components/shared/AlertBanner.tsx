@@ -44,7 +44,7 @@ const AlertBanner: React.FC<AlertBannerProps> = ({
       {buttonText && buttonLink && (
         <Link 
           href={buttonLink}
-          className="text-center justify-center text-sm font-semibold text-[#0073FF]"
+          className="text-center justify-center text-sm font-semibold text-orange-500"
         >
           {buttonText}
         </Link>

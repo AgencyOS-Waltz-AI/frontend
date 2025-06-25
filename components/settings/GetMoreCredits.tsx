@@ -11,11 +11,10 @@ import { useToast } from '@/hooks/use-toast'
 import { useWebSocket } from '@/context/websocket-context/WebSocketContext'
 
 const creditOptions = [
-  { package: "offer_1", credits: 500, cost: 5 },
-  { package: "offer_2", credits: 1200, cost: 10 },
-  { package: "offer_3", credits: 2800, cost: 20, recommended: true },
-  { package: "offer_4", credits: 4200, cost: 30 },
-  { package: "offer_5", credits: 5800, cost: 40 }
+  { package: "offer_1", credits: 100, cost: 5 },
+  { package: "offer_2", credits: 200, cost: 10 },
+  { package: "offer_3", credits: 500, cost: 20, recommended: true },
+  { package: "offer_4", credits: 1000, cost: 35 }
 ]
 
 type PurchaseDetails = {
@@ -48,12 +47,12 @@ const GetMoreCredits: React.FC = () => {
     if (/^\d+$/.test(value)) {
       const numericValue = Number.parseInt(value, 10)
       setCustomCredits(value)
-      setCustomCost((numericValue / 100).toString())
+      setCustomCost((numericValue / 20).toString())
       setSelectedIndex(null)
       setPurchaseDetails({
         package: null,
         credits: numericValue,
-        cost: numericValue / 100,
+        cost: numericValue / 20,
       })
     }
   }
@@ -75,7 +74,7 @@ const GetMoreCredits: React.FC = () => {
     }
 
     if (!isNaN(numericValue)) {
-      const credits = Math.floor(numericValue * 100)
+      const credits = Math.floor(numericValue * 20)
       setCustomCost(numericString)
       setCustomCredits(credits.toString())
       setSelectedIndex(null)
@@ -146,16 +145,6 @@ const GetMoreCredits: React.FC = () => {
         if (response.data.url) {
           window.location.href = response.data.url
         } else {
-          const userData = localStorage.getItem('user')
-          console.log('User data from localStorage:', userData) // Add this log
-          const parsedUserData = userData ? JSON.parse(userData) : null
-          const agencyId = parsedUserData?.agencyIds?.[0]
-          sendMessage({
-            type: 'credit_usage',
-            payload: {
-              agency_id: agencyId
-            }
-          })
           // Otherwise, redirect back to settings
           handleBackToSettings()
         }
@@ -186,13 +175,13 @@ const GetMoreCredits: React.FC = () => {
         <div className='w-full space-y-6 p-5'>
           <Card className='space-y-4 rounded-xl p-4'>
             <h2 className='text-base text-gray-900 font-semibold'>Custom credit amount</h2>
-            <div className='flex flex-col sm:flex-row sm:flex-wrap items-end gap-3'>
+            <div className='flex flex-col md:flex-col lg:flex-row sm:flex-wrap lg:items-end gap-3'>
               <div className='flex-1 w-full sm:w-auto'>
                 <label htmlFor='credits' className='text-sm text-gray-900 font-medium'>Credits</label>
                 <Input
                   id='credits'
                   name='credits'
-                  placeholder='300'
+                  placeholder='20'
                   value={customCredits}
                   onChange={handleCreditChange}
                   type='text'
@@ -204,7 +193,7 @@ const GetMoreCredits: React.FC = () => {
                 <Input
                   id='cost'
                   name='cost'
-                  placeholder='3'
+                  placeholder='1'
                   value={customCost}
                   onChange={handleCostChange}
                   type='text'
@@ -215,7 +204,7 @@ const GetMoreCredits: React.FC = () => {
               <Button
                 onClick={handleBuyNow}
                 disabled={isLoading || !purchaseDetails}
-                className='w-full sm:w-[100px] rounded-2xl bg-orange-500 px-5 py-2 text-[14px] leading-[20px] text-white hover:bg-orange-600 disabled:opacity-50'
+                className='w-full lg:w-[100px] rounded-2xl bg-orange-500 px-5 py-2 text-[14px] leading-[20px] text-white hover:bg-orange-600 disabled:opacity-50'
               >
                 {isLoading ? 'Loading...' : 'Buy Now'}
               </Button>
@@ -260,7 +249,7 @@ const GetMoreCredits: React.FC = () => {
       </div>
       <div className='w-full hidden md:w-2/5 bg-gradient-to-br from-[#F6F4F8] via-[#FCEEE0F7] to-[#FFECB9] md:flex justify-center items-center p-5'>
         <Image
-          src="/images/Bill.png"
+          src="/images/Bill.svg"
           alt='Receipt image'
           width={350}
           height={350}

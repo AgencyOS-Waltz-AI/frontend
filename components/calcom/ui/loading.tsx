@@ -1,16 +1,17 @@
+import Loader from '@/components/shared/Loader/Loader'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export const Loading = () => {
   return (
-    <div className='flex min-h-screen items-center justify-center'>
-      <div className='border-primary h-8 w-8 animate-spin rounded-full border-b-2'></div>
+    <div className='flex h-[50vh] items-center justify-center'>
+      <Loader />
     </div>
   )
 }
 
 export function BookingCalendarSkeleton() {
   return (
-    <div className='fixed inset-0 z-50 bg-white'>
+    <div className='fixed inset-0 z-[100] bg-white'>
       <div className='flex h-full w-full items-center justify-center p-4'>
         <div className='flex w-full max-w-[1200px] flex-col overflow-hidden border bg-white/90 shadow-xl backdrop-blur-md lg:flex-row'>
           {/* Left: Booking details skeleton */}

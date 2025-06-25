@@ -25,6 +25,10 @@ import {
   formatPercentage
 } from '@/utils/usage'
 import { getCreditSettings, getCreditsLogs } from '@/lib/credits-service'
+import { useIsMobile } from '@/hooks/use-mobile'
+import MobileLandingOverlay from '@/components/shared/MobileLandingOverlay'
+import { useParams } from 'next/navigation'
+import { HeroVariant } from '@/components/shared/chatbox/components/HeroVariant'
 
 export default function LandingsOverview() {
   return (
@@ -119,6 +123,9 @@ function LandingsContent() {
     null
   )
   const searchQuery = useDebounce(search, 500)
+  const isMobile = useIsMobile()
+  const [showMobileOverlay, setShowMobileOverlay] = useState(false)
+  const params = useParams()
 
   const { settingsState } = useSettings()
   const agencyUser = getAgencyUserData()
@@ -179,7 +186,16 @@ function LandingsContent() {
     checkDomain()
   }, [])
 
-  const handleOpenModal = () => setModalVisibility(true)
+  const handleOpenModal = () => {
+    // Check if we're on mobile using either the hook or immediate window check
+    const isCurrentlyMobile = isMobile || (typeof window !== 'undefined' && window.innerWidth < 768)
+    
+    if (isCurrentlyMobile) {
+      setShowMobileOverlay(true)
+    } else {
+      setModalVisibility(true)
+    }
+  }
   const handleCloseModal = () => setModalVisibility(false)
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     setSearch(e.target.value)
@@ -203,7 +219,7 @@ function LandingsContent() {
         />
       )}
 
-      <div className='flex items-center justify-between border-b border-gray-200 pb-5'>
+      <div className='flex items-center flex-wrap justify-between border-b gap-4 border-gray-200 pb-5'>
         <div>
           <Title
             tag='h2'
@@ -218,9 +234,9 @@ function LandingsContent() {
           variant={'cta'}
           size={'cta'}
           className={cn(
-            'flex items-center gap-2 whitespace-nowrap rounded-full bg-[#2E6CFF] px-6 py-3 text-white',
+            'flex items-center gap-2 whitespace-nowrap rounded-full bg-orange-500 px-6 py-3 text-white',
             'text-sm sm:text-base',
-            'transition duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+            'transition duration-100 ease-in-out hover:bg-orange-600 hover:text-white'
           )}
           onClick={handleOpenModal}
         >
@@ -242,6 +258,8 @@ function LandingsContent() {
             )}
           />
         </div>
+
+        
 
         {/* {hasQuotaData && (
           <div
@@ -329,6 +347,13 @@ function LandingsContent() {
         searchQuery={searchQuery}
         isAgencyOwner={isAgencyOwner}
         isAICapReached={isAICapReachedFlag}
+      />
+      
+      <MobileLandingOverlay
+        isOpen={showMobileOverlay}
+        onClose={() => setShowMobileOverlay(false)}
+        subaccountId={params.subaccountId as string}
+        landingId={params.landingId as string}
       />
     </div>
   )

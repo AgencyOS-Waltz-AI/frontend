@@ -261,7 +261,7 @@ export function ColorPicker({ onSelect, onCancel, loading }: ColorPickerProps) {
 
   return (
     <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/40'>
-      <div className=' w-[420px] rounded-2xl bg-white p-6 shadow-2xl flex flex-col items-end'>
+      <div className='max-w-[320px] sm:max-w-[420px] rounded-2xl bg-white p-6 shadow-2xl flex flex-col items-end max-h-[95vh] overflow-y-auto'>
         <div className='relative mb-6 w-full flex justify-center'>
           <canvas
             ref={canvasRef}
@@ -365,7 +365,7 @@ export function ColorPicker({ onSelect, onCancel, loading }: ColorPickerProps) {
             type='button'
             disabled={loading}
             onClick={() => onSelect(color)}
-            className='rounded-full bg-blue-600 px-6 py-2 text-base font-medium text-white shadow-sm hover:bg-blue-700 transition-colors h-10 min-w-[80px] flex items-center justify-center'
+            className='rounded-full bg-primary-500 px-6 py-2 text-base font-medium text-white shadow-sm hover:bg-primary-600 transition-colors h-10 min-w-[80px] flex items-center justify-center'
           >
             {loading ? <Loader2 className='w-4 h-4 animate-spin' /> : 'Save'}
           </button>

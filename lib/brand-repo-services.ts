@@ -120,8 +120,9 @@ const makeApiRequest = async (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error(`Error fetching data: ${error.message}`)
-    showToast(error?.response?.data?.detail || error.message, false)
-    return null
+    // throw new Error(  error)
+    // showToast(error?.response?.data?.detail || error.message, false)
+     throw error
   }
 }
 
@@ -140,10 +141,6 @@ export const createBrandRepository = async (
       payload,
       'post'
     )
-
-    if (response) {
-      showToast('Brand kit created successfully', true)
-    }
 
     return response
   } catch (error) {
@@ -210,9 +207,9 @@ export const deleteBrandRepository = async (
       'delete'
     )
 
-    if (response) {
-      showToast('Brand kit deleted successfully', true)
-    }
+    // if (response) {
+    //   showToast('Brand kit deleted successfully', true)
+    // }
 
     return response
   } catch (error) {
@@ -265,14 +262,14 @@ export const updateBrandRepository = async (
       headers
     )
 
-    if (response) {
-      showToast('Brand kit updated successfully', true)
-    }
+    // if (response) {
+    //   showToast('Brand kit updated successfully', true)
+    // }
 
     return response
   } catch (error) {
     console.error(`Error updating brand repository with ID ${repoId}:`, error)
-    return null
+     throw error
   }
 }
 
@@ -328,7 +325,6 @@ export const updateBrandRepositoryName = async (
     // The update API expects FormData
     const formData = new FormData()
 
-    
     formData.append('brand_name', brandName)
 
     // Since we're sending FormData, we need appropriate headers
@@ -343,9 +339,9 @@ export const updateBrandRepositoryName = async (
       headers
     )
 
-    if (response) {
-      showToast('Brand kit renamed successfully', true)
-    }
+    // if (response) {
+    //   showToast('Brand kit renamed successfully', true)
+    // }
 
     return response
   } catch (error) {
@@ -357,8 +353,6 @@ export const updateBrandRepositoryName = async (
   }
 }
 
-
-
 export const shareBrandRepository = async (
   repoId: string
 ): Promise<{ share_url: string } | null> => {
@@ -367,20 +361,19 @@ export const shareBrandRepository = async (
       `/brand-repository/share/${repoId}`,
       {},
       'post'
-    );
-    
-    if (response) {
-      showToast('Share link generated successfully', true);
-    }
-    
-    return response;
+    )
+
+    // if (response) {
+    //   showToast('Share link generated successfully', true)
+    // }
+
+    return response
   } catch (error) {
-    console.error(`Error sharing brand repository with ID ${repoId}:`, error);
-    showToast('Failed to generate share link', false);
-    return null;
+    console.error(`Error sharing brand repository with ID ${repoId}:`, error)
+    // showToast('Failed to generate share link', false)
+    return null
   }
 }
-
 
 /**
  * Access a shared brand repository using a token

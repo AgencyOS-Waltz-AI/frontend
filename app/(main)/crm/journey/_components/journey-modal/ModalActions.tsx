@@ -4,6 +4,7 @@ import { cn } from '@/lib/classMerge'
 import { useUpdateJourney } from '@/hooks/useJourneys'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import { toast } from '@/hooks/use-toast'
+import { validateJourneySettings } from '../helpers/ValidateJourneySettings'
 
 interface ModalActionsProps {
   isEdit: boolean
@@ -82,7 +83,9 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
     edges,
     prepareJourneyPayload,
     updateJourneyName,
-    updateJourneyStatus
+    updateJourneyStatus,
+    setJourneyData,
+    journeyData
   } = useJourney()
 
   const handleEditSubmit = () => {
@@ -137,30 +140,79 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
   }
 
   const handleActivate = () => {
-    if (!journeyId || !journeyName) return
-    const payload = prepareJourneyPayload(nodes, edges, journeyId, journeyName)
-    updateJourney(
-      { journeyId, data: { ...payload, status: 'ACTIVE' } },
-      {
-        onSuccess: () => {
-          updateJourneyStatus('ACTIVE')
-          toast({
-            description: 'Journey activated successfully',
-            variant: 'default',
-            duration: 3000
-          })
-          onClose()
-        },
-        onError: error => {
-          toast({
-            description: 'Failed to activate journey',
-            variant: 'destructive',
-            duration: 3000
-          })
-          console.error('Failed to activate journey:', error)
-        }
+    if (!journeyId) return
+
+    if (isJourneyBuilder) {
+      // Full payload with steps, etc.
+      if (!journeyName) return
+      const payload = prepareJourneyPayload(
+        nodes,
+        edges,
+        journeyId,
+        journeyName
+      )
+      const validationError = validateJourneySettings(payload)
+
+      if (validationError) {
+        toast({
+          variant: 'destructive',
+          description: validationError
+        })
+        return
       }
-    )
+
+      updateJourney(
+        { journeyId, data: { ...payload, status: 'ACTIVE' } },
+        {
+          onSuccess: () => {
+            updateJourneyStatus('ACTIVE')
+            setJourneyData({
+              ...journeyData!,
+              steps: payload.steps,
+              status: 'ACTIVE'
+            })
+            toast({
+              description: 'Journey activated successfully',
+              variant: 'default',
+              duration: 3000
+            })
+            onClose()
+          },
+          onError: error => {
+            toast({
+              description: 'Failed to activate journey',
+              variant: 'destructive',
+              duration: 3000
+            })
+            console.error('Failed to activate journey:', error)
+          }
+        }
+      )
+    } else {
+      // Only update status
+      updateJourney(
+        { journeyId, data: { status: 'ACTIVE' } },
+        {
+          onSuccess: () => {
+            updateJourneyStatus('ACTIVE')
+            toast({
+              description: 'Journey activated successfully',
+              variant: 'default',
+              duration: 3000
+            })
+            onClose()
+          },
+          onError: error => {
+            toast({
+              description: 'Failed to activate journey',
+              variant: 'destructive',
+              duration: 3000
+            })
+            console.error('Failed to activate journey:', error)
+          }
+        }
+      )
+    }
   }
 
   if (type === 'activate') {
@@ -199,7 +251,7 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
           loadingText='Pausing...'
           text='Pause Journey'
           variant='primary'
-          className='rounded-[48px] bg-blue-600 px-6 py-2'
+          className='rounded-[48px] bg-[#FE6434] px-6 py-2'
         />
       </div>
     )
@@ -208,12 +260,7 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
   if (isEdit) {
     return (
       <div className='flex justify-end gap-4'>
-        <CancelButton
-          onClick={onClose}
-          text='Cancel'
-          variant='ghost'
-          className='rounded-full px-6 py-2 text-gray-600 hover:bg-gray-100'
-        />
+        <CancelButton onClick={onClose} text='Cancel' variant='secondary' />
         <ActionButton
           onClick={handleEditSubmit}
           disabled={isActivating}
@@ -221,7 +268,7 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
           loadingText='Updating...'
           text='Update'
           asButton
-          className='rounded-full bg-blue-600 px-6 py-2 text-white hover:bg-blue-700 disabled:opacity-50'
+          className='rounded-full bg-[#FE6434] px-6 py-2 text-white disabled:opacity-50'
         />
       </div>
     )
@@ -232,7 +279,7 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
       <CancelButton
         onClick={onClose}
         text={isJourneyBuilder ? 'Back to editor' : 'Cancel'}
-        variant='plain'
+        variant='secondary'
         className='rounded-[40px] px-4'
       />
       <ActionButton
@@ -241,11 +288,10 @@ export const ModalActions: React.FC<ModalActionsProps> = ({
         loading={isActivating}
         loadingText='Updating...'
         text={modalProps?.confirmText}
-        variant={type !== 'inactive' ? 'plainBlue' : 'danger'}
         className={cn(
           'rounded-[40px]',
-          type === 'inacive' &&
-            'bg-[#EB0004] px-6 py-2 text-white hover:bg-[#EB0004] disabled:opacity-50'
+          type === 'inactive' &&
+            'bg-[#EB0004] px-6 py-2 text-white disabled:opacity-50'
         )}
       />
     </div>

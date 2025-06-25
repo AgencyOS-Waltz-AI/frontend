@@ -68,5 +68,5 @@ export const TAB_STATUS_MAP: Record<string, string> = {
   Upcoming: 'upcoming',
   Unconfirmed: 'unconfirmed',
   Past: 'past',
-  Canceled: 'canceled'
+  Canceled: 'cancelled'
 }

@@ -4,16 +4,33 @@
 // Inspired by react-hot-toast library
 import * as React from 'react'
 
-import type { ToastActionElement, ToastProps } from '@/components/ui/toast'
+import type { ToastActionElement, ToastProps, ToastVariant, ToastIcon } from '@/components/ui/toast'
 
 const TOAST_LIMIT = 1
 const TOAST_REMOVE_DELAY = 3000 // 3 seconds
+
+export type ToastButton = {
+  label: string
+  onClick: () => void
+  className?: string
+}
+
+export type ToastLink = {
+  label: string
+  href?: string
+  onClick?: () => void
+  className?: string
+}
 
 type ToasterToast = ToastProps & {
   id: string
   title?: React.ReactNode
   description?: React.ReactNode
   action?: ToastActionElement
+  variant?: ToastVariant
+  icon?: ToastIcon | false
+  buttons?: ToastButton[]
+  links?: ToastLink[]
 }
 
 const actionTypes = {

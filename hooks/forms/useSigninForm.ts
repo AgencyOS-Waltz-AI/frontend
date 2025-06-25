@@ -48,6 +48,7 @@ export const useSigninForm = () => {
       })
       if (response) {
         localStorage.setItem('user', JSON.stringify(response))
+        localStorage.removeItem('logout_event')
 
         const plansParam = searchParams.get('plans')
         if (plansParam === 'purchase') {

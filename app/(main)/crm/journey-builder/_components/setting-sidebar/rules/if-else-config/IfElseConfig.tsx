@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { IfElseConfigProps } from './types'
-import { Header } from './Header'
-import { Footer } from './Footer'
+import { Header } from '../components/Header'
+import { Footer } from '../components/Footer'
 import { ConditionDisplay } from './ConditionDisplay'
 import { IfElseFiltersModal } from '../../modals/if-else-filters-modal/IfElseFiltersModal'
 import { FilterGroup } from './types'
@@ -38,7 +38,7 @@ export const IfElseConfig: React.FC<IfElseConfigProps> = ({
     })
   }
 
-  const handleSaveWithFilters = () => {
+  const handleSaveClick = () => {
     saveFiltersToNode(filterGroups)
     onClose?.()
   }
@@ -48,9 +48,17 @@ export const IfElseConfig: React.FC<IfElseConfigProps> = ({
     saveFiltersToNode([])
   }
 
+  const handleCloseClick = () => {
+    onClose();
+  }
+
   return (
     <div className='flex h-full flex-col'>
-      <Header nodeId={nodeId} onClose={onClose} />
+      <Header
+        title='IF Else'
+        icon='/images/fork.svg'
+        onClose={handleCloseClick}
+      />
 
       <div className='flex-1 overflow-y-auto p-6'>
         <div className='space-y-6'>
@@ -62,7 +70,7 @@ export const IfElseConfig: React.FC<IfElseConfigProps> = ({
           </p>
 
           <div className='rounded-lg border border-gray-200 p-4'>
-            <div className='mb-4 flex items-center justify-between'>
+            <div className='flex items-center justify-between'>
               <div className='flex items-center gap-2'>
                 <svg width='24' height='24' viewBox='0 0 24 24' fill='none'>
                   <path
@@ -105,21 +113,21 @@ export const IfElseConfig: React.FC<IfElseConfigProps> = ({
               ) : (
                 <button
                   onClick={() => setIsFiltersModalOpen(true)}
-                  className='rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700'
+                  className='rounded-[48px] bg-[#FE6434] px-4 py-2 text-sm font-medium text-white'
                 >
                   Add
                 </button>
               )}
             </div>
 
-            <div className='rounded-lg'>
+            <div className='mt-2'>
               <ConditionDisplay filterGroups={filterGroups} />
             </div>
           </div>
         </div>
       </div>
 
-      <Footer onClose={onClose} onSave={handleSaveWithFilters} />
+      <Footer onClose={handleCloseClick} onSave={handleSaveClick} />
 
       <IfElseFiltersModal
         isOpen={isFiltersModalOpen}

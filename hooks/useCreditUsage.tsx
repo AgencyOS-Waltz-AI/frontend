@@ -6,7 +6,7 @@ export interface CreditUsagePayload {
   available: number
   used: number
   total: number
-  renewal_days: number
+  renewal_days: string
   usage_breakdown: Record<string, any>
 }
 interface CreditWebSocketMessage extends WebSocketMessage {
@@ -14,6 +14,7 @@ interface CreditWebSocketMessage extends WebSocketMessage {
   payload: CreditUsagePayload
 }
 export const useCreditUsage = () => {
+
   const { isConnected, addMessageHandler, removeMessageHandler, sendMessage } = useWebSocket()
   const [creditUsage, setCreditUsage] = useState<CreditUsagePayload | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -37,7 +38,7 @@ export const useCreditUsage = () => {
     if (isConnected) {
       const userData = localStorage.getItem('user')
       const parsedUserData = userData ? JSON.parse(userData) : null
-      const agencyId = parsedUserData?.agencyIds?.[0]
+      const agencyId = parsedUserData?.userInfo?.user?.agencyId
       if (!agencyId) {
         return
       }

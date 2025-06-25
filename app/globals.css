@@ -483,6 +483,16 @@ body {
   min-height: auto !important; /* Ensure min-height doesn't interfere */
 }
 
+/* scroll bar hide custom css  */
+.scrollbar-none-custom {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;     /* Firefox */
+}
+
+.scrollbar-none-custom::-webkit-scrollbar {
+  display: none;
+}
+
 /* @layer components {
   .custom-date-range .rdrStartEdge,
   .custom-date-range .rdrEndEdge {
@@ -613,39 +623,45 @@ body {
   }
   
   .link {
-    /* font-size: 12px;
-    font-weight: 600;
-    line-height: 16px; */
-    color: #FE6434; /* orange-500 */
-    text-decoration-line: none;
-    text-decoration-style: solid;
-    text-decoration-skip-ink: auto;
-    text-decoration-thickness: auto;
-    text-underline-offset: auto;
-    text-underline-position: from-font;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 20px !important;
+    color: var(--primary-500) !important;
+    text-decoration: none !important;
     transition: color 0.15s ease-in-out, text-decoration 0.15s ease-in-out;
   }
   
   .link:hover {
-    color: #FE835D; /* orange-400 */
-    text-decoration-line: underline;
-    text-decoration-style: solid;
-    text-decoration-skip-ink: auto;
-    text-decoration-thickness: auto;
-    text-underline-offset: auto;
-    text-underline-position: from-font;
+    color: var(--primary-400) !important;
+    text-decoration: underline !important;
   }
   
   .link:visited,
   .link:disabled,
   .link.inactive {
-    color: #FE9777; /* orange-300 */
-    text-decoration-line: underline;
-    text-decoration-style: solid;
-    text-decoration-skip-ink: auto;
-    text-decoration-thickness: auto;
-    text-underline-offset: auto;
-    text-underline-position: from-font;
+    color: var(--primary-300) !important;
+    text-decoration: underline !important;
+  }
+
+  .link-sm {
+    /* font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 22px !important; */
+    color: var(--primary-500) !important;
+    text-decoration: none !important;
+    transition: color 0.15s ease-in-out, text-decoration 0.15s ease-in-out;
+  }
+  
+  .link-sm:hover {
+    color: var(--primary-400) !important;
+    text-decoration: underline !important;
+  }
+  
+  .link-sm:visited,
+  .link-sm:disabled,
+  .link-sm.inactive {
+    color: var(--primary-300) !important;
+    text-decoration: underline !important;
   }
   
   /* .link-md {
@@ -713,4 +729,67 @@ body {
     text-underline-offset: auto;
     text-underline-position: from-font;
   } */
+}
+
+@layer utilities {
+  /* Typography utility classes */
+  .text-display-1 {
+    @apply text-[72px] leading-[104px] font-extrabold;
+  }
+  
+  .text-display-2 {
+    @apply text-[64px] leading-[88px] font-extrabold;
+  }
+  
+  .text-display-3 {
+    @apply text-[56px] leading-[72px] font-extrabold;
+  }
+  
+  .text-h1 {
+    @apply text-[48px] leading-[64px] font-bold;
+  }
+  
+  .text-h2 {
+    @apply text-[40px] leading-[56px] font-bold;
+  }
+  
+  .text-h3 {
+    @apply text-[36px] leading-[48px] font-bold;
+  }
+  
+  .text-h4 {
+    @apply text-[32px] leading-[44px] font-bold;
+  }
+  
+  .text-h5 {
+    @apply text-[24px] leading-[32px] font-bold;
+  }
+  
+  .text-h6 {
+    @apply text-[18px] leading-[28px] font-bold;
+  }
+  
+  .text-title {
+    @apply text-[14px] leading-[22px] font-semibold;
+  }
+  
+  .text-title-text {
+    @apply text-[20px] leading-[24px] font-semibold;
+  }
+  
+  .text-regular {
+    @apply text-[16px] leading-[24px] font-normal;
+  }
+  
+  .text-regular-bolder {
+    @apply text-[16px] leading-[24px] font-semibold;
+  }
+  
+  .text-regular-normal {
+    @apply text-[14px] leading-[22px] font-normal;
+  }
+  
+  .text-subtitle {
+    @apply text-[13px] leading-[20px] font-semibold;
+  }
 } 

@@ -1,4 +1,4 @@
-import { ISchedule } from '../types/availability'
+import { ISchedule, IScheduleDeleteResponse } from '../types/availability'
 import { IApiResponse } from './api.types'
 import { calcomHeaders } from './api.constant'
 import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
@@ -104,7 +104,9 @@ export const availabilityApi = {
     }
   },
 
-  deleteSchedule: async (id: number): Promise<IApiResponse<void>> => {
+  deleteSchedule: async (
+    id: number
+  ): Promise<IApiResponse<IScheduleDeleteResponse>> => {
     try {
       const apiClient = await getAxiosApiClientByUser()
       const response = await apiClient.delete(`/calcom/schedules/${id}`, {

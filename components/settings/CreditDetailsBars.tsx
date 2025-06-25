@@ -7,7 +7,8 @@ import CreditDetailsPopup from './CreditDetailsPopup'
 import { getCreditsSummary } from '@/lib/credits-service'
 import Loader from '@/components/ui/loader'
 import { useSettings } from '@/context/settings-context/SettingsContext'
-import { useCredits } from "@/context/credits-context/Credits-context";
+import { useCredits } from '@/context/credits-context/Credits-context'
+import { useCreditUsage } from '@/hooks/useCreditUsage'
 
 type UsageInfo = {
   type: string
@@ -17,15 +18,15 @@ type UsageInfo = {
 }
 
 interface UsageBreakdownItem {
-  type: string;
-  credits: number;
+  type: string
+  credits: number
 }
 
 interface CreditsSummary {
-  available: number;
-  used: number;
-  total: number;
-  usageBreakdown: UsageBreakdownItem[];
+  available: number
+  used: number
+  total: number
+  usageBreakdown: UsageBreakdownItem[]
 }
 
 type HoverPosition = { x: number } | null
@@ -35,7 +36,7 @@ const usageColors: Record<string, string> = {
   'Image generation': '#F9AE55',
   'Image editing': '#FF7D61',
   'Object removal': '#BC8EFE',
-  'Emails': '#C2E966'
+  Emails: '#C2E966'
 }
 const legendData = [
   {
@@ -58,8 +59,7 @@ const legendData = [
     type: 'Emails',
     color: '#C2E966'
   }
-];
-
+]
 
 export default function CreditDetailsBars() {
   const [hoverPosition, setHoverPosition] = useState<HoverPosition>(null)
@@ -67,40 +67,40 @@ export default function CreditDetailsBars() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { settingsState } = useSettings()
-  const [userCreditsSummary, setCreditsSummary] = useState<CreditsSummary | null>(null)
-  const { creditsSummary } = useCredits();
+  const [userCreditsSummary, setCreditsSummary] =
+    useState<CreditsSummary | null>(null)
+  const { creditsSummary } = useCredits()
+  const { creditUsage } = useCreditUsage()
 
-  
-
-  const totalUsed = userCreditsSummary?.used || 0;
-  const remainingCredits = userCreditsSummary?.available || 0;
-  const total = totalUsed + remainingCredits;
+  const totalUsed = creditUsage?.used || userCreditsSummary?.used || 0
+  const remainingCredits =
+    creditUsage?.available || userCreditsSummary?.available || 0
+  const total = totalUsed + remainingCredits
   const { nextCharge } = settingsState.userPlan.data
-
 
   const calculateDaysUntilNextBilling = (nextChargeDate: string) => {
     if (!nextChargeDate) {
-      return null; 
+      return null
     }
-  
-    try {
-      const today = new Date();
-      const nextBillingDate = new Date((nextChargeDate));
-      
-      if (isNaN(nextBillingDate.getTime())) {
-        return null;
-      }
-  
-      const diffTime = nextBillingDate.getTime() - today.getTime();
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      return diffDays;
-    } catch (error) {
-      console.error('Error calculating next billing date:', error);
-      return null;
-    }
-  };
 
-  const daysUntilBilling = calculateDaysUntilNextBilling(nextCharge);
+    try {
+      const today = new Date()
+      const nextBillingDate = new Date(nextChargeDate)
+
+      if (isNaN(nextBillingDate.getTime())) {
+        return null
+      }
+
+      const diffTime = nextBillingDate.getTime() - today.getTime()
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+      return diffDays
+    } catch (error) {
+      console.error('Error calculating next billing date:', error)
+      return null
+    }
+  }
+
+  const daysUntilBilling = calculateDaysUntilNextBilling(nextCharge)
 
   const activeServices: UsageInfo[] = (userCreditsSummary?.usageBreakdown || [])
     .filter(item => item?.credits > 0)
@@ -108,10 +108,10 @@ export default function CreditDetailsBars() {
       ...item,
       percentage: total > 0 ? (item.credits / total) * 100 : 0,
       color: usageColors[item.type] || '#999999'
-    }));
+    }))
 
-  const remainingPercentage = total > 0 ? (remainingCredits / total) * 100 : 0;
-  const hasMultiple = activeServices.length > 1;
+  const remainingPercentage = total > 0 ? (remainingCredits / total) * 100 : 0
+  const hasMultiple = activeServices.length > 1
 
   const handleBarHover = (
     event: React.MouseEvent<HTMLDivElement>,
@@ -128,10 +128,10 @@ export default function CreditDetailsBars() {
   }
 
   function mapCreditsData(value: {
-    total_available: number;
-    total_used: number;
-    remaining: number;
-    feature_usage: Record<string, number>;
+    total_available: number
+    total_used: number
+    remaining: number
+    feature_usage: Record<string, number>
   }) {
     const featureNameMap: Record<string, string> = {
       'web-page-generation': 'Page generation',
@@ -140,25 +140,26 @@ export default function CreditDetailsBars() {
       'image-editing': 'Image editing',
       'object-removal': 'Object removal',
       'email-sending': 'Emails'
-    };
+    }
 
     // Define the desired order
     const featureOrder = [
-      'web-page-generation',  // This will include web-page-editing
+      'web-page-generation', // This will include web-page-editing
       'image-generation',
       'image-editing',
       'object-removal',
       'email-sending'
-    ];
+    ]
 
     // Combine credits where needed
-    const combinedFeatureUsage: Record<string, number> = {};
+    const combinedFeatureUsage: Record<string, number> = {}
 
     for (const [key, credits] of Object.entries(value.feature_usage)) {
       if (key === 'web-page-generation' || key === 'web-page-editing') {
-        combinedFeatureUsage['web-page-generation'] = (combinedFeatureUsage['web-page-generation'] || 0) + credits;
+        combinedFeatureUsage['web-page-generation'] =
+          (combinedFeatureUsage['web-page-generation'] || 0) + credits
       } else {
-        combinedFeatureUsage[key] = (combinedFeatureUsage[key] || 0) + credits;
+        combinedFeatureUsage[key] = (combinedFeatureUsage[key] || 0) + credits
       }
     }
 
@@ -168,16 +169,15 @@ export default function CreditDetailsBars() {
       .map(key => ({
         type: featureNameMap[key],
         credits: combinedFeatureUsage[key]
-      }));
+      }))
 
     return {
       available: value.remaining,
       used: value.total_used,
       total: value.total_available,
       usageBreakdown
-    };
+    }
   }
-
 
   const handleBarLeave = () => {
     setHoverPosition(null)
@@ -196,55 +196,58 @@ export default function CreditDetailsBars() {
       setCreditsSummary(mappedData)
     }
   }, [])
-  
 
   return (
     <div className='w-full rounded-[8px] border border-gray-100 bg-white p-6 shadow-sm'>
       {/* Header */}
-      <div className='flex flex-col lg:flex-row h-auto'>
+      <div className='flex h-auto flex-col lg:flex-row'>
         <div className='mb-4 flex flex-row md:items-start xl:items-center'>
-          <div className='flex justify-center items-center shrink-0 mr-4 h-[50px] w-[50px] rounded-full bg-[#EAF0FF] p-4 lg:h-[56px] lg:w-[56px]'>
+          <div className='mr-4 flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full bg-[#EAF0FF] p-4 lg:h-[56px] lg:w-[56px]'>
             <Image
               src='/workspace-images/coins.svg'
               width={28}
               height={28}
               alt='coins'
-              className='lg:w-[28px] lg:h-[28px] w-[36px] h-[36px] object-contain'
+              className='h-[36px] w-[36px] object-contain lg:h-[28px] lg:w-[28px]'
             />
           </div>
-          <div className='w-full flex flex-row items-start md:flex-col xl:flex-row flex-wrap gap-4'>
+          <div className='flex w-full flex-row flex-wrap items-start gap-4 md:flex-col xl:flex-row'>
             <div>
-              <h2 className='font-bold text-gray-900 lg:text-[18px] xl:text-[24px] text-[14px]'>
-                Available Credits: {userCreditsSummary?.available}
+              <h2 className='text-[14px] font-bold text-gray-900 lg:text-[18px] xl:text-[24px]'>
+                Available Credits:{' '}
+                {creditUsage?.available || userCreditsSummary?.available || 0}
               </h2>
               <p className='text-[14px] font-normal text-[#1D2126]'>
-                Credits Used: {userCreditsSummary?.used}
+                Credits Used:{' '}
+                {creditUsage?.used || userCreditsSummary?.used || 0}
               </p>
             </div>
             {daysUntilBilling && (
-              <div className='flex justify-center items-center rounded-[6px] border-[1px] border-[#66ABFF] w-auto min-h-[24px] text-center'>
-                <p className='lg:text-[14px] text-[12px] font-normal py-1 px-1 xl:text-[16px] text-blue-500'>Renewed in {daysUntilBilling} Days</p>
+              <div className='inline-flex h-[28px] min-w-[167px] items-center justify-center rounded-[6px] border-[1px] border-[#66ABFF] px-4 text-center lg:mt-1.5 lg:h-[24px]'>
+                <p className='text-[12px] font-normal text-blue-500 lg:text-[14px] xl:text-[16px]'>
+                  Renewed in {daysUntilBilling} days
+                </p>
               </div>
             )}
           </div>
         </div>
-        <div className='h-auto flex flex-col gap-2 md:space-x-2 lg:ml-auto lg:flex-col lg:space-x-4 md:flex-row xl:flex-row'>
+        <div className='flex h-auto flex-col gap-2 md:flex-row md:space-x-2 lg:ml-auto lg:flex-col lg:space-x-4 xl:flex-row'>
           <Dialog>
             <DialogTrigger
-              className='lg:rounded-[28px] rounded-md border-[1px] border-[#D3D6DA]'
+              className='rounded-md border-[1px] border-[#D3D6DA] lg:rounded-[28px]'
               asChild
             >
-              <button className='md:h-[40px] h-[36px] lg:w-[170px] md:flex-1 w-full text-[12px] font-semibold text-[#5C6167] xl:w-[197px] xl:text-[14px]'>
+              <button className='h-[36px] w-full text-[12px] font-semibold text-[#5C6167] md:h-[40px] md:flex-1 lg:w-[170px] xl:w-[197px] xl:text-[14px]'>
                 What Can Credits Buy?
               </button>
             </DialogTrigger>
-            <DialogContent className='rounded-[16px] bg-[#FFFFFF] sm:max-w-[560px] max-h-[80vh] overflow-y-auto  md:translate-y-[-70%] md:mt-[86px] [&>button]:hidden'>
+            <DialogContent className='max-h-[80vh] w-[calc(100%-17px)] overflow-y-auto rounded-[16px] bg-[#FFFFFF] sm:max-w-[560px] md:mt-[86px] md:translate-y-[-70%] md:rounded-[16px] [&>button]:hidden'>
               <CreditDetailsPopup />
             </DialogContent>
           </Dialog>
           <button
             onClick={handleGetMoreCredit}
-            className='md:h-[40px] h-[36px] lg:w-[156px] md:flex-1 w-full lg:rounded-[28px] rounded-md  bg-ui-orange text-[12px] font-semibold text-[#FFFFFF] md:mt-0 lg:mt-3 xl:mt-0 xl:text-[14px]'
+            className='h-[36px] w-full rounded-md bg-ui-orange text-[12px] font-semibold text-[#FFFFFF] md:mt-0 md:h-[40px] md:flex-1 lg:mt-3 lg:w-[156px] lg:rounded-[28px] xl:mt-0 xl:text-[14px]'
           >
             Get More Credits
           </button>
@@ -272,17 +275,21 @@ export default function CreditDetailsBars() {
               />
             )
           })}
-          {(remainingCredits >= 0) && (
+          {remainingCredits >= 0 && (
             <div
-              className="h-full rounded-md"
+              className='h-full rounded-md'
               style={{
-                width: remainingCredits === 0 ? '100%' : `${remainingPercentage}%`,
+                width:
+                  remainingCredits === 0 ? '100%' : `${remainingPercentage}%`,
                 backgroundColor: '#EDEDED',
                 position: 'relative'
               }}
               onMouseMove={e =>
                 handleBarHover(e, {
-                  type: remainingCredits === 0 ? 'Remaining Credits' : 'Remaining Credits',
+                  type:
+                    remainingCredits === 0
+                      ? 'Remaining Credits'
+                      : 'Remaining Credits',
                   credits: remainingCredits,
                   percentage: remainingPercentage,
                   color: '#E5E7EB'
@@ -315,7 +322,7 @@ export default function CreditDetailsBars() {
       </div>
 
       {/* Legend */}
-      <div className='mt-[16px] grid grid-cols-2 md:grid-cols-3  xl:grid-cols-8 gap-3 md:gap-4 lg:gap-2'>
+      <div className='mt-[16px] grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:gap-2 xl:grid-cols-8'>
         {legendData.map(item => (
           <div key={item.type} className='flex items-center'>
             <div
@@ -349,10 +356,11 @@ export default function CreditDetailsBars() {
           </svg>
         </div>
         <p className='text-[12px] font-medium text-[#646363] lg:text-[14px] xl:text-[16px]'>
-          Use them to create, design and edit with Walter. Walter credits refill
-          at the start of each billing cycle. Once you&apos;ve reached your
-          credits this month, don&apos;t worry! These limits will reset at the
-          beginning of your next billing cycle or you can buy more credits.
+          Use your credits to generate pages, create images, and edit designs
+          with Walter. Your monthly plan credits reset automatically at the
+          start of each billing cycle. Unused plan credits do not roll over. If
+          you run out, don&apos;t worry - you can always buy more top-up credits
+          anytime.
         </p>
       </div>
     </div>

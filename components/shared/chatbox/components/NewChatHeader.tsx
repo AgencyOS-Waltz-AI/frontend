@@ -33,6 +33,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           width={26}
           height={26}
           className='flex-shrink-0'
+          loading='eager'
         />
       </div>
       <h3 className='font-medium text-white'>{title}</h3>
@@ -50,6 +51,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         )}
       </button>
       <div className='h-6 w-[1px] bg-white bg-opacity-30' />
+
       <button
         onClick={onClose}
         className='text-white transition-colors hover:text-gray-600'

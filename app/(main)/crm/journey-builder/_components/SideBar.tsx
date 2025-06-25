@@ -16,14 +16,12 @@ const JourneySideBar = () => {
 
   // If a node is selected, show settings instead of the default sidebar
   if (selectedNode) {
-    return (
-      <NodeSettingsSidebar />
-    )
+    return <NodeSettingsSidebar />
   }
 
   // Default sidebar with triggers/actions/rules
   return (
-    <div className='flex h-full flex-[30%] flex-col border-r bg-white'>
+    <div className='flex[100%] sm:flex[30%] flex h-full flex-[30%] flex-col border-r bg-white'>
       <JourneyBuilderSearchBar
         value={search}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -44,7 +42,7 @@ const JourneySideBar = () => {
       </div>
 
       <div className='flex-1 overflow-y-auto'>
-        <ItemList activeTab={activeTab} />
+        <ItemList activeTab={activeTab} search={search} />
       </div>
     </div>
   )

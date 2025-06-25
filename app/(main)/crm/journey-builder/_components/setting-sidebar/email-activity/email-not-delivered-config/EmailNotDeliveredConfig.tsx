@@ -15,7 +15,7 @@ import SidebarLoader from '../../Loader'
 interface EmailNotDeliveredSettings {
   type: 'email_not_delivered'
   emailCampaignId: string
-  bounceType: 'hard' | 'soft' | 'any'
+  bounceType: 'hard' | 'soft'
   filterGroups?: FilterGroup[]
 }
 
@@ -29,14 +29,14 @@ export const EmailNotDeliveredConfig: React.FC<
   EmailNotDeliveredConfigProps
 > = ({ nodeId, initialSettings, onClose }) => {
   const { updateNodeSettings } = useJourney()
-  const { emailCampaigns, isCampaignLoaded } = useEmailCampaigns()
+  const { emailCampaigns, isCampaignLoaded } = useEmailCampaigns(true)
 
   // Temporary settings for editing
   const [tempSettings, setTempSettings] = useState<EmailNotDeliveredSettings>(
     initialSettings || {
       type: 'email_not_delivered',
       emailCampaignId: '',
-      bounceType: 'any',
+      bounceType: 'soft',
       filterGroups: []
     }
   )

@@ -14,7 +14,7 @@ export const TagAddedRemovedConfig: React.FC<TagAddedRemovedConfigProps> = ({
   initialSettings,
   onClose
 }) => {
-  const { tags, isLoading } = useTags()
+  const { tags, isLoading } = useTags(true)
   const {
     settings,
     handleTagChange,

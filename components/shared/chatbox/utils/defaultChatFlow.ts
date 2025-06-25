@@ -172,7 +172,7 @@ export const defaultChatFlow: ChatFlowHandler = {
             text: 'Landing Page',
             description:
               'A landing page focused on converting visitors. Great for marketing campaigns or product launches.',
-            tooltip: 'Cost: 80 credits'
+            tooltip: 'Cost: 30 credits'
           },
           {
             id: 2,
@@ -186,7 +186,7 @@ export const defaultChatFlow: ChatFlowHandler = {
             text: 'Multi Page',
             description:
               'A complete website with multiple pages. Ideal for comprehensive business sites with distinct sections.',
-            tooltip: 'Cost: 30 credits'
+            tooltip: 'Cost: 60 credits'
           }
         ]
       }
@@ -749,7 +749,6 @@ export const defaultChatFlow: ChatFlowHandler = {
       })
     } else {
       if (newState.pageDetails?.pageId) {
-        console.log(newState.pageDetails, 'pageDetails')
         await updatePageContext(
           newState.pageDetails.pageId,
           newState.analyzedData.user_prompt,
@@ -767,8 +766,6 @@ export const defaultChatFlow: ChatFlowHandler = {
       const { variants } = await generateHeroVariants({
         prompt: analyzedData.user_prompt
       })
-
-      console.log({ variants })
 
       await sendMessage(
         "I've generated 4 variants. Please select the one you prefer:",
@@ -830,7 +827,6 @@ export const defaultChatFlow: ChatFlowHandler = {
     setIsGeneratingSectionPrompts
   ) => {
     const newState = { ...state }
-    console.log({ newState }, 'initial state')
     newState.selectedHero = variant.html
     newState.originalPrompt = newState.analyzedData.user_prompt
 
@@ -861,7 +857,6 @@ export const defaultChatFlow: ChatFlowHandler = {
     // newState.availablePages = sectionPromptsResponse.available_pages || []
     newState.previousSections = sectionPromptsResponse.prompts
     if (newState.pageDetails?.pageId) {
-      console.log(newState.pageDetails, 'pageDetails')
       await updatePageContext(
         newState.pageDetails.pageId,
         newState.analyzedData.user_prompt ||
@@ -870,8 +865,6 @@ export const defaultChatFlow: ChatFlowHandler = {
         newState.currentContent || ''
       )
     }
-
-    console.log({ newState }, 'newState')
 
     setIsStreaming?.(true)
     setStreamingProgress?.(0)

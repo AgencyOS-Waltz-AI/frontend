@@ -25,7 +25,12 @@ export default function ModalCreateCustomField({
   onClose,
   onCreated
 }: ModalCreateCustomFieldProps) {
-  const { control, handleSubmit, register, formState: { isSubmitting } } = useForm<CreateCustomFieldForm>({
+  const {
+    control,
+    handleSubmit,
+    register,
+    formState: { isSubmitting }
+  } = useForm<CreateCustomFieldForm>({
     defaultValues: {
       name: '',
       description: '',
@@ -36,16 +41,31 @@ export default function ModalCreateCustomField({
   })
 
   const nameValue = useWatch({ control, name: 'name' })
+  const [optionInput, setOptionInput] = useState('')
+  const typeValue = useWatch({ control, name: 'type' })
 
   const [options, setOptions] = useState<string[]>([])
   const [optionError, setOptionError] = useState('')
+  const removeOption = (indexToRemove: number) => {
+    setOptions(options.filter((_, index) => index !== indexToRemove))
+  }
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      if (optionInput.trim()) {
+        setOptions([...options, optionInput.trim()])
+        setOptionInput('')
+        setOptionError('')
+      }
+    }
+  }
 
   const onSubmit = async (data: CreateCustomFieldForm) => {
-    try {      
+    try {
       if (data.type === 'DropDown' && options.length === 0) {
-        setOptionError('Please add at least one option for DropDown type');
-        return;
+        setOptionError('Please add at least one option for DropDown type')
+        return
       }
 
       const payload = {
@@ -68,18 +88,20 @@ export default function ModalCreateCustomField({
   }
 
   return (
-    <div className='fixed inset-0 z-[999] flex items-end md:items-center justify-center bg-black bg-opacity-50'>
-      <div className='w-full md:max-w-[600px] bg-white rounded-t-2xl md:rounded-2xl p-4 sm:p-6 max-h-[90vh] overflow-y-auto'>
-        <div className='flex w-full items-center justify-between mb-6'>
-          <h3 className='text-xl font-semibold text-gray-900'>Create New Field</h3>
-          <button 
+    <div className='fixed inset-0 z-[999] flex items-end justify-center bg-black bg-opacity-50 md:items-center'>
+      <div className='max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 sm:p-6 md:max-w-[600px] md:rounded-2xl'>
+        <div className='mb-6 flex w-full items-center justify-between'>
+          <h3 className='text-xl font-semibold text-gray-900'>
+            Create New Field
+          </h3>
+          <button
             className='rounded-full p-2 hover:bg-gray-100'
             onClick={onClose}
           >
             <X className='h-5 w-5 text-gray-500' />
           </button>
         </div>
-        
+
         <form onSubmit={handleSubmit(onSubmit)}>
           <FormSelect
             id='type'
@@ -89,39 +111,78 @@ export default function ModalCreateCustomField({
             name='type'
             control={control as unknown as Control<FieldValues>}
             labelClassName='text-sm font-medium text-[#1D2126] '
-            className='text-sm border border-[#D3D6DA] placeholder:text-[#1D2126] hover:border-[#FE6434] outline:none'
+            className='outline:none border border-[#D3D6DA] text-sm placeholder:text-[#1D2126] hover:border-[#FE6434]'
           />
-
-          <label className='mt-2 mb-2 block text-sm font-medium text-[#1D2126]'>
+          <label className='mb-2 mt-2 block text-sm font-medium text-[#1D2126]'>
             Name
           </label>
           <input
             type='text'
             {...register('name', { required: true })}
             placeholder='Type field name here'
-            className='mb-4 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] focus:outline-none focus:ring-1 focus:ring-[#FE6434] focus:border-[#FE6434] hover:border-[#FE6434]'
+            className='mb-4 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] hover:border-[#FE6434] focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
             disabled={isSubmitting}
           />
+
+         {typeValue === 'DropDown' && (
+            <div className='mt-2'>
+              <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
+                Options
+              </label>
+              <div className='relative'>
+                <input
+                  type='text'
+                  value={optionInput}
+                  onChange={(e) => setOptionInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder='Type and press Enter to add options'
+                  className='mb-2 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] focus:outline-none focus:ring-1 focus:ring-[#FE6434] focus:border-[#FE6434] hover:border-[#FE6434]'
+                />
+              </div>
+              {optionError && (
+                <p className='text-red-500 text-sm mb-2'>{optionError}</p>
+              )}
+              <div className='flex flex-wrap gap-2 mb-4'>
+                {options.map((option, index) => (
+                  <div
+                    key={index}
+                    className='flex items-center gap-1 rounded-full bg-primary-100 px-3 py-1 text-xs font-semibold text-primary-500'
+                  >
+                    <span>{option}</span>
+                    <button
+                      type='button'
+                      onClick={() => removeOption(index)}
+                      className='ml-1 focus:outline-none'
+                    >
+                      <X className='h-3 w-3 text-primary-500' />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <label className='mb-2 block text-sm font-medium text-[#1D2126]'>
-            Description
+            Description (Optional)
           </label>
-          <input
-            type='text'
-            {...register('description', { required: true })}
+          <textarea
+            {...register('description', { required: false })}
             placeholder='Type description here'
-            className='mb-4 w-full rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] focus:outline-none focus:ring-1 focus:ring-[#FE6434] focus:border-[#FE6434] hover:border-[#FE6434]'
+            rows={4}
+            className='mb-4 w-full resize-none rounded border border-[#D3D6DA] p-2 text-sm placeholder:text-[#1D2126] hover:border-[#FE6434] focus:border-[#FE6434] focus:outline-none focus:ring-1 focus:ring-[#FE6434]'
             disabled={isSubmitting}
           />
 
-          <div className='flex justify-between md:justify-end mt-6'>
-            <button
-              type='button'
+          <div className='mt-6 flex justify-between md:justify-end gap-3'>
+          <Button
+              type='submit'
+              variant={'plain'}
+              size={'cta'}
               onClick={onClose}
-              className='md:hidden rounded-[50px] border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50'
+              className='rounded-[50px] bg-none border-none hover:border-gray-300 text-gray ease-in-out'
             >
               Cancel
-            </button>
+            </Button>
             <Button
               type='submit'
               variant={'orange'}

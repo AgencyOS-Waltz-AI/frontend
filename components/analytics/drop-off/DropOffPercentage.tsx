@@ -326,7 +326,7 @@ const DropOffAnalysisPercentage = ({
               ) : !data ||
                 !data?.length ||
                 !data.some(item => item?.step_proceeded_rate !== '0%') ? (
-                <div className='flex h-full items-center justify-center'>
+                <div className='flex sm:h-full items-center justify-center'>
                   <NotFound />
                 </div>
               ) : (

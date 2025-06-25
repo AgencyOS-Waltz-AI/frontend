@@ -65,7 +65,7 @@ export default function EventTypes() {
       await calcomApi.deleteEventType(id)
       setEventTypes(prev => prev.filter(e => e.id !== id))
       setShowDeleteId(null)
-      toast({ title: 'Event type deleted.' })
+      toast({ variant: 'success', title: 'Event type deleted.' })
     } catch (error) {
       handleApiError(error, 'Failed to delete event type')
     }
@@ -81,7 +81,7 @@ export default function EventTypes() {
       setEventTypes(prev =>
         prev.map(e => (e.id === event.id ? { ...e, hidden: !e.hidden } : e))
       )
-      toast({ title: event.hidden ? 'Event visible' : 'Event hidden' })
+      toast({ variant: 'success', title: event.hidden ? 'Event visible' : 'Event hidden' })
     } catch (error) {
       handleApiError(error, 'Failed to update event visibility')
       // Revert the UI state if the API call fails

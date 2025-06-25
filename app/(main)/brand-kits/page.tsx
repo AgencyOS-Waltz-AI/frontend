@@ -15,6 +15,7 @@ import { useBrandKits } from '@/hooks/brands-repo/use-brandkits'
 import { createBrandRepository } from '@/lib/brand-repo-services'
 import { useToast } from '@/hooks/use-toast'
 import { checkIfBrandRepoNameAlreadyExist } from '@/utils/brandkit'
+import Loader from '@/components/shared/Loader/Loader'
 
 const BrandsKitPage = () => {
   const router = useRouter()
@@ -25,7 +26,8 @@ const BrandsKitPage = () => {
     brandKitList,
     filteredBrandKits,
     isBrandKitListEmpty,
-    handleSearchChange
+    handleSearchChange,
+    extractMaxThreeColors
   } = useBrandKits()
 
   const { toast } = useToast()
@@ -52,7 +54,11 @@ const BrandsKitPage = () => {
 
       if (response && response.id) {
         closeModal()
-
+        toast({
+          title: 'Brand kit',
+          description: 'Brand kit created successfully',
+          variant: 'success'
+        })
         setTimeout(() => {
           router.push(`/brand-kits/${response.id}`)
         }, 100)
@@ -76,9 +82,9 @@ const BrandsKitPage = () => {
           variant='cta'
           size='cta'
           className={cn(
-            'flex items-center gap-2 whitespace-nowrap rounded-full bg-[#2E6CFF] px-6 py-3 text-white',
+            'flex items-center gap-2 whitespace-nowrap rounded-full bg-orange-500 px-5 py-2 text-white',
             'text-sm sm:text-base',
-            'transition duration-100 ease-in-out hover:bg-ui-blue hover:text-white'
+            'transition duration-100 ease-in-out hover:bg-orange-600 hover:text-white'
           )}
           onClick={openModal}
         >
@@ -92,14 +98,14 @@ const BrandsKitPage = () => {
         placeholder='Search Brand Kits'
         onChange={e => handleSearchChange(e.target.value)}
         wrapperClassName={cn(
-          'w-full max-w-[300px] rounded-xl bg-white border border-[#EAECF2]',
-          'xl:max-w-[400px]'
+          'w-full max-w-full rounded-full bg-white border border-gray-100',
+          'sm:max-w-[300px]'
         )}
       />
 
       {loading ? (
-        <div className='flex justify-center py-12'>
-          <div className='h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent'></div>
+        <div className='flex h-[50vh] items-center justify-center py-12'>
+          <Loader />
         </div>
       ) : brandKitList.length === 0 ? (
         <EmptyBrandKitPage handleOpenModal={openModal} />
@@ -117,7 +123,7 @@ const BrandsKitPage = () => {
               id={brandKit.id}
               name={brandKit.name}
               styleAssets={brandKit.styleAssets}
-              colors={brandKit.colors}
+              colors={extractMaxThreeColors(brandKit)}
               brandKitList={brandKitList}
             />
           ))}

@@ -12,11 +12,17 @@ import ModalBulkTag from '../../modals/ModalBulkTag'
 import ModalDeleteTag from '../../modals/ModalDeleteTag'
 import ModalRenameTag from '../../modals/ModalRenameTag'
 import ModalCreateEmailCampaign from '@/components/crm/modals/ModalCreateEmailCampaign'
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent
+} from '@/components/ui/popover'
 import { useTags, ITag } from '@/hooks/business-logic-hooks/useTags'
 import { deleteTags } from '@/lib/crm-services'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { clearSelectedEmails } from '@/utils/utils'
 import ModalGetCampaignName from '../../modals/ModalGetTemplateName'
+import { MainLoader } from '@/components/ui/loading_'
 
 interface TagsPageProps {
   activeModal: 'create' | 'delete' | 'rename' | 'bulk' | null
@@ -28,7 +34,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
   const [selectedTags, setSelectedTags] = useState<ITag[]>([])
   const [tagToDelete, setTagToDelete] = useState<string | null>(null)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [visibleCount, setVisibleCount] = useState<any>(5)
+  const [visibleCount] = useState<any>(5)
   const [tagToRename, setTagToRename] = useState<string>('')
 
   const {
@@ -45,7 +51,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
     setSearchTerm,
     refetchTags,
     setFormattedDateRange
-  } = useTags()
+  } = useTags(false, true)
 
   const toggleSelect = (tag: ITag) => {
     setSelectedTags(prev => {
@@ -113,7 +119,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
       accessorKey: 'name',
       header: 'Tag Name',
       cell: ({ row }: { row: Row<ITag> }) => (
-        <span className='rounded-[24px] bg-white border border-[#66ABFF] px-2.5 py-1 text-xs font-medium text-[#002E66]'>
+        <span className='rounded-[24px] border border-[#66ABFF] bg-white px-2.5 py-1 text-xs font-medium text-[#002E66]'>
           {row.original.name}
         </span>
       ),
@@ -141,22 +147,34 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
       accessorKey: 'actions',
       header: '',
       cell: ({ row }) => (
-        <div className='group relative cursor-pointer text-[#646363]'>
-          <Image src={'/images/dots-v.svg'} alt='dots' width={20} height={20} />
-          <div className='absolute right-0 z-10 mt-0 hidden w-40 whitespace-nowrap rounded-md border bg-gray-100 py-2 text-xs shadow-lg group-hover:block 2xl:text-sm'>
+        <Popover>
+          <PopoverTrigger asChild>
+            <button className='flex cursor-pointer items-center justify-center rounded-full p-1 text-[#646363] hover:bg-gray-200'>
+              <Image
+                src={'/images/dots-v.svg'}
+                alt='dots'
+                width={20}
+                height={20}
+              />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            align='end'
+            className='w-40 whitespace-nowrap rounded-md border bg-gray-100 p-0 py-2 text-xs shadow-lg 2xl:text-sm'
+          >
             <div
               onClick={() => {
                 setTagToRename(row.original.id)
                 toggleModal('rename')
               }}
-              className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+              className='flex h-8 cursor-pointer items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
             >
               <Pencil size={20} />
               <div>Rename</div>
             </div>
             <div
               onClick={() => onSendEmailHandler(row.original)}
-              className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+              className='flex h-8 cursor-pointer items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
             >
               <Mail size={20} />
               <div>Send Email</div>
@@ -166,13 +184,13 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
                 setTagToDelete(row.original.id)
                 toggleModal('delete')
               }}
-              className='flex h-8 items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+              className='flex h-8 cursor-pointer items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
             >
               <Trash2 size={20} />
               <div>Delete</div>
             </div>
-          </div>
-        </div>
+          </PopoverContent>
+        </Popover>
       ),
       enableSorting: false
     }
@@ -185,7 +203,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
         {isLoading && (
           <div className='absolute inset-0 z-10 flex items-center justify-center bg-white bg-opacity-50'>
             {/* You can replace this div with an animated spinner or any custom loader */}
-            <div className='h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent' />
+            <MainLoader />
           </div>
         )}
 
@@ -202,11 +220,12 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
             currentPage,
             setCurrentPage,
             totalPages,
+            pageSize,
             setPageSize,
-            setIsPaginationClicked: () => { },
+            setIsPaginationClicked: () => {},
             isPaginationClicked: false,
-            setVisibleCount: () => { },
-            setPaginationLoading: () => { },
+            setVisibleCount: () => {},
+            setPaginationLoading: () => {},
             visibleCount: 0
           }}
           sorting={sortOrder}
@@ -214,7 +233,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
           onBulkDelete={handleBulkDelete}
           setFormattedDateRange={setFormattedDateRange}
           showDateTimePickerActionBtn={false}
-          tableType="tags"
+          tableType='tags'
         />
 
         {/* Modals */}

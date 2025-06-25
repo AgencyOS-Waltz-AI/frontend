@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import moment from 'moment'
 
-export const useEmailCampaigns = () => {
+export const useEmailCampaigns = (fetchAll: boolean = false) => {
   const [currentPage, setCurrentPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(5)
   const [totalPages, setTotalPages] = useState<number>(1)
@@ -32,7 +32,7 @@ export const useEmailCampaigns = () => {
       const payload = {
         agency_user_id: currentUser?.agencyUserId?.id || '',
         page: currentPage,
-        items_per_page: pageSize,
+        items_per_page: fetchAll ? 60 : pageSize,
         sort_by: sortOrder[0]?.id || '',
         sort_order: sortOrder[0]?.desc ? 'desc' : 'asc',
         start_date: crmState.isIntitalDateFilter
@@ -82,7 +82,7 @@ export const useEmailCampaigns = () => {
 
       if (response) {
         toast({
-          variant: 'default',
+          variant: 'success',
           description: 'Campaign deleted successfully',
           duration: 5000
         })
@@ -123,7 +123,7 @@ export const useEmailCampaigns = () => {
           })
         )
         toast({
-          variant: 'default',
+          variant: 'success',
           description: 'Campaign renamed successfully',
           duration: 5000
         })

@@ -328,12 +328,7 @@ export default function Pricing() {
                             }}
                           />
                           <span
-                            className={`text-regular-normal text-gray-500 ${
-                              !card.isEnterprise &&
-                              i >= card.features.length - 3
-                                ? 'line-through'
-                                : ''
-                            }`}
+                            className={`text-regular-normal text-gray-500`}
                           >
                             {feature}
                           </span>

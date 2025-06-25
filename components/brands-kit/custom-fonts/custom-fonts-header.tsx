@@ -18,11 +18,11 @@ export default function CustomFontsHeader({
   }
 
   return (
-    <div className='flex items-center justify-between border-b p-4'>
-      <h1 className='text-[18px] font-bold'>Custom Fonts</h1>
+    <div className='flex items-center justify-between p-4'>
+      <h1 className='text-lg font-bold text-gray-900'>Custom Fonts</h1>
       <Button
         onClick={handleAddNew}
-        className='flex items-center gap-2 rounded-full border bg-white px-5 py-2 text-[13px] font-medium text-[#5C6167] shadow-none hover:bg-[#F5F8FF]'
+        className='flex items-center border border-gray-100 gap-2 rounded-full border bg-white px-5 py-2 text-[13px] font-medium text-gray-500 shadow-none hover:bg-orange-100 hover:text-orange-500 hover:border-orange-100'
       >
         <Plus className='h-4 w-4' />
         Add New

@@ -9,7 +9,7 @@ interface ValuesInputProps {
 
 export const ValuesInput: React.FC<ValuesInputProps> = ({ values, onUpdate }) => (
   <div className='relative w-[180px]'>
-    <div className='scrollbar-none flex overflow-x-auto whitespace-nowrap rounded-md border border-input bg-white p-1 [&::-webkit-scrollbar]:hidden'>
+    <div className='scrollbar-none-custom flex overflow-x-auto whitespace-nowrap rounded-md border border-input bg-white p-1 [&::-webkit-scrollbar]:hidden'>
       {values.map((value, valueIndex) => (
         <div
           key={valueIndex}

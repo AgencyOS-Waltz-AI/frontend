@@ -98,11 +98,12 @@ const JourneyModal: React.FC<ModalContentProps> = ({
                 {isJourneyBuilder ? 'Back to editor' : 'Cancel'}
               </Button>
               <Button
-                variant={type !== 'inactive' ? 'plainBlue' : undefined}
+                // variant={type !== 'inactive' ? 'plainBlue' : undefined}
                 className={cn(
                   'rounded-[40px]',
-                  type === 'inactive' &&
-                    'bg-[#FF5C39] text-white hover:bg-[#e25432]'
+                  // 'bg-[#FE6434]',
+                  // type === 'inactive' &&
+                  //   'bg-[#FE6434] text-white hover:bg-[#FE6434]'
                 )}
               >
                 {modalProps?.confirmText}

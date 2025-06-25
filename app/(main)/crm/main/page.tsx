@@ -12,6 +12,7 @@ import { AddContactPage } from '@/components/crm/AddContactPage'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import ModalCreateEmailCampaign from '@/components/crm/modals/ModalCreateEmailCampaign'
 import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
+import { MainLoader } from '@/components/ui/loading_'
 import {
   createLeadForm,
   createLeadFormBulk,
@@ -27,11 +28,13 @@ import AlertBanner from '@/components/shared/AlertBanner'
 import { Check } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { getAuthenticatedDomainsByAgencyId } from '@/lib/services'
+import Loader from '@/components/shared/Loader/Loader'
 
 export default function CRMPage() {
   const { crmState, crmDispatch } = useCRM()
   const { toast } = useToast()
   const { leads, agencyUserId, isLoading, fetchLeads } = useLeads()
+  console.log('CRM Page Render - Leads:', leads) // Debug log
   const [hasDomain, setHasDomain] = useState(false)
   const router = useRouter()
 
@@ -57,7 +60,7 @@ export default function CRMPage() {
         const response = await getAuthenticatedDomainsByAgencyId(
           currentUser.agencyUserId.agencyId
         )
-        if(response){
+        if (response) {
           setHasDomain(response?.success && !!response?.data)
         }
       }
@@ -251,7 +254,7 @@ export default function CRMPage() {
   if (initialLoad) {
     return (
       <div className='flex h-screen items-center justify-center'>
-        <div className='h-32 w-32 animate-spin rounded-full border-b-2 border-t-2 border-blue-500'></div>
+        <MainLoader />
       </div>
     )
   }
@@ -404,7 +407,7 @@ export default function CRMPage() {
 
       {isLoading || statsLoading ? (
         <div className='flex min-h-[500px] w-full items-center justify-center'>
-          <div className='h-16 w-16 animate-spin rounded-full border-b-2 border-t-2 border-blue-500'></div>
+          <Loader />
         </div>
       ) : (
         <>

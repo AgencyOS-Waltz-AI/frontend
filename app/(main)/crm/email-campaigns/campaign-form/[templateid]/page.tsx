@@ -19,6 +19,9 @@ import { clearSelectedEmails, exportEmailHtml } from '@/utils/utils'
 import { toast } from '@/hooks/use-toast'
 import Link from 'next/link'
 import { EmailCampaignData, TemplateDetail } from '@/utils/interfaces'
+import dayjs from 'dayjs'
+import utc from 'dayjs/plugin/utc';
+import tz from "dayjs/plugin/timezone";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function TemplatesOverview({ params }: any) {
@@ -288,7 +291,8 @@ export default function TemplatesOverview({ params }: any) {
         })
         return
       }
-      setIsCampaignStartModal(true)
+      dayjs.extend(tz)
+      dayjs.extend(utc)
       const currentUser = getAgencyUser()
       const content =
         templateDetail?.content === 'string'
@@ -312,9 +316,11 @@ export default function TemplatesOverview({ params }: any) {
               : {}
         },
         scheduled: formData?.scheduled === 'send-now' ? false : true,
-        scheduledAt: formData.scheduledAt || new Date().toISOString(),
+        scheduledAt: formData.scheduledAt
+          ? dayjs.tz(formData.scheduledAt, dayjs.tz.guess()).utc().format()
+          : new Date().toISOString(),
         isSentAll: localStorage.getItem('massEmail') === 'true' ? true : false,
-        status: formData.scheduled !== 'send-now' ? 'IN_PROGRESS' : 'SENT',
+        status: 'CREATED',
         numberOfEmailsOpened: 0,
         numberOfLeadsCame: 0,
         numberOfEmailsWhenSending: 0,
@@ -343,16 +349,16 @@ export default function TemplatesOverview({ params }: any) {
       }
 
       setFormData(formData)
-      setIsCampaignStartModal(false)
       crmDispatch({ type: 'SET_START_COMPAIGN_MODAL', payload: true })
       // console.log('formData', formData)
     } catch (error) {
-      setIsCampaignStartModal(false)
       console.error('Error adding contact:', {
         error,
         formData,
         timestamp: new Date().toISOString()
       })
+    } finally {
+      setIsCampaignStartModal(false)
     }
   }
 
@@ -503,6 +509,7 @@ export default function TemplatesOverview({ params }: any) {
         templateDetail={templateDetail}
         onSubmit={handleCompaign}
         campaignStartModal={isCampaignStartModal}
+        setIsCampaignStartModal={setIsCampaignStartModal}
       // handleRequestMoreEmails={handleRequestMoreEmails}
       />
       {crmState.isShowingCampaignTagModal && (

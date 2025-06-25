@@ -4,8 +4,6 @@ import Header from '@/components/shared/Header/Header'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/ui/app-sidebar'
 import { CRMProvider } from '@/context/crm-context/CRMContext'
-import { Toaster } from "@/components/ui/toaster"  // Add this import
-import { ToastProvider } from "@/components/ui/toast" 
 
 export const metadata: Metadata = {
   title: 'CRM - Waltz AI',
@@ -23,11 +21,9 @@ export default function CRMLayout({
         <Header />
         <SidebarProvider>
           <AppSidebar />
-          <ToastProvider /> 
           <CRMProvider>
             <div className='h-[92vh] flex-1 overflow-auto'>{children}</div>
           </CRMProvider>
-          <Toaster position='right'/>
         </SidebarProvider>
       </div>
     </div>

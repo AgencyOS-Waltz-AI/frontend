@@ -12,7 +12,11 @@ import { calcomApi } from './api/client'
 import { bookingApi } from './api/booking'
 import { IEventType, ILocationOption, ITimezone } from './types/event'
 import { ISchedule } from './types/availability'
-import { IAllBooking } from './types/booking'
+import {
+  IAllBooking,
+  IPaginatedBookingsResponse,
+  IBookingsPagination
+} from './types/booking'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { sanitizeEmail } from './utils/commonUtils'
 
@@ -43,9 +47,14 @@ export interface UnifiedCalContextProps {
   fetchSingleEvent: (id: number) => Promise<void>
   fetchSingleEventBySlug: (slug: string, userName: string) => Promise<void>
   bookings: IAllBooking[]
-  fetchBookings: (status?: string) => Promise<void>
+  bookingsPagination: IBookingsPagination | null
+  fetchBookings: (
+    status?: string,
+    take?: number,
+    skip?: number
+  ) => Promise<void>
   isLoadingBookings: boolean
-  cancelBooking: (id: number) => Promise<void>
+  cancelBooking: (uid: string, reason?: string) => Promise<void>
   requestReschedule: (reason: string) => Promise<void>
   updateBookingLocation: (location: string) => Promise<void>
   // Add timezone related props
@@ -66,7 +75,14 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
   const [singleEvent, setSingleEvent] = useState<IEventType | null>(null)
   const [isLoadingEvent, setIsLoadingEvent] = useState<boolean>(true)
   const [bookings, setBookings] = useState<IAllBooking[]>([])
+  const [bookingsPagination, setBookingsPagination] =
+    useState<IBookingsPagination | null>(null)
   const [isLoadingBookings, setIsLoadingBookings] = useState<boolean>(false)
+  const [lastFetchParams, setLastFetchParams] = useState<{
+    status?: string
+    take?: number
+    skip?: number
+  }>({})
   // Add timezone states
   const [timezones, setTimezones] = useState<ITimezone[]>([])
   const [sanatizeUserName, setSanatizeUserName] = useState<string>('')
@@ -145,11 +161,17 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const fetchBookings = async (status?: string) => {
+  const fetchBookings = async (
+    status?: string,
+    take?: number,
+    skip?: number
+  ) => {
     try {
       setIsLoadingBookings(true)
-      const response = await bookingApi.getAllBookings(status)
-      setBookings(response.data || [])
+      setLastFetchParams({ status, take, skip })
+      const response = await bookingApi.getAllBookings(status, take, skip)
+      setBookings(response.data.data || [])
+      setBookingsPagination(response.data.pagination || null)
     } catch (error) {
       console.error('Error fetching booking:', error)
       toast({
@@ -162,15 +184,57 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  const cancelBooking = async (id: number) => {
+  const cancelBooking = async (uid: string, reason?: string) => {
     try {
-      // TODO: Replace with actual API call
-      // await calcomApi.cancelBooking(id, reason)
+      await bookingApi.cancelBooking(uid, reason)
       setBookings(prev => {
-        const updatedBookings = prev.filter(b => b.id !== id)
+        const updatedBookings = prev.filter(b => b.uid !== uid)
+        setBookingsPagination(prevPagination => {
+          if (!prevPagination) return prevPagination
+          const newTotalItems = Math.max(0, prevPagination.totalItems - 1)
+          const itemsPerPage = prevPagination.itemsPerPage
+          const newTotalPages = Math.max(
+            1,
+            Math.ceil(newTotalItems / itemsPerPage)
+          )
+          let newCurrentPage = prevPagination.currentPage
+
+          // If there are no items left at all
+          if (newTotalItems === 0) {
+            newCurrentPage = 1
+            // Optionally clear bookings here if you want
+            // setBookings([])
+            return {
+              ...prevPagination,
+              totalItems: 0,
+              totalPages: 1,
+              currentPage: 1
+            }
+          }
+
+          // If the current page is now empty and not the first page, go to previous page
+          if (updatedBookings.length === 0) {
+            // If current page is now out of range (e.g., after deleting last item on last page)
+            if (newCurrentPage > newTotalPages) {
+              newCurrentPage = newTotalPages
+            } else if (newCurrentPage > 1) {
+              newCurrentPage = newCurrentPage - 1
+            }
+            // Call fetchBookings for the new page
+            const { status, take } = lastFetchParams
+            const skip = (newCurrentPage - 1) * (take || itemsPerPage)
+            fetchBookings(status, take || itemsPerPage, skip)
+          }
+
+          return {
+            ...prevPagination,
+            totalItems: newTotalItems,
+            totalPages: newTotalPages,
+            currentPage: newCurrentPage
+          }
+        })
         return updatedBookings
       })
-
       toast({
         title: 'Success',
         description: 'Booking cancelled successfully',
@@ -183,6 +247,7 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         description: 'Failed to cancel booking',
         variant: 'destructive'
       })
+      throw error
     }
   }
 
@@ -261,6 +326,7 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         isLoadingEvent,
         fetchSingleEvent,
         bookings,
+        bookingsPagination,
         fetchBookings,
         isLoadingBookings,
         cancelBooking,

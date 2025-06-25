@@ -21,11 +21,6 @@ const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
   const receivedCompleteRef = useRef(false)
   
-  // Debug log for backend data
-  useEffect(() => {
-    console.log(`Backend progress: ${progress}%, isStreaming: ${isStreaming}`)
-  }, [progress, isStreaming])
-  
   // Effect to update target progress when progress prop changes
   useEffect(() => {
     if (!isStreaming) return
@@ -45,7 +40,6 @@ const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({
       return
     }
     
-    console.log(`Setting new target progress: ${newTarget}%`)
     setTargetProgress(newTarget)
   }, [progress, isStreaming, targetProgress])
   
@@ -76,7 +70,7 @@ const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({
         
         return next
       })
-    }, 1000) // Exactly 1 second per increment
+    }, 50) // Exactly 1 second per increment
     
     // Cleanup
     return () => {
@@ -113,7 +107,7 @@ const StreamingProgressBar: React.FC<StreamingProgressBarProps> = ({
   // Different styling for in-chat mode vs full-screen
   const containerClassName = inChatMode
     ? "relative w-full h-full flex flex-col items-center justify-center bg-white/95 backdrop-blur-sm rounded-lg shadow-md p-4"
-    : "absolute inset-0 z-40 flex lg:items-center lg:justify-start items-center justify-center bg-white/90 backdrop-blur-sm"
+    : "absolute inset-0 z-40 flex lg:items-center items-center justify-center lg:justify-end lg:pr-24 pr-8 bg-white/90 backdrop-blur-sm"
   
   // Different styling for content area
   const contentClassName = inChatMode

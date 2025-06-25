@@ -48,6 +48,10 @@ export default function Signup() {
   }, [])
 
   useEffect(() => {
+    onGetSignUpData();
+  }, [isHydrated]);
+
+  useEffect(() => {
     if (!isHydrated) return // Wait for hydration
     
     const urlStep = searchParams.get('step')
@@ -207,7 +211,7 @@ export default function Signup() {
 
   return (
     <div
-      className={`w-full px-[26px] sm:mt-0 sm:max-w-[47%] sm:px-0 ${
+      className={`w-full px-4 md:max-w-[480px] lg:max-w-[47%] md:px-0 ${
         step === 2 ? 'flex h-full flex-col sm:justify-center' : ''
       }`}
     >
@@ -234,13 +238,13 @@ export default function Signup() {
                           : 'Verify Email'
               }
               className={`mb-6 !text-[28px] font-semibold !leading-[34px] ${
-                step === 2 ? 'mb-3 text-left sm:text-center' : 'text-left'
+                step === 2 ? 'mb-3 text-left' : 'text-left'
               }`}
             />
           )}
 
           {step === 2 && (
-            <p className='mb-4 text-left text-[#212121] sm:text-center'>
+            <p className='mb-4 text-left text-[#212121]'>
               Enter code sent to your email address to verify email.
             </p>
           )}

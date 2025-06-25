@@ -192,7 +192,7 @@ const ProfileAccountSettingsForm: React.FC = () => {
       })
     } else {
       toast({
-        variant: 'default',
+        variant: 'success',
         description: `${prettyLoginProviders[provider]} successfully disconnected.`,
         duration: 5000
       })

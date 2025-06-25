@@ -209,7 +209,7 @@ const Sidebar = React.forwardRef<
               <div className='flex h-full w-full flex-col'>{children}</div>
             </SheetContent>
           </Sheet>
-          <div className="fixed bottom-4 left-4 z-50">
+          <div className='fixed bottom-4 left-4 z-50'>
             <SidebarTrigger open={openMobile} />
           </div>
 
@@ -271,6 +271,8 @@ const SidebarTrigger = React.forwardRef<
 >(({ className, onClick, open, ...props }, ref) => {
   const { toggleSidebar } = useSidebar()
 
+  const isMobile = useIsMobile()
+  if (isMobile) return null
   return (
     <Button
       ref={ref}
@@ -279,7 +281,7 @@ const SidebarTrigger = React.forwardRef<
       size='icon'
       // className={cn("h-7 w-7", className)}
       className={cn(
-        'flex h-7 items-center gap-2',
+        'flex h-7 items-center gap-2 hover:bg-primary-50 hover:text-primary-500',
         open ? 'w-auto px-2' : 'w-7 justify-center',
         className
       )}
@@ -292,7 +294,7 @@ const SidebarTrigger = React.forwardRef<
       {open ? (
         <>
           <PanelLeftClose />
-          {open && <span className='text-sm py-5'>Collapse</span>}
+          {open && <span className='py-5 text-sm'>Collapse</span>}
         </>
       ) : (
         <PanelRightClose />
@@ -317,7 +319,7 @@ const SidebarRail = React.forwardRef<
       onClick={toggleSidebar}
       title='Toggle Sidebar'
       className={cn(
-        'sm:flex absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0',
+        'absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex',
         '[[data-side=left]_&]:cursor-w-resize [[data-side=right]_&]:cursor-e-resize',
         '[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize',
         'group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full group-data-[collapsible=offcanvas]:hover:bg-sidebar',
@@ -340,7 +342,7 @@ const SidebarInset = React.forwardRef<
       ref={ref}
       className={cn(
         'relative flex flex-1 flex-col bg-background',
-        'md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))]',
+        'peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow',
         className
       )}
       {...props}
@@ -482,7 +484,7 @@ const SidebarGroupAction = React.forwardRef<
       className={cn(
         'absolute right-3 top-3.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
         // Increases the hit area of the button on mobile.
-        'after:md:hidden after:absolute after:-inset-2',
+        'after:absolute after:-inset-2 after:md:hidden',
         'group-data-[collapsible=icon]:hidden',
         className
       )}
@@ -536,7 +538,8 @@ const sidebarMenuButtonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[crm=true]:hover:bg-[#FFF0EB] data-[crm=true]:hover:text-[#FE6434] data-[crm=true]:active:bg-[#FFF0EB] data-[crm=true]:active:text-[#FE6434]',
+        default:
+          'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[crm=true]:hover:bg-[#FFF0EB] data-[crm=true]:hover:text-[#FE6434] data-[crm=true]:active:bg-[#FFF0EB] data-[crm=true]:active:text-[#FE6434]',
         outline:
           'bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]'
       },
@@ -628,13 +631,13 @@ const SidebarMenuAction = React.forwardRef<
       className={cn(
         'absolute right-1 top-1.5 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 peer-hover/menu-button:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0',
         // Increases the hit area of the button on mobile.
-        'after:md:hidden after:absolute after:-inset-2',
+        'after:absolute after:-inset-2 after:md:hidden',
         'peer-data-[size=sm]/menu-button:top-1',
         'peer-data-[size=default]/menu-button:top-1.5',
         'peer-data-[size=lg]/menu-button:top-2.5',
         'group-data-[collapsible=icon]:hidden',
         showOnHover &&
-        'md:opacity-0 group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-[state=open]:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground',
+          'group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-[state=open]:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground md:opacity-0',
         className
       )}
       {...props}

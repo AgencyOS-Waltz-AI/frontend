@@ -12,7 +12,8 @@ import {
   // deleteSenderEmail
 } from '@/lib/email-services'
 import { useToast } from '@/hooks/use-toast'
-  import { getDomainOperationStatus } from '@/lib/crm-services'
+import { getDomainOperationStatus } from '@/lib/crm-services'
+import { useCredits } from '@/context/credits-context/Credits-context'
 
 
 const SubdomainAssignment = ({
@@ -42,6 +43,8 @@ const SubdomainAssignment = ({
   const [operationStatus, setOperationStatus] = useState<string | null>(null)
   const [taskId, setTaskId] = useState<string | null>(null)
   const { toast } = useToast()
+
+  const { creditsSummary } = useCredits()
 
   useEffect(() => {
     let intervalId: NodeJS.Timeout | null = null
@@ -98,7 +101,11 @@ const SubdomainAssignment = ({
     setLoading(true)
     try {
       const response = await getSenderEmails()
-      if (response) {
+
+      if ('error' in response) {
+        console.error(response.error)
+        setEmails([])
+      } else {
         setEmails(response)
       }
     } catch (error) {
@@ -141,7 +148,8 @@ const SubdomainAssignment = ({
     setOperationStatus('IN_PROGRESS')
   }
 
-  const emailLimitReached = emailCredits?.senderRemaining <= 0
+  // const emailLimitReached = emailCredits?.senderRemaining <= 0
+  const emailLimitReached = !creditsSummary || creditsSummary.remaining <= 0
   const isSubdomainProvisioned = status === 'VERIFIED'
 
   return (
@@ -180,14 +188,14 @@ const SubdomainAssignment = ({
                 {subDomain}.wz.tc
               </div>
               <PenLine
-                className='cursor-pointer text-[#2E6CFF]'
+                className={`${!isSubdomainProvisioned ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} text-[#2E6CFF]`}
                 size={14}
-                onClick={() => setShowEditDomainModal(true)}
+                onClick={() => isSubdomainProvisioned && setShowEditDomainModal(true)}
               />
               <Trash
-                className='cursor-pointer text-[#FF5C39]'
+                className={`${!isSubdomainProvisioned ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} text-[#FF5C39]`}
                 size={14}
-                onClick={() => setShowDeleteDomainModal(true)}
+                onClick={() => isSubdomainProvisioned && setShowDeleteDomainModal(true)}
               />
             </div>
           </div>
@@ -282,7 +290,7 @@ const SubdomainAssignment = ({
           ) : (
             <div className='mt-4 space-y-3'>
               <div className='text-xs text-[#AF5F01] lg:text-sm'>
-                We’re setting up you subdomain. This typically completes within a few minutes but may take up to 48 hours.
+                We&apos;re setting up you subdomain. This typically completes within a few minutes but may take up to 48 hours.
               </div>
             </div>
           )}

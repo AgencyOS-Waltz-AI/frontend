@@ -15,7 +15,6 @@ function createInitialMappings(headers: string[], rows: string[][]): ColumnMappi
   // Keep track of which fields are already mapped
   const mappedFields = new Set<string>();
 
-  // Helper function to normalize strings for comparison
   const normalizeString = (str: string) => {
     return str.toLowerCase()
       .replace(/[0-9]/g, '')    // Remove numbers
@@ -23,7 +22,6 @@ function createInitialMappings(headers: string[], rows: string[][]): ColumnMappi
       .replace(/[^a-z]/g, '');  // Remove special characters
   };
 
-  // Helper function to find matching field
   const findMatchingField = (headerName: string) => {
     const normalizedHeader = normalizeString(headerName);
     
@@ -43,10 +41,10 @@ function createInitialMappings(headers: string[], rows: string[][]): ColumnMappi
   };
 
   return headers.map((header, index) => {
+    // Get all values for this column without limiting to 3
     const sampleValues = rows
       .map((row) => row[index])
       .filter(Boolean)
-      .slice(0, 3)
       .join(", ");
 
     let mappedTo = null;
@@ -67,6 +65,7 @@ function createInitialMappings(headers: string[], rows: string[][]): ColumnMappi
       sampleData: sampleValues || "No data",
       mappedTo,
       status,
+      allData: rows.map(row => row[index] || '') // Store all data for each column
     };
   });
 }

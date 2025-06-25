@@ -32,7 +32,6 @@ import {
   Calendar,
   Hash,
   ChevronDown
-
 } from 'lucide-react'
 import { IPredictionCard } from '@/components/analytics/AI-prediction/PredictionCard'
 import { device_type } from '@/context/analytics-context/types'
@@ -57,6 +56,8 @@ export const sidebarLinks: ISidebarLink[] = [
     path: 'landings',
     id: uuid(),
     icon: AppWindow,
+    iconOutlinedUrl: '/images/sidebar/browser-outlined.svg',
+    iconFilledUrl: '/images/sidebar/browser-filled.svg',
     subLinks: [
       {
         title: 'Create Web Pages',
@@ -108,9 +109,11 @@ export const sidebarLinks: ISidebarLink[] = [
 
   {
     title: 'AI Design Center',
-    path: 'image-assets',
+    path: 'ai-design-center/main',
     id: uuid(),
-    icon: Image
+    icon: Image,
+    iconOutlinedUrl: '/images/sidebar/image-AI-outlined.svg',
+    iconFilledUrl: '/images/sidebar/image-AI-filled.svg'
   },
   // {
   //   title: 'Assets',
@@ -145,12 +148,14 @@ export const sidebarLinks: ISidebarLink[] = [
     path: 'crm/main',
     id: uuid(),
     icon: AnalyticsIcon,
+    iconOutlinedUrl: '/images/sidebar/chart-up-outlined.svg',
+    iconFilledUrl: '/images/sidebar/chart-up-filled.svg',
     subLinks: [
-      // {
-      //   title: 'Forms',
-      //   path: 'crm/forms',
-      //   id: uuid()
-      // },
+      {
+        title: 'Contacts',
+        path: 'crm/main',
+        id: uuid()
+      },
       {
         title: 'Email Campaigns',
         path: 'crm/email-campaigns',
@@ -177,13 +182,17 @@ export const sidebarLinks: ISidebarLink[] = [
     title: 'Brand kits',
     path: 'brand-kits',
     id: uuid(),
-    icon: Palette
+    icon: Palette,
+    iconOutlinedUrl: '/images/sidebar/palette-outlined.svg',
+    iconFilledUrl: '/images/sidebar/palette-filled.svg'
   },
   {
     title: 'Calendar',
     path: 'cal/event-types',
     id: uuid(),
     icon: Calendar,
+    iconOutlinedUrl: '/images/sidebar/calendar-outlined.svg',
+    iconFilledUrl: '/images/sidebar/calendar-filled.svg',
     subLinks: [
       {
         title: 'Event Types',
@@ -212,6 +221,8 @@ export const sidebarLinks: ISidebarLink[] = [
     path: 'settings',
     id: uuid(),
     icon: Settings,
+    iconOutlinedUrl: '/images/sidebar/settings-alt-outlined.svg',
+    iconFilledUrl: '/images/sidebar/settings-alt-filled.svg'
   }
 ]
 
@@ -978,37 +989,37 @@ export const selfServiceCards: Card[] = [
   // },
   {
     title: 'Business Trial',
-    description: 'Automatically renews at $49.99/month after 3 months',
+    description: 'Everything you need to get started',
     monthlyPrice: '$9.99',
     yearlyPrice: '$499.90',
     isHighlighted: false,
     buttonText: 'Start Today',
     features: [
-      '1000 credits',
-      'Up to 10 landing pages/month',
-      'Access to standard templates',
-      'Basic AI A/b testing',
-      'Email support',
-      '24/7 Live Chat Support'
+      '1,000 monthly credits',
+      'AI-powered Page Generation',
+      'AI Design Center+ for smart editing',
+      'Brand Kits',
+      'Analytics',
+      'CRM / Lead Management'
     ],
     // priceNote: 'First 3 months, then $49.99/month'
     priceNote: 'for 3 months'
   },
   {
     title: 'Pro',
-    description: 'For large organizations',
+    description: 'Designed for growth and advanced workflows',
     monthlyPrice: '$99.99',
     yearlyPrice: '$999.90',
     isHighlighted: false,
     buttonText: 'Start Today',
     features: [
-      '2,800 credits',
-      'Up to 10 landing pages/month',
-      'Access to standard templates',
-      'Basic AI A/b testing',
-      'Email support',
-      '24/7 Live Chat Support'
-    ],
+      '2,800 monthly credits',
+      'All features in Business, plus:',
+      'Stripe Payment Integration',
+      'Custom Domain Publishing',
+      'Custom Fields in CRM',
+      'Trigger-based Journeys & Automations'
+    ]
     // priceNote: 'First 3 months, then $49.99/month'
   },
   {
@@ -1025,7 +1036,6 @@ export const selfServiceCards: Card[] = [
     isEnterprise: true
   }
 ]
-
 
 export const managedServiceCards: Card[] = [
   {
@@ -1120,9 +1130,9 @@ export const filedFilterOptions = [
 ]
 
 export const customFieldTypeOptions = [
-  { text: 'Boolean', value: 'Boolean',icon: Hash },
+  { text: 'Boolean', value: 'Boolean', icon: Hash },
   { text: 'Date', value: 'Date', icon: Calendar },
-  { text: 'DropDown', value: 'DropDown',icon: StretchHorizontal },
+  { text: 'DropDown', value: 'DropDown', icon: StretchHorizontal },
   { text: 'Number', value: 'Number', icon: Hash },
   { text: 'Selector', value: 'Selector', icon: ChevronDown },
   { text: 'String', value: 'String', icon: Type }
@@ -1132,3 +1142,15 @@ export const customFieldCreatedMethodOptions = [
   { text: 'Custom', value: 'Custom' },
   { text: 'System', value: 'System' }
 ]
+
+
+export const proModalConfig = {
+  'Journeys': {
+    title: 'Build your own journeys',
+    imageSrc: '/images/proplan/JourneyProModalImage.png'
+  },
+  'Custom Fields': {
+    title: 'Create and manage custom fields',
+    imageSrc: '/images/proplan/CustomProPlanModalImage.png'
+  }
+};

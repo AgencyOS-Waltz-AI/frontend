@@ -27,7 +27,7 @@ export const WaitTimeSelector = ({
       <input
         type='number'
         value={waitTime}
-        onChange={e => onWaitTimeChange(parseInt(e.target.value) || 1)}
+        onChange={e => onWaitTimeChange(parseInt(e.target.value))}
         min={1}
         className='rounded-md border border-gray-300 px-3 py-2'
       />

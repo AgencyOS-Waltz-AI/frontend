@@ -81,7 +81,7 @@ export default function AnalyticsHeader({
 
   return (
     <div>
-      <div className='flex items-center justify-between border-b pb-5'>
+      <div className='flex flex-wrap gap-4 items-center justify-between border-b pb-5'>
         <div>
           <Title tag='h2' text={heading} className='text-2xl leading-[56px]' />
           {heading === 'Analytics' && (
@@ -91,7 +91,7 @@ export default function AnalyticsHeader({
           )}
         </div>
         {isExport !== undefined && isExport && (
-          <Button className='flex items-center gap-2 rounded-full bg-[#4F46E5] px-4 text-white hover:bg-[#4338CA]'>
+          <Button className='flex items-center gap-2 rounded-full bg-orange-600 px-4 text-white hover:bg-orange-600'>
             <Upload className='h-5 w-5' />
             Export
           </Button>
@@ -99,7 +99,7 @@ export default function AnalyticsHeader({
       </div>
 
       <div
-        className='item-center mt-4 flex gap-4'
+        className='item-center mt-4 flex flex-wrap justify-between gap-4'
         style={{ alignItems: 'center' }}
       >
           <AnalyticsFIlters

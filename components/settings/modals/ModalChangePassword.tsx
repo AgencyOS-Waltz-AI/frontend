@@ -58,7 +58,7 @@ const ModalChangePassword = ({ onClose }: IModalChangePassword) => {
       const response = await updatePassword(data.oldPassword, data.newPassword2)
 
       toast({
-        variant: 'default',
+        variant: 'success',
         description: 'Password has been changed successfully',
         duration: 5000
       })

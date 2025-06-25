@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useJourney } from '@/context/journey-builder/JourneyBuilder'
 import { TagSettings } from './types'
 import { FilterGroup } from '../../modals/contact-filters/types'
@@ -20,11 +20,6 @@ export const useTagSettings = (
   )
 
   const [tempSettings, setTempSettings] = useState<TagSettings>(settings)
-
-  // Add this useEffect to debug state changes
-  useEffect(() => {
-    console.log('tempSettings updated:', tempSettings)
-  }, [tempSettings])
 
   const handleTagChange = (tagId: string) => {
     setTempSettings(prev => ({ ...prev, tagId }))

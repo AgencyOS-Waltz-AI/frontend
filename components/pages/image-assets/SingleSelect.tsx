@@ -1,15 +1,17 @@
 import { useRef, useEffect } from 'react'
 import { ChevronDown } from 'lucide-react'
 
+type Option = { label: string; value: string }
+
 interface SingleSelectProps {
-  options: string[]
+  options: string[] | Option[]
   onChange?: (value: string) => void
   placeholder?: string
   className?: string
   isOpen: boolean
   setIsOpen: (isOpen: boolean) => void
-  selectedType: string | null
-  setSelectedType: (type: string) => void
+  selectedType: string | Option | null
+  setSelectedType: (type: string | Option | null) => void
   inputClass?: string
   optionsClass?: string
 }
@@ -47,10 +49,14 @@ export default function SingleSelect({
       {/* Select Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex w-full items-center justify-between rounded-md border px-4 py-2 text-gray-700 focus:ring-2 focus:ring-blue-500 ${inputClass}`}
+        className={`flex w-full items-center justify-between rounded-md border px-4 py-2 text-gray-700 focus:ring-2 focus:ring-[#FE6434] ${inputClass}`}
       >
         {selectedType ? (
-          selectedType
+          typeof selectedType === 'string' ? (
+            selectedType
+          ) : (
+            <span className='text-gray-400'>{selectedType.label}</span>
+          )
         ) : (
           <span className='text-gray-400'>{placeholder}</span>
         )}
@@ -64,33 +70,33 @@ export default function SingleSelect({
         >
           {options?.map(option => (
             <button
-              key={option}
+              key={typeof option === 'string' ? option : option.value}
               onClick={() => {
                 if (onChange) {
-                  onChange(option)
+                  onChange(typeof option === 'string' ? option : option.value)
                 }
                 setSelectedType(option)
                 setIsOpen(false)
               }}
-              className={`flex w-full items-center px-4 py-2 transition hover:bg-blue-50 ${
-                selectedType === option
-                  ? 'bg-blue-100 text-blue-600'
-                  : 'text-gray-700'
-              }`}
+              className={`flex w-full items-center px-4 py-2 transition hover:bg-blue-50 ${selectedType === option
+                ? 'bg-blue-100 text-[#FE6434]'
+                : 'text-gray-700'
+                }`}
             >
               {/* Custom Radio Button */}
               <div
-                className={`flex h-5 w-5 items-center justify-center rounded-full border-2 transition ${
-                  selectedType === option
-                    ? 'border-blue-500'
-                    : 'border-gray-300'
-                }`}
+                className={`flex h-5 w-5 items-center justify-center rounded-full border-2 transition ${selectedType === option
+                  ? 'border-[#FE6434]'
+                  : 'border-gray-300'
+                  }`}
               >
                 {selectedType === option && (
-                  <div className='h-2.5 w-2.5 rounded-full bg-blue-500' />
+                  <div className='h-2.5 w-2.5 rounded-full bg-[#FE6434]' />
                 )}
               </div>
-              <span className='ml-3'>{option}</span>
+              <span className='ml-3'>
+                {typeof option === 'string' ? option : option.label}
+              </span>
             </button>
           ))}
         </div>

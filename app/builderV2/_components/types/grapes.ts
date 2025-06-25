@@ -17,6 +17,7 @@ export type GrapesProjectData = {
   css?: string;
   html?: string;
   [key: string]: unknown;
+  openSignupModal?: () => void
 };
 
 export interface PageComponent {

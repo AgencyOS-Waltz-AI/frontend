@@ -1,7 +1,9 @@
 import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
-import clientApi from '@/utils/clientAxios'
+// import clientApi from '@/utils/clientAxios'
 import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
 import { Question } from '../types'
+
+const API_URL = process.env.NEXT_PUBLIC_MATOMO_API_URL
 
 interface GenerateHeroVariantsPayload {
   prompt: string
@@ -38,25 +40,25 @@ export interface GenerateImageResponse {
   }[]
   count: number
   type: string
+  status?: number
+  result?: string
 }
 
 export const generateHeroVariants = async (
   payload: GenerateHeroVariantsPayload
 ) => {
-  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
-  const response = await fetch(`${baseUrl}/ui-builder/generate-hero-variants`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  })
-
-  if (!response.ok) {
+  try {
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post(
+      '/ui-builder/generate-hero-variants',
+      JSON.stringify(payload),
+      { timeout: 300000 } // 60 seconds timeout
+    )
+    return response.data
+  } catch (err) {
+    console.error('Failed to generate hero variants:', err)
     throw new Error('Failed to generate hero variants')
   }
-
-  return response.json()
 }
 
 interface GenerateContentPayload {
@@ -102,9 +104,7 @@ export const generateContent = async (
       }
     }
 
-    const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
-
-    const response = await fetch(`${baseUrl}/ui-builder/generate-content`, {
+    const response = await fetch(`${API_URL}/ui-builder/generate-content`, {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
@@ -194,24 +194,18 @@ export const analyzeQuestions = async (payload: AnalyzeQuestionsPayload) => {
 export const sectionPrompts = async (
   payload: GenerateSectionPromptsPayload
 ) => {
-  const baseUrl = await getRegionBasedBaseUrlFromUserRegion()
-
-  const response = await fetch(
-    `${baseUrl}/ui-builder/generate-section-prompts`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    }
-  )
-
-  if (!response.ok) {
+  try {
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post(
+      '/ui-builder/generate-section-prompts',
+      JSON.stringify(payload),
+      { timeout: 300000 } // 60 seconds timeout
+    )
+    return response.data
+  } catch (err) {
+    console.error('Failed to generate section prompts:', err)
     throw new Error('Failed to generate section prompts')
   }
-
-  return response.json()
 }
 
 interface GenerateImagePayload {
@@ -223,26 +217,31 @@ interface GenerateImagePayload {
   output_format?: string
   output_quality?: number
   num_inference_steps?: number
+  agency_user_id?: string
 }
 
 export const generateImage = async (payload: GenerateImagePayload) => {
   try {
-    const response = await clientApi.post('/image-generation/generate-image', {
-      ...payload,
-      go_fast: true,
-      megapixels: '1',
-      num_outputs: 3,
-      aspect_ratio: '1:1',
-      output_format: 'png',
-      output_quality: 100,
-      num_inference_steps: 4
-    })
+    const apiClient = await getAxiosApiClientByUser()
+    const response = await apiClient.post<GenerateImageResponse>(
+      '/image-generation/generate-image',
+      {
+        ...payload
+        // go_fast: true,
+        // megapixels: '1',
+        // num_outputs: 3,
+        // aspect_ratio: '1:1',
+        // output_format: 'png',
+        // output_quality: 100,
+        // num_inference_steps: 4
+      }
+    )
 
-    if (!response.data) {
+    if (!response?.data) {
       throw new Error('No data received from image generation')
     }
 
-    return response.data
+    return response?.data
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error('Error generating images:', error)
@@ -254,6 +253,8 @@ export const generateImage = async (payload: GenerateImagePayload) => {
       error?.response?.data?.detail?.message ==
       'Image generation quota exceeded'
     ) {
+      errorMessage = error.response.data.detail?.message
+    }else if(error?.response?.data?.detail?.message?.includes("Insufficient credits")){
       errorMessage = error.response.data.detail?.message
     }
 
