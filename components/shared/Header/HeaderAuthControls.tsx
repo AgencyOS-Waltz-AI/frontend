@@ -25,6 +25,7 @@ import { useRouter } from 'next/navigation'
 import { removeUser } from '@/app/(main)/agency/(auth)/helper'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { ProModal } from '@/components/shared/ProModal'
+import { WALTER_CHAT_MESSAGE_KEY } from '../chatbox/constants'
 
 const HeaderAuthControls = ({
   user,
@@ -53,6 +54,7 @@ const HeaderAuthControls = ({
     localStorage.removeItem('landingPage')
     localStorage.removeItem('waltz-chat-messages')
     localStorage.removeItem('user')
+    localStorage.removeItem(WALTER_CHAT_MESSAGE_KEY)
     await signOut()
     setIsLoggingOut(false)
     router.push('/agency/signin')
