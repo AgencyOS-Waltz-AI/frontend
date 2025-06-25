@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import Button from '@/components/ui/Button'
 import Link from 'next/link'
@@ -256,6 +256,7 @@ export function AddCompaignPage({
   })
   const [editName, setEditName] = useState(false)
   const { crmState, crmDispatch } = useCRM()
+  const sendToEmailInputRef = useRef<HTMLInputElement>(null)
 
   // Keep useMemo for HTML processing/caching
   const __html = useMemo(() => {
@@ -425,6 +426,16 @@ export function AddCompaignPage({
   useEffect(() => {
     trigger('scheduled')
   }, [trigger])
+
+  useEffect(() => {
+    if (errors.send_to_emails && sendToEmailInputRef.current) {
+      sendToEmailInputRef.current.scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'center' 
+      })
+      sendToEmailInputRef.current.focus()
+    }
+  }, [errors.send_to_emails])
 
   // Calculate total emails to be sent
   const totalEmailsToSend = useMemo(() => {
@@ -610,6 +621,7 @@ export function AddCompaignPage({
                       className='flex-1 border-none text-sm text-[#1D2126] outline-none'
                       placeholder='Type email and press Enter...'
                       onKeyDown={e => handleAddEmail(e, 'send')}
+                      ref={sendToEmailInputRef}
                     />
                   </div>
                   <div
@@ -764,6 +776,11 @@ export function AddCompaignPage({
                     className='w-full rounded-lg border border-[#D3D6DA] p-3 text-sm text-[#1D2126] placeholder:text-[#9BA2AB] focus:outline-none'
                     placeholder='Enter name'
                   />
+                  {errors.senderName && (
+                    <span className='mt-1 text-sm text-red-500'>
+                      {errors.senderName.message}
+                    </span>
+                  )}
                 </div>
 
                 <div>
