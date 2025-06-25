@@ -11,18 +11,31 @@ import { fetchCustomFields } from './utils/api'
 
 import 'grapesjs/dist/css/grapes.min.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
-import { getAllPagesByLandingId, getPageDataById, saveCustomPage } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
+import { getAllPagesByLandingId, getPageDataById, saveCustomPage  } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
 import { CustomFieldOption, EditorProps, PageData } from './types'
+import { addPagesPanel } from './utils/addPagesPanel'
+import { ProModal } from '@/components/shared/ProModal'
+import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
+import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
+import { getFromLocalStorage } from '@/lib/local-storage'
+import type { Component } from 'grapesjs'
 import { v4 as uuid } from 'uuid';
 import { toast } from '@/hooks/use-toast'
-
 // Define extended Editor interface with custom properties
 interface ExtendedEditor extends Editor {
   allPages?: { success: boolean; data?: PageData[]; error?: string }
   selectedDropdownPage?: string
 }
-import { ProModal } from '@/components/shared/ProModal'
-import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
+
+interface RequestBody {
+  typeOf: string;
+  userEmail: string;
+  formData: Record<string, string>;
+  agencyUserId: string;
+  lpSource: string;
+  formName: string;
+  tags: unknown[]; // If you know the tag structure, replace unknown[] with the correct type
+}
 
 export default function GrapesEditor({
   content,
@@ -70,15 +83,14 @@ export default function GrapesEditor({
     [tags, isLoading]
   )
 
-  // Load custom fields from separate service
-  // useEffect(() => {
-  //   const loadCustomFields = async () => {
-  //     const fields = await fetchCustomFields()
-  //     setCustomFields(fields)
-  //   }
-
-  //   loadCustomFields()
-  // }, [])
+  useEffect(() => {
+      const loadCustomFields = async () => {
+        const fields = await fetchCustomFields()
+        setCustomFields(fields)
+      }
+  
+      loadCustomFields()
+    }, [])
 
   useEffect(() => {
     if (customFields.length && editorRef.current) {
@@ -177,7 +189,7 @@ export default function GrapesEditor({
         newPageNumber++
       }
   
-      const customPageName = `Custom Page ${newPageNumber}` 
+      const customPageName = `Custom Page ${newPageNumber}`
       console.log("===== customPageName",customPageName)
       const homePage = (Array.isArray(pages) ? pages : []).find(
         p =>
@@ -191,11 +203,9 @@ export default function GrapesEditor({
       const homePageData = await getPageDataById(
         homePage.pageId
       )
-
       if (!homePageData?.success || !homePageData.data) {
         throw new Error('Failed to load home page content')
       }
-
       const homeContent =
         typeof homePageData.data.contentJson === 'string'
           ? JSON.parse(homePageData.data.contentJson)
@@ -210,7 +220,6 @@ export default function GrapesEditor({
       ) {
         throw new Error('Invalid home page structure')
       }
-
       let headerComponent = null
       let navbarComponent = null
       let footerComponent = null
@@ -222,7 +231,6 @@ export default function GrapesEditor({
           break
         }
       }
-
       for (let i = 0; i < homeComponents.length; i++) {
         const comp = homeComponents[i]
         if (
@@ -238,7 +246,6 @@ export default function GrapesEditor({
           break
         }
       }
-
       for (let i = homeComponents.length - 1; i >= 0; i--) {
         const comp = homeComponents[i]
         if (
@@ -251,7 +258,6 @@ export default function GrapesEditor({
           break
         }
       }
-
       if (!footerComponent) {
         for (let i = homeComponents.length - 1; i >= 0; i--) {
           const comp = homeComponents[i]
@@ -261,7 +267,6 @@ export default function GrapesEditor({
           }
         }
       }
-
       const newComponents = []
                   
       // Add meta components
@@ -275,7 +280,6 @@ export default function GrapesEditor({
           newComponents.push(JSON.parse(JSON.stringify(comp)))
         }
       }
-
       if (headerComponent) {
         newComponents.push(JSON.parse(JSON.stringify(headerComponent)))
       }
@@ -349,7 +353,6 @@ export default function GrapesEditor({
         ]
       }
       newComponents.push(dragDropContainer)
-
       if (footerComponent) {
         newComponents.push(JSON.parse(JSON.stringify(footerComponent)))
       }
@@ -379,14 +382,12 @@ export default function GrapesEditor({
         newProjectData.pages[0].frames[0].component.components || []
       )
       const { getCompleteProjectData } = await import('./utils/getCompleteProjectData')
-
       const finalProjectData = getCompleteProjectData(
         editorRef.current as Editor
       )
       if (!finalProjectData) {
         throw new Error('Failed to get project data')
       }
-
       const result = await saveCustomPage(
         landingPageDetails?.landingPageId || '',
         finalProjectData,
@@ -401,9 +402,7 @@ export default function GrapesEditor({
           duration: 2000,
           className: 'border-green-500'
         })
-
         const newPage = result?.page
-
         if (landingPageId && editorRef.current) {
           console.log('====== landingPageId ======', newPage?.pageId)
           cleanupSaveRef.current = setupEditorSave(
@@ -412,7 +411,6 @@ export default function GrapesEditor({
             newPage?.pageId
           )
         }
-
         if (newPage) {
           // Set as active page
           setCurrentPage(newPage)
@@ -421,7 +419,6 @@ export default function GrapesEditor({
             isPageSwitching.current = false
           }, 500)
         }
-
         // Fetch updated pages and refresh dropdown
         const updatedPages = await getAllPagesByLandingId(landingPageDetails?.landingPageId || '')
         if(editorRef.current){
@@ -434,7 +431,6 @@ export default function GrapesEditor({
           (editorRef.current as ExtendedEditor).selectedDropdownPage = newPage?.pageName
           // Re-setup the dropdown menu with the updated pages
           setupDropdownMenu(editorRef.current, saveCustom, updatedPages, undefined, undefined, landingPageId)
-
           // Re-run the full UI setup to restore custom UI
           setupEditorUI(
             editorRef.current,
@@ -464,12 +460,10 @@ export default function GrapesEditor({
       isPageSwitching.current = false
     }
   }
-
   
 
   /* ───────────── initialise ONCE ───────────── */
   useEffect(() => {
-    console.log("============== useEffect ==============")
     if (!hostRef.current || initPromiseRef.current) return
 
     const win = window as typeof window & {
@@ -497,7 +491,6 @@ export default function GrapesEditor({
         onEditorInitialized(editor)
       }
 
-      
       const allPages = await getAllPagesByLandingId(landingPageId || '')
       if (allPages?.success) {
         console.log("allPages.data",allPages.data)
@@ -506,16 +499,14 @@ export default function GrapesEditor({
       setupEditorUI(editor, openSignupModal, onPublish, allPages, saveCustom, undefined, undefined, landingPageId)
 
       if (currentGeneratedPage) {
-        console.log("========== currentGeneratedPage ======",currentGeneratedPage)
         const currentPageNameLower = currentGeneratedPage.trim().toLowerCase()
         const allPages = await getAllPagesByLandingId(landingPageId || '')
-        
+
         if (allPages?.success) {
           const existingPage = allPages.data?.find(
             (page: PageData) =>
               page.pageName.trim().toLowerCase() === currentPageNameLower
           )
-          console.log("====== existingPage =====",existingPage)
           await loadEditorData(editor, existingPage, content)
 
           if (landingPageId) {
@@ -542,7 +533,7 @@ export default function GrapesEditor({
             await loadEditorData(editor, homePage, content)
             if (landingPageId) {
               cleanupSaveRef.current = setupEditorSave(
-                editorRef.current,
+                editor,
                 landingPageId,
                 homePage.pageId
               )
@@ -552,7 +543,16 @@ export default function GrapesEditor({
         }
       }
 
-
+      if (landingPageId) {
+        addPagesPanel(
+          editor,
+          landingPageId,
+          currentPage,
+          setCurrentPage,
+          cleanupSaveRef,
+          isPageSwitching
+        )
+      }
 
       const form = editorRef.current.DomComponents.getType('form')
       const traits = form?.model.prototype.defaults.traits
@@ -565,6 +565,124 @@ export default function GrapesEditor({
 
     return () => {}
   }, [landingPageId, subaccountId, currentGeneratedPage, content, customFields])
+
+  useEffect(() => {
+    if (!editorRef.current) return;
+  
+    const editor = editorRef.current;
+  
+    // Define the handler inside the effect
+    const handleFormSubmit = async (event: Event) => {
+      if (!(event.target instanceof HTMLFormElement)) return;
+      event.preventDefault();
+    
+      // Gather form data
+      const form = event.target;
+      const inputs = form.querySelectorAll('input, textarea, select');
+      const jsonData: Record<string, string> = {};
+    
+      inputs.forEach(input => {
+        const element = input as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+        
+        // Try to get name from name_label first, then fall back to name
+        const nameLabel = element.getAttribute('name_label')?.trim();
+        const nameValue = element.getAttribute('name')?.trim();
+        const fieldName = nameLabel || nameValue; // Use name_label if available, otherwise use name
+        
+        const type = element.getAttribute('type');
+    
+        // Handle radio buttons (only collect the checked one)
+        if (type === 'radio') {
+          if ((element as HTMLInputElement).checked && fieldName) {
+            jsonData[fieldName] = element.value;
+          }
+        } else if (fieldName) {
+          jsonData[fieldName] = element.value;
+        }
+      });
+    
+      console.log('Form data collected:', jsonData); // Add this for debugging
+    
+      const agencyUserId = getFromLocalStorage('agencyUserId') || '';
+    
+      // Build request_body as in your form component
+      const formContainer = form; // or find the container as needed
+      const formName = formContainer.getAttribute('Contact Form') || 'Multi Form';
+      const request_body = {
+        typeOf: formContainer.getAttribute('form_type') || 'Lead',
+        userEmail: jsonData.email || '',
+        formData: jsonData,
+        agencyUserId: agencyUserId,
+        lpSource: formContainer.getAttribute('lpSource') || 'notprovided',
+        formName,
+        tags: [] // handle tags if needed
+      };
+    
+      // Show toast function (implement as needed)
+      const showToast = (msg: string, success: boolean) => {
+        alert(msg); // Replace with your toast logic
+      };
+    
+      // Call the shared API function
+      submitFormData(request_body, showToast, formContainer);
+    };
+  
+    // Helper to attach to all forms
+    const attachListeners = () => {
+      const wrapper = editor.Canvas.getBody();
+      const forms = wrapper.querySelectorAll('form');
+      forms.forEach(form => {
+        form.addEventListener('submit', handleFormSubmit, true);
+      });
+      return () => {
+        forms.forEach(form => {
+          form.removeEventListener('submit', handleFormSubmit, true);
+        });
+      };
+    };
+  
+    // Attach listeners initially
+    let cleanup = attachListeners();
+  
+    // Handler reference for component:add
+    const onComponentAdd = () => {
+      cleanup();
+      cleanup = attachListeners();
+    };
+  
+    // Re-attach listeners when components change
+    editor.on('component:add', onComponentAdd);
+  
+    // Cleanup on unmount
+    return () => {
+      cleanup();
+      editor.off('component:add', onComponentAdd);
+    };
+  }, [editorInitialized]);
+
+async function submitFormData(request_body: RequestBody, showToast: (msg: string, success: boolean) => void, formContainer: HTMLElement) {
+  const baseUrl = await getRegionBasedBaseUrlFromUserRegion();
+
+  fetch(`${baseUrl}/form/submit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(request_body)
+  })
+    .then(response => {
+      if (response.ok) {
+        showToast(
+          formContainer.getAttribute('success_message') ||
+            'Data has been submitted',
+          true
+        );
+      } else {
+        showToast('Submission failed', false);
+      }
+    })
+    .catch(() => {
+      showToast('Submission failed', false);
+    });
+}
 
   // Set up change tracking system
   useEffect(() => {
@@ -683,6 +801,49 @@ export default function GrapesEditor({
   }, [editorRef.current, editorInitialized, handleMeaningfulChange])
 
   useEffect(() => {
+    if (!editorRef.current || !editorInitialized) return;
+  
+    const editor = editorRef.current;
+    let fetched = false;
+  
+    const handleCustomFieldLoad = async () => {
+      if (fetched) return;
+      fetched = true;
+  
+      const fields = await fetchCustomFields();
+      setCustomFields(fields);
+    };
+  
+    const handleComponentInteraction = async (component: Component) => {
+      if (!component) return;
+      const type = component.get('type');
+  
+      if (type === 'form') {
+        await handleCustomFieldLoad();
+      }
+    };
+  
+    // Drag-and-drop event
+    const onComponentAdd = (component: Component) => {
+      handleComponentInteraction(component);
+    };
+  
+    // Selecting component
+    const onComponentSelected = (model: Component) => {
+      handleComponentInteraction(model);
+    };
+  
+    editor.on('component:add', onComponentAdd);
+    editor.on('component:selected', onComponentSelected);
+  
+    return () => {
+      editor.off('component:add', onComponentAdd);
+      editor.off('component:selected', onComponentSelected);
+    };
+  }, [editorInitialized]);
+  
+
+  useEffect(() => {
     return () => {
       if (cleanupSaveRef.current) {
         cleanupSaveRef.current()
@@ -690,7 +851,6 @@ export default function GrapesEditor({
       }
     }
   }, [])
-  
 
   /* Update current page reference when it changes */
   useEffect(() => {

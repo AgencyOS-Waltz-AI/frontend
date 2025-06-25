@@ -1,3 +1,4 @@
+import { WALTER_CHAT_MESSAGE_KEY } from '../constants'
 import { ChatFlowHandler } from '../types'
 import { callWalterAPI } from './api'
 
@@ -9,7 +10,6 @@ export interface WalterState {
   isGenerating: boolean
 }
 
-export const CHAT_MESSAGE_KEY = 'walter-chat-messages'
 
 // Helper function to save messages to localStorage
 const saveMessages = (
@@ -20,7 +20,7 @@ const saveMessages = (
       text: msg.content,
       sender: msg.role === 'user' ? 'user' : 'bot' // Convert 'assistant' to 'bot' for UI consistency
     }))
-    localStorage.setItem(CHAT_MESSAGE_KEY, JSON.stringify(messages))
+    localStorage.setItem(WALTER_CHAT_MESSAGE_KEY, JSON.stringify(messages))
   } catch (error) {
     console.error('Error saving messages to localStorage:', error)
   }
@@ -29,7 +29,7 @@ const saveMessages = (
 export const walterHandler: ChatFlowHandler = {
   getInitialMessages: () => {
     try {
-      const savedMessages = localStorage.getItem(CHAT_MESSAGE_KEY)
+      const savedMessages = localStorage.getItem(WALTER_CHAT_MESSAGE_KEY)
       if (savedMessages) {
         const parsed = JSON.parse(savedMessages)
         // Ensure we have valid messages
@@ -51,7 +51,7 @@ export const walterHandler: ChatFlowHandler = {
 
     // Save the default message to localStorage
     try {
-      localStorage.setItem(CHAT_MESSAGE_KEY, JSON.stringify(defaultMessages))
+      localStorage.setItem(WALTER_CHAT_MESSAGE_KEY, JSON.stringify(defaultMessages))
     } catch (error) {
       console.error('Error saving default message:', error)
     }
@@ -62,7 +62,7 @@ export const walterHandler: ChatFlowHandler = {
   getInitialState: () => {
     // Load context history from localStorage if available
     try {
-      const savedMessages = localStorage.getItem(CHAT_MESSAGE_KEY)
+      const savedMessages = localStorage.getItem(WALTER_CHAT_MESSAGE_KEY)
       if (savedMessages) {
         const messages = JSON.parse(savedMessages)
         const contextHistory = messages.map(

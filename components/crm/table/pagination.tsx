@@ -188,6 +188,7 @@ export const Pagination = ({
                         ? 'bg-[#FE6434] text-white'
                         : 'border-0 bg-transparent text-gray-700 hover:bg-gray-100'
                     }`}
+                    disabled = {currentPage === page}
                     onClick={() => {
                       setCurrentPage(page)
                       setIsPaginationClicked?.(true)
