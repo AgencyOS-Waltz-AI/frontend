@@ -158,7 +158,7 @@ export const useInviteTeamForm = () => {
     setIsLoading(true)
 
     try {
-      const result = await inviteTeamMembers(invitations)
+      const result = await inviteTeamMembers(invitations, agencyId)
       // console.log('📧 Invitation result:', result)
       // console.log('📧 Result type:', typeof result)
       // console.log('📧 Result.success:', result?.success)
@@ -202,7 +202,7 @@ export const useInviteTeamForm = () => {
             }
             landingId = user?.landingId || DEFAULT_LANDING_ID
           } catch (error) {
-            console.error('Error parsing user data for invite redirect:', error)
+            // console.error('Error parsing user data for invite redirect:', error)
             // Use defaults if parsing fails
           }
         }
@@ -250,7 +250,7 @@ export const useInviteTeamForm = () => {
         })
       }
     } catch (error) {
-      console.error('Error inviting team members:', error)
+      // console.error('Error inviting team members:', error)
       setError('root', {
         type: 'manual',
         message:
@@ -285,7 +285,7 @@ export const useInviteTeamForm = () => {
         }
         landingId = user?.landingId || DEFAULT_LANDING_ID
       } catch (error) {
-        console.error('Error parsing user data for skip redirect:', error)
+        // console.error('Error parsing user data for skip redirect:', error)
         // Use defaults if parsing fails
       }
     }
