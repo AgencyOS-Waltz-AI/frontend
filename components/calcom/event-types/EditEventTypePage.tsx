@@ -39,7 +39,7 @@ export function EditEventTypePage() {
     singleEvent,
     isLoadingEvent,
     fetchSingleEvent,
-    sanatizeUserName
+    sanitizeUserName
   } = useCal()
 
   const handleVisibilityToggle = async (event: IEventType | null) => {
@@ -58,7 +58,10 @@ export function EditEventTypePage() {
         hidden: !event.hidden
       })
 
-      toast({ variant: 'success', title: !event.hidden ? 'Event visible' : 'Event hidden' })
+      toast({
+        variant: 'success',
+        title: !event.hidden ? 'Event visible' : 'Event hidden'
+      })
     } catch (error) {
       toast({
         title: 'Failed to update event visibility',
@@ -134,11 +137,11 @@ export function EditEventTypePage() {
           <hr className='mx-2 hidden h-4 w-[1px] bg-[#E3E5E8] sm:block' />
           <PreviewButton
             slug={singleEvent?.slug || ''}
-            userName={sanatizeUserName}
+            userName={sanitizeUserName}
           />
           <CopyButton
             slug={singleEvent?.slug || ''}
-            userName={sanatizeUserName}
+            userName={sanitizeUserName}
           />
           <Button
             variant='clear'

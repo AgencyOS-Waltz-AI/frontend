@@ -15,6 +15,8 @@ export interface IBookingConfirmationFormProps {
   onBack: () => void
   onSubmit: (data: IBookingFormData) => void
   selectedTimezone?: string
+  rescheduleBooking?: IApiBookingResponse | null
+  disableAllFields?: boolean
 }
 
 export interface IBookingFormData {
@@ -36,6 +38,7 @@ export interface IBooking {
   initials: string
   title: string
   details: {
+    label?: string
     icon: ReactNode
     text: ReactNode
   }[]
@@ -96,6 +99,8 @@ export interface IApiBookingResponse {
     description?: string
     rescheduleReason?: string
     attendeeInPersonAddress?: string
+    phoneNumber?: string
+    somewhereElseLocation?: string
   }
   rating?: {
     rating: number
@@ -111,16 +116,19 @@ export interface IApiBookingResponse {
   }>
   guests?: string[]
   bookingFieldsResponses?: Record<string, unknown>
+  reschedulingReason?: string
+  rescheduledFromUid?: string | null
+  rescheduledByEmail?: string | null
 }
 
 export interface IMeetingScheduledConfirmationProps {
   booking: IApiBookingResponse
-  scheduledTime: Dayjs
   onBackToBookings: () => void
   onCancelClick: () => void
   showCancellationForm: boolean
   onNevermind: () => void
   onCancelEvent: (reason: string) => void
+  rescheduleBooking?: IApiBookingResponse | null
 }
 
 export interface IRequestRescheduleModalProps {
@@ -245,6 +253,8 @@ export interface IAllBooking {
     bookingId: number
   }>
   rescheduler: unknown
+  rescheduledFromUid?: string | null
+  rescheduledByEmail?: string | null
 }
 
 export type TFormatBookingDateParams = {
@@ -276,6 +286,7 @@ export interface IFormData {
   guests: string[]
   location: string
   notes: string
+  rescheduleReason?: string
   title: string
   attendeeInPersonAddress: string
   phoneNumber: string

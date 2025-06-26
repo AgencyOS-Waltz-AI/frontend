@@ -1,16 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
-import {
-  SlidersHorizontal,
-  ChevronDown,
-  UserPlus,
-  Users,
-  MapPin,
-  RefreshCw,
-  Send,
-  X as LucideX
-} from 'lucide-react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import Button from '@/components/ui/Button'
 import Pagination from '../ui/pagination'
 import { useRouter } from 'next/navigation'
@@ -22,8 +12,15 @@ import { BookingListSkeleton } from '../ui/loading'
 import dayjs, { Dayjs } from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
-import GoogleMeetIcon from '@/components/icons/GoogleMeetIcon'
-import ZoomVideoIcon from '@/components/icons/ZoomVideoIcon'
+import {
+  SlidersHorizontal,
+  UserPlus,
+  Users,
+  MapPin,
+  RefreshCw,
+  Send,
+  X as LucideX
+} from 'lucide-react'
 import {
   Tooltip,
   TooltipArrow,
@@ -40,6 +37,12 @@ import {
   ITransformedAttendee,
   IApiBookingResponse
 } from '../types/booking'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger
+} from '@/components/ui/select'
 
 // Add this function to transform the booking data
 const transformBookingData = (booking: IAllBooking) => {
@@ -69,7 +72,8 @@ const transformBookingData = (booking: IAllBooking) => {
     metadata: booking.metadata as IBookingMetadata,
     location: booking.location,
     meetingUrl: booking.location,
-    uid: booking.uid
+    uid: booking.uid,
+    eventType: booking.eventType
   }
 
   return {
@@ -109,7 +113,10 @@ const transformBookingData = (booking: IAllBooking) => {
         url: apiBooking.meetingUrl || apiBooking.location || ''
       }
     ],
-    uid: apiBooking.uid
+    uid: apiBooking.uid,
+    eventType: apiBooking.eventType,
+    rescheduledFromUid: booking.rescheduledFromUid || null,
+    rescheduledByEmail: booking.rescheduledByEmail || null
   }
 }
 
@@ -259,14 +266,41 @@ export default function CalBookingsPage() {
     fetchBookings,
     cancelBooking,
     requestReschedule,
-    updateBookingLocation
+    updateBookingLocation,
+    sanitizeUserName
   } = useCal()
 
   const transformedBookings = bookings.map(transformBookingData)
 
-  const paginatedBookings = transformedBookings.slice(
-    (page - 1) * showPerPage,
-    page * showPerPage
+  const handleSelectAction = useCallback(
+    (value: string, b: (typeof transformedBookings)[number]) => {
+      switch (value) {
+        case 'reschedule':
+          router.push(
+            `/cal/${sanitizeUserName}/${b.eventType?.slug}?bookingId=${b.uid}`
+          )
+          break
+        case 'request-reschedule':
+          break
+        case 'edit-location':
+          break
+        case 'add-guests':
+          setShowEdit(null)
+          break
+        case 'reassign':
+          setShowEdit(null)
+          break
+        default:
+          break
+      }
+    },
+    [
+      router,
+      sanitizeUserName,
+      setShowEdit,
+      setShowLocationModal,
+      setCurrentLocation
+    ]
   )
 
   // Close dropdowns on outside click
@@ -389,7 +423,7 @@ export default function CalBookingsPage() {
           transformedBookings.map(b => (
             <div
               key={b.id}
-              className={`flex flex-col justify-between border-t bg-white p-3 last:rounded-b-[inherit] md:p-4 lg:flex-row lg:items-start ${transformedBookings.length > 1 && '[&:last-child_.dropdown]:bottom-12'}`}
+              className={`relative flex flex-col justify-between border-t bg-white p-3 last:rounded-b-[inherit] md:p-4 lg:flex-row lg:items-start ${transformedBookings.length > 1 && '[&:last-child_.dropdown]:bottom-12'}`}
             >
               <div className='mb-3 flex flex-1 flex-col gap-3 lg:mb-0 lg:flex-row lg:items-start lg:gap-6'>
                 {/* Date and Time Section */}
@@ -413,6 +447,35 @@ export default function CalBookingsPage() {
                         b.endTime,
                         12,
                         Intl.DateTimeFormat().resolvedOptions().timeZone
+                      )}
+                    </div>
+                    <div className='mt-6 min-h-[24px]'>
+                      {b.rescheduledFromUid && activeTab === 'Upcoming' && (
+                        <TooltipProvider>
+                          <Tooltip delayDuration={0}>
+                            <TooltipTrigger asChild>
+                              <span
+                                className='absolute right-3 top-3 z-10 mb-0 inline-block cursor-pointer rounded bg-[#fff4e5] px-2 py-1 text-xs font-semibold text-[#732e15] lg:static lg:right-auto lg:top-auto lg:mb-2'
+                                style={{
+                                  boxShadow: '0 1px 4px rgba(0,0,0,0.04)'
+                                }}
+                              >
+                                Rescheduled
+                              </span>
+                            </TooltipTrigger>
+                            {b.rescheduledByEmail && (
+                              <TooltipContent
+                                side='top'
+                                align='center'
+                                sideOffset={5}
+                                className='z-50 max-w-xs overflow-hidden break-words rounded-md bg-[#1C1C1C] px-3 py-1.5 text-sm text-white shadow-md'
+                              >
+                                Rescheduled by {b.rescheduledByEmail}
+                                <TooltipArrow className='fill-[#1C1C1C]' />
+                              </TooltipContent>
+                            )}
+                          </Tooltip>
+                        </TooltipProvider>
                       )}
                     </div>
                   </div>
@@ -485,63 +548,63 @@ export default function CalBookingsPage() {
                     <span className='hidden sm:inline'>Cancel Event</span>
                     <span className='sm:hidden'>Cancel</span>
                   </Button>
-                  <div className='relative flex-1 lg:flex-none'>
-                    <Button
-                      variant={'clear'}
-                      className='flex w-full items-center justify-center gap-1 whitespace-nowrap rounded-full border px-3 py-[6px] text-xs text-gray-700 hover:bg-gray-100 md:px-4 md:py-[7px] md:text-sm lg:w-auto'
-                      onClick={() => {
-                        setShowEdit(b.id === showEdit ? null : b.id)
-                        setShowFilters(false)
-                      }}
-                      type='button'
+                  <div className='flex-1 lg:flex-none'>
+                    <Select
+                      onValueChange={value => handleSelectAction(value, b)}
                     >
-                      Edit <ChevronDown className='h-3 w-3 md:h-4 md:w-4' />
-                    </Button>
-                    {showEdit === b.id && (
-                      <div
-                        ref={editDropdownRef}
-                        className={`dropdown absolute right-0 z-20 mt-2 w-48 rounded-lg bg-white shadow-lg`}
-                      >
-                        <ul className='py-2 text-sm text-gray-700'>
-                          {activeTab !== 'Past' && (
-                            <>
-                              <li
-                                className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
-                                // onClick={() => router.push(`/cal/bookings/${b.id}`)}
-                              >
+                      <SelectTrigger className='focus:ring-none focus: flex h-9 w-full items-center justify-center gap-1 whitespace-nowrap rounded-full border border-[#B7BCC2] px-3 py-[6px] text-xs text-gray-700 ring-transparent hover:bg-gray-100 focus:ring-0 md:px-4 md:py-[7px] md:text-sm lg:w-auto'>
+                        <Button variant={'clear'} type='button'>
+                          Edit
+                        </Button>
+                      </SelectTrigger>
+                      <SelectContent className='w-48 border-none'>
+                        {activeTab !== 'Past' && (
+                          <>
+                            <SelectItem
+                              value='reschedule'
+                              className='cursor-pointer pl-4 focus:bg-gray-100'
+                            >
+                              <span className='flex items-center gap-2'>
                                 <RefreshCw className='h-4 w-4' /> Reschedule
                                 booking
-                              </li>
-                              <li
-                                className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
-                                // onClick={() => {
-                                //   setShowRescheduleModal(true)
-                                //   setShowEdit(null)
-                                // }}
-                              >
+                              </span>
+                            </SelectItem>
+                            <SelectItem
+                              value='request-reschedule'
+                              className='cursor-pointer pl-4 focus:bg-gray-100'
+                            >
+                              <span className='flex items-center gap-2'>
                                 <Send className='h-4 w-4' /> Request reschedule
-                              </li>
-                            </>
-                          )}
-                          <li
-                            className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'
-                            // onClick={() => {
-                            //   setCurrentLocation(b.links[0]?.type || '')
-                            //   setShowLocationModal(true)
-                            //   setShowEdit(null)
-                            // }}
-                          >
+                              </span>
+                            </SelectItem>
+                          </>
+                        )}
+                        <SelectItem
+                          value='edit-location'
+                          className='cursor-pointer pl-4 focus:bg-gray-100'
+                        >
+                          <span className='flex items-center gap-2'>
                             <MapPin className='h-4 w-4' /> Edit location
-                          </li>
-                          <li className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'>
+                          </span>
+                        </SelectItem>
+                        <SelectItem
+                          value='add-guests'
+                          className='cursor-pointer pl-4 focus:bg-gray-100'
+                        >
+                          <span className='flex items-center gap-2'>
                             <UserPlus className='h-4 w-4' /> Add guests
-                          </li>
-                          <li className='flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-gray-100'>
+                          </span>
+                        </SelectItem>
+                        <SelectItem
+                          value='reassign'
+                          className='cursor-pointer pl-4 focus:bg-gray-100'
+                        >
+                          <span className='flex items-center gap-2'>
                             <Users className='h-4 w-4' /> Reassign
-                          </li>
-                        </ul>
-                      </div>
-                    )}
+                          </span>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
               )}
