@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import Button from '@/components/ui/Button'
 import Link from 'next/link'
@@ -8,7 +8,10 @@ import { CloudUpload, Loader, PenLine, X } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { CreditsSummary, useCredits } from '@/context/credits-context/Credits-context'
+import {
+  CreditsSummary,
+  useCredits
+} from '@/context/credits-context/Credits-context'
 import { MainLoader } from '@/components/ui/loading_'
 import {
   exportEmailHtml,
@@ -24,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '../ui/select'
-import { clearAgencyIdCache, topUpEmailCredits } from '@/lib/email-services'
+import { topUpEmailCredits } from '@/lib/email-services'
 import ModalRequestForEmailCredits from '../settings/modals/ModalRequestForEmailCredits'
 import { toast } from '@/components/ui/use-toast'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
@@ -93,8 +96,6 @@ const getEmailCreditsMessage = (
   buttonText?: string
   buttonLink?: string
 } | null => {
-
-  
   if (!isEmailFeatureAvailable) {
     return {
       mainMessage: 'Email Feature Unavailable',
@@ -256,6 +257,7 @@ export function AddCompaignPage({
   })
   const [editName, setEditName] = useState(false)
   const { crmState, crmDispatch } = useCRM()
+  const sendToEmailInputRef = useRef<HTMLInputElement>(null)
 
   // Keep useMemo for HTML processing/caching
   const __html = useMemo(() => {
@@ -409,10 +411,6 @@ export function AddCompaignPage({
     }
   }
 
-  const handleSettingNavigate = () => {
-    router.push('/settings?tab=email_configuration')
-  }
-
   const handleFormSubmit = async (data: EmailCampaignData) => {
     setIsCampaignStartModal(true)
     const formData = {
@@ -425,6 +423,16 @@ export function AddCompaignPage({
   useEffect(() => {
     trigger('scheduled')
   }, [trigger])
+
+  useEffect(() => {
+    if (errors.send_to_emails && sendToEmailInputRef.current) {
+      sendToEmailInputRef.current.scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'center' 
+      })
+      sendToEmailInputRef.current.focus()
+    }
+  }, [errors.send_to_emails])
 
   // Calculate total emails to be sent
   const totalEmailsToSend = useMemo(() => {
@@ -464,7 +472,7 @@ export function AddCompaignPage({
     senderEmails,
     isEmailFeatureAvailable,
     85,
-    creditsSummary,
+    creditsSummary
   )
   return (
     <div className='p-6'>
@@ -564,7 +572,7 @@ export function AddCompaignPage({
           <div className='grid gap-4 lg:grid-cols-2 lg:gap-[50px]'>
             <form
               onSubmit={handleSubmit(handleFormSubmit)}
-              className='max-w-2xl space-y-6'
+              className='space-y-6'
             >
               {notification && (
                 <NotificationBar
@@ -610,6 +618,7 @@ export function AddCompaignPage({
                       className='flex-1 border-none text-sm text-[#1D2126] outline-none'
                       placeholder='Type email and press Enter...'
                       onKeyDown={e => handleAddEmail(e, 'send')}
+                      ref={sendToEmailInputRef}
                     />
                   </div>
                   <div
@@ -764,6 +773,11 @@ export function AddCompaignPage({
                     className='w-full rounded-lg border border-[#D3D6DA] p-3 text-sm text-[#1D2126] placeholder:text-[#9BA2AB] focus:outline-none'
                     placeholder='Enter name'
                   />
+                  {errors.senderName && (
+                    <span className='mt-1 text-sm text-red-500'>
+                      {errors.senderName.message}
+                    </span>
+                  )}
                 </div>
 
                 <div>
@@ -958,7 +972,7 @@ export function AddCompaignPage({
                 </Button>
               </div>
             </form>
-            <div className='pointer-events-none min-h-[500px] w-full select-none rounded-lg bg-[#FFF0EB] px-5 py-5 pb-0'>
+            <div className='pointer-events-none min-h-[500px] w-full select-none overflow-x-auto rounded-lg bg-[#FFF0EB] px-5 py-5 pb-0'>
               {htmlState.isLoading ? (
                 <div className='h-full w-full animate-pulse space-y-4 bg-gray-50 p-4'>
                   {/* Header skeleton */}

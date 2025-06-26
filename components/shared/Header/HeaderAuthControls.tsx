@@ -14,7 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { User } from '@prisma/client'
+import { User } from '@/types/user'
 import {
   Popover,
   PopoverTrigger,
@@ -25,6 +25,7 @@ import { useRouter } from 'next/navigation'
 import { removeUser } from '@/app/(main)/agency/(auth)/helper'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { ProModal } from '@/components/shared/ProModal'
+import { WALTER_CHAT_MESSAGE_KEY } from '../chatbox/constants'
 
 const HeaderAuthControls = ({
   user,
@@ -53,6 +54,7 @@ const HeaderAuthControls = ({
     localStorage.removeItem('landingPage')
     localStorage.removeItem('waltz-chat-messages')
     localStorage.removeItem('user')
+    localStorage.removeItem(WALTER_CHAT_MESSAGE_KEY)
     await signOut()
     setIsLoggingOut(false)
     router.push('/agency/signin')
@@ -194,11 +196,15 @@ const HeaderAuthControls = ({
                 {user?.avatarUrl ? (
                   <div className='relative h-8 w-8 overflow-hidden rounded-full'>
                     <Image
-                      src={`${user.avatarUrl}?t=${Date.now()}`}
+                      src={user.avatarUrl.startsWith('http') ? user.avatarUrl : `/images/defaultAvatar.png`}
                       alt='User avatar'
                       fill
                       className='object-cover'
                       unoptimized
+                      onError={(e) => {
+                        // Fallback to default avatar on error
+                        e.currentTarget.src = '/images/defaultAvatar.png'
+                      }}
                     />
                   </div>
                 ) : (

@@ -99,7 +99,7 @@ export default function LandingList({
 
   const openDialog = (type: dialogInfo) => {
     setDialogInfo(type)
-    setSelectedDropDownId(null) 
+    setSelectedDropDownId(null)
   }
 
   const closeDialog = () => {
@@ -278,6 +278,7 @@ export default function LandingList({
             )
             if (duplicatedLanding && duplicatedLanding) {
               setlandings(prevLandings => [duplicatedLanding, ...prevLandings])
+              setSelectedDropDownId(null)
             }
 
             // eslint-disable-next-line @typescript-eslint/no-explicit-any

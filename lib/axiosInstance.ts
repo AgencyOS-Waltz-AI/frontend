@@ -1,7 +1,8 @@
 'use client'
 import {
   getUserAccessToken,
-  setUserAccessToken
+  setUserAccessToken,
+  getCurrentAccessToken
 } from '@/app/(main)/agency/(auth)/helper'
 import { getRegionBasedBaseUrl } from '@/utils/urls'
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
@@ -65,7 +66,7 @@ const getAxiosApiClient = async (
     withCredentials: true
   })
   apiClient.interceptors.request.use(
-    (config: InternalAxiosRequestConfig) => {
+    async (config: InternalAxiosRequestConfig) => {
       if (multipartRoutes.some(route => config.url?.includes(route))) {
         config.headers['Content-Type'] = 'multipart/form-data'
       } else if (!config.headers['Content-Type']) {
@@ -73,7 +74,8 @@ const getAxiosApiClient = async (
       }
 
       if (!noAuthEndpoints.some(endpoint => config.url?.includes(endpoint))) {
-        const token = getUserAccessToken()
+        // Try to get the real Supabase token first
+        const token = await getCurrentAccessToken()
         if (token) {
           config.headers.Authorization = `Bearer ${token}`
         }

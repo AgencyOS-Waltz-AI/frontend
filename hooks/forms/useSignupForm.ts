@@ -215,8 +215,11 @@ export const useSignupFormThirdStep = () => {
       const urlParams = new URLSearchParams(window.location.search)
       const fromPricing = urlParams.get('from') === 'pricing'
       const isUpdating = fromPricing
+      
+      // Check if this is an OAuth user completing company info
+      const isOAuthUser = firstStepData?.isOAuthUser || false
 
-      if (isUpdating) {
+      if (isUpdating || isOAuthUser) {
         const response = await updateUserInfo({
           companyName: inputData.companyName,
           industry: inputData.industry,

@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-catch */
-import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
+import { getCurrentAccessToken } from '@/app/(main)/agency/(auth)/helper'
 import axios from 'axios'
 // import { cookies } from 'next/headers'
 
@@ -22,7 +22,7 @@ const api = axios.create({
 api.interceptors.request.use(
 
   async config => {
-    const sbAccessToken= getUserAccessToken()
+    const sbAccessToken = await getCurrentAccessToken()
 
     if(sbAccessToken){
       config.headers.Authorization = `Bearer ${sbAccessToken}`

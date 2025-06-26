@@ -118,11 +118,13 @@ export default function ModalBulkTag({ onClose, onBulkAction }: IModalProps) {
 
   const onSubmit = formHandleSubmit(async formData => {
     setIsSubmitting(true)
+    const agencyUser = getAgencyUserData()
     try {
       const payload = {
         tag_ids: formData.assignedTags,
         emails: selectedLeads.map(lead => lead.email),
-        action: action
+        action: action,
+        agencyUserId: agencyUser?.id || ""
       }
       const response = await bulkAssignTagsToLeads(payload)
      

@@ -72,14 +72,14 @@ export default function PublishTemplate({
   })
   const { toast } = useToast()
   const userRef = useRef<User | null>(null)
-  const formatPageName = (name: string) => {
-    return name.toLowerCase().replace(/[^a-z0-9]/g, '-')
-  }
-
   const formatClientName = (email: string | undefined) => {
     if (!email) return ''
     const username = email.split('@')[0]
-    return username.toLowerCase().replace(/[^a-z0-9]/g, '-')
+    return username.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/^-+|-+$/g, '')
+  }
+  
+  const formatPageName = (name: string) => {
+    return name.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/^-+|-+$/g, '')
   }
 
   const hasTLD = (domain: string) => {
@@ -97,9 +97,8 @@ export default function PublishTemplate({
   )
 
   useEffect(() => {
-    setSubDomain(
-      `${formatClientName(userRef.current?.email)}-${formatPageName(landingPageDetails?.name || '')}`
-    )
+    const formattedDomain = `${formatClientName(userRef.current?.email)}-${formatPageName(landingPageDetails?.name || '')}`;
+    setSubDomain(sanitizeDomain(formattedDomain));
   }, [landingPageDetails?.name])
 
   const [step, setStep] = useState(PUBLISH_STEPS.MAIN)
@@ -116,7 +115,9 @@ export default function PublishTemplate({
   const isPro = plan && plan.toLowerCase().includes('pro')
   const [proModalOpen, setProModalOpen] = useState(false)
   const editorPath = typeof window !== 'undefined' ? window.location.pathname : '';
-
+  const [isDomainPublished, setIsDomainPublished] = useState(false)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [landingPageData, setLandingPageData] = useState<any>({})
   const [isDnsSetupModalOpen, setIsDnsSetupModalOpen] = useState(false)
   const [isSyncDomainDNSModalOpen, setIsSyncDomainDNSModalOpen] =
     useState(false)
@@ -133,6 +134,9 @@ export default function PublishTemplate({
   const [isStagingViewDisabled, setIsStagingViewDisabled] = useState(
     !publishedUrlsRef.current.url
   )
+  const sanitizeDomain = (domain: string) => {
+    return domain.startsWith('-') ? domain.substring(1) : domain
+  }
   useEffect(() => {
     if (publishedUrlsRef.current.url) {
       setIsStagingViewDisabled(false);
@@ -569,9 +573,13 @@ export default function PublishTemplate({
       const landingPageData = await getLandingPageDataById(
         landingPageDetails?.landingPageId || ''
       )
+      setLandingPageData(landingPageData?.data || {})
+      setIsDomainPublished(!!landingPageData?.data?.allocatedDomainPublishedAt)
       setDomainData({
         userDomain: landingPageData?.data?.userDomain || '',
-        allocatedDomain: landingPageData?.data?.allocatedDomain || '',
+        allocatedDomain: landingPageData?.data?.allocatedDomain?.startsWith('-')
+          ? landingPageData?.data?.allocatedDomain.substring(1)
+          : landingPageData?.data?.allocatedDomain || '',
         certAttached: landingPageData?.data?.certAttached || '',
         allocatedDomainPublishedAt:
           landingPageData?.data?.allocatedDomainPublishedAt || ''
@@ -849,11 +857,14 @@ export default function PublishTemplate({
               <div className='mt-3 flex gap-3'>
               <button
                   id="view-staging-btn"
-                  disabled={isPublishing || isStagingViewDisabled}
+                  disabled={isPublishing || (!isDomainPublished && !publishedUrlsRef.current.url)}
                   className="disabled:text-gray-disabled flex-1 rounded-full border-none bg-[#ff6b35] py-2 text-sm font-semibold text-white disabled:bg-gray-900"
                   onClick={() => {
                     if (publishedUrlsRef.current.url) {
                       window.open(publishedUrlsRef.current.url, '_blank');
+                    } else if (isDomainPublished && domainData?.allocatedDomain) {
+                      const domainUrl = landingPageData?.url
+                      window.open(domainUrl, '_blank');
                     } else {
                       toast({
                         variant: 'destructive',

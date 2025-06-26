@@ -487,6 +487,14 @@ export const createSubscription = async ({
   isYearly: boolean
 }): Promise<StripeSubscriptionResponse> => {
   try {
+    // console.log('💳 Creating subscription with payload:', {
+    //   payment_method_id: paymentMethodId,
+    //   user_id: userId,
+    //   agency_id: agencyId,
+    //   plan: planName,
+    //   yearly: isYearly
+    // })
+    
     const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post('/stripe/create-subscription', {
       payment_method_id: paymentMethodId,
@@ -495,13 +503,20 @@ export const createSubscription = async ({
       plan: planName,
       yearly: isYearly
     })
+    
+    // console.log('💳 Subscription response:', response.data)
     return response.data
-  } catch (error: unknown) {
-    console.error('Error creating subscription:', error)
-    return {
-      url: '',
-      error:
-        error instanceof Error ? error.message : 'Failed to create subscription'
+  } catch (error) {
+    console.error('💳 Error creating subscription:', error)
+    
+    // Handle axios errors specifically
+    if (error && typeof error === 'object' && 'response' in error) {
+      const axiosError = error as { response?: { data?: { detail?: string } } }
+      if (axiosError.response?.data?.detail) {
+        throw new Error(axiosError.response.data.detail)
+      }
     }
+    
+    throw error instanceof Error ? error : new Error('Unknown error occurred')
   }
 }

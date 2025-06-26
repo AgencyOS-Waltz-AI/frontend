@@ -2,7 +2,7 @@
 
 import {
   getAgencyUser,
-  getUserAccessToken,
+  getCurrentAccessToken,
   getUserData
 } from '@/app/(main)/agency/(auth)/helper'
 import { ColumnMapping, TemplateType } from '@/context/crm-context/types'
@@ -23,8 +23,9 @@ const api = axios.create({
 
 api.interceptors.request.use(async config => {
   try {
-    if (getUserAccessToken()) {
-      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
+    const token = await getCurrentAccessToken()
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
     }
   } catch (error) {
     console.error('Error setting Matomo API token:', error)

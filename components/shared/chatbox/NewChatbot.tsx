@@ -19,8 +19,8 @@ import './styles.css'
 import { useCredits } from '@/context/credits-context/Credits-context'
 import NotificationBar from '@/components/shared/NotificationBar'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { CHAT_MESSAGE_KEY } from './utils/walterHandler'
 import { set } from 'date-fns/fp'
+import { WALTER_CHAT_MESSAGE_KEY } from './constants'
 
 const Chatbot: React.FC<ChatbotProps> = ({
   generatedResponse = {},
@@ -358,8 +358,8 @@ const Chatbot: React.FC<ChatbotProps> = ({
 
   const handleCloseWalter = () => {
     try {
+      localStorage.setItem(WALTER_CHAT_MESSAGE_KEY, '')
       resetChat()
-      localStorage.setItem(CHAT_MESSAGE_KEY, '')
       setIsOpen!(false)
     } catch (err) {
       console.error(err)

@@ -218,6 +218,7 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
                   name="recharge-threshold"
                   placeholder="Enter threshold"
                   type="number"
+                  min={0}
                   variant="plain"
                   value={String(settings.rechargeThreshold)}
                   onChange={value => setSettings({ ...settings, rechargeThreshold: Number(value) })}
@@ -250,6 +251,7 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
                   name="recharged-amount"
                   placeholder="Enter amount"
                   type="number"
+                  min={0}
                   variant="plain"
                   value={String(settings.rechargedAmount)}
                   onChange={value => setSettings({ ...settings, rechargedAmount: Number(value) })}
@@ -282,6 +284,7 @@ export function CreditsAutoCharge({ onSave }: CreditsAutoChargeProps) {
                   name="monthly-spend-cap"
                   placeholder="Enter cap"
                   type="number"
+                  min={0}
                   variant="plain"
                   value={String(settings.monthlySpendCap)}
                   onChange={value => setSettings({ ...settings, monthlySpendCap: Number(value) })}

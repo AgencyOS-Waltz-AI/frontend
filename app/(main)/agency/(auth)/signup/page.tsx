@@ -35,6 +35,31 @@ export default function Signup() {
       return
     }
     
+    // Check if this is an OAuth user coming to company step
+    const userData = localStorage.getItem('user')
+    if (userData) {
+      try {
+        const user = JSON.parse(userData)
+        const urlStep = urlParams.get('step')
+        
+        // If we have OAuth user data and we're on company step, set up for OAuth flow
+        if (urlStep === 'company' && user.userInfo?.user?.email) {
+          setStep(4)
+          setIsActiveFlow(true)
+          // Set some minimal first step data for OAuth users
+          setFirstStepData({
+            email: user.userInfo.user.email,
+            firstName: user.userInfo.user.firstName,
+            lastName: user.userInfo.user.lastName,
+            isOAuthUser: true
+          })
+          return
+        }
+      } catch (error) {
+        console.error('Error parsing user data:', error)
+      }
+    }
+    
     // If this is a fresh signup (not from pricing), clear any stale data
     // Only clear if we're starting at step 1 (fresh start)
     const currentStep = sessionStorage.getItem('signupStep')
@@ -179,6 +204,28 @@ export default function Signup() {
           if (data.agencyId) {
             agencyId = data.agencyId || user.userInfo.user?.agencyId
           }
+          
+          // Check if this is an OAuth user completing company info
+          if (firstStepData?.isOAuthUser && user.agencyUser?.agencyId) {
+            // OAuth user completing company info - redirect to pricing step (same as regular users)
+            agencyId = user.agencyUser.agencyId
+            
+            // Save company data
+            sessionStorage.setItem('companyData', JSON.stringify(companyData))
+            
+            // Store signup session data for consistency with regular flow
+            sessionStorage.setItem('signupStep', '4')
+            sessionStorage.setItem('signupData', JSON.stringify({ 
+              firstStepData, 
+              secondStepData,
+              companyData: companyData
+            }))
+            
+            // Redirect to pricing step (same as regular users)
+            router.push(`/agency/${agencyId}/pricing`)
+            return
+          }
+          
           if (agencyId) {
             sessionStorage.setItem('signupStep', '4')
             sessionStorage.setItem('signupData', JSON.stringify({ 
