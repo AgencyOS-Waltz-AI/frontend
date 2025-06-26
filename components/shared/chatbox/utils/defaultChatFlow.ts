@@ -13,8 +13,14 @@ import {
   updatePageContext
 } from '@/lib/message-service'
 import { callWalterAPI } from './api'
-import { BrandRepositoryResponse, fetchBrandRepositories } from '@/lib/brand-repo-services'
-import { CREDIT_COSTS, Feature } from '@/app/(main)/ai-design-center/lib/constants'
+import {
+  BrandRepositoryResponse,
+  fetchBrandRepositories
+} from '@/lib/brand-repo-services'
+import {
+  CREDIT_COSTS,
+  Feature
+} from '@/app/(main)/ai-design-center/lib/constants'
 
 interface UIBuilderState {
   userPrompt: string
@@ -46,15 +52,12 @@ interface UIBuilderState {
   navFlag?: boolean | null
 }
 
-
 const extractMaxThreeColors = (repo: BrandRepositoryResponse) => {
-  
+  const primary = (repo.styleAssets?.colors?.primary as string[]) ?? []
+  const secondary = (repo.styleAssets?.colors?.secondary as string[]) ?? []
 
-  const primary = repo.styleAssets?.colors?.primary as string[] ?? [];
-  const secondary = repo.styleAssets?.colors?.secondary as string[]  ?? [];
-  
-  const combined = [...primary, ...secondary];
-  return combined;
+  const combined = [...primary, ...secondary]
+  return combined
 }
 
 // Helper function to update section in content
@@ -351,12 +354,11 @@ export const defaultChatFlow: ChatFlowHandler = {
           setIsTyping(true)
           const repositroies = await fetchBrandRepositories()
           if (repositroies?.length > 0) {
-            const repoChoices = repositroies.map((repo) => ({
+            const repoChoices = repositroies.map(repo => ({
               id: repo.id,
               name: repo?.brandName,
               colors: extractMaxThreeColors(repo)
             }))
-
 
             await sendMessage(
               'We found these brand kit repositories. Please select one if you want to use its data to create your website:',
@@ -806,7 +808,9 @@ export const defaultChatFlow: ChatFlowHandler = {
       newState.selectedRepo = repo
       await sendMessage(`You've selected repo: ${repo.name}`)
     } else {
-      await sendMessage(`No repository selected. Proceeding without brand context.`)
+      await sendMessage(
+        `No repository selected. Proceeding without brand context.`
+      )
     }
 
     await sendMessage(
