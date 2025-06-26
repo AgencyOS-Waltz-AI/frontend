@@ -257,9 +257,19 @@ const FormPlugin = (editor: Editor, customFields: CustomFieldOption[]) => {
           ]
         },
         init() {
-          this.on('change:attributes:name_label', this.handleNameChange)
-          this.on('change:attributes:type', this.handleTypeChange)
-        },
+          const currentAttrs = this.get('attributes') || {};
+        
+          if (!currentAttrs.name && customFields.length > 0) {
+            // Use the first custom field as default
+            this.setAttributes({ 
+              name: customFields[0].value,
+              name_label: customFields[0].label 
+            });
+          }
+        
+          this.on('change:attributes:name_label', this.handleNameChange);
+          this.on('change:attributes:type', this.handleTypeChange);
+        },              
         handleNameChange() {
           const selectedLabel = this.get('attributes')?.['name_label'] || ''
 
@@ -346,8 +356,17 @@ const FormPlugin = (editor: Editor, customFields: CustomFieldOption[]) => {
           ]
         },
         init() {
-          this.on('change:attributes:name_label', this.handleNameChange)
-        },
+          const currentAttrs = this.get('attributes') || {};
+        
+          if (!currentAttrs.name && customFields.length > 0) {
+            this.setAttributes({ 
+              name: customFields[0].value,
+              name_label: customFields[0].label 
+            });
+          }
+        
+          this.on('change:attributes:name_label', this.handleNameChange);
+        },            
         handleNameChange() {
           const selectedLabel = this.get('attributes')?.['name_label'] || ''
 
@@ -458,7 +477,18 @@ const FormPlugin = (editor: Editor, customFields: CustomFieldOption[]) => {
               label: 'Description ID'
             }
           ]
+        },
+        init() {
+          // Set default name from customFields if not already set
+          const currentAttrs = this.get('attributes') || {};
+          if (!currentAttrs.name && customFields.length > 0) {
+            this.setAttributes({ name: customFields[0].value });
+          }
+        
+          this.on('change:attributes:name_label', this.handleNameChange);
+          this.on('change:attributes:type', this.handleTypeChange);
         }
+        
       },
 
       view: {

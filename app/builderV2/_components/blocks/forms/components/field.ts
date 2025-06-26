@@ -1,6 +1,7 @@
 import { Editor } from 'grapesjs'
+import type { CustomFieldOption } from '../../../types'
 
-export function registerFieldComponents(editor: Editor) {
+export function registerFieldComponents(editor: Editor, customFields: CustomFieldOption[] = []) {
   const domc = editor.DomComponents
 
   const fieldTraits = [
@@ -59,7 +60,7 @@ export function registerFieldComponents(editor: Editor) {
         tagName: 'input',
         draggable: '.form-step',
         droppable: false,
-        attributes: { type: 'text' },
+        attributes: { type: 'text', name: 'field_name' },
         traits: [
           {
             type: 'select',
@@ -74,12 +75,19 @@ export function registerFieldComponents(editor: Editor) {
               { id: 'date', name: 'Date' }
             ]
           },
-          {
-            type: 'text',
-            name: 'name',
-            label: 'Field Name',
-            placeholder: 'Enter field name'
-          },
+          customFields.length > 0
+            ? {
+                type: 'select',
+                name: 'name',
+                label: 'Field Name',
+                options: customFields
+              }
+            : {
+                type: 'text',
+                name: 'name',
+                label: 'Field Name',
+                placeholder: 'Enter field name'
+              },
           {
             type: 'text',
             name: 'placeholder',
@@ -90,8 +98,46 @@ export function registerFieldComponents(editor: Editor) {
             type: 'checkbox',
             name: 'required',
             label: 'Required'
-          }
+          },
         ]
+      },
+      init() {
+        this.on('change:traits', this.handleTraitChange);
+      },
+      handleTraitChange() {
+        const nameTrait = this.getTrait('name');
+        if (nameTrait) {
+          const nameValue = nameTrait.get('value');
+          if (nameValue) {
+            this.addAttributes({ name: nameValue });
+          }
+        }
+        
+        const typeTrait = this.getTrait('type');
+        if (typeTrait) {
+          const typeValue = typeTrait.get('value');
+          if (typeValue) {
+            this.addAttributes({ type: typeValue });
+          }
+        }
+        
+        const placeholderTrait = this.getTrait('placeholder');
+        if (placeholderTrait) {
+          const placeholderValue = placeholderTrait.get('value');
+          if (placeholderValue) {
+            this.addAttributes({ placeholder: placeholderValue });
+          }
+        }
+        
+        const requiredTrait = this.getTrait('required');
+        if (requiredTrait) {
+          const requiredValue = requiredTrait.get('value');
+          if (requiredValue) {
+            this.addAttributes({ required: 'required' });
+          } else {
+            this.removeAttributes(['required']);
+          }
+        }
       }
     }
   })
@@ -103,14 +149,74 @@ export function registerFieldComponents(editor: Editor) {
         tagName: 'textarea',
         draggable: '.form-step',
         droppable: false,
+        attributes: { name: 'field_name' },
         traits: [
-          ...fieldTraits,
+          customFields.length > 0
+            ? {
+                type: 'select',
+                name: 'name',
+                label: 'Field Name',
+                options: customFields
+              }
+            : {
+                type: 'text',
+                name: 'name',
+                label: 'Field Name'
+              },
+          {
+            type: 'text',
+            name: 'placeholder',
+            label: 'Placeholder'
+          },
+          {
+            type: 'checkbox',
+            name: 'required',
+            label: 'Required'
+          },
           {
             type: 'number',
             name: 'rows',
             label: 'Rows'
           }
         ]
+      },
+      init() {
+        this.on('change:traits', this.handleTraitChange);
+      },
+      handleTraitChange() {
+        const nameTrait = this.getTrait('name');
+        if (nameTrait) {
+          const nameValue = nameTrait.get('value');
+          if (nameValue) {
+            this.addAttributes({ name: nameValue });
+          }
+        }
+        
+        const placeholderTrait = this.getTrait('placeholder');
+        if (placeholderTrait) {
+          const placeholderValue = placeholderTrait.get('value');
+          if (placeholderValue) {
+            this.addAttributes({ placeholder: placeholderValue });
+          }
+        }
+        
+        const requiredTrait = this.getTrait('required');
+        if (requiredTrait) {
+          const requiredValue = requiredTrait.get('value');
+          if (requiredValue) {
+            this.addAttributes({ required: 'required' });
+          } else {
+            this.removeAttributes(['required']);
+          }
+        }
+        
+        const rowsTrait = this.getTrait('rows');
+        if (rowsTrait) {
+          const rowsValue = rowsTrait.get('value');
+          if (rowsValue) {
+            this.addAttributes({ rows: rowsValue });
+          }
+        }
       }
     }
   })
@@ -122,6 +228,7 @@ export function registerFieldComponents(editor: Editor) {
         tagName: 'select',
         draggable: '.form-step',
         droppable: false,
+        attributes: { name: 'field_name' },
         traits: [
           {
             type: 'text',
@@ -143,6 +250,7 @@ export function registerFieldComponents(editor: Editor) {
       init() {
         this.on('change:traits', this.updateOptions)
         this.on('change:attributes', this.handleAttrChange)
+        this.on('change:traits', this.handleTraitChange)
       },
       updateOptions() {
         const options = this.getTrait('options')?.get('value') || ''
@@ -165,6 +273,25 @@ export function registerFieldComponents(editor: Editor) {
             } else {
               el.removeAttribute('required')
             }
+          }
+        }
+      },
+      handleTraitChange() {
+        const nameTrait = this.getTrait('name');
+        if (nameTrait) {
+          const nameValue = nameTrait.get('value');
+          if (nameValue) {
+            this.addAttributes({ name: nameValue });
+          }
+        }
+        
+        const requiredTrait = this.getTrait('required');
+        if (requiredTrait) {
+          const requiredValue = requiredTrait.get('value');
+          if (requiredValue) {
+            this.addAttributes({ required: 'required' });
+          } else {
+            this.removeAttributes(['required']);
           }
         }
       }
