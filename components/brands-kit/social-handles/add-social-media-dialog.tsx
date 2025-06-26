@@ -25,7 +25,7 @@ interface AddSocialMediaDialogProps {
   open: boolean
   setOpen: React.Dispatch<SetStateAction<boolean>>
   onOpenChange: (open: boolean) => void
-  onAdd: (socialMedia: SocialMedia, icon: File | null) => Promise<boolean>
+  onAdd: (socialMedia: SocialMedia) => Promise<boolean>
   loading: boolean
 }
 
@@ -37,7 +37,7 @@ const SOCIAL_PLATFORMS = [
   'YouTube',
   'TikTok',
   'Pinterest',
-  'Other'
+  'Others'
 ]
 
 export function AddSocialMediaDialog({
@@ -50,14 +50,10 @@ export function AddSocialMediaDialog({
   const [platform, setPlatform] = useState<string>('')
   const [url, setUrl] = useState<string>('')
   const [urlError, setUrlError] = useState<string>('')
-  const [icon, setIcon] = useState<File | null>(null)
   const [customIcon, setCustomIcon] = useState<boolean>(false)
   const [iconUrl, setIconUrl] = useState<string>('')
 
-  const handleIconUpload = (uploadedIcon: File | null) => {
-    setIcon(uploadedIcon)
-    setCustomIcon(true)
-  }
+  
 
   const validateUrl = (value: string) => {
     try {
@@ -72,14 +68,14 @@ export function AddSocialMediaDialog({
 
   const handleSubmit = async () => {
     try {
-      if (!platform || !url || !validateUrl(url) || !icon) return
+      if (!platform || !url || !validateUrl(url)) return
 
       const newSocialMedia: SocialMedia = {
         platform,
         accountUrl: url
       }
 
-      await onAdd(newSocialMedia, icon)
+      await onAdd(newSocialMedia)
       resetForm()
       setOpen(false)
     } catch (err) {
@@ -93,7 +89,6 @@ export function AddSocialMediaDialog({
     setUrlError('')
     setCustomIcon(false)
     setIconUrl('')
-    setIcon(null)
   }
 
   return (
@@ -157,7 +152,7 @@ export function AddSocialMediaDialog({
             {urlError && <p className='text-sm text-red-500'>{urlError}</p>}
           </div>
 
-          <div className='space-y-2'>
+          {/* <div className='space-y-2'>
             <Label
               text='Upload Social Media Icon'
               className='text-sm font-semibold text-[#1D2126]'
@@ -166,12 +161,12 @@ export function AddSocialMediaDialog({
               onIconUpload={handleIconUpload}
               loading={loading}
             />
-          </div>
+          </div> */}
 
           <div className='flex justify-end'>
             <Button
               onClick={handleSubmit}
-              disabled={!platform || !url || !!urlError || !icon || loading}
+              disabled={!platform || !url || !!urlError || loading}
               className='mt-6 rounded-full bg-primary-500 px-6 py-2 text-sm font-medium text-white shadow-md transition hover:bg-primary-600'
             >
               {loading ? (
