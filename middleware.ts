@@ -30,7 +30,7 @@ export async function middleware(request: NextRequest) {
   //Allow access to public routes without authentication
   const isPublic = publicRoutes.some(route =>
     new RegExp('^' + route.replace(/:[^/]+/g, '[^/]+') + '$').test(pathname)
-  )
+  );
   if (isPublic) {
     return NextResponse.next() // No auth check for public routes
   }
@@ -59,24 +59,18 @@ export async function middleware(request: NextRequest) {
 
   // Check authentication
   try {
-    const {
-      data: { session },
-      error
-    } = await supabase.auth.getSession()
+    const { data: { session }, error } = await supabase.auth.getSession()
 
-    const accessToken =
-      request.cookies.get('sb-access-token')?.value ||
-      request.cookies.get('supabase-auth-token')?.value
-
-    if (!session && !accessToken) {
+    // If no session and not a public route, redirect to sign-in
+    if (!session) {
       return NextResponse.redirect(new URL('/agency/signin', request.url))
     }
 
     response.headers.set('Accept-Encoding', 'gzip, deflate, br')
     response.headers.set('Transfer-Encoding', 'chunked')
+
     return response
   } catch (authError) {
-    console.error('Auth error in middleware:', authError)
     // On auth error, redirect to signin
     return NextResponse.redirect(new URL('/agency/signin', request.url))
   }
