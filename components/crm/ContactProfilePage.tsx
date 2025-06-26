@@ -94,7 +94,7 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
           }}
           className='flex items-center gap-2 rounded-full bg-[#FE6434] px-4 text-white hover:bg-[#FE6434]/90'
         >
-          Send Email
+          Create Campaign
         </Button>
       </div>
       <hr className='border-0.5 my-4 border-[#E3E5E8]' />
