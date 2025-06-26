@@ -35,6 +35,31 @@ export default function Signup() {
       return
     }
     
+    // Check if this is an OAuth user coming to company step
+    const userData = localStorage.getItem('user')
+    if (userData) {
+      try {
+        const user = JSON.parse(userData)
+        const urlStep = urlParams.get('step')
+        
+        // If we have OAuth user data and we're on company step, set up for OAuth flow
+        if (urlStep === 'company' && user.userInfo?.user?.email) {
+          setStep(4)
+          setIsActiveFlow(true)
+          // Set some minimal first step data for OAuth users
+          setFirstStepData({
+            email: user.userInfo.user.email,
+            firstName: user.userInfo.user.firstName,
+            lastName: user.userInfo.user.lastName,
+            isOAuthUser: true
+          })
+          return
+        }
+      } catch (error) {
+        // console.error('Error parsing user data:', error)
+      }
+    }
+    
     // If this is a fresh signup (not from pricing), clear any stale data
     // Only clear if we're starting at step 1 (fresh start)
     const currentStep = sessionStorage.getItem('signupStep')
@@ -157,8 +182,8 @@ export default function Signup() {
             // console.log(`Navigating back to pricing: /agency/${agencyId}/pricing`)
             router.push(`/agency/${agencyId}/pricing`)
           } else {
-            console.error('No agencyId found when redirecting back to pricing')
-            console.error('Available user data:', JSON.stringify(user, null, 2))
+                          // console.error('No agencyId found when redirecting back to pricing')
+              // console.error('Available user data:', JSON.stringify(user, null, 2))
             // Try to extract from current URL as fallback
             const currentPath = window.location.pathname
             const agencyMatch = currentPath.match(/\/agency\/([^\/]+)/)
@@ -168,7 +193,7 @@ export default function Signup() {
               router.push(`/agency/${fallbackAgencyId}/pricing`)
             } else {
               // Last resort - show error message and reset button state
-              console.error('Could not determine agencyId for pricing redirect')
+                              // console.error('Could not determine agencyId for pricing redirect')
               alert('Error: Could not redirect to pricing. Please try again.')
               // We need to somehow communicate back to the form to reset the button state
               window.location.reload()
@@ -179,7 +204,33 @@ export default function Signup() {
           if (data.agencyId) {
             agencyId = data.agencyId || user.userInfo.user?.agencyId
           }
+          
+          // Check if this is an OAuth user completing company info
+          if (firstStepData?.isOAuthUser && user.agencyUser?.agencyId) {
+            // OAuth user completing company info - redirect to pricing step (same as regular users)
+            agencyId = user.agencyUser.agencyId
+            
+            // Save company data
+            sessionStorage.setItem('companyData', JSON.stringify(companyData))
+            
+            // Store signup session data for consistency with regular flow
+            sessionStorage.setItem('signupStep', '4')
+            sessionStorage.setItem('signupData', JSON.stringify({ 
+              firstStepData, 
+              secondStepData,
+              companyData: companyData
+            }))
+            
+            // Redirect to pricing step (same as regular users)
+            router.push(`/agency/${agencyId}/pricing`)
+            return
+          }
+          
           if (agencyId) {
+            // console.log('🎯 Signup: Navigating to pricing with agencyId:', agencyId)
+            // console.log('🎯 Signup: User data from localStorage:', userData)
+            // console.log('🎯 Signup: Response data:', data)
+            
             sessionStorage.setItem('signupStep', '4')
             sessionStorage.setItem('signupData', JSON.stringify({ 
               firstStepData, 
@@ -188,23 +239,29 @@ export default function Signup() {
             }))
             router.push(`/agency/${agencyId}/pricing`)
           } else {
-            console.error('No agencyId found in any location')
+            // console.error('🎯 Signup: No agencyId found in any location')
+            // console.error('🎯 Signup: Available data:', {
+            //   userData,
+            //   formData: data,
+            //   firstStepData,
+            //   secondStepData
+            // })
           }
         }
       } else {
-        console.error('No user data found in localStorage')
+        // console.error('No user data found in localStorage')
         setTimeout(() => {
           const delayedUserData = localStorage.getItem('user')
           if (delayedUserData) {
             handleThirdStepSubmit(data)
           } else {
-            console.error('Still no user data found - redirecting to step 1')
+                          // console.error('Still no user data found - redirecting to step 1')
             setStep(1)
           }
         }, 1000)
       }
     } catch (error) {
-      console.error('Error in company form submission:', error)
+      // console.error('Error in company form submission:', error)
       setStep(1)
     }
   }

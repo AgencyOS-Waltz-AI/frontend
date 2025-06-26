@@ -161,7 +161,7 @@ export default function Navbar() {
   <Portal>
     <div className="fixed inset-0 z-[99999]">
     <MobileSidebar 
-        isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} remainingCredits={creditsSummary?.remaining} planName={creditsSummary?.plan_name}
+        isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} remainingCredits={ creditUsage?.available || creditsSummary?.remaining} planName={creditsSummary?.plan_name}
           nextChargeDate={creditsSummary?.next_charge_date} user={user} />
     </div>
   </Portal>
@@ -226,7 +226,7 @@ export default function Navbar() {
                     className='h-[15px] w-[15px] object-cover'
                   />
                   <p className='pl-2 text-[14px] font-semibold leading-[24px] text-[#5C6167]'>
-                    {creditsSummary?.remaining}
+                    { creditUsage?.available || creditsSummary?.remaining}
                   </p>
                 </Button>
               </div>
@@ -249,7 +249,7 @@ export default function Navbar() {
                       className='h-[15px] w-[15px] object-cover'
                     />
                     <p className='pl-2 text-[12px] leading-[18px] text-[#FE6434]'>
-                      {creditsSummary?.remaining} available credits
+                      { creditUsage?.available || creditsSummary?.remaining} available credits
                     </p>
                   </div>
                   <Button

@@ -116,100 +116,10 @@ export const templateChatFlow: ChatFlowHandler = {
       return { newState }
     }
   },
-
-  //   handleUserInput: async (input, state: UIBuilderState, sendMessage) => {
-  //     const newState = { ...state };
-
-  //     if (newState.currentQuestion) {
-  //       newState.questionsHistory = [
-  //         ...newState.questionsHistory,
-  //         { q: newState.currentQuestion, a: input }
-  //       ];
-  //     }
-
-  //     const analyzedData = await analyzeQuestionsForTemplate({
-  //       user_prompt: newState.userPrompt,
-  //       questions: newState.questionsHistory
-  //     });
-
-  //     newState.analyzedData = analyzedData;
-
-  //     if (analyzedData.appreciation) {
-  //       await sendMessage(analyzedData.appreciation);
-  //     }
-
-  //     newState.currentQuestion = analyzedData.question || null;
-  //     newState.currentChoices = analyzedData.choices || null;
-
-  //     if(analyzedData.question) {
-  //       await sendMessage(analyzedData.question);
-  //     } else {
-  //       newState.conversationComplete = true;
-  //       const generatedContent = await generateContentForTemplate({
-  //         prompt: analyzedData.user_prompt
-  //       })
-
-  //       await sendMessage("I've generated the complete content based on your needs. You can now view the full website!");
-
-  //       return {
-  //         newState,
-  //         content: generatedContent
-  //       };
-  //     }
-
-  //     // if (analyzedData.question) {
-  //     //   await sendMessage(analyzedData.question);
-  //     // } else {
-  //     //   newState.conversationComplete = true;
-
-  //     //   await sendMessage('Generating Some Variants about your provided information...');
-  //     // //   const { variants } = await generateHeroVariants({ prompt: analyzedData.user_prompt });
-
-  //     //   await sendMessage("I've generated 4 variants. Please select the one you prefer:", { showVariants: true });
-
-  //     //   return {
-  //     //     newState,
-  //     //     variants
-  //     //   };
-  //     // }
-
-  //     return { newState };
-  //   },
-
-  //   generateVariants: async (state: UIBuilderState) => {
-  //     const { variants } = await generateHeroVariants({
-  //       prompt: state.analyzedData.user_prompt
-  //     });
-  //     return { variants };
-  //   },
-
   generateTemplate: async (state: UIBuilderState) => {
     const template = await generateContentForTemplate({
       prompt: state.analyzedData.user_prompt
     })
     return { template }
   }
-
-  //   handleVariantSelection: async (variant, state: UIBuilderState, sendMessage) => {
-  //     await sendMessage(`You've selected variant ${variant.id}: ${variant.description}`);
-  //     await sendMessage('Generating Sections for your website...');
-
-  //     // const sectionPromptsResponse = await sectionPrompts({
-  //     //   user_prompt: state.analyzedData.user_prompt,
-  //     //   selected_hero: variant.html
-  //     // });
-
-  //     await sendMessage('Generating Content for your website...');
-
-  //     const content = await generateContentForTemplate({
-  //       prompt: state.analyzedData.user_prompt,
-  //     });
-
-  //     await sendMessage("I've generated the complete content based on your selected variant. You can now view the full website!");
-
-  //     return {
-  //       content,
-  //       closeChat: true
-  //     };
-  //   }
 }

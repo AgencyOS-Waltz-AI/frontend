@@ -26,7 +26,7 @@ export default function CreateEventTypeModal({
   duplicateEvent,
   creating
 }: CreateEventTypeModalProps) {
-  const { sanatizeUserName } = useCal()
+  const { sanitizeUserName } = useCal()
 
   // Get validation states using utilities
   const slugValidation = validateSlug(createForm.slug)
@@ -114,7 +114,7 @@ export default function CreateEventTypeModal({
           <Label text='URL' className='text-xs font-medium sm:text-sm' />
           <div className='flex w-full flex-col items-stretch rounded-lg border border-[#d3d6da] px-3 py-1.5 sm:flex-row sm:items-center sm:px-4 sm:py-2'>
             <span className='overflow-x-auto break-all text-xs text-gray-500 sm:whitespace-nowrap sm:break-normal sm:text-sm'>
-              {window.location.origin}/cal/{sanatizeUserName}/
+              {window.location.origin}/cal/{sanitizeUserName}/
             </span>
             <input
               type='text'

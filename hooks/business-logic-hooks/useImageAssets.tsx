@@ -1000,7 +1000,11 @@ export const useImageAssets = ({
       }
 
       if (selectedAssetId === asset_id)
-        setAssetFiles([assetFile, ...assetFiles])
+        fetchAssetFilesList({
+          asset_id,
+          page: assetFileCurrentPage,
+          page_size: assetFilesPageSize
+        });
 
       setAssetFolders(
         assetFolders.map(asset => {

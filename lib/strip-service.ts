@@ -148,7 +148,7 @@ export const getBillingInfo = async (
       const stripeCustomerResponse = await createStripeCustomer(userId, email)
 
       if (!stripeCustomerResponse) {
-        console.error("Couldn't create Stripe customer")
+        // console.error("Couldn't create Stripe customer")
         return null
       }
 
@@ -177,7 +177,7 @@ export const getBillingInfo = async (
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
-    console.error(error.message, 'error message')
+    // console.error(error.message, 'error message')
     throw new Error('Getting billing info error:', error.message)
   }
 }
@@ -264,10 +264,24 @@ export const createPaymentIntent = async (
   request: CreatePaymentIntentRequest
 ): Promise<StripeSubscriptionResponse> => {
   try {
+    // console.log('💳 Stripe Service: createPaymentIntent called with:', request)
+    
     const apiClient = await getAxiosApiClientByUser()
     const { planName, userId, agencyId, isComingFromGrapes } = request
 
+    // console.log('💳 Stripe Service: Destructured params:', {
+    //   planName,
+    //   userId,
+    //   agencyId,
+    //   isComingFromGrapes
+    // })
+
     if (!planName || !userId || !agencyId) {
+      // console.error('💳 Stripe Service: Missing required parameters:', {
+      //   hasPlanName: !!planName,
+      //   hasUserId: !!userId,
+      //   hasAgencyId: !!agencyId
+      // })
       throw new Error(
         'Missing required parameters: planName, userId, or agencyId'
       )
@@ -283,15 +297,20 @@ export const createPaymentIntent = async (
       isComingFromGrapes: String(isComingFromGrapes)
     }
 
+    // console.log('💳 Stripe Service: Sending payload to backend:', payload)
+
     const endpoint =
       normalizedPlanName === 'promo'
         ? `${baseUrl}/setup-intent`
         : `${baseUrl}/setup-intent`
 
+    // console.log('💳 Stripe Service: Calling endpoint:', endpoint)
+
     const response = await apiClient.post(endpoint, payload)
+    // console.log('💳 Stripe Service: Response received:', response.data)
     return response.data
   } catch (error: unknown) {
-    console.error('Error creating payment intent:', error)
+    // console.error('Error creating payment intent:', error)
     return {
       url: '',
       error:
@@ -338,7 +357,7 @@ export const updatePaymentDetails = async (
     )
     return response.data
   } catch (error) {
-    console.error('Updating payment details error: ', error)
+    // console.error('Updating payment details error: ', error)
     throw new Error(`Updating payment details error: ${error}`)
   }
 }
@@ -420,7 +439,7 @@ export const renewSubscription = async (
     )
     return response.data
   } catch (error) {
-    console.error('Error renewing subscription:', error)
+    // console.error('Error renewing subscription:', error)
     throw error
   }
 }
@@ -487,6 +506,14 @@ export const createSubscription = async ({
   isYearly: boolean
 }): Promise<StripeSubscriptionResponse> => {
   try {
+    // console.log('💳 Creating subscription with payload:', {
+    //   payment_method_id: paymentMethodId,
+    //   user_id: userId,
+    //   agency_id: agencyId,
+    //   plan: planName,
+    //   yearly: isYearly
+    // })
+    
     const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post('/stripe/create-subscription', {
       payment_method_id: paymentMethodId,
@@ -495,13 +522,20 @@ export const createSubscription = async ({
       plan: planName,
       yearly: isYearly
     })
+    
+    // console.log('💳 Subscription response:', response.data)
     return response.data
-  } catch (error: unknown) {
-    console.error('Error creating subscription:', error)
-    return {
-      url: '',
-      error:
-        error instanceof Error ? error.message : 'Failed to create subscription'
+  } catch (error) {
+    // console.error('💳 Error creating subscription:', error)
+    
+    // Handle axios errors specifically
+    if (error && typeof error === 'object' && 'response' in error) {
+      const axiosError = error as { response?: { data?: { detail?: string } } }
+      if (axiosError.response?.data?.detail) {
+        throw new Error(axiosError.response.data.detail)
+      }
     }
+    
+    throw error instanceof Error ? error : new Error('Unknown error occurred')
   }
 }

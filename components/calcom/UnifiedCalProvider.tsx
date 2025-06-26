@@ -14,8 +14,8 @@ import { IEventType, ILocationOption, ITimezone } from './types/event'
 import { ISchedule } from './types/availability'
 import {
   IAllBooking,
-  IPaginatedBookingsResponse,
-  IBookingsPagination
+  IBookingsPagination,
+  IApiBookingResponse
 } from './types/booking'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import { sanitizeEmail } from './utils/commonUtils'
@@ -60,7 +60,10 @@ export interface UnifiedCalContextProps {
   // Add timezone related props
   timezones: ITimezone[]
   fetchTimezones: () => Promise<void>
-  sanatizeUserName: string
+  sanitizeUserName: string
+  // Reschedule booking logic
+  rescheduleBooking: IApiBookingResponse | null
+  fetchBookingByUid: (uid: string) => Promise<void>
 }
 
 const UnifiedCalContext = createContext<UnifiedCalContextProps | undefined>(
@@ -85,7 +88,9 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
   }>({})
   // Add timezone states
   const [timezones, setTimezones] = useState<ITimezone[]>([])
-  const [sanatizeUserName, setSanatizeUserName] = useState<string>('')
+  const [sanitizeUserName, setSanitizeUserName] = useState<string>('')
+  const [rescheduleBooking, setRescheduleBooking] =
+    useState<IApiBookingResponse | null>(null)
 
   const fetchSingleEvent = async (id: number) => {
     try {
@@ -306,9 +311,24 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const fetchBookingByUid = async (uid: string) => {
+    try {
+      const response = await bookingApi.getBookingByUid(uid)
+      setRescheduleBooking(response.data)
+    } catch (error) {
+      console.error('Error fetching booking by UID:', error)
+      setRescheduleBooking(null)
+      toast({
+        title: 'Error',
+        description: 'Failed to fetch booking by UID',
+        variant: 'destructive'
+      })
+    }
+  }
+
   useEffect(() => {
     const user = getUserData()
-    setSanatizeUserName(sanitizeEmail(user?.email || ''))
+    setSanitizeUserName(sanitizeEmail(user?.email || ''))
   }, [])
 
   return (
@@ -336,7 +356,9 @@ export function UnifiedCalProvider({ children }: { children: ReactNode }) {
         // Add timezone related values
         timezones,
         fetchTimezones,
-        sanatizeUserName
+        sanitizeUserName,
+        rescheduleBooking,
+        fetchBookingByUid
       }}
     >
       {children}

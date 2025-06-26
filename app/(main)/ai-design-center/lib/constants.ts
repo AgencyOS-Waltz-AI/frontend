@@ -80,6 +80,7 @@ export enum Feature {
   WEB_PAGE_GENERATION = "web-page-generation",
   WEB_PAGE_GENERATION_MULTI = "web-page-generation-multi",
   WEB_PAGE_GENERATION_LANDING = "web-page-generation-landing",
+  WEB_PAGE_GENERATION_SINGLE = "web-page-generation-single",
   WEB_PAGE_EDITING = "web-page-editing"
 }
 
@@ -94,6 +95,7 @@ export const CREDIT_COSTS: Record<Feature, number> = {
   [Feature.WEB_PAGE_GENERATION]: 50,
   [Feature.WEB_PAGE_GENERATION_MULTI]: 60,
   [Feature.WEB_PAGE_GENERATION_LANDING]: 30,
+  [Feature.WEB_PAGE_GENERATION_SINGLE]: 50,
   [Feature.WEB_PAGE_EDITING]: 45
 }
 

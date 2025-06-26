@@ -8,7 +8,7 @@ import { DEFAULT_SUBACCOUNT_ID, DEFAULT_LANDING_ID } from '@/utils/constants'
 import EmailListTable from './EmailListTable'
 import FormSelect from '@/components/ui/Forms/FormSelect'
 import { Control, FieldValues } from 'react-hook-form'
-// import { RoleName } from '@prisma/client'
+import { useToast } from '@/hooks/use-toast'
 
 const roleOptions = [
   { value: 'SUBACCOUNT_USER', text: 'User' },
@@ -20,6 +20,7 @@ const roleOptions = [
 const InviteTeamMembers: React.FC = () => {
   const router = useRouter()
   const params = useParams()
+  const { toast } = useToast()
   // const agencyId = params.agencyId as string
   const subaccountId = (params.subaccountId as string) || DEFAULT_SUBACCOUNT_ID
   const landingId = (params.landingId as string) || DEFAULT_LANDING_ID
@@ -39,26 +40,40 @@ const InviteTeamMembers: React.FC = () => {
     currentName,
     currentRole,
     control,
-    handleSkip
+    handleSkip,
+    isSkipping,
+    isNavigating
   } = useInviteTeamForm()
 
-  // const handleSkip = () => {
-  //   router.push(`/subaccount/${subaccountId}/landings/${landingId}/landings`)
-  // }
+  // Show toast notifications for success/error messages
+  React.useEffect(() => {
+    if (successMessage) {
+      toast({
+        title: "Success",
+        description: successMessage,
+        variant: "success",
+      })
+    }
+  }, [successMessage, toast])
+
+  React.useEffect(() => {
+    if (errors.root?.message) {
+      toast({
+        title: "Error",
+        description: errors.root.message,
+        variant: "destructive",
+      })
+    }
+  }, [errors.root?.message, toast])
 
   return (
-    // <div className='flex h-screen w-[100%]'>
-    //   {/* Left Section */}
-    //   <div className="scrollbar-none flex w-full flex-col items-center justify-center overflow-y-auto p-8 pt-[80px] [-ms-overflow-style:'none'] [scrollbar-width:'none'] sm:w-[60%] sm:p-8 sm:pt-[140px] [&::-webkit-scrollbar]:hidden">
-    //   </div>
-    // </div>
     <div className='w-full px-[26px] sm:mt-0 sm:max-w-[47%] sm:px-0'>
       <div className='mb-8'>
         <h1 className='font-figtree mb-2 text-[32px] font-semibold leading-[40px] text-[#101928]'>
           Invite Team members to your workspace
         </h1>
         <p className='font-inter text-[16px] font-normal leading-[24px] text-[#404040]'>
-          Input your team members email an send an invite to them to join your
+          Input your team members email and send an invite to them to join your
           workspace
         </p>
       </div>
@@ -74,6 +89,7 @@ const InviteTeamMembers: React.FC = () => {
             emails={emails}
             onEdit={handleEditEmail}
             onRemove={handleRemoveEmail}
+            disabled={isLoading || isSkipping || isNavigating}
           />
 
           {/* Input fields for new email */}
@@ -87,7 +103,7 @@ const InviteTeamMembers: React.FC = () => {
               labelClassName='text-ui-black'
               {...register('currentEmail')}
               error={errors.currentEmail?.message}
-              disabled={isLoading}
+              disabled={isLoading || isSkipping || isNavigating}
             />
 
             <FormInput
@@ -99,7 +115,7 @@ const InviteTeamMembers: React.FC = () => {
               labelClassName='text-ui-black'
               {...register('currentName')}
               error={errors.currentName?.message}
-              disabled={isLoading}
+              disabled={isLoading || isSkipping || isNavigating}
             />
 
             <div>
@@ -113,7 +129,7 @@ const InviteTeamMembers: React.FC = () => {
                 name='currentRole'
                 error={errors.currentRole?.message}
                 labelClassName='text-ui-black'
-                disabled={isLoading}
+                disabled={isLoading || isSkipping || isNavigating}
                 placeholder='Select role'
                 isMulti={false}
                 selectionStyle='radio'
@@ -126,11 +142,11 @@ const InviteTeamMembers: React.FC = () => {
           type='button'
           onClick={handleAddNewEmail}
           className={`my-4 flex items-center gap-2 ${
-            !currentEmail || !currentName || !currentRole
+            !currentEmail || !currentName || !currentRole || isLoading || isSkipping || isNavigating
               ? 'cursor-not-allowed text-gray-400 opacity-50'
               : 'text-[#FE6434]'
           }`}
-          disabled={isLoading || !currentEmail || !currentName || !currentRole}
+          disabled={isLoading || isSkipping || isNavigating || !currentEmail || !currentName || !currentRole}
         >
           <svg
             xmlns='http://www.w3.org/2000/svg'
@@ -156,12 +172,14 @@ const InviteTeamMembers: React.FC = () => {
           </svg>
           Add New
         </button>
-        {Array.isArray(errors.emails) ? (
+        
+        {/* Display form errors */}
+        {errors.emails && (
           <p className='mt-1 text-sm text-red-500'>
-            {errors.emails[0].email.message}
+            {typeof errors.emails === 'string' 
+              ? errors.emails 
+              : errors.emails.message || 'Please check your email entries'}
           </p>
-        ) : (
-          <p className='mt-1 text-sm text-red-500'>{errors?.emails?.message}</p>
         )}
 
         <div className='mt-4 space-y-4'>
@@ -172,24 +190,24 @@ const InviteTeamMembers: React.FC = () => {
             type='submit'
             disabled={
               isLoading ||
+              isSkipping ||
+              isNavigating ||
               (emails.length === 0 &&
                 (!currentEmail || !currentName || !currentRole))
             }
           >
-            {isLoading ? 'Processing...' : 'Invite'}
+            {isLoading ? 'Sending invites...' : isNavigating ? 'Redirecting...' : 'Invite'}
           </Button>
-          {successMessage && (
-            <p className='mt-4 text-center text-green-600'>{successMessage}</p>
-          )}
+          
           <Button
             variant='secondary'
             size='primary'
-            className='mt-7 w-full'
+            className='w-full'
             type='button'
-            disabled={isLoading}
+            disabled={isLoading || isSkipping || isNavigating}
             onClick={handleSkip}
           >
-            {isLoading ? 'Redirecting...' : 'Skip'}
+            {isSkipping || isNavigating ? 'Redirecting...' : 'Skip'}
           </Button>
         </div>
       </form>

@@ -29,7 +29,7 @@ import {
   States
 } from './services'
 import axios from 'axios'
-import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
+import { getCurrentAccessToken } from '@/app/(main)/agency/(auth)/helper'
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_MATOMO_API_URL,
@@ -60,8 +60,9 @@ api.interceptors.request.use(async config => {
       }
     }
 
-    if (getUserAccessToken()) {
-      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
+    const token = await getCurrentAccessToken()
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
     }
   } catch (error) {
     console.error('Error setting client services API token:', error)

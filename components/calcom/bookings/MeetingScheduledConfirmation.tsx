@@ -1,5 +1,5 @@
 import React from 'react'
-import { MapPin, ArrowLeft, CheckCircle, XCircle } from 'lucide-react'
+import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import BookingCancellationForm from './BookingCancellationForm'
 import {
@@ -8,20 +8,21 @@ import {
   THost
 } from '../types/booking'
 
-
 export default function MeetingScheduledConfirmation({
   booking,
-  scheduledTime,
   onBackToBookings,
   onCancelClick,
   showCancellationForm,
   onNevermind,
   onCancelEvent,
-  mode = 'confirmed', // 'confirmed' or 'canceled'
-  cancelReason = ''
+  mode = 'confirmed',
+  cancelReason = '',
+  rescheduleBooking,
+  onReschedule
 }: IMeetingScheduledConfirmationProps & {
   mode?: 'confirmed' | 'canceled'
   cancelReason?: string
+  onReschedule?: (uid: string) => void
 }) {
   // Map API response fields
   const title = booking.title
@@ -31,6 +32,14 @@ export default function MeetingScheduledConfirmation({
   const attendees = booking.attendees || []
   const location = booking.location ? String(booking.location) : ''
   const metadata = booking.metadata || {}
+
+  // Callback function for reschedule button click
+  const handleRescheduleClick = (e: React.MouseEvent) => {
+    e.preventDefault()
+    if (booking.uid && onReschedule) {
+      onReschedule(booking.uid)
+    }
+  }
 
   // Format date/time for 'When' section
   const formatWhen = (startIso: string, endIso: string, strike = false) => {
@@ -119,6 +128,17 @@ export default function MeetingScheduledConfirmation({
                     <span className='flex-1 text-gray-900'>{cancelReason}</span>
                   </div>
                 )}
+                {rescheduleBooking &&
+                  booking?.reschedulingReason && (
+                    <div className='flex flex-col gap-2 sm:flex-row'>
+                      <span className='min-w-[164px] font-semibold text-gray-700'>
+                        Reschedule Reason
+                      </span>
+                      <span className='flex-1 text-gray-900'>
+                        {booking?.reschedulingReason}
+                      </span>
+                    </div>
+                  )}
                 <div className='flex flex-col gap-2 sm:flex-row'>
                   <span className='min-w-[164px] font-semibold text-gray-700'>
                     What
@@ -131,6 +151,16 @@ export default function MeetingScheduledConfirmation({
                     When
                   </span>
                   <div className='flex-1 text-gray-900'>
+                    {rescheduleBooking &&
+                      formatWhen(
+                        typeof rescheduleBooking?.start === 'string'
+                          ? rescheduleBooking.start
+                          : String(rescheduleBooking?.start),
+                        typeof rescheduleBooking?.end === 'string'
+                          ? rescheduleBooking.end
+                          : String(rescheduleBooking?.end),
+                        true
+                      )}
                     {formatWhen(
                       typeof start === 'string' ? start : String(start),
                       typeof end === 'string' ? end : String(end),
@@ -200,9 +230,13 @@ export default function MeetingScheduledConfirmation({
                   ) : (
                     <div className='w-full text-center text-gray-700'>
                       Need to make a change?{' '}
-                      <a className='font-medium text-blue-600 hover:underline'>
+                      <Button
+                        variant='clear'
+                        className='p-0 font-medium text-blue-600 hover:underline focus:outline-none'
+                        onClick={handleRescheduleClick}
+                      >
                         Reschedule
-                      </a>{' '}
+                      </Button>{' '}
                       or{' '}
                       <Button
                         variant='clear'

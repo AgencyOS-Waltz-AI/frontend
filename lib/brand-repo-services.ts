@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
+import { getCurrentAccessToken } from '@/app/(main)/agency/(auth)/helper'
 import { FontFile } from '@/components/brands-kit/custom-fonts/types'
 import axios from 'axios'
 
@@ -47,8 +47,9 @@ const api = axios.create({
 
 api.interceptors.request.use(async config => {
   try {
-    if (getUserAccessToken()) {
-      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
+    const token = await getCurrentAccessToken()
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
     }
   } catch (error) {
     console.error('Error setting Matomo API token:', error)

@@ -8,7 +8,10 @@ import { CloudUpload, Loader, PenLine, X } from 'lucide-react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useCRM } from '@/context/crm-context/CRMContext'
-import { CreditsSummary, useCredits } from '@/context/credits-context/Credits-context'
+import {
+  CreditsSummary,
+  useCredits
+} from '@/context/credits-context/Credits-context'
 import { MainLoader } from '@/components/ui/loading_'
 import {
   exportEmailHtml,
@@ -24,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '../ui/select'
-import { clearAgencyIdCache, topUpEmailCredits } from '@/lib/email-services'
+import { topUpEmailCredits } from '@/lib/email-services'
 import ModalRequestForEmailCredits from '../settings/modals/ModalRequestForEmailCredits'
 import { toast } from '@/components/ui/use-toast'
 import { getUserData } from '@/app/(main)/agency/(auth)/helper'
@@ -93,8 +96,6 @@ const getEmailCreditsMessage = (
   buttonText?: string
   buttonLink?: string
 } | null => {
-
-  
   if (!isEmailFeatureAvailable) {
     return {
       mainMessage: 'Email Feature Unavailable',
@@ -410,10 +411,6 @@ export function AddCompaignPage({
     }
   }
 
-  const handleSettingNavigate = () => {
-    router.push('/settings?tab=email_configuration')
-  }
-
   const handleFormSubmit = async (data: EmailCampaignData) => {
     setIsCampaignStartModal(true)
     const formData = {
@@ -475,7 +472,7 @@ export function AddCompaignPage({
     senderEmails,
     isEmailFeatureAvailable,
     85,
-    creditsSummary,
+    creditsSummary
   )
   return (
     <div className='p-6'>
@@ -575,7 +572,7 @@ export function AddCompaignPage({
           <div className='grid gap-4 lg:grid-cols-2 lg:gap-[50px]'>
             <form
               onSubmit={handleSubmit(handleFormSubmit)}
-              className='max-w-2xl space-y-6'
+              className='space-y-6'
             >
               {notification && (
                 <NotificationBar
@@ -975,7 +972,7 @@ export function AddCompaignPage({
                 </Button>
               </div>
             </form>
-            <div className='pointer-events-none min-h-[500px] w-full select-none rounded-lg bg-[#FFF0EB] px-5 py-5 pb-0'>
+            <div className='pointer-events-none min-h-[500px] w-full select-none overflow-x-auto rounded-lg bg-[#FFF0EB] px-5 py-5 pb-0'>
               {htmlState.isLoading ? (
                 <div className='h-full w-full animate-pulse space-y-4 bg-gray-50 p-4'>
                   {/* Header skeleton */}

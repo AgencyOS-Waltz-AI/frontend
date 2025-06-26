@@ -139,7 +139,6 @@ export default function Reschedule({ bookingId }: { bookingId: string }) {
       <div className='fixed inset-0 z-50 bg-white'>
         <MeetingScheduledConfirmation
           booking={scheduledData}
-          scheduledTime={dayjs(scheduledData.start)}
           onBackToBookings={() => {
             setShowScheduledConfirmation(false)
             setScheduledData(null)

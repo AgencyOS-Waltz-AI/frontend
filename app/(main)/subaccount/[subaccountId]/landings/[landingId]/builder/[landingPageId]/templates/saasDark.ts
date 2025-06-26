@@ -1,6 +1,6 @@
 export const SaasTemplateDark = {
   id: 'simple-saas-templates-dark',
-  label: 'Saas ',
+  label: 'Saas Dark',
   category: 'Templates',
   content: `
     
@@ -746,7 +746,7 @@ export const SaasTemplateDark = {
 
 // old code for Manage all projects from your mobile
 // <section class="relative bg-gray-900"
-// data-section-name="saas-dark-mobile-app" 
+// data-section-name="saas-dark-mobile-app"
 // data-section-description="SaaS Mobile App Section"
 // data-is-section="true"
 // data-section-type="saas"
@@ -782,25 +782,25 @@ export const SaasTemplateDark = {
 // <div class="lg:w-1/2 lg:absolute lg:right-0 lg:top-0 lg:bottom-0 flex items-center justify-center lg:justify-end">
 //  <div class="hidden lg:block relative w-full max-w-[560px] h-full">
 //    <!-- Phone mockups -->
-//    <img 
-//      src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManage.svg" 
-//      alt="Mobile mockups" 
+//    <img
+//      src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManage.svg"
+//      alt="Mobile mockups"
 //      class="w-full h-full template-image  lg:object-cover"
 //    />
 //  </div>
 
 //   <div class="hidden md:block lg:hidden relative w-full max-w-[400px]">
-//    <img 
-//      src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManageTablet.svg" 
-//      alt="Tablet mockup" 
+//    <img
+//      src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManageTablet.svg"
+//      alt="Tablet mockup"
 //      class="w-full h-full object-contain template-image"
 //    />
 //  </div>
 
 //  <div class="md:hidden relative w-full max-w-[280px]">
-//    <img 
-//      src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManageMobile.svg" 
-//      alt="Mobile mockup" 
+//    <img
+//      src="https://ogynjtpkjmuesfhvzluk.supabase.co/storage/v1/object/public/templates//SaaSManageMobile.svg"
+//      alt="Mobile mockup"
 //      class="w-full h-full object-contain template-image"
 //    />
 //  </div>

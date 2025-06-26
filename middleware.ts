@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createServerClient } from '@supabase/ssr'
+
 // Define public routes (No authentication required)
 const publicRoutes: string[] = [
   '/agency/signin',
@@ -19,38 +21,65 @@ const publicRoutes: string[] = [
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
-  // console.log(`Middleware triggered for: ${pathname}`);
 
   //Redirect root `/` to `/agency/signin`
   if (pathname === '/') {
-    // console.log("Redirecting '/' to '/agency/signin'...");
     return NextResponse.redirect(new URL('/agency/signin', request.url))
   }
 
   //Allow access to public routes without authentication
   const isPublic = publicRoutes.some(route =>
     new RegExp('^' + route.replace(/:[^/]+/g, '[^/]+') + '$').test(pathname)
-  );
+  )
   if (isPublic) {
     return NextResponse.next() // No auth check for public routes
   }
 
-  const accessToken = await request.cookies.get('sb-access-token')?.value
+  // Create response object for cookie management
+  let response = NextResponse.next()
 
-  // If authentication fails, redirect to sign-in
-  if (!accessToken) {
+  // Create Supabase client for middleware
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll()
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            request.cookies.set(name, value)
+            response.cookies.set(name, value, options)
+          })
+        }
+      }
+    }
+  )
+
+  // Check authentication
+  try {
+    const {
+      data: { session },
+      error
+    } = await supabase.auth.getSession()
+
+    const accessToken =
+      request.cookies.get('sb-access-token')?.value ||
+      request.cookies.get('supabase-auth-token')?.value
+
+    if (!session && !accessToken) {
+      return NextResponse.redirect(new URL('/agency/signin', request.url))
+    }
+
+    response.headers.set('Accept-Encoding', 'gzip, deflate, br')
+    response.headers.set('Transfer-Encoding', 'chunked')
+    return response
+  } catch (authError) {
+    console.error('Auth error in middleware:', authError)
+    // On auth error, redirect to signin
     return NextResponse.redirect(new URL('/agency/signin', request.url))
   }
-
-  NextResponse.next().headers.set('Accept-Encoding', 'gzip, deflate, br')
-  NextResponse.next().headers.set('Transfer-Encoding', 'chunked')
-
-  return NextResponse.next()
-
-  // response.headers.set('Accept-Encoding', 'gzip, deflate, br');
-  // response.headers.set('Transfer-Encoding', 'chunked');
-
-  // return response; // Proceed with authenticated request
 }
 
 //Ensure middleware applies correctly

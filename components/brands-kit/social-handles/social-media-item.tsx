@@ -13,13 +13,14 @@ import type { SocialMedia } from './social-handles-section'
 
 // Default social media icons
 const socialIcons: Record<string, string> = {
-  twitter: '/social-icons/twitter.png',
-  facebook: '/social-icons/facebook.png',
-  instagram: '/social-icons/instagram.png',
-  linkedin: '/social-icons/linkedin.png',
-  youtube: '/social-icons/youtube.png',
-  tiktok: '/social-icons/tiktok.png',
-  pinterest: '/social-icons/pinterest.png'
+  twitter: '/images/social-icons/twitter.png',
+  facebook: '/images/social-icons/facebook.png',
+  instagram: '/images/social-icons/instagram.png',
+  linkedin: '/images/social-icons/linkedin.png',
+  youtube: '/images/social-icons/youtube.png',
+  tiktok: '/images/social-icons/tiktok.png',
+  pinterest: '/images/social-icons/pinterest.png',
+  others: '/images/social-icons/others.png'
 }
 
 interface SocialMediaItemProps {
@@ -63,8 +64,8 @@ export function SocialMediaItem({
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
-                  setLoadingItem(socialMedia.url ?? null)
-                  onDelete(socialMedia.url ?? '')
+                  setLoadingItem(socialMedia.platform.toLowerCase() ?? null)
+                  onDelete(socialMedia.platform.toLowerCase() ?? '')
                 }}
                 className='text-red-500 focus:text-red-500'
               >
@@ -77,7 +78,7 @@ export function SocialMediaItem({
 
         <div className='mb-2 flex h-10 w-10 items-center justify-center'>
           <Image
-            src={socialMedia.url || '/placeholder.svg'}
+            src={iconSrc}
             alt={socialMedia.platform}
             width={40}
             height={40}

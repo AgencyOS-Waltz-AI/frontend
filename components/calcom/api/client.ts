@@ -188,6 +188,27 @@ export const calcomApi = {
     }
   },
 
+  rescheduleBooking: async (
+    bookingId: string | undefined,
+    data: { start: string; rescheduleBy: string; reschedulingReason: string }
+  ): Promise<IApiResponse<unknown>> => {
+    try {
+      const apiClient = await getAxiosApiClientByUser()
+      const response = await apiClient.post(
+        `/calcom/bookings/${bookingId}/reschedule`,
+        data,
+        { headers: calcomHeaders }
+      )
+      return {
+        data: response.data,
+        status: response.status
+      }
+    } catch (error: unknown) {
+      console.error('Error rescheduling booking:', error)
+      throw new Error('Failed to reschedule booking')
+    }
+  },
+
   getTimezones: async (): Promise<IApiResponse<ITimezone[]>> => {
     try {
       const apiClient = await getAxiosApiClientByUser()
