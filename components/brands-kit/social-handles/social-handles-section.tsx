@@ -138,6 +138,7 @@ export function SocialHandlesSection() {
 
       <AddSocialMediaDialog
         open={isAddDialogOpen}
+        setOpen={setIsAddDialogOpen}
         onOpenChange={setIsAddDialogOpen}
         onAdd={async (socialMedia, icon) => {
           await handleAddSocialMedia(socialMedia, icon);

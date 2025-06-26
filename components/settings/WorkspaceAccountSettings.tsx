@@ -22,6 +22,7 @@ import { useToast } from '@/hooks/use-toast'
 import { useSettingsActions } from '@/context/settings-context/actions'
 import ModalDeleteAccount from './modals/ModalDeleteAccount'
 import { useRouter } from 'next/navigation'
+import { getUserFromLocalStorage } from '@/utils/storage'
 
 const AccountSettingsForm: React.FC = () => {
   const { settingsState } = useSettings()
@@ -96,6 +97,21 @@ const AccountSettingsForm: React.FC = () => {
   const handleCompanyProfileSubmit = companyOnSubmit(async data => {
     const result = await updateCompanyProfile(data)
     if (result.success) {
+      const currentUser = getUserFromLocalStorage()
+      const newUser = {
+        ...currentUser,
+        userInfo: {
+          ...currentUser?.userInfo,
+          user: {
+            ...currentUser?.userInfo.user,
+            companyName: data.companyName,
+            industry: data.industry,
+            numOfEmployees: data.employees
+          }
+        }
+      }
+
+      localStorage.setItem('user', JSON.stringify(newUser))
       setIsEditingCompanyProfile(false)
     } else {
       toast({
