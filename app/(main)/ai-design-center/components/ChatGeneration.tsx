@@ -159,6 +159,7 @@ interface ChatGenerationProps {
   onCancelChange: (value: boolean) => void
   handleEdit: (imageUrl: string) => void
   isEditOpenMobileView?: boolean;
+  isMobile?: boolean
 }
 
 export default function ChatGeneration({
@@ -199,7 +200,8 @@ export default function ChatGeneration({
   closeAllOverlays,
   onCancelChange,
   handleEdit,
-  isEditOpenMobileView
+  isEditOpenMobileView,
+  isMobile
 }: ChatGenerationProps) {
   // type Props = {
   //   onSelectResizeValue: (value: AspectRatio) => void,
@@ -827,7 +829,7 @@ export default function ChatGeneration({
                                       className='cursor-pointe group relative aspect-square h-full w-full overflow-hidden rounded-[16px] bg-[#FBFBFB0]'
                                       onClick={() => {
                                         setIsEditOpenMobile(true)
-                                        if (handleEdit) {
+                                        if (handleEdit && isMobile) {
                                           handleEdit(img.url)
                                         }
                                       }}
