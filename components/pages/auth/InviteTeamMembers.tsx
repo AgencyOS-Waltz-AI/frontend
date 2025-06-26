@@ -196,7 +196,7 @@ const InviteTeamMembers: React.FC = () => {
                 (!currentEmail || !currentName || !currentRole))
             }
           >
-            {isLoading || isNavigating ? 'Sending invites...' : 'Invite'}
+            {isLoading ? 'Sending invites...' : isNavigating ? 'Redirecting...' : 'Invite'}
           </Button>
           
           <Button
