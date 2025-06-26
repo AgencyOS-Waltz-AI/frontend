@@ -54,7 +54,7 @@ export const useEmailCampaigns = (fetchAll: boolean = false) => {
       setIsCampaignLoaded(false)
       setEmailCampaigns(response?.campaigns)
       setTotalPages(
-        Math.ceil(response?.totalCount / response?.campaigns?.length)
+        Math.ceil(response?.totalCount / pageSize)
       )
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
