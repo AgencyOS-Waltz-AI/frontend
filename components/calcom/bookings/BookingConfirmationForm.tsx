@@ -1,19 +1,20 @@
-import { useState } from 'react'
-import { MapPin, Globe, User, X } from 'lucide-react'
-import Input from '@/components/ui/Input'
-import Button from '@/components/ui/Button'
-import FormTextArea from '@/components/ui/Forms/FormTextArea'
+import { getUserData } from '@/app/(main)/agency/(auth)/helper'
 import CalendarIcon from '@/components/icons/CalendarIcon'
 import Clock3 from '@/components/icons/Clock3'
-import { IBookingConfirmationFormPropsFixed, IFormData } from '../types/booking'
-import { IApiBookingResponse } from '../types/booking'
+import Button from '@/components/ui/Button'
+import FormTextArea from '@/components/ui/Forms/FormTextArea'
+import Input from '@/components/ui/Input'
 import Label from '@/components/ui/Label'
-import { getLocationText } from '../utils/commonUtils'
-import { IBookingField } from '../types/event'
-import { calcomApi } from '../api/client'
+import { cn } from '@/utils/utils'
 import dayjs from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
+import { Globe, MapPin, User, X } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { calcomApi } from '../api/client'
+import { IApiBookingResponse, IBookingConfirmationFormPropsFixed, IFormData } from '../types/booking'
+import { IBookingField } from '../types/event'
+import { getLocationText } from '../utils/commonUtils'
 
 if (!dayjs.prototype.tz) {
   dayjs.extend(utc)
@@ -26,7 +27,9 @@ const BookingConfirmationForm = ({
   selectedSlot,
   onBack,
   onSubmit,
-  selectedTimezone
+  selectedTimezone,
+  rescheduleBooking,
+  disableAllFields = false
 }: IBookingConfirmationFormPropsFixed) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -67,6 +70,44 @@ const BookingConfirmationForm = ({
 
   // Initialize form state based on booking fields
   const [formData, setFormData] = useState<IFormData>(() => {
+    if (rescheduleBooking) {
+      // Safely extract location info for reschedule
+      let locationValue = ''
+      let locationOptionValue = ''
+      if (
+        rescheduleBooking.bookingFieldsResponses &&
+        typeof rescheduleBooking.bookingFieldsResponses.location === 'object' &&
+        rescheduleBooking.bookingFieldsResponses.location !== null
+      ) {
+        const locObj = rescheduleBooking.bookingFieldsResponses.location as {
+          value?: string
+          optionValue?: string
+        }
+        locationValue = locObj.value || ''
+        locationOptionValue = locObj.optionValue || ''
+      }
+      return {
+        name: rescheduleBooking.attendees?.[0]?.name || '',
+        email: rescheduleBooking.attendees?.[0]?.email || '',
+        guests: rescheduleBooking.guests || [],
+        location: locationValue,
+        notes: rescheduleBooking.metadata?.notes || '',
+        rescheduleReason: rescheduleBooking?.reschedulingReason || '',
+        title: rescheduleBooking.metadata?.title || '',
+        attendeeInPersonAddress:
+          locationValue === 'attendeeInPerson'
+            ? locationOptionValue
+            : rescheduleBooking.metadata?.attendeeInPersonAddress || '',
+        phoneNumber:
+          locationValue === 'phone'
+            ? locationOptionValue
+            : rescheduleBooking.metadata?.phoneNumber || '',
+        somewhereElseLocation:
+          locationValue === 'somewhereElse'
+            ? locationOptionValue
+            : rescheduleBooking.metadata?.somewhereElseLocation || ''
+      }
+    }
     // Initialize with default values
     const initialData: IFormData = {
       name: booking.singleEvent?.users?.[0]?.name || booking.user || '',
@@ -111,15 +152,23 @@ const BookingConfirmationForm = ({
     return /\S+@\S+\.\S+/.test(email)
   }
 
-  const handleInputChange = (fieldName: string, value: string | string[]) => {
-    setFormData(prev => {
-      const newData = {
-        ...prev,
-        [fieldName]: value
+  const handleInputChange = useCallback(
+    (fieldName: string, value: string | string[]) => {
+      if (fieldName === 'phoneNumber') {
+        value = (value as string).startsWith('+')
+          ? '+' + (value as string).slice(1).replace(/[^\d]/g, '')
+          : (value as string).replace(/[^\d]/g, '')
       }
-      return newData
-    })
-  }
+      setFormData(prev => {
+        const newData = {
+          ...prev,
+          [fieldName]: value
+        }
+        return newData
+      })
+    },
+    [setFormData]
+  )
 
   const handleGuestChange = (idx: number, value: string) => {
     const updated = [...formData.guests]
@@ -138,7 +187,7 @@ const BookingConfirmationForm = ({
     )
   }
 
-  const validateForm = () => {
+  const validateForm = useCallback(() => {
     const newErrors: { [key: string]: string } = {}
 
     // Validate based on booking fields if available
@@ -198,7 +247,7 @@ const BookingConfirmationForm = ({
     }
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
-  }
+  }, [bookingFields, formData, validateEmail, booking.singleEvent?.locations, setErrors])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -231,76 +280,91 @@ const BookingConfirmationForm = ({
           somewhereElseLocation: formData.somewhereElseLocation
         }
       }
-      const bookingData = {
-        start: startFormatted,
-        attendee: {
-          name: formData.name,
-          email: formData.email,
-          timeZone:
-            selectedTimezone ||
-            Intl.DateTimeFormat().resolvedOptions().timeZone,
-          language: 'en'
-        },
-        eventTypeId: booking.singleEvent?.id,
-        bookingFieldsResponses: {
-          name: formData.name,
-          email: formData.email,
-          ...Object.fromEntries(
-            Object.entries(formData).filter(
-              ([key]) =>
-                ![
-                  'name',
-                  'email',
-                  'guests',
-                  'location',
-                  'notes',
-                  'attendeeInPersonAddress',
-                  'phoneNumber',
-                  'somewhereElseLocation'
-                ].includes(key)
-            )
-          ),
-          ...extraLocationData
-        },
-        guests: formData.guests.filter((g: string) => g.trim()),
-        metadata: {
-          title: formData.title || '',
-          description: formData.notes || '',
-          ...Object.fromEntries(
-            Object.entries(formData).filter(
-              ([key]) =>
-                ![
-                  'name',
-                  'email',
-                  'guests',
-                  'location',
-                  'title',
-                  'attendeeInPersonAddress',
-                  'phoneNumber',
-                  'somewhereElseLocation'
-                ].includes(key)
-            )
-          ),
-          ...extraLocationData
-        },
-        location:
-          formData.location === 'attendeeInPerson'
-            ? {
-                type: 'attendeeAddress',
-                address: formData.attendeeInPersonAddress
-              }
-            : formData.location === 'somewhereElse'
-              ? {
-                  type: 'attendeeDefined',
-                  location: formData.somewhereElseLocation
-                }
-              : formData.location === 'phone'
-                ? { type: 'phone', phone: formData.phoneNumber }
-                : { type: formData.location, address: formData.notes || '' }
-      }
 
-      const response = await calcomApi.createBooking(bookingData)
-      onSubmit?.(response.data as IApiBookingResponse)
+      if (rescheduleBooking) {
+        const rescheduleBy = getUserData()?.email || formData.email
+        const response = await calcomApi.rescheduleBooking(
+          rescheduleBooking.uid,
+          {
+            start: startFormatted,
+            rescheduleBy,
+            reschedulingReason: formData.rescheduleReason || ''
+          }
+        )
+        onSubmit?.(response.data as IApiBookingResponse)
+      } else {
+        const bookingData = {
+          start: startFormatted,
+          attendee: {
+            name: formData.name,
+            email: formData.email,
+            timeZone:
+              selectedTimezone ||
+              Intl.DateTimeFormat().resolvedOptions().timeZone,
+            language: 'en'
+          },
+          eventTypeId: booking.singleEvent?.id,
+          bookingFieldsResponses: {
+            name: formData.name,
+            email: formData.email,
+            ...Object.fromEntries(
+              Object.entries(formData).filter(
+                ([key]) =>
+                  ![
+                    'name',
+                    'email',
+                    'guests',
+                    'location',
+                    'notes',
+                    'attendeeInPersonAddress',
+                    'phoneNumber',
+                    'somewhereElseLocation'
+                  ].includes(key)
+              )
+            ),
+            ...extraLocationData
+          },
+          guests: formData.guests.filter((g: string) => g.trim()),
+          metadata: {
+            title: formData.title || '',
+            description: formData.notes || '',
+            ...Object.fromEntries(
+              Object.entries(formData).filter(
+                ([key]) =>
+                  ![
+                    'name',
+                    'email',
+                    'guests',
+                    'location',
+                    'title',
+                    'attendeeInPersonAddress',
+                    'phoneNumber',
+                    'somewhereElseLocation'
+                  ].includes(key)
+              )
+            ),
+            ...extraLocationData
+          },
+          // Todo discuss with adeel about that phone number type. earlier we are using phone now we are using attendeePhone
+          location:
+            formData.location === 'attendeeInPerson'
+              ? {
+                  type: 'attendeeAddress',
+                  address: formData.attendeeInPersonAddress
+                }
+              : formData.location === 'somewhereElse'
+                ? {
+                    type: 'attendeeDefined',
+                    location: formData.somewhereElseLocation
+                  }
+                : formData.location === 'phone'
+                  ? { type: 'attendeePhone', phone: formData.phoneNumber }
+                  : { type: formData.location, address: formData.notes || '' }
+        }
+
+        const response = await calcomApi.createBooking(bookingData)
+        onSubmit?.(response.data as IApiBookingResponse)
+      }
     } catch (err) {
       console.error('Booking Error:', err)
       setError(err instanceof Error ? err.message : 'Failed to create booking')
@@ -330,10 +394,14 @@ const BookingConfirmationForm = ({
               id={`booking-${field.name}`}
               name={field.name}
               type='text'
-              className='w-full rounded border px-3 py-2 text-base'
+              className={cn(
+                'w-full rounded border px-3 py-2 text-base',
+                disableAllFields && 'cursor-not-allowed opacity-50'
+              )}
               value={(formData[field.name] as string) || ''}
               onChange={value => handleInputChange(field.name, value)}
               placeholder={field.defaultPlaceholder || ''}
+              disabled={disableAllFields}
             />
             {errors[field.name] && (
               <div className='mt-1 text-xs text-red-500'>
@@ -362,10 +430,14 @@ const BookingConfirmationForm = ({
               id={`booking-${field.name}`}
               name={field.name}
               type='email'
-              className='w-full rounded border px-3 py-2 text-base'
+              className={cn(
+                'w-full rounded border px-3 py-2 text-base',
+                disableAllFields && 'cursor-not-allowed opacity-50'
+              )}
               value={(formData[field.name] as string) || ''}
               onChange={value => handleInputChange(field.name, value)}
               placeholder={field.defaultPlaceholder || ''}
+              disabled={disableAllFields}
             />
             {errors[field.name] && (
               <div className='mt-1 text-xs text-red-500'>
@@ -404,7 +476,7 @@ const BookingConfirmationForm = ({
                       className='group flex cursor-pointer items-center gap-2'
                     >
                       <span
-                        className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${formData[field.name] === loc.type ? 'border-orange-500 bg-orange-500' : 'border-gray-300 bg-white'}`}
+                        className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${formData[field.name] === loc.type ? 'border-orange-500 bg-orange-500' : 'border-gray-300 bg-white'} ${disableAllFields ? 'cursor-not-allowed opacity-50' : ''}`}
                       >
                         {formData[field.name] === loc.type && (
                           <span className='block h-2.5 w-2.5 rounded-full bg-white' />
@@ -417,6 +489,7 @@ const BookingConfirmationForm = ({
                         value={loc.type}
                         onChange={() => handleInputChange(field.name, loc.type)}
                         className='hidden'
+                        disabled={disableAllFields}
                       />
                       <span
                         className={`text-base font-semibold ${formData[field.name] === loc.type ? 'text-black' : 'font-normal text-gray-400'}`}
@@ -433,12 +506,13 @@ const BookingConfirmationForm = ({
                       id='attendeeInPersonAddress'
                       name='attendeeInPersonAddress'
                       type='text'
-                      className='w-full rounded border px-3 py-2 text-base'
+                      className='w-full rounded border px-3 py-2 text-base disabled:cursor-not-allowed disabled:opacity-50'
                       value={formData.attendeeInPersonAddress || ''}
                       onChange={value =>
                         handleInputChange('attendeeInPersonAddress', value)
                       }
                       placeholder='Enter address'
+                      disabled={disableAllFields}
                     />
                     {errors.attendeeInPersonAddress && (
                       <div className='mt-1 text-xs text-red-500'>
@@ -453,12 +527,13 @@ const BookingConfirmationForm = ({
                       id='phoneNumber'
                       name='phoneNumber'
                       type='text'
-                      className='w-full rounded border px-3 py-2 text-base'
+                      className='w-full rounded border px-3 py-2 text-base disabled:cursor-not-allowed disabled:opacity-50'
                       value={formData.phoneNumber || ''}
                       onChange={value =>
                         handleInputChange('phoneNumber', value)
                       }
                       placeholder='Enter phone number'
+                      disabled={disableAllFields}
                     />
                     {errors.phoneNumber && (
                       <div className='mt-1 text-xs text-red-500'>
@@ -473,12 +548,13 @@ const BookingConfirmationForm = ({
                       id='somewhereElseLocation'
                       name='somewhereElseLocation'
                       type='text'
-                      className='w-full rounded border px-3 py-2 text-base'
+                      className='w-full rounded border px-3 py-2 text-base disabled:cursor-not-allowed disabled:opacity-50'
                       value={formData.somewhereElseLocation || ''}
                       onChange={value =>
                         handleInputChange('somewhereElseLocation', value)
                       }
                       placeholder='Any location'
+                      disabled={disableAllFields}
                     />
                     {errors.somewhereElseLocation && (
                       <div className='mt-1 text-xs text-red-500'>
@@ -521,6 +597,7 @@ const BookingConfirmationForm = ({
                 handleInputChange(field.name, e.target.value)
               }
               rows={3}
+              disabled={disableAllFields}
             />
             {errors[field.name] && (
               <div className='mt-1 text-xs text-red-500'>
@@ -531,6 +608,61 @@ const BookingConfirmationForm = ({
         )
 
       case 'multiemail':
+        if (rescheduleBooking) {
+          // Only show if there are guests
+          if (
+            !formData[field.name] ||
+            (Array.isArray(formData[field.name]) &&
+              (formData[field.name] as string[]).length === 0)
+          ) {
+            return null
+          }
+          // Show guests, but all controls disabled, no add button
+          return (
+            <div key={field.name} className='w-full'>
+              <Label
+                htmlFor={`booking-${field.name}`}
+                text={
+                  field.label ||
+                  field.name.charAt(0).toUpperCase() +
+                    field.name.slice(1).toLowerCase()
+                }
+                className='mb-1 block text-sm font-medium text-gray-900'
+              />
+              <div className='flex w-full flex-col gap-2'>
+                {(formData[field.name] as string[]).map(
+                  (guest: string, idx: number) => (
+                    <div key={idx} className='flex w-full items-center gap-2'>
+                      <div className='flex-1'>
+                        <Input
+                          type='email'
+                          placeholder={field.defaultPlaceholder || ''}
+                          name={`${field.name}_${idx}`}
+                          id={`${field.name}_${idx}`}
+                          value={guest}
+                          onChange={() => {}}
+                          className='w-full cursor-not-allowed rounded border px-3 py-2 text-base opacity-50'
+                          disabled
+                        />
+                      </div>
+                      <button
+                        type='button'
+                        className='flex-shrink-0 cursor-not-allowed text-gray-400 opacity-50'
+                        aria-label='Remove guest'
+                        disabled
+                        tabIndex={-1}
+                        style={{ pointerEvents: 'none' }}
+                      >
+                        <X className='h-4 w-4' />
+                      </button>
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+          )
+        }
+        // Normal booking: keep current behavior
         return (
           <div key={field.name} className='w-full'>
             <Label
@@ -556,6 +688,7 @@ const BookingConfirmationForm = ({
                           value={guest}
                           onChange={value => handleGuestChange(idx, value)}
                           className='w-full rounded border px-3 py-2 text-base'
+                          disabled={disableAllFields}
                         />
                       </div>
                       <button
@@ -563,6 +696,7 @@ const BookingConfirmationForm = ({
                         className='flex-shrink-0 text-gray-400 hover:text-red-500'
                         onClick={() => handleRemoveGuest(idx)}
                         aria-label='Remove guest'
+                        disabled={disableAllFields}
                       >
                         <X className='h-4 w-4' />
                       </button>
@@ -573,6 +707,7 @@ const BookingConfirmationForm = ({
                 type='button'
                 className='mt-1 flex items-center gap-1 text-sm text-orange-500 hover:underline'
                 onClick={handleAddGuest}
+                disabled={disableAllFields}
               >
                 <User className='mr-1 inline-block h-4 w-4' /> Add Guest
               </button>
@@ -599,10 +734,14 @@ const BookingConfirmationForm = ({
               id={`booking-${field.name}`}
               name={field.name}
               type='text'
-              className='w-full rounded border px-3 py-2 text-base'
+              className={cn(
+                'w-full rounded border px-3 py-2 text-base',
+                disableAllFields && 'cursor-not-allowed opacity-50'
+              )}
               value={(formData[field.name] as string) || ''}
               onChange={value => handleInputChange(field.name, value)}
               placeholder={field.defaultPlaceholder || ''}
+              disabled={disableAllFields}
             />
             {errors[field.name] && (
               <div className='mt-1 text-xs text-red-500'>
@@ -622,62 +761,79 @@ const BookingConfirmationForm = ({
       <div className='my-4 flex w-full max-w-[800px] flex-col overflow-hidden rounded-xl border bg-white shadow max-md:flex-col md:flex-row'>
         {/* Left: Booking details */}
         <div className='flex w-full flex-col items-start border-b bg-white px-6 py-8 md:w-[320px] md:border-b-0 md:border-r md:px-8 md:py-10'>
-          {/* Initials and user name */}
-          <div className='mb-6 flex w-full flex-col items-start'>
-            <div className='mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-orange-100'>
-              <span className='text-lg font-semibold text-orange-600'>
-                {userName.slice(0, 2).toUpperCase()}
+          {/* Details section with former time as first item if rescheduleBooking */}
+          <div className='flex w-full flex-col gap-2'>
+            <div className='mb-6 flex w-full flex-col items-start'>
+              <div className='mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-orange-100'>
+                <span className='text-lg font-semibold text-orange-600'>
+                  {userName.slice(0, 2).toUpperCase()}
+                </span>
+              </div>
+              <div className='mb-1 text-sm font-semibold text-gray-500'>
+                {userName}
+              </div>
+            </div>
+            {/* Meeting name/title */}
+            <div className='mb-6 text-lg font-semibold text-gray-900'>
+              {booking.singleEvent?.title || booking.title}
+            </div>
+            {rescheduleBooking && (
+              <div className='mb-2'>
+                <div className='mb-1 flex items-center gap-2'>
+                  <CalendarIcon className='h-5 w-5 text-gray-400' />
+                  <span className='text-xs font-medium text-gray-700'>
+                    Former time
+                  </span>
+                </div>
+                <div className='pl-7 text-sm font-normal text-gray-500 line-through'>
+                  {dayjs(rescheduleBooking.start).format('dddd, MMMM D, YYYY')}{' '}
+                  {dayjs(rescheduleBooking.start).format('HH:mm')} –{' '}
+                  {dayjs(rescheduleBooking.end).format('HH:mm')}
+                </div>
+              </div>
+            )}
+            {/* Date and time */}
+            <div className='mb-4 flex gap-2 text-sm text-gray-700'>
+              <CalendarIcon className='h-5 w-5 text-gray-400' />
+              <span className='text-sm font-normal text-gray-500'>
+                {dateTimeStr}
               </span>
             </div>
-            <div className='mb-1 text-sm font-semibold text-gray-500'>
-              {userName}
+            {/* Duration */}
+            <div className='mb-4 flex items-center gap-2 text-sm text-gray-700'>
+              <Clock3 className='h-5 w-5 text-gray-400' />
+              <span className='text-sm font-normal text-gray-500'>
+                {duration}m
+              </span>
             </div>
-          </div>
-          {/* Meeting name/title */}
-          <div className='mb-6 text-lg font-semibold text-gray-900'>
-            {booking.singleEvent?.title || booking.title}
-          </div>
-          {/* Date and time */}
-          <div className='mb-4 flex gap-2 text-sm text-gray-700'>
-            <CalendarIcon className='h-5 w-5 text-gray-400' />
-            <span className='text-sm font-normal text-gray-500'>
-              {dateTimeStr}
-            </span>
-          </div>
-          {/* Duration */}
-          <div className='mb-4 flex items-center gap-2 text-sm text-gray-700'>
-            <Clock3 className='h-5 w-5 text-gray-400' />
-            <span className='text-sm font-normal text-gray-500'>
-              {duration}m
-            </span>
-          </div>
-          {/* Location options */}
-          <div className='mb-4 flex items-center gap-2 text-sm text-gray-700'>
-            <MapPin className='h-5 w-5 text-gray-400' />
-            <span className='text-sm font-normal text-gray-500'>
-              {booking.singleEvent?.locations
-                ? booking.singleEvent.locations.length === 1
-                  ? getLocationText(booking.singleEvent.locations[0].type)
-                  : `${booking.singleEvent.locations.length} location options`
-                : typeof booking.details.find(
-                      d =>
-                        typeof d.text === 'string' &&
-                        d.text.includes('location')
-                    )?.text === 'string'
-                  ? booking.details.find(
-                      d =>
-                        typeof d.text === 'string' &&
-                        d.text.includes('location')
-                    )?.text
-                  : '2 location options'}
-            </span>
-          </div>
-          {/* Timezone */}
-          <div className='mb-4 flex items-center gap-2 text-sm text-gray-700'>
-            <Globe className='h-5 w-5 text-gray-400' />
-            <span className='text-sm font-normal text-gray-500'>
-              {timezoneToShow}
-            </span>
+            {/* Location options */}
+            <div className='mb-4 flex items-center gap-2 text-sm text-gray-700'>
+              <MapPin className='h-5 w-5 text-gray-400' />
+              <span className='text-sm font-normal text-gray-500'>
+                {booking.singleEvent?.locations
+                  ? booking.singleEvent.locations.length === 1
+                    ? getLocationText(booking.singleEvent.locations[0].type)
+                    : `${booking.singleEvent.locations.length} location options`
+                  : typeof booking.details.find(
+                        d =>
+                          typeof d.text === 'string' &&
+                          d.text.includes('location')
+                      )?.text === 'string'
+                    ? booking.details.find(
+                        d =>
+                          typeof d.text === 'string' &&
+                          d.text.includes('location')
+                      )?.text
+                    : '2 location options'}
+              </span>
+            </div>
+            {/* Timezone */}
+            <div className='mb-4 flex items-center gap-2 text-sm text-gray-700'>
+              <Globe className='h-5 w-5 text-gray-400' />
+              <span className='text-sm font-normal text-gray-500'>
+                {timezoneToShow}
+              </span>
+            </div>
           </div>
         </div>
         {/* Right: Confirmation form */}
@@ -762,6 +918,7 @@ const BookingConfirmationForm = ({
                     value={formData.name || ''}
                     onChange={value => handleInputChange('name', value)}
                     placeholder='Enter your name'
+                    disabled={disableAllFields}
                   />
                   {errors.name && (
                     <div className='mt-1 text-xs text-red-500'>
@@ -788,6 +945,7 @@ const BookingConfirmationForm = ({
                     value={formData.email || ''}
                     onChange={value => handleInputChange('email', value)}
                     placeholder='Enter your email'
+                    disabled={disableAllFields}
                   />
                   {errors.email && (
                     <div className='mt-1 text-xs text-red-500'>
@@ -816,6 +974,7 @@ const BookingConfirmationForm = ({
                         onChange={e =>
                           handleInputChange('location', e.target.value)
                         }
+                        disabled={disableAllFields}
                       >
                         <option value=''>Select a location</option>
                         {booking.singleEvent.locations.map(location => (
@@ -846,6 +1005,7 @@ const BookingConfirmationForm = ({
                     onChange={e => handleInputChange('notes', e.target.value)}
                     placeholder='Add any additional information'
                     rows={4}
+                    disabled={disableAllFields}
                   />
                 </div>
 
@@ -869,6 +1029,7 @@ const BookingConfirmationForm = ({
                     value={formData.title || ''}
                     onChange={value => handleInputChange('title', value)}
                     placeholder='Enter meeting title'
+                    disabled={disableAllFields}
                   />
                   {errors.title && (
                     <div className='mt-1 text-xs text-red-500'>
@@ -877,6 +1038,27 @@ const BookingConfirmationForm = ({
                   )}
                 </div>
               </>
+            )}
+            {/* Reschedule Reason field if rescheduleBooking */}
+            {rescheduleBooking && (
+              <div>
+                <Label
+                  htmlFor='reschedule-reason'
+                  text='Reschedule Reason'
+                  className='mb-1 block text-sm font-medium text-gray-900'
+                />
+                <textarea
+                  id='reschedule-reason'
+                  name='rescheduleReason'
+                  className='w-full rounded border px-3 py-2 text-base'
+                  value={formData.rescheduleReason || ''}
+                  onChange={e =>
+                    handleInputChange('rescheduleReason', e.target.value)
+                  }
+                  placeholder='Enter reason for rescheduling'
+                  rows={3}
+                />
+              </div>
             )}
             <div className='mb-2 mt-2 text-xs text-gray-400'>
               By proceeding, you agree to our{' '}
@@ -910,7 +1092,13 @@ const BookingConfirmationForm = ({
                 className='w-full rounded-full bg-orange-500 px-6 py-2 text-base font-semibold text-white hover:bg-orange-600 disabled:opacity-50 sm:w-auto'
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Confirming...' : 'Confirm'}
+                {rescheduleBooking
+                  ? isSubmitting
+                    ? 'Rescheduling...'
+                    : 'Reschedule'
+                  : isSubmitting
+                    ? 'Confirming...'
+                    : 'Confirm'}
               </Button>
             </div>
           </form>

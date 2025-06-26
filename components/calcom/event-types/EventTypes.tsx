@@ -34,7 +34,7 @@ export default function EventTypes() {
   const router = useRouter()
   const [search, setSearch] = React.useState('')
   const [showDeleteId, setShowDeleteId] = React.useState<number | null>(null)
-  const { eventTypes, setEventTypes, sanatizeUserName } = useCal()
+  const { eventTypes, setEventTypes, sanitizeUserName } = useCal()
   const [showCreateModal, setShowCreateModal] = React.useState(false)
   const [creating, setCreating] = React.useState(false)
   const [loading, setLoading] = React.useState(true)
@@ -81,7 +81,10 @@ export default function EventTypes() {
       setEventTypes(prev =>
         prev.map(e => (e.id === event.id ? { ...e, hidden: !e.hidden } : e))
       )
-      toast({ variant: 'success', title: event.hidden ? 'Event visible' : 'Event hidden' })
+      toast({
+        variant: 'success',
+        title: event.hidden ? 'Event visible' : 'Event hidden'
+      })
     } catch (error) {
       handleApiError(error, 'Failed to update event visibility')
       // Revert the UI state if the API call fails
@@ -339,8 +342,11 @@ export default function EventTypes() {
                     disabled={togglingVisibility.includes(event.id)}
                   />
                   <div className='flex items-center gap-1'>
-                    <PreviewButton slug={event.slug} userName={sanatizeUserName} />
-                    <CopyButton slug={event.slug} userName={sanatizeUserName} />
+                    <PreviewButton
+                      slug={event.slug}
+                      userName={sanitizeUserName}
+                    />
+                    <CopyButton slug={event.slug} userName={sanitizeUserName} />
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <div
