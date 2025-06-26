@@ -34,7 +34,7 @@ export interface User {
 
 export interface PromptInputOptions {
   quality: 'Super' | 'Ultra'
-  aspectRatio: '16:9' | '1:1' | '9:16' | '4:3' | '3:2' | '3:4' | '2:3'
+  aspectRatio: string
   imagesCount: '1' | '2' | '3' | '4'
 }
 
