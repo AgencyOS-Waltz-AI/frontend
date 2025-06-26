@@ -48,7 +48,7 @@ import { ENV } from '@/config/env'
 import { clearApiClients, getAxiosApiClientByUser } from './axiosInstance'
 import { STORAGE_KEYS } from '@/constants/storage/keys'
 
-export const inviteTeamMembers = async (invitations: Invitation[]) => {
+export const inviteTeamMembers = async (invitations: Invitation[], agencyId?: string) => {
   try {
     // console.log('📧 Sending invitations:', invitations)
     
@@ -57,7 +57,8 @@ export const inviteTeamMembers = async (invitations: Invitation[]) => {
         email: inv.email,
         full_name: inv.full_name,
         roleName: inv.roleName  // Ensure we're using roleName consistently
-      }))
+      })),
+      ...(agencyId && { agency_id: agencyId })  // Include agency_id if provided
     }
     
     const apiClient = await getAxiosApiClientByUser()
@@ -68,7 +69,7 @@ export const inviteTeamMembers = async (invitations: Invitation[]) => {
     // Return the response data directly - it already contains success/failure info
     return response.data
   } catch (error) {
-    console.error('📧 API call failed:', error)
+    // console.error('📧 API call failed:', error)
     
     // If it's an axios error with response data, return that
     if (error && typeof error === 'object' && 'response' in error) {

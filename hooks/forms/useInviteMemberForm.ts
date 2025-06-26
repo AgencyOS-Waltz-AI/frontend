@@ -41,6 +41,7 @@ interface InviteTeamResponse {
 export const useInviteTeamForm = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [isSkipping, setIsSkipping] = useState(false)
+  const [isNavigating, setIsNavigating] = useState(false)
   const [successMessage, setSuccessMessage] = useState<string>('')
   const router = useRouter()
   const params = useParams()
@@ -158,7 +159,7 @@ export const useInviteTeamForm = () => {
     setIsLoading(true)
 
     try {
-      const result = await inviteTeamMembers(invitations)
+      const result = await inviteTeamMembers(invitations, agencyId)
       // console.log('📧 Invitation result:', result)
       // console.log('📧 Result type:', typeof result)
       // console.log('📧 Result.success:', result?.success)
@@ -185,6 +186,9 @@ export const useInviteTeamForm = () => {
             : `${successCount} invitations sent successfully!`
         )
 
+        // Set navigating state to keep buttons disabled
+        setIsNavigating(true)
+
         // Get user data safely for redirect
         const userData = typeof window !== 'undefined' ? localStorage.getItem('user') : null
         let subaccountId = DEFAULT_SUBACCOUNT_ID
@@ -202,7 +206,7 @@ export const useInviteTeamForm = () => {
             }
             landingId = user?.landingId || DEFAULT_LANDING_ID
           } catch (error) {
-            console.error('Error parsing user data for invite redirect:', error)
+            // console.error('Error parsing user data for invite redirect:', error)
             // Use defaults if parsing fails
           }
         }
@@ -250,7 +254,7 @@ export const useInviteTeamForm = () => {
         })
       }
     } catch (error) {
-      console.error('Error inviting team members:', error)
+      // console.error('Error inviting team members:', error)
       setError('root', {
         type: 'manual',
         message:
@@ -266,6 +270,7 @@ export const useInviteTeamForm = () => {
   // Handle skip functionality - redirect without inviting anyone
   const handleSkip = () => {
     setIsSkipping(true)
+    setIsNavigating(true)  // Keep buttons disabled until navigation
     setSuccessMessage('Skipping team invitations...')
 
     // Get user's actual subaccount and landing IDs safely
@@ -285,7 +290,7 @@ export const useInviteTeamForm = () => {
         }
         landingId = user?.landingId || DEFAULT_LANDING_ID
       } catch (error) {
-        console.error('Error parsing user data for skip redirect:', error)
+        // console.error('Error parsing user data for skip redirect:', error)
         // Use defaults if parsing fails
       }
     }
@@ -302,6 +307,7 @@ export const useInviteTeamForm = () => {
     errors,
     isLoading,
     isSkipping,
+    isNavigating,
     emails,
     handleAddNewEmail,
     onSubmit,

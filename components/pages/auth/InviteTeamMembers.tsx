@@ -41,7 +41,8 @@ const InviteTeamMembers: React.FC = () => {
     currentRole,
     control,
     handleSkip,
-    isSkipping
+    isSkipping,
+    isNavigating
   } = useInviteTeamForm()
 
   // Show toast notifications for success/error messages
@@ -88,6 +89,7 @@ const InviteTeamMembers: React.FC = () => {
             emails={emails}
             onEdit={handleEditEmail}
             onRemove={handleRemoveEmail}
+            disabled={isLoading || isSkipping || isNavigating}
           />
 
           {/* Input fields for new email */}
@@ -101,7 +103,7 @@ const InviteTeamMembers: React.FC = () => {
               labelClassName='text-ui-black'
               {...register('currentEmail')}
               error={errors.currentEmail?.message}
-              disabled={isLoading || isSkipping}
+              disabled={isLoading || isSkipping || isNavigating}
             />
 
             <FormInput
@@ -113,7 +115,7 @@ const InviteTeamMembers: React.FC = () => {
               labelClassName='text-ui-black'
               {...register('currentName')}
               error={errors.currentName?.message}
-              disabled={isLoading || isSkipping}
+              disabled={isLoading || isSkipping || isNavigating}
             />
 
             <div>
@@ -127,7 +129,7 @@ const InviteTeamMembers: React.FC = () => {
                 name='currentRole'
                 error={errors.currentRole?.message}
                 labelClassName='text-ui-black'
-                disabled={isLoading || isSkipping}
+                disabled={isLoading || isSkipping || isNavigating}
                 placeholder='Select role'
                 isMulti={false}
                 selectionStyle='radio'
@@ -140,11 +142,11 @@ const InviteTeamMembers: React.FC = () => {
           type='button'
           onClick={handleAddNewEmail}
           className={`my-4 flex items-center gap-2 ${
-            !currentEmail || !currentName || !currentRole || isLoading || isSkipping
+            !currentEmail || !currentName || !currentRole || isLoading || isSkipping || isNavigating
               ? 'cursor-not-allowed text-gray-400 opacity-50'
               : 'text-[#FE6434]'
           }`}
-          disabled={isLoading || isSkipping || !currentEmail || !currentName || !currentRole}
+          disabled={isLoading || isSkipping || isNavigating || !currentEmail || !currentName || !currentRole}
         >
           <svg
             xmlns='http://www.w3.org/2000/svg'
@@ -189,11 +191,12 @@ const InviteTeamMembers: React.FC = () => {
             disabled={
               isLoading ||
               isSkipping ||
+              isNavigating ||
               (emails.length === 0 &&
                 (!currentEmail || !currentName || !currentRole))
             }
           >
-            {isLoading ? 'Sending invites...' : 'Invite'}
+            {isLoading ? 'Sending invites...' : isNavigating ? 'Redirecting...' : 'Invite'}
           </Button>
           
           <Button
@@ -201,10 +204,10 @@ const InviteTeamMembers: React.FC = () => {
             size='primary'
             className='w-full'
             type='button'
-            disabled={isLoading || isSkipping}
+            disabled={isLoading || isSkipping || isNavigating}
             onClick={handleSkip}
           >
-            {isSkipping ? 'Redirecting...' : 'Skip'}
+            {isSkipping || isNavigating ? 'Redirecting...' : 'Skip'}
           </Button>
         </div>
       </form>
