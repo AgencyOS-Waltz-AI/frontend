@@ -2247,6 +2247,7 @@ function GenerateImageComponent() {
           onCancelCrop={cancelCrop}
           closeAllOverlays={closeAllOverlays}
           isEditOpenMobileView={isEditOpenMobile}
+          isMobile={isMobile}
         />
         <div>
           {isCropMode && (
