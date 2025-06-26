@@ -14,6 +14,7 @@ import {
 } from '@/lib/message-service'
 import { callWalterAPI } from './api'
 import { BrandRepositoryResponse, fetchBrandRepositories } from '@/lib/brand-repo-services'
+import { CREDIT_COSTS, Feature } from '@/app/(main)/ai-design-center/lib/constants'
 
 interface UIBuilderState {
   userPrompt: string
@@ -172,21 +173,21 @@ export const defaultChatFlow: ChatFlowHandler = {
             text: 'Landing Page',
             description:
               'A landing page focused on converting visitors. Great for marketing campaigns or product launches.',
-            tooltip: 'Cost: 30 credits'
+            tooltip: `Cost: ${CREDIT_COSTS[Feature.WEB_PAGE_GENERATION_LANDING]} credits`
           },
           {
             id: 2,
             text: 'Single Page',
             description:
               'Everything on one scrollable page without navigation. Perfect for portfolios, simple business sites.',
-            tooltip: 'Cost: 50 credits'
+            tooltip: `Cost: ${CREDIT_COSTS[Feature.WEB_PAGE_GENERATION_SINGLE]} credits`
           },
           {
             id: 3,
             text: 'Multi Page',
             description:
               'A complete website with multiple pages. Ideal for comprehensive business sites with distinct sections.',
-            tooltip: 'Cost: 60 credits'
+            tooltip: `Cost: ${CREDIT_COSTS[Feature.WEB_PAGE_GENERATION_MULTI]} credits`
           }
         ]
       }
