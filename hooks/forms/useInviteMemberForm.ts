@@ -41,6 +41,7 @@ interface InviteTeamResponse {
 export const useInviteTeamForm = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [isSkipping, setIsSkipping] = useState(false)
+  const [isNavigating, setIsNavigating] = useState(false)
   const [successMessage, setSuccessMessage] = useState<string>('')
   const router = useRouter()
   const params = useParams()
@@ -185,6 +186,9 @@ export const useInviteTeamForm = () => {
             : `${successCount} invitations sent successfully!`
         )
 
+        // Set navigating state to keep buttons disabled
+        setIsNavigating(true)
+
         // Get user data safely for redirect
         const userData = typeof window !== 'undefined' ? localStorage.getItem('user') : null
         let subaccountId = DEFAULT_SUBACCOUNT_ID
@@ -266,6 +270,7 @@ export const useInviteTeamForm = () => {
   // Handle skip functionality - redirect without inviting anyone
   const handleSkip = () => {
     setIsSkipping(true)
+    setIsNavigating(true)  // Keep buttons disabled until navigation
     setSuccessMessage('Skipping team invitations...')
 
     // Get user's actual subaccount and landing IDs safely
@@ -302,6 +307,7 @@ export const useInviteTeamForm = () => {
     errors,
     isLoading,
     isSkipping,
+    isNavigating,
     emails,
     handleAddNewEmail,
     onSubmit,

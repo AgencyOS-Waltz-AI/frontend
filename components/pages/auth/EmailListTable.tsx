@@ -12,12 +12,14 @@ interface EmailListTableProps {
   emails: EmailItem[]
   onEdit: (email: EmailItem) => void
   onRemove: (id: number) => void
+  disabled?: boolean
 }
 
 const EmailListTable: React.FC<EmailListTableProps> = ({
   emails,
   onEdit,
-  onRemove
+  onRemove,
+  disabled = false
 }) => {
   if (emails.length === 0) {
     return null
@@ -43,14 +45,16 @@ const EmailListTable: React.FC<EmailListTableProps> = ({
               <button
                 type='button'
                 onClick={() => onEdit(email)}
-                className='text-gray-500 hover:text-gray-700'
+                className={`${disabled ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-gray-700'}`}
+                disabled={disabled}
               >
                 <Pencil size={16} className='h-3.5 w-3.5 sm:h-4 sm:w-4' />
               </button>
               <button
                 type='button'
                 onClick={() => onRemove(email.id)}
-                className='text-red-500 hover:text-red-700'
+                className={`${disabled ? 'text-gray-300 cursor-not-allowed' : 'text-red-500 hover:text-red-700'}`}
+                disabled={disabled}
               >
                 <Trash2 size={16} className='h-3.5 w-3.5 sm:h-4 sm:w-4' />
               </button>
