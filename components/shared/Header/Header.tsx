@@ -6,7 +6,10 @@ import logo from '@/public/images/waltzlogo.svg'
 import { User } from '@/types/user'
 import HeaderGuestControls from './HeaderGuestControls'
 import HeaderAuthControls from './HeaderAuthControls'
-import { getUserData, getCurrentAccessToken } from '@/app/(main)/agency/(auth)/helper'
+import {
+  getUserData,
+  getCurrentAccessToken
+} from '@/app/(main)/agency/(auth)/helper'
 import { createClient } from '@/utils/supabase/client'
 import { useCredits } from '@/context/credits-context/Credits-context'
 import { useCreditUsage } from '@/hooks/useCreditUsage' // Import the new hookimport { useIsMobile } from '@/hooks/use-mobile'
@@ -19,15 +22,17 @@ import { ProModal } from '../ProModal'
 // Helper function to check for OAuth cookie data
 const getOAuthUserData = (): User | null => {
   if (typeof window === 'undefined') return null
-  
+
   const cookies = document.cookie.split(';')
-  const oauthCookie = cookies.find(cookie => cookie.trim().startsWith('oauth_user_setup='))
-  
+  const oauthCookie = cookies.find(cookie =>
+    cookie.trim().startsWith('oauth_user_setup=')
+  )
+
   if (oauthCookie) {
     try {
       const cookieValue = oauthCookie.split('=')[1]
       const userData = JSON.parse(decodeURIComponent(cookieValue))
-      
+
       // Create a partial user object with the available data
       return {
         email: userData.email,
@@ -40,7 +45,7 @@ const getOAuthUserData = (): User | null => {
       return null
     }
   }
-  
+
   return null
 }
 
@@ -53,6 +58,7 @@ export default function BuilderHeader() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [windowWidth, setWindowWidth] = useState(0)
   const [isLaptop, setIsLaptop] = useState(false)
+  const [isLargeScreen, setIsLargeScreen] = useState(false)
   const [isIPadMini, setIsIPadMini] = useState(false)
   const [isTablet, setIsTablet] = useState(false)
   const { creditsSummary, fetchCreditsSummary } = useCredits()
@@ -83,10 +89,10 @@ export default function BuilderHeader() {
   useEffect(() => {
     const checkUserAuth = async () => {
       setIsLoadingAuth(true)
-      
+
       // First check for OAuth cookie data (highest priority)
       let userData = getOAuthUserData()
-      
+
       // If no OAuth cookie, check localStorage
       if (!userData) {
         const helperUserData = getUserData()
@@ -100,20 +106,27 @@ export default function BuilderHeader() {
           }
         }
       }
-      
+
       // If still no user, check Supabase session
       if (!userData) {
         try {
           const supabase = createClient()
-          const { data: { session } } = await supabase.auth.getSession()
-          
+          const {
+            data: { session }
+          } = await supabase.auth.getSession()
+
           if (session?.user) {
             // Create a temporary user object from Supabase session
             userData = {
               email: session.user.email || '',
-              firstName: session.user.user_metadata?.full_name?.split(' ')[0] || '',
-              lastName: session.user.user_metadata?.full_name?.split(' ')[1] || '',
-              avatarUrl: session.user.user_metadata?.avatar_url || session.user.user_metadata?.picture || null,
+              firstName:
+                session.user.user_metadata?.full_name?.split(' ')[0] || '',
+              lastName:
+                session.user.user_metadata?.full_name?.split(' ')[1] || '',
+              avatarUrl:
+                session.user.user_metadata?.avatar_url ||
+                session.user.user_metadata?.picture ||
+                null,
               userId: session.user.id
             }
           }
@@ -121,14 +134,14 @@ export default function BuilderHeader() {
           // Silently fail if Supabase session check fails
         }
       }
-      
+
       if (userData) {
         setUser(userData)
       }
-      
+
       setIsLoadingAuth(false)
     }
-    
+
     checkUserAuth()
 
     // Listen for user data updates from OAuthUserSetup component
@@ -140,10 +153,16 @@ export default function BuilderHeader() {
       }
     }
 
-    window.addEventListener('userDataUpdated', handleUserDataUpdate as EventListener)
-    
+    window.addEventListener(
+      'userDataUpdated',
+      handleUserDataUpdate as EventListener
+    )
+
     return () => {
-      window.removeEventListener('userDataUpdated', handleUserDataUpdate as EventListener)
+      window.removeEventListener(
+        'userDataUpdated',
+        handleUserDataUpdate as EventListener
+      )
     }
   }, [])
 
@@ -159,7 +178,8 @@ export default function BuilderHeader() {
       setWindowWidth(width)
       // setIsMobile(width < 768)
       setIsTablet(width >= 768 && width <= 1024)
-      setIsLaptop(width >= 1024)
+      setIsLargeScreen(width >= 1280)
+      setIsLaptop(width >= 1024 && width <= 1279)
       setIsIPadMini(detectIPadMini())
     }
 
@@ -170,12 +190,12 @@ export default function BuilderHeader() {
 
   const isMobile = useIsMobile()
 
-  const walterButtonStyles = `flex item-center gap-4 shadow-lg py-1 ${isMobile ? 'px-6' : 'px-4'} bg-black bg-opacity-5 border-2 border-white`
+  const walterButtonStyles = `flex item-center gap-4 shadow-lg py-1 ${isMobile ? 'px-6' : 'px-4'} bg-white bg-opacity-10 border-2 border-white backdrop-blur-[4px]`
 
   return (
     <nav className='h-[64px] w-full border-b border-gray-200 bg-white'>
       <div className='mx-auto h-full sm:px-2 md:px-4 lg:px-8'>
-        <div className='flex h-full items-center justify-between sm:px-2 md:px-4 lg:px-6'>
+        <div className='relative flex h-full items-center justify-between sm:px-2 md:px-4 lg:px-6'>
           <div className='order-1 flex h-full items-center'>
             <Link href='/' className='flex h-full items-center'>
               <div className='flex h-full items-center'>
@@ -191,32 +211,41 @@ export default function BuilderHeader() {
               </div>
             </Link>
           </div>
+
           <div
-            className={`relative ${isMobile ? 'order-3' : 'order-2 flex-1'} `}
+            className={
+              isMobile
+                ? 'order-3'
+                : 'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transform'
+            }
           >
             {!isChatbotOpen && (
               <button
                 onClick={() => setIsChatbotOpen(true)}
-                className={`${!isMobile ? 'absolute left-[45%] top-[-3px] flex translate-y-[-45%]' : 'mr-0'} items-center ${walterButtonStyles} justify-center rounded-full transition-transform hover:scale-105`}
+                className={`${!isMobile ? `flex w-${isLargeScreen ? '[260px]' : isLaptop ? '[230px]' : 'auto'}` : 'mr-0'} items-center ${walterButtonStyles} z-50 justify-center rounded-full transition-transform hover:scale-105`}
               >
                 <Image
                   src='/images/walter-logo.png'
                   alt='Chatbot'
                   width={32}
                   height={32}
-                  className='max-h-8 min-h-6 min-w-6 max-w-8'
+                  className={`${isLaptop ? 'max-h-6 min-h-4 min-w-4 max-w-6' : 'max-h-8 min-h-6 min-w-6 max-w-8'}`}
                   loading='eager'
                 />
-                {isLaptop && (
-                  <p className='text-lg font-medium'>How can I help you?</p>
+                {(isLargeScreen || isLaptop) && (
+                  <p
+                    className={`${isLargeScreen ? 'text-lg' : 'text-sm'} font-medium`}
+                  >
+                    How can I help you?
+                  </p>
                 )}
               </button>
             )}
           </div>
           <div className={`${isMobile ? 'order-2' : 'order-3'}`}>
             {/* Don't show anything while loading auth to prevent flashing */}
-            {!isLoadingAuth && (
-              user ? (
+            {!isLoadingAuth &&
+              (user ? (
                 <HeaderAuthControls
                   user={user}
                   remainingCredits={
@@ -227,8 +256,7 @@ export default function BuilderHeader() {
                 />
               ) : (
                 <HeaderGuestControls />
-              )
-            )}
+              ))}
           </div>
           {isMobile && (
             <div className='order-4'>
