@@ -40,6 +40,7 @@ interface InviteTeamResponse {
 
 export const useInviteTeamForm = () => {
   const [isLoading, setIsLoading] = useState(false)
+  const [isSkipping, setIsSkipping] = useState(false)
   const [successMessage, setSuccessMessage] = useState<string>('')
   const router = useRouter()
   const params = useParams()
@@ -120,8 +121,6 @@ export const useInviteTeamForm = () => {
   }
 
   const onSubmit = async (data: InviteTeamFormData) => {
-    console.log(data, 'this is data')
-
     // Construct the invitations array
     const invitations = []
 
@@ -132,7 +131,7 @@ export const useInviteTeamForm = () => {
           invitations.push({
             email: item.email.trim(),
             full_name: item.name?.trim() || '',
-            role: item.role || 'SUBACCOUNT_USER'
+            roleName: item.role || 'SUBACCOUNT_USER'
           })
         }
       })
@@ -160,44 +159,98 @@ export const useInviteTeamForm = () => {
 
     try {
       const result = await inviteTeamMembers(invitations)
+      // console.log('📧 Invitation result:', result)
+      // console.log('📧 Result type:', typeof result)
+      // console.log('📧 Result.success:', result?.success)
+      // console.log('📧 Result.successfulInvites:', result?.successfulInvites)
+      // console.log('📧 Result.failedInvites:', result?.failedInvites)
 
-      if (!result.success) {
-        setError('root', {
-          type: 'manual',
-          message: result.error || 'Failed to send invitations'
-        })
+      // Check if we have a valid result
+      if (!result) {
+        throw new Error('No response from server')
+      }
 
-        if (result.failedInvites) {
-          result.failedInvites.forEach(
-            (
-              invite: { success: boolean; email: string; error?: string },
-              index: number
-            ) => {
-              if (!invite.success && invite.error) {
-                setError(`emails.${index}.email`, {
-                  type: 'manual',
-                  message: invite.error
-                })
-              }
+      // Handle successful invitations (check for success field or successful invites)
+      const hasSuccessfulInvites = result.successfulInvites && result.successfulInvites.length > 0
+      const isOverallSuccess = result.success === true || (result.success !== false && hasSuccessfulInvites)
+      
+      // console.log('📧 hasSuccessfulInvites:', hasSuccessfulInvites)
+      // console.log('📧 isOverallSuccess:', isOverallSuccess)
+
+      if (isOverallSuccess) {
+        const successCount = result.successfulInvites?.length || invitations.length
+        setSuccessMessage(
+          successCount === 1 
+            ? 'Invitation sent successfully!' 
+            : `${successCount} invitations sent successfully!`
+        )
+
+        // Get user data safely for redirect
+        const userData = typeof window !== 'undefined' ? localStorage.getItem('user') : null
+        let subaccountId = DEFAULT_SUBACCOUNT_ID
+        let landingId = DEFAULT_LANDING_ID
+
+        if (userData) {
+          try {
+            const user = JSON.parse(userData)
+            // Safely access user properties with fallbacks
+            const permissions = user?.agencyUser?.Permissions
+            if (permissions && Array.isArray(permissions) && permissions.length > 0) {
+              subaccountId = permissions[0]?.subAccountId || DEFAULT_SUBACCOUNT_ID
+            } else {
+              subaccountId = user?.subaccountId || DEFAULT_SUBACCOUNT_ID
             }
-          )
+            landingId = user?.landingId || DEFAULT_LANDING_ID
+          } catch (error) {
+            console.error('Error parsing user data for invite redirect:', error)
+            // Use defaults if parsing fails
+          }
         }
+
+        // Use result data if available, otherwise use extracted user data
+        const finalSubaccountId = result?.subaccountId || subaccountId
+        const finalLandingId = result?.landingId || landingId
+
+        setTimeout(() => {
+          router.push(
+            `/subaccount/${finalSubaccountId}/landings/${finalLandingId}/landings`
+          )
+        }, 1500)
         return
       }
 
-      setSuccessMessage('Invitations sent successfully!')
-
-      const subaccountId = result.subaccountId || DEFAULT_SUBACCOUNT_ID
-      const landingId = result.landingId || DEFAULT_LANDING_ID
-
-      setTimeout(() => {
-        router.push(
-          `/subaccount/${subaccountId}/landings/${landingId}/landings`
+      // Handle failed invitations
+      if (result.failedInvites && result.failedInvites.length > 0) {
+        // Show errors for specific failed invites
+        result.failedInvites.forEach(
+          (
+            invite: { success: boolean; email: string; error?: string },
+            index: number
+          ) => {
+            if (!invite.success && invite.error) {
+              setError(`emails.${index}.email`, {
+                type: 'manual',
+                message: invite.error
+              })
+            }
+          }
         )
-      }, 1500)
+        
+        // Set overall error message
+        const failedCount = result.failedInvites.length
+        setError('root', {
+          type: 'manual',
+          message: `${failedCount} invitation(s) failed to send`
+        })
+      } else {
+        // Generic failure message
+        setError('root', {
+          type: 'manual',
+          message: result?.error || 'Failed to send invitations'
+        })
+      }
     } catch (error) {
       console.error('Error inviting team members:', error)
-
       setError('root', {
         type: 'manual',
         message:
@@ -212,12 +265,30 @@ export const useInviteTeamForm = () => {
 
   // Handle skip functionality - redirect without inviting anyone
   const handleSkip = () => {
-    setIsLoading(true)
+    setIsSkipping(true)
     setSuccessMessage('Skipping team invitations...')
 
-    // Use the same defaults as the invite function
-    const subaccountId = DEFAULT_SUBACCOUNT_ID
-    const landingId = DEFAULT_LANDING_ID
+    // Get user's actual subaccount and landing IDs safely
+    const userData = typeof window !== 'undefined' ? localStorage.getItem('user') : null
+    let subaccountId = DEFAULT_SUBACCOUNT_ID
+    let landingId = DEFAULT_LANDING_ID
+
+    if (userData) {
+      try {
+        const user = JSON.parse(userData)
+        // Safely access user properties with fallbacks
+        const permissions = user?.agencyUser?.Permissions
+        if (permissions && Array.isArray(permissions) && permissions.length > 0) {
+          subaccountId = permissions[0]?.subAccountId || DEFAULT_SUBACCOUNT_ID
+        } else {
+          subaccountId = user?.subaccountId || DEFAULT_SUBACCOUNT_ID
+        }
+        landingId = user?.landingId || DEFAULT_LANDING_ID
+      } catch (error) {
+        console.error('Error parsing user data for skip redirect:', error)
+        // Use defaults if parsing fails
+      }
+    }
 
     // Redirect to main app immediately
     setTimeout(() => {
@@ -230,6 +301,7 @@ export const useInviteTeamForm = () => {
     handleSubmit,
     errors,
     isLoading,
+    isSkipping,
     emails,
     handleAddNewEmail,
     onSubmit,

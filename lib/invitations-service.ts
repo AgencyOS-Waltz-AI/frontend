@@ -50,14 +50,39 @@ import { STORAGE_KEYS } from '@/constants/storage/keys'
 
 export const inviteTeamMembers = async (invitations: Invitation[]) => {
   try {
+    // console.log('📧 Sending invitations:', invitations)
+    
     const payload = {
-      invitations
+      invitations: invitations.map(inv => ({
+        email: inv.email,
+        full_name: inv.full_name,
+        roleName: inv.roleName  // Ensure we're using roleName consistently
+      }))
     }
+    
     const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post(`/invitations/send-invite`, payload)
+    
+    // console.log('📧 API Response:', response.data)
+    
+    // Return the response data directly - it already contains success/failure info
     return response.data
   } catch (error) {
-    handleApiError(error, 'Error Sending Invites')
+    console.error('📧 API call failed:', error)
+    
+    // If it's an axios error with response data, return that
+    if (error && typeof error === 'object' && 'response' in error) {
+      const axiosError = error as { response?: { data?: unknown } }
+      if (axiosError.response?.data) {
+        return axiosError.response.data
+      }
+    }
+    
+    // Otherwise return a generic error response
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to send invitations'
+    }
   }
 }
 

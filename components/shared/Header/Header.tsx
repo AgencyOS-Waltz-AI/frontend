@@ -3,10 +3,11 @@ import Link from 'next/link'
 import Image from 'next/image'
 import React, { useEffect, useState } from 'react'
 import logo from '@/public/images/waltzlogo.svg'
-import { User } from '@prisma/client'
+import { User } from '@/types/user'
 import HeaderGuestControls from './HeaderGuestControls'
 import HeaderAuthControls from './HeaderAuthControls'
-import { getUserData } from '@/app/(main)/agency/(auth)/helper'
+import { getUserData, getCurrentAccessToken } from '@/app/(main)/agency/(auth)/helper'
+import { createClient } from '@/utils/supabase/client'
 import { useCredits } from '@/context/credits-context/Credits-context'
 import { useCreditUsage } from '@/hooks/useCreditUsage' // Import the new hookimport { useIsMobile } from '@/hooks/use-mobile'
 import ChatbotWrapper from '../chatbox/NewChatbotWrapper'
@@ -15,8 +16,37 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { useChatbot } from '@/context/chatbot-context/chatbotContext'
 import { ProModal } from '../ProModal'
 
+// Helper function to check for OAuth cookie data
+const getOAuthUserData = (): User | null => {
+  if (typeof window === 'undefined') return null
+  
+  const cookies = document.cookie.split(';')
+  const oauthCookie = cookies.find(cookie => cookie.trim().startsWith('oauth_user_setup='))
+  
+  if (oauthCookie) {
+    try {
+      const cookieValue = oauthCookie.split('=')[1]
+      const userData = JSON.parse(decodeURIComponent(cookieValue))
+      
+      // Create a partial user object with the available data
+      return {
+        email: userData.email,
+        firstName: userData.firstName,
+        lastName: userData.lastName,
+        avatarUrl: userData.avatarUrl,
+        userId: userData.email
+      }
+    } catch (error) {
+      return null
+    }
+  }
+  
+  return null
+}
+
 export default function BuilderHeader() {
   const [user, setUser] = useState<User | null>(null)
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true)
   // const [isChatbotOpen, setIsChatbotOpen] = useState(false)
   const { isChatbotOpen, setIsChatbotOpen } = useChatbot()
 
@@ -51,9 +81,69 @@ export default function BuilderHeader() {
   }
 
   useEffect(() => {
-    const userData = getUserData()
-    if (userData) {
-      setUser(userData)
+    const checkUserAuth = async () => {
+      setIsLoadingAuth(true)
+      
+      // First check for OAuth cookie data (highest priority)
+      let userData = getOAuthUserData()
+      
+      // If no OAuth cookie, check localStorage
+      if (!userData) {
+        const helperUserData = getUserData()
+        if (helperUserData) {
+          userData = {
+            email: helperUserData.email || '',
+            firstName: helperUserData.firstName || '',
+            lastName: helperUserData.lastName || '',
+            avatarUrl: helperUserData.avatarUrl || null,
+            userId: helperUserData.userId || helperUserData.email || ''
+          }
+        }
+      }
+      
+      // If still no user, check Supabase session
+      if (!userData) {
+        try {
+          const supabase = createClient()
+          const { data: { session } } = await supabase.auth.getSession()
+          
+          if (session?.user) {
+            // Create a temporary user object from Supabase session
+            userData = {
+              email: session.user.email || '',
+              firstName: session.user.user_metadata?.full_name?.split(' ')[0] || '',
+              lastName: session.user.user_metadata?.full_name?.split(' ')[1] || '',
+              avatarUrl: session.user.user_metadata?.avatar_url || session.user.user_metadata?.picture || null,
+              userId: session.user.id
+            }
+          }
+        } catch (error) {
+          // Silently fail if Supabase session check fails
+        }
+      }
+      
+      if (userData) {
+        setUser(userData)
+      }
+      
+      setIsLoadingAuth(false)
+    }
+    
+    checkUserAuth()
+
+    // Listen for user data updates from OAuthUserSetup component
+    const handleUserDataUpdate = (event: CustomEvent) => {
+      const { userInfo } = event.detail
+      if (userInfo?.user) {
+        setUser(userInfo.user)
+        setIsLoadingAuth(false)
+      }
+    }
+
+    window.addEventListener('userDataUpdated', handleUserDataUpdate as EventListener)
+    
+    return () => {
+      window.removeEventListener('userDataUpdated', handleUserDataUpdate as EventListener)
     }
   }, [])
 
@@ -124,17 +214,20 @@ export default function BuilderHeader() {
             )}
           </div>
           <div className={`${isMobile ? 'order-2' : 'order-3'}`}>
-            {user ? (
-              <HeaderAuthControls
-                user={user}
-                remainingCredits={
-                  creditUsage?.available || creditsSummary?.remaining
-                }
-                planName={creditsSummary?.plan_name}
-                nextChargeDate={creditsSummary?.next_charge_date}
-              />
-            ) : (
-              <HeaderGuestControls />
+            {/* Don't show anything while loading auth to prevent flashing */}
+            {!isLoadingAuth && (
+              user ? (
+                <HeaderAuthControls
+                  user={user}
+                  remainingCredits={
+                    creditUsage?.available || creditsSummary?.remaining
+                  }
+                  planName={creditsSummary?.plan_name}
+                  nextChargeDate={creditsSummary?.next_charge_date}
+                />
+              ) : (
+                <HeaderGuestControls />
+              )
             )}
           </div>
           {isMobile && (

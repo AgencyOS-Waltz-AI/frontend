@@ -12,7 +12,7 @@ import {
   PopoverContent
 } from '@/components/ui/popover'
 import Button from '@/components/ui/Button'
-import { User } from '@prisma/client'
+import { User } from '@/types/user'
 import { signOut } from '@/lib/auth-service'
 import { UpgradeIconIfNeeded } from '@/components/ui/UpgradeIconIfNeeded'
 import { useSubscription } from '@/context/subscription-context/SubscriptionContext'

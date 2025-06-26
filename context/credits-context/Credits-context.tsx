@@ -63,7 +63,7 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
         if (user) {
           const status = await getCreditStatus();
           setCreditStatus(status);
-      }
+        }
       } catch (error) {
         console.error("Error fetching credit status:", error);
         setError("Failed to fetch credit status");

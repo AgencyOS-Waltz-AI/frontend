@@ -1,7 +1,7 @@
 'use client'
 
 import axios from 'axios'
-import { getAgencyUser, getUserAccessToken } from '@/app/(main)/agency/(auth)/helper'
+import { getAgencyUser, getCurrentAccessToken } from '@/app/(main)/agency/(auth)/helper'
 
 // Create axios instance with base URL from environment variable
 const api = axios.create({
@@ -17,8 +17,9 @@ const api = axios.create({
 // Add auth token to all requests
 api.interceptors.request.use(async config => {
   try {
-    if (getUserAccessToken()) {
-      config.headers.Authorization = `Bearer ${getUserAccessToken()}`
+    const token = await getCurrentAccessToken()
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
     }
   } catch (error) {
     console.error('Error setting API token:', error)

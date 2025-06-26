@@ -14,7 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { User } from '@prisma/client'
+import { User } from '@/types/user'
 import {
   Popover,
   PopoverTrigger,
@@ -196,11 +196,15 @@ const HeaderAuthControls = ({
                 {user?.avatarUrl ? (
                   <div className='relative h-8 w-8 overflow-hidden rounded-full'>
                     <Image
-                      src={`${user.avatarUrl}?t=${Date.now()}`}
+                      src={user.avatarUrl.startsWith('http') ? user.avatarUrl : `/images/defaultAvatar.png`}
                       alt='User avatar'
                       fill
                       className='object-cover'
                       unoptimized
+                      onError={(e) => {
+                        // Fallback to default avatar on error
+                        e.currentTarget.src = '/images/defaultAvatar.png'
+                      }}
                     />
                   </div>
                 ) : (
