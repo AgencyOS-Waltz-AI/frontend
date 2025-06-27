@@ -48,7 +48,7 @@ import { ENV } from '@/config/env'
 import { clearApiClients, getAxiosApiClientByUser } from './axiosInstance'
 import { STORAGE_KEYS } from '@/constants/storage/keys'
 
-export const inviteTeamMembers = async (invitations: Invitation[]) => {
+export const inviteTeamMembers = async (invitations: Invitation[], agencyId?: string) => {
   try {
     // console.log('📧 Sending invitations:', invitations)
     

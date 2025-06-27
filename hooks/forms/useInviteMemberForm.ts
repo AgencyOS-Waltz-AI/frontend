@@ -184,7 +184,6 @@ export const useInviteTeamForm = () => {
             ? 'Invitation sent successfully!' 
             : `${successCount} invitations sent successfully!`
         )
-
         // Get user data safely for redirect
         const userData = typeof window !== 'undefined' ? localStorage.getItem('user') : null
         let subaccountId = DEFAULT_SUBACCOUNT_ID

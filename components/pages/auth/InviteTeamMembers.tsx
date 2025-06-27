@@ -88,6 +88,7 @@ const InviteTeamMembers: React.FC = () => {
             emails={emails}
             onEdit={handleEditEmail}
             onRemove={handleRemoveEmail}
+            disabled={isLoading || isSkipping || isNavigating}
           />
 
           {/* Input fields for new email */}
