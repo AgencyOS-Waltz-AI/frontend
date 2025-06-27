@@ -183,7 +183,7 @@ export const defaultChatFlow: ChatFlowHandler = {
             text: 'Single Page',
             description:
               'Everything on one scrollable page without navigation. Perfect for portfolios, simple business sites.',
-            tooltip: `Cost: ${CREDIT_COSTS[Feature.WEB_PAGE_GENERATION_SINGLE]} credits`
+            tooltip: `Cost: ${CREDIT_COSTS[Feature.WEB_PAGE_GENERATION]} credits`
           },
           {
             id: 3,
