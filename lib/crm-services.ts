@@ -1277,10 +1277,12 @@ export const getUniFiedFilters = async (payload: ExtendedFilterRequest) => {
   if (!agencyUser) throw new Error('No agency user ID found')
 
   const cacheKey = JSON.stringify({ ...payload, agencyUserId: agencyUser })
-  if (filterCache.has(cacheKey)) {
-    const cachedData = filterCache.get(cacheKey)
-    return cachedData?.data
-  }
+  // if (filterCache.has(cacheKey)) {
+  //   const cachedData = filterCache.get(cacheKey)
+  //   console.log("mein idhar a chuka hu", "cache", payload, "cacheKey", cacheKey)
+  //   return cachedData?.data
+  // }
+
 
   try {
     const response = await makeApiRequest(

@@ -109,7 +109,7 @@ export const useLeads = () => {
   }, [searchTerm])
 
   const fetchLeads = useCallback(async (isFilters?:boolean,defaultPage?:boolean,filtersPayload?:any) => {
-    console.log("filtersPayload", filtersPayload)
+
 
     try {
 
@@ -178,6 +178,7 @@ export const useLeads = () => {
 
 
         response = await getUniFiedFilters(modifiedPayloadFilters)
+      
 
         response = {
           leads: response.leads,
@@ -185,10 +186,14 @@ export const useLeads = () => {
           total_pages: response.meta.total_pages,
           pageSize: response.meta.limit,
         }
+
+ 
         if(defaultPage){
         localStorage.removeItem("selectedEmails")
         }
+      
         setLeads(response.leads || [])
+ 
         crmDispatch({
           type: 'SET_LEADS',
           payload: response.leads || []
@@ -233,6 +238,7 @@ export const useLeads = () => {
     sortOrder,
     crmState?.datePicker.isApplyFilter,
     crmState?.crm_columns_selected,
+    crmState?.leadsFilters,
     isPaginationClicked
   ])
 

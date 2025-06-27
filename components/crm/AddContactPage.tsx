@@ -14,7 +14,17 @@ import { X } from 'lucide-react'
 import { AddTagModal } from './AddTagModal'
 import { getAgencyUserData } from '@/app/(main)/agency/(auth)/helper'
 import { checkExistingLead } from '@/lib/crm-services'
-import { useCustomFields } from '@/hooks/business-logic-hooks/useCustomFields'
+import {
+  ICustomField,
+  useCustomFields
+} from '@/hooks/business-logic-hooks/useCustomFields'
+import {
+  AddCustomFieldModal,
+  CustomFieldCustomType
+} from './AddCustomFieldModal'
+import { CustomField } from '@/context/crm-context/types'
+import { MainLoader } from '../ui/loading_'
+import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 
 interface AddContactFormData {
   email: string
@@ -28,6 +38,7 @@ interface AddContactFormData {
   city: string
   streetAddress: string
   areaCode: string
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any
 }
@@ -37,18 +48,29 @@ interface AddContactPageProps {
   onCancel: () => void
   initialData?: AddContactFormData
   isEdit?: boolean
+  customFields?: CustomField[]
 }
 
 export function AddContactPage({
   onSubmit,
   onCancel,
   initialData,
-  isEdit
+  isEdit,
+  customFields
+
 }: AddContactPageProps) {
   const { crmState, crmDispatch } = useCRM()
   const [agencyUserId, setAgencyUserId] = useState<string>('')
   const [addingContact, setAddingContact] = useState<boolean>(false)
+  const [selectedCustomFields, setSelectedCustomFields] = useState<
+    ICustomField[]
+  >([])
+  const [addCustomFieldModal, setAddCustomFieldModal] = useState<boolean>(false)
+  const [initialLoad, setInitialLoad] = useState<boolean>(true)
   const { refetchCustomFields } = useCustomFields()
+  const { isLoading } = useLeads()
+
+  const customFieldsFromEdit =  initialData?.customFields
 
   const {
     register,
@@ -60,6 +82,7 @@ export function AddContactPage({
   } = useForm<AddContactFormData>()
 
   useEffect(() => {
+
     const fetchAgencyUser = async () => {
       const agencyUser = getAgencyUserData()
       if (agencyUser) {
@@ -81,16 +104,14 @@ export function AddContactPage({
 
   const checkEmail = async (email: string) => {
     if (email) {
-      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
       if (!emailRegex.test(email)) {
         setError('email', {
           type: 'manual',
-          message:
-            'Invalid email format. Please enter a valid email address.'
+          message: 'Invalid email format. Please enter a valid email address.'
         })
         return true
-      }
-      else {
+      } else {
         const existingLead = await checkExistingLead(email, agencyUserId)
         if (existingLead) {
           setError('email', {
@@ -127,7 +148,7 @@ export function AddContactPage({
         ...data,
         phoneNumber: `${areaCode}-${data.phoneNumber}`,
         tags: crmState.selectedTags,
-        fields: crmState.customFields
+        fields: crmState.custom_fields
       }
 
       await onSubmit(formDataWithTags)
@@ -136,6 +157,20 @@ export function AddContactPage({
     } finally {
       setAddingContact(false)
     }
+  }
+
+  useEffect(() => {
+    if (!isLoading) {
+      setInitialLoad(false)
+    }
+  }, [isLoading])
+
+  if (initialLoad) {
+    return (
+      <div className='flex h-screen items-center justify-center'>
+        <MainLoader />
+      </div>
+    )
   }
 
   return (
@@ -364,12 +399,33 @@ export function AddContactPage({
             </button>
           ))}
         </div>
-        <CustomFieldsSection onAddField={handleAddField} />
-        {crmState.customFields.filter(field => field.createdMethod === 'Custom')
-          .length > 0 && (
-          <CustomFieldsList register={register} errors={errors} />
+      
+        <CustomFieldsSection />
+        {addCustomFieldModal && !isEdit &&
+          crmState.custom_fields.filter(
+            (field: CustomField) => field.createdMethod === 'Custom'
+          ).length > 0 && (
+            <CustomFieldsList
+              selectedCustomFields={selectedCustomFields}
+              setSelectedCustomFields={setSelectedCustomFields}
+              register={register}
+              errors={errors}
+            />
+          )}
 
-        )}
+
+          {/* 2nd table when isEdit is true  */}
+          {!!isEdit && customFields &&
+          customFields.filter(
+            (field: CustomField) => field.createdMethod === 'Custom'
+          ).length > 0 && (
+            <CustomFieldsList
+              selectedCustomFields={selectedCustomFields}
+              setSelectedCustomFields={setSelectedCustomFields}
+              register={register}
+              errors={errors}
+            />
+          )}
 
         <ActionButtons
           onCancel={onCancel}
@@ -377,7 +433,7 @@ export function AddContactPage({
           addingContact={addingContact}
         />
       </form>
-      {/* {crmState.isAddingField && <AddFieldModal onClose={() => crmDispatch({ type: 'SET_IS_ADDING_FIELD', payload: false })} />} */}
+   
       {crmState.isAddingField && (
         <ModalCreateCustomField
           onClose={() =>
@@ -387,8 +443,9 @@ export function AddContactPage({
             console.log('Starting refetch...')
             try {
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              const response: any = await refetchCustomFields()   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              const response: any = await refetchCustomFields() // eslint-disable-next-line @typescript-eslint/no-explicit-any
 
+              console.log('response custom fields', response)
               // Update CRM context with the new field
               if (response?.data) {
                 const newField = {
@@ -421,6 +478,20 @@ export function AddContactPage({
           onClose={() =>
             crmDispatch({ type: 'SET_IS_ADDING_TAG_MODAL', payload: false })
           }
+        />
+      )}
+      {crmState.isAddingCustomFieldModal && (
+        <AddCustomFieldModal
+          onClose={() =>
+            crmDispatch({
+              type: 'SET_IS_ADDING_CUSTOM_FIELD_MODAL',
+              payload: false
+            })
+          }
+          selectedCustomFields={selectedCustomFields}
+          setSelectedCustomFields={setSelectedCustomFields}
+          setAddCustomFieldModal={setAddCustomFieldModal}
+          isEdit={isEdit ?? false}
         />
       )}
     </div>
