@@ -13,6 +13,7 @@ import Image from 'next/image'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { enGB } from 'date-fns/locale'
 import Button from '@/components/ui/Button'
+import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
 
 interface CalendarWithTimeProps {
   title?: string
@@ -24,6 +25,8 @@ export default function CalendarWithTime({
   showDateTimePickerActionBtn = true
 }: CalendarWithTimeProps) {
   const { crmDispatch, crmState } = useCRM()
+  const { fetchLeads } = useLeads()
+
 
   const [localDateRange, setLocalDateRange] = useState<Range[]>([
     {
@@ -54,7 +57,7 @@ export default function CalendarWithTime({
     }
   }
 
-  const handleApply = () => {
+  const handleApply = async () => {
     setIsLoading(true)
 
     console.log(localDateRange, 'localDateRange')
@@ -87,7 +90,7 @@ export default function CalendarWithTime({
       )
     }
 
-    setTimeout(() => {
+    setTimeout(async () => {
       crmDispatch({ type: 'SET_DATE_FILTER', payload: true })
       crmDispatch({
         type: 'SET_DATE_RANGE',
@@ -99,6 +102,23 @@ export default function CalendarWithTime({
         type: 'SET_IS_APPLY_FILTER',
         payload: !crmState.datePicker.isApplyFilter
       })
+
+      const currentFilters = crmState.leadsFilters || []
+
+      const newFilter = {
+        column: 'createdAt',
+        operator: 'between',
+        value: [newStartDate, newEndDate]
+      }
+
+      const payload = [...currentFilters.filter(filter => filter.column !== newFilter.column), newFilter]
+
+      crmDispatch({
+        type: 'SET_LEADS_FILTERS',
+        payload: payload
+      });
+  
+      await fetchLeads(true, true, payload)
 
       setIsLoading(false)
     }, 1500)

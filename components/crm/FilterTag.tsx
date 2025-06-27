@@ -77,7 +77,7 @@ export function FilterTag({ filterId, label, operator, value }: FilterTagProps) 
     }
   }
 
-  if (!value.trim()) return null
+  if ((typeof value === 'string' && !value.trim()) || (Array.isArray(value) && value.length === 0)) return null
 
   return (
     <div className="inline-flex items-center gap-2 bg-primary-50 text-gray-700 px-3 py-1 rounded-lg text-sm">
