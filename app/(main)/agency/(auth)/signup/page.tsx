@@ -200,10 +200,10 @@ export default function Signup() {
             }
           }
         } else {
-          let agencyId = null
-          if (data.agencyId) {
-            agencyId = data.agencyId || user.userInfo.user?.agencyId
-          }
+          let agencyId = data.agencyId || 
+          user.userInfo?.user?.agencyId || 
+          user.agencyUser?.agencyId ||
+          user.agencyId
           
           // Check if this is an OAuth user completing company info
           if (firstStepData?.isOAuthUser && user.agencyUser?.agencyId) {

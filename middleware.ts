@@ -66,6 +66,10 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL('/agency/signin', request.url))
     }
 
+    // Set security headers
+    response.headers.set('X-Frame-Options', 'DENY')
+    response.headers.set('X-Content-Type-Options', 'nosniff')
+    response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
     response.headers.set('Accept-Encoding', 'gzip, deflate, br')
     response.headers.set('Transfer-Encoding', 'chunked')
 

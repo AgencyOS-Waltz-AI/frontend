@@ -272,11 +272,19 @@ export const useSignupFormThirdStep = () => {
         
         setIsLoading(false)
         if (response?.success && response?.agencyId) {
-          // console.log('🔧 useSignupForm: Success with agencyId:', response.agencyId)
           try {
             // Check if response includes full user data (like sign_in_user does)
             if (response.userInfo) {
-              // console.log('🔧 useSignupForm: Response has full userInfo, updating localStorage')
+              // Set Supabase session for email signup users
+              if (response.userInfo.session) {
+                const { createClient } = await import('@/utils/supabase/client')
+                const supabase = createClient()
+                await supabase.auth.setSession({
+                  access_token: response.userInfo.session.access_token,
+                  refresh_token: response.userInfo.session.refresh_token
+                })
+              }
+              
               // Response includes full user session data
               const updatedUserData = {
                 userInfo: response.userInfo,
@@ -285,7 +293,6 @@ export const useSignupFormThirdStep = () => {
                 landingId: response.landingId
               }
               localStorage.setItem('user', JSON.stringify(updatedUserData))
-              // console.log('🔧 useSignupForm: Updated localStorage with full data')
             } else {
               // console.log('🔧 useSignupForm: Fallback - updating existing user data')
               const userData = localStorage.getItem('user')

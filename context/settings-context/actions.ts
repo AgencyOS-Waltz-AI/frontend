@@ -248,9 +248,10 @@ export const useSettingsActions = () => {
 
     const identitiesData = getUserProviderIdentities()
     if (!identitiesData) {
+      // For OAuth users, we don't have provider identities in session, so use empty array
       settingsDispatch({
-        type: 'FETCH_USER_PROVIDERS_ERROR',
-        error: `An error occured during getting providers`
+        type: 'FETCH_USER_PROVIDERS_SUCCESS',
+        payload: []
       })
       return
     }
