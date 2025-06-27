@@ -104,7 +104,7 @@ const makeApiRequest = async (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     console.error(`Error fetching data: ${error.message}`)
-    showToast(error?.response?.data?.detail || error.message, false)
+    showToast(error?.response?.data?.detail?.message ? error?.response?.data?.detail?.message : error?.response?.data?.detail || error.message, false)
     return null
   }
 }

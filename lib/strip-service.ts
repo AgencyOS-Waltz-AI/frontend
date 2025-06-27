@@ -526,7 +526,7 @@ export const createSubscription = async ({
     // console.log('💳 Subscription response:', response.data)
     return response.data
   } catch (error) {
-    // console.error('💳 Error creating subscription:', error)
+    console.error('💳 Error creating subscription:', error)
     
     // Handle axios errors specifically
     if (error && typeof error === 'object' && 'response' in error) {
