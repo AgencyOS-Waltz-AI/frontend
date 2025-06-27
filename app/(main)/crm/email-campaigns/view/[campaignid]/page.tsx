@@ -11,6 +11,7 @@ import moment from 'moment'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import React, { useState } from 'react'
+import CampaignDetailSkeleton from '@/components/crm/CampaignDetailSkeleton'
 
 type Props = {
   params: {
@@ -117,16 +118,23 @@ export default function EditCampaign({ params }: Props) {
     }
   }
 
+  if (!formData) {
+    return <CampaignDetailSkeleton />
+  }
+
   if (crmState.isDetailCompaignScreen) {
     return (
       <div className='mt-5 flex w-full flex-col justify-between space-x-4 space-y-4 pl-3 pr-10 lg:flex-row lg:space-y-0'>
         <div className='lg:w-1/2'>
-          <div className='mb-3 text-xs lg:text-sm text-[#E3E5E8]'>
-            <Link href='/crm/main' className='text-[#5C6167] text-sm'>
+          <div className='mb-3 text-xs text-[#E3E5E8] lg:text-sm'>
+            <Link href='/crm/main' className='text-sm text-[#5C6167]'>
               CRM
             </Link>{' '}
             |{' '}
-            <Link href='/crm/email-campaigns' className='text-[#5C6167] text-sm'>
+            <Link
+              href='/crm/email-campaigns'
+              className='text-sm text-[#5C6167]'
+            >
               Email Campaign
             </Link>{' '}
             | <span className='text-[#FE6434]'>Campaign Name</span>
@@ -143,31 +151,31 @@ export default function EditCampaign({ params }: Props) {
               campaign.
             </p>
             <div className='mt-10 space-y-4'>
-              <div className='font-sm text-[#5C6167] flex items-center justify-between'>
+              <div className='font-sm flex items-center justify-between text-[#5C6167]'>
                 <div>To</div>
                 <div className='text-base font-medium text-[#1D2126]'>
                   {formData?.targetAudience?.emails?.length || 2} leads
                 </div>
               </div>
-              <div className='font-sm text-[#5C6167] flex items-center justify-between'>
+              <div className='font-sm flex items-center justify-between text-[#5C6167]'>
                 <div>From</div>
                 <div className='text-base font-medium text-[#1D2126]'>
                   {formData?.senderEmail || 'no-reply@email.wz.tc'}
                 </div>
               </div>
-              <div className='font-sm text-[#5C6167] flex items-center justify-between'>
+              <div className='font-sm flex items-center justify-between text-[#5C6167]'>
                 <div>Subject</div>
                 <div className='text-base font-medium text-[#1D2126]'>
                   {formData?.subject || 'New Consumer Sale'}
                 </div>
               </div>
-              <div className='font-sm text-[#5C6167] flex items-center justify-between'>
+              <div className='font-sm flex items-center justify-between text-[#5C6167]'>
                 <div>Send Time</div>
                 <div className='text-base font-medium text-[#1D2126]'>
                   {moment(formData?.scheduledAt).format('MMM D, YYYY hh:mm a')}
                 </div>
               </div>
-              <div className='font-sm text-[#5C6167] flex items-center justify-between'>
+              <div className='font-sm flex items-center justify-between text-[#5C6167]'>
                 <div>Email Link</div>
                 <div className='text-base font-medium text-[#1D2126]'>N/A</div>
               </div>
@@ -189,7 +197,7 @@ export default function EditCampaign({ params }: Props) {
           </Button>
         </div>
         <div className='flex items-center justify-end lg:w-1/2'>
-          <div className='pointer-events-none max-h-[600px] min-h-[500px] w-full select-none px-5 py-5 bg-[#FFF0EB] pb-0 rounded-lg overflow-auto'>
+          <div className='pointer-events-none max-h-[600px] min-h-[500px] w-full select-none overflow-auto rounded-lg bg-[#FFF0EB] px-5 py-5 pb-0'>
             <div
               dangerouslySetInnerHTML={{
                 __html
