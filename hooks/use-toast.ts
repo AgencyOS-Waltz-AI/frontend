@@ -4,7 +4,12 @@
 // Inspired by react-hot-toast library
 import * as React from 'react'
 
-import type { ToastActionElement, ToastProps, ToastVariant, ToastIcon } from '@/components/ui/toast'
+import type {
+  ToastActionElement,
+  ToastProps,
+  ToastVariant,
+  ToastIcon
+} from '@/components/ui/toast'
 
 const TOAST_LIMIT = 1
 const TOAST_REMOVE_DELAY = 3000 // 3 seconds
@@ -205,5 +210,7 @@ function useToast() {
     dismiss: (toastId?: string) => dispatch({ type: 'DISMISS_TOAST', toastId })
   }
 }
+
+export type ToastType = typeof toast
 
 export { useToast, toast }
