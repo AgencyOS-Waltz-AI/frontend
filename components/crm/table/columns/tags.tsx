@@ -167,14 +167,14 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
                 setTagToRename(row.original.id)
                 toggleModal('rename')
               }}
-              className='flex h-8 cursor-pointer items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+              className='flex h-8 cursor-pointer items-center space-x-2 px-4 2xl:h-10'
             >
               <Pencil size={20} />
               <div>Rename</div>
             </div>
             <div
               onClick={() => onSendEmailHandler(row.original)}
-              className='flex h-8 cursor-pointer items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+              className='flex h-8 cursor-pointer items-center space-x-2 px-4 2xl:h-10'
             >
               <Mail size={20} />
               <div>Send Email</div>
@@ -184,7 +184,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
                 setTagToDelete(row.original.id)
                 toggleModal('delete')
               }}
-              className='flex h-8 cursor-pointer items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+              className='flex h-8 cursor-pointer items-center space-x-2 px-4 2xl:h-10'
             >
               <Trash2 size={20} />
               <div>Delete</div>
