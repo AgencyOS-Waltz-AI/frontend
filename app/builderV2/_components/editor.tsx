@@ -6,9 +6,10 @@ import useFetchTags from '@/hooks/business-logic-hooks/useFetchTags'
 import createFetchTagsCallback from './utils/createFetchTagsCallback'
 import { setupEditorSave } from './utils/editorSave'
 import { initializeEditor, loadEditorData } from './utils/editorConfig'
-import { setupDropdownMenu, setupEditorUI } from './utils/editorUI'
+import { setupDropdownMenu, setupEditorUI, ensureResponsiveStructure } from './utils/editorUI'
 import { fetchCustomFields } from './utils/api'
 import { registerFieldComponents } from './blocks/forms/components/field';
+import { injectResponsiveStyles } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/utils/responsiveStyles'
 
 import 'grapesjs/dist/css/grapes.min.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
@@ -583,6 +584,14 @@ export default function GrapesEditor({
       setTimeout(() => {
         setEditorInitialized(true)
       }, 800)
+
+      editor.DeviceManager.add({
+        name: 'Custom',
+        width: '600px',
+        widthMedia: '800px',
+      });
+
+      editor.setDevice('Mobile');
     })()
 
     return () => {}
@@ -888,6 +897,35 @@ async function submitFormData(request_body: RequestBody, showToast: (msg: string
       editorRef.current?.setComponents(content, { clearStyles: true })
     })()
   }, [content])
+
+
+  useEffect(() => {
+    if (!editorRef.current) return;
+    setTimeout(() => {
+      if (editorRef.current) {
+        ensureResponsiveStructure(editorRef.current);
+      }
+    }, 0);
+  }, [content,editorInitialized]);
+
+useEffect(() => {
+  if (!editorRef.current) return;
+  const editor = editorRef.current;
+
+  const reinject = () => {
+    ensureResponsiveStructure(editor);
+    injectResponsiveStyles();
+  };
+  editor.on('change:device', reinject);
+  editor.on('component:update', reinject);
+
+  reinject();
+
+  return () => {
+    editor.off('change:device', reinject);
+    editor.off('component:update', reinject);
+  };
+}, [editorInitialized, content]);
 
   return (
     <>
