@@ -605,7 +605,8 @@ export const defaultChatFlow: ChatFlowHandler = {
           updatedContent = await generateContent({
             prompts: updatedSectionPrompts,
             selected_hero: newState.selectedHero || '',
-            page_name: newState.currentPage
+            page_name: newState.currentPage,
+            website_type: newState.websiteType ?? undefined
           })
         }
 
@@ -878,7 +879,8 @@ export const defaultChatFlow: ChatFlowHandler = {
       {
         prompts: sectionPromptsResponse.prompts,
         selected_hero: variant.html,
-        page_name: 'home'
+        page_name: 'home',
+        website_type: newState.websiteType ?? undefined
       },
       {
         onProgress: percentage => {
@@ -965,7 +967,8 @@ export const defaultChatFlow: ChatFlowHandler = {
         {
           prompts: pagePromptsResponse.prompts,
           selected_hero: newState.selectedHero || '',
-          page_name: pageName
+          page_name: pageName,
+          website_type: newState.websiteType ?? undefined
         },
         {
           onProgress: percentage => {
