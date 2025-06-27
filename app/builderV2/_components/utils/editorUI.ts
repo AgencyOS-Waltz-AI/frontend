@@ -851,7 +851,7 @@ function moveSaveButton(editor: Editor, container: HTMLElement) {
 /**
  * Ensure imported HTML has proper responsive structure
  */
-function ensureResponsiveStructure(editor: Editor) {
+export function ensureResponsiveStructure(editor: Editor) {
   editor.on('component:add', component => {
     // Check if the component is a direct child of the body
     const parent = component.parent()

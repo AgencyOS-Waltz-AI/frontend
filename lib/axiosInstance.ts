@@ -1,14 +1,13 @@
 'use client'
 import {
-  getUserAccessToken,
-  setUserAccessToken,
-  getCurrentAccessToken
+  getCurrentAccessToken,
+  setUserAccessToken
 } from '@/app/(main)/agency/(auth)/helper'
+import { ENV } from '@/config/env'
+import { getUserFromLocalStorage } from '@/utils/storage'
 import { getRegionBasedBaseUrl } from '@/utils/urls'
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
 import { getUserDataRegion } from './auth-service'
-import { getUserFromLocalStorage } from '@/utils/storage'
-import { ENV } from '@/config/env'
 
 const apiClients: Record<string, AxiosInstance> = {}
 
@@ -22,7 +21,7 @@ const noAuthEndpoints = [
   '/auth/complete-signup-debug',
   '/auth/resend-otp',
   '/calcom/slots',
-  '/calcom/timezones',
+  '/calcom/timezones'
 ]
 
 const multipartRoutes = [

@@ -453,11 +453,12 @@ export const responsiveStyles = `
 `;
 
 export const injectResponsiveStyles = () => {
-    // Check if the styles are already injected
-    if (!document.getElementById('responsive-styles')) {
-      const styleTag = document.createElement('style');
-      styleTag.id = 'responsive-styles';
-      styleTag.innerHTML = responsiveStyles;
-      document.head.appendChild(styleTag);
-    }
-}; 
+  if (document.getElementById('responsive-styles')) return; 
+  const styleTag = document.createElement('style');
+  styleTag.id = 'responsive-styles';
+  styleTag.type = 'text/css';
+
+  styleTag.textContent = responsiveStyles;
+
+  document.head.appendChild(styleTag);
+};

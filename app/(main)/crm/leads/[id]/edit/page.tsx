@@ -5,19 +5,23 @@ import { useParams, useRouter } from 'next/navigation'
 import { AddContactPage } from '@/components/crm/AddContactPage'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { getSingleLead, updateLead } from '@/lib/crm-services'
-import { Lead } from '@/hooks/business-logic-hooks/useLeads'
+import { Lead, useLeads } from '@/hooks/business-logic-hooks/useLeads'
 import { useToast } from '@/hooks/use-toast'
 import { getAgencyUser } from '@/app/(main)/agency/(auth)/helper'
+import { MainLoader } from '@/components/ui/loading_'
 
 export default function EditContactPage() {
   const params = useParams()
   const router = useRouter()
-  const { crmDispatch } = useCRM()
+  const { crmDispatch, crmState } = useCRM()
   const { toast } = useToast()
   const [isLoading, setIsLoading] = useState(true)
   const [leadData, setLeadData] = useState<Lead | null>(null)
   const [agencyUserId, setAgencyUserId] = useState<string>('')
   const id = Array.isArray(params.id) ? params.id[0] : params.id
+  const { isLoading: leadLoading } = useLeads()
+  const [isInitialLoading, setIsInitialLoading] = useState(true)
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -30,10 +34,17 @@ export default function EditContactPage() {
         const response = await getSingleLead(id)
         if (response) {
           const leadData = response
-
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const latestTagAndLead = leadData.tagAndLeads?.sort((a: any, b: any) => 
-            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    
+          crmDispatch({
+            type: 'SET_CUSTOM_FIELDS',
+            payload: { custom_fields: leadData.tagAndLeads[0].formData.customFields }
+          })
+ 
+         
+          const latestTagAndLead = leadData.tagAndLeads?.sort(
+             // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (a: any, b: any) =>
+              new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
           )[0]
 
           const formData = latestTagAndLead?.formData || {}
@@ -46,7 +57,7 @@ export default function EditContactPage() {
                 const versionB = parseInt(b.split('_v')[1])
                 return versionB - versionA
               })
-            
+
             if (versions.length > 0) {
               return formData[versions[0]]
             }
@@ -78,21 +89,24 @@ export default function EditContactPage() {
             streetAddress: formData.streetAddress || '',
             fields: formData.customFields || [],
             tagAndLeads: leadData.tagAndLeads || [],
-            leadToTag: leadData.leadToTag || [] 
-            
+            leadToTag: leadData.leadToTag || []
           }
 
           setLeadData(data)
 
-          /* eslint-disable @typescript-eslint/no-explicit-any */
+        
           const tags = leadData.tagAndLeads
+            /* eslint-disable @typescript-eslint/no-explicit-any */
             .filter((tag: any) => tag.emailCampaignTag)
             .map((tag: any) => ({
               id: tag.emailCampaignTag.id,
               name: tag.emailCampaignTag.name
             }))
 
-          crmDispatch({ type: 'SET_SELECTED_TAGS', payload: { selectedTags: tags } })
+          crmDispatch({
+            type: 'SET_SELECTED_TAGS',
+            payload: { selectedTags: tags }
+          })
         } else {
           console.error('No lead data found')
           toast({
@@ -116,13 +130,27 @@ export default function EditContactPage() {
     fetchData()
   }, [id, crmDispatch, toast])
 
+  useEffect(() => {
+    if (!leadLoading) {
+      setIsInitialLoading(false)
+    }
+  }, [leadLoading])
+
+  if (isInitialLoading) {
+    return (
+      <div className='flex h-screen items-center justify-center'>
+        <MainLoader />
+      </div>
+    )
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleUpdateContact = async (formData: any) => {
     try {
       const payload = {
         agencyUserId: agencyUserId,
         typeOf: 'Lead',
-        userEmail: formData.email, 
+        userEmail: formData.email,
         formData: {
           firstName: formData.firstName || '',
           lastName: formData.lastName || '',
@@ -136,10 +164,11 @@ export default function EditContactPage() {
           customFields: formData.fields || [],
           zip: formData.zip || ''
         },
-        tags: formData?.tags?.map((tag: { id: string; name: string }) => ({
-          emailCampaignTagId: tag?.id,
-          tagName: tag?.name
-        })) || []
+        tags:
+          formData?.tags?.map((tag: { id: string; name: string }) => ({
+            emailCampaignTagId: tag?.id,
+            tagName: tag?.name
+          })) || []
       }
 
       const response = await updateLead(id, payload)
@@ -180,7 +209,7 @@ export default function EditContactPage() {
   let phoneNumber = leadData.phoneNumber || ''
   let areaCode = leadData.areaCode || ''
   if (phoneNumber.includes('-')) {
-    [areaCode, phoneNumber] = phoneNumber.split('-')
+    ;[areaCode, phoneNumber] = phoneNumber.split('-')
   }
 
   const formData = {
@@ -195,12 +224,15 @@ export default function EditContactPage() {
     city: leadData.city || '',
     streetAddress: leadData.streetAddress || '',
     areaCode: areaCode,
-    tags: leadData.tagAndLeads
-      .filter((tag: any) => tag.emailCampaignTag)
-      .map((tag: any) => ({
-        id: tag.emailCampaignTag.id,
-        name: tag.emailCampaignTag.name
-      })) || []
+    
+    tags:
+      leadData.tagAndLeads
+        /* eslint-disable @typescript-eslint/no-explicit-any */
+        .filter((tag: any) => tag.emailCampaignTag)
+        .map((tag: any) => ({
+          id: tag.emailCampaignTag.id,
+          name: tag.emailCampaignTag.name
+        })) || []
   }
 
   return (
@@ -209,6 +241,8 @@ export default function EditContactPage() {
       onCancel={() => router.push(`/crm/leads/${id}`)}
       initialData={formData}
       isEdit={true}
+      customFields={leadData.tagAndLeads[0].formData.customFields}
+
     />
   )
-} 
+}

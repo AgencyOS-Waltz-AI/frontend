@@ -64,7 +64,7 @@ export default function TextEditModal({
     canvas?.getActiveObject() === activeObject;
 
   return (
-    <div className='mb-2 rounded-lg border border-gray-500 bg-gray-800 p-4'>
+    <div className='mb-2 rounded-[20px] border border-gray-500 bg-gray-800 p-4'>
       <div className='mb-4 flex items-center justify-between'>
         <h2 className='text-gray-40 font-semibold'>Add Text</h2>
         <button onClick={onClose} className='text-gray-400 hover:text-white'>
@@ -161,9 +161,9 @@ export default function TextEditModal({
               </div>
 
               {/* Text Controls */}
-              <div className='mb-2 flex h-[40px] items-center gap-2'>
+              <div className='mb-2 flex h-[40px] w-full items-center gap-2'>
                 {/* Font Size */}
-                <div className='flex h-[40px] items-center gap-1 rounded-lg bg-gray-900 px-2'>
+                <div className='flex h-[40px] flex-1 items-center gap-1 rounded-lg bg-gray-900 px-2 min-w-0'>
                   <button
                     className='text-gray-0 hover:text-gray-600'
                     onClick={() => onFontSizeChange(Math.max(10, fontSize - 1))} // Minimum font size is 10
@@ -173,7 +173,7 @@ export default function TextEditModal({
                   <input
                     type='number'
                     value={fontSize}
-                    className='text-gray-0 w-12 bg-gray-900 text-center focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+                    className='text-gray-0 w-full min-w-0 bg-gray-900 text-center focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
                     readOnly
                   />
                   <button
@@ -187,13 +187,13 @@ export default function TextEditModal({
                 </div>
 
                 {/* Line Height */}
-                <div className='flex h-[40px] items-center gap-1 rounded-lg bg-gray-900 px-2'>
+                <div className='flex h-[40px] flex-1 items-center gap-1 rounded-lg bg-gray-900 px-2 min-w-0'>
                   <span className='text-gray-0'>↕</span>
                   <input
                     type='number'
                     value={lineHeight}
                     step='0.1'
-                    className='text-gray-0 w-14 bg-gray-900 text-center focus:outline-none'
+                    className='text-gray-0 w-full min-w-0 bg-gray-900 text-center focus:outline-none'
                     onChange={e => {
                       const newHeight = Number(e.target.value)
                       onLineHeightChange(newHeight)
@@ -202,14 +202,13 @@ export default function TextEditModal({
                 </div>
 
                 {/* Letter Spacing */}
-                {/* Letter Spacing */}
-                <div className='flex h-[40px] items-center gap-1 rounded-lg bg-gray-900 px-2'>
+                <div className='flex h-[40px] flex-1 items-center gap-1 rounded-lg bg-gray-900 px-2 min-w-0'>
                   <span className='text-gray-0'>↔</span>
                   <input
                     type='number'
                     value={charSpacing}
                     step={1}
-                    className='text-gray-0 w-14 bg-gray-900 text-center focus:outline-none'
+                    className='text-gray-0 w-full min-w-0 bg-gray-900 text-center focus:outline-none'
                     onChange={e => {
                       const newSpacing = Number(e.target.value)
                       onCharspacingChange(newSpacing)
@@ -220,7 +219,7 @@ export default function TextEditModal({
 
               {/* Text Style Controls */}
 
-              <div className='mb-2 flex h-[40px] w-[294px] items-center justify-between rounded-lg bg-gray-900'>
+              <div className='mb-2  w-full flex h-[40px] w-[294px] items-center justify-between rounded-lg bg-gray-900'>
                 <button
                   onClick={() => toggleTextStyle('bold')}
                   className={`flex h-9 w-9 items-center justify-center rounded-lg text-base font-bold ${
@@ -348,7 +347,7 @@ export default function TextEditModal({
               </div>
 
               {/* Text Alignment and List Controls */}
-              <div className='mb-2 flex h-[40px] w-[294px] gap-2'>
+              <div className='mb-2 flex h-[40px] w-full gap-2'>
                 {/* Text Alignment */}
                 <div className='flex flex-1 items-center justify-center gap-1 rounded-lg bg-gray-900'>
                   <button
@@ -523,7 +522,7 @@ export default function TextEditModal({
               </div>
 
               {/* Color Picker */}
-              <div className='flex h-[40px] w-[294px] items-center justify-between rounded-[8px] bg-gray-900 px-1'>
+              <div className='flex h-[40px] w-full items-center justify-between rounded-[8px] bg-gray-900 px-1'>
                 <div className='flex items-center gap-2 pl-[4px]'>
                   <input
                     type='color'

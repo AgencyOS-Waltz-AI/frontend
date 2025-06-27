@@ -1,6 +1,7 @@
 
 import type React from "react"
 import type { Lead } from "@/hooks/business-logic-hooks/useLeads"
+import { ICustomField } from "@/hooks/business-logic-hooks/useCustomFields"
 
 export type FieldType = "text" | "dateTime" | "dateRange" | "number" | "location" | "link" | "image"
 
@@ -90,7 +91,8 @@ export interface CRMState {
   isDetailCompaignScreen: boolean
   isImportDataModal: boolean
   createCampaignTemplateType: TemplateType
-  fieldToEdit: AddFieldFormData | null
+  fieldToEdit: AddFieldFormData | null,
+  isAddingCustomFieldModal: boolean
   isAddingTagModal: boolean
   datePicker: DatePickerState
   isContatProfileDetail?: Lead
@@ -104,6 +106,7 @@ export interface CRMState {
   campaignIncludedTags: Tag[]
   campaignExcludedTags: Tag[]
   tags_list: Tag[]
+  custom_fields: CustomField[]
   isShowingCampaignDeleteModal: boolean
   isShowingCampaignRenameModal: boolean
   isShowingTemplateDeleteModal: boolean
@@ -170,6 +173,7 @@ export type CRMAction =
   | { type: "SET_FIELD_TO_EDIT"; payload: AddFieldFormData | null }
   | { type: "SET_IS_APPLY_FILTER"; payload: boolean }
   | { type: "SET_IS_ADDING_TAG_MODAL"; payload: boolean }
+  | { type: "SET_IS_ADDING_CUSTOM_FIELD_MODAL"; payload: boolean }
   | {
       type: "TEMP_CRM_FILTERS"
       payload: {
@@ -227,6 +231,12 @@ export type CRMAction =
       type: "SET_TAGS_LIST"
       payload: {
         tags_list: Tag[]
+      }
+    }
+  | {
+      type: "SET_CUSTOM_FIELDS"
+      payload: {
+        custom_fields: CustomField[]
       }
     }
   | { type: "SET_IS_SHOWING_CAMPAIGN_RENAME_MODAL"; payload: boolean }
@@ -332,7 +342,6 @@ export const FIELD_TYPE_OPTIONS: FieldTypeInfo[] = [
 ];
 
 export interface CustomField {
-
   id:string
   type: string
   name: string
