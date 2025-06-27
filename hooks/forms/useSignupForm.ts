@@ -266,52 +266,33 @@ export const useSignupFormThirdStep = () => {
             inputData.lastName || sessionStorage.getItem('lastName') || ''
         }
         const formData = convertToFormData(combinedData)
-        // console.log('🔧 useSignupForm: Calling completeSignup with formData keys:', Object.keys(combinedData))
         const response = await completeSignup(formData)
-        // console.log('🔧 useSignupForm: completeSignup response:', response)
-        
         setIsLoading(false)
         if (response?.success && response?.agencyId) {
-          // console.log('🔧 useSignupForm: Success with agencyId:', response.agencyId)
           try {
-            // Check if response includes full user data (like sign_in_user does)
-            if (response.userInfo) {
-              // console.log('🔧 useSignupForm: Response has full userInfo, updating localStorage')
-              // Response includes full user session data
-              const updatedUserData = {
-                userInfo: response.userInfo,
-                agencyIds: response.agencyIds || [],
-                agencyUser: response.agencyUser,
-                landingId: response.landingId
-              }
-              localStorage.setItem('user', JSON.stringify(updatedUserData))
-              // console.log('🔧 useSignupForm: Updated localStorage with full data')
-            } else {
-              // console.log('🔧 useSignupForm: Fallback - updating existing user data')
-              const userData = localStorage.getItem('user')
-              if (userData) {
-                const user = JSON.parse(userData)
+            const userData = localStorage.getItem('user')
+            if (userData) {
+              const user = JSON.parse(userData)
 
-                if (response.user) {
-                  user.userInfo.user = response.user
-                  user.agencyUser = response.agencyUser
-                  localStorage.setItem('user', JSON.stringify(user))
-                } else {
-                  // console.warn('No user object in response')
-                }
+              if (response.user) {
+                user.userInfo.user = response.user
+                user.agencyUser = response.agencyUser
+                localStorage.setItem('user', JSON.stringify(user))
               } else {
-                // console.warn(
-                //   'No user data found in localStorage during signup completion'
-                // )
+                console.warn('No user object in response')
               }
+            } else {
+              console.warn(
+                'No user data found in localStorage during signup completion'
+              )
             }
           } catch (error) {
-            // console.error('Error updating localStorage:', error)
+            console.error('Error updating localStorage:', error)
           }
 
           return response
         } else if (response?.success && !response?.agencyId) {
-          // console.warn('Signup successful but no agencyId in response')
+          console.warn('Signup successful but no agencyId in response')
           const userData = localStorage.getItem('user')
           let fallbackAgencyId = null
 
@@ -323,7 +304,7 @@ export const useSignupFormThirdStep = () => {
                 user.userInfo?.user?.agencyId ||
                 user.agencyId
             } catch (error) {
-              // console.error('Error parsing user data from localStorage:', error)
+              console.error('Error parsing user data from localStorage:', error)
             }
           }
 
@@ -332,7 +313,7 @@ export const useSignupFormThirdStep = () => {
             agencyId: fallbackAgencyId
           }
         } else {
-          // console.error('Signup failed:', response)
+          console.error('Signup failed:', response)
           const userData = localStorage.getItem('user')
           if (userData) {
             try {
@@ -340,17 +321,17 @@ export const useSignupFormThirdStep = () => {
               const existingAgencyId =
                 user.agencyUser?.agencyId ||
                 user.userInfo?.user?.agencyId ||
-                                  user.agencyId
-  
-                if (existingAgencyId) {
-                  return {
-                    success: true,
-                    agencyId: existingAgencyId,
-                    message: 'Signup completed successfully'
-                  }
+                user.agencyId
+
+              if (existingAgencyId) {
+                return {
+                  success: true,
+                  agencyId: existingAgencyId,
+                  message: 'Signup completed successfully'
                 }
-              } catch (error) {
-                // console.error('Error parsing user data from localStorage:', error)
+              }
+            } catch (error) {
+              console.error('Error parsing user data from localStorage:', error)
             }
           }
 
@@ -360,7 +341,7 @@ export const useSignupFormThirdStep = () => {
     } catch (error: any) {
       setIsLoading(false)
 
-      // console.error('Error in onSubmit:', error)
+      console.error('Error in onSubmit:', error)
       let errorMessage = 'Sign-up failed'
 
       if (error instanceof Error) {
@@ -393,10 +374,10 @@ export const useSignupFormThirdStep = () => {
             }
           }
         } catch (parseError) {
-                      // console.error(
-            //   'Error parsing user data from localStorage:',
-            //   parseError
-            // )
+          console.error(
+            'Error parsing user data from localStorage:',
+            parseError
+          )
         }
       }
 

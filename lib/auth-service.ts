@@ -94,7 +94,7 @@ export const initialSignup = async (payload: {
     })
     return response.data
   } catch (error) {
-    // console.error('Initial sign-up failed:', error)
+    console.error('Initial sign-up failed:', error)
     // Return a structured error response instead of throwing
     return {
       success: false,
@@ -105,24 +105,15 @@ export const initialSignup = async (payload: {
 
 export const completeSignup = async (data: FormData) => {
   try {
-    // console.log('📡 Auth Service: completeSignup called')
-    // Log FormData contents
-    const formDataObj: Record<string, FormDataEntryValue> = {}
-    data.forEach((value, key) => {
-      formDataObj[key] = value
-    })
-    // console.log('📡 Auth Service: FormData contents:', formDataObj)
-    
     const apiClient = await getAxiosApiClientByUser()
     const response = await apiClient.post('/auth/complete-signup', data, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
     })
-    // console.log('📡 Auth Service: completeSignup response:', response.data)
     return response.data
   } catch (error: unknown) {
-    // console.error('📡 Auth Service: Complete signup error:', error)
+    console.error('Complete signup error:', error)
     return {
       success: false,
       error:
@@ -191,8 +182,8 @@ export const checkEmailStatus = async (email: string) => {
     }
 
     if (isAxiosError(error)) {
-      // console.error('Error response:', error.response)
-      // console.error('Error config:', error.config)
+      console.error('Error response:', error.response)
+      console.error('Error config:', error.config)
 
       // Check if we got HTML instead of JSON (indicates wrong endpoint)
       if (
@@ -200,9 +191,9 @@ export const checkEmailStatus = async (email: string) => {
         typeof error.response.data === 'string' &&
         error.response.data.includes('<!DOCTYPE html>')
       ) {
-        // console.error(
-        //   'Received HTML response instead of JSON - API endpoint issue'
-        // )
+        console.error(
+          'Received HTML response instead of JSON - API endpoint issue'
+        )
         return {
           success: false,
           type: 'error',
@@ -341,7 +332,7 @@ export const updateEmail = async (newEmail: string, password: string) => {
     const response = await apiClient.post('/auth/update-email', payload)
     return { success: true, data: response }
   } catch (error: unknown) {
-    // console.error('Update user info error:', error)
+    console.error('Update user info error:', error)
     return {
       success: false,
       error:

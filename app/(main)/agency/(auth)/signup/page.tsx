@@ -56,7 +56,7 @@ export default function Signup() {
           return
         }
       } catch (error) {
-        // console.error('Error parsing user data:', error)
+        console.error('Error parsing user data:', error)
       }
     }
     
@@ -182,8 +182,8 @@ export default function Signup() {
             // console.log(`Navigating back to pricing: /agency/${agencyId}/pricing`)
             router.push(`/agency/${agencyId}/pricing`)
           } else {
-                          // console.error('No agencyId found when redirecting back to pricing')
-              // console.error('Available user data:', JSON.stringify(user, null, 2))
+            console.error('No agencyId found when redirecting back to pricing')
+            console.error('Available user data:', JSON.stringify(user, null, 2))
             // Try to extract from current URL as fallback
             const currentPath = window.location.pathname
             const agencyMatch = currentPath.match(/\/agency\/([^\/]+)/)
@@ -193,7 +193,7 @@ export default function Signup() {
               router.push(`/agency/${fallbackAgencyId}/pricing`)
             } else {
               // Last resort - show error message and reset button state
-                              // console.error('Could not determine agencyId for pricing redirect')
+              console.error('Could not determine agencyId for pricing redirect')
               alert('Error: Could not redirect to pricing. Please try again.')
               // We need to somehow communicate back to the form to reset the button state
               window.location.reload()
@@ -227,10 +227,6 @@ export default function Signup() {
           }
           
           if (agencyId) {
-            // console.log('🎯 Signup: Navigating to pricing with agencyId:', agencyId)
-            // console.log('🎯 Signup: User data from localStorage:', userData)
-            // console.log('🎯 Signup: Response data:', data)
-            
             sessionStorage.setItem('signupStep', '4')
             sessionStorage.setItem('signupData', JSON.stringify({ 
               firstStepData, 
@@ -239,29 +235,23 @@ export default function Signup() {
             }))
             router.push(`/agency/${agencyId}/pricing`)
           } else {
-            // console.error('🎯 Signup: No agencyId found in any location')
-            // console.error('🎯 Signup: Available data:', {
-            //   userData,
-            //   formData: data,
-            //   firstStepData,
-            //   secondStepData
-            // })
+            console.error('No agencyId found in any location')
           }
         }
       } else {
-        // console.error('No user data found in localStorage')
+        console.error('No user data found in localStorage')
         setTimeout(() => {
           const delayedUserData = localStorage.getItem('user')
           if (delayedUserData) {
             handleThirdStepSubmit(data)
           } else {
-                          // console.error('Still no user data found - redirecting to step 1')
+            console.error('Still no user data found - redirecting to step 1')
             setStep(1)
           }
         }, 1000)
       }
     } catch (error) {
-      // console.error('Error in company form submission:', error)
+      console.error('Error in company form submission:', error)
       setStep(1)
     }
   }
