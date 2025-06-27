@@ -256,7 +256,7 @@ export function EditCompaignPage(props: {
       <div className='grid grid-cols-1 gap-4 pb-4 md:grid-cols-2 lg:grid-cols-4'>
         <MetricCard
           title='Open Rate'
-          value={props?.campaignStats?.total_opens || 0}
+          value={props?.campaignStats?.open_rate || 0}
           count={props?.campaignStats?.total_opens || 0}
           countType='opened'
           percentage={`${props.campaignStats?.total_opens || 0}%`}
@@ -268,7 +268,7 @@ export function EditCompaignPage(props: {
         <MetricCard
           title='Click Rate'
           value={props?.campaignStats?.click_rate || 0}
-          count={props?.campaignStats?.click_rate || 0}
+          count={props?.campaignStats?.total_clicks || 0}
           countType='clicks'
           bgColor='bg-[#EBF9ED]'
           tooltipText='Click Rate'
@@ -319,7 +319,7 @@ export function EditCompaignPage(props: {
           </div>
           <div className='rounded-md border border-[#E3E5E8] p-4 text-sm'>
             <div className='text-[#5C6167] text-sm font-normal'>Clicks per unique opens</div>
-            <div className='text-2xl text-[#1D2126] font-bold'>{props?.campaignStats?.clicks_rate || 0}%</div>
+            <div className='text-2xl text-[#1D2126] font-bold'>{props?.campaignStats?.click_rate || 0}%</div>
           </div>
           <div className='rounded-md border border-[#E3E5E8] p-4 text-sm'>
             <div className='text-[#5C6167] text-sm font-normal'>Total clicks</div>
