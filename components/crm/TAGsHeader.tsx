@@ -13,7 +13,7 @@ interface TagsPageProps {
 export function TagsHeader({ toggleModal }: TagsPageProps) {
   return (
     <div className='flex flex-col gap-4 border-b border-gray-200 pb-5 md:flex-row md:items-center md:justify-between'>
-      <div className='flex flex-col items-start'>
+      <div className='flex flex-col items-start gap-2'>
         <Title
           tag='h2'
           text='Tags'
