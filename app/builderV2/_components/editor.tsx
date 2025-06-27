@@ -8,6 +8,7 @@ import { setupEditorSave } from './utils/editorSave'
 import { initializeEditor, loadEditorData } from './utils/editorConfig'
 import { setupDropdownMenu, setupEditorUI } from './utils/editorUI'
 import { fetchCustomFields } from './utils/api'
+import { registerFieldComponents } from './blocks/forms/components/field';
 
 import 'grapesjs/dist/css/grapes.min.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
@@ -55,9 +56,7 @@ export default function GrapesEditor({
   })
   const cleanupSaveRef = useRef<(() => void) | null>(null)
   const [customFields, setCustomFields] = useState<CustomFieldOption[]>([])
-  const placeholderFields = useRef<CustomFieldOption[]>([
-    { label: 'Loading...', value: '' }
-  ])
+  const placeholderFields = useRef<CustomFieldOption[]>([])
   const { plan } = useSubscription()
   const isPro = plan?.toLowerCase().includes('pro') || false
   const [proModalOpen, setProModalOpen] = useState(false)
@@ -93,8 +92,16 @@ export default function GrapesEditor({
     }, [])
 
   useEffect(() => {
-    if (customFields.length && editorRef.current) {
+    if (editorRef.current && customFields.length > 0) {
       const domc = editorRef.current.DomComponents
+
+      // Map customFields to GrapesJS select format
+    const selectOptions = customFields.map(opt => ({
+      value: opt.value,
+      name: opt.label
+    }));
+
+    registerFieldComponents(editorRef.current, customFields);
 
       const updateTraitOptions = (type: string) => {
         const typeDef = domc.getType(type)
@@ -107,9 +114,12 @@ export default function GrapesEditor({
 
         modelDefaults.traits = traits.map((trait: { name?: string }) => {
           if (typeof trait === 'object' && trait.name === 'name_label') {
-            return {
-              ...trait,
-              options: customFields
+            if (selectOptions.length > 0) {
+              return {
+                ...trait,
+                type: 'select',
+                options: selectOptions
+              }
             }
           }
           return trait
@@ -131,15 +141,27 @@ export default function GrapesEditor({
               component.get('type') ?? ''
             )
           ) {
-            component.get('traits')?.forEach(trait => {
-              if (trait.get('name') === 'name_label') {
-                trait.set('options', customFields)
+            let traitsChanged = false;
+          component.get('traits')?.forEach(trait => {
+            if (trait.get('name') === 'name_label') {
+              if (customFields.length > 0) {
+                trait.set('type', 'select');
+                trait.set('options', selectOptions);
+              } else {
+                trait.set('type', 'text');
+                trait.set('options', undefined);
               }
+              traitsChanged = true;
+            }
             })
+             // Force trait UI to re-render if changed
+          if (traitsChanged && component.view) {
+            component.view.render();
+          }
           }
         })
     }
-  }, [customFields])
+  }, [customFields, editorRef.current])
 
   // Handle meaningful change with counter
   const handleMeaningfulChange = useCallback(async () => {
