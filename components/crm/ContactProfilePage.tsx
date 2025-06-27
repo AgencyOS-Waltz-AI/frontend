@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 
 import React, { useEffect, useState } from 'react'
@@ -9,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu.tsx'
-import { ChevronDown, Pencil } from 'lucide-react'
+import { ChevronDown, Pencil } from 'lucide-react' 
 // import EmailCard from './cards/email-card'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import ModalCreateEmailCampaign from './modals/ModalCreateEmailCampaign'
@@ -29,36 +30,93 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
   const router = useRouter()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [emailCompaigns, setEmailCompaigns] = useState<any>([])
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [allActivities, setAllActivities] = useState<any>([])
   const [selectedTimeframe, setSelectedTimeframe] = useState('This week')
   const timeframes = ['This week', 'This month']
 
-  // useEffect(() => {
-  //   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  //   const compaigns: any[] = []
-  //   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  //   leadData?.tagAndLeads?.forEach((tag: any) => {
-  //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  //     tag?.forEach((emailCompaign: any) => {
-  //       compaigns?.push(emailCompaign)
-  //     })
-  //   })
+  // Function to filter activities based on timeframe
+  const filterActivitiesByTimeframe = (activities: any[], timeframe: string) => {
+    const now = new Date()
+    const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay()))
+    startOfWeek.setHours(0, 0, 0, 0)
+    
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
+    startOfMonth.setHours(0, 0, 0, 0)
 
-  //   setEmailCompaigns([...compaigns])
-  // }, [leadData])
+    const filtered = activities.filter((activity: any) => {
+      const activityDate = new Date(activity.createdAt)
+      
+      if (timeframe === 'This week') {
+        return activityDate >= startOfWeek
+      } else if (timeframe === 'This month') {
+        return activityDate >= startOfMonth
+      }
+      
+      return true // Show all if no specific timeframe
+    })
+
+    console.log(`Filtering activities for ${timeframe}:`, {
+      total: activities.length,
+      filtered: filtered.length,
+      startOfWeek: startOfWeek.toISOString(),
+      startOfMonth: startOfMonth.toISOString()
+    })
+
+    return filtered
+  }
 
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const campaigns: any[] = []
+    const activities: any[] = []
+    
+    // Add lead creation activity
+    if (leadData?.createdAt) {
+      activities.push({
+        type: 'lead_created',
+        subject: 'Lead Created',
+        description: `Lead was created via ${leadData.formName || 'form submission'}`,
+        createdAt: leadData.createdAt
+      })
+    }
+    
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     leadData?.tagAndLeads?.forEach((tag: any) => {
-      if (tag.emailCampaignTag && tag.emailCampaignTag.EmailCampaigns) {
-        campaigns.push(...tag.emailCampaignTag.EmailCampaigns)
+      // Add tag assignment activity
+      if (tag.emailCampaignTag) {
+        activities.push({
+          type: 'tag_assigned',
+          subject: `Tag "${tag.emailCampaignTag.name}" Assigned`,
+          description: `Contact was tagged with "${tag.emailCampaignTag.name}"`,
+          createdAt: tag.createdAt || tag.emailCampaignTag.createdAt
+        })
+      }
+      
+      // Add email campaign activities if they exist
+      if (tag.emailCampaignTag && tag.emailCampaignTag.EmailCampaigns && tag.emailCampaignTag.EmailCampaigns.length > 0) {
+        console.log(tag.emailCampaignTag.EmailCampaigns, 'tag.emailCampaignTag.EmailCampaigns')
+        tag.emailCampaignTag.EmailCampaigns.forEach((campaign: any) => {
+          activities.push({
+            type: 'email_campaign',
+            subject: campaign.subject || 'Email Campaign',
+            description: `Email campaign "${campaign.name || 'Untitled'}" was sent`,
+            createdAt: campaign.createdAt || campaign.sentAt
+          })
+        })
       }
     })
-    setEmailCompaigns([...campaigns])
+    
+    // Sort activities by date (most recent first)
+    activities.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    
+    setAllActivities(activities)
   }, [leadData])
-  // console.log(emailCompaigns, 'emailCompaigns')
-  // console.log(leadData, 'leadData')
+
+  // Filter activities when timeframe changes
+  useEffect(() => {
+    const filteredActivities = filterActivitiesByTimeframe(allActivities, selectedTimeframe)
+    setEmailCompaigns(filteredActivities)
+  }, [allActivities, selectedTimeframe])
 
   const handleEditContact = () => {
     router.push(`/crm/leads/${leadData.leadsId}/edit`)
@@ -155,7 +213,7 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
               emailCompaigns?.map((item: any, index: number) => (
                 <EmailCard
                   key={index}
-                  email={item?.subject}
+                  email={item?.subject || item?.description}
                   date={item?.createdAt}
                 />
               ))
@@ -204,10 +262,10 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
         <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
           <MetricCard
             title='Email Open Rate'
-            value='0%'
+            value={leadData?.open_rate ? `${leadData.open_rate}%` : '0%'}
             count=''
             countType=''
-            percentage='0 %'
+            percentage={leadData?.open_rate ? `${leadData.open_rate}%` : '0%'}
             isPositive={true}
             bgColor='bg-[#EAF0FF]'
             tooltipText='Percentage of emails opened - Shows how often this contact opens emails.'
@@ -215,7 +273,7 @@ export function ContactProfileDetailPage({ leadData }: ContactProfileProps) {
 
           <MetricCard
             title='Email Click Rate'
-            value='0%'
+            value={leadData?.click_rate ? `${leadData.click_rate}%` : '0%'}
             count=''
             countType=''
             bgColor='bg-[#EEF7E8]'

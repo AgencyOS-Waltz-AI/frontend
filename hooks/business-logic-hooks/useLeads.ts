@@ -32,6 +32,8 @@ export type Lead = {
   tagAndLeads: any
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   leadToTag:any
+  open_rate?: number
+  click_rate?: number
 }
 interface LeadFormData {
   firstName?: string
