@@ -12,7 +12,13 @@ import { FieldValues } from 'react-hook-form'
 import { PasswordValidation } from '@/components/shared/PasswordValidation/PasswordValidation'
 import Link from 'next/link'
 import AuthButtonsList from '@/components/shared/AuthButtons/AuthButtonsList'
-import { checkEmailStatus, initialSignup } from '@/lib/auth-service'
+import {
+  checkEmailStatus,
+  initialSignup,
+  setUserRegionOnLocalStorage
+} from '@/lib/auth-service'
+import FormSelect from '@/components/ui/Forms/FormSelect'
+import { dataStorageLocationOptions } from '@/utils/constants'
 
 interface IModalProps {
   onClose: () => void
@@ -27,28 +33,24 @@ export default function SignupModal({
 }: IModalProps) {
   const searchParams = useSearchParams()
   const encryptedEmailParam = searchParams.get('user')
-  
-  const {
-    isLoading,
-    register,
-    errors,
-    watch,
-    setError,
-    setValue
-  } = useSignupFormFirstStep()
+
+  const { isLoading, register, errors, watch, setError, setValue, control } =
+    useSignupFormFirstStep()
 
   const password = watch('password')
   const confirmPassword = watch('confirmPassword')
   const email = watch('email')
-  
+  const dataStorageLocation = watch('dataStorageLocation')
+
   // Form validation: check all criteria explicitly
-  const isFormValid = email && 
-                     password && 
-                     confirmPassword &&
-                     password === confirmPassword && // Passwords must match
-                     !errors.email?.message &&
-                     !errors.password?.message &&
-                     !errors.confirmPassword?.message
+  const isFormValid =
+    email &&
+    password &&
+    confirmPassword &&
+    password === confirmPassword && // Passwords must match
+    !errors.email?.message &&
+    !errors.password?.message &&
+    !errors.confirmPassword?.message
 
   useEffect(() => {
     if (encryptedEmailParam) {
@@ -72,7 +74,7 @@ export default function SignupModal({
     try {
       // Single API call to check email status (combines invitation + existence check)
       const emailStatus = await checkEmailStatus(data.email)
-      
+
       if (!emailStatus.success) {
         // Email already exists
         if (emailStatus.type === 'exists') {
@@ -82,7 +84,7 @@ export default function SignupModal({
           })
           return
         }
-        
+
         // Other error
         setError('root', {
           type: 'manual',
@@ -90,7 +92,7 @@ export default function SignupModal({
         })
         return
       }
-      
+
       // Handle invited user
       if (emailStatus.type === 'invited' && emailStatus.data) {
         const signupData = {
@@ -106,10 +108,12 @@ export default function SignupModal({
         const response = await initialSignup({
           email: data.email,
           password: data.password,
-          agencyId: emailStatus.data.agencyId
+          agencyId: emailStatus.data.agencyId,
+          dataStorageLocation
         })
-        
+
         if (response?.success) {
+          setUserRegionOnLocalStorage(dataStorageLocation)
           handleSubmit(signupData)
         } else {
           setError('root', {
@@ -122,15 +126,17 @@ export default function SignupModal({
         }
         return
       }
-      
+
       // Handle regular user (email available)
       if (emailStatus.type === 'available') {
         const response = await initialSignup({
           email: data.email,
-          password: data.password
+          password: data.password,
+          dataStorageLocation
         })
-        
+
         if (response?.success) {
+          setUserRegionOnLocalStorage(dataStorageLocation)
           handleSubmit(data)
         } else {
           setError('root', {
@@ -139,7 +145,7 @@ export default function SignupModal({
           })
         }
       }
-    } catch (error) {
+    } catch {
       setError('root', {
         type: 'manual',
         message: 'An error occurred. Please try again.'
@@ -230,11 +236,30 @@ export default function SignupModal({
         <div className='mt-2'>
           {password && <PasswordValidation password={password} />}
         </div>
-        
+
+        <FormSelect
+          id='signup-form-data-storage'
+          options={dataStorageLocationOptions}
+          label='Data storage Location'
+          control={control}
+          {...register('dataStorageLocation')}
+          wrapperClassName='mt-6'
+          labelClassName='text-ui-black'
+          disabled={isLoading}
+          placeholder='Select a Location'
+          isMulti={false}
+          selectionStyle='radio'
+        />
+        <div className='mt-1'>
+          <p className='text-error-caption text-gray-500'>
+            Choose where to store your company&apos;s data. Please note, you
+            won&apos;t be able to change locations once your company has been
+            created.
+          </p>
+        </div>
+
         {errors.root?.message && (
-          <div className='mt-3 text-sm text-red-500'>
-            {errors.root.message}
-          </div>
+          <div className='mt-3 text-sm text-red-500'>{errors.root.message}</div>
         )}
         {/* <p className='mb-5 mt-3 text-sm'>
         Password must contain at least 8 characters, including a number and a
@@ -283,12 +308,10 @@ export default function SignupModal({
         </p>
 
         <div className='flex items-center gap-2'>
-          <p className='text-regular-normal text-gray-500'>Already have an account?</p>
-          <Link
-            href='#'
-            onClick={openSigninModal}
-            className='link'
-          >
+          <p className='text-regular-normal text-gray-500'>
+            Already have an account?
+          </p>
+          <Link href='#' onClick={openSigninModal} className='link'>
             Sign in
           </Link>
         </div>

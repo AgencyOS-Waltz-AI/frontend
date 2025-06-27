@@ -1,7 +1,11 @@
 import { signUp, completeSignup } from '@/lib/auth-service'
 import { getUserByEmail } from '@/lib/user-service'
 import { updateUserInfo } from '@/lib/user-service'
-import { employeesOptions, industriesOptions, dataStorageLocationOptions } from '@/utils/constants'
+import {
+  employeesOptions,
+  industriesOptions,
+  dataStorageLocationOptions
+} from '@/utils/constants'
 import { convertToFormData } from '@/utils/formDataConverter'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
@@ -28,11 +32,19 @@ export const passwordSchema = z
     message: 'Password must contain at least one special character'
   })
 
+export const dataStorageLocationValues = dataStorageLocationOptions.map(
+  option => option.value
+) as [string, ...string[]]
+
 export const signupFormSchemaFirstStep = z
   .object({
     email: z.string().email({ message: 'Enter a valid email' }),
     password: passwordSchema,
-    confirmPassword: z.string()
+    confirmPassword: z.string(),
+
+    dataStorageLocation: z.enum(dataStorageLocationValues, {
+      errorMap: () => ({ message: 'Please select a data storage location' })
+    })
   })
   .refine(data => data.password === data.confirmPassword, {
     message: "Passwords don't match",
@@ -47,11 +59,6 @@ export const industryValues = industriesOptions.map(
 ) as [string, ...string[]]
 
 export const employeeValues = employeesOptions.map(option => option.value) as [
-  string,
-  ...string[]
-]
-
-export const dataStorageLocationValues = dataStorageLocationOptions.map(option => option.value) as [
   string,
   ...string[]
 ]
@@ -72,10 +79,7 @@ export const signupFormSchemaThirdStep = z.object({
   aiUsageIntent: z
     .array(z.string())
     .min(1, { message: 'Please select at least one option' }),
-  businessRole: z.string().min(1, { message: 'Please select your role' }),
-  dataStorageLocation: z.enum(dataStorageLocationValues, {
-    errorMap: () => ({ message: 'Please select a data storage location' })
-  })
+  businessRole: z.string().min(1, { message: 'Please select your role' })
 })
 
 export type SignupFormThirdStepValues = z.infer<
@@ -107,7 +111,8 @@ export const useSignupFormFirstStep = () => {
     setError,
     watch,
     setValue,
-    clearErrors
+    clearErrors,
+    control
   } = useForm({
     resolver: zodResolver(signupFormSchemaFirstStep)
   })
@@ -177,7 +182,8 @@ export const useSignupFormFirstStep = () => {
     setError,
     handleSubmit,
     setValue,
-    clearErrors
+    clearErrors,
+    control
   }
 }
 
@@ -215,7 +221,7 @@ export const useSignupFormThirdStep = () => {
       const urlParams = new URLSearchParams(window.location.search)
       const fromPricing = urlParams.get('from') === 'pricing'
       const isUpdating = fromPricing
-      
+
       // Check if this is an OAuth user completing company info
       const isOAuthUser = firstStepData?.isOAuthUser || false
 
@@ -242,8 +248,7 @@ export const useSignupFormThirdStep = () => {
                 industry: inputData.industry,
                 numOfEmployees: inputData.employees,
                 aiUsageIntent: inputData.aiUsageIntent,
-                businessRole: inputData.businessRole,
-                dataStorageLocation: inputData.dataStorageLocation
+                businessRole: inputData.businessRole
               }
               localStorage.setItem('user', JSON.stringify(user))
             }
@@ -269,7 +274,7 @@ export const useSignupFormThirdStep = () => {
         // console.log('🔧 useSignupForm: Calling completeSignup with formData keys:', Object.keys(combinedData))
         const response = await completeSignup(formData)
         // console.log('🔧 useSignupForm: completeSignup response:', response)
-        
+
         setIsLoading(false)
         if (response?.success && response?.agencyId) {
           // console.log('🔧 useSignupForm: Success with agencyId:', response.agencyId)
@@ -340,17 +345,17 @@ export const useSignupFormThirdStep = () => {
               const existingAgencyId =
                 user.agencyUser?.agencyId ||
                 user.userInfo?.user?.agencyId ||
-                                  user.agencyId
-  
-                if (existingAgencyId) {
-                  return {
-                    success: true,
-                    agencyId: existingAgencyId,
-                    message: 'Signup completed successfully'
-                  }
+                user.agencyId
+
+              if (existingAgencyId) {
+                return {
+                  success: true,
+                  agencyId: existingAgencyId,
+                  message: 'Signup completed successfully'
                 }
-              } catch (error) {
-                // console.error('Error parsing user data from localStorage:', error)
+              }
+            } catch (error) {
+              // console.error('Error parsing user data from localStorage:', error)
             }
           }
 
@@ -393,10 +398,10 @@ export const useSignupFormThirdStep = () => {
             }
           }
         } catch (parseError) {
-                      // console.error(
-            //   'Error parsing user data from localStorage:',
-            //   parseError
-            // )
+          // console.error(
+          //   'Error parsing user data from localStorage:',
+          //   parseError
+          // )
         }
       }
 
