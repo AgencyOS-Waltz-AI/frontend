@@ -9,7 +9,7 @@ import ExternalAuthButton from './ExternalAuthButton'
 const AuthButtonsList = () => {
   return (
     <>
-      <div className='mt-6 flex items-center justify-center'>
+      {/* <div className='mt-6 flex items-center justify-center'>
         <div className='w-full border-t border-[#EDEDED]'></div>
         <span className='mx-4 text-sm text-gray-500'>Or</span>
         <div className='w-full border-t border-[#EDEDED]'></div>
@@ -19,7 +19,7 @@ const AuthButtonsList = () => {
         <ExternalAuthButton
           icon={IconGoogle}
           onClick={() => signInWithPlatform(LoginProviders.GOOGLE)}
-        />
+        /> */}
         {/* <ExternalAuthButton
           icon={IconFacebook}
           onClick={() => signInWithPlatform(LoginProviders.FACEBOOK)}
@@ -28,7 +28,7 @@ const AuthButtonsList = () => {
           icon={IconLinkedin}
           onClick={() => signInWithPlatform(LoginProviders.LINKEDIN)}
         /> */}
-      </div>
+      {/* </div> */}
     </>
   )
 }
