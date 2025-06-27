@@ -164,11 +164,15 @@ export default function UnifiedFilter({
 
 
   const handleApply = async () => {
-    setApplyLoading(true)
-    const payload = getFilterPayload()
     try {
+      setApplyLoading(true)
+
+      const currentFilters = crmState.leadsFilters || []
+      const filtersPaylod = getFilterPayload()
+      const payload = {filters: [...filtersPaylod?.filters, ...currentFilters.filter(filter => filter.column !== filtersPaylod?.filters[0]?.column)]}
+
       crmDispatch({ type: 'SET_FILTER_LOADING', payload: true })
-       setUniFiedFilters(payload)
+      setUniFiedFilters(payload)
       crmDispatch({
         type: 'SET_LEADS_FILTERS',
         payload: payload.filters || []
@@ -227,8 +231,14 @@ export default function UnifiedFilter({
     }
   }
 
+  // const appliedFilters = activeFilters.filter(
+  //   filter => filter.value && filter.value.trim() !== ''
+  // )
+
   const appliedFilters = activeFilters.filter(
-    filter => filter.value && filter.value.trim() !== ''
+    filter =>
+      (typeof filter.value === 'string' && filter.value.trim() !== '') ||
+      (Array.isArray(filter.value) && filter.value.length > 0)
   )
   const visibleFilters = appliedFilters.slice(0, 3)
   const hasMoreFilters = appliedFilters.length > 3
@@ -377,7 +387,7 @@ export default function UnifiedFilter({
 
       {/* Filter Tags */}
       <div className='flex flex-wrap items-center gap-2'>
-        {visibleFilters.map(filter => (
+        {visibleFilters.filter(filter => filter.label !== 'createdAt').map(filter => (
           <FilterTag
             key={filter.id}
             filterId={filter.id}

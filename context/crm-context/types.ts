@@ -66,7 +66,7 @@ export interface ImportState {
 export type FilterItem = {
   column: string
   operator: string
-  value: string
+  value: string | string[] | Date[] 
 }
 
 export interface CRMState {
