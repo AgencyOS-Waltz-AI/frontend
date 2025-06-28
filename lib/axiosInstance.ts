@@ -1,13 +1,13 @@
 'use client'
 import {
-  getUserAccessToken,
+  getCurrentAccessToken,
   setUserAccessToken
 } from '@/app/(main)/agency/(auth)/helper'
+import { ENV } from '@/config/env'
+import { getUserFromLocalStorage } from '@/utils/storage'
 import { getRegionBasedBaseUrl } from '@/utils/urls'
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
 import { getUserDataRegion } from './auth-service'
-import { getUserFromLocalStorage } from '@/utils/storage'
-import { ENV } from '@/config/env'
 
 const apiClients: Record<string, AxiosInstance> = {}
 
@@ -21,7 +21,7 @@ const noAuthEndpoints = [
   '/auth/complete-signup-debug',
   '/auth/resend-otp',
   '/calcom/slots',
-  '/calcom/timezones',
+  '/calcom/timezones'
 ]
 
 const multipartRoutes = [
@@ -65,7 +65,7 @@ const getAxiosApiClient = async (
     withCredentials: true
   })
   apiClient.interceptors.request.use(
-    (config: InternalAxiosRequestConfig) => {
+    async (config: InternalAxiosRequestConfig) => {
       if (multipartRoutes.some(route => config.url?.includes(route))) {
         config.headers['Content-Type'] = 'multipart/form-data'
       } else if (!config.headers['Content-Type']) {
@@ -73,7 +73,8 @@ const getAxiosApiClient = async (
       }
 
       if (!noAuthEndpoints.some(endpoint => config.url?.includes(endpoint))) {
-        const token = getUserAccessToken()
+        // Try to get the real Supabase token first
+        const token = await getCurrentAccessToken()
         if (token) {
           config.headers.Authorization = `Bearer ${token}`
         }

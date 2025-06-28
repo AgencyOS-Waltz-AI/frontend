@@ -19,6 +19,7 @@ import { cn } from '@/lib/classMerge'
 import { useToast } from '@/hooks/use-toast'
 import { deleteLeads } from '@/lib/crm-services'
 import { CRMState } from '@/context/crm-context/types'
+import { filters } from 'fabric'
 
 interface UsersPageProps {
   className?: string
@@ -40,6 +41,7 @@ export default function UsersPage({
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null)
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(false)
+  const [isDeleting, setIsDeleting] = useState<boolean>(false)
 
   const { toast } = useToast()
   const navigate = useRouter()
@@ -113,8 +115,11 @@ export default function UsersPage({
     const customFields = crmState.customFields
 
   const handleDeleteLead = async (leadId: string) => {
+    setIsDeleting(true)
     try {
       const response = await deleteLeads([leadId])
+
+    
 
       if (response && response.status === 'success') {
         toast({
@@ -130,15 +135,16 @@ export default function UsersPage({
       }
     } catch (error) {
       console.error('Error deleting lead:', error)
-          toast({
-          title: 'Error',
-          description: 'Failed to delete contact',
-          variant: 'destructive',
-          duration: 3000,
-        })
+      toast({
+        title: 'Error',
+        description: 'Failed to delete contact',
+        variant: 'destructive',
+        duration: 3000,
+      })
     } finally {
       setDeleteModalOpen(false)
       setSelectedLeadId(null)
+      setIsDeleting(false)
     }
   }
   const columns = [
@@ -368,7 +374,7 @@ export default function UsersPage({
 
   if (isLoading) {
     return (
-      <div className='p-4 border border-1 border-gray-100'>
+      <div className='p-4 border border-1 border-gray-100 mt-5'>
         <div className='overflow-x-auto'>
           <table className='min-w-full divide-y divide-gray-200'>
             <thead>
@@ -477,6 +483,7 @@ export default function UsersPage({
         isOpen={deleteModalOpen}
         onClose={() => setDeleteModalOpen(false)}
         onConfirm={() => selectedLeadId && handleDeleteLead(selectedLeadId)}
+        isDeleting={isDeleting}
       />
     </>
   )

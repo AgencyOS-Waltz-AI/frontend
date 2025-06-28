@@ -18,6 +18,7 @@ import DnsSetupModal from './blocks/publish/modals/DnsSetupModal'
 import SyncDomainDnsModal from './blocks/publish/modals/SyncDomainDnsModal'
 import { useSubscription } from '@/context/subscription-context/SubscriptionContext'
 import { ProModal } from '@/components/shared/ProModal'
+import { getCurrentEditorPageId } from '@/app/builderV2/_components/utils/editorSave'
 
 interface PublishTemplateProps {
   onClose: () => void
@@ -391,6 +392,8 @@ export default function PublishTemplate({
         currentPageRef.current?.pageId
       )
 
+      console.log('result saveCustomPage', result)
+
       // console.log('result saveCustomPage', result)
 
       if (result?.success) {
@@ -458,10 +461,11 @@ export default function PublishTemplate({
               ? subDomain.replace('.waltz-ai.com', '')
               : `${subDomain.replace(/[^a-zA-Z0-9-]/g, '').replace('.waltz-ai.com', '')}`
 
+      const currentPageId = getCurrentEditorPageId(editor as Editor)
       const response = await landingPageService.publishTemplate({
         subdomain,
         landingPageId: landingPageDetails?.landingPageId || '',
-        pageId: currentPageRef.current?.pageId || '',
+        pageId: currentPageId || '',
         funnelName: currentPageRef.current?.pageName,
         siteId: landingPageDetails?.siteId || 0,
         pagePath: subPath.toLowerCase(),
@@ -544,7 +548,7 @@ export default function PublishTemplate({
       } else {
         // console.log('in else block')
 
-        throw new Error(response.message || 'Failed to publish')
+        throw new Error('Failed to publish')
       }
     } catch (error) {
       toast({

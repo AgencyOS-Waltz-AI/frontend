@@ -8,9 +8,11 @@ import { PreviewStep } from './PreviewStep'
 import { MapColumnsStep } from './MapColumns'
 import { ProcessingStep } from './import/ProcessingStep'
 import { ImportContacts } from '@/lib/crm-services'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
+import { useLeads } from '@/hooks/business-logic-hooks/useLeads'
+import { MainLoader } from '../ui/loading_'
 
 export function ImportContactsContent() {
   const { toast } = useToast()
@@ -24,6 +26,8 @@ export function ImportContactsContent() {
   } = useImport()
   const [loading, setIsLoading] = useState(false)
   const [taskId, setTaskId] = useState<string | null>(null)
+  const [isInitialLoading, setIsInitialLoading] = useState(true)
+  const { isLoading } = useLeads()
 
   const handleFileImport = async () => {
     if (!file || !columnMappings) {
@@ -73,6 +77,20 @@ export function ImportContactsContent() {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  useEffect(() => {
+    if (!isLoading) {
+      setIsInitialLoading(false)
+    }
+  }, [isLoading])
+
+  if (isInitialLoading) {
+    return (
+      <div className='flex h-screen items-center justify-center'>
+        <MainLoader />
+      </div>
+    )
   }
 
   // If we have a taskId, show the processing step

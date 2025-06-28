@@ -70,17 +70,17 @@ export const categories = [
 ]
 
 export enum Feature {
-  IMAGE_GENERATION = "image-generation",
-  IMAGE_GENERATION_ULTRA = "image-generation-ultra",
-  IMAGE_GENERATION_SUPER = "image-generation-super",
-  IMAGE_EDITING = "image-editing",
-  IMAGE_EDITING_RETOUCH = "image-editing-retouch",
-  IMAGE_EDITING_ERASE = "image-editing-erase",
-  EMAIL_SENDING = "email-sending",
-  WEB_PAGE_GENERATION = "web-page-generation",
-  WEB_PAGE_GENERATION_MULTI = "web-page-generation-multi",
-  WEB_PAGE_GENERATION_LANDING = "web-page-generation-landing",
-  WEB_PAGE_EDITING = "web-page-editing"
+  IMAGE_GENERATION = 'image-generation',
+  IMAGE_GENERATION_ULTRA = 'image-generation-ultra',
+  IMAGE_GENERATION_SUPER = 'image-generation-super',
+  IMAGE_EDITING = 'image-editing',
+  IMAGE_EDITING_RETOUCH = 'image-editing-retouch',
+  IMAGE_EDITING_ERASE = 'image-editing-erase',
+  EMAIL_SENDING = 'email-sending',
+  WEB_PAGE_GENERATION = 'web-page-generation',
+  WEB_PAGE_GENERATION_MULTI = 'web-page-generation-multi',
+  WEB_PAGE_GENERATION_LANDING = 'web-page-generation-landing',
+  WEB_PAGE_EDITING = 'web-page-editing'
 }
 
 export const CREDIT_COSTS: Record<Feature, number> = {
@@ -94,6 +94,5 @@ export const CREDIT_COSTS: Record<Feature, number> = {
   [Feature.WEB_PAGE_GENERATION]: 50,
   [Feature.WEB_PAGE_GENERATION_MULTI]: 60,
   [Feature.WEB_PAGE_GENERATION_LANDING]: 30,
-  [Feature.WEB_PAGE_EDITING]: 45
+  [Feature.WEB_PAGE_EDITING]: 6
 }
-

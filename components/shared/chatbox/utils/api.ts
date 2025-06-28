@@ -2,6 +2,7 @@ import { getAxiosApiClientByUser } from '@/lib/axiosInstance'
 // import clientApi from '@/utils/clientAxios'
 import { getRegionBasedBaseUrlFromUserRegion } from '@/utils/urls'
 import { Question } from '../types'
+import { getCurrentAccessToken } from '@/app/(main)/agency/(auth)/helper'
 
 const API_URL = process.env.NEXT_PUBLIC_MATOMO_API_URL
 
@@ -65,6 +66,7 @@ interface GenerateContentPayload {
   prompts: Array<string>
   selected_hero: string
   page_name?: string // Added page_name parameter
+  website_type?: string
 }
 
 export const generateContent = async (
@@ -104,12 +106,18 @@ export const generateContent = async (
       }
     }
 
+    const token = await getCurrentAccessToken();
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
     const response = await fetch(`${API_URL}/ui-builder/generate-content`, {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
       credentials: 'include'
     })
+    
 
     if (!response.ok) {
       throw new Error('Failed to generate content')

@@ -11,6 +11,9 @@ import {
   TooltipProvider,
   TooltipTrigger
 } from '@/components/ui/tooltip'
+import { CREDIT_COSTS, Feature } from '../lib/constants'
+import GenericSelect from './GenericSelect';
+
 interface PromptInputProps {
   value: string
   onChange: (value: string) => void
@@ -80,7 +83,26 @@ interface PromptInputProps {
 //     </div>
 //   )
 // }
+const socialAspectRatioOptions = [
+  { label: 'Facebook Post: 1:1 (1080×1080px)', value: 'facebook-1:1', aspectRatio: '1:1' },
+  { label: 'Facebook Cover: 16:9 (820×312px)', value: 'facebook-cover-16:9', aspectRatio: '16:9' },
+  { label: 'Instagram Post: 1:1 (1080×1080px)', value: 'instagram-1:1', aspectRatio: '1:1' },
+  { label: 'Instagram Reels: 9:16 (1080×1920px)', value: 'instagram-reels-9:16', aspectRatio: '9:16' },
+  { label: 'Pinterest Pin: 2:3 (1000×1500px)', value: 'pinterest-2:3', aspectRatio: '2:3' },
+  { label: 'Twitter Post Landscape: 16:9 (1200×675px)', value: 'twitter-landscape-16:9', aspectRatio: '16:9' },
+  { label: 'Twitter Post Portrait: 1:1 (1080×1080px)', value: 'twitter-portrait-1:1', aspectRatio: '1:1' },
+  { label: 'YouTube Banner: 16:9 (2560×1440px)', value: 'youtube-banner-16:9', aspectRatio: '16:9' },
+  { label: 'YouTube Thumbnail: 16:9 (1280×720px)', value: 'youtube-thumbnail-16:9', aspectRatio: '16:9' },
+];
 
+const aspectRatioOptions = [
+  { label: 'Image Ratio 1:1', value: '1:1' },
+  { label: 'Image Ratio 4:3', value: '4:3' },
+  { label: 'Image Ratio 3:2', value: '3:2' },
+  { label: 'Image Ratio 16:9', value: '16:9' },
+  { label: 'Image Ratio 3:4', value: '3:4' },
+  { label: 'Image Ratio 2:3', value: '2:3' }
+];
 export default function PromptInput({
   value,
   onChange,
@@ -95,7 +117,7 @@ export default function PromptInput({
   });
   const selectRefs = useRef<{
     quality: HTMLSelectElement | null
-    aspectRatio: HTMLSelectElement | null
+    aspectRatio: HTMLSelectElement | null 
     imagesCount: HTMLSelectElement | null
   }>({
     quality: null,
@@ -113,25 +135,56 @@ export default function PromptInput({
   }
 
   function handleTab(tab: 'image' | 'social') {
-    setActiveTab(tab)
-    onChange('')
-  }
-
-  const handleGenerate = () => {
-    if (isButtonDisabled) return
-    if (activeTab === 'image') {
-      onGenerate({
-        quality: 'Super',
-        aspectRatio: '1:1',
-        imagesCount: '1'
-      })
-    } else {
-      onGenerate(promptInputOptions)
+    setActiveTab(tab);
+    onChange('');
+    if (tab === 'social') {
+      setPromptInputOptions(prev => ({
+        ...prev,
+        aspectRatio: socialAspectRatioOptions[0].value
+      }));
+    }
+    if (tab === 'image') {
+      setPromptInputOptions(prev => ({
+        ...prev,
+        aspectRatio: aspectRatioOptions[0].value
+      }));
     }
   }
 
+  const handleGenerate = () => {
+    if (isButtonDisabled) return;
+    let optionsToSend = { ...promptInputOptions };
+    if (activeTab === 'social') {
+      const selected = socialAspectRatioOptions.find(opt => opt.value === promptInputOptions.aspectRatio);
+      if (selected) {
+        optionsToSend = { ...optionsToSend, aspectRatio: selected.aspectRatio as PromptInputOptions['aspectRatio'] };
+      }
+    }
+    onGenerate(optionsToSend);
+  }
+  
+
   const isAIDisabled = !creditsSummary || creditsSummary.remaining === 0
   const isButtonDisabled = !value.trim() || isAIDisabled
+
+  
+  const getTotalCost = (activeTab: string, promptInputOptions: PromptInputOptions) => {
+    let imagesCount = 1;
+    let quality = 'Super';
+    if (activeTab === 'image') {
+      quality = promptInputOptions.quality;
+      imagesCount = parseInt(promptInputOptions.imagesCount, 10);
+    } else if (activeTab === 'social') {
+      quality = promptInputOptions.quality;
+      imagesCount = parseInt(promptInputOptions.imagesCount, 10);
+    }
+    const costPerImage = quality === 'Ultra'
+      ? CREDIT_COSTS[Feature.IMAGE_GENERATION_ULTRA]
+      : CREDIT_COSTS[Feature.IMAGE_GENERATION_SUPER];
+    return costPerImage * imagesCount;
+  }
+
+
 
   return (
     <div className='mx-auto w-full'>
@@ -207,7 +260,9 @@ export default function PromptInput({
                         </svg>
                       )}
                       {!isMobile && (
-                        <span>4</span>
+                        <span>
+                          {getTotalCost(activeTab, promptInputOptions)}
+                        </span>
                       )}
                     </>
                   </button>
@@ -229,13 +284,13 @@ export default function PromptInput({
               <div className='flex gap-2 self-start'>
                 <button
                   onClick={() => handleTab('image')}
-                  className="px-4 py-2 rounded-full border bg-white text-[#1E1E1E] border-[#E5E7EB] text-nowrap max-md:text-[14px]"
+                  className='text-nowrap rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[#1E1E1E] max-md:text-[14px]'
                 >
                   Image Generation
                 </button>
                 <button
                   onClick={() => handleTab('social')}
-                  className="px-4 py-2 rounded-full border bg-white text-[#1E1E1E] border-[#E5E7EB] text-nowrap max-md:text-[14px]"
+                  className='text-nowrap rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-[#1E1E1E] max-md:text-[14px]'
                 >
                   Social Media Content
                 </button>
@@ -243,36 +298,11 @@ export default function PromptInput({
             )}
             {/* Image pill */}
             {activeTab === 'image' && (
-              <div className="flex items-center rounded-full  border border-[#E5E7EB] px-4 py-2 bg-[#FE6434]">
-                <span className="text-white text-nowrap">Image Generation</span>
-                <button
-                  onClick={() => {
-                    setActiveTab('')
-                    onChange('')
-                  }}
-                  className='ml-2 text-gray-400 hover:text-gray-600'
-                >
-                  <svg
-                    xmlns='http://www.w3.org/2000/svg'
-                    width='16'
-                    height='16'
-                    viewBox='0 0 16 16'
-                    fill='none'
-                  >
-                    <path
-                      d='M4.35355 3.64645C4.15829 3.45118 3.84171 3.45118 3.64645 3.64645C3.45118 3.84171 3.45118 4.15829 3.64645 4.35355L7.29289 8L3.64645 11.6464C3.45118 11.8417 3.45118 12.1583 3.64645 12.3536C3.84171 12.5488 4.15829 12.5488 4.35355 12.3536L8 8.70711L11.6464 12.3536C11.8417 12.5488 12.1583 12.5488 12.3536 12.3536C12.5488 12.1583 12.5488 11.8417 12.3536 11.6464L8.70711 8L12.3536 4.35355C12.5488 4.15829 12.5488 3.84171 12.3536 3.64645C12.1583 3.45118 11.8417 3.45118 11.6464 3.64645L8 7.29289L4.35355 3.64645Z'
-                      fill='white'
-                    />
-                  </svg>
-                </button>
-              </div>
-            )}
-
-            {/* Social Media pills + dropdowns */}
-            {activeTab === 'social' && (
-              <>
-                <div className="flex items-center rounded-full border border-[#E5E7EB] px-4 py-2 bg-[#FE6434]">
-                  <span className="text-white text-nowrap">Social Media Content</span>
+                <>
+                <div className='flex items-center rounded-full border border-[#E5E7EB] bg-[#FE6434] px-4 py-2'>
+                  <span className='text-nowrap text-white'>
+                    Image Generation
+                  </span>
                   <button
                     onClick={() => {
                       onChange('')
@@ -297,119 +327,179 @@ export default function PromptInput({
 
                 {/* Quality */}
                 <div className='relative'>
-                  <select
-                    ref={el => {
-                      selectRefs.current.quality = el
-                    }}
-                    value={promptInputOptions?.quality}
-                    onChange={e =>
+                  <GenericSelect
+                    value={promptInputOptions.quality}
+                    onChange={value =>
                       setPromptInputOptions(prev => ({
                         ...prev,
-                        quality: e.target.value as PromptInputOptions['quality']
+                        quality: value as PromptInputOptions['quality']
                       }))
                     }
-                    className='appearance-none rounded-full border border-[#E5E7EB] bg-white px-4 py-2 pr-8 text-sm'
-                  >
-                    <option>Super</option>
-                    <option>Ultra</option>
-                  </select>
-                  <div className='pointer-events-none'>
-                    <Image
-                      src='/images/manage-assests-dropdown-icon.svg'
-                      alt='AI Design Center Logo'
-                      width={15}
-                      height={15}
-                      className='absolute right-4 top-1/2 -translate-y-1/2 transform text-gray-400'
-                      onClick={() => openSelect('quality')}
-                    />
-                  </div>
+                    options={[
+                      { label: 'Super', value: 'Super' },
+                      { label: 'Ultra', value: 'Ultra' }
+                    ]}
+                    widthClass='w-full min-w-[100px]'
+                  />
                 </div>
 
                 {/* aspectRatio */}
                 <div className='relative'>
-                  <select
-                    defaultValue={promptInputOptions.aspectRatio}
-                    ref={el => {
-                      selectRefs.current.aspectRatio = el
-                    }}
-                    onChange={e =>
+                  <GenericSelect
+                    value={promptInputOptions.aspectRatio}
+                    onChange={value =>
                       setPromptInputOptions(prev => ({
                         ...prev,
-                        aspectRatio: e.target
-                          .value as PromptInputOptions['aspectRatio']
+                        aspectRatio: value as PromptInputOptions['aspectRatio']
                       }))
                     }
-                    className='appearance-none rounded-full border border-[#E5E7EB] bg-white px-4 py-2 pr-8 text-sm'
-                  >
-                    {[
-                      { label: 'Image Ratio 1:1', value: '1:1' },
-                      { label: 'Image Ratio 4:3', value: '4:3' },
-                      { label: 'Image Ratio 3:2', value: '3:2' },
-                      { label: 'Image Ratio 16:9', value: '16:9' },
-                      { label: 'Image Ratio 3:4', value: '3:4' },
-                      { label: 'Image Ratio 2:3', value: '2:3' }
-                    ].map(obj => (
-                      <option key={obj?.value} value={obj?.value}>
-                        {obj?.label}
-                      </option>
-                    ))}
-                  </select>
-                  <div className='pointer-events-none'>
-                    <Image
-                      src='/images/manage-assests-dropdown-icon.svg'
-                      alt='AI Design Center Logo'
-                      width={15}
-                      height={15}
-                      className='absolute right-4 top-1/2 -translate-y-1/2 transform text-gray-400'
-                      onClick={() => openSelect('aspectRatio')}
-                    />
-                  </div>
+                    options={aspectRatioOptions}
+                    widthClass='w-full'
+                  />
                 </div>
                 {/* Images count */}
                 <div className='relative'>
-                  <select
-                    defaultValue={promptInputOptions.imagesCount}
-                    ref={el => {
-                      selectRefs.current.imagesCount = el
-                    }}
-                    value={promptInputOptions?.imagesCount}
-                    onChange={e =>
+                  <GenericSelect
+                    value={promptInputOptions.imagesCount}
+                    onChange={value =>
                       setPromptInputOptions(prev => ({
                         ...prev,
-                        imagesCount: e.target
-                          .value as PromptInputOptions['imagesCount']
+                        imagesCount: value as PromptInputOptions['imagesCount']
                       }))
                     }
-                    className='appearance-none rounded-full border border-[#E5E7EB] bg-white px-4 py-2 pr-8 text-sm'
-                  >
-                    {[
-                      { label: '1 Image', value: 1 },
-                      { label: '2 Images', value: 2 },
-                      { label: '3 Images', value: 3 },
-                      { label: '4 Images', value: 4 }
-                    ].map((obj, index) => (
-                      <option key={index} value={obj?.value}>
-                        {obj?.label}
-                      </option>
-                    ))}
-                  </select>
-                  <div className='pointer-events-none'>
-                    <Image
-                      src='/images/manage-assests-dropdown-icon.svg'
-                      alt='AI Design Center Logo'
-                      width={15}
-                      height={15}
-                      className='absolute right-4 top-1/2 -translate-y-1/2 transform text-gray-400'
-                      onClick={() => openSelect('imagesCount')}
-                    />
-                  </div>
+                    options={[
+                      { label: '1 Image', value: '1' },
+                      { label: '2 Images', value: '2' },
+                      { label: '3 Images', value: '3' },
+                      { label: '4 Images', value: '4' }
+                    ]}
+                    widthClass='w-full'
+                    triggerLabel={count => {
+                      switch (count) {
+                        case '1':
+                          return '1 Image'
+                        case '2':
+                          return '2 Images'
+                        case '3':
+                          return '3 Images'
+                        case '4':
+                          return '4 Images'
+                        default:
+                          return `${count} Images`
+                      }
+                    }}
+                  />
                 </div>
               </>
-            )
-            }
-          </div >
-        </div >
-      </div >
-    </div >
+            )}
+
+            {/* Social Media pills + dropdowns */}
+            {activeTab === 'social' && (
+              <>
+                <div className='flex items-center rounded-full border border-[#E5E7EB] bg-[#FE6434] px-4 py-2'>
+                  <span className='text-nowrap text-white'>
+                    Social Media Posts
+                  </span>
+                  <button
+                    onClick={() => {
+                      onChange('')
+                      setActiveTab('')
+                    }}
+                    className='ml-2 text-gray-400 hover:text-gray-600'
+                  >
+                    <svg
+                      xmlns='http://www.w3.org/2000/svg'
+                      width='16'
+                      height='16'
+                      viewBox='0 0 16 16'
+                      fill='none'
+                    >
+                      <path
+                        d='M4.35355 3.64645C4.15829 3.45118 3.84171 3.45118 3.64645 3.64645C3.45118 3.84171 3.45118 4.15829 3.64645 4.35355L7.29289 8L3.64645 11.6464C3.45118 11.8417 3.45118 12.1583 3.64645 12.3536C3.84171 12.5488 4.15829 12.5488 4.35355 12.3536L8 8.70711L11.6464 12.3536C11.8417 12.5488 12.1583 12.5488 12.3536 12.3536C12.5488 12.1583 12.5488 11.8417 12.3536 11.6464L8.70711 8L12.3536 4.35355C12.5488 4.15829 12.5488 3.84171 12.3536 3.64645C12.1583 3.45118 11.8417 3.45118 11.6464 3.64645L8 7.29289L4.35355 3.64645Z'
+                        fill='white'
+                      />
+                    </svg>
+                  </button>
+                </div>
+
+                {/* Quality */}
+                <div className='relative'>
+                  <GenericSelect
+                    value={promptInputOptions.quality}
+                    onChange={value =>
+                      setPromptInputOptions(prev => ({
+                        ...prev,
+                        quality: value as PromptInputOptions['quality']
+                      }))
+                    }
+                    options={[
+                      { label: 'Super', value: 'Super' },
+                      { label: 'Ultra', value: 'Ultra' }
+                    ]}
+                    widthClass='w-full min-w-[100px]'
+                  />
+                </div>
+
+                {/* aspectRatio */}
+                <div className='relative'>
+                  <GenericSelect
+                    value={promptInputOptions.aspectRatio}
+                    onChange={value =>
+                      setPromptInputOptions(prev => ({
+                        ...prev,
+                        aspectRatio: value as PromptInputOptions['aspectRatio']
+                      }))
+                    }
+                    options={socialAspectRatioOptions}
+                    widthClass='w-full'
+                    triggerLabel={val => {
+                      const opt = socialAspectRatioOptions.find(
+                        o => o.value === val
+                      )
+                      if (!opt) return val
+                      // Show only the part before the first colon
+                      return opt.label.split(' (')[0];
+                    }}
+                  />
+                </div>
+                {/* Images count */}
+                <div className='relative'>
+                  <GenericSelect
+                    value={promptInputOptions.imagesCount}
+                    onChange={value =>
+                      setPromptInputOptions(prev => ({
+                        ...prev,
+                        imagesCount: value as PromptInputOptions['imagesCount']
+                      }))
+                    }
+                    options={[
+                      { label: '1 Image', value: '1' },
+                      { label: '2 Images', value: '2' },
+                      { label: '3 Images', value: '3' },
+                      { label: '4 Images', value: '4' }
+                    ]}
+                    widthClass='w-full'
+                    triggerLabel={count => {
+                      switch (count) {
+                        case '1':
+                          return '1 Image'
+                        case '2':
+                          return '2 Images'
+                        case '3':
+                          return '3 Images'
+                        case '4':
+                          return '4 Images'
+                        default:
+                          return `${count} Images`
+                      }
+                    }}
+                  />
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }

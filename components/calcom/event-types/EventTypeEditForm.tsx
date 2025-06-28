@@ -39,7 +39,7 @@ export default function EventTypeEditForm({
   const [slugError, setSlugError] = useState<string | null>(null)
 
   const dropdownRefs = useRef<(HTMLDivElement | null)[]>([])
-  const { sanatizeUserName } = useCal()
+  const { sanitizeUserName } = useCal()
 
   // Switch states
   const [autoTranslateDescriptionEnabled, setAutoTranslateDescriptionEnabled] =
@@ -159,7 +159,7 @@ export default function EventTypeEditForm({
   const handleEventUrlChange = React.useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value
-      const prefix = `${window.location.origin}/cal/${sanatizeUserName}/`
+      const prefix = `${window.location.origin}/cal/${sanitizeUserName}/`
       if (value.startsWith(prefix)) {
         const rawSlug = value.slice(prefix.length)
         const slugResult = processSlug(rawSlug)
@@ -177,7 +177,7 @@ export default function EventTypeEditForm({
         }
       }
     },
-    [sanatizeUserName, eventTypeId, updateEventType]
+    [sanitizeUserName, eventTypeId, updateEventType]
   )
 
   useEffect(() => {
@@ -251,7 +251,7 @@ export default function EventTypeEditForm({
               type='text'
               className='w-full rounded-lg border px-4 py-2'
               placeholder={`${window.location.origin}/your-event-name`}
-              value={`${window.location.origin}/cal/${sanatizeUserName}/${event?.slug || ''}`}
+              value={`${window.location.origin}/cal/${sanitizeUserName}/${event?.slug || ''}`}
               onChange={handleEventUrlChange}
             />
             {slugError && (

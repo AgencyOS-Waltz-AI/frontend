@@ -2247,6 +2247,7 @@ function GenerateImageComponent() {
           onCancelCrop={cancelCrop}
           closeAllOverlays={closeAllOverlays}
           isEditOpenMobileView={isEditOpenMobile}
+          isMobile={isMobile}
         />
         <div>
           {isCropMode && (
@@ -2329,7 +2330,7 @@ function GenerateImageComponent() {
           )}
 
           {isAIReplaceMode && (
-            <div className='absolute bottom-[125px] left-[15px] z-[999] w-[360px] rounded-[20px] border border-[#5C6167] bg-[#2D3239] p-4 px-4 text-white'>
+            <div className='absolute bottom-[153px] left-[15px] z-[999] w-[360px] rounded-[20px] border border-[#5C6167] bg-[#2D3239] p-4 px-4 text-white'>
               {/* Brush Size Control */}
               <div className='mb-4'>
                 <div className='flex justify-between'>
@@ -2437,7 +2438,7 @@ function GenerateImageComponent() {
           )}
 
           {isAIBrushMode && (
-            <div className='absolute bottom-[125px] left-[15px] z-[999] w-[360px] rounded-[20px] border border-[#5C6167] bg-[#2D3239] p-4 px-4 text-white'>
+            <div className='absolute bottom-[153px] left-[15px] z-[999] w-[360px] rounded-[20px] border border-[#5C6167] bg-[#2D3239] p-4 px-4 text-white'>
               {/* Brush Size Control */}
               <div className='mb-4'>
                 <div className='flex justify-between'>
