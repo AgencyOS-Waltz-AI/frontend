@@ -1,19 +1,18 @@
-import {
-  useSignupFormSecondStep,
-  useSignupFormThirdStep
-} from '@/hooks/forms/useSignupForm'
 import Button from '@/components/ui/Button'
 import FormInput from '@/components/ui/Forms/FormInput'
 import FormSelect from '@/components/ui/Forms/FormSelect'
 import {
+  useSignupFormSecondStep,
+  useSignupFormThirdStep
+} from '@/hooks/forms/useSignupForm'
+import {
   employeesOptions,
   industriesOptions,
-  waltzAIUseOptions,
   roleOptions,
-  dataStorageLocationOptions
+  waltzAIUseOptions
 } from '@/utils/constants'
-import { FieldValues, Control } from 'react-hook-form'
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { Control, FieldValues } from 'react-hook-form'
 
 interface ISignupFormSecondProps {
   firstStepData: FieldValues
@@ -51,19 +50,24 @@ export default function SignupFormSecond({
   } = useSignupFormThirdStep()
   const firstName = watchName('firstName')
   const lastName = watchName('lastName')
-  const isNameFormValid = firstName && lastName && firstName.trim().length > 0 && lastName.trim().length > 0
+  const isNameFormValid =
+    firstName &&
+    lastName &&
+    firstName.trim().length > 0 &&
+    lastName.trim().length > 0
   const companyName = watchCompany('companyName')
   const industry = watchCompany('industry')
   const employees = watchCompany('employees')
   const aiUsageIntent = watchCompany('aiUsageIntent')
   const businessRole = watchCompany('businessRole')
-  const dataStorageLocation = watchCompany('dataStorageLocation')
-  const isCompanyFormValid = companyName && companyName.trim().length > 0 && 
-                            industry && 
-                            employees && 
-                            aiUsageIntent && aiUsageIntent.length > 0 && 
-                            businessRole && 
-                            dataStorageLocation
+  const isCompanyFormValid =
+    companyName &&
+    companyName.trim().length > 0 &&
+    industry &&
+    employees &&
+    aiUsageIntent &&
+    aiUsageIntent.length > 0 &&
+    businessRole
 
   const handleNameSubmit = async (inputData: FieldValues) => {
     setNameData(inputData)
@@ -78,38 +82,50 @@ export default function SignupFormSecond({
     const completeData = {
       ...firstStepData,
       ...companyData,
-      firstName: secondStepData?.firstName || nameData?.firstName || sessionStorage.getItem('firstName') || '',
-      lastName: secondStepData?.lastName || nameData?.lastName || sessionStorage.getItem('lastName') || ''
+      firstName:
+        secondStepData?.firstName ||
+        nameData?.firstName ||
+        sessionStorage.getItem('firstName') ||
+        '',
+      lastName:
+        secondStepData?.lastName ||
+        nameData?.lastName ||
+        sessionStorage.getItem('lastName') ||
+        ''
     }
-    
+
     // Always save company data to sessionStorage before submitting
     sessionStorage.setItem('companyData', JSON.stringify(companyData))
     // console.log('Saved company data to sessionStorage:', companyData)
-    
+
     // Set navigating state immediately to prevent button re-enabling
     setIsNavigating(true)
-    
+
     const response = await onSubmit(firstStepData, completeData)
     // console.log('API response:', response)
-    
+
     // Always treat responses from pricing flow as updates
-    if (fromPricing) {   
+    if (fromPricing) {
       if (response?.success) {
         // console.log('Update successful, starting navigation...')
-        
+
         // Set a timeout to reset button state if navigation fails
         const navigationTimeout = setTimeout(() => {
           console.error('Navigation timeout - resetting button state')
           setIsNavigating(false)
           alert('Navigation failed. Please try again or refresh the page.')
         }, 5000) // 5 second timeout
-        
+
         try {
           // Give a moment for user feedback
           await new Promise(resolve => setTimeout(resolve, 300))
           // console.log('Calling moveToThirdStep with:', { ...companyData, ...response, fromPricingFlow: true })
-          moveToThirdStep({ ...companyData, ...response, fromPricingFlow: true })
-          
+          moveToThirdStep({
+            ...companyData,
+            ...response,
+            fromPricingFlow: true
+          })
+
           // Clear timeout if navigation call succeeds
           clearTimeout(navigationTimeout)
         } catch (error) {
@@ -134,7 +150,7 @@ export default function SignupFormSecond({
         await new Promise(resolve => setTimeout(resolve, 300))
         const responseData = {
           ...completeData,
-          ...response, 
+          ...response,
           success: response.success,
           agencyId: response.agencyId
         }
@@ -142,16 +158,17 @@ export default function SignupFormSecond({
       } else if (response?.success && !response?.agencyId) {
         const userData = localStorage.getItem('user')
         let agencyId = null
-        
+
         if (userData) {
           try {
             const user = JSON.parse(userData)
-            agencyId = user.agencyUser?.agencyId || user.userInfo?.user?.agencyId
+            agencyId =
+              user.agencyUser?.agencyId || user.userInfo?.user?.agencyId
           } catch (error) {
             console.error('Error parsing user data from localStorage:', error)
           }
         }
-        
+
         const responseData = {
           ...completeData,
           ...response,
@@ -176,11 +193,11 @@ export default function SignupFormSecond({
     if (showCompanyForm) {
       const urlParams = new URLSearchParams(window.location.search)
       const fromPricing = urlParams.get('from') === 'pricing'
-      
+
       if (fromPricing) {
         // Reset navigation state when coming back from pricing
         setIsNavigating(false)
-        
+
         // First try to get data from sessionStorage (most recent)
         const sessionCompanyData = sessionStorage.getItem('companyData')
         if (sessionCompanyData) {
@@ -192,22 +209,24 @@ export default function SignupFormSecond({
               industry: companyData.industry || '',
               employees: companyData.employees || '',
               aiUsageIntent: companyData.aiUsageIntent || [],
-              businessRole: companyData.businessRole || '',
-              dataStorageLocation: companyData.dataStorageLocation || ''
+              businessRole: companyData.businessRole || ''
             })
             return // Exit early if sessionStorage data was found
           } catch (error) {
-            console.error('Error parsing company data from sessionStorage:', error)
+            console.error(
+              'Error parsing company data from sessionStorage:',
+              error
+            )
           }
         }
-        
+
         // Fallback to localStorage if sessionStorage doesn't have data
         const userData = localStorage.getItem('user')
         if (userData) {
           try {
             const user = JSON.parse(userData)
             const userInfo = user.userInfo?.user
-            
+
             if (userInfo) {
               // console.log('Loading company data from localStorage:', userInfo)
               resetCompany({
@@ -215,8 +234,7 @@ export default function SignupFormSecond({
                 industry: userInfo.industry || '',
                 employees: userInfo.numOfEmployees || '',
                 aiUsageIntent: userInfo.aiUsageIntent || [],
-                businessRole: userInfo.businessRole || '',
-                dataStorageLocation: userInfo.dataStorageLocation || ''
+                businessRole: userInfo.businessRole || ''
               })
             } else {
               // console.log('No userInfo found in localStorage')
@@ -226,8 +244,7 @@ export default function SignupFormSecond({
                 industry: '',
                 employees: '',
                 aiUsageIntent: [],
-                businessRole: '',
-                dataStorageLocation: ''
+                businessRole: ''
               })
             }
           } catch (error) {
@@ -241,34 +258,35 @@ export default function SignupFormSecond({
             industry: '',
             employees: '',
             aiUsageIntent: [],
-            businessRole: '',
-            dataStorageLocation: ''
+            businessRole: ''
           })
         }
       } else {
         // For normal signup flow (not coming from pricing)
         // Reset navigation state for normal flow too
         setIsNavigating(false)
-        
+
         // Check if this is a continuation of the same user's signup session
         const signupStep = sessionStorage.getItem('signupStep')
         const signupData = sessionStorage.getItem('signupData')
         const currentUserEmail = firstStepData?.email
-        
+
         // Only load session data if it's for the same user (same email)
         if (signupStep === '4' && signupData && currentUserEmail) {
           try {
             const parsedData = JSON.parse(signupData)
             // Check if the saved data is for the same user
-            if (parsedData.firstStepData?.email === currentUserEmail && parsedData.companyData) {
+            if (
+              parsedData.firstStepData?.email === currentUserEmail &&
+              parsedData.companyData
+            ) {
               // console.log('Loading company data for same user session:', parsedData.companyData)
               resetCompany({
                 companyName: parsedData.companyData.companyName || '',
                 industry: parsedData.companyData.industry || '',
                 employees: parsedData.companyData.employees || '',
                 aiUsageIntent: parsedData.companyData.aiUsageIntent || [],
-                businessRole: parsedData.companyData.businessRole || '',
-                dataStorageLocation: parsedData.companyData.dataStorageLocation || ''
+                businessRole: parsedData.companyData.businessRole || ''
               })
               return
             } else {
@@ -286,7 +304,7 @@ export default function SignupFormSecond({
             sessionStorage.removeItem('companyData')
           }
         }
-        
+
         // For new users or different users, start with empty form
         // console.log('Starting fresh company form for new user')
         resetCompany({
@@ -294,10 +312,9 @@ export default function SignupFormSecond({
           industry: '',
           employees: '',
           aiUsageIntent: [],
-          businessRole: '',
-          dataStorageLocation: ''
+          businessRole: ''
         })
-        
+
         // Also clear any stale company data from previous users
         sessionStorage.removeItem('companyData')
       }
@@ -317,11 +334,21 @@ export default function SignupFormSecond({
 
   // Reset navigation state if form becomes valid again (in case of errors)
   useEffect(() => {
-    if (isCompanyFormValid && isNavigating && !isLoadingThird && errorsThird.companyName) {
+    if (
+      isCompanyFormValid &&
+      isNavigating &&
+      !isLoadingThird &&
+      errorsThird.companyName
+    ) {
       // Only reset if there's actually an error that was resolved
       setIsNavigating(false)
     }
-  }, [isCompanyFormValid, isNavigating, isLoadingThird, errorsThird.companyName])
+  }, [
+    isCompanyFormValid,
+    isNavigating,
+    isLoadingThird,
+    errorsThird.companyName
+  ])
 
   // Reset navigation state when window gains focus (in case navigation failed)
   useEffect(() => {
@@ -330,7 +357,7 @@ export default function SignupFormSecond({
         // console.log('Window gained focus while navigating - checking if navigation failed')
         const urlParams = new URLSearchParams(window.location.search)
         const fromPricing = urlParams.get('from') === 'pricing'
-        
+
         // If we're still on the signup page with fromPricing param, navigation likely failed
         if (fromPricing && window.location.pathname.includes('/signup')) {
           // console.log('Navigation appears to have failed - resetting button state')
@@ -346,7 +373,7 @@ export default function SignupFormSecond({
   // Debug function for testing (available in browser console)
   useEffect(() => {
     if (typeof window !== 'undefined' && showCompanyForm) {
-      (window as unknown as { debugSignupForm?: object }).debugSignupForm = {
+      ;(window as unknown as { debugSignupForm?: object }).debugSignupForm = {
         checkLocalStorage: () => {
           const userData = localStorage.getItem('user')
           // console.log('localStorage user data:', userData ? JSON.parse(userData) : null)
@@ -369,11 +396,17 @@ export default function SignupFormSecond({
         isFormValid: isCompanyFormValid
       }
     }
-  }, [showCompanyForm, isNavigating, isLoadingThird, isCompanyFormValid, watchCompany])
+  }, [
+    showCompanyForm,
+    isNavigating,
+    isLoadingThird,
+    isCompanyFormValid,
+    watchCompany
+  ])
 
   if (showNameForm) {
     return (
-      <form key="name-form" onSubmit={handleSubmitSecond(handleNameSubmit)}>
+      <form key='name-form' onSubmit={handleSubmitSecond(handleNameSubmit)}>
         <FormInput
           type='text'
           variant='primary'
@@ -414,7 +447,10 @@ export default function SignupFormSecond({
 
   if (showCompanyForm) {
     return (
-      <form key="company-form" onSubmit={handleSubmitThird(handleCompanySubmit)}>
+      <form
+        key='company-form'
+        onSubmit={handleSubmitThird(handleCompanySubmit)}
+      >
         <FormInput
           type='text'
           variant='primary'
@@ -483,25 +519,6 @@ export default function SignupFormSecond({
           isMulti={false}
           selectionStyle='radio'
         />
-        <FormSelect
-          id='signup-form-data-storage'
-          options={dataStorageLocationOptions}
-          label='Data storage Location'
-          control={controlThird as unknown as Control<FieldValues>}
-          name='dataStorageLocation'
-          error={errorsThird.dataStorageLocation?.message}
-          wrapperClassName='mt-6'
-          labelClassName='text-ui-black'
-          disabled={isLoadingThird}
-          placeholder='Select a Location'
-          isMulti={false}
-          selectionStyle='radio'
-        />
-        <div className="mt-1">
-          <p className="text-gray-500 text-error-caption">
-            Choose where to store your company&apos;s data. Please note, you won&apos;t be able to change locations once your company has been created.
-          </p>
-        </div>
         <Button
           type='submit'
           variant='orange'
@@ -509,18 +526,18 @@ export default function SignupFormSecond({
           className='mt-10 w-full rounded-[40px]'
           disabled={!isCompanyFormValid || isLoadingThird || isNavigating}
         >
-          {isNavigating 
-            ? 'Redirecting...' 
-            : (new URLSearchParams(window.location.search).get('from') === 'pricing' 
-              ? 'Update & Continue' 
-              : 'Start Building')
-          }
+          {isNavigating
+            ? 'Redirecting...'
+            : new URLSearchParams(window.location.search).get('from') ===
+                'pricing'
+              ? 'Update & Continue'
+              : 'Start Building'}
         </Button>
       </form>
     )
   }
   return (
-    <form key="legacy-form" onSubmit={handleSubmitSecond(handleNameSubmit)}>
+    <form key='legacy-form' onSubmit={handleSubmitSecond(handleNameSubmit)}>
       <FormInput
         type='text'
         variant='primary'

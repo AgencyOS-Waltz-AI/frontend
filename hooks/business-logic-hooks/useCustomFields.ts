@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { getPaginatedCustomFields } from '@/lib/crm-services'
+import { FieldType } from '@/context/crm-context/types'
 
 export interface ICustomField {
+  fieldId?: string
   id: string
   name: string
   description: string

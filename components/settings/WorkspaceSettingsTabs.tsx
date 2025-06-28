@@ -114,7 +114,7 @@ const WorkspaceSettingsTabs: React.FC<ISettingsTabsProps> = ({
   }
 
   const filteredTabs =
-    user.data.roleName === 'AGENCY_OWNER' ? tabs : tabs.slice(0, 1)
+    user.data?.roleName === 'AGENCY_OWNER' ? tabs : tabs.slice(0, 1)
 
   return (
     <div>

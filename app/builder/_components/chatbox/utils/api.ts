@@ -62,6 +62,7 @@ export const generateHeroVariants = async (
 interface GenerateContentPayload {
   prompts: Array<string>
   selected_hero: string
+  website_type?: string
 }
 
 export const generateContent = async (payload: GenerateContentPayload) => {

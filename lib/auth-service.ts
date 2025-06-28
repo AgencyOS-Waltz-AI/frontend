@@ -75,6 +75,7 @@ export const initialSignup = async (payload: {
   email: string
   password: string
   agencyId?: string
+  dataStorageLocation?: string
 }) => {
   try {
     // Create FormData to match FastAPI endpoint expectations
@@ -83,6 +84,9 @@ export const initialSignup = async (payload: {
     formData.append('password', payload.password)
     if (payload.agencyId) {
       formData.append('agencyId', payload.agencyId)
+    }
+    if (payload.dataStorageLocation) {
+      formData.append('dataStorageLocation', payload.dataStorageLocation)
     }
 
     const apiClient = await getAxiosApiClientByUser(payload.email)

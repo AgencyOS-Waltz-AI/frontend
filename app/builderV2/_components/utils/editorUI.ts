@@ -1,8 +1,13 @@
 import { Editor } from 'grapesjs'
 import { SVG_ICONS } from './iconSvgs'
-import { deletePage, getAllPagesByLandingId } from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
+import {
+  deletePage,
+  getAllPagesByLandingId,
+  updatePageName
+} from '@/app/(main)/subaccount/[subaccountId]/landings/[landingId]/builder/[landingPageId]/_actions/actions'
 import { PageData } from '../types'
 import { loadEditorContent, updateEditorPageId } from './editorSave'
+import { toast, ToastType, useToast } from '@/hooks/use-toast'
 
 // Define the type for the pages response
 interface PagesResponse {
@@ -32,9 +37,12 @@ export function setupEditorUI(
   onPublish?: (editor: Editor) => void,
   allPages?: PagesResponse,
   saveCustom?: (pages: PageData[]) => void,
+  copyPage?: (pageId: string, onComplete?: () => void) => void,
+  removePage?: (pageId: string, onComplete?: () => void) => void,
   onPageChange?: (pageName: string) => void,
   isPageSwitching?: React.MutableRefObject<boolean>,
-  landingPageId?: string
+  landingPageId?: string,
+  toast?: ToastType
 ) {
   // Create a single parent container for all toolbar elements
   const toolbarContainer = document.createElement('div')
@@ -88,7 +96,17 @@ export function setupEditorUI(
   // Setup panels and buttons
   hideDefaultDevicesPanel(editor)
   setupDeviceButtons(editor)
-  setupDropdownMenu(editor, saveCustom, allPages, onPageChange, isPageSwitching,landingPageId)
+  setupDropdownMenu(
+    editor,
+    saveCustom,
+    allPages,
+    copyPage,
+    removePage,
+    onPageChange,
+    isPageSwitching,
+    landingPageId,
+    toast
+  )
   setupToolbarButtons(editor, openSignupModal)
   setupSpecialButtons(
     editor,
@@ -181,24 +199,26 @@ function hideDefaultDevicesPanel(editor: Editor) {
   })
 }
 
-
 export async function setupDropdownMenu(
   editor: Editor,
   saveCustom?: (pages: PageData[], onComplete?: () => void) => void,
   allPages?: PagesResponse,
+  copyPage?: (pageId: string, onComplete?: () => void) => void,
+  removePage?: (pageId: string, onComplete?: () => void) => void,
   onPageChange?: (pageName: string) => void,
   isPageSwitching?: React.MutableRefObject<boolean>,
-  landingPageId?:string
+  landingPageId?: string,
+  toast?: ToastType
 ) {
   // Build menu items
   const extendedEditor = editor as ExtendedEditor
-  const pagesData = extendedEditor.allPages?.data || allPages?.data || [];
-  const items: (PageData | { pageName: string })[] = [...pagesData];
-  items.push({ pageName: 'Create new Page' });
-  console.log("========== allPages?.data =======",pagesData)
+  const pagesData = extendedEditor.allPages?.data || allPages?.data || []
+  const items: (PageData | { pageName: string })[] = [...pagesData]
+  items.push({ pageName: 'Create new Page' })
+  console.log('========== allPages?.data =======', pagesData)
   // Initialize selected page
   if (!extendedEditor.selectedDropdownPage) {
-    extendedEditor.selectedDropdownPage = items[0].pageName;
+    extendedEditor.selectedDropdownPage = items[0].pageName
   }
 
   // Add the dropdown button; sender is the button model
@@ -208,28 +228,37 @@ export async function setupDropdownMenu(
     attributes: {
       title: 'More Options',
       'data-group': 'device',
-      style: 'font-size:14px; padding:0 8px; cursor:pointer; min-width:100px; text-align:left; margin-left:20px !important'
+      style:
+        'font-size:14px; padding:0 8px; cursor:pointer; min-width:100px; text-align:left; margin-left:20px !important'
     },
     // Command object receives sender = button model
     command: {
       run(editor: Editor, sender: ButtonModel) {
         // Update the model label so it persists
-        const sel = extendedEditor.selectedDropdownPage;
-        sender.set('label', `${SVG_ICONS.homeWhite}&nbsp;&nbsp;${sel}&nbsp;&nbsp;${SVG_ICONS.dropdown}`);
+        const sel = extendedEditor.selectedDropdownPage
+        sender.set(
+          'label',
+          `${SVG_ICONS.homeWhite}&nbsp;&nbsp;${sel}&nbsp;&nbsp;${SVG_ICONS.dropdown}`
+        )
 
         // Render the dropdown
-        const container = editor.getContainer();
-        if (!container) return;
+        const container = editor.getContainer()
+        if (!container) return
 
         // Remove any existing dropdown
-        const old = document.querySelector('.device-dropdown-content');
-        if (old) { old.remove(); return; }
+        const old = document.querySelector('.device-dropdown-content')
+        if (old) {
+          old.remove()
+          return
+        }
 
-        const btnEl = container.querySelector('.device-dropdown-btn') as HTMLElement;
-        if (!btnEl) return;
+        const btnEl = container.querySelector(
+          '.device-dropdown-btn'
+        ) as HTMLElement
+        if (!btnEl) return
 
-        const dropdown = document.createElement('div');
-        dropdown.className = 'device-dropdown-content';
+        const dropdown = document.createElement('div')
+        dropdown.className = 'device-dropdown-content'
         dropdown.style.cssText = `
           position: fixed;
           background: white;
@@ -238,10 +267,21 @@ export async function setupDropdownMenu(
           box-shadow: 0 2px 5px rgba(0,0,0,0.1);
           z-index: 999999;
           width: max-content;
-        `;
+        `
 
-        items.forEach(item => {
-          const itemEl = document.createElement('div');
+        // Create a spinner node instead of a string
+        const spinner = document.createElement('span')
+        spinner.className = 'spinner'
+        spinner.style.display = 'inline-block'
+        spinner.style.width = '18px'
+        spinner.style.height = '18px'
+        spinner.style.border = '2px solid #ccc'
+        spinner.style.borderTop = '2px solid #333'
+        spinner.style.borderRadius = '50%'
+        spinner.style.animation = 'spin 0.7s linear infinite'
+
+        items.forEach((item: PageData | { pageName: string }) => {
+          const itemEl = document.createElement('div')
           itemEl.style.cssText = `
             padding: 8px 12px;
             cursor: pointer;
@@ -250,37 +290,39 @@ export async function setupDropdownMenu(
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-          `;
+          `
 
           // Left: Page name (or plus icon for "Create new Page")
-          const leftContainer = document.createElement('div');
-          leftContainer.style.display = 'flex';
-          leftContainer.style.alignItems = 'center';
+          const leftContainer = document.createElement('div')
+          leftContainer.style.display = 'flex'
+          leftContainer.style.alignItems = 'center'
           if (item.pageName === 'Create new Page') {
-            leftContainer.innerHTML = `<span style=\"font-size:18px; margin-right:6px; color:#6b7280;\">＋</span>`;
+            leftContainer.innerHTML = `<span style=\"font-size:18px; margin-right:6px; color:#6b7280;\">＋</span>`
           } else {
             // Add the home icon before the page name
-            const iconSpan = document.createElement('span');
-            iconSpan.innerHTML = SVG_ICONS.home;
-            iconSpan.style.display = 'inline-flex';
-            iconSpan.style.marginRight = '6px';
-            leftContainer.appendChild(iconSpan);
+            const iconSpan = document.createElement('span')
+            iconSpan.innerHTML = SVG_ICONS.home
+            iconSpan.style.display = 'inline-flex'
+            iconSpan.style.marginRight = '6px'
+            leftContainer.appendChild(iconSpan)
           }
-          const pageNameEl = document.createElement('span');
+          const pageNameEl = document.createElement('span')
           // Capitalize each word in the page name
-          pageNameEl.textContent = item.pageName.replace(/\b\w/g, (c: string) => c.toUpperCase());
-          pageNameEl.style.fontWeight = '400';
-          pageNameEl.style.fontSize = '14px';
-          pageNameEl.style.lineHeight = '20px';
-          leftContainer.appendChild(pageNameEl);
+          pageNameEl.textContent = item.pageName.replace(/\b\w/g, (c: string) =>
+            c.toUpperCase()
+          )
+          pageNameEl.style.fontWeight = '400'
+          pageNameEl.style.fontSize = '14px'
+          pageNameEl.style.lineHeight = '20px'
+          leftContainer.appendChild(pageNameEl)
 
           // Status badge (if not "Create new Page")
           if (item.pageName !== 'Create new Page') {
-            const badge = document.createElement('span');
+            const badge = document.createElement('span')
             // Check if item has status property (PageData type)
-            const pageData = item as PageData;
-            const isPublished = pageData.status === true;
-            badge.textContent = isPublished ? 'Published' : 'Unpublished';
+            const pageData = item as PageData
+            const isPublished = pageData.status === true
+            badge.textContent = isPublished ? 'Published' : 'Unpublished'
             badge.style.cssText = `
               border: 1px solid ${isPublished ? '#165020' : '#F79698'};
               color: ${isPublished ? '#165020' : '#661300'};
@@ -296,8 +338,8 @@ export async function setupDropdownMenu(
               font-size: 14px;
               line-height: 16px;
               letter-spacing: 0;
-            `;
-            leftContainer.appendChild(badge);
+            `
+            leftContainer.appendChild(badge)
           }
 
           // Right: Edit/Delete icons (hidden by default)
@@ -337,7 +379,108 @@ export async function setupDropdownMenu(
             editIcon.title = 'Edit Page'
             editIcon.addEventListener('click', e => {
               e.stopPropagation()
-              console.log(`Edit page: ${item.pageName}`)
+              const originalName = pageNameEl.textContent || item.pageName
+
+              const renameInput = document.createElement('input')
+              renameInput.type = 'text'
+              renameInput.value = originalName
+              renameInput.style.cssText = `
+                font-size: 14px;
+                font-weight: 400;
+                line-height: 20px;
+                border: 1px solid #42474D;
+                border-radius: 4px;
+                padding: 2px 6px;
+                margin-right: 4px;
+                width: 120px;
+                color: #fff;
+                background-color: #1D2126;
+              `
+              leftContainer.replaceChild(renameInput, pageNameEl)
+              renameInput.focus()
+              renameInput.select()
+
+              renameInput.addEventListener('blur', async () => {
+                renameInput.disabled = true
+                const newName = renameInput.value.trim()
+                rightContainer.replaceWith(spinner)
+
+                if (!newName || newName === originalName) {
+                  renameInput.replaceWith(pageNameEl)
+                  spinner.replaceWith(rightContainer)
+                  return
+                }
+
+                if (newName && newName !== originalName) {
+                  try {
+                    const pageData = item as PageData
+                    const result = await updatePageName(
+                      pageData?.pageId,
+                      newName
+                    )
+                    if (result?.success) {
+                      pageNameEl.textContent = newName.replace(
+                        /\b\w/g,
+                        (c: string) => c.toUpperCase()
+                      )
+                      item.pageName = newName
+                      extendedEditor.selectedDropdownPage = newName
+                      renameInput.replaceWith(pageNameEl)
+                      const btnModel = editor.Panels.getButton(
+                        'commands',
+                        'device-dropdown'
+                      )
+                      if (
+                        btnModel &&
+                        typeof btnModel === 'object' &&
+                        typeof btnModel.set === 'function'
+                      ) {
+                        btnModel.set(
+                          'label',
+                          `${SVG_ICONS.homeWhite}&nbsp;&nbsp;${newName}&nbsp;&nbsp;${SVG_ICONS.dropdown}`
+                        )
+                      }
+                      spinner.replaceWith(rightContainer)
+                      toast?.({
+                        variant: 'success',
+                        description: 'Page renamed successfully',
+                        duration: 2000
+                      })
+                    } else {
+                      throw new Error(result?.error)
+                    }
+                  } catch (error) {
+                    toast?.({
+                      variant: 'destructive',
+                      description:
+                        error instanceof Error
+                          ? error.message
+                          : 'Failed to rename page',
+                      duration: 3000
+                    })
+                    renameInput.replaceWith(pageNameEl)
+                    spinner.replaceWith(rightContainer)
+                  }
+                } else {
+                  renameInput.replaceWith(pageNameEl)
+                  spinner.replaceWith(rightContainer)
+                }
+              })
+
+              renameInput.addEventListener('keydown', ev => {
+                if (ev.key === 'Enter') {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  renameInput.blur()
+                } else if (ev.key === 'Escape') {
+                  renameInput.blur()
+                }
+              })
+              renameInput.addEventListener('click', e => {
+                e.preventDefault()
+                e.stopPropagation()
+                renameInput.focus()
+              })
             })
 
             // Copy icon
@@ -351,7 +494,17 @@ export async function setupDropdownMenu(
             copyIcon.title = 'Copy Page'
             copyIcon.addEventListener('click', e => {
               e.stopPropagation()
-              console.log(`Copy page: ${item.pageName}`)
+              const pageData = item as PageData
+              rightContainer.replaceWith(spinner)
+              if (typeof copyPage === 'function') {
+                copyPage(pageData?.pageId, () => {
+                  spinner.replaceWith(rightContainer)
+                  dropdown.remove()
+                })
+              } else {
+                spinner.replaceWith(rightContainer)
+                dropdown.remove()
+              }
             })
 
             const deleteIcon = document.createElement('span')
@@ -364,59 +517,16 @@ export async function setupDropdownMenu(
             deleteIcon.title = 'Delete Page'
             deleteIcon.addEventListener('click', async e => {
               e.stopPropagation()
-              try {
-                const pageData = item as PageData;
-                const result = await deletePage(pageData.pageId)
-                if (!result?.success) {
-                  throw new Error(result?.error || 'Failed to delete page')
-                }
+              const pageData = item as PageData
+              rightContainer.replaceWith(spinner)
+              if (typeof removePage === 'function') {
+                removePage(pageData?.pageId, () => {
+                  spinner.replaceWith(rightContainer)
+                  dropdown.remove()
+                })
+              } else {
+                spinner.replaceWith(rightContainer)
                 dropdown.remove()
-                const updatedPagesResult = await getAllPagesByLandingId(
-                  landingPageId || ''
-                )
-                if (
-                  !updatedPagesResult?.success ||
-                  !updatedPagesResult.data
-                ) {
-                  throw new Error('Failed to fetch updated pages list.')
-                }
-                const updatedPages = updatedPagesResult.data
-                let nextPage = null
-                if (updatedPages.length > 0) {
-                  nextPage = updatedPages[0]
-                }
-                if (nextPage) {
-                  extendedEditor.selectedDropdownPage = nextPage.pageName
-                  const success = await loadEditorContent(
-                    editor,
-                    nextPage.pageId
-                  )
-                  if (success) {
-                    updateEditorPageId(editor, nextPage.pageId)
-                  }
-                } else {
-                  extendedEditor.selectedDropdownPage = 'Create new Page'
-                  editor.runCommand('core:canvas-clear')
-                }
-                extendedEditor.allPages = updatedPagesResult
-                const btnModel = editor.Panels.getButton(
-                  'commands',
-                  'device-dropdown'
-                )
-                if (
-                  btnModel &&
-                  typeof btnModel === 'object' &&
-                  typeof btnModel.set === 'function'
-                ) {
-                  btnModel.set(
-                    'label',
-                    `${SVG_ICONS.homeWhite}&nbsp;&nbsp;${
-                      extendedEditor.selectedDropdownPage
-                    }&nbsp;&nbsp;${SVG_ICONS.dropdown}`
-                  )
-                }
-              } catch (error) {
-                console.error('Error during page deletion and refresh:', error)
               }
             })
 
@@ -455,25 +565,57 @@ export async function setupDropdownMenu(
             itemEl.style.backgroundColor = '#E3E5E8'
           }
 
-          itemEl.addEventListener('click', async () => {
+          itemEl.addEventListener('click', async e => {
             if (item.pageName === 'Create new Page') {
+              e.preventDefault()
+              e.stopPropagation()
+              const creatingPageContainer = document.createElement('div')
+              creatingPageContainer.style.display = 'flex'
+              creatingPageContainer.style.alignItems = 'center'
+              creatingPageContainer.appendChild(spinner)
+              const textEl = document.createElement('span')
+              textEl.textContent = 'Creating a custom page'
+              textEl.style.cssText = `
+                margin-left: 8px;
+                font-weight: 400;
+                font-size: 14px;
+                line-height: 20px
+              `
+              // Capitalize each word in the page name
+              creatingPageContainer.appendChild(textEl)
+              leftContainer.replaceWith(creatingPageContainer)
               if (typeof saveCustom === 'function') {
-                saveCustom(pagesData, () => dropdown.remove());
+                saveCustom(pagesData, () => {
+                  creatingPageContainer.replaceWith(leftContainer)
+                  dropdown.remove()
+                })
+              } else {
+                creatingPageContainer.replaceWith(leftContainer)
               }
             } else {
               if (isPageSwitching && isPageSwitching.current) return
               if (isPageSwitching) isPageSwitching.current = true
-              extendedEditor.selectedDropdownPage = item.pageName;
+              extendedEditor.selectedDropdownPage = item.pageName
               // Update the button model so the new label sticks
-              const btnModel = editor.Panels.getButton('commands', 'device-dropdown');
-              if (btnModel && typeof btnModel === 'object' && typeof btnModel.set === 'function') {
-                btnModel.set('label', `${SVG_ICONS.homeWhite}&nbsp;&nbsp;${item.pageName}&nbsp;&nbsp;${SVG_ICONS.dropdown}`);
+              const btnModel = editor.Panels.getButton(
+                'commands',
+                'device-dropdown'
+              )
+              if (
+                btnModel &&
+                typeof btnModel === 'object' &&
+                typeof btnModel.set === 'function'
+              ) {
+                btnModel.set(
+                  'label',
+                  `${SVG_ICONS.homeWhite}&nbsp;&nbsp;${item.pageName}&nbsp;&nbsp;${SVG_ICONS.dropdown}`
+                )
               }
-              dropdown.remove();
+              dropdown.remove()
               if (onPageChange) {
                 onPageChange(item.pageName)
               }
-              const pageData = item as PageData;
+              const pageData = item as PageData
               const success = await loadEditorContent(editor, pageData.pageId)
               if (success) {
                 updateEditorPageId(editor, pageData.pageId)
@@ -484,31 +626,30 @@ export async function setupDropdownMenu(
                 }
               }, 500)
             }
-          });
-          dropdown.appendChild(itemEl);
-        });
+          })
+          dropdown.appendChild(itemEl)
+        })
 
         // Position the dropdown
-        const rect = btnEl.getBoundingClientRect();
-        dropdown.style.top = `${rect.bottom + 5}px`;
-        dropdown.style.left = `${rect.left}px`;
+        const rect = btnEl.getBoundingClientRect()
+        dropdown.style.top = `${rect.bottom + 5}px`
+        dropdown.style.left = `${rect.left}px`
 
         // Close when clicking outside
         const close = (e: MouseEvent) => {
           if (!dropdown.contains(e.target as Node)) {
-            dropdown.remove();
-            document.removeEventListener('click', close);
+            dropdown.remove()
+            document.removeEventListener('click', close)
           }
-        };
-        document.body.appendChild(dropdown);
-        requestAnimationFrame(() => document.addEventListener('click', close));
+        }
+        document.body.appendChild(dropdown)
+        requestAnimationFrame(() => document.addEventListener('click', close))
       }
     },
     // Initial label
     label: `${SVG_ICONS.homeWhite}&nbsp;&nbsp;${extendedEditor.selectedDropdownPage}&nbsp;&nbsp;${SVG_ICONS.dropdown}`
-  });
+  })
 }
-
 
 /**
  * Set up toolbar buttons (preview, fullscreen, import, export, clear)
@@ -517,10 +658,10 @@ function setupToolbarButtons(editor: Editor, openSignupModal?: () => void) {
   editor.Panels.removeButton('options', 'open-blocks') // Add this line to remove the plus icon
   editor.Panels.removeButton('options', 'preview')
   editor.Commands.add('preview', {
-    run: function(editor) {
+    run: function (editor) {
       // First apply custom preview CSS to ensure fullscreen in preview mode
-      const styleEl = document.createElement('style');
-      styleEl.id = 'gjs-preview-fullscreen-style';
+      const styleEl = document.createElement('style')
+      styleEl.id = 'gjs-preview-fullscreen-style'
       styleEl.innerHTML = `
         .gjs-cv-canvas {
           left: 0 !important;
@@ -534,25 +675,25 @@ function setupToolbarButtons(editor: Editor, openSignupModal?: () => void) {
         button[class*="fixed bottom-4"] {
           display: none !important;
         }
-      `;
-      document.head.appendChild(styleEl);
-      
-      // Then run the core preview command
-      editor.runCommand('core:preview');
-    },
-    stop: function(editor) {
-      // Remove the custom preview styles when exiting preview mode
-      const styleEl = document.getElementById('gjs-preview-fullscreen-style');
-      if (styleEl) {
-        styleEl.remove();
-      }
-      
-      // Run the core stop command
-      editor.stopCommand('core:preview');
-    }
-  });
+      `
+      document.head.appendChild(styleEl)
 
-   editor.Panels.addButton('options', {
+      // Then run the core preview command
+      editor.runCommand('core:preview')
+    },
+    stop: function (editor) {
+      // Remove the custom preview styles when exiting preview mode
+      const styleEl = document.getElementById('gjs-preview-fullscreen-style')
+      if (styleEl) {
+        styleEl.remove()
+      }
+
+      // Run the core stop command
+      editor.stopCommand('core:preview')
+    }
+  })
+
+  editor.Panels.addButton('options', {
     id: 'preview',
     command: 'preview',
     label: SVG_ICONS.eye,
@@ -561,33 +702,33 @@ function setupToolbarButtons(editor: Editor, openSignupModal?: () => void) {
 
   editor.Panels.removeButton('options', 'fullscreen')
   editor.Commands.add('fullscreen', {
-    run: function(editor) {
+    run: function (editor) {
       // Create a style element for fullscreen mode
-      const styleEl = document.createElement('style');
-      styleEl.id = 'gjs-fullscreen-style';
+      const styleEl = document.createElement('style')
+      styleEl.id = 'gjs-fullscreen-style'
       styleEl.innerHTML = `
         .gjs-cv-canvas {
           left: 0 !important;
           width: 100% !important;
           z-index: 99;
         }
-      `;
-      document.head.appendChild(styleEl);
-      
+      `
+      document.head.appendChild(styleEl)
+
       // Run the core fullscreen command
-      editor.runCommand('core:fullscreen');
+      editor.runCommand('core:fullscreen')
     },
-    stop: function(editor) {
+    stop: function (editor) {
       // Remove the fullscreen styles when exiting
-      const styleEl = document.getElementById('gjs-fullscreen-style');
+      const styleEl = document.getElementById('gjs-fullscreen-style')
       if (styleEl) {
-        styleEl.remove();
+        styleEl.remove()
       }
-      
+
       // Stop the core command
-      editor.stopCommand('core:fullscreen');
+      editor.stopCommand('core:fullscreen')
     }
-  });
+  })
 
   editor.Panels.addButton('options', {
     id: 'fullscreen',
@@ -851,7 +992,7 @@ function moveSaveButton(editor: Editor, container: HTMLElement) {
 /**
  * Ensure imported HTML has proper responsive structure
  */
-function ensureResponsiveStructure(editor: Editor) {
+export function ensureResponsiveStructure(editor: Editor) {
   editor.on('component:add', component => {
     // Check if the component is a direct child of the body
     const parent = component.parent()
@@ -872,4 +1013,3 @@ function ensureResponsiveStructure(editor: Editor) {
     }
   })
 }
-

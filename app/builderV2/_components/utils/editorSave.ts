@@ -298,7 +298,8 @@ export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?:
     triggerSave: () => {
       needsSave = true;
       save(true);
-    }
+    },
+    getCurrentPageId: () => currentPageId
   };
   
   // Attach the save instance to the editor for external reference
@@ -314,6 +315,16 @@ export function setupEditorSave(editor: Editor, landingPageId?: string, pageId?:
     window.removeEventListener('beforeunload', e => {});
     (editor as any).__saveInstance = null;
   };
+}
+
+export function getCurrentEditorPageId(editor: Editor): string | undefined {
+  if (!editor) return undefined;
+  
+  const saveInstance = (editor as any).__saveInstance;
+  if (saveInstance && typeof saveInstance.getCurrentPageId === 'function') {
+    return saveInstance.getCurrentPageId();
+  }
+  return undefined;
 }
 
 // Update the external function to work with the __saveInstance

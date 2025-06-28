@@ -34,7 +34,6 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
   const [selectedTags, setSelectedTags] = useState<ITag[]>([])
   const [tagToDelete, setTagToDelete] = useState<string | null>(null)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [visibleCount] = useState<any>(5)
   const [tagToRename, setTagToRename] = useState<string>('')
 
   const {
@@ -48,6 +47,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
     totalPages,
     sortOrder,
     setSortOrder,
+    total,
     setSearchTerm,
     refetchTags,
     setFormattedDateRange
@@ -72,6 +72,8 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
     try {
       const tagIds = selectedTags.map(tag => tag.id)
       await deleteTags(tagIds)
+      setSelectedTags([]) // Clear selected tags after deletion
+        
       // After deleting, refetch to reflect changes
       refetchTags()
     } catch (error) {
@@ -167,14 +169,14 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
                 setTagToRename(row.original.id)
                 toggleModal('rename')
               }}
-              className='flex h-8 cursor-pointer items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+              className='flex h-8 cursor-pointer items-center space-x-2 px-4 2xl:h-10'
             >
               <Pencil size={20} />
               <div>Rename</div>
             </div>
             <div
               onClick={() => onSendEmailHandler(row.original)}
-              className='flex h-8 cursor-pointer items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+              className='flex h-8 cursor-pointer items-center space-x-2 px-4 2xl:h-10'
             >
               <Mail size={20} />
               <div>Send Email</div>
@@ -184,7 +186,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
                 setTagToDelete(row.original.id)
                 toggleModal('delete')
               }}
-              className='flex h-8 cursor-pointer items-center space-x-2 px-4 hover:bg-white 2xl:h-10'
+              className='flex h-8 cursor-pointer items-center space-x-2 px-4 2xl:h-10'
             >
               <Trash2 size={20} />
               <div>Delete</div>
@@ -211,7 +213,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
         <DataTable
           columns={tagColumns}
           visibleColumns={tagColumns}
-          visibleCount={visibleCount}
+          visibleCount={total}
           filteredData={tags}
           title='Tags'
           selectedData={selectedTags}
@@ -226,7 +228,7 @@ export default function TagsPage({ activeModal, toggleModal }: TagsPageProps) {
             isPaginationClicked: false,
             setVisibleCount: () => {},
             setPaginationLoading: () => {},
-            visibleCount: 0
+            visibleCount: total
           }}
           sorting={sortOrder}
           setSorting={setSortOrder}

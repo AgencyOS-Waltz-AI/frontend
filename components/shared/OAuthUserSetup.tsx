@@ -23,21 +23,27 @@ export default function OAuthUserSetup() {
               email: userData.email,
               firstName: userData.firstName,
               lastName: userData.lastName,
-              userId: userData.email, // Using email as fallback for userId
+              userId: userData.userId, // Use the actual database userId
               avatarUrl: userData.avatarUrl,
-              // Add company fields for new users
+              agencyId: userData.agencyId,
+              roleName: userData.roleName,
+              // Add company fields
               companyName: userData.companyName || '',
               industry: userData.industry || '',
               numOfEmployees: userData.numOfEmployees || '',
-              // Add additional signup fields
               aiUsageIntent: userData.aiUsageIntent || [],
               businessRole: userData.businessRole || '',
-              dataStorageLocation: userData.dataStorageLocation || ''
+              dataStorageLocation: userData.dataStorageLocation || '',
+              subscriptionId: userData.subscriptionId,
+              subscriptionStatus: userData.subscriptionStatus,
+              stripeCustomerId: userData.stripeCustomerId,
+              agreeToTerms: userData.agreeToTerms,
+              businessTrial: userData.businessTrial
             },
             session: {
               access_token: 'oauth_token', // Placeholder - real token is in Supabase cookies
               user: {
-                id: userData.email,
+                id: userData.userId, // Use actual userId
                 email: userData.email
               }
             }
@@ -45,7 +51,7 @@ export default function OAuthUserSetup() {
           agencyUser: {
             id: userData.agencyUserId,
             agencyId: userData.agencyId,
-            roleName: 'AGENCY_OWNER',
+            roleName: userData.roleName || 'AGENCY_OWNER',
             Permissions: userData.permissions
           }
         }

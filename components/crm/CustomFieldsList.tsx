@@ -1,5 +1,5 @@
 
-import { AddFieldFormData, FieldType } from '@/context/crm-context/types'
+import { AddFieldFormData, CustomField, FieldType } from '@/context/crm-context/types'
 import { useCRM } from '@/context/crm-context/CRMContext'
 import { UseFormRegister, FieldErrors } from 'react-hook-form'
 import Image from 'next/image'
@@ -9,7 +9,8 @@ import Modal from '../shared/Modal'
 import { deleteCustomFields } from '@/lib/crm-services'
 import { useToast } from '../ui/use-toast'
 import ModalUpdateCustomField from './modals/ModalUpdateCustomField'
-import { useCustomFields } from '@/hooks/business-logic-hooks/useCustomFields'
+import { ICustomField, useCustomFields } from '@/hooks/business-logic-hooks/useCustomFields'
+import { CustomFieldCustomType as CustomFieldModalType } from './AddCustomFieldModal'
 
 
 interface CustomFieldsListProps {
@@ -17,9 +18,11 @@ interface CustomFieldsListProps {
   register?: UseFormRegister<any>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   errors?: FieldErrors<any>
+  selectedCustomFields: ICustomField[]
+  setSelectedCustomFields: (fields: ICustomField[]) => void
 }
 
-export function CustomFieldsList({ register, errors }: CustomFieldsListProps) {
+export function CustomFieldsList({ register, errors, selectedCustomFields, setSelectedCustomFields }: CustomFieldsListProps) {
   const { crmState, crmDispatch } = useCRM()
   const { toast } = useToast()
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
@@ -28,16 +31,18 @@ export function CustomFieldsList({ register, errors }: CustomFieldsListProps) {
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [fieldToEdit, setFieldToEdit] = useState<AddFieldFormData | null>(null)
   const { customFields, refetchCustomFields } = useCustomFields()
+  const [fieldId, setFieldId] = useState<string | null>(null)
 
 
-  console.log('Current custom fields in CRM state:', crmState.customFields)
+  console.log('Current custom fields in CRM state:', crmState.custom_fields)
 
-  const handleEdit = (field: AddFieldFormData) => {
-    setFieldToEdit(field)
-    setEditModalOpen(true)
-  }
+  // const handleEdit = (field: AddFieldFormData) => {
+  //   setFieldToEdit(field)
+  //   setEditModalOpen(true)
+  // }
 
   const handleDelete = (fieldId: string) => {
+    setFieldId(fieldId)
     setFieldToDelete(fieldId)
     setDeleteModalOpen(true)
   }
@@ -71,14 +76,17 @@ export function CustomFieldsList({ register, errors }: CustomFieldsListProps) {
   
     try {
       setIsDeleting(true)
-      await deleteCustomFields(fieldToDelete)
+      // await deleteCustomFields(fieldToDelete)
       
       // Add this line to update the CRM context state
-      crmDispatch({ type: "DELETE_FIELD", payload: fieldToDelete })
+      // crmDispatch({ type: "DELETE_FIELD", payload: fieldToDelete })
       
       // Keep the refetch to ensure server state is in sync
       // const response = await refetchCustomFields()
-
+      const remainingFields = crmState.custom_fields.filter((field: CustomField) => field.id !== fieldId)
+      const remainingSelectedFields = selectedCustomFields.filter((field: ICustomField) => field.fieldId !== fieldId)
+      setSelectedCustomFields(remainingSelectedFields)
+      crmDispatch({ type: "SET_CUSTOM_FIELDS", payload: { custom_fields: remainingFields } })
       
       
       toast({
@@ -116,22 +124,22 @@ export function CustomFieldsList({ register, errors }: CustomFieldsListProps) {
         <div className='min-h-[50px] max-h-[350px] overflow-y-auto'>
           <table className='w-full text-sm border-collapse text-md'>
             <tbody>
-              {crmState.customFields.map((field, index) => (
+              {crmState.custom_fields.map((field: CustomField, index: number) => (
                 <tr key={index} className='border-t rounded-md'>
-                  <td className='px-4 py-2 font-medium'>{field.fieldName}</td>
-                  <td className='px-4 py-2 text-gray-600'>{field.fieldType}</td>
+                  <td className='px-4 py-2 font-medium'>{field.name}</td>
+                  <td className='px-4 py-2 text-gray-600'>{field.type}</td>
                   <td className='px-4 py-2'>
                     <div className='flex items-center gap-2 justify-end'>
-                      <button
+                      {/* <button
                         type='button'
                         onClick={() => handleEdit(field)}
                         className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
                       >
                         <Image src="/images/edit-alt.png" alt="" width={24} height={24} />
-                      </button>
+                      </button> */}
                       <button
                         type='button'
-                        onClick={() => handleDelete(field.fieldId)}
+                        onClick={() => handleDelete(field.id)}
                         className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-red-600'
                       >
                         <Image src="/images/del-btn.png" alt="" width={24} height={24} />
@@ -175,7 +183,7 @@ export function CustomFieldsList({ register, errors }: CustomFieldsListProps) {
             </Modal>
           )}
 
-{editModalOpen && fieldToEdit && (
+{/* {editModalOpen && fieldToEdit && (
   <ModalUpdateCustomField
     onClose={() => {
       setEditModalOpen(false)
@@ -223,7 +231,7 @@ export function CustomFieldsList({ register, errors }: CustomFieldsListProps) {
       validation: fieldToEdit.validation || {}
     }}
   />
-)}
+)} */}
         </div>
       </div>
     </div>

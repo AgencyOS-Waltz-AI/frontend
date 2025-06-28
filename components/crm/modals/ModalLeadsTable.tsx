@@ -37,7 +37,8 @@ export default function ModalLeadsTable({
   const [selectedEmails, setSelectedEmails] = useState<string[]>([])
   const [loadingAll, setLoadingAll] = useState(false)
   const [allLeads, setAllLeads] = useState<typeof leads>([])
-  const fetchAllLeads = true
+  const [fetchAllLeads, setFetchAllLeads] = useState<boolean>(true)
+  // const fetchAllLeads = true
 
   useEffect(() => {
     if (fetchAllLeads) {
@@ -46,6 +47,7 @@ export default function ModalLeadsTable({
       fetchLeads(false, false, { pageSize: 100000 }).then(() => {
         setAllLeads([...leads])
         setLoadingAll(false)
+        setFetchAllLeads(false)
       })
     }
   }, [fetchAllLeads, leads])
@@ -62,7 +64,7 @@ export default function ModalLeadsTable({
   const handleApply = () => {
     const computedSelectedLeads = leads
       .filter(lead => selectedEmails.includes(lead.userEmail))
-      .map(lead => ({ id: lead.leadsId, email: lead.userEmail }))
+      .map(lead => ({ id: lead.LeadsId ?? lead.userEmail, email: lead.userEmail }))
     onApply(computedSelectedLeads)
     onClose()
   }
